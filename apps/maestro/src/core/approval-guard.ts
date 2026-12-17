@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { readJsonSafe } from "./config.js";
+import { maestroInstallEntries } from "./installed-plugins.js";
 import { foldRepl, REPL_WRITES, replCannotBeJudged, replStartsProcess } from "./repl-code.js";
 import { inlineProgramText, isProgramText, shellCommands, type ShellCommand } from "./shell-commands.js";
 import { withinDirectory } from "./read-scope.js";
@@ -308,19 +309,21 @@ const CLI_NAME = ["maestro", "epic.cjs"].join("-");
  */
 const SHIPPED_SCRIPT = /^(?:maestro-sandbox-allow\.cjs|maestro-install\.js)$/;
 
-/** The maestro entries of the installed-plugins record: the marketplace each came from and its scripts folder. */
+/**
+ * The maestro entries of the installed-plugins record: the marketplace each came from and its scripts folder.
+ *
+ * `331`: the root is DELIBERATELY the guard's home (`~/.claude`, from the hook's `os.homedir()`, the same home its
+ * key and approval folders come from), never CLAUDE_CONFIG_DIR as protected-plugin.ts's `recordedInstall` reads.
+ * The guard extends trust from this record (a folder it names becomes a trusted place, rule 1 of
+ * `isRealShippedScript`), and an environment variable may name any folder, a session-writable one included, so the
+ * guard reads only the fixed location. With CLAUDE_CONFIG_DIR set elsewhere it finds no entry here and judges the
+ * script by its text: a false refusal, never a false trust (fail closed). `recordedInstall` may follow the variable
+ * because it trusts nothing the record names until it has checked no session-writable folder holds the copy.
+ */
 function installedMaestro(): { marketplace: string; scripts: string }[] {
-  const record = readJsonSafe(path.join(scriptBase.home, ".claude", "plugins", "installed_plugins.json")) as {
-    plugins?: Record<string, unknown>;
-  } | null;
-  const out: { marketplace: string; scripts: string }[] = [];
-  for (const [key, entries] of Object.entries(record?.plugins ?? {})) {
-    if (!key.startsWith("maestro@") || !Array.isArray(entries)) continue;
-    for (const e of entries as { installPath?: unknown }[])
-      if (typeof e?.installPath === "string" && path.isAbsolute(e.installPath))
-        out.push({ marketplace: key.slice("maestro@".length), scripts: path.join(e.installPath, "scripts") });
-  }
-  return out;
+  return maestroInstallEntries(path.join(scriptBase.home, ".claude")).flatMap((e) =>
+    e.installPath === null ? [] : [{ marketplace: e.marketplace, scripts: path.join(e.installPath, "scripts") }]
+  );
 }
 
 /** The plugin's scripts folders the installed-plugins record names for maestro (user scope or this machine's). */

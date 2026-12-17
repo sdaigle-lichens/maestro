@@ -3,8 +3,8 @@ name: agent-fork-sync
 description: "How a project-local fork of a global template is kept in step: decideSync in sync-decision.ts, shared by the report, agent and handoff syncs; version vs hash checks; agent-forks.json. Use when changing a *-sync.ts file, a fork is wrongly reported behind, or the app and terminal disagree."
 metadata:
   type: concept-skill
-  version: "2.5"
-  last-update: 122c32993914b4a1dbd123ab6394c57246e219db
+  version: "2.6"
+  last-update: 61f4bb841bed8d630e46f89b1aff8b40e85a8fa1
 ---
 
 # Keeping a copy in step with the thing it was copied from
@@ -170,7 +170,7 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 
 | File | Role |
 | --- | --- |
-| `apps/maestro/src/core/sync-decision.ts` | `decideSync` — the one rule. Pure, no `fs`. |
+| `apps/maestro/src/core/sync-decision.ts` | `decideSync` — the one rule. Pure, no `fs`. `331`: also `trackingOf`, `knownTemplateHashes` and `writeAndRecord` (its write is injected), shared by the report and handoff syncs. |
 | `apps/maestro/src/core/report-sync.ts` | Caller 1: reports, on install/update. Writes. |
 | `apps/maestro/src/core/agent-sync.ts` | Caller 2: forked agents. `computeAgentSync` reads, `applyAgentSync` writes; `pluginSourcesFor` picks the plugin install that applies to the project. |
 | `apps/maestro/src/core/handoff-sync.ts` | Caller 3 (`033`): handoff protocols, on install/update. Writes. Candidates come from the workflow graph, not from a list of agents. |

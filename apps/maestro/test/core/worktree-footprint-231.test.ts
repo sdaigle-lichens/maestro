@@ -99,3 +99,55 @@ describe("ignoredOnlyInWorktree skips dependency folders (231)", () => {
     expect(ignoredOnlyInWorktree(runner, main, wt)).not.toContain("notes.dat");
   });
 });
+
+describe("ignoredOnlyInWorktree skips OS junk files only (331)", () => {
+  // The junk names must be git-ignored to be listed at all: an exclude file in the shared git folder applies to
+  // the worktree too (the fixture's .gitignore names only node_modules and *.dat).
+  beforeEach(() => {
+    fs.mkdirSync(path.join(main, ".git", "info"), { recursive: true });
+    fs.appendFileSync(
+      path.join(main, ".git", "info", "exclude"),
+      [".DS_Store", ".ds_store", "Thumbs.db", "thumbs.db", "desktop.ini", "cache/"].join("\n") + "\n"
+    );
+  });
+
+  it(".DS_Store that exists only in the worktree, at any depth, is not reported", () => {
+    write(wt, "apps/.DS_Store", "junk");
+    write(wt, ".DS_Store", "junk");
+    const out = ignoredOnlyInWorktree(runner, main, wt);
+    expect(out.some((p) => p.endsWith(".DS_Store"))).toBe(false);
+  });
+
+  it("Thumbs.db and desktop.ini are not reported", () => {
+    write(wt, "Thumbs.db", "junk");
+    write(wt, "assets/desktop.ini", "junk");
+    const out = ignoredOnlyInWorktree(runner, main, wt);
+    expect(out.some((p) => p.endsWith("Thumbs.db") || p.endsWith("desktop.ini"))).toBe(false);
+  });
+
+  it("another ignored file beside the junk is still reported", () => {
+    write(wt, "apps/.DS_Store", "junk");
+    write(wt, "apps/notes.dat", "fixture");
+    const out = ignoredOnlyInWorktree(runner, main, wt);
+    expect(out).toContain("apps/notes.dat");
+    expect(out.some((p) => p.endsWith(".DS_Store"))).toBe(false);
+  });
+
+  it("the same names in another case are still reported (exact match, as the list is written)", () => {
+    write(wt, ".ds_store", "junk");
+    write(wt, "thumbs.db", "junk");
+    const out = ignoredOnlyInWorktree(runner, main, wt);
+    expect(out).toEqual(expect.arrayContaining([".ds_store", "thumbs.db"]));
+  });
+
+  it("a folder whose only content is junk is still reported as a folder (its content is not inspected)", () => {
+    write(wt, "cache/.DS_Store", "junk");
+    expect(ignoredOnlyInWorktree(runner, main, wt)).toContain("cache/");
+  });
+
+  it("an OS junk name that is in the main checkout too is not reported (nothing is only in the worktree)", () => {
+    write(main, ".DS_Store", "junk");
+    write(wt, ".DS_Store", "junk");
+    expect(ignoredOnlyInWorktree(runner, main, wt)).not.toContain(".DS_Store");
+  });
+});

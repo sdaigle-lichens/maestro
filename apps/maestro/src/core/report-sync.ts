@@ -32,7 +32,7 @@ import { readConfig, writeConfig } from "./config.js";
 import { sha256 } from "./shared-stamp.js";
 import { readAgentReportDefault, priorReportSeeds, DEFAULT_REPORT_DEFAULTS_DB_PATH } from "./report-defaults.js";
 import { isValidReportId } from "./report-resolution.js";
-import { decideSync, type SyncTracking } from "./sync-decision.js";
+import { decideSync, knownTemplateHashes, trackingOf, writeAndRecord } from "./sync-decision.js";
 import type { MaestroReportsSlice } from "./types.js";
 import type { ReportSyncSummary } from "./contracts.js";
 
@@ -91,17 +91,13 @@ export function syncProjectReports(
     // which `saveProjectReportOverride` marks by dropping the field. No entry at all is a
     // different thing: a stray file with nothing pointing at it. `decideSync` keeps them apart —
     // unless its bytes are themselves the evidence (`matchesKnownVersion` below).
-    const tracking: SyncTracking = entry
-      ? entry.syncedFrom
-        ? { kind: "tracked", hash: entry.syncedFrom.hash }
-        : { kind: "detached" }
-      : { kind: "untracked" };
+    const tracking = trackingOf(entry);
 
     // Known versions of this agent's report: the CURRENT global content, plus every body this
     // module has ever seeded for it (`refreshSupersededSeeds`'s own history). An id that was only
     // ever hand-written through `/templates` has no prior seeds, so only the current content
     // counts — which is correct: there is nothing else recorded to attribute a match to.
-    const knownHashes = global ? [global.content, ...priorReportSeeds(agentName)].map(sha256) : [];
+    const knownHashes = knownTemplateHashes(global, global ? priorReportSeeds(agentName) : [], sha256);
 
     const verdict = decideSync({
       tracking,
@@ -116,15 +112,16 @@ export function syncProjectReports(
     // other is an agent with no global default to sync from in the first place.
     if (verdict === "detached" || verdict === "no-template") continue;
 
-    if (verdict === "materialize" || verdict === "refresh" || verdict === "adopt") {
-      // `adopt` may already match byte-for-byte (the untracked copy IS the current default) — the
-      // write is then a no-op on disk, and is done anyway so this path never has to ask "did it
-      // already match" a second time; what matters is that tracking always ends up recorded.
-      writeReportFile(projectRoot, reportId, global!.content);
-      reports[agentName] = { id: reportId, syncedFrom: { version: global!.version, hash: sha256(global!.content) } };
-      summary[verdict === "materialize" ? "materialized" : verdict === "refresh" ? "refreshed" : "adopted"].push(
-        agentName
-      );
+    // `materialize`, `refresh` and `adopt` write the current default and record its tracking (`writeAndRecord`).
+    const written = writeAndRecord(
+      verdict,
+      global!,
+      (content) => writeReportFile(projectRoot, reportId, content),
+      sha256
+    );
+    if (written) {
+      reports[agentName] = { id: reportId, syncedFrom: written.syncedFrom };
+      summary[written.bucket].push(agentName);
       changed = true;
       continue;
     }

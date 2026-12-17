@@ -405,7 +405,9 @@ function exemptFinishCommand(slug, name) {
 // runs no worktree teardown, no compose call and no other project command, and changes no epic record: every one
 // of those reads files a sandboxed session can write. It refuses a worker the epic does not record, a host worker,
 // a task not recorded as merged, a branch not merged into main's HEAD, and a worktree that is not the task's own
-// verified one. Returns the exit code.
+// verified one. `331`: a worktree whose folder is already gone and that git lists prunable at exactly the task's
+// expected path has its stale entry pruned (`git worktree prune`) instead, then the branch is deleted the same way.
+// Returns the exit code.
 function exemptFinish(slug, name) {
   const refuse = (why) => {
     process.stderr.write(`maestro-epic: refused: finish-worker (sandbox-exempt): ${why}\n`);
@@ -437,9 +439,24 @@ function exemptFinish(slug, name) {
   const block = listing.find((b) => b.split("\n").includes(`branch refs/heads/${branch}`));
   const wt = block ? block.split("\n")[0].replace(/^worktree /, "") : null;
   let text = "";
-  if (wt) {
+  const expected = epics.worktreePathFor(main, check.task);
+  // `331`: a worktree whose folder is already gone (a sandboxed finish deleted its files but not git's read-only
+  // `.git/worktrees` entry): git lists it prunable. Only when it is prunable at exactly the task's expected path is
+  // that stale entry pruned (`git worktree prune`, nothing forced); then the branch is deleted as below.
+  if (wt && block && staleTaskWorktree(wt, block, expected)) {
+    const pr = git(["worktree", "prune"]);
+    const again = git(["worktree", "list", "--porcelain"]);
+    if (
+      !pr.ok ||
+      !again.ok ||
+      again.out.split("\n\n").some((b) => b.split("\n").includes(`branch refs/heads/${branch}`))
+    )
+      return refuse(
+        `git could not prune the stale worktree entry of ${branch} (${wt}${pr.ok ? "" : `: ${(pr.err || "").split("\n")[0]}`}); nothing was forced`
+      );
+    text += `Maestro epic: pruned the stale worktree entry ${wt} (its folder was already gone)\n`;
+  } else if (wt) {
     const wtReal = real(wt);
-    const expected = epics.worktreePathFor(main, check.task);
     const verified = (pinnedRun.checkouts() || []).some((c) => real(c.root) === wtReal);
     if (!wtReal || wtReal === main || !expected || real(expected) !== wtReal || !verified)
       return refuse(
@@ -459,6 +476,26 @@ function exemptFinish(slug, name) {
   }
   process.stdout.write(`${text}Maestro epic: deleted branch ${branch}\n`);
   return 0;
+}
+
+// `331`: is `wt` (a `git worktree list --porcelain` block's path) a stale entry of the task's own worktree? True only
+// when git marks the block prunable, nothing exists at the path (not even a link), and the path is exactly
+// `expected` (the task's worktree path): compared as written, or by the real path of the folder holding it.
+function staleTaskWorktree(wt, block, expected) {
+  if (!expected || !block.split("\n").some((l) => l === "prunable" || l.startsWith("prunable "))) return false;
+  try {
+    fs.lstatSync(wt);
+    return false;
+  } catch (err) {
+    if (!err || err.code !== "ENOENT") return false;
+  }
+  if (path.resolve(wt) === path.resolve(expected)) return true;
+  if (path.basename(wt) !== path.basename(expected)) return false;
+  try {
+    return fs.realpathSync(path.dirname(wt)) === fs.realpathSync(path.dirname(expected));
+  } catch {
+    return false;
+  }
 }
 
 // `170`: the git runner the report guard is given (a core module never spawns git itself).

@@ -18,6 +18,7 @@ import {
   protectedCommandFor,
   protectedPluginCopy,
   RETIRED_EXCLUDED,
+  sandboxWritableRoots,
   userEntryRunsWritableFile,
   workerWritableRoots,
 } from "../../src/core/protected-plugin.js";
@@ -197,5 +198,51 @@ describe("a write grant inside the installed plugin refuses the copy (289, R4)",
   it("control: a grant beside the install folder (not inside it) keeps the copy", () => {
     writeLocal({ sandbox: { filesystem: { allowWrite: [path.join(tmp, "elsewhere")] } } });
     expect(isProtectedCopy(protectedPluginCopy(main, { env: envFor() }))).toBe(true);
+  });
+});
+
+describe("the sandboxed session's writable roots: one list (331)", () => {
+  const installDir = () => fs.realpathSync(path.dirname(PLUGIN_ROOT));
+  const grant = (folder: string) => ({ sandbox: { filesystem: { allowWrite: [folder] } } });
+
+  it("a project grant over the install folder refuses the copy, and the same holder is in the list", () => {
+    recordInstalledPlugin(home);
+    fs.writeFileSync(path.join(main, ".claude", "settings.local.json"), JSON.stringify(grant(installDir())));
+    const copy = protectedPluginCopy(main, { env: envFor() });
+    const writable = sandboxWritableRoots(fs.realpathSync(main), [{ dir: fs.realpathSync(main) }], envFor());
+    expect(isProtectedCopy(copy)).toBe(false);
+    expect("roots" in writable && writable.roots).toContain(installDir());
+    if (!isProtectedCopy(copy)) expect(copy.why).toContain(installDir());
+  });
+
+  it("a worktree session's injected local settings grant is in the same list and refuses the copy", () => {
+    recordInstalledPlugin(home);
+    const wt = path.join(tmp, "wt");
+    fs.mkdirSync(wt, { recursive: true });
+    const local = grant(installDir());
+    const copy = protectedPluginCopy(main, { env: envFor(), worktree: wt, localSettings: local });
+    const writable = sandboxWritableRoots(
+      fs.realpathSync(main),
+      [{ dir: fs.realpathSync(main) }, { dir: fs.realpathSync(wt), local }],
+      envFor()
+    );
+    expect(isProtectedCopy(copy)).toBe(false);
+    expect("roots" in writable && writable.roots).toContain(installDir());
+  });
+
+  it("control: a grant beside the install folder keeps the copy and leaves the install folder out of the list", () => {
+    recordInstalledPlugin(home);
+    const elsewhere = path.join(tmp, "elsewhere");
+    fs.mkdirSync(elsewhere, { recursive: true });
+    fs.writeFileSync(path.join(main, ".claude", "settings.local.json"), JSON.stringify(grant(elsewhere)));
+    expect(isProtectedCopy(protectedPluginCopy(main, { env: envFor() }))).toBe(true);
+    const writable = sandboxWritableRoots(fs.realpathSync(main), [{ dir: fs.realpathSync(main) }], envFor());
+    expect("roots" in writable && writable.roots).not.toContain(installDir());
+  });
+
+  it("the list always carries the sandbox's own temp folder for this user", () => {
+    if (typeof process.getuid !== "function") return;
+    const writable = sandboxWritableRoots(fs.realpathSync(main), [{ dir: fs.realpathSync(main) }], envFor());
+    expect("roots" in writable && writable.roots.some((r) => r.endsWith(`/claude-${process.getuid!()}`))).toBe(true);
   });
 });

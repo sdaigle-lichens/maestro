@@ -22,6 +22,7 @@ import os from "node:os";
 import path from "node:path";
 
 import type { ChannelsBlockedReport, ManagerChannelsView } from "./types.js";
+import { maestroInstallEntries } from "./installed-plugins.js";
 import { shellQuoteAlways, writeAtomic } from "./runtime-helpers.js";
 
 export const CHANNEL_PLUGIN = "maestro";
@@ -32,11 +33,6 @@ export const CHANNELS_BLOCKED_FILE = path.join(".claude", "maestro_channels_bloc
 
 const MARKETPLACE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
-interface InstalledEntry {
-  scope?: unknown;
-  projectPath?: unknown;
-}
-
 /**
  * The marketplace the maestro plugin is installed from, for this project: `maestro@<marketplace>` in
  * `~/.claude/plugins/installed_plugins.json`, counting a user-scope install and a project- or local-scope
@@ -44,30 +40,17 @@ interface InstalledEntry {
  * when the name is not a plain marketplace name.
  */
 export function installedMaestroMarketplace(projectRoot: string, home: string = os.homedir()): string | null {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(fs.readFileSync(path.join(home, ".claude", "plugins", "installed_plugins.json"), "utf8"));
-  } catch {
-    return null;
-  }
-  const plugins = (raw as { plugins?: unknown } | null)?.plugins;
-  if (!plugins || typeof plugins !== "object" || Array.isArray(plugins)) return null;
   const found = new Set<string>();
-  for (const [key, entries] of Object.entries(plugins as Record<string, unknown>)) {
-    const prefix = `${CHANNEL_PLUGIN}@`;
-    if (!key.startsWith(prefix) || !Array.isArray(entries)) continue;
-    const marketplace = key.slice(prefix.length);
-    if (!MARKETPLACE_NAME.test(marketplace)) continue;
-    const usable = (entries as InstalledEntry[]).some(
-      (e) =>
-        e &&
-        (e.scope === "user" ||
-          e.scope === undefined ||
-          ((e.scope === "project" || e.scope === "local") && e.projectPath === projectRoot))
-    );
-    if (usable) found.add(marketplace);
+  // `331`: the shared parser (installed-plugins.ts); this reader keeps its `~/.claude` root and its own scope rule.
+  for (const e of maestroInstallEntries(path.join(home, ".claude"))) {
+    if (!MARKETPLACE_NAME.test(e.marketplace)) continue;
+    const usable =
+      e.scope === "user" ||
+      e.scope === null ||
+      ((e.scope === "project" || e.scope === "local") && e.projectPath === projectRoot);
+    if (usable) found.add(e.marketplace);
   }
-  return found.size === 1 ? [...found][0] : null;
+  return found.size === 1 ? [...found][0]! : null;
 }
 
 /** The flag and its entry: `--dangerously-load-development-channels plugin:maestro@<marketplace>`. */

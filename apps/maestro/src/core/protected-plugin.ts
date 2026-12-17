@@ -25,6 +25,7 @@ import path from "node:path";
 
 import { compareRuntimeVersions } from "./runtime-version.js";
 import { isSandboxed } from "./skill-availability.js";
+import { maestroInstallEntries } from "./installed-plugins.js";
 import { userConfigDirs, userSettingsFiles } from "./user-settings-files.js";
 
 type Env = NodeJS.ProcessEnv;
@@ -245,25 +246,20 @@ export function readUserSettingsStates(mainDir: string, env: Env = process.env):
   });
 }
 
-/** The maestro install the record names for this project: the install scoped to it first, else the last one. */
+/**
+ * The maestro install the record names for this project: the install scoped to it first, else the last one.
+ * `331`: read from Claude Code's config folder (CLAUDE_CONFIG_DIR when set), where the install really is; the
+ * approval guard reads `~/.claude` only, on purpose (see `installedMaestro` in approval-guard.ts). Following the
+ * variable here is safe because the copy it names is trusted only after `protectedPluginCopy` has checked that
+ * no folder a sandboxed session can write holds it.
+ */
 function recordedInstall(projectDir: string, env: Env): RecordedInstall | null {
-  const record = readJsonOr(path.join(userConfigDirs(env).configDir, "plugins", "installed_plugins.json")) as {
-    plugins?: Record<string, unknown>;
-  } | null;
   let install: RecordedInstall | null = null;
-  for (const [key, list] of Object.entries(record?.plugins ?? {})) {
-    if ((key.includes("@") ? key.slice(0, key.lastIndexOf("@")) : key) !== "maestro" || !Array.isArray(list)) continue;
-    for (const i of list as { installPath?: unknown; version?: unknown; projectPath?: unknown; scope?: unknown }[]) {
-      if (!i || typeof i.installPath !== "string" || !path.isAbsolute(i.installPath)) continue;
-      const scoped = typeof i.projectPath === "string" && path.resolve(i.projectPath) === path.resolve(projectDir);
-      if (!install || scoped)
-        install = {
-          installPath: i.installPath,
-          version: typeof i.version === "string" ? i.version : null,
-          scope: typeof i.scope === "string" ? i.scope : null,
-          projectPath: typeof i.projectPath === "string" ? i.projectPath : null,
-        };
-    }
+  for (const e of maestroInstallEntries(userConfigDirs(env).configDir)) {
+    if (e.installPath === null) continue;
+    const scoped = e.projectPath !== null && path.resolve(e.projectPath) === path.resolve(projectDir);
+    if (!install || scoped)
+      install = { installPath: e.installPath, version: e.version, scope: e.scope, projectPath: e.projectPath };
   }
   return install;
 }
@@ -304,6 +300,49 @@ export interface ProtectedCopyOptions {
   env?: Env;
 }
 
+/** One sandboxed session `sandboxWritableRoots` counts: its folder and, when given, its local settings. */
+export interface SandboxSession {
+  /** The session's checkout (a real path). */
+  dir: string;
+  /** Its `.claude/settings.local.json` as it will be (prepare); undefined reads it from disk. */
+  local?: unknown;
+}
+
+/**
+ * `331`: THE list of folders a sandboxed session of `sessions` can write (or rename into), for both
+ * `protectedPluginCopy` and a pinned run (`sessionWritableRoots`), so the two can never drift apart. Per session:
+ * `workerWritableRoots` over every settings file that grants it writes (the user files, its own `settings.json`
+ * and `settings.local.json`, main's `settings.local.json`, which Claude Code merges into a worktree session
+ * (`291`), and the managed settings), plus the folder holding it. Then `/tmp/claude-<uid>` (the sandbox's own
+ * temp folder, whatever TMPDIR says). `{ hidden }` (fail closed) when the sandbox hides a user settings file: a
+ * grant in it cannot be ruled out.
+ */
+export function sandboxWritableRoots(
+  main: string,
+  sessions: readonly SandboxSession[],
+  env: Env = process.env
+): { roots: string[] } | { hidden: string[] } {
+  const user = readUserSettingsStates(main, env);
+  const hidden = user.filter((f) => f.state === "hidden").map((f) => f.file);
+  if (hidden.length > 0) return { hidden };
+  const userJson = user.map((f) => f.json);
+  const mainLocal = readJsonOr(path.join(main, ".claude", "settings.local.json"));
+  const managed = MANAGED_SETTINGS_DIRS.flatMap(managedSettingsIn);
+  const uid = typeof process.getuid === "function" ? process.getuid() : null;
+  const roots = uid === null ? [] : [`/tmp/claude-${uid}`, `/private/tmp/claude-${uid}`].map(realPathOr);
+  for (const s of sessions) {
+    const list = [
+      ...userJson,
+      readJsonOr(path.join(s.dir, ".claude", "settings.json")),
+      s.local !== undefined ? s.local : readJsonOr(path.join(s.dir, ".claude", "settings.local.json")),
+      mainLocal,
+      ...managed,
+    ];
+    roots.push(...workerWritableRoots(s.dir, list, env), realPathOr(path.dirname(s.dir)));
+  }
+  return { roots };
+}
+
 /**
  * The installed maestro plugin's folder, when no folder a sandboxed session of `projectDir` (or of `worktree`)
  * can write or rename into holds it; otherwise why not. Fails closed on hidden user settings.
@@ -332,40 +371,18 @@ export function protectedPluginCopy(
       installRoot: root,
     };
   const main = realPathOr(projectDir);
-  const user = readUserSettingsStates(main, env);
-  const hidden = user.filter((f) => f.state === "hidden").map((f) => f.file);
-  if (hidden.length > 0)
+  const sessions: SandboxSession[] = [{ dir: main }];
+  if (opts.worktree) sessions.push({ dir: realPathOr(opts.worktree), local: opts.localSettings });
+  const writable = sandboxWritableRoots(main, sessions, env);
+  if ("hidden" in writable) {
+    const { hidden } = writable;
     return {
       hidden,
       installRoot: root,
       why: `the sandbox hides the user settings file${hidden.length > 1 ? "s" : ""} ${hidden.join(", ")}, so a write grant there that covers ${root} cannot be ruled out`,
     };
-  const mainLocal = readJsonOr(path.join(main, ".claude", "settings.local.json"));
-  const managed = MANAGED_SETTINGS_DIRS.flatMap(managedSettingsIn);
-  const userJson = user.map((f) => f.json);
-  // Claude Code merges main's settings.local.json into a worktree session (`291`), so main's grants count for both.
-  const sessions: { dir: string; local: unknown }[] = [{ dir: main, local: mainLocal }];
-  if (opts.worktree) {
-    const wt = realPathOr(opts.worktree);
-    sessions.push({
-      dir: wt,
-      local:
-        opts.localSettings !== undefined
-          ? opts.localSettings
-          : readJsonOr(path.join(wt, ".claude", "settings.local.json")),
-    });
   }
-  const roots: string[] = [];
-  for (const s of sessions) {
-    const list = [
-      ...userJson,
-      readJsonOr(path.join(s.dir, ".claude", "settings.json")),
-      s.local,
-      mainLocal,
-      ...managed,
-    ];
-    roots.push(...workerWritableRoots(s.dir, list, env), path.dirname(s.dir));
-  }
+  const { roots } = writable;
   // Either way round: a writable root inside the install folder makes the files under it session-writable too.
   const holder = roots.find((r) => under(root, r));
   if (holder)
@@ -1082,24 +1099,12 @@ export const SCRATCH_OBJECTS: unique symbol = Symbol.for("maestro.pinned-run.scr
 function sessionWritableRoots(checkouts: readonly VerifiedCheckout[], env: Env): string[] | null {
   const main = checkouts[0]?.root;
   if (!main) return null;
-  const user = readUserSettingsStates(main, env);
-  if (user.some((f) => f.state === "hidden")) return null;
-  const userJson = user.map((f) => f.json);
-  const mainLocal = readJsonOr(path.join(main, ".claude", "settings.local.json"));
-  const managed = MANAGED_SETTINGS_DIRS.flatMap(managedSettingsIn);
-  const uid = typeof process.getuid === "function" ? process.getuid() : null;
-  const roots = uid === null ? [] : [`/tmp/claude-${uid}`, `/private/tmp/claude-${uid}`].map(realPathOr);
-  for (const c of checkouts) {
-    const list = [
-      ...userJson,
-      readJsonOr(path.join(c.root, ".claude", "settings.json")),
-      readJsonOr(path.join(c.root, ".claude", "settings.local.json")),
-      mainLocal,
-      ...managed,
-    ];
-    roots.push(...workerWritableRoots(c.root, list, env), realPathOr(path.dirname(c.root)));
-  }
-  return roots;
+  const writable = sandboxWritableRoots(
+    main,
+    checkouts.map((c) => ({ dir: c.root })),
+    env
+  );
+  return "hidden" in writable ? null : writable.roots;
 }
 
 /** Why `real` (a real path) is in a folder a sandboxed session can write, or null. */

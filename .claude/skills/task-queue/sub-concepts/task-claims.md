@@ -311,7 +311,7 @@ argument (the CLI spawns git) and imports only `fs`/`path`, so it rides in `maes
 **1. Ignored files that exist only in the worktree.** Git ignores them, so the commit does not carry
 them, and removing the worktree deletes them. `ignoredOnlyInWorktree` lists the ignored paths of the
 worktree that are absent from the main checkout. A wholly ignored directory collapses to one `dir/`
-entry. Maestro's own `.claude/maestro_sessions`, `.claude/channels` and `.claude/maestro.json` are skipped.
+entry. Maestro's own `.claude/maestro_sessions`, `.claude/channels` and `.claude/maestro.json` are skipped. `331`: so are the OS junk files `.DS_Store`, `Thumbs.db` and `desktop.ini` (`OS_JUNK_FILES`, files only, exact case).
 
 | Command | Behaviour |
 | --- | --- |

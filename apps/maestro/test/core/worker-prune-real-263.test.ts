@@ -44,7 +44,12 @@ function fakeDocker(opts: { images?: string[]; cacheFails?: boolean; calls?: str
     if (args[0] === "image" && args[1] === "rm") return ok("");
     if (key === "builder prune")
       return opts.cacheFails
-        ? { status: 1, stdout: "", stderr: "cannot connect\nmore" }
+        ? {
+            status: 1,
+            stdout: "",
+            stderr:
+              "WARN[0000] version is obsolete\nError response from daemon: cannot connect\nSee 'docker builder prune --help'.\n",
+          }
         : ok("ID  RECLAIMABLE\nabc 1GB\nTotal:\t1.5GB\n");
     if (key === "system df") return ok(DF);
     return ok();
@@ -136,7 +141,8 @@ describe("real prune report (263)", () => {
   it("a failed cache prune is a problem, exit 1, and the freed total stays the images'", () => {
     const out = runPrune(fakeDocker({ images: [CURRENT, OLD], cacheFails: true }), req({ buildCache: true }));
     expect(out.exitCode).toBe(1);
-    expect(out.report.buildCache.error).toBe("cannot connect");
+    // 331: the line that names the error, not the first line and not the usage hint after it.
+    expect(out.report.buildCache.error).toBe("Error response from daemon: cannot connect");
     expect(out.report.freedBytes).toBe(1_000_000);
     expect(out.report.problems.join("\n")).toContain("build cache");
   });
