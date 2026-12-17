@@ -37,3 +37,4 @@ Find steps in the maestro plugin's skills, agents, hooks and MCP server that cos
 - `335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md`
 - `336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md`
 - `337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md`
+- `340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md`
