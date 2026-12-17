@@ -1816,7 +1816,8 @@
   },
   "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
     "status": "ready",
-    "blockedBy": []
+    "blockedBy": [],
+    "epic": "token-saving"
   },
   "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md": {
     "status": "done",
@@ -2380,5 +2381,55 @@
       "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md"
     ],
     "epic": "containerized-workers"
+  },
+  "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md"
+    ],
+    "epic": "token-saving"
+  },
+  "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md"
+    ],
+    "epic": "token-saving"
+  },
+  "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md"
+    ],
+    "epic": "token-saving"
+  },
+  "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md"
+    ],
+    "epic": "token-saving"
   }
 }
