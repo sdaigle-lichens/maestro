@@ -77,6 +77,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   launcher writes under the user's home.
 - **A fact that can't be read never passes a gate.** It is `null` or `unreadable`, and that refuses. It
   never means "no record", and a failed docker query never means "no images".
+- **A Docker worker runs `worktree` and `freeform-check` itself (`324`).** `excluded` prints the plain `node .claude/scripts/maestro-task-status.cjs --project <main> <id>` line with no `! `, since the container's sandbox is off. Other ids stay `!` lines. Rules: `maestro-architecture`.
 - **A host merge is a `!` line, not an excluded command (`289`).** Only the Docker-worker merge is a sandbox
   exclusion. A pinned `!` merge, verify, regenerate or teardown refuses git words with `$` or globs, `-c`,
   `GIT_*`, and non-built-in git subcommands (help, bundle, archive included). See `guard-design`'s pinned-run

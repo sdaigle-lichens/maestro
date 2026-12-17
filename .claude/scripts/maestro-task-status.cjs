@@ -139,6 +139,9 @@
 //       docker-merge, agent-forks-update, approve, approval-escalate, approval-check, install) or of `merge`
 //       (the host merge, never excluded): the installed plugin's copy of the script, pinned with
 //       `--project <main>`. Append the arguments. A line starting `! ` is for the user to run on the host.
+//       `324`: in a Docker worker (MAESTRO_WORKER_RUNTIME=docker), `worktree` and `freeform-check` print the
+//       main checkout's own .claude/scripts copy instead, pinned the same way and never with `! `: the worker
+//       runs it itself.
 //   node maestro-task-status.cjs --project <main> <command> ...   (`289`)
 //       The pinned form every exclusion uses: git hooks, fsmonitor, filters and merge drivers off, GIT_* dropped,
 //       and the checkout is main or the session's registered worktree. `docker-merge <task>` is `merge` for a
