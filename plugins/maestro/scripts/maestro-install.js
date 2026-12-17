@@ -107,7 +107,10 @@ const {
   maestroConfigRefusal,
 } = require("./lib/maestro-seed.cjs");
 const { seedSkillsFor } = require("./lib/maestro-skill-availability.cjs");
-const { walkProjectSkillIds, compareRuntimeVersions } = require("./lib/maestro-session.cjs");
+// `319`: every write of a file a session depends on (settings.json, settings.local.json, maestro.json, the git
+// exclude file) goes through the shared `writeAtomic` (a temp file in the same folder, then a rename), so a
+// crash midway never leaves a half-written file.
+const { walkProjectSkillIds, compareRuntimeVersions, writeAtomic } = require("./lib/maestro-session.cjs");
 
 /**
  * Project skill ids from EVERY `.claude/skills` in the tree — not only the root's, which in a
@@ -287,9 +290,8 @@ function ensureGitExclude(projectDir, excludePath) {
   if (present.has(EXCLUDE_ENTRY) || present.has(".claude") || present.has("/.claude/") || present.has("/.claude")) {
     return { wrote: false, excludePath };
   }
-  ensureDir(path.dirname(excludePath));
   const prefix = existed && existing && !existing.endsWith("\n") ? "\n" : "";
-  fs.appendFileSync(excludePath, `${prefix}${EXCLUDE_MARKER}\n${EXCLUDE_ENTRY}\n`);
+  writeAtomic(excludePath, `${existing}${prefix}${EXCLUDE_MARKER}\n${EXCLUDE_ENTRY}\n`);
   return { wrote: true, excludePath };
 }
 
@@ -435,8 +437,7 @@ function ensureMaestroOnlyExclude(projectDir, excludePath) {
   const existing = fs.existsSync(excludePath) ? fs.readFileSync(excludePath, "utf8") : "";
   const next = rewriteExcludeForMaestroOnly(existing, maestroOnlyExcludeLines(projectDir));
   if (next.text === existing) return { wrote: false, excludePath, migrated: null };
-  ensureDir(path.dirname(excludePath));
-  fs.writeFileSync(excludePath, next.text);
+  writeAtomic(excludePath, next.text);
   return { wrote: true, excludePath, migrated: next.migrated };
 }
 
@@ -855,10 +856,7 @@ function addSandboxReadWrite(settings, entries) {
 function mergeLocalSandboxWrite(localPath, projectDir) {
   const settings = readSettingsFile(localPath);
   const added = addSandboxReadWrite(settings, workerSandboxEntries(projectDir));
-  if (added.length) {
-    ensureDir(path.dirname(localPath));
-    fs.writeFileSync(localPath, JSON.stringify(settings, null, 2));
-  }
+  if (added.length) writeAtomic(localPath, JSON.stringify(settings, null, 2));
   return added;
 }
 
@@ -922,8 +920,7 @@ function mergeSettings(settingsPath, otherPath, channelRules, dropRules = [], pl
     permissionsAdded.length > 0 ||
     channel.changed
   ) {
-    ensureDir(path.dirname(settingsPath));
-    fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+    writeAtomic(settingsPath, JSON.stringify(settings, null, 2));
   }
   return { hooksAdded, hooksRemoved, permissionsAdded };
 }
@@ -944,7 +941,7 @@ function migrateToPluginHooks(paths) {
     if (!settings || typeof settings !== "object" || Array.isArray(settings)) continue;
     const ids = removeMaestroHooks(settings);
     if (ids.length === 0) continue;
-    fs.writeFileSync(file, JSON.stringify(settings, null, 2));
+    writeAtomic(file, JSON.stringify(settings, null, 2));
     removed.push(...ids);
   }
   return [...new Set(removed)];
@@ -957,10 +954,7 @@ function mergeLocalChannelRule(localPath, sharedPath, projectDir) {
   const settings = readSettingsFile(localPath);
   const other = readSettingsFile(sharedPath);
   const channel = addChannelAllowRules(settings, other, [channelAllowRules(projectDir)[1]]);
-  if (channel.changed) {
-    ensureDir(path.dirname(localPath));
-    fs.writeFileSync(localPath, JSON.stringify(settings, null, 2));
-  }
+  if (channel.changed) writeAtomic(localPath, JSON.stringify(settings, null, 2));
   return channel.added;
 }
 
@@ -1164,7 +1158,7 @@ function syncProjectReports(configPath, projectDir, checkoutSeeds = false) {
   }
 
   if (changed) {
-    fs.writeFileSync(configPath, JSON.stringify({ ...cfg, reports }, null, 2));
+    writeAtomic(configPath, JSON.stringify({ ...cfg, reports }, null, 2));
   }
   return summary;
 }
@@ -1275,7 +1269,7 @@ function syncProjectHandoffs(configPath, projectDir, checkoutSeeds = false) {
   }
 
   if (changed) {
-    fs.writeFileSync(configPath, JSON.stringify({ ...cfg, handoffs }, null, 2));
+    writeAtomic(configPath, JSON.stringify({ ...cfg, handoffs }, null, 2));
   }
   return summary;
 }
@@ -1512,7 +1506,7 @@ function main() {
     if (ignoreMode === "ignored") {
       if (fs.existsSync(gitExcludePath)) {
         const stripped = stripMaestroOnlyBlock(fs.readFileSync(gitExcludePath, "utf8"));
-        if (stripped.removed) fs.writeFileSync(gitExcludePath, stripped.text);
+        if (stripped.removed) writeAtomic(gitExcludePath, stripped.text);
       }
       gitExclude = { ...ensureGitExclude(projectDir, gitExcludePath), migrated: null };
     } else if (ignoreMode === "maestro-only") {
@@ -1590,7 +1584,7 @@ function main() {
     let seededConfig = false;
     if (!fs.existsSync(configPath)) {
       const seeded = { ...defaultV3Config(implAgents, skillMap, seedSkillsFor(projectDir)), project_tags: projectTags };
-      fs.writeFileSync(configPath, JSON.stringify(seeded, null, 2));
+      writeAtomic(configPath, JSON.stringify(seeded, null, 2));
       seededConfig = true;
     }
 
@@ -1609,7 +1603,7 @@ function main() {
       if (existing && existing.version === 3) {
         const fill = seedMissingSkillLists(existing, seedSkillsFor(projectDir));
         if (fill.changed) {
-          fs.writeFileSync(configPath, JSON.stringify(fill.config, null, 2));
+          writeAtomic(configPath, JSON.stringify(fill.config, null, 2));
           skillListsSeeded = fill.seeded;
         }
       }
@@ -1627,7 +1621,7 @@ function main() {
       const current = JSON.parse(fs.readFileSync(configPath, "utf8"));
       if (current.runtimeVersion !== runtimeVersion) {
         current.runtimeVersion = runtimeVersion;
-        fs.writeFileSync(configPath, JSON.stringify(current, null, 2));
+        writeAtomic(configPath, JSON.stringify(current, null, 2));
         runtimeVersionUpdated = true;
       }
     }

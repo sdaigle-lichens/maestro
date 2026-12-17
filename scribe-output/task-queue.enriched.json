@@ -1075,7 +1075,7 @@
     },
     {
       "_key": "335af66abc36f49a90289999fb1dd3c6",
-      "purpose": "Builds the manager's spawn list for an epic: ready tasks with their launch commands, running and pending workers, tasks waiting on an unmerged blocker, landing records, broken worktrees and free slots under the cap.",
+      "purpose": "Builds the manager's spawn list for an epic: ready tasks with their launch commands and, for host workers, the prepare command and its prepareWhy (319), running and pending workers, tasks waiting on an unmerged blocker, landing records, broken worktrees and free slots under the cap.",
       "inputs": [
         "projectRoot",
         "slug",
@@ -1089,10 +1089,11 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "spawn-list"
+        "epic",
+        "worker-spawn"
       ],
       "sig_seen": "function readyTasks(projectRoot: string, slug: string, capArg: number | undefined = undefined, home: string = os.homedir(), git?: GitRunner): EpicReadyView",
-      "hash_seen": "5c95e4161f7c330fb25054780b5bd6c87670689cc26102b9fa37870cbf487c9d"
+      "hash_seen": "030a0981c8581005f0b902ad6d3e24f32b02d57547d79908118251ebe61bcce4"
     },
     {
       "_key": "3538e1408c267711a69ab51161744377",
@@ -1224,7 +1225,7 @@
     },
     {
       "_key": "39e16b1f603661de2b3e7159deec0315",
-      "purpose": "Renders an epic's ready view as plain text: each ready task is tagged spawn or waits for a slot and gets its prepare and launch steps, an ignored-mode host task's launch line carrying IGNORED_LAUNCH_NOTE (222), then the running, pending, broken worktree, waiting-on-merge and landing lines.",
+      "purpose": "Renders an epic's ready view as plain text: each ready task is tagged spawn or waits for a slot and gets its prepare and launch steps, with a line under prepare saying why it is not the protected installed copy when prepareWhy is set (319) and IGNORED_LAUNCH_NOTE on an ignored-mode host task's launch line (222), then the running, pending, broken worktree, waiting-on-merge and landing lines.",
       "inputs": [
         "view: EpicReadyView"
       ],
@@ -1234,11 +1235,11 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epics",
-        "ignored-mode"
+        "epic",
+        "worker-spawn"
       ],
       "sig_seen": "function formatReady(view: EpicReadyView): string",
-      "hash_seen": "a4af1dbb2f92bada8a202f87665134914742ddb3d297257719a88ed22242221b"
+      "hash_seen": "846709567d293d3d7ef4852ceeac384f6c1b3ce62e28ea45c4351611ee3eda27"
     },
     {
       "_key": "39eaccc58f06270d5cc88ab682f9e539",
@@ -1255,7 +1256,7 @@
     },
     {
       "_key": "3a9ae570137f604ef13169c05473c550",
-      "purpose": "Builds the maestro-task-status.cjs worker-worktree command that makes a host worker's task worktree and writes its commit grant, with the task's file name always single-quoted.",
+      "purpose": "Returns only the command text of prepareStepFor: the maestro-task-status.cjs worker-worktree command that makes a host worker's task worktree and writes its commit grant, with the task file name always single-quoted.",
       "inputs": [
         "filename: the task file"
       ],
@@ -1265,10 +1266,11 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-provision"
+        "epic",
+        "worker-spawn"
       ],
-      "sig_seen": "function prepareCommandFor(filename: string): string",
-      "hash_seen": "d70e8b5cbbe1e0c8d0b87ec7bcebdfd7c040b7b52635aaab6ff0467341df763a"
+      "sig_seen": "function prepareCommandFor(filename: string, root?: string): string",
+      "hash_seen": "4699ff75dfa435389873ac3d6b4a9468bda204bf2954d8954bfcc1b669cb8f62"
     },
     {
       "_key": "3b8d9a1ace5300c3ab47765623015c12",
@@ -1717,7 +1719,7 @@
     },
     {
       "_key": "49c41f6cc53962cd621b6888b15d2e8c",
-      "purpose": "Writes the inbox report text for an approval request, which starts with Approval request. When the user answers the stop, the manager must escalate it to the user and never answer it itself; otherwise the manager judges it with approve or approval-escalate and replies to the worker.",
+      "purpose": "Writes the inbox text of an approval request, starting with Approval request and naming the task, stop and commit. When the user answers the stop, it tells the manager to run the printed approval-escalate command with --reason user-approval and ask the user exactly as printed, never answering itself; otherwise the manager judges it with approve or approval-escalate and replies with a [manager message].",
       "inputs": [
         "input.task: the task",
         "input.stop: the stop being approved",
@@ -1730,11 +1732,11 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "approval-route",
-        "manager-review"
+        "epic",
+        "manager-approval"
       ],
       "sig_seen": "function approvalRequestBody(input: {\n  task: string;\n  stop: string;\n  commit: string;\n  userAnswers: boolean;\n}): string",
-      "hash_seen": "121a257d37ff52ad368d2c76f03599386397884902803b47c1af6b8b5e3c9366"
+      "hash_seen": "d8f625e4373504b5a24db9f556c72b0cb4c1f246f9d0d85dc4e1bcca13bb7a67"
     },
     {
       "_key": "49d377c92b71306b16c7d0dfcc01b825",
@@ -3219,17 +3221,17 @@
     },
     {
       "_key": "8aff328aa76edad60ccaa3058291b274",
-      "purpose": "Describes one task a manager may spawn a worker for, with the worker session name, the exact launch command and the folder to launch from; host workers also carry an optional prepare command that creates the task worktree first, and a flag when git ignores the task file so prepare must copy it.",
+      "purpose": "Describes one task a manager may spawn a worker for: the worker session name, the exact launch command and the folder to launch from. Host workers also carry a prepare command that creates the task worktree first, prepareWhy (319) when that command is the project copy rather than the protected installed copy, and a flag when git ignores the task file so prepare must copy it.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "spawn-list",
-        "worktree-provision"
+        "epic",
+        "worker-spawn"
       ],
       "sig_seen": "export interface SpawnableTask {",
-      "hash_seen": "6d6bffdfeb18ba17f03eda7338925ac50198d0ce364813d9f7027b157d5b653d"
+      "hash_seen": "2be433b1df09fa9c964c48a76ac247bc3e24a6c7e7222dff41d82eacebfe0df7"
     },
     {
       "_key": "8b0f6670e3b9c37d4ee54a13446c669c",
@@ -3859,6 +3861,17 @@
       ],
       "sig_seen": "function recordedManagerApproval(projectRoot: string, task: string): boolean | null",
       "hash_seen": "949695c48377a9d5afe4fd95c9bbf19411ce0b94c18b0d27145b5e4f1f094a4e"
+    },
+    {
+      "_key": "a8862d12bb70cdc1fff99688ad5607b0",
+      "purpose": "Builds a host worker's worker-worktree prepare command and, when given the project root, the reason it is not the protected installed plugin copy (for example the installed plugin is older than the pinned-commands floor), through protectedCommandWithWhy. Without a root it returns the project-relative command and a null reason (319).",
+      "tags": [
+        "epic",
+        "worker-spawn",
+        "protected-plugin"
+      ],
+      "sig_seen": "function prepareStepFor(filename: string, root?: string): { text: string; why: string | null; }",
+      "hash_seen": "22df5185329f9abd40522812d2055b39e61e450112d834050239f3015cdf390a"
     },
     {
       "_key": "aa97f30f0772e42bc934515d564174b8",
@@ -5758,6 +5771,10 @@
       "reason": "EpicsTab calls managerCommandFor to get the start command for the selected epic."
     },
     {
+      "_key": "0760a376fbb38fc9ec5ce2feca36822b",
+      "reason": "Reads the task tracker fresh so ready status and blockers are current."
+    },
+    {
       "_key": "0789d6c3d1d7345ece3a2a4f5e89e297",
       "reason": "trackerEntries returns TrackerEntry records, so the entry type is part of its output."
     },
@@ -6174,6 +6191,10 @@
       "reason": "readyTasks resolves the main checkout root before reading tracker and claims, so it sees the shared queue."
     },
     {
+      "_key": "30e3053fffe7fbbdfbd77d19f0719ed3",
+      "reason": "Words the open pull request line of a task."
+    },
+    {
       "_key": "31d1b933b153b7562d49dca3299e4a60",
       "reason": "formatIgnoredTaskProvision formats the IgnoredTaskProvision result it is given."
     },
@@ -6222,6 +6243,10 @@
       "reason": "Never copies a secret env file."
     },
     {
+      "_key": "351f9e908e286dbe0ff3a44405ce871d",
+      "reason": "Reads the epic state for recorded workers, landings and the manager."
+    },
+    {
       "_key": "35f4332d6e0ec3918c563b3cd04cca28",
       "reason": "epicOfTaskStrict reads the tracker through readTaskTrackerStrict to find the task's epic."
     },
@@ -6268,6 +6293,10 @@
     {
       "_key": "3b760a16d646ae2e2cf6904693f9de31",
       "reason": "Return type: running, pending, ready, waitingOnMerge and slots."
+    },
+    {
+      "_key": "3b9263d5e27cc99853372dd6018485b8",
+      "reason": "Each host-worker ready task gets its prepare command and prepareWhy from prepareStepFor."
     },
     {
       "_key": "3dc903708729fd46f6e45707660ac787",
@@ -6546,6 +6575,10 @@
       "reason": "acknowledgeReport writes the ack through updateState, the locked write of the epic state."
     },
     {
+      "_key": "53700780ee4056b73a778863a567d756",
+      "reason": "Marks a host task copiesIgnoredTask when git ignores its task file."
+    },
+    {
       "_key": "53bf69d205867ffd76fe079fcb2e12db",
       "reason": "provisionExcludedDirs calls nestedClaudeEntry to pick out only the nested .claude entries to copy."
     },
@@ -6588,6 +6621,10 @@
     {
       "_key": "57206a5f2b82c3c10dcbfeeba31a57d0",
       "reason": "claimPathFor builds the claim file path from the claims directory returned by claimsDirFor."
+    },
+    {
+      "_key": "5723d35e4f937cfbb7538c1fec4db6ed",
+      "reason": "Lists tasks with an open pull request so the view can show them."
     },
     {
       "_key": "57a4c300f9722e5fec513391a3dce6e5",
@@ -6792,6 +6829,10 @@
     {
       "_key": "6d89407478e001df27561c123d01229f",
       "reason": "The local s is cast to Partial<EpicState> to read the parsed state.json fields."
+    },
+    {
+      "_key": "6da01598de1e818e739448c25af35265",
+      "reason": "Takes an optional git runner used for the ignored-file check."
     },
     {
       "_key": "6debfe445a283071ad990e63eb106c77",
@@ -7080,6 +7121,10 @@
     {
       "_key": "85ffb6ee8c5e954192343a8ba56acb9f",
       "reason": "addWorker calls now to stamp added_at on a newly recorded worker."
+    },
+    {
+      "_key": "861fc093f621b62a25f3385b88e05b64",
+      "reason": "Locates the tasks directory whose claims decide running workers."
     },
     {
       "_key": "8676386184d1ac78c90b99e53694893b",
@@ -7498,6 +7543,10 @@
       "reason": "Falls back to scanning every epic's workers."
     },
     {
+      "_key": "a78d511927220193748dde85e9e79eee",
+      "reason": "Renders an EpicReadyView."
+    },
+    {
       "_key": "a78fb2fb08538f0ce3af74fb5760f225",
       "reason": "reviewHistory filters the log for EpicReviewEntry items, so the type is referenced."
     },
@@ -7556,6 +7605,10 @@
     {
       "_key": "acff31b125fdbe58fa96ea579828935e",
       "reason": "Reads the task's landing result from the tracker."
+    },
+    {
+      "_key": "ad38e51933e50d4ae773d6f28df3204d",
+      "reason": "Builds the EpicReadyView it returns."
     },
     {
       "_key": "ad5dad2b7eb204d670e299969e2e3127",
@@ -7688,6 +7741,10 @@
     {
       "_key": "bdc44843eb7e0a74e25d708a8efcbfb0",
       "reason": "recordAnswer calls taskQuestions to list the task's questions and pick the one to answer."
+    },
+    {
+      "_key": "bea8fc9f63265fc9b85dccc5c578a5c9",
+      "reason": "Returns an EpicReadyView."
     },
     {
       "_key": "bf0ea5a89aef628e22a25b4acb5f3c55",
@@ -7834,6 +7891,10 @@
       "reason": "The output map being built."
     },
     {
+      "_key": "cd6326c599ffa34a210fb8eacb7472f6",
+      "reason": "prepareCommandFor is the text-only wrapper around prepareStepFor."
+    },
+    {
       "_key": "cd919fe5b56b831e2ef6ff8fd3ac2e12",
       "reason": "showEpic calls openPullRequestsOf to list the open pull requests that keep unfinished tasks waiting."
     },
@@ -7880,6 +7941,10 @@
     {
       "_key": "d2e7c71569c7e0e015711b7d22fea1a0",
       "reason": "confirmFd checks procFd to choose between the descriptor-path check and the fallback."
+    },
+    {
+      "_key": "d2f7025c933c28511d0581dd8ee14ab8",
+      "reason": "Names the worker session for each ready task."
     },
     {
       "_key": "d349012b16d542948de974ef631aec74",
@@ -7978,8 +8043,16 @@
       "reason": "claimTask calls nameOf to attach the winning claim's session name when reporting already-claimed after EEXIST."
     },
     {
+      "_key": "da7d522164b11d9d3ef393ddba53b8de",
+      "reason": "Builds the exact launch command for each ready task."
+    },
+    {
       "_key": "db9e42ddea08bcae1f940a6362153133",
       "reason": "copyIgnored calls pathPresent so it never overwrites a file already in the worktree, including a dangling link."
+    },
+    {
+      "_key": "dbfedac0a97a66062df1d5ad6c0b2ee6",
+      "reason": "Live claims put a task in the running bucket."
     },
     {
       "_key": "dc6d5d8e2beb1668b1873981586ce854",
@@ -7996,6 +8069,10 @@
     {
       "_key": "dd4a0f2fc97ba744997b3c365a22ccee",
       "reason": "recordPostMortemItem builds a PostMortemSource to record whether the item came from a worker or the manager."
+    },
+    {
+      "_key": "de0a132c750bd634c2432f64633e2222",
+      "reason": "Reads recorded EpicWorker entries for the pending bucket."
     },
     {
       "_key": "de10b1bb1088ad6c42bb8f248d9b1d8c",
@@ -8264,6 +8341,10 @@
     {
       "_key": "f7a5b5f46555ef7972e2e55797f2aa59",
       "reason": "deleteTask reads the title for the postmortems.log entry header."
+    },
+    {
+      "_key": "f7ddd43deba27219306c329487849035",
+      "reason": "Builds the resume command for a pending worker."
     },
     {
       "_key": "f84744eb638d0b357417cdda6eebf2b4",

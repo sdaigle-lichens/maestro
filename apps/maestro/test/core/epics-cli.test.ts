@@ -897,7 +897,12 @@ describe("ready: the manager's spawn list (125)", () => {
     // 289: prepare is an absolute script path with the project folder, printed with `! ` (not yet in the main
     // checkout's settings). No protected copy is recorded in this test's HOME, so the script is the checkout's own;
     // the protected-copy form is covered in sandbox-allow-script.test.ts.
-    const { prepare, ...rest } = view.ready[0] as { prepare: string } & Record<string, unknown>;
+    // 319: with no protected copy, `prepareWhy` says why the line is the checkout's own copy.
+    const { prepare, prepareWhy, ...rest } = view.ready[0] as { prepare: string; prepareWhy?: string } & Record<
+      string,
+      unknown
+    >;
+    expect(prepareWhy).toEqual(expect.any(String));
     expect(rest).toEqual({
       filename: "001-free.md",
       launchFrom: path.join(path.dirname(view.cwd), `${path.basename(view.cwd)}-task-001`),

@@ -583,6 +583,73 @@
       "topic": "worktree-install-handoff",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p044",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T01:29:04.204Z",
+      "description": "Sandboxed GUARDRAILS_PNPM_STORE install failed again for task 323's worktree with ERR_PNPM_INVALID_NODE_VERSION (nodeVersion \"24.12.0\\nv25.8.2\"); handed the user a plain install script. Task 323 investigates.",
+      "evidence": "manager prepare of 323, pnpm exit 1",
+      "topic": "worktree-install-handoff",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p045",
+      "source": {
+        "kind": "worker",
+        "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+        "session": "containerized-workers-319"
+      },
+      "at": "2026-12-17T01:29:42.247Z",
+      "description": "Test round 1 failed on two backend defects: stale-refs re-check line double-quoted (a dollar sign in the folder expanded), and ready at 0.16.89 printed no update-the-plugin reason (acceptance criterion 1). One backend fix round.",
+      "evidence": "test HANDOFF: FAIL: backend code (a test exposes a defect); protected-copy-floor-319.test.ts 2 failed",
+      "topic": "printed command text not checked by builder",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p046",
+      "source": {
+        "kind": "worker",
+        "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+        "session": "containerized-workers-319"
+      },
+      "at": "2026-12-17T01:29:42.306Z",
+      "description": "After the round-2 loop-back, handoff-issues reported a missing backend payload (test/backend.1.md) although test had already received backend.1 in round 1 and backend.2 in round 2; a false positive that would have made the orchestrator resume backend needlessly.",
+      "evidence": "handoff-issues: maestro:backend: NO PAYLOAD written for HANDOFF: success ... expects .claude/channels/task-319/test/backend.1.md",
+      "topic": "handoff-issues stale payload expectation after loop-back",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p047",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T01:54:42.557Z",
+      "description": "Sandboxed GUARDRAILS install failed again for task 322's worktree (same two-line nodeVersion); handed the user a ! install",
+      "evidence": "pnpm install --store-dir GUARDRAILS_PNPM_STORE exit 1 ERR_PNPM_INVALID_NODE_VERSION",
+      "topic": "worktree-install-handoff",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p048",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T02:04:04.177Z",
+      "description": "Main moved during 321's merge turn (scribe re-extract and skill-doc commits c134f0b1, 2960b2d4 landed on main), so its green tested run on e604190b went stale and it needed a second merge turn and full verify",
+      "evidence": "git log e604190b..main; merge-plan 321 conflicts on scribe-output ast.json",
+      "topic": "main-moves-during-merge-turn",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

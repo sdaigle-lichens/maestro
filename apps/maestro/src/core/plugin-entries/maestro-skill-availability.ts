@@ -41,6 +41,10 @@ export {
 export {
   EXCLUDED_IDS,
   HOST_ONLY_IDS,
+  USER_RUN_IDS,
+  PINNED_COMMANDS_MIN_VERSION,
+  tooOldForPinnedCommands,
+  protectedScriptOr,
   RETIRED_EXCLUDED,
   isRetiredExcluded,
   isOursAbsoluteExcluded,

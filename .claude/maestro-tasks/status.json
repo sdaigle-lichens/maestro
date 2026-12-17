@@ -2245,11 +2245,16 @@
     }
   },
   "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "f8746e4cca88992248cfb2ff685714f4c29deddf",
+      "at": "2026-12-17T01:53:44.399Z"
+    }
   },
   "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md": {
     "status": "done",
@@ -2262,11 +2267,16 @@
     }
   },
   "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "f8e95b75be2f45f8e1359d5d9b13ea29fe53b651",
+      "at": "2026-12-17T02:16:01.490Z"
+    }
   },
   "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md": {
     "status": "ready",
@@ -2276,8 +2286,9 @@
     "epic": "containerized-workers"
   },
   "323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   }
 }

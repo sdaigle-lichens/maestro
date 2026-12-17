@@ -15,7 +15,9 @@
 // use (`122`): standing down on the project's registration alone fails open when the project copy
 // can't run (its script or lib/ missing exits 1, which Claude Code treats as non-blocking). This
 // guard only ever denies, so both copies running is the stricter outcome; an older plugin copy
-// denying what a newer project copy allows is acceptable for a confinement hook.
+// denying what a newer project copy allows is acceptable for a confinement hook. `321`: in a Docker
+// worker the plugin copy stands down, but only when `managedCopyOwnsGuard` positively sees the
+// read-only managed copy registered and runnable; any doubt or error and it runs.
 // Deliberately NOT gated on maestro.json: the agents'
 // frontmatter no longer carries `disallowedTools`, so this hook is the only thing standing between
 // them and a write anywhere. Logic: apps/maestro/src/core/channel-write-guard.ts.
@@ -46,6 +48,7 @@ const {
   isInMaestroRun,
   channelRootRef,
   logChannelWriteAttempt,
+  managedCopyOwnsGuard,
 } = require("./lib/maestro-session.cjs");
 
 // The file-write tools and the input key naming their target (same set the guard judges).
@@ -62,6 +65,15 @@ const WRITE_PATH_KEYS = {
     p = JSON.parse((await readStdin()) || "{}");
   } catch {
     process.exit(0);
+  }
+
+  // `321`: in a Docker worker the read-only managed (`.cjs`) copy runs this guard; this copy stands down
+  // only on that positive answer. A stale lib without the helper, or any error, runs it.
+  try {
+    if (typeof managedCopyOwnsGuard === "function" && managedCopyOwnsGuard(__filename, p.hook_event_name, p.tool_name))
+      process.exit(0);
+  } catch {
+    // run
   }
 
   let verdict;

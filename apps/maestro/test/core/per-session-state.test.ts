@@ -26,6 +26,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { isSessionLive } from "../../src/core/claims.js";
 import { defaultish } from "./fixtures/configs.js";
 import { runScript } from "../helpers/run-script.js";
+import { unregisterProjectHook } from "../helpers/plugin-only-hook.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -300,6 +301,7 @@ describe("two concurrent sessions against one project (064)", () => {
     const root = await installed();
     hook(root, "maestro-session-log.cjs", toolCall(root, "a1.ts"), SESSION_A);
     hook(root, "maestro-session-log.cjs", toolCall(root, "b1.ts"), SESSION_B);
+    unregisterProjectHook(root, "maestro-session-cleanup.cjs"); // `321`: the plugin copy owns SessionEnd here
 
     const res = spawnSync("bash", [path.join(PLUGIN_ROOT, "scripts", "maestro-session-cleanup.sh")], {
       input: JSON.stringify({ cwd: root, session_id: SESSION_A }),
@@ -315,6 +317,7 @@ describe("two concurrent sessions against one project (064)", () => {
   it("the plugin's SessionEnd shell twin removes nothing when no session id resolves", async () => {
     const root = await installed();
     hook(root, "maestro-session-log.cjs", toolCall(root, "a1.ts"), SESSION_A);
+    unregisterProjectHook(root, "maestro-session-cleanup.cjs"); // `321`: the plugin copy owns SessionEnd here
 
     const res = spawnSync("bash", [path.join(PLUGIN_ROOT, "scripts", "maestro-session-cleanup.sh")], {
       input: JSON.stringify({ cwd: root }),
@@ -337,12 +340,16 @@ describe("SessionEnd keeps a resumable session's state and removes a final one's
     ["node .cjs", (root, payload, id) => hook(root, "maestro-session-cleanup.cjs", payload, id).code],
     [
       "bash .sh",
-      (root, payload, id) =>
-        spawnSync("bash", [path.join(PLUGIN_ROOT, "scripts", "maestro-session-cleanup.sh")], {
-          input: JSON.stringify(payload),
-          encoding: "utf8",
-          env: hookEnv(root, id),
-        }).status ?? -1,
+      (root, payload, id) => {
+        unregisterProjectHook(root, "maestro-session-cleanup.cjs"); // `321`: the plugin copy owns SessionEnd here
+        return (
+          spawnSync("bash", [path.join(PLUGIN_ROOT, "scripts", "maestro-session-cleanup.sh")], {
+            input: JSON.stringify(payload),
+            encoding: "utf8",
+            env: hookEnv(root, id),
+          }).status ?? -1
+        );
+      },
     ],
   ];
 

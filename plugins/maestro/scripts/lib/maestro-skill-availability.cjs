@@ -36,9 +36,11 @@ __export(maestro_skill_availability_exports, {
   EXCLUDED_IDS: () => EXCLUDED_IDS,
   HOST_ONLY_IDS: () => HOST_ONLY_IDS,
   NO_REPOSITORY: () => NO_REPOSITORY,
+  PINNED_COMMANDS_MIN_VERSION: () => PINNED_COMMANDS_MIN_VERSION,
   PINNED_GIT_VAR: () => PINNED_GIT_VAR,
   RETIRED_EXCLUDED: () => RETIRED_EXCLUDED,
   SCRATCH_OBJECTS: () => SCRATCH_OBJECTS,
+  USER_RUN_IDS: () => USER_RUN_IDS,
   applyExcludedRun: () => applyExcludedRun,
   checkoutHolding: () => checkoutHolding,
   darwinScratchParents: () => darwinScratchParents,
@@ -68,6 +70,7 @@ __export(maestro_skill_availability_exports, {
   programOverrides: () => programOverrides,
   protectedCommandFor: () => protectedCommandFor,
   protectedPluginCopy: () => protectedPluginCopy,
+  protectedScriptOr: () => protectedScriptOr,
   readSkillSources: () => readSkillSources,
   readUserSettingsStates: () => readUserSettingsStates,
   registersMaestroHooks: () => registersMaestroHooks,
@@ -76,6 +79,7 @@ __export(maestro_skill_availability_exports, {
   seedSkillsFor: () => seedSkillsFor,
   shellGitPlan: () => shellGitPlan,
   shellWord: () => shellWord,
+  tooOldForPinnedCommands: () => tooOldForPinnedCommands,
   undeliveredHooks: () => undeliveredHooks,
   unprotectedCommandText: () => unprotectedCommandText,
   userConfigDirs: () => userConfigDirs,
@@ -662,6 +666,46 @@ var HOOK_REGISTRATIONS = [
 var import_node_fs11 = __toESM(require("node:fs"), 1);
 var import_node_os3 = __toESM(require("node:os"), 1);
 var import_node_path12 = __toESM(require("node:path"), 1);
+
+// src/core/runtime-version.ts
+var VERSION_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+function parse(v) {
+  if (typeof v !== "string") return null;
+  const m = VERSION_RE.exec(v.trim());
+  if (!m) return null;
+  return { core: [Number(m[1]), Number(m[2]), Number(m[3])], pre: m[4] ?? null };
+}
+function comparePre(a, b) {
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  const as = a.split(".");
+  const bs = b.split(".");
+  for (let i = 0; i < Math.max(as.length, bs.length); i++) {
+    if (as[i] === void 0) return -1;
+    if (bs[i] === void 0) return 1;
+    const an = /^\d+$/.test(as[i]) ? Number(as[i]) : null;
+    const bn = /^\d+$/.test(bs[i]) ? Number(bs[i]) : null;
+    if (an !== null && bn !== null) {
+      if (an !== bn) return an < bn ? -1 : 1;
+    } else if (an !== null) return -1;
+    else if (bn !== null) return 1;
+    else if (as[i] !== bs[i]) return as[i] < bs[i] ? -1 : 1;
+  }
+  return 0;
+}
+function compareRuntimeVersions(projectVersion, pluginVersion) {
+  const p = parse(projectVersion);
+  const q = parse(pluginVersion);
+  if (!p || !q) return "unknown";
+  for (let i = 0; i < 3; i++) {
+    if (p.core[i] !== q.core[i]) return p.core[i] < q.core[i] ? "older" : "newer";
+  }
+  const pre = comparePre(p.pre, q.pre);
+  return pre === 0 ? "equal" : pre < 0 ? "older" : "newer";
+}
+
+// src/core/protected-plugin.ts
 var EXCLUDED_IDS = [
   "render",
   "worktree",
@@ -675,6 +719,7 @@ var EXCLUDED_IDS = [
   "install"
 ];
 var HOST_ONLY_IDS = ["merge", "rebase", "switch-back"];
+var USER_RUN_IDS = ["uninstall"];
 var ENTRY_SHAPE = {
   render: { script: "maestro-render-orchestrator.cjs", pinned: (m) => m, any: false },
   worktree: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} worktree`, any: true },
@@ -688,8 +733,14 @@ var ENTRY_SHAPE = {
   install: { script: "maestro-install.js", pinned: (m) => m, any: true },
   merge: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} merge`, any: false },
   rebase: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} rebase`, any: false },
-  "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false }
+  "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false },
+  uninstall: { script: "maestro-uninstall.js", pinned: (m) => m, any: false }
 };
+var PINNED_COMMANDS_MIN_VERSION = "0.16.92";
+function tooOldForPinnedCommands(version) {
+  if (compareRuntimeVersions(version, PINNED_COMMANDS_MIN_VERSION) !== "older") return null;
+  return `the installed maestro plugin ${version} is older than ${PINNED_COMMANDS_MIN_VERSION}, the first version that runs the commands maestro pins to it; update the plugin with /plugin, then run /reload-plugins`;
+}
 var RETIRED_EXCLUDED = [
   "node .claude/scripts/maestro-render-orchestrator.cjs",
   "node .claude/scripts/maestro-render-orchestrator.cjs .",
@@ -820,6 +871,8 @@ function protectedPluginCopy(projectDir, opts = {}) {
   if (!install)
     return { why: "the maestro plugin is not installed on this machine (installed_plugins.json names none)" };
   const root = realPathOr(install.installPath);
+  const tooOld = tooOldForPinnedCommands(install.version);
+  if (tooOld) return { why: tooOld, installRoot: root };
   let st = null;
   try {
     st = import_node_fs11.default.lstatSync(import_node_path12.default.join(root, "scripts"));
@@ -939,7 +992,8 @@ function excludedCommandText(projectDir, id, opts = {}) {
   const main = realPathOr(projectDir);
   const text = entryText(copy, id, main);
   if (!text) return { text: null, why: `the installed plugin has no ${ENTRY_SHAPE[id].script}; update it` };
-  if (HOST_ONLY_IDS.includes(id)) return { text: `! ${text}`, inEffect: false };
+  if (HOST_ONLY_IDS.includes(id) || USER_RUN_IDS.includes(id))
+    return { text: `! ${text}`, inEffect: false };
   const value = ENTRY_SHAPE[id].any ? `${text} *` : text;
   const local = readJsonOr(import_node_path12.default.join(main, ".claude", "settings.local.json"));
   const list = local?.sandbox?.excludedCommands;
@@ -949,18 +1003,36 @@ function excludedCommandText(projectDir, id, opts = {}) {
 function unprotectedCommandText(id, projectDir) {
   const shape = ENTRY_SHAPE[id];
   const file = import_node_path12.default.join(projectDir, ".claude", "scripts", shape.script);
-  if (id === "install") return `! node \${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js ${shellWord(projectDir)}`;
+  if (id === "install" || id === "uninstall")
+    return `! node \${CLAUDE_PLUGIN_ROOT}/scripts/${shape.script} ${shellWord(projectDir)}`;
   return `! node ${shellWord(file)} ${shape.pinned(shellWord(projectDir))}`;
 }
+function protectedScriptOr(projectDir, script, fallback, opts = {}) {
+  try {
+    const copy = protectedPluginCopy(projectDir, { env: opts.env });
+    if (!isProtectedCopy(copy)) return { file: fallback, protected: false, why: copy.why };
+    const file = copy.script(script);
+    if (!file) return { file: fallback, protected: false, why: `the installed plugin has no ${script}; update it` };
+    return { file, protected: true, why: null };
+  } catch (err) {
+    return { file: fallback, protected: false, why: `the installed plugin could not be checked: ${String(err)}` };
+  }
+}
 function protectedCommandFor(projectDir, id, args = "", opts = {}) {
+  return protectedCommandWithWhy(projectDir, id, args, opts).text;
+}
+function protectedCommandWithWhy(projectDir, id, args = "", opts = {}) {
   let text;
+  let why = null;
   try {
     const found = excludedCommandText(projectDir, id, opts);
+    if (found.text === null) why = found.why;
     text = found.text ?? unprotectedCommandText(id, projectDir);
-  } catch {
+  } catch (err) {
+    why = `the installed plugin copy could not be read (${err instanceof Error ? err.message : String(err)})`;
     text = unprotectedCommandText(id, projectDir);
   }
-  return args ? `${text} ${args}` : text;
+  return { text: args ? `${text} ${args}` : text, why };
 }
 function excludedCommandHint(id, args = "") {
   return `node .claude/scripts/maestro-task-status.cjs excluded ${id}${args ? ` ${args}` : ""}`;
@@ -1772,10 +1844,10 @@ function shRefusal(why) {
 }
 function shellGitCommands(cmd, depth = 0) {
   if (depth > 4) return shRefusal("shells nested too deep");
-  const parse = parseShell(cmd);
-  if ("refuse" in parse) return shRefusal(parse.refuse);
+  const parse2 = parseShell(cmd);
+  if ("refuse" in parse2) return shRefusal(parse2.refuse);
   const git = [];
-  for (const words of parse.commands) {
+  for (const words of parse2.commands) {
     let i = 0;
     while (i < words.length && !words[i].dynamic && SH_RESERVED.has(words[i].text)) i++;
     if (i >= words.length) continue;
@@ -1835,7 +1907,7 @@ function shellGitCommands(cmd, depth = 0) {
     if (RUNNERS.test(name) && rest.some((x) => x.dynamic))
       return shRefusal(`\`${name}\` running a command built at run time`);
   }
-  return { git, parse };
+  return { git, parse: parse2 };
 }
 function shellGitPlan(cmd, base) {
   const read = shellGitCommands(cmd);
@@ -2086,9 +2158,11 @@ function oldFormWorktrees(worktrees) {
   EXCLUDED_IDS,
   HOST_ONLY_IDS,
   NO_REPOSITORY,
+  PINNED_COMMANDS_MIN_VERSION,
   PINNED_GIT_VAR,
   RETIRED_EXCLUDED,
   SCRATCH_OBJECTS,
+  USER_RUN_IDS,
   applyExcludedRun,
   checkoutHolding,
   darwinScratchParents,
@@ -2118,6 +2192,7 @@ function oldFormWorktrees(worktrees) {
   programOverrides,
   protectedCommandFor,
   protectedPluginCopy,
+  protectedScriptOr,
   readSkillSources,
   readUserSettingsStates,
   registersMaestroHooks,
@@ -2126,6 +2201,7 @@ function oldFormWorktrees(worktrees) {
   seedSkillsFor,
   shellGitPlan,
   shellWord,
+  tooOldForPinnedCommands,
   undeliveredHooks,
   unprotectedCommandText,
   userConfigDirs,

@@ -98,12 +98,12 @@ of sixteen). Twelve call `projectOwnsHook` right after resolving `cwd` and `exit
 (`141`), `maestro-worker-question-gate.js` (`250`), `maestro-manager-question-gate.js` (`266`) and
 `maestro-handback-gate.js` (`275`, which fails open). The thirteenth,
 `maestro-session-name.js`, calls `pluginCopyStandsDown` instead (`185`, see the session-name
-section above). `maestro-channel-write-guard.js` is a `HOOK_SCRIPTS` entry too (since `121`) but
-**does not stand down at all**; see below. Both guards reach the hooks through the
+section above). `maestro-channel-write-guard.js` is a `HOOK_SCRIPTS` entry too (since `121`) and stands down
+**only in a Docker worker** (`321`); see below. Both guards reach the hooks through the
 `maestro-session.cjs` bundle (`plugin-entries/maestro-session.ts`), so a change to it needs `pnpm
 --filter maestro build:plugin-libs` — see `plugin-libs-parity`.
 
-**The channel write guard is exempt from stand-down (`122`).** `121` made it stand down like the
+**The channel write guard never stands down on the host (`122`).** `121` made it stand down like the
 others, and that opened a fail-open path: the plugin copy yielded on the project's *registration*
 alone, never checking the project copy could run. With `.claude/scripts/maestro-channel-write-guard.cjs`
 or `.claude/scripts/lib/` missing, the project copy exits 1 (`Cannot find module`), which Claude Code
@@ -111,23 +111,27 @@ treats as non-blocking — so a reviewer `Write` to `src/` went through, where b
 copy denied it. Stand-down is the right trade for logging hooks (a missed log line is cheap) and the
 wrong one for a confinement hook. The guard only ever denies, so both copies running is the stricter
 outcome with no duplicate side effects; an older plugin copy denying what a newer project copy
-allows is accepted. Both copies therefore always run.
+allows is accepted. On the host both copies therefore always run.
 
-**The approval guard is exempt for the same reason (`194`).** `maestro-approval-guard.js` only ever
-denies (a session's touch of the approval records and the signing key), and it never calls
-`projectOwnsHook`, so both copies run. It is the second and last exempt hook; the exemption is a
-property of the script, not a list the arbitration checks. Its `hook-arbitration.ts` comment names it beside the channel guard.
+**The approval and secret guards follow the same rule (`194`, `233`, `321`).** `maestro-approval-guard.js`
+and `maestro-secret-guard.js` only ever deny, and they never call `projectOwnsHook`. In a Docker worker
+(`MAESTRO_WORKER_HOOKS=project`, `MAESTRO_WORKER_RUNTIME=docker`) the plugin copy stands down through
+`managedCopyOwnsGuard` (`hook-arbitration.ts`, re-exported from `plugin-entries/maestro-session.ts`), and
+only on positive proof: the fixed read-only managed settings must register the `.cjs` twin for that event
+and tool, and the twin plus its `lib` files must be readable. Any error or doubt means the guard runs.
+On the host both copies always run. Accepted limit: a host session with both an old project-local copy and
+the plugin still double-fires the three guards.
 
 **Known gap, documented not guarded:** the guard's matcher is the file-write tools only, and
 reviewer/refactor keep Bash, so a Bash redirect or `tee` is not confined. A post-mortem catching one
 doing it is the trigger for a stronger guard; no Bash check exists.
 
-**`maestro-session-cleanup.sh` has no guard, on purpose.** Its project twin is `.cjs`, and since
-`064` both call the same `resolveSessionId` + `removeSessionState` out of `lib/maestro-session.cjs`
-— the `.sh` shells into `node -e` to do it, precisely so the two cannot disagree about what
-`SessionEnd` deletes. Removing an already-removed session directory is idempotent, so a double fire
-is unobservable. A third implementation of the arbitration written in bash, to suppress a no-op, is
-worse than the no-op.
+**`maestro-session-cleanup.sh` stands down like the other hooks (`321`).** It calls
+`projectOwnsHook(scriptPath, payloadCwd, "SessionEnd")` through `lib/maestro-session.cjs`, so it stands
+down when the project registers the `.cjs` twin. Since `064` both copies call the same
+`resolveSessionId` + `removeSessionState`, and the `.sh` shells into `node -e` to do it, so the two
+cannot disagree about what `SessionEnd` deletes. Removing an already-removed session directory is
+idempotent, so even a double fire is unobservable.
 
 ## Symlinks, and why the comparison is `realpath`
 
