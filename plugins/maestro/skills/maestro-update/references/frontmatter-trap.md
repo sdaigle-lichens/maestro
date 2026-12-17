@@ -17,6 +17,6 @@ landing skill (`landing_skill`) is printed on the same line, last; an install or
 `maestro:land-the-task` out of `end_skills.maestro` into it.
 
 Diagnose by comparing the project's frontmatter against the plugin's `templates/maestro/SKILL.md`.
-The fix is to delete `.claude/skills/maestro/SKILL.md` and re-run step 1 of this skill, which
+The fix is to delete `.claude/skills/maestro/SKILL.md` and re-run step 2 of this skill (the installer), which
 re-copies it from the template. Alternatively the user can run `/maestro-uninstall --purge` then
 `/maestro-install` — both are user-only commands, so ask the user to type them.
