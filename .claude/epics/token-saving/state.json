@@ -10,12 +10,12 @@
     {
       "name": "token-saving-278",
       "task": ".claude/maestro-tasks/278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
-      "pane": "wR:p3W",
       "added_at": "2026-12-17T20:14:52.313Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T21:56:42.489Z"
     },
     {
       "name": "token-saving-333",
@@ -301,6 +301,13 @@
       "file": "inbox/r011-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
       "at": "2026-12-17T21:55:06.459Z",
       "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T21:56:35.058Z",
+      "by": "maestro-mgr-7336ded2"
     }
   ],
   "boundaries": {
