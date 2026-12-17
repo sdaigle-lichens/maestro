@@ -36,3 +36,15 @@ and bump the plugin to 0.16.109.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Proposed commit message (round 4, at the user's request)
+
+```
+docs(plugin): tighten installer-writes.md reference (task 334)
+
+Cut maestro-install/references/installer-writes.md from 7,802 to 5,637 bytes.
+Each removed fact now points to install steps 1, 6 and 9, update step 2 or
+sandbox.md; the rest was explanation only.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

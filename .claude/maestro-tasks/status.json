@@ -2418,9 +2418,10 @@
     "unmerged": true
   },
   "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md": {
     "status": "ready",
