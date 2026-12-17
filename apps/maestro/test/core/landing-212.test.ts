@@ -88,6 +88,10 @@ const objects = (root: string) => git(root, "count-objects", "-v");
 async function installed(): Promise<string> {
   return fromTemplate("installed", path.join(tmp, "repo"), async (root) => {
     git(root, "init", "-q", "-b", "main");
+    // The identity the merge code commits with (its own `git commit`, bookkeeping and landing record), kept in the
+    // repo's own config: every worktree of this fixture shares it, so it holds without a global identity.
+    git(root, "config", "user.email", "t@t");
+    git(root, "config", "user.name", "t");
     writeConfig(root, defaultish);
     await installRuntime(
       root,

@@ -15,6 +15,23 @@ const SCRIPTS = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
 /** Under MAESTRO_TEST_SPAWN=1 the runner only spawns, so its in-process limits do not apply. */
 const inProcess = it.skipIf(process.env.MAESTRO_TEST_SPAWN === "1");
 
+/**
+ * The one difference the macOS sandbox makes here: a child started as a bare `node` reports `process.execPath`
+ * as the word "node", not as a path (measured inside the sandbox: `spawnSync("node", ["-p", "process.execPath"])`
+ * prints `node`; the in-process run has the full path). A script that prints its own execPath, in an error
+ * message say, then differs between the two runs by that word alone. Detected from the child itself, not from
+ * a sandbox variable: where a bare `node` reports its full path, nothing is skipped and the comparison is unchanged.
+ */
+const bareNodeReportsName = (() => {
+  const r = spawnSync("node", ["-p", "process.execPath"], { encoding: "utf8" });
+  return r.status === 0 && !path.isAbsolute(r.stdout.trim());
+})();
+/** Listed scripts that spawn `process.execPath` and print the failure: maestro-sandbox-allow.cjs's user-settings check. */
+const PRINTS_EXEC_PATH: ReadonlySet<string> = new Set(["maestro-sandbox-allow.cjs"]);
+const SANDBOX_EXEC_PATH_NOTE =
+  'inside the macOS sandbox a child started as `node` reports its process.execPath as "node", not its path (the sandbox ' +
+  "hides the path), so this script's error message names a different node than the in-process run; outside the sandbox this case runs";
+
 let tmp: string;
 let project: string;
 let home: string;
@@ -58,7 +75,10 @@ const tree = () =>
 describe("every listed script: in-process equals a real process", () => {
   for (const name of IN_PROCESS) {
     const cases = name.includes("install") ? [["PROJECT"], ["--nope"]] : [[], ["nope"], ["PROJECT"]];
-    it(name, () => {
+    // Only a script whose output carries process.execPath can differ by the sandbox's bare-"node" name.
+    const skipNote = bareNodeReportsName && PRINTS_EXEC_PATH.has(name) ? SANDBOX_EXEC_PATH_NOTE : undefined;
+    it(name, (ctx) => {
+      if (skipNote) ctx.skip(skipNote);
       for (const raw of cases) {
         const args = raw.map((a) => (a === "PROJECT" ? project : a));
         const opts = { cwd: project, env: pinnedEnv(home, { CLAUDE_PROJECT_DIR: project }), input: "" };
