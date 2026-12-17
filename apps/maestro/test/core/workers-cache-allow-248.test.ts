@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 
 import {
   installRuntime,
@@ -20,6 +21,7 @@ import {
   workersCacheAllowEntries,
   workerModulesAllowEntries,
   workerSandboxEntries,
+  launchesAllowReadEntries,
 } from "../../src/core/install.js";
 import { uninstallRuntime } from "../../src/core/uninstall.js";
 import { workerModulesDir, workerTranscriptDir } from "../../src/core/worker-runtime.js";
@@ -29,6 +31,10 @@ import { runScriptOrThrow } from "../helpers/run-script.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
 const INSTALL = path.join(PLUGIN_ROOT, "scripts", "maestro-install.js");
+// `327`: the plugin script's own launchesAllowReadEntries, to compare with the TypeScript one.
+const installCjs = createRequire(import.meta.url)(INSTALL) as {
+  launchesAllowReadEntries: (env?: Record<string, string | undefined>) => string[];
+};
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -73,16 +79,16 @@ describe("workers cache sandbox entry (248)", () => {
   it("`271`: both implementations write every entry to allowRead as well as allowWrite, and the lists stay in parity", async () => {
     const a = project();
     await installRuntime(a, PLUGIN_ROOT);
-    expect(allowRead(a)).toEqual(workerSandboxEntries(a));
+    expect(allowRead(a)).toEqual([...workerSandboxEntries(a), ...launchesAllowReadEntries()]);
     expect(allowWrite(a)).toEqual(workerSandboxEntries(a));
     const b = project();
     install(b, "--ignore-mode", "committed");
-    expect(allowRead(b)).toEqual(workerSandboxEntries(b));
+    expect(allowRead(b)).toEqual([...workerSandboxEntries(b), ...launchesAllowReadEntries()]);
     expect(allowWrite(b)).toEqual(workerSandboxEntries(b));
     expect(allowRead(a).length).toBe(allowRead(b).length);
     // Idempotent.
     install(b, "--ignore-mode", "committed");
-    expect(allowRead(b)).toEqual(workerSandboxEntries(b));
+    expect(allowRead(b)).toEqual([...workerSandboxEntries(b), ...launchesAllowReadEntries()]);
   });
 
   it("`271`: both uninstallers remove exactly those entries from both lists; the user's own survive", async () => {
@@ -234,5 +240,142 @@ describe("workers cache sandbox entry (248)", () => {
     // After an install the manager runs finish-worker and prune itself (acceptance 1); a leftover
     // "Never run it yourself" from before 248 contradicts that.
     expect(text.slice(start, end)).not.toContain("Never run it yourself");
+  });
+});
+
+// `327`: the host launch-record folder (~/.config/maestro/launches, or MAESTRO_LAUNCHES_DIR) is a sandbox READ
+// entry only. A sandboxed manager reads the records close-worker needs; nothing may give it write access to them.
+describe("host launch-record allowRead entry (327)", () => {
+  const LAUNCHES = "~/.config/maestro/launches";
+  let savedLaunches: string | undefined;
+
+  beforeEach(() => {
+    savedLaunches = process.env.MAESTRO_LAUNCHES_DIR;
+    delete process.env.MAESTRO_LAUNCHES_DIR;
+  });
+  afterEach(() => {
+    if (savedLaunches === undefined) delete process.env.MAESTRO_LAUNCHES_DIR;
+    else process.env.MAESTRO_LAUNCHES_DIR = savedLaunches;
+  });
+
+  /** A script env with the launches override set, or explicitly unset (never inherited from the developer). */
+  const scriptEnv = (launches?: string) => {
+    const e = { ...pinnedEnv(), HOME: tmp };
+    delete e.MAESTRO_LAUNCHES_DIR;
+    if (launches !== undefined) e.MAESTRO_LAUNCHES_DIR = launches;
+    return e;
+  };
+  const writeLocal = (root: string, edit: (s: any) => void) => {
+    const file = path.join(root, ".claude", "settings.local.json");
+    const s = JSON.parse(fs.readFileSync(file, "utf8"));
+    edit(s);
+    fs.writeFileSync(file, JSON.stringify(s, null, 2));
+  };
+
+  it("names ~/.config/maestro/launches by default and MAESTRO_LAUNCHES_DIR verbatim when set, the same in both implementations", () => {
+    expect(launchesAllowReadEntries({})).toEqual([LAUNCHES]);
+    expect(installCjs.launchesAllowReadEntries({})).toEqual([LAUNCHES]);
+    // A blank override is no override.
+    expect(launchesAllowReadEntries({ MAESTRO_LAUNCHES_DIR: "   " })).toEqual([LAUNCHES]);
+    expect(installCjs.launchesAllowReadEntries({ MAESTRO_LAUNCHES_DIR: "   " })).toEqual([LAUNCHES]);
+    const over = " /srv/launches ";
+    expect(launchesAllowReadEntries({ MAESTRO_LAUNCHES_DIR: over })).toEqual(["/srv/launches"]);
+    expect(installCjs.launchesAllowReadEntries({ MAESTRO_LAUNCHES_DIR: over })).toEqual(["/srv/launches"]);
+    // Never the whole ~/.config/maestro (it holds the signing keys and approvals).
+    for (const e of [...launchesAllowReadEntries({}), ...installCjs.launchesAllowReadEntries({})]) {
+      expect(e).not.toBe("~/.config/maestro");
+      expect(e).not.toBe("~/.config");
+    }
+  });
+
+  it("installRuntime writes the launches folder to allowRead only, once, and never to allowWrite", async () => {
+    const root = project();
+    await installRuntime(root, PLUGIN_ROOT);
+    expect(allowRead(root).filter((e) => e === LAUNCHES)).toHaveLength(1);
+    expect(allowWrite(root)).not.toContain(LAUNCHES);
+    expect(allowWrite(root).some((e) => e.includes(".config/maestro"))).toBe(false);
+    await installRuntime(root, PLUGIN_ROOT);
+    expect(allowRead(root).filter((e) => e === LAUNCHES)).toHaveLength(1);
+    expect(allowWrite(root)).not.toContain(LAUNCHES);
+  });
+
+  it.each(["committed", "ignored"])(
+    "maestro-install.js (ignore mode %s) writes the same allowRead-only entry, and a re-run adds no duplicate",
+    (mode) => {
+      const root = project();
+      runScriptOrThrow([INSTALL, root, "--ignore-mode", mode], { cwd: root, env: scriptEnv() });
+      expect(allowRead(root).filter((e) => e === LAUNCHES)).toHaveLength(1);
+      expect(allowWrite(root)).not.toContain(LAUNCHES);
+      runScriptOrThrow([INSTALL, root, "--ignore-mode", mode], { cwd: root, env: scriptEnv() });
+      expect(allowRead(root).filter((e) => e === LAUNCHES)).toHaveLength(1);
+      expect(allowWrite(root)).not.toContain(LAUNCHES);
+    }
+  );
+
+  it("MAESTRO_LAUNCHES_DIR is the entry both installers write to allowRead, the default is not added beside it, and allowWrite gets none", async () => {
+    const over = path.join(tmp, "custom-launches");
+    process.env.MAESTRO_LAUNCHES_DIR = over;
+    const a = project();
+    await installRuntime(a, PLUGIN_ROOT);
+    delete process.env.MAESTRO_LAUNCHES_DIR;
+    expect(allowRead(a)).toContain(over);
+    expect(allowRead(a)).not.toContain(LAUNCHES);
+    expect(allowWrite(a)).not.toContain(over);
+
+    const b = project();
+    runScriptOrThrow([INSTALL, b, "--ignore-mode", "committed"], { cwd: b, env: scriptEnv(over) });
+    expect(allowRead(b)).toContain(over);
+    expect(allowRead(b)).not.toContain(LAUNCHES);
+    expect(allowWrite(b)).not.toContain(over);
+  });
+
+  it("addSandboxAllowRead leaves a malformed allowRead alone for the launches entry", () => {
+    const bad = { sandbox: { filesystem: { allowRead: "nope" } } };
+    expect(addSandboxAllowRead(bad, launchesAllowReadEntries({}))).toEqual([]);
+    expect(bad).toEqual({ sandbox: { filesystem: { allowRead: "nope" } } });
+  });
+
+  it("both uninstallers remove the launches entry from allowRead and keep the user's own allowWrite for the same folder", async () => {
+    const a = project();
+    await installRuntime(a, PLUGIN_ROOT);
+    const b = project();
+    runScriptOrThrow([INSTALL, b, "--ignore-mode", "committed"], { cwd: b, env: scriptEnv() });
+    for (const root of [a, b]) {
+      writeLocal(root, (s) => {
+        s.sandbox.filesystem.allowWrite.push(LAUNCHES, "/mine-w");
+        s.sandbox.filesystem.allowRead.push("/mine-r");
+      });
+    }
+    await uninstallRuntime(a, { pluginRoot: PLUGIN_ROOT });
+    runScriptOrThrow([path.join(PLUGIN_ROOT, "scripts", "maestro-uninstall.js"), b], {
+      cwd: b,
+      env: scriptEnv(),
+    });
+    for (const root of [a, b]) {
+      expect(allowRead(root)).toEqual(["/mine-r"]);
+      expect(allowWrite(root)).toEqual([LAUNCHES, "/mine-w"]);
+    }
+  });
+
+  it("both uninstallers also drop a launches allowRead entry hand-moved into the shared settings.json, and keep the rest", async () => {
+    const a = project();
+    await installRuntime(a, PLUGIN_ROOT);
+    const b = project();
+    runScriptOrThrow([INSTALL, b, "--ignore-mode", "committed"], { cwd: b, env: scriptEnv() });
+    for (const root of [a, b]) {
+      fs.writeFileSync(
+        path.join(root, ".claude", "settings.json"),
+        JSON.stringify({ sandbox: { filesystem: { allowRead: [LAUNCHES, "/keep"] } } }, null, 2)
+      );
+    }
+    await uninstallRuntime(a, { pluginRoot: PLUGIN_ROOT });
+    runScriptOrThrow([path.join(PLUGIN_ROOT, "scripts", "maestro-uninstall.js"), b], {
+      cwd: b,
+      env: scriptEnv(),
+    });
+    for (const root of [a, b]) {
+      const shared = JSON.parse(fs.readFileSync(path.join(root, ".claude", "settings.json"), "utf8"));
+      expect(shared.sandbox.filesystem.allowRead).toEqual(["/keep"]);
+    }
   });
 });

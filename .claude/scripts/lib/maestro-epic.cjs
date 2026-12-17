@@ -705,6 +705,7 @@ var import_node_fs6 = __toESM(require("node:fs"), 1);
 var import_node_path6 = __toESM(require("node:path"), 1);
 var LAUNCHES_DIR_ENV = "MAESTRO_LAUNCHES_DIR";
 var LAUNCHES_REL = import_node_path6.default.join(".config", "maestro", "launches");
+var UNREADABLE_LAUNCH_FIX = "In a sandboxed session this usually means the project's sandbox does not list the launches folder in its allowed reads yet: the user runs /maestro-update (it adds ~/.config/maestro/launches to sandbox.filesystem.allowRead in .claude/settings.local.json, read only), then the command is run again";
 function launchesDir(home, env = process.env) {
   const override = env[LAUNCHES_DIR_ENV]?.trim();
   return override ? override : import_node_path6.default.join(home, LAUNCHES_REL);
@@ -1250,10 +1251,19 @@ function unprotectedCommandText(id, projectDir) {
     return `! node \${CLAUDE_PLUGIN_ROOT}/scripts/${shape.script} ${shellWord(projectDir)}`;
   return `! node ${shellWord(file)} ${shape.pinned(shellWord(projectDir))}`;
 }
+var WORKER_RUNS_ITSELF = ["worktree", "freeform-check"];
+function workerRunsItself(projectDir, id, env) {
+  if (env.MAESTRO_WORKER_RUNTIME !== "docker" || !WORKER_RUNS_ITSELF.includes(id)) return null;
+  const main = realPathOr(projectDir);
+  const file = import_node_path11.default.join(main, ".claude", "scripts", ENTRY_SHAPE[id].script);
+  return `node ${shellWord(file)} ${ENTRY_SHAPE[id].pinned(shellWord(main))}`;
+}
 function protectedCommandWithWhy(projectDir, id, args = "", opts = {}) {
   let text2;
   let why = null;
   try {
+    const own = workerRunsItself(projectDir, id, opts.env ?? process.env);
+    if (own !== null) return { text: args ? `${own} ${args}` : own, why: null };
     const found = excludedCommandText(projectDir, id, opts);
     if (found.text === null) why = found.why;
     text2 = found.text ?? unprotectedCommandText(id, projectDir);
@@ -4835,6 +4845,11 @@ ${prune}
   if (result.reason === "unreachable" && result.pane)
     return `${head} Do not retry. Give the user this one command:
 ! herdr pane close ${shellQuoteAlways(result.pane)} && ${finish} && ${prune}
+`;
+  if (result.reason === "unreadable-launch")
+    return `${head} ${UNREADABLE_LAUNCH_FIX}. Do not retry before that. If the user does not want to update now, ask them to stop the session in its herdr tab, and only once they confirm, run finish-worker, then prune:
+${finish}
+${prune}
 `;
   const unproven = result.reason === "refused" ? " A pane herdr does not find is no proof that the session stopped: a moved pane gets a new id." : "";
   return `${head}${unproven} Tell the user why and ask them to stop the session in its herdr tab. Only once they confirm, run finish-worker, then prune:
