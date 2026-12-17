@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.74"
-  last-update: 5896d358c408f4e525ebc7ae01d92738c5c60b56
+  version: "3.75"
+  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
 ---
 
 # Core ↔ plugin parity
@@ -622,6 +622,10 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   check. `maestro-epic` re-exports `OS_JUNK_FILES` (`worktree-footprint.ts`, `331`): `maestro-epic.cjs`
   reads `epics.OS_JUNK_FILES` with no guard to treat a task folder holding only OS junk files as missing, so a
   stale bundle fails there with a `TypeError`. No new built-ins; the grep stays `0`.
+
+## The orchestrator description list (`278`)
+
+`maestro-skill-regions` exports `syncOrchestratorDescription`, `frontmatterDescription` and `PRIOR_ORCHESTRATOR_DESCRIPTIONS` (from `src/core/skill-regions.ts`). Both installers call `syncOrchestratorDescription`, so an edit to the prior-description list is a `src/core` edit: rebuild the bundle and refresh the `.claude/scripts/lib` mirror like any other. See `updating-maestro`'s frontmatter trap for when a template description needs an entry there.
 
 ## Why the build is so specific
 

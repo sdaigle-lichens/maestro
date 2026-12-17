@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.39"
-  last-update: 61f4bb841bed8d630e46f89b1aff8b40e85a8fa1
+  version: "3.40"
+  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
 ---
 
 # Installing Maestro
@@ -195,7 +195,7 @@ refuses cleanly. Both write nothing; only the shape differs.
 | `plugins/maestro/skills/maestro-{install,update,uninstall}/` | 369   | The published skills that drive the terminal path (184 + 100 + 85).                           |
 
 Supporting: `config-usable.ts` (`maestroConfigRefusal`, `096`; re-exported by
-`plugin-entries/maestro-seed.ts`), `skill-regions.ts` (managed-region sync), `render.ts` (the
+`plugin-entries/maestro-seed.ts`), `skill-regions.ts` (managed-region sync, and `278`'s `syncOrchestratorDescription` and `PRIOR_ORCHESTRATOR_DESCRIPTIONS`), `render.ts` (the
 HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`
 (`syncProjectHandoffs`, run right after `syncProjectReports`, and the **third** caller of
 `decideSync`). Test: `test/core/install.test.ts`, `test/core/uninstall.test.ts`,
@@ -297,6 +297,7 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
   change" reads like a bug. The digest is over the **manifest**, so this fires whether or not any
   *existing* file changed.
 - **A plugin MCP server is delivered like a plugin hook (`246`).** `plugins/maestro/.mcp.json` starts `maestro-epic-channel.cjs` from `${CLAUDE_PLUGIN_ROOT}`, so an edit reaches a project only through a plugin version bump (`updating-maestro`). No install step writes it, and it has no `HOOK_REGISTRATIONS` entry, so there is no project copy to arbitrate with.
+- **The orchestrator's frontmatter `description` moves on install; `allowed-tools` does not (`278`).** `installOrchestratorSkill` (both installers) moves a `description` that still equals a known earlier template text in `PRIOR_ORCHESTRATOR_DESCRIPTIONS` (`skill-regions.ts`). Changing the template's description means adding the old text to that list. See `updating-maestro`'s frontmatter trap.
 - **`refreshStaleRuntime` never installs fresh**, because it fires on project _selection_ —
   auto-installing would put Maestro into every repo the user happens to open. See the staleness
   sub-concept for that and the other two answers to "is this project current".

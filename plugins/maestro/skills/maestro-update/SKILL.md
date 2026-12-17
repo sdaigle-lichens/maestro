@@ -1,13 +1,14 @@
 ---
 name: maestro-update
-description: "Refreshes the Maestro runtime scripts from the plugin, re-renders the Maestro orchestrator skill (.claude/skills/maestro/SKILL.md) from .claude/maestro.json, and reviews any agent this project forked from a global template that has since fallen behind it. Use after hand-editing maestro.json, when the orchestrator's handoff table looks out of date, to pull script updates from a newer plugin version, or to see which forked agents differ from their template. To edit the config visually, open the project in the Maestro desktop app (apps/maestro) instead — a save there renders the orchestrator itself."
+description: "Refreshes the project's Maestro runtime scripts from the plugin, re-renders the orchestrator skill from .claude/maestro.json, and reviews forked agents behind their global template. Use after hand-editing maestro.json, when the handoff table looks out of date, to pull scripts from a newer plugin, or to see which forked agents differ from their template."
 ---
 
 # Maestro Update
 
 The Step 0 readiness hook sends the orchestrator here when it reports `"action":"update"` (a
 version mismatch, or a handoff table out of step with `maestro.json`), so this file is the single
-place the refresh procedure is written down.
+place the refresh procedure is written down. To edit the config visually, open the project in the Maestro
+desktop app (apps/maestro) instead: a save there renders the orchestrator itself.
 
 ## Workflow
 

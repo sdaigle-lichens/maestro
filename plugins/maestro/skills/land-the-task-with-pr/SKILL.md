@@ -1,6 +1,6 @@
 ---
 name: land-the-task-with-pr
-description: "Lands a finished Maestro task by opening a pull request instead of merging it: does everything land-the-task does up to and including the epic report (fix the paths, commit on the task branch with the user's approval, rebase onto the default branch, version rule, regenerate, verify, report), then hands the push and the PR to the project's pull-request skill (pr_skill, default git:create-pr) with the default branch passed as its base, and records the result as pr-opened <url>. The user merges the PR later and tells the manager, who runs mark-merged. Use as a project's /maestro landing skill (landing_skill) for a team that reviews through pull requests, or when the user asks to open a PR for a done task."
+description: "Lands a finished Maestro task through a pull request: runs land-the-task up to the epic report, then hands the push and PR to the project's pr_skill (default git:create-pr) and records pr-opened <url>; it never merges. Use as a project's /maestro landing skill (landing_skill) for a team that reviews through pull requests, or when the user asks to open a PR for a done task."
 ---
 
 # Land the task with a pull request

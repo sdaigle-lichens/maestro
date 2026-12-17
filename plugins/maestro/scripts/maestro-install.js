@@ -99,7 +99,7 @@ const childProcess = require("child_process");
 // `289`: every git call is an argv call, bound at call time, so the installer's git folder pinning
 // (`pinInstallerGit`) sees exactly which git runs and from which folder. Never a shell string.
 const execGit = (args, opts) => childProcess.execFileSync("git", args, opts);
-const { syncManagedRegions } = require("./lib/maestro-skill-regions.cjs");
+const { syncManagedRegions, syncOrchestratorDescription } = require("./lib/maestro-skill-regions.cjs");
 const {
   defaultV3Config,
   seededAgentNames,
@@ -147,7 +147,9 @@ function ensureDir(d) {
 
 // Install / refresh the orchestrator skill. Returns one of:
 //   { action: "installed" }                     — first install, template copied whole
-//   { action: "synced", regions: [...] }        — plugin-owned regions refreshed in place
+//   { action: "synced", regions: [...] }        — plugin-owned regions refreshed in place (and the
+//                                                 frontmatter description moved forward when it
+//                                                 still equals a known earlier one, `278`)
 //   { action: "unchanged" }                     — already identical to the template
 //   { action: "migrated", backup: "<path>" }    — pre-markers install, backed up + replaced
 function installOrchestratorSkill(templatePath, destPath) {
@@ -158,7 +160,7 @@ function installOrchestratorSkill(templatePath, destPath) {
   }
 
   const installed = fs.readFileSync(destPath, "utf8");
-  const { text, synced, missing } = syncManagedRegions(installed, template);
+  const { text: regionsSynced, synced, missing } = syncManagedRegions(installed, template);
 
   if (missing.length > 0) {
     // No markers to sync into: an install from before managed regions existed.
@@ -169,6 +171,7 @@ function installOrchestratorSkill(templatePath, destPath) {
     return { action: "migrated", backup };
   }
 
+  const { text } = syncOrchestratorDescription(regionsSynced, template);
   if (text === installed) return { action: "unchanged" };
   fs.writeFileSync(destPath, text);
   return { action: "synced", regions: synced };
