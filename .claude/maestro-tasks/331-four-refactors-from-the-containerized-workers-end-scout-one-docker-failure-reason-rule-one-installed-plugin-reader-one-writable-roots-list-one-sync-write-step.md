@@ -15,6 +15,8 @@ The epic's end-boundary refactor scout (saved in the epic's boundary/end-1/code-
 
 4. Report and handoff sync. report-sync.ts and handoff-sync.ts repeat the tracking derivation, the known-hashes build and the write-and-record step almost line for line. Move these into sync-decision.ts and call them from both.
 
+5. Added 2026-12-17 with the user, after 330's merge: the merge's ignored-paths check (an ignored file that exists only in the task worktree makes `merge` refuse unless `--accept-ignored`) refused 330 over `apps/.DS_Store`, a macOS Finder file that nothing depends on. The check skips operating-system junk files (`.DS_Store` at least; `Thumbs.db` and `desktop.ini` if the check has one place for such names) and still refuses any other ignored file.
+
 The plugin libs that are generated from these sources must be rebuilt, the plugin version bumped (patch), and the tracked runtime refreshed.
 
 ## Acceptance criteria
@@ -23,6 +25,7 @@ The plugin libs that are generated from these sources must be rebuilt, the plugi
 - [ ] approval-guard and protected-plugin read the installed plugins record through shared code; whether the different root is deliberate is decided and written down (in a comment if it stays), and the guard's existing tests still pass
 - [ ] protected-plugin builds the sandboxed-session writable roots in one place, with a test that protectedPluginCopy and sessionWritableRoots use the same list
 - [ ] report-sync and handoff-sync share the tracking, known-hashes and write-and-record steps from sync-decision.ts; their existing tests pass unchanged
+- [ ] The merge's ignored-paths check no longer refuses over a `.DS_Store` (or other OS junk file) that exists only in the worktree, and still refuses any other ignored file (tests)
 - [ ] Any scout claim found wrong is named in the done report and left alone
 - [ ] Plugin version bumped (patch), libs rebuilt, refresh:runtime run for the worktree, the parity test passes, and the full verification at landing is green
 
