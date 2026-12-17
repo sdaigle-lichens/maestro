@@ -250,6 +250,55 @@ describe("GUARDRAILS_PNPM_STORE sandboxed install (311)", () => {
     const today = noticeWith({ GUARDRAILS_PNPM_STORE: undefined });
     expect(noticeWith({ GUARDRAILS_PNPM_STORE: STORE })).toBe(today);
   });
+
+  // `323`: the macOS cause sentence rides only on the opt-in notice, after the `!` fallback, for both readers.
+  const CAUSE_HEAD = "Known cause on macOS: ERR_PNPM_INVALID_NODE_VERSION naming two node versions on two lines";
+  const CAUSE_TAIL = "remove that folder from the PATH Claude Code starts with.\n";
+
+  it.each([undefined, "worker-worktree"] as const)(
+    "323: opt-in notice (reader %s) ends with the macOS cause sentence, after the printed command",
+    (reader) => {
+      linkedWorktree("pnpm-lock.yaml");
+      const notice = noticeWith({ GUARDRAILS_PNPM_STORE: STORE }, reader)!;
+      expect(notice).toContain(CAUSE_HEAD);
+      expect(notice.endsWith(CAUSE_TAIL)).toBe(true);
+      expect(notice.indexOf(`\n  ! pnpm --dir "${tmp}" install\n`)).toBeLessThan(notice.indexOf(CAUSE_HEAD));
+      expect(notice.split(CAUSE_HEAD)).toHaveLength(2); // exactly once
+    }
+  );
+
+  it("323: the cause sentence leaves the printed sandboxed command and ! fallback each present exactly once", () => {
+    linkedWorktree("pnpm-lock.yaml");
+    const notice = noticeWith({ GUARDRAILS_PNPM_STORE: STORE })!;
+    const sandboxed = `XDG_RUNTIME_DIR=$TMPDIR ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm --dir "${tmp}" install --frozen-lockfile `;
+    expect(notice.split(sandboxed)).toHaveLength(2);
+    expect(notice.split(`\n  ! pnpm --dir "${tmp}" install\n`)).toHaveLength(2);
+  });
+
+  it("323: the cause sentence never leaks into a notice without the opt-in, or outside a linked pnpm worktree", () => {
+    linkedWorktree("pnpm-lock.yaml");
+    const plain = noticeWith({ GUARDRAILS_PNPM_STORE: undefined });
+    const plainWorker = noticeWith({ GUARDRAILS_PNPM_STORE: undefined }, "worker-worktree");
+    const docker = noticeWith({ GUARDRAILS_PNPM_STORE: STORE, MAESTRO_WORKER_RUNTIME: "docker" });
+    const dockerWorker = noticeWith(
+      { GUARDRAILS_PNPM_STORE: STORE, MAESTRO_WORKER_RUNTIME: "docker" },
+      "worker-worktree"
+    );
+    for (const n of [plain, plainWorker, docker, dockerWorker]) {
+      expect(n).toBeTruthy();
+      expect(n).not.toContain("Known cause on macOS");
+      expect(n).not.toContain("ERR_PNPM_INVALID_NODE_VERSION");
+    }
+    const npm = (() => {
+      fs.rmSync(path.join(tmp, "pnpm-lock.yaml"), { force: true });
+      fs.writeFileSync(path.join(tmp, "package-lock.json"), "{}\n");
+      return noticeWith({ GUARDRAILS_PNPM_STORE: STORE });
+    })();
+    expect(npm).not.toContain("Known cause on macOS");
+    fs.rmSync(path.join(tmp, ".git"), { force: true }); // not a linked worktree any more
+    fs.writeFileSync(path.join(tmp, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+    expect(noticeWith({ GUARDRAILS_PNPM_STORE: STORE })).not.toContain("Known cause on macOS");
+  });
 });
 
 describe("311 edge sweep: the guard's shape and the partial-install layouts", () => {
