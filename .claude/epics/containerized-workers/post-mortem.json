@@ -544,6 +544,45 @@
       "topic": "approval-check-sandbox-misreport",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p041",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T00:41:12.547Z",
+      "description": "The GUARDRAILS_PNPM_STORE sandboxed worktree install failed with ERR_PNPM_INVALID_NODE_VERSION: pnpm read nodeVersion as two lines, 24.12.0 and v25.8.2 (host node is v25.8.2), so the install went back to the user",
+      "evidence": "pnpm install for maestro-task-319 with the store-dir flags",
+      "topic": "worktree-install-handoff",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p042",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T01:03:22.925Z",
+      "description": "approval-escalate --reason has no reason for the new security trade-off user-only case added by task 320 (ESCALATION_REASONS in manager-approval.ts); the manager must pick the closest existing reason until a follow-up adds one",
+      "evidence": "task 320 review brief, finding for the manager",
+      "topic": "escalation-reasons-gap",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p043",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T01:04:14.427Z",
+      "description": "Sandboxed GUARDRAILS_PNPM_STORE install failed again for task 321 with ERR_PNPM_INVALID_NODE_VERSION (nodeVersion read as two lines, 24.12.0 and v25.8.2); handed the user a plain install",
+      "evidence": "pnpm install in maestro-task-321",
+      "topic": "worktree-install-handoff",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

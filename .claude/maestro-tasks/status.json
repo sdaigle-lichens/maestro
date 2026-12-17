@@ -2252,9 +2252,14 @@
     "epic": "containerized-workers"
   },
   "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "37a3d26cdc0327c3b0859aed2461a6f21d9be515",
+      "at": "2026-12-17T01:10:47.370Z"
+    }
   },
   "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md": {
     "status": "ready",
@@ -2268,6 +2273,11 @@
     "blockedBy": [
       "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md"
     ],
+    "epic": "containerized-workers"
+  },
+  "323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md": {
+    "status": "ready",
+    "blockedBy": [],
     "epic": "containerized-workers"
   }
 }
