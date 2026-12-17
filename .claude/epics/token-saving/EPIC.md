@@ -6,7 +6,7 @@ Cut the context the maestro plugin loads into Claude sessions (skills, agents, h
 
 ## Scope
 
-In: skill descriptions and bodies (278, 332, 333, 334), agents (335), hook output (336), the epic MCP server (337), and removing or scripting needless steps (338, last).
+In: skill descriptions and bodies (278, 332, 333, 334), agents (335), hook output (336), report seeds and their reconcile in /maestro-update (340), the epic MCP server (337), and removing or scripting needless steps (338, last).
 Out: project rules. The plugin ships none of its own; the user dropped this item.
 
 ## Decisions
@@ -15,9 +15,10 @@ Out: project rules. The plugin ships none of its own; the user dropped this item
 - The orchestrator's description re-syncs into existing projects when the project hasn't edited it (user's choice at plan review, F1). 278 owns that description alone.
 - 278 was reused and narrowed in place. Its original MCP and agent criteria moved to 337 and 335.
 - 338 leads with the worker-to-manager relay: hops a hook or script could carry so neither session spends a turn on transport (user's request, added after the tasks were written).
-- Hold (user, 2026-12-17): no merge turn and no merge for any task until the user has done a small review of it and says to go ahead. Commits on task branches continue. Cleared by the user: 278, 333, 334.
+- Hold (user, 2026-12-17): no merge turn and no merge for any task until the user has done a small review of it and says to go ahead. Commits on task branches continue. Cleared by the user: 278, 333, 334, 335.
 - Version (manager, 2026-12-17): origin/main publishes 0.16.99 and nothing is pushed yet, so a task merging under a version a sibling already set on unpushed main (333 under 278's 0.16.109) needs no extra bump; the next push ships it. A task whose branch already holds a higher bump keeps it.
-- 336 scope (user, 2026-12-17): 336 leaves the report seeds and the approval/secret/review/question/hand-back gate denials uncut. The security denials are never cut (risky for little saving). A report-seed follow-up ticket is not decided yet.
+- 336 scope (user, 2026-12-17): 336 leaves the report seeds and the approval/secret/review/question/hand-back gate denials uncut. The security denials are never cut (risky for little saving). Report seeds moved to 340 (user, 2026-12-17): shorter seeds, plus a /maestro-update offer, approved by the user, to bring old or customised report copies up to the newest default, so the known-earlier-bodies list stays at two per agent.
+- 335 and 336 both set 0.16.110 on their branches: whichever merges second re-bumps above the first in its merge turn.
 - Repo forks (user, 2026-12-17): this repo's own .claude/agents/scribe.md and .claude/agents/test.md are not brought in line with 335's plugin agents; no ticket for it.
 - Shared files: plugin.json version (the later merge re-bumps) and the generated libs and mirrors (the later merge rebases and reruns pnpm refresh:runtime, never hand-merges).
 
@@ -32,6 +33,7 @@ Base branch for every task: `main` (origin/HEAD). Version: each task bumps the p
 | 3 | 334 | main | maestro-update frontmatter (278), plugin.json | after 278 |
 | 4 | 335 | main | plan-reviewer contract (278), plugin.json | after 278, re-checks the contract |
 | 5 | 336 | main | libs/mirrors (278, 333, 338), plugin.json | any time after 278 and 333 |
-| 6 | 332 | main | manager skill, landing tests (333), plugin.json | blocked by 235 and 330; after 333 |
-| 7 | 337 | main | epic channel script, plugin.json | blocked by 235 |
-| 8 | 338 | main | everything above | last; blocked by all others |
+| 6 | 340 | main | report-defaults and seed sync (336), maestro-update skill (334), libs/mirrors, plugin.json | blocked by 336 |
+| 7 | 332 | main | manager skill, landing tests (333), plugin.json | blocked by 235 and 330; after 333 |
+| 8 | 337 | main | epic channel script, plugin.json | blocked by 235 |
+| 9 | 338 | main | everything above | last; blocked by all others, including 340 |

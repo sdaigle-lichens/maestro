@@ -26,3 +26,25 @@ Shares plugins/maestro/scripts/lib/*.cjs, .claude/scripts mirrors and plugin.jso
 
 ## Questions
 - Is leaving the report seeds and the approval/secret guard denials uncut acceptable for this ticket, or should a follow-up ticket cover them?
+
+## Verified
+Work uncommitted on task-336 (base 70ed6f8ccb9f631eb7e7c29744bdb865a88e0bf8); after the host's pnpm refresh:runtime: parity.test.ts plus 10 affected test files 309/309 passed, just typecheck passed; lint and Prettier passed in the reviewer step. Full verification left to the landing.
+
+## Proposed commit (commit stop)
+Files (28): .claude/maestro.json, .claude/scripts/lib/maestro-handoff-defaults.cjs, .claude/scripts/lib/maestro-session.cjs, .claude/scripts/maestro-inject-agent-context.cjs, .claude/scripts/maestro-post-mortem-context.cjs, .claude/scripts/maestro-step0.cjs, .claude/scripts/maestro-validate-tasks.cjs, .claude/skills/maestro-architecture/sub-concepts/handoff-contract.md, .claude/skills/maestro-architecture/sub-concepts/hooks.md, apps/maestro/.claude/skills/global-stores/SKILL.md, apps/maestro/.claude/skills/global-stores/sub-concepts/handoff-defaults.md, apps/maestro/src/core/channel-write-guard.ts, apps/maestro/src/core/handoff-payload.ts, apps/maestro/src/core/handoff-seeds.ts, apps/maestro/src/core/worktree-write-guard.ts, apps/maestro/test/core/runtime-version-and-payload.test.ts, apps/maestro/test/core/test-hints-155.test.ts, plugins/maestro/.claude-plugin/plugin.json, plugins/maestro/scripts/lib/maestro-handoff-defaults.cjs, plugins/maestro/scripts/lib/maestro-session.cjs, plugins/maestro/scripts/maestro-inject-agent-context.js, plugins/maestro/scripts/maestro-post-mortem-context.js, plugins/maestro/scripts/maestro-step0.js, plugins/maestro/scripts/maestro-validate-tasks.js, scribe-output/global-stores.ast.json, scribe-output/maestro-architecture.ast.json, .claude/maestro-tasks/notes/336-hook-text-audit.md, apps/maestro/test/core/hint-text-336.test.ts
+
+```
+feat(maestro): hooks inject and print less text, keeping every actionable hint (task 336)
+
+Shorter SubagentStart context (worktree and Docker notes, routing block,
+payload and test-hint headers, skill lists; a route shape shared by several
+routes is printed once), Step 0, post-mortem and task-check text, and four
+write-guard denials, each still naming what to do instead. Shorter
+builder->test handoff seeds; the old bodies lead PRIOR_SEEDS (infra/test gets
+its first entry) so saved copies upgrade. Audit with before/after sizes in
+.claude/maestro-tasks/notes/336-hook-text-audit.md. Report seeds and the
+approval, secret, review, question and hand-back denials stay uncut by the
+agreed scope. Libs rebuilt, mirrors refreshed, plugin 0.16.110.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

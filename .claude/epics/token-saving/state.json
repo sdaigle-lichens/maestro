@@ -523,15 +523,76 @@
       "file": "inbox/r021-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
       "at": "2026-12-17T22:37:05.841Z",
       "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "answer",
+      "id": "q004",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "text": "The user ran on the host: pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-336 refresh:runtime (reported done, no error). Re-run the parity test and the affected tests, then send your commit request.",
+      "at": "2026-12-17T22:52:00.309Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r022",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "file": "inbox/r022-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:52:09.097Z",
+      "from": "token-saving-335"
+    },
+    {
+      "kind": "report",
+      "id": "r023",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "file": "inbox/r023-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T22:52:51.127Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "ack",
+      "id": "r022",
+      "file": "inbox/r022-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:53:31.291Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r023",
+      "file": "inbox/r023-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T22:53:55.824Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r024",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "file": "inbox/r024-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T22:54:24.528Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "ack",
+      "id": "r024",
+      "file": "inbox/r024-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T22:54:50.483Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r025",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "file": "inbox/r025-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:55:53.481Z",
+      "from": "token-saving-335"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
-    "base": "50fdfce043e92869a0e5886422123f8351f30383",
-    "at": "2026-12-17T22:33:15.511Z"
+    "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+    "base": "e05b29462afb1a12dd2217afb48779176f01841a",
+    "at": "2026-12-17T22:52:03.195Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -551,6 +612,12 @@
       "base": "50fdfce043e92869a0e5886422123f8351f30383",
       "result": "green",
       "at": "2026-12-17T22:36:25.264Z"
+    },
+    "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md": {
+      "commit": "6999602a06bbed0233cdf77aedacdba4eefa8468",
+      "base": "e05b29462afb1a12dd2217afb48779176f01841a",
+      "result": "green",
+      "at": "2026-12-17T22:55:39.065Z"
     }
   }
 }
