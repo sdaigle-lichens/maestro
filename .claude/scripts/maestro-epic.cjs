@@ -30,7 +30,8 @@
 //   node maestro-epic.cjs set-manager <slug> [<session name>]
 //   node maestro-epic.cjs add-worker <slug> <session name> [--task <NNN-task.md>] [--pane <herdr pane id>]
 //       `176`: --pane records the worker's herdr pane id; `show` lists it. A containerized worker
-//       cannot be reached with SendMessage: the manager replies with `herdr pane run <pane> "<text>"`.
+//       cannot be reached with SendMessage: the manager replies with `send` (below), which types the line
+//       into that pane itself.
 //       Output wording: with MAESTRO_WORKER_RUNTIME=docker set (a containerized worker), `report`, `note`
 //       and `review-request` say no SendMessage or ListAgents is needed (the manager watches the inbox)
 //       and a recorded manager is enough for a manager review.
@@ -121,6 +122,13 @@
 //       decides, the worker when it receives the reply; the second caller gets the recorded verdict
 //       back. Manager redirects are counted per ticket here (not plan.loopbacks): with 1 already
 //       recorded (`150`), a second redirect is recorded and printed as escalate.
+//   node maestro-epic.cjs send --task <NNN-task.md> --file <message file>
+//       `326`: the manager's own free-form message to the task's Docker worker, typed into its recorded herdr
+//       pane as one `[manager message] <text>` line (a leading marker in the file is dropped, whitespace
+//       folded). Never a `herdr pane run` the manager types: the approval guard reads the quoted line as a
+//       command and refuses it. Manager only (the approval guard's manager-only check), host only. Exit 0 only
+//       when delivered; a host worker (reach it by SendMessage), no pane, an invalid pane, the manager's own
+//       pane, another worker's pane and an unreachable herdr each print why and exit 1.
 //   node maestro-epic.cjs reports <slug>
 //       the unacknowledged reports and notes, and the review requests waiting for a verdict, oldest first
 //   node maestro-epic.cjs watch <slug> [--for <seconds>] [--interval <seconds>]
@@ -810,6 +818,24 @@ try {
       }
       break;
     }
+    case "send": {
+      // `326`: the manager's free-form message to a Docker worker, typed by the shared delivery code.
+      const usage = "send --task <NNN-task.md> --file <message file>";
+      if (epics.isContainerWorker())
+        fail("a manager message is sent by the manager on the host, never from a worker container; nothing was typed");
+      const task = need(flags.task, usage);
+      const file = need(typeof flags.file === "string" ? flags.file : "", usage);
+      let text;
+      try {
+        text = fs.readFileSync(path.resolve(file), "utf8");
+      } catch (err) {
+        fail(`cannot read the message file ${file}: ${err.message}. Nothing was typed. Usage: ${usage}`);
+      }
+      const result = epics.sendToWorker(projectDir, task, text);
+      process.stdout.write(`Maestro epic: ${epics.sendReport(result, task)}`);
+      if (result.status !== "delivered") process.exitCode = 1;
+      break;
+    }
     case "answer-check": {
       const usage = "answer-check --task <NNN-task.md>";
       const task = need(flags.task, usage);
@@ -1109,12 +1135,25 @@ try {
       if (!taken.ok) fail(taken.message);
       // `315`: a host worker takes the same turn; it merges on a detached HEAD and moves its branch with advance-branch.
       const host = typeof epics.isHostTaskWorker === "function" && epics.isHostTaskWorker(projectDir, task);
+      // `326`: a Docker worker's turn is typed into its recorded pane here, as merge and review-verdict do;
+      // the manager never runs herdr pane run with it (the approval guard refuses the quoted line).
+      const dockerTurn = host
+        ? ""
+        : epics.deliveryReport(
+            epics.deliverToWorker(
+              projectDir,
+              task,
+              `Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}`
+            ),
+            path.basename(task)
+          ) ||
+          `Its worker is not recorded as a Docker worker with a pane, so nothing was typed. Tell it by SendMessage: "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}"\n`;
       process.stdout.write(
         `Maestro epic: ${path.basename(task)} has the merge turn of "${slug}" with the default branch at ${taken.turn.base}. The other finished workers wait.\n` +
           (host
             ? `Tell its host worker (by SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base, true)}"\n` +
               "Its commit and merge approvals stay the user's: escalate them, never approve them yourself.\n"
-            : `Tell its worker (a containerized one with herdr pane run, never SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}"\n` +
+            : dockerTurn +
               "If the worker answers that its container shows an old copy of the epic's state, stop it and relaunch it with --resume: the turn stays given.\n") +
           `When the merge is done, or the worker is sent back, release the turn: merge-turn ${path.basename(task)} --release (a merged or finished task's turn is also free for the next one).\n`
       );
@@ -1198,7 +1237,7 @@ try {
           "  review-verdict --task <task.md> <on-track|redirect|escalate> [--by <name>]\n" +
           "  question --task <task.md> --file <question file> [--from <name>]\n" +
           "  answer --task <task.md> --file <answer file> [--id <qNNN>] [--by <name>]\n" +
-          "  answer-check --task <task.md>\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
+          "  answer-check --task <task.md>\n  send --task <task.md> --file <message file>\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
           "  merge-turn <task.md> --base <sha> | merge-turn <task.md> --release\n  suite-failed --task <task.md> --kind <worker-broke|temporary|preexisting|weakens|security|push>\n" +
           "  approve --task <task.md> --stop <stop> --commit <sha> --decision <approved|rejected>\n" +
           "  approval-escalate --task <task.md> --stop <stop> --commit <sha> --reason <reason>\n" +

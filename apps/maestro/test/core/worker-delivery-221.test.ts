@@ -146,7 +146,8 @@ describe("deliveryReport (221)", () => {
 
     expect(out).toContain("NOT delivered");
     expect(out).toContain("herdr is down");
-    expect(out).toContain("herdr pane run");
+    // `326`: no pane known here, so the line is handed to the user, never a herdr pane run for the manager.
+    expect(out).not.toContain("herdr pane run");
     expect(out).toContain(line);
   });
 });
