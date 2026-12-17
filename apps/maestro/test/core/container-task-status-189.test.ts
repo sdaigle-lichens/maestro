@@ -274,7 +274,7 @@ describe("done in a containerized worker (189)", () => {
     expect(r.out).toContain(`"002-b.md" is done but NOT merged`);
     // 289: the host runs the `excluded` form, which prints the exact `!` line for the merge itself.
     expect(r.out).toContain(
-      `the epic manager or the user merges it on the host: \`node .claude/scripts/maestro-task-status.cjs excluded merge '002-b.md'\` (run in the host's main checkout '${root}'`
+      `the epic manager merges it with its docker-merge exclusion (merge-plan prints the step): \`node .claude/scripts/maestro-task-status.cjs excluded docker-merge '002-b.md'\` (run in the host's main checkout '${root}'`
     );
     expect(r.out).not.toContain("mark-merged");
   });
