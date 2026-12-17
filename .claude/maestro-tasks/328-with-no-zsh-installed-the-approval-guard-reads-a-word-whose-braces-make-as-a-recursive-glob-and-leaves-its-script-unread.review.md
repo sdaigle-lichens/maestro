@@ -60,3 +60,24 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
 Verified after the host refresh (f87612d2c14b945d224351ee977c568670216ed6 plus uncommitted work): the type check and lint pass; the parity test plus the approval-guard 316, 322, 325 and 328 tests pass, 12 files, 492 passed, 3 skipped. Full verification left to the landing (the merge turn's `tested` run).
+
+
+## Merge turn: commit stop for 99dcdb86b87a4048b5ab10c1371e9a1d6d742f1a
+
+Merge turn base handed by the manager: 41b5cd3e682254e7e1d29fbec35785f77ded9276.
+Plan: merge it into task-328 with `git -C /Users/samueldaigle/Documents/gits/maestro-task-328 merge 41b5cd3e682254e7e1d29fbec35785f77ded9276` (a conflict is resolved in the worktree and committed under this same approval), then run `tested --base 41b5cd3e` for the full suite, then ask for the merge approval.
+The branch commit 99dcdb86b87a4048b5ab10c1371e9a1d6d742f1a is the approved commit message above, unchanged.
+
+
+## Merge plan (merge stop)
+
+- Branch task-328 at c83559f024c5a2e80c4e230101de4fe14741619a, the merge of the handed base 41b5cd3e682254e7e1d29fbec35785f77ded9276 into 99dcdb86b87a4048b5ab10c1371e9a1d6d742f1a.
+- Conflicts resolved in the worktree, all from task 326 landing:
+  - plugins/maestro/.claude-plugin/plugin.json: 0.16.105 (one patch above main's 0.16.104)
+  - .claude/maestro.json: runtimeVersion 0.16.105
+  - guard-design SKILL.md: stamp, version 2.17, last-update 41b5cd3e (both sides were at 2.16); the content merged cleanly
+  - scribe-output/guard-design.ast.json: regenerated with code-graph extract
+  - The rebuilt plugin libs are identical to git's auto-merge; the parity test passes
+- Verified: `tested` ran `pnpm verify` on c83559f024c5a2e80c4e230101de4fe14741619a, which contains 41b5cd3e. VERIFY PASSED, recorded green. Full verification green on it.
+- Host-run files changed (.claude/scripts/lib/maestro-epic.cjs, .claude/skills/guard-design/SKILL.md, .claude/maestro.json): the merge needs the user's recorded answer (host-run-change).
+- Merge: on the host, through `maestro-task-status.cjs merge` (prints the host command); --no-ff into the default branch, then worktree and branch cleanup.
