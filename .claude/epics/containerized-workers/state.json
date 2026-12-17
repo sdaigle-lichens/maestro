@@ -8357,6 +8357,21 @@
       "file": "inbox/r300-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
       "at": "2026-12-17T17:14:29.842Z",
       "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r301",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/r301-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "at": "2026-12-17T17:18:23.863Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "ack",
+      "id": "r301",
+      "file": "inbox/r301-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "at": "2026-12-17T17:18:55.480Z",
+      "by": "maestro-mgr-45020e32"
     }
   ],
   "boundaries": {
@@ -8493,6 +8508,12 @@
       "base": "13d69f045c97909f7eb411da0f6d6da9f7a8ac08",
       "result": "green",
       "at": "2026-12-17T17:11:33.382Z"
+    },
+    "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md": {
+      "commit": "b0e0e47c6b355a488d71a3efb0e744bef5ccd499",
+      "base": "11df46a711d1f6b2a9ceba228c4b11c9a374434d",
+      "result": "green",
+      "at": "2026-12-17T17:18:10.794Z"
     }
   },
   "suite_attempts": {
