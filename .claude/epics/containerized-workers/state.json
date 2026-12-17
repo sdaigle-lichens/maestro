@@ -682,12 +682,12 @@
     {
       "name": "containerized-workers-327",
       "task": ".claude/maestro-tasks/327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
-      "pane": "wR:p3F",
       "added_at": "2026-12-17T14:31:26.548Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T16:15:16.771Z"
     },
     {
       "name": "containerized-workers-324",
@@ -702,8 +702,38 @@
     {
       "name": "containerized-workers-325",
       "task": ".claude/maestro-tasks/325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
-      "pane": "wR:p3H",
       "added_at": "2026-12-17T14:31:36.209Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-17T16:36:26.442Z"
+    },
+    {
+      "name": "containerized-workers-326",
+      "task": ".claude/maestro-tasks/326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "added_at": "2026-12-17T15:59:40.960Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "pane": "wR:p3M"
+    },
+    {
+      "name": "containerized-workers-328",
+      "task": ".claude/maestro-tasks/328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "pane": "wR:p3N",
+      "added_at": "2026-12-17T16:31:42.413Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "containerized-workers-329",
+      "task": ".claude/maestro-tasks/329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "pane": "wR:p3P",
+      "added_at": "2026-12-17T16:39:51.373Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
@@ -7921,6 +7951,397 @@
       "file": "inbox/r284-327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
       "at": "2026-12-17T15:56:15.643Z",
       "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "review",
+      "id": "m076",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.review.md",
+      "at": "2026-12-17T16:06:29.937Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "verdict",
+      "id": "m076",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T16:06:39.973Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r285",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r285-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:11:01.861Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "ack",
+      "id": "r285",
+      "file": "inbox/r285-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:13:32.330Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q058",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/q058-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "source": ".claude/maestro-tasks/notes/326-question-guard-once-321.md",
+      "at": "2026-12-17T16:15:18.575Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "answer",
+      "id": "q058",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "text": "Answer to q058 (from the user, relayed by the manager):\n\n1. guard-once-321: the manager ran that test file on the host on main (0e28f7ea): 11 of 11 pass. The 4 failures are container-only and not caused by 326. The user's decision: PAUSE task 326 here. Do not go on to @reviewer or @scribe, and do not commit. Wait for a further manager message before doing anything else.\n\n2. The two guard gaps (CLI name in a shell variable, REPL string that never names the CLI): no follow-up tasks. They fall under the guard's documented, accepted limit (hiding a name from the guard). Nothing to do for them in 326.",
+      "at": "2026-12-17T16:17:14.301Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r286",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r286-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:17:15.272Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "ack",
+      "id": "r286",
+      "file": "inbox/r286-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:18:30.418Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r287",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r287-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:19:01.002Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "ack",
+      "id": "r287",
+      "file": "inbox/r287-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:19:23.621Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q059",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/q059-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "source": ".claude/maestro-tasks/notes/326-question-guard-once-321-followup.md",
+      "at": "2026-12-17T16:19:37.108Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "answer",
+      "id": "q059",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "text": "Answer to q059 (the user's decision, relayed by the manager):\n\nNo follow-up task yet. Worker 325's container ran the full pnpm verify green a few minutes ago, guard-once-321 included, so Docker workers in general pass it. Your launch printed \"worktree NOT ready ... no commit grant written\" (the .gitignore symlink warning), so your container is the likely odd one out.\n\nPlan: the user stops this session, and the manager relaunches you with --resume, so the worktree prepare runs again. After the relaunch, re-run only apps/maestro/test/core/guard-once-321.test.ts and report the result as a question. A ticket is written only if it still fails. Until the relaunch, stay paused and change nothing.",
+      "at": "2026-12-17T16:20:19.547Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r288",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r288-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:21:41.982Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "ack",
+      "id": "r288",
+      "file": "inbox/r288-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:28:58.354Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q060",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/q060-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "source": ".claude/maestro-tasks/notes/326-question-guard-once-321-after-relaunch.md",
+      "at": "2026-12-17T16:31:14.935Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "answer",
+      "id": "q060",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "text": "Answer to q060 (manager):\n\nNot yet a ticket. One fact still points at this worktree: worker 325's container ran the full pnpm verify green twice today (on 5a4e148d and 22308f40, both containing main 0e28f7ea), and that includes guard-once-321. Your earlier check swapped back only the maestro-epic.cjs lib, but your change also touches approval-guard.ts, the plugin's maestro-epic.cjs script and the maestro-manager SKILL.md, and all 4 failures are approval-guard denials.\n\nDo one decisive check, then report it as a question:\n1. `git -C /Users/samueldaigle/Documents/gits/maestro-task-326 stash push -u -m q060-check` (all of 326's changes, untracked included).\n2. Re-run only apps/maestro/test/core/guard-once-321.test.ts.\n3. `git -C /Users/samueldaigle/Documents/gits/maestro-task-326 stash pop`, and confirm git status shows your changes back exactly as before.\n\nIf it passes with everything stashed, the failure comes from 326's change: say which part, as far as you can tell, and stay paused. If it still fails with a clean base, say so: the ticket is then written. Do not go on to @reviewer or @scribe yet.",
+      "at": "2026-12-17T16:31:33.032Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q061",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/q061-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "source": ".claude/maestro-tasks/notes/326-question-guard-once-321-clean-base.md",
+      "at": "2026-12-17T16:31:57.593Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "review",
+      "id": "m077",
+      "task": "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.review.md",
+      "at": "2026-12-17T16:37:12.899Z",
+      "from": "containerized-workers-328"
+    },
+    {
+      "kind": "answer",
+      "id": "q061",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "text": "Answer to q061 (manager):\n\nThanks, that rules out 326's code. One more cheap check before a ticket, because the host shows a concrete difference: your worktree's .claude/settings.local.json is a 0-byte file (empty, not valid JSON), written when your launch's prepare stopped on the false \"symlink\" report. Worker 325's worktree, which passed, has no such file at all.\n\n1. Rename it aside to a free name: `mv /Users/samueldaigle/Documents/gits/maestro-task-326/.claude/settings.local.json /Users/samueldaigle/Documents/gits/maestro-task-326/.claude/settings.local.json.empty-q061`\n2. Re-run only apps/maestro/test/core/guard-once-321.test.ts.\n3. Leave the file renamed whatever the result, and report the result as a question.\n\nStay paused otherwise: no @reviewer or @scribe yet.",
+      "at": "2026-12-17T16:37:50.338Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "verdict",
+      "id": "m077",
+      "task": "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T16:37:53.089Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q062",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/q062-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "source": ".claude/maestro-tasks/notes/326-question-settings-local-q061.md",
+      "at": "2026-12-17T16:38:10.187Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "answer",
+      "id": "q062",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "text": "Answer to q062 (the user's decision, relayed by the manager):\n\nDo not rename the file. On the host it shows as a 0-byte placeholder while your container sees 8720 bytes (most likely the launcher mounts the container's own copy over it), so my q061 premise was wrong. Leave it as it is.\n\nThe user decided:\n- A follow-up ticket is being written in this epic for the guard-once-321 failure in workers launched since 324 merged (together with the false \"symlink / NOT ready\" prepare report).\n- 326 continues now: go on to @reviewer and @scribe, naming the 4 guard-once-321 failures as pre-existing and not caused by 326 (proven on the clean base in q060). Your merge turn will wait until that ticket merges, so your landing run can be green.",
+      "at": "2026-12-17T16:39:26.662Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r289",
+      "task": "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "file": "inbox/r289-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T16:41:42.357Z",
+      "from": "containerized-workers-328"
+    },
+    {
+      "kind": "ack",
+      "id": "r289",
+      "file": "inbox/r289-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T16:41:54.650Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r290",
+      "task": "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "file": "inbox/r290-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T16:43:11.987Z",
+      "from": "containerized-workers-328"
+    },
+    {
+      "kind": "report",
+      "id": "r291",
+      "task": "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "file": "inbox/r291-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T16:43:12.104Z",
+      "from": "containerized-workers-328"
+    },
+    {
+      "kind": "question",
+      "id": "q063",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/q063-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "source": ".claude/maestro-tasks/notes/326-question-refresh-runtime.md",
+      "at": "2026-12-17T16:43:39.965Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "ack",
+      "id": "r290",
+      "file": "inbox/r290-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T16:43:56.323Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "ack",
+      "id": "r291",
+      "file": "inbox/r291-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T16:43:56.561Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "answer",
+      "id": "q063",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "text": "Answer to q063: the user ran pnpm refresh:runtime for the 326 worktree on the host. Re-run the parity test and the affected tests, then send the commit request. The merge turn still waits for the follow-up task 329 to merge (q062).",
+      "at": "2026-12-17T16:44:17.106Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r292",
+      "task": "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "file": "inbox/r292-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T16:44:31.534Z",
+      "from": "containerized-workers-328"
+    },
+    {
+      "kind": "ack",
+      "id": "r292",
+      "file": "inbox/r292-328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
+      "at": "2026-12-17T16:44:38.785Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r293",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/r293-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "at": "2026-12-17T16:44:50.947Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "review",
+      "id": "m078",
+      "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.review.md",
+      "at": "2026-12-17T16:48:29.104Z",
+      "from": "containerized-workers-329"
+    },
+    {
+      "kind": "verdict",
+      "id": "m078",
+      "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T16:48:44.815Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "ack",
+      "id": "r293",
+      "file": "inbox/r293-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "at": "2026-12-17T16:48:44.887Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r294",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/r294-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "at": "2026-12-17T16:50:21.502Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "ack",
+      "id": "r294",
+      "file": "inbox/r294-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "at": "2026-12-17T16:50:25.005Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q064",
+      "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "file": "inbox/q064-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "source": ".claude/maestro-tasks/notes/329-refresh-request.md",
+      "at": "2026-12-17T16:55:33.359Z",
+      "from": "containerized-workers-329"
+    },
+    {
+      "kind": "report",
+      "id": "r295",
+      "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "file": "inbox/r295-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "at": "2026-12-17T17:00:33.744Z",
+      "from": "containerized-workers-329"
+    },
+    {
+      "kind": "answer",
+      "id": "q064",
+      "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "text": "Answer to q064: the refresh ran on the host (your parity run is green). Also, an answer is recorded for your commit stop at 59cf8906; confirm it with approval-check and carry the stop out. This line is the manager's answer, not an approval.",
+      "at": "2026-12-17T17:02:50.172Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "ack",
+      "id": "r295",
+      "file": "inbox/r295-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "at": "2026-12-17T17:02:50.366Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r296",
+      "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "file": "inbox/r296-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "at": "2026-12-17T17:03:17.970Z",
+      "from": "containerized-workers-329"
+    },
+    {
+      "kind": "ack",
+      "id": "r296",
+      "file": "inbox/r296-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "at": "2026-12-17T17:03:28.380Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r297",
+      "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "file": "inbox/r297-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "at": "2026-12-17T17:06:30.365Z",
+      "from": "containerized-workers-329"
+    },
+    {
+      "kind": "ack",
+      "id": "r297",
+      "file": "inbox/r297-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "at": "2026-12-17T17:06:38.254Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r298",
+      "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "file": "inbox/r298-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "at": "2026-12-17T17:08:42.064Z",
+      "from": "containerized-workers-329"
+    },
+    {
+      "kind": "ack",
+      "id": "r298",
+      "file": "inbox/r298-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "at": "2026-12-17T17:09:24.446Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r299",
+      "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "file": "inbox/r299-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+      "at": "2026-12-17T17:11:45.134Z",
+      "from": "containerized-workers-329"
     }
   ],
   "boundaries": {
@@ -7933,9 +8354,9 @@
     }
   },
   "merge_turn": {
-    "task": "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
-    "base": "94df9cd3aaa8536cb9d6394857dbbdef2da3c76e",
-    "at": "2026-12-17T15:48:23.944Z"
+    "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+    "base": "13d69f045c97909f7eb411da0f6d6da9f7a8ac08",
+    "at": "2026-12-17T17:03:28.450Z"
   },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
@@ -8045,6 +8466,18 @@
       "base": "94df9cd3aaa8536cb9d6394857dbbdef2da3c76e",
       "result": "green",
       "at": "2026-12-17T15:54:58.125Z"
+    },
+    "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md": {
+      "commit": "22308f40a36762e90a67fc336d57198857153b57",
+      "base": "0e28f7ea476bdc91e5fbd6d41e801fb8078ecc1e",
+      "result": "green",
+      "at": "2026-12-17T16:21:27.103Z"
+    },
+    "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md": {
+      "commit": "d8676da060711f650191df57ab807c18113ad580",
+      "base": "13d69f045c97909f7eb411da0f6d6da9f7a8ac08",
+      "result": "green",
+      "at": "2026-12-17T17:11:33.382Z"
     }
   },
   "suite_attempts": {

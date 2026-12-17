@@ -133,6 +133,8 @@ __export(maestro_worker_runtime_exports, {
   pinPlugins: () => pinPlugins,
   planPrune: () => planPrune,
   pnpmStoreVolumeName: () => pnpmStoreVolumeName,
+  prepareNotReadyReason: () => prepareNotReadyReason,
+  prepareRefusalMessage: () => prepareRefusalMessage,
   projectLabelFor: () => projectLabelFor,
   protectedPathReason: () => protectedPathReason,
   pruneWorkerServices: () => pruneWorkerServices,
@@ -1129,6 +1131,13 @@ function installCommandFor(pm) {
   if (pm === "yarn") return ["yarn", "install", "--frozen-lockfile"];
   if (pm === "npm") return ["npm", "ci"];
   return null;
+}
+function prepareNotReadyReason(output) {
+  const reasons = String(output).split(/\r?\n/).map((line) => /^Maestro tasks: worker worktree for .+? is NOT ready: (.+)$/.exec(line.trim())?.[1]).filter((why) => !!why);
+  return reasons.length ? reasons.join(" ") : null;
+}
+function prepareRefusalMessage(reason) {
+  return `the task worktree's prepare step reported it NOT ready, so the worker was not started (no install, no container): ${reason}`;
 }
 function workerPrepareArgs(o) {
   const args = ["run", "--rm", "--init", "--name", `${containerNameFor(o.name)}-prepare`];
@@ -3409,6 +3418,8 @@ function pruneWorkerServices(docker, req) {
   pinPlugins,
   planPrune,
   pnpmStoreVolumeName,
+  prepareNotReadyReason,
+  prepareRefusalMessage,
   projectLabelFor,
   protectedPathReason,
   pruneWorkerServices,

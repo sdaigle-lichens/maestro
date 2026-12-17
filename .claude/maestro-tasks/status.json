@@ -2318,15 +2318,20 @@
       "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "156a10a119798df85e89ccc564ca0fa422b0ae0d",
+      "at": "2026-12-17T16:30:47.597Z"
+    }
   },
   "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
       "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md": {
     "status": "done",
@@ -2336,6 +2341,24 @@
       "result": "merged",
       "sha": "c97236da164dc318e1dd604981434bffcd954881",
       "at": "2026-12-17T15:57:19.356Z"
+    }
+  },
+  "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md": {
+    "status": "done",
+    "blockedBy": [
+      "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md"
+    ],
+    "epic": "containerized-workers",
+    "unmerged": true
+  },
+  "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "72cb36984ab48bcd91b7510b56341eee9ec7e616",
+      "at": "2026-12-17T17:13:33.676Z"
     }
   }
 }
