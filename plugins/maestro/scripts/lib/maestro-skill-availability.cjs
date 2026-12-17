@@ -1018,6 +1018,13 @@ function protectedScriptOr(projectDir, script, fallback, opts = {}) {
     return { file: fallback, protected: false, why: `the installed plugin could not be checked: ${String(err)}` };
   }
 }
+var WORKER_RUNS_ITSELF = ["worktree", "freeform-check"];
+function workerRunsItself(projectDir, id, env) {
+  if (env.MAESTRO_WORKER_RUNTIME !== "docker" || !WORKER_RUNS_ITSELF.includes(id)) return null;
+  const main = realPathOr(projectDir);
+  const file = import_node_path12.default.join(main, ".claude", "scripts", ENTRY_SHAPE[id].script);
+  return `node ${shellWord(file)} ${ENTRY_SHAPE[id].pinned(shellWord(main))}`;
+}
 function protectedCommandFor(projectDir, id, args = "", opts = {}) {
   return protectedCommandWithWhy(projectDir, id, args, opts).text;
 }
@@ -1025,6 +1032,8 @@ function protectedCommandWithWhy(projectDir, id, args = "", opts = {}) {
   let text;
   let why = null;
   try {
+    const own = workerRunsItself(projectDir, id, opts.env ?? process.env);
+    if (own !== null) return { text: args ? `${own} ${args}` : own, why: null };
     const found = excludedCommandText(projectDir, id, opts);
     if (found.text === null) why = found.why;
     text = found.text ?? unprotectedCommandText(id, projectDir);

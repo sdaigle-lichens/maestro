@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.22"
-  last-update: 088d4c6750327a19c59571faa88b82e3f6c7e54d
+  version: "2.23"
+  last-update: a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89
 ---
 
 # Maestro Runtime Architecture
@@ -422,6 +422,8 @@ run-boundary misread: that suspect was ruled out for this shape.
   "missing" (`UncheckablePath`). Names compare case- and Unicode-folded (`foldName`). Only the
   Docker-worker merge stays excluded; the host merge is a `!` line. Details: `installing-maestro`,
   `workers-and-landing`, `guard-design`.
+
+- **Docker worker prints a plain command for `worktree` and `freeform-check` (`324`).** With `MAESTRO_WORKER_RUNTIME=docker`, `excluded worktree` and `excluded freeform-check` print `node .claude/scripts/maestro-task-status.cjs --project <main> <id>` with no `! `, from the main checkout's own copy. The container's sandbox is off, so the worker runs it itself, alone in its call. Every other id keeps the protected `!` line. Code: `protectedCommandWithWhy` (`protected-plugin.ts`).
 
 Each sub-concept carries the traps specific to it. These cut across all of them:
 
