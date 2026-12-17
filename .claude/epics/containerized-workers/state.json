@@ -762,12 +762,12 @@
     {
       "name": "containerized-workers-339",
       "task": ".claude/maestro-tasks/339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
-      "pane": "wR:p3V",
       "added_at": "2026-12-17T19:14:16.932Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T19:58:12.498Z"
     }
   ],
   "log": [
@@ -8795,6 +8795,13 @@
       "file": "inbox/r319-339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
       "at": "2026-12-17T19:55:51.239Z",
       "from": "containerized-workers-339"
+    },
+    {
+      "kind": "ack",
+      "id": "r319",
+      "file": "inbox/r319-339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "at": "2026-12-17T19:58:10.050Z",
+      "by": "maestro-mgr-45020e32"
     }
   ],
   "boundaries": {
