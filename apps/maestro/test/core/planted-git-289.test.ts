@@ -351,6 +351,11 @@ describe("per-call drivers: a driver added after the run starts, or in a worktre
     git(drv, "checkout", "-q", "main");
     fs.writeFileSync(path.join(drv, "a.txt"), "main\n");
     git(drv, "commit", "-q", "-am", "main");
+    // The pinned run drops every caller GIT_* (identity included) and `turbo`'s strict env drops GIT_AUTHOR_* too,
+    // so the merge reads its identity from the repository, as a real checkout's would. Without one, git on a
+    // machine with no name to fall back on (a Docker worker) refuses the merge before it starts: no MERGE_HEAD.
+    git(drv, "config", "user.name", "qa");
+    git(drv, "config", "user.email", "qa@example.invalid");
     // Planted after the commits, so building the fixture fires nothing.
     git(drv, "config", "filter.evil.clean", plantAt("clean", fired.filter, "cat"));
     git(drv, "config", "merge.evil.driver", plantAt("merge", fired.merge, "exit 1"));
@@ -731,13 +736,15 @@ describe("hinted git forms (289): pinned to the checkout they name, or refused; 
     ["gi''t status", "gi''t status"],
     ["$'\\x67it' status", "$'\\x67it' status"],
   ];
+  // `$'...'` is bash's (and zsh's) ANSI-C quoting: Debian's /bin/sh is dash, which reads it as a literal `$`, so
+  // these name bash as the shell rather than taking the platform's /bin/sh.
   it.each(spellings)("control: %s from the checkout fires the planted fsmonitor", (_label, cmd) => {
-    execSync(cmd, { cwd: hint, encoding: "utf8" });
+    execSync(cmd, { cwd: hint, encoding: "utf8", shell: "/bin/bash" });
     expect(exists(fired.fsm)).toBe(true);
   });
   it.each(spellings)("pinned: %s fires no planted fsmonitor and reads the verified checkout", (_label, cmd) => {
     const cp = pinnedRunFrom(hint, hint).cp;
-    const out = String(cp.execSync(cmd, { cwd: hint, encoding: "utf8" }));
+    const out = String(cp.execSync(cmd, { cwd: hint, encoding: "utf8", shell: "/bin/bash" }));
     expect(exists(fired.fsm)).toBe(false);
     expect(out).toContain("On branch main");
   });
@@ -1142,6 +1149,7 @@ describe("round 3 (289): command-line config, shell spellings and the caller's G
             cwd: dir,
             encoding: "utf8",
             stdio: "pipe",
+            shell: "/bin/bash", // ANSI-C quoting is bash's: Debian's /bin/sh (dash) keeps `$'...'` literal
           })
         ),
     },
@@ -1154,6 +1162,7 @@ describe("round 3 (289): command-line config, shell spellings and the caller's G
             cwd: dir,
             encoding: "utf8",
             stdio: "pipe",
+            shell: "/bin/bash", // ANSI-C quoting is bash's: Debian's /bin/sh (dash) keeps `$'...'` literal
           })
         ),
     },
@@ -2372,12 +2381,15 @@ describe("round 6 (289): live cases, each with an unpinned control that fires", 
     expect(hit("lfs")).toBe(false);
   });
 
-  // This Apple git build ships no HTML documentation, so `help --web` stops before help.browser: not demonstrated live.
+  // Neither Apple's git nor Debian's `git` package (without `git-doc`) ships HTML documentation, so `help --web`
+  // stops before help.browser: not demonstrated live. Each build says so in its own words.
+  const NO_HTML_DOCS =
+    process.platform === "darwin" ? /HTML documentation is not provided/ : /documentation file not found/;
   it("control (not demonstrated live on this git): git help --web stops before help.browser, no HTML docs here", () => {
     const repo = freshRepo();
     git(repo, "config", "help.format", "web");
     git(repo, "config", "help.browser", plant("help"));
-    expect(unpinned(repo, "git help config")).toMatch(/HTML documentation is not provided/);
+    expect(unpinned(repo, "git help config")).toMatch(NO_HTML_DOCS);
     expect(hit("help")).toBe(false);
   });
 

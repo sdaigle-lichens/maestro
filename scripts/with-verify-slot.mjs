@@ -49,6 +49,9 @@ const [STALE_MS, TOUCH_MS, POLL_MS] = (process.env.MAESTRO_VERIFY_TEST_TIMINGS ?
   .split(",")
   .map(Number);
 const REFUSED = 75; // EX_TEMPFAIL
+// The file whose presence marks a Docker container. The override is for tests only: a suite that itself runs in
+// a container still needs a run recorded as "host".
+const dockerMarker = process.env.MAESTRO_VERIFY_TEST_DOCKERENV || "/.dockerenv";
 
 const slots = Number(process.env.MAESTRO_VERIFY_SLOTS ?? 1);
 const refuseDuplicate = process.env.MAESTRO_VERIFY_REFUSE_DUPLICATE === "1";
@@ -391,7 +394,7 @@ function recordRun(code, signal, queuedAlone) {
       checkout: oneLine(checkout, 300),
       dir: oneLine(here(), 120),
       command: oneLine([cmd, ...args].join(" "), 300),
-      environment: inContainer || fs.existsSync("/.dockerenv") ? "docker" : "host",
+      environment: inContainer || fs.existsSync(dockerMarker) ? "docker" : "host",
       platform: process.platform,
       waitMs,
       queuedAlone,

@@ -840,10 +840,12 @@ describe.skipIf(!hasJust)("the just recipe and the summary command", { timeout: 
     expect(before.status).toBe(0);
     expect(before.stdout).toContain("No runs recorded yet.");
 
-    runSync(nodeCmd("setTimeout(() => {}, 100)"));
-    runSync(nodeCmd("setTimeout(() => {}, 100)"));
-    runSync(nodeCmd("setTimeout(() => {}, 100)"), { env: { MAESTRO_WORKER_RUNTIME: "docker" } });
-    runSync(nodeCmd("process.exit(2)"));
+    // No container marker, so the runs without MAESTRO_WORKER_RUNTIME are "host" even when the suite runs in one.
+    const host = { MAESTRO_VERIFY_TEST_DOCKERENV: path.join(tmp, "no-dockerenv") };
+    runSync(nodeCmd("setTimeout(() => {}, 100)"), { env: host });
+    runSync(nodeCmd("setTimeout(() => {}, 100)"), { env: host });
+    runSync(nodeCmd("setTimeout(() => {}, 100)"), { env: { ...host, MAESTRO_WORKER_RUNTIME: "docker" } });
+    runSync(nodeCmd("process.exit(2)"), { env: host });
 
     const r = spawnSync("just", ["verify-stats"], { cwd: main, env: callerEnv(), encoding: "utf8" });
     expect(r.status).toBe(0);

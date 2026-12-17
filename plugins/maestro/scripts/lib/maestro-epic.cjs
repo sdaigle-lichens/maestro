@@ -5669,7 +5669,9 @@ var EXPANDERS = [
   ["bash", ["--norc", "--noprofile", "-c", EXPAND_SCRIPT, "expand"]],
   ["zsh", ["-f", "-c", `setopt nullglob; ${EXPAND_SCRIPT}`, "expand"]]
 ];
-var expanderPath = (shell) => import_node_fs30.default.existsSync(`/bin/${shell}`) ? `/bin/${shell}` : shell;
+var expanderOverride = {};
+var expanderPath = (shell) => expanderOverride[shell] ?? (import_node_fs30.default.existsSync(`/bin/${shell}`) ? `/bin/${shell}` : shell);
+var RECURSIVE = /\*\*/;
 var MAX_EXPANSION = 64;
 var expansionCache = /* @__PURE__ */ new Map();
 function shellExpand(words) {
@@ -5693,6 +5695,7 @@ function shellExpand(words) {
       /[$`(]/.test(odd) ? `the word \`${odd}\` holds a substitution, an extglob or a glob qualifier, which the guard never hands to a shell` : `the pattern \`${odd}\` holds characters the guard does not hand to a shell to expand`
     );
   const lists = [];
+  let deep;
   for (const [shell, args] of EXPANDERS) {
     const run = (0, import_node_child_process3.spawnSync)(expanderPath(shell), [...args, ...patterns], {
       cwd: scriptBase.cwd,
@@ -5702,7 +5705,10 @@ function shellExpand(words) {
       maxBuffer: 1e6,
       stdio: ["ignore", "pipe", "ignore"]
     });
-    if (run.error?.code === "ENOENT") continue;
+    if (run.error?.code === "ENOENT") {
+      if (shell === "zsh") deep = patterns.find((p) => RECURSIVE.test(p));
+      continue;
+    }
     if (run.error || run.status !== 0)
       return unreadOf(`${shell} could not expand \`${patterns.join(" ")}\` (an error, or past the time limit)`);
     const out = run.stdout.split("\0");
@@ -5718,8 +5724,13 @@ function shellExpand(words) {
     lists.push(words.flatMap((w) => by.get(w) ?? [w]));
   }
   if (!lists.length) return unreadOf(`no shell is installed to expand \`${patterns.join(" ")}\``);
-  expansionCache.set(key, { lists, unread: null });
-  return { lists, unread: null };
+  const unread = deep === void 0 ? null : {
+    why: `\`${deep}\` is a recursive glob and zsh, the shell that expands it at every depth, is not installed`,
+    fix: FIX.pattern,
+    kind: "other"
+  };
+  expansionCache.set(key, { lists, unread });
+  return { lists, unread };
 }
 function scriptFiles(word, operand) {
   const files = [];
