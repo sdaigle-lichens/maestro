@@ -692,12 +692,12 @@
     {
       "name": "containerized-workers-324",
       "task": ".claude/maestro-tasks/324-in-a-docker-worker-excluded-worktree-and-excluded-freeform-check-print-a-command-the-worker-runs-itself-never-a-hand-off-for-the-user.md",
-      "pane": "wR:p3G",
       "added_at": "2026-12-17T14:31:36.153Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T15:55:37.077Z"
     },
     {
       "name": "containerized-workers-325",
@@ -7806,6 +7806,91 @@
       "file": "inbox/r278-324-in-a-docker-worker-excluded-worktree-and-excluded-freeform-check-print-a-command-the-worker-runs-itself-never-a-hand-off-for-the-user.md",
       "at": "2026-12-17T15:47:21.592Z",
       "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r279",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r279-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T15:50:32.629Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "report",
+      "id": "r280",
+      "task": "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "file": "inbox/r280-327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "at": "2026-12-17T15:50:37.903Z",
+      "from": "containerized-workers-327"
+    },
+    {
+      "kind": "ack",
+      "id": "r279",
+      "file": "inbox/r279-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T15:51:19.069Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "ack",
+      "id": "r280",
+      "file": "inbox/r280-327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "at": "2026-12-17T15:51:19.128Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "answer",
+      "id": "q056",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "text": "Answer to q056 (task 325): both host commands have run (your r279 already quotes them: the host refresh, then the macOS run of approval-guard-325-trailing-globstar.test.ts, 50/50 passed). Nothing more is needed from the host for this question.\n\nSeparately: your commit approval request r279 (stop commit, a7e18d8b) has a recorded answer from the user. Confirm it with approval-check for that stop and commit, then carry the stop out. This line is not an approval by the manager.\n\nAfter you commit, send your done report. Your merge turn comes after 327's (it holds the turn now); main is at 94df9cd3 with 324 merged, so expect to re-bump plugin.json above main's version at your merge.",
+      "at": "2026-12-17T15:51:24.833Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r281",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r281-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T15:51:53.697Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "ack",
+      "id": "r281",
+      "file": "inbox/r281-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T15:51:59.160Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q057",
+      "task": "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "file": "inbox/q057-327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "source": "/tmp/claude-501/q327-refresh2.md",
+      "at": "2026-12-17T15:52:25.533Z",
+      "from": "containerized-workers-327"
+    },
+    {
+      "kind": "report",
+      "id": "r282",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r282-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T15:54:23.155Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "ack",
+      "id": "r282",
+      "file": "inbox/r282-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T15:54:29.275Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r283",
+      "task": "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "file": "inbox/r283-327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "at": "2026-12-17T15:55:07.922Z",
+      "from": "containerized-workers-327"
     }
   ],
   "boundaries": {
@@ -7818,9 +7903,9 @@
     }
   },
   "merge_turn": {
-    "task": "324-in-a-docker-worker-excluded-worktree-and-excluded-freeform-check-print-a-command-the-worker-runs-itself-never-a-hand-off-for-the-user.md",
-    "base": "a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89",
-    "at": "2026-12-17T15:17:04.719Z"
+    "task": "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+    "base": "94df9cd3aaa8536cb9d6394857dbbdef2da3c76e",
+    "at": "2026-12-17T15:48:23.944Z"
   },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
@@ -7924,6 +8009,12 @@
       "base": "a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89",
       "result": "green",
       "at": "2026-12-17T15:23:03.366Z"
+    },
+    "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md": {
+      "commit": "cecb4036cd48fbbf1f4aff5ffc1c192e5e2bd415",
+      "base": "94df9cd3aaa8536cb9d6394857dbbdef2da3c76e",
+      "result": "green",
+      "at": "2026-12-17T15:54:58.125Z"
     }
   },
   "suite_attempts": {
