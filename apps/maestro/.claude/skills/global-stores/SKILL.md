@@ -107,7 +107,7 @@ labelled with `SCRIBE_TEST_FOLLOWUP_LABEL` (`scribe-test-label.ts`). The body as
 once per task, which is what bounds the scribe → test → … → scribe cycle the seeded workflows form; its
 pre-`239` "once per run" body is `SCRIBE_TO_TEST_V1`, a `PRIOR_SEEDS` entry. `239` also added
 `infra/test` and `scribe/backend|frontend|infra|mobile`, and the builder routes (`builder-followup-routes.ts`).
-The module still imports nothing.
+`336`: the four builder→test seeds (backend, frontend, mobile, infra) shortened their `howToRun` placeholder. Each previous body is `*_TO_TEST_V4` (infra: `INFRA_TO_TEST_V1`) and sits first in `PRIOR_SEEDS`, so a store row or project file holding the old text upgrades to the new one. `infra/test` got its first `PRIOR_SEEDS` entry this way. The module still imports nothing.
 
 ## The exception: a description is not a store
 

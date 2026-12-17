@@ -61,6 +61,11 @@ ${field}
 }
 \`\`\``);
 }
+var HOW_TO_RUN_V1 = `"<the project's own recipe or script that runs the relevant tests with their environment, never the raw tool under it; or 'none: no tests for this part yet' \u2014 never a test framework, runner or structure to create>"`;
+var HOW_TO_RUN = `"<the project's own recipe running these tests, never the raw tool or a new framework; or 'none: no tests for this part yet'>"`;
+function shorterHowToRun(body) {
+  return body.replace(HOW_TO_RUN_V1, () => HOW_TO_RUN);
+}
 function testHints(behavior, failureModes) {
   return `\`\`\`json
 {
@@ -74,7 +79,7 @@ function testHints(behavior, failureModes) {
     }
   ],
   "notHandled": ["<case the implementation deliberately does not handle or left as an open decision, or 'none'>"],
-  "howToRun": ["<the project's own recipe or script that runs the relevant tests with their environment, never the raw tool under it; or 'none: no tests for this part yet' \u2014 never a test framework, runner or structure to create>"],
+  "howToRun": [${HOW_TO_RUN_V1}],
   "preHandoffChecks": [{ "command": "<exact command run>", "result": "pass | fail | n/a" }]
 }
 \`\`\``;
@@ -84,14 +89,16 @@ var BACKEND_TO_TEST_V3 = testHints(
   "function/endpoint/store method",
   "empty/closed input | missing row | conflict | stale generated copy | edge input"
 );
-var BACKEND_TO_TEST = withField(BACKEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
-var INFRA_TO_TEST = withField(
+var BACKEND_TO_TEST_V4 = withField(BACKEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var BACKEND_TO_TEST = shorterHowToRun(BACKEND_TO_TEST_V4);
+var INFRA_TO_TEST_V1 = withField(
   testHints(
     "module/manifest/playbook",
     "missing or invalid variable | unexpected plan or diff | not idempotent | edge input"
   ),
   PARTIAL_REQUEST_FIELD
 );
+var INFRA_TO_TEST = shorterHowToRun(INFRA_TO_TEST_V1);
 var FRONTEND_TO_MOBILE = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "component_or_screen": "<the web feature being ported>",\n  "business_logic_to_reuse": ["<shared logic/hook/util the mobile version should reuse, or \'none\'>"],\n  "platform_differences_to_handle": ["<web-only API, layout, or interaction that needs a native equivalent, or \'none\'>"]\n}\n```';
 var FRONTEND_TO_REVIEWER_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "what_changed": ["<file:area \u2014 summary of the change>"],\n  "design_decisions": ["<decision and rationale, or \'none\'>"],\n  "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n}\n```';
 var FRONTEND_TO_TEST_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "behaviors_to_test": ["<component/page \u2014 expected behavior>"],\n  "how_to_run": ["<command to exercise the new UI, or \'none\'>"],\n  "edge_cases": ["<edge case the implementation handles, or \'none\'>"]\n}\n```';
@@ -99,7 +106,8 @@ var FRONTEND_TO_TEST_V3 = testHints(
   "component/page",
   "empty/loading/error state | invalid input | missing data | edge input"
 );
-var FRONTEND_TO_TEST = withField(FRONTEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var FRONTEND_TO_TEST_V4 = withField(FRONTEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var FRONTEND_TO_TEST = shorterHowToRun(FRONTEND_TO_TEST_V4);
 var MOBILE_TO_FRONTEND = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "component_or_screen": "<the mobile feature being ported>",\n  "business_logic_to_reuse": ["<shared logic/hook/util the web version should reuse, or \'none\'>"],\n  "platform_differences_to_handle": ["<native-only API, gesture, or interaction that needs a web equivalent, or \'none\'>"]\n}\n```';
 var MOBILE_TO_REVIEWER_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "what_changed": ["<file:area \u2014 summary of the change>"],\n  "design_decisions": ["<decision and rationale, or \'none\'>"],\n  "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n}\n```';
 var MOBILE_TO_TEST_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "behaviors_to_test": ["<screen/component \u2014 expected behavior>"],\n  "how_to_run": ["<command to exercise the new UI, or \'none\'>"],\n  "edge_cases": ["<edge case the implementation handles, or \'none\'>"]\n}\n```';
@@ -107,7 +115,8 @@ var MOBILE_TO_TEST_V3 = testHints(
   "screen/component",
   "empty/loading/error state | offline | invalid input | edge input"
 );
-var MOBILE_TO_TEST = withField(MOBILE_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var MOBILE_TO_TEST_V4 = withField(MOBILE_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var MOBILE_TO_TEST = shorterHowToRun(MOBILE_TO_TEST_V4);
 var BACKEND_TO_REVIEWER = withField(BACKEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
 var INFRA_TO_REVIEWER = withField(INFRA_TO_REVIEWER_V2, RE_REVIEW_FIELD);
 var FRONTEND_TO_REVIEWER = withField(FRONTEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
@@ -274,6 +283,7 @@ var PRIOR_SEEDS = {
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "what_changed": ["<file:area \u2014 summary of the change>"],\n    "design_decisions": ["<decision and rationale, or \'none\'>"],\n    "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n  }\n}\n```'
   ],
   "backend/test": [
+    BACKEND_TO_TEST_V4,
     BACKEND_TO_TEST_V3,
     BACKEND_TO_TEST_V2,
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "behaviors_to_test": ["<endpoint/function \u2014 expected behavior>"],\n    "how_to_run": ["<command to exercise the new code, or \'none\'>"],\n    "edge_cases": ["<edge case the implementation handles, or \'none\'>"]\n  }\n}\n```'
@@ -286,10 +296,12 @@ var PRIOR_SEEDS = {
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "what_changed": ["<file:area \u2014 summary of the change>"],\n    "design_decisions": ["<decision and rationale, or \'none\'>"],\n    "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n  }\n}\n```'
   ],
   "frontend/test": [
+    FRONTEND_TO_TEST_V4,
     FRONTEND_TO_TEST_V3,
     FRONTEND_TO_TEST_V2,
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "behaviors_to_test": ["<component/page \u2014 expected behavior>"],\n    "how_to_run": ["<command to exercise the new UI, or \'none\'>"],\n    "edge_cases": ["<edge case the implementation handles, or \'none\'>"]\n  }\n}\n```'
   ],
+  "infra/test": [INFRA_TO_TEST_V1],
   "mobile/frontend": [
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "component_or_screen": "<the mobile feature being ported>",\n    "business_logic_to_reuse": ["<shared logic/hook/util the web version should reuse, or \'none\'>"],\n    "platform_differences_to_handle": ["<native-only API, gesture, or interaction that needs a web equivalent, or \'none\'>"]\n  }\n}\n```'
   ],
@@ -299,6 +311,7 @@ var PRIOR_SEEDS = {
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "what_changed": ["<file:area \u2014 summary of the change>"],\n    "design_decisions": ["<decision and rationale, or \'none\'>"],\n    "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n  }\n}\n```'
   ],
   "mobile/test": [
+    MOBILE_TO_TEST_V4,
     MOBILE_TO_TEST_V3,
     MOBILE_TO_TEST_V2,
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "behaviors_to_test": ["<screen/component \u2014 expected behavior>"],\n    "how_to_run": ["<command to exercise the new UI, or \'none\'>"],\n    "edge_cases": ["<edge case the implementation handles, or \'none\'>"]\n  }\n}\n```'
