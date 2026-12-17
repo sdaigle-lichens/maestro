@@ -136,7 +136,7 @@
 //
 //   node maestro-task-status.cjs excluded <id>   (`289`)
 //       Prints the exact command of a sandbox exclusion (render, worktree, worker-worktree, freeform-check,
-//       docker-merge, agent-forks-update, approve, approval-escalate, approval-check, install) or of `merge`
+//       docker-merge, agent-forks-update, approve, approval-escalate, approval-check, finish-worker, install) or of `merge`
 //       (the host merge, never excluded): the installed plugin's copy of the script, pinned with
 //       `--project <main>`. Append the arguments. A line starting `! ` is for the user to run on the host.
 //       `324`: in a Docker worker (MAESTRO_WORKER_RUNTIME=docker), `worktree` and `freeform-check` print the
@@ -145,7 +145,8 @@
 //   node maestro-task-status.cjs --project <main> <command> ...   (`289`)
 //       The pinned form every exclusion uses: git hooks, fsmonitor, filters and merge drivers off, GIT_* dropped,
 //       and the checkout is main or the session's registered worktree. `docker-merge <task>` is `merge` for a
-//       Docker worker's task only (it refuses a host task and never runs the worktree teardown).
+//       Docker worker's task only (it refuses a host task and never runs the worktree teardown). `330`: `merge-plan`
+//       names it as a Docker worker's merge step, and `merge` for a Docker worker's task refuses inside the sandbox.
 //   node maestro-task-status.cjs user-settings   (`309`)
 //       Prints `{ sandboxed, files: [{ file, state }], hidden }` for the user settings files (settings.json
 //       and settings.local.json under ~/.claude and CLAUDE_CONFIG_DIR). `state` is `read`, `absent` or
@@ -1123,6 +1124,14 @@ function hostStep(id, args = "") {
   return protectedCommand(id, args).replace(/^! /, "");
 }
 
+// `330`: a Docker worker's merge step: the pinned `docker-merge` exclusion with `args`. `exempt` when the exclusion is
+// in effect (no `! `), so the manager runs it in its own session; else the command the user runs with `!`.
+function dockerMergeStep(args) {
+  const text = protectedCommand("docker-merge", args);
+  const exempt = !text.startsWith("! ");
+  return { command: exempt ? text : text.slice(2), exempt };
+}
+
 // `310`: the command `ready` prints for a host worker's prepare step. `289`: the printed exclusion, so the
 // re-run matches it (`! ` when it must run on the host).
 function prepareRerunCommand(taskFile) {
@@ -1293,6 +1302,15 @@ const shellWord = (s) => (/^[A-Za-z0-9_./-]+$/.test(s) ? s : shellQuote(s));
 // `absent` only when the MAIN checkout's local settings list it in sandbox.filesystem.allowRead, else `hidden`.
 // `289`: the rule lives in the skill-availability lib (`readUserSettingsStates`), which the protected-copy
 // resolver (`protectedPluginCopy`, with `workerWritableRoots` and the managed settings) uses too.
+// `330`: whether this command runs inside Claude Code's Bash sandbox (false when that cannot be told).
+function sandboxedSession() {
+  try {
+    return require("./lib/maestro-skill-availability.cjs").isSandboxed() === true;
+  } catch {
+    return false;
+  }
+}
+
 function readUserSettings() {
   const lib = require("./lib/maestro-skill-availability.cjs");
   return { sandboxed: lib.isSandboxed(), files: lib.readUserSettingsStates(projectDir) };
@@ -2188,6 +2206,18 @@ function mergeWorktreeTask(arg) {
       `docker-merge is the sandbox-excluded merge for a Docker worker's task only, and this task's merge runs on the host (${runtimeNow.why}): a host merge runs the project's verify command and regenerate steps, which a sandboxed session can edit`,
       `Next: the user runs the host merge on the host with \`!\`; its exact command: node ${shellQuote(path.join(projectDir, ".claude", "scripts", "maestro-task-status.cjs"))} excluded merge`
     );
+  // `330`: a Docker worker's task merged by `merge` inside the sandbox cannot read the user's recorded answers
+  // (the home folder is read-denied), so a host-run-change branch the user approved would be refused as unanswered.
+  // Its merge is the pinned `docker-merge` exclusion: name it before anything runs.
+  if (gitOnly && !dockerMergeForm && sandboxedSession()) {
+    const docker = protectedCommand("docker-merge", shellQuote(filename));
+    refuse(
+      "a Docker worker's task is merged by the docker-merge sandbox exclusion, not by merge inside the sandbox, which cannot read the user's recorded answers",
+      docker.startsWith("! ")
+        ? `Next: the docker-merge exclusion is not in effect here (/maestro-update writes it); the user runs it on the host:\n  ${docker}`
+        : `Next: run the exclusion itself:\n  ${docker}`
+    );
+  }
   if (gitOnly) hardenGitForUntrustedMerge();
 
   const top = gitTopLevel(gitTry, projectDir);
@@ -3243,6 +3273,7 @@ function mergePlanCommand(arg) {
   const scratchMade = scratchObjectsFolder();
   const scratchDir = scratchMade.dir ?? null;
   if (!scratchDir) blockers.push("the merge preview is not run: " + scratchMade.refused);
+  const docker = mergeRuntimeFor(filename).runtime === "docker";
   try {
     const plan = planMerge({
       git: gitTry,
@@ -3263,9 +3294,14 @@ function mergePlanCommand(arg) {
         return HOST_ONLY_SET.has(id) ? hostStep(id, rest.join(" ")) : selfCommand(sub);
       },
       blockers,
-      docker: mergeRuntimeFor(filename).runtime === "docker",
+      docker,
       // `315`: a recorded host worker takes the merge turn too, so its conflict prints no rebase step.
       hostWorker: hostTaskWorkerFor(filename),
+      // `330`: a Docker worker's merge is the pinned `docker-merge` exclusion, never the host-only `merge`. Run in
+      // the manager's sandbox, `merge` cannot read the user's recorded answers under the home folder, so it
+      // refused a host-run-change branch the user had approved. Plain when the exclusion is in effect (the
+      // manager runs it); else the `!` form, which the user runs.
+      dockerMerge: docker ? dockerMergeStep(shellWord(filename)) : undefined,
     });
     process.stdout.write(formatMergePlan(plan));
   } finally {
@@ -4363,7 +4399,7 @@ try {
     if (ranInWorktree) {
       // `189`: a containerized worker never merges; the host does.
       const how = inContainer
-        ? `once it is approved, the epic manager or the user merges it on the host: ${hostCommand("merge", filename)}`
+        ? `once it is approved, the epic manager merges it with its docker-merge exclusion (merge-plan prints the step): ${hostCommand("docker-merge", filename)}`
         : `ask the user for the merge, or run \`mark-merged ${filename}\` after a hand merge`;
       process.stdout.write(
         `  "${filename}" is done but NOT merged: tasks in an epic that depend on it stay blocked until it is merged (${how}).\n`

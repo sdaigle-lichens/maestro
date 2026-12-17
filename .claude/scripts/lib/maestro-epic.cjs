@@ -102,6 +102,7 @@ __export(maestro_epic_exports, {
   epicStateLoose: () => epicStateLoose,
   escalateStop: () => escalateStop,
   escalationMarker: () => escalationMarker,
+  exemptFinishCheck: () => exemptFinishCheck,
   findApproval: () => findApproval,
   finishWorker: () => finishWorker,
   formatBoundary: () => formatBoundary,
@@ -1029,13 +1030,15 @@ var ENTRY_SHAPE = {
   approve: { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approve`, any: true },
   "approval-escalate": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-escalate`, any: true },
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
+  // `330`: removes a merged Docker worker's task worktree and deletes its branch (`git branch -d`), git only.
+  "finish-worker": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} finish-worker`, any: true },
   install: { script: "maestro-install.js", pinned: (m) => m, any: true },
   merge: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} merge`, any: false },
   rebase: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} rebase`, any: false },
   "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false },
   uninstall: { script: "maestro-uninstall.js", pinned: (m) => m, any: false }
 };
-var PINNED_COMMANDS_MIN_VERSION = "0.16.92";
+var PINNED_COMMANDS_MIN_VERSION = "0.16.106";
 function tooOldForPinnedCommands(version) {
   if (compareRuntimeVersions(version, PINNED_COMMANDS_MIN_VERSION) !== "older") return null;
   return `the installed maestro plugin ${version} is older than ${PINNED_COMMANDS_MIN_VERSION}, the first version that runs the commands maestro pins to it; update the plugin with /plugin, then run /reload-plugins`;
@@ -4851,7 +4854,7 @@ var herdrPaneCloser = (pane) => {
     error: refused ?? (output || `herdr exited with ${String(r.status)}`)
   };
 };
-var HERDR_PANE_ID = /^w\d+:p\d+$/;
+var HERDR_PANE_ID = /^w[A-Za-z0-9]+:p[A-Za-z0-9]+$/;
 function isHerdrPaneId(pane) {
   return HERDR_PANE_ID.test(pane);
 }
@@ -4896,7 +4899,7 @@ function closeWorkerPane(projectRoot, slug, name, closer = herdrPaneCloser, env 
     return no("not-merged", task ? `${task} is not recorded as merged` : "no task is recorded for it");
   if (!pane) return no("no-pane", "no herdr pane is recorded for it");
   if (!isHerdrPaneId(pane))
-    return no("invalid-pane", `the recorded pane "${pane}" is not an explicit herdr pane id (w<n>:p<n>)`);
+    return no("invalid-pane", `the recorded pane "${pane}" is not an explicit herdr pane id (w<id>:p<id>)`);
   if (env.HERDR_ENV !== "1") return no("not-in-herdr", "this session does not run inside herdr");
   const shared = paneRefusal(projectRoot, slug, name, pane, env);
   if (shared) return no(shared.reason, shared.detail);
@@ -4934,6 +4937,22 @@ ${prune}
 ${finish}
 ${prune}
 `;
+}
+function exemptFinishCheck(projectRoot, slug, name, env = process.env) {
+  const worker = readEpicState(projectRoot, slug)?.workers.find((w) => w.name === name);
+  if (!worker) return { ok: false, reason: "no-worker", detail: `epic "${slug}" records no worker "${name}"` };
+  if (worker.runtime !== "docker")
+    return { ok: false, reason: "host-worker", detail: `worker "${name}" is not recorded as a Docker worker` };
+  const task = worker.task ? import_node_path29.default.basename(worker.task) : null;
+  if (!task) return { ok: false, reason: "not-merged", detail: `no task is recorded for worker "${name}"` };
+  const runtime = mergeRuntimeOf(projectRoot, task, env);
+  if (runtime.runtime === "host")
+    return { ok: false, reason: "host-worker", detail: "the host's launch record says its task ran in a host session" };
+  if (runtime.runtime === "unreadable") return { ok: false, reason: "unreadable-launch", detail: runtime.why };
+  const tracked = readTaskTracker(projectRoot)[task];
+  if (tracked?.landing?.result !== "merged" || tracked.unmerged)
+    return { ok: false, reason: "not-merged", detail: `${task} is not recorded as merged` };
+  return { ok: true, task };
 }
 
 // src/core/approval-guard.ts
@@ -6975,6 +6994,7 @@ function judgeHandedMerge(input) {
   epicStateLoose,
   escalateStop,
   escalationMarker,
+  exemptFinishCheck,
   findApproval,
   finishWorker,
   formatBoundary,

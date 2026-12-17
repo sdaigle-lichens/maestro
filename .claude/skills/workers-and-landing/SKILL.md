@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.26"
-  last-update: b98daaf8a059d7c9e7f957decee34f9541c0c177
+  version: "3.27"
+  last-update: fa4903280a5d8dcb0a9bb4e5ba633e2d883f6f72
 ---
 
 # Workers and landing
@@ -38,7 +38,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `worker-readiness.ts` | `computeWorkerReadiness`: is the daemon reachable, does the token file exist. |
 | `worker-launcher.ts` | The app's spawns: `probeDockerDaemon`, `rebuildWorkerImage`, `pruneWorkerImages`. |
 | `worker-herdr-relay.ts` | `startHerdrRelay` (host) and `herdrStateScript` (container), which share one state file. |
-| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. `326`: `sendToWorker`, the manager-only `send --task --file` free-form message, shares the same delivery and pane checks. `280`: `closeWorkerPane` and `closeReport` (the `close-worker` gate: closes a merged Docker worker's recorded `w<n>:p<n>` pane through `herdrPaneCloser`, `herdr pane close`). |
+| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. `326`: `sendToWorker`, the manager-only `send --task --file` free-form message, shares the same delivery and pane checks. `280`: `closeWorkerPane` and `closeReport` (the `close-worker` gate: closes a merged Docker worker's recorded `w<id>:p<id>` pane (letters and digits, `wR:p3M`) through `herdrPaneCloser`, `herdr pane close`). `330`: `exemptFinishCheck`, the gate of the pinned sandbox-exempt `finish-worker`. |
 | `worker-services.ts` | `287`: a Docker worker's compose services (`worker_services`). `startWorkerServices` (compose version, config, name check, override, `up --wait`; a failure stops what started), `stopWorkerServices` (a normal exit), `removeWorkerServices` (`finish-worker`), `pruneWorkerServices` (`prune`), `runStepsHoldingServices` (a launcher step that throws after the start stops them). The docker runner is injected. |
 | `worker-question-gate.ts` | `checkWorkerQuestion`: which questions a worker may ask the user. |
 
@@ -82,6 +82,8 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   exclusion. A pinned `!` merge, verify, regenerate or teardown refuses git words with `$` or globs, `-c`,
   `GIT_*`, and non-built-in git subcommands (help, bundle, archive included). See `guard-design`'s pinned-run
   refusal contract. On Linux with no runtime folder the merge preview shows the blocker.
+- **A Docker worker's merge is the `docker-merge` exclusion (`330`).** `merge-plan` prints it as its own step (`PlanInput.dockerMerge`): separate when the exclusion is in effect, else part of the user's `!` line. A sandboxed `merge` of a Docker task refuses and names it.
+- **The pinned `finish-worker` is git only (`330`).** `excluded finish-worker` prints `node <plugin>/scripts/maestro-epic.cjs --project <main> finish-worker`, a sandbox exclusion run from the main checkout only. It removes a merged Docker worker's task worktree (`git worktree remove`, no `--force`) and deletes its `task-NNN` branch with `-d`, nothing else: no worktree teardown, no compose call, no project command and no epic record change, since those read files a sandboxed session can write. It refuses for no recorded Docker worker, a host launch record that says host or cannot be read, a task not recorded as merged, a branch not merged into the main checkout's HEAD, or a worktree that is not the task's own. Listed in `protected-plugin.ts` (`EXCLUDED_IDS`, `ENTRY_SHAPE`); its floor is plugin 0.16.106 (`PINNED_COMMANDS_MIN_VERSION`).
 - **A Docker worker's merge runs only git on the host**, never a project command, except the default branch's own `landing.worktree_teardown` (`284`; `task-queue`'s `sub-concepts/landing.md`, "Worktree teardown (`284`)").
 - **A host worker takes the merge turn too (`315`).** A recorded, unfinished host worker (`isHostTaskWorker`) gets the merge turn and its conflicts go back to it, with no host rebase. Its six steps and approvals: `task-queue`'s `sub-concepts/landing.md`, "Host worker's merge turn". A task with no recorded worker keeps the host rebase.
 - **Approvals live outside the repository** and are mounted read-only in the container. A gate accepts
@@ -139,7 +141,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **`worker-delivery.ts` skips host workers**, and a refused merge reaches the worker only when
   `mergeOutcomeNotifiesWorker` says so. A failed delivery prints the line to type.
 - **`close-worker` must run before `finish-worker`.** `finish-worker` drops the recorded pane id, so a
-  close after it finds no pane and refuses. Only the close gate requires `w<n>:p<n>`; `isValidPaneId` is unchanged.
+  close after it finds no pane and refuses. Only the close gate requires `w<id>:p<id>` (letters and digits, `wR:p3M`); `isValidPaneId` is unchanged.
 - **`close-worker` in a sandboxed manager needs the launch-record read entry (`327`).** The launch record lives in `~/.config/maestro/launches`, which the sandbox hides unless the project's `settings.local.json` lists it in `sandbox.filesystem.allowRead`. Install and update add that entry (read only, never `allowWrite`); a project not updated since refuses with `NOT closed`, and `UNREADABLE_LAUNCH_FIX` (`merge-trust.ts`) names `/maestro-update` as the fix. A missing record with an epic that records the worker as Docker still closes (task 280, q054); only a host or an unreadable record refuses.
 - **`resolveCodeModeModel` holds full model ids.** A new model needs an edit there.
 - **The fragment checker mirrors buildkit's parser (`286`).** `buildkitLines` and `BUILDKIT_CONTINUATION`

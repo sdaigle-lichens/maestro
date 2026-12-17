@@ -89,6 +89,7 @@ describe("every other id prints byte-identical in a Docker worker (324)", () => 
     "approve",
     "approval-escalate",
     "approval-check",
+    "finish-worker",
     "docker-merge",
     "render",
     "install",

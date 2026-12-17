@@ -29,6 +29,7 @@ and a sandboxed session can plant one there.
 | `maestro-agent-forks.cjs --project <main> update *` | `/maestro-update`: rewrites a forked agent's body in `.claude/agents` once you chose `update` |
 | `maestro-epic.cjs --project <main> approve *` and `… approval-escalate *` | the epic manager writes approval records under `~/.config/maestro/approvals`, which the install's deny rules keep sandboxed commands from writing |
 | `maestro-epic.cjs --project <main> approval-check *` | a worker reads those records and the public key, which the sandbox may hide |
+| `maestro-epic.cjs --project <main> finish-worker *` | removes a merged Docker worker's task worktree and deletes its branch (git only, `git branch -d`, no teardown), since `.git/worktrees` is read-only under the sandbox |
 | `maestro-install.js <main> *` | `/maestro-install` and `/maestro-update`: writes the hooks into `.claude/settings.json` (or removes them there when the protected plugin delivers them) and the orchestrator skill |
 
 **The merge, the rebase and the switch back are never excluded.** They change the main checkout's

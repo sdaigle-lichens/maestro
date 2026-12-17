@@ -335,7 +335,7 @@ function need(value, usage) {
 // is lost; what stays is named with the command that removes it. Returns the text to print.
 // `284`: `branch -d` with a `.git/config` that is locked or cannot be written still deletes the ref and exits 0 (git only
 // warns about the leftover config section), so that case needs nothing here.
-function removeTaskCheckout(task) {
+function removeTaskCheckout(task, exempt = null) {
   const num = (/^(\d+)-/.exec(path.basename(task)) || [])[1];
   if (!num) return "";
   const branch = `task-${num}`;
@@ -370,17 +370,95 @@ function removeTaskCheckout(task) {
     if (teardown.kind === "handed") return text;
     const rm = git(["worktree", "remove", wt]);
     if (!rm.ok)
-      return (
-        `${text}Maestro epic: could not remove worktree ${wt} (it has changes or the sandbox blocked it); to remove it yourself: git -C ${quote(main)} worktree remove ${quote(wt)}\n` +
-        `  ${afterFailedRemoval(main, branch, teardown)}\n`
-      );
+      return exempt
+        ? `${text}Maestro epic: could not remove worktree ${wt} (it has changes or the sandbox blocked it); remove it and its branch with the sandbox-exempt finish-worker (git only, no --force):\n  ${exempt}\n`
+        : `${text}Maestro epic: could not remove worktree ${wt} (it has changes or the sandbox blocked it); to remove it yourself: git -C ${quote(main)} worktree remove ${quote(wt)}\n` +
+            `  ${afterFailedRemoval(main, branch, teardown)}\n`;
     text += `Maestro epic: removed worktree ${wt}\n`;
   }
   const del = git(["branch", "-d", branch]);
   text += del.ok
     ? `Maestro epic: deleted branch ${branch}\n`
-    : `Maestro epic: kept branch ${branch}; to delete it yourself: git -C ${quote(main)} branch -d ${branch}\n`;
+    : exempt
+      ? `Maestro epic: kept branch ${branch}; delete it with the sandbox-exempt finish-worker (git branch -d only):\n  ${exempt}\n`
+      : `Maestro epic: kept branch ${branch}; to delete it yourself: git -C ${quote(main)} branch -d ${branch}\n`;
   return text;
+}
+
+// `330`: the pinned, sandbox-exempt `finish-worker` command for a Docker worker (`! `-prefixed when the exclusion is
+// not in effect, so the user runs it), or null when it cannot be printed.
+function exemptFinishCommand(slug, name) {
+  const quote = (v) => `'${String(v).replace(/'/g, "'\\''")}'`;
+  try {
+    return require("./lib/maestro-skill-availability.cjs").protectedCommandFor(
+      projectDir,
+      "finish-worker",
+      `${quote(slug)} ${quote(name)}`
+    );
+  } catch {
+    return null;
+  }
+}
+
+// `330`: the pinned `finish-worker` (a sandbox exclusion, so it runs unsandboxed): removes a merged Docker worker's
+// task worktree (`git worktree remove`, no --force) and deletes its branch (`git branch -d`), nothing else. It
+// runs no worktree teardown, no compose call and no other project command, and changes no epic record: every one
+// of those reads files a sandboxed session can write. It refuses a worker the epic does not record, a host worker,
+// a task not recorded as merged, a branch not merged into main's HEAD, and a worktree that is not the task's own
+// verified one. Returns the exit code.
+function exemptFinish(slug, name) {
+  const refuse = (why) => {
+    process.stderr.write(`maestro-epic: refused: finish-worker (sandbox-exempt): ${why}\n`);
+    return 1;
+  };
+  const real = (p) => {
+    try {
+      return fs.realpathSync(p);
+    } catch {
+      return null;
+    }
+  };
+  const main = real(pinnedRun.main);
+  if (!main || real(pinnedRun.checkout) !== main)
+    return refuse("it runs only from the main checkout, never from a task worktree");
+  const check = epics.exemptFinishCheck(main, slug, name);
+  if (!check.ok) return refuse(check.detail);
+  const num = (/^(\d+)-/.exec(check.task) || [])[1];
+  if (!num) return refuse(`${check.task} has no task number, so it has no task branch`);
+  const branch = `task-${num}`;
+  const git = (args) => gitRunner(main, args);
+  if (!git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).ok) {
+    process.stdout.write(`Maestro epic: branch ${branch} is already gone; nothing to remove\n`);
+    return 0;
+  }
+  if (!git(["merge-base", "--is-ancestor", branch, "HEAD"]).ok)
+    return refuse(`branch ${branch} is not merged into the main checkout's HEAD`);
+  const listing = git(["worktree", "list", "--porcelain"]).out.split("\n\n");
+  const block = listing.find((b) => b.split("\n").includes(`branch refs/heads/${branch}`));
+  const wt = block ? block.split("\n")[0].replace(/^worktree /, "") : null;
+  let text = "";
+  if (wt) {
+    const wtReal = real(wt);
+    const expected = epics.worktreePathFor(main, check.task);
+    const verified = (pinnedRun.checkouts() || []).some((c) => real(c.root) === wtReal);
+    if (!wtReal || wtReal === main || !expected || real(expected) !== wtReal || !verified)
+      return refuse(
+        `the worktree of ${branch} (${wt}) is not the task's own verified worktree ${expected || ""}`.trim()
+      );
+    const rm = git(["worktree", "remove", wtReal]);
+    if (!rm.ok)
+      return refuse(
+        `git could not remove worktree ${wtReal} (${(rm.err || "").split("\n")[0] || "it has changes"}); nothing was forced. Commit, move or discard what is in it, then run this again`
+      );
+    text += `Maestro epic: removed worktree ${wtReal}\n`;
+  }
+  const del = git(["branch", "-d", branch]);
+  if (!del.ok) {
+    process.stdout.write(text);
+    return refuse(`git branch -d ${branch} refused (${(del.err || "").split("\n")[0]})`);
+  }
+  process.stdout.write(`${text}Maestro epic: deleted branch ${branch}\n`);
+  return 0;
 }
 
 // `170`: the git runner the report guard is given (a core module never spawns git itself).
@@ -592,6 +670,11 @@ try {
       // no longer active.
       const slug = need(positional[0], "finish-worker <slug> <name>");
       const name = need(positional[1], "finish-worker <slug> <name>");
+      // `330`: the pinned form is the sandbox exclusion: git only, nothing else (see `exemptFinish`).
+      if (pinnedRun.pinned) {
+        process.exitCode = exemptFinish(slug, name);
+        break;
+      }
       const recorded =
         (epics.readEpicState(projectDir, slug) || { workers: [] }).workers.find((w) => w.name === name) || {};
       const task = recorded.task;
@@ -602,7 +685,11 @@ try {
       );
       // `287`: a Docker worker's compose services go with their volumes, whatever becomes of its worktree.
       if (recorded.runtime === "docker") process.stdout.write(removeWorkerServicesOf(name));
-      if (task) process.stdout.write(removeTaskCheckout(task));
+      // `330`: a Docker worker's leftover worktree and branch name the sandbox-exempt form, never raw git.
+      if (task)
+        process.stdout.write(
+          removeTaskCheckout(task, recorded.runtime === "docker" ? exemptFinishCommand(slug, name) : null)
+        );
       process.stdout.write(commitEpicState(slug, name));
       break;
     }

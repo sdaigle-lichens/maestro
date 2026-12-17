@@ -716,6 +716,7 @@ var EXCLUDED_IDS = [
   "approve",
   "approval-escalate",
   "approval-check",
+  "finish-worker",
   "install"
 ];
 var HOST_ONLY_IDS = ["merge", "rebase", "switch-back"];
@@ -730,13 +731,15 @@ var ENTRY_SHAPE = {
   approve: { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approve`, any: true },
   "approval-escalate": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-escalate`, any: true },
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
+  // `330`: removes a merged Docker worker's task worktree and deletes its branch (`git branch -d`), git only.
+  "finish-worker": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} finish-worker`, any: true },
   install: { script: "maestro-install.js", pinned: (m) => m, any: true },
   merge: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} merge`, any: false },
   rebase: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} rebase`, any: false },
   "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false },
   uninstall: { script: "maestro-uninstall.js", pinned: (m) => m, any: false }
 };
-var PINNED_COMMANDS_MIN_VERSION = "0.16.92";
+var PINNED_COMMANDS_MIN_VERSION = "0.16.106";
 function tooOldForPinnedCommands(version) {
   if (compareRuntimeVersions(version, PINNED_COMMANDS_MIN_VERSION) !== "older") return null;
   return `the installed maestro plugin ${version} is older than ${PINNED_COMMANDS_MIN_VERSION}, the first version that runs the commands maestro pins to it; update the plugin with /plugin, then run /reload-plugins`;
@@ -753,7 +756,7 @@ var RETIRED_EXCLUDED = [
   "node .claude/scripts/maestro-epic.cjs approval-escalate *",
   "node .claude/scripts/maestro-epic.cjs approval-check *"
 ];
-var OURS_ABSOLUTE = /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check) \*|install\.js \S+ \*)$/;
+var OURS_ABSOLUTE = /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|install\.js \S+ \*)$/;
 function isRetiredExcluded(value) {
   return typeof value === "string" && RETIRED_EXCLUDED.includes(value);
 }
@@ -963,6 +966,7 @@ var ENTRY_WHY = {
   approve: "the manager's approval record is written under ~/.config/maestro",
   "approval-escalate": "the manager's escalation is written under ~/.config/maestro",
   "approval-check": "the approval check reads the signing key under ~/.config/maestro",
+  "finish-worker": "removing a merged Docker worker's task worktree (git only) writes git's worktree folders",
   install: "a re-install writes .claude/settings.json and .claude/skills"
 };
 function excludedCommands(projectDir, opts = {}) {
