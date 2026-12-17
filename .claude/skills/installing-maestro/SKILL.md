@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.39"
-  last-update: 61f4bb841bed8d630e46f89b1aff8b40e85a8fa1
+  version: "3.40"
+  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
 ---
 
 # Installing Maestro
@@ -196,7 +196,7 @@ refuses cleanly. Both write nothing; only the shape differs.
 
 Supporting: `config-usable.ts` (`maestroConfigRefusal`, `096`; re-exported by
 `plugin-entries/maestro-seed.ts`), `skill-regions.ts` (managed-region sync), `render.ts` (the
-HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`
+HANDOFFS list), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`
 (`syncProjectHandoffs`, run right after `syncProjectReports`, and the **third** caller of
 `decideSync`). Test: `test/core/install.test.ts`, `test/core/uninstall.test.ts`,
 `test/core/hook-arbitration.test.ts`, `test/core/handoffs.test.ts`, `test/core/parity.test.ts`,

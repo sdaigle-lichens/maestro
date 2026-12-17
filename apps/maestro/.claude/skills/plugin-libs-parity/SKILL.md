@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.74"
-  last-update: 5896d358c408f4e525ebc7ae01d92738c5c60b56
+  version: "3.75"
+  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
 ---
 
 # Core ↔ plugin parity
@@ -286,7 +286,7 @@ This repo's own `.claude/scripts/lib/*.cjs` are **tracked copies** of the plugin
    `.claude/scripts/` mirror, re-syncs the STEPS/PRINCIPLES regions of the rendered
    `.claude/skills/maestro/SKILL.md`, merges the hook registrations into `.claude/settings.json`,
    and (`171`) syncs `.claude/handoffs/` and `.claude/reports/` with `--checkout-seeds`, from this
-   checkout's own seeds and never the shared `~/.claude` stores) and then re-renders the HANDOFFS table. A sandboxed agent cannot write those paths, so it hands the
+   checkout's own seeds and never the shared `~/.claude` stores) and then re-renders the HANDOFFS list. A sandboxed agent cannot write those paths, so it hands the
    user exactly `! pnpm refresh:runtime` instead of hand-built `cp` lines;
 2. `pnpm --filter maestro exec vitest run test/core/parity.test.ts`, before handing off.
 

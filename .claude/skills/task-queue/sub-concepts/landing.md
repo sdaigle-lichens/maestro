@@ -118,6 +118,8 @@ Code: `merge-trust.ts` (pure: `planTrust`, `classifyHostRun`, `decideFailure`, `
 
 ## Worktree teardown (`284`)
 
+The landing skill reads its operator steps on demand from `plugins/maestro/skills/land-the-task/references/worktree-teardown.md`.
+
 Code: `worktree-teardown.ts` (`tearDownWorktree`, `trustedTeardownCommand`, `teardownConfigRef`, `runProjectCommand`, `afterFailedRemoval`), `teardown-run-files.ts` (`teardownRunFiles`). `tearDownWorktree` is called by `cleanUpTaskCheckout` in `maestro-task-status.cjs` (`merge`, `mark-merged`, freeform) and `removeTaskCheckout` in `maestro-epic.cjs` (`finish-worker`). `teardownRunFiles` is called only by `maestro-task-status.cjs` (`trustPlanFor`, for `merge`).
 
 **Order of a removal.** A task worktree keeps its own resources until the teardown has run:

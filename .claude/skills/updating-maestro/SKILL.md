@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.27"
-  last-update: 59cf8906a023d2d01f0a80038dfc21c4dc59e01f
+  version: "2.28"
+  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -257,6 +257,7 @@ import graph needs the rebuild **and** a `git diff plugins/maestro/scripts/lib/`
 | A hook change is not taking effect in a protected project (`290`) | Expected under option A: the hooks come only from the plugin. Bump `plugin.json` `version`, update with `/plugin`, then `/reload-plugins`. `pnpm refresh:runtime` does not reach them. |
 | Session start says the plugin is behind the project's `runtimeVersion` (`290`) | Update the plugin with `/plugin`, then `/reload-plugins`. The check warns only; see its limits above. |
 | `/maestro` aborts instead of running, right after an update | the orchestrator's frontmatter is missing the `allowed-tools` grant Step 1's injected command needs — an update never rewrites frontmatter. Delete `.claude/skills/maestro/SKILL.md` and re-install, or purge and reinstall (see [the frontmatter trap](sub-concepts/frontmatter-trap.md)) |
+| The HANDOFFS region still shows the old table, or `maestro-check-runtime` reports it out of step with `maestro.json`, after the plugin reached 0.16.109 | The project was rendered before 0.16.109, which changed the region from a table to a list. Until `/maestro-update` re-renders it, it stays out of step (accepted). |
 
 If skills work but `hooks/`/`scripts/` are absent from the cache → **stale cache, version was never
 bumped.**
