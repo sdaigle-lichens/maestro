@@ -1818,7 +1818,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "68de915a615e0775031cf6c6f6594b818cff0e65",
+      "at": "2026-12-17T21:56:31.388Z"
+    }
   },
   "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md": {
     "status": "done",
