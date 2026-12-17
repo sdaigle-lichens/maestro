@@ -5684,15 +5684,56 @@ var EXPANDERS = [
   ["bash", ["--norc", "--noprofile", "-c", EXPAND_SCRIPT, "expand"]],
   ["zsh", ["-f", "-c", `setopt nullglob; ${EXPAND_SCRIPT}`, "expand"]]
 ];
+var TRAILING_GLOBSTAR = /(?:^|[/{,])\*\*(?=$|[},])/;
+var GLOBSTAR_EXPANDER = [
+  "bash",
+  ["--norc", "--noprofile", "-c", `shopt -s globstar || exit 4; ${EXPAND_SCRIPT}`, "expand"]
+];
+var BRACE_EXPANDER = [
+  "bash",
+  ["--norc", "--noprofile", "-c", `set -f; ${EXPAND_SCRIPT}`, "expand"]
+];
 var expanderOverride = {};
 var expanderPath = (shell) => expanderOverride[shell] ?? (import_node_fs30.default.existsSync(`/bin/${shell}`) ? `/bin/${shell}` : shell);
 var RECURSIVE = /\*\*/;
 var MAX_EXPANSION = 64;
 var expansionCache = /* @__PURE__ */ new Map();
+function runExpander([shell, args], patterns) {
+  const run = (0, import_node_child_process3.spawnSync)(expanderPath(shell), [...args, ...patterns], {
+    cwd: scriptBase.cwd,
+    env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: scriptBase.home, LC_ALL: "C" },
+    encoding: "utf8",
+    timeout: 2e3,
+    maxBuffer: 1e6,
+    stdio: ["ignore", "pipe", "ignore"]
+  });
+  if (run.error?.code === "ENOENT") return { missing: true };
+  if (run.error || run.status !== 0) return { status: run.error ? null : run.status };
+  const out = run.stdout.split("\0");
+  const by = /* @__PURE__ */ new Map();
+  let at = 0;
+  for (const pattern of patterns) {
+    const count = Number(out[at]);
+    if (!Number.isInteger(count) || count < 0) return { why: `${shell}'s expansion of \`${pattern}\` was unclear` };
+    if (count > MAX_EXPANSION) return { why: `\`${pattern}\` names more than ${MAX_EXPANSION} files or words` };
+    by.set(pattern, out.slice(at + 1, at + 1 + count));
+    at += 1 + count;
+  }
+  return { by };
+}
+function globstarReach(patterns) {
+  const plain = patterns.find((p) => TRAILING_GLOBSTAR.test(p));
+  if (plain !== void 0) return plain;
+  const braced = patterns.filter((p) => p.includes("{") && p.includes("*"));
+  if (!braced.length) return void 0;
+  const run = runExpander(BRACE_EXPANDER, braced);
+  if (!("by" in run)) return braced[0];
+  return braced.find((p) => (run.by.get(p) ?? []).some((w) => TRAILING_GLOBSTAR.test(w)));
+}
 function shellExpand(words) {
-  const unreadOf = (why) => ({
+  const unreadOf = (why2) => ({
     lists: [words],
-    unread: { why, fix: FIX.pattern, kind: "other" }
+    unread: { why: why2, fix: FIX.pattern, kind: "other" }
   });
   const patterns = [...new Set(words.filter((w) => EXPANDS.test(w) || w.includes("(") || EXTENDED_GLOB.test(w)))];
   if (!patterns.length) return { lists: [words], unread: null };
@@ -5711,39 +5752,29 @@ function shellExpand(words) {
     );
   const lists = [];
   let deep;
-  for (const [shell, args] of EXPANDERS) {
-    const run = (0, import_node_child_process3.spawnSync)(expanderPath(shell), [...args, ...patterns], {
-      cwd: scriptBase.cwd,
-      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: scriptBase.home, LC_ALL: "C" },
-      encoding: "utf8",
-      timeout: 2e3,
-      maxBuffer: 1e6,
-      stdio: ["ignore", "pipe", "ignore"]
-    });
-    if (run.error?.code === "ENOENT") {
+  let noGlobstar;
+  const trailing = globstarReach(patterns);
+  const expanders = trailing === void 0 ? EXPANDERS : [...EXPANDERS, GLOBSTAR_EXPANDER];
+  for (const [index, expander] of expanders.entries()) {
+    const shell = expander[0];
+    const withGlobstar = index === EXPANDERS.length;
+    const run = runExpander(expander, patterns);
+    if (withGlobstar && ("missing" in run || "status" in run && run.status === 4)) {
+      noGlobstar = "missing" in run ? "no bash is installed" : "this machine's bash has no globstar";
+      continue;
+    }
+    if ("missing" in run) {
       if (shell === "zsh") deep = patterns.find((p) => RECURSIVE.test(p));
       continue;
     }
-    if (run.error || run.status !== 0)
+    if ("status" in run)
       return unreadOf(`${shell} could not expand \`${patterns.join(" ")}\` (an error, or past the time limit)`);
-    const out = run.stdout.split("\0");
-    const by = /* @__PURE__ */ new Map();
-    let at = 0;
-    for (const pattern of patterns) {
-      const count = Number(out[at]);
-      if (!Number.isInteger(count) || count < 0) return unreadOf(`${shell}'s expansion of \`${pattern}\` was unclear`);
-      if (count > MAX_EXPANSION) return unreadOf(`\`${pattern}\` names more than ${MAX_EXPANSION} files or words`);
-      by.set(pattern, out.slice(at + 1, at + 1 + count));
-      at += 1 + count;
-    }
-    lists.push(words.flatMap((w) => by.get(w) ?? [w]));
+    if ("why" in run) return unreadOf(run.why);
+    lists.push(words.flatMap((w) => run.by.get(w) ?? [w]));
   }
   if (!lists.length) return unreadOf(`no shell is installed to expand \`${patterns.join(" ")}\``);
-  const unread = deep === void 0 ? null : {
-    why: `\`${deep}\` is a recursive glob and zsh, the shell that expands it at every depth, is not installed`,
-    fix: FIX.pattern,
-    kind: "other"
-  };
+  const why = deep !== void 0 ? `\`${deep}\` is a recursive glob and zsh, the shell that expands it at every depth, is not installed` : noGlobstar !== void 0 ? `\`${trailing}\` may reach every depth under bash's globstar, and ${noGlobstar} to expand it so` : void 0;
+  const unread = why === void 0 ? null : { why, fix: FIX.pattern, kind: "other" };
   expansionCache.set(key, { lists, unread });
   return { lists, unread };
 }
