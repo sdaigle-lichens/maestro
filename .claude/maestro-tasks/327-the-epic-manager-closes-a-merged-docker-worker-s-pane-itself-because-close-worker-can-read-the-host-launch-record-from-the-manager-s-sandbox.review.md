@@ -49,3 +49,19 @@ rebuilt, mirrors refreshed, plugin 0.16.100, developer skills updated.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Merge-turn commit request
+
+Commit stop for task-327's current commit 9ca7a6d91346f8b10a8461548407b34579a0bc95 (merge turn). Plan, under this approval:
+1. git -C /Users/samueldaigle/Documents/gits/maestro-task-327 merge 94df9cd3aaa8536cb9d6394857dbbdef2da3c76e (no rebase).
+2. Resolve conflicts in the worktree, expected in plugin.json, the rebuilt libs and the .claude/scripts mirrors. Re-bump plugin.json to 0.16.101, rebuild the libs, and git commit with the default merge message: "Merge commit '94df9cd3' into task-327".
+3. Ask once for the host refresh:runtime, re-run parity, then run the tested full suite with --base 94df9cd3.
+
+## Merge request (merge turn)
+
+Merge task-327 at cecb4036cd48fbbf1f4aff5ffc1c192e5e2bd415 into the default branch, on the host.
+- This commit merges 94df9cd3 (the handed commit) into 9ca7a6d9. The only conflict was the generated scribe-output/workers-and-landing.ast.json, resolved by code-graph extract and apply.
+- plugin.json is bumped to 0.16.101 and the libs rebuilt. The host refresh:runtime has run, and parity plus the affected tests passed (4 files, 139/139).
+- Full verification green on it: `tested` ran pnpm verify on cecb4036, which contains 94df9cd3. It exited 0 and is recorded GREEN. Log: .claude/logs/verify-20261217T155458.log.
+- The branch changes host-run files (.claude/scripts/lib mirrors, .claude/skills/**, .claude/maestro.json), so the merge needs the user's recorded answer for this commit.
+- Host command (it prints the exact ! line): node .claude/scripts/maestro-task-status.cjs excluded merge '327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md', run in /Users/samueldaigle/Documents/gits/maestro.

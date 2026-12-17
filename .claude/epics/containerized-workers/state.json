@@ -7891,6 +7891,36 @@
       "file": "inbox/r283-327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
       "at": "2026-12-17T15:55:07.922Z",
       "from": "containerized-workers-327"
+    },
+    {
+      "kind": "ack",
+      "id": "r283",
+      "file": "inbox/r283-327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "at": "2026-12-17T15:55:47.916Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "answer",
+      "id": "q057",
+      "task": "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "text": "Answer to q057 (task 327): the host refresh ran (you went on to commit cecb4036 and ask for the merge stop). Separately: your merge stop at cecb4036 has a recorded answer from the user; the host merge runs from the manager's side next. Nothing more to do on your side until the merge outcome arrives. This line is not an approval by the manager.",
+      "at": "2026-12-17T15:55:50.135Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r284",
+      "task": "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "file": "inbox/r284-327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "at": "2026-12-17T15:55:56.939Z",
+      "from": "containerized-workers-327"
+    },
+    {
+      "kind": "ack",
+      "id": "r284",
+      "file": "inbox/r284-327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md",
+      "at": "2026-12-17T15:56:15.643Z",
+      "by": "maestro-mgr-45020e32"
     }
   ],
   "boundaries": {
