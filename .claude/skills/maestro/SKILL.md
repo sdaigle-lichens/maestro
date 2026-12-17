@@ -1,6 +1,6 @@
 ---
 name: maestro
-description: "Orchestrates Maestro workflows: classifies the user's request, runs the project's configured Step 1 gates, matches it to a workflow's success path, and manages the task graph. Invoke manually to drive a multi-agent workflow."
+description: "Runs a Maestro multi-agent workflow: classifies the request, runs the project's configured start skills, follows the matching workflow's success path and manages the task graph. Use when the user invokes /maestro or asks to run a task or task file through Maestro, not for ordinary coding requests."
 allowed-tools: Bash(node .claude/scripts/maestro-step1-gates.cjs), Bash(node .claude/scripts/maestro-end-skills.cjs), Bash(node .claude/scripts/maestro-resume-target.cjs *), Bash(node .claude/scripts/maestro-step4-gate.cjs)
 ---
 

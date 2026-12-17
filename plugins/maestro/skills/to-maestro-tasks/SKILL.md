@@ -1,6 +1,6 @@
 ---
 name: to-maestro-tasks
-description: "Turn a plan or idea into a queue of ready-to-run Maestro task prompts saved under .claude/maestro-tasks/. Runs the project's configured to-maestro-tasks start skills to sharpen intent, sizes the work into as few tasks as it genuinely needs — often one — then writes a numbered, workflow-agnostic prompt file for each, for the Maestro orchestrator to classify and execute. When a design or a list of specs spans several epics, it first agrees the epic list, records each epic's dependencies and coverage, then expands the epics into tasks in dependency order; a plan of several epics gets an independent read-only review with the user as third reviewer before anything is written. It also builds a self-contained HTML plan view on request. Use when the user wants to break work into Maestro tasks, queue up prompts for the /maestro skill, convert a plan/spec/idea into runnable task files, split a design or a set of specs into epics, expand an existing epic into tasks, review a plan before its tasks are written, or explain, show or visualize a plan, an epic list or a single task (drafted or already written)."
+description: "Turns a plan, idea, spec or design into numbered Maestro task files under .claude/maestro-tasks/, agreeing an epic list first when the work spans several epics. Use when the user wants to break work into Maestro tasks, queue prompts for /maestro, split a design into epics, expand an epic, review a plan before its tasks are written, or explain, show or visualize a plan, epic list or task."
 allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/maestro-step1-gates.cjs" *)
 ---
 
@@ -26,7 +26,7 @@ Whatever those skills produce (a clarified intent, a design brief) carries into 
 
 ### 2. Size the work
 
-**Look at the queue first.** Before proposing any new task, list the queue's ready tasks that no session has claimed or been spawned for (`status.json`; for an epic, `maestro-epic.cjs ready <slug>`). If one already covers the same behaviour or the same passage as the request, propose amending it instead of writing a new task, say which task and why, and let the user choose; `references/epics.md` has the rules (add only, host only, re-sync, note the manager). A claimed or running task is never amended, only named as related.
+**Look at the queue first.** Before proposing any new task, list the queue's ready tasks that no session has claimed or been spawned for (`status.json`; for an epic, `maestro-epic.cjs ready <slug>`). If one covers the same behaviour or the same passage as the request, propose amending it instead of writing a new task, say which task and why, and let the user choose; `references/epics.md` has the rules (add only, host only, re-sync, note the manager). A claimed or running task is never amended, only named as related.
 
 **Then check the other direction.** Read the open tasks (ready **and** blocked) that change the same behaviour or touch the same surfaces as the request, and ask what the new work does *to them*. Only those tasks, not the whole queue:
 
@@ -36,11 +36,9 @@ Whatever those skills produce (a clarified intent, a design brief) carries into 
 | contradicts an open task (a different rule, label or owner for the same case) | one rule: edit the open task, or fold it into the new one, and drop a blocker that no longer applies |
 | makes a fact in an open task stale (a precondition, a file it cites, a step another task already did) | the edit that brings it up to date |
 
-Show these proposals beside the new tasks in Step 3. Each one waits for the user's approval. They follow the same rules as amending (host only, never a claimed or running task, re-`sync`, note the manager; `references/epics.md`). A task you close that belongs to an epic gets a report to that epic (`maestro-epic.cjs report --task <file>`) saying it was closed without work and where the work went, so its manager doesn't wait for a merge.
+Show these proposals beside the new tasks in Step 3; each waits for the user's approval. They follow the same rules as amending (host only, never a claimed or running task, re-`sync`, note the manager; `references/epics.md`). A task you close that belongs to an epic gets a report to that epic (`maestro-epic.cjs report --task <file>`) saying it was closed without work and where the work went, so its manager doesn't wait for a merge.
 
-Decide **how many tasks this needs — starting from one.** Each task file is a full orchestrator run: classification, the start skills, and a cold-spawned subagent per success-path step that re-derives the project context. Two tasks where one would do roughly doubles the tokens and adds a handoff that can lose intent.
-
-**Default to a single task.** Split only when a boundary meets one of these:
+**Default to a single task.** Each task file is a full orchestrator run (classification, the start skills, a cold-spawned subagent per success-path step), so an unneeded split roughly doubles the tokens and adds a handoff that can lose intent. Split only when a boundary meets one of these:
 
 - **Different workflows.** The orchestrator selects one workflow per run.
 - **A hard wait in the middle** — an external dependency, a deploy, a human decision that must land before the rest is designable.
@@ -69,7 +67,7 @@ Once approved (and, when several epics are planned, once the last plan review is
 **Make `whatToBuild` name every kind of change the criteria need** — the orchestrator picks the workflow from it, so a description that sounds like docs gets a docs-only run even when a criterion needs code.
 - A criterion that reaches across the repo ("every reference renamed") needs the description to say whether **user-facing strings in source** (messages, help text, errors) are in scope; if so, say "including messages in source code" in the description itself.
 - When mostly docs or skill files but also code, tests, version bumps or a build/regenerate step, list those in plain words too.
-- **Name the data source of every displayed value.** When a task shows a number or other derived value in a user interface (a count, total, badge, percentage, status computed from other data), ask the user where it comes from if the plan does not say: an existing API or data source, a new one built in this same task, or one a later task provides. Write the answer into `whatToBuild` (and a criterion when it is checkable), so the builder never has to guess and compute the value from whatever happens to be loaded. If the source is a later task, add that task to `blockedBy` or state what the UI shows until it lands.
+- **Name the data source of every displayed value.** When a task shows a derived value in a user interface (a count, total, badge, percentage, computed status) and the plan does not say where it comes from, ask the user: an existing API or data source, a new one built in this task, or one a later task provides. Write the answer into `whatToBuild` (and a criterion when checkable), so the builder never computes it from whatever happens to be loaded. If a later task provides it, add that task to `blockedBy` or state what the UI shows until it lands.
 - A criterion only a later step can meet ("the ported tests pass") is fine; state it as the end state.
 - A criterion asking for a green full verification means the one run at the landing, never a run while the task is built.
 - When `whatToBuild` relies on existing code doing something, or says where a change belongs ("the fix goes in X", "per <skill or doc>"), check it first: open the code, or the skill or doc you cite, and confirm it says that. Otherwise mark the claim **assumed, unverified**. A citation you haven't read counts as unverified.
@@ -87,7 +85,7 @@ Once approved (and, when several epics are planned, once the last plan review is
 ]
 ```
 
-(A single-task array is the common case.) **Every task carries `touchedSurfaces`**: the script writes it as a `## Touched surfaces` section that sibling tasks and a `maestro-manager` compare against — paths, generated and version files, shared docs, new shared helpers (with owner), any `parallel OK …` line.
+(A single-task array is the common case.) **Every task carries `touchedSurfaces`**, written as a `## Touched surfaces` section that sibling tasks and a `maestro-manager` compare against: paths, generated and version files, shared docs, new shared helpers (with owner), any `parallel OK …` line.
 
 `blockedBy` entries are **indices into this array** for tasks in this batch. For a task **already in the queue**, use its filename or number as a string (`["083"]`); the script refuses a name matching no task. Put queued-work dependencies here, not only in `whatToBuild`, so the tracker keeps the task blocked. Write the array to a scratch file and run (add `--epic <slug>` for an epic):
 
@@ -101,5 +99,4 @@ Say what was written — a single file, or the count and range (e.g. `003–007`
 
 ## Notes
 
-- Keeping each prompt workflow-agnostic lets the orchestrator (`.claude/skills/maestro/SKILL.md`) pick the right workflow per task and stay correct as `maestro.json` evolves.
 - This skill never publishes to GitHub; tracked issues are a separate, explicit `/to-issues` invocation.

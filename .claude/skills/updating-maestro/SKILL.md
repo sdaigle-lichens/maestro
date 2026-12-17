@@ -173,10 +173,7 @@ re-install (`maestro-install.js` / `/maestro-update`), since the project copy li
 
 ### The frontmatter trap
 
-**`/maestro-update` re-syncs the orchestrator's managed regions. It never rewrites its
-frontmatter** — so a template change *outside* a `Maestro:*` region reaches new installs and nothing
-else, and since `032` the thing outside the region is an `allowed-tools` grant whose absence makes
-`/maestro` abort rather than degrade. The two fixes and the general rule:
+**`/maestro-update` re-syncs the orchestrator's managed regions and its frontmatter `description`, and nothing else in the frontmatter** — so a template change to the `allowed-tools` grant, or to any other frontmatter key outside a `Maestro:*` region, reaches new installs and nothing else. Since `032` that grant's absence makes `/maestro` abort rather than degrade. A changed `description` reaches an installed project only when its old text is in `PRIOR_ORCHESTRATOR_DESCRIPTIONS` (`278`). The two fixes and the general rule:
 [the frontmatter trap](sub-concepts/frontmatter-trap.md).
 
 ## Protected projects run hooks only from the plugin (`290`, option A)
@@ -256,7 +253,7 @@ import graph needs the rebuild **and** a `git diff plugins/maestro/scripts/lib/`
 | A printed `!` line fails with `unknown command`, or the install says the plugin is too old for the pinned commands (`319`) | The installed copy is below `PINNED_COMMANDS_MIN_VERSION`. Update with `/plugin`, then `/reload-plugins`; see "The version floor for pinned commands". |
 | A hook change is not taking effect in a protected project (`290`) | Expected under option A: the hooks come only from the plugin. Bump `plugin.json` `version`, update with `/plugin`, then `/reload-plugins`. `pnpm refresh:runtime` does not reach them. |
 | Session start says the plugin is behind the project's `runtimeVersion` (`290`) | Update the plugin with `/plugin`, then `/reload-plugins`. The check warns only; see its limits above. |
-| `/maestro` aborts instead of running, right after an update | the orchestrator's frontmatter is missing the `allowed-tools` grant Step 1's injected command needs — an update never rewrites frontmatter. Delete `.claude/skills/maestro/SKILL.md` and re-install, or purge and reinstall (see [the frontmatter trap](sub-concepts/frontmatter-trap.md)) |
+| `/maestro` aborts instead of running, right after an update | the orchestrator's frontmatter is missing the `allowed-tools` grant Step 1's injected command needs — an update never rewrites `allowed-tools` (only the `description` moves, `278`). Delete `.claude/skills/maestro/SKILL.md` and re-install, or purge and reinstall (see [the frontmatter trap](sub-concepts/frontmatter-trap.md)) |
 | The HANDOFFS region still shows the old table, or `maestro-check-runtime` reports it out of step with `maestro.json`, after the plugin reached 0.16.109 | The project was rendered before 0.16.109, which changed the region from a table to a list. Until `/maestro-update` re-renders it, it stays out of step (accepted). |
 
 If skills work but `hooks/`/`scripts/` are absent from the cache → **stale cache, version was never

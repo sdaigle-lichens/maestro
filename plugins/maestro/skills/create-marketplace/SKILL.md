@@ -1,14 +1,13 @@
 ---
 name: create-marketplace
-description: "Creates or finishes a Claude Code plugin marketplace: the marketplace.json manifest, the plugins/ layout, README and CLAUDE.md, then local testing, remote and private-repo setup, and auto-update. Use when the user asks to create a marketplace, scaffold a marketplace, or set up a plugin marketplace."
+description: "Creates or finishes a Claude Code plugin marketplace: marketplace.json, the plugins/ layout, README and CLAUDE.md, local testing, remote and private-repo setup, and auto-update. Use when the user asks to create, scaffold or set up a plugin marketplace."
 ---
 
 # Create Marketplace
 
-A marketplace is a repository with a catalog manifest in it. Sometimes the manifest and the
-repository already exist and only the documentation is missing; sometimes nothing exists at all.
-Work out which first — this is the flow where guessing wrong does real damage, because the wrong
-guess runs `git`.
+A marketplace is a repository with a catalog manifest in it. The manifest and repository may
+already exist (only the documentation missing), or nothing may. Work out which first — a wrong
+guess here runs `git`.
 
 ## Which entry you are on
 
@@ -26,29 +25,27 @@ Anything passed with the invocation is the user's intention: $ARGUMENTS
 
 ## Do not run git — on any entry, for two different reasons
 
-**On an app entry**, initialising the repository and committing the scaffold is the app's job and it
-has already happened or already failed. It is a step in the deterministic scaffold, so it runs
-whether or not a session like this one ever starts, and it is rolled back with the rest of the
-scaffold if a later step fails. Three states are possible and **you were told which one applies** —
+**On an app entry**, initialising the repository and committing the scaffold is the app's
+deterministic scaffold step: it has already happened or already failed (and is rolled back with the
+scaffold if a later step fails). Three states are possible and **you were told which one applies** —
 a repository was created there, the directory was already inside one, or the machine has no `git`
 and the user will run `git init` themselves. **Read that line rather than probing for it**, and
-report it as it was given to you. (You have no `Bash` on this entry anyway, so an attempt to check
-is an attempt to work around a fact you already have.)
+report it as given. (You have no `Bash` on this entry anyway.)
 
-**On the terminal entry** the repository is the user's to create. Offer the commands, in a block
-they can run; do not run them. `git init` in the wrong directory, or a first commit under your
-authorship, is not something an offer of help should cost someone.
+**On the terminal entry** the repository is the user's to create. Offer the commands in a block they
+can run; do not run them — `git init` in the wrong directory, or a first commit under your
+authorship, is not yours to risk.
 
-What is genuinely conversational and genuinely yours to guide, on every entry: the **remote**, the
-**private-repo credentials**, and **auto-update**. Those need a host, an account and secrets the app
-has not got. Offer them, never do them silently.
+Yours to guide on every entry: the **remote**, the **private-repo credentials**, and
+**auto-update** — they need a host, an account and secrets the app has not got. Offer them, never do
+them silently.
 
 ## The app entries — finish what the scaffold wrote
 
 On disk already: `.claude-plugin/marketplace.json` (name, owner, metadata), an empty `plugins/`, and
 a starter `README.md`. What is missing is documentation.
 
-1. **Read the manifest and the starter README.** Name, description, owner and homepage come from
+1. **Read the manifest and the starter README** — name, description, owner and homepage come from
    there, not from your memory of the form.
 2. **Do not re-ask for the name, description, owner or target directory**, and **do not edit
    `marketplace.json`** — it is the catalog, and the app wrote it from what the user approved.
@@ -59,8 +56,8 @@ a starter `README.md`. What is missing is documentation.
    claude plugin install <plugin-name>@<marketplace-name>
    ```
 
-   Substitute the actual names. `<repo-or-path>` is the local path until a remote exists; say so
-   rather than inventing a GitHub URL nobody has created.
+   with the actual names. `<repo-or-path>` is the local path until a remote exists; say so rather
+   than invent a GitHub URL.
 4. **Write `CLAUDE.md`** — short context for a session opened inside this repository: that it is a
    marketplace catalog, that `.claude-plugin/marketplace.json` is the manifest and the source of
    truth for what is published, and that plugins live at `plugins/<name>/` with their own
@@ -71,14 +68,14 @@ a starter `README.md`. What is missing is documentation.
 
 ### What you may write, and what happens if you reach further
 
-- **Session pane.** The marketplace directory is writable without interrupting anyone, so the README
-  and `CLAUDE.md` need no permission. A write outside it is **not forbidden**: it pauses and asks the
-  user, who can allow it. Attempt the call if the work needs it — do not decide on their behalf that
-  a boundary is a wall. Reads outside the project and the local marketplaces prompt the same way and
-  can be granted for the session; do not assume such a read succeeded before you have its content.
+- **Session pane.** The marketplace directory is writable without prompting, so the README and
+  `CLAUDE.md` need no permission. A write outside it is **not forbidden**: it pauses for the user to
+  allow. If the work needs it, attempt the call — do not decide for them that a boundary is a wall.
+  Reads outside the project and the local marketplaces prompt the same way and can be granted for
+  the session; do not assume such a read succeeded before you have its content.
 - **Headless run.** You may write only the paths the confirmation listed — for this flow, the README
-  and `CLAUDE.md`. Anything else, including elsewhere under this same directory, is refused with a
-  reason and there is nobody to appeal to. Write those two, and put everything else in your reply.
+  and `CLAUDE.md`. Anything else, even elsewhere under this directory, is refused and there is
+  nobody to appeal to. Put everything else in your reply.
 
 ## The terminal entry — create one from nothing
 
@@ -119,8 +116,8 @@ a starter `README.md`. What is missing is documentation.
 
 ## The parts that stay conversational
 
-**The remote.** The repository exists locally; publishing it does not. Ask which host, then give the
-exact commands — the URL, the account and the credentials are theirs:
+**The remote.** Ask which host, then give the exact commands — the URL, account and credentials are
+theirs:
 
 ```bash
 git remote add origin <url>
@@ -150,8 +147,7 @@ Never write a token into a file yourself.
 
 ## Asking rather than guessing
 
-When a real decision is open, put it in front of the user with `AskUserQuestion` rather than picking
-quietly and mentioning it afterwards.
+When a real decision is open, ask with `AskUserQuestion` rather than picking quietly.
 
 - Every option needs a `label`, a `description` of what choosing it means, and — where the choice is
   about **shape** — a `preview` with a few lines of the thing itself.
@@ -168,8 +164,8 @@ details and the target directory, which are the two nobody can infer.
 
 `docs/marketplace.md` and `docs/plugins.md` in this repository (relative to this skill:
 `${CLAUDE_SKILL_DIR}/../../../../docs/`) cover the manifest fields, publishing and the private-repo
-section. On an app entry they may be outside what you can read — attempt the read if you need it,
-and carry on from this file if it is refused.
+section. On an app entry they may be unreadable — attempt the read if needed, and carry on from
+this file if refused.
 
 ## Report
 

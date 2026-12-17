@@ -623,6 +623,10 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   reads `epics.OS_JUNK_FILES` with no guard to treat a task folder holding only OS junk files as missing, so a
   stale bundle fails there with a `TypeError`. No new built-ins; the grep stays `0`.
 
+## The orchestrator description list (`278`)
+
+`maestro-skill-regions` exports `syncOrchestratorDescription`, `frontmatterDescription` and `PRIOR_ORCHESTRATOR_DESCRIPTIONS` (from `src/core/skill-regions.ts`). Both installers call `syncOrchestratorDescription`, so an edit to the prior-description list is a `src/core` edit: rebuild the bundle and refresh the `.claude/scripts/lib` mirror like any other. See `updating-maestro`'s frontmatter trap for when a template description needs an entry there.
+
 ## Why the build is so specific
 
 - **`absWorkingDir` is pinned to the app root.** esbuild stamps a `// <path>` comment above each

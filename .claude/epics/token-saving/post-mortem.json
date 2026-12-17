@@ -1,0 +1,140 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:32:15.767Z",
+      "description": "Docker worker 333 needed a host pnpm refresh:runtime in its worktree, handed to the user as a ! command",
+      "evidence": "m003 brief, 333 review file",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+        "session": "token-saving-334"
+      },
+      "at": "2026-12-17T20:38:32.301Z",
+      "description": "Round 1 of the skill-tightening rewrite dropped guarantee sentences while claiming no path was lost: the not-an-editor guidance, the project-scoped instances note and the handoff-detail resolution order. Its self-check did not diff removed sentences against HEAD.",
+      "evidence": "@test round 1: HANDOFF: FAIL: backend code (a test exposes a defect); 2 new tests in protected-copy-floor-319.test.ts failed",
+      "topic": "rewrite drops guarantee sentence",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+        "session": "token-saving-334"
+      },
+      "at": "2026-12-17T20:38:32.434Z",
+      "description": "After round 2 the task report was still stale and incomplete. The tests section was out of date, removed items were missing, one row was wrong, and two update step 5 behaviour notes had been dropped without being listed. The report was only checked at the reviewer step.",
+      "evidence": "@reviewer round 1: HANDOFF: FAIL: backend code; findings in channels/task-334/backend/reviewer.1.md",
+      "topic": "report not reconciled with final diff",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+        "session": "token-saving-334"
+      },
+      "at": "2026-12-17T20:38:32.580Z",
+      "description": "protected-copy-floor-319.test.ts kept a describe title naming the removed re-run (maestro.md) guarantee. The backend may not edit tests, and the edge from the reviewer's re-review skipped @test, so nothing fixed it.",
+      "evidence": "@reviewer re-review warning: describe title still says 're-run and not-an-editor guarantees'",
+      "topic": "stale test title",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:39:24.407Z",
+      "description": "Docker worker 333 needed a second host refresh:runtime after a one-clause template fix",
+      "evidence": "q002, notes/333-refresh-question-2.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:39:45.015Z",
+      "description": "Docker worker 278 needed a host refresh:runtime in its worktree before its commit stop",
+      "evidence": "q003, notes/278-refresh-request.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+        "session": "token-saving-278"
+      },
+      "at": "2026-12-17T20:41:14.968Z",
+      "description": "Tightening to-maestro-tasks Step 2 replaced an explicit rule list with 'follows the amending rules above', which silently pulled in 'add only' for cross-task proposals that edit, fold and unblock tasks. The backend report called the edit a lossless dedup; only the reviewer caught it, which cost a backend+reviewer loop.",
+      "evidence": "reviewer round 1: HANDOFF: FAIL: backend code ... ('follows the amending rules above' now imports 'add only'); fixed in backend resume, reviewer round 2 PASS",
+      "topic": "lossy dedup when tightening skill text",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "worker",
+        "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+        "session": "token-saving-278"
+      },
+      "at": "2026-12-17T20:41:15.088Z",
+      "description": "@backend fanned the body tightening out to 5 general-purpose helper subagents under a fixed brief. The helpers produced the lossy rule-list merge, and the backend's own review of their diffs did not catch it.",
+      "evidence": "digest: 5 general-purpose helpers (201 tool calls) dispatched by maestro:backend; the lossy edit came from the to-maestro-tasks helper",
+      "topic": "builder delegating text edits to generic helpers",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "worker",
+        "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+        "session": "token-saving-278"
+      },
+      "at": "2026-12-17T20:41:15.208Z",
+      "description": "The orchestrator recorded 'mark-task-done' as a step in the plan CLI, so the first `done` refused until that step was marked done by hand.",
+      "evidence": "maestro-task-status.cjs done: REFUSED — the recorded plan still has 1 unfinished step(s) (\"mark-task-done\")",
+      "topic": "plan CLI and the mark-task-done node",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:44:01.882Z",
+      "description": "Workers 278 and 333 each sent an empty inbox report (r003, r008) before their real one; the report script wrote a header with no body",
+      "evidence": "inbox r003 and r008",
+      "topic": "empty worker report",
+      "priority": "normal",
+      "status": "unreviewed"
+    }
+  ]
+}

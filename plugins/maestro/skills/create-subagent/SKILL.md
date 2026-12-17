@@ -1,20 +1,18 @@
 ---
 name: create-subagent
-description: "Authors a Claude Code subagent — finishing one the Maestro app has already scaffolded, or creating one from scratch in a conversation, in a marketplace plugin or in the project's own .claude/agents/. Use when the user asks to add a subagent, create an agent, write an AGENTS.md, or scaffold a subagent in a marketplace."
+description: "Authors a Claude Code subagent: finishes one the Maestro app scaffolded, or creates one in a marketplace plugin or the project's .claude/agents/. Use when the user asks to add a subagent, create an agent, write an AGENTS.md, or scaffold a subagent in a marketplace."
 ---
 
 # Create Subagent
 
 Author a subagent: the file a coordinating session hands work to, holding that agent's role, when it
-applies, how it works and what it returns. Sometimes the file already exists and only its body is
-missing; sometimes nothing exists at all. Work out which before you write anything.
+applies, how it works and what it returns. The file may already exist with only its body missing,
+or not exist at all — work out which before writing anything.
 
 Claude Code distributes subagents through plugins. The `AGENTS.md` format is also read by other
 coding tools (Cursor, Copilot, Codex, Gemini, VS Code, Zed), so a good one is portable.
 
 ## Which entry you are on
-
-Three, and they differ in what exists on disk and in whether anyone is there to answer you.
 
 | Signal | Entry | What it means |
 | --- | --- | --- |
@@ -22,8 +20,8 @@ Three, and they differ in what exists on disk and in whether anyone is there to 
 | Instructions saying the scaffold has already written a path, and no way to ask anything (no `AskUserQuestion`) | **App — headless run** | The file exists. Nobody is there. Whatever you cannot decide, say in your reply instead of asking. |
 | Neither — a user asked for a subagent in conversation | **Terminal** | Nothing exists. Gather what is missing, then create it. |
 
-The cheap test: **were you handed a path to a file that is already on disk?** Then you are on an app
-entry — read it before doing anything else.
+The cheap test: **were you handed a path to a file already on disk?** Then you are on an app entry —
+read it first.
 
 Anything passed with the invocation is the user's intention, and is the only thing here that speaks
 for them: $ARGUMENTS
@@ -31,8 +29,8 @@ for them: $ARGUMENTS
 
 ## The app entries — finish what the scaffold wrote
 
-The deterministic scaffold ran when the form was submitted, before any model was involved. It wrote
-the file and its frontmatter — `name`, the approved `description`, and the `tools:` line if the form
+The deterministic scaffold ran on form submit, before any model. It wrote the file and its
+frontmatter — `name`, the approved `description`, and the `tools:` line if the form
 restricted them.
 
 1. **Read the file first.** The seed quotes its frontmatter; the placeholder body is on disk.
@@ -41,12 +39,12 @@ restricted them.
 3. **Do not rewrite the frontmatter, and do not move or recreate the file.** The `description` is
    what decides when this agent is handed work; editing it silently changes that. The `tools:` line
    is a permission boundary somebody chose — widening it is not a formatting improvement.
-4. **Write the body in place** — replace the placeholder, leave no placeholder text. Section
-   §Writing a subagent worth handing work to is the whole of how.
+4. **Write the body in place** — replace the placeholder, leave no placeholder text. How:
+   §Writing a subagent worth handing work to.
 5. **No filesystem settings are loaded, so no `CLAUDE.md` reached you automatically.** If the
    project's conventions matter to this agent's workflow, `Read` them rather than assuming them.
-6. **You have no shell and no subagents.** `Bash` is not offered on either app entry — and neither
-   is delegating to another agent, which is worth saying out loud in a skill about agents.
+6. **You have no shell and no subagents.** Neither `Bash` nor delegating to another agent is
+   offered on either app entry.
 
 ### What you may write, and what happens if you reach further
 
@@ -55,17 +53,16 @@ restricted them.
   anyone — a reference file beside `AGENTS.md` needs no permission.
 - **Session pane, a project subagent.** It is a lone `.md` in `.claude/agents/`, a directory it
   shares with every other agent in the project, so **the writable scope is that one file**. Anything
-  beside it will pause and ask the user every time. That is not a reason to avoid it — it is a
-  reason to have a good answer ready when the prompt appears, and usually a reason to keep a project
-  subagent to a single self-contained file.
+  beside it pauses and asks the user every time — not forbidden, but usually a reason to keep a
+  project subagent to one self-contained file, and to have a good answer ready if you do reach out.
 - **Session pane, in general.** A write outside the scope is **not forbidden**: it pauses and asks,
   and the user can allow it. Attempt the call and let them answer; do not route around a boundary
   that is really a question. Reads outside the project and the local marketplaces prompt the same
-  way, and can be granted for the session — which is how *"model it on the agent I already have"*
-  works. Do not **assume** the read succeeded; a refused read means you have not seen that file, and
-  writing as though you had is the failure this warning exists for.
-- **Headless run.** You may write only the paths the confirmation listed, and nothing else — not
-  even elsewhere under your own working directory. A refusal there is final. Finish the file you
+  way and can be granted for the session — which is how *"model it on the agent I already have"*
+  works. Never **assume** the read succeeded: after a refusal you have not seen that file, so do not
+  write as though you had.
+- **Headless run.** You may write only the paths the confirmation listed — not even elsewhere
+  under your own working directory. A refusal there is final. Finish the file you
   were asked to finish and put anything else in your reply.
 
 ## The terminal entry — create one from nothing
@@ -75,12 +72,12 @@ No form ran, so everything is still to be decided.
 1. **Decide where it lives.**
    - Marketplace: `<marketplace>/plugins/<plugin>/agents/<name>/AGENTS.md` — distributed with the
      plugin. Do not hand-write into a repository's generated root `agents/` folder if CI builds one.
-   - Project: `<project>/.claude/agents/<name>.md` — a single file, no enclosing directory. That
-     layout is the Claude Code convention, not a detail; a directory there is not picked up.
+   - Project: `<project>/.claude/agents/<name>.md` — a single file, no enclosing directory. A
+     directory there is not picked up.
 2. **Gather the name, the role, the triggers and the tools** — see §Asking rather than guessing.
 3. **Build the `description`.** `<what this agent does.> Use when <triggers, joined with commas and
-   "or" before the last>.` Under about 140 characters. This line is the routing rule: an agent whose
-   description does not say *when* never gets handed anything.
+   "or" before the last>.` Under about 140 characters. It is the routing rule: one that never says
+   *when* never gets handed anything.
 4. **Set `tools:` deliberately.** Comma-joined, or omit the line for unrestricted. Narrow is the
    better default — an agent that cannot run a shell cannot be talked into running one.
 5. **Write the file**, then §Writing a subagent worth handing work to.
@@ -104,7 +101,7 @@ quietly and mentioning it afterwards.
 
 - Give every option a `label`, a `description` saying what choosing it means, and — where the choice
   is about **shape** — a `preview` with a few lines of the thing itself. Two candidate workflows
-  side by side settle in a glance what a paragraph does not.
+  side by side settle at a glance what a paragraph does not.
 - Set `multiSelect` to what you mean. "Which tools should it have" is multi; "how autonomous should
   it be" is not.
 - **At least two labelled options, or ask in prose.** A malformed question is refused outright, not
@@ -128,8 +125,8 @@ produced it. Everything it needs has to be here.
 - **A numbered workflow, in the order the work is done.** Each step names the tool, the path or the
   command it uses. Steps that say what to *consider* are not steps.
 - **The output format, exactly.** What the caller gets back: sections, fields, or a fenced block
-  with a literal shape. If the caller parses it, show the schema and say what happens on each field.
-  Vague output is where multi-agent workflows silently break.
+  with a literal shape. If the caller parses it, show the schema and say what happens on each field —
+  vague output silently breaks multi-agent workflows.
 - **Rules and boundaries — "will" and "will not".** What it may edit, what it must never touch, what
   it should hand back rather than decide. An agent with a shell needs this more, not less.
 - **Traps beside the step that causes them**, said plainly: what happens, and what to do instead.
@@ -142,8 +139,8 @@ the **plugin**, never in the user's settings, so it travels with the agent.
 
 `docs/subagents.md`, `docs/plugins.md` and `docs/hooks.md` in this repository (relative to this
 skill: `${CLAUDE_SKILL_DIR}/../../../../docs/`) cover the `AGENTS.md` format, the plugin layout and
-the hook lifecycle. On an app entry they may be outside what you can read — attempt the read if you
-need it, and carry on from this file if it is refused.
+the hook lifecycle. On an app entry they may be unreadable — attempt the read if needed, and carry on
+from this file if refused.
 
 ## Report
 
