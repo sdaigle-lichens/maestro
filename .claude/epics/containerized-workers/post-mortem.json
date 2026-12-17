@@ -956,6 +956,32 @@
       "topic": "worker-image-docker-socket",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p071",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T19:13:09.922Z",
+      "description": "The sandboxed finish-worker's git worktree remove deletes the worktree's files (including its .git file) and then fails on the read-only .git/worktrees entry, leaving a prunable worktree. The exempt finish-worker then refuses it as not verified. For 331 a Finder .DS_Store reappeared in the emptied folder, so even 331's missing-folder fix would refuse. Happened for 330 and 331.",
+      "evidence": "finish-worker output for containerized-workers-331; git worktree list shows maestro-task-331 prunable with only .DS_Store left; exempt finish-worker refusal",
+      "topic": "finish-worker-half-removal",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p072",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T19:55:15.120Z",
+      "description": "The manager's pinned image build (339) still reads two toolchain hints from the working tree: package.json packageManager and the Playwright version. Both are pattern-checked (no injection), but a sandboxed session can choose which published pnpm or Playwright version the image installs. Fix when next touching the image build: refuse when either differs from the default branch's commit, like the worker_image keys rule. User chose to log it, not ticket it.",
+      "evidence": "r317 findings (reviewer warning); workers-and-landing/container.md",
+      "topic": "image-build-working-tree-inputs",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

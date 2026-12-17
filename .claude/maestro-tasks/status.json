@@ -2443,10 +2443,11 @@
     "epic": "token-saving"
   },
   "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   }
 }

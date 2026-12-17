@@ -758,6 +758,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-17T19:12:47.029Z"
+    },
+    {
+      "name": "containerized-workers-339",
+      "task": ".claude/maestro-tasks/339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "pane": "wR:p3V",
+      "added_at": "2026-12-17T19:14:16.932Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -8679,6 +8689,112 @@
       "file": "inbox/r315-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
       "at": "2026-12-17T19:12:44.671Z",
       "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "review",
+      "id": "m081",
+      "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.review.md",
+      "at": "2026-12-17T19:29:04.322Z",
+      "from": "containerized-workers-339"
+    },
+    {
+      "kind": "verdict",
+      "id": "m081",
+      "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "verdict": "redirect",
+      "effective": "redirect",
+      "at": "2026-12-17T19:33:37.198Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "review",
+      "id": "m082",
+      "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "round": 2,
+      "file": ".claude/maestro-tasks/339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.review-2.md",
+      "at": "2026-12-17T19:38:54.945Z",
+      "from": "containerized-workers-339"
+    },
+    {
+      "kind": "verdict",
+      "id": "m082",
+      "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T19:38:59.788Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q067",
+      "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "file": "inbox/q067-339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "source": ".claude/maestro-tasks/notes/339-refresh-request.md",
+      "at": "2026-12-17T19:50:48.075Z",
+      "from": "containerized-workers-339"
+    },
+    {
+      "kind": "report",
+      "id": "r316",
+      "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "file": "inbox/r316-339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "at": "2026-12-17T19:52:15.442Z",
+      "from": "containerized-workers-339"
+    },
+    {
+      "kind": "ack",
+      "id": "r316",
+      "file": "inbox/r316-339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "at": "2026-12-17T19:53:02.760Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "answer",
+      "id": "q067",
+      "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "text": "The user ran the host refresh for task-339 (pnpm refresh:runtime, then restored .claude/settings.json). Re-run parity and the affected tests, then continue.",
+      "at": "2026-12-17T19:53:05.652Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r317",
+      "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "file": "inbox/r317-339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "at": "2026-12-17T19:53:18.999Z",
+      "from": "containerized-workers-339"
+    },
+    {
+      "kind": "ack",
+      "id": "r317",
+      "file": "inbox/r317-339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "at": "2026-12-17T19:53:26.935Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r318",
+      "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "file": "inbox/r318-339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "at": "2026-12-17T19:53:34.326Z",
+      "from": "containerized-workers-339"
+    },
+    {
+      "kind": "ack",
+      "id": "r318",
+      "file": "inbox/r318-339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "at": "2026-12-17T19:53:55.786Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r319",
+      "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "file": "inbox/r319-339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+      "at": "2026-12-17T19:55:51.239Z",
+      "from": "containerized-workers-339"
     }
   ],
   "boundaries": {
@@ -8694,9 +8810,9 @@
     }
   },
   "merge_turn": {
-    "task": "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
-    "base": "76f3d7c51cc4cafd874fe14a89a84000778b85ff",
-    "at": "2026-12-17T19:09:01.884Z"
+    "task": "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md",
+    "base": "2e2046838ab901549a1263c7c25007420d7953e2",
+    "at": "2026-12-17T19:53:27.158Z"
   },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
@@ -8842,6 +8958,12 @@
       "base": "76f3d7c51cc4cafd874fe14a89a84000778b85ff",
       "result": "green",
       "at": "2026-12-17T19:12:01.705Z"
+    },
+    "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md": {
+      "commit": "a3194bf076301d21c6d329ef7cdbf25ce9fc1dde",
+      "base": "2e2046838ab901549a1263c7c25007420d7953e2",
+      "result": "green",
+      "at": "2026-12-17T19:55:44.965Z"
     }
   },
   "suite_attempts": {
