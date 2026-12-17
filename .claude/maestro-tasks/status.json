@@ -2255,7 +2255,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "37a3d26cdc0327c3b0859aed2461a6f21d9be515",
+      "at": "2026-12-17T01:10:47.370Z"
+    }
   },
   "321-in-a-docker-worker-every-maestro-guard-and-the-session-cleanup-fire-once-not-twice.md": {
     "status": "ready",
