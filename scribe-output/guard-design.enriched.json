@@ -398,22 +398,23 @@
     },
     {
       "_key": "89e9181e94f03b185240b850b651c39f",
-      "purpose": "Builds the refusal for a channel write outside this session's handoff channel lanes. The lane is named from the scope when the scope is valid, and otherwise by a placeholder. The reason tells the agent to report findings in its final message and to delegate edits instead.",
+      "purpose": "Builds the short refusal for a channel-only agent writing outside the channel file its routes name, naming the session's scope folder (or a placeholder when the scope is invalid) and telling it to report findings and delegate edits.",
       "inputs": [
-        "target: the path the agent tried to write",
-        "scope: this session's channel scope, possibly missing"
+        "target: the path the write named",
+        "scope: this session's channel scope, possibly missing or invalid"
       ],
       "outputs": [
-        "a ChannelWriteVerdict with allow set to false and a reason naming the allowed channel folder"
+        "ChannelWriteVerdict with allow false and the refusal reason"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
       "document_ref": null,
       "tags": [
-        "channel-guard",
-        "fail-closed"
+        "refusal-message"
       ],
       "sig_seen": "function deny(target: string, scope: string | null | undefined): ChannelWriteVerdict",
-      "hash_seen": "9298dd7a00929285687f08a25e76677fabea144bea0c3a19fbae1a0e4cceea87"
+      "hash_seen": "55875c328ab98afa552d99ca8dfe20b10e0d80b815e415004495edfe17b9832c"
     },
     {
       "_key": "8c7e8aa607d1eb8de6c975121c770fd5",
@@ -582,22 +583,22 @@
     },
     {
       "_key": "d3d38b0a66f0c0e2e3f137d8bacfb200",
-      "purpose": "Builds the refusal for a write during a Maestro team meeting, when the target is outside the meeting folder. It tells the agent to put proposed changes in its round file and never apply them.",
+      "purpose": "Builds the short refusal for a team-meeting participant writing outside its meeting folder (also by '..' or a symlink), telling it to propose changes in its round file and never apply them.",
       "inputs": [
-        "target: the path the agent tried to write",
-        "meetingDir: the meeting folder the write must stay in"
+        "target: the path the write named",
+        "meetingDir: the session's meeting directory"
       ],
       "outputs": [
-        "a ChannelWriteVerdict with allow set to false and a reason naming the meeting folder"
+        "ChannelWriteVerdict with allow false and the refusal reason"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "channel-guard",
-        "fail-closed"
+        "fail-closed",
+        "refusal-message"
       ],
       "sig_seen": "function denyMeeting(target: string, meetingDir: string): ChannelWriteVerdict",
-      "hash_seen": "f764d7cbab03b1d5acc71ff0188e39873262691b1d78e7b9a3ea451091400e6b"
+      "hash_seen": "876b464c7743ee8d6fce1d9c1900c0efd938911f8851918596381ba0eba4e725"
     },
     {
       "_key": "d8a39033781012dbea4a6f403e70eddf",
@@ -793,6 +794,10 @@
       "reason": "judgeCommand keeps the first ShellHit found among the run files while a recorder hit can still win."
     },
     {
+      "_key": "4b0a05262338f85d8f149112aa9d0f95",
+      "reason": "deny returns a ChannelWriteVerdict refusing the write."
+    },
+    {
       "_key": "4e1b8b2c3ae021fab38cd4489a09bcf7",
       "reason": "names calls escapeRe so that the folder path is matched literally inside the regular expression."
     },
@@ -973,6 +978,10 @@
       "reason": "judgeCommand calls baseName to spot xargs before the program, since xargs can append a subcommand that cannot be read."
     },
     {
+      "_key": "b47c077fd4f2212c6d2bbb9a76c92a98",
+      "reason": "deny checks the scope is a valid channel scope before naming its folder in the refusal."
+    },
+    {
       "_key": "b660fa554583ce0d1f1c9c600baca9ae",
       "reason": "isRealShippedScript calls realTarget to resolve the run file's path before comparing it with the trusted places."
     },
@@ -983,6 +992,10 @@
     {
       "_key": "bc42f5613e8c065fd7ccf1d8a1ee139f",
       "reason": "sourceScriptFolders calls installedMaestro to get each recorded install whose marketplace source it must pair with cache copies."
+    },
+    {
+      "_key": "c5f4c46367cde8809182f3458cb5419d",
+      "reason": "denyMeeting returns a ChannelWriteVerdict refusing the write."
     },
     {
       "_key": "c68964a71576882a38e963d54ab79f76",
