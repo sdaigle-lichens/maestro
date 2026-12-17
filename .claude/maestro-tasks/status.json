@@ -2419,7 +2419,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "1a033491d3d283c0b90f3b3b3f6c1b5591d77b80",
+      "at": "2026-12-17T22:36:59.268Z"
+    }
   },
   "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md": {
     "status": "done",
