@@ -628,6 +628,26 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-17T00:32:37.361Z"
+    },
+    {
+      "name": "containerized-workers-319",
+      "task": "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md",
+      "pane": "wR:p39",
+      "added_at": "2026-12-17T00:42:08.280Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
+    },
+    {
+      "name": "containerized-workers-320",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "pane": "wR:p3A",
+      "added_at": "2026-12-17T00:42:08.454Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -7083,6 +7103,69 @@
       "file": "inbox/r251-318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
       "at": "2026-12-17T00:24:00.413Z",
       "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "review",
+      "id": "m068",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.review.md",
+      "at": "2026-12-17T00:47:28.714Z",
+      "from": "containerized-workers-320"
+    },
+    {
+      "kind": "verdict",
+      "id": "m068",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T00:47:43.008Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r252",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "file": "inbox/r252-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T00:53:11.172Z",
+      "from": "containerized-workers-320"
+    },
+    {
+      "kind": "ack",
+      "id": "r252",
+      "file": "inbox/r252-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T01:03:22.748Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r253",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "file": "inbox/r253-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T01:03:39.445Z",
+      "from": "containerized-workers-320"
+    },
+    {
+      "kind": "ack",
+      "id": "r253",
+      "file": "inbox/r253-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T01:03:54.713Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r254",
+      "task": "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "file": "inbox/r254-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T01:07:14.401Z",
+      "from": "containerized-workers-320"
+    },
+    {
+      "kind": "ack",
+      "id": "r254",
+      "file": "inbox/r254-320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md",
+      "at": "2026-12-17T01:10:11.807Z",
+      "by": "maestro-mgr-3f2c01f3"
     }
   ],
   "boundaries": {
@@ -7160,6 +7243,12 @@
       "base": "a3a78fb21d7861f95c9b931449441da34e38a86e",
       "result": "green",
       "at": "2026-12-17T00:22:21.835Z"
+    },
+    "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md": {
+      "commit": "1f2c12e6f2dac61c148a2cf89c253f99851cbc3d",
+      "base": "b2b4cc43145a5e10dee237972ef6fd0e28d1661f",
+      "result": "green",
+      "at": "2026-12-17T01:07:01.315Z"
     }
   },
   "suite_attempts": {
