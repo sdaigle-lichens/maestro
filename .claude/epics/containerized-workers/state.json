@@ -717,7 +717,7 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true,
-      "pane": "wR:p3J"
+      "pane": "wR:p3M"
     }
   ],
   "log": [
@@ -7973,6 +7973,76 @@
       "source": ".claude/maestro-tasks/notes/326-question-guard-once-321.md",
       "at": "2026-12-17T16:15:18.575Z",
       "from": "containerized-workers-326"
+    },
+    {
+      "kind": "answer",
+      "id": "q058",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "text": "Answer to q058 (from the user, relayed by the manager):\n\n1. guard-once-321: the manager ran that test file on the host on main (0e28f7ea): 11 of 11 pass. The 4 failures are container-only and not caused by 326. The user's decision: PAUSE task 326 here. Do not go on to @reviewer or @scribe, and do not commit. Wait for a further manager message before doing anything else.\n\n2. The two guard gaps (CLI name in a shell variable, REPL string that never names the CLI): no follow-up tasks. They fall under the guard's documented, accepted limit (hiding a name from the guard). Nothing to do for them in 326.",
+      "at": "2026-12-17T16:17:14.301Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r286",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r286-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:17:15.272Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "ack",
+      "id": "r286",
+      "file": "inbox/r286-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:18:30.418Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r287",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r287-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:19:01.002Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "ack",
+      "id": "r287",
+      "file": "inbox/r287-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:19:23.621Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q059",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "file": "inbox/q059-326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "source": ".claude/maestro-tasks/notes/326-question-guard-once-321-followup.md",
+      "at": "2026-12-17T16:19:37.108Z",
+      "from": "containerized-workers-326"
+    },
+    {
+      "kind": "answer",
+      "id": "q059",
+      "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+      "text": "Answer to q059 (the user's decision, relayed by the manager):\n\nNo follow-up task yet. Worker 325's container ran the full pnpm verify green a few minutes ago, guard-once-321 included, so Docker workers in general pass it. Your launch printed \"worktree NOT ready ... no commit grant written\" (the .gitignore symlink warning), so your container is the likely odd one out.\n\nPlan: the user stops this session, and the manager relaunches you with --resume, so the worktree prepare runs again. After the relaunch, re-run only apps/maestro/test/core/guard-once-321.test.ts and report the result as a question. A ticket is written only if it still fails. Until the relaunch, stay paused and change nothing.",
+      "at": "2026-12-17T16:20:19.547Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r288",
+      "task": "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "file": "inbox/r288-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:21:41.982Z",
+      "from": "containerized-workers-325"
+    },
+    {
+      "kind": "ack",
+      "id": "r288",
+      "file": "inbox/r288-325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md",
+      "at": "2026-12-17T16:28:58.354Z",
+      "by": "maestro-mgr-45020e32"
     }
   ],
   "boundaries": {
@@ -8097,6 +8167,12 @@
       "base": "94df9cd3aaa8536cb9d6394857dbbdef2da3c76e",
       "result": "green",
       "at": "2026-12-17T15:54:58.125Z"
+    },
+    "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md": {
+      "commit": "22308f40a36762e90a67fc336d57198857153b57",
+      "base": "0e28f7ea476bdc91e5fbd6d41e801fb8078ecc1e",
+      "result": "green",
+      "at": "2026-12-17T16:21:27.103Z"
     }
   },
   "suite_attempts": {

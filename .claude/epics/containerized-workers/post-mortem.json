@@ -796,6 +796,71 @@
       "topic": "guard reads word as written, not as the shell expands it",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p059",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T16:06:49.334Z",
+      "description": "The Docker launcher (maestro-worker-runtime.cjs run) printed that the 326 worktree was NOT ready (apps/maestro/.claude/maestro_sessions/.gitignore reported as a symlink, no commit grant written, 'Do not launch the worker') and then went on to install and start the worker anyway. The file was a plain empty file when checked right after.",
+      "evidence": "herdr pane wR:p3J output at launch of containerized-workers-326, 2026-12-17; ls -la of the file in maestro-task-326 showed a regular 0-byte file; the worker went on to send review m076.",
+      "topic": "worker launched although its worktree prepare said NOT ready",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p060",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T16:11:54.084Z",
+      "description": "close-worker refused to close worker 327: the recorded pane wR:p3F 'is not an explicit herdr pane id (w<n>:p<n>)'. herdr's real pane ids use letters (wR:p3F, wR:p3J), and review-verdict and answer deliver to those same ids fine. So close-worker can never close a Docker worker in this herdr, even now that 327's launch-record read works.",
+      "evidence": "close-worker containerized-workers containerized-workers-327 right after the user's plugin update and reload, 2026-12-17; review-verdict delivered to wR:p3J the same hour",
+      "topic": "close-worker rejects herdr pane ids with letters",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p061",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T16:17:18.478Z",
+      "description": "guard-once-321.test.ts: 4 tests fail inside Docker worker 326 even with 326's change reverted; the same file passes 11/11 on the host on main 0e28f7ea. A Docker worker's merge-turn tested run happens in its container, so any task landing after this would get a red merge stop. User paused 326 on it.",
+      "evidence": "q058 from containerized-workers-326 (notes/326-question-guard-once-321.md); host run: pnpm --filter maestro exec vitest run test/core/guard-once-321.test.ts, 11 passed",
+      "topic": "test passes on host, fails in Docker worker",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p062",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T16:18:46.920Z",
+      "description": "The host merge of 325 (approved at 5a4e148d) was refused because the worker left its review brief and a notes file uncommitted in its worktree after its tested run and merge request. Any fix makes a new commit that needs a new merge approval. Positive: the merge itself ran from the manager's sandbox with no SANDBOX-BLOCKED refusal, so 327's launches-read fix works for merges.",
+      "evidence": "merge 325-... from the manager session, 2026-12-17: REFUSED, 2 uncommitted paths (325-...review.md, notes/325-host-commands.md)",
+      "topic": "merge refused on worker's leftover notes",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p063",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T16:29:25.071Z",
+      "description": "The 325 host merge at 22308f40 refused with 'the user has not answered for this commit' (host-run-change), right after the user approved that exact merge stop and approval-check printed APPROVED. approval-check runs as an excluded (unsandboxed) command, but merge-plan marks merge SANDBOX-BLOCKED and in the manager sandbox it cannot read the approvals folder (only the launches folder was added by 327). So 327 let the merge read the launch record but the merge still cannot see approval records: a manager can never merge a host-run-change branch itself.",
+      "evidence": "merge 325-... from the manager session 2026-12-17 after approval-check APPROVED on 22308f40; the guardrails hook also refuses any read of the approvals folder from this session",
+      "topic": "host merge from the manager sandbox cannot see the user's approval",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }
