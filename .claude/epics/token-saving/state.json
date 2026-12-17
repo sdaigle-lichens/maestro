@@ -30,12 +30,12 @@
     {
       "name": "token-saving-334",
       "task": ".claude/maestro-tasks/334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
-      "pane": "wR:p3Y",
       "added_at": "2026-12-17T20:15:02.246Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T22:37:06.711Z"
     },
     {
       "name": "token-saving-335",
@@ -516,6 +516,13 @@
       "file": "inbox/r021-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
       "at": "2026-12-17T22:36:38.110Z",
       "from": "token-saving-334"
+    },
+    {
+      "kind": "ack",
+      "id": "r021",
+      "file": "inbox/r021-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:37:05.841Z",
+      "by": "maestro-mgr-7336ded2"
     }
   ],
   "boundaries": {
