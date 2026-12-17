@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.73"
-  last-update: 34ad78757368e454e9a0188cb142e1d36f80e4e5
+  version: "3.74"
+  last-update: 5896d358c408f4e525ebc7ae01d92738c5c60b56
 ---
 
 # Core ↔ plugin parity
@@ -610,6 +610,18 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `worker_skip_plugins` with no error, so only a rebuild carries it. `maestro-epic` and `maestro-rule-move`
   regenerate too (the `worker-skip-plugins` arm of `mergeSlice` in `config.ts`). No new imports; the grep
   stays `0`.
+- `339`: three bundles grow for the pinned image build, prune and `finish-worker`. `maestro-worker-runtime`
+  adds `cacheMarketplaceJson` (`worker-runtime.ts`) and all of the new `worker-image-inputs.ts`
+  (`committedImageInputs`, `IMAGE_CONFIG_KEYS` and the `CommittedImageInputs` type: the image keys of
+  `maestro.json` and the Dockerfile fragment read from the default branch's commit; the git runner is
+  injected). That module imports `worker-runtime.ts`, `worktree-teardown.ts` (new to this bundle) and a type
+  from `worktree-footprint.ts`. The launcher calls `rt.committedImageInputs`, so the `216` test covers it.
+  `maestro-skill-availability` adds `writableHolder` and `pinnedToolCheck` (`protected-plugin.ts`: the pinned
+  build refuses a plugin or marketplace folder a sandboxed session can write). `maestro-worker-runtime.cjs`
+  requires that bundle with no try/catch and calls them as `skillLib.<name>`, which the `216` test does not
+  check. `maestro-epic` re-exports `OS_JUNK_FILES` (`worktree-footprint.ts`, `331`): `maestro-epic.cjs`
+  reads `epics.OS_JUNK_FILES` with no guard to treat a task folder holding only OS junk files as missing, so a
+  stale bundle fails there with a `TypeError`. No new built-ins; the grep stays `0`.
 
 ## Why the build is so specific
 

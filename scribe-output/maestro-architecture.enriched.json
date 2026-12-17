@@ -295,22 +295,25 @@
     },
     {
       "_key": "0c3b74f7adbccfa69b6100b81cb85e43",
-      "purpose": "Syncs each wired or tracked handoff file in a project with its global template: it materializes, refreshes or adopts the file and records what it synced from. A file the user customized is only reported as stale, a pair with no template clears its tracking, and nothing happens without a maestro.json.",
+      "purpose": "Syncs each wired or tracked handoff file in a project with its global template through the shared sync-decision helpers (trackingOf, knownTemplateHashes, decideSync, writeAndRecord): it materializes, refreshes or adopts the file and records its syncedFrom, only reports a customized file as stale, clears the tracking of a pair whose template was deleted, and does nothing without a maestro.json.",
       "inputs": [
-        "projectRoot: the project folder",
-        "dbPath: the global handoff database path"
+        "projectRoot",
+        "dbPath: global handoff defaults store"
       ],
       "outputs": [
-        "a HandoffSyncSummary listing materialized, refreshed, adopted, staleCustomized and unchanged ids"
+        "HandoffSyncSummary: materialized, refreshed, adopted, staleCustomized, unchanged"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "global-stores",
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
-        "seed",
-        "handoff-contract"
+        "handoff-sync",
+        "syncedFrom"
       ],
       "sig_seen": "function syncProjectHandoffs(projectRoot: string, dbPath: string = DEFAULT_HANDOFF_DEFAULTS_DB_PATH): HandoffSyncSummary",
-      "hash_seen": "0a24f8247c60bbcbe68a4a45bae6c76600fcd278a8a97516a2bc5210c71b7273"
+      "hash_seen": "71ba2ecfe3f85044984ce78b45a2b290ffad8fa244ed97fbf141230544392ac9"
     },
     {
       "_key": "0e1ad35f1356ecc5084fea0ed9a72034",
@@ -2949,6 +2952,28 @@
       "hash_seen": "a690e50c3b9a3df56dcfec7fe6cbc05b00c060ac99e52e72d04128cdb886fba0"
     },
     {
+      "_key": "9bb13c9ca14d3b6c61ea93e4a50f899b",
+      "purpose": "Syncs each agent's project report file with its global report default through the shared sync-decision helpers: it materializes, refreshes or adopts the file and records its syncedFrom, reports a customized file as stale, skips detached overrides, agents with no default and malformed ids, and does nothing without a maestro.json.",
+      "inputs": [
+        "projectRoot",
+        "dbPath: global report defaults store"
+      ],
+      "outputs": [
+        "ReportSyncSummary: materialized, refreshed, adopted, staleCustomized, unchanged"
+      ],
+      "cross_concept_refs": [
+        "global-stores",
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "report-sync",
+        "syncedFrom"
+      ],
+      "sig_seen": "function syncProjectReports(projectRoot: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportSyncSummary",
+      "hash_seen": "893c4ee6f3f33d7e1a0b5024d60a89ff7a51cde71accfe71dfbad35acd3136e4"
+    },
+    {
       "_key": "9c3cf5de1d97d2e6a5a791e3d3f0eac7",
       "purpose": "Lists the Maestro project folders a hook may write into for a payload, preferred first: the enclosing project of cwd, its main checkout when it is a linked worktree, and the CLAUDE_PROJECT_DIR value. Only folders that hold a maestro.json are kept.",
       "inputs": [
@@ -4910,6 +4935,10 @@
       "reason": "extractRegion calls regionRe to build the pattern for the named region."
     },
     {
+      "_key": "02068a4678cc55d6cfaf827ed2892e5d",
+      "reason": "Asks decideSync for the verdict for this agent's report file."
+    },
+    {
       "_key": "02f531b9f48465b04adf4bca262b0b24",
       "reason": "parseProposalFile calls bareAgentName to normalise the agent name taken from the file, so the comparison with the filename ignores decoration."
     },
@@ -4960,6 +4989,10 @@
     {
       "_key": "0880e34eea574c5249c2fff73636092c",
       "reason": "resolvedEdgeLabel is generic over RouteRef, the same minimum a route needs."
+    },
+    {
+      "_key": "093c6a679e09a51270f87334248c3158",
+      "reason": "Builds the hashes of the current report default and its prior seeds for adoption by content."
     },
     {
       "_key": "0a8fb76b3986ad88aa10419831637184",
@@ -5270,6 +5303,10 @@
       "reason": "It casts the plan's steps to PlanStepLike so the step scan can read each label and status."
     },
     {
+      "_key": "2cc12f126eebd7958d5ec7305b15e136",
+      "reason": "Hashes the on-disk report file for the sync decision."
+    },
+    {
       "_key": "2cd39e4272810db6b5a5602ebd4d8219",
       "reason": "whyUnavailable calls whyUnavailableRaw to get the reason the readable files give, then applies the unreadable-settings caveat."
     },
@@ -5316,6 +5353,10 @@
     {
       "_key": "312065d454d09a9b9a6ff3590fc6e5f9",
       "reason": "tierOf returns a ProposalTier value, excluding the blocked tier."
+    },
+    {
+      "_key": "32187f0c014d784da7d853c883861d88",
+      "reason": "Asks decideSync for the verdict (materialize, refresh, adopt, stale-customized, detached, no-template) for this handoff file."
     },
     {
       "_key": "32c84b82ca7f048a70d1dac02b8f49ea",
@@ -5542,6 +5583,10 @@
       "reason": "Lists the session ids recorded under each root's .claude folder."
     },
     {
+      "_key": "4884ee069bc8a08b44267bafd76a686d",
+      "reason": "Collects the workflow graph's routes so every wired handoff pair gets a project file."
+    },
+    {
       "_key": "48b98c0eadeb9d61aafb8dc91ffc2744",
       "reason": "lastHandoffLabel trims the captured label through normalizeHandoffLabel so quotes and trailing punctuation do not break route matching."
     },
@@ -5596,6 +5641,10 @@
     {
       "_key": "4e0f720c07447e757b4223278265100c",
       "reason": "runProfile takes its resumed and wroteFiles flags from scanRun."
+    },
+    {
+      "_key": "4e576da04f60cbd67f2ee5cdd83bbf8c",
+      "reason": "Turns the wired routes into handoff pair ids, the sync candidates."
     },
     {
       "_key": "4e768ff066fcc32989cd83d8e2d7fdfd",
@@ -5846,6 +5895,10 @@
       "reason": "scanRun counts a SendMessage as a hand-back when it carries a malformed HANDOFF line, so the stop is final and flagged missing."
     },
     {
+      "_key": "650851cd07d103acdae3ac7237965efb",
+      "reason": "Fetches every body previously seeded for this agent's report, as known versions."
+    },
+    {
       "_key": "652b22b2bc619f990c185dee1e0615a6",
       "reason": "backendReport appends the same scoped skill-gap note as its pre-155 sibling so both versions tell the backend where gap reports go."
     },
@@ -5868,6 +5921,10 @@
     {
       "_key": "66bc88d235d9d33641c2e1676ea385ef",
       "reason": "resolvedEdgeLabel calls resolveHandoffRoute and returns the chosen route's label only for an exact or near result."
+    },
+    {
+      "_key": "6730d5501a25dfb8dd307653cc8726db",
+      "reason": "Derives tracked, detached or untracked from the reports slice entry."
     },
     {
       "_key": "6765be3087b552b33753711e5eb58873",
@@ -5970,6 +6027,10 @@
       "reason": "isHandbackCall reads the SendMessage text through messageText to test for an uppercase HANDOFF line."
     },
     {
+      "_key": "6d762e0f08e40a34c8789d06634bf766",
+      "reason": "Skips an agent name or report id that is not a bare name, since it becomes a path."
+    },
+    {
       "_key": "6e2d1a76fc744a12ff2709665a77ac22",
       "reason": "retire calls consumedDir to get the destination folder for the renamed file."
     },
@@ -6016,6 +6077,10 @@
     {
       "_key": "72b0d058d1aa35f6f9eff19a9bc2fb0c",
       "reason": "parseStep returns a ParsedStep, so the type describes its result."
+    },
+    {
+      "_key": "72e5d12750e791712654e1e8922361c7",
+      "reason": "Hashes the on-disk handoff file to compare with the tracked and known template hashes."
     },
     {
       "_key": "73ac9791d0d72911e995666fa30ca5bf",
@@ -6090,6 +6155,10 @@
       "reason": "Its state parameter is typed as the parsed session state the review gate reads."
     },
     {
+      "_key": "79b2e2560676105e4a90a249cb6ebc4d",
+      "reason": "Resolves the project file path of the report being synced."
+    },
+    {
       "_key": "79b8edfd5cd47eee56a786109b7b65f4",
       "reason": "Detects a scribe gap report that must leave the write slot."
     },
@@ -6148,6 +6217,10 @@
     {
       "_key": "7cb76bef836862b00569714e0b450608",
       "reason": "locateSessions calls readWorktreePointer to check whether a worktree pointer leads to a real location."
+    },
+    {
+      "_key": "7dba84a134aa29a6ce261f27b341b621",
+      "reason": "Reads the project's maestro.json; without one nothing is synced."
     },
     {
       "_key": "7dd48a9a9dc8dc8b7079aee459096b23",
@@ -6254,6 +6327,10 @@
       "reason": "It reduces the participant names to bare agent names, so they compare equal to the bare agent type."
     },
     {
+      "_key": "85194d6102fab14e556061ba90727654",
+      "reason": "Resolves the project file path of the handoff pair being synced."
+    },
+    {
       "_key": "8538259163eb1c8bd15c0e107b2856c6",
       "reason": "cannotTell calls cannotTellReason to produce the explanation text shown with the ask."
     },
@@ -6286,6 +6363,10 @@
       "reason": "It clears the agent's record on the session once its files are retired."
     },
     {
+      "_key": "87d73f5567911b59e112d301113b6a10",
+      "reason": "Writes the updated handoffs slice back to maestro.json when any tracking changed."
+    },
+    {
       "_key": "8804acb46e6a80c8a9eda164de6625cb",
       "reason": "channelWriteLogPath uses mainCheckoutRoot so the log is always placed in the main checkout, even when the project is a worktree."
     },
@@ -6306,8 +6387,16 @@
       "reason": "doubtingFiles returns the UnreadableFile entries that leave the verdict open."
     },
     {
+      "_key": "890881b68ece100b4cff8c7a51d10939",
+      "reason": "Reads the pair's current global handoff template from the defaults store."
+    },
+    {
       "_key": "8995b29732ba670ddb15f67bc9144063",
       "reason": "Keys installed plugins by name without the @marketplace suffix."
+    },
+    {
+      "_key": "899947e2e9f4b20554f3838a8ccef2ce",
+      "reason": "Builds the hashes of the current template and every prior seed, so an untracked file matching one is adopted."
     },
     {
       "_key": "89bbbff173fe6286981adab797f19005",
@@ -6328,6 +6417,10 @@
     {
       "_key": "8daebe6424f2b2027f4abfecf956866b",
       "reason": "It collects the participants' current unstamped lane files through unstampedFilesOf, so their leftovers are recorded when the meeting ends."
+    },
+    {
+      "_key": "8dde6bd408cf7b7c46a2f10c404952f2",
+      "reason": "Writes the updated reports slice back to maestro.json when any tracking changed."
     },
     {
       "_key": "90aaec49865b88c9609ac2e262105c9e",
@@ -6352,6 +6445,10 @@
     {
       "_key": "91941752495dc79f76e23b4455e7931e",
       "reason": "isSkillListed takes a DisableRules value, because a list filter has only those settings."
+    },
+    {
+      "_key": "91ae1a619ddef0c7d2ecf3ace909fbe0",
+      "reason": "Derives tracked, detached or untracked from the handoffs slice entry."
     },
     {
       "_key": "929c1cc9349be7954ac2be1b2ebfaaa4",
@@ -6416,6 +6513,10 @@
     {
       "_key": "977ea94cb03f0b6df7551551e1cad6b8",
       "reason": "sweepConsumed calls listDirs to get each receiver's folder under the consumed root."
+    },
+    {
+      "_key": "983c2194b8b86ea9f93635397bda59a8",
+      "reason": "Is the write callback writeAndRecord uses to put the report default on disk."
     },
     {
       "_key": "98b408dc8624ecf91142333135e6ba30",
@@ -6530,6 +6631,10 @@
       "reason": "It saves the file with the new marker in place of the old one."
     },
     {
+      "_key": "a5ae8867b8f48623e918e36ed46d4ef5",
+      "reason": "Adds the test-hint routes (155) so their templates also get project files."
+    },
+    {
       "_key": "a5fd7660053d13726b8e6186a42c8f50",
       "reason": "handbackHandoff returns the text field of scanHandbacks' current-run scan."
     },
@@ -6556,6 +6661,10 @@
     {
       "_key": "a852b6c25aa479a3564f4015b38cb782",
       "reason": "sweep calls pruneEmptyDir to prune a receiver's lane folder after its files are swept."
+    },
+    {
+      "_key": "a870b54794508db037d35768f8a2b1ed",
+      "reason": "Writes the current report default for a materialize, refresh or adopt verdict and returns its syncedFrom record and bucket."
     },
     {
       "_key": "a8be63965546018726981581cbb31f0c",
@@ -6730,6 +6839,10 @@
       "reason": "Gets every session whose run could own a lane file."
     },
     {
+      "_key": "b96534033598ed570920ba28b0905e57",
+      "reason": "Writes the current default for a materialize, refresh or adopt verdict and returns the syncedFrom record and summary bucket."
+    },
+    {
       "_key": "b98e3bf15c1d7ce0edfd861197d5f5a4",
       "reason": "Reads each settings layer with readJsonChecked so unreadable and sandbox-hidden files are recorded, not silently skipped."
     },
@@ -6892,6 +7005,10 @@
     {
       "_key": "c6a448be4df7a95ce955014556b6e833",
       "reason": "whyUnavailableRaw calls skillDisabledReason for each plugin that ships a bare id, so a disabled shipper does not hide an enabled one."
+    },
+    {
+      "_key": "c6d662cc6fe699425cf8e5aef19803b8",
+      "reason": "Reads the project's maestro.json; without one nothing is synced."
     },
     {
       "_key": "c6e19f4f60aa874afc13045a97673e2b",
@@ -7192,6 +7309,10 @@
     {
       "_key": "e6a7557d77867cbc4fa29b2544534eec",
       "reason": "sweep checks the scope when deciding whether the session owns it, through isChannelScope."
+    },
+    {
+      "_key": "e6b2f9c95f1d47311bba3e3b3ca28bf6",
+      "reason": "Reads the agent's current global report default from the defaults store."
     },
     {
       "_key": "e702e6564abae849e5417167f2fdf97d",

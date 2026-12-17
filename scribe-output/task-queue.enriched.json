@@ -4317,6 +4317,24 @@
       "hash_seen": "dab3c607bc78609c7eefd2bd105b455350bdb3160a59cc74ab937aaaf3456129"
     },
     {
+      "_key": "beb450612bb0169e7140e65b74d4ed05",
+      "purpose": "Says whether an ignored path is an OS junk FILE (.DS_Store, Thumbs.db, desktop.ini by exact last component, never a folder entry ending in /), which the would-be-lost check skips (331).",
+      "inputs": [
+        "rel: ignored path relative to the worktree"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "os-junk"
+      ],
+      "sig_seen": "isOsJunk(rel: string): boolean",
+      "hash_seen": "62d17a7fbfa00f2a779b50c77921cd341f8bbf557d45625ae448533b6a121655"
+    },
+    {
       "_key": "bf1f7f62a267e79bfb6fc8c9f1f31118",
       "purpose": "Guards a container worker against stale task files. Outside a container it does nothing. Inside one it throws the stale refusal for the first task body that matches no stamp.",
       "inputs": [
@@ -5111,23 +5129,23 @@
     },
     {
       "_key": "e68ad72597e09d955be3a80a5ff55000",
-      "purpose": "Lists the ignored paths that exist in the worktree but not in the main checkout, which a merge would lose, skipping bookkeeping paths and dependency folders (node_modules), since those are environment rather than work.",
+      "purpose": "Lists the ignored paths that exist in the worktree but not in the main checkout, which a merge would lose, skipping Maestro bookkeeping, OS junk files (331) and node_modules folders at any depth, since those are not work.",
       "inputs": [
-        "git: the injected git runner",
-        "mainRoot: the main checkout folder",
-        "wtPath: the worktree folder"
+        "git: injected GitRunner",
+        "mainRoot",
+        "wtPath"
       ],
       "outputs": [
-        "the worktree-only ignored paths"
+        "string[] of worktree-relative ignored paths"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-provision",
-        "merge"
+        "worktree-footprint",
+        "merge-refusal"
       ],
       "sig_seen": "function ignoredOnlyInWorktree(git: GitRunner, mainRoot: string, wtPath: string): string[]",
-      "hash_seen": "d7821e9ee4a2aaa9d69e20bb8c3d07c9748d63f6e18ba8932ae13a7260814ae0"
+      "hash_seen": "d2f6281d8cb676c3178e0db5b0ffce83567e90697c30259d4cc0da00d784d421"
     },
     {
       "_key": "e76b462803298e0f4e6ad4552a8ba918",
@@ -5716,6 +5734,10 @@
     {
       "_key": "021db55b79b61a0b9c78ef61e8b7bea3",
       "reason": "writeQuestion calls looseViewOf when the state view is stale, so it writes the inbox file without the state."
+    },
+    {
+      "_key": "023e87707739843a5253a2e0e26c4d77",
+      "reason": "Takes the git runner as an injected port, since this core module may not spawn git itself."
     },
     {
       "_key": "0268fdb409db42fd72006649c4f6a14f",
@@ -7062,6 +7084,10 @@
       "reason": "Reads status, epic, unmerged and blockers per task."
     },
     {
+      "_key": "7cecc53c133d20188b4c5a5cf3ab9b94",
+      "reason": "Skips OS junk files so a stray .DS_Store never blocks a merge (331)."
+    },
+    {
       "_key": "7d7ccfe2bffa53968858b7fb7cf3ed78",
       "reason": "Confirms the opened folder descriptor is still inside the worktree."
     },
@@ -7638,6 +7664,10 @@
       "reason": "filterByEpic declares EpicFilter as the type of its filter argument."
     },
     {
+      "_key": "a8f2e0ecd0aca71afdd4b9b546dd888c",
+      "reason": "Skips Maestro's own per-session bookkeeping paths."
+    },
+    {
       "_key": "a99da7aec0a62ab84095edd62d196165",
       "reason": "showEpic calls readConfig to read the project config for the worker model and runtime."
     },
@@ -7952,6 +7982,10 @@
     {
       "_key": "cd6326c599ffa34a210fb8eacb7472f6",
       "reason": "prepareCommandFor is the text-only wrapper around prepareStepFor."
+    },
+    {
+      "_key": "cd8ae3595bb082065e1b4216a29601e0",
+      "reason": "Gets the worktree's git-ignored paths to filter."
     },
     {
       "_key": "cd919fe5b56b831e2ef6ff8fd3ac2e12",

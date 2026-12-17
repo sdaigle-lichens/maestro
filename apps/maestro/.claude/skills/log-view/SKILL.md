@@ -3,8 +3,8 @@ name: log-view
 description: "How the /session-log view works: per-session tabs grouped by project, the step list, log pane and detail panel, card derivation, channel deliveries, and the hooks writing each session's log.jsonl. Use when the log or a tab is empty or greyed, a status or delivery is missing, or a card is wrong."
 metadata:
   type: concept-skill
-  version: "3.20"
-  last-update: c14242774af004ce859d32943af9bc2b95b21ef7
+  version: "3.21"
+  last-update: 5896d358c408f4e525ebc7ae01d92738c5c60b56
 ---
 
 # Log View

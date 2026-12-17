@@ -1188,6 +1188,23 @@
       "hash_seen": "ac1adb85fe51173d004aad006adf61f980e70d7ac1f8a0cd7cad274661e26ad0"
     },
     {
+      "_key": "5a56bd2f650480431596782e930edbb4",
+      "purpose": "Says whether an ignored path is an OS junk FILE (.DS_Store, Thumbs.db, desktop.ini by exact last component, never a folder entry ending in /), which the would-be-lost check skips (331).",
+      "inputs": [
+        "rel: ignored path relative to the worktree"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "isOsJunk(rel: string): boolean",
+      "hash_seen": "62d17a7fbfa00f2a779b50c77921cd341f8bbf557d45625ae448533b6a121655"
+    },
+    {
       "_key": "5d3c84d54042916589e77b75be83ae05",
       "purpose": "Parses git worktree list --porcelain output into WorktreeInfo records, treating the first block as the main checkout and reading the branch (with refs/heads stripped), head, and the detached, locked and prunable flags.",
       "inputs": [
@@ -1584,23 +1601,22 @@
     },
     {
       "_key": "8fd19cd4ea47eaccb18416b2ed11a57b",
-      "purpose": "Lists the git-ignored paths present in a worktree but absent from the main checkout (what a commit would not carry back), skipping Maestro bookkeeping and, since 231, any node_modules folder at any depth as environment.",
+      "purpose": "Lists the git-ignored paths present in a worktree but absent from the main checkout (what a commit would not carry back), skipping Maestro bookkeeping, OS junk files (331) and any node_modules folder at any depth (231).",
       "inputs": [
-        "git: injected git runner",
-        "mainRoot: main checkout root",
-        "wtPath: worktree path"
+        "git: injected GitRunner",
+        "mainRoot",
+        "wtPath"
       ],
       "outputs": [
-        "relative paths, wholly ignored directories collapsed to one entry"
+        "string[] of worktree-relative ignored paths"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
-      "tags": [
-        "worktree-footprint",
-        "injected-git-runner"
-      ],
+      "tags": [],
       "sig_seen": "function ignoredOnlyInWorktree(git: GitRunner, mainRoot: string, wtPath: string): string[]",
-      "hash_seen": "d7821e9ee4a2aaa9d69e20bb8c3d07c9748d63f6e18ba8932ae13a7260814ae0"
+      "hash_seen": "d2f6281d8cb676c3178e0db5b0ffce83567e90697c30259d4cc0da00d784d421"
     },
     {
       "_key": "934c0333b014ea501ea0c907c322839c",
@@ -2763,6 +2779,10 @@
       "reason": "openConfirmed opens the file's parent folder through inFolder so the file is reached through a confirmed folder."
     },
     {
+      "_key": "13274497e7a831f808252039cc9b4054",
+      "reason": "Skips Maestro's own per-session bookkeeping paths."
+    },
+    {
       "_key": "1367e944c54a3cc471294a926ce68b28",
       "reason": "dependencyStatus calls installCommand to build the suggested command when the lockfile names exactly one manager."
     },
@@ -3021,6 +3041,10 @@
     {
       "_key": "36f60192074cbfbaba651562e3ab5e6b",
       "reason": "Types the callbacks the tail emits."
+    },
+    {
+      "_key": "3850dc5f2ba2cb938a062973e79e4ba7",
+      "reason": "Takes the git runner as an injected port, since this core module may not spawn git itself."
     },
     {
       "_key": "3a463dab28b24b1213cc0d720cdfe624",
@@ -3409,6 +3433,10 @@
     {
       "_key": "7e5c6928c266c58a6d0e6b86a5cf95c0",
       "reason": "mergeSettingsLocal calls readFileNoFollow to read the worktree's existing settings file without following links."
+    },
+    {
+      "_key": "7eb7cfde936d0f0646b19cf709fe4674",
+      "reason": "Gets the worktree's git-ignored paths to filter."
     },
     {
       "_key": "7ed47a0658f2bb05573a7ed55e23c557",
@@ -3965,6 +3993,10 @@
     {
       "_key": "de75a66f052afa36eca3739206b860f9",
       "reason": "sessionLogFileFor uses the per-session path lookup to get a named session's log path instead of building it itself."
+    },
+    {
+      "_key": "df2a673efaf597c15d66d3dcc2c69b9a",
+      "reason": "Skips OS junk files so a stray .DS_Store is never listed as would-be-lost (331)."
     },
     {
       "_key": "e003f9b94b77c18c280f796536beed47",
