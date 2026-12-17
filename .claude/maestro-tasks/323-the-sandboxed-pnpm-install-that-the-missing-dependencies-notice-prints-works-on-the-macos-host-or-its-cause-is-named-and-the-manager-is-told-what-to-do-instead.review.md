@@ -24,3 +24,25 @@ Parallel 319/321/322: whoever merges later re-bumps the version. The .claude/scr
 ## Questions
 - Is it right to keep the cause as a user-side PATH fix (recorded in the notice), rather than adding `--config.node-version` to the command upstream? That flag pins one machine's version, so we don't propose it.
 - Host check for you: at the next host-worker prepare, run the notice's command as printed and report its exit code. Expect 1 until the PATH changes, 0 after.
+
+## Proposed commit (commit stop)
+
+On branch task-323, base fe64cfde. These 9 files are staged by path:
+- apps/maestro/src/core/worktree-deps.ts
+- apps/maestro/test/core/worktree-deps.test.ts, apps/maestro/test/core/worker-worktree-311.test.ts
+- plugins/maestro/scripts/lib/maestro-session.cjs (generated), .claude/scripts/lib/maestro-session.cjs (mirror, from the user's refresh:runtime)
+- plugins/maestro/skills/maestro-manager/SKILL.md, plugins/maestro/.claude-plugin/plugin.json (0.16.95 to 0.16.96)
+- .claude/maestro.json (runtimeVersion 0.16.96, from refresh:runtime)
+- .claude/skills/task-queue/sub-concepts/task-claims.md (dev doc)
+
+Message:
+
+    fix(worktree-deps): name the macOS cause of the sandboxed pnpm install failure (task 323)
+
+    Inside the macOS sandbox, posix_spawnp (used by pnpm 12 for `node --version`)
+    starts both a run-but-not-read nvm node first on PATH and the homebrew node,
+    so pnpm reads "24.12.0\nv25.8.2" and fails with ERR_PNPM_INVALID_NODE_VERSION.
+    The opt-in notice and the manager's step 4.0 now name the cause and the
+    user-side PATH fix; the printed command is unchanged.
+
+Verified on the uncommitted tree: typecheck passes, lint passes, the worktree-deps, worker-worktree-311 and parity tests pass (90/90). Full verification is left to the landing (the `tested` run in the merge turn). The merge turn is still to come: main moved to f8746e4c (319, plugin 0.16.96), so the version gets re-bumped above main's in that turn.

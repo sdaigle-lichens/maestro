@@ -624,6 +624,32 @@
       "topic": "handoff-issues stale payload expectation after loop-back",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p047",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T01:54:42.557Z",
+      "description": "Sandboxed GUARDRAILS install failed again for task 322's worktree (same two-line nodeVersion); handed the user a ! install",
+      "evidence": "pnpm install --store-dir GUARDRAILS_PNPM_STORE exit 1 ERR_PNPM_INVALID_NODE_VERSION",
+      "topic": "worktree-install-handoff",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p048",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T02:04:04.177Z",
+      "description": "Main moved during 321's merge turn (scribe re-extract and skill-doc commits c134f0b1, 2960b2d4 landed on main), so its green tested run on e604190b went stale and it needed a second merge turn and full verify",
+      "evidence": "git log e604190b..main; merge-plan 321 conflicts on scribe-output ast.json",
+      "topic": "main-moves-during-merge-turn",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
