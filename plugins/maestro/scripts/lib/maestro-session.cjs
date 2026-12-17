@@ -4678,6 +4678,12 @@ function confirmFd(root, p, fd) {
   const now = import_node_fs20.default.lstatSync(p);
   if (open.dev !== now.dev || open.ino !== now.ino) throw new WorktreeLinkRefusal(p);
 }
+function confirmEntryFd(root, file, fd, open, at, recheck) {
+  if (!procFd()) return confirmFd(root, file, fd);
+  recheck();
+  const now = import_node_fs20.default.lstatSync(at(import_node_path19.default.basename(file)), { throwIfNoEntry: false });
+  if (!now || !now.isFile() || now.dev !== open.dev || now.ino !== open.ino) throw new WorktreeLinkRefusal(file);
+}
 function inFolder(root, dir, act) {
   refuseLinkOnTheWay(root, dir);
   let fd;
@@ -4692,13 +4698,16 @@ function inFolder(root, dir, act) {
     confirmFd(root, dir, fd);
     if (afterFolderCheck) afterFolderCheck(dir);
     const pinned = fd;
-    return act(procFd() ? (name) => `/proc/self/fd/${pinned}/${name}` : (name) => import_node_path19.default.join(dir, name));
+    return act(
+      procFd() ? (name) => `/proc/self/fd/${pinned}/${name}` : (name) => import_node_path19.default.join(dir, name),
+      () => confirmFd(root, dir, pinned)
+    );
   } finally {
     import_node_fs20.default.closeSync(fd);
   }
 }
 function openConfirmed(root, file, flags) {
-  return inFolder(root, import_node_path19.default.dirname(file), (at) => {
+  return inFolder(root, import_node_path19.default.dirname(file), (at, recheck) => {
     let fd;
     try {
       fd = import_node_fs20.default.openSync(at(import_node_path19.default.basename(file)), flags | (import_node_fs20.default.constants.O_NOFOLLOW ?? 0), 420);
@@ -4710,7 +4719,7 @@ function openConfirmed(root, file, flags) {
       const st = import_node_fs20.default.fstatSync(fd);
       if (!st.isFile()) throw new WorktreeLinkRefusal(file, "not a regular file");
       if (st.nlink > 1) throw new WorktreeLinkRefusal(file, "a hard link");
-      confirmFd(root, file, fd);
+      confirmEntryFd(root, file, fd, st, at, recheck);
       return fd;
     } catch (err) {
       import_node_fs20.default.closeSync(fd);

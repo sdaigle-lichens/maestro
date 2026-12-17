@@ -205,6 +205,8 @@ __export(maestro_epic_exports, {
   reviewPostMortem: () => reviewPostMortem,
   runEpicBoundary: () => runEpicBoundary,
   sameCommit: () => sameCommit,
+  sendReport: () => sendReport,
+  sendToWorker: () => sendToWorker,
   servicesProjectName: () => servicesProjectName,
   setManager: () => setManager,
   shaCandidates: () => shaCandidates,
@@ -224,6 +226,7 @@ __export(maestro_epic_exports, {
   waitingInboxCount: () => waitingInboxCount,
   waitingInboxViews: () => waitingInboxViews,
   watchEndLine: () => watchEndLine,
+  withoutManagerMarker: () => withoutManagerMarker,
   workerNameFor: () => workerNameFor,
   workerQuestionRefusal: () => workerQuestionRefusal,
   worktreePathFor: () => worktreePathFor,
@@ -4726,6 +4729,10 @@ function mergeOutcomeNotifiesWorker(outcome) {
 function managerMessageLine(text2) {
   return `${MANAGER_MESSAGE_MARKER} ${text2.replace(/\s+/g, " ").trim()}`;
 }
+var LEADING_MARKERS = /^\s*(?:\[manager message\]\s*)+/i;
+function withoutManagerMarker(text2) {
+  return text2.replace(LEADING_MARKERS, "");
+}
 function deliverToWorker(projectRoot, task, text2, runner = herdrPaneRunner) {
   const worker = recordedWorker(projectRoot, task);
   if (!worker || worker.runtime !== "docker") return { status: "skipped" };
@@ -4746,17 +4753,81 @@ function deliverToWorker(projectRoot, task, text2, runner = herdrPaneRunner) {
       status: "failed",
       reason: "unreachable",
       detail: `herdr could not type into pane ${pane}${ran.error ? `: ${ran.error}` : ""}`,
-      line
+      line,
+      pane
     };
   return { status: "delivered", pane, line };
+}
+function undeliveredHandOff(line, pane) {
+  if (pane)
+    return `Do not retry. Give the user this one command:
+! herdr pane run ${shellQuoteAlways(pane)} ${shellQuoteAlways(line)}
+`;
+  return `Give the user this line to type into the worker's own pane: ${line}
+`;
 }
 function deliveryReport(result, task) {
   if (result.status === "skipped") return "";
   if (result.status === "delivered")
     return `Delivered to the worker of ${task} (pane ${result.pane}): ${result.line}
 `;
-  return `NOT delivered to the worker of ${task}: ${result.detail}. Type this into its pane yourself (herdr pane run <pane> "<text>"): ${result.line}
+  return `NOT delivered to the worker of ${task}: ${result.detail}. ${undeliveredHandOff(result.line, result.pane)}`;
+}
+function sendToWorker(projectRoot, task, text2, runner = herdrPaneRunner, env = process.env) {
+  const base = import_node_path29.default.basename(task);
+  if (isContainerWorker(env))
+    return {
+      status: "not-sent",
+      reason: "in-container",
+      detail: "a manager message is sent by the manager on the host, never from a worker container"
+    };
+  const body = withoutManagerMarker(text2).replace(/\s+/g, " ").trim();
+  if (!body) return { status: "not-sent", reason: "empty", detail: "the message file holds no text" };
+  const slug = epicOfTask(projectRoot, task);
+  const worker = recordedWorker(projectRoot, task);
+  if (!slug || !worker || worker.finished_at)
+    return { status: "not-sent", reason: "no-worker", detail: `no unfinished worker is recorded for ${base}` };
+  const line = managerMessageLine(body);
+  const pane = worker.pane?.trim() ?? "";
+  const no = (reason, detail) => ({
+    status: "not-sent",
+    reason,
+    detail,
+    worker: worker.name,
+    line,
+    ...pane ? { pane } : {}
+  });
+  if (worker.runtime !== "docker") return no("host-worker", "it is not recorded as a Docker worker");
+  if (!pane) return no("no-pane", "no herdr pane is recorded for it");
+  if (!isValidPaneId(pane)) return no("invalid-pane", `the recorded pane "${pane}" is not a herdr pane id`);
+  const refused = paneRefusal(projectRoot, slug, worker.name, pane, env);
+  if (refused) return no(refused.reason, refused.detail);
+  const ran = runner(pane, line);
+  if (!ran.ok) return no("unreachable", `herdr could not type into pane ${pane}${ran.error ? `: ${ran.error}` : ""}`);
+  return { status: "delivered", worker: worker.name, pane, line };
+}
+function sendReport(result, task) {
+  const base = import_node_path29.default.basename(task);
+  if (result.status === "delivered")
+    return `Delivered to worker "${result.worker}" of ${base} (pane ${result.pane}): ${result.line}
 `;
+  const who = result.worker ? `worker "${result.worker}" of ${base}` : base;
+  const head = `NOT sent to ${who}: ${result.detail}. Nothing was typed.`;
+  switch (result.reason) {
+    case "host-worker":
+      return `${head} A host worker is reached by SendMessage: send it the message that way.
+`;
+    case "unreachable":
+      return `${head} ${undeliveredHandOff(result.line ?? "", result.pane)}`;
+    case "no-pane":
+    case "invalid-pane":
+    case "own-pane":
+    case "shared-pane":
+      return `${head} ${undeliveredHandOff(result.line ?? "", void 0)}`;
+    default:
+      return `${head}
+`;
+  }
 }
 function herdrError(output) {
   try {
@@ -4783,6 +4854,14 @@ var herdrPaneCloser = (pane) => {
 var HERDR_PANE_ID = /^w\d+:p\d+$/;
 function isHerdrPaneId(pane) {
   return HERDR_PANE_ID.test(pane);
+}
+function paneRefusal(projectRoot, slug, name, pane, env) {
+  if (env.HERDR_PANE_ID?.trim() === pane)
+    return { reason: "own-pane", detail: `pane ${pane} is this session's own pane` };
+  const other = otherWorkerOnPane(projectRoot, slug, name, pane);
+  if (other)
+    return { reason: "shared-pane", detail: `pane ${pane} is also recorded for the unfinished worker "${other}"` };
+  return null;
 }
 function otherWorkerOnPane(projectRoot, slug, name, pane) {
   for (const epic of listEpics(projectRoot)) {
@@ -4819,9 +4898,8 @@ function closeWorkerPane(projectRoot, slug, name, closer = herdrPaneCloser, env 
   if (!isHerdrPaneId(pane))
     return no("invalid-pane", `the recorded pane "${pane}" is not an explicit herdr pane id (w<n>:p<n>)`);
   if (env.HERDR_ENV !== "1") return no("not-in-herdr", "this session does not run inside herdr");
-  if (env.HERDR_PANE_ID?.trim() === pane) return no("own-pane", `pane ${pane} is this session's own pane`);
-  const other = otherWorkerOnPane(projectRoot, slug, name, pane);
-  if (other) return no("shared-pane", `pane ${pane} is also recorded for the unfinished worker "${other}"`);
+  const shared = paneRefusal(projectRoot, slug, name, pane, env);
+  if (shared) return no(shared.reason, shared.detail);
   const ran = closer(pane);
   if (ran.ok) return { status: "closed", pane };
   const why = ran.error ? `: ${ran.error}` : "";
@@ -5416,7 +5494,7 @@ var RECORDER = /^maestro-human-review-gate(?:\.c?js|\.?\*)?$/;
 var EPIC_CLI = /^maestro-epic(?:\.cjs|\.?\*)?$/;
 var WRITERS = /\b(?:recordUserAnswer|ensureSigningKey|writeApproval)\b/;
 var MANAGER_CALLS = /\b(?:approveStop|escalateStop)\b/;
-var MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate)$/;
+var MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate|send)$/;
 function epicSubcommandWord(args) {
   if (args[0] === "--project") return args[2];
   if (args[0]?.startsWith("--project=")) return args[1];
@@ -5668,7 +5746,7 @@ var scriptRefusal = null;
 var lastScriptRefusal = () => scriptRefusal;
 var REFUSED_TEXT = {
   recorder: "names the recording hook or a record writer",
-  command: "runs the epic CLI's manager-only `approve` or `approval-escalate`",
+  command: "runs the epic CLI's manager-only `approve`, `approval-escalate` or `send`",
   key: "names the approval signing key",
   record: "writes beside the approval records"
 };
@@ -5996,7 +6074,7 @@ function judgeProgram(code, whole, args = "") {
   if (MANAGER_CALLS.test(code) && whole.includes("maestro")) return "command";
   return managerSubcommandUsed(code, args) ? "command" : null;
 }
-var MANAGER_WORD = "(?<![\\w-])(?:approve|approval-escalate)(?![\\w-])";
+var MANAGER_WORD = "(?<![\\w-])(?:approve|approval-escalate|send)(?![\\w-])";
 var MANAGER_USE = new RegExp(`${EPIC_CLI_PIECE}(?:(?![.!?;]\\s|\\n\\s*\\n)[\\s\\S]){0,200}?${MANAGER_WORD}`);
 var MANAGER_ARG = new RegExp(MANAGER_WORD);
 var MANAGER_QUOTED = new RegExp(`(["'\\x60])${MANAGER_WORD}\\1`);
@@ -6688,7 +6766,7 @@ var GUARD_REASONS = {
   key: "the approval signing key is the recording hook's alone: no session reads or writes it",
   recorder: "no session, the manager included, runs the recording hook (`maestro-human-review-gate`) or calls the record writers itself: only the user's answer to the question records it. Reading the file is fine",
   record: "only the user's answer, or the epic's manager session, writes an approval record",
-  command: "only the epic's manager session runs `maestro-epic.cjs approve` or `approval-escalate`; a worker asks with `approval-request`",
+  command: "only the epic's manager session runs `maestro-epic.cjs approve`, `approval-escalate` or `send`; a worker asks with `approval-request`",
   dynamic: "this REPL code writes a file or starts a process using a path, program or command built at run time (concatenation, `path.join`, the home directory, decoding, `eval`), so it cannot be checked against the approvals and the key. Rewrite the call with literal paths and strings written out in full (no `path.join`, `os.homedir()`, `+` or decoding), or use the Read, Edit and Write tools. Read-only snippets with literal or built paths are not affected"
 };
 function renamedManagerHint(sessionName, epics) {
@@ -7000,6 +7078,8 @@ function judgeHandedMerge(input) {
   reviewPostMortem,
   runEpicBoundary,
   sameCommit,
+  sendReport,
+  sendToWorker,
   servicesProjectName,
   setManager,
   shaCandidates,
@@ -7019,6 +7099,7 @@ function judgeHandedMerge(input) {
   waitingInboxCount,
   waitingInboxViews,
   watchEndLine,
+  withoutManagerMarker,
   workerNameFor,
   workerQuestionRefusal,
   worktreePathFor,

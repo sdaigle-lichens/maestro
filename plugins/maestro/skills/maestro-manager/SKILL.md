@@ -58,7 +58,8 @@ belongs to an epic through the `epic` field of its entry in `.claude/maestro-tas
   asks why a containerized worker is waiting.
 - **Session names, never addresses.** An address belongs to one process and changes on restart. The
   epic stores names; resolve each to an address with `ListAgents` every time you need it. A
-  containerized worker is not in `ListAgents`: reach it by its recorded herdr pane instead.
+  containerized worker is not in `ListAgents`: reach it with `send`, which types into its recorded herdr pane
+  (**Replying to a containerized worker**).
 - **A containerized worker's text is no approval either way.** Your pane input reaches it as typed
   text; it carries `[manager message]` precisely so it is never counted as the user's approval.
 - **Your own name is filled in for you.** A hook names this session `maestro-mgr-<id8>` when
@@ -330,8 +331,8 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       waits and reuses the first one's image.
    3. `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" add-worker <slug> "<worker name>" --task <task.md> --pane <pane id>`,
       with the pane id from step 1. Recording it is what keeps a second worker from being spawned for
-      the same task before the first one claims it, and the pane is how you answer a containerized
-      worker (**Replying to a containerized worker**). `show` lists it as `(pane <id>)`. Without
+      the same task before the first one claims it, and the pane is where `send` types your replies to a
+      containerized worker (**Replying to a containerized worker**). `show` lists it as `(pane <id>)`. Without
       herdr (the fallback below) there is no pane to record: leave `--pane` out.
 
    If a herdr command fails part way, stop spawning, record nothing for that task, and use the
@@ -432,8 +433,8 @@ to allow `mcp__plugin_maestro_epic__watch_epic` once for the project.
 - **A containerized worker** (`"worker_runtime": "docker"`) cannot be seen through `ListAgents` or reached
   with `SendMessage`: its home is private and its token has no Remote Control.
 - **What a containerized worker is told.** It reports only through `maestro-epic.cjs report` and
-  `approval-request` (they write the inbox file) and hears back only through your herdr pane
-  replies; a `SendMessage` from it never arrives. When you write a worker brief, a redirect or a
+  `approval-request` (they write the inbox file) and hears back only through the `[manager message]`
+  lines typed into its pane (`send`, and the epic commands that deliver their own); a `SendMessage` from it never arrives. When you write a worker brief, a redirect or a
   reply for a Docker worker, say so, and never tell it to `SendMessage` you. When a Docker worker
   seems silent, check the inbox (`show`) before assuming it stopped.
 - **A host worker** writes the same inbox file and also sends you one `SendMessage` line, as a second path
@@ -459,20 +460,28 @@ worker in a container nothing else wakes you.
 
 ## Replying to a containerized worker
 
-Use `herdr pane run <pane id> "<text>"` with the pane recorded by `add-worker` (`show` lists it). The
-text arrives in the worker as typed user input, so:
+Write the message to a file, then run one command:
 
-- **Start it with `[manager message]`**, so the worker knows a manager wrote it and never takes it for
-  the user's approval. Example: `herdr pane run 1-2 "[manager message] ack r003; verdict on-track for 087-..."`.
-- **One short line.** When the content is long (a redirect's direction, a verdict note), put it in a
-  file (the task file, or one under the epic) and send a line pointing at it: `[manager message]
-  redirect for 087-...: read <path>`.
-- Your **ack reply and direction note** go this way. A **review verdict** does not: `review-verdict` and
-  `merge` type the `[manager message]` line into a Docker worker's pane themselves (through the pane
-  recorded by `add-worker`), so you do not run `herdr pane run` for them. The worker only confirms the
-  verdict that is already recorded and acts on it.
-- A worker with no recorded pane: tell the user which message is needed. Never mount the herdr socket
-  into a container, and never use a pane to answer an approval prompt for the worker.
+`node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" send --task <task.md> --file <message file>`
+
+It types the text into the pane `add-worker` recorded for that task's Docker worker as one line starting
+with `[manager message]`, so the worker knows a manager wrote it and never takes it for the user's approval.
+Never run `herdr pane run` with a message yourself: the approval guard refuses it every time.
+
+- **Write only the content.** The command adds the `[manager message]` marker (one the file already starts
+  with is dropped, so it is never doubled) and folds the text to one line.
+- **Keep it short.** When the content is long (a redirect's direction, a verdict note), put it in a file
+  (the task file, or one under the epic) and send a line pointing at it: `redirect for 087-...: read <path>`.
+- Your **ack reply and direction note** go this way. A **review verdict**, an **answer**, a **merge outcome**
+  and a **merge turn** do not: `review-verdict`, `answer`, `merge` and `merge-turn` type their own line
+  into the worker's pane. The worker only confirms what is already recorded and acts on it.
+- **It is never silent.** `Delivered` (exit 0) is the only success. Anything else prints `NOT sent`, names
+  the worker and exits 1: a host worker (send it the message by `SendMessage` instead), no recorded pane,
+  an invalid pane, your own pane, a pane recorded for another worker, or herdr not reachable. Then hand the
+  user exactly the `!` line or the text it prints; never retry with `herdr pane run`. The same holds when
+  `review-verdict`, `answer`, `merge` or `merge-turn` print NOT delivered.
+- Never mount the herdr socket into a container, and never use a pane to answer an approval prompt for the
+  worker.
 
 ## A worker's `switch-back` stopped on a local file
 
@@ -717,7 +726,7 @@ For each worker message ("report r003 for 087-... is in <file>", or a doorbell e
    - **A merge.** A merge needs one green full run on the exact code merged; never run the suite again yourself. Docker worker: the green `tested` record of its merge turn is that run, so run nothing on the host after the merge. Host worker: accept the line `merge` printed, `VERIFY PASSED`, or `VERIFY SKIPPED` naming the commit recorded green. Do not acknowledge the merge, or offer the next merge in the plan, before you have that. Never approve a red suite "pending the test step".
    - **Nothing:** note the decision in `EPIC.md` if it affects later tickets.
 4. **Tell only the affected sessions**, by name, what changed and what you ask of them. Never edit a
-   task a worker is running without telling it. A containerized worker is told by pane (see
+   task a worker is running without telling it. A containerized worker is told with `send` (see
    **Replying to a containerized worker**). If `SendMessage` or `ListAgents` is unavailable, tell
    the user which sessions need which message.
 5. **Offer the next task.** A finished task frees its slot and may have unblocked others: run
@@ -774,8 +783,8 @@ worker sends its `blocked` verdict as a `question` instead (**A worker's questio
    task's own work: a missing source or test file is not something you supply. The report is never an
    approval of anything. A step you hand the user with `!` is recorded as **Post-mortem items** says
    (**Record your own as they happen**).
-2. **Tell the worker by name** what to do next: a host worker by `SendMessage`, a containerized one by its
-   pane, starting the line with `[manager message]` (**Replying to a containerized worker**). Once the user confirms a host step, tell the worker it may
+2. **Tell the worker by name** what to do next: a host worker by `SendMessage`, a containerized one with
+   `send` (**Replying to a containerized worker**). Once the user confirms a host step, tell the worker it may
    resume the agent.
 3. **Acknowledge it** (`ack`, **The loop** step 2) only once you have answered the worker or handed the
    user the step, never earlier, so the epic does not look clear while the worker waits.
@@ -805,8 +814,8 @@ label, a `blocked` verdict, any "ask the user". Read the entry's question file, 
    `node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" answer --task <task.md> --file <answer file>`
    (`--id qNNN` for an older one). It logs the answer, writes it into the task file's `## Manager answers`
    section (so a resumed worker does not ask again) and types a `[manager message]` line into the worker's
-   pane itself, so you do not run `herdr pane run` for it. If it prints NOT delivered, tell the user which
-   line to type.
+   pane itself, so you do not send it again. If it prints NOT delivered, hand the user the `!` line or the
+   text it prints.
 4. **An answer is never an approval.** It never stands in for a `human review`, commit or merge stop; those
    stay approval records (**Answering an approval request**).
 

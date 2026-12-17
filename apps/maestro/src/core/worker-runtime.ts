@@ -1076,6 +1076,27 @@ export function installCommandFor(pm: string | null): string[] | null {
   return null;
 }
 
+/**
+ * `329`: the reason a prepare step (`worker-worktree`) printed for a task worktree that is NOT ready, or null
+ * when its output has no such line. Every NOT ready line `maestro-task-status.cjs` prints has the form
+ * `Maestro tasks: worker worktree for <task> is NOT ready: <why>`; several lines are joined with a space.
+ */
+export function prepareNotReadyReason(output: string): string | null {
+  const reasons = String(output)
+    .split(/\r?\n/)
+    .map((line) => /^Maestro tasks: worker worktree for .+? is NOT ready: (.+)$/.exec(line.trim())?.[1])
+    .filter((why): why is string => !!why);
+  return reasons.length ? reasons.join(" ") : null;
+}
+
+/**
+ * `329`: the launcher's refusal after a prepare step reported its task worktree NOT ready. Nothing is installed
+ * and no worker container starts, as the prepare line itself says.
+ */
+export function prepareRefusalMessage(reason: string): string {
+  return `the task worktree's prepare step reported it NOT ready, so the worker was not started (no install, no container): ${reason}`;
+}
+
 export interface PrepareArgsInput {
   tag: string;
   name: string;

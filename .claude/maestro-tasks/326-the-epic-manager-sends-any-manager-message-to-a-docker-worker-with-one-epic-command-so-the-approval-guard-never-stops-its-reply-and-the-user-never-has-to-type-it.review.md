@@ -23,3 +23,17 @@ worker-delivery.ts, approval-guard.ts (manager-only regex only), epics.ts (comme
 
 ## Questions
 None.
+
+
+## Merge plan (merge stop, commit b0e0e47c6b355a488d71a3efb0e744bef5ccd499)
+
+- Merge turn done: commit approval for b98daaf8 confirmed. `git -C /Users/samueldaigle/Documents/gits/maestro-task-326 merge 11df46a711d1f6b2a9ceba228c4b11c9a374434d` conflicted. Resolved in the worktree and committed as merge commit b0e0e47c (parents b98daaf8, 11df46a7).
+- How each conflict was resolved:
+  - `plugins/maestro/.claude-plugin/plugin.json`: version 0.16.104 (one patch above main's 0.16.103, the version rule).
+  - `.claude/maestro.json`: runtimeVersion 0.16.104, to match.
+  - `.claude/skills/workers-and-landing/SKILL.md`: took main's last-update, then re-stamped it (v3.26, last-update b98daaf8).
+  - `scribe-output/workers-and-landing.ast.json`: took main's copy, then regenerated it with code-graph extract/apply.
+- Libs rebuilt with `just plugin-libs`: the output was identical to the auto-merged libs. Parity test 44/44, so the `.claude/scripts` mirrors match without a new host refresh.
+- 7 affected test files: 145/145 passed.
+- Full suite: `tested --base 11df46a7` gave VERIFY PASSED (`pnpm verify`, exit 0) and recorded GREEN for b0e0e47c.
+- Host-run paths changed (needs the user's recorded answer, host-run-change): `.claude/scripts/maestro-epic.cjs`, `.claude/scripts/lib/maestro-epic.cjs`, `.claude/skills/**`, `.claude/maestro.json`.
