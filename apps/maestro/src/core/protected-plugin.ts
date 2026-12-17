@@ -23,6 +23,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { compareRuntimeVersions } from "./runtime-version.js";
 import { isSandboxed } from "./skill-availability.js";
 import { userConfigDirs, userSettingsFiles } from "./user-settings-files.js";
 
@@ -48,7 +49,12 @@ export const EXCLUDED_IDS = [
 ] as const;
 export type ExcludedId = (typeof EXCLUDED_IDS)[number];
 export const HOST_ONLY_IDS = ["merge", "rebase", "switch-back"] as const;
-export type PrintableId = ExcludedId | (typeof HOST_ONLY_IDS)[number];
+/**
+ * `319`: commands a plugin skill hands the user as a `!` line and that are no sandbox exclusion or host
+ * merge step. Printed like `HOST_ONLY_IDS` (always `! `, from the protected copy), never excluded.
+ */
+export const USER_RUN_IDS = ["uninstall"] as const;
+export type PrintableId = ExcludedId | (typeof HOST_ONLY_IDS)[number] | (typeof USER_RUN_IDS)[number];
 
 /** The scripts the entries run, and the arguments after the script. `{main}` is the pinned main checkout. */
 const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) => string; any: boolean }> = {
@@ -65,7 +71,22 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
   merge: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} merge`, any: false },
   rebase: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} rebase`, any: false },
   "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false },
+  uninstall: { script: "maestro-uninstall.js", pinned: (m) => m, any: false },
 };
+
+/**
+ * `319`: the oldest installed plugin that runs every command `ENTRY_SHAPE` pins to it (`--project` first
+ * shipped in 0.16.92, task 289). An installed copy recorded older than this is no protected copy: its scripts
+ * would answer `unknown command` to the printed line. **Every new or changed pinned entry (a new id, a new
+ * flag or subcommand in `pinned`, a new script) raises this floor to the plugin version that first ships it.**
+ */
+export const PINNED_COMMANDS_MIN_VERSION = "0.16.92";
+
+/** Why an installed copy recorded at `version` is too old for the pinned commands, or null when it is not. */
+export function tooOldForPinnedCommands(version: string | null): string | null {
+  if (compareRuntimeVersions(version, PINNED_COMMANDS_MIN_VERSION) !== "older") return null;
+  return `the installed maestro plugin ${version} is older than ${PINNED_COMMANDS_MIN_VERSION}, the first version that runs the commands maestro pins to it; update the plugin with /plugin, then run /reload-plugins`;
+}
 
 /**
  * The relative entries maestro wrote before `289`, by exact text. A relative path matches a file planted
@@ -293,6 +314,9 @@ export function protectedPluginCopy(
   if (!install)
     return { why: "the maestro plugin is not installed on this machine (installed_plugins.json names none)" };
   const root = realPathOr(install.installPath);
+  // `319`: a copy too old for the pinned commands counts as none, so every consumer takes the no-copy path.
+  const tooOld = tooOldForPinnedCommands(install.version);
+  if (tooOld) return { why: tooOld, installRoot: root };
   let st: fs.Stats | null = null;
   try {
     st = fs.lstatSync(path.join(root, "scripts"));
@@ -445,7 +469,8 @@ export function excludedCommandText(
   const main = realPathOr(projectDir);
   const text = entryText(copy, id, main);
   if (!text) return { text: null, why: `the installed plugin has no ${ENTRY_SHAPE[id].script}; update it` };
-  if ((HOST_ONLY_IDS as readonly string[]).includes(id)) return { text: `! ${text}`, inEffect: false };
+  if ((HOST_ONLY_IDS as readonly string[]).includes(id) || (USER_RUN_IDS as readonly string[]).includes(id))
+    return { text: `! ${text}`, inEffect: false };
   const value = ENTRY_SHAPE[id].any ? `${text} *` : text;
   const local = readJsonOr(path.join(main, ".claude", "settings.local.json")) as {
     sandbox?: { excludedCommands?: unknown };
@@ -459,8 +484,34 @@ export function excludedCommandText(
 export function unprotectedCommandText(id: PrintableId, projectDir: string): string {
   const shape = ENTRY_SHAPE[id];
   const file = path.join(projectDir, ".claude", "scripts", shape.script);
-  if (id === "install") return `! node \${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js ${shellWord(projectDir)}`;
+  // The installer and uninstaller have no project copy: the plugin's own script, which the user runs with `!`.
+  if (id === "install" || id === "uninstall")
+    return `! node \${CLAUDE_PLUGIN_ROOT}/scripts/${shape.script} ${shellWord(projectDir)}`;
   return `! node ${shellWord(file)} ${shape.pinned(shellWord(projectDir))}`;
+}
+
+/**
+ * `319`: the file a plugin script prints into a command the user runs with `!` (its own `applyCommand`, a
+ * re-check): `script` in the protected installed copy when there is one, else `fallback` (the running script's
+ * own path, the no-copy path) with `why`. A plugin installed from a `directory` marketplace runs its skills'
+ * `${CLAUDE_PLUGIN_ROOT}` commands from the marketplace source folder, which a sandboxed session can write, so a
+ * script's own path is never the protected one by itself. Never throws.
+ */
+export function protectedScriptOr(
+  projectDir: string,
+  script: string,
+  fallback: string,
+  opts: { env?: Env } = {}
+): { file: string; protected: true; why: null } | { file: string; protected: false; why: string } {
+  try {
+    const copy = protectedPluginCopy(projectDir, { env: opts.env });
+    if (!isProtectedCopy(copy)) return { file: fallback, protected: false, why: copy.why };
+    const file = copy.script(script);
+    if (!file) return { file: fallback, protected: false, why: `the installed plugin has no ${script}; update it` };
+    return { file, protected: true, why: null };
+  } catch (err) {
+    return { file: fallback, protected: false, why: `the installed plugin could not be checked: ${String(err)}` };
+  }
 }
 
 /**
@@ -468,14 +519,31 @@ export function unprotectedCommandText(id: PrintableId, projectDir: string): str
  * (`excludedCommandText`), else the project copy's, which runs only with `!`. Never throws.
  */
 export function protectedCommandFor(projectDir: string, id: PrintableId, args = "", opts: { env?: Env } = {}): string {
+  return protectedCommandWithWhy(projectDir, id, args, opts).text;
+}
+
+/**
+ * `319`: `protectedCommandFor` plus the reason it fell back to the project copy (`why`, null when the protected
+ * installed copy is named), so a caller that prints the line can also say why, e.g. that the installed plugin is
+ * too old and must be updated. Never throws.
+ */
+export function protectedCommandWithWhy(
+  projectDir: string,
+  id: PrintableId,
+  args = "",
+  opts: { env?: Env } = {}
+): { text: string; why: string | null } {
   let text: string;
+  let why: string | null = null;
   try {
     const found = excludedCommandText(projectDir, id, opts);
+    if (found.text === null) why = found.why;
     text = found.text ?? unprotectedCommandText(id, projectDir);
-  } catch {
+  } catch (err) {
+    why = `the installed plugin copy could not be read (${err instanceof Error ? err.message : String(err)})`;
     text = unprotectedCommandText(id, projectDir);
   }
-  return args ? `${text} ${args}` : text;
+  return { text: args ? `${text} ${args}` : text, why };
 }
 
 /**

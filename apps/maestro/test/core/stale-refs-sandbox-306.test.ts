@@ -23,6 +23,7 @@ import {
   whyUnavailable,
 } from "../../src/core/skill-availability.js";
 import { runScript } from "../helpers/run-script.js";
+import { shellWord } from "../../src/core/protected-plugin.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.resolve(here, "../../../../plugins/maestro/scripts/maestro-stale-refs.cjs");
@@ -275,7 +276,8 @@ describe("maestro-stale-refs.cjs (spawned) with a temp HOME: install record at u
     expect(out.dangling).toEqual([]);
     expect(out.suggestions).toEqual([]);
     expect(out.unconfirmed?.map((u) => u.id)).toEqual([LAND, PR]);
-    expect(out.unconfirmedNote).toContain(`! node "${SCRIPT}" "${project}"`);
+    // 319: single-quoted (shellWord), so a `$` in a folder name is not expanded by the user's shell.
+    expect(out.unconfirmedNote).toContain(`! node ${shellWord(SCRIPT)} ${shellWord(project)}`);
   });
 
   it("without the signal: dangling with plugin-not-enabled, as before", () => {

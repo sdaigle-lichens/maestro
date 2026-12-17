@@ -155,6 +155,13 @@ $ARGUMENTS
    `herdr.allowAllUnixSockets` can be `null` for that reason. The `userSettings` object holds the
    opt-in that makes them readable.
 
+   **Every `!` line comes from the script's output, never from `${CLAUDE_PLUGIN_ROOT}`.** The
+   commands it prints (`applyCommand`, `removeCommand`, `herdr.declineCommand` and the
+   `userSettings` ones) name the protected installed plugin copy when `commandsProtected` is `true`.
+   `${CLAUDE_PLUGIN_ROOT}` can be a folder a sandboxed session can write (a plugin installed from a
+   local directory runs from its source folder), so never build a `!` line from it yourself. When
+   `commandsProtected` is `false` they name the script that ran; tell the user `commandsWhy` in one line.
+
    - **`sandboxEnabled` is `false`:** skip this step silently, the herdr opt-in included.
    - **`sandboxEnabled` is `null` and `hiddenUserSettings` is non-empty:** the sandbox is on (this
      run is inside it) but its settings are unknown; carry on with this step.
@@ -205,8 +212,9 @@ $ARGUMENTS
    A printed line starting `! ` is one the user runs: give it to them with the flags appended.
 
    If it fails with `EPERM` / "Operation not permitted" on `.claude/settings.json` or
-   `.claude/skills/`, that is the sandbox: don't retry, give the user the same command prefixed
-   with `!` to run themselves, and continue from its JSON output.
+   `.claude/skills/`, that is the sandbox: don't retry, give the user the printed text (the
+   protected copy, with the flags appended) prefixed with `!` to run themselves, and continue from
+   its JSON output.
 
    `--ignore-mode "<committed|ignored|maestro-only>"` is the answer from step 1 (omit it, or pass `committed`, for the committed install; pass `ignored` for an ignored one, including when step 1 found `.claude` already ignored; pass `maestro-only` for Maestro's files only). The other three flags are optional and affect only a **fresh** seed. Omit `--skill-map` when empty, `--project-tags` when step 3 recorded nothing, `--impl-agents` only if step 2 genuinely couldn't decide (the seed then falls back to `backend`). The installer unions the skill map with what it reads from the tags store — the two add up rather than overriding — and intersects `--project-tags` against the live catalog itself, so this step's confirmation need not be perfectly in sync with the store.
 

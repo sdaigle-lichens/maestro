@@ -27,7 +27,7 @@ export function pluginVersion(): string {
  */
 export function recordInstalledPlugin(
   home: string,
-  opts: { installPath?: string; projectPath?: string; configDir?: string } = {}
+  opts: { installPath?: string; projectPath?: string; configDir?: string; version?: string } = {}
 ): string {
   const dir = opts.configDir ?? path.join(home, ".claude");
   const file = path.join(dir, "plugins", "installed_plugins.json");
@@ -35,7 +35,8 @@ export function recordInstalledPlugin(
   const entry: Record<string, unknown> = {
     scope: opts.projectPath ? "project" : "user",
     installPath: opts.installPath ?? PLUGIN_ROOT,
-    version: pluginVersion(),
+    // `319`: a recorded version below PINNED_COMMANDS_MIN_VERSION makes the copy count as none.
+    version: opts.version ?? pluginVersion(),
   };
   if (opts.projectPath) entry.projectPath = opts.projectPath;
   // The key is "<name>@<marketplace>"; the marketplace part is not read for the match.

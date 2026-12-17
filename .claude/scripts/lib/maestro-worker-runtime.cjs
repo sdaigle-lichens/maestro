@@ -208,8 +208,16 @@ function sleepSync(ms) {
 function writeAtomic(file, text) {
   import_node_fs.default.mkdirSync(import_node_path.default.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  import_node_fs.default.writeFileSync(tmp, text);
-  import_node_fs.default.renameSync(tmp, file);
+  try {
+    import_node_fs.default.writeFileSync(tmp, text);
+    import_node_fs.default.renameSync(tmp, file);
+  } catch (err) {
+    try {
+      import_node_fs.default.rmSync(tmp, { force: true });
+    } catch {
+    }
+    throw err;
+  }
 }
 function realPathOrResolved(p) {
   try {

@@ -93,7 +93,7 @@ import {
   type WorkerRuntime,
 } from "./worker-runtime.js";
 import { shellQuoteAlways, sleepSync } from "./runtime-helpers.js";
-import { excludedCommandHint, protectedCommandFor } from "./protected-plugin.js";
+import { excludedCommandHint, protectedCommandWithWhy } from "./protected-plugin.js";
 
 export const EPICS_DIR = path.join(".claude", "epics");
 const EPIC_FILE = "EPIC.md";
@@ -2474,6 +2474,11 @@ export interface SpawnableTask {
    * for the user, and the launch waits until that has run and this command is run again.
    */
   prepare?: string;
+  /**
+   * `319`, host workers only: why `prepare` is the project copy with a `!` and not the protected installed
+   * copy (e.g. the installed plugin is too old: update it, then reload plugins). Absent when it is protected.
+   */
+  prepareWhy?: string;
   /** `244`, host workers only: git ignores the task file, so `prepare` copies it into the worktree. */
   copiesIgnoredTask?: true;
 }
@@ -2536,9 +2541,14 @@ export function launchCommandFor(
  * (`! `-prefixed when the user must run it on the host); never the project's own writable copy unprefixed.
  */
 export function prepareCommandFor(filename: string, root?: string): string {
+  return prepareStepFor(filename, root).text;
+}
+
+/** `319`: `prepareCommandFor` plus why it is not the protected installed copy (null when it is, or without `root`). */
+export function prepareStepFor(filename: string, root?: string): { text: string; why: string | null } {
   const task = shellQuoteAlways(path.basename(filename));
-  if (root !== undefined) return protectedCommandFor(root, "worker-worktree", task);
-  return `node .claude/scripts/maestro-task-status.cjs worker-worktree ${task}`;
+  if (root !== undefined) return protectedCommandWithWhy(root, "worker-worktree", task);
+  return { text: `node .claude/scripts/maestro-task-status.cjs worker-worktree ${task}`, why: null };
 }
 
 /**
@@ -2626,13 +2636,15 @@ export function readyTasks(
     const name = workerNameFor(slug, filename);
     const hostWorktree = runtime === "host" ? worktreePathFor(root, filename) : null;
     const relativePath = path.posix.join(".claude", "maestro-tasks", filename);
+    const prepare = hostWorktree ? prepareStepFor(filename, root) : null;
     view.ready.push({
       filename,
       relativePath,
       worker: name,
       command: launchCommandFor(name, filename, model, runtime),
       launchFrom: hostWorktree ?? root,
-      ...(hostWorktree ? { prepare: prepareCommandFor(filename, root) } : {}),
+      ...(prepare ? { prepare: prepare.text } : {}),
+      ...(prepare?.why ? { prepareWhy: prepare.why } : {}),
       ...(hostWorktree && git && isIgnoredFile(git, root, relativePath) ? { copiesIgnoredTask: true as const } : {}),
     });
   }
@@ -2660,6 +2672,7 @@ export function formatReady(view: EpicReadyView): string {
     if (t.prepare)
       lines.push(
         `    1. prepare (run first, from ${view.cwd}; if it prints a \`!\` command the user runs it, then run this again before launching${t.copiesIgnoredTask ? "; git ignores this task file, so this step copies it into the worktree" : ""}): ${t.prepare}`,
+        ...(t.prepareWhy ? [`       (not the protected installed copy: ${t.prepareWhy})`] : []),
         `    2. launch from ${t.launchFrom}${t.copiesIgnoredTask ? IGNORED_LAUNCH_NOTE : ""}: ${t.command}`
       );
     else lines.push(`    launch from ${t.launchFrom}: ${t.command}`);

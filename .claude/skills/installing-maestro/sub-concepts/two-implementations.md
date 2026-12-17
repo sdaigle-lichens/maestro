@@ -56,6 +56,9 @@ reports via `priorReportSeeds` from `lib/maestro-report-defaults.cjs`, handoffs 
 
 ## What only the terminal path does
 
+- **Writes its four files atomically (`319`).** `settings.json`, `settings.local.json`, `maestro.json` and the
+  git exclude file are written whole through `writeAtomic` (a temp file, then a rename), so a crash midway
+  leaves the old file. The app's `installRuntime()` is not changed by `319`.
 - **Analyses the repo** to pick implementation agents, and — on a fresh install only — scans
   `.claude/skills/` and best-fit maps each project skill to a seeded agent, then asks for consent in
   a single `AskUserQuestion` before seeding. The app takes these from its own stores and its canvas
