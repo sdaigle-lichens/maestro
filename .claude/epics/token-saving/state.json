@@ -56,6 +56,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "token-saving-235",
+      "task": ".claude/maestro-tasks/235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "pane": "wR:p44",
+      "added_at": "2026-12-17T23:53:10.874Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -591,15 +601,38 @@
       "file": "inbox/r025-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
       "at": "2026-12-17T23:46:33.060Z",
       "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r026",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "file": "inbox/r026-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T23:51:41.382Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "ack",
+      "id": "r026",
+      "file": "inbox/r026-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T23:52:07.030Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r027",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "file": "inbox/r027-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T23:55:33.986Z",
+      "from": "token-saving-336"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
-    "base": "e05b29462afb1a12dd2217afb48779176f01841a",
-    "at": "2026-12-17T22:52:03.195Z"
+    "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+    "base": "34e95a600bf8e5e22c59795db01a2a275a620604",
+    "at": "2026-12-17T23:51:34.481Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -625,6 +658,12 @@
       "base": "e05b29462afb1a12dd2217afb48779176f01841a",
       "result": "green",
       "at": "2026-12-17T22:55:39.065Z"
+    },
+    "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md": {
+      "commit": "2cdfa10611a7d74ac4c9b3bb6320304c19d3b108",
+      "base": "34e95a600bf8e5e22c59795db01a2a275a620604",
+      "result": "green",
+      "at": "2026-12-17T23:55:22.713Z"
     }
   }
 }

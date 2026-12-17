@@ -48,3 +48,8 @@ agreed scope. Libs rebuilt, mirrors refreshed, plugin 0.16.110.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Merge plan (merge stop, merge turn)
+Commit 2cdfa10611a7d74ac4c9b3bb6320304c19d3b108 on task-336 = 03dfded7 (approved work) + merge of handed base 34e95a600bf8e5e22c59795db01a2a275a620604; only conflict scribe-output/maestro-architecture.ast.json extracted_at (kept the later stamp); plugin.json and .claude/maestro.json runtimeVersion bumped to 0.16.111 (main was 0.16.110 from 335). Libs rebuilt with just plugin-libs: unchanged, parity 44/44.
+tested: pnpm verify exited 0 on 2cdfa10611a7d74ac4c9b3bb6320304c19d3b108 containing 34e95a60, recorded GREEN. Full verification green on it.
+Host-run files changed (user's recorded answer needed): .claude/scripts/**, .claude/skills/**, .claude/maestro.json.
