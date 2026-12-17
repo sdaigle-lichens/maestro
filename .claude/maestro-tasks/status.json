@@ -2279,11 +2279,12 @@
     }
   },
   "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md": {
     "status": "done",
@@ -2294,5 +2295,26 @@
       "sha": "bd880e369ff567c953e52045dfd3ebc04bb4d1b6",
       "at": "2026-12-17T03:21:26.250Z"
     }
+  },
+  "324-in-a-docker-worker-excluded-worktree-and-excluded-freeform-check-print-a-command-the-worker-runs-itself-never-a-hand-off-for-the-user.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md"
+    ],
+    "epic": "containerized-workers"
+  },
+  "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md"
+    ],
+    "epic": "containerized-workers"
+  },
+  "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md": {
+    "status": "ready",
+    "blockedBy": [
+      "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md"
+    ],
+    "epic": "containerized-workers"
   }
 }

@@ -7477,6 +7477,84 @@
       "file": "inbox/r268-322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
       "at": "2026-12-17T03:34:38.319Z",
       "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "review",
+      "id": "m072",
+      "task": "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "round": 1,
+      "file": "/Users/samueldaigle/Documents/gits/maestro-task-322/.claude/maestro-tasks/322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.review.md",
+      "at": "2026-12-17T03:42:03.416Z",
+      "from": "containerized-workers-322"
+    },
+    {
+      "kind": "verdict",
+      "id": "m072",
+      "task": "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T03:42:43.438Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r269",
+      "task": "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "file": "inbox/r269-322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "at": "2026-12-17T13:13:35.534Z",
+      "from": "containerized-workers-322"
+    },
+    {
+      "kind": "ack",
+      "id": "r269",
+      "file": "inbox/r269-322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "at": "2026-12-17T13:15:04.303Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r270",
+      "task": "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "file": "inbox/r270-322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "at": "2026-12-17T13:19:23.821Z",
+      "from": "containerized-workers-322"
+    },
+    {
+      "kind": "ack",
+      "id": "r270",
+      "file": "inbox/r270-322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "at": "2026-12-17T13:19:35.260Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r271",
+      "task": "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "file": "inbox/r271-322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "at": "2026-12-17T13:23:35.230Z",
+      "from": "containerized-workers-322"
+    },
+    {
+      "kind": "ack",
+      "id": "r271",
+      "file": "inbox/r271-322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "at": "2026-12-17T13:24:14.218Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r272",
+      "task": "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "file": "inbox/r272-322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "at": "2026-12-17T13:30:01.863Z",
+      "from": "containerized-workers-322"
+    },
+    {
+      "kind": "ack",
+      "id": "r272",
+      "file": "inbox/r272-322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+      "at": "2026-12-17T13:31:06.862Z",
+      "by": "maestro-mgr-3f2c01f3"
     }
   ],
   "boundaries": {
@@ -7487,6 +7565,11 @@
       "manager": "maestro-mgr-5b912015",
       "at": "2026-12-16T21:44:58.073Z"
     }
+  },
+  "merge_turn": {
+    "task": "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+    "base": "ca8568df8a3b68792e311c9951a94bc2ca1d0bc0",
+    "at": "2026-12-17T13:19:37.494Z"
   },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
@@ -7578,6 +7661,12 @@
       "base": "088d4c6750327a19c59571faa88b82e3f6c7e54d",
       "result": "green",
       "at": "2026-12-17T03:19:30.579Z"
+    },
+    "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md": {
+      "commit": "4cb0997dc283a5a445e33a6aba14c6a2d3005f89",
+      "base": "ca8568df8a3b68792e311c9951a94bc2ca1d0bc0",
+      "result": "green",
+      "at": "2026-12-17T13:29:42.022Z"
     }
   },
   "suite_attempts": {

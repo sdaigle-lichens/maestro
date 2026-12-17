@@ -671,6 +671,48 @@
       "topic": "docker-worker-bang-handoff",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p050",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T03:34:38.146Z",
+      "description": "safeGitEnv drops a caller git identity that comes only from GIT_AUTHOR_*/GIT_COMMITTER_* env variables at the start of a pinned run, though the CALLER_GIT_KEPT comment says identity is kept; a user with an env-only identity loses it in a pinned merge.",
+      "evidence": "r268 from worker 322 (secondary finding); user chose: record for later",
+      "topic": "pinned-run-git-identity",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p051",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T03:42:43.630Z",
+      "description": "Approval guard: even with zsh present, a bash globstar double-star word with no slash after it (a trailing dir/ double-star) recurses under bash while zsh's expansion does not, so the guard may under-expand that form and allow a script it never read.",
+      "evidence": "322 manager review brief m072, question 1 (flagged by @backend, not changed); kept out of 322 by the manager pending the user's choice",
+      "topic": "guard-globstar-trailing",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-17T13:13:28.267Z",
+      "decision_note": "ticket 325"
+    },
+    {
+      "id": "p052",
+      "source": {
+        "kind": "worker",
+        "task": "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
+        "session": "containerized-workers-322"
+      },
+      "at": "2026-12-17T13:11:44.274Z",
+      "description": "In a Docker worker, 'maestro-task-status.cjs excluded worktree' printed a '! ' line for the user to run, although the container has no host sandbox and the worker already sat in its task worktree. The worker relayed it to the user, who asked why; a manager round trip (q051) settled it: run it yourself without the '!'.",
+      "evidence": "excluded worktree output: '! node /home/worker/.claude/plugins/cache/maestro/maestro/0.16.94/scripts/maestro-task-status.cjs --project ... worktree'; answer q051",
+      "topic": "excluded prints host-only ! line in container",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
