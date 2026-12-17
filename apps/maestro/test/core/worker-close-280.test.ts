@@ -148,6 +148,49 @@ describe("closeWorkerPane (280)", () => {
     expect(calls).toEqual([]);
   });
 
+  // `327`: an unreadable record is refused whether the file or its folder is the unreadable part. Root reads
+  // any file whatever its mode, so these two need a non-root user.
+  const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
+
+  it.skipIf(isRoot)(
+    "refuses when the host launch record file exists but cannot be read (chmod 000), without calling the closer",
+    () => {
+      const file = launchRecordFile(launches, projectKeyFor(root), TASKS[0]);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify({ version: 1, task: TASKS[0], runtime: "docker" }));
+      fs.chmodSync(file, 0o000);
+      const { closer, calls } = fakeCloser();
+      try {
+        const r = closeWorkerPane(root, "e1", "w1", closer, env);
+        expect(r).toMatchObject({ status: "not-closed", reason: "unreadable-launch" });
+        expect(calls).toEqual([]);
+      } finally {
+        fs.chmodSync(file, 0o600);
+      }
+    }
+  );
+
+  it.skipIf(isRoot)(
+    "refuses when the launches folder itself cannot be read (chmod 000), without calling the closer",
+    () => {
+      const dir = path.dirname(launchRecordFile(launches, projectKeyFor(root), TASKS[0]));
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, path.basename(launchRecordFile(launches, projectKeyFor(root), TASKS[0]))),
+        JSON.stringify({ runtime: "docker" })
+      );
+      fs.chmodSync(dir, 0o000);
+      const { closer, calls } = fakeCloser();
+      try {
+        const r = closeWorkerPane(root, "e1", "w1", closer, env);
+        expect(r).toMatchObject({ status: "not-closed", reason: "unreadable-launch" });
+        expect(calls).toEqual([]);
+      } finally {
+        fs.chmodSync(dir, 0o755);
+      }
+    }
+  );
+
   it("refuses when the tracker's status.json cannot be read, without calling the closer", () => {
     fs.writeFileSync(path.join(tasksDir(), "status.json"), "{ not json");
     const { closer, calls } = fakeCloser();
@@ -426,6 +469,22 @@ describe("closeReport (280)", () => {
 
     expect(text).toContain("NOT closed");
     expect(text).toContain("ask them to stop the session");
+    expect(bangLines(text)).toEqual([]);
+  });
+
+  // `327`: an unreadable launch record names the fix (/maestro-update) before the bare "stop the session" advice.
+  it("unreadable-launch: names /maestro-update and the launches folder as the fix, prints no `!` line", () => {
+    const text = closeReport(
+      { status: "not-closed", reason: "unreadable-launch", detail: "x", pane: PANE },
+      "e1",
+      "w1"
+    );
+
+    expect(text).toContain("NOT closed");
+    expect(text).toContain("/maestro-update");
+    expect(text).toContain("~/.config/maestro/launches");
+    expect(text).toContain("sandbox.filesystem.allowRead");
+    expect(text.indexOf("/maestro-update")).toBeLessThan(text.indexOf("stop the session"));
     expect(bangLines(text)).toEqual([]);
   });
 
