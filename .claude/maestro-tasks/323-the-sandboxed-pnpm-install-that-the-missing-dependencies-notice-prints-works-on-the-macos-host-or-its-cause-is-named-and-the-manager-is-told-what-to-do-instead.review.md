@@ -46,3 +46,22 @@ Message:
     user-side PATH fix; the printed command is unchanged.
 
 Verified on the uncommitted tree: typecheck passes, lint passes, the worktree-deps, worker-worktree-311 and parity tests pass (90/90). Full verification is left to the landing (the `tested` run in the merge turn). The merge turn is still to come: main moved to f8746e4c (319, plugin 0.16.96), so the version gets re-bumped above main's in that turn.
+
+## Merge turn (commit stop at 0e179e4e)
+
+Branch task-323 is at 0e179e4e1e141718e2fedc0aa8e446db150b6348 (the commit approved under r262). The plan:
+1. `git switch --detach`, then `git merge 088d4c6750327a19c59571faa88b82e3f6c7e54d` (main, plugin 0.16.97).
+2. Resolve the plugin.json conflict to 0.16.98. In .claude/maestro.json keep main's runtimeVersion.
+3. Commit the merge with the default message ("Merge commit '088d4c67' into HEAD").
+4. Move task-323 with maestro-advance-branch.
+5. Run `tested --base 088d4c67`, the full verification, then ask for the merge approval.
+
+## Merge plan (merge stop at 2525a1f0)
+
+task-323 is at 2525a1f0e9228b23f1cf4896009944531dbee0e7, which merges main 088d4c67. plugin.json is at 0.16.98 and .claude/maestro.json keeps main's runtimeVersion (0.16.96). The rebuilt libs are byte-identical to the auto-merged ones, and parity plus the affected tests pass (90/90). Full verification green on it: `tested --base 088d4c67` ran `pnpm verify`, exit 0, recorded GREEN (log .claude/logs/verify-20261217T031930.log).
+
+merge-plan (BEHIND 0, merges clean):
+1. set-aside: stash the main checkout's local .claude/maestro.json change (it differs from task-323's copy) as maestro-merge-task-323.
+2. merge: `maestro-task-status.cjs merge 323-...` (--no-ff, remove the worktree, delete the branch; VERIFY should be SKIPPED as identical to the green 2525a1f0). The sandbox blocks this step, so the user runs it with `!`.
+3. restore-stash: put the maestro.json local change back.
+The inbox, state.json, post-mortem.json and review files are bookkeeping that the merge commits itself.
