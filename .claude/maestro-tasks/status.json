@@ -2353,7 +2353,11 @@
       "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "161a911061ad37b6e7aaee1b0e1066be30398896",
+      "at": "2026-12-17T17:51:12.018Z"
+    }
   },
   "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md": {
     "status": "done",
