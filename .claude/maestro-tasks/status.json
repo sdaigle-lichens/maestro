@@ -2250,7 +2250,11 @@
       "290-maestro-s-hooks-run-only-files-a-sandboxed-session-cannot-replace.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "f8746e4cca88992248cfb2ff685714f4c29deddf",
+      "at": "2026-12-17T01:53:44.399Z"
+    }
   },
   "320-a-worker-s-confidence-check-and-design-stop-decisions-are-settled-by-its-epic-manager-which-asks-the-user-only-for-choices-that-need-the-user-s-authority.md": {
     "status": "done",
