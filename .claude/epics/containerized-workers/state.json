@@ -752,12 +752,12 @@
     {
       "name": "containerized-workers-331",
       "task": ".claude/maestro-tasks/331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
-      "pane": "wR:p3T",
       "added_at": "2026-12-17T18:48:21.755Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-17T19:12:47.029Z"
     }
   ],
   "log": [
@@ -8672,6 +8672,13 @@
       "file": "inbox/r315-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
       "at": "2026-12-17T19:12:09.835Z",
       "from": "containerized-workers-331"
+    },
+    {
+      "kind": "ack",
+      "id": "r315",
+      "file": "inbox/r315-331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md",
+      "at": "2026-12-17T19:12:44.671Z",
+      "by": "maestro-mgr-45020e32"
     }
   ],
   "boundaries": {
