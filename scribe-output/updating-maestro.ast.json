@@ -3675,7 +3675,7 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-17T02:00:04.386Z",
+    "extracted_at": "2026-12-17T02:10:25.883Z",
     "files": {
       "apps/maestro/src/core/hook-arbitration.ts": "sha256:43a1bbfac3096ac46f0f807a6b3039e946e8204ae9cdca69a1ba59a492f9b612",
       "apps/maestro/src/core/install.ts": "sha256:d020c5086e84d182182bded93d126f3eb26c3316c246a1f96ff3ccf707d08ea4",
