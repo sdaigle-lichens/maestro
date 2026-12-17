@@ -738,6 +738,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-17T17:14:31.625Z"
+    },
+    {
+      "name": "containerized-workers-330",
+      "task": ".claude/maestro-tasks/330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "pane": "wR:p3R",
+      "added_at": "2026-12-17T17:58:45.889Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -8439,6 +8449,124 @@
       "file": "inbox/r299-329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
       "at": "2026-12-17T17:28:50.066Z",
       "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "review",
+      "id": "m079",
+      "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.review.md",
+      "at": "2026-12-17T18:13:09.108Z",
+      "from": "containerized-workers-330"
+    },
+    {
+      "kind": "verdict",
+      "id": "m079",
+      "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T18:13:16.161Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "question",
+      "id": "q065",
+      "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "file": "inbox/q065-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "source": ".claude/maestro-tasks/notes/330-refresh-runtime-question.md",
+      "at": "2026-12-17T18:21:04.485Z",
+      "from": "containerized-workers-330"
+    },
+    {
+      "kind": "answer",
+      "id": "q065",
+      "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-330 refresh:runtime on the host. Re-run the parity test and the affected tests, then send the commit request with the result.",
+      "at": "2026-12-17T18:21:54.376Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r306",
+      "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "file": "inbox/r306-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:22:57.494Z",
+      "from": "containerized-workers-330"
+    },
+    {
+      "kind": "ack",
+      "id": "r306",
+      "file": "inbox/r306-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:24:17.435Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r307",
+      "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "file": "inbox/r307-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:24:40.994Z",
+      "from": "containerized-workers-330"
+    },
+    {
+      "kind": "ack",
+      "id": "r307",
+      "file": "inbox/r307-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:24:47.390Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r308",
+      "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "file": "inbox/r308-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:24:54.307Z",
+      "from": "containerized-workers-330"
+    },
+    {
+      "kind": "ack",
+      "id": "r308",
+      "file": "inbox/r308-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:25:23.743Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r309",
+      "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "file": "inbox/r309-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:27:45.402Z",
+      "from": "containerized-workers-330"
+    },
+    {
+      "kind": "ack",
+      "id": "r309",
+      "file": "inbox/r309-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:27:55.953Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r310",
+      "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "file": "inbox/r310-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:28:40.563Z",
+      "from": "containerized-workers-330"
+    },
+    {
+      "kind": "ack",
+      "id": "r310",
+      "file": "inbox/r310-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:30:53.572Z",
+      "by": "maestro-mgr-45020e32"
+    },
+    {
+      "kind": "report",
+      "id": "r311",
+      "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "file": "inbox/r311-330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+      "at": "2026-12-17T18:32:56.875Z",
+      "from": "containerized-workers-330"
     }
   ],
   "boundaries": {
@@ -8454,9 +8582,9 @@
     }
   },
   "merge_turn": {
-    "task": "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md",
-    "base": "41b5cd3e682254e7e1d29fbec35785f77ded9276",
-    "at": "2026-12-17T17:19:24.836Z"
+    "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+    "base": "ce82511a9769b1b2bb0c66c1d5b0e12391b4febb",
+    "at": "2026-12-17T18:24:47.475Z"
   },
   "tested": {
     "298-a-task-runs-the-full-test-suite-once-when-it-lands-and-only-the-affected-tests-before-that.md": {
@@ -8590,16 +8718,24 @@
       "base": "41b5cd3e682254e7e1d29fbec35785f77ded9276",
       "result": "green",
       "at": "2026-12-17T17:22:53.403Z"
+    },
+    "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md": {
+      "commit": "f72862bcdbaf193e7a09f3501d6b2ccba2cacd28",
+      "base": "ce82511a9769b1b2bb0c66c1d5b0e12391b4febb",
+      "result": "green",
+      "at": "2026-12-17T18:32:48.788Z"
     }
   },
   "suite_attempts": {
     "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md": 1,
     "299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md": 1,
-    "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md": 2
+    "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md": 2,
+    "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md": 1
   },
   "suite_routes": {
     "283-a-docker-worker-shows-the-same-status-line-as-the-user-s-host-sessions.md": "rerun",
     "299-each-full-test-run-records-how-long-it-took-and-how-much-ram-and-cpu-it-used.md": "user",
-    "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md": "user"
+    "289-a-command-excluded-from-the-sandbox-never-runs-a-file-or-project-command-a-sandboxed-session-could-write.md": "user",
+    "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md": "worker"
   }
 }

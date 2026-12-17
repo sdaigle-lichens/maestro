@@ -916,6 +916,33 @@
       "topic": "merge-turn handshake",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p068",
+      "source": {
+        "kind": "worker",
+        "task": "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md",
+        "session": "containerized-workers-330"
+      },
+      "at": "2026-12-17T18:22:19.038Z",
+      "description": "The approval guard denied the worker's whole REPL script that wrote the manager-review brief, because the brief text quoted the approvals folder path while explaining p063's cause. Nothing in the script wrote an approval record: a false positive on prose, which cost a reworded brief.",
+      "evidence": "PreToolUse:REPL hook error: Maestro approval guard: only the user's answer, or the epic's manager session, writes an approval record.",
+      "topic": "approval guard matches prose",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p069",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T18:24:52.542Z",
+      "description": "pnpm refresh:runtime run on the host for a Docker worker's worktree re-added the Maestro hook block to that worktree's .claude/settings.json, which task 290 removed (double-fire risk); the user had to restore the file by hand with a ! command",
+      "evidence": "r306/r307 from worker 330, 2026-12-17; user ran git restore .claude/settings.json in maestro-task-330",
+      "topic": "refresh-runtime-hooks",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
