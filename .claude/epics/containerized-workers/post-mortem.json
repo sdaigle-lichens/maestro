@@ -556,7 +556,9 @@
       "evidence": "pnpm install for maestro-task-319 with the store-dir flags",
       "topic": "worktree-install-handoff",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-17T02:19:19.258Z",
+      "decision_note": "Cause found by task 323: nvm node on PATH, which the sandbox can run but not read, plus posix_spawnp makes pnpm read two versions. The fix is on the user's side, in the PATH Claude Code starts with."
     },
     {
       "id": "p042",
@@ -582,7 +584,9 @@
       "evidence": "pnpm install in maestro-task-321",
       "topic": "worktree-install-handoff",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-17T02:19:19.258Z",
+      "decision_note": "Cause found by task 323: nvm node on PATH, which the sandbox can run but not read, plus posix_spawnp makes pnpm read two versions. The fix is on the user's side, in the PATH Claude Code starts with."
     },
     {
       "id": "p044",
@@ -595,7 +599,9 @@
       "evidence": "manager prepare of 323, pnpm exit 1",
       "topic": "worktree-install-handoff",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-17T02:19:19.258Z",
+      "decision_note": "Cause found by task 323: nvm node on PATH, which the sandbox can run but not read, plus posix_spawnp makes pnpm read two versions. The fix is on the user's side, in the PATH Claude Code starts with."
     },
     {
       "id": "p045",
@@ -622,6 +628,47 @@
       "description": "After the round-2 loop-back, handoff-issues reported a missing backend payload (test/backend.1.md) although test had already received backend.1 in round 1 and backend.2 in round 2; a false positive that would have made the orchestrator resume backend needlessly.",
       "evidence": "handoff-issues: maestro:backend: NO PAYLOAD written for HANDOFF: success ... expects .claude/channels/task-319/test/backend.1.md",
       "topic": "handoff-issues stale payload expectation after loop-back",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p047",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T01:54:42.557Z",
+      "description": "Sandboxed GUARDRAILS install failed again for task 322's worktree (same two-line nodeVersion); handed the user a ! install",
+      "evidence": "pnpm install --store-dir GUARDRAILS_PNPM_STORE exit 1 ERR_PNPM_INVALID_NODE_VERSION",
+      "topic": "worktree-install-handoff",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-17T02:19:19.258Z",
+      "decision_note": "Cause found by task 323: nvm node on PATH, which the sandbox can run but not read, plus posix_spawnp makes pnpm read two versions. The fix is on the user's side, in the PATH Claude Code starts with."
+    },
+    {
+      "id": "p048",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T02:04:04.177Z",
+      "description": "Main moved during 321's merge turn (scribe re-extract and skill-doc commits c134f0b1, 2960b2d4 landed on main), so its green tested run on e604190b went stale and it needed a second merge turn and full verify",
+      "evidence": "git log e604190b..main; merge-plan 321 conflicts on scribe-output ast.json",
+      "topic": "main-moves-during-merge-turn",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p049",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T03:17:20.686Z",
+      "description": "In a Docker worker, the orchestrator's Step 2 'excluded worktree' printed a '! ' line, so the worker asked whether the user must run it, although the container has no host sandbox and the worker already sat in its adopted worktree. The printed path also named the image's plugin 0.16.94 while the project runtime is 0.16.96.",
+      "evidence": "inbox q051 (task 322); notes/322-q-worktree.md in maestro-task-322",
+      "topic": "docker-worker-bang-handoff",
       "priority": "normal",
       "status": "unreviewed"
     }

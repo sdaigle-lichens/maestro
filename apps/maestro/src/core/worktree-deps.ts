@@ -26,6 +26,18 @@
 // `.modules.yaml` marks "linked", not "succeeded", and no file pnpm leaves tells a failed run from a good
 // one. Outcome: the fallback, no marker change; the notice says a non-zero exit means not installed,
 // even when the STOP is gone.
+//
+// `323` macOS failure (ERR_PNPM_INVALID_NODE_VERSION, 'The nodeVersion setting is "24.12.0\nv25.8.2"').
+// Cause, reproduced in a $TMPDIR fixture on the host, sandboxed: pnpm 12 (a Rust binary) learns the
+// node version by spawning `node --version` and taking its whole stdout, minus a leading `v`. Rust
+// spawns through macOS `posix_spawnp`, and in the Seatbelt sandbox that call, for a PATH entry the
+// sandbox may execute but not read (here an nvm folder under the read-denied home, ahead of
+// /opt/homebrew/bin), starts that node (it prints v24.12.0) yet goes on down PATH and starts the next
+// node too (v25.8.2), both writing into the same pipe. A shell's or execvp's lookup starts only one,
+// which is why `node --version` and the manager's separate probes looked clean. Not a pnpm setting,
+// not HOME state (a throwaway HOME fails the same way); removing the folder from PATH makes the exact
+// command exit 0. So the printed command is unchanged, and the notice names this cause so a manager on
+// such a host knows the `!` install is expected; the lasting fix is the user's PATH.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -119,6 +131,13 @@ export function sandboxedPnpmInstallCommand(dir: string): string {
   );
 }
 
+/** `323`: the known macOS cause of one failure of that command, so the `!` fallback reads as expected. */
+const PNPM_NODE_VERSION_CAUSE =
+  " Known cause on macOS: ERR_PNPM_INVALID_NODE_VERSION naming two node versions on two lines means a node folder " +
+  "on the session's PATH that the sandbox can run but not read (an nvm folder under the home directory, say) comes " +
+  "before the usable node, so pnpm reads both nodes' --version. There the `!` install above is expected; tell the user " +
+  "the lasting fix is theirs: remove that folder from the PATH Claude Code starts with.\n";
+
 /** A linked git worktree has a `.git` FILE (the main checkout has a directory). */
 function isLinkedWorktree(dir: string): boolean {
   try {
@@ -172,7 +191,8 @@ export function missingDependenciesNotice(dir: string, reader: NoticeReader = "s
       " On exit 0, re-run this same Maestro command to confirm no STOP: remains. " +
       "A non-zero exit means NOT installed, even if the STOP: is gone: do not retry, and ask the user to run this:\n" +
       `  ! ${command}\n` +
-      " Then re-run this same Maestro command to confirm.\n"
+      " Then re-run this same Maestro command to confirm.\n" +
+      PNPM_NODE_VERSION_CAUSE
     );
   }
   if (command && detection.kind === "detected") {

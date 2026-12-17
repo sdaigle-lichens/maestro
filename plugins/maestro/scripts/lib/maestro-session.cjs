@@ -221,6 +221,7 @@ __export(maestro_session_exports, {
   lockHolder: () => lockHolder,
   logChannelWriteAttempt: () => logChannelWriteAttempt,
   mainCheckoutRoot: () => mainCheckoutRoot,
+  managedCopyOwnsGuard: () => managedCopyOwnsGuard,
   meetingDirFor: () => meetingDirFor,
   meetingFor: () => meetingFor,
   meetingLeftovers: () => meetingLeftovers,
@@ -1094,6 +1095,52 @@ function projectTwinName(scriptPath) {
 var CONTAINER_HOOKS_ENV = "MAESTRO_WORKER_HOOKS";
 function containerRunsProjectHooks(env = process.env) {
   return env[CONTAINER_HOOKS_ENV] === "project" && env.MAESTRO_WORKER_RUNTIME === "docker";
+}
+var MANAGED_SETTINGS_PATH = "/etc/claude-code/managed-settings.json";
+var MANAGED_COMMAND = /^node '(\/[^']+)'$/;
+function matcherCovers(matcher, toolName) {
+  if (matcher === void 0 || matcher === "" || matcher === "*") return true;
+  if (typeof matcher !== "string" || !/^[A-Za-z0-9_]+(?:\|[A-Za-z0-9_]+)*$/.test(matcher)) return false;
+  return !!toolName && matcher.split("|").includes(toolName);
+}
+function runnableScript(file) {
+  if (!import_node_fs5.default.statSync(file).isFile()) return false;
+  import_node_fs5.default.accessSync(file, import_node_fs5.default.constants.R_OK);
+  const text2 = import_node_fs5.default.readFileSync(file, "utf8");
+  for (const m of text2.matchAll(/require\(\s*["']\.\/(lib\/[^"']+)["']\s*\)/g)) {
+    const lib = import_node_path5.default.join(import_node_path5.default.dirname(file), m[1]);
+    if (!import_node_fs5.default.statSync(lib).isFile()) return false;
+    import_node_fs5.default.accessSync(lib, import_node_fs5.default.constants.R_OK);
+  }
+  return true;
+}
+function managedCopyOwnsGuard(scriptPath, event, toolName, env = process.env, managedPath = MANAGED_SETTINGS_PATH) {
+  try {
+    if (!scriptPath || !event) return false;
+    const twin = projectTwinName(scriptPath);
+    if (import_node_path5.default.basename(scriptPath) === twin) return false;
+    if (!containerRunsProjectHooks(env)) return false;
+    const parsed = JSON.parse(import_node_fs5.default.readFileSync(managedPath, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
+    const entries = parsed.hooks?.[event];
+    if (!Array.isArray(entries)) return false;
+    for (const entry of entries) {
+      if (!entry || !Array.isArray(entry.hooks) || !matcherCovers(entry.matcher, toolName)) continue;
+      for (const h of entry.hooks) {
+        if (!h || h.type !== void 0 && h.type !== "command" || typeof h.command !== "string") continue;
+        const file = MANAGED_COMMAND.exec(h.command)?.[1];
+        if (!file || import_node_path5.default.posix.normalize(file) !== file) continue;
+        if (!file.endsWith(`/.claude/scripts/${twin}`)) continue;
+        try {
+          if (runnableScript(file)) return true;
+        } catch {
+        }
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 var PROJECT_SETTINGS_FILES = ["settings.json", "settings.local.json"];
 function registersTwin(dir, twin, event) {
@@ -2519,6 +2566,7 @@ function dependencyStatus(dir) {
 function sandboxedPnpmInstallCommand(dir) {
   return `XDG_RUNTIME_DIR=$TMPDIR ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm --dir ${JSON.stringify(dir)} install --frozen-lockfile --store-dir "$GUARDRAILS_PNPM_STORE" --config.side-effects-cache-readonly=true`;
 }
+var PNPM_NODE_VERSION_CAUSE = " Known cause on macOS: ERR_PNPM_INVALID_NODE_VERSION naming two node versions on two lines means a node folder on the session's PATH that the sandbox can run but not read (an nvm folder under the home directory, say) comes before the usable node, so pnpm reads both nodes' --version. There the `!` install above is expected; tell the user the lasting fix is theirs: remove that folder from the PATH Claude Code starts with.\n";
 function isLinkedWorktree2(dir) {
   try {
     return import_node_fs15.default.statSync(import_node_path13.default.join(dir, ".git")).isFile();
@@ -2542,7 +2590,7 @@ function missingDependenciesNotice(dir, reader = "session") {
  On exit 0, re-run this same Maestro command to confirm no STOP: remains. A non-zero exit means NOT installed, even if the STOP: is gone: do not retry, and ask the user to run this:
   ! ${command}
  Then re-run this same Maestro command to confirm.
-`;
+` + PNPM_NODE_VERSION_CAUSE;
   }
   if (command && detection.kind === "detected") {
     return `${head}Ask the user to run this (${detection.manager}, from ${detection.lockfile}):
@@ -7674,6 +7722,7 @@ function meetingNotice(meeting, agentType) {
   lockHolder,
   logChannelWriteAttempt,
   mainCheckoutRoot,
+  managedCopyOwnsGuard,
   meetingDirFor,
   meetingFor,
   meetingLeftovers,

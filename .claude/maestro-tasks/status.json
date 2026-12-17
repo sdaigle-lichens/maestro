@@ -2272,7 +2272,11 @@
       "292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "f8e95b75be2f45f8e1359d5d9b13ea29fe53b651",
+      "at": "2026-12-17T02:16:01.490Z"
+    }
   },
   "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md": {
     "status": "ready",
@@ -2282,8 +2286,13 @@
     "epic": "containerized-workers"
   },
   "323-the-sandboxed-pnpm-install-that-the-missing-dependencies-notice-prints-works-on-the-macos-host-or-its-cause-is-named-and-the-manager-is-told-what-to-do-instead.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "bd880e369ff567c953e52045dfd3ebc04bb4d1b6",
+      "at": "2026-12-17T03:21:26.250Z"
+    }
   }
 }

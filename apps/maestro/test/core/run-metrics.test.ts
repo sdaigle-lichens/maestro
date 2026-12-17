@@ -29,6 +29,7 @@ import {
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { fromTemplate } from "../helpers/template.js";
 import { runScript } from "../helpers/run-script.js";
+import { unregisterProjectHook } from "../helpers/plugin-only-hook.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -363,6 +364,7 @@ describe("recording a finished run", () => {
   it("the plugin's shell twin records too", async () => {
     const root = await installed();
     seedSession(root, "s1", { log: [disp(t(0), "backend", "x"), hand(t(1), "backend", "x", "success")] });
+    unregisterProjectHook(root, "maestro-session-cleanup.cjs"); // `321`: the plugin copy owns SessionEnd here
     const res = spawnSync("bash", [path.join(PLUGIN_SCRIPTS, "maestro-session-cleanup.sh")], {
       input: JSON.stringify({ cwd: root, session_id: "s1" }),
       encoding: "utf8",

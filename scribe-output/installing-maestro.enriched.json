@@ -110,21 +110,20 @@
       "_key": "0fc3d836018820e80a37d6a1f4a5fe22",
       "purpose": "Builds the install report for an install refused on an unusable maestro.json; it reports that nothing was written and carries the refusal reason.",
       "inputs": [
-        "projectRoot: the project folder",
-        "root: the plugin root",
-        "refusal: the config refusal"
+        "projectRoot",
+        "root: plugin root",
+        "refusal: ConfigRefusal"
       ],
       "outputs": [
-        "Promise of an InstallReport with every change empty and configRefusal set"
+        "Promise<InstallReport>"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "preflight-refusal",
-        "atomic-write"
+        "refuse-before-write"
       ],
       "sig_seen": "function refusedReport(projectRoot: string, root: string, refusal: ConfigRefusal): Promise<InstallReport>",
-      "hash_seen": "c932683014f6f183d8152665e0f82b47f8b6034f3690d7a83a9a99dcfc95de5a"
+      "hash_seen": "371659afe45579b60b06ef61671f8ca530a2f5569ba1838055d02ed4c3f5a4ca"
     },
     {
       "_key": "1077dfc89dfa425f1a690bd2d8e080a3",
@@ -254,24 +253,29 @@
     },
     {
       "_key": "21bc17fd1d0af38101af2e3d9f0d0af6",
-      "purpose": "The app's install of Maestro's runtime into a project. It refuses before any write on an unparseable settings file or an unusable maestro.json, then copies only the runtime assets that differ, rewrites hooks and permissions in settings, removes retired hooks and scripts, updates the gitignore and the local settings rule, seeds maestro.json on a first install, stamps the runtime version last, and syncs reports and handoffs. A second run changes nothing, and the report says whether anything changed.",
+      "purpose": "The app's install of Maestro's runtime into a project: refuses before any write on an unparseable settings file or unusable maestro.json, then copies only differing runtime assets, rewrites hooks and permissions, removes retired hooks and scripts, updates the gitignore and local settings, seeds maestro.json on first install, stamps the runtime version and syncs reports and handoffs; idempotent.",
       "inputs": [
-        "projectRoot: the project folder",
-        "pluginRoot: the plugin folder, optional",
-        "reportsDbPath, projectTagsDbPath, handoffsDbPath: test-only overrides for the global stores"
+        "projectRoot",
+        "pluginRoot",
+        "reportsDbPath",
+        "projectTagsDbPath",
+        "handoffsDbPath"
       ],
       "outputs": [
-        "Promise of the InstallReport"
+        "Promise<InstallReport>"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
-        "idempotent-install",
-        "preflight-before-write",
-        "project-local-install"
+        "manifest",
+        "merge-never-clobber",
+        "idempotent",
+        "refuse-before-write"
       ],
       "sig_seen": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "hash_seen": "3340e5a0d746ee854d91ed7b2b0607fa47f816b272fec430794a1ff0e044eaa8"
+      "hash_seen": "974ace1982497a5e06e46d2e145c5986f2c423d06339ee0e03f0669373be99e6"
     },
     {
       "_key": "230d846bf5813579af19888810f0e9f7",
@@ -676,22 +680,20 @@
     },
     {
       "_key": "4991c0fab1affa10327cb8bc502fdeca",
-      "purpose": "Renders the install report as a 'What changed on disk' card. If the install refused an unusable maestro.json it shows a red refusal alert and nothing else. Otherwise it shows either a 'nothing changed' line or a list of the orchestrator skill action, written runtime files, registered hooks, the gitignore update, the report and handoff sync tiers and skill-list changes. Config issues are listed in amber even when nothing else changed.",
+      "purpose": "Renders the install report as a 'What changed on disk' card: a red refusal alert alone when maestro.json was refused, else a nothing-changed line or the list of orchestrator skill, runtime files, hooks, gitignore, report and handoff sync and skill-list changes, with config issues in amber.",
       "inputs": [
-        "report: the InstallReport from the install run"
+        "report: InstallReport"
       ],
       "outputs": [
-        "the install report card element"
+        "JSX card"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "install-report-card",
-        "preflight-refusal",
-        "install-page-card"
+        "install-ui"
       ],
       "sig_seen": "function InstallReportCard({ report }: { report: InstallReport }): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "6105296ad3b917028545c9a22e11222ab72d90dbfb855f940f86ee92cc4ae2a6"
+      "hash_seen": "27459cd0dadf7046d322eabb55228538785f509d5c100fbe67570b654915ec4e"
     },
     {
       "_key": "49c2aa7b32c20e7b7cd0709b21ec103f",
@@ -893,23 +895,25 @@
     },
     {
       "_key": "61b8f02e935c69fff8645ea5db103892",
-      "purpose": "Decides whether the plugin's copy of a hook should stand down for a hook whose project is not the payload's cwd: never for a project .cjs copy, and for the plugin copy only when the checkout has the project twin and registers the hook there.",
+      "purpose": "The session-name hook's form of projectOwnsHook (185): optionally overrides CLAUDE_PROJECT_DIR from the caller, then defers to projectOwnsHook so only the session's own project decides.",
       "inputs": [
-        "scriptPath: the running script",
-        "where: cwd, recordDir and optional CLAUDE_PROJECT_DIR",
-        "event: optional hook event"
+        "scriptPath",
+        "where: cwd, recordDir, projectDirEnv",
+        "event: optional",
+        "env"
       ],
       "outputs": [
-        "true when the plugin copy should yield"
+        "boolean"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
       "document_ref": null,
       "tags": [
-        "hook-arbitration",
-        "dual-registration"
+        "hook-arbitration"
       ],
-      "sig_seen": "function pluginCopyStandsDown(scriptPath: string, where: { cwd: string; recordDir: string; projectDirEnv?: string }, event?: string): boolean",
-      "hash_seen": "c4c087e8a073d7bf597f544034bdd64b4e81dc5991308d86b2a78908bd81644d"
+      "sig_seen": "function pluginCopyStandsDown(scriptPath: string, where: { cwd: string; recordDir?: string; projectDirEnv?: string }, event?: string, env: NodeJS.ProcessEnv = process.env): boolean",
+      "hash_seen": "736afb8ab9ae72bb755158667c72298ae6857cc7bf29d5b794e7da326b5e3f9a"
     },
     {
       "_key": "669ce903be776d4c4fed641e20e8aa4c",
@@ -1061,6 +1065,37 @@
       "hash_seen": "e912131567f7419656e76b9985a3ce2aef8150e4f05de6d7e8ef95658a311c5d"
     },
     {
+      "_key": "7163e0beb5748cf515fe0b29b527582a",
+      "purpose": "Compares a project's stamped runtimeVersion with a plugin version semantically (MAJOR.MINOR.PATCH then prerelease), returning older, newer, equal or unknown when either side does not parse.",
+      "inputs": [
+        "projectVersion",
+        "pluginVersion"
+      ],
+      "outputs": [
+        "RuntimeVersionVerdict"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "staleness"
+      ],
+      "sig_seen": "function compareRuntimeVersions(projectVersion: unknown, pluginVersion: unknown): RuntimeVersionVerdict",
+      "hash_seen": "b4dc2a63580f0337a0e5b5f606ba8b8e972004e580eadd2ba91bc3e61db81b52"
+    },
+    {
+      "_key": "71c84c7e4c706817ac8b64138358efc4",
+      "purpose": "On the install page, clears the last outcome and tag offer and re-reads install status whenever the viewed project changes.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-ui"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "708c4ffb91c16c5591e5de86dc94542c13c7c27a2d28b8622d2d878ee3cd29f4"
+    },
+    {
       "_key": "74720b85e39fdcfc4de6b4672bacad19",
       "purpose": "Builds the agent picker list from the project's .claude/agents, the user's global agents, the bundled Maestro agents (only when bundledDir is given) and every installed plugin's agents, deduplicated by name with earlier sources winning and sorted by id.",
       "inputs": [
@@ -1204,23 +1239,20 @@
       "_key": "80dcc20be00cb8ab5565cfd996a13d3a",
       "purpose": "Computes the installed state of a project against the shipped runtime (missing or out-of-date scripts, unregistered hooks, out-of-date orchestrator skill, version stamp) and reports whether the project is stale, without writing anything.",
       "inputs": [
-        "projectRoot: absolute project directory",
-        "pluginRoot: shipped plugin root, required via requirePluginRoot"
+        "projectRoot",
+        "pluginRoot: optional"
       ],
       "outputs": [
-        "Promise<InstallStatus>: installed, stale, scriptsMissing, scriptsOutOfDate, hooksMissing, orchestratorSkillOutOfDate, appBehind, runtime digests, settingsUnreadable"
+        "Promise<InstallStatus>"
       ],
-      "cross_concept_refs": [
-        "maestro-config-model"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "staleness",
-        "project-local",
-        "idempotent"
+        "manifest"
       ],
       "sig_seen": "function installStatus(projectRoot: string, pluginRoot?: string): Promise<InstallStatus>",
-      "hash_seen": "d631e5db7d08e5c1e2f2674c616bd3baddac8594048edd34087f678347d7a1e9"
+      "hash_seen": "57026f16b46b988e4cdabaa3fd5e00a9208d3b959f2dd4e5f473dcb1e6d65112"
     },
     {
       "_key": "80e179e6134e761d7f5abd42f7639b1d",
@@ -1315,23 +1347,25 @@
     },
     {
       "_key": "8b1a2ef4a1a7765dccbe0f9070b3a90e",
-      "purpose": "Uninstalls Maestro's runtime from a project folder, idempotently. It preflights the plugin root, the purge targets and both settings files before any deletion, then removes Maestro's hooks, channel and approval deny rules, workers-cache sandbox entries, session files and task claims. On purge it also deletes the copied runtime files, and deletes a settings file only when it is left empty. Returns an UninstallReport.",
+      "purpose": "Uninstalls Maestro's runtime from a project idempotently: preflights before any deletion, removes Maestro's hooks, channel and approval rules, workers-cache sandbox entries, session files and claims; on purge also deletes the copied runtime files, and deletes a settings file only when left empty.",
       "inputs": [
-        "projectRoot: the project folder to uninstall from",
-        "options: purge and deleteMaestroTasks flags, and an optional pluginRoot"
+        "projectRoot",
+        "options: UninstallOptions (purge, ...)"
       ],
       "outputs": [
-        "UninstallReport: what was removed, purged and pruned, whether the config was kept, materialized leftovers, a noop flag, warnings and the closing install status"
+        "Promise<UninstallReport>"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
       "tags": [
-        "preflight-before-write",
+        "uninstall",
         "purge",
-        "prune-only-what-we-emptied"
+        "idempotent"
       ],
       "sig_seen": "function uninstallRuntime(projectRoot: string, options: UninstallOptions = {}): Promise<UninstallReport>",
-      "hash_seen": "a5bbead543194e328580798f05218aca167fe4c5028bc766c639b939e8abddee"
+      "hash_seen": "031b76542a76379adda06b7e81a8efc1f06833c5f797820a94dffd940d2c7fe5"
     },
     {
       "_key": "8e2ba44cb055cf837db88805597184af",
@@ -1401,23 +1435,23 @@
     },
     {
       "_key": "936777ef272dc838fcb690a73822ac45",
-      "purpose": "Decides whether a running hook copy should stand down because the project's own settings.json or settings.local.json registers its project-local twin on the event, never true for the project's own copy.",
+      "purpose": "Decides whether a plugin hook copy stands down: never for the project's own .cjs copy; true in a Docker worker running the project copies; otherwise only when the session's own CLAUDE_PROJECT_DIR (or its checkout root) registers the twin on the event and the twin file exists where the command runs it.",
       "inputs": [
-        "scriptPath: running script path",
-        "cwd: project directory from the hook payload",
-        "event: optional hook_event_name"
+        "scriptPath",
+        "cwd: payload cwd",
+        "event: optional",
+        "env"
       ],
       "outputs": [
-        "boolean: true if the project owns the hook and this copy should yield"
+        "boolean"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "hook-arbitration",
-        "symlink-safe-paths"
+        "hook-arbitration"
       ],
-      "sig_seen": "function projectOwnsHook(scriptPath: string, cwd: string, event?: string): boolean",
-      "hash_seen": "e1a3d4764117b253c4d452ecef66439cda2f36175c228aaf88fbecb6cdc2fb56"
+      "sig_seen": "function projectOwnsHook(scriptPath: string, cwd: string, event?: string, env: NodeJS.ProcessEnv = process.env): boolean",
+      "hash_seen": "386472e95e4a5830374e5858b0ee4894c0f9ab04451f56580100e77b5eed7f11"
     },
     {
       "_key": "98c4d3125cff63024fb8c57219269524",
@@ -1466,6 +1500,25 @@
       ],
       "sig_seen": "useEffect(() => {",
       "hash_seen": "fa3c266b4b5d90f1f0169c2936c7d174e0584a04b8dea0fa15092b8f7504250f"
+    },
+    {
+      "_key": "a205801a3ac500cebedb94dda9f90a79",
+      "purpose": "Says whether a folder's .claude/settings.json or settings.local.json registers the project twin script (whole basename under .claude/scripts/) on the event, or on any event when none is given; an absent or unparseable file counts as no registration.",
+      "inputs": [
+        "dir: project folder",
+        "twin: project script basename",
+        "event: optional hook event"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration"
+      ],
+      "sig_seen": "function registersTwin(dir: string, twin: string, event?: string): boolean",
+      "hash_seen": "076ef28022ce03bf84d88ea3d087e28e5592c31c934951e298c257e14d192d0a"
     },
     {
       "_key": "a8445a87a8e7d8760c554d9a575c652d",
@@ -1531,6 +1584,25 @@
       ],
       "sig_seen": "function workersCacheAllowEntries(projectRoot: string): string[]",
       "hash_seen": "8482596f12e758186ef5e08f0084038d2a780ef99bb050641e376e56c3ba4c06"
+    },
+    {
+      "_key": "ac78b83435422c5885ef87d70031a876",
+      "purpose": "Says whether a hook matcher certainly covers a tool name: only an empty or '*' matcher, or a plain A|B list naming the tool, counts; any regex-like matcher is treated as not covering.",
+      "inputs": [
+        "matcher: the hook entry's matcher",
+        "toolName: the payload's tool"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration",
+        "fail-closed"
+      ],
+      "sig_seen": "function matcherCovers(matcher: unknown, toolName: string | undefined): boolean",
+      "hash_seen": "1e6a03b6517a5a03143ae28f1eae86d96a1f93a0c64bdf8f62266f107d2690c5"
     },
     {
       "_key": "ac8ce0f0c43d84d8b86dea05f4f5ca6b",
@@ -1828,6 +1900,33 @@
       "hash_seen": "32629085992df0263e476b2e18ba985bab464786fc9ecb9f8e61ab74936142bf"
     },
     {
+      "_key": "d23bcb5d885a6e755e29590ea77fdef5",
+      "purpose": "321: decides whether a guard's plugin copy (approval, channel-write or secret guard) stands down in a Docker worker, true only on positive proof that the read-only managed settings register the launcher's node '<abs>/.claude/scripts/<twin>' command on the event under a matcher covering the tool and that the twin and its libs are runnable; any error returns false so the guard fires twice, never zero times.",
+      "inputs": [
+        "scriptPath: running script",
+        "event: hook_event_name",
+        "toolName: payload tool",
+        "env",
+        "managedPath: defaults to MANAGED_SETTINGS_PATH"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing",
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration",
+        "fail-closed",
+        "docker-worker",
+        "guard"
+      ],
+      "sig_seen": "function managedCopyOwnsGuard(scriptPath: string, event: string | undefined, toolName: string | undefined, env: NodeJS.ProcessEnv = process.env, managedPath: string = MANAGED_SETTINGS_PATH): boolean",
+      "hash_seen": "87097822ccca15046ad3d3810afca803eac4589e15ddb57a0044532522cb3605"
+    },
+    {
       "_key": "d2f310a66f2f8b88657b819cc98d23cf",
       "purpose": "WorkerServicesCard's load effect: reads the open project's worker_services via data:worker-services through callMain on every viewedRoot change, ignoring a reply that arrives after unmount.",
       "inputs": [
@@ -1962,6 +2061,44 @@
       "hash_seen": "1c2c5072a7d6a2b1149f24a8b92455221e3fe3e71f309c768b100583b554184d"
     },
     {
+      "_key": "d6d01c8b04d9c0384502e192b8e59575",
+      "purpose": "True only in a Docker worker whose launcher registered the read-only project hook copies: MAESTRO_WORKER_HOOKS=project and MAESTRO_WORKER_RUNTIME=docker.",
+      "inputs": [
+        "env: process environment"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration",
+        "docker-worker"
+      ],
+      "sig_seen": "function containerRunsProjectHooks(env: NodeJS.ProcessEnv = process.env): boolean",
+      "hash_seen": "260b578b8498475d429903c677113db05845ed60a2f9337e43a544d8d41e5394"
+    },
+    {
+      "_key": "d7133c551402b4ca348bc9e2481547ae",
+      "purpose": "Renders the /maestro route's install status card: rows for the orchestrator skill, runtime scripts, session hooks (protected plugin delivery or project settings) and the workflow config, plus the installed and shipped runtime ids.",
+      "inputs": [
+        "status: InstallStatus"
+      ],
+      "outputs": [
+        "JSX card"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install-ui",
+        "staleness"
+      ],
+      "sig_seen": "function StatusCard({ status }: { status: InstallStatus }): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "08b4fc38ba97978b4abbdd197df76840668b42bb33a049ed9e47baf2cbe2604d"
+    },
+    {
       "_key": "d86ff7d43084a36fa7e050a5be3b6bce",
       "purpose": "Renders a warning or error note banner with an icon and message text, used to surface install or uninstall caveats in the route.",
       "inputs": [
@@ -2027,6 +2164,26 @@
       ],
       "sig_seen": "type PermissionKey = \"allow\" | \"deny\";",
       "hash_seen": "2f90b9c6169a0303c8a45ea41476387dd53a604bfbecb3c27ef5e285200e5a75"
+    },
+    {
+      "_key": "da7411142e2d5864f694f592bf164b1d",
+      "purpose": "290: returns the one SessionStart warning when the plugin running the session's hooks is older than the version the project expects, else null; never blocks a session.",
+      "inputs": [
+        "expectedVersion: project's stamped runtimeVersion",
+        "runningVersion: running plugin version"
+      ],
+      "outputs": [
+        "string | null"
+      ],
+      "cross_concept_refs": [
+        "updating-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "staleness"
+      ],
+      "sig_seen": "function pluginBehindWarning(expectedVersion: unknown, runningVersion: unknown): string | null",
+      "hash_seen": "4945dab3da077fa5979e3389d6ed8f53ecefcb01ac3c8f508b4abb52b1904b36"
     },
     {
       "_key": "db8265d1d182df2b765d78aabc02ab10",
@@ -2139,6 +2296,24 @@
       ],
       "sig_seen": "function removeApprovalDenyRules(settings: Settings): boolean",
       "hash_seen": "fb0e08342470c5c916fe46e14200d1a3b55fe56e6c5a72e2f96823a2bd432e91"
+    },
+    {
+      "_key": "eacca3f31e31e95d319f5bd1cb77461c",
+      "purpose": "Checks that a hook script is a readable regular file and that every ./lib/*.cjs it requires is present and readable too; throws on a missing file, which the caller treats as not runnable.",
+      "inputs": [
+        "file: absolute script path"
+      ],
+      "outputs": [
+        "boolean (or throws)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-arbitration",
+        "fail-closed"
+      ],
+      "sig_seen": "function runnableScript(file: string): boolean",
+      "hash_seen": "f4433a78b6432402469bb8068470305b193accfe50b639e56eec1a746513e265"
     },
     {
       "_key": "ebaf9ff768b50527fb326cad1a59da54",
@@ -2330,6 +2505,10 @@
       "reason": "uninstallPlan calls maestroHookIds at line 332 to list the Maestro hook registrations the uninstall would remove."
     },
     {
+      "_key": "04ad62ff73405117873ecc1728ff42d0",
+      "reason": "The stand-down needs the session's own project to register the twin on the event."
+    },
+    {
       "_key": "08cd29c1151e76eb65a1271ad9ed69eb",
       "reason": "discoverSkills drops plugin skills that the disable rules switch off, passing the plugin name as well as the skill name."
     },
@@ -2364,6 +2543,10 @@
     {
       "_key": "0d60d0c8a1047043977e2a3f080a77b6",
       "reason": "installRuntime detects which implementation agents the repo has, to seed the config."
+    },
+    {
+      "_key": "0dbc72d7f702f002fc72ee0d028cc1c8",
+      "reason": "A hook command counts as the twin's registration by the shared whole-basename .claude/scripts/ test."
     },
     {
       "_key": "0edd4fea3d573ff8979a9f7e45d134c2",
@@ -2482,6 +2665,10 @@
       "reason": "uninstallPlan calls findMaterializedFiles at line 347 to report leftover report files under .claude/reports."
     },
     {
+      "_key": "2b467ebaf99f19d3b845215259e7e736",
+      "reason": "Warns only when the project's expected version is newer than the running plugin."
+    },
+    {
       "_key": "2b7927b090fbc4c895fa462122962d14",
       "reason": "Formats the absolute rule for the resolved main checkout."
     },
@@ -2550,6 +2737,10 @@
       "reason": "uninstallRuntime calls removeMaestroHooks at line 379 to strip Maestro's hook registrations from settings."
     },
     {
+      "_key": "367c9e77db519d513ce6eee7a6025061",
+      "reason": "installRuntime ends by recomputing install status for its report."
+    },
+    {
       "_key": "3686eb5d2c5187ddd9add96dcaf010c4",
       "reason": "Normalises the apt field so the dirty check ignores separators."
     },
@@ -2602,8 +2793,16 @@
       "reason": "removeChannelAllowRule calls channelAllowRules to get the current rules it removes."
     },
     {
+      "_key": "3eb6ca64396995bf8ff64c9258066056",
+      "reason": "Uninstall removes Maestro hooks from settings whichever form delivered them."
+    },
+    {
       "_key": "3fbb48878859b56a27af20f25c26d210",
       "reason": "installRuntime calls addChannelAllowRules to add the channel allow rules to the settings."
+    },
+    {
+      "_key": "401ea58465bdfa32ee8c4bb004bbec84",
+      "reason": "managedCopyOwnsGuard stands down only if the registered managed twin and its libs are actually runnable."
     },
     {
       "_key": "404ffab009ebbad7bdd6f980a5949bc8",
@@ -2742,6 +2941,10 @@
       "reason": "installRuntime reads the existing config safely to decide whether a skill-list fill is needed."
     },
     {
+      "_key": "58ceb02e95705a6d122848efee2ab033",
+      "reason": "Parses the project's version string."
+    },
+    {
       "_key": "591fe2a6ac1f8691901428b70ccb7d2a",
       "reason": "It saves the edited worker model through the IPC wrapper."
     },
@@ -2822,12 +3025,20 @@
       "reason": "Gets the project's task directory to look for task files in."
     },
     {
+      "_key": "685af655dab727e50037aeb834dba3ce",
+      "reason": "Breaks a core-version tie by comparing prerelease tags."
+    },
+    {
       "_key": "68fc5abf202e8c33d1a47357f65275c5",
       "reason": "discoverSkills drops project skills that the disable rules switch off."
     },
     {
       "_key": "697cfe8bc3476e46cb0c626a1b77ea52",
       "reason": "installRuntime removes hook registrations for retired scripts from settings."
+    },
+    {
+      "_key": "69af75c39531153fc8dc0c0f28b54196",
+      "reason": "An unusable maestro.json makes installRuntime return the refused report before any write."
     },
     {
       "_key": "69f1f23dc887dd922075a6869d96fc1a",
@@ -2868,6 +3079,10 @@
     {
       "_key": "6f95129b4f3ba5b850d2c948c6b533f9",
       "reason": "uninstallRuntime calls projectPath at line 397 to resolve each session file before removing it."
+    },
+    {
+      "_key": "70d3c84667261f5270eede5bf1b1a055",
+      "reason": "In a Docker worker running the project copies, every non-guard plugin hook stands down."
     },
     {
       "_key": "714f682bcbd53ed8550fe2aa37d2e89e",
@@ -2942,6 +3157,10 @@
       "reason": "Runs an IPC call through callMain so a rejection becomes a result instead of a stuck busy state."
     },
     {
+      "_key": "793054e9df41a46ee5f415792b6f95f8",
+      "reason": "Parses the plugin's version string."
+    },
+    {
       "_key": "796ac4c9c74716914c57477aee2ae53f",
       "reason": "It loads the discovered skills through the same IPC wrapper, in the same effect."
     },
@@ -2980,6 +3199,10 @@
     {
       "_key": "7dc83224865a9bb12a2b1a3d9f84c661",
       "reason": "Writes the freshly seeded config on a first install."
+    },
+    {
+      "_key": "7e09f5e66b85ae4e68c67da884005ce6",
+      "reason": "installStatus compares the stamped runtimeVersion with the shipped one to decide staleness."
     },
     {
       "_key": "7e98aad3db864a1a5943f40fc3f67d5a",
@@ -3062,6 +3285,10 @@
       "reason": "refreshStaleRuntime calls maestroJsonPath at line 1048 to locate maestro.json for the raw parse."
     },
     {
+      "_key": "9174072f551e2c6fa7c33128b3bad96f",
+      "reason": "The parsed managed-settings file is read as a Settings hooks map."
+    },
+    {
       "_key": "92cc90c88e898c47644f79757b399809",
       "reason": "discoverSkills drops user skills that the disable rules switch off."
     },
@@ -3072,6 +3299,10 @@
     {
       "_key": "935cb04b658c2408efcb9a31611d406f",
       "reason": "installRuntime calls workerSandboxEntries to get the sandbox entries for the worker folders."
+    },
+    {
+      "_key": "93b9f75fd92a5f1e26075b5d5fdbd7bb",
+      "reason": "A guard can stand down only inside a Docker worker running the project hook copies."
     },
     {
       "_key": "94c3f1ee05bda31a31d15e0abb1c5831",
@@ -3112,6 +3343,10 @@
     {
       "_key": "9b7bd7a3b0e97cd3ffa0349d03ff8dd4",
       "reason": "It runs the uninstall call through the IPC wrapper, passing the purge and deleteMaestroTasks flags."
+    },
+    {
+      "_key": "9c131720ba33ede54deca1d812935b66",
+      "reason": "uninstallRuntime reports the status left after removal."
     },
     {
       "_key": "9cdd693294665c26ac3f6aa402632e64",
@@ -3246,6 +3481,10 @@
       "reason": "Reads saved agent project tags, to give each seeded agent its tag (global by default)."
     },
     {
+      "_key": "aef28052cb94d157bae2af33e1afb279",
+      "reason": "Derives the .cjs twin name so the project copy never stands down and the twin file can be checked."
+    },
+    {
       "_key": "af052b773081ce30bb92efcd2fd9a637",
       "reason": "installRuntime moves hook matchers that an older install registered under a previous matcher."
     },
@@ -3378,8 +3617,16 @@
       "reason": "It drops Maestro's approval deny rules from the shared settings."
     },
     {
+      "_key": "c66466a3da139ba68435497e794da02b",
+      "reason": "The session-name form defers to the general stand-down rule after the optional project-dir override."
+    },
+    {
       "_key": "c75823da60373bca4899be13e24cc1a3",
       "reason": "installRuntime lists the agent names the first-install seed should include."
+    },
+    {
+      "_key": "c76349e95f391508b0db5d97603f1fa9",
+      "reason": "The refused report still carries the project's current install status."
     },
     {
       "_key": "c7b841893b2673564dde1ebd6ab984ed",
@@ -3458,6 +3705,10 @@
       "reason": "installStatus compares the installed orchestrator skill with the template's managed regions to detect drift."
     },
     {
+      "_key": "d6995adaf307709747f39d23f3a6fb02",
+      "reason": "Derives the .cjs twin name to recognise the project copy itself and to match the managed command."
+    },
+    {
       "_key": "d741b27b3133af9e3437accba0030c03",
       "reason": "discoverProjectTree walks the project's directories, skipping ignored folder names, to build the tree the /rules view uses."
     },
@@ -3466,16 +3717,32 @@
       "reason": "installRuntime ensures the destination directory exists before copying a script."
     },
     {
+      "_key": "da9a9ac683b1a3343ca359b13e4ff629",
+      "reason": "Casts the parsed settings file to Settings."
+    },
+    {
       "_key": "dabedee79640fb9107163ee6ee88056c",
       "reason": "The options parameter (purge, deleteMaestroTasks, pluginRoot) is typed as UninstallOptions."
+    },
+    {
+      "_key": "db20c29ca4e95c37820902d25af2c4f4",
+      "reason": "Declares the settings variable read from each project settings file."
     },
     {
       "_key": "dc35656f80aa48730451855021a4ef50",
       "reason": "removeRetiredHooks calls removeHooksWhere to remove the hooks matched by its retired-script test."
     },
     {
+      "_key": "dca0add6ac2b92753aac62fa4956c526",
+      "reason": "Only a managed entry whose matcher certainly covers this tool counts as positive proof."
+    },
+    {
       "_key": "dcbb166723766dff2d92be403f1cf781",
       "reason": "Reads the config fresh, so the duplicate check also covers one this run did not seed."
+    },
+    {
+      "_key": "dcf7abfd4f76de9f4efa7a1996d130ea",
+      "reason": "Returns the older/newer/equal/unknown verdict type."
     },
     {
       "_key": "dd25d08ffddc192fdd94f4bf920358ff",

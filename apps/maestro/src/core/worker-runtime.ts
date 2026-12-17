@@ -29,7 +29,13 @@ import {
   herdrStateScript,
 } from "./worker-herdr-relay.js";
 import type { StatusLineSetting } from "./worker-status-line.js";
-import { CONTAINER_HOOKS_ENV, removeHooksWhere, scriptNameIn, type Settings } from "./hook-arbitration.js";
+import {
+  CONTAINER_HOOKS_ENV,
+  MANAGED_SETTINGS_PATH,
+  removeHooksWhere,
+  scriptNameIn,
+  type Settings,
+} from "./hook-arbitration.js";
 import { HOOK_REGISTRATIONS } from "./hook-registrations.js";
 
 export type WorkerRuntime = "host" | "docker";
@@ -670,7 +676,7 @@ export function containerProjectHooks(repoRoot: string): Record<string, unknown[
 }
 
 /** The image's managed-settings path, where Claude Code reads the one settings scope a project cannot override. */
-export const CONTAINER_MANAGED_SETTINGS = "/etc/claude-code/managed-settings.json";
+export const CONTAINER_MANAGED_SETTINGS = MANAGED_SETTINGS_PATH;
 
 /**
  * `292`: the managed settings of ONE launch: the image's baked {@link managedSettingsJson} (the secret-file deny

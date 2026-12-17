@@ -96,6 +96,11 @@ describe("worker-worktree notice under GUARDRAILS_PNPM_STORE (311)", () => {
     expect(out).not.toContain(OPT_IN.GUARDRAILS_PNPM_STORE); // the store path is never printed
     expect(out).toContain(`\n  ! pnpm --dir "${wt}" install\n`);
     expect(out).not.toContain("Installing is the user's step");
+    // `323`: the macOS cause sentence follows the `!` fallback, and the printed command is still one copy.
+    expect(out).toContain("Known cause on macOS: ERR_PNPM_INVALID_NODE_VERSION");
+    expect(out.endsWith("remove that folder from the PATH Claude Code starts with.\n")).toBe(true);
+    expect(out.indexOf(`\n  ! pnpm --dir "${wt}" install\n`)).toBeLessThan(out.indexOf("Known cause on macOS"));
+    expect(out.split(`${SANDBOXED} "${wt}" install --frozen-lockfile`)).toHaveLength(2);
     // The script installs nothing, and neither does the worktree or main gain a node_modules.
     expect(fs.existsSync(at(wt, "node_modules"))).toBe(false);
     expect(fs.existsSync(at(root, "node_modules"))).toBe(false);
@@ -122,6 +127,7 @@ describe("worker-worktree notice under GUARDRAILS_PNPM_STORE (311)", () => {
     expect(out).not.toContain("XDG_RUNTIME_DIR");
     expect(out).not.toContain(PRECONDITION);
     expect(out).not.toContain("GUARDRAILS_PNPM_STORE");
+    expect(out).not.toContain("Known cause on macOS"); // `323`: the cause is for the opt-in notice only
     expect(fs.existsSync(at(wt, "node_modules"))).toBe(false);
   });
 
@@ -142,6 +148,7 @@ describe("worker-worktree notice under GUARDRAILS_PNPM_STORE (311)", () => {
     const out = prepare(root, {});
     expect(out).not.toContain("XDG_RUNTIME_DIR");
     expect(out).not.toContain(PRECONDITION);
+    expect(out).not.toContain("Known cause on macOS"); // `323`
     expect(out).toContain("Installing is the user's step");
   });
 });

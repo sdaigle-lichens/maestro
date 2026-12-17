@@ -134,8 +134,8 @@
       "type": "type-def",
       "name": "HookCommand",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 45,
-      "end_line": 49,
+      "start_line": 48,
+      "end_line": 52,
       "signature": "export interface HookCommand {",
       "contentHash": "1dcdbff63747d885ad912310eeeeed6c45542e15994f8160797cd39ebeaea256",
       "status": "live",
@@ -224,8 +224,8 @@
       "type": "function",
       "name": "projectTwinName",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 147,
-      "end_line": 149,
+      "start_line": 150,
+      "end_line": 152,
       "signature": "function projectTwinName(scriptPath: string): string",
       "contentHash": "f840048227e87325d0dc664e7bd4559632692a2f8a48c551e71bf2304e1d3395",
       "status": "live",
@@ -264,6 +264,24 @@
       "end_line": 477,
       "signature": "function workerSandboxEntries(projectRoot: string): string[]",
       "contentHash": "4784335249f155d793e4d9c7b40e8451ee223e60e1cf0a3bd6509ebc8af0be73",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "351b8dd01a66b9e2f469eb463a34c255",
+      "displayKey": "updating-maestro::function::matcherCovers",
+      "concept": "updating-maestro",
+      "type": "function",
+      "name": "matcherCovers",
+      "filepath": "apps/maestro/src/core/hook-arbitration.ts",
+      "start_line": 177,
+      "end_line": 181,
+      "signature": "function matcherCovers(matcher: unknown, toolName: string | undefined): boolean",
+      "contentHash": "1e6a03b6517a5a03143ae28f1eae86d96a1f93a0c64bdf8f62266f107d2690c5",
       "status": "live",
       "ast": {},
       "agent": {
@@ -314,8 +332,8 @@
       "type": "function",
       "name": "removeHooksWhere",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 110,
-      "end_line": 138,
+      "start_line": 113,
+      "end_line": 141,
       "signature": "function removeHooksWhere(settings: Settings, scriptIn: (command: unknown) => string | null): string[]",
       "contentHash": "c624cdb700b22358cee1c6d262762e24ca6d19ff491d23751f7899ee3c17172a",
       "status": "live",
@@ -332,8 +350,8 @@
       "type": "function",
       "name": "containerRunsProjectHooks",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 160,
-      "end_line": 162,
+      "start_line": 163,
+      "end_line": 165,
       "signature": "function containerRunsProjectHooks(env: NodeJS.ProcessEnv = process.env): boolean",
       "contentHash": "260b578b8498475d429903c677113db05845ed60a2f9337e43a544d8d41e5394",
       "status": "live",
@@ -422,8 +440,8 @@
       "type": "function",
       "name": "settingsRegisterScript",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 68,
-      "end_line": 77,
+      "start_line": 71,
+      "end_line": 80,
       "signature": "function settingsRegisterScript(settings: Settings, event: string, script: string): boolean",
       "contentHash": "8c827c0084d883bc0f199c949befc21a464c10a80e2b3fed91cea34e0151b6f4",
       "status": "live",
@@ -656,8 +674,8 @@
       "type": "function",
       "name": "registersTwin",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 172,
-      "end_line": 197,
+      "start_line": 252,
+      "end_line": 277,
       "signature": "function registersTwin(dir: string, twin: string, event?: string): boolean",
       "contentHash": "076ef28022ce03bf84d88ea3d087e28e5592c31c934951e298c257e14d192d0a",
       "status": "live",
@@ -710,8 +728,8 @@
       "type": "type-def",
       "name": "Settings",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 55,
-      "end_line": 58,
+      "start_line": 58,
+      "end_line": 61,
       "signature": "export interface Settings {",
       "contentHash": "cdd65cff4418f5d3893940bcb4cd656582b858a34327da5d7039bf29f71235fb",
       "status": "live",
@@ -944,8 +962,8 @@
       "type": "function",
       "name": "scriptNameIn",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 92,
-      "end_line": 99,
+      "start_line": 95,
+      "end_line": 102,
       "signature": "function scriptNameIn(command: unknown, names: ReadonlySet<string>): string | null",
       "contentHash": "4f7a1b6bf41f463292519f48d99d64a4bb21b116cc0206b32121cbfa85bb8fe8",
       "status": "live",
@@ -1046,6 +1064,24 @@
       }
     },
     {
+      "_key": "c7022d15fbdf8f7d11ba7123994e3a45",
+      "displayKey": "updating-maestro::function::managedCopyOwnsGuard",
+      "concept": "updating-maestro",
+      "type": "function",
+      "name": "managedCopyOwnsGuard",
+      "filepath": "apps/maestro/src/core/hook-arbitration.ts",
+      "start_line": 208,
+      "end_line": 242,
+      "signature": "function managedCopyOwnsGuard(scriptPath: string, event: string | undefined, toolName: string | undefined, env: NodeJS.ProcessEnv = process.env, managedPath: string = MANAGED_SETTINGS_PATH): boolean",
+      "contentHash": "87097822ccca15046ad3d3810afca803eac4589e15ddb57a0044532522cb3605",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "ca746d6d6d7c711e4b92e4c7ea762a7d",
       "displayKey": "updating-maestro::function::listInstalledPlugins",
       "concept": "updating-maestro",
@@ -1064,14 +1100,32 @@
       }
     },
     {
+      "_key": "cb0ae7d3019ebddd6e27c72df91eab63",
+      "displayKey": "updating-maestro::function::runnableScript",
+      "concept": "updating-maestro",
+      "type": "function",
+      "name": "runnableScript",
+      "filepath": "apps/maestro/src/core/hook-arbitration.ts",
+      "start_line": 184,
+      "end_line": 194,
+      "signature": "function runnableScript(file: string): boolean",
+      "contentHash": "f4433a78b6432402469bb8068470305b193accfe50b639e56eec1a746513e265",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "d713848ae2d5be494eb738ba6a1f4129",
       "displayKey": "updating-maestro::type-def::HookEntry",
       "concept": "updating-maestro",
       "type": "type-def",
       "name": "HookEntry",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 50,
-      "end_line": 54,
+      "start_line": 53,
+      "end_line": 57,
       "signature": "export interface HookEntry {",
       "contentHash": "0d86414d399903232bc269efdda505346cc4863bf02ec7dd31123b034d5147bd",
       "status": "live",
@@ -1160,8 +1214,8 @@
       "type": "function",
       "name": "projectOwnsHook",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 222,
-      "end_line": 238,
+      "start_line": 302,
+      "end_line": 318,
       "signature": "function projectOwnsHook(scriptPath: string, cwd: string, event?: string, env: NodeJS.ProcessEnv = process.env): boolean",
       "contentHash": "386472e95e4a5830374e5858b0ee4894c0f9ab04451f56580100e77b5eed7f11",
       "status": "live",
@@ -1178,8 +1232,8 @@
       "type": "function",
       "name": "pluginCopyStandsDown",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 244,
-      "end_line": 252,
+      "start_line": 324,
+      "end_line": 332,
       "signature": "function pluginCopyStandsDown(scriptPath: string, where: { cwd: string; recordDir?: string; projectDirEnv?: string }, event?: string, env: NodeJS.ProcessEnv = process.env): boolean",
       "contentHash": "736afb8ab9ae72bb755158667c72298ae6857cc7bf29d5b794e7da326b5e3f9a",
       "status": "live",
@@ -1495,6 +1549,19 @@
       }
     },
     {
+      "_key": "17c95a832ce80006db761b2f729e4327",
+      "_from": "vertices/3f04719db955b27e1109f8347468b76a",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 113,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "1bd0451f92c0f14650bf513d74e286e9",
       "_from": "vertices/5f4269aa6e5bd842cf62d738c5245451",
       "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
@@ -1554,6 +1621,19 @@
       "concept": "updating-maestro",
       "crosses_concept": false,
       "line": 1289,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1fc1f9ebf333c897813111c6e3bc332a",
+      "_from": "vertices/7a6e1643aa1c8b54a9a04433b76891c6",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 259,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1651,6 +1731,19 @@
       }
     },
     {
+      "_key": "25858d4d9f44a87c9924cc1e28ad9819",
+      "_from": "vertices/e70a5c80079b260b34dcc42760bc13f5",
+      "_to": "vertices/7a6e1643aa1c8b54a9a04433b76891c6",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 317,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "25ed6dc13e7b5be3cfea9a72d53eec8c",
       "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
       "_to": "vertices/bc01c999064b014cf8581fac17ad95ae",
@@ -1690,6 +1783,19 @@
       }
     },
     {
+      "_key": "2b02f88a61211096a353040920464691",
+      "_from": "vertices/7a6e1643aa1c8b54a9a04433b76891c6",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 255,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "2b8ba252b07dc4dd94d5b4330a41bc48",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
       "_to": "vertices/bc01c999064b014cf8581fac17ad95ae",
@@ -1723,19 +1829,6 @@
       "concept": "updating-maestro",
       "crosses_concept": true,
       "line": 1119,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "31eb9c5d0ecccb1ad7c208185b37079c",
-      "_from": "vertices/e70a5c80079b260b34dcc42760bc13f5",
-      "_to": "vertices/331a21b7d5be639d7a49c267ed042228",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 236,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1788,6 +1881,19 @@
       "concept": "updating-maestro",
       "crosses_concept": false,
       "line": 954,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "36896d8521b0ff3f3504d50850393a2d",
+      "_from": "vertices/c7022d15fbdf8f7d11ba7123994e3a45",
+      "_to": "vertices/cb0ae7d3019ebddd6e27c72df91eab63",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 232,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1911,6 +2017,32 @@
       }
     },
     {
+      "_key": "41cfbd373a3c96ed47b3999460a7c2a9",
+      "_from": "vertices/e70a5c80079b260b34dcc42760bc13f5",
+      "_to": "vertices/2dee5d01a849c403484341b0c53ff7ae",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 309,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "433dac619245ea8a23d08fb338346782",
+      "_from": "vertices/e70a5c80079b260b34dcc42760bc13f5",
+      "_to": "vertices/331a21b7d5be639d7a49c267ed042228",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 314,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "45f45baf8292639e25ea1637af5a53b9",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
       "_to": "vertices/93d54dec160a610dca328c471c127cd9",
@@ -2002,6 +2134,19 @@
       }
     },
     {
+      "_key": "50f250a4cc163e1f6ca7052123705271",
+      "_from": "vertices/c7022d15fbdf8f7d11ba7123994e3a45",
+      "_to": "vertices/351b8dd01a66b9e2f469eb463a34c255",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 225,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "51aa8fd5db52101d5e37d504b785ffd8",
       "_from": "vertices/fef63b5cc7d8ad533053996c8de80519",
       "_to": "vertices/08f1412534a816c5900a9e3ad31de06b",
@@ -2041,19 +2186,6 @@
       }
     },
     {
-      "_key": "55d848b47f1bed9fdee40cdfa3c55f39",
-      "_from": "vertices/e70a5c80079b260b34dcc42760bc13f5",
-      "_to": "vertices/331a21b7d5be639d7a49c267ed042228",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 234,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "56871414766181b5305ae92ccd7c607b",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
       "_to": "vertices/00199e1ae207939b2bdd90e1e4d01ca2",
@@ -2061,19 +2193,6 @@
       "concept": "updating-maestro",
       "crosses_concept": false,
       "line": 1098,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5716310107bbb76bc3f6796337feee73",
-      "_from": "vertices/e70a5c80079b260b34dcc42760bc13f5",
-      "_to": "vertices/4973e6568707fa6c130c331ac3cdab87",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 231,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2093,6 +2212,19 @@
       }
     },
     {
+      "_key": "5dd9551ae58bcbfb4af1f4d5171ff2c1",
+      "_from": "vertices/f06dbf1975525404fe1fb32c34d2ad31",
+      "_to": "vertices/e70a5c80079b260b34dcc42760bc13f5",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 331,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5e3103bff1175e9a3c1c64d5cf95a2b1",
       "_from": "vertices/aea14e08272c9b088c55c436a89ab096",
       "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
@@ -2100,19 +2232,6 @@
       "concept": "updating-maestro",
       "crosses_concept": false,
       "line": 520,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5fb236b79420faa2b5ec5d3458af7a5f",
-      "_from": "vertices/5d57ef47cb1b148f203af5d037f00cee",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 68,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2301,6 +2420,19 @@
       }
     },
     {
+      "_key": "7a4cd1f864e6a7e0d29f25c5ae6145ab",
+      "_from": "vertices/e70a5c80079b260b34dcc42760bc13f5",
+      "_to": "vertices/331a21b7d5be639d7a49c267ed042228",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 316,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7c6127427e88dd57b92420fb5467b958",
       "_from": "vertices/d8bb40eb56cefb45676411f81a3fc8b2",
       "_to": "vertices/e2bf5d4cc5a20ad6c6ee0a22340282a0",
@@ -2418,32 +2550,6 @@
       }
     },
     {
-      "_key": "899c0be34e8c3ce6d4d6991ec0d788ca",
-      "_from": "vertices/f06dbf1975525404fe1fb32c34d2ad31",
-      "_to": "vertices/e70a5c80079b260b34dcc42760bc13f5",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 251,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8bcdd49792ae9b35f0c226278c3be32c",
-      "_from": "vertices/7a6e1643aa1c8b54a9a04433b76891c6",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 175,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "8c81d7e27e331938c2abe1af24b18624",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
       "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
@@ -2451,6 +2557,19 @@
       "concept": "updating-maestro",
       "crosses_concept": true,
       "line": 1185,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8d056e3e41a0ca7de297a454274aec71",
+      "_from": "vertices/5d57ef47cb1b148f203af5d037f00cee",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 71,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2633,6 +2752,19 @@
       "concept": "updating-maestro",
       "crosses_concept": false,
       "line": 66,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a33e846445fffa8d79e09dd04ab16f5b",
+      "_from": "vertices/c7022d15fbdf8f7d11ba7123994e3a45",
+      "_to": "vertices/2dee5d01a849c403484341b0c53ff7ae",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 217,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2847,19 +2979,6 @@
       }
     },
     {
-      "_key": "b0868f31d483f8ab31c53a03aecf15df",
-      "_from": "vertices/e70a5c80079b260b34dcc42760bc13f5",
-      "_to": "vertices/2dee5d01a849c403484341b0c53ff7ae",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 229,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b0a4ace3a85132b468cd1c7468cbf93a",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
       "_to": "vertices/f65eef14ef01202500fd43ed1d5f97dd",
@@ -2912,19 +3031,6 @@
       }
     },
     {
-      "_key": "b9a0b7d6f6a9be0b48cbdcdea7b92f21",
-      "_from": "vertices/3f04719db955b27e1109f8347468b76a",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 110,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "bba98b9be74c3d0e77c4f7f7c02935f1",
       "_from": "vertices/3ba712bb1a0769553f65332ffcb882d2",
       "_to": "vertices/96e54af02ffd1fb5096e8d175d05a115",
@@ -2932,6 +3038,19 @@
       "concept": "updating-maestro",
       "crosses_concept": false,
       "line": 107,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bc8135cf7ef59d7426580d4b1b0b01a9",
+      "_from": "vertices/c7022d15fbdf8f7d11ba7123994e3a45",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 222,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3016,19 +3135,6 @@
       }
     },
     {
-      "_key": "c888eb7e18f4ccbc80c0f3ab3624668f",
-      "_from": "vertices/7a6e1643aa1c8b54a9a04433b76891c6",
-      "_to": "vertices/a7a00e08eb7cb0295d10c37986bb5fc6",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 192,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "cc5b7d319463d1d77d094b27b63099fa",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
       "_to": "vertices/31840810ba7d95abb2747becae264816",
@@ -3101,6 +3207,19 @@
       "concept": "updating-maestro",
       "crosses_concept": false,
       "line": 569,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d5e904157a4f76e702cf95d51af88e06",
+      "_from": "vertices/c7022d15fbdf8f7d11ba7123994e3a45",
+      "_to": "vertices/4973e6568707fa6c130c331ac3cdab87",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 219,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3218,6 +3337,19 @@
       "concept": "updating-maestro",
       "crosses_concept": false,
       "line": 1031,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e2ab7a720dc56464350607dac75b6cc9",
+      "_from": "vertices/e70a5c80079b260b34dcc42760bc13f5",
+      "_to": "vertices/4973e6568707fa6c130c331ac3cdab87",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 311,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3471,32 +3603,6 @@
       }
     },
     {
-      "_key": "f83fcbcebcade848ae85d7b0a360107b",
-      "_from": "vertices/e70a5c80079b260b34dcc42760bc13f5",
-      "_to": "vertices/7a6e1643aa1c8b54a9a04433b76891c6",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 237,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "f88b45c77735703fe30089a1296a7253",
-      "_from": "vertices/7a6e1643aa1c8b54a9a04433b76891c6",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 179,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "f8aeaf6ec7afe2bf0d9b2310b9905bc9",
       "_from": "vertices/3da723ab0ed0b14a18bb7b1c4301f795",
       "_to": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
@@ -3547,18 +3653,31 @@
       "agent": {
         "authored_by": null
       }
+    },
+    {
+      "_key": "fe90dccce3642f263419dc2cb7a6a0ab",
+      "_from": "vertices/7a6e1643aa1c8b54a9a04433b76891c6",
+      "_to": "vertices/a7a00e08eb7cb0295d10c37986bb5fc6",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 272,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
     }
   ],
   "skill": {
     "path": ".claude/skills/updating-maestro/SKILL.md",
-    "body": "---\nname: updating-maestro\ndescription: \"How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin.\"\nmetadata:\n  type: concept-skill\n  version: \"2.25\"\n  last-update: 5861f6ca9615b094fac068084fe5a3e30b228d5b\n---\n\n# Getting a Maestro runtime change to actually land\n\nThere are **two** ways a project ends up with Maestro's hooks, they have different staleness\nrules, and the first thing to establish is which one you are looking at.\n\n```\nproject-local (wins per hook)                 plugin-global (fallback / no-install)\n  <project>/.claude/settings.json                ~/.claude/plugins/cache/maestro/\n    hooks → $CLAUDE_PROJECT_DIR/                    maestro/<version>/hooks/hooks.json\n            .claude/scripts/*.cjs                 scripts run from that cache dir\n  written by: the desktop app's /install,        written by: installing the plugin\n              or /maestro-install\n  refreshed by: re-running either                refreshed by: a plugin.json VERSION bump\n```\n\n**Both being live is no longer a bug — it is a precedence rule.** The plugin's copy of a hook\nstands down when the project registers that same hook itself, arbitrated at runtime in\n`apps/maestro/src/core/hook-arbitration.ts`. Thirteen of the sixteen plugin hook scripts that have a\nproject twin (`HOOK_SCRIPTS`) stand down: twelve call `projectOwnsHook` (including\n`maestro-worker-question-gate.js`, `250`, `maestro-manager-question-gate.js`, `266`, and\n`maestro-handback-gate.js`, `275`, which fail open by design), and\n`maestro-session-name.js` calls `pluginCopyStandsDown` (`185`), which also requires the project\ncopy's file to exist, because its session record can sit outside the payload's `cwd` checkout. The\nother three, `maestro-channel-write-guard.js` (`122`), `maestro-approval-guard.js` (`194`) and\n`maestro-secret-guard.js` (`233`, acts only when `MAESTRO_WORKER_RUNTIME=docker`), are **exempt**: a\nguard must fail closed, and standing down would fail open when the project copy can't run, so both\ncopies always run. A new guard script joins the exempt set by never calling either helper, and is\nadded to `HOOK_SCRIPTS` in both installers like any other hook. So the left column wins per hook, the\nright column covers any hook the project did not register, and neither the app nor this repo touches\nthe user's global configuration to make that happen. `InstallStatus.pluginHooksActive` and its\nwarnings are gone.\n\n**The guard reaches a machine only through path 2's version bump**, because it lives in the plugin's\ncopy of the scripts. It shipped in `plugin.json` `0.3.3`; a project still on an older cached version\nkeeps double-firing until it re-pulls. The fix for the version trap is itself subject to the version\ntrap.\n\n## Path 1 — project-local copies\n\n`installRuntime()` (desktop app) and `maestro-install.js` (terminal) both **copy** scripts into\n`<project>/.claude/scripts/` and register them in the project's own `settings.json`. That is why\nthis path exists at all: `${CLAUDE_PLUGIN_ROOT}` resolves into the version-keyed cache below, so\nruntime fixes shipped without a version bump never reached an installed project.\n\nThe trade is that a copy is a snapshot. A project picks up a newer runtime only when someone\nre-runs the install:\n\n- desktop app → `/maestro` route → **Update** (the badge is driven by\n  `installedRuntimeId` vs `shippedRuntimeId`, both sha-256 over the runtime manifest — **content,\n  never mtime**, because a `git clone` rewrites every mtime and an mtime comparison would report a\n  fresh checkout as stale),\n- terminal → `/maestro-update`, which re-copies the scripts and then re-renders the orchestrator.\n\n**Neither path refreshes a project down (`087`).** A project stamped newer than the plugin or the\napp is reported as the *plugin/app* being behind (`pluginBehind` notice at Step 0, `appBehind` in\nthe app), and `maestro-install.js` refuses with `refused:\"downgrade\"` unless re-run with\n`--allow-downgrade` on the user's explicit request. In this repo the project is often ahead of the\ninstalled plugin cache, so \"update the plugin\" is the usual fix. See `installing-maestro`'s\nstaleness sub-concept.\n\n**Copied scripts are `.cjs`, never `.js`.** The plugin can run them as `.js` because its directory\nhas no `package.json` declaring a module type; a project's does, and `\"type\": \"module\"` makes node\nparse their `require()` as ESM — the hook then fails on _every tool call_ with \"require is not\ndefined in ES module scope\".\n\nWhich files ride this path, and what the recent changes did to that set (including the ~23 handoff\ntemplates `033` removed, the two mirrored manifests, and how Step 0 now reaches a project):\n[what recent changes did to the copied set](sub-concepts/copied-asset-manifest.md).\n\n## Path 2 — the plugin's own hooks, and the version trap\n\nThe `maestro` marketplace installs the plugin into a **per-version cache** at\n`~/.claude/plugins/cache/maestro/maestro/<version>/`. `autoUpdate` compares the cached\nversion against `plugin.json` `version` — **if the version string is unchanged, nothing is\nre-pulled, even for a `directory`-source marketplace pointed straight at this repo.**\n\nSo every edit to `hooks/`, `scripts/`, `agents/`, `skills/` or `templates/` that ships **without a\nversion bump is invisible to every project running the plugin's hooks.**\n\n### Why it's easy to miss\n\nSkills and commands are copied into the same cache, so a stale cache **still resolves skills\nnormally** — `/maestro-install`, `/create-skill` all work. But a snapshot taken before `hooks/` and\n`scripts/` existed has no `hooks/hooks.json` and no hook scripts at all, so `SubagentStart` (skill\ninjection + handoff routing), `PreToolUse`/`SubagentStop` logging, the `TaskCreate` validator, and\n(since `0.4.0`) the `maestro-step0` readiness check **silently never fire** — no error, the files\njust aren't there. **Step 0 is the worst of these**, because `0.4.0` deleted its prose from\n`templates/maestro/SKILL.md` outright: there is no fallback left in the orchestrator, so a stale\nproject gets no readiness check, no fork check, and nothing telling it either was skipped.\n\nThis exact gap froze `lichens-ordonnancement-ui` at a May-2026 snapshot — the plugin had been edited\ndozens of times, but `version` stayed `0.1.0`, so autoUpdate never re-pulled.\n\n### The rule\n\n**Any change under `plugins/<plugin>/` must bump that plugin's `plugin.json` `version`.** That is\nthe only signal autoUpdate watches.\n\n1. Bump `plugins/<plugin>/.claude-plugin/plugin.json` `version`. The repo `marketplace.json` reads\n   each plugin's version from its own `plugin.json` — nothing to update there.\n2. Commit **and push** — the gate only helps teammates once the new version is in the repo they pull.\n3. Refresh locally: `/plugin` → update, or clear the stale cache dir and restart Claude Code:\n   ```bash\n   rm -rf ~/.claude/plugins/cache/maestro/<plugin>/<old-version>\n   ```\n\nVerify the refresh landed:\n\n```bash\nP=~/.claude/plugins/cache/maestro/maestro/<new-version>\nls \"$P/hooks/hooks.json\"                          # exists\nls \"$P/scripts/maestro-inject-agent-context.js\"   # exists\n```\n\nThen `/hooks` should list **SubagentStart → maestro-inject-agent-context.js**.\n\n### The version floor for pinned commands (`319`)\n\n`PINNED_COMMANDS_MIN_VERSION` in `apps/maestro/src/core/protected-plugin.ts` (`0.16.92`) is the oldest installed\nplugin that runs every command the protected copy is asked for. An installed copy recorded below it is no\nprotected copy, so every consumer takes the no-copy path. **A change that adds or changes a pinned entry**\n(a new id, a new flag or subcommand in its pinned shape, a new script) **raises the floor** to the version that\nfirst ships it, in the same change. A missing version is not refused.\n\n### Which component to bump\n\n**Nothing reads the magnitude.** autoUpdate compares the cached version string against\n`plugin.json`'s for *inequality* only, so `0.3.2 → 0.3.3` re-pulls exactly as `0.3.2 → 0.4.0` does.\nThere is never a delivery reason to inflate a bump. The component is free to be honest, and the\nthing it should be honest about is **the plugin's published surface** — what a consumer of the\nplugin can name and call:\n\n| Bump | When | Because |\n| --- | --- | --- |\n| **major** | The published surface **breaks**: a skill, agent or command removed or renamed; a hook event dropped; a config file's shape changed incompatibly. | Someone's `/command` or `@agent` stops resolving, or their config stops loading. Not used yet — the plugin is still `0.x`. |\n| **minor** | The published surface **grows**: a new skill, agent, command, or a hook registered on a new event. | There is something new to invoke that was not there before. |\n| **patch** | Everything else: the behaviour of existing scripts, bug fixes, prose edits inside a skill, and bumps that exist only to force a re-pull. | The same surface, doing what it already claimed to do — only correctly, or better. |\n\nA new file under `scripts/` is **not** a published surface; a new directory under `skills/` or\n`agents/` is. A `feat:` commit is **not** automatically a minor.\n\n**Open question: a plugin's `.mcp.json`.** It is not in the table. It starts an MCP server, which the version cache delivers exactly as it delivers hooks, so the trap above applies to it. `246` (`0.16.19`) bumped it as a patch; the reviewer noted that a new tool could make it a minor. This skill does not settle that: decide it in the ticket and record the reason next to the bump.\n\nEvery bump this repo has argued about, with the reasoning that settled it —\n`0.3.3`, `0.3.5`, `0.4.0` (the first legitimate minor), `0.4.1`, `0.4.2`, `0.4.3`, `0.4.4`, `0.5.0`\n(the textbook minor), `0.5.2`, `0.5.3`, `0.5.4` — is in\n[version bump precedent](sub-concepts/version-bump-examples.md). Read it when a change feels like it\nmight be a minor.\n\n`130` (`0.12.11 → 0.13.0`) is a recent worked example: a new hook script plus a `hooks.json` entry\n(`PreToolUse`, matcher `AskUserQuestion`), shipped as a minor because the ticket named the new hook\nregistration as published surface. The event itself already existed, so a patch would also have been\ndefensible; nothing reads the magnitude. A project-local install only gets the gate after a\nre-install (`maestro-install.js` / `/maestro-update`), since the project copy lives in\n`.claude/scripts/`.\n\n### The frontmatter trap\n\n**`/maestro-update` re-syncs the orchestrator's managed regions. It never rewrites its\nfrontmatter** — so a template change *outside* a `Maestro:*` region reaches new installs and nothing\nelse, and since `032` the thing outside the region is an `allowed-tools` grant whose absence makes\n`/maestro` abort rather than degrade. The two fixes and the general rule:\n[the frontmatter trap](sub-concepts/frontmatter-trap.md).\n\n## Protected projects run hooks only from the plugin (`290`, option A)\n\nWhen the protected maestro plugin delivers the hooks (`installing-maestro`, \"Hook delivery\"), the installed\nplugin copy is the **only** copy of Maestro's hooks. A project's `.claude/scripts` copies are then not\nregistered and run nothing. Consequences:\n\n- A hook or script change reaches a project only through a `plugin.json` version bump and a plugin update\n  (`/plugin`, then `/reload-plugins`). `pnpm refresh:runtime` does not reach the hooks.\n- **Accepted cost (manager q046):** this repo's own sessions are covered too. Testing a hook edit here needs a\n  plugin update, not just `pnpm refresh:runtime`.\n- A project without the plugin keeps the `.claude/scripts` form, which `/maestro-update` refreshes as before,\n  and the install reports it unprotected.\n\n### The plugin-behind warning (`290`)\n\nAt session start, `maestro-session-heartbeat.js` (the plugin's `.js` copy only) compares the running plugin's\n`plugin.json` `version` with the project's `maestro.json` `runtimeVersion`. When the plugin is older it prints\none message that names both versions and says to update with `/plugin`, then `/reload-plugins`. Equal or newer\nprints nothing. It warns only and never blocks.\n\nIts limits, which the warning cannot fix:\n\n- an edit without a version bump is not detected;\n- running sessions and workers keep their old hooks until `/reload-plugins` or a restart;\n- a Docker image keeps its build-time plugin version until it is rebuilt;\n- a plugin older than this check cannot warn.\n\n## Generated files that need a build, not just an edit\n\nEvery `scripts/lib/*.cjs` except `maestro-tasks.cjs` (`maestro-session`, `maestro-seed`,\n`maestro-skill-regions`, `maestro-agent-sync`, `maestro-epic`, and so on — one per file under\n`apps/maestro/src/core/plugin-entries/`, eighteen) is **generated** from that directory by\n`pnpm --filter maestro build:plugin-libs`. Editing the\n`.cjs` directly is overwritten on the next build; edit the TypeScript source and rebuild. They are\ncommitted because a project installs them by file copy, so they must exist in the repo. A rebuilt\nlib that is in `STATIC_ASSETS` must also be copied over this repo's own `.claude/scripts/lib/`\nmirror — a second place a change can go stale. `pnpm refresh:runtime` does the whole refresh in\norder (rebuild libs, `maestro-install.js . --checkout-seeds` for the mirrors, the rendered orchestrator's\nSTEPS and the settings hooks, then the HANDOFFS render) and is idempotent. `--checkout-seeds` (`171`)\nsyncs `.claude/handoffs/` and `.claude/reports/` from this checkout's own bundled seeds and never opens\nthe machine-wide `~/.claude/*.sqlite` stores, which every checkout and worktree shares; `parity.test.ts` names it when anything\nis stale, and a sandboxed agent hands the user `! pnpm refresh:runtime`. `maestro-render-orchestrator.cjs`\nalone does NOT refresh STEPS (see `.claude/rules/plugin-publishing.md`).\n\n**Not every plugin lib is a project file.** The plugin's own installer and stale-refs CLI `require`\n`lib/maestro-seed.cjs` and `lib/maestro-skill-availability.cjs`. `maestro-seed.cjs` is not in\n`STATIC_ASSETS`, so no project receives a copy and `refresh:runtime` never updates a repo mirror of it.\n`maestro-skill-availability.cjs` is in `STATIC_ASSETS` of both `install.ts` and `maestro-install.js`\n(`193`), so projects receive it and parity checks it. A difference from `.claude/scripts/lib/` for\n`maestro-seed.cjs` is not staleness, and parity does not check it. A tracked mirror of a lib with no\nrequirer is an orphan to delete, not to refresh.\n\n**`032` is the worked example of forgetting.** It changed `seed.ts` to emit a `gates` block, but\n`seed.ts` is a `plugin-entries` source, so until `build:plugin-libs` was re-run the terminal\ninstaller went on seeding a config with **no `gates` field** from the stale\n`lib/maestro-seed.cjs` — which resolves to \"both gates off\" and therefore looked correct. No test\ncaught it; installing into a real fixture project did. Anything under `src/core/plugin-entries`'\nimport graph needs the rebuild **and** a `git diff plugins/maestro/scripts/lib/` afterwards.\n\n## Diagnosing \"my hook/script change isn't taking effect\"\n\n| Check                                     | Command                                                                                               |\n| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |\n| Which path is this project on?            | `cat <project>/.claude/settings.json` — Maestro hooks present ⇒ project-local; absent ⇒ plugin-global |\n| Project-local and stale?                  | the `/maestro` route's badge, or just re-run `/maestro-update`                                        |\n| What plugin version is installed?         | `cat ~/.claude/plugins/installed_plugins.json` (`installPath` + `version` + `installedAt`)            |\n| Does the cached copy even have the files? | `ls ~/.claude/plugins/cache/maestro/<plugin>/<version>/{hooks,scripts}`                  |\n| Is the cache older than the change?       | compare `installedAt` / dir mtime against the commit that added the file                              |\n| Everything logged twice?                  | the cached plugin version predates `0.3.3` — it has no arbitration guard. Bump/re-pull (above)        |\n| Hook fires from **neither** copy?         | a runtime older than `0.4.0` on a project reached through a **symlinked** ancestor. `projectOwnsHook` compared `path.resolve`d paths, so the project's own copy failed to recognise itself (`/tmp/p` vs `/private/tmp/p`), stood down, and the plugin's copy stood down too — no error, no output, nothing in the log. Fixed by `samePath` (realpath both sides). Subject to the same double version trap as `0.3.3`'s guard: re-install (path 1) **and** re-pull (path 2). |\n| An agent gets **no** output format, or the shipped handoff protocol instead of the customized one | the project is on a runtime older than `0.4.4`, so its `.claude/scripts/lib/` has no `maestro-report-defaults.cjs` / `maestro-handoff-defaults.cjs` and the global sqlite tier silently does not exist for its copy of the hook. Confirm with `ls <project>/.claude/scripts/lib/`; fix by re-installing (path 1). Note this only shows up where the project's copy **wins** the arbitration — the plugin's copy resolves the tier fine |\n| A running Docker worker can still move the default branch, or lacks `MAESTRO_WORKER_BRANCH` and the stamp check (`191`) | It was launched before the change. Its mounts, guard hook and stamps are set when a container starts, so a launcher change reaches only containers started after it. Refresh first (`pnpm refresh:runtime` in this repo, `/maestro-update` elsewhere), then relaunch the worker with `--resume`. A worker launched before `292` has no `launch_dir` in its launch record and resumes in the old repo-root layout. |\n| `watch_epic` is not offered to a manager session, or the epic channel server is missing after an update (`246`) | The plugin cache predates `plugins/maestro/.mcp.json` or `scripts/maestro-epic-channel.cjs`. Check `ls ~/.claude/plugins/cache/maestro/<plugin>/<version>/scripts/maestro-epic-channel.cjs` and the `.mcp.json` beside `.claude-plugin/`; a missing file means the version was not bumped or the cache was not refreshed (path 2). `Channel flag: OFF` is not a stale cache: that session was launched without the channel flag. |\n| A printed `!` line fails with `unknown command`, or the install says the plugin is too old for the pinned commands (`319`) | The installed copy is below `PINNED_COMMANDS_MIN_VERSION`. Update with `/plugin`, then `/reload-plugins`; see \"The version floor for pinned commands\". |\n| A hook change is not taking effect in a protected project (`290`) | Expected under option A: the hooks come only from the plugin. Bump `plugin.json` `version`, update with `/plugin`, then `/reload-plugins`. `pnpm refresh:runtime` does not reach them. |\n| Session start says the plugin is behind the project's `runtimeVersion` (`290`) | Update the plugin with `/plugin`, then `/reload-plugins`. The check warns only; see its limits above. |\n| `/maestro` aborts instead of running, right after an update | the orchestrator's frontmatter is missing the `allowed-tools` grant Step 1's injected command needs — an update never rewrites frontmatter. Delete `.claude/skills/maestro/SKILL.md` and re-install, or purge and reinstall (see [the frontmatter trap](sub-concepts/frontmatter-trap.md)) |\n\nIf skills work but `hooks/`/`scripts/` are absent from the cache → **stale cache, version was never\nbumped.**\n\n## Sub-concepts\n\n- [Version bump precedent](sub-concepts/version-bump-examples.md) — every bump this repo has\n  argued about and the reasoning that settled it, for when a change feels like a minor.\n- [What recent changes did to the copied set](sub-concepts/copied-asset-manifest.md) — the path-1\n  asset manifest: what each new copied file is for, the ~23 `033` removed, the two mirrored\n  manifests and the tests that pin them.\n- [The frontmatter trap](sub-concepts/frontmatter-trap.md) — why a template change outside a\n  managed region is not deliverable by an update, and the two ways to force it through.\n\n## Related\n\n- `[[agent-fork-sync]]` (in `apps/maestro/.claude/skills`) — the other consumer of the\n  version-string rule: a forked agent's staleness is a plugin `version` inequality, so a plugin\n  edit shipped without a bump correctly reports *no update available*.\n- `[[installing-maestro]]` — what an install actually writes into a project, and why the\n  project-local copies exist at all. Its **hook arbitration** sub-concept is the full rule for which\n  copy of a hook runs, and the three decisions behind it.\n- `[[maestro-architecture]]` — what those hooks and scripts do at runtime once they are present.\n- `/maestro-update` refreshes the project copies from the **currently installed plugin** — so if the\n  plugin cache itself is stale, it faithfully propagates the stale copy. Fix the cache first.\n- Config repair rides along with a re-install (`092`): a missing `start_skills`/`end_skills` is\n  seeded once and `gates` removed. The stale-refs report suggests `/maestro-install` when authored\n  config lacks `start_skills`; `/maestro-update` relays that suggestion and tells the user to adjust\n  the seeded lists on the app's `/maestro` page.\n",
-    "contentHash": "sha256:cc710a35793e3a0ab4ef2f663cea572a37a24ea30fd336287b02f0e5bdfcf202"
+    "body": "---\nname: updating-maestro\ndescription: \"How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin.\"\nmetadata:\n  type: concept-skill\n  version: \"2.26\"\n  last-update: b2b4cc43145a5e10dee237972ef6fd0e28d1661f\n---\n\n# Getting a Maestro runtime change to actually land\n\nThere are **two** ways a project ends up with Maestro's hooks, they have different staleness\nrules, and the first thing to establish is which one you are looking at.\n\n```\nproject-local (wins per hook)                 plugin-global (fallback / no-install)\n  <project>/.claude/settings.json                ~/.claude/plugins/cache/maestro/\n    hooks → $CLAUDE_PROJECT_DIR/                    maestro/<version>/hooks/hooks.json\n            .claude/scripts/*.cjs                 scripts run from that cache dir\n  written by: the desktop app's /install,        written by: installing the plugin\n              or /maestro-install\n  refreshed by: re-running either                refreshed by: a plugin.json VERSION bump\n```\n\n**Both being live is no longer a bug — it is a precedence rule.** The plugin's copy of a hook\nstands down when the project registers that same hook itself, arbitrated at runtime in\n`apps/maestro/src/core/hook-arbitration.ts`. Plugin hook scripts that have a project twin\n(`HOOK_SCRIPTS`) stand down through `projectOwnsHook`, including `maestro-session-cleanup.sh` (`321`,\n`SessionEnd`), `maestro-worker-question-gate.js` (`250`), `maestro-manager-question-gate.js` (`266`)\nand `maestro-handback-gate.js` (`275`), which fail open by design. `maestro-session-name.js` calls\n`pluginCopyStandsDown` (`185`), which also requires the project copy's file to exist, because its\nsession record can sit outside the payload's `cwd` checkout. The three guards,\n`maestro-channel-write-guard.js` (`122`), `maestro-approval-guard.js` (`194`) and\n`maestro-secret-guard.js` (`233`), never stand down on the host: a guard must fail closed. Inside a\nDocker worker only (`321`), each stands down through `managedCopyOwnsGuard` when the fixed read-only\nmanaged settings positively show its `.cjs` twin registered for the event and tool; any error or\ndoubt leaves the guard running. A host session with both an old project-local copy and the plugin\ntherefore still double-fires the three guards: a known, accepted limit. A new guard script calls\n`managedCopyOwnsGuard` (or neither helper), never `projectOwnsHook`, and is added to `HOOK_SCRIPTS`\nin both installers like any other hook. So the left column wins per hook, the\nright column covers any hook the project did not register, and neither the app nor this repo touches\nthe user's global configuration to make that happen. `InstallStatus.pluginHooksActive` and its\nwarnings are gone.\n\n**The guard reaches a machine only through path 2's version bump**, because it lives in the plugin's\ncopy of the scripts. It shipped in `plugin.json` `0.3.3`; a project still on an older cached version\nkeeps double-firing until it re-pulls. The fix for the version trap is itself subject to the version\ntrap.\n\n## Path 1 — project-local copies\n\n`installRuntime()` (desktop app) and `maestro-install.js` (terminal) both **copy** scripts into\n`<project>/.claude/scripts/` and register them in the project's own `settings.json`. That is why\nthis path exists at all: `${CLAUDE_PLUGIN_ROOT}` resolves into the version-keyed cache below, so\nruntime fixes shipped without a version bump never reached an installed project.\n\nThe trade is that a copy is a snapshot. A project picks up a newer runtime only when someone\nre-runs the install:\n\n- desktop app → `/maestro` route → **Update** (the badge is driven by\n  `installedRuntimeId` vs `shippedRuntimeId`, both sha-256 over the runtime manifest — **content,\n  never mtime**, because a `git clone` rewrites every mtime and an mtime comparison would report a\n  fresh checkout as stale),\n- terminal → `/maestro-update`, which re-copies the scripts and then re-renders the orchestrator.\n\n**Neither path refreshes a project down (`087`).** A project stamped newer than the plugin or the\napp is reported as the *plugin/app* being behind (`pluginBehind` notice at Step 0, `appBehind` in\nthe app), and `maestro-install.js` refuses with `refused:\"downgrade\"` unless re-run with\n`--allow-downgrade` on the user's explicit request. In this repo the project is often ahead of the\ninstalled plugin cache, so \"update the plugin\" is the usual fix. See `installing-maestro`'s\nstaleness sub-concept.\n\n**Copied scripts are `.cjs`, never `.js`.** The plugin can run them as `.js` because its directory\nhas no `package.json` declaring a module type; a project's does, and `\"type\": \"module\"` makes node\nparse their `require()` as ESM — the hook then fails on _every tool call_ with \"require is not\ndefined in ES module scope\".\n\nWhich files ride this path, and what the recent changes did to that set (including the ~23 handoff\ntemplates `033` removed, the two mirrored manifests, and how Step 0 now reaches a project):\n[what recent changes did to the copied set](sub-concepts/copied-asset-manifest.md).\n\n## Path 2 — the plugin's own hooks, and the version trap\n\nThe `maestro` marketplace installs the plugin into a **per-version cache** at\n`~/.claude/plugins/cache/maestro/maestro/<version>/`. `autoUpdate` compares the cached\nversion against `plugin.json` `version` — **if the version string is unchanged, nothing is\nre-pulled, even for a `directory`-source marketplace pointed straight at this repo.**\n\nSo every edit to `hooks/`, `scripts/`, `agents/`, `skills/` or `templates/` that ships **without a\nversion bump is invisible to every project running the plugin's hooks.**\n\n### Why it's easy to miss\n\nSkills and commands are copied into the same cache, so a stale cache **still resolves skills\nnormally** — `/maestro-install`, `/create-skill` all work. But a snapshot taken before `hooks/` and\n`scripts/` existed has no `hooks/hooks.json` and no hook scripts at all, so `SubagentStart` (skill\ninjection + handoff routing), `PreToolUse`/`SubagentStop` logging, the `TaskCreate` validator, and\n(since `0.4.0`) the `maestro-step0` readiness check **silently never fire** — no error, the files\njust aren't there. **Step 0 is the worst of these**, because `0.4.0` deleted its prose from\n`templates/maestro/SKILL.md` outright: there is no fallback left in the orchestrator, so a stale\nproject gets no readiness check, no fork check, and nothing telling it either was skipped.\n\nThis exact gap froze `lichens-ordonnancement-ui` at a May-2026 snapshot — the plugin had been edited\ndozens of times, but `version` stayed `0.1.0`, so autoUpdate never re-pulled.\n\n### The rule\n\n**Any change under `plugins/<plugin>/` must bump that plugin's `plugin.json` `version`.** That is\nthe only signal autoUpdate watches.\n\n1. Bump `plugins/<plugin>/.claude-plugin/plugin.json` `version`. The repo `marketplace.json` reads\n   each plugin's version from its own `plugin.json` — nothing to update there.\n2. Commit **and push** — the gate only helps teammates once the new version is in the repo they pull.\n3. Refresh locally: `/plugin` → update, or clear the stale cache dir and restart Claude Code:\n   ```bash\n   rm -rf ~/.claude/plugins/cache/maestro/<plugin>/<old-version>\n   ```\n\nVerify the refresh landed:\n\n```bash\nP=~/.claude/plugins/cache/maestro/maestro/<new-version>\nls \"$P/hooks/hooks.json\"                          # exists\nls \"$P/scripts/maestro-inject-agent-context.js\"   # exists\n```\n\nThen `/hooks` should list **SubagentStart → maestro-inject-agent-context.js**.\n\n### The version floor for pinned commands (`319`)\n\n`PINNED_COMMANDS_MIN_VERSION` in `apps/maestro/src/core/protected-plugin.ts` (`0.16.92`) is the oldest installed\nplugin that runs every command the protected copy is asked for. An installed copy recorded below it is no\nprotected copy, so every consumer takes the no-copy path. **A change that adds or changes a pinned entry**\n(a new id, a new flag or subcommand in its pinned shape, a new script) **raises the floor** to the version that\nfirst ships it, in the same change. A missing version is not refused.\n\n### Which component to bump\n\n**Nothing reads the magnitude.** autoUpdate compares the cached version string against\n`plugin.json`'s for *inequality* only, so `0.3.2 → 0.3.3` re-pulls exactly as `0.3.2 → 0.4.0` does.\nThere is never a delivery reason to inflate a bump. The component is free to be honest, and the\nthing it should be honest about is **the plugin's published surface** — what a consumer of the\nplugin can name and call:\n\n| Bump | When | Because |\n| --- | --- | --- |\n| **major** | The published surface **breaks**: a skill, agent or command removed or renamed; a hook event dropped; a config file's shape changed incompatibly. | Someone's `/command` or `@agent` stops resolving, or their config stops loading. Not used yet — the plugin is still `0.x`. |\n| **minor** | The published surface **grows**: a new skill, agent, command, or a hook registered on a new event. | There is something new to invoke that was not there before. |\n| **patch** | Everything else: the behaviour of existing scripts, bug fixes, prose edits inside a skill, and bumps that exist only to force a re-pull. | The same surface, doing what it already claimed to do — only correctly, or better. |\n\nA new file under `scripts/` is **not** a published surface; a new directory under `skills/` or\n`agents/` is. A `feat:` commit is **not** automatically a minor.\n\n**Open question: a plugin's `.mcp.json`.** It is not in the table. It starts an MCP server, which the version cache delivers exactly as it delivers hooks, so the trap above applies to it. `246` (`0.16.19`) bumped it as a patch; the reviewer noted that a new tool could make it a minor. This skill does not settle that: decide it in the ticket and record the reason next to the bump.\n\nEvery bump this repo has argued about, with the reasoning that settled it —\n`0.3.3`, `0.3.5`, `0.4.0` (the first legitimate minor), `0.4.1`, `0.4.2`, `0.4.3`, `0.4.4`, `0.5.0`\n(the textbook minor), `0.5.2`, `0.5.3`, `0.5.4` — is in\n[version bump precedent](sub-concepts/version-bump-examples.md). Read it when a change feels like it\nmight be a minor.\n\n`130` (`0.12.11 → 0.13.0`) is a recent worked example: a new hook script plus a `hooks.json` entry\n(`PreToolUse`, matcher `AskUserQuestion`), shipped as a minor because the ticket named the new hook\nregistration as published surface. The event itself already existed, so a patch would also have been\ndefensible; nothing reads the magnitude. A project-local install only gets the gate after a\nre-install (`maestro-install.js` / `/maestro-update`), since the project copy lives in\n`.claude/scripts/`.\n\n### The frontmatter trap\n\n**`/maestro-update` re-syncs the orchestrator's managed regions. It never rewrites its\nfrontmatter** — so a template change *outside* a `Maestro:*` region reaches new installs and nothing\nelse, and since `032` the thing outside the region is an `allowed-tools` grant whose absence makes\n`/maestro` abort rather than degrade. The two fixes and the general rule:\n[the frontmatter trap](sub-concepts/frontmatter-trap.md).\n\n## Protected projects run hooks only from the plugin (`290`, option A)\n\nWhen the protected maestro plugin delivers the hooks (`installing-maestro`, \"Hook delivery\"), the installed\nplugin copy is the **only** copy of Maestro's hooks. A project's `.claude/scripts` copies are then not\nregistered and run nothing. Consequences:\n\n- A hook or script change reaches a project only through a `plugin.json` version bump and a plugin update\n  (`/plugin`, then `/reload-plugins`). `pnpm refresh:runtime` does not reach the hooks.\n- **Accepted cost (manager q046):** this repo's own sessions are covered too. Testing a hook edit here needs a\n  plugin update, not just `pnpm refresh:runtime`.\n- A project without the plugin keeps the `.claude/scripts` form, which `/maestro-update` refreshes as before,\n  and the install reports it unprotected.\n\n### The plugin-behind warning (`290`)\n\nAt session start, `maestro-session-heartbeat.js` (the plugin's `.js` copy only) compares the running plugin's\n`plugin.json` `version` with the project's `maestro.json` `runtimeVersion`. When the plugin is older it prints\none message that names both versions and says to update with `/plugin`, then `/reload-plugins`. Equal or newer\nprints nothing. It warns only and never blocks.\n\nIts limits, which the warning cannot fix:\n\n- an edit without a version bump is not detected;\n- running sessions and workers keep their old hooks until `/reload-plugins` or a restart;\n- a Docker image keeps its build-time plugin version until it is rebuilt;\n- a plugin older than this check cannot warn.\n\n## Generated files that need a build, not just an edit\n\nEvery `scripts/lib/*.cjs` except `maestro-tasks.cjs` (`maestro-session`, `maestro-seed`,\n`maestro-skill-regions`, `maestro-agent-sync`, `maestro-epic`, and so on — one per file under\n`apps/maestro/src/core/plugin-entries/`, eighteen) is **generated** from that directory by\n`pnpm --filter maestro build:plugin-libs`. Editing the\n`.cjs` directly is overwritten on the next build; edit the TypeScript source and rebuild. They are\ncommitted because a project installs them by file copy, so they must exist in the repo. A rebuilt\nlib that is in `STATIC_ASSETS` must also be copied over this repo's own `.claude/scripts/lib/`\nmirror — a second place a change can go stale. `pnpm refresh:runtime` does the whole refresh in\norder (rebuild libs, `maestro-install.js . --checkout-seeds` for the mirrors, the rendered orchestrator's\nSTEPS and the settings hooks, then the HANDOFFS render) and is idempotent. `--checkout-seeds` (`171`)\nsyncs `.claude/handoffs/` and `.claude/reports/` from this checkout's own bundled seeds and never opens\nthe machine-wide `~/.claude/*.sqlite` stores, which every checkout and worktree shares; `parity.test.ts` names it when anything\nis stale, and a sandboxed agent hands the user `! pnpm refresh:runtime`. `maestro-render-orchestrator.cjs`\nalone does NOT refresh STEPS (see `.claude/rules/plugin-publishing.md`).\n\n**Not every plugin lib is a project file.** The plugin's own installer and stale-refs CLI `require`\n`lib/maestro-seed.cjs` and `lib/maestro-skill-availability.cjs`. `maestro-seed.cjs` is not in\n`STATIC_ASSETS`, so no project receives a copy and `refresh:runtime` never updates a repo mirror of it.\n`maestro-skill-availability.cjs` is in `STATIC_ASSETS` of both `install.ts` and `maestro-install.js`\n(`193`), so projects receive it and parity checks it. A difference from `.claude/scripts/lib/` for\n`maestro-seed.cjs` is not staleness, and parity does not check it. A tracked mirror of a lib with no\nrequirer is an orphan to delete, not to refresh.\n\n**`032` is the worked example of forgetting.** It changed `seed.ts` to emit a `gates` block, but\n`seed.ts` is a `plugin-entries` source, so until `build:plugin-libs` was re-run the terminal\ninstaller went on seeding a config with **no `gates` field** from the stale\n`lib/maestro-seed.cjs` — which resolves to \"both gates off\" and therefore looked correct. No test\ncaught it; installing into a real fixture project did. Anything under `src/core/plugin-entries`'\nimport graph needs the rebuild **and** a `git diff plugins/maestro/scripts/lib/` afterwards.\n\n## Diagnosing \"my hook/script change isn't taking effect\"\n\n| Check                                     | Command                                                                                               |\n| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |\n| Which path is this project on?            | `cat <project>/.claude/settings.json` — Maestro hooks present ⇒ project-local; absent ⇒ plugin-global |\n| Project-local and stale?                  | the `/maestro` route's badge, or just re-run `/maestro-update`                                        |\n| What plugin version is installed?         | `cat ~/.claude/plugins/installed_plugins.json` (`installPath` + `version` + `installedAt`)            |\n| Does the cached copy even have the files? | `ls ~/.claude/plugins/cache/maestro/<plugin>/<version>/{hooks,scripts}`                  |\n| Is the cache older than the change?       | compare `installedAt` / dir mtime against the commit that added the file                              |\n| Everything logged twice?                  | the cached plugin version predates `0.3.3` — it has no arbitration guard. Bump/re-pull (above)        |\n| Hook fires from **neither** copy?         | a runtime older than `0.4.0` on a project reached through a **symlinked** ancestor. `projectOwnsHook` compared `path.resolve`d paths, so the project's own copy failed to recognise itself (`/tmp/p` vs `/private/tmp/p`), stood down, and the plugin's copy stood down too — no error, no output, nothing in the log. Fixed by `samePath` (realpath both sides). Subject to the same double version trap as `0.3.3`'s guard: re-install (path 1) **and** re-pull (path 2). |\n| An agent gets **no** output format, or the shipped handoff protocol instead of the customized one | the project is on a runtime older than `0.4.4`, so its `.claude/scripts/lib/` has no `maestro-report-defaults.cjs` / `maestro-handoff-defaults.cjs` and the global sqlite tier silently does not exist for its copy of the hook. Confirm with `ls <project>/.claude/scripts/lib/`; fix by re-installing (path 1). Note this only shows up where the project's copy **wins** the arbitration — the plugin's copy resolves the tier fine |\n| A running Docker worker can still move the default branch, or lacks `MAESTRO_WORKER_BRANCH` and the stamp check (`191`) | It was launched before the change. Its mounts, guard hook and stamps are set when a container starts, so a launcher change reaches only containers started after it. Refresh first (`pnpm refresh:runtime` in this repo, `/maestro-update` elsewhere), then relaunch the worker with `--resume`. A worker launched before `292` has no `launch_dir` in its launch record and resumes in the old repo-root layout. |\n| `watch_epic` is not offered to a manager session, or the epic channel server is missing after an update (`246`) | The plugin cache predates `plugins/maestro/.mcp.json` or `scripts/maestro-epic-channel.cjs`. Check `ls ~/.claude/plugins/cache/maestro/<plugin>/<version>/scripts/maestro-epic-channel.cjs` and the `.mcp.json` beside `.claude-plugin/`; a missing file means the version was not bumped or the cache was not refreshed (path 2). `Channel flag: OFF` is not a stale cache: that session was launched without the channel flag. |\n| A printed `!` line fails with `unknown command`, or the install says the plugin is too old for the pinned commands (`319`) | The installed copy is below `PINNED_COMMANDS_MIN_VERSION`. Update with `/plugin`, then `/reload-plugins`; see \"The version floor for pinned commands\". |\n| A hook change is not taking effect in a protected project (`290`) | Expected under option A: the hooks come only from the plugin. Bump `plugin.json` `version`, update with `/plugin`, then `/reload-plugins`. `pnpm refresh:runtime` does not reach them. |\n| Session start says the plugin is behind the project's `runtimeVersion` (`290`) | Update the plugin with `/plugin`, then `/reload-plugins`. The check warns only; see its limits above. |\n| `/maestro` aborts instead of running, right after an update | the orchestrator's frontmatter is missing the `allowed-tools` grant Step 1's injected command needs — an update never rewrites frontmatter. Delete `.claude/skills/maestro/SKILL.md` and re-install, or purge and reinstall (see [the frontmatter trap](sub-concepts/frontmatter-trap.md)) |\n\nIf skills work but `hooks/`/`scripts/` are absent from the cache → **stale cache, version was never\nbumped.**\n\n## Sub-concepts\n\n- [Version bump precedent](sub-concepts/version-bump-examples.md) — every bump this repo has\n  argued about and the reasoning that settled it, for when a change feels like a minor.\n- [What recent changes did to the copied set](sub-concepts/copied-asset-manifest.md) — the path-1\n  asset manifest: what each new copied file is for, the ~23 `033` removed, the two mirrored\n  manifests and the tests that pin them.\n- [The frontmatter trap](sub-concepts/frontmatter-trap.md) — why a template change outside a\n  managed region is not deliverable by an update, and the two ways to force it through.\n\n## Related\n\n- `[[agent-fork-sync]]` (in `apps/maestro/.claude/skills`) — the other consumer of the\n  version-string rule: a forked agent's staleness is a plugin `version` inequality, so a plugin\n  edit shipped without a bump correctly reports *no update available*.\n- `[[installing-maestro]]` — what an install actually writes into a project, and why the\n  project-local copies exist at all. Its **hook arbitration** sub-concept is the full rule for which\n  copy of a hook runs, and the three decisions behind it.\n- `[[maestro-architecture]]` — what those hooks and scripts do at runtime once they are present.\n- `/maestro-update` refreshes the project copies from the **currently installed plugin** — so if the\n  plugin cache itself is stale, it faithfully propagates the stale copy. Fix the cache first.\n- Config repair rides along with a re-install (`092`): a missing `start_skills`/`end_skills` is\n  seeded once and `gates` removed. The stale-refs report suggests `/maestro-install` when authored\n  config lacks `start_skills`; `/maestro-update` relays that suggestion and tells the user to adjust\n  the seeded lists on the app's `/maestro` page.\n",
+    "contentHash": "sha256:dd8a650580497fd5850ed532802efc79f846bd0fd7d28f7750935d5c822bed2c"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-17T01:28:22.057Z",
+    "extracted_at": "2026-12-17T02:10:25.883Z",
     "files": {
-      "apps/maestro/src/core/hook-arbitration.ts": "sha256:72e1f3b7ad094e789c8269332e5cb113dfdeecf6cbb396c2f45939ede33a3700",
+      "apps/maestro/src/core/hook-arbitration.ts": "sha256:43a1bbfac3096ac46f0f807a6b3039e946e8204ae9cdca69a1ba59a492f9b612",
       "apps/maestro/src/core/install.ts": "sha256:d020c5086e84d182182bded93d126f3eb26c3316c246a1f96ff3ccf707d08ea4",
       "apps/maestro/src/core/plugins.ts": "sha256:d93df306a9ce5006a70e3331118fd93b0c05f4ffed3b0c16bbe9cc891b52edc9",
       "apps/maestro/src/core/render.ts": "sha256:09a1812fa96193e19b2d13624bce4f2ce2a8bf6ca3680d7e60db3bc93d58ee59",

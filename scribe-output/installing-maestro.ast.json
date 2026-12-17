@@ -116,8 +116,8 @@
       "type": "type-def",
       "name": "Settings",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 55,
-      "end_line": 58,
+      "start_line": 58,
+      "end_line": 61,
       "signature": "export interface Settings {",
       "contentHash": "cdd65cff4418f5d3893940bcb4cd656582b858a34327da5d7039bf29f71235fb",
       "status": "live",
@@ -998,8 +998,8 @@
       "type": "function",
       "name": "settingsRegisterScript",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 68,
-      "end_line": 77,
+      "start_line": 71,
+      "end_line": 80,
       "signature": "function settingsRegisterScript(settings: Settings, event: string, script: string): boolean",
       "contentHash": "8c827c0084d883bc0f199c949befc21a464c10a80e2b3fed91cea34e0151b6f4",
       "status": "live",
@@ -1034,8 +1034,8 @@
       "type": "function",
       "name": "removeHooksWhere",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 110,
-      "end_line": 138,
+      "start_line": 113,
+      "end_line": 141,
       "signature": "function removeHooksWhere(settings: Settings, scriptIn: (command: unknown) => string | null): string[]",
       "contentHash": "c624cdb700b22358cee1c6d262762e24ca6d19ff491d23751f7899ee3c17172a",
       "status": "live",
@@ -1088,8 +1088,8 @@
       "type": "function",
       "name": "projectTwinName",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 147,
-      "end_line": 149,
+      "start_line": 150,
+      "end_line": 152,
       "signature": "function projectTwinName(scriptPath: string): string",
       "contentHash": "f840048227e87325d0dc664e7bd4559632692a2f8a48c551e71bf2304e1d3395",
       "status": "live",
@@ -1106,8 +1106,8 @@
       "type": "function",
       "name": "pluginCopyStandsDown",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 244,
-      "end_line": 252,
+      "start_line": 324,
+      "end_line": 332,
       "signature": "function pluginCopyStandsDown(scriptPath: string, where: { cwd: string; recordDir?: string; projectDirEnv?: string }, event?: string, env: NodeJS.ProcessEnv = process.env): boolean",
       "contentHash": "736afb8ab9ae72bb755158667c72298ae6857cc7bf29d5b794e7da326b5e3f9a",
       "status": "live",
@@ -1790,8 +1790,8 @@
       "type": "function",
       "name": "projectOwnsHook",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 222,
-      "end_line": 238,
+      "start_line": 302,
+      "end_line": 318,
       "signature": "function projectOwnsHook(scriptPath: string, cwd: string, event?: string, env: NodeJS.ProcessEnv = process.env): boolean",
       "contentHash": "386472e95e4a5830374e5858b0ee4894c0f9ab04451f56580100e77b5eed7f11",
       "status": "live",
@@ -1862,8 +1862,8 @@
       "type": "function",
       "name": "scriptNameIn",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 92,
-      "end_line": 99,
+      "start_line": 95,
+      "end_line": 102,
       "signature": "function scriptNameIn(command: unknown, names: ReadonlySet<string>): string | null",
       "contentHash": "4f7a1b6bf41f463292519f48d99d64a4bb21b116cc0206b32121cbfa85bb8fe8",
       "status": "live",
@@ -1916,8 +1916,8 @@
       "type": "function",
       "name": "registersTwin",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 172,
-      "end_line": 197,
+      "start_line": 252,
+      "end_line": 277,
       "signature": "function registersTwin(dir: string, twin: string, event?: string): boolean",
       "contentHash": "076ef28022ce03bf84d88ea3d087e28e5592c31c934951e298c257e14d192d0a",
       "status": "live",
@@ -1992,6 +1992,24 @@
       "end_line": 165,
       "signature": "function useInstall(): InstallContextValue",
       "contentHash": "bb753f8250168279bf780a59b7f53802c18f7f005fadb460ec0623b7a5016d07",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "ac78b83435422c5885ef87d70031a876",
+      "displayKey": "installing-maestro::function::matcherCovers",
+      "concept": "installing-maestro",
+      "type": "function",
+      "name": "matcherCovers",
+      "filepath": "apps/maestro/src/core/hook-arbitration.ts",
+      "start_line": 177,
+      "end_line": 181,
+      "signature": "function matcherCovers(matcher: unknown, toolName: string | undefined): boolean",
+      "contentHash": "1e6a03b6517a5a03143ae28f1eae86d96a1f93a0c64bdf8f62266f107d2690c5",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2468,14 +2486,32 @@
       }
     },
     {
+      "_key": "d23bcb5d885a6e755e29590ea77fdef5",
+      "displayKey": "installing-maestro::function::managedCopyOwnsGuard",
+      "concept": "installing-maestro",
+      "type": "function",
+      "name": "managedCopyOwnsGuard",
+      "filepath": "apps/maestro/src/core/hook-arbitration.ts",
+      "start_line": 208,
+      "end_line": 242,
+      "signature": "function managedCopyOwnsGuard(scriptPath: string, event: string | undefined, toolName: string | undefined, env: NodeJS.ProcessEnv = process.env, managedPath: string = MANAGED_SETTINGS_PATH): boolean",
+      "contentHash": "87097822ccca15046ad3d3810afca803eac4589e15ddb57a0044532522cb3605",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "d388997d856b6224edd9fed9ac188f42",
       "displayKey": "installing-maestro::type-def::HookCommand",
       "concept": "installing-maestro",
       "type": "type-def",
       "name": "HookCommand",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 45,
-      "end_line": 49,
+      "start_line": 48,
+      "end_line": 52,
       "signature": "export interface HookCommand {",
       "contentHash": "1dcdbff63747d885ad912310eeeeed6c45542e15994f8160797cd39ebeaea256",
       "status": "live",
@@ -2546,8 +2582,8 @@
       "type": "type-def",
       "name": "HookEntry",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 50,
-      "end_line": 54,
+      "start_line": 53,
+      "end_line": 57,
       "signature": "export interface HookEntry {",
       "contentHash": "0d86414d399903232bc269efdda505346cc4863bf02ec7dd31123b034d5147bd",
       "status": "live",
@@ -2600,8 +2636,8 @@
       "type": "function",
       "name": "containerRunsProjectHooks",
       "filepath": "apps/maestro/src/core/hook-arbitration.ts",
-      "start_line": 160,
-      "end_line": 162,
+      "start_line": 163,
+      "end_line": 165,
       "signature": "function containerRunsProjectHooks(env: NodeJS.ProcessEnv = process.env): boolean",
       "contentHash": "260b578b8498475d429903c677113db05845ed60a2f9337e43a544d8d41e5394",
       "status": "live",
@@ -2936,6 +2972,24 @@
       }
     },
     {
+      "_key": "eacca3f31e31e95d319f5bd1cb77461c",
+      "displayKey": "installing-maestro::function::runnableScript",
+      "concept": "installing-maestro",
+      "type": "function",
+      "name": "runnableScript",
+      "filepath": "apps/maestro/src/core/hook-arbitration.ts",
+      "start_line": 184,
+      "end_line": 194,
+      "signature": "function runnableScript(file: string): boolean",
+      "contentHash": "f4433a78b6432402469bb8068470305b193accfe50b639e56eec1a746513e265",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "ebaf9ff768b50527fb326cad1a59da54",
       "displayKey": "installing-maestro::component::InstallPage",
       "concept": "installing-maestro",
@@ -3232,6 +3286,19 @@
       }
     },
     {
+      "_key": "04ad62ff73405117873ecc1728ff42d0",
+      "_from": "vertices/936777ef272dc838fcb690a73822ac45",
+      "_to": "vertices/a205801a3ac500cebedb94dda9f90a79",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 317,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "0530dab3869cdf207e48dc655dadcf99",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/4b169b1254313e69eb29bc3b61e0c83e",
@@ -3382,6 +3449,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 402,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0dbc72d7f702f002fc72ee0d028cc1c8",
+      "_from": "vertices/a205801a3ac500cebedb94dda9f90a79",
+      "_to": "vertices/98c4d3125cff63024fb8c57219269524",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 272,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4389,6 +4469,19 @@
       }
     },
     {
+      "_key": "401ea58465bdfa32ee8c4bb004bbec84",
+      "_from": "vertices/d23bcb5d885a6e755e29590ea77fdef5",
+      "_to": "vertices/eacca3f31e31e95d319f5bd1cb77461c",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 232,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "40f570b823955ae45bdd73c348feff8b",
       "_from": "vertices/fdbefce101d4b30af1d1f31e4287aeb5",
       "_to": "vertices/b821d002c4accdd4c2b81c9c74c2c35e",
@@ -4649,6 +4742,19 @@
       }
     },
     {
+      "_key": "54454d3e3cb081cdc092171d23a04db3",
+      "_from": "vertices/5a5be9da0e6dcc28bd0c546dc7330fb3",
+      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
+      "type": "has-type",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 113,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "54a13c3c3d42b3bc1ca34efea8eccc90",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/99f065c7ed9d05c8716b090f249c73d8",
@@ -4740,13 +4846,13 @@
       }
     },
     {
-      "_key": "5afa4c8b8b68a47d58060120938fa300",
+      "_key": "5aac58cc94f26790b107acbff84da95e",
       "_from": "vertices/936777ef272dc838fcb690a73822ac45",
       "_to": "vertices/331a21b7d5be639d7a49c267ed042228",
       "type": "calls",
       "concept": "installing-maestro",
       "crosses_concept": true,
-      "line": 234,
+      "line": 316,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5065,19 +5171,6 @@
       }
     },
     {
-      "_key": "6cc05fe3de8346820413f2f3defd59b9",
-      "_from": "vertices/936777ef272dc838fcb690a73822ac45",
-      "_to": "vertices/331a21b7d5be639d7a49c267ed042228",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": true,
-      "line": 236,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "6cf8eb73594016a05657429b9820cfa6",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/e61d3d2a7b991830d6b5367cedeae8f7",
@@ -5163,6 +5256,19 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 481,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "70d3c84667261f5270eede5bf1b1a055",
+      "_from": "vertices/936777ef272dc838fcb690a73822ac45",
+      "_to": "vertices/d6d01c8b04d9c0384502e192b8e59575",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 311,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5507,19 +5613,6 @@
       }
     },
     {
-      "_key": "82a8bbe57bcedac8b8df862d020ad120",
-      "_from": "vertices/61b8f02e935c69fff8645ea5db103892",
-      "_to": "vertices/936777ef272dc838fcb690a73822ac45",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 251,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "83b79fea61e578c8edc4ab46e5ffe764",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/9bb13c9ca14d3b6c61ea93e4a50f899b",
@@ -5611,19 +5704,6 @@
       }
     },
     {
-      "_key": "88f16e52ba89b31370c368acf1063915",
-      "_from": "vertices/936777ef272dc838fcb690a73822ac45",
-      "_to": "vertices/a205801a3ac500cebedb94dda9f90a79",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 237,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "897d38f3060139e78041c26662b72f7d",
       "_from": "vertices/f8b053f81c1499189588512acdda63d4",
       "_to": "vertices/d98939e25534c244a2caccbeb7dc5c85",
@@ -5644,6 +5724,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1409,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8e6be8dec641cfefdd2895ba017b887b",
+      "_from": "vertices/57a14fe42936740a1482b82ba62628b0",
+      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
+      "type": "has-type",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 71,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5741,6 +5834,19 @@
       }
     },
     {
+      "_key": "9174072f551e2c6fa7c33128b3bad96f",
+      "_from": "vertices/d23bcb5d885a6e755e29590ea77fdef5",
+      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
+      "type": "has-type",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 222,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "92a21734dd578b567fd1cd19774d1cca",
       "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
       "_to": "vertices/841af118914da1a73622e77a4cf367e0",
@@ -5787,6 +5893,19 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 1043,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "93b9f75fd92a5f1e26075b5d5fdbd7bb",
+      "_from": "vertices/d23bcb5d885a6e755e29590ea77fdef5",
+      "_to": "vertices/d6d01c8b04d9c0384502e192b8e59575",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 219,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5969,19 +6088,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 130,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9b44c51b93957bd42df555a661405d88",
-      "_from": "vertices/a205801a3ac500cebedb94dda9f90a79",
-      "_to": "vertices/98c4d3125cff63024fb8c57219269524",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 192,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6281,6 +6387,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 922,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "aef28052cb94d157bae2af33e1afb279",
+      "_from": "vertices/936777ef272dc838fcb690a73822ac45",
+      "_to": "vertices/6195986a1c91e0dfc43dd75b246495cb",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 309,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6625,19 +6744,6 @@
       }
     },
     {
-      "_key": "c04152c971924dc4a769d19ea9192ae2",
-      "_from": "vertices/a205801a3ac500cebedb94dda9f90a79",
-      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
-      "type": "has-type",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 179,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "c04387b32c15c2d239731c59bb99f346",
       "_from": "vertices/8b1a2ef4a1a7765dccbe0f9070b3a90e",
       "_to": "vertices/2d95c11ad17881f49fe2e3885991724e",
@@ -6755,6 +6861,19 @@
       }
     },
     {
+      "_key": "c66466a3da139ba68435497e794da02b",
+      "_from": "vertices/61b8f02e935c69fff8645ea5db103892",
+      "_to": "vertices/936777ef272dc838fcb690a73822ac45",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 331,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c7022a43eeb34b2009d23dd8e84b190a",
       "_from": "vertices/80dcc20be00cb8ab5565cfd996a13d3a",
       "_to": "vertices/443311fb3734a1cf6bd8a417e8313d7e",
@@ -6846,19 +6965,6 @@
       }
     },
     {
-      "_key": "cb386870c8e1fdce5a933af480770956",
-      "_from": "vertices/936777ef272dc838fcb690a73822ac45",
-      "_to": "vertices/6195986a1c91e0dfc43dd75b246495cb",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 229,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "cc6b0b77fcadc52513548aee6ff335e1",
       "_from": "vertices/21bc17fd1d0af38101af2e3d9f0d0af6",
       "_to": "vertices/0387739a797064f4d4da9d3b90764e33",
@@ -6885,13 +6991,13 @@
       }
     },
     {
-      "_key": "ccf1077bb4b8b3f425676deee5c3fd1b",
-      "_from": "vertices/57a14fe42936740a1482b82ba62628b0",
-      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
-      "type": "has-type",
+      "_key": "cee7569faeec74163853bb85f8b65f34",
+      "_from": "vertices/936777ef272dc838fcb690a73822ac45",
+      "_to": "vertices/331a21b7d5be639d7a49c267ed042228",
+      "type": "calls",
       "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 68,
+      "crosses_concept": true,
+      "line": 314,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7028,6 +7134,19 @@
       }
     },
     {
+      "_key": "d6995adaf307709747f39d23f3a6fb02",
+      "_from": "vertices/d23bcb5d885a6e755e29590ea77fdef5",
+      "_to": "vertices/6195986a1c91e0dfc43dd75b246495cb",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 217,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "d6d86af427a1e196cbc46dbd3b7514d5",
       "_from": "vertices/ebaf9ff768b50527fb326cad1a59da54",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -7106,19 +7225,6 @@
       }
     },
     {
-      "_key": "d9d2f8ada1fd800580afe1da78a30114",
-      "_from": "vertices/5a5be9da0e6dcc28bd0c546dc7330fb3",
-      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
-      "type": "has-type",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 110,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "da2c83b7d4dc7448d903dbfb20984218",
       "_from": "vertices/a970330211511f5fd1763da42a99030f",
       "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
@@ -7139,6 +7245,19 @@
       "concept": "installing-maestro",
       "crosses_concept": true,
       "line": 420,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "da9a9ac683b1a3343ca359b13e4ff629",
+      "_from": "vertices/a205801a3ac500cebedb94dda9f90a79",
+      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
+      "type": "has-type",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 259,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7171,6 +7290,19 @@
       }
     },
     {
+      "_key": "db20c29ca4e95c37820902d25af2c4f4",
+      "_from": "vertices/a205801a3ac500cebedb94dda9f90a79",
+      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
+      "type": "has-type",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 255,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "db9a1d2a1a5179a7d7740c521fb641a8",
       "_from": "vertices/5a31b562d3c9d5243d39d441bfba253d",
       "_to": "vertices/99f065c7ed9d05c8716b090f249c73d8",
@@ -7178,6 +7310,19 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 1289,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dca0add6ac2b92753aac62fa4956c526",
+      "_from": "vertices/d23bcb5d885a6e755e29590ea77fdef5",
+      "_to": "vertices/ac78b83435422c5885ef87d70031a876",
+      "type": "calls",
+      "concept": "installing-maestro",
+      "crosses_concept": false,
+      "line": 225,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7204,19 +7349,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 61,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "dd13cd0d8c080e67669b9f32d5e8c448",
-      "_from": "vertices/a205801a3ac500cebedb94dda9f90a79",
-      "_to": "vertices/1077dfc89dfa425f1a690bd2d8e080a3",
-      "type": "has-type",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 175,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7295,19 +7427,6 @@
       "concept": "installing-maestro",
       "crosses_concept": false,
       "line": 81,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e1dd5285a4e8edee9ce827053f2f9c11",
-      "_from": "vertices/936777ef272dc838fcb690a73822ac45",
-      "_to": "vertices/d6d01c8b04d9c0384502e192b8e59575",
-      "type": "calls",
-      "concept": "installing-maestro",
-      "crosses_concept": false,
-      "line": 231,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7836,17 +7955,17 @@
   ],
   "skill": {
     "path": ".claude/skills/installing-maestro/SKILL.md",
-    "body": "---\nname: installing-maestro\ndescription: \"How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing.\"\nmetadata:\n  type: concept-skill\n  version: \"3.35\"\n  last-update: 371f30c716b70ec9247eb11afa59bafc5bf47169\n---\n\n# Installing Maestro\n\nGetting Maestro's runtime half into a project is a **deterministic node operation with no Claude\nsession involved** — which is what separates it from `maestro-architecture`, the runtime that only\nexists _inside_ a session. The two meet at the files this pipeline writes.\n\n**Two implementations produce the same result, and a differential test holds them to it.** Neither\nis the fallback for the other:\n\n|             | The app                                                  | The terminal                                 |\n| ----------- | -------------------------------------------------------- | -------------------------------------------- |\n| Entry point | `installRuntime()` in `apps/maestro/src/core/install.ts` | `plugins/maestro/scripts/maestro-install.js` |\n| Reached by  | the `/maestro` route                                     | the `/maestro-install` skill                 |\n| For         | a machine with the desktop app                           | a machine without it                         |\n\nThe manifests are mirrored by hand in both files — **if the two lists diverge, that is a bug in one\nof them**. A third rendering, `maestro-install/SKILL.md`'s step 2 (step 1 is now the committed-or-ignored question), restates `detect.ts`'s\nclassification rules in prose and has **no test at all** (`053`). See the two-implementations\nsub-concept for what each test pins and what nothing pins.\n\n## Why the install is project-local\n\nThe plugin's `hooks.json` registers the session hooks from `${CLAUDE_PLUGIN_ROOT}`, which resolves\ninto the **marketplace cache — a copy keyed by `plugin.json`'s version**. Any edit to `hooks/` or\n`scripts/` shipped without a version bump is invisible to every installed project. Registering the\nsame hooks in the _project's_ own `.claude/settings.json`, pointing at\n`$CLAUDE_PROJECT_DIR/.claude/scripts/`, makes \"update this project's runtime\" a file copy the app\ncan do and the user can see. That is the whole reason the copies exist. `updating-maestro` covers\nthe consequences when a change doesn't land.\n\n**`290` makes this conditional.** When the protected plugin delivers the hooks (next section), the\nproject does not register them at all: the plugin's `hooks.json` is the only copy, and the project-local\ncopies are not written into settings. Without the plugin, the project form stays and is reported as\nunprotected.\n\n## Hook delivery (`290`, option A)\n\n`hookDelivery(projectRoot)` (`core/hook-delivery.ts`) decides which form a project's hooks take. The plugin\nform is used only when **all** of these hold; any failure gives the project form and a reason (`hooksWhy`):\n\n| Condition | Fails when |\n| --- | --- |\n| The maestro plugin is installed for this project | no record in `installed_plugins.json` (`protectedPluginCopy`) |\n| The copy is protected: no session-writable folder holds it | it lies in or under a writable root |\n| The copy is at or above the version floor (`319`) | recorded version older than `PINNED_COMMANDS_MIN_VERSION` (`0.16.92`); a missing version is not refused |\n| The plugin is enabled for the project | `enabledPlugins` does not set `maestro` to `true` |\n| Its `hooks/hooks.json` delivers every `HOOK_REGISTRATIONS` entry | an older plugin lacks one (all or nothing) |\n\n- **Protected:** install and update register **no** Maestro hook in `settings.json` or `settings.local.json`,\n  and remove any they find (`hooksMigrated`). Output: `hooksProtected: true`, `hooksDelivery: \"plugin\"`.\n- **Not protected:** the `.claude/scripts` form stays. Output: `hooksProtected: false`, `hooksWhy` says why.\n  The desktop app's install card says the hooks are unprotected.\n- **Uninstall** removes both forms, whichever delivered them.\n- **Task worktrees:** `oldFormWorktrees` lists linked worktrees whose own `settings.json` or\n  `settings.local.json` still registers the project form. They keep the replaceable copies until updated\n  or removed.\n\n**Accepted cost and a trap (reviewer).** A clone without the plugin gets no Maestro hooks from the tracked\n`settings.json` until it runs the install, and that install writes the project form back into the tracked\nfile. Hook changes in this repo reach its own sessions only after a plugin update: see `updating-maestro`.\n\n**What stays unprotected (not Maestro's to fix):**\n\n- a `settings.json` or `settings.local.json` that the session itself can write (a writable settings file can\n  register any command, outside the sandbox);\n- the project's own, non-Maestro hooks;\n- the herdr opt-in, which is already a full sandbox escape (`--herdr`).\n\n**The flip side used to be double registration**, and it is now arbitrated at runtime rather than\nwarned about — the plugin's copy of a hook stands down when the project registers that same hook\nitself. `InstallStatus.pluginHooksActive` and the warnings it drove are gone; the app still never\nwrites `~/.claude`, it just no longer needs to ask the user to. See the hook-arbitration sub-concept.\n\n## Three rules the code exists to enforce\n\n1. **Project-local, never global.** Every path written is under `projectRoot`. An installer that\n   registered hooks globally would silently change every other repo on the machine.\n2. **Merge, never clobber.** `settings.json` is a file users hand-edit. Unknown keys, unrelated\n   hooks and other matchers survive. An unparseable file **aborts the install** rather than being\n   replaced with `{}` — which is what the legacy script did, losing the user's content.\n3. **Idempotent.** A second run adds no hook entry and rewrites no identical file. The presence\n   test keys on the script's **basename inside the command string**, not an exact match, so a user\n   who re-quoted a path by hand doesn't get a duplicate that fires twice. `hasHook()` delegates to\n   `settingsRegisterScript` in `hook-arbitration.ts` so this test and the runtime guard can never\n   disagree about what \"registered\" means.\n\n**Re-install repairs an old config once (`092`).** `seedMissingSkillLists` (`seed.ts`) parses\n`maestro.json` raw (not `readConfig`), fills a missing `start_skills`/`end_skills` with the\nfresh-install defaults, removes a leftover `gates` key, and rewrites the file only if something\nchanged. A list already present, even empty, is left alone. `InstallReport.skillListsSeeded`\n(`{start_skills, end_skills, gatesRemoved}` or `null`) and the `maestro-install.js` JSON summary\ncarry it so the skill can tell the user what was seeded. `maestro-seed` is in `STATIC_ASSETS` since\n`162` (it backs `maestro-workflow-drift.cjs`), so it needs its `.claude/scripts/lib` mirror.\n\n**Landing skill migration (`192`).** The same repair moves a `maestro:land-the-task` listed in\n`end_skills.maestro` into `landing_skill` (`seedMissingSkillLists`, `seed.ts`), so the landing skill runs\nonce, last. It is reported as `landingSkillMigrated` on the same `skillListsSeeded` report. When\n`landing_skill` is already set, the listed copy is only dropped. A config that never listed it gets no\nlanding skill from this repair. `193` adds a second built-in landing skill, `maestro:land-the-task-with-pr`,\nand a `pr_skill` setting (default `git:create-pr`) the `/maestro` route's skill-lists card edits; neither is\nseeded or migrated by an install, and the `maestro-skill-availability` lib backing the PR plan is a\n`STATIC_ASSET` (below).\n\n**Terminal-only: `--ignore-mode committed|ignored|maestro-only`.** `maestro-only` writes a\n`# Maestro begin (…)` / `# Maestro end` block to the same exclude file listing only Maestro's paths\n(`MAESTRO_OWNED_PATHS` = `FORMATTER_IGNORE_PATHS` plus the rest, and each `agent-forks.json` key's\n`agents/<name>.md`), anchored at the project's path below the git toplevel and rewritten whole on\nevery run; it shares `ignored`'s settings.local.json routing and skips the `.gitignore` block.\n`excludeModeOf` decides a flagless run's mode; it reads the hand-made layout (marker, `/.claude/`,\n`!/.claude/`) as `maestro-only`, and `rewriteExcludeForMaestroOnly` migrates it, keeping lines the\nblock does not hold (`gitExcludeMigrated`). Purge removes the block. `ignored` writes `.claude/` into the\nclone-local `git rev-parse --git-path info/exclude` (first write of the run) instead of the\ncommitted `.gitignore` `# Maestro` block. The app's `installRuntime()` has no ignore mode and always\nwrites the block. The exclude line is preceded by a `# Maestro (added by maestro-install)` marker;\n`maestro-uninstall.js --purge` (only purge, since a plain uninstall keeps the `maestro.json` and\norchestrator skill the line hides) removes that marker+line pair, never a user's own `.claude/`\nline. Uninstall never removes the `.gitignore` block. The block also holds `**/.claude/maestro-tasks/claims/`\n(`066`) and `**/.claude/maestro-tasks/views/` (`172`), and `**/.claude/settings.local.json` (`197`); a re-install appends a missing line to an existing\nblock. See the manifest, two-implementations and uninstall-and-purge sub-concepts.\n\n**Terminal-only: formatter ignore files.** `maestro-install.js` appends the managed `.claude/` paths to each `.prettierignore`, `.eslintignore` or `.biomeignore` that already exists, and never creates one, so a formatter does not rewrite managed files into a hash no seed matches. `installRuntime()` has no equivalent, and `test/core/install-formatter-ignore.test.ts` covers only the script. The paths, the JSON fields and the decisions are in `plugins/maestro/skills/maestro-install/references/formatter-ignore.md`.\n\n**Terminal-only: `--checkout-seeds` (`171`).** Syncs `.claude/handoffs/` and `.claude/reports/` from\nthis plugin checkout's own bundled seeds and never opens the machine-wide `~/.claude/*.sqlite` stores\n(the first-install tag and catalog reads are skipped too). `pnpm refresh:runtime` passes it. The stores\nare shared by every checkout on the machine, and opening one moves its rows to that build's seed, so a\nstore-reading refresh could copy another branch's body into a checkout. The app's `installRuntime()`\nhas no equivalent flag.\n\nOrdering enforces a fourth: **everything that can refuse is checked before the first byte is\nwritten**, so a rejected install leaves the project exactly as it was. Past that point every step\nis a copy or an append that re-running completes.\n\n**An unusable `maestro.json` is refused, never blanked or stamped over (`096`).** An existing file\nthat is not parseable JSON, or not `version: 3`, is the user's authored graph. Both paths call\n`maestroConfigRefusal(raw)` from `apps/maestro/src/core/config-usable.ts` (pure, text in, verdict\nout; reaches the plugin through the `maestro-seed` bundle) — the single definition of \"unusable\" and\nof the wording. It returns `{kind: \"unparseable\" | \"unsupported-version\", file, problem, message}`\nor `null`; a missing file is not its business.\n\n| | App | Terminal |\n| --- | --- | --- |\n| Refusal | `installRuntime()` returns a report with `configRefusal` set (`InstallReport.configRefusal`, `null` otherwise); every other field is the empty/unchanged value | JSON `{ok:false, refused:\"config\", kind, file, problem, reason}`, exit 1 (a non-`ENOENT` read error gives `refused:\"config\"` with just `reason`) |\n| Shown by | `install-report-card.tsx` renders an alert instead of \"What changed on disk\"; `maestro.tsx` and `install-context.tsx` skip the tags offer and the auto-refresh follow-ups when it is set | the `maestro-install` skill relays `reason` |\n\n**Known edge:** an *unreadable* `maestro.json` (e.g. a directory at that path) makes the app's\n`installRuntime()` **throw** from `readFileSync` rather than return a refusal, while the plugin\nrefuses cleanly. Both write nothing; only the shape differs.\n\n## Files\n\n| File                                                         | Lines | What it owns                                                                                  |\n| ------------------------------------------------------------ | ----- | --------------------------------------------------------------------------------------------- |\n| `apps/maestro/src/core/install.ts`                           | —     | The manifest (`STATIC_ASSETS`, `HOOK_SCRIPTS`, `RETIRED_HOOK_SCRIPTS`), `installStatus`, `installRuntime`, `refreshStaleRuntime`. It **re-exports** `HOOK_REGISTRATIONS`, the matcher constants and the `HookEvent`/`HookRegistration` types from `hook-registrations.ts`, so importers are unchanged. Permission-rule edits share `permissionList` / `removePermissionRules` (allow and deny); retired-hook removal is `removeHooksWhere`. |\n| `apps/maestro/src/core/hook-delivery.ts`                     | —     | `290`: `hookDelivery` (plugin vs project form, `hooksWhy`), `undeliveredHooks`, `removeMaestroHooks`, `registersMaestroHooks`, `linkedWorktrees`, `oldFormWorktrees`. Bundled into `maestro-skill-availability.cjs`. |\n| `apps/maestro/src/core/hook-registrations.ts`                | 112   | The `HOOK_REGISTRATIONS` list itself (and `SESSION_NAME_EXPANSION_MATCHER`, `CHANNEL_GUARD_MATCHER`, `APPROVAL_GUARD_MATCHER`). **Pure on purpose: no imports**, so the renderer's dev-stub install report reads the same ids a real install writes; `test/isolation.test.ts` holds the no-imports rule. Edit the list here, not in `install.ts`. |\n| `apps/maestro/src/core/uninstall.ts`                         | —     | The mirror — `uninstallPlan`, `purgeTargets`, `uninstallRuntime`. Hook removal is `removeHooksWhere` over `scriptNameIn(command, HOOK_SCRIPT_NAMES)`; the tasks folder is named by `TASKS_SUBDIR` from `tasks.ts`. |\n| `apps/maestro/src/core/hook-arbitration.ts`                  | —     | Which copy of a hook runs when both delivery paths are live. Owns `Settings`/`HookEntry`/`HookCommand`, `samePath`, `projectOwnsHook` and (`185`) the session-name hook's `pluginCopyStandsDown`. Also the helpers install and uninstall share: `scriptNameIn` (is this command one of our scripts: `.claude/scripts/` path **and** whole-basename match) and `removeHooksWhere` (strip matching hooks, pruning only entries and events WE emptied). `realPathOrResolved` is in `runtime-helpers.ts` since `213`. |\n| `apps/maestro/src/core/approval-guard.ts`                    | —     | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`) behind `maestro-approval-guard.js`. Not a manifest file. |\n| `apps/maestro/src/core/shell-commands.ts`                    | —     | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. Not a manifest file. |\n| `apps/maestro/src/core/skill-resolve.ts`                     | 91    | `walkProjectSkillIds`/`resolveProjectSkillPath`/`isRootSkillPath` (`061`) — see the skill-discovery sub-concept. |\n| `plugins/maestro/scripts/maestro-install.js`                 | 1255  | The terminal implementation of the same manifest, including `syncProjectHandoffs()` and `syncProjectReports()` (`059`). Its `HOOK_REGISTRATIONS`/`STATIC_ASSETS`/`runtimeAssets` are `module.exports`ed with **no side effect** (`060`) — everything that touches a project sits behind `require.main === module` — so the uninstaller can `require` them instead of keeping a second manifest. |\n| `plugins/maestro/scripts/maestro-uninstall.js`               | 351   | The terminal implementation of the same removal — `require`s its hook-script and asset lists from `maestro-install.js` (`060`). |\n| `plugins/maestro/scripts/maestro-step0.js`                   | 174   | The orchestrator's Step 0 as a hook (`UserPromptExpansion` on `maestro`, `PreToolUse` on `Skill`). Runs the readiness check and the agent-fork check (the two rows below) and answers in the shape each event accepts; `install` exits 2 and blocks the invocation. `190`: the project checked is resolved from any folder inside it (`projectDirFor`), not assumed to be `cwd`. |\n| `plugins/maestro/scripts/maestro-enable-task-routing.js`     | 102   | `047`'s addition, dual-registered the same way (`UserPromptExpansion` on `to-maestro-tasks`, `PreToolUse` on `Skill`, sharing that matcher's block with `maestro-step0.js`). Injects nothing — its only effect is flipping `maestro.json`'s `use_maestro_tasks` to `true` on the first `/to-maestro-tasks`. |\n| `plugins/maestro/scripts/maestro-check-runtime.cjs`          | 281   | The readiness check itself — `checkRuntime(projectDir)`, which the hook `require`s. Its `require.main` CLI prints the same JSON, for a **person** debugging by hand; nothing in the orchestrator runs it. |\n| `plugins/maestro/scripts/maestro-step1-gates.cjs`            | 109   | `032`'s addition, and the first asset invoked by the *harness* rather than by a hook or the model: Step 1 injects it with `!`-prefixed command injection. Prints one line naming the start skills to run (from `start_skills`; `--for to_maestro_tasks` selects the other list); **exits 0 and writes no stderr under every input**, because a non-zero exit aborts the invocation. |\n| `plugins/maestro/scripts/maestro-end-skills.cjs`              | 50    | `089`'s addition — same harness-invoked, exit-0 contract, for Step 7: prints the `end_skills.maestro` list as one line. Requires `lib/maestro-skill-lists.cjs`, also a `STATIC_ASSET`. |\n| `plugins/maestro/scripts/maestro-step4-gate.cjs`              | 80    | `046`'s addition — same harness-invoked, exit-0-unconditional contract, for Step 4: resolves `use_maestro_tasks` and prints a line naming `/to-maestro-tasks` when on, a neutral line when off. |\n| `plugins/maestro/scripts/maestro-agent-forks.cjs`            | 127   | Step 0's *second* check (`031`) — `list`/`diff`/`update`/`keep`/`detach` over forked agents. `list` and `diff` write nothing. The hook calls `computeAgentSync` directly; this CLI is the user-facing half. |\n| `plugins/maestro/scripts/maestro-resolve-skill-path.cjs`     | 40    | `061`'s addition — a `STATIC_ASSET`, not a hook. See the skill-discovery sub-concept. |\n| `plugins/maestro/scripts/maestro-post-mortem-context.js`, `maestro-session-name.js` | 130, 89 | The other two dual-registered `HOOK_SCRIPTS` (post-mortem context, see `task-queue`; `113`'s deterministic session names, see `maestro-architecture`). Both are in `HOOK_REGISTRATIONS` and renamed `.cjs` on copy. The session-name plugin copy stands down through `pluginCopyStandsDown` (`185`), not `projectOwnsHook`. |\n| `plugins/maestro/scripts/maestro-human-review-gate.js` | 244 | `130`'s `PreToolUse` hook, matcher `AskUserQuestion|SendMessage` since `132` (see `task-queue`, `maestro-architecture`); an install moves an entry still on the old `AskUserQuestion` matcher (`updateHookMatchers`). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`; like the other dual-registered hooks the plugin copy stands down (`projectOwnsHook`) when the project registers it. `177` adds a second registration of the same script on `PostToolUse` (`AskUserQuestion`), in `HOOK_REGISTRATIONS` and the plugin's `hooks.json`; `addMissingHooks` keys on event and script, so an install adds the PostToolUse entry beside the PreToolUse one. `190`: it resolves the project from any folder in a checkout or task worktree, and asks the user when it cannot tell whether a review stop applies. |\n| `plugins/maestro/scripts/maestro-manager-question-gate.js` | — | `266`'s `PreToolUse` hook, matcher `AskUserQuestion`. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`). Logic is `core/manager-question-gate.ts`. |\n| `plugins/maestro/scripts/maestro-worker-question-gate.js` | — | `250`'s `PreToolUse` hook, matcher `AskUserQuestion`. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`), not the guards' exemption. Logic is `core/worker-question-gate.ts`. |\n| `plugins/maestro/scripts/maestro-handback-gate.js` | 109 | `275`'s `PreToolUse` hook, matcher `SubagentHandback\\|SendMessage`: refuses a workflow subagent's unroutable hand-back once per run (see `maestro-architecture`'s hooks sub-concept). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`); it fails open. Logic is `core/handback-gate.ts`, reached through the `maestro-session` lib. |\n| `plugins/maestro/scripts/maestro-approval-guard.js` | — | `194`'s `PreToolUse` hook, matcher `Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|Bash\\|Monitor\\|REPL` (`APPROVAL_GUARD_MATCHER`, `REPL` since `187`). Denies a session any touch of the approval records and signing key, except the manager's own calls. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry. Like the channel write guard it is EXEMPT from the plugin-copy stand-down (`122`), so both copies run. Its decision logic is `core/approval-guard.ts`. The sandbox allow-list also excludes the manager's `approve`, `approval-escalate` and `approval-check` commands (`maestro-sandbox-allow.cjs`). |\n| `plugins/maestro/scripts/maestro-secret-guard.js` | — | `233`'s `PreToolUse` hook, matcher `Read\\|Edit\\|MultiEdit\\|Write\\|NotebookEdit\\|Bash\\|Monitor\\|REPL` (`SECRET_GUARD_MATCHER`). Acts only when `MAESTRO_WORKER_RUNTIME=docker`; on the host it exits at once. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Like the channel write guard it is exempt from the plugin-copy stand-down (`122`): it never calls `projectOwnsHook`, so both copies always run. |\n| `plugins/maestro/scripts/maestro-session-heartbeat.js` | 156 | `141`'s `SessionStart` hook: spawns a detached watcher that keeps the session's `heartbeat` fresh for claim liveness (see `task-queue`). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry beside `maestro-session-name` on `SessionStart`; the plugin copy stands down (`projectOwnsHook`). Re-spawns itself as `process.execPath __filename`, so the `.cjs` copy works unchanged. |\n| `plugins/maestro/scripts/maestro-epic.cjs`, `maestro-workflow-spec.cjs`, `maestro-resume-target.cjs` | — | Orchestrator- or skill-invoked `STATIC_ASSETS` (`084`, `063`, `039`), not hooks. |\n| `plugins/maestro/scripts/maestro-write-tasks.cjs` | — | **Plugin path only** (`209`): not in `STATIC_ASSETS`, so no `.claude/scripts` copy and parity does not cover it. `to-maestro-tasks` runs it as `${CLAUDE_PLUGIN_ROOT}/scripts/…`. Its `./lib/maestro-tasks.cjs` is a copied asset. |\n| `plugins/maestro/scripts/maestro-sandbox-allow.cjs` | 314 | Not part of the install: the sandbox allow-list the `maestro-install`/`maestro-update` skills dry-run (install step 5; update step 1, run before the installer since its versioned `excludedCommands` entry goes stale on a plugin update) and `maestro-uninstall` `--remove`s. Writes only `.claude/settings.local.json`, and only when the **user** runs the printed `applyCommand` — never the session. `--herdr` (`127`) is an explicit opt-in adding herdr's socket (`allowWrite`; `allowUnixSockets` unless `allowAllUnixSockets` is effectively `true`) and a herdr binary under `$HOME` (`allowRead`). The JSON's `herdr.present` is true when every herdr entry is already in settings (a hand-written `~/...` and the absolute `$HOME/...` count as one entry); `maestro-update` decides the opt-in question from `herdr.ask` (which folds `herdr.present` and the decline record in); `maestro-install` decides from `herdr.present` alone and does not read the decline record, so an install still asks after a No. Neither uses `upToDate`, which a plugin update makes false. `herdr.inUse` is true when any of `socketExists` (the socket is visible to the sandboxed script), `herdrEnv` (`HERDR_ENV=1`) or `settingsEntries` (`[{file,kind,value}]`, herdr entries already in settings) holds; the skills read it instead of `command -v herdr`, which fails under the sandbox because the binary is hidden unless `allowRead` lists it, so a failed `command -v` is never \"not installed\" — they print that herdr is running but the sandbox can't see it, with the `--herdr` apply command. `herdr.unparseableSettings` (`[{file,error}]`) lists settings files that exist but do not parse; `allowAllUnixSockets` reads as unset from them. Plain `--apply` leaves earlier herdr entries alone; plain `--remove` takes them too; `--remove --herdr` takes only them. A No is remembered in `.claude/maestro-sandbox/herdr-decline.json` (`--decline-herdr`; the directory's own `*` `.gitignore`, never a settings file), keyed by a fingerprint of the entries the opt-in would add: while it matches, the dry run's `herdr.ask` is `false` and `herdr.declined` is `true`; a record for a different set shows as `herdr.declineStale`; `--ask-herdr` ignores it for one run; `--apply --herdr` clears it. The installer and a purge-and-reinstall never touch that directory; deleting it is the reset. `--user-settings` (`309`) is a second, read-only opt-in: it adds `allowRead` entries for `settings.json` and `settings.local.json` under `~/.claude` and `CLAUDE_CONFIG_DIR`, so a sandboxed command can see them (an env block in them then becomes readable to every sandboxed command in the project, host workers included; the offer text says so). It follows the herdr pattern: plain `--apply` never adds it, plain `--remove` takes it out, `--remove --user-settings` takes only it, and a No is recorded in `.claude/maestro-sandbox/user-settings-decline.json` (`--decline-user-settings`, `--ask-user-settings` to ask again; `--apply --user-settings` clears it). The JSON gains `hiddenUserSettings` (files the sandbox hides; empty outside it; `null` when the rule could not run) and a `userSettings` block (`optIn`, `files`, `hidden`, `ask`, `declined`, `offer`). While a hidden file could decide a setting, `sandboxEnabled`, `herdr.allowAllUnixSockets` and `herdr.ask` read `null` (unknown), never `false`. Per-file state comes from `maestro-task-status.cjs user-settings` (see `task-queue`). `319`: `--print uninstall` (`USER_RUN_IDS`) prints the uninstaller's `!` line from the protected copy; the dry run's `commandsProtected`/`commandsWhy` say whether the printed commands name it. |\n| `plugins/maestro/hooks/hooks.json` | — | **One-for-one with `HOOK_REGISTRATIONS`.** `maestro-channel-write-guard.js` (`PreToolUse`, `Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|REPL`, `REPL` since `187`) was plugin-only until `121`; it is now a `HOOK_SCRIPTS` entry and registered by the install too (`CHANNEL_GUARD_MATCHER`). Unlike the other dual-registered hooks its plugin copy does **not** stand down (`122`; fail-closed confinement hook). |\n| `plugins/maestro/.mcp.json`, `plugins/maestro/scripts/maestro-epic-channel.cjs` | — | `246`: the epic doorbell. `.mcp.json` registers the `epic` MCP server; it exposes one tool, `watch_epic`, and declares `claude/channel` (never permission-relay). Plugin-only: not in `HOOK_REGISTRATIONS` or `STATIC_ASSETS`, so no project copy and no stand-down. It reads the inbox through the plugin's `lib/maestro-epic.cjs` (`waitingInboxViews`, `newInboxViews`) and reads the channel flag from its parent `claude` command line. |\n| `plugins/maestro/skills/maestro-{install,update,uninstall}/` | 369   | The published skills that drive the terminal path (184 + 100 + 85).                           |\n\nSupporting: `config-usable.ts` (`maestroConfigRefusal`, `096`; re-exported by\n`plugin-entries/maestro-seed.ts`), `skill-regions.ts` (managed-region sync), `render.ts` (the\nHANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`\n(`syncProjectHandoffs`, run right after `syncProjectReports`, and the **third** caller of\n`decideSync`). Test: `test/core/install.test.ts`, `test/core/uninstall.test.ts`,\n`test/core/hook-arbitration.test.ts`, `test/core/handoffs.test.ts`, `test/core/parity.test.ts`,\n`test/core/install-unusable-config.test.ts` (both paths), `test/renderer/install-report-card.test.ts`,\n`test/renderer/dev-stub-install-hooks.test.ts` (the stub's hook ids equal `HOOK_REGISTRATIONS`).\n\n## Things that bite\n\n- **The hook scripts are renamed `.js` → `.cjs` on copy**, and it is load-bearing: inside a project\n  under `\"type\": \"module\"` node parses their `require()` as ESM and **fails the hook on every tool\n  call**. Adding a script to `HOOK_SCRIPTS` gets the rename; adding one to `STATIC_ASSETS` does not.\n  See the manifest sub-concept.\n- **A registration decides which copy of the hook runs**, not just whether the project is installed.\n  The plugin's copy stands down for exactly the hooks the project registers (the session-name hook\n  also needs the project copy's file on disk, `185`), so removing a\n  registration hands that hook back to the plugin rather than turning it off. Read the\n  hook-arbitration sub-concept before changing `HOOK_REGISTRATIONS` (in `hook-registrations.ts`) or how `hasHook()` matches. A\n  hook the plugin registers that is not in `HOOK_REGISTRATIONS` would have no project copy to\n  arbitrate and always run from the plugin; none exists today — `maestro-channel-write-guard.js` was\n  the last, closed by `121`. (It is also registered by the install, but deliberately never stands\n  down — `122`.) Keep `hooks.json` and `HOOK_REGISTRATIONS` identical.\n- **Do not add an import to `hook-registrations.ts`.** The renderer imports it (the dev-stub install\n  report builds its hook ids from `HOOK_REGISTRATIONS`), and an import of node `fs` through it breaks\n  the renderer bundle; `test/isolation.test.ts` fails first.\n- **The install writes HOOKS into `settings.json` (not when the protected plugin delivers them, `290`), the channel allow rules, three deny rules, and sandbox allowed reads and writes for the workers cache and the worker-modules folder (`248`, `271`; in `settings.local.json`).** `032` kept its\n  grant out of settings (the orchestrator template's `allowed-tools`). The allow exception is the channel\n  pair (`197`): `Edit(/.claude/channels/**)` in `settings.json` and `Edit(//<main checkout>/.claude/channels/**)`\n  in the gitignored `settings.local.json` (`addChannelAllowRules`, both installers, idempotent). The old `139`\n  `Write(...)` rule never matched and is removed from both files. Installers also add `**/.claude/settings.local.json`\n  to the `.gitignore` `# Maestro` block. The grant exists because a skill's `allowed-tools` cannot cover a subagent's\n  writes. Do not add another allow rule without the same argument. `194` adds `APPROVAL_DENY_RULES` (`core/install.ts`)\n  to `permissions.deny`: `Read` and `Edit` on `~/.config/maestro/keys/**`, and `Edit` on\n  `~/.config/maestro/approvals/**`. Both installers merge them and both uninstallers remove them. See the manifest sub-concept. The rule stays unscoped\n  even though lanes are per-scope since `144`: confining reviewer/refactor to their OWN\n  `.claude/channels/<scope>/` is the channel write guard's job (it denies other scopes and the\n  legacy root), not the allow rule's.\n- **`--herdr` is a full sandbox escape, not a narrow exception.** Once herdr's socket is reachable, `herdr pane run` runs any command outside the sandbox, so every sandboxed command can escape. Opt in only if you accept that (`maestro-install/references/sandbox.md`, \"The herdr opt-in\").\n- **Every sandbox exclusion runs the protected installed-plugin copy (`289`).** `protectedPluginCopy`\n  (`protected-plugin.ts`) reads `~/.claude/plugins/installed_plugins.json`, prefers the install scoped to\n  the project, and refuses a copy that lies in or contains a session-writable root. The printed command is\n  `maestro-sandbox-allow.cjs --print <id>` (or `maestro-task-status.cjs excluded <id>`), with the JSON fields\n  `needBang`, `excludedWhy`, `staleEntries` and `staleWorktrees`. Only the Docker-worker merge stays\n  excluded; the host merge, rebase and switch-back are printed with `!` (`HOST_ONLY_IDS`). The excluded ids are\n  in `EXCLUDED_IDS`. Update and uninstall migrate the retired relative entries (`RETIRED_EXCLUDED`,\n  `OURS_ABSOLUTE`). The three gates read `maestro.json` only through `gateProjectConfig` (`gate-project.ts`), which\n  returns `{ config }` or `{ refused }`: a confirmed worktree reads main's file at the same relative path, and anything unconfirmable is refused.\n- **The protected copy's version floor (`319`).** `PINNED_COMMANDS_MIN_VERSION` (`protected-plugin.ts`, `0.16.92`)\n  is the oldest plugin that runs every command pinned to it. An installed copy recorded below it counts as no\n  protected copy (`protectedPluginCopy` returns the `why`), so the hooks are reported unprotected and the printed\n  lines fall back to the no-copy form. Every new or changed pinned entry raises the floor (`updating-maestro`).\n- **The printed `!` line names the protected copy, never the script's own folder (`319`).** Confirmed cause of\n  the old repo-path `!` line: the plugin was installed from a `directory` marketplace pointing at this repo, so\n  `${CLAUDE_PLUGIN_ROOT}` resolved to the sandbox-writable source folder. `protectedScriptOr(projectDir, script,\n  fallback)` names the protected copy's file, and falls back to the script's own path only when there is no copy.\n  `maestro-sandbox-allow.cjs`'s dry run gains `commandsProtected` and `commandsWhy` (why the fallback was used);\n  `maestro-stale-refs.cjs` single-quotes its re-check line (`shellWord`).\n- **`--print uninstall` (`319`).** `USER_RUN_IDS` (`['uninstall']`) is printed as a `!` line from the protected\n  copy: `maestro-sandbox-allow.cjs . --print uninstall`. With no copy it is `! node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-uninstall.js <dir>`, the same form as install.\n- **Skills never build a `!` line from `${CLAUDE_PLUGIN_ROOT}` (`319`).** The install, update and uninstall skills\n  run the script's printer and hand its line over verbatim, appending only the trailing flags.\n- **The skills must run `maestro-install.js` unquoted, on one line:**\n  `node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js . …` (`127`). The allow-list's\n  `excludedCommands` entry (`node <plugin>/scripts/maestro-install.js *`) matches the literal command\n  text, so the old quoted `\"${CLAUDE_SKILL_DIR}/../../scripts/…\"` form, or a `\\` line break, runs\n  sandboxed and fails with `EPERM` on `.claude/settings.json` / `.claude/skills/`.\n- **A script dropped from the manifest must be listed in `RETIRED_HOOK_SCRIPTS`.** Removing it from\n  `HOOK_REGISTRATIONS`/`runtimeAssets` only stops new installs getting it; an already-installed\n  project keeps the `settings.json` entry and the file, firing at a script nothing refreshes. Install\n  removes both (`hooksRemoved`, `retiredScriptsRemoved`) and uninstall still recognises the name.\n  `bash-validation.sh` (the old secrets-file read guard) is the first entry. The matching is now\n  uniform: install and uninstall both go through `scriptNameIn` + `removeHooksWhere`, so a retired\n  script is matched by whole basename under `.claude/scripts/`, exactly like a live one.\n- **Handoff templates are no longer copied assets at all (`033`).** `handoffAssets()` is gone;\n  `.claude/templates/handoffs/` is dead. What an install produces is\n  `.claude/handoffs/<sender>/<receiver>.md` via `syncProjectHandoffs()` — a sync, not a blind copy,\n  so a hand-edit is detected and preserved. Uninstall still sweeps the old directory purely to clear\n  pre-`0.4.2` orphans. See the manifest sub-concept.\n- **Rendering is a separate step from scaffolding**, always. The renderer _consumes_ `maestro.json`\n  and writes into `maestro/SKILL.md`, so both must already exist — hence\n  `maestro-render-orchestrator.cjs` runs afterwards, and `/maestro-update` is just those two steps\n  standalone.\n- **The seed is guarded on absence.** An existing `maestro.json` is the user's authored graph and is\n  never overwritten — by install, re-install, or refresh. An existing but corrupt or non-v3 one is\n  *refused* (`096`), not treated as absent: do not \"fix\" that by falling back to the seed.\n- **A lib a copied script `require`s must be in `STATIC_ASSETS`, and forgetting one fails silently\n  (`035`).** Every sqlite `require` sits inside a try/catch, so a missing lib is swallowed and the\n  tier it backed stops existing — for projects on their own copy only, while the plugin's copy keeps\n  answering from the marketplace cache. `install.test.ts` now scans for this. See the manifest\n  sub-concept.\n- **Changing the asset list makes every installed project stale exactly once.** `031` added two,\n  `032` one, `033` **removed ~23**, `035` two, `046` one, and more since (`063`, `084`, `089`, `113`;\n  the manifest was 37 files at `175`, 14 scripts + 11 libs + the cleanup + 11 hook scripts; `121` added the channel guard, `130` the review gate, `141` the heartbeat, `162` the drift script and seed lib, `175` the worker launcher script and lib, `193` the `maestro-skill-availability` lib that backs `maestro-task-status.cjs pr-plan`, `275` the hand-back gate; count from `STATIC_ASSETS`) — `shippedRuntimeId` moved each time and\n  every project reported stale on its next check and re-copied. Expected, and the only way a runtime\n  file ever arrives or leaves, but worth saying out loud because \"everything went stale after my\n  change\" reads like a bug. The digest is over the **manifest**, so this fires whether or not any\n  *existing* file changed.\n- **A plugin MCP server is delivered like a plugin hook (`246`).** `plugins/maestro/.mcp.json` starts `maestro-epic-channel.cjs` from `${CLAUDE_PLUGIN_ROOT}`, so an edit reaches a project only through a plugin version bump (`updating-maestro`). No install step writes it, and it has no `HOOK_REGISTRATIONS` entry, so there is no project copy to arbitrate with.\n- **`refreshStaleRuntime` never installs fresh**, because it fires on project _selection_ —\n  auto-installing would put Maestro into every repo the user happens to open. See the staleness\n  sub-concept for that and the other two answers to \"is this project current\".\n- **A `--purge` used to freeze `.claude/reports/` and `.claude/handoffs/` forever, silently\n  (`059`).** Purge deletes `maestro.json` and with it every tracking entry, but never those two\n  directories, so their files looked `untracked` to `decideSync` and stayed `unchanged` on every\n  reinstall after that. Fixed with a sixth verdict, `adopt`. See the uninstall-and-purge sub-concept.\n- **A skill id an install discovers is not necessarily one the Skill tool can invoke (`061`)**, and\n  before `056` a monorepo could be seeded with no skills at all and never know it. See the\n  skill-discovery sub-concept.\n\n## Relationships\n\n- `[[agent-fork-sync]]` (in `apps/maestro/.claude/skills`) — what the two runtime assets\n  `031` added to the manifest actually do, and why they are copied into the project rather\n  than run from `${CLAUDE_PLUGIN_ROOT}`.\n- `maestro-architecture` — what the installed files then _do_ inside a session. It links here for\n  the pipeline rather than describing it.\n- `updating-maestro` — the debugging companion: why a change to a script or hook isn't reaching a\n  project. This skill is what an install writes; that one is why a copy is stale.\n- `task-queue` — `.claude/maestro-tasks/` is user-authored content that a purge reports on and\n  **never deletes** without its own second opt-in.\n- [`maestro-config-model`](../../../apps/maestro/.claude/skills/maestro-config-model/SKILL.md) —\n  `defaultV3Config` is what a first install seeds, and `runtimeVersion` is the field it stamps.\n\n## Sub-concepts\n\n- [The manifest](sub-concepts/manifest.md) — every file and hook an install writes, and why each is\n  where it is.\n- [Two implementations](sub-concepts/two-implementations.md) — what the app and the terminal path\n  each do that the other doesn't, and what the differential and parity tests pin.\n- [Staleness and refresh](sub-concepts/staleness.md) — three different answers to \"is this project\n  current\", and which one runs where.\n- [Uninstall and purge](sub-concepts/uninstall-and-purge.md) — the two levels, and why the\n  asymmetry with install is deliberate.\n- [Hook arbitration](sub-concepts/hook-arbitration.md) — which copy of a hook runs when both\n  delivery paths are live, and the three decisions behind the rule.\n- [Skill discovery and resolution](sub-concepts/skill-discovery.md) — which skill ids a fresh seed\n  finds, and why a discovered id can still get \"Unknown skill\" from the Skill tool.\n",
-    "contentHash": "sha256:17e4c1d627fe024cd68d06dc91fd5a53ca83d4f52312bf12711773a1495d9c42"
+    "body": "---\nname: installing-maestro\ndescription: \"How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing.\"\nmetadata:\n  type: concept-skill\n  version: \"3.37\"\n  last-update: 088d4c6750327a19c59571faa88b82e3f6c7e54d\n---\n\n# Installing Maestro\n\nGetting Maestro's runtime half into a project is a **deterministic node operation with no Claude\nsession involved** — which is what separates it from `maestro-architecture`, the runtime that only\nexists _inside_ a session. The two meet at the files this pipeline writes.\n\n**Two implementations produce the same result, and a differential test holds them to it.** Neither\nis the fallback for the other:\n\n|             | The app                                                  | The terminal                                 |\n| ----------- | -------------------------------------------------------- | -------------------------------------------- |\n| Entry point | `installRuntime()` in `apps/maestro/src/core/install.ts` | `plugins/maestro/scripts/maestro-install.js` |\n| Reached by  | the `/maestro` route                                     | the `/maestro-install` skill                 |\n| For         | a machine with the desktop app                           | a machine without it                         |\n\nThe manifests are mirrored by hand in both files — **if the two lists diverge, that is a bug in one\nof them**. A third rendering, `maestro-install/SKILL.md`'s step 2 (step 1 is now the committed-or-ignored question), restates `detect.ts`'s\nclassification rules in prose and has **no test at all** (`053`). See the two-implementations\nsub-concept for what each test pins and what nothing pins.\n\n## Why the install is project-local\n\nThe plugin's `hooks.json` registers the session hooks from `${CLAUDE_PLUGIN_ROOT}`, which resolves\ninto the **marketplace cache — a copy keyed by `plugin.json`'s version**. Any edit to `hooks/` or\n`scripts/` shipped without a version bump is invisible to every installed project. Registering the\nsame hooks in the _project's_ own `.claude/settings.json`, pointing at\n`$CLAUDE_PROJECT_DIR/.claude/scripts/`, makes \"update this project's runtime\" a file copy the app\ncan do and the user can see. That is the whole reason the copies exist. `updating-maestro` covers\nthe consequences when a change doesn't land.\n\n**`290` makes this conditional.** When the protected plugin delivers the hooks (next section), the\nproject does not register them at all: the plugin's `hooks.json` is the only copy, and the project-local\ncopies are not written into settings. Without the plugin, the project form stays and is reported as\nunprotected.\n\n## Hook delivery (`290`, option A)\n\n`hookDelivery(projectRoot)` (`core/hook-delivery.ts`) decides which form a project's hooks take. The plugin\nform is used only when **all** of these hold; any failure gives the project form and a reason (`hooksWhy`):\n\n| Condition | Fails when |\n| --- | --- |\n| The maestro plugin is installed for this project | no record in `installed_plugins.json` (`protectedPluginCopy`) |\n| The copy is protected: no session-writable folder holds it | it lies in or under a writable root |\n| The copy is at or above the version floor (`319`) | recorded version older than `PINNED_COMMANDS_MIN_VERSION` (`0.16.92`); a missing version is not refused |\n| The plugin is enabled for the project | `enabledPlugins` does not set `maestro` to `true` |\n| Its `hooks/hooks.json` delivers every `HOOK_REGISTRATIONS` entry | an older plugin lacks one (all or nothing) |\n\n- **Protected:** install and update register **no** Maestro hook in `settings.json` or `settings.local.json`,\n  and remove any they find (`hooksMigrated`). Output: `hooksProtected: true`, `hooksDelivery: \"plugin\"`.\n- **Not protected:** the `.claude/scripts` form stays. Output: `hooksProtected: false`, `hooksWhy` says why.\n  The desktop app's install card says the hooks are unprotected.\n- **Uninstall** removes both forms, whichever delivered them.\n- **Task worktrees:** `oldFormWorktrees` lists linked worktrees whose own `settings.json` or\n  `settings.local.json` still registers the project form. They keep the replaceable copies until updated\n  or removed.\n\n**Accepted cost and a trap (reviewer).** A clone without the plugin gets no Maestro hooks from the tracked\n`settings.json` until it runs the install, and that install writes the project form back into the tracked\nfile. Hook changes in this repo reach its own sessions only after a plugin update: see `updating-maestro`.\n\n**What stays unprotected (not Maestro's to fix):**\n\n- a `settings.json` or `settings.local.json` that the session itself can write (a writable settings file can\n  register any command, outside the sandbox);\n- the project's own, non-Maestro hooks;\n- the herdr opt-in, which is already a full sandbox escape (`--herdr`).\n\n**The flip side used to be double registration**, and it is now arbitrated at runtime rather than\nwarned about — the plugin's copy of a hook stands down when the project registers that same hook\nitself. `InstallStatus.pluginHooksActive` and the warnings it drove are gone; the app still never\nwrites `~/.claude`, it just no longer needs to ask the user to. See the hook-arbitration sub-concept.\n\n## Three rules the code exists to enforce\n\n1. **Project-local, never global.** Every path written is under `projectRoot`. An installer that\n   registered hooks globally would silently change every other repo on the machine.\n2. **Merge, never clobber.** `settings.json` is a file users hand-edit. Unknown keys, unrelated\n   hooks and other matchers survive. An unparseable file **aborts the install** rather than being\n   replaced with `{}` — which is what the legacy script did, losing the user's content.\n3. **Idempotent.** A second run adds no hook entry and rewrites no identical file. The presence\n   test keys on the script's **basename inside the command string**, not an exact match, so a user\n   who re-quoted a path by hand doesn't get a duplicate that fires twice. `hasHook()` delegates to\n   `settingsRegisterScript` in `hook-arbitration.ts` so this test and the runtime guard can never\n   disagree about what \"registered\" means.\n\n**Re-install repairs an old config once (`092`).** `seedMissingSkillLists` (`seed.ts`) parses\n`maestro.json` raw (not `readConfig`), fills a missing `start_skills`/`end_skills` with the\nfresh-install defaults, removes a leftover `gates` key, and rewrites the file only if something\nchanged. A list already present, even empty, is left alone. `InstallReport.skillListsSeeded`\n(`{start_skills, end_skills, gatesRemoved}` or `null`) and the `maestro-install.js` JSON summary\ncarry it so the skill can tell the user what was seeded. `maestro-seed` is in `STATIC_ASSETS` since\n`162` (it backs `maestro-workflow-drift.cjs`), so it needs its `.claude/scripts/lib` mirror.\n\n**Landing skill migration (`192`).** The same repair moves a `maestro:land-the-task` listed in\n`end_skills.maestro` into `landing_skill` (`seedMissingSkillLists`, `seed.ts`), so the landing skill runs\nonce, last. It is reported as `landingSkillMigrated` on the same `skillListsSeeded` report. When\n`landing_skill` is already set, the listed copy is only dropped. A config that never listed it gets no\nlanding skill from this repair. `193` adds a second built-in landing skill, `maestro:land-the-task-with-pr`,\nand a `pr_skill` setting (default `git:create-pr`) the `/maestro` route's skill-lists card edits; neither is\nseeded or migrated by an install, and the `maestro-skill-availability` lib backing the PR plan is a\n`STATIC_ASSET` (below).\n\n**Terminal-only: `--ignore-mode committed|ignored|maestro-only`.** `maestro-only` writes a\n`# Maestro begin (…)` / `# Maestro end` block to the same exclude file listing only Maestro's paths\n(`MAESTRO_OWNED_PATHS` = `FORMATTER_IGNORE_PATHS` plus the rest, and each `agent-forks.json` key's\n`agents/<name>.md`), anchored at the project's path below the git toplevel and rewritten whole on\nevery run; it shares `ignored`'s settings.local.json routing and skips the `.gitignore` block.\n`excludeModeOf` decides a flagless run's mode; it reads the hand-made layout (marker, `/.claude/`,\n`!/.claude/`) as `maestro-only`, and `rewriteExcludeForMaestroOnly` migrates it, keeping lines the\nblock does not hold (`gitExcludeMigrated`). Purge removes the block. `ignored` writes `.claude/` into the\nclone-local `git rev-parse --git-path info/exclude` (first write of the run) instead of the\ncommitted `.gitignore` `# Maestro` block. The app's `installRuntime()` has no ignore mode and always\nwrites the block. The exclude line is preceded by a `# Maestro (added by maestro-install)` marker;\n`maestro-uninstall.js --purge` (only purge, since a plain uninstall keeps the `maestro.json` and\norchestrator skill the line hides) removes that marker+line pair, never a user's own `.claude/`\nline. Uninstall never removes the `.gitignore` block. The block also holds `**/.claude/maestro-tasks/claims/`\n(`066`) and `**/.claude/maestro-tasks/views/` (`172`), and `**/.claude/settings.local.json` (`197`); a re-install appends a missing line to an existing\nblock. See the manifest, two-implementations and uninstall-and-purge sub-concepts.\n\n**Terminal-only: formatter ignore files.** `maestro-install.js` appends the managed `.claude/` paths to each `.prettierignore`, `.eslintignore` or `.biomeignore` that already exists, and never creates one, so a formatter does not rewrite managed files into a hash no seed matches. `installRuntime()` has no equivalent, and `test/core/install-formatter-ignore.test.ts` covers only the script. The paths, the JSON fields and the decisions are in `plugins/maestro/skills/maestro-install/references/formatter-ignore.md`.\n\n**Terminal-only: `--checkout-seeds` (`171`).** Syncs `.claude/handoffs/` and `.claude/reports/` from\nthis plugin checkout's own bundled seeds and never opens the machine-wide `~/.claude/*.sqlite` stores\n(the first-install tag and catalog reads are skipped too). `pnpm refresh:runtime` passes it. The stores\nare shared by every checkout on the machine, and opening one moves its rows to that build's seed, so a\nstore-reading refresh could copy another branch's body into a checkout. The app's `installRuntime()`\nhas no equivalent flag.\n\nOrdering enforces a fourth: **everything that can refuse is checked before the first byte is\nwritten**, so a rejected install leaves the project exactly as it was. Past that point every step\nis a copy or an append that re-running completes.\n\n**An unusable `maestro.json` is refused, never blanked or stamped over (`096`).** An existing file\nthat is not parseable JSON, or not `version: 3`, is the user's authored graph. Both paths call\n`maestroConfigRefusal(raw)` from `apps/maestro/src/core/config-usable.ts` (pure, text in, verdict\nout; reaches the plugin through the `maestro-seed` bundle) — the single definition of \"unusable\" and\nof the wording. It returns `{kind: \"unparseable\" | \"unsupported-version\", file, problem, message}`\nor `null`; a missing file is not its business.\n\n| | App | Terminal |\n| --- | --- | --- |\n| Refusal | `installRuntime()` returns a report with `configRefusal` set (`InstallReport.configRefusal`, `null` otherwise); every other field is the empty/unchanged value | JSON `{ok:false, refused:\"config\", kind, file, problem, reason}`, exit 1 (a non-`ENOENT` read error gives `refused:\"config\"` with just `reason`) |\n| Shown by | `install-report-card.tsx` renders an alert instead of \"What changed on disk\"; `maestro.tsx` and `install-context.tsx` skip the tags offer and the auto-refresh follow-ups when it is set | the `maestro-install` skill relays `reason` |\n\n**Known edge:** an *unreadable* `maestro.json` (e.g. a directory at that path) makes the app's\n`installRuntime()` **throw** from `readFileSync` rather than return a refusal, while the plugin\nrefuses cleanly. Both write nothing; only the shape differs.\n\n## Files\n\n| File                                                         | Lines | What it owns                                                                                  |\n| ------------------------------------------------------------ | ----- | --------------------------------------------------------------------------------------------- |\n| `apps/maestro/src/core/install.ts`                           | —     | The manifest (`STATIC_ASSETS`, `HOOK_SCRIPTS`, `RETIRED_HOOK_SCRIPTS`), `installStatus`, `installRuntime`, `refreshStaleRuntime`. It **re-exports** `HOOK_REGISTRATIONS`, the matcher constants and the `HookEvent`/`HookRegistration` types from `hook-registrations.ts`, so importers are unchanged. Permission-rule edits share `permissionList` / `removePermissionRules` (allow and deny); retired-hook removal is `removeHooksWhere`. |\n| `apps/maestro/src/core/hook-delivery.ts`                     | —     | `290`: `hookDelivery` (plugin vs project form, `hooksWhy`), `undeliveredHooks`, `removeMaestroHooks`, `registersMaestroHooks`, `linkedWorktrees`, `oldFormWorktrees`. Bundled into `maestro-skill-availability.cjs`. |\n| `apps/maestro/src/core/hook-registrations.ts`                | 112   | The `HOOK_REGISTRATIONS` list itself (and `SESSION_NAME_EXPANSION_MATCHER`, `CHANNEL_GUARD_MATCHER`, `APPROVAL_GUARD_MATCHER`). **Pure on purpose: no imports**, so the renderer's dev-stub install report reads the same ids a real install writes; `test/isolation.test.ts` holds the no-imports rule. Edit the list here, not in `install.ts`. |\n| `apps/maestro/src/core/uninstall.ts`                         | —     | The mirror — `uninstallPlan`, `purgeTargets`, `uninstallRuntime`. Hook removal is `removeHooksWhere` over `scriptNameIn(command, HOOK_SCRIPT_NAMES)`; the tasks folder is named by `TASKS_SUBDIR` from `tasks.ts`. |\n| `apps/maestro/src/core/hook-arbitration.ts`                  | —     | Which copy of a hook runs when both delivery paths are live. Owns `Settings`/`HookEntry`/`HookCommand`, `samePath`, `projectOwnsHook`, (`185`) the session-name hook's `pluginCopyStandsDown` and (`321`) the three guards' `managedCopyOwnsGuard` with `MANAGED_SETTINGS_PATH` (the worker image's managed-settings file; `worker-runtime.ts`'s `CONTAINER_MANAGED_SETTINGS` is this value). Also the helpers install and uninstall share: `scriptNameIn` (is this command one of our scripts: `.claude/scripts/` path **and** whole-basename match) and `removeHooksWhere` (strip matching hooks, pruning only entries and events WE emptied). `realPathOrResolved` is in `runtime-helpers.ts` since `213`. |\n| `apps/maestro/src/core/approval-guard.ts`                    | —     | `194`: the approval guard's decision logic (`ApprovalGuardHit`: `key`, `recorder`, `record`, `command`) behind `maestro-approval-guard.js`. Not a manifest file. |\n| `apps/maestro/src/core/shell-commands.ts`                    | —     | `194`: the Bash command matching the approval guard uses to spot a write to the approval records or key. Not a manifest file. |\n| `apps/maestro/src/core/skill-resolve.ts`                     | 91    | `walkProjectSkillIds`/`resolveProjectSkillPath`/`isRootSkillPath` (`061`) — see the skill-discovery sub-concept. |\n| `plugins/maestro/scripts/maestro-install.js`                 | 1255  | The terminal implementation of the same manifest, including `syncProjectHandoffs()` and `syncProjectReports()` (`059`). Its `HOOK_REGISTRATIONS`/`STATIC_ASSETS`/`runtimeAssets` are `module.exports`ed with **no side effect** (`060`) — everything that touches a project sits behind `require.main === module` — so the uninstaller can `require` them instead of keeping a second manifest. |\n| `plugins/maestro/scripts/maestro-uninstall.js`               | 351   | The terminal implementation of the same removal — `require`s its hook-script and asset lists from `maestro-install.js` (`060`). |\n| `plugins/maestro/scripts/maestro-step0.js`                   | 174   | The orchestrator's Step 0 as a hook (`UserPromptExpansion` on `maestro`, `PreToolUse` on `Skill`). Runs the readiness check and the agent-fork check (the two rows below) and answers in the shape each event accepts; `install` exits 2 and blocks the invocation. `190`: the project checked is resolved from any folder inside it (`projectDirFor`), not assumed to be `cwd`. |\n| `plugins/maestro/scripts/maestro-enable-task-routing.js`     | 102   | `047`'s addition, dual-registered the same way (`UserPromptExpansion` on `to-maestro-tasks`, `PreToolUse` on `Skill`, sharing that matcher's block with `maestro-step0.js`). Injects nothing — its only effect is flipping `maestro.json`'s `use_maestro_tasks` to `true` on the first `/to-maestro-tasks`. |\n| `plugins/maestro/scripts/maestro-check-runtime.cjs`          | 281   | The readiness check itself — `checkRuntime(projectDir)`, which the hook `require`s. Its `require.main` CLI prints the same JSON, for a **person** debugging by hand; nothing in the orchestrator runs it. |\n| `plugins/maestro/scripts/maestro-step1-gates.cjs`            | 109   | `032`'s addition, and the first asset invoked by the *harness* rather than by a hook or the model: Step 1 injects it with `!`-prefixed command injection. Prints one line naming the start skills to run (from `start_skills`; `--for to_maestro_tasks` selects the other list); **exits 0 and writes no stderr under every input**, because a non-zero exit aborts the invocation. |\n| `plugins/maestro/scripts/maestro-end-skills.cjs`              | 50    | `089`'s addition — same harness-invoked, exit-0 contract, for Step 7: prints the `end_skills.maestro` list as one line. Requires `lib/maestro-skill-lists.cjs`, also a `STATIC_ASSET`. |\n| `plugins/maestro/scripts/maestro-step4-gate.cjs`              | 80    | `046`'s addition — same harness-invoked, exit-0-unconditional contract, for Step 4: resolves `use_maestro_tasks` and prints a line naming `/to-maestro-tasks` when on, a neutral line when off. |\n| `plugins/maestro/scripts/maestro-agent-forks.cjs`            | 127   | Step 0's *second* check (`031`) — `list`/`diff`/`update`/`keep`/`detach` over forked agents. `list` and `diff` write nothing. The hook calls `computeAgentSync` directly; this CLI is the user-facing half. |\n| `plugins/maestro/scripts/maestro-resolve-skill-path.cjs`     | 40    | `061`'s addition — a `STATIC_ASSET`, not a hook. See the skill-discovery sub-concept. |\n| `plugins/maestro/scripts/maestro-post-mortem-context.js`, `maestro-session-name.js` | 130, 89 | The other two dual-registered `HOOK_SCRIPTS` (post-mortem context, see `task-queue`; `113`'s deterministic session names, see `maestro-architecture`). Both are in `HOOK_REGISTRATIONS` and renamed `.cjs` on copy. The session-name plugin copy stands down through `pluginCopyStandsDown` (`185`), not `projectOwnsHook`. |\n| `plugins/maestro/scripts/maestro-human-review-gate.js` | 244 | `130`'s `PreToolUse` hook, matcher `AskUserQuestion|SendMessage` since `132` (see `task-queue`, `maestro-architecture`); an install moves an entry still on the old `AskUserQuestion` matcher (`updateHookMatchers`). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`; like the other dual-registered hooks the plugin copy stands down (`projectOwnsHook`) when the project registers it. `177` adds a second registration of the same script on `PostToolUse` (`AskUserQuestion`), in `HOOK_REGISTRATIONS` and the plugin's `hooks.json`; `addMissingHooks` keys on event and script, so an install adds the PostToolUse entry beside the PreToolUse one. `190`: it resolves the project from any folder in a checkout or task worktree, and asks the user when it cannot tell whether a review stop applies. |\n| `plugins/maestro/scripts/maestro-manager-question-gate.js` | — | `266`'s `PreToolUse` hook, matcher `AskUserQuestion`. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`). Logic is `core/manager-question-gate.ts`. |\n| `plugins/maestro/scripts/maestro-worker-question-gate.js` | — | `250`'s `PreToolUse` hook, matcher `AskUserQuestion`. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`), not the guards' exemption. Logic is `core/worker-question-gate.ts`. |\n| `plugins/maestro/scripts/maestro-handback-gate.js` | 109 | `275`'s `PreToolUse` hook, matcher `SubagentHandback\\|SendMessage`: refuses a workflow subagent's unroutable hand-back once per run (see `maestro-architecture`'s hooks sub-concept). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Its stand-down is the default (`projectOwnsHook`); it fails open. Logic is `core/handback-gate.ts`, reached through the `maestro-session` lib. |\n| `plugins/maestro/scripts/maestro-approval-guard.js` | — | `194`'s `PreToolUse` hook, matcher `Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|Bash\\|Monitor\\|REPL` (`APPROVAL_GUARD_MATCHER`, `REPL` since `187`). Denies a session any touch of the approval records and signing key, except the manager's own calls. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry. Like the channel write guard its plugin copy never stands down on the host (`122`), so both copies run there; in a Docker worker it stands down only on `managedCopyOwnsGuard`'s positive proof (`321`). Its decision logic is `core/approval-guard.ts`. The sandbox allow-list also excludes the manager's `approve`, `approval-escalate` and `approval-check` commands (`maestro-sandbox-allow.cjs`). |\n| `plugins/maestro/scripts/maestro-secret-guard.js` | — | `233`'s `PreToolUse` hook, matcher `Read\\|Edit\\|MultiEdit\\|Write\\|NotebookEdit\\|Bash\\|Monitor\\|REPL` (`SECRET_GUARD_MATCHER`). Acts only when `MAESTRO_WORKER_RUNTIME=docker`; on the host it exits at once. A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry, dual-registered with the plugin's `hooks.json`. Like the channel write guard it never calls `projectOwnsHook`; its plugin copy stands down only on `managedCopyOwnsGuard`'s positive proof (`321`), else both copies run. |\n| `plugins/maestro/scripts/maestro-session-heartbeat.js` | 156 | `141`'s `SessionStart` hook: spawns a detached watcher that keeps the session's `heartbeat` fresh for claim liveness (see `task-queue`). A `HOOK_SCRIPTS` entry renamed `.cjs` on copy and a `HOOK_REGISTRATIONS` entry beside `maestro-session-name` on `SessionStart`; the plugin copy stands down (`projectOwnsHook`). Re-spawns itself as `process.execPath __filename`, so the `.cjs` copy works unchanged. |\n| `plugins/maestro/scripts/maestro-epic.cjs`, `maestro-workflow-spec.cjs`, `maestro-resume-target.cjs` | — | Orchestrator- or skill-invoked `STATIC_ASSETS` (`084`, `063`, `039`), not hooks. |\n| `plugins/maestro/scripts/maestro-write-tasks.cjs` | — | **Plugin path only** (`209`): not in `STATIC_ASSETS`, so no `.claude/scripts` copy and parity does not cover it. `to-maestro-tasks` runs it as `${CLAUDE_PLUGIN_ROOT}/scripts/…`. Its `./lib/maestro-tasks.cjs` is a copied asset. |\n| `plugins/maestro/scripts/maestro-sandbox-allow.cjs` | 314 | Not part of the install: the sandbox allow-list the `maestro-install`/`maestro-update` skills dry-run (install step 5; update step 1, run before the installer since its versioned `excludedCommands` entry goes stale on a plugin update) and `maestro-uninstall` `--remove`s. Writes only `.claude/settings.local.json`, and only when the **user** runs the printed `applyCommand` — never the session. `--herdr` (`127`) is an explicit opt-in adding herdr's socket (`allowWrite`; `allowUnixSockets` unless `allowAllUnixSockets` is effectively `true`) and a herdr binary under `$HOME` (`allowRead`). The JSON's `herdr.present` is true when every herdr entry is already in settings (a hand-written `~/...` and the absolute `$HOME/...` count as one entry); `maestro-update` decides the opt-in question from `herdr.ask` (which folds `herdr.present` and the decline record in); `maestro-install` decides from `herdr.present` alone and does not read the decline record, so an install still asks after a No. Neither uses `upToDate`, which a plugin update makes false. `herdr.inUse` is true when any of `socketExists` (the socket is visible to the sandboxed script), `herdrEnv` (`HERDR_ENV=1`) or `settingsEntries` (`[{file,kind,value}]`, herdr entries already in settings) holds; the skills read it instead of `command -v herdr`, which fails under the sandbox because the binary is hidden unless `allowRead` lists it, so a failed `command -v` is never \"not installed\" — they print that herdr is running but the sandbox can't see it, with the `--herdr` apply command. `herdr.unparseableSettings` (`[{file,error}]`) lists settings files that exist but do not parse; `allowAllUnixSockets` reads as unset from them. Plain `--apply` leaves earlier herdr entries alone; plain `--remove` takes them too; `--remove --herdr` takes only them. A No is remembered in `.claude/maestro-sandbox/herdr-decline.json` (`--decline-herdr`; the directory's own `*` `.gitignore`, never a settings file), keyed by a fingerprint of the entries the opt-in would add: while it matches, the dry run's `herdr.ask` is `false` and `herdr.declined` is `true`; a record for a different set shows as `herdr.declineStale`; `--ask-herdr` ignores it for one run; `--apply --herdr` clears it. The installer and a purge-and-reinstall never touch that directory; deleting it is the reset. `--user-settings` (`309`) is a second, read-only opt-in: it adds `allowRead` entries for `settings.json` and `settings.local.json` under `~/.claude` and `CLAUDE_CONFIG_DIR`, so a sandboxed command can see them (an env block in them then becomes readable to every sandboxed command in the project, host workers included; the offer text says so). It follows the herdr pattern: plain `--apply` never adds it, plain `--remove` takes it out, `--remove --user-settings` takes only it, and a No is recorded in `.claude/maestro-sandbox/user-settings-decline.json` (`--decline-user-settings`, `--ask-user-settings` to ask again; `--apply --user-settings` clears it). The JSON gains `hiddenUserSettings` (files the sandbox hides; empty outside it; `null` when the rule could not run) and a `userSettings` block (`optIn`, `files`, `hidden`, `ask`, `declined`, `offer`). While a hidden file could decide a setting, `sandboxEnabled`, `herdr.allowAllUnixSockets` and `herdr.ask` read `null` (unknown), never `false`. Per-file state comes from `maestro-task-status.cjs user-settings` (see `task-queue`). `319`: `--print uninstall` (`USER_RUN_IDS`) prints the uninstaller's `!` line from the protected copy; the dry run's `commandsProtected`/`commandsWhy` say whether the printed commands name it. |\n| `plugins/maestro/hooks/hooks.json` | — | **One-for-one with `HOOK_REGISTRATIONS`.** `maestro-channel-write-guard.js` (`PreToolUse`, `Write\\|Edit\\|MultiEdit\\|NotebookEdit\\|REPL`, `REPL` since `187`) was plugin-only until `121`; it is now a `HOOK_SCRIPTS` entry and registered by the install too (`CHANNEL_GUARD_MATCHER`). Unlike the other dual-registered hooks its plugin copy does **not** stand down on the host (`122`; fail-closed confinement hook); in a Docker worker only on `managedCopyOwnsGuard`'s positive proof (`321`). |\n| `plugins/maestro/.mcp.json`, `plugins/maestro/scripts/maestro-epic-channel.cjs` | — | `246`: the epic doorbell. `.mcp.json` registers the `epic` MCP server; it exposes one tool, `watch_epic`, and declares `claude/channel` (never permission-relay). Plugin-only: not in `HOOK_REGISTRATIONS` or `STATIC_ASSETS`, so no project copy and no stand-down. It reads the inbox through the plugin's `lib/maestro-epic.cjs` (`waitingInboxViews`, `newInboxViews`) and reads the channel flag from its parent `claude` command line. |\n| `plugins/maestro/skills/maestro-{install,update,uninstall}/` | 369   | The published skills that drive the terminal path (184 + 100 + 85).                           |\n\nSupporting: `config-usable.ts` (`maestroConfigRefusal`, `096`; re-exported by\n`plugin-entries/maestro-seed.ts`), `skill-regions.ts` (managed-region sync), `render.ts` (the\nHANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`\n(`syncProjectHandoffs`, run right after `syncProjectReports`, and the **third** caller of\n`decideSync`). Test: `test/core/install.test.ts`, `test/core/uninstall.test.ts`,\n`test/core/hook-arbitration.test.ts`, `test/core/handoffs.test.ts`, `test/core/parity.test.ts`,\n`test/core/install-unusable-config.test.ts` (both paths), `test/renderer/install-report-card.test.ts`,\n`test/renderer/dev-stub-install-hooks.test.ts` (the stub's hook ids equal `HOOK_REGISTRATIONS`),\n`test/core/managed-copy-owns-guard-321.test.ts` and `test/core/guard-once-321.test.ts` (`321`).\n\n## Things that bite\n\n- **The hook scripts are renamed `.js` → `.cjs` on copy**, and it is load-bearing: inside a project\n  under `\"type\": \"module\"` node parses their `require()` as ESM and **fails the hook on every tool\n  call**. Adding a script to `HOOK_SCRIPTS` gets the rename; adding one to `STATIC_ASSETS` does not.\n  See the manifest sub-concept.\n- **A registration decides which copy of the hook runs**, not just whether the project is installed.\n  The plugin's copy stands down for exactly the hooks the project registers (the session-name hook\n  also needs the project copy's file on disk, `185`), so removing a\n  registration hands that hook back to the plugin rather than turning it off. Read the\n  hook-arbitration sub-concept before changing `HOOK_REGISTRATIONS` (in `hook-registrations.ts`) or how `hasHook()` matches. A\n  hook the plugin registers that is not in `HOOK_REGISTRATIONS` would have no project copy to\n  arbitrate and always run from the plugin; none exists today — `maestro-channel-write-guard.js` was\n  the last, closed by `121`. (It is also registered by the install, but with the approval and secret\n  guards never stands down on the host — `122`; in a Docker worker only through `managedCopyOwnsGuard`,\n  `321`, so any error makes a guard fire twice, never zero times.) Keep `hooks.json` and\n  `HOOK_REGISTRATIONS` identical.\n- **Do not add an import to `hook-registrations.ts`.** The renderer imports it (the dev-stub install\n  report builds its hook ids from `HOOK_REGISTRATIONS`), and an import of node `fs` through it breaks\n  the renderer bundle; `test/isolation.test.ts` fails first.\n- **The install writes HOOKS into `settings.json` (not when the protected plugin delivers them, `290`), the channel allow rules, three deny rules, and sandbox allowed reads and writes for the workers cache and the worker-modules folder (`248`, `271`; in `settings.local.json`).** `032` kept its\n  grant out of settings (the orchestrator template's `allowed-tools`). The allow exception is the channel\n  pair (`197`): `Edit(/.claude/channels/**)` in `settings.json` and `Edit(//<main checkout>/.claude/channels/**)`\n  in the gitignored `settings.local.json` (`addChannelAllowRules`, both installers, idempotent). The old `139`\n  `Write(...)` rule never matched and is removed from both files. Installers also add `**/.claude/settings.local.json`\n  to the `.gitignore` `# Maestro` block. The grant exists because a skill's `allowed-tools` cannot cover a subagent's\n  writes. Do not add another allow rule without the same argument. `194` adds `APPROVAL_DENY_RULES` (`core/install.ts`)\n  to `permissions.deny`: `Read` and `Edit` on `~/.config/maestro/keys/**`, and `Edit` on\n  `~/.config/maestro/approvals/**`. Both installers merge them and both uninstallers remove them. See the manifest sub-concept. The rule stays unscoped\n  even though lanes are per-scope since `144`: confining reviewer/refactor to their OWN\n  `.claude/channels/<scope>/` is the channel write guard's job (it denies other scopes and the\n  legacy root), not the allow rule's.\n- **`--herdr` is a full sandbox escape, not a narrow exception.** Once herdr's socket is reachable, `herdr pane run` runs any command outside the sandbox, so every sandboxed command can escape. Opt in only if you accept that (`maestro-install/references/sandbox.md`, \"The herdr opt-in\").\n- **Every sandbox exclusion runs the protected installed-plugin copy (`289`).** `protectedPluginCopy`\n  (`protected-plugin.ts`) reads `~/.claude/plugins/installed_plugins.json`, prefers the install scoped to\n  the project, and refuses a copy that lies in or contains a session-writable root. The printed command is\n  `maestro-sandbox-allow.cjs --print <id>` (or `maestro-task-status.cjs excluded <id>`), with the JSON fields\n  `needBang`, `excludedWhy`, `staleEntries` and `staleWorktrees`. Only the Docker-worker merge stays\n  excluded; the host merge, rebase and switch-back are printed with `!` (`HOST_ONLY_IDS`). The excluded ids are\n  in `EXCLUDED_IDS`. Update and uninstall migrate the retired relative entries (`RETIRED_EXCLUDED`,\n  `OURS_ABSOLUTE`). The three gates read `maestro.json` only through `gateProjectConfig` (`gate-project.ts`), which\n  returns `{ config }` or `{ refused }`: a confirmed worktree reads main's file at the same relative path, and anything unconfirmable is refused.\n- **The protected copy's version floor (`319`).** `PINNED_COMMANDS_MIN_VERSION` (`protected-plugin.ts`, `0.16.92`)\n  is the oldest plugin that runs every command pinned to it. An installed copy recorded below it counts as no\n  protected copy (`protectedPluginCopy` returns the `why`), so the hooks are reported unprotected and the printed\n  lines fall back to the no-copy form. Every new or changed pinned entry raises the floor (`updating-maestro`).\n- **The printed `!` line names the protected copy, never the script's own folder (`319`).** Confirmed cause of\n  the old repo-path `!` line: the plugin was installed from a `directory` marketplace pointing at this repo, so\n  `${CLAUDE_PLUGIN_ROOT}` resolved to the sandbox-writable source folder. `protectedScriptOr(projectDir, script,\n  fallback)` names the protected copy's file, and falls back to the script's own path only when there is no copy.\n  `maestro-sandbox-allow.cjs`'s dry run gains `commandsProtected` and `commandsWhy` (why the fallback was used);\n  `maestro-stale-refs.cjs` single-quotes its re-check line (`shellWord`).\n- **`--print uninstall` (`319`).** `USER_RUN_IDS` (`['uninstall']`) is printed as a `!` line from the protected\n  copy: `maestro-sandbox-allow.cjs . --print uninstall`. With no copy it is `! node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-uninstall.js <dir>`, the same form as install.\n- **Skills never build a `!` line from `${CLAUDE_PLUGIN_ROOT}` (`319`).** The install, update and uninstall skills\n  run the script's printer and hand its line over verbatim, appending only the trailing flags.\n- **The skills must run `maestro-install.js` unquoted, on one line:**\n  `node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-install.js . …` (`127`). The allow-list's\n  `excludedCommands` entry (`node <plugin>/scripts/maestro-install.js *`) matches the literal command\n  text, so the old quoted `\"${CLAUDE_SKILL_DIR}/../../scripts/…\"` form, or a `\\` line break, runs\n  sandboxed and fails with `EPERM` on `.claude/settings.json` / `.claude/skills/`.\n- **A script dropped from the manifest must be listed in `RETIRED_HOOK_SCRIPTS`.** Removing it from\n  `HOOK_REGISTRATIONS`/`runtimeAssets` only stops new installs getting it; an already-installed\n  project keeps the `settings.json` entry and the file, firing at a script nothing refreshes. Install\n  removes both (`hooksRemoved`, `retiredScriptsRemoved`) and uninstall still recognises the name.\n  `bash-validation.sh` (the old secrets-file read guard) is the first entry. The matching is now\n  uniform: install and uninstall both go through `scriptNameIn` + `removeHooksWhere`, so a retired\n  script is matched by whole basename under `.claude/scripts/`, exactly like a live one.\n- **Handoff templates are no longer copied assets at all (`033`).** `handoffAssets()` is gone;\n  `.claude/templates/handoffs/` is dead. What an install produces is\n  `.claude/handoffs/<sender>/<receiver>.md` via `syncProjectHandoffs()` — a sync, not a blind copy,\n  so a hand-edit is detected and preserved. Uninstall still sweeps the old directory purely to clear\n  pre-`0.4.2` orphans. See the manifest sub-concept.\n- **Rendering is a separate step from scaffolding**, always. The renderer _consumes_ `maestro.json`\n  and writes into `maestro/SKILL.md`, so both must already exist — hence\n  `maestro-render-orchestrator.cjs` runs afterwards, and `/maestro-update` is just those two steps\n  standalone.\n- **The seed is guarded on absence.** An existing `maestro.json` is the user's authored graph and is\n  never overwritten — by install, re-install, or refresh. An existing but corrupt or non-v3 one is\n  *refused* (`096`), not treated as absent: do not \"fix\" that by falling back to the seed.\n- **A lib a copied script `require`s must be in `STATIC_ASSETS`, and forgetting one fails silently\n  (`035`).** Every sqlite `require` sits inside a try/catch, so a missing lib is swallowed and the\n  tier it backed stops existing — for projects on their own copy only, while the plugin's copy keeps\n  answering from the marketplace cache. `install.test.ts` now scans for this. See the manifest\n  sub-concept.\n- **Changing the asset list makes every installed project stale exactly once.** `031` added two,\n  `032` one, `033` **removed ~23**, `035` two, `046` one, and more since (`063`, `084`, `089`, `113`;\n  the manifest was 37 files at `175`, 14 scripts + 11 libs + the cleanup + 11 hook scripts; `121` added the channel guard, `130` the review gate, `141` the heartbeat, `162` the drift script and seed lib, `175` the worker launcher script and lib, `193` the `maestro-skill-availability` lib that backs `maestro-task-status.cjs pr-plan`, `275` the hand-back gate; count from `STATIC_ASSETS`) — `shippedRuntimeId` moved each time and\n  every project reported stale on its next check and re-copied. Expected, and the only way a runtime\n  file ever arrives or leaves, but worth saying out loud because \"everything went stale after my\n  change\" reads like a bug. The digest is over the **manifest**, so this fires whether or not any\n  *existing* file changed.\n- **A plugin MCP server is delivered like a plugin hook (`246`).** `plugins/maestro/.mcp.json` starts `maestro-epic-channel.cjs` from `${CLAUDE_PLUGIN_ROOT}`, so an edit reaches a project only through a plugin version bump (`updating-maestro`). No install step writes it, and it has no `HOOK_REGISTRATIONS` entry, so there is no project copy to arbitrate with.\n- **`refreshStaleRuntime` never installs fresh**, because it fires on project _selection_ —\n  auto-installing would put Maestro into every repo the user happens to open. See the staleness\n  sub-concept for that and the other two answers to \"is this project current\".\n- **A `--purge` used to freeze `.claude/reports/` and `.claude/handoffs/` forever, silently\n  (`059`).** Purge deletes `maestro.json` and with it every tracking entry, but never those two\n  directories, so their files looked `untracked` to `decideSync` and stayed `unchanged` on every\n  reinstall after that. Fixed with a sixth verdict, `adopt`. See the uninstall-and-purge sub-concept.\n- **A skill id an install discovers is not necessarily one the Skill tool can invoke (`061`)**, and\n  before `056` a monorepo could be seeded with no skills at all and never know it. See the\n  skill-discovery sub-concept.\n\n## Relationships\n\n- `[[agent-fork-sync]]` (in `apps/maestro/.claude/skills`) — what the two runtime assets\n  `031` added to the manifest actually do, and why they are copied into the project rather\n  than run from `${CLAUDE_PLUGIN_ROOT}`.\n- `maestro-architecture` — what the installed files then _do_ inside a session. It links here for\n  the pipeline rather than describing it.\n- `updating-maestro` — the debugging companion: why a change to a script or hook isn't reaching a\n  project. This skill is what an install writes; that one is why a copy is stale.\n- `task-queue` — `.claude/maestro-tasks/` is user-authored content that a purge reports on and\n  **never deletes** without its own second opt-in.\n- [`maestro-config-model`](../../../apps/maestro/.claude/skills/maestro-config-model/SKILL.md) —\n  `defaultV3Config` is what a first install seeds, and `runtimeVersion` is the field it stamps.\n\n## Sub-concepts\n\n- [The manifest](sub-concepts/manifest.md) — every file and hook an install writes, and why each is\n  where it is.\n- [Two implementations](sub-concepts/two-implementations.md) — what the app and the terminal path\n  each do that the other doesn't, and what the differential and parity tests pin.\n- [Staleness and refresh](sub-concepts/staleness.md) — three different answers to \"is this project\n  current\", and which one runs where.\n- [Uninstall and purge](sub-concepts/uninstall-and-purge.md) — the two levels, and why the\n  asymmetry with install is deliberate.\n- [Hook arbitration](sub-concepts/hook-arbitration.md) — which copy of a hook runs when both\n  delivery paths are live, and the three decisions behind the rule.\n- [Skill discovery and resolution](sub-concepts/skill-discovery.md) — which skill ids a fresh seed\n  finds, and why a discovered id can still get \"Unknown skill\" from the Skill tool.\n",
+    "contentHash": "sha256:7aa63a8249b162be98adbbf6d0499944d0df2ffd39d19118364999d7e2d22e14"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-17T01:28:20.086Z",
+    "extracted_at": "2026-12-17T03:20:18.126Z",
     "files": {
       "apps/maestro/src/core/detect.ts": "sha256:6f4d4552e419e7da2c4e28b05f0723bdbb82c6322e20ffa9de1a2e93abee066e",
       "apps/maestro/src/core/discovery.ts": "sha256:5c020d6ca76f4dc73534b517323e40f415d37b4216f0a4a3d3417c0400c42e67",
       "apps/maestro/src/core/fs-scan.ts": "sha256:00ab95020a92541f9c3583a6fe138f94479a7df6fca6aeb4076c60843ec612f0",
-      "apps/maestro/src/core/hook-arbitration.ts": "sha256:72e1f3b7ad094e789c8269332e5cb113dfdeecf6cbb396c2f45939ede33a3700",
+      "apps/maestro/src/core/hook-arbitration.ts": "sha256:43a1bbfac3096ac46f0f807a6b3039e946e8204ae9cdca69a1ba59a492f9b612",
       "apps/maestro/src/core/hook-registrations.ts": "sha256:f8658a8f203b8c0fcbe39b6d0b1e67acf395753e1b7b86aee0cfe26c3821c159",
       "apps/maestro/src/core/install.ts": "sha256:d020c5086e84d182182bded93d126f3eb26c3316c246a1f96ff3ccf707d08ea4",
       "apps/maestro/src/core/runtime-version.ts": "sha256:8b46bd9530fed1b95350b3a9ce49cf93762b9f2c7fd96edd754a5a5f66dc5294",

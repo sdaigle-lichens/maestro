@@ -2386,22 +2386,22 @@
     },
     {
       "_key": "ec3110f9e43b38629220d249827115d0",
-      "purpose": "Builds the STOP message for a worktree with missing dependencies, or null when nothing is missing: under the GUARDRAILS_PNPM_STORE opt-in it tells the agent to run the sandboxed pnpm install itself once (a manager preparing a host worker only if its sandbox can write that worktree) and, on a non-zero exit, to hand the user the plain ! command; otherwise it asks the user to run the detected install command, or with an unknown or ambiguous lockfile setup asks which package manager to use instead of guessing.",
+      "purpose": "Builds the STOP message for a worktree with missing dependencies, or null when nothing is missing: under the GUARDRAILS_PNPM_STORE opt-in it tells the agent to run the sandboxed pnpm install itself once (a manager preparing a host worker only if its sandbox can write that worktree), on a non-zero exit to hand the user the plain ! command, and names the known macOS ERR_PNPM_INVALID_NODE_VERSION cause (an unreadable node folder earlier on PATH) so that fallback reads as expected; otherwise it asks the user to run the detected install command, or with an unknown or ambiguous lockfile setup asks which package manager to use instead of guessing.",
       "inputs": [
-        "dir: the worktree folder",
-        "reader: who reads the notice (session or worker-worktree), default session"
+        "dir: the worktree to check",
+        "reader: 'session' or 'worker-worktree' (a manager preparing a host worker)"
       ],
       "outputs": [
-        "the stop notice text, or null"
+        "the STOP notice text, or null when dependencies are installed"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-deps",
-        "guardrails-opt-in"
+        "worktree",
+        "missing-dependencies"
       ],
       "sig_seen": "function missingDependenciesNotice(dir: string, reader: NoticeReader = \"session\"): string | null",
-      "hash_seen": "9e54ec644aef9bca0fe536f64d40e9f91b40d475c5ab50958a272acd24dcb898"
+      "hash_seen": "6c462980f44b9629aa305b7a0eac36f13864027617e5b34cf568d3147a7f1cc2"
     },
     {
       "_key": "ec77dcb000cb61e4d20af678bc9219b1",
@@ -3130,6 +3130,10 @@
       "reason": "Only a linked worktree of the open project is accepted."
     },
     {
+      "_key": "59c6caf4fa42a124e3d86a78ad768f57",
+      "reason": "Decides whether the GUARDRAILS_PNPM_STORE sandboxed-install branch applies to this worktree and lockfile."
+    },
+    {
       "_key": "5a57fadd5e002032f4b5ed2a22efe1e2",
       "reason": "Shows a live worktree's sessions in the shared panes."
     },
@@ -3384,6 +3388,10 @@
     {
       "_key": "81dc223e713adf364e1f08d35a6bdcbb",
       "reason": "missingDependenciesNotice calls dependencyStatus to decide whether anything is missing before it writes the message."
+    },
+    {
+      "_key": "825e5d5da7b86c7ba740bfcb820fa08d",
+      "reason": "Reads whether dependencies are missing and which install command and lockfile detection apply."
     },
     {
       "_key": "8300e5145b907b3363366ab77732eda4",
@@ -3710,6 +3718,10 @@
       "reason": "Git is run through an injected runner."
     },
     {
+      "_key": "bc018fafab0a219b256f1a14a041e930",
+      "reason": "The reader parameter selects the extra host-worker wording for a manager preparing a sibling worktree."
+    },
+    {
       "_key": "bc3e66d24abd08b3cd35bb98557c9eff",
       "reason": "dependencyStatus returns a DependencyStatus as its result."
     },
@@ -4004,6 +4016,10 @@
     {
       "_key": "f2aa473e737fb6d91cf57f5891594c9b",
       "reason": "Shell-quotes a path in a recovery command."
+    },
+    {
+      "_key": "f2cce7a97a2a70435a059919299bd04a",
+      "reason": "Embeds the exact sandboxed pnpm install command the agent is told to run itself."
     },
     {
       "_key": "f2f6f866a188557e45268d83354820e1",

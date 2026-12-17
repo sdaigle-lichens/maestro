@@ -75,3 +75,12 @@ Task: 322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-test
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Merge turn: commit stop (proposed)
+Commit approval requested for task-322's current commit **61e662d4b74e9cf1430ce23336751d22030274bf** (the approved commit stop was for its parent e604190b, before committing).
+
+Plan under this approval, as the manager handed it:
+1. `git -C /Users/samueldaigle/Documents/gits/maestro-task-322 merge ca8568df8a3b68792e311c9951a94bc2ca1d0bc0`. Merge message: `Merge main (ca8568df) into task-322; plugin 0.16.99`.
+2. plugin.json conflicts expected (0.16.97 here, 0.16.98 on main). It resolves to **0.16.99** in the merge commit (m072 direction). A conflict in the generated plugins/maestro/scripts/lib bundles is resolved by `just plugin-libs`; if the .claude/scripts mirror then needs `pnpm refresh:runtime`, the user runs it on the host before the tested run.
+3. `maestro-task-status.cjs tested 322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md --base ca8568df8a3b68792e311c9951a94bc2ca1d0bc0`.
+4. Merge approval requested only when tested is green.

@@ -22,7 +22,13 @@ export { readGlobalHandoff } from "../global-handoff.js";
 // Hook arbitration: lets the plugin's copy of a hook stand down when the session's own project still
 // registers the same hook itself (`290`: never on the payload cwd's settings). Required by every hook
 // script the plugin ships, and a no-op in the copy of that same script installed into a project.
-export { projectOwnsHook, pluginCopyStandsDown, containerRunsProjectHooks } from "../hook-arbitration.js";
+// `321`: the three guards use `managedCopyOwnsGuard` instead, which stands down only on positive proof.
+export {
+  projectOwnsHook,
+  pluginCopyStandsDown,
+  containerRunsProjectHooks,
+  managedCopyOwnsGuard,
+} from "../hook-arbitration.js";
 
 export {
   readStdin,
