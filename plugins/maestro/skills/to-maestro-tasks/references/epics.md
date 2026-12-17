@@ -25,7 +25,7 @@ Show two checks with the list:
 **Gate 1.** Before asking for approval, run Gate 1 of [`plan-review.md`](plan-review.md) on this list. Iterate until the user approves. Then, right after Gate 1, for each epic:
 
 1. `node "<scripts>/maestro-epic.cjs" create <slug> --goal "<goal>"`
-2. Replace the placeholder under `## Scope` in the `EPIC.md` it prints with `Depends on epics:`, `Covers:`, `Owns:` (its shared foundations, if any) and `Expansion: now|deferred — <reason>`. This is the plan's only durable record: nothing else stores epic-to-epic ordering before tasks exist, and the session that later expands a deferred epic reads it from here.
+2. Replace the placeholder under `## Scope` in the `EPIC.md` it prints with `Depends on epics:`, `Covers:`, `Owns:` (its shared foundations, if any) and `Expansion: now|deferred — <reason>`. This is the plan's only durable record of epic-to-epic ordering before tasks exist; a later session expanding a deferred epic reads it here.
 
 Then expand every `now` epic **in dependency order, in this session**, with **held writes**: no task is written until the last review is finished.
 
@@ -41,7 +41,7 @@ When the user names no epic and the project has epics (`maestro-epic.cjs list`),
 
 ## Amending a ready task instead of writing a new one
 
-SKILL.md Step 2 lists the ready tasks no session has claimed or been spawned for. When one covers the same behaviour or the same passage as the request, offer to amend it: name the task and why, and let the user choose between amending and writing a new task.
+When SKILL.md Step 2 finds an unclaimed, unspawned ready task covering the same behaviour or passage as the request, offer to amend it: name the task and why, and let the user choose between amending and writing a new task.
 
 - **Add only.** Add to its description and criteria; never remove a criterion or cancel anything.
 - **Never a claimed or running task.** Name it as related in the new task's description and touched surfaces instead.
@@ -50,11 +50,11 @@ SKILL.md Step 2 lists the ready tasks no session has claimed or been spawned for
 
 ## Expanding an epic
 
-Read the epic's `EPIC.md` as the source: `Covers` is the scope, `Decisions` constrains it, and `Depends on epics` becomes `blockedBy`. For each epic named there, `node "<scripts>/maestro-epic.cjs" show <dep>` lists its tasks: block on the ones this work needs, by filename. If a dependency epic has no tasks yet, stop and tell the user to expand it first. Then run SKILL.md Steps 2–5, writing with `--epic <slug>`. Gate 2 is opt-in here, offered once as one line in the Step 3 quiz, unless the epic already has ready or running tasks: then it is automatic, and the reviewer also gets those tasks' file paths (`epic show <slug>` lists them). On a yes, or automatically, run it from [`plan-review.md`](plan-review.md) before Step 4. The same one-line offer applies to a single epic planned on its own whose expansion holds more than three tasks.
+Read the epic's `EPIC.md` as the source: `Covers` is the scope, `Decisions` constrains it, and `Depends on epics` becomes `blockedBy`. For each epic named there, `node "<scripts>/maestro-epic.cjs" show <dep>` lists its tasks: block on the ones this work needs, by filename. If a dependency epic has no tasks yet, stop and tell the user to expand it first. Then run SKILL.md Steps 2–5, writing with `--epic <slug>`. Gate 2 of [`plan-review.md`](plan-review.md) runs before Step 4: opt-in (one line in the Step 3 quiz), or automatic when the epic already has ready or running tasks, whose file paths the reviewer also gets (`epic show <slug>` lists them). The same one-line offer applies to a single epic planned on its own whose expansion holds more than three tasks.
 
 ## Report
 
-End the report with a suggestion; never start sessions or the manager yourself.
+End with a suggestion; never start sessions or the manager yourself.
 
 - **One epic:** keep **this** session open and invoke the `maestro-manager` skill for the epic, so it coordinates worker reports and rewires tickets. Open a separate Claude session for each task of the epic that is `ready` right now (no unfinished blocker, per `.claude/maestro-tasks/status.json`) and run `/maestro` on its task file in each, so they run in parallel. Tasks still blocked wait.
 - **After planning several epics:** report per epic: its slug, and either the task range written or `deferred`. Suggest a `maestro-manager` session only for the epics that have a `ready` task now. For each deferred epic, say to run `/to-maestro-tasks` and ask it to expand `<slug>` once the epics it depends on have landed.

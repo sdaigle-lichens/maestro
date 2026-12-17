@@ -1,7 +1,511 @@
 {
   "slug": "token-saving",
   "created_at": "2026-12-17T18:19:06.009Z",
-  "manager": null,
-  "workers": [],
-  "log": []
+  "manager": {
+    "name": "maestro-mgr-7336ded2",
+    "set_at": "2026-12-17T20:14:15.514Z",
+    "session_id": "7336ded2-74c2-4f13-83d4-85a0c769094c"
+  },
+  "workers": [
+    {
+      "name": "token-saving-278",
+      "task": ".claude/maestro-tasks/278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "added_at": "2026-12-17T20:14:52.313Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-17T21:56:42.489Z"
+    },
+    {
+      "name": "token-saving-333",
+      "task": ".claude/maestro-tasks/333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "added_at": "2026-12-17T20:14:58.632Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-17T22:33:04.596Z"
+    },
+    {
+      "name": "token-saving-334",
+      "task": ".claude/maestro-tasks/334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "pane": "wR:p3Y",
+      "added_at": "2026-12-17T20:15:02.246Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-335",
+      "task": ".claude/maestro-tasks/335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "pane": "wR:p42",
+      "added_at": "2026-12-17T21:57:06.012Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-336",
+      "task": ".claude/maestro-tasks/336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "pane": "wR:p43",
+      "added_at": "2026-12-17T21:57:09.412Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    }
+  ],
+  "log": [
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.review.md",
+      "at": "2026-12-17T20:23:54.058Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T20:24:02.377Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m002",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.review.md",
+      "at": "2026-12-17T20:26:06.153Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "verdict",
+      "id": "m002",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T20:26:14.521Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m003",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.review.md",
+      "at": "2026-12-17T20:32:02.491Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "verdict",
+      "id": "m003",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T20:32:09.807Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q001",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/q001-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "source": ".claude/maestro-tasks/notes/333-refresh-question.md",
+      "at": "2026-12-17T20:32:15.751Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "answer",
+      "id": "q001",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-333 refresh:runtime on the host and reports it done (no output was relayed). Rerun parity.test.ts, final-stop-203, orchestrator-template-commands and refresh-runtime-script now; if any still fails on stale copies, report it with the failing lines.",
+      "at": "2026-12-17T20:32:37.735Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r001-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T20:38:52.046Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "question",
+      "id": "q002",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/q002-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "source": ".claude/maestro-tasks/notes/333-refresh-question-2.md",
+      "at": "2026-12-17T20:39:04.111Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T20:39:21.737Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q003",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/q003-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "source": ".claude/maestro-tasks/notes/278-refresh-request.md",
+      "at": "2026-12-17T20:39:33.058Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r002-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T20:39:38.674Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "answer",
+      "id": "q002",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-333 refresh:runtime on the host a second time and reports it done (no output relayed). Rerun parity.test.ts and orchestrator-template-commands.test.ts and finish the re-review; report any failure that remains with its lines.",
+      "at": "2026-12-17T20:39:44.808Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T20:39:50.535Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "answer",
+      "id": "q003",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-278 refresh:runtime on the host and reports it done (no output relayed). Rerun parity.test.ts and the affected tests, then send your commit request; report any remaining failure with its lines.",
+      "at": "2026-12-17T20:40:12.202Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r003-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:41:44.247Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "report",
+      "id": "r004",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r004-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:41:44.356Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r003",
+      "file": "inbox/r003-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:41:53.249Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r005",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r005-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:41:58.114Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r004",
+      "file": "inbox/r004-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:42:08.967Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r005",
+      "file": "inbox/r005-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:42:09.032Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r006",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r006-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:42:55.441Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r006",
+      "file": "inbox/r006-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:43:04.879Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r007",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r007-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:43:18.869Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:43:40.131Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r008",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r008-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:43:50.860Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "report",
+      "id": "r009",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r009-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:43:59.691Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r008",
+      "file": "inbox/r008-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:44:09.431Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r009",
+      "file": "inbox/r009-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:44:09.491Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r010-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T21:51:10.168Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r010",
+      "file": "inbox/r010-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T21:52:36.238Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r011-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T21:55:06.459Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T21:56:35.058Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r012",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r012-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T21:58:06.385Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r012",
+      "file": "inbox/r012-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T21:59:13.431Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r013",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r013-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T21:59:23.496Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r013",
+      "file": "inbox/r013-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T21:59:29.410Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r014",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r014-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:01:15.885Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "ack",
+      "id": "r014",
+      "file": "inbox/r014-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:02:32.435Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r015",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r015-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:02:43.412Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "ack",
+      "id": "r015",
+      "file": "inbox/r015-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:02:49.885Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m004",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.review.md",
+      "at": "2026-12-17T22:03:56.554Z",
+      "from": "token-saving-335"
+    },
+    {
+      "kind": "verdict",
+      "id": "m004",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T22:04:06.924Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r016",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r016-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T22:05:39.186Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r016",
+      "file": "inbox/r016-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T22:05:54.524Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m005",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.review.md",
+      "at": "2026-12-17T22:25:33.977Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "verdict",
+      "id": "m005",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T22:27:31.926Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r017",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "file": "inbox/r017-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:27:34.850Z",
+      "from": "token-saving-335"
+    },
+    {
+      "kind": "report",
+      "id": "r018",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r018-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T22:27:52.842Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r017",
+      "file": "inbox/r017-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:30:14.719Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r019",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "file": "inbox/r019-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:30:27.260Z",
+      "from": "token-saving-335"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T22:32:54.600Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r019",
+      "file": "inbox/r019-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:32:59.148Z",
+      "by": "maestro-mgr-7336ded2"
+    }
+  ],
+  "boundaries": {
+    "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
+  },
+  "merge_turn": {
+    "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+    "base": "70ed6f8ccb9f631eb7e7c29744bdb865a88e0bf8",
+    "at": "2026-12-17T22:05:32.372Z"
+  },
+  "tested": {
+    "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
+      "commit": "f104fa1d3dd97a1287dd218a707884794699b399",
+      "base": "752334099f870f993815c0f6a3c5baf68ea1792a",
+      "result": "green",
+      "at": "2026-12-17T21:54:53.956Z"
+    },
+    "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md": {
+      "commit": "b3508cac411a6b88ffe5689721f4b9298dd0b92c",
+      "base": "70ed6f8ccb9f631eb7e7c29744bdb865a88e0bf8",
+      "result": "green",
+      "at": "2026-12-17T22:27:37.406Z"
+    }
+  }
 }

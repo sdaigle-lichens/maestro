@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.27"
-  last-update: 5896d358c408f4e525ebc7ae01d92738c5c60b56
+  version: "2.28"
+  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
 ---
 
 # Maestro Runtime Architecture
@@ -72,7 +72,7 @@ Orchestrator (.claude/skills/maestro/SKILL.md):
                               └─ writes { workflow, generated_instances } → THIS session's
                                  maestro_sessions/<session_id>/session.json, and ends any
                                  team meeting in it (closeMeeting)
-  Step 3  execute the workflow: the success path from the Maestro:HANDOFFS table,
+  Step 3  execute the workflow: the success path from the Maestro:HANDOFFS list,
           TaskCreate per step, Task() each agent step (`203`: the project's `.claude/agents/<name>.md`
           first, `maestro:<name>` only when the plugin ships it; built-in and other plugins' agents keep
           their name). No TaskCreate (`083`): the path is
@@ -190,7 +190,7 @@ verdict id (`mNNN`) or the user's answer decided the stop. Who may decide is unc
 | Why are the wrong skills injected? | likely no/mismatched active workflow → union across workflows (the injected `⚠️ warning` says so) |
 | How do I change the orchestrator's behavior? | edit `.claude/skills/maestro/SKILL.md` **outside** the `Maestro:*` markers — the `STEPS`/`PRINCIPLES` regions are re-synced from the plugin template on every install/update; to change those for good, edit `templates/maestro/SKILL.md` in the plugin |
 | My edit to the orchestrator's steps disappeared | it was inside a managed region and got re-synced. Move it outside the markers, or change the template |
-| The handoff table is stale | run `/maestro-update` (re-renders from `maestro.json`) |
+| The HANDOFFS list is stale | run `/maestro-update` (re-renders from `maestro.json`) |
 | A `loaded_skills` / node / start-skill entry names a skill that no longer exists | `/maestro-update` step 5 runs `maestro-stale-refs.cjs` (backed by `lib/maestro-skill-availability.cjs`) and reports dangling ids (including `skill-disabled` / `bundled-skills-disabled`, `142`: a skill the project switched off via `skillOverrides` "off", `enabledPlugins` false or `disableBundledSkills`, merged user < project `settings.json` < `settings.local.json`; one shared decision `skillDisabledReason` in `skill-availability.ts`, which the app's skill lists also use via `isSkillListed`/`readDisableRules`; unreadable settings fall back to "listed"); the stale-refs check itself reports an unreadable settings file (EPERM and the like, not missing or unparseable) as `unconfirmed` ids plus `unconfirmedNote` rather than dangling, because a plugin may be enabled in that file (`226`; precedence user < project < project local, `whyUnavailable` returns `null` for such an id, and the strict seed check `firstAvailableSkill` does not seed it); the same pass suggests plugins: a root `scribe.config.json` without `code-graph` enabled gets an enable hint, and a legacy `.claude/concept-skills.json` without `code-graph` enabled gets "install code-graph from its own marketplace, migrate via `/code-graph-install`". The design check a fresh seed names (the Step 1 design check: the Refactor workflow's lead and `/to-maestro-tasks`' start skill) is chosen by `seedSkillsFor` (`core/skill-availability.ts`) from `DESIGN_CHECK_CANDIDATES` (first available wins; today only `code-graph:use-code-architecture-design-check`), so a project without the plugin seeds no design check. Maestro itself hard-codes nothing else. |
 | `/maestro-update` step 5 reports a plugin skill as `unconfirmed` ("cannot confirm, settings unreadable") though the plugin is installed, inside the Bash sandbox | Expected (`306`). The Linux sandbox hides `~/.claude/settings.json`, so it looks missing. `SANDBOX_RUNTIME=1` is the only signal; `maestro-skill-availability.cjs` (`readSkillSettings`, `sandboxed` argument) reads a missing user settings file as hidden only then, and only for plugins with a `scope: "user"` record in `installed_plugins.json` (`readInstalledPlugins`). Those go to `unconfirmed`, not `dangling`; a plugin with no record stays `dangling`. The `unconfirmedNote` `! node …` command re-runs the check outside the sandbox and settles it. |
 | How do I turn Maestro off? | `/maestro-uninstall` (removes the Maestro hooks + session files); `--purge` to also remove the orchestrator skill + scripts |

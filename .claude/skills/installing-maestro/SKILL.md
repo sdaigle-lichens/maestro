@@ -196,8 +196,8 @@ refuses cleanly. Both write nothing; only the shape differs.
 | `plugins/maestro/skills/maestro-install/references/installer-writes.md` | 92 | The user-facing list of every file and field the terminal installer writes, and each JSON summary field. Linked from install step 6 and update step 2; the rationale stays in this skill. |
 
 Supporting: `config-usable.ts` (`maestroConfigRefusal`, `096`; re-exported by
-`plugin-entries/maestro-seed.ts`), `skill-regions.ts` (managed-region sync), `render.ts` (the
-HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`
+`plugin-entries/maestro-seed.ts`), `skill-regions.ts` (managed-region sync, and `278`'s `syncOrchestratorDescription` and `PRIOR_ORCHESTRATOR_DESCRIPTIONS`), `render.ts` (the
+HANDOFFS list), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, and — since `033` — `handoff-sync.ts`
 (`syncProjectHandoffs`, run right after `syncProjectReports`, and the **third** caller of
 `decideSync`). Test: `test/core/install.test.ts`, `test/core/uninstall.test.ts`,
 `test/core/hook-arbitration.test.ts`, `test/core/handoffs.test.ts`, `test/core/parity.test.ts`,
@@ -298,6 +298,7 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
   change" reads like a bug. The digest is over the **manifest**, so this fires whether or not any
   *existing* file changed.
 - **A plugin MCP server is delivered like a plugin hook (`246`).** `plugins/maestro/.mcp.json` starts `maestro-epic-channel.cjs` from `${CLAUDE_PLUGIN_ROOT}`, so an edit reaches a project only through a plugin version bump (`updating-maestro`). No install step writes it, and it has no `HOOK_REGISTRATIONS` entry, so there is no project copy to arbitrate with.
+- **The orchestrator's frontmatter `description` moves on install; `allowed-tools` does not (`278`).** `installOrchestratorSkill` (both installers) moves a `description` that still equals a known earlier template text in `PRIOR_ORCHESTRATOR_DESCRIPTIONS` (`skill-regions.ts`). Changing the template's description means adding the old text to that list. See `updating-maestro`'s frontmatter trap.
 - **`refreshStaleRuntime` never installs fresh**, because it fires on project _selection_ —
   auto-installing would put Maestro into every repo the user happens to open. See the staleness
   sub-concept for that and the other two answers to "is this project current".

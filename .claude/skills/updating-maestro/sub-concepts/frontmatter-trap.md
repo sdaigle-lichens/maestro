@@ -1,7 +1,6 @@
 # The frontmatter trap — an update cannot deliver it, only a purge-and-reinstall can
 
-**`/maestro-update` re-syncs the orchestrator's MANAGED REGIONS. It never rewrites its
-frontmatter.** `syncManagedRegions` touches only what is between the `Maestro:*` markers, and
+**`/maestro-update` re-syncs the orchestrator's MANAGED REGIONS and, since `278`, one frontmatter key: `description`. It never rewrites the rest of the frontmatter.** `syncManagedRegions` touches only what is between the `Maestro:*` markers, and
 `installOrchestratorSkill` copies the template whole **only when the destination is absent** — and a
 plain (non-purging) uninstall keeps `.claude/skills/maestro/SKILL.md`. So anything the template adds
 *outside* a region reaches new installs and nothing else.
@@ -37,6 +36,15 @@ The template's `allowed-tools` now carries four grants — `maestro-step1-gates.
 is outside a managed region, so a project whose frontmatter predates any one of them hits the same
 abort or a denied call. Check the project's frontmatter against `templates/maestro/SKILL.md`'s, not
 against the two examples above.
+
+### The one frontmatter exception: `description` (`278`)
+
+`installOrchestratorSkill` also calls `syncOrchestratorDescription` (`skill-regions.ts`; the terminal installer reaches the same function through the `maestro-skill-regions` lib). It moves the installed `description:` forward to the template's value only when the installed value is byte-equal to a known earlier template description listed in `PRIOR_ORCHESTRATOR_DESCRIPTIONS`. A hand-edited, already-current or missing description is left alone. `installStatus` reports the same case as out of date.
+
+- **Whoever changes the template's `description`, add the shipped (old) value to `PRIOR_ORCHESTRATOR_DESCRIPTIONS` in the same change**, or the change reaches new installs only. The entries are the raw YAML values, quotes included.
+- The list ships in `maestro-skill-regions.cjs`: rebuild the lib and refresh the `.claude/scripts/lib` mirror (`pnpm refresh:runtime`; see `plugin-libs-parity`).
+- The description change still needs a `plugin.json` version bump and a re-install, like any runtime change.
+- `allowed-tools` is not part of this exception. The delete-and-reinstall remedy above still applies to a grant.
 
 Generalise it: **a template change outside a managed region is not deliverable by an update.** If
 the change must reach existing projects, either put it inside a region, or say plainly in the ship

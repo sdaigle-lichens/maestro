@@ -1815,9 +1815,14 @@
     ]
   },
   "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "68de915a615e0775031cf6c6f6594b818cff0e65",
+      "at": "2026-12-17T21:56:31.388Z"
+    }
   },
   "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md": {
     "status": "done",
@@ -2401,19 +2406,26 @@
     "epic": "token-saving"
   },
   "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "85ba61a9cb1c47cd46ce894c6ee0d60ea3395a3a",
+      "at": "2026-12-17T22:32:51.714Z"
+    }
   },
   "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md": {
     "status": "ready",
