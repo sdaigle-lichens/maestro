@@ -1089,9 +1089,9 @@
       "name": "checkWorktreeWrite",
       "filepath": "apps/maestro/src/core/worktree-write-guard.ts",
       "start_line": 59,
-      "end_line": 112,
+      "end_line": 110,
       "signature": "function checkWorktreeWrite(input: {\n  cwd: string;\n  toolName: string | null | undefined;\n  toolInput: Record<string, unknown> | null | undefined;\n  worktree: { path?: unknown; main_root?: unknown } | null | undefined;\n  /**\n   * This session's channel scope (`147`, `channelScopeOf`). When given, EVERY caller of a worktree\n   * session — any agent, and the main session — may write under a `.claude/channels/` only inside\n   * `<scope>/`; another scope and the legacy unscoped root are refused. Absent: no channel rule.\n   */\n  channelScope?: string | null;\n}): ChannelWriteVerdict",
-      "contentHash": "5c8c3837b09809141831c6eaf4064d5dee6348925ac8561f9d0eac7e507125e2",
+      "contentHash": "a87bf5243bf86dfcbc72bf51fd01e4955e7f771e840fa63721bd4f139ca7b33e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3013,6 +3013,19 @@
       }
     },
     {
+      "_key": "77fd400cae25ef5c456c0e6e0e896e39",
+      "_from": "vertices/72888926b2b59bc9906b9b36886272f5",
+      "_to": "vertices/88d4569ba7b122142b9edb2dd910fd9a",
+      "type": "calls",
+      "concept": "plugin-libs-parity",
+      "crosses_concept": false,
+      "line": 99,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7b907e4a859483ceee57840dd87b578d",
       "_from": "vertices/de95a0cbb17442bd745111ab13a67cb6",
       "_to": "vertices/8dec0390a3b2ba9582fb127289cd7f1e",
@@ -3137,19 +3150,6 @@
       "concept": "plugin-libs-parity",
       "crosses_concept": false,
       "line": 315,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "85f3562dea48e759aeb05cde7909cb68",
-      "_from": "vertices/72888926b2b59bc9906b9b36886272f5",
-      "_to": "vertices/88d4569ba7b122142b9edb2dd910fd9a",
-      "type": "calls",
-      "concept": "plugin-libs-parity",
-      "crosses_concept": false,
-      "line": 102,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -4411,7 +4411,7 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-17T22:24:52.783Z",
+    "extracted_at": "2026-12-17T23:56:50.561Z",
     "files": {
       "apps/maestro/src/core/agent-runs.ts": "sha256:3d88951ed3d496e0224e3426f717f00fc3b0ccfb894ec37a1ee4faa3ad4712c5",
       "apps/maestro/src/core/config-usable.ts": "sha256:5c737f4eabdc2bdb4d4caf95cb3016b09ffe2b66c0e1d4654b1314866bee929a",
@@ -4440,7 +4440,7 @@
       "apps/maestro/src/core/seed.ts": "sha256:2d930fe04f453d8439adca51c601be2e85822b352c84a7755613a78ed89caeaf",
       "apps/maestro/src/core/skill-availability.ts": "sha256:7863c42dcf16f98a38ec529a0638a39794428060b590cf0e6ff6bd9e8ffe28a7",
       "apps/maestro/src/core/skill-lists.ts": "sha256:cc106a756d95eefae8e26f8b730513ed2c31ab0c042b69d89af19ea8841e59c8",
-      "apps/maestro/src/core/worktree-write-guard.ts": "sha256:a149f15e2c2e04777752a79b88efb546c3c93f9031d1398e667c3f0e086a3524"
+      "apps/maestro/src/core/worktree-write-guard.ts": "sha256:eb536d565a32bfdf7cbdecc4db53bf2f9e0396ba688770e64063c655e928dc9d"
     }
   }
 }
