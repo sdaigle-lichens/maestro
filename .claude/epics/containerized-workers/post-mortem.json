@@ -861,6 +861,61 @@
       "topic": "host merge from the manager sandbox cannot see the user's approval",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p064",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-45020e32"
+      },
+      "at": "2026-12-17T16:37:46.836Z",
+      "description": "Second occurrence (p059 was the first): worker 328's launch also reported apps/maestro/.claude/maestro_sessions/.gitignore in its new worktree as a symlink, while ls shows a plain 0-byte file, and wrote no commit grant. Both affected worktrees (326, 328) were made after 324 merged (f978bcac, 10:48); 325's worktree, made at 10:03, never reported it. 326's worktree has a 0-byte .claude/settings.local.json; 325's and 328's have none.",
+      "evidence": "herdr pane wR:p3N at 328's launch, 2026-12-17 11:32; ls -la of the file in maestro-task-326, -328 and -325",
+      "topic": "worker launched although its worktree prepare said NOT ready",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p065",
+      "source": {
+        "kind": "worker",
+        "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+        "session": "containerized-workers-326"
+      },
+      "at": "2026-12-17T16:44:31.836Z",
+      "description": "Round-1 backend added send to MANAGER_SUBCOMMAND but not to MANAGER_WORD, so a REPL/inline-program run of the manager-only send was not refused; only @test's independent probe caught it, costing a backend loop-back.",
+      "evidence": "approval-guard-326.test.ts 'the judge is the same for a send run from a REPL snippet' failed; defect-classes.md round 1: manager-only subcommand word missing from inline program-text check",
+      "topic": "guard word lists kept in two places",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p066",
+      "source": {
+        "kind": "worker",
+        "task": "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md",
+        "session": "containerized-workers-326"
+      },
+      "at": "2026-12-17T16:44:31.952Z",
+      "description": "guard-once-321.test.ts fails 4/11 in this Docker worker (approval-guard denials not happening) on the clean base 0e28f7ea, while host and worker 325 pass; diagnosing it took five manager round-trips (q058-q062), including a wrong premise that the worktree's settings.local.json was empty (host sees a 0-byte placeholder, container sees its own 8720-byte copy).",
+      "evidence": "vitest run test/core/guard-once-321.test.ts with all 326 changes stashed: 4 failed | 7 passed; q062 answer: host shows 0-byte placeholder; follow-up task 329",
+      "topic": "container test environment differs from host",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p067",
+      "source": {
+        "kind": "worker",
+        "task": "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md",
+        "session": "containerized-workers-329"
+      },
+      "at": "2026-12-17T17:06:34.926Z",
+      "description": "After the done report, worker and manager each waited for the other: the worker waited for merge-turn (land-the-task says send no Merge request: before tested is green) while the manager, having acked the done report, waited for the worker; the user had to point out the deadlock.",
+      "evidence": "done report r296 acked, no merge-turn issued; user: 'you are both waiting for one another'; worker then sent r297 asking for merge-turn",
+      "topic": "merge-turn handshake",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
