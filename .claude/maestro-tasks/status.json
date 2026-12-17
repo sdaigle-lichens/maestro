@@ -2306,11 +2306,10 @@
       "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md"
     ],
     "epic": "containerized-workers",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "the host launch record (or its folder, ~/.config/maestro/launches) exists but could not be read, so the merge cannot tell a Docker worker's task from a host one. A missing record means a host merge, but one that cannot be read is never taken for \"missing\"",
-      "at": "2026-12-17T15:47:12.161Z"
+      "result": "merged",
+      "sha": "f978bcacfa5a44f6a20ec7d741b83dd41a5e783f",
+      "at": "2026-12-17T15:48:01.937Z"
     }
   },
   "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md": {
