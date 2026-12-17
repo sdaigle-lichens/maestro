@@ -2511,6 +2511,7 @@ function dependencyStatus(dir) {
 function sandboxedPnpmInstallCommand(dir) {
   return `XDG_RUNTIME_DIR=$TMPDIR ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm --dir ${JSON.stringify(dir)} install --frozen-lockfile --store-dir "$GUARDRAILS_PNPM_STORE" --config.side-effects-cache-readonly=true`;
 }
+var PNPM_NODE_VERSION_CAUSE = " Known cause on macOS: ERR_PNPM_INVALID_NODE_VERSION naming two node versions on two lines means a node folder on the session's PATH that the sandbox can run but not read (an nvm folder under the home directory, say) comes before the usable node, so pnpm reads both nodes' --version. There the `!` install above is expected; tell the user the lasting fix is theirs: remove that folder from the PATH Claude Code starts with.\n";
 function isLinkedWorktree2(dir) {
   try {
     return import_node_fs15.default.statSync(import_node_path13.default.join(dir, ".git")).isFile();
@@ -2534,7 +2535,7 @@ function missingDependenciesNotice(dir, reader = "session") {
  On exit 0, re-run this same Maestro command to confirm no STOP: remains. A non-zero exit means NOT installed, even if the STOP: is gone: do not retry, and ask the user to run this:
   ! ${command}
  Then re-run this same Maestro command to confirm.
-`;
+` + PNPM_NODE_VERSION_CAUSE;
   }
   if (command && detection.kind === "detected") {
     return `${head}Ask the user to run this (${detection.manager}, from ${detection.lockfile}):

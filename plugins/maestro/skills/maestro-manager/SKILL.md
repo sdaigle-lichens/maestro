@@ -225,7 +225,10 @@ is a normal named `/maestro` session in its own herdr tab; you start it and reco
       instead: run it yourself, exactly as printed, once, alone in the call, but only when your own
       sandbox can write the task worktree (the sibling folder `<repo>-task-NNN`); otherwise relay the
       `!` command the notice names, as above. A non-zero exit means not installed, even if the `STOP:`
-      is gone: do not retry, relay the `!` command. Then run the prepare command again to confirm no
+      is gone: do not retry, relay the `!` command. On macOS, an ERR_PNPM_INVALID_NODE_VERSION naming two
+      node versions on two lines is a known cause the notice names (a node folder on the session's PATH the
+      sandbox can run but not read): the `!` install is expected there, and you tell the user the lasting
+      fix the notice names. Then run the prepare command again to confirm no
       `STOP:` remains. Never install in any way the notice does not name.
       The grant also adds, on every platform, `denyWrite` on the worktree's `.git` file and
       `.claude/scripts`, `permissions.deny` `Edit(/.claude/scripts/**)`, and the `sandbox.excludedCommands`

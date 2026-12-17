@@ -138,6 +138,10 @@ session, below), the orchestrator runs
   command for the agent to run once, alone, with a 10-minute timeout. On exit 0 the agent re-runs the
   Maestro command. A non-zero exit means **not installed**, even if the `STOP:` is gone: no retry, and
   the `! pnpm --dir "<wt>" install` fallback goes to the user. Every other case keeps the text above.
+  - **Known macOS cause (`323`).** `ERR_PNPM_INVALID_NODE_VERSION` naming two versions on two lines (`"24.12.0\nv25.8.2"`)
+    is pnpm 12 under the Seatbelt sandbox: `posix_spawnp` starts a run-but-not-read node (an nvm bin dir in the home)
+    ahead of the usable homebrew node. The `!` fallback is expected there; the fix is the user's, removing that dir
+    from the PATH Claude Code starts with. Notice text: `PNPM_NODE_VERSION_CAUSE` in `worktree-deps.ts`.
   - **`worker-worktree` reader.** The epic manager preparing a host worker's worktree gets the same
     branch, plus a precondition: it runs the command only if its own sandbox can write the sibling
     `<repo>-task-NNN` worktree; otherwise it relays the `!` command.
