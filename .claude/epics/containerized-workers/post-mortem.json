@@ -504,6 +504,46 @@
       "topic": "channel writes in docker worktree",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p038",
+      "source": {
+        "kind": "worker",
+        "task": "318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+        "session": "maestro-2fcd45cd"
+      },
+      "at": "2026-12-17T00:03:35.696Z",
+      "description": "The bang-prefixed worktree command printed by 'excluded worktree' failed when the user ran it: the user shell has no CLAUDE_CODE_SESSION_ID, so ownSessionId() returned null. The user had to rerun it with the env var set by hand.",
+      "evidence": "maestro-task-status: no resolvable session id — cannot set up a worktree",
+      "topic": "excluded-command lacks session id",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p039",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T00:24:14.788Z",
+      "description": "Host worker prepare needs a user-run pnpm install per task worktree (STOP: no node_modules) because GUARDRAILS_PNPM_STORE is unset",
+      "evidence": "worker-worktree output for 319 and 320",
+      "topic": "worktree-install-handoff",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p040",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-3f2c01f3"
+      },
+      "at": "2026-12-17T00:25:11.083Z",
+      "description": "A sandboxed approval-check that cannot read the approval records prints NOT APPROVED (missing) instead of saying the record could not be read. Worker 318 was launched before the sandbox-allow apply, so its worktree settings still carry the stale exclusions; it hit this at its merge stop and needed a user-run script",
+      "evidence": "r251 and worker 318 message: approval-check exit 2 sandboxed, APPROVED from the manager",
+      "topic": "approval-check-sandbox-misreport",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }

@@ -2235,9 +2235,10 @@
     }
   },
   "318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "unmerged": true
   },
   "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md": {
     "status": "ready",

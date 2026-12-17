@@ -2,9 +2,9 @@
   "slug": "containerized-workers",
   "created_at": "2026-11-12T15:13:11.562Z",
   "manager": {
-    "name": "maestro-mgr-c83b4d44",
-    "set_at": "2026-12-16T21:49:13.405Z",
-    "session_id": "c83b4d44-eb73-47cd-bc05-2afeb3a5ae0d"
+    "name": "maestro-mgr-3f2c01f3",
+    "set_at": "2026-12-16T23:56:09.693Z",
+    "session_id": "3f2c01f3-7085-47b1-bfd1-2606c4a5f51b"
   },
   "workers": [
     {
@@ -618,6 +618,15 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-16T22:03:21.379Z"
+    },
+    {
+      "name": "maestro-2fcd45cd",
+      "task": "318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+      "added_at": "2026-12-16T23:56:40.134Z",
+      "runtime": "host",
+      "manager_approval": false,
+      "approvals_in_manager": true,
+      "code_mode": false
     }
   ],
   "log": [
@@ -7028,6 +7037,51 @@
       "file": "inbox/r248-292-a-docker-worker-starts-in-its-own-task-worktree-without-losing-the-guards-it-has-while-it-starts-in-the-main-checkout.md",
       "at": "2026-12-16T22:00:25.547Z",
       "by": "maestro-mgr-c83b4d44"
+    },
+    {
+      "kind": "report",
+      "id": "r249",
+      "task": "318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+      "file": "inbox/r249-318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+      "at": "2026-12-17T00:03:59.540Z",
+      "from": "maestro-2fcd45cd"
+    },
+    {
+      "kind": "ack",
+      "id": "r249",
+      "file": "inbox/r249-318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+      "at": "2026-12-17T00:10:20.355Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r250",
+      "task": "318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+      "file": "inbox/r250-318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+      "at": "2026-12-17T00:22:33.000Z",
+      "from": "maestro-2fcd45cd"
+    },
+    {
+      "kind": "ack",
+      "id": "r250",
+      "file": "inbox/r250-318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+      "at": "2026-12-17T00:22:40.599Z",
+      "by": "maestro-mgr-3f2c01f3"
+    },
+    {
+      "kind": "report",
+      "id": "r251",
+      "task": "318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+      "file": "inbox/r251-318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+      "at": "2026-12-17T00:22:43.914Z",
+      "from": "maestro-2fcd45cd"
+    },
+    {
+      "kind": "ack",
+      "id": "r251",
+      "file": "inbox/r251-318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md",
+      "at": "2026-12-17T00:24:00.413Z",
+      "by": "maestro-mgr-3f2c01f3"
     }
   ],
   "boundaries": {
@@ -7099,6 +7153,12 @@
       "base": "5861f6ca9615b094fac068084fe5a3e30b228d5b",
       "result": "green",
       "at": "2026-12-16T21:41:45.287Z"
+    },
+    "318-the-four-tests-that-fail-only-inside-the-macos-sandbox-skip-there-with-a-stated-reason-and-still-check-for-real-outside-it.md": {
+      "commit": "82ce16d7894ba25fd33fc8c8d84b1f29ae6e181e",
+      "base": "a3a78fb21d7861f95c9b931449441da34e38a86e",
+      "result": "green",
+      "at": "2026-12-17T00:22:21.835Z"
     }
   },
   "suite_attempts": {
