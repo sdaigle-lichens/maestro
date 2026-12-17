@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.24"
-  last-update: a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89
+  version: "3.25"
+  last-update: 59cf8906a023d2d01f0a80038dfc21c4dc59e01f
 ---
 
 # Workers and landing
@@ -158,6 +158,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   never mounted over; a link on the overlay path, a git failure or a tracked `settings.local.json` refuses the launch). Checked by a test only, not by a real container run. Prepare details: `task-queue`'s
   `sub-concepts/task-claims.md`; layout, managed settings and `launch_dir`: [Container](sub-concepts/container.md).
 - **Host prepare runs unsandboxed (`310`).** `worker-worktree` is a sandbox exclusion, so its writes into an existing worktree are fd-pinned and refuse links (`guard-design`, row 8 and its section). `git worktree add` still runs the main checkout's hooks, which is out of scope.
+- **A NOT ready prepare stops the launch (`329`).** `runPrepare` (plugin `maestro-worker-runtime.cjs`) echoes the prepare output and, when it holds a `Maestro tasks: worker worktree for <task> is NOT ready: <why>` line, stops before install and container. `prepareNotReadyReason` reads that line; `prepareRefusalMessage` is the refusal text. A prepare that fails without that line still starts the worker.
 - **Worker secrets are checked only by the launcher (`285`).** The `/maestro` page's save runs
   `parseWorkerSecrets` (shape, reserved names, a path inside the repository) but never opens either file;
   whether the paths exist and what the env file holds is `checkWorkerSecrets`' job at each launch and resume.

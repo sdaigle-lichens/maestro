@@ -32,6 +32,10 @@ export function pinnedEnv(home: string, extra: NodeJS.ProcessEnv = {}): NodeJS.P
   // 311: the session's GUARDRAILS_PNPM_STORE switches on the sandboxed-install notice; a test that wants
   // the notice passes it in extra, every other spawned script gets today's text.
   if (!("GUARDRAILS_PNPM_STORE" in extra)) delete env.GUARDRAILS_PNPM_STORE;
+  // 329: a Docker worker whose host has an approvals folder runs with MAESTRO_APPROVALS_DIR (`177`) pointing at
+  // the read-only mount, so an inherited one moved every spawned guard's approvals folder away from the test's
+  // HOME and the guard-once-321 approval denials never happened in such a container.
+  if (!("MAESTRO_APPROVALS_DIR" in extra)) delete env.MAESTRO_APPROVALS_DIR;
   for (const [key, value] of Object.entries(TEST_GIT_IDENTITY)) if (!(key in extra)) env[key] = value;
   return env;
 }

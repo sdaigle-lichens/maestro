@@ -412,6 +412,17 @@ function createMountPoint(dir) {
 // to run only targeted checks, and the user is told).
 const RUN_DOCKER = (args) => spawnSync("docker", args, { stdio: "inherit" });
 
+// `329`: a prepare step (`worker-worktree` in an agent-free container). Its output is shown as it was, and a
+// worktree it reported NOT ready stops the launch here: no install, no worker container.
+function runPrepare(rt, args) {
+  const r = spawnSync("docker", args, { stdio: ["inherit", "pipe", "inherit"], encoding: "utf8" });
+  const out = String(r.stdout || "");
+  if (out) process.stdout.write(out);
+  const reason = rt.prepareNotReadyReason(out);
+  if (reason) fail(rt.prepareRefusalMessage(reason));
+  return r;
+}
+
 // `238`: the pane a launcher records and relays for: --pane, else herdr's own HERDR_PANE_ID.
 function epicsLaunchPane(flag) {
   try {
@@ -441,7 +452,8 @@ function prepareContainerDependencies({
   const say = (text) => console.error(`maestro worker: ${text}`);
   const secs = (from, to = Date.now()) => `${((to - from) / 1000).toFixed(1)} s`;
   const t0 = Date.now();
-  const prep = RUN_DOCKER(
+  const prep = runPrepare(
+    rt,
     rt.workerPrepareArgs({
       tag,
       name,
@@ -883,7 +895,8 @@ const root = mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
           // `281`: the agent's container never gets a writable .git/worktrees. When no prepare step made the
           // worktree (no install, or it failed), make it now in an agent-free step; fail loudly if that fails.
           if (worktreePath && !rt.worktreeAdminDir(root, worktreePath)) {
-            const made = RUN_DOCKER(
+            const made = runPrepare(
+              rt,
               rt.workerPrepareArgs({
                 tag,
                 name,
