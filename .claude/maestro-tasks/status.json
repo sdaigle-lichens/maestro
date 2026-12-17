@@ -2238,7 +2238,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "containerized-workers",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "2d3ad13f90bb8c7fbd91f36cfa89c2514102b6a1",
+      "at": "2026-12-17T00:25:41.585Z"
+    }
   },
   "319-the-plugin-installer-writes-settings-atomically-and-no-protected-copy-command-is-printed-for-an-installed-plugin-too-old-to-run-it.md": {
     "status": "ready",
