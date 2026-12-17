@@ -13,6 +13,8 @@ Stale image: when the launcher finds the worker image missing or out of date (a 
 
 Update the maestro-manager skill (Spawning workers, its one-time setup and Cleaning up after a finished worker) so the rebuild and the prune are the manager's own steps, and the token setup (`claude setup-token`) stays the user's. Code, tests, skill text, a plugin version bump (patch), rebuilt libs and the tracked runtime refresh are all part of this task.
 
+Added 2026-12-17 with the user (post-mortem p071), the worktree clean-up gap seen after both 330 and 331: the sandboxed `finish-worker` runs `git worktree remove`, which deletes the worktree's files (its `.git` file included) and then fails on the read-only `.git/worktrees` entry, leaving a prunable worktree. The sandbox-exempt `finish-worker` then refuses it ("not the task's own verified worktree"), and 331's missing-folder fix does not cover it either, because Finder recreated a `.DS_Store` in the emptied folder. Fix: when the sandbox would block the removal (the `.git/worktrees` entry is not writable), the sandboxed `finish-worker` does not start `git worktree remove` at all; it keeps the worktree intact and names the exempt form for the manager to run. The exempt form also treats a task-path folder holding only OS junk files (the same names as 331's merge ignored-paths rule: `.DS_Store`, `Thumbs.db`, `desktop.ini`) like a missing one: it deletes those files, prunes the stale entry and deletes the merged branch. Any other content still refuses. The manager skill says the manager runs the exempt form itself.
+
 ## Acceptance criteria
 
 - [ ] A pinned sandbox-exempt `maestro-worker-runtime.cjs --project <main> image` and `... prune` exist, are written into the project's sandbox exclusions by the install and /maestro-update like docker-merge and finish-worker, and refuse when not run from the main checkout
@@ -21,6 +23,8 @@ Update the maestro-manager skill (Spawning workers, its one-time setup and Clean
 - [ ] A launch or `ready` names a missing or stale worker image before the worker starts, and the manager skill tells the manager to run the pinned image form itself, then launch
 - [ ] The manager skill makes the image rebuild and the prune the manager's own steps; the token setup stays the user's
 - [ ] The security decision (committed-only input or refusal) is written in a skill with its reason
+- [ ] In a sandbox that cannot write `.git/worktrees`, the sandboxed finish-worker leaves the task worktree intact (no file deleted) and names the exempt form (test)
+- [ ] The exempt finish-worker removes a worktree whose folder at the task's expected path holds only OS junk files (deletes them, prunes, `branch -d`), and still refuses a folder with any other content (tests)
 - [ ] Plugin version bumped (patch), libs rebuilt, refresh:runtime run for the worktree, the parity test passes, and the full verification at landing is green
 
 ## Touched surfaces
