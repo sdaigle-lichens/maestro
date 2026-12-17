@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.37"
-  last-update: 088d4c6750327a19c59571faa88b82e3f6c7e54d
+  version: "3.38"
+  last-update: a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89
 ---
 
 # Installing Maestro
@@ -223,7 +223,7 @@ HANDOFFS table), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, a
 - **Do not add an import to `hook-registrations.ts`.** The renderer imports it (the dev-stub install
   report builds its hook ids from `HOOK_REGISTRATIONS`), and an import of node `fs` through it breaks
   the renderer bundle; `test/isolation.test.ts` fails first.
-- **The install writes HOOKS into `settings.json` (not when the protected plugin delivers them, `290`), the channel allow rules, three deny rules, and sandbox allowed reads and writes for the workers cache and the worker-modules folder (`248`, `271`; in `settings.local.json`).** `032` kept its
+- **The install writes HOOKS into `settings.json` (not when the protected plugin delivers them, `290`), the channel allow rules, three deny rules, and sandbox allowed reads and writes for the workers cache and the worker-modules folder (`248`, `271`; in `settings.local.json`), and a read-only `allowRead` entry for the host launch-record folder (`327`, see the manifest sub-concept).** `032` kept its
   grant out of settings (the orchestrator template's `allowed-tools`). The allow exception is the channel
   pair (`197`): `Edit(/.claude/channels/**)` in `settings.json` and `Edit(//<main checkout>/.claude/channels/**)`
   in the gitignored `settings.local.json` (`addChannelAllowRules`, both installers, idempotent). The old `139`

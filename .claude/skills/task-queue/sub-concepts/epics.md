@@ -248,11 +248,11 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
 - **`close-worker <slug> <name>`** (`280`, `closeWorkerPane` and `closeReport` in `worker-delivery.ts`) closes a
   merged Docker worker's recorded herdr pane (`herdr pane close <w<n>:p<n>>`), so the manager needs no user
   step. It runs after the merge is recorded and before `finish-worker`, and changes no record. It refuses, naming
-  the reason and the fallback, for a host worker, an unreadable or host launch record, a task not recorded as
+  the reason and the fallback, for a host worker, an unreadable or host launch record (in a sandboxed session an unreadable one names `/maestro-update`, which adds the launches folder to the sandbox's allowed reads, `327`), a task not recorded as
   merged, no pane, a pane id that is not `w<n>:p<n>`, a session outside herdr, the manager's own pane, a pane
   another unfinished worker holds, and a close herdr refuses or cannot be reached for. A close herdr was not
   reached for (a sandbox block, for one) prints one `!` command for the close, `finish-worker` and `prune`. Only this gate requires `w<n>:p<n>`;
-  the shared `isValidPaneId` is unchanged. Whether the post-mortem was recorded is enforced by the skill text
+  the shared `isValidPaneId` is unchanged. A missing launch record with an epic that records the worker as Docker still closes (task 280, kept by `327`). Whether the post-mortem was recorded is enforced by the skill text
   only, not the code. What a running container does when its pane closes is not confirmed yet; it is watched
   on the first real use.
 - **Compose services (`287`).** `finish-worker` removes the worker's compose project (containers, volumes, networks) before its worktree step, even when the worktree is kept. `prune` removes the services of a worker no longer recorded (stopping them if they run) and keeps a recorded or running one. A normal exit stops them and keeps data. `close-worker` must run before `finish-worker`, which drops the pane id. Mechanism: `workers-and-landing`'s container sub-concept.

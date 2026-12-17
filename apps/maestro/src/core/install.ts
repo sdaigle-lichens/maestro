@@ -41,6 +41,7 @@ import { compareRuntimeVersions, runtimeNeedsRefresh } from "./runtime-version.j
 import { syncProjectReports } from "./report-sync.js";
 import { syncProjectHandoffs } from "./handoff-sync.js";
 import { WORKER_MODULES_REL, WORKER_TRANSCRIPTS_REL, workerProjectSegment } from "./worker-runtime.js";
+import { LAUNCHES_DIR_ENV, LAUNCHES_REL } from "./merge-trust.js";
 import { duplicateAgentTypes } from "./config-validate.js";
 import { detectImplAgents } from "./detect.js";
 import { discoverSkills, discoverProjectSkillsTree, type SkillIdCollision } from "./discovery.js";
@@ -476,6 +477,18 @@ export function workerSandboxEntries(projectRoot: string): string[] {
   return [...workersCacheAllowEntries(projectRoot), ...workerModulesAllowEntries(projectRoot)];
 }
 
+/**
+ * `327`: the sandbox entry that lets a manager session READ the host launch records (`merge-trust.ts`'s
+ * `launchesDir`: `~/.config/maestro/launches`, or `MAESTRO_LAUNCHES_DIR` when set), so `close-worker` can tell a
+ * merged Docker worker's task from a host one. It goes in `allowRead` ONLY: a sandboxed session must never
+ * write a launch record (it could forge a `host` or `docker` one). Never the whole `~/.config/maestro`, which
+ * holds the signing keys and approvals that stay denied. Mirrored by `maestro-install.js`.
+ */
+export function launchesAllowReadEntries(env: Record<string, string | undefined> = process.env): string[] {
+  const override = env[LAUNCHES_DIR_ENV]?.trim();
+  return [override ? override : `~/${LAUNCHES_REL.split(path.sep).join("/")}`];
+}
+
 function homeRelativeEntries(projectRoot: string, rel: string): string[] {
   const roots = [realMainCheckoutRoot(projectRoot), path.resolve(projectRoot)];
   return [...new Set(roots)].map((r) => `~/${rel.split(path.sep).join("/")}/${workerProjectSegment(r)}`);
@@ -529,12 +542,21 @@ export function addSandboxReadWrite(settings: Settings, entries: string[]): stri
  * where WE emptied them. Returns whether anything was removed.
  */
 export function removeSandboxReadWrite(settings: Settings, entries: string[]): boolean {
+  return removeSandboxLists(settings, entries, ["allowWrite", "allowRead"]);
+}
+
+/** `327`: the inverse of `addSandboxAllowRead` for uninstall: `allowRead` only, the user's `allowWrite` untouched. */
+export function removeSandboxAllowRead(settings: Settings, entries: string[]): boolean {
+  return removeSandboxLists(settings, entries, ["allowRead"]);
+}
+
+function removeSandboxLists(settings: Settings, entries: string[], keys: readonly SandboxList[]): boolean {
   const s = settings as Record<string, unknown>;
   const sandbox = s.sandbox as Record<string, unknown> | undefined;
   const fsPart = sandbox?.filesystem as Record<string, unknown> | undefined;
   if (!sandbox || typeof sandbox !== "object" || !fsPart || typeof fsPart !== "object") return false;
   let removed = false;
-  for (const key of ["allowWrite", "allowRead"] as const) {
+  for (const key of keys) {
     const list = fsPart[key];
     if (!Array.isArray(list)) continue;
     const kept = list.filter((e) => !entries.includes(e as string));
@@ -1098,11 +1120,13 @@ export async function installRuntime(
   const channelLocal = addChannelAllowRules(localSettings, [channelLocalAllowRule(projectRoot)]);
   // `248`: and the workers cache folder the manager's finish-worker deletes from, as a sandbox allowed write.
   const workersCacheAdded = addSandboxReadWrite(localSettings, workerSandboxEntries(projectRoot));
-  if (channelLocal.changed || workersCacheAdded.length > 0 || localHooksMigrated.length > 0)
+  // `327`: and the host launch records close-worker reads, as a sandbox allowed READ only.
+  const launchesAdded = addSandboxAllowRead(localSettings, launchesAllowReadEntries());
+  if (channelLocal.changed || workersCacheAdded.length > 0 || launchesAdded.length > 0 || localHooksMigrated.length > 0)
     writeJsonAtomic(localSettingsPath, localSettings);
   const migrated = [...new Set([...hooksMigrated, ...localHooksMigrated])];
   const staleWorktrees = delivery.protected ? oldFormWorktrees(linkedWorktrees(projectRoot)) : [];
-  permissionsAdded.push(...channelLocal.added, ...workersCacheAdded);
+  permissionsAdded.push(...channelLocal.added, ...workersCacheAdded, ...launchesAdded);
 
   // First install only: no maestro.json yet, so seed one right here instead of waiting for
   // /workflows' first Save — bringing the app in line with what the terminal `/maestro-install`

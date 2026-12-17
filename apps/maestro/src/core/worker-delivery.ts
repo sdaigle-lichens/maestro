@@ -17,6 +17,7 @@ import {
   recordedWorker,
 } from "./epics.js";
 import { readTaskTracker } from "./tasks.js";
+import { UNREADABLE_LAUNCH_FIX } from "./merge-trust.js";
 import { shellQuoteAlways } from "./runtime-helpers.js";
 
 export type DeliveryFailure = "no-pane" | "invalid-pane" | "unreachable";
@@ -303,6 +304,11 @@ export function closeReport(result: CloseResult, slug: string, name: string): st
     return (
       `${head} Do not retry. Give the user this one command:\n` +
       `! herdr pane close ${shellQuoteAlways(result.pane)} && ${finish} && ${prune}\n`
+    );
+  if (result.reason === "unreadable-launch")
+    return (
+      `${head} ${UNREADABLE_LAUNCH_FIX}. Do not retry before that. If the user does not want to update now, ask them to stop the session in its herdr tab, and ` +
+      `only once they confirm, run finish-worker, then prune:\n${finish}\n${prune}\n`
     );
   const unproven =
     result.reason === "refused"

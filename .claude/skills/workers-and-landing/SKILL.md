@@ -140,6 +140,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   `mergeOutcomeNotifiesWorker` says so. A failed delivery prints the line to type.
 - **`close-worker` must run before `finish-worker`.** `finish-worker` drops the recorded pane id, so a
   close after it finds no pane and refuses. Only the close gate requires `w<n>:p<n>`; `isValidPaneId` is unchanged.
+- **`close-worker` in a sandboxed manager needs the launch-record read entry (`327`).** The launch record lives in `~/.config/maestro/launches`, which the sandbox hides unless the project's `settings.local.json` lists it in `sandbox.filesystem.allowRead`. Install and update add that entry (read only, never `allowWrite`); a project not updated since refuses with `NOT closed`, and `UNREADABLE_LAUNCH_FIX` (`merge-trust.ts`) names `/maestro-update` as the fix. A missing record with an epic that records the worker as Docker still closes (task 280, q054); only a host or an unreadable record refuses.
 - **`resolveCodeModeModel` holds full model ids.** A new model needs an edit there.
 - **The fragment checker mirrors buildkit's parser (`286`).** `buildkitLines` and `BUILDKIT_CONTINUATION`
   copy buildkit's line-continuation and comment rules, and a final re-read refuses anything Docker would join

@@ -56,6 +56,8 @@ import {
   removeChannelAllowRule,
   removeApprovalDenyRules,
   removeSandboxReadWrite,
+  removeSandboxAllowRead,
+  launchesAllowReadEntries,
   workerSandboxEntries,
   requirePluginRoot,
   runtimeAssets,
@@ -339,7 +341,12 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
   // `248`, `271`: the workers cache and worker-modules sandbox entries (read and write) live in settings.local.json, but a project whose file was
   // hand-moved may hold it here: drop it from both.
   const workersCacheEntries = workerSandboxEntries(projectRoot);
-  const workersCacheShared = removeSandboxReadWrite(settings, workersCacheEntries);
+  // `327`: and the launch-record read entry, from allowRead only.
+  const launchesEntries = launchesAllowReadEntries();
+  const workersCacheShared = [
+    removeSandboxReadWrite(settings, workersCacheEntries),
+    removeSandboxAllowRead(settings, launchesEntries),
+  ].includes(true);
   if (
     hooksRemoved.length > 0 ||
     legacyAgentSettingRemoved ||
@@ -358,7 +365,12 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
   // legacy Write rule left there) too. A file that was only ours is deleted on purge, never otherwise.
   // `248`: the workers cache allowed write goes from this file too.
   const channelLocalRemoved = localSettings ? removeChannelAllowRule(localSettings, projectRoot) : false;
-  const workersCacheLocal = localSettings ? removeSandboxReadWrite(localSettings, workersCacheEntries) : false;
+  const workersCacheLocal = localSettings
+    ? [
+        removeSandboxReadWrite(localSettings, workersCacheEntries),
+        removeSandboxAllowRead(localSettings, launchesEntries),
+      ].includes(true)
+    : false;
   // `290`: a terminal `ignored`-mode install registered its hooks here; remove them from this file too.
   const localHooksRemoved = localSettings ? removeMaestroHooks(localSettings) : [];
   for (const id of localHooksRemoved) if (!hooksRemoved.includes(id)) hooksRemoved.push(id);

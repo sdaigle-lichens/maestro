@@ -827,6 +827,14 @@ function workerModulesAllowEntries(projectRoot) {
 function workerSandboxEntries(projectRoot) {
   return [...workersCacheAllowEntries(projectRoot), ...workerModulesAllowEntries(projectRoot)];
 }
+// `327`: the host launch-record folder close-worker reads (merge-trust.ts's launchesDir:
+// ~/.config/maestro/launches, or MAESTRO_LAUNCHES_DIR when set), for sandbox.filesystem.allowRead ONLY: a
+// sandboxed session must never write a launch record. Never the whole ~/.config/maestro (signing keys and
+// approvals stay denied). Mirrors install.ts's launchesAllowReadEntries.
+function launchesAllowReadEntries(env = process.env) {
+  const override = (env.MAESTRO_LAUNCHES_DIR || "").trim();
+  return [override || "~/.config/maestro/launches"];
+}
 
 // `248`, `271`: put `entries` in sandbox.filesystem.<key> in place (key: allowWrite or allowRead); mirrors
 // install.ts's addSandboxList. Anything not an object/array there is the user's and is left alone.
@@ -855,7 +863,11 @@ function addSandboxReadWrite(settings, entries) {
 // `248`, `271`: write the worker folders' sandbox entries (read and write) into the gitignored settings.local.json.
 function mergeLocalSandboxWrite(localPath, projectDir) {
   const settings = readSettingsFile(localPath);
-  const added = addSandboxReadWrite(settings, workerSandboxEntries(projectDir));
+  const added = [
+    ...addSandboxReadWrite(settings, workerSandboxEntries(projectDir)),
+    // `327`: read only, never allowWrite.
+    ...addSandboxList(settings, "allowRead", launchesAllowReadEntries()),
+  ];
   if (added.length) writeAtomic(localPath, JSON.stringify(settings, null, 2));
   return added;
 }
@@ -1295,6 +1307,7 @@ module.exports = {
   workersCacheAllowEntries,
   workerModulesAllowEntries,
   workerSandboxEntries,
+  launchesAllowReadEntries,
   LEGACY_CHANNEL_WRITE_ALLOW_RULE,
 };
 

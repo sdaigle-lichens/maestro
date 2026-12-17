@@ -80,8 +80,8 @@
       "type": "function",
       "name": "classifyHostRun",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 273,
-      "end_line": 286,
+      "start_line": 281,
+      "end_line": 294,
       "signature": "function classifyHostRun(paths: readonly string[], registeredHookFiles: readonly string[] = [], options: HostRunOptions = {}): string[]",
       "contentHash": "e5720e0cf6ed86ca00200ba75a12c9e9d9ae77775dea7f849cfbece38eeb5e5d",
       "status": "live",
@@ -512,8 +512,8 @@
       "type": "function",
       "name": "otherWorkerOnPane",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 225,
-      "end_line": 233,
+      "start_line": 226,
+      "end_line": 234,
       "signature": "function otherWorkerOnPane(projectRoot: string, slug: string, name: string, pane: string): string | null",
       "contentHash": "f593401796156fe4c4c35b91b4fe4ea60d487db9c3d00738d5b2f7755aa5507b",
       "status": "live",
@@ -638,8 +638,8 @@
       "type": "type-def",
       "name": "TrustPlan",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 322,
-      "end_line": 326,
+      "start_line": 330,
+      "end_line": 334,
       "signature": "export type TrustPlan =",
       "contentHash": "0e4737793417939eba076e4a5d66a366c809f9f68903a5799dd5472375d9d089",
       "status": "live",
@@ -1106,8 +1106,8 @@
       "type": "function",
       "name": "same",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 346,
-      "end_line": 346,
+      "start_line": 354,
+      "end_line": 354,
       "signature": "same(a: string, b: string): boolean",
       "contentHash": "e3bdcfeb1cada7b4e6b94b2765d292ac7927076c26f0cec082f2ac0e638878cc",
       "status": "live",
@@ -1322,8 +1322,8 @@
       "type": "type-def",
       "name": "FailureDecision",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 407,
-      "end_line": 410,
+      "start_line": 415,
+      "end_line": 418,
       "signature": "export interface FailureDecision {",
       "contentHash": "5f05950a0fe9cf8f94b108407bd6c70ee72f0b03cd5e168ce4beb55c6b30d5ba",
       "status": "live",
@@ -1718,8 +1718,8 @@
       "type": "type-def",
       "name": "LaunchDir",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 46,
-      "end_line": 46,
+      "start_line": 54,
+      "end_line": 54,
       "signature": "export type LaunchDir = \"task-worktree\" | \"repo-root\";",
       "contentHash": "27502e3ba282d8097f7a127935dd0de2b80f077cb4f86c1e19f5886c8b202a91",
       "status": "live",
@@ -2024,8 +2024,8 @@
       "type": "function",
       "name": "planTrust",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 353,
-      "end_line": 380,
+      "start_line": 361,
+      "end_line": 388,
       "signature": "function planTrust(input: TrustInput): TrustPlan",
       "contentHash": "e73d629384f3aff7909c2e79832144da2cfbbaeeb78a6e7fa61e20a3477de61a",
       "status": "live",
@@ -2132,8 +2132,8 @@
       "type": "function",
       "name": "writeLaunchRecord",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 58,
-      "end_line": 90,
+      "start_line": 66,
+      "end_line": 98,
       "signature": "function writeLaunchRecord(root: string, project: string, task: string, runtime: MergeRuntime, launchDir?: LaunchDir): { written: boolean; file: string; }",
       "contentHash": "e6ccb713622ee70b4f71de753b6554ea504ca7976afdd0b7bb26260270462e17",
       "status": "live",
@@ -2204,8 +2204,8 @@
       "type": "function",
       "name": "inProject",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 198,
-      "end_line": 203,
+      "start_line": 206,
+      "end_line": 211,
       "signature": "function inProject(rel: string, prefix: string): string | null",
       "contentHash": "1a52cc323dbd7eb7bf394ec7008a29ac9e239d2a0e0d2e0de06f167482f7a047",
       "status": "live",
@@ -2294,8 +2294,8 @@
       "type": "function",
       "name": "mergeOutcomeNotifiesWorker",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 104,
-      "end_line": 106,
+      "start_line": 105,
+      "end_line": 107,
       "signature": "function mergeOutcomeNotifiesWorker(outcome: MergeOutcome): boolean",
       "contentHash": "9591126189a1787a9b25bba5216dac20333281da893ab1e1af9bd3a3d5d13bd0",
       "status": "live",
@@ -2366,8 +2366,8 @@
       "type": "function",
       "name": "verdictMessage",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 43,
-      "end_line": 63,
+      "start_line": 44,
+      "end_line": 64,
       "signature": "function verdictMessage(task: string, id: string, round: number, verdict: string, effective: string, capped: boolean): string",
       "contentHash": "a9e953d73f0719dcbff9a4568122855e92bb2a032825ed0645c3a92aebc6b051",
       "status": "live",
@@ -2384,8 +2384,8 @@
       "type": "type-def",
       "name": "PaneRunner",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 30,
-      "end_line": 30,
+      "start_line": 31,
+      "end_line": 31,
       "signature": "export type PaneRunner = (pane: string, line: string) => { ok: boolean; error?: string };",
       "contentHash": "09976a80d6fb1228f332e773d4d743545b81f0e43731a8224ccb64e0bf07848f",
       "status": "live",
@@ -2582,8 +2582,8 @@
       "type": "type-def",
       "name": "TrustInput",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 328,
-      "end_line": 344,
+      "start_line": 336,
+      "end_line": 352,
       "signature": "export interface TrustInput {",
       "contentHash": "609fe0828c0f8da6e9696989b2c217662dcfccb9f0f32b044e70ec34e2376e90",
       "status": "live",
@@ -2960,8 +2960,8 @@
       "type": "type-def",
       "name": "FailureKind",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 384,
-      "end_line": 394,
+      "start_line": 392,
+      "end_line": 402,
       "signature": "export type FailureKind =",
       "contentHash": "f1e0d607e15142b30ec2a426505d2b69b2d7d70cfe0fbc830554ba205d85c03d",
       "status": "live",
@@ -3050,8 +3050,8 @@
       "type": "function",
       "name": "herdrPaneCloser",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 183,
-      "end_line": 194,
+      "start_line": 184,
+      "end_line": 195,
       "signature": "herdrPaneCloser(pane): { ok: true; answered?: undefined; error?: undefined; } | { ok: false; answered: boolean; error: string; }",
       "contentHash": "75c7234556b6a3b4c9e7a3aba3f8b66b7fd14329bb80628913d932fa5c9e8809",
       "status": "live",
@@ -3338,8 +3338,8 @@
       "type": "function",
       "name": "withoutStamps",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 213,
-      "end_line": 219,
+      "start_line": 221,
+      "end_line": 227,
       "signature": "function withoutStamps(text: string): string",
       "contentHash": "6bd3ee30047afa1a18e05e7c8652a70826deca2ad9eb254313c6e127d7a7e4b4",
       "status": "live",
@@ -3374,8 +3374,8 @@
       "type": "function",
       "name": "planHostVerify",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 169,
-      "end_line": 186,
+      "start_line": 177,
+      "end_line": 194,
       "signature": "function planHostVerify(record: TestRecord | null, differing: readonly string[] | null): { skip: true; line: string; } | { skip: false; why: string; }",
       "contentHash": "cd5790dc1f4429347fdf166d2a1766ed29d5ad272cc0711e8716252f03877b25",
       "status": "live",
@@ -3410,8 +3410,8 @@
       "type": "type-def",
       "name": "LaunchRead",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 92,
-      "end_line": 93,
+      "start_line": 100,
+      "end_line": 101,
       "signature": "export type LaunchRead =",
       "contentHash": "c47f814c407ea4a613394b5b9fe2062adf564899fd9374e6d8245003e6a25872",
       "status": "live",
@@ -3986,8 +3986,8 @@
       "type": "type-def",
       "name": "RuntimeEvidence",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 113,
-      "end_line": 118,
+      "start_line": 121,
+      "end_line": 126,
       "signature": "export interface RuntimeEvidence {",
       "contentHash": "2e1156c5ffd1fa776656bde94991a65528785ba7413e24d1b4267f7fcd992987",
       "status": "live",
@@ -4112,8 +4112,8 @@
       "type": "function",
       "name": "managerMessageLine",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 109,
-      "end_line": 111,
+      "start_line": 110,
+      "end_line": 112,
       "signature": "function managerMessageLine(text: string): string",
       "contentHash": "cb85c208727c84be63d702dbcba633b6b83c4aae438d1d579c379161f59cf2c8",
       "status": "live",
@@ -4130,8 +4130,8 @@
       "type": "type-def",
       "name": "PaneCloser",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 168,
-      "end_line": 168,
+      "start_line": 169,
+      "end_line": 169,
       "signature": "export type PaneCloser = (pane: string) => { ok: boolean; answered?: boolean; error?: string };",
       "contentHash": "17f788bd2b6749dc4178607f05abd39577a9e59052312372723035aae713c334",
       "status": "live",
@@ -4652,8 +4652,8 @@
       "type": "function",
       "name": "isHerdrPaneId",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 204,
-      "end_line": 206,
+      "start_line": 205,
+      "end_line": 207,
       "signature": "function isHerdrPaneId(pane: string): boolean",
       "contentHash": "8378565eea6a3b380b25f6979e96fa8005d20a0a646e02a808f670b0636e441d",
       "status": "live",
@@ -4796,8 +4796,8 @@
       "type": "function",
       "name": "movedOutsideBookkeeping",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 230,
-      "end_line": 240,
+      "start_line": 238,
+      "end_line": 248,
       "signature": "function movedOutsideBookkeeping(moved: readonly string[], stampOnly: (rel: string) => boolean, prefix = \"\"): string[]",
       "contentHash": "6ef1a2b3dec87faf73a90cbf77e98e30aad97f740bd1c494da4ddee6680c1f66",
       "status": "live",
@@ -4814,8 +4814,8 @@
       "type": "function",
       "name": "resolveMergeRuntime",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 129,
-      "end_line": 140,
+      "start_line": 137,
+      "end_line": 148,
       "signature": "function resolveMergeRuntime(e: RuntimeEvidence): { runtime: MergeRuntime | \"unreadable\"; why: string; }",
       "contentHash": "49dde08cce70d1b290b8ad6c608e296f1b593bdbee9c2e2cdee5c3333abff441",
       "status": "live",
@@ -5300,8 +5300,8 @@
       "type": "function",
       "name": "mergeOutcomeMessage",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 87,
-      "end_line": 97,
+      "start_line": 88,
+      "end_line": 98,
       "signature": "function mergeOutcomeMessage(task: string, outcome: MergeOutcome): string",
       "contentHash": "e48a0a3dea0cae0e384aeb1f12edfded4dee8210a8f006e090f33c1d330283ef",
       "status": "live",
@@ -5318,8 +5318,8 @@
       "type": "type-def",
       "name": "MergeOutcome",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 74,
-      "end_line": 84,
+      "start_line": 75,
+      "end_line": 85,
       "signature": "export type MergeOutcome =",
       "contentHash": "429b5c563ee10da0f0f5bf08b1125b11bd117e10dc9671e6f907ff9e5e2f1b00",
       "status": "live",
@@ -5480,8 +5480,8 @@
       "type": "type-def",
       "name": "DeliveryResult",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 24,
-      "end_line": 27,
+      "start_line": 25,
+      "end_line": 28,
       "signature": "export type DeliveryResult =",
       "contentHash": "1d988bbdd28c7daf17c8b4ec6a8e30e206488a5afd738a9edd5212a2e706df80",
       "status": "live",
@@ -5642,8 +5642,8 @@
       "type": "type-def",
       "name": "CloseResult",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 221,
-      "end_line": 222,
+      "start_line": 222,
+      "end_line": 223,
       "signature": "export type CloseResult =",
       "contentHash": "11526222883554063973c845ea2c6ee4eeee03a903ac5085a52a95af253dfea8",
       "status": "live",
@@ -5660,8 +5660,8 @@
       "type": "function",
       "name": "parseTestRecord",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 154,
-      "end_line": 161,
+      "start_line": 162,
+      "end_line": 169,
       "signature": "function parseTestRecord(value: unknown): TestRecord | null",
       "contentHash": "5cf5f9f475f4d9fc5233c779d8be92206327cd49b2dcef75b4235154cb8a33a9",
       "status": "live",
@@ -5876,8 +5876,8 @@
       "type": "function",
       "name": "readLaunchRecord",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 95,
-      "end_line": 111,
+      "start_line": 103,
+      "end_line": 119,
       "signature": "function readLaunchRecord(root: string, project: string, task: string): LaunchRead",
       "contentHash": "a2c7ff0e82f22fa72ec89dce9cdccbe9b47a16618f63300fa1b402ad60e5a158",
       "status": "live",
@@ -5948,8 +5948,8 @@
       "type": "function",
       "name": "answerMessage",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 66,
-      "end_line": 72,
+      "start_line": 67,
+      "end_line": 73,
       "signature": "function answerMessage(task: string, id: string): string",
       "contentHash": "68164f15dca7c608433b5638cc83f4eb1db365e6214c079b6ff449d6bb79773d",
       "status": "live",
@@ -6254,8 +6254,8 @@
       "type": "type-def",
       "name": "HostRunOptions",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 261,
-      "end_line": 266,
+      "start_line": 269,
+      "end_line": 274,
       "signature": "export interface HostRunOptions {",
       "contentHash": "4616fb90d8b8319cd957f09a114ee8b481a0fd1ecf76c273a977791571d51bbf",
       "status": "live",
@@ -6416,8 +6416,8 @@
       "type": "function",
       "name": "launchRecordFile",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 36,
-      "end_line": 38,
+      "start_line": 44,
+      "end_line": 46,
       "signature": "function launchRecordFile(root: string, project: string, task: string): string",
       "contentHash": "b79d9efc23714b5281815093dac0289dbcfe3b01a5f7307404f63b939cff56bf",
       "status": "live",
@@ -6614,8 +6614,8 @@
       "type": "function",
       "name": "herdrError",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 171,
-      "end_line": 179,
+      "start_line": 172,
+      "end_line": 180,
       "signature": "function herdrError(output: string): string | null",
       "contentHash": "0bcb61b05ec2525d2f5295e6bcc59a9167d4853e2b3b2734ecdba7197dd4531f",
       "status": "live",
@@ -6722,8 +6722,8 @@
       "type": "type-def",
       "name": "CloseRefusal",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 208,
-      "end_line": 219,
+      "start_line": 209,
+      "end_line": 220,
       "signature": "export type CloseRefusal =",
       "contentHash": "884eb86b4e82016d1d978e4be674afa9ac7ffe91857cfe78af6d5483f28593b0",
       "status": "live",
@@ -6758,8 +6758,8 @@
       "type": "type-def",
       "name": "TestRecord",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 144,
-      "end_line": 151,
+      "start_line": 152,
+      "end_line": 159,
       "signature": "export interface TestRecord {",
       "contentHash": "1e9d03133524870d10ad9bc7795b59e89dfe1a60ac7914db91c7bdd0deeafdea",
       "status": "live",
@@ -6812,8 +6812,8 @@
       "type": "function",
       "name": "isStampOnlyChange",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 222,
-      "end_line": 224,
+      "start_line": 230,
+      "end_line": 232,
       "signature": "function isStampOnlyChange(before: string, after: string): boolean",
       "contentHash": "92c4c42f3141c7ea957e83283446b4572ffab45c80e7cbbb47097b44f884f337",
       "status": "live",
@@ -6902,8 +6902,8 @@
       "type": "function",
       "name": "launchesDir",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 31,
-      "end_line": 34,
+      "start_line": 39,
+      "end_line": 42,
       "signature": "function launchesDir(home: string, env: Record<string, string | undefined> = process.env): string",
       "contentHash": "68dabb2616f3c3ac45725ef7ac00ff1482fc0d24401dc57674f8f96bd1250ec3",
       "status": "live",
@@ -7496,8 +7496,8 @@
       "type": "type-def",
       "name": "DeliveryFailure",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 22,
-      "end_line": 22,
+      "start_line": 23,
+      "end_line": 23,
       "signature": "export type DeliveryFailure = \"no-pane\" | \"invalid-pane\" | \"unreachable\";",
       "contentHash": "f8806e265acf58c8c1b15b95e50305baaed0c73c44f8c9ec076a5c2b977d3b4e",
       "status": "live",
@@ -7748,8 +7748,8 @@
       "type": "function",
       "name": "deliveryReport",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 152,
-      "end_line": 160,
+      "start_line": 153,
+      "end_line": 161,
       "signature": "function deliveryReport(result: DeliveryResult, task: string): string",
       "contentHash": "77d3b08610f786191c801ed75ea92bfaa64fec8a8e0b6db720339041a34c1972",
       "status": "live",
@@ -7766,8 +7766,8 @@
       "type": "function",
       "name": "isBookkeepingMove",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 206,
-      "end_line": 209,
+      "start_line": 214,
+      "end_line": 217,
       "signature": "function isBookkeepingMove(rel: string, prefix = \"\"): boolean",
       "contentHash": "1d2e27072d6a90edfdb50ab15c0e26dd27f06d738cd21914293bca12c8679bba",
       "status": "live",
@@ -7838,8 +7838,8 @@
       "type": "function",
       "name": "hookFilesFromSettings",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 295,
-      "end_line": 318,
+      "start_line": 303,
+      "end_line": 326,
       "signature": "function hookFilesFromSettings(settingsTexts: readonly string[]): string[]",
       "contentHash": "4d236c6c00c9e536280ecc6624f2cbd239b7d48eb55f32dfc0c30b0b6aa05ed4",
       "status": "live",
@@ -8468,8 +8468,8 @@
       "type": "type-def",
       "name": "FailureRoute",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 405,
-      "end_line": 405,
+      "start_line": 413,
+      "end_line": 413,
       "signature": "export type FailureRoute = \"worker\" | \"rerun\" | \"user\";",
       "contentHash": "9f85fa7c1f19119d7dabfa6e6813ac8769d405a9d1c4ed80653d4a539e53833f",
       "status": "live",
@@ -8630,8 +8630,8 @@
       "type": "function",
       "name": "herdrPaneRunner",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 34,
-      "end_line": 40,
+      "start_line": 35,
+      "end_line": 41,
       "signature": "herdrPaneRunner(pane, line): { ok: false; error: string; } | { ok: true; error?: undefined; }",
       "contentHash": "ff655f6f9c37798afa26f62d80a51b11589d2cbf50a202452a6b2de0ae22d585",
       "status": "live",
@@ -8720,8 +8720,8 @@
       "type": "function",
       "name": "isFailureKind",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 412,
-      "end_line": 414,
+      "start_line": 420,
+      "end_line": 422,
       "signature": "function isFailureKind(v: unknown): boolean",
       "contentHash": "0e76fe97a808b59ea8e62b7ebd6fd84580065dc1b1be634198f4da39d2eb2303",
       "status": "live",
@@ -8918,8 +8918,8 @@
       "type": "function",
       "name": "isLaunchDir",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 48,
-      "end_line": 50,
+      "start_line": 56,
+      "end_line": 58,
       "signature": "function isLaunchDir(v: unknown): boolean",
       "contentHash": "53bae18a71cd0dc977062bf76eb7070060d5361b4a7da14a751fef32d79b7f20",
       "status": "live",
@@ -9080,10 +9080,10 @@
       "type": "function",
       "name": "closeReport",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 292,
-      "end_line": 315,
+      "start_line": 293,
+      "end_line": 321,
       "signature": "function closeReport(result: CloseResult, slug: string, name: string): string",
-      "contentHash": "0d39ae7b7d15483df53b8bdc7f8ae3da7f80f748c352df04dd076f0479b32e96",
+      "contentHash": "c5f773ef278a40db3b541f70922decacd376130c1a7cbb60892acbc6050a5e55",
       "status": "live",
       "ast": {},
       "agent": {
@@ -9098,8 +9098,8 @@
       "type": "function",
       "name": "closeWorkerPane",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 241,
-      "end_line": 289,
+      "start_line": 242,
+      "end_line": 290,
       "signature": "function closeWorkerPane(projectRoot: string, slug: string, name: string, closer: PaneCloser = herdrPaneCloser, env: Record<string, string | undefined> = process.env): CloseResult",
       "contentHash": "f8f423060f775a3324410f3f2b0f9779b2a887f200ffdea19ceb43c47aba7535",
       "status": "live",
@@ -9422,8 +9422,8 @@
       "type": "function",
       "name": "decideFailure",
       "filepath": "apps/maestro/src/core/merge-trust.ts",
-      "start_line": 423,
-      "end_line": 441,
+      "start_line": 431,
+      "end_line": 449,
       "signature": "function decideFailure(kind: FailureKind, attempts: number): FailureDecision",
       "contentHash": "8dcaff5c76f948bac5c4036a8dfbea393dbc9a25d3e9e7f1c9d382b1705bc034",
       "status": "live",
@@ -10052,8 +10052,8 @@
       "type": "function",
       "name": "deliverToWorker",
       "filepath": "apps/maestro/src/core/worker-delivery.ts",
-      "start_line": 118,
-      "end_line": 146,
+      "start_line": 119,
+      "end_line": 147,
       "signature": "function deliverToWorker(projectRoot: string, task: string, text: string, runner: PaneRunner = herdrPaneRunner): DeliveryResult",
       "contentHash": "3376a9ff296b6e3431f302e9f124fdf2ca946aa9cb34b196c1813316ec9d25cd",
       "status": "live",
@@ -10352,19 +10352,6 @@
       }
     },
     {
-      "_key": "076dac4116c6d78e24f6158f44879e05",
-      "_from": "vertices/94be352b1d17b1c1c4fbb77dd2653245",
-      "_to": "vertices/b57f7c14fb07e6ac5b55d54b20d58620",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 154,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "07ddfef622e5921f43e2cf6c091af585",
       "_from": "vertices/7573439847c1e8dfe82b77813ab817c4",
       "_to": "vertices/5a6a5e77c0c08ea1d7b25425b55928d9",
@@ -10437,19 +10424,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 3482,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "095796af11c2ce49019aeba5f89f6fa4",
-      "_from": "vertices/ffc569f6f1e6fc6e0b75938a1c943e42",
-      "_to": "vertices/91fb89b15312e08ef05bd0ea12805286",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 123,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10755,19 +10729,6 @@
       }
     },
     {
-      "_key": "0e5a41688801b4d7d14cc5f6ac8dfb87",
-      "_from": "vertices/9bee76ddafec58feaff9dd1a7757ea1f",
-      "_to": "vertices/ac40760484aa28c7f22529d62fd8775d",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 96,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "0e77e85743fa96e76aff422720d1428f",
       "_from": "vertices/b52dc219f8d02ffbf641b0cfd2147b98",
       "_to": "vertices/3ca6416b9da4f01e725d58ccdffa7570",
@@ -10846,19 +10807,6 @@
       }
     },
     {
-      "_key": "10b60bd1ebb9fecc4f0be0c48d6a133a",
-      "_from": "vertices/3954c93a8ac4baf43e322bb394339c84",
-      "_to": "vertices/4663c6669219695c19345237d055efe7",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 353,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "10b96a786edfb5b9e5524791527a93ee",
       "_from": "vertices/54e9815364f17760127893af0ff584f5",
       "_to": "vertices/2880fa4ce04ce5fe3287118a9c80a620",
@@ -10905,6 +10853,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 649,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "12351b59958d706bb91a5ab9678deb47",
+      "_from": "vertices/8074648a46dadf35de910bc3f2fe092f",
+      "_to": "vertices/ce64e3fc97c97f256d30f23878dcc29c",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 244,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -11236,6 +11197,19 @@
       }
     },
     {
+      "_key": "18c791eca6eb23c95fa1c016353c68c0",
+      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
+      "_to": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": true,
+      "line": 272,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "191575d940bc2ade3dfaa9313e9c1c56",
       "_from": "vertices/ed2c726e861878fbae89ad6e2855ea5f",
       "_to": "vertices/aa68395dc8395afbe5120c61bf5b281e",
@@ -11509,6 +11483,19 @@
       }
     },
     {
+      "_key": "1f338af58bf1cce568362b34dcf300e9",
+      "_from": "vertices/132d3a0a0b10e2cca8aaf0e00d63957d",
+      "_to": "vertices/e0c9d8bebb72839f0883e4a773e76464",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": true,
+      "line": 228,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "1f6e172eb5549ff699004e8229a0b048",
       "_from": "vertices/c4882db35625d1d1074ae3f46cb9a29f",
       "_to": "vertices/0484cf01b90081ac3c347bdde71e0224",
@@ -11730,6 +11717,19 @@
       }
     },
     {
+      "_key": "226de5ec50d6cf91b8ab30d220b68c23",
+      "_from": "vertices/b760a23dd4fde562e3092bab5e522b52",
+      "_to": "vertices/5719f4a31a2f3aa50fc557040fa15fb2",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 231,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "22a00923ab6e3c22634dc5ae2330a5aa",
       "_from": "vertices/882136347a647321cdf5e8d4695fdc64",
       "_to": "vertices/331b28ad247c8bcb433effaaea2bc122",
@@ -11912,6 +11912,19 @@
       }
     },
     {
+      "_key": "25e6a332ea428f2e9bbbe94ec82904b8",
+      "_from": "vertices/e43cddf94eb168bc095cea4197c89879",
+      "_to": "vertices/4f01bdd6d4038f8d8299a533cdea8c03",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 420,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "25f81a01769ec54b7c210094c22e1231",
       "_from": "vertices/ed2c726e861878fbae89ad6e2855ea5f",
       "_to": "vertices/0f7d31016beab3578282f204f03441e5",
@@ -11932,32 +11945,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 390,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "266200ae794f6f7948fc9d4d04410675",
-      "_from": "vertices/ffc569f6f1e6fc6e0b75938a1c943e42",
-      "_to": "vertices/6faea19817bc0c569a69e2ec196f67f1",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 126,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "266cd9cc973e9e1d4e94162e51575fe5",
-      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
-      "_to": "vertices/797a54ca854234f745b70a8beb6cd22c",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 276,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -12302,6 +12289,19 @@
       }
     },
     {
+      "_key": "2da3b24fea5b369f199eb7802788f91c",
+      "_from": "vertices/132d3a0a0b10e2cca8aaf0e00d63957d",
+      "_to": "vertices/ecdd0e19bbc622d16e924de81f691fc7",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": true,
+      "line": 227,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "2dce7ebdd4f41991ca77cf6d6f410e08",
       "_from": "vertices/591a1201732a3293f8aedfb94d8b6b99",
       "_to": "vertices/d883de52e98896c236250e32f56d8c36",
@@ -12361,19 +12361,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 472,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2f0e1010acc2a42af9998c96c31c4111",
-      "_from": "vertices/81eb9dd26e1c548812a409c775734c99",
-      "_to": "vertices/787bd16da4f404ddf13cdfd54ac9fd11",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 129,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -12640,19 +12627,6 @@
       }
     },
     {
-      "_key": "3436571a5308762e847bcd4b98a23c54",
-      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
-      "_to": "vertices/704cb45046bd98d24a2e4e6d36002526",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 245,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "34e64441552803ee03f1b3de3b90f63a",
       "_from": "vertices/92077ca5ec2cce34ba0e6e3f3a08fb26",
       "_to": "vertices/6354722563745c0e0d6b7ecdf3dadc3e",
@@ -12835,6 +12809,19 @@
       }
     },
     {
+      "_key": "395a4b2c43315860176d2742d372b1aa",
+      "_from": "vertices/ebe90b04976bc35ed0b288d9870f31a5",
+      "_to": "vertices/94765a935066328e81a012615c00aa21",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 293,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "39e05f275d8acd330671de02b281d4ae",
       "_from": "vertices/91aee64c12243bb0857615c310f760b7",
       "_to": "vertices/066e9d093215eaf803ee46321133f8ab",
@@ -12952,13 +12939,13 @@
       }
     },
     {
-      "_key": "3c3b66c86d70e334272d1c47964eb2a3",
-      "_from": "vertices/3f62407630779183387c2f6236bbd6f9",
-      "_to": "vertices/8e31ccdc84b7d8f3450f7cb9c56f3755",
+      "_key": "3c634a5f88f9ee3655c237ad75b27992",
+      "_from": "vertices/3aff7dc06444f724fa9dc35a623500c9",
+      "_to": "vertices/3318327eaf8c7d2e22ce4579daa88e32",
       "type": "has-type",
       "concept": "workers-and-landing",
       "crosses_concept": false,
-      "line": 104,
+      "line": 71,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -13011,6 +12998,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 383,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3d69700eaddf397adda5a9c41f3c55a2",
+      "_from": "vertices/ffc569f6f1e6fc6e0b75938a1c943e42",
+      "_to": "vertices/c8807c34a4d75e84a3581013852983fb",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": true,
+      "line": 125,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -13115,6 +13115,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 689,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3fd5b9f199c75456a286ff0c2943c59a",
+      "_from": "vertices/4ffa38664d251e510e894c1a3801c1d8",
+      "_to": "vertices/b3379cfeaa8af56a5a93a420006f145d",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 189,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -13329,19 +13342,6 @@
       }
     },
     {
-      "_key": "452fdf3f049dc6a36fa7e8d595812cb6",
-      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
-      "_to": "vertices/77cb22333b4b2f151862b2cc65bc70ed",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": true,
-      "line": 271,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "4550ef36ff48cfe0741a8eea9ab6f852",
       "_from": "vertices/b2baabd843fbd08d0b112984cd1c355a",
       "_to": "vertices/a4adf1d4ba849e5dcf72eb096c35e5ae",
@@ -13485,6 +13485,19 @@
       }
     },
     {
+      "_key": "4747be2b82164981911dde29dce1079c",
+      "_from": "vertices/ce64e3fc97c97f256d30f23878dcc29c",
+      "_to": "vertices/3c3bcc201b777a94592b67303cb6e1a8",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 215,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "4776706a447a6bcf992c3f81381fa795",
       "_from": "vertices/5937bdf327a7981485441570700b82d4",
       "_to": "vertices/2960e4cefb6cc30134756e2ac50a3f59",
@@ -13505,6 +13518,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 139,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "484b56817e6657c5c5a60d08eb14c68f",
+      "_from": "vertices/0386458f2193f78f726c1b3efe3093bd",
+      "_to": "vertices/a8cda14453eb6590e1d53defc0c65289",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 284,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -13823,13 +13849,13 @@
       }
     },
     {
-      "_key": "50caffa0ebacc730a4367374aa5b01f2",
-      "_from": "vertices/579448eacd2da2f45141eeeab109e5b7",
-      "_to": "vertices/b57f7c14fb07e6ac5b55d54b20d58620",
-      "type": "has-type",
+      "_key": "4ff77ab7b8fe460d8babe731edd8e8a3",
+      "_from": "vertices/8074648a46dadf35de910bc3f2fe092f",
+      "_to": "vertices/3c3bcc201b777a94592b67303cb6e1a8",
+      "type": "calls",
       "concept": "workers-and-landing",
       "crosses_concept": false,
-      "line": 170,
+      "line": 245,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -13843,19 +13869,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": true,
       "line": 1281,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "519a8aa8391431007bcb96b0deaf1a29",
-      "_from": "vertices/4ffa38664d251e510e894c1a3801c1d8",
-      "_to": "vertices/704cb45046bd98d24a2e4e6d36002526",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 183,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -14018,6 +14031,19 @@
       }
     },
     {
+      "_key": "55985cef1dd1b9018cfca0b3de27af7b",
+      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
+      "_to": "vertices/797a54ca854234f745b70a8beb6cd22c",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 277,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "55e53a4cfa7cde934c2c09286c73d54d",
       "_from": "vertices/f586ab532d157f3bea6a498b89177883",
       "_to": "vertices/dedeb9755397e617e4ebd7e54448d08c",
@@ -14038,19 +14064,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 133,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5646579bb4626d5745a79ab7e11ea8f5",
-      "_from": "vertices/e43cddf94eb168bc095cea4197c89879",
-      "_to": "vertices/4f01bdd6d4038f8d8299a533cdea8c03",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 412,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -14096,13 +14109,13 @@
       }
     },
     {
-      "_key": "576b161134803058234ad7c5289b53f0",
-      "_from": "vertices/8074648a46dadf35de910bc3f2fe092f",
-      "_to": "vertices/ce64e3fc97c97f256d30f23878dcc29c",
+      "_key": "57ffa64c7a44f77812bfda28d32cce4c",
+      "_from": "vertices/9bee76ddafec58feaff9dd1a7757ea1f",
+      "_to": "vertices/ac40760484aa28c7f22529d62fd8775d",
       "type": "calls",
       "concept": "workers-and-landing",
       "crosses_concept": false,
-      "line": 236,
+      "line": 104,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -14161,19 +14174,6 @@
       }
     },
     {
-      "_key": "595a2a0ec7e37f038ac27a6add21a99f",
-      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
-      "_to": "vertices/e0c9d8bebb72839f0883e4a773e76464",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": true,
-      "line": 248,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "5990b8a55fa6498dbe7d6117c81b33c0",
       "_from": "vertices/b28ac6ddd8c956f08187037e981ed046",
       "_to": "vertices/4312a68e4cec1039917891014ba9cd34",
@@ -14181,32 +14181,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 635,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5a9dc18f72d7dd6fbf876a5e73b7f5dc",
-      "_from": "vertices/e35589a81610bc2c86a537321f125c1b",
-      "_to": "vertices/40d532a2a499a0e258f1a553408fa105",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 34,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5ab2fcdbdbe2c4b2fa7014d6c3ca5cd9",
-      "_from": "vertices/ce64e3fc97c97f256d30f23878dcc29c",
-      "_to": "vertices/3c3bcc201b777a94592b67303cb6e1a8",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 207,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -14369,6 +14343,19 @@
       }
     },
     {
+      "_key": "5e2aae84349ee200899f1444896dd059",
+      "_from": "vertices/81eb9dd26e1c548812a409c775734c99",
+      "_to": "vertices/6953137711c69d55fe9e625d19dce67e",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 137,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5e3fc5e46daa0bf2272fe6fb4a854b89",
       "_from": "vertices/1af46248b9d1cb74760b6d80b3240863",
       "_to": "vertices/1bd083c3caf62efc0e43543a3c2b59a5",
@@ -14525,6 +14512,19 @@
       }
     },
     {
+      "_key": "5fde3880ebbc47dd04e473d463736706",
+      "_from": "vertices/0386458f2193f78f726c1b3efe3093bd",
+      "_to": "vertices/3c3bcc201b777a94592b67303cb6e1a8",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 290,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5fe10c959f762c58217cd2362a558800",
       "_from": "vertices/91dd514d73881816b8f69ac44fa172f5",
       "_to": "vertices/6a976e06e8bfc59abc0e1d89f649631a",
@@ -14590,19 +14590,6 @@
       }
     },
     {
-      "_key": "6239d84743a3aa981e1a536b941518a8",
-      "_from": "vertices/b760a23dd4fde562e3092bab5e522b52",
-      "_to": "vertices/5719f4a31a2f3aa50fc557040fa15fb2",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 223,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "62cd558000d4482e4fe77de995dabd00",
       "_from": "vertices/fe3e623a7998e6e76f09430f785273f2",
       "_to": "vertices/c4dc2137bcfd201ab71afd8dce1cc0ea",
@@ -14655,6 +14642,19 @@
       }
     },
     {
+      "_key": "63c55082c47046ce32900efc7cf3f096",
+      "_from": "vertices/f2746e262a5973344a66ab4cc92e45b5",
+      "_to": "vertices/4f01bdd6d4038f8d8299a533cdea8c03",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 431,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6492f54bf240d48fcc581cad5ab4d51f",
       "_from": "vertices/31ca87ced2de16b3a20f709fcb3ea2f1",
       "_to": "vertices/5d9d1c5b18c45f2419da4edebaffc4b2",
@@ -14688,6 +14688,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 621,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "667b975e4fe70f3164f5a79ee9b04297",
+      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
+      "_to": "vertices/93e98b81af47be947410f026323a388e",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": true,
+      "line": 266,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -15162,19 +15175,6 @@
       }
     },
     {
-      "_key": "6d3ff5dd606621da2c7a19b0d0407960",
-      "_from": "vertices/cdf41df60cfc80e48d48af9c6a464e3d",
-      "_to": "vertices/91fb89b15312e08ef05bd0ea12805286",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 152,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "6d5b5cc0a4167844b9be956f67cf4eb4",
       "_from": "vertices/3551b703638a434f3dfc039a02bf293c",
       "_to": "vertices/9a20574c2521efeccec824199590a289",
@@ -15214,6 +15214,19 @@
       }
     },
     {
+      "_key": "6e6ca2d70849d07b28e2ce856ef68b83",
+      "_from": "vertices/4ffa38664d251e510e894c1a3801c1d8",
+      "_to": "vertices/704cb45046bd98d24a2e4e6d36002526",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 184,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6e8040e78f4576d0387a72ebc94c0676",
       "_from": "vertices/a334e9c58c882dd9d76816ba3ece3967",
       "_to": "vertices/28f78045470173520034da23907c91ff",
@@ -15247,19 +15260,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 85,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6fb3163c061478e2bde5616af9670117",
-      "_from": "vertices/0386458f2193f78f726c1b3efe3093bd",
-      "_to": "vertices/a8cda14453eb6590e1d53defc0c65289",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 276,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -15344,6 +15344,19 @@
       }
     },
     {
+      "_key": "72889fb6caf398f90062479df63da58b",
+      "_from": "vertices/ffc569f6f1e6fc6e0b75938a1c943e42",
+      "_to": "vertices/91fb89b15312e08ef05bd0ea12805286",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 124,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "734a7eec15a5d30f0cfbf51b1db02db7",
       "_from": "vertices/e330a1a088612270f32fe4a3b2c8078c",
       "_to": "vertices/f5882c54e184c68abff279244a8be335",
@@ -15351,19 +15364,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 559,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7469a1585d964f410cd4599f99f3208a",
-      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
-      "_to": "vertices/132d3a0a0b10e2cca8aaf0e00d63957d",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 280,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -15429,6 +15429,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 150,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "768723c314c6b30c626391eaa0b3aba8",
+      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
+      "_to": "vertices/b4f90498a1a8bfd4f961b76356a9b183",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 255,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -15526,19 +15539,6 @@
       }
     },
     {
-      "_key": "79202da8dc06081379cd4b05baadc66c",
-      "_from": "vertices/132d3a0a0b10e2cca8aaf0e00d63957d",
-      "_to": "vertices/e0c9d8bebb72839f0883e4a773e76464",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": true,
-      "line": 227,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "794aef49d18fd895cb6795dacb09b20c",
       "_from": "vertices/980a83860836b3d6221e622bbaaf5aca",
       "_to": "vertices/1a3b812a4a608875dfc86c9da8cb3ff9",
@@ -15546,6 +15546,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 387,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "79a58eef4f96bb0342aaf2c3ccc6e3bf",
+      "_from": "vertices/579448eacd2da2f45141eeeab109e5b7",
+      "_to": "vertices/b57f7c14fb07e6ac5b55d54b20d58620",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 178,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -15624,6 +15637,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 946,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7bc38ac5b3ba453b7af0760abc6b28ae",
+      "_from": "vertices/f2746e262a5973344a66ab4cc92e45b5",
+      "_to": "vertices/283479c525e2aaebc8c10908aae89547",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 431,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -15858,19 +15884,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 398,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7e6a6846817882c578612498defa69f4",
-      "_from": "vertices/3aff7dc06444f724fa9dc35a623500c9",
-      "_to": "vertices/787bd16da4f404ddf13cdfd54ac9fd11",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 62,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -16176,6 +16189,19 @@
       }
     },
     {
+      "_key": "840b096cadf47b912b5bd5865567cd40",
+      "_from": "vertices/3aff7dc06444f724fa9dc35a623500c9",
+      "_to": "vertices/787bd16da4f404ddf13cdfd54ac9fd11",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 70,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "84547e2d2f14b6699a827f8351ace0c8",
       "_from": "vertices/605d56318177b6a02a5183badfad6a05",
       "_to": "vertices/200f2b90cfcabe0b84658793fb5f391d",
@@ -16183,19 +16209,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 96,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8457187b05edf3202cb6f535399e25c3",
-      "_from": "vertices/f2746e262a5973344a66ab4cc92e45b5",
-      "_to": "vertices/283479c525e2aaebc8c10908aae89547",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 423,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -16319,19 +16332,6 @@
       }
     },
     {
-      "_key": "86f6054881d3c3ee4e2fe0f5a414e8ba",
-      "_from": "vertices/3aff7dc06444f724fa9dc35a623500c9",
-      "_to": "vertices/3318327eaf8c7d2e22ce4579daa88e32",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 63,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "877548d143163962f992ecc88c4cc78a",
       "_from": "vertices/c72bd242d1cdff8289baca738a5dbb46",
       "_to": "vertices/8cf601ce7ed43b0ef65284f646d62725",
@@ -16371,19 +16371,6 @@
       }
     },
     {
-      "_key": "8913b2d57ac736d4aa953fc0ca0e57c1",
-      "_from": "vertices/4ffa38664d251e510e894c1a3801c1d8",
-      "_to": "vertices/b3379cfeaa8af56a5a93a420006f145d",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 188,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "89397790c93242354be83d53b1015047",
       "_from": "vertices/1e3280dbccb8adb8c8afa4aa3e083ade",
       "_to": "vertices/2f06b85a79eb49acd7591e9122ec6982",
@@ -16417,19 +16404,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 719,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "89f38c12df47922bde369260e71cf4b3",
-      "_from": "vertices/81eb9dd26e1c548812a409c775734c99",
-      "_to": "vertices/6953137711c69d55fe9e625d19dce67e",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 129,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -16560,6 +16534,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 879,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8d45abfb3ea02da00c5fee895159ec25",
+      "_from": "vertices/e89dbd981b5f834a81671dd8ddfdef2a",
+      "_to": "vertices/3318327eaf8c7d2e22ce4579daa88e32",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 56,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -16852,19 +16839,6 @@
       }
     },
     {
-      "_key": "931211563140007a413742cd290a4e57",
-      "_from": "vertices/9bee76ddafec58feaff9dd1a7757ea1f",
-      "_to": "vertices/e89dbd981b5f834a81671dd8ddfdef2a",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 106,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "93164b1e358771a513fbed8ac6c4f1ed",
       "_from": "vertices/f89c7996d84a22f3781b65dbfc254a15",
       "_to": "vertices/e9ff421f99b2f6d0ba2f7194addbc981",
@@ -16872,6 +16846,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 1237,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9324b42eef73841133434e7c79069254",
+      "_from": "vertices/9bee76ddafec58feaff9dd1a7757ea1f",
+      "_to": "vertices/e89dbd981b5f834a81671dd8ddfdef2a",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 114,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -16956,6 +16943,19 @@
       }
     },
     {
+      "_key": "94a61883bc058cbdac4e3887e52df184",
+      "_from": "vertices/3954c93a8ac4baf43e322bb394339c84",
+      "_to": "vertices/1715cfa0288f414ca4aaa72d6e4e172f",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 361,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "94b4d605a5a06424663abb86f90f138a",
       "_from": "vertices/ebe15b333ecf9280198f7aea8bbc7e09",
       "_to": "vertices/17c67c222238f155b549010009b4527e",
@@ -16963,19 +16963,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 72,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "952a94bbad767d1332f7866a31d01565",
-      "_from": "vertices/ebe90b04976bc35ed0b288d9870f31a5",
-      "_to": "vertices/94765a935066328e81a012615c00aa21",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 292,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -17041,6 +17028,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 534,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "95e87c449d90281c642fd91ecf8ab406",
+      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
+      "_to": "vertices/94765a935066328e81a012615c00aa21",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 248,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -17203,6 +17203,19 @@
       }
     },
     {
+      "_key": "9a879fe9573d7b686edf641359c5dabc",
+      "_from": "vertices/8e0fbd0abff217be49cc7170210be83d",
+      "_to": "vertices/8e31ccdc84b7d8f3450f7cb9c56f3755",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 88,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "9b1444d5222b6433c1c9b56f1abc48d7",
       "_from": "vertices/91aee64c12243bb0857615c310f760b7",
       "_to": "vertices/e4e2f39992a13cb73a8a20f02f818e50",
@@ -17268,39 +17281,13 @@
       }
     },
     {
-      "_key": "9bd7f6d3ea640ce64a6adb0587c8f81b",
-      "_from": "vertices/0386458f2193f78f726c1b3efe3093bd",
-      "_to": "vertices/3c3bcc201b777a94592b67303cb6e1a8",
+      "_key": "9c96b49ec10644d18846df398496044f",
+      "_from": "vertices/ffc569f6f1e6fc6e0b75938a1c943e42",
+      "_to": "vertices/3b8d9a1ace5300c3ab47765623015c12",
       "type": "calls",
       "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 282,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9c854d17ea75e96a5d96ad1cfbdce3f3",
-      "_from": "vertices/8074648a46dadf35de910bc3f2fe092f",
-      "_to": "vertices/3c3bcc201b777a94592b67303cb6e1a8",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 237,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9c8fe29399d953f4237a133e24fddf79",
-      "_from": "vertices/3954c93a8ac4baf43e322bb394339c84",
-      "_to": "vertices/22d43f5c87f985f9085ab56267bc7fa6",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 359,
+      "crosses_concept": true,
+      "line": 136,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -17606,19 +17593,6 @@
       }
     },
     {
-      "_key": "a85fc8e75aff37942f29692c443388ad",
-      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
-      "_to": "vertices/94765a935066328e81a012615c00aa21",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 247,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "a872ac5b1630a8c4b2146b2e483764d6",
       "_from": "vertices/8b2e83daf58cf90904c7d9cd786ed095",
       "_to": "vertices/95d7b82fce847cbfd3b1732f4cc3aeac",
@@ -17762,6 +17736,19 @@
       }
     },
     {
+      "_key": "ae27c9f45a3d408330d3c69f1efc24d8",
+      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
+      "_to": "vertices/704cb45046bd98d24a2e4e6d36002526",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 246,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ae8775c79cf9f1432ad16149a35565eb",
       "_from": "vertices/5a0c5c543eaca8115eeb57dfda2a1051",
       "_to": "vertices/2f64bbcc5c7fb6e168443c71ee0e7890",
@@ -17834,6 +17821,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 88,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "afeb3bee58e5fb24549b59c1f8a8244a",
+      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
+      "_to": "vertices/e0c9d8bebb72839f0883e4a773e76464",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": true,
+      "line": 249,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -18035,19 +18035,6 @@
       }
     },
     {
-      "_key": "b3e2accbe6bd74898a2dca86bba96553",
-      "_from": "vertices/ffc569f6f1e6fc6e0b75938a1c943e42",
-      "_to": "vertices/3b8d9a1ace5300c3ab47765623015c12",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": true,
-      "line": 135,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b3ea4ca4169793b76971126d61949d70",
       "_from": "vertices/5351c36c737f1a73b97bc9f301e648d9",
       "_to": "vertices/2def8f2fe19351b44a5737eba37794f3",
@@ -18126,6 +18113,32 @@
       }
     },
     {
+      "_key": "b56ab5faced74f2e7783fab16af9bdbe",
+      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
+      "_to": "vertices/132d3a0a0b10e2cca8aaf0e00d63957d",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 281,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b5ec70b4ab82746e06e865ec8b93e777",
+      "_from": "vertices/3aff7dc06444f724fa9dc35a623500c9",
+      "_to": "vertices/ac40760484aa28c7f22529d62fd8775d",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 73,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "b641acfc10383f97ca956f1741604079",
       "_from": "vertices/0f7d31016beab3578282f204f03441e5",
       "_to": "vertices/707a6069f4e3ae6fa708e22545240309",
@@ -18172,19 +18185,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 488,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b79c93f1ee5dd88e99cca5a88d6deba9",
-      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
-      "_to": "vertices/b4f90498a1a8bfd4f961b76356a9b183",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 254,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -18360,19 +18360,6 @@
       }
     },
     {
-      "_key": "bbdebacf937af6dacc56f6deeee6e969",
-      "_from": "vertices/e89dbd981b5f834a81671dd8ddfdef2a",
-      "_to": "vertices/3318327eaf8c7d2e22ce4579daa88e32",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 48,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "bbeb93dcfa576b9ad340633036af072d",
       "_from": "vertices/755ecdf51bf0a36f77cc6d5e04a1e83a",
       "_to": "vertices/d7acbda9174f8c60bb132aa0f00af7ef",
@@ -18380,19 +18367,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 400,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "bc6a1cde94cd4c46b548740726d76c3f",
-      "_from": "vertices/f2746e262a5973344a66ab4cc92e45b5",
-      "_to": "vertices/4f01bdd6d4038f8d8299a533cdea8c03",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 423,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -18828,6 +18802,19 @@
       }
     },
     {
+      "_key": "c511dad29897e58e92004000e384ce27",
+      "_from": "vertices/ffc569f6f1e6fc6e0b75938a1c943e42",
+      "_to": "vertices/6faea19817bc0c569a69e2ec196f67f1",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 127,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c5a3ed3b7e2b82cf4a4d371502634a95",
       "_from": "vertices/ee0a2d457e082f2cdb66e2a1de240499",
       "_to": "vertices/ff50793cc31d4767099e009fa282d494",
@@ -19010,19 +18997,6 @@
       }
     },
     {
-      "_key": "cbe27bac18a2369e6e9eed1883ae6736",
-      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
-      "_to": "vertices/94765a935066328e81a012615c00aa21",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 254,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "cbeaf43c77c6a7664dc570ad200d1f5b",
       "_from": "vertices/fc7e4e2676f0a9bcd7fad80e893ca46c",
       "_to": "vertices/2f64bbcc5c7fb6e168443c71ee0e7890",
@@ -19043,19 +19017,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 2897,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "cc8f3cd6e56361d342429c079c35ff14",
-      "_from": "vertices/3954c93a8ac4baf43e322bb394339c84",
-      "_to": "vertices/1715cfa0288f414ca4aaa72d6e4e172f",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 353,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -19140,6 +19101,19 @@
       }
     },
     {
+      "_key": "cdd116b7844f0a4f4bd76c0f030d0ccb",
+      "_from": "vertices/ffc569f6f1e6fc6e0b75938a1c943e42",
+      "_to": "vertices/40d532a2a499a0e258f1a553408fa105",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 123,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ce410a1d994130ae354f9fb55c16a9c3",
       "_from": "vertices/a0af4c437c16ab2f3c35723b3fb445d5",
       "_to": "vertices/34bb6bd01de95fc9210edd66f9c3a8fb",
@@ -19166,19 +19140,6 @@
       }
     },
     {
-      "_key": "cee949dc6951615d0f99af3743349cb0",
-      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
-      "_to": "vertices/93e98b81af47be947410f026323a388e",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": true,
-      "line": 265,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "ceeeaeaf7815f6449ffba6863f613044",
       "_from": "vertices/65785a19c3332f23afccd8cec1149bd5",
       "_to": "vertices/bd25d8a1e3be810e137313141cf82206",
@@ -19186,6 +19147,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 3321,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cfc7367797ffdab8c082b9eaa2984385",
+      "_from": "vertices/3f62407630779183387c2f6236bbd6f9",
+      "_to": "vertices/8e31ccdc84b7d8f3450f7cb9c56f3755",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 105,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -19225,19 +19199,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 165,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d1869f51b7eaa37b89623009ed218a1d",
-      "_from": "vertices/132d3a0a0b10e2cca8aaf0e00d63957d",
-      "_to": "vertices/ecdd0e19bbc622d16e924de81f691fc7",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": true,
-      "line": 226,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -19452,19 +19413,6 @@
       }
     },
     {
-      "_key": "d63239aebcb130c1b789cd6450c2bdb1",
-      "_from": "vertices/ffc569f6f1e6fc6e0b75938a1c943e42",
-      "_to": "vertices/c8807c34a4d75e84a3581013852983fb",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": true,
-      "line": 124,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d644b55d504bf0715ce6c165dfbdc79a",
       "_from": "vertices/5a0c5c543eaca8115eeb57dfda2a1051",
       "_to": "vertices/072d68d32158973a87cf904667dff389",
@@ -19543,19 +19491,6 @@
       }
     },
     {
-      "_key": "d7e8e05d2c7cfe0d0fe9849e35e4a4c9",
-      "_from": "vertices/ffc569f6f1e6fc6e0b75938a1c943e42",
-      "_to": "vertices/40d532a2a499a0e258f1a553408fa105",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 122,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d7f6bab23c049dbbd3c38b8cf8e7b269",
       "_from": "vertices/df63322de6548907a31d1aa34f3596af",
       "_to": "vertices/28493562ed01da1327e79959655d5c3a",
@@ -19628,6 +19563,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 1885,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d935731aea977d0444b2274b84d33cd2",
+      "_from": "vertices/3954c93a8ac4baf43e322bb394339c84",
+      "_to": "vertices/22d43f5c87f985f9085ab56267bc7fa6",
+      "type": "calls",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 367,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -19868,6 +19816,19 @@
       }
     },
     {
+      "_key": "de9e2d1bb9e064ef08ce46840c491599",
+      "_from": "vertices/81eb9dd26e1c548812a409c775734c99",
+      "_to": "vertices/787bd16da4f404ddf13cdfd54ac9fd11",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 137,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "deda4fe4e09042fdfd62b84f80575366",
       "_from": "vertices/27dad0f06fe97b6d1159a82f655b6bd1",
       "_to": "vertices/372e8e1978aeefb903362b821a9aff0f",
@@ -19940,6 +19901,32 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 691,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e10d2c11f12b25067e836b9ea6aa6e9c",
+      "_from": "vertices/e35589a81610bc2c86a537321f125c1b",
+      "_to": "vertices/40d532a2a499a0e258f1a553408fa105",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 35,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e111a2f428453699e5eed20a681d8fea",
+      "_from": "vertices/3954c93a8ac4baf43e322bb394339c84",
+      "_to": "vertices/4663c6669219695c19345237d055efe7",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 361,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -20258,19 +20245,6 @@
       }
     },
     {
-      "_key": "e8cea50ce5331b6ee5e0f7dd969e953a",
-      "_from": "vertices/9bee76ddafec58feaff9dd1a7757ea1f",
-      "_to": "vertices/584e385cfe6d6562a07368d61f84a891",
-      "type": "has-type",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 95,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "e8eb6ff342427e9c18093de856125be5",
       "_from": "vertices/a334e9c58c882dd9d76816ba3ece3967",
       "_to": "vertices/f5c35f05ceba29af0cbbd02101b2afa3",
@@ -20440,13 +20414,13 @@
       }
     },
     {
-      "_key": "ed3f090fe544bd284b107520eb13fae0",
-      "_from": "vertices/8e0fbd0abff217be49cc7170210be83d",
-      "_to": "vertices/8e31ccdc84b7d8f3450f7cb9c56f3755",
+      "_key": "ed2f5d31bc5dad6d6a547c5168ccb186",
+      "_from": "vertices/ebfeda8f7f840e7f87d3624123a7d53c",
+      "_to": "vertices/94765a935066328e81a012615c00aa21",
       "type": "has-type",
       "concept": "workers-and-landing",
       "crosses_concept": false,
-      "line": 87,
+      "line": 255,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -20525,19 +20499,6 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 159,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ee1eaa979b4368bad7f87f19fcb129a0",
-      "_from": "vertices/3aff7dc06444f724fa9dc35a623500c9",
-      "_to": "vertices/ac40760484aa28c7f22529d62fd8775d",
-      "type": "calls",
-      "concept": "workers-and-landing",
-      "crosses_concept": false,
-      "line": 65,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -20817,6 +20778,19 @@
       }
     },
     {
+      "_key": "f6aca9bae435cf04621f6f8889c5f107",
+      "_from": "vertices/9bee76ddafec58feaff9dd1a7757ea1f",
+      "_to": "vertices/584e385cfe6d6562a07368d61f84a891",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 103,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f6b4f35cef27fbdba7e9f24d1c11d5fd",
       "_from": "vertices/0484cf01b90081ac3c347bdde71e0224",
       "_to": "vertices/2829013ad1799c95e84fb441d0f85b35",
@@ -20967,6 +20941,19 @@
       "concept": "workers-and-landing",
       "crosses_concept": false,
       "line": 2900,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f9ae3a9c93d847829a3efa66d3f5d79e",
+      "_from": "vertices/cdf41df60cfc80e48d48af9c6a464e3d",
+      "_to": "vertices/91fb89b15312e08ef05bd0ea12805286",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 153,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -21129,6 +21116,19 @@
       }
     },
     {
+      "_key": "fcf821a954ffca038909ef77131b89ba",
+      "_from": "vertices/94be352b1d17b1c1c4fbb77dd2653245",
+      "_to": "vertices/b57f7c14fb07e6ac5b55d54b20d58620",
+      "type": "has-type",
+      "concept": "workers-and-landing",
+      "crosses_concept": false,
+      "line": 162,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "fd37e8db4a3e321a120fee68911d45a4",
       "_from": "vertices/ad0ae5bbe5d32c2a12598a51420cf707",
       "_to": "vertices/2f64bbcc5c7fb6e168443c71ee0e7890",
@@ -21196,12 +21196,12 @@
   ],
   "skill": {
     "path": ".claude/skills/workers-and-landing/SKILL.md",
-    "body": "---\nname: workers-and-landing\ndescription: \"Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused.\"\nmetadata:\n  type: concept-skill\n  version: \"3.24\"\n  last-update: a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89\n---\n\n# Workers and landing\n\nHow an epic's worker runs, how it gets its approvals, and how its finished branch lands. Everything here\nis in `apps/maestro/src/core/`. What each command does is documented in the `task-queue` skill; this\nskill covers the code: where things are, what must stay true, and what breaks quietly.\n\n| For the behaviour of | Read |\n| --- | --- |\n| Spawning, resuming, pruning, approvals, boundaries | [Epics](../task-queue/sub-concepts/epics.md) |\n| Merge, rebase, landing settings, the landing record, a Docker worker's merge | [Landing](../task-queue/sub-concepts/landing.md) |\n| Report checks and finishing a worktree | [Claims](../task-queue/sub-concepts/task-claims.md) |\n| The herdr pane relay | [Herdr relay](../maestro-architecture/sub-concepts/herdr-relay.md) |\n\n| Before changing | Read |\n| --- | --- |\n| A mount, the image, the launch order, prune or the lock | [Container](sub-concepts/container.md) |\n| An approval record, an escalation, an approval question's wording | [Approval records](sub-concepts/approval-records.md) |\n| A merge check, a path list, a git call, the rebase | [Landing code](sub-concepts/landing-code.md) |\n| Tests for any of these | [Test notes](agents/test.md) |\n\n## Worker files\n\n| File | What it holds |\n| --- | --- |\n| `worker-runtime.ts` | Plans the container: `resolveWorkerRuntime`, `detectToolchain`, `gatherImageSpec`, `dockerfileFor`, `imageTag`, `workerMounts`, `workerRunArgs`, `planPrune`. `285`: worker secrets, `checkWorkerSecrets` (the launcher's one reader of `worker_env_file` and `worker_credentials`, at every launch and resume), `parseWorkerSecrets` (shape only, also the app's save check), `checkEnvFileText`, `reservedEnvReason`/`launcherEnvNames`, `protectedPathReason`, `CONTAINER_CREDENTIALS_DIR`. `286`: `worker_image`, `parseWorkerImage` (apt, rust, node and the `dockerfile` fragment path), `checkDockerfileFragment` (the one fragment checker), `readDockerfileFragment` (reads it from the main checkout; `gatherImageSpec` calls it), and the app's read and save, `workerImageView`/`workerImageSave` (the save keeps `node` and `dockerfile` as the file holds them). `287`: the pure half of `worker_services`: `parseWorkerServices` (shape), `checkWorkerServices` (against `docker compose config --format json`: unknown name, `container_name` on any started service, `network_mode` on a listed one), `servicesOverrideYaml` (drops published ports, un-fixes named networks and volumes with `!reset`, adds the maestro-owned network), `servicesProjectName`/`servicesProjectPrefix`, `composeFilesIn` (always the main checkout), the `compose*Args` builders, `composeVersionProblem` (2.24+), and `workerRunArgs`' `services` input (network, label, `MAESTRO_WORKER_SERVICES`). `313`: `workerRuntimeView`, the `/maestro` page's resolved worker-runtime slice (never throws; `null` config reads the defaults). |\n| `worker-status-line.ts` | `283`: `hostStatusLine`, the host user's `statusLine` for a Docker worker's launch-time settings (read at every launch; returns the object or none, plus one notice line). The launcher passes it to `workerRunArgs` (`statusLine`), which `containerSettingsOverride` puts in `--settings`. Rules: `maestro-architecture`. |\n| `worker-prune.ts` | `runPrune`, the docker side of `prune`, and `parsePruneReport` for the app. |\n| `worker-lock.ts` | `acquireWorkerLock`: one lock per project for an image build and a real prune. |\n| `worker-readiness.ts` | `computeWorkerReadiness`: is the daemon reachable, does the token file exist. |\n| `worker-launcher.ts` | The app's spawns: `probeDockerDaemon`, `rebuildWorkerImage`, `pruneWorkerImages`. |\n| `worker-herdr-relay.ts` | `startHerdrRelay` (host) and `herdrStateScript` (container), which share one state file. |\n| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. `280`: `closeWorkerPane` and `closeReport` (the `close-worker` gate: closes a merged Docker worker's recorded `w<n>:p<n>` pane through `herdrPaneCloser`, `herdr pane close`). |\n| `worker-services.ts` | `287`: a Docker worker's compose services (`worker_services`). `startWorkerServices` (compose version, config, name check, override, `up --wait`; a failure stops what started), `stopWorkerServices` (a normal exit), `removeWorkerServices` (`finish-worker`), `pruneWorkerServices` (`prune`), `runStepsHoldingServices` (a launcher step that throws after the start stops them). The docker runner is injected. |\n| `worker-question-gate.ts` | `checkWorkerQuestion`: which questions a worker may ask the user. |\n\n## Manager and epic files\n\n| File | What it holds |\n| --- | --- |\n| `manager-approval.ts` | Approval records: `approveStop`, `escalateStop`, `recordUserAnswer`, `checkApproval`, `classifyEscalation`, `approvalRoute`. |\n| `manager-channels.ts` | The `manager_channels` launch flag: `installedMaestroMarketplace`, `managerStartCommand`. |\n| `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |\n| `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |\n| `epic-boundary.ts` | `runEpicBoundary`: decides, claims and scopes an epic's start or end step. |\n\n## Landing files\n\n| File | What it holds |\n| --- | --- |\n| `landing-guards.ts` | `checkReportCommit`, `checkTargetCheckout`, `unwritablePaths`, `mergeTaskTrackers`, the path helpers. |\n| `landing-plan.ts` | `planMerge`, `formatMergePlan`: the read-only `merge-plan` report. |\n| `landing.ts` | `resolveLandingSettings`, `waitForLocks`, `commitAutoPaths`, `setAsidePaths`, `regenerateConflicts`, `reachableFromDefault`. |\n| `landing-user-files.ts` | `snapshotUserFiles`, `restoreUserFiles`: untracked and ignored files around a git step. |\n| `worktree-teardown.ts` | `284`: `tearDownWorktree`, `trustedTeardownCommand`, `runProjectCommand`: the project's `worktree_teardown`, run before a task worktree is removed. |\n| `teardown-run-files.ts` | `284`: `teardownRunFiles`: the changed files of a Docker branch the teardown could run on the host. |\n| `landing-record.ts` | `LandingRecord`, `parseLandingRecord`: what became of a task's branch. |\n| `landing-pr.ts` | `planPrLanding`: the base branch and PR skill, checked before anything is pushed. |\n| `merge-trust.ts` | `planTrust`, `planHostVerify`, `resolveMergeRuntime`, `classifyHostRun`, `decideFailure`. |\n| `merge-turn-gate.ts` | `judgeHandedMerge`: the one merge the landing gate judges as a commit stop, for a Docker worker or (`315`) a host worker, whose HEAD may be detached at its branch's tip. |\n| `verify-command.ts` | `resolveVerifyCommand`: the check a merge runs, from `maestro.json` or a detected `verify` or `test` script. It only picks the command. |\n| `rebase-guard.ts` | `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`. |\n\n## Rules that hold across these files\n\n- **A host worker is not isolated.** Its session can write the main checkout's branches, almost all of its `.git` and every folder granted in main's local settings. Its `settings.local.json` commit grant is not a boundary. Use a Docker worker when isolation matters. Probe record: `guard-design`.\n- **What a worker can write proves nothing in its favour.** A container can edit the epic's state, the\n  tracker and its test record. Whether a task ran in Docker comes from the launch record the host\n  launcher writes under the user's home.\n- **A fact that can't be read never passes a gate.** It is `null` or `unreadable`, and that refuses. It\n  never means \"no record\", and a failed docker query never means \"no images\".\n- **A Docker worker runs `worktree` and `freeform-check` itself (`324`).** `excluded` prints the plain `node .claude/scripts/maestro-task-status.cjs --project <main> <id>` line with no `! `, since the container's sandbox is off. Other ids stay `!` lines. Rules: `maestro-architecture`.\n- **A host merge is a `!` line, not an excluded command (`289`).** Only the Docker-worker merge is a sandbox\n  exclusion. A pinned `!` merge, verify, regenerate or teardown refuses git words with `$` or globs, `-c`,\n  `GIT_*`, and non-built-in git subcommands (help, bundle, archive included). See `guard-design`'s pinned-run\n  refusal contract. On Linux with no runtime folder the merge preview shows the blocker.\n- **A Docker worker's merge runs only git on the host**, never a project command, except the default branch's own `landing.worktree_teardown` (`284`; `task-queue`'s `sub-concepts/landing.md`, \"Worktree teardown (`284`)\").\n- **A host worker takes the merge turn too (`315`).** A recorded, unfinished host worker (`isHostTaskWorker`) gets the merge turn and its conflicts go back to it, with no host rebase. Its six steps and approvals: `task-queue`'s `sub-concepts/landing.md`, \"Host worker's merge turn\". A task with no recorded worker keeps the host rebase.\n- **Approvals live outside the repository** and are mounted read-only in the container. A gate accepts\n  one only for its exact task, stop and commit. Pane text, `[manager message]` lines included, is never\n  an approval.\n- **Only the manager session's question hook records a user approval.** The epic CLI writes `manager`\n  records and refuses anything on the escalation list.\n- **The manager answers design and confidence questions, never by approval (`250`).** A covered worker's\n  design-option or confidence-check question is answered from its written proposal, `EPIC.md`, the ticket\n  and the siblings (`answer` record). That answer is not an approval; the user-only list still goes to the user first.\n- **The token's value never reaches a log, an argument list or the app.** Only `readWorkerToken` returns\n  it; `docker run` gets it through the environment. `worker-readiness.ts` only checks that the file exists.\n- **A worker secret's value never reaches an argument list, a message or the app (`285`).** The env file\n  goes to `docker run` as `--env-file <path>`; the credentials folder is mounted read-only, as a whole\n  folder (so a file the host replaces by rename stays visible), at `/run/maestro-credentials`, and each\n  `worker_credentials.env` name is set to a path inside it. Both paths must be outside the repository and\n  every task worktree (`<repo>-task-<n>` siblings too, registered or not). A refusal names the setting and\n  a line number, never a value. Reserved names (ANTHROPIC_*, CLAUDE_*, HOME, PATH, NODE_PATH, every name the\n  launcher sets and its prefix family) are read off the real `docker run` builders by `launcherEnvNames`, so a\n  variable added to a builder is reserved with no list to keep. The credentials folder's deny rules\n  (`CREDENTIALS_DIR_PATTERNS`) are baked into every image whether a project sets it or not, so the setting\n  never changes the image tag; `maestro-secret-guard.js` spells the same path by hand.\n- **The only Dockerfile text a project adds is its committed fragment (`286`).** `worker_image.dockerfile`\n  names a repo-relative file of RUN, ENV, ARG and `COPY --from=<image>` lines. `checkDockerfileFragment` is\n  the one checker, run at gather time and again in `dockerfileFor`, and what it checks is exactly what is\n  emitted. The fragment goes after maestro's root toolchain layers and before the user creation, so\n  everything that protects the session still follows it. Every other `worker_image` key stays a plain value.\n  Rules: [Container](sub-concepts/container.md) and `maestro-architecture`'s `sub-concepts/hooks.md`.\n- **Most of these modules start no process.** Git, docker and pane runners are injected. The spawns are\n  in `worker-launcher.ts` (docker and the launcher script), `worker-delivery.ts` (the default pane\n  runner and `herdrPaneCloser`, `280`) and `epic-boundary.ts` (read-only git); `test/isolation.test.ts` holds the allow-list. The\n  container's own spawns belong to `plugins/maestro/scripts/maestro-worker-runtime.cjs`.\n- **The app never builds or prunes an image itself.** It runs the same launcher command a user would, so\n  the lock, the tag and the prune rules exist once.\n\n## Epic boundaries and manager start\n\n- **A boundary run counts as claimed only when its scope file was written**, all inside one\n  `updateState`. The git timeout (10 s) stays below the epic lock's stale age for that reason. `--force`\n  re-runs only a boundary already claimed, and a run folder is never reused.\n- **The epic's base is recorded at the first claim and never moves.** Without one, the end scope falls\n  back to each task's landing commit, then to the touched surfaces.\n- **Unacknowledged inbox files hold the end boundary back.**\n- **The channel flag takes a list, so it must come last** on the manager's command line. When two\n  marketplaces qualify, the manager starts without the flag.\n\n## Things that bite\n\n- **An edit here reaches no worker until the plugin bundles are rebuilt.** This code only plans the\n  container; a plugin script runs docker, from a bundled copy.\n- **A project folder below the git top** breaks any check that mixes the two path bases. See\n  [Landing code](sub-concepts/landing-code.md).\n- **Skill wording is an input.** `classifyApprovalPrompt` recognises commit and merge prompts by their\n  text, so rewording a landing skill can stop the gate seeing them.\n- **`worker-delivery.ts` skips host workers**, and a refused merge reaches the worker only when\n  `mergeOutcomeNotifiesWorker` says so. A failed delivery prints the line to type.\n- **`close-worker` must run before `finish-worker`.** `finish-worker` drops the recorded pane id, so a\n  close after it finds no pane and refuses. Only the close gate requires `w<n>:p<n>`; `isValidPaneId` is unchanged.\n- **`resolveCodeModeModel` holds full model ids.** A new model needs an edit there.\n- **The fragment checker mirrors buildkit's parser (`286`).** `buildkitLines` and `BUILDKIT_CONTINUATION`\n  copy buildkit's line-continuation and comment rules, and a final re-read refuses anything Docker would join\n  into maestro's next line. A change to how lines are joined, trimmed or split must keep that agreement; the\n  heredoc rule over-refuses on purpose. With no fragment set, the Dockerfile and the image tag are unchanged\n  (`imageTagInputs` adds `dockerfile` only when set).\n- **A worker's services run the main checkout's compose file (`287`).** A branch that edits its service\n  setup is tested against main's version until it lands; `servicesOriginNote` prints that at every start.\n  The services project name must stay the same at start, stop, resume, finish and prune, or `prune` loses\n  track of a running worker's services.\n- **Ignored-mode Docker launch (`222`, changed by `292`).** The launcher's prepare step (`worker-worktree` with\n  `MAESTRO_WORKER_RUNTIME=docker`) copies the ignored task file and `.claude` runtime into the worktree; the\n  worker's claude now starts in that worktree, so its `.claude` is the project's. The worktree's `.claude` copy\n  is untracked, so the launcher mounts the container `settings.json` copy read-only over it (a tracked file is\n  never mounted over; a link on the overlay path, a git failure or a tracked `settings.local.json` refuses the launch). Checked by a test only, not by a real container run. Prepare details: `task-queue`'s\n  `sub-concepts/task-claims.md`; layout, managed settings and `launch_dir`: [Container](sub-concepts/container.md).\n- **Host prepare runs unsandboxed (`310`).** `worker-worktree` is a sandbox exclusion, so its writes into an existing worktree are fd-pinned and refuse links (`guard-design`, row 8 and its section). `git worktree add` still runs the main checkout's hooks, which is out of scope.\n- **Worker secrets are checked only by the launcher (`285`).** The `/maestro` page's save runs\n  `parseWorkerSecrets` (shape, reserved names, a path inside the repository) but never opens either file;\n  whether the paths exist and what the env file holds is `checkWorkerSecrets`' job at each launch and resume.\n  The same name in both settings is refused there. Every subagent in the container can read the variables,\n  and they may appear in kept transcripts.\n- **Hidden user settings (`309`).** Inside the Bash sandbox, `~/.claude/settings.json` can be hidden (ENOENT with no `--user-settings` opt-in covering it). Then:\n  - **Prepare** (`worker-worktree`) writes no advance-branch entry and prints `advance-branch NOT granted` with both remedies: apply the opt-in (`maestro-sandbox-allow.cjs --apply --user-settings`), or run prepare on the host with `!`. Outside the sandbox the output is unchanged.\n  - **`image`, `run` and `--print-tag`** refuse with the exact `! node …` host command, because the image tag is computed from that file's enabled plugins.\n  - **`prune`** treats the current tag as unknown and keeps every image (it prints `the current image tag is unknown; no image is removed`).\n  - Rule and per-file states: `task-queue`'s \"User settings visibility (`309`)\" section; the write-grant decision: `guard-design` row 7.\n\n## Related skills\n\n- `task-queue`: the commands that call this code, and the epic, claim and tracker state it reads.\n- `guard-design`: read it before changing a gate. It owns the merge-turn rule and the approval guard.\n- `maestro-architecture`: the hooks that run the question gates and the approval guard.\n- `maestro-config-model` (in `apps/maestro/.claude/skills`): the `maestro.json` keys read here.\n- `plugin-libs-parity` (same place): which bundle carries which file. Follow it after an edit.\n",
-    "contentHash": "sha256:d83187642d5dfbcfaa091c62bc2572fcaaec7e776544543319f8253b415558d4"
+    "body": "---\nname: workers-and-landing\ndescription: \"Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused.\"\nmetadata:\n  type: concept-skill\n  version: \"3.24\"\n  last-update: a7e18d8bd623a122b18fa79ff5c7d9d4583b8b89\n---\n\n# Workers and landing\n\nHow an epic's worker runs, how it gets its approvals, and how its finished branch lands. Everything here\nis in `apps/maestro/src/core/`. What each command does is documented in the `task-queue` skill; this\nskill covers the code: where things are, what must stay true, and what breaks quietly.\n\n| For the behaviour of | Read |\n| --- | --- |\n| Spawning, resuming, pruning, approvals, boundaries | [Epics](../task-queue/sub-concepts/epics.md) |\n| Merge, rebase, landing settings, the landing record, a Docker worker's merge | [Landing](../task-queue/sub-concepts/landing.md) |\n| Report checks and finishing a worktree | [Claims](../task-queue/sub-concepts/task-claims.md) |\n| The herdr pane relay | [Herdr relay](../maestro-architecture/sub-concepts/herdr-relay.md) |\n\n| Before changing | Read |\n| --- | --- |\n| A mount, the image, the launch order, prune or the lock | [Container](sub-concepts/container.md) |\n| An approval record, an escalation, an approval question's wording | [Approval records](sub-concepts/approval-records.md) |\n| A merge check, a path list, a git call, the rebase | [Landing code](sub-concepts/landing-code.md) |\n| Tests for any of these | [Test notes](agents/test.md) |\n\n## Worker files\n\n| File | What it holds |\n| --- | --- |\n| `worker-runtime.ts` | Plans the container: `resolveWorkerRuntime`, `detectToolchain`, `gatherImageSpec`, `dockerfileFor`, `imageTag`, `workerMounts`, `workerRunArgs`, `planPrune`. `285`: worker secrets, `checkWorkerSecrets` (the launcher's one reader of `worker_env_file` and `worker_credentials`, at every launch and resume), `parseWorkerSecrets` (shape only, also the app's save check), `checkEnvFileText`, `reservedEnvReason`/`launcherEnvNames`, `protectedPathReason`, `CONTAINER_CREDENTIALS_DIR`. `286`: `worker_image`, `parseWorkerImage` (apt, rust, node and the `dockerfile` fragment path), `checkDockerfileFragment` (the one fragment checker), `readDockerfileFragment` (reads it from the main checkout; `gatherImageSpec` calls it), and the app's read and save, `workerImageView`/`workerImageSave` (the save keeps `node` and `dockerfile` as the file holds them). `287`: the pure half of `worker_services`: `parseWorkerServices` (shape), `checkWorkerServices` (against `docker compose config --format json`: unknown name, `container_name` on any started service, `network_mode` on a listed one), `servicesOverrideYaml` (drops published ports, un-fixes named networks and volumes with `!reset`, adds the maestro-owned network), `servicesProjectName`/`servicesProjectPrefix`, `composeFilesIn` (always the main checkout), the `compose*Args` builders, `composeVersionProblem` (2.24+), and `workerRunArgs`' `services` input (network, label, `MAESTRO_WORKER_SERVICES`). `313`: `workerRuntimeView`, the `/maestro` page's resolved worker-runtime slice (never throws; `null` config reads the defaults). |\n| `worker-status-line.ts` | `283`: `hostStatusLine`, the host user's `statusLine` for a Docker worker's launch-time settings (read at every launch; returns the object or none, plus one notice line). The launcher passes it to `workerRunArgs` (`statusLine`), which `containerSettingsOverride` puts in `--settings`. Rules: `maestro-architecture`. |\n| `worker-prune.ts` | `runPrune`, the docker side of `prune`, and `parsePruneReport` for the app. |\n| `worker-lock.ts` | `acquireWorkerLock`: one lock per project for an image build and a real prune. |\n| `worker-readiness.ts` | `computeWorkerReadiness`: is the daemon reachable, does the token file exist. |\n| `worker-launcher.ts` | The app's spawns: `probeDockerDaemon`, `rebuildWorkerImage`, `pruneWorkerImages`. |\n| `worker-herdr-relay.ts` | `startHerdrRelay` (host) and `herdrStateScript` (container), which share one state file. |\n| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. `280`: `closeWorkerPane` and `closeReport` (the `close-worker` gate: closes a merged Docker worker's recorded `w<n>:p<n>` pane through `herdrPaneCloser`, `herdr pane close`). |\n| `worker-services.ts` | `287`: a Docker worker's compose services (`worker_services`). `startWorkerServices` (compose version, config, name check, override, `up --wait`; a failure stops what started), `stopWorkerServices` (a normal exit), `removeWorkerServices` (`finish-worker`), `pruneWorkerServices` (`prune`), `runStepsHoldingServices` (a launcher step that throws after the start stops them). The docker runner is injected. |\n| `worker-question-gate.ts` | `checkWorkerQuestion`: which questions a worker may ask the user. |\n\n## Manager and epic files\n\n| File | What it holds |\n| --- | --- |\n| `manager-approval.ts` | Approval records: `approveStop`, `escalateStop`, `recordUserAnswer`, `checkApproval`, `classifyEscalation`, `approvalRoute`. |\n| `manager-channels.ts` | The `manager_channels` launch flag: `installedMaestroMarketplace`, `managerStartCommand`. |\n| `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |\n| `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |\n| `epic-boundary.ts` | `runEpicBoundary`: decides, claims and scopes an epic's start or end step. |\n\n## Landing files\n\n| File | What it holds |\n| --- | --- |\n| `landing-guards.ts` | `checkReportCommit`, `checkTargetCheckout`, `unwritablePaths`, `mergeTaskTrackers`, the path helpers. |\n| `landing-plan.ts` | `planMerge`, `formatMergePlan`: the read-only `merge-plan` report. |\n| `landing.ts` | `resolveLandingSettings`, `waitForLocks`, `commitAutoPaths`, `setAsidePaths`, `regenerateConflicts`, `reachableFromDefault`. |\n| `landing-user-files.ts` | `snapshotUserFiles`, `restoreUserFiles`: untracked and ignored files around a git step. |\n| `worktree-teardown.ts` | `284`: `tearDownWorktree`, `trustedTeardownCommand`, `runProjectCommand`: the project's `worktree_teardown`, run before a task worktree is removed. |\n| `teardown-run-files.ts` | `284`: `teardownRunFiles`: the changed files of a Docker branch the teardown could run on the host. |\n| `landing-record.ts` | `LandingRecord`, `parseLandingRecord`: what became of a task's branch. |\n| `landing-pr.ts` | `planPrLanding`: the base branch and PR skill, checked before anything is pushed. |\n| `merge-trust.ts` | `planTrust`, `planHostVerify`, `resolveMergeRuntime`, `classifyHostRun`, `decideFailure`. |\n| `merge-turn-gate.ts` | `judgeHandedMerge`: the one merge the landing gate judges as a commit stop, for a Docker worker or (`315`) a host worker, whose HEAD may be detached at its branch's tip. |\n| `verify-command.ts` | `resolveVerifyCommand`: the check a merge runs, from `maestro.json` or a detected `verify` or `test` script. It only picks the command. |\n| `rebase-guard.ts` | `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`. |\n\n## Rules that hold across these files\n\n- **A host worker is not isolated.** Its session can write the main checkout's branches, almost all of its `.git` and every folder granted in main's local settings. Its `settings.local.json` commit grant is not a boundary. Use a Docker worker when isolation matters. Probe record: `guard-design`.\n- **What a worker can write proves nothing in its favour.** A container can edit the epic's state, the\n  tracker and its test record. Whether a task ran in Docker comes from the launch record the host\n  launcher writes under the user's home.\n- **A fact that can't be read never passes a gate.** It is `null` or `unreadable`, and that refuses. It\n  never means \"no record\", and a failed docker query never means \"no images\".\n- **A Docker worker runs `worktree` and `freeform-check` itself (`324`).** `excluded` prints the plain `node .claude/scripts/maestro-task-status.cjs --project <main> <id>` line with no `! `, since the container's sandbox is off. Other ids stay `!` lines. Rules: `maestro-architecture`.\n- **A host merge is a `!` line, not an excluded command (`289`).** Only the Docker-worker merge is a sandbox\n  exclusion. A pinned `!` merge, verify, regenerate or teardown refuses git words with `$` or globs, `-c`,\n  `GIT_*`, and non-built-in git subcommands (help, bundle, archive included). See `guard-design`'s pinned-run\n  refusal contract. On Linux with no runtime folder the merge preview shows the blocker.\n- **A Docker worker's merge runs only git on the host**, never a project command, except the default branch's own `landing.worktree_teardown` (`284`; `task-queue`'s `sub-concepts/landing.md`, \"Worktree teardown (`284`)\").\n- **A host worker takes the merge turn too (`315`).** A recorded, unfinished host worker (`isHostTaskWorker`) gets the merge turn and its conflicts go back to it, with no host rebase. Its six steps and approvals: `task-queue`'s `sub-concepts/landing.md`, \"Host worker's merge turn\". A task with no recorded worker keeps the host rebase.\n- **Approvals live outside the repository** and are mounted read-only in the container. A gate accepts\n  one only for its exact task, stop and commit. Pane text, `[manager message]` lines included, is never\n  an approval.\n- **Only the manager session's question hook records a user approval.** The epic CLI writes `manager`\n  records and refuses anything on the escalation list.\n- **The manager answers design and confidence questions, never by approval (`250`).** A covered worker's\n  design-option or confidence-check question is answered from its written proposal, `EPIC.md`, the ticket\n  and the siblings (`answer` record). That answer is not an approval; the user-only list still goes to the user first.\n- **The token's value never reaches a log, an argument list or the app.** Only `readWorkerToken` returns\n  it; `docker run` gets it through the environment. `worker-readiness.ts` only checks that the file exists.\n- **A worker secret's value never reaches an argument list, a message or the app (`285`).** The env file\n  goes to `docker run` as `--env-file <path>`; the credentials folder is mounted read-only, as a whole\n  folder (so a file the host replaces by rename stays visible), at `/run/maestro-credentials`, and each\n  `worker_credentials.env` name is set to a path inside it. Both paths must be outside the repository and\n  every task worktree (`<repo>-task-<n>` siblings too, registered or not). A refusal names the setting and\n  a line number, never a value. Reserved names (ANTHROPIC_*, CLAUDE_*, HOME, PATH, NODE_PATH, every name the\n  launcher sets and its prefix family) are read off the real `docker run` builders by `launcherEnvNames`, so a\n  variable added to a builder is reserved with no list to keep. The credentials folder's deny rules\n  (`CREDENTIALS_DIR_PATTERNS`) are baked into every image whether a project sets it or not, so the setting\n  never changes the image tag; `maestro-secret-guard.js` spells the same path by hand.\n- **The only Dockerfile text a project adds is its committed fragment (`286`).** `worker_image.dockerfile`\n  names a repo-relative file of RUN, ENV, ARG and `COPY --from=<image>` lines. `checkDockerfileFragment` is\n  the one checker, run at gather time and again in `dockerfileFor`, and what it checks is exactly what is\n  emitted. The fragment goes after maestro's root toolchain layers and before the user creation, so\n  everything that protects the session still follows it. Every other `worker_image` key stays a plain value.\n  Rules: [Container](sub-concepts/container.md) and `maestro-architecture`'s `sub-concepts/hooks.md`.\n- **Most of these modules start no process.** Git, docker and pane runners are injected. The spawns are\n  in `worker-launcher.ts` (docker and the launcher script), `worker-delivery.ts` (the default pane\n  runner and `herdrPaneCloser`, `280`) and `epic-boundary.ts` (read-only git); `test/isolation.test.ts` holds the allow-list. The\n  container's own spawns belong to `plugins/maestro/scripts/maestro-worker-runtime.cjs`.\n- **The app never builds or prunes an image itself.** It runs the same launcher command a user would, so\n  the lock, the tag and the prune rules exist once.\n\n## Epic boundaries and manager start\n\n- **A boundary run counts as claimed only when its scope file was written**, all inside one\n  `updateState`. The git timeout (10 s) stays below the epic lock's stale age for that reason. `--force`\n  re-runs only a boundary already claimed, and a run folder is never reused.\n- **The epic's base is recorded at the first claim and never moves.** Without one, the end scope falls\n  back to each task's landing commit, then to the touched surfaces.\n- **Unacknowledged inbox files hold the end boundary back.**\n- **The channel flag takes a list, so it must come last** on the manager's command line. When two\n  marketplaces qualify, the manager starts without the flag.\n\n## Things that bite\n\n- **An edit here reaches no worker until the plugin bundles are rebuilt.** This code only plans the\n  container; a plugin script runs docker, from a bundled copy.\n- **A project folder below the git top** breaks any check that mixes the two path bases. See\n  [Landing code](sub-concepts/landing-code.md).\n- **Skill wording is an input.** `classifyApprovalPrompt` recognises commit and merge prompts by their\n  text, so rewording a landing skill can stop the gate seeing them.\n- **`worker-delivery.ts` skips host workers**, and a refused merge reaches the worker only when\n  `mergeOutcomeNotifiesWorker` says so. A failed delivery prints the line to type.\n- **`close-worker` must run before `finish-worker`.** `finish-worker` drops the recorded pane id, so a\n  close after it finds no pane and refuses. Only the close gate requires `w<n>:p<n>`; `isValidPaneId` is unchanged.\n- **`close-worker` in a sandboxed manager needs the launch-record read entry (`327`).** The launch record lives in `~/.config/maestro/launches`, which the sandbox hides unless the project's `settings.local.json` lists it in `sandbox.filesystem.allowRead`. Install and update add that entry (read only, never `allowWrite`); a project not updated since refuses with `NOT closed`, and `UNREADABLE_LAUNCH_FIX` (`merge-trust.ts`) names `/maestro-update` as the fix. A missing record with an epic that records the worker as Docker still closes (task 280, q054); only a host or an unreadable record refuses.\n- **`resolveCodeModeModel` holds full model ids.** A new model needs an edit there.\n- **The fragment checker mirrors buildkit's parser (`286`).** `buildkitLines` and `BUILDKIT_CONTINUATION`\n  copy buildkit's line-continuation and comment rules, and a final re-read refuses anything Docker would join\n  into maestro's next line. A change to how lines are joined, trimmed or split must keep that agreement; the\n  heredoc rule over-refuses on purpose. With no fragment set, the Dockerfile and the image tag are unchanged\n  (`imageTagInputs` adds `dockerfile` only when set).\n- **A worker's services run the main checkout's compose file (`287`).** A branch that edits its service\n  setup is tested against main's version until it lands; `servicesOriginNote` prints that at every start.\n  The services project name must stay the same at start, stop, resume, finish and prune, or `prune` loses\n  track of a running worker's services.\n- **Ignored-mode Docker launch (`222`, changed by `292`).** The launcher's prepare step (`worker-worktree` with\n  `MAESTRO_WORKER_RUNTIME=docker`) copies the ignored task file and `.claude` runtime into the worktree; the\n  worker's claude now starts in that worktree, so its `.claude` is the project's. The worktree's `.claude` copy\n  is untracked, so the launcher mounts the container `settings.json` copy read-only over it (a tracked file is\n  never mounted over; a link on the overlay path, a git failure or a tracked `settings.local.json` refuses the launch). Checked by a test only, not by a real container run. Prepare details: `task-queue`'s\n  `sub-concepts/task-claims.md`; layout, managed settings and `launch_dir`: [Container](sub-concepts/container.md).\n- **Host prepare runs unsandboxed (`310`).** `worker-worktree` is a sandbox exclusion, so its writes into an existing worktree are fd-pinned and refuse links (`guard-design`, row 8 and its section). `git worktree add` still runs the main checkout's hooks, which is out of scope.\n- **Worker secrets are checked only by the launcher (`285`).** The `/maestro` page's save runs\n  `parseWorkerSecrets` (shape, reserved names, a path inside the repository) but never opens either file;\n  whether the paths exist and what the env file holds is `checkWorkerSecrets`' job at each launch and resume.\n  The same name in both settings is refused there. Every subagent in the container can read the variables,\n  and they may appear in kept transcripts.\n- **Hidden user settings (`309`).** Inside the Bash sandbox, `~/.claude/settings.json` can be hidden (ENOENT with no `--user-settings` opt-in covering it). Then:\n  - **Prepare** (`worker-worktree`) writes no advance-branch entry and prints `advance-branch NOT granted` with both remedies: apply the opt-in (`maestro-sandbox-allow.cjs --apply --user-settings`), or run prepare on the host with `!`. Outside the sandbox the output is unchanged.\n  - **`image`, `run` and `--print-tag`** refuse with the exact `! node …` host command, because the image tag is computed from that file's enabled plugins.\n  - **`prune`** treats the current tag as unknown and keeps every image (it prints `the current image tag is unknown; no image is removed`).\n  - Rule and per-file states: `task-queue`'s \"User settings visibility (`309`)\" section; the write-grant decision: `guard-design` row 7.\n\n## Related skills\n\n- `task-queue`: the commands that call this code, and the epic, claim and tracker state it reads.\n- `guard-design`: read it before changing a gate. It owns the merge-turn rule and the approval guard.\n- `maestro-architecture`: the hooks that run the question gates and the approval guard.\n- `maestro-config-model` (in `apps/maestro/.claude/skills`): the `maestro.json` keys read here.\n- `plugin-libs-parity` (same place): which bundle carries which file. Follow it after an edit.\n",
+    "contentHash": "sha256:c823db85ed9227abca564a8774d1cc8d3b2023dd5dab8244c7a496b815c23473"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-17T15:11:24.542Z",
+    "extracted_at": "2026-12-17T15:52:13.790Z",
     "files": {
       "apps/maestro/src/core/epic-boundary.ts": "sha256:94109d92e671ac13e30b5750bbcd7d4583d6e4a1403067069601b4ad49cd342b",
       "apps/maestro/src/core/landing-guards.ts": "sha256:6ad483fbe9ea4c7db5e6001343a92f1ca0fcaa4959076b2592819ec03c809380",
@@ -21214,11 +21214,11 @@
       "apps/maestro/src/core/manager-channels.ts": "sha256:5036a77ce3c4efa1c35692b4e7f2b628af4d6d633dfc6ec2724d801c5614163b",
       "apps/maestro/src/core/manager-question-gate.ts": "sha256:7324008e3f4a59d804d8f160a0d5e9bc26da659ffaa87d3dbd8d7032ad704750",
       "apps/maestro/src/core/manager-review-label.ts": "sha256:c7bd310379751bf20361ca770684085ab4c502ff68a39c7babb562fff0204786",
-      "apps/maestro/src/core/merge-trust.ts": "sha256:d8c29a9fe78d5d2d182478b6a1809396489017e070fa08324326cadbb9ca72af",
+      "apps/maestro/src/core/merge-trust.ts": "sha256:7e134153e5c8caec8f0ed336cddac46f2e6bffa7ec0d446e4dbf27e431d2854e",
       "apps/maestro/src/core/merge-turn-gate.ts": "sha256:8f022d6350cf750f7b7724e272fce41ea455a91478f78e0e60dc540ea39bc44f",
       "apps/maestro/src/core/rebase-guard.ts": "sha256:993477560792a10d1358552cc976c3e599b96e339bce9cf685fc653b272a13a7",
       "apps/maestro/src/core/verify-command.ts": "sha256:2e75c621adde2b48e4923df27d2cf6a24659f05ffca8787a6196483f52601928",
-      "apps/maestro/src/core/worker-delivery.ts": "sha256:f2539aa6396fa0cf18ffb999c6c07375d7fc506c392bde463e3efb9c41dcf30d",
+      "apps/maestro/src/core/worker-delivery.ts": "sha256:db6bae40e89027a9f575d5521b7c43d634ca66cc74a1e5543a43ee14966a5901",
       "apps/maestro/src/core/worker-herdr-relay.ts": "sha256:c8ebcc3bdf323f37aebc649513ac1dcb0563909bb89f01573c6fec1b380615e7",
       "apps/maestro/src/core/worker-launcher.ts": "sha256:17f909d2b27969f83a52aa5a44a5c6c899b317a7c0b7ca2ddf35b1274dd1ce3c",
       "apps/maestro/src/core/worker-lock.ts": "sha256:aa50e6e991bdd6fbc1883f0ec0b5a9c36e6d552acd300e5d2f7ad7eec7db0392",
