@@ -214,6 +214,8 @@ const api: MaestroApi = {
     reply: (key, text) => ipcRenderer.invoke(IPC.managersReply, key, text),
     focus: (key) => ipcRenderer.invoke(IPC.managersFocus, key),
     completions: (key) => ipcRenderer.invoke(IPC.managersCompletions, key),
+    answer: (key, button, seenScreen) => ipcRenderer.invoke(IPC.managersAnswer, key, button, seenScreen),
+    openReview: (key) => ipcRenderer.invoke(IPC.managersOpenReview, key),
     onChanged: (cb) => {
       const listener = (_e: unknown, snapshot: ManagersSnapshot) => cb(snapshot);
       ipcRenderer.on(IPC_EVENTS.managersChanged, listener);

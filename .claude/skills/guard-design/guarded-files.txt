@@ -73,3 +73,7 @@ plugins/maestro/scripts/maestro-*-gate*.js
 plugins/maestro/scripts/maestro-*-gate*.cjs
 plugins/maestro/scripts/maestro-epic.cjs
 plugins/maestro/scripts/maestro-epic-channel.cjs
+
+# Manager page menu answers (269): presses Approve / Reject keys of an approval-escalation menu through herdr
+apps/maestro/src/core/manager-menu.ts
+apps/maestro/src/core/manager-page.ts

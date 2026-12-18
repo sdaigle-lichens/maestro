@@ -55,6 +55,10 @@ import type {
   ManagerCompletions,
   ManagerCompletionsResult,
   CompletionEntry,
+  ManagerAnswerResult,
+  ManagerMenu,
+  ManagerMenuButton,
+  ManagerOpenReviewResult,
   ManagerConversationEntry,
   ManagerPinnedQuestion,
   ManagerToolCall,
@@ -214,6 +218,10 @@ export type {
   ManagerCompletions,
   ManagerCompletionsResult,
   CompletionEntry,
+  ManagerAnswerResult,
+  ManagerMenu,
+  ManagerMenuButton,
+  ManagerOpenReviewResult,
   ManagerConversationEntry,
   ManagerPinnedQuestion,
   ManagerToolCall,
@@ -867,6 +875,10 @@ export const IPC = {
   // `270`: the reply box's completion lists (skills and commands, agents, git-tracked files) for the manager's
   // own project, resolved from the key like `page`. The renderer never sends a path.
   managersCompletions: "managers:completions",
+  // `269`: `answer` presses a recognised menu's button (approve, reject, allow, deny) in the pane, refused when the
+  // screen changed since the page read it; `openReview` opens the pending approval's latest review file.
+  managersAnswer: "managers:answer",
+  managersOpenReview: "managers:openReview",
 
   createOptions: "create:options",
   createScaffold: "create:scaffold",
@@ -1524,6 +1536,14 @@ export interface MaestroApi {
      * open. `unknown`: the key names no epic.
      */
     completions(key: string): Promise<ManagerCompletionsResult>;
+    /**
+     * `269`: presses `button` on the menu the page recognised (`page.menu`). `seenScreen` is the `page.screen` the
+     * page showed: main re-reads the screen and refuses, pressing nothing, when it changed, when the manager is
+     * no longer blocked or the menu is no longer recognised. The app writes no approval record.
+     */
+    answer(key: string, button: ManagerMenuButton, seenScreen: string): Promise<ManagerAnswerResult>;
+    /** `269`: opens the latest review file of the pending approval (`page.menu.reviewFile`) with the OS's default app. */
+    openReview(key: string): Promise<ManagerOpenReviewResult>;
   };
   /**
    * The four create-* forms. Two operations, mirroring the bridge's own split for the same reason:

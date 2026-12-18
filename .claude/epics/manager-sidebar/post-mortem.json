@@ -68,6 +68,48 @@
       "topic": "plan includes mark-task-done",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "worker",
+        "task": "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+        "session": "manager-sidebar-269"
+      },
+      "at": "2026-12-18T16:08:15.028Z",
+      "description": "The default workflow has no @reviewer-cold edge, though guard-diff-check marked this diff cold-review (guarded-files.txt names manager-menu.ts and manager-page.ts). The run stopped for a manager question and a user-chosen one-off dispatch; the cold review then ran after @test had already written tests.",
+      "evidence": "q003: 'the default workflow cannot route to @reviewer-cold'; only workflow Backend has the 'on-track, and guard-diff-check prints cold-review' edge",
+      "topic": "workflow-gap: cold review",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+        "session": "manager-sidebar-269"
+      },
+      "at": "2026-12-18T16:08:15.137Z",
+      "description": "The first backend round missed guard-design rules on the approval-key path: it took the menu digits from screen text a worker can spoof, and opened the review file by name through a symlink-able path. The fix of the second created a check-then-open race (row 8). It took two cold rounds plus a third fix.",
+      "evidence": "reviewer-cold round 1 FAIL C1 (manager-menu.ts menuOptions) and C2 (latestReviewFile, shell.openPath); round 2 FAIL C2b (managers-rail.ts openManagerReviewFile)",
+      "topic": "guard-design adherence",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "worker",
+        "task": "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+        "session": "manager-sidebar-269"
+      },
+      "at": "2026-12-18T16:08:15.246Z",
+      "description": "Orchestrator slips: listing 'mark-task-done' as a plan step made the first done refuse, and telling @backend to end with the Backend workflow's cold-review label produced a NO ROUTE under default.",
+      "evidence": "done REFUSED: 1 unfinished step 'mark-task-done'; handoff-issues: NO ROUTE for 'a fix of a cold review FAIL is done: cold re-review'",
+      "topic": "orchestrator plan/labels",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
