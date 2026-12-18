@@ -30,12 +30,21 @@ export const HANDBACK_REFUSAL_MARKER = "[maestro-handback-gate]";
 const LABEL_EDGE_RE = /^[\s"'“”‘’]+|[\s"'“”‘’.,;:!]+$/g;
 
 /**
+ * `357`: one or more closing tags stuck to the END of a label (`success</result>`), as a defence for a
+ * wrapper a caller did not unwrap (the task-notification is unwrapped in `parseReportEnvelopes`). Only
+ * a well-formed closing tag (`</name>`) at the very end is dropped: a label that really contains `<`
+ * (`a < b`, `<draft> needed`) is unchanged.
+ */
+const TRAILING_CLOSE_TAG_RE = /(?:\s*<\/[A-Za-z][\w.:-]*\s*>)+\s*$/;
+
+/**
  * A HANDOFF label without surrounding quotes or trailing punctuation (`. , ; : !`), so `success"`,
- * `"success"` and `success.` all read as `success`. The inner text of a condition label is unchanged.
+ * `"success"` and `success.` all read as `success`, and (`357`) `success</result>` too. The inner text of a
+ * condition label is unchanged.
  * Every place a label is matched against a route reads it through `lastHandoffLabel`, hence through this.
  */
 export function normalizeHandoffLabel(raw: string): string {
-  return raw.replace(LABEL_EDGE_RE, "");
+  return raw.replace(LABEL_EDGE_RE, "").replace(TRAILING_CLOSE_TAG_RE, "").replace(LABEL_EDGE_RE, "");
 }
 
 /** The label of the LAST `HANDOFF:` line in `msg`, or null. */

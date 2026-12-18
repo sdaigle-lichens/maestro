@@ -90,11 +90,21 @@ export function unfinishedSteps(plan: SessionPlan | null | undefined): PlanStep[
   return plan ? plan.steps.filter(isOpen) : [];
 }
 
-/** The step the next action names: a routed edge target while it is unfinished, else the first unfinished. */
+/**
+ * The step the next action names: a routed edge target while it is unfinished, else the first unfinished.
+ * `357`: a forward edge never passes over an unfinished review stop (manager or human review, "a hard stop,
+ * never bypassed"). While one lies between the first unfinished step and the target, that stop comes
+ * first; the target runs once every such stop is finished. So `skippedBefore` never names a review stop
+ * on a forward edge, and the review gate's current stop (`currentReviewStop`, same rule) agrees.
+ */
 export function nextStepIndex(plan: SessionPlan): number {
+  const first = firstUnfinished(plan);
   const t = plan.route_target;
-  if (typeof t === "number" && t >= 0 && t < plan.steps.length && isOpen(plan.steps[t])) return t;
-  return firstUnfinished(plan);
+  if (typeof t !== "number" || t < 0 || t >= plan.steps.length || !isOpen(plan.steps[t])) return first;
+  for (let i = Math.max(0, first); i < t; i++) {
+    if (isReviewStep(plan.steps[i].label) && isOpen(plan.steps[i])) return i;
+  }
+  return t;
 }
 
 /** The numbered list `plan`, `plan-step`, `plan-show` and `next` print. */
@@ -224,7 +234,8 @@ export type AdvanceResult =
  * - success: that step done (a repeat is a no-op);
  * - an edge to an earlier step or to itself: the loop-back reset from the target (`resetFrom`);
  * - an edge to a later step: the stopping step done, the target becomes `route_target`, so the next
- *   action names it and lists the unfinished steps it passes over (`skips:`);
+ *   action names it and lists the unfinished steps it passes over (`skips:`). An unfinished review stop
+ *   in between is never passed over (`357`, `nextStepIndex`): it runs first, the target after it;
  * - an edge to a node with no plan step: nothing marked, the target named as off the plan.
  */
 export function advancePlan(

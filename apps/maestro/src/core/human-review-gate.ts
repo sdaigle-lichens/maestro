@@ -50,6 +50,8 @@ export interface PlanLike {
   steps?: unknown;
   /** Loop-backs recorded by `plan-step <label> pending`; each one starts a new review round. */
   loopbacks?: unknown;
+  /** A forward condition edge's target step (`348`), run once every review stop before it is finished. */
+  route_target?: unknown;
 }
 
 /** `ask: true` hands the call to the user (`190`); without it a refusal is a deny. */
@@ -104,8 +106,20 @@ export function currentReviewStop(plan: PlanLike | null | undefined): { label: R
   if (!plan || !Array.isArray(plan.steps)) return null;
   const steps = plan.steps as PlanStepLike[];
   // `348`: a `skipped` step is finished too, so a skipped step before a review stop keeps the stop current.
-  const next = steps.findIndex((s) => s && s.status !== "done" && s.status !== "skipped");
+  const open = (s: PlanStepLike | undefined) => !!s && s.status !== "done" && s.status !== "skipped";
+  let next = steps.findIndex(open);
   if (next === -1) return null;
+  // `357`: a forward edge (`route_target`) never passes over an unfinished review stop; the first one
+  // between the first unfinished step and the target is the current stop (plan.ts `nextStepIndex`).
+  const t = plan.route_target;
+  if (typeof t === "number" && Number.isInteger(t) && t > next && t < steps.length && open(steps[t])) {
+    for (let i = next; i < t; i++) {
+      if (open(steps[i]) && isReviewStop(steps[i].label)) {
+        next = i;
+        break;
+      }
+    }
+  }
   const label = steps[next].label;
   if (!isReviewStop(label)) return null;
   const doneReviews = steps.filter((s) => s && isReviewStop(s.label) && s.status === "done").length;

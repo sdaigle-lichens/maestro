@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.35"
-  last-update: 852c1375c91e3e05cac63a95a7687c4950c2b781
+  version: "2.36"
+  last-update: da2075b5fa1d1916b2d92cc929758c7602153b44
 ---
 
 # Maestro Runtime Architecture
@@ -151,9 +151,9 @@ SessionEnd hook → maestro-session-cleanup.sh (plugin) / .cjs (project copy)
 
 - **The plan is built in code.** `maestro-set-session-workflow.cjs` builds it from the recorded workflow's success path (`planForWorkflow`). An unknown workflow name is refused with the existing ones listed (no refusal when none are configured). Re-recording the same workflow keeps the plan; a real switch rebuilds it and says so.
 - **Settled once per run.** A run is keyed `<agent_id>@<run start ms>` in session.json `settled_runs`. A resume keeps its agent id but is a new run, so it advances the plan again; both hook orders apply a loop-back once. The stop hook reads `settled_runs` only to skip its own interim and issue writes for a run already settled.
-- **Reports are read by envelope.** Report envelopes are matched by nesting depth, and quoted same-kind envelopes are removed first. An unclosed envelope counts as cut: the hand-back is then read from the agent's transcript, else nothing is printed.
+- **Reports are read by envelope.** Report envelopes are matched by nesting depth, and quoted same-kind envelopes are removed first. A `task-notification`'s report is its `<result>` body only (`357`, `notificationResult`): a HANDOFF line quoted in its summary is never the hand-back, and a report ending `HANDOFF: <label></result>` routes on `<label>`. No `<result>` element means no report. An unclosed envelope counts as cut: the hand-back is then read from the agent's transcript, else nothing is printed.
 - **Never settled.** A review stop and a skill step are never marked by a hook (only by the model). An agent with no type, or a report with no planned `@` step, prints nothing and is not settled.
-- **Loop-backs.** A loop-back follows the edge's target and lists the pending steps it skips, so the model decides whether to rerun them. A passed `manager review` survives a hook-driven reset.
+- **Loop-backs.** A loop-back follows the edge's target and lists the pending steps it skips, so the model decides whether to rerun them. A passed `manager review` survives a hook-driven reset. **A forward edge never passes over an unfinished `manager review` or `human review` (`357`):** the stop comes first and the edge's target after it, so `skips:` never names a review stop on a forward edge. `nextStepIndex` (`plan.ts`) and `currentReviewStop` (`human-review-gate.ts`) share this rule, so the printed route and the review gate agree.
 - **Without the hook** (an older runtime), run `maestro-task-status.cjs next` after each hand-back.
 
 **Review gate (`130`, `132`).** A second `PreToolUse` hook, matcher `AskUserQuestion|SendMessage` (`maestro-human-review-gate.js` in the plugin, `.cjs` project copy), gates both review stops. The current step is the first unfinished step of `plan` in `session.json`. The review file is `.claude/maestro-tasks/<task>.review.md` for round 1 and `<task>.review-N.md` after that. Round = 1 + `plan.loopbacks` + review stops (human or manager) already done (`currentReviewStop`); `plan-step <label> pending` increments the optional numeric `plan.loopbacks` (any loop-back, not only one at a review).

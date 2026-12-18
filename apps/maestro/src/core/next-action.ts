@@ -369,7 +369,9 @@ const AGENT_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 /**
  * The subagent reports a prompt carries, in order. Two envelopes are read:
  *   <agent-message from="<id>" ...>text</agent-message>      (a SendMessage / hand-back delivery)
- *   <task-notification>...<task-id><id></task-id>...</task-notification>  (a background task ending)
+ *   <task-notification>...<task-id><id></task-id>...<result>text</result>...</task-notification>
+ *                                                         (a background task ending; `357`: the
+ *                                                         report is the `<result>` body only)
  * An id must be 1-128 of [A-Za-z0-9_-]. Anything else (another tag, an id with spaces, a `from` with
  * no quotes) is not a report.
  */
@@ -397,6 +399,22 @@ function matchingClose(
     }
   }
   return -1;
+}
+
+/**
+ * The report a task-notification carries (`357`): the body of its `<result>` element only, so the
+ * wrapper's other elements (`<status>`, `<summary>`, `<usage>`) are never read as the report, and a
+ * report whose last line ends `HANDOFF: <label></result>` reads as `<label>`. The element runs from the
+ * first `<result>` to the LAST `</result>`, so a report quoting `</result>` is not cut there. No
+ * `<result>` element: no report (empty text). An element that never closes: `closed: false` (cut).
+ */
+function notificationResult(body: string): { text: string; closed: boolean } {
+  const open = /<result\b[^>]*>/.exec(body);
+  if (!open) return { text: "", closed: true };
+  const from = open.index + open[0].length;
+  const close = body.lastIndexOf("</result>");
+  if (close < from) return { text: body.slice(from), closed: false };
+  return { text: body.slice(from, close), closed: true };
 }
 
 export function parseReportEnvelopes(prompt: unknown): ReportEnvelope[] {
@@ -455,14 +473,17 @@ export function parseReportEnvelopes(prompt: unknown): ReportEnvelope[] {
     coveredTo = s.end;
     let text = ownText(s);
     let id = s.id;
+    let resultClosed = true;
     if (s.kind === "tn") {
       const idm = /<task-id>\s*([^<\s]+)\s*<\/task-id>/.exec(text);
       id = idm ? idm[1] : "";
-      if (idm) text = text.replace(idm[0], "");
+      const body = notificationResult(text);
+      text = body.text;
+      resultClosed = body.closed;
     }
     if (!AGENT_ID_RE.test(id) || seen.has(id)) continue;
     seen.add(id);
-    const closed = s.end > s.to;
+    const closed = s.end > s.to && resultClosed;
     top.push({ agentId: id, text, cut: !closed || TRUNCATION_RE.test(text) });
   }
   return top;

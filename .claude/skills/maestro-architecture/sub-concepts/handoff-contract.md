@@ -82,7 +82,7 @@ success path always does. A missing/unknown line is never
 silently `success` (`083`, below).
 
 **Label normalisation (`183`).** `lastHandoffLabel` reads every label through `normalizeHandoffLabel`
-(`core/handoff-label.ts`), which strips surrounding quotes (straight and curly) and trailing `. , ; : !`:
+(`core/handoff-label.ts`), which strips surrounding quotes (straight and curly), trailing `. , ; : !` and (`357`) a trailing closing tag such as `</result>`:
 `"success"`, `success.` and `success"` all route as `success`. Only the edges of the label are stripped;
 a condition label's inner text is still compared exactly. The only tolerance is the near-miss rule below. The interim-stop gate's
 line-start check (`UPPER_HANDOFF_LABEL_RE`) tolerates a leading quote too.
