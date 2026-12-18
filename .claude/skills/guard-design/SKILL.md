@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.20"
-  last-update: 34e95a600bf8e5e22c59795db01a2a275a620604
+  version: "2.21"
+  last-update: 262acdc9d9a605ae5bcc55abc7f2c295c2ef5d80
 ---
 
 # Guard design
@@ -322,6 +322,17 @@ Consequence: task 291 is documentation only: no change to the prepare command, t
 6. **A shipped-script change is a plugin change.** Trust is byte equality with an installed copy, so editing a shipped
    script needs the plugin version bump and a runtime refresh before it takes effect (`updating-maestro`).
 7. **In-process tests call `approvalGuardHit(tool, input, cwd, dirs)`** (`approval-guard.ts`). It returns `null` (allowed) or a refusal kind string. `dirs` is `ApprovalGuardDirs` (`home`, `approvals`, `keys`). A Bash call is `"Bash"` with `{ command }` as input. Review check: a new stdin source extends `shellStdin`; a second stdin reader is refused in review.
+
+## Relay lines typed into a worker's pane (`338`)
+
+The manager's commands that type a line into a Docker worker's pane (`approve`, `review-verdict`, `send`, and the answer line) follow these rules:
+
+| Rule | Where |
+| --- | --- |
+| A line goes only to the pane of the task's unfinished Docker worker. A finished worker, the caller's own pane and a pane shared with another unfinished worker are refused. | `deliverToWorker`, `sendToWorker` (`worker-delivery.ts`) |
+| A typed decision line is never an approval. The record `approval-check` reads is the only approval. | `approvalDecisionMessage` |
+| A rejected answer's line says rejected, never approved. Keep a test that a rejected answer never reads as approved on every line the relay adds. | the recording hook's `ACCEPTED:` text (`maestro-human-review-gate.js`) |
+| A filed worker question is an inbox entry, never an answer, and the gate's config refusal still denies first. | `fileWorkerQuestions` (`worker-question-filing.ts`) |
 
 ## Do not
 

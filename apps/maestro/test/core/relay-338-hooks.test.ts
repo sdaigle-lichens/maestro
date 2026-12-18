@@ -1,0 +1,419 @@
+// `338`, end to end: the REAL plugin scripts run as child processes against a throwaway project (HOME
+// pinned, CLAUDE_CODE_SESSION_ID set per spawn, never inherited). Covers the question gate's filing and its
+// fallbacks (#2), the recording hook's ACCEPTED line (1c), and the CLI wiring of `reports` (#7),
+// `answer-check --id` (#2) and `review-verdict --note` (3). The pane typing itself needs herdr and is
+// covered in-process by relay-338.test.ts (P0, 4b).
+
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+import {
+  addWorker,
+  createEpic,
+  readEpicState,
+  reviewHistory,
+  writeQuestion,
+  writeReviewRequest,
+  type WorkerLaunchSettings,
+} from "../../src/core/epics.js";
+import {
+  escalationMarker,
+  projectKeyFor,
+  readApproval,
+  writePendingEscalation,
+} from "../../src/core/manager-approval.js";
+import { workerQuestionRefusal } from "../../src/core/worker-question-gate.js";
+import { sessionPathsFor } from "../../src/core/session-paths.js";
+import { setTaskEpic } from "../../src/core/tasks.js";
+import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const SCRIPTS = path.resolve(here, "../../../../plugins/maestro/scripts");
+const HOOK = path.join(SCRIPTS, "maestro-worker-question-gate.js");
+const GATE = path.join(SCRIPTS, "maestro-human-review-gate.js");
+const EPIC_CLI = path.join(SCRIPTS, "maestro-epic.cjs");
+
+const SID = "sess-338-hook";
+const MANAGER_SID = "mgr-338-session";
+const TASK = "338-hook.md";
+const EPIC = "e1";
+const MANAGER = "maestro-mgr-338";
+const COMMIT = "4ff5480";
+const BODY = "# hook\n\n## Acceptance criteria\n\n- it works\n";
+const DOCKER: WorkerLaunchSettings = { runtime: "docker", manager_approval: true, approvals_in_manager: false };
+const TWO = {
+  questions: [
+    { question: "Which column order?", options: [{ label: "Old", description: "keep it" }, { label: "New" }] },
+    { question: "Which sort?", options: [{ label: "Asc" }, { label: "Desc" }] },
+  ],
+};
+const COMMIT_PROMPT = {
+  questions: [{ question: "Commit with this message?", options: [{ label: "Yes" }, { label: "No" }] }],
+};
+
+let tmp: string;
+let root: string;
+let approvals: string;
+
+beforeEach(() => {
+  tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "maestro-338-hooks-")));
+  root = path.join(tmp, "proj");
+  approvals = path.join(tmp, "approvals");
+  fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", TASK), BODY);
+  fs.writeFileSync(path.join(root, ".claude", "maestro.json"), JSON.stringify({ version: 3, manager_approval: true }));
+  createEpic(root, EPIC, { manager: MANAGER });
+  setTaskEpic(root, [TASK], EPIC);
+  addWorker(root, EPIC, "w-box", TASK, undefined, DOCKER);
+});
+
+afterEach(() => {
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+/** A Maestro run on TASK for the worker session SID. */
+function workerSession(state: object = { active_task: TASK }) {
+  const sess = sessionPathsFor(path.join(root, ".claude"), SID)!;
+  fs.mkdirSync(sess.dir, { recursive: true });
+  fs.writeFileSync(sess.state, JSON.stringify(state));
+}
+
+const askInput = (tool_input: unknown) => ({
+  cwd: root,
+  session_id: SID,
+  hook_event_name: "PreToolUse",
+  tool_name: "AskUserQuestion",
+  tool_input,
+});
+
+function questionHook(input: unknown, extraEnv: Record<string, string> = {}) {
+  const r = runScript([HOOK], {
+    input: JSON.stringify(input),
+    encoding: "utf8",
+    env: pinnedEnv(tmp, {
+      CLAUDE_PROJECT_DIR: root,
+      CLAUDE_CODE_SESSION_ID: SID,
+      MAESTRO_WORKER_RUNTIME: "docker",
+      ...extraEnv,
+    }),
+  });
+  expect(r.status).toBe(0);
+  return r.stdout.trim()
+    ? (JSON.parse(r.stdout).hookSpecificOutput as { permissionDecision: string; permissionDecisionReason: string })
+    : null;
+}
+
+const notesDir = () => path.join(root, ".claude", "maestro-tasks", "notes");
+const notesNamed = (stem: string) =>
+  fs.existsSync(notesDir()) ? fs.readdirSync(notesDir()).filter((n) => n.includes(stem)) : [];
+
+function epicCli(args: string[], extra: Record<string, string> = {}, input?: string) {
+  const r = runScript([EPIC_CLI, ...args], {
+    cwd: root,
+    encoding: "utf8",
+    input,
+    env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, MAESTRO_WORKER_RUNTIME: "host", ...extra }),
+  });
+  return { code: r.status ?? -1, stdout: r.stdout, stderr: r.stderr };
+}
+
+describe("#2: the question gate files a covered worker's questions and names each id (338)", () => {
+  it("files both questions of a multi-question call and denies with q001 and q002 to answer-check", () => {
+    workerSession();
+    const out = questionHook(askInput(TWO));
+    expect(out?.permissionDecision).toBe("deny");
+    expect(out?.permissionDecisionReason).toContain("already filed for the manager as q001, q002");
+    expect(out?.permissionDecisionReason).toContain(`answer-check --task ${TASK} --id q001`);
+    expect(out?.permissionDecisionReason).toContain(`answer-check --task ${TASK} --id q002`);
+    expect(notesNamed("338-hook.question-")).toHaveLength(2);
+  });
+
+  it("answer-check --id reads the named question from the CLI, not the latest one", () => {
+    workerSession();
+    questionHook(askInput(TWO));
+    const q2 = epicCli(["answer-check", "--task", TASK, "--id", "q002"]);
+    expect(q2.stdout + q2.stderr).toContain("q002 is WAITING");
+    expect(q2.stdout + q2.stderr).not.toContain("q001");
+    const q1 = epicCli(["answer-check", "--task", TASK, "--id", "q001"]);
+    expect(q1.stdout + q1.stderr).toContain("q001 is WAITING");
+    expect(q1.stdout + q1.stderr).not.toContain("q002");
+  });
+
+  it("a gateProjectConfig refusal still denies, and files nothing", () => {
+    // A worktree-shaped checkout whose `.git` names another checkout's admin folder: its main cannot be confirmed.
+    const other = path.join(tmp, "other");
+    fs.mkdirSync(other);
+    execFileSync("git", ["init", "-q"], { cwd: other });
+    fs.writeFileSync(path.join(root, ".git"), `gitdir: ${path.join(other, ".git")}\n`);
+    workerSession();
+    const out = questionHook(askInput(TWO));
+    expect(out?.permissionDecision).toBe("deny");
+    expect(out?.permissionDecisionReason).toContain("Maestro: ");
+    expect(out?.permissionDecisionReason).not.toContain("already filed");
+    expect(notesNamed("338-hook.question-")).toHaveLength(0);
+  });
+
+  it("a filing failure falls back to today's refusal text", () => {
+    // The notes folder cannot be created: a plain file sits where it goes.
+    fs.writeFileSync(notesDir(), "not a folder");
+    workerSession();
+    const out = questionHook(askInput(TWO));
+    expect(out?.permissionDecision).toBe("deny");
+    expect(out?.permissionDecisionReason).toBe(workerQuestionRefusal(TASK));
+    expect(out?.permissionDecisionReason).not.toContain("already filed");
+  });
+
+  it("an approval-looking commit prompt is allowed and never filed", () => {
+    workerSession();
+    expect(questionHook(askInput(COMMIT_PROMPT))).toBeNull();
+    expect(notesNamed("338-hook.question-")).toHaveLength(0);
+  });
+});
+
+describe("1c: the recording hook's ACCEPTED line, and a rejection never reads as approved (338)", () => {
+  const key = () => ({ project: projectKeyFor(root), epic: EPIC, task: TASK, stop: "commit" as const });
+  const APPROVED = /\bapproved\b/i;
+
+  beforeEach(() => {
+    const sess = sessionPathsFor(path.join(root, ".claude"), MANAGER_SID)!;
+    fs.mkdirSync(sess.dir, { recursive: true });
+    fs.writeFileSync(sess.state, JSON.stringify({ session_name: MANAGER, session_name_role: "manager" }));
+    writePendingEscalation(approvals, key(), COMMIT, "security-finding");
+  });
+
+  function answer(answerText: string, sid = MANAGER_SID) {
+    const question = `${escalationMarker(TASK, "commit")} Approve the commit ${COMMIT} for ${TASK}?`;
+    const out = runScript([GATE], {
+      encoding: "utf8",
+      input: JSON.stringify({
+        cwd: root,
+        session_id: sid,
+        hook_event_name: "PostToolUse",
+        tool_name: "AskUserQuestion",
+        tool_input: { questions: [{ question }] },
+        tool_response: { answers: { [question]: answerText } },
+      }),
+      env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, CLAUDE_CODE_SESSION_ID: sid, MAESTRO_APPROVALS_DIR: approvals }),
+    });
+    const text: string = out.stdout.trim() ? (JSON.parse(out.stdout).hookSpecificOutput?.additionalContext ?? "") : "";
+    return text;
+  }
+
+  it("an Approve prints an ACCEPTED line that points at approval-check and records the approval", () => {
+    const text = answer("Approve");
+    expect(text).toMatch(/^ACCEPTED: Recorded the user's approved answer/m);
+    expect(text).toContain("approval-check");
+    expect(readApproval(approvals, key())).toMatchObject({ decision: "approved", commit: COMMIT });
+  });
+
+  it("a Reject prints an ACCEPTED line that reads it as rejected, never as approved", () => {
+    const text = answer("Reject");
+    const accepted = text.split("\n").find((l) => l.startsWith("ACCEPTED:")) ?? "";
+    expect(accepted).toContain("reads it as rejected");
+    expect(accepted).toContain("approval-check");
+    expect(accepted).not.toMatch(APPROVED);
+  });
+
+  it("a free-text answer records nothing and prints no ACCEPTED line", () => {
+    const text = answer("maybe later");
+    expect(text).not.toContain("ACCEPTED:");
+    expect(readApproval(approvals, key())).toBeNull();
+  });
+
+  it("a worker session's answer is not recorded and prints no ACCEPTED line", () => {
+    const sess = sessionPathsFor(path.join(root, ".claude"), "worker-338")!;
+    fs.mkdirSync(sess.dir, { recursive: true });
+    fs.writeFileSync(sess.state, JSON.stringify({ session_name: "maestro-worker338" }));
+    expect(answer("Approve", "worker-338")).not.toContain("ACCEPTED:");
+  });
+});
+
+describe("#7: reports prints a short body from the file, a long one as a count (338)", () => {
+  it("a filed question prints its question text under its header; a long file is only counted", () => {
+    workerSession();
+    questionHook(askInput(TWO));
+    const out = epicCli(["reports", EPIC]);
+    expect(out.code).toBe(0);
+    expect(out.stdout).toContain("--- file content ---");
+    expect(out.stdout).toContain("Which column order?");
+    expect(out.stdout).toContain("--- end ---");
+
+    const long = path.join(root, ".claude", "maestro-tasks", "notes", "338-hook.long.md");
+    fs.writeFileSync(long, Array.from({ length: 40 }, (_, i) => `line ${i}`).join("\n"));
+    writeQuestion(root, TASK, long, undefined);
+    const again = epicCli(["reports", EPIC]);
+    // The inbox entry's own file is counted, not the question file: its lines are longer than 30.
+    expect(again.stdout).toMatch(/q003 .*\n {4}\(\d+ lines: read the file\)/);
+  });
+});
+
+describe("3: review-verdict --note on the host (338)", () => {
+  beforeEach(() => {
+    const brief = path.join(root, ".claude", "maestro-tasks", "338-hook.review.md");
+    fs.writeFileSync(brief, "## Goal\n\nx\n");
+    writeReviewRequest(root, TASK, brief, MANAGER);
+  });
+
+  it("a redirect without --note is refused on the host and records nothing", () => {
+    const r = epicCli(["review-verdict", "--task", TASK, "redirect"]);
+    expect(r.code).not.toBe(0);
+    expect(r.stderr).toContain("--note");
+    expect(reviewHistory(readEpicState(root, EPIC)!, TASK).redirects).toBe(0);
+  });
+
+  it("a redirect with --note <file> records the note and prints it back", () => {
+    const note = path.join(tmp, "note.md");
+    fs.writeFileSync(note, "Cover the empty case first.");
+    const r = epicCli(["review-verdict", "--task", TASK, "redirect", "--note", note]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("Manager's note: Cover the empty case first.");
+    expect(reviewHistory(readEpicState(root, EPIC)!, TASK).redirects).toBe(1);
+  });
+
+  it("--note - reads the note from stdin", () => {
+    const r = epicCli(["review-verdict", "--task", TASK, "redirect", "--note", "-"], {}, "From stdin.\n");
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("Manager's note: From stdin.");
+  });
+
+  it("an on-track verdict needs no note", () => {
+    expect(epicCli(["review-verdict", "--task", TASK, "on-track"]).code).toBe(0);
+  });
+});
+
+describe("1a / 4a: approval-request --file, and a re-request after a rejection (338)", () => {
+  const key = () => ({ project: projectKeyFor(root), epic: EPIC, task: TASK, stop: "commit" as const });
+  const workerEnv = (sid: string) =>
+    pinnedEnv(tmp, {
+      CLAUDE_PROJECT_DIR: root,
+      CLAUDE_CODE_SESSION_ID: sid,
+      MAESTRO_WORKER_RUNTIME: "docker",
+      MAESTRO_APPROVALS_DIR: approvals,
+    });
+  const worker = (args: string[]) => {
+    const r = runScript([EPIC_CLI, ...args], { cwd: root, encoding: "utf8", env: workerEnv(SID) });
+    return { code: r.status ?? -1, out: (r.stdout ?? "") + (r.stderr ?? "") };
+  };
+
+  it("a --file that does not exist is refused: nothing is filed", () => {
+    workerSession();
+    const before = fs.readdirSync(path.join(root, ".claude", "epics", EPIC)).length;
+    const r = worker([
+      "approval-request",
+      "--task",
+      TASK,
+      "--stop",
+      "commit",
+      "--commit",
+      COMMIT,
+      "--file",
+      "no-such.review.md",
+    ]);
+    expect(r.code).not.toBe(0);
+    expect(r.out).toContain("does not exist");
+    expect(fs.readdirSync(path.join(root, ".claude", "epics", EPIC)).length).toBe(before);
+  });
+
+  it("after a recorded Reject, the same commit's approval-request still files and says REJECTED, never APPROVED", () => {
+    workerSession();
+    const sess = sessionPathsFor(path.join(root, ".claude"), MANAGER_SID)!;
+    fs.mkdirSync(sess.dir, { recursive: true });
+    fs.writeFileSync(sess.state, JSON.stringify({ session_name: MANAGER, session_name_role: "manager" }));
+    writePendingEscalation(approvals, key(), COMMIT, "security-finding");
+    const question = `${escalationMarker(TASK, "commit")} Approve the commit ${COMMIT} for ${TASK}?`;
+    runScript([GATE], {
+      encoding: "utf8",
+      input: JSON.stringify({
+        cwd: root,
+        session_id: MANAGER_SID,
+        hook_event_name: "PostToolUse",
+        tool_name: "AskUserQuestion",
+        tool_input: { questions: [{ question }] },
+        tool_response: { answers: { [question]: "Reject" } },
+      }),
+      env: pinnedEnv(tmp, {
+        CLAUDE_PROJECT_DIR: root,
+        CLAUDE_CODE_SESSION_ID: MANAGER_SID,
+        MAESTRO_APPROVALS_DIR: approvals,
+      }),
+    });
+    const req = worker([
+      "approval-request",
+      "--task",
+      TASK,
+      "--stop",
+      "commit",
+      "--commit",
+      COMMIT,
+      "--from",
+      "maestro-worker-338",
+    ]);
+    expect(req.code).toBe(0);
+    const check = worker(["approval-check", "--task", TASK, "--stop", "commit", "--commit", COMMIT]);
+    expect(check.out).toContain("NOT APPROVED");
+    expect(check.out).toContain("rejected");
+    expect(req.out).toContain("REJECTED");
+    expect(req.out).not.toMatch(/\bAPPROVED\b/);
+  });
+
+  it("a rejection recorded at another commit prints no REJECTED line: the request is filed as before", () => {
+    workerSession();
+    const sess = sessionPathsFor(path.join(root, ".claude"), MANAGER_SID)!;
+    fs.mkdirSync(sess.dir, { recursive: true });
+    fs.writeFileSync(sess.state, JSON.stringify({ session_name: MANAGER, session_name_role: "manager" }));
+    writePendingEscalation(approvals, key(), COMMIT, "security-finding");
+    const question = `${escalationMarker(TASK, "commit")} Approve the commit ${COMMIT} for ${TASK}?`;
+    runScript([GATE], {
+      encoding: "utf8",
+      input: JSON.stringify({
+        cwd: root,
+        session_id: MANAGER_SID,
+        hook_event_name: "PostToolUse",
+        tool_name: "AskUserQuestion",
+        tool_input: { questions: [{ question }] },
+        tool_response: { answers: { [question]: "Reject" } },
+      }),
+      env: pinnedEnv(tmp, {
+        CLAUDE_PROJECT_DIR: root,
+        CLAUDE_CODE_SESSION_ID: MANAGER_SID,
+        MAESTRO_APPROVALS_DIR: approvals,
+      }),
+    });
+    const other = "4ff5481";
+    const req = worker([
+      "approval-request",
+      "--task",
+      TASK,
+      "--stop",
+      "commit",
+      "--commit",
+      other,
+      "--from",
+      "maestro-worker-338",
+    ]);
+    expect(req.code).toBe(0);
+    expect(req.out).not.toContain("REJECTED");
+    expect(req.out).not.toMatch(/\bAPPROVED\b/);
+  });
+});
+
+describe("#5 and O1: skill text (338)", () => {
+  const tpl = () => fs.readFileSync(path.join(here, "../../../../plugins/maestro/templates/maestro/SKILL.md"), "utf8");
+  const mgr = () =>
+    fs.readFileSync(path.join(here, "../../../../plugins/maestro/skills/maestro-manager/SKILL.md"), "utf8");
+
+  it("#5: a done report needs no reply, in the worker template and the manager skill; a blocked report still waits", () => {
+    expect(tpl()).toContain("A done report needs no reply: never wait for one");
+    expect(mgr()).toContain("A done report needs no reply (the worker does");
+    expect(tpl()).toContain("wait for the manager's answer");
+  });
+
+  it("O1: the orchestrator re-runs of right before each approval stop, never reuses an earlier answer", () => {
+    expect(tpl()).toContain("again, right before the stop (a manager can link the task to an epic mid-run)");
+  });
+});

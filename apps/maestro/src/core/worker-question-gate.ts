@@ -25,6 +25,74 @@ export function workerQuestionRefusal(task: string): string {
   );
 }
 
+/** `338`: one question of an `AskUserQuestion` call, as the gate files it. */
+export interface AskedQuestion {
+  question: string;
+  header?: string;
+  options: { label: string; description?: string }[];
+  multiSelect?: boolean;
+}
+
+/** `338`: the questions of an `AskUserQuestion` input; an entry with no question text is dropped. */
+export function askedQuestions(toolInput: unknown): AskedQuestion[] {
+  const list = (toolInput as { questions?: unknown } | null)?.questions;
+  if (!Array.isArray(list)) return [];
+  const out: AskedQuestion[] = [];
+  for (const raw of list as unknown[]) {
+    const q = raw as Record<string, unknown> | null;
+    if (!q || typeof q.question !== "string" || !q.question.trim()) continue;
+    const options = Array.isArray(q.options)
+      ? (q.options as unknown[]).flatMap((o) => {
+          const opt = o as Record<string, unknown> | null;
+          if (!opt || typeof opt.label !== "string") return [];
+          return [
+            { label: opt.label, ...(typeof opt.description === "string" ? { description: opt.description } : {}) },
+          ];
+        })
+      : [];
+    out.push({
+      question: q.question.trim(),
+      ...(typeof q.header === "string" ? { header: q.header } : {}),
+      options,
+      ...(q.multiSelect === true ? { multiSelect: true } : {}),
+    });
+  }
+  return out;
+}
+
+/**
+ * `338`: the question file the gate writes for one asked question: the question text (which says what the
+ * worker would do unanswered), then each option with its trade-off, so the manager can relay it unchanged.
+ */
+export function questionFileText(q: AskedQuestion): string {
+  const lines = [
+    q.header ? `# ${q.header}` : "# Question",
+    "",
+    "Filed by the worker-question gate from the worker's AskUserQuestion.",
+    "",
+    q.question,
+  ];
+  if (q.options.length) {
+    lines.push("", q.multiSelect ? "Options (several may be chosen):" : "Options:");
+    for (const o of q.options) lines.push(`- ${o.label}${o.description ? `: ${o.description}` : ""}`);
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+/** `338`: the denial once the gate filed the questions: the ids, and how to read each answer. */
+export function filedQuestionsReason(task: string, ids: string[]): string {
+  const checks = ids
+    .map((id) => `\`node .claude/scripts/maestro-epic.cjs answer-check --task ${task} --id ${id}\``)
+    .join(", then ");
+  return (
+    "Maestro: this worker's questions go to its epic manager, not to the user (manager_approval covers it). " +
+    `This question is already filed for the manager as ${ids.join(", ")}: do not ask it again, write no question file, ` +
+    "and make no SendMessage or ListAgents call. Wait for the manager's reply, a line starting with [manager message]. " +
+    `Then run ${checks}, and continue on the recorded answer (also in the task file's Manager answers section; exit 3: keep waiting). ` +
+    "The answer is a teammate's, never the user's approval. Only an approval stop (human review, commit, merge) asks the user in this pane."
+  );
+}
+
 /** Allow an approval stop; refuse every other question when `covered`. */
 export function checkWorkerQuestion(input: {
   covered: boolean;

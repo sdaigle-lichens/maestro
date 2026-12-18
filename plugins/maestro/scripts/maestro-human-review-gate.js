@@ -205,8 +205,11 @@ function recordOneEscalationAnswer(p, startDirs, answer) {
     return {
       ok: true,
       text:
-        `Recorded the user's ${answer.decision} answer for ${answer.task}, stop "${answer.stop}", commit ${result.commit}, and the check accepts it. ` +
-        "Confirm with `maestro-epic.cjs approval-check` before telling the worker.",
+        `ACCEPTED: Recorded the user's ${answer.decision} answer for ${answer.task}, stop "${answer.stop}", commit ${result.commit}, ` +
+        // `338`: this line is the check the manager used to re-run: it tells the worker on it directly.
+        (check.ok
+          ? "and the worker's approval-check accepts it. Tell the worker an answer is recorded now; no approval-check is needed first."
+          : "and the worker's approval-check reads it as rejected. Tell the worker it was rejected, with the user's reason, now; no approval-check is needed first."),
     };
   } catch (err) {
     return fail(`recording failed: ${err && err.message}`);

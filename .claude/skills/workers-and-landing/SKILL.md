@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.31"
-  last-update: 34e95a600bf8e5e22c59795db01a2a275a620604
+  version: "3.32"
+  last-update: 262acdc9d9a605ae5bcc55abc7f2c295c2ef5d80
 ---
 
 # Workers and landing
@@ -39,10 +39,11 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `worker-readiness.ts` | `computeWorkerReadiness`: is the daemon reachable, does the token file exist. |
 | `worker-launcher.ts` | The app's spawns: `probeDockerDaemon`, `rebuildWorkerImage`, `pruneWorkerImages`. |
 | `worker-herdr-relay.ts` | `startHerdrRelay` (host) and `herdrStateScript` (container), which share one state file. |
-| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. `326`: `sendToWorker`, the manager-only `send --task --file` free-form message, shares the same delivery and pane checks. `280`: `closeWorkerPane` and `closeReport` (the `close-worker` gate: closes a merged Docker worker's recorded `w<id>:p<id>` pane (letters and digits, `wR:p3M`) through `herdrPaneCloser`, `herdr pane close`). `330`: `exemptFinishCheck`, the gate of the pinned sandbox-exempt `finish-worker`. |
+| `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. `326`: `sendToWorker`, the manager-only `send --task --file` free-form message, shares the same delivery and pane checks (`338`: both refuse a finished worker, the caller's own pane and a pane recorded for another unfinished worker). `280`: `closeWorkerPane` and `closeReport` (the `close-worker` gate: closes a merged Docker worker's recorded `w<id>:p<id>` pane (letters and digits, `wR:p3M`) through `herdrPaneCloser`, `herdr pane close`). `330`: `exemptFinishCheck`, the gate of the pinned sandbox-exempt `finish-worker`. `338`: `approve` types `approvalDecisionMessage` and `review-verdict` its verdict line through `deliverToWorker`; the decision line never counts as an approval. |
 | `worker-services.ts` | `287`: a Docker worker's compose services (`worker_services`). `startWorkerServices` (compose version, config, name check, override, `up --wait`; a failure stops what started), `stopWorkerServices` (a normal exit), `removeWorkerServices` (`finish-worker`), `pruneWorkerServices` (`prune`), `runStepsHoldingServices` (a launcher step that throws after the start stops them). The docker runner is injected. |
 | `docker-reason.ts` | `331`: `dockerFailureReason`, the one rule for which line of a failed docker call a message shows: drop the `See 'docker … --help'.` hint, take the last line naming `error`, else the last line, else `exit <status>`. `worker-prune.ts` and `worker-services.ts` share it. |
-| `worker-question-gate.ts` | `checkWorkerQuestion`: which questions a worker may ask the user. |
+| `worker-question-gate.ts` | `checkWorkerQuestion`: which questions a worker may ask the user. `338`: `workerQuestionRefusal` (the refusal text a filing failure keeps), `filedQuestionsReason` (the deny after a filing), `askedQuestions`, `questionFileText`. |
+| `worker-question-filing.ts` | `338`: `fileWorkerQuestions`, called by `maestro-worker-question-gate.js` on a refused `AskUserQuestion` from a covered worker: one new `notes/<task>.question-<stamp>-<n>.md` per question, each filed with `writeQuestion`. Throws (the refusal text stands) when the task is in no epic or a write fails. |
 
 ## Manager and epic files
 
@@ -153,6 +154,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **`close-worker` must run before `finish-worker`.** `finish-worker` drops the recorded pane id, so a
   close after it finds no pane and refuses. Only the close gate requires `w<id>:p<id>` (letters and digits, `wR:p3M`); `isValidPaneId` is unchanged.
 - **`close-worker` in a sandboxed manager needs the launch-record read entry (`327`).** The launch record lives in `~/.config/maestro/launches`, which the sandbox hides unless the project's `settings.local.json` lists it in `sandbox.filesystem.allowRead`. Install and update add that entry (read only, never `allowWrite`); a project not updated since refuses with `NOT closed`, and `UNREADABLE_LAUNCH_FIX` (`merge-trust.ts`) names `/maestro-update` as the fix. A missing record with an epic that records the worker as Docker still closes (task 280, q054); only a host or an unreadable record refuses.
+- **A covered worker's refused question is filed by the gate, not the worker (`338`).** The gate files each question of a call (`fileWorkerQuestions`) and names the ids in the deny. A `gateProjectConfig` refusal still denies first, with no filing. Only a filing failure keeps the old refusal text, which names the manual `question` command. Known gaps, not fixed: a re-ask after a filed denial files a duplicate; a partial filing failure may lead to a double filing on the next ask.
 - **`resolveCodeModeModel` holds full model ids.** A new model needs an edit there.
 - **The fragment checker mirrors buildkit's parser (`286`).** `buildkitLines` and `BUILDKIT_CONTINUATION`
   copy buildkit's line-continuation and comment rules, and a final re-read refuses anything Docker would join

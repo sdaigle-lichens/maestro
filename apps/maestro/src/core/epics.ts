@@ -282,6 +282,8 @@ export interface EpicVerdictEntry {
   capped?: boolean;
   at: string;
   by?: string;
+  /** `338`: the manager's note on a redirect or escalate (`review-verdict --note`), typed with the verdict. */
+  note?: string;
 }
 
 /** Everything that lands in an epic's inbox and waits for an acknowledgement (or, a review, a verdict). */
@@ -1931,6 +1933,16 @@ export interface RecordedVerdict {
   cap: number;
   /** True when the request already had a verdict; the recorded one is returned unchanged. */
   already: boolean;
+  /** `338`: the note recorded with the verdict, if any. */
+  note?: string;
+}
+
+/** `338`: what `recordReviewVerdict` takes beyond the verdict. */
+export interface VerdictOptions {
+  /** The manager's note (redirect or escalate), recorded with the verdict. */
+  note?: string;
+  /** Refuse a new redirect or escalate that carries no note (the manager's CLI run on the host). */
+  requireNote?: boolean;
 }
 
 export function isReviewVerdict(value: unknown): value is ReviewVerdict {
@@ -1948,7 +1960,8 @@ export function recordReviewVerdict(
   projectRoot: string,
   task: string,
   verdict: ReviewVerdict,
-  by?: string
+  by?: string,
+  opts: VerdictOptions = {}
 ): RecordedVerdict {
   if (!isReviewVerdict(verdict))
     throw new Error(`"${String(verdict)}" is not a verdict (one of ${REVIEW_VERDICTS.join(", ")})`);
@@ -1978,6 +1991,7 @@ export function recordReviewVerdict(
       capped: prior.capped === true,
       redirects: history.redirects,
       already: true,
+      ...(prior.note ? { note: prior.note } : {}),
     };
   }
   return updateState(projectRoot, slug, (s) => {
@@ -1996,7 +2010,14 @@ export function recordReviewVerdict(
         capped: prior.capped === true,
         redirects: history.redirects,
         already: true,
+        ...(prior.note ? { note: prior.note } : {}),
       };
+    const note = opts.note?.trim();
+    // `338`: the note travels with the verdict, so the manager sends no separate message.
+    if (opts.requireNote && verdict !== "on-track" && !note)
+      throw new Error(
+        `a ${verdict} verdict carries the manager's note: write it to a file and pass --note <file> (nothing was recorded)`
+      );
     const capped = verdict === "redirect" && history.redirects >= MANAGER_REDIRECT_CAP;
     const effective: ReviewVerdict = capped ? "escalate" : verdict;
     const entry: EpicVerdictEntry = {
@@ -2008,6 +2029,7 @@ export function recordReviewVerdict(
       ...(capped ? { capped: true } : {}),
       at: now(),
       ...(by ? { by } : {}),
+      ...(note ? { note } : {}),
     };
     s.log.push(entry);
     if (epicDir) persistVerdict(epicDir, entry);
@@ -2018,6 +2040,7 @@ export function recordReviewVerdict(
       capped,
       redirects: history.redirects + (effective === "redirect" ? 1 : 0),
       already: false,
+      ...(note ? { note } : {}),
     };
   });
 }
@@ -2292,13 +2315,15 @@ export interface QuestionStatus {
  * host recorded, or null in `answer` while it waits. Null when the task has no question. Reads only
  * (a container with a stale state.json sees the answer through its `.answers/` file).
  */
-export function questionStatus(projectRoot: string, task: string): QuestionStatus | null {
+export function questionStatus(projectRoot: string, task: string, id?: string): QuestionStatus | null {
   const base = path.basename(task);
   const slug = epicOfTask(projectRoot, base);
   const dir = slug ? epicDirFor(projectRoot, slug) : null;
   const state = slug ? readEpicStateLoose(projectRoot, slug) : null;
   if (!slug || !dir || !state) return null;
-  const latest = taskQuestions(state, dir, base).at(-1);
+  // `338`: `id` names one question, for a worker with two open (the gate files each question of a call).
+  const questions = taskQuestions(state, dir, base);
+  const latest = id ? questions.find((q) => q.id === id) : questions.at(-1);
   if (!latest) return null;
   const prior = allAnswers(state, dir).find((a) => a.id === latest.id);
   return { epic: slug, id: latest.id, task: base, question: questionText(dir, latest), answer: prior?.text ?? null };
@@ -2594,14 +2619,17 @@ export function approvalRequestBody(input: {
   stop: string;
   commit: string;
   userAnswers: boolean;
+  /** `338`: the round's review or report file the worker asks about (`approval-request --file`). */
+  file?: string;
 }): string {
   const args = `--task "${input.task}" --stop "${input.stop}" --commit ${input.commit}`;
-  const head = `Approval request: the "${input.stop}" stop of ${input.task} at commit ${input.commit}.\n\n`;
+  const evidence = input.file ? `What to judge it on: ${input.file}\n\n` : "";
+  const head = `Approval request: the "${input.stop}" stop of ${input.task} at commit ${input.commit}.\n\n${evidence}`;
   return input.userAnswers
     ? `${head}The user answers this one, never you. Run \`${excludedCommandHint("approval-escalate")}\` for the exact command, run it with \`${args} --reason user-approval\` appended, ` +
-        "ask the user the question it prints, exactly as printed and with no `answers` filled in, then tell the worker with a " +
-        "[manager message] that an answer is recorded."
-    : `${head}Judge it with \`maestro-epic.cjs approve\` or \`approval-escalate\` (${args}), then reply with a [manager message].`;
+        "ask the user the question it prints, exactly as printed and with no `answers` filled in. When the recording hook's line " +
+        "starts `ACCEPTED:`, tell the worker with a [manager message] that an answer is recorded; with no such line, run approval-check first."
+    : `${head}Judge it with \`maestro-epic.cjs approve\` or \`approval-escalate\` (${args}). \`approve\` types the decision into the worker's pane itself; after an escalation, tell the worker once the user's answer is recorded.`;
 }
 
 /** `194`: what `approval-request` prints once the report is saved. */
@@ -2952,6 +2980,32 @@ export function formatInboxEntry(
   if (entry.kind === "note")
     return `${handle}  from epic ${entry.from_epic}${entry.from ? ` (${entry.from})` : ""}${entry.needs_reply ? "  NEEDS REPLY" : ""}  ${entry.path}`;
   return `${handle}  ${entry.task}  ${entry.path}`;
+}
+
+/** `338`: the largest inbox file `reports` prints inline; a longer one is read from its path. */
+export const INBOX_BODY_MAX_CHARS = 1500;
+export const INBOX_BODY_MAX_LINES = 30;
+
+/**
+ * `338`: an inbox line as the CLI's `reports` prints it: `formatInboxEntry`'s line, then the entry's file
+ * read now, indented under it when it is short (at most `INBOX_BODY_MAX_LINES` lines and
+ * `INBOX_BODY_MAX_CHARS` characters), so the manager decides without a separate Read. A longer or
+ * unreadable file prints one line saying to read the path. The body is the file's text, never the event's.
+ */
+export function formatInboxEntryWithBody(
+  entry: EpicInboxEntry & { path: string; redirects?: number; handle?: string }
+): string {
+  const head = formatInboxEntry(entry);
+  let body: string;
+  try {
+    body = fs.readFileSync(entry.path, "utf8").trim();
+  } catch {
+    return `${head}\n    (file unreadable: read ${entry.path})`;
+  }
+  const lines = body.split("\n");
+  if (body.length > INBOX_BODY_MAX_CHARS || lines.length > INBOX_BODY_MAX_LINES)
+    return `${head}\n    (${lines.length} lines: read the file)`;
+  return [head, "    --- file content ---", ...lines.map((l) => `    ${l}`.trimEnd()), "    --- end ---"].join("\n");
 }
 
 function formatCrossEpicEdge(edge: CrossEpicEdge): string {

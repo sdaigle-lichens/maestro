@@ -45,9 +45,9 @@ entry in `.claude/maestro-tasks/status.json`.
   you otherwise make (**A worker's question**). For these run `maestro-epic.cjs approval-escalate
   --task <t> --stop <s> --commit <sha> --reason <reason>`, then ask the user with `AskUserQuestion` using
   the question it prints (it carries an `approval-escalation:` marker) and options starting `Approve` /
-  `Reject`; a hook records the user's answer and tells this session whether it did. Run
-  `approval-check` before telling the worker anything is recorded (**Answering an approval request**,
-  steps 4 and 5). `approve` refuses while that escalation is pending, and you cannot write the user's
+  `Reject`; a hook records the user's answer and tells this session whether it did. Tell the worker
+  only as **Answering an approval request**, steps 4 and 5, say. `approve` types its decision into a
+  Docker worker's pane itself: send nothing more. `approve` refuses while that escalation is pending, and you cannot write the user's
   record yourself.
 - **Approvals in this session (`approvals_in_manager`): you relay, the user answers.** With that
   setting on when a worker was launched (host or containerized), its human-review, commit and merge
@@ -444,14 +444,15 @@ approval. Never run `herdr pane run` with a message yourself: the approval guard
   starts with is dropped, never doubled) and folds the text to one line.
 - **Keep it short.** Put long content (a redirect's direction, a verdict note) in a file (the task file,
   or one under the epic) and send a line pointing at it: `redirect for 087-...: read <path>`.
-- Your **ack reply and direction note** go this way. A **review verdict**, an **answer**, a **merge
-  outcome** and a **merge turn** do not: `review-verdict`, `answer`, `merge` and `merge-turn` type their
-  own line into the worker's pane. The worker only confirms what is already recorded and acts on it.
+- Your **ack reply and direction note** go this way. A **review verdict** (its note included), an
+  **answer**, an **approve** decision, a **merge outcome** and a **merge turn** do not: `review-verdict`,
+  `answer`, `approve`, `merge` and `merge-turn` type their own line into the worker's pane. The worker only confirms what is already recorded and acts on it.
 - **It is never silent.** `Delivered` (exit 0) is the only success. Anything else prints `NOT sent`, names
   the worker and exits 1: a host worker (send it by `SendMessage` instead), no recorded pane, an invalid
   pane, your own pane, a pane recorded for another worker, or herdr not reachable. Then hand the user
   exactly the `!` line or the text it prints; never retry with `herdr pane run`. The same holds when
-  `review-verdict`, `answer`, `merge` or `merge-turn` print NOT delivered.
+  `review-verdict`, `answer`, `approve`, `merge` or `merge-turn` print NOT delivered (a finished
+  worker: nothing to hand over).
 - Never mount the herdr socket into a container, and never use a pane to answer an approval prompt for
   the worker.
 
@@ -481,15 +482,15 @@ case it is: "The user answers this one" (below) or "Judge it" (**Rules that neve
 3. Ask with `AskUserQuestion`, options `Approve` and `Reject` (their reason through the free-text
    option), using the printed question exactly, marker and commit included. Pass no `answers`: a hook
    denies a marked question that arrives already answered, and records only what the user picks.
-4. **Confirm before you tell the worker.** After the answer, the recording hook adds a line to this
-   session saying the answer was recorded or why it was not. Then run the text
-   `node .claude/scripts/maestro-task-status.cjs excluded approval-check` prints, with
-   `--task <task.md> --stop "<stop>" --commit <sha>` appended. If it accepts the record, tell the worker
-   an answer is recorded, in one line starting `[manager message]` (`SendMessage` for a host worker, its
-   pane for a containerized one). Do not state it as an approval: the worker reads the signed record
-   with `approval-check`. If it prints `NOT APPROVED (rejected)` with a reason, that is a recorded answer
-   too: tell the worker it was rejected, with the reason, and do not offer the fallback of step 5. Then
-   acknowledge the report.
+4. **Tell the worker on the hook's accepted line.** After the answer, the recording hook adds a line to
+   this session saying the answer was recorded or why it was not. A line starting `ACCEPTED:` is the
+   check itself: tell the worker at once, in one line starting `[manager message]` (`SendMessage` for a
+   host worker, its pane for a containerized one), that an answer is recorded, or, when the line says
+   rejected, that it was rejected, with the user's reason (no fallback of step 5 then). With no line,
+   or any other line, run the text `node .claude/scripts/maestro-task-status.cjs excluded approval-check`
+   prints, with `--task <task.md> --stop "<stop>" --commit <sha>` appended, and tell the worker only as
+   it says (`NOT APPROVED (rejected)` is a recorded answer too). Never state it as an approval: the
+   worker reads the signed record with `approval-check`. Then acknowledge the report.
 5. **If `approval-check` prints NOT APPROVED (missing) (not `rejected`) or the hook said the answer was
    not recorded, do not tell the worker an answer is recorded.** Tell the user what the hook said, and
    offer the fallback: they tell the worker, in its own pane, to run `approval-request --unreachable
@@ -666,9 +667,11 @@ rule and the limits of the check).
 
 For each worker message ("report r003 for 087-... is in <file>", or a doorbell event or fallback `watch` line naming it) or unacknowledged report:
 
-1. **Read the report file**, not the message. A worker report must name the **commit**, **what was run on it and the result**, and say either `full verification green on it` or `full verification left to the landing`. Both are complete: acknowledge the second too, which for a Docker worker that merges starts its merge turn (a host worker gets the turn when `merge-plan` says its branch conflicts). Never ask for a full run before the landing. A done report without these, or with a known failing or partly run test, is not acknowledged as done: ask the worker for them. This does not apply to a blocked report: never ask a blocked worker for a commit or results (**A worker's blocked report**).
-2. **Acknowledge it:** `maestro-epic.cjs ack <slug> <id>`, then reply one line to the sender. Messages
-   have no delivery receipt; the recorded ack is the only proof, and an unacknowledged report is listed
+1. **Read the report file**, not the message (`reports` prints a short one under its line: that is the
+   file read; open the file only when it says to). A worker report must name the **commit**, **what was run on it and the result**, and say either `full verification green on it` or `full verification left to the landing`. Both are complete: acknowledge the second too, which for a Docker worker that merges starts its merge turn (a host worker gets the turn when `merge-plan` says its branch conflicts). Never ask for a full run before the landing. A done report without these, or with a known failing or partly run test, is not acknowledged as done: ask the worker for them. This does not apply to a blocked report: never ask a blocked worker for a commit or results (**A worker's blocked report**).
+2. **Acknowledge it:** `maestro-epic.cjs ack <slug> <id>`. A done report needs no reply (the worker does
+   not wait for one); reply one line to the sender only when you ask something of it or it waits (a
+   blocked report, a merge request). Messages have no delivery receipt; the recorded ack is the only proof, and an unacknowledged report is listed
    again on every resume. `<id>` may also be the report's **handle**: its id followed by the start of its
    file name, cut at a `-` (`r009-166` for `inbox/r009-166-....md`); `show` and `reports` list a report
    whose id another report shares under its handle. When two reports share an id, `ack <slug> r009` is
@@ -760,7 +763,9 @@ worker sends its `blocked` verdict as a `question` instead (**A worker's questio
 A covered Docker worker (`manager_approval` recorded for it, containerized) sends every question that is
 not an approval stop here as an inbox entry `qNNN` (`reports` and `show` list it until it is answered; `ack`
 refuses it): a confidence-check clarification or stop, a design-check question, an unroutable HANDOFF
-label, a `blocked` verdict, any "ask the user". Read the entry's question file, never code.
+label, a `blocked` verdict, any "ask the user". Read the entry's question file (`reports` prints a short one), never code. A
+question the gate filed from the worker's `AskUserQuestion` lists its options with their trade-offs and
+what the worker would do unanswered: escalated, it goes to the user unchanged.
 
 1. **Answer from what you have:** `EPIC.md` decisions and goal, the ticket, the sibling tickets and their
    reports. **Design and confidence decisions are yours:** choosing among the design options a worker
@@ -811,7 +816,8 @@ direction added to the task file.
    review. The first round after a redirect checks **only that the redirect was addressed**, raises
    nothing new, and should normally pass.
 2. **Decide one verdict**, then record it:
-   `maestro-epic.cjs review-verdict --task <task.md> <on-track|redirect|escalate>`.
+   `maestro-epic.cjs review-verdict --task <task.md> <on-track|redirect|escalate>`, with
+   `--note <file>` for a redirect or escalate (refused without it): the note is recorded with the verdict.
    It prints the verdict that stands: after 1 redirect on the same ticket, a second redirect is
    recorded and printed as `escalate` (human review). If you are tempted to redirect a second time,
    escalate to the user instead. A verdict you record for a stop whose worker already fell back to a
@@ -828,9 +834,11 @@ direction added to the task file.
    - **escalate:** the decision is the user's (scope, a conflict between decisions, anything on the
      user-only list). Say
      what they must decide; the worker runs a human review with your note.
-3. **Reply to the worker** (a containerized one by pane, with the marker) with one message: the printed verdict, then the note, repeating the
-   direction you added to the task file (a worker in a worktree may not see your edit). **Never
-   comment on code**: no fixes, style or correctness remarks, and no `for @reviewer:` notes.
+3. **The note is the reply.** Write it to repeat the direction you added to the task file (a worker in
+   a worktree may not see your edit). `review-verdict` types the verdict and its note into a
+   containerized worker's pane itself, and prints the note on the worker's own run: send nothing more.
+   A host worker gets one `SendMessage` line: the printed verdict, then the note. **Never comment on
+   code**: no fixes, style or correctness remarks, and no `for @reviewer:` notes.
 4. **Worker questions.** In a brief, answer direction questions from the ticket and the epic. A
    choice among design options goes through **A worker's question** (decided from the written
    proposal, the user-only list always winning); whether code is correct goes to the reviewer. You

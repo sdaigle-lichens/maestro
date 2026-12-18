@@ -104,6 +104,7 @@ export {
   showEpic,
   formatEpic,
   formatInboxEntry,
+  formatInboxEntryWithBody,
   DEFAULT_SPAWN_CAP,
   workerNameFor,
   launchCommandFor,
@@ -138,7 +139,8 @@ export {
 export { gateManagerApproval } from "../human-review-gate.js";
 
 // `250`: the worker-question gate hook's rule (refuse a non-approval question in a covered worker).
-export { checkWorkerQuestion, workerQuestionRefusal } from "../worker-question-gate.js";
+export { checkWorkerQuestion, workerQuestionRefusal, filedQuestionsReason } from "../worker-question-gate.js";
+export { fileWorkerQuestions } from "../worker-question-filing.js";
 
 // `266`: the manager question gate hook's rule, the session lookup and the setting's reader.
 export { checkManagerQuestion, managerQuestionRefusal, MANAGER_QUESTION_MARKER } from "../manager-question-gate.js";
@@ -169,6 +171,7 @@ export { commitLandingRecord, landingRecordLine, type LandingRecordCommit } from
 // `221`: the manager's typed message to a containerized worker (a verdict, a merge outcome).
 export {
   deliverToWorker,
+  approvalDecisionMessage,
   deliveryReport,
   managerMessageLine,
   verdictMessage,
