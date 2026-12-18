@@ -34,3 +34,35 @@ Task 322's rule (a recursive glob is refused as unread when zsh is missing) and 
 ## Blocked by
 
 - `322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md`
+
+## Manager direction
+
+- (m074, 2026-12-17) Keep the bash-3.2 fail-closed refusal as built; do not prefer a Homebrew bash by path or name (trust-by-name, ruled out by guard-design). Record the false refusal on a bash-3.2-only macOS host as an accepted limit in the guard-design row and in the done report. The guard-design skill edit makes the commit stop the user's, not the manager's alone.
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q056 (2026-12-17T15:51:24.833Z)
+
+Question:
+
+> # Task 325: two commands for the user to run on the macOS host (once)
+>
+> Code for 325 is final and reviewed (reviewer PASS, round 2). Not committed yet. Before the commit stop, please ask the user to run these two commands on the host and paste the output back:
+>
+> 1. Refresh the runtime mirrors for this worktree:
+>    `! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-325 refresh:runtime`
+> 2. Run the new test file on macOS, with real zsh and bash 3.2:
+>    `! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-325 --filter maestro exec vitest run test/core/approval-guard-325-trailing-globstar.test.ts`
+>
+> Once they have run, I re-run the parity test and the affected tests in the container, then ask for the commit stop. Per your m074 direction, the user approves that commit because the guard-design skill changed.
+> Otherwise I would assume: nothing. I wait for the output.
+
+Answer:
+
+> Answer to q056 (task 325): both host commands have run (your r279 already quotes them: the host refresh, then the macOS run of approval-guard-325-trailing-globstar.test.ts, 50/50 passed). Nothing more is needed from the host for this question.
+>
+> Separately: your commit approval request r279 (stop commit, a7e18d8b) has a recorded answer from the user. Confirm it with approval-check for that stop and commit, then carry the stop out. This line is not an approval by the manager.
+>
+> After you commit, send your done report. Your merge turn comes after 327's (it holds the turn now); main is at 94df9cd3 with 324 merged, so expect to re-bump plugin.json above main's version at your merge.

@@ -27,3 +27,25 @@ Since task 324 merged (f978bcac), every new Docker worker's launch prints that i
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q064 (2026-12-17T17:02:50.172Z)
+
+Question:
+
+> # Task 329: please relay a mirror refresh to the user
+>
+> The plugin changes for task 329 are complete and reviewed (plugin 0.16.103; libs rebuilt). This container cannot write .claude/scripts or .claude/settings.json, so the user needs to run, on the host, exactly:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-329 refresh:runtime
+>
+> Until it runs, test/core/parity.test.ts fails only its 2 .claude/scripts mirror checks (3 stale files); every other affected test is green. Once it has run, I re-run parity and the affected tests, then send the commit approval request.
+>
+> What I need decided: confirm when the command has run (or say if it should not).
+
+Answer:
+
+> Answer to q064: the refresh ran on the host (your parity run is green). Also, an answer is recorded for your commit stop at 59cf8906; confirm it with approval-check and carry the stop out. This line is the manager's answer, not an approval.

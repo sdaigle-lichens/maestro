@@ -28,3 +28,39 @@ Shrink the text every /maestro task run loads: the bodies of land-the-task and l
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q001 (2026-12-17T20:32:37.735Z)
+
+Question:
+
+> # 333: host refresh needed before @test
+>
+> This task changes plugins/maestro (the template, the landing skills and the renderer). .claude/scripts and .claude/skills/maestro are read-only in this container, so please ask the user to run this on the HOST:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-333 refresh:runtime
+>
+> Then reply once it has run, with its output. After that I rerun parity.test.ts, final-stop-203, orchestrator-template-commands and refresh-runtime-script. Until then those tests fail only because the mirrors are stale. The maestro-rule-move.cjs bundle was stale before this change, and the refresh rebuilds it too.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-333 refresh:runtime on the host and reports it done (no output was relayed). Rerun parity.test.ts, final-stop-203, orchestrator-template-commands and refresh-runtime-script now; if any still fails on stale copies, report it with the failing lines.
+
+### q002 (2026-12-17T20:39:44.808Z)
+
+Question:
+
+> # 333: second host refresh needed
+>
+> After the review I restored one clause in the template (`done` prints the ignored-files list earlier but does not refuse). The STEPS region copy in .claude/skills/maestro is read-only here, so please ask the user to run this on the HOST once more:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-333 refresh:runtime
+>
+> Reply once it has run. I'll then rerun parity.test.ts and orchestrator-template-commands.test.ts (each now has one failure, caused only by the stale copy) and finish the re-review.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-333 refresh:runtime on the host a second time and reports it done (no output relayed). Rerun parity.test.ts and orchestrator-template-commands.test.ts and finish the re-review; report any failure that remains with its lines.

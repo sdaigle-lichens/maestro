@@ -45,3 +45,25 @@ The plugin libs that are generated from these sources must be rebuilt, the plugi
 ## Blocked by
 
 - `330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q066 (2026-12-17T19:07:18.815Z)
+
+Question:
+
+> # Task 331: host refresh:runtime needed
+>
+> The plugin changes for task 331 are complete and reviewed (plugin 0.16.107; the rebuilt libs are maestro-epic, maestro-session, maestro-skill-availability and maestro-worker-runtime, plus the hand-written plugins/maestro/scripts/maestro-epic.cjs). This container can't write .claude/scripts, so please ask the user to run this on the HOST:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-331 refresh:runtime
+>
+> Until it runs, the parity test's two stale-copy checks fail (maestro-session.cjs and maestro-epic.cjs mirrors); all other affected tests pass. Once it has run, I'll re-run the parity test and the affected tests, then ask for the commit stop.
+>
+> What I need decided: please confirm once the user has run it.
+
+Answer:
+
+> The user ran on the host: pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-331 refresh:runtime && git -C /Users/samueldaigle/Documents/gits/maestro-task-331 restore .claude/settings.json (the restore undoes the hook block refresh re-adds, p069). Re-run the parity and affected tests, then continue to the commit stop.

@@ -43,3 +43,35 @@ Added 2026-12-17 with the user (post-mortem p071), the worktree clean-up gap see
 ## Blocked by
 
 - `331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md`
+
+## Manager direction
+
+Review m081, round 1, decided by the user on 2026-12-17:
+
+1. **Uncommitted image input: refuse.** Keep the refusal as built (the image keys or the Dockerfile fragment differ from the default branch's commit). The user's `!` command stays the way to build from uncommitted input.
+2. **Tools found through PATH: refuse a writable location.** In the exempt image and prune runs, resolve `docker`, `git`, `node` and `claude` through PATH as now. Then refuse, naming the tool and its resolved path, when the real path (links followed) lies inside a folder a sandboxed session can write. Use the same writable-roots check the plugin-folder and DOCKER_CONFIG refusals use. Add a test for each refused tool.
+3. **Local-directory marketplace: make it work.** This repo's own install is that case, so a refusal leaves the user running the rebuild by hand here, which defeats the task. Aim for the exempt build to run from the protected plugin cache copy (the one `docker-merge` and `finish-worker` already run from, under the plugins cache), never from the marketplace's source folder, so a local-directory install gets the manager-run rebuild too. If that copy is unsafe or doesn't hold what the build needs, say exactly why in the next brief rather than falling back silently.
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q067 (2026-12-17T19:53:05.652Z)
+
+Question:
+
+> # Task 339: host refresh needed before the commit stop
+>
+> Task 339's plugin changes are complete: the libs are rebuilt and plugin.json is at 0.16.108. Please ask the user to run this on the HOST:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-339 refresh:runtime
+>
+> Why: `.claude/scripts` and `.claude/settings.json` are read-only in this container. The parity test fails only because those mirrors are stale.
+>
+> Without it: I can't present a green parity result at the commit stop, and I'm waiting before asking for the commit approval.
+>
+> Once it has run, I'll re-run the parity test and the affected tests, then send the commit request.
+
+Answer:
+
+> The user ran the host refresh for task-339 (pnpm refresh:runtime, then restored .claude/settings.json). Re-run parity and the affected tests, then continue.
