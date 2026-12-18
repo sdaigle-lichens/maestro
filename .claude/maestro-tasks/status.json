@@ -2643,7 +2643,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "ee2aaa4273944a74ae6fd14a7a7420f279b9a66a",
+      "at": "2026-12-18T21:10:56.044Z"
+    }
   },
   "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md": {
     "status": "done",
@@ -2672,7 +2676,7 @@
     "blockedBy": []
   },
   "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
       "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md"
