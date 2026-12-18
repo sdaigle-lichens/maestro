@@ -2608,3 +2608,59 @@ export interface WorktreeTabInfo {
 
 export type WorktreeOpenResult =
   { ok: true; root: string; state: WorktreeTabState } | { ok: false; reason: "no-project" | "not-a-worktree" };
+
+/** `267`: a live epic manager in herdr, as the managers rail shows it. Cross-project. */
+export interface ManagerAvatar {
+  /** `<main checkout root>#<slug>` (split at the last `#`): stable across restarts; what `markSeen` takes. */
+  key: string;
+  slug: string;
+  /** The main checkout folder's name. */
+  projectName: string;
+  /** The main checkout root. */
+  projectRoot: string;
+  /** The herdr pane the manager runs in (`w<id>:p<id>`). */
+  paneId: string;
+  /** One or two capitals from the slug. */
+  initials: string;
+  /** A `#rrggbb` from a fixed palette, chosen by a stable hash of `key`. */
+  color: string;
+  /** herdr's `agent_status`: `working`; `idle`/`done` (and anything unknown) read as `waiting`; `blocked`. */
+  state: "working" | "waiting" | "blocked";
+  /** The big badge: blocked, or the newest marked plain question has no later user reply. */
+  needsYou: boolean;
+  /** The small dot: a manager message newer than the one last seen, and not `needsYou`. */
+  unread: boolean;
+  /** Matched by pane title, not session id (an old epic, or after `/clear`): the manager should re-run set-manager. */
+  rerunSetManager: boolean;
+}
+
+/** `267`: a closed manager of the OPEN project, offered a "Copy start command". */
+export interface ClosedManager {
+  key: string;
+  slug: string;
+  projectName: string;
+  projectRoot: string;
+  initials: string;
+  color: string;
+  /** The recorded manager session name, or null. */
+  manager: string | null;
+  /** Tasks of the epic that are not done (at least 1). */
+  openTasks: number;
+}
+
+/** `267`: what the managers rail draws. `herdr: "unavailable"` means herdr is absent or not running. */
+export interface ManagersSnapshot {
+  herdr: "ok" | "unavailable";
+  avatars: ManagerAvatar[];
+  notRunning: ClosedManager[];
+}
+
+/**
+ * `267`: the "Copy start command" result. `ok`: `line` was computed (and, over IPC, written to the clipboard);
+ * `notices` are sentences to show beside it. `live`: the manager started meanwhile, nothing was copied.
+ * `error`: the epic is gone or unreadable, nothing was copied.
+ */
+export type ManagerStartLine =
+  | { ok: true; line: string; notices: string[] }
+  | { ok: false; reason: "live"; message: string }
+  | { ok: false; reason: "error"; message: string };

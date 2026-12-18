@@ -3,8 +3,8 @@ name: claude-session-bridge
 description: "How the desktop app runs Claude: the preview, token and run pipeline, the live Agent SDK pane session, the refusal routes, and pure scope, budget, permission and resume modules. Use when asking how a run starts, why a read or write was refused, where a prompt comes from, or how a session resumes."
 metadata:
   type: concept-skill
-  version: "2.12"
-  last-update: 262acdc9d9a605ae5bcc55abc7f2c295c2ef5d80
+  version: "2.13"
+  last-update: 42196fb7dbbbde7a4774f98b429dc35024801075
 ---
 
 # Claude session bridge
@@ -126,7 +126,9 @@ go green is the failure mode it exists to catch.
 | ------------------------------------------------------ | ------------------------------------------------------------------ |
 | Modules that resolve the CLI path                      | `agent-sdk.ts`, `claude-preview.ts`                                |
 | Modules that claim a token (purpose pinned per module) | `ccusage.ts`, `claude-run.ts`                                      |
-| Modules that import `child_process`                    | those two, plus `discovery.ts`, `epic-boundary.ts`, `git.ts`, `install.ts`, `rules.ts`, `worker-launcher.ts` (`181`: the `docker info` probe and the project's worker launcher, for `/maestro`'s Docker section), `worktree-list.ts` |
+| Modules that import `child_process` | `approval-guard.ts`, `ccusage.ts`, `claude-run.ts`, `discovery.ts`, `epic-boundary.ts`, `git.ts`, `herdr-client.ts` (`267`: the app's one herdr client, see [`managers-rail`](../managers-rail/SKILL.md)), `install.ts`, `rules.ts`, `worker-delivery.ts`, `worker-launcher.ts` (`181`: the `docker info` probe and the project's worker launcher, for `/maestro`'s Docker section), `worktree-list.ts` |
+
+A binary the app runs that is not the `claude` CLI (`git`, `herdr`) is found with `resolveOnPath` from `claude-cli.ts` on the GUI PATH (`claudeChildPath`), never by a bare name on `execFile`; `git.ts` is the pattern.
 | `--permission-mode acceptEdits`                        | nowhere in the app                                                 |
 
 `test/core/claude.test.ts` walks `claude-preview.ts`'s **transitive** import graph and fails if a

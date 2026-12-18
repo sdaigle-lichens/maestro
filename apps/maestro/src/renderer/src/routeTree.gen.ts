@@ -24,6 +24,7 @@ import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as WorkflowsRouteImport } from './routes/workflows'
 import { Route as DocsIndexRouteImport } from './routes/docs.index'
+import { Route as ManagerKeyRouteImport } from './routes/manager.$key'
 import { Route as ProjectDocsIndexRouteImport } from './routes/project-docs.index'
 import { Route as ProjectDocsSlugRouteImport } from './routes/project-docs.$slug'
 import { Route as DocsGroupSlugRouteImport } from './routes/docs.$group.$slug'
@@ -103,6 +104,11 @@ const DocsIndexRoute = DocsIndexRouteImport.update({
   path: '/docs/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManagerKeyRoute = ManagerKeyRouteImport.update({
+  id: '/manager/$key',
+  path: '/manager/$key',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectDocsIndexRoute = ProjectDocsIndexRouteImport.update({
   id: '/project-docs/',
   path: '/project-docs/',
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/templates': typeof TemplatesRoute
   '/tools': typeof ToolsRoute
   '/workflows': typeof WorkflowsRoute
+  '/manager/$key': typeof ManagerKeyRoute
   '/project-docs/$slug': typeof ProjectDocsSlugRoute
   '/docs/': typeof DocsIndexRoute
   '/project-docs/': typeof ProjectDocsIndexRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/templates': typeof TemplatesRoute
   '/tools': typeof ToolsRoute
   '/workflows': typeof WorkflowsRoute
+  '/manager/$key': typeof ManagerKeyRoute
   '/project-docs/$slug': typeof ProjectDocsSlugRoute
   '/docs': typeof DocsIndexRoute
   '/project-docs': typeof ProjectDocsIndexRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/templates': typeof TemplatesRoute
   '/tools': typeof ToolsRoute
   '/workflows': typeof WorkflowsRoute
+  '/manager/$key': typeof ManagerKeyRoute
   '/project-docs/$slug': typeof ProjectDocsSlugRoute
   '/docs/': typeof DocsIndexRoute
   '/project-docs/': typeof ProjectDocsIndexRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/templates'
     | '/tools'
     | '/workflows'
+    | '/manager/$key'
     | '/project-docs/$slug'
     | '/docs/'
     | '/project-docs/'
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/templates'
     | '/tools'
     | '/workflows'
+    | '/manager/$key'
     | '/project-docs/$slug'
     | '/docs'
     | '/project-docs'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/templates'
     | '/tools'
     | '/workflows'
+    | '/manager/$key'
     | '/project-docs/$slug'
     | '/docs/'
     | '/project-docs/'
@@ -258,6 +270,7 @@ export interface RootRouteChildren {
   TemplatesRoute: typeof TemplatesRoute
   ToolsRoute: typeof ToolsRoute
   WorkflowsRoute: typeof WorkflowsRoute
+  ManagerKeyRoute: typeof ManagerKeyRoute
   ProjectDocsSlugRoute: typeof ProjectDocsSlugRoute
   DocsIndexRoute: typeof DocsIndexRoute
   ProjectDocsIndexRoute: typeof ProjectDocsIndexRoute
@@ -371,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/manager/$key': {
+      id: '/manager/$key'
+      path: '/manager/$key'
+      fullPath: '/manager/$key'
+      preLoaderRoute: typeof ManagerKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/project-docs/': {
       id: '/project-docs/'
       path: '/project-docs'
@@ -410,6 +430,7 @@ const rootRouteChildren: RootRouteChildren = {
   TemplatesRoute: TemplatesRoute,
   ToolsRoute: ToolsRoute,
   WorkflowsRoute: WorkflowsRoute,
+  ManagerKeyRoute: ManagerKeyRoute,
   ProjectDocsSlugRoute: ProjectDocsSlugRoute,
   DocsIndexRoute: DocsIndexRoute,
   ProjectDocsIndexRoute: ProjectDocsIndexRoute,
