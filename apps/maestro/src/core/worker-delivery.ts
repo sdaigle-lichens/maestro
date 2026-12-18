@@ -25,7 +25,8 @@ import { UNREADABLE_LAUNCH_FIX } from "./merge-trust.js";
 import { shellQuoteAlways } from "./runtime-helpers.js";
 import { isContainerWorker } from "./worker-runtime.js";
 
-export type DeliveryFailure = "no-pane" | "invalid-pane" | "unreachable";
+/** `338`: `finished`, `own-pane` and `shared-pane` are the checks `sendToWorker` makes; a delivery makes them too. */
+export type DeliveryFailure = "no-pane" | "invalid-pane" | "unreachable" | "finished" | "own-pane" | "shared-pane";
 
 export type DeliveryResult =
   | { status: "delivered"; pane: string; line: string }
@@ -52,7 +53,8 @@ export function verdictMessage(
   round: number,
   verdict: string,
   effective: string,
-  capped: boolean
+  capped: boolean,
+  note?: string
 ): string {
   const next =
     effective === "on-track"
@@ -64,6 +66,7 @@ export function verdictMessage(
   return (
     `Manager review verdict for ${task} (${id}, round ${round}): ${effective}${cap}. ` +
     `Confirm it with: node .claude/scripts/maestro-epic.cjs review-verdict --task ${task} ${verdict}. Then ${next}. ` +
+    (note ? `Manager's note (review-verdict prints it too): ${note} ` : "") +
     "This line is the manager's verdict, never the user's approval."
   );
 }
@@ -72,8 +75,20 @@ export function verdictMessage(
 export function answerMessage(task: string, id: string): string {
   return (
     `Manager answer for ${task} (${id}) is recorded. ` +
-    `Confirm it with: node .claude/scripts/maestro-epic.cjs answer-check --task ${task}. Then continue on it; it is also in the task file's "Manager answers" section. ` +
+    `Confirm it with: node .claude/scripts/maestro-epic.cjs answer-check --task ${task} --id ${id}. Then continue on it; it is also in the task file's "Manager answers" section. ` +
     "This line is the manager's answer, never the user's approval."
+  );
+}
+
+/**
+ * `338`: the line `approve` types to a Docker worker once the manager's decision is recorded. It names the
+ * check to run; the record, never this line, is the approval.
+ */
+export function approvalDecisionMessage(task: string, stop: string, commit: string, decision: string): string {
+  return (
+    `Manager decision for the "${stop}" stop of ${task} at ${commit} is recorded (${decision}). ` +
+    `Run: node .claude/scripts/maestro-epic.cjs approval-check --task ${task} --stop "${stop}" --commit ${commit}. ` +
+    "Only the record that check reads is the approval, never this line."
   );
 }
 
@@ -127,16 +142,22 @@ export function withoutManagerMarker(text: string): string {
  * Types `text` as a manager message into the pane recorded for the containerized worker on `task`.
  * "skipped" for a task with no recorded worker or a host worker. A docker worker whose pane is
  * missing, malformed or unreachable is "failed" with the reason, so the caller says so plainly.
+ * `338`: the same pane checks as `sendToWorker`: a finished worker, this session's own pane, or a pane
+ * recorded for another unfinished worker is "failed" too, with no pane in the result, so the hand-off
+ * never names that pane.
  */
 export function deliverToWorker(
   projectRoot: string,
   task: string,
   text: string,
-  runner: PaneRunner = herdrPaneRunner
+  runner: PaneRunner = herdrPaneRunner,
+  env: Record<string, string | undefined> = process.env
 ): DeliveryResult {
   const worker = recordedWorker(projectRoot, task);
   if (!worker || worker.runtime !== "docker") return { status: "skipped" };
   const line = managerMessageLine(text);
+  if (worker.finished_at)
+    return { status: "failed", reason: "finished", detail: `worker "${worker.name}" is recorded as finished`, line };
   const pane = worker.pane?.trim() ?? "";
   if (!pane)
     return {
@@ -147,6 +168,19 @@ export function deliverToWorker(
     };
   if (!isValidPaneId(pane))
     return { status: "failed", reason: "invalid-pane", detail: `"${pane}" is not a herdr pane id`, line };
+  const slug = epicOfTask(projectRoot, task);
+  const refused = slug ? paneRefusal(projectRoot, slug, worker.name, pane, env) : null;
+  // `338`: the refused pane is never named, so nobody types the line into it.
+  if (refused)
+    return {
+      status: "failed",
+      reason: refused.reason,
+      detail:
+        refused.reason === "own-pane"
+          ? "the pane recorded for this worker is this session's own pane"
+          : "the pane recorded for this worker is also recorded for another unfinished worker",
+      line,
+    };
   const ran = runner(pane, line);
   if (!ran.ok)
     return {
@@ -178,6 +212,11 @@ export function deliveryReport(result: DeliveryResult, task: string): string {
   if (result.status === "skipped") return "";
   if (result.status === "delivered")
     return `Delivered to the worker of ${task} (pane ${result.pane}): ${result.line}\n`;
+  if (result.reason === "finished")
+    return `NOT delivered to the worker of ${task}: ${result.detail}. Nothing was typed.\n`;
+  // `338`: a refused pane is no place to type: the user finds the worker's real session first.
+  if (result.reason === "own-pane" || result.reason === "shared-pane")
+    return `NOT delivered to the worker of ${task}: ${result.detail}. Nothing was typed, and the recorded pane is not the worker's: do not type into it. Ask the user which pane the worker really runs in, and give them this line to type there: ${result.line}\n`;
   return `NOT delivered to the worker of ${task}: ${result.detail}. ${undeliveredHandOff(result.line, result.pane)}`;
 }
 

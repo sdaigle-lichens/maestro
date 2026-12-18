@@ -117,10 +117,10 @@
 //       round, and prints the one line to send the manager plus the redirects recorded so far. A
 //       re-run with the same file while the request waits is a re-send, not a new round. A task in
 //       no epic, or an epic with no manager recorded, prints the fallback: a human review.
-//   node maestro-epic.cjs review-verdict --task <NNN-task.md> <on-track|redirect|escalate> [--by "<session name>"]
+//   node maestro-epic.cjs review-verdict --task <NNN-task.md> <on-track|redirect|escalate> [--note <file>] [--by "<session name>"]
 //   node maestro-epic.cjs question --task <NNN-task.md> --file <question file> [--from "<session name>"]
 //   node maestro-epic.cjs answer --task <NNN-task.md> --file <answer file> [--id <qNNN>] [--by "<session name>"]
-//   node maestro-epic.cjs answer-check --task <NNN-task.md>
+//   node maestro-epic.cjs answer-check --task <NNN-task.md> [--id <qNNN>]
 //       `250`: a covered Docker worker's question to its manager (`question`, the text in a file) becomes
 //       an inbox entry qNNN; the manager's `answer` (host only, text from a file or -) is recorded, written
 //       into the task file's "Manager answers" section and typed to the worker as a [manager message];
@@ -129,6 +129,8 @@
 //       decides, the worker when it receives the reply; the second caller gets the recorded verdict
 //       back. Manager redirects are counted per ticket here (not plan.loopbacks): with 1 already
 //       recorded (`150`), a second redirect is recorded and printed as escalate.
+//       `338`: on the host a new redirect or escalate needs --note <file> (refused without it); the note is
+//       recorded with the verdict, typed with it into a Docker worker's pane and printed on every re-run.
 //   node maestro-epic.cjs send --task <NNN-task.md> --file <message file>
 //       `326`: the manager's own free-form message to the task's Docker worker, typed into its recorded herdr
 //       pane as one `[manager message] <text>` line (a leading marker in the file is dropped, whitespace
@@ -137,7 +139,8 @@
 //       when delivered; a host worker (reach it by SendMessage), no pane, an invalid pane, the manager's own
 //       pane, another worker's pane and an unreachable herdr each print why and exit 1.
 //   node maestro-epic.cjs reports <slug>
-//       the unacknowledged reports and notes, and the review requests waiting for a verdict, oldest first
+//       the unacknowledged reports and notes, and the review requests waiting for a verdict, oldest first.
+//       `338`: a short entry file (at most 30 lines, 1500 characters) is printed under its line.
 //   node maestro-epic.cjs watch <slug> [--for <seconds>] [--interval <seconds>]
 //       `176`: the manager's inbox watcher, meant to run under Monitor. `247`: the fallback for a session
 //       the doorbell (`watch_epic`) does not reach. Prints one line per unacknowledged
@@ -162,19 +165,23 @@
 //       An approval is REFUSED when the suite is red, partial or missing (for a merge: not green) or any escalation reason applies (scope change, decision conflict, a push or other
 //       outward/destructive git operation, a change to agents/skills/workflows/rules/settings, a
 //       security finding, a second redirect), or while an escalation awaits the user. A rejection is
-//       always recorded (with --note). Refused inside a worker container.
+//       always recorded (with --note). Refused inside a worker container. `338`: once recorded, the decision
+//       is typed into a Docker worker's pane as a [manager message] line naming approval-check (never the approval).
 //   node maestro-epic.cjs approval-escalate --task <NNN-task.md> --stop "<stop>" --commit <sha> --reason <reason>
 //       `177`: marks the stop as needing the user and prints the AskUserQuestion to ask in THIS
 //       (manager) session. The user's answer is recorded by the AskUserQuestion hook, never by the
 //       manager.
 //       `194`: with `approvals_in_manager` on, `--reason user-approval` is how the manager puts a
 //       worker's approval request to the user; `approve` is refused for a stop the user answers.
-//   node maestro-epic.cjs approval-request --task <NNN-task.md> --stop "<stop>" [--commit <sha>] [--unreachable]
+//   node maestro-epic.cjs approval-request --task <NNN-task.md> --stop "<stop>" [--commit <sha>] [--file <path>] [--unreachable]
 //       `194`: the worker asks for this stop to be settled in the manager session: it saves an inbox
 //       report starting "Approval request:" and prints the one SendMessage line (a containerized
 //       worker sends none), or `FALLBACK` (exit 4: ask the user in this session). `--unreachable`
 //       records a failed send, which lets the review gate ask here again. It writes no approval
-//       record: the escalation is the manager's.
+//       record: the escalation is the manager's. `338`: `--file` names the round's review or report file in
+//       the request; an approval already recorded at the commit prints `APPROVED` and files nothing. A rejection
+//       does not settle the stop: it prints `REJECTED` with the previous round's recorded reason, then files the
+//       new request (one per call); the worker makes the changes if it has not yet, then waits for the reply.
 //   node maestro-epic.cjs approval-check --task <NNN-task.md> --stop "<stop>" [--commit <sha>]
 //       `177`, `194`: a worker's gate. Exit 0 and `APPROVED` only when a record exists for exactly
 //       this task, stop and commit (default: the task's commit); for a stop the user answers in the
@@ -976,12 +983,27 @@ try {
       break;
     }
     case "review-verdict": {
-      const usage = 'review-verdict --task <NNN-task.md> <on-track|redirect|escalate> [--by "<session name>"]';
+      const usage =
+        'review-verdict --task <NNN-task.md> <on-track|redirect|escalate> [--note <note file>] [--by "<session name>"]';
       const task = need(flags.task, usage);
       const verdict = need(positional[0], usage);
       if (!epics.isReviewVerdict(verdict))
         fail(`"${verdict}" is not a verdict (one of ${epics.REVIEW_VERDICTS.join(", ")}). Usage: ${usage}`);
-      const r = epics.recordReviewVerdict(projectDir, task, verdict, preferOwn(flags.by));
+      // `338`: a redirect or escalate recorded on the host carries the manager's note (--note <file>); the
+      // worker's confirming run needs none and gets the recorded note back.
+      const container = epics.isContainerWorker();
+      let note;
+      if (typeof flags.note === "string") {
+        try {
+          note = fs.readFileSync(flags.note === "-" ? 0 : flags.note, "utf8");
+        } catch (err) {
+          fail(`cannot read the note file ${flags.note}: ${err.message}. Usage: ${usage}`);
+        }
+      }
+      const r = epics.recordReviewVerdict(projectDir, task, verdict, preferOwn(flags.by), {
+        note,
+        requireNote: !container,
+      });
       const head = `Maestro epic: verdict on ${r.id} (round ${r.round}, "${r.task}")`;
       const capped = r.capped
         ? ` (asked: redirect; ${r.cap} redirects were already recorded on this ticket, so it escalates to human review)`
@@ -989,12 +1011,14 @@ try {
       process.stdout.write(
         (r.already
           ? `${head} was already recorded: ${r.effective}${capped}. Act on the recorded verdict.\n`
-          : `${head}: ${r.effective}${capped}\n`) + `  Manager redirects on this ticket: ${r.redirects} of ${r.cap}.\n`
+          : `${head}: ${r.effective}${capped}\n`) +
+          `  Manager redirects on this ticket: ${r.redirects} of ${r.cap}.\n` +
+          (r.note ? `  Manager's note: ${r.note}\n` : "")
       );
       // `221`: the host types the verdict into a containerized worker's pane (it has no other way to
       // learn it). A container only confirms what the host recorded; a host worker is reached by SendMessage.
-      if (!r.already && !epics.isContainerWorker()) {
-        const line = epics.verdictMessage(r.task, r.id, r.round, r.verdict, r.effective, r.capped);
+      if (!r.already && !container) {
+        const line = epics.verdictMessage(r.task, r.id, r.round, r.verdict, r.effective, r.capped, r.note);
         process.stdout.write(epics.deliveryReport(epics.deliverToWorker(projectDir, r.task, line), r.task));
       }
       break;
@@ -1066,12 +1090,15 @@ try {
       break;
     }
     case "answer-check": {
-      const usage = "answer-check --task <NNN-task.md>";
+      const usage = "answer-check --task <NNN-task.md> [--id <qNNN>]";
       const task = need(flags.task, usage);
-      const s = epics.questionStatus(projectDir, task);
+      const id = typeof flags.id === "string" ? flags.id : undefined;
+      const s = epics.questionStatus(projectDir, task, id);
       if (!s) {
         process.stdout.write(
-          `Maestro epic: no question recorded for "${path.basename(task)}". Ask it with: question --task ${task} --file <question file>\n`
+          id
+            ? `Maestro epic: no question ${id} recorded for "${path.basename(task)}".\n`
+            : `Maestro epic: no question recorded for "${path.basename(task)}". Ask it with: question --task ${task} --file <question file>\n`
         );
         process.exitCode = 4;
         break;
@@ -1093,7 +1120,7 @@ try {
       const view = epics.showEpic(projectDir, need(positional[0], "reports <slug>"));
       process.stdout.write(
         view.unacknowledged.length
-          ? `${view.unacknowledged.map((r) => epics.formatInboxEntry(r)).join("\n")}\n`
+          ? `${view.unacknowledged.map((r) => epics.formatInboxEntryWithBody(r)).join("\n")}\n`
           : "Maestro epic: no unacknowledged reports, notes or review requests\n"
       );
       break;
@@ -1149,7 +1176,7 @@ try {
       const extra = {
         approve: " --decision <approved|rejected>",
         "approval-escalate": " --reason <reason>",
-        "approval-request": " [--unreachable]",
+        "approval-request": " [--file <review or report file>] [--unreachable]",
       };
       const usage = `${command} --task <NNN-task.md> --stop "<human review|commit|merge>" --commit <sha>${extra[command] ?? ""}`;
       const task = need(flags.task, usage);
@@ -1243,11 +1270,26 @@ try {
           process.stdout.write(`APPROVED: ${epics.approvalGuidance(settled, task, normalized, route)}\n`);
           break;
         }
+        // `338`: a rejection at this commit does not settle the stop, so the request is filed again. The
+        // rejection is the previous round's decision: the worker may already have made its changes at this
+        // commit (human review is judged before any commit), so the line says to wait, never to ask again.
+        if (settled.code === "rejected")
+          process.stdout.write(
+            `REJECTED: the previous round's recorded decision at this commit: ${settled.reason}. ` +
+              "The new request below is filed for the manager's next round. If you have not made the requested changes yet, make them now; " +
+              "either way, do not run approval-request again: wait for the [manager message] line.\n"
+          );
+        // `338`: --file names the round's review or report file, so the manager reads that exact file.
+        // Stored absolute: the manager runs in the main checkout and would resolve a relative path there.
+        const evidence = typeof flags.file === "string" ? path.resolve(projectDir, flags.file) : undefined;
+        if (evidence && !fs.existsSync(evidence))
+          fail(`--file "${flags.file}" does not exist: pass the round's review or report file`);
         const body = epics.approvalRequestBody({
           task: base,
           stop: normalized,
           commit,
           userAnswers: route === "ask-manager",
+          file: evidence,
         });
         // `201`: `ownName()` is a {name, role} record, not a string; the sender is a name. Without
         // --from, the session's own name, else the claim's; with neither, refuse naming --from.
@@ -1334,6 +1376,17 @@ try {
       if (!r.ok) fail(r.message);
       process.stdout.write(
         `Maestro epic: ${decision} recorded for ${path.basename(task)} / ${r.record.stop} at ${r.record.commit}${r.record.suite === epics.AFFECTED_GREEN ? ", affected tests green, full verification left to the landing" : ""} (${r.file})\n`
+      );
+      // `338`: a Docker worker hears the decision as a typed line, so the manager sends nothing itself.
+      process.stdout.write(
+        epics.deliveryReport(
+          epics.deliverToWorker(
+            projectDir,
+            task,
+            epics.approvalDecisionMessage(path.basename(task), r.record.stop, r.record.commit, decision)
+          ),
+          path.basename(task)
+        )
       );
       break;
     }

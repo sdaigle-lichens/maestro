@@ -228,6 +228,13 @@ describe("the review gate at a manager review stop", () => {
   });
 });
 
+/** `338`: a redirect or escalate recorded on the host carries the manager's note (`--note <file>`). */
+function verdictNote(root: string): string {
+  const file = path.join(root, "verdict-note.md");
+  fs.writeFileSync(file, "Aim for the epic's billing decision.\n");
+  return file;
+}
+
 describe("maestro-epic.cjs review-request / review-verdict (installed scripts)", () => {
   const installed = (): Promise<string> =>
     fromTemplate("installed-epic", path.join(tmp, "p"), async (root) => {
@@ -273,7 +280,7 @@ describe("maestro-epic.cjs review-request / review-verdict (installed scripts)",
       expect(req.code).toBe(0);
       expect(req.stdout).toContain(`manager review m00${round} (round ${round}) for ${TASK} is in`);
       expect(req.stdout).toContain('manager session "boss"');
-      const verdict = epic(root, ["review-verdict", "--task", TASK, "redirect"]);
+      const verdict = epic(root, ["review-verdict", "--task", TASK, "redirect", "--note", verdictNote(root)]);
       expect(verdict.code).toBe(0);
       expect(verdict.stdout).toContain(round <= 2 ? ": redirect" : ": escalate (asked: redirect");
     }
@@ -421,7 +428,9 @@ describe("maestro-epic.cjs review protocol CLI: fallbacks, re-sends and the cap 
     ok(["create", "billing", "--manager", "boss"]);
     ok(["link", "billing", TASK]);
     ok(["review-request", "--task", TASK, "--file", review(TASK, 1)]);
-    expect(ok(["review-verdict", "--task", TASK, "redirect", "--by", "boss"])).toContain(": redirect");
+    expect(ok(["review-verdict", "--task", TASK, "redirect", "--by", "boss", "--note", verdictNote(root)])).toContain(
+      ": redirect"
+    );
     const worker = ok(["review-verdict", "--task", TASK, "on-track"]);
     expect(worker).toContain("was already recorded: redirect. Act on the recorded verdict.");
     expect(worker).toContain("Manager redirects on this ticket: 1 of 1.");
@@ -433,7 +442,7 @@ describe("maestro-epic.cjs review protocol CLI: fallbacks, re-sends and the cap 
     for (let round = 1; round <= 1; round += 1) {
       const req = ok(["review-request", "--task", TASK, "--file", review(TASK, round)]);
       expect(req).toContain(`Manager redirects on this ticket so far: ${round - 1} of 1.`);
-      ok(["review-verdict", "--task", TASK, "redirect"]);
+      ok(["review-verdict", "--task", TASK, "redirect", "--note", verdictNote(root)]);
     }
     const second = ok(["review-request", "--task", TASK, "--file", review(TASK, 2)]);
     expect(second).toContain("The cap is reached (1 redirects of 1)");
@@ -444,12 +453,12 @@ describe("maestro-epic.cjs review protocol CLI: fallbacks, re-sends and the cap 
     expect(onTrack).not.toContain("escalate");
     // A later round (another manager review stop) that redirects escalates, as capped.
     ok(["review-request", "--task", TASK, "--file", review(TASK, 3)]);
-    expect(ok(["review-verdict", "--task", TASK, "redirect"])).toContain(
+    expect(ok(["review-verdict", "--task", TASK, "redirect", "--note", verdictNote(root)])).toContain(
       ": escalate (asked: redirect; 1 redirects were already recorded on this ticket"
     );
     // An escalation asked for directly is not reported as capped.
     ok(["review-request", "--task", TASK, "--file", review(TASK, 4)]);
-    const esc = ok(["review-verdict", "--task", TASK, "escalate"]);
+    const esc = ok(["review-verdict", "--task", TASK, "escalate", "--note", verdictNote(root)]);
     expect(esc).toContain(": escalate");
     expect(esc).not.toContain("asked: redirect");
     const state = readEpicState(root, "billing")!;
@@ -466,12 +475,12 @@ describe("maestro-epic.cjs review protocol CLI: fallbacks, re-sends and the cap 
     ok(["link", "billing", TASK, "201-sibling.md"]);
     for (let round = 1; round <= 1; round += 1) {
       ok(["review-request", "--task", "201-sibling.md", "--file", review("201-sibling.md", round)]);
-      ok(["review-verdict", "--task", "201-sibling.md", "redirect"]);
+      ok(["review-verdict", "--task", "201-sibling.md", "redirect", "--note", verdictNote(root)]);
     }
     const req = ok(["review-request", "--task", TASK, "--file", review(TASK, 1)]);
     expect(req).toContain("manager review m002 (round 1)");
     expect(req).toContain("so far: 0 of 1");
-    expect(ok(["review-verdict", "--task", TASK, "redirect"])).toContain(": redirect\n");
+    expect(ok(["review-verdict", "--task", TASK, "redirect", "--note", verdictNote(root)])).toContain(": redirect\n");
   });
 });
 

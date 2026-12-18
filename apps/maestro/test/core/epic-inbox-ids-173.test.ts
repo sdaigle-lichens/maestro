@@ -103,13 +103,20 @@ function reviewRequest(root: string, task: string, round: number) {
   return cli(root, ["review-request", "--task", task, "--file", path.join(".claude", "maestro-tasks", name)]);
 }
 
+/** `338`: a redirect recorded on the host carries the manager's note. */
+function noteFile(root: string): string {
+  const file = path.join(root, "verdict-note.md");
+  fs.writeFileSync(file, "Aim elsewhere.\n");
+  return file;
+}
+
 describe("review ids never repeat (173)", () => {
   it("each review request claims its id with an inbox file, so a state.json that lost the entry does not reissue it", async () => {
     const root = await project("001-a.md");
     const first = reviewRequest(root, "001-a.md", 1);
     expect(first.code, first.stderr).toBe(0);
     expect(first.stdout).toContain("review request recorded: m001");
-    expect(cli(root, ["review-verdict", "--task", "001-a.md", "redirect"]).code).toBe(0);
+    expect(cli(root, ["review-verdict", "--task", "001-a.md", "redirect", "--note", noteFile(root)]).code).toBe(0);
     const committed = fs.readFileSync(statePath(root), "utf8"); // what `git commit` captured
 
     expect(reviewRequest(root, "001-a.md", 2).stdout).toContain("review request recorded: m002");

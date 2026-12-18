@@ -3,7 +3,9 @@
 // (`manager_approval` recorded for its launch, MAESTRO_WORKER_RUNTIME docker, the epic and its manager
 // recorded) sends every question that is not an approval to the manager, never to the user. This
 // refuses such a question and names the command that asks the manager (`maestro-epic.cjs question`)
-// and the one that reads the recorded answer (`answer-check`).
+// and the one that reads the recorded answer (`answer-check`). `338`: it first files each question of the
+// call for the manager itself (worker-question-filing.ts) and names the ids; only a filing failure
+// falls back to the manual refusal. A config refusal still denies before anything is filed.
 // Logic: apps/maestro/src/core/worker-question-gate.ts (`checkWorkerQuestion`) and epics.ts
 // (`questionsGoToManager`).
 //
@@ -73,7 +75,16 @@ function emitDeny(reason) {
         plan: s.state.plan,
       });
       if (!verdict.allow) {
-        emitDeny(verdict.reason);
+        // `338`: file each question for the manager here, so the worker only waits; a filing failure
+        // keeps today's refusal, which names the manual `question` command.
+        let reason = verdict.reason;
+        try {
+          const ids = epics.fileWorkerQuestions(s.root, task, p.tool_input);
+          reason = epics.filedQuestionsReason(path.basename(task), ids);
+        } catch {
+          // The refusal text stands.
+        }
+        emitDeny(reason);
         break;
       }
     }

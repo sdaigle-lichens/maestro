@@ -323,6 +323,17 @@ Consequence: task 291 is documentation only: no change to the prepare command, t
    script needs the plugin version bump and a runtime refresh before it takes effect (`updating-maestro`).
 7. **In-process tests call `approvalGuardHit(tool, input, cwd, dirs)`** (`approval-guard.ts`). It returns `null` (allowed) or a refusal kind string. `dirs` is `ApprovalGuardDirs` (`home`, `approvals`, `keys`). A Bash call is `"Bash"` with `{ command }` as input. Review check: a new stdin source extends `shellStdin`; a second stdin reader is refused in review.
 
+## Relay lines typed into a worker's pane (`338`)
+
+The manager's commands that type a line into a Docker worker's pane (`approve`, `review-verdict`, `send`, and the answer line) follow these rules:
+
+| Rule | Where |
+| --- | --- |
+| A line goes only to the pane of the task's unfinished Docker worker. A finished worker, the caller's own pane and a pane shared with another unfinished worker are refused. | `deliverToWorker`, `sendToWorker` (`worker-delivery.ts`) |
+| A typed decision line is never an approval. The record `approval-check` reads is the only approval. | `approvalDecisionMessage` |
+| A rejected answer's line says rejected, never approved. Keep a test that a rejected answer never reads as approved on every line the relay adds. | the recording hook's `RECORDED (approved):` / `RECORDED (rejected):` text (`maestro-human-review-gate.js`) |
+| A filed worker question is an inbox entry, never an answer, and the gate's config refusal still denies first. | `fileWorkerQuestions` (`worker-question-filing.ts`) |
+
 ## Do not
 
 - Do not trust a file by its name, its folder or its parent folder beyond the trusted places in row 3 and the directory-marketplace rule (`260`).

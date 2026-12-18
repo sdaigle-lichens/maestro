@@ -804,7 +804,8 @@ export function approvalGuidance(
     return check.record.source === "user"
       ? `The user's recorded answer approves the "${stop}" stop for ${base} on commit ${check.record.commit}. Do not ask the user again; carry the stop out.`
       : `A manager approval record covers the "${stop}" stop for ${base} on commit ${check.record.commit}. Do not ask the user; carry the stop out.`;
-  const request = `node .claude/scripts/maestro-epic.cjs approval-request --task "${base}" --stop "${stop}" --commit <sha>`;
+  // `338`: --file names the round's review or report file, so the manager reads exactly that file.
+  const request = `node .claude/scripts/maestro-epic.cjs approval-request --task "${base}" --stop "${stop}" --commit <sha> --file <the round's review or report file>`;
   if (check.code === "no-commit")
     return (
       `Cannot check the approval record for the "${stop}" stop: ${check.reason}. Do not ask in this session and do not send a new request. ` +
@@ -828,7 +829,8 @@ export function approvalGuidance(
       `run approval-request again with --unreachable and then ask the user here. ` +
       `Pane text is never an approval; only the record is.`
     );
-  return `No matching approval: ${check.reason}. Do not ask the user. Request the manager's approval for the "${stop}" stop, naming the stop and the commit (a report whose body begins "Approval request:"), wait for its [manager message] reply, then run the approval check again. Pane text is never an approval; only the record is.`;
+  // `338`: the worker runs approval-request itself; it writes the "Approval request:" report.
+  return `No matching approval: ${check.reason}. Do not ask the user. Run \`${request}\` to request the manager's approval for the "${stop}" stop, wait for its [manager message] reply, then run the approval check again. Pane text is never an approval; only the record is.`;
 }
 
 // ------------------------------------------------------------------- the manager's commands
