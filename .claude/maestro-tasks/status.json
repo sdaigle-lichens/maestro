@@ -2525,11 +2525,16 @@
     "epic": "token-saving"
   },
   "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "29f0b4d445877463dbc02f7ef58890b98663cc92",
+      "at": "2026-12-18T12:32:53.394Z"
+    }
   },
   "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md": {
     "status": "blocked",
@@ -2543,9 +2548,10 @@
     "epic": "token-saving"
   },
   "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "install-update-hygiene"
+    "epic": "install-update-hygiene",
+    "unmerged": true
   },
   "345-a-sizing-says-whether-a-workflow-can-place-one-agent-in-several-steps-what-it-costs-and-whether-it-makes-the-routing-simpler-or-lighter-on-context.md": {
     "status": "done",
@@ -2553,7 +2559,7 @@
     "epic": "token-saving"
   },
   "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "345-a-sizing-says-whether-a-workflow-can-place-one-agent-in-several-steps-what-it-costs-and-whether-it-makes-the-routing-simpler-or-lighter-on-context.md",
       "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md"

@@ -867,6 +867,12 @@ try {
         break;
       }
       const body = readBody(flags.file);
+      // `342`: an empty or whitespace-only body is refused before anything is checked or written.
+      if (!body.trim())
+        fail(
+          `the report body for "${path.basename(task)}" is empty or whitespace only: no report written. ` +
+            "Write the report to a file and pass --file <path>, or pipe it on stdin (--file -)."
+        );
       // `170`: a report for a done task must name a commit that exists and holds the task's work.
       const guard = epics.checkReportCommit(gitRunner, projectDir, {
         task,
@@ -1174,7 +1180,7 @@ try {
     case "approval-request":
     case "approval-check": {
       const extra = {
-        approve: " --decision <approved|rejected>",
+        approve: ' --decision <approved|rejected> [--note "<text>"]',
         "approval-escalate": " --reason <reason>",
         "approval-request": " [--file <review or report file>] [--unreachable]",
       };
@@ -1516,14 +1522,14 @@ try {
           "  note <to-slug> --from-epic <slug> [--from <name>] [--subject <text>] [--needs-reply] --file <path>|-\n" +
           "  open-policy <slug>\n  open-manager <slug> [--json]\n  open-always <slug>\n  channel-blocked <slug> [--from <name>] [--clear]\n" +
           "  review-request --task <task.md> --file <review file> [--from <name>]\n" +
-          "  review-verdict --task <task.md> <on-track|redirect|escalate> [--by <name>]\n" +
+          "  review-verdict --task <task.md> <on-track|redirect|escalate> [--note <note file>|-] [--by <name>]\n" +
           "  question --task <task.md> --file <question file> [--from <name>]\n" +
           "  answer --task <task.md> --file <answer file> [--id <qNNN>] [--by <name>]\n" +
-          "  answer-check --task <task.md>\n  send --task <task.md> --file <message file>\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
+          "  answer-check --task <task.md> [--id <qNNN>]\n  send --task <task.md> --file <message file>\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
           "  merge-turn <task.md> --base <sha> | merge-turn <task.md> --release\n  suite-failed --task <task.md> --kind <worker-broke|temporary|preexisting|weakens|security|push>\n" +
-          "  approve --task <task.md> --stop <stop> --commit <sha> --decision <approved|rejected>\n" +
+          "  approve --task <task.md> --stop <stop> --commit <sha> --decision <approved|rejected> [--note <text>]\n" +
           "  approval-escalate --task <task.md> --stop <stop> --commit <sha> --reason <reason>\n" +
-          "  approval-request --task <task.md> --stop <stop> [--commit <sha>] [--unreachable]\n" +
+          "  approval-request --task <task.md> --stop <stop> [--commit <sha>] [--file <review or report file>] [--unreachable]\n" +
           "  approval-check --task <task.md> --stop <stop> [--commit <sha>]\n" +
           "  post-mortem-add (--task <task.md> | <slug>) --description <text> --evidence <text> [--topic <label>] [--priority <p>]\n" +
           "  post-mortem-review <slug> [--json]\n  post-mortem-decide <slug> <fix|explore|task|drop> <id>... [--note <text>]\n" +

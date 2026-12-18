@@ -110,6 +110,18 @@ Cross-epic (n011, 2026-12-14): host-workers task 310 is blocked by 309 (same fil
 
 Decision (user, 2026-12-14): 312 runs with the "Backend - Simple" workflow.
 
+### Merge plan, ninth batch (344; added 2026-12-18)
+
+| Order | Task | Base | Version bump | Shared surfaces with siblings |
+| ----- | ---- | ---- | ------------ | ----------------------------- |
+| 1 | 344 maestro-update runs end to end in a sandboxed session | `main` (origin/HEAD) | Whoever merges bumps the maestro plugin patch, on the host (Docker worker: never bumps in its container) | `plugin.json`, generated `scripts/lib/*.cjs` + `.claude/scripts/` mirrors (shared with token-saving 342/346 and any open plugin task in other epics: whichever lands later merges the new main in its merge turn; a lib conflict is resolved with `pnpm refresh:runtime` + parity test), `maestro-sandbox-allow.cjs`, `maestro-report-reconcile.*`, `maestro-agent-forks.cjs`, `maestro-update/SKILL.md` + references |
+
+No sibling in this epic. Runs as a Docker worker (`worker_runtime: docker`, manager approval on).
+
+Decision (user, 2026-12-18, m012): 344 adds a pinned `report-reconcile` excluded command (installed plugin copy only) and raises the minimum protected plugin version to 0.16.117. Older installed copies count as unprotected until updated. This is accepted over printing a second `!` line.
+
+344 committed `a4eb6bc1` and merged main `8de54466` as `44c9c722`. Its `tested` run was red on one test that already fails on main: test-hints-155 checks the tracked `.claude/handoffs/test/reviewer.md` against its seed, and eb7eaef8 changed only the tracked file. Decision (user, 2026-12-18): token-saving 342 fixes it, and 344 waits for 342 to merge. Note n001 was sent to token-saving asking for a reply on merge. Then give 344 a new merge turn with the new main commit. Merge turn released meanwhile.
+
 ### Handover (2026-12-13, manager maestro-mgr-26b3a118 closing)
 
 - No workers are running and no reports are waiting. 301, 302 and 305 are merged and their workers are finished and cleaned up.

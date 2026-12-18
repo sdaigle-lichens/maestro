@@ -442,8 +442,9 @@ approval. Never run `herdr pane run` with a message yourself: the approval guard
 
 - **Write only the content.** The command adds the `[manager message]` marker (one the file already
   starts with is dropped, never doubled) and folds the text to one line.
-- **Keep it short.** Put long content (a redirect's direction, a verdict note) in a file (the task file,
-  or one under the epic) and send a line pointing at it: `redirect for 087-...: read <path>`.
+- **Keep it short.** Put long content in a file (the task file, or one under the epic) and send a line
+  pointing at it: `direction for 087-...: read <path>`. A verdict note is never sent this way: see
+  **Verdict notes** in the review steps.
 - Your **ack reply and direction note** go this way. A **review verdict** (its note included), an
   **answer**, an **approve** decision, a **merge outcome** and a **merge turn** do not: `review-verdict`,
   `answer`, `approve`, `merge` and `merge-turn` type their own line into the worker's pane. The worker only confirms what is already recorded and acts on it.
@@ -828,16 +829,20 @@ direction added to the task file.
      (see **The loop**, step 3).
    - **redirect:** only for work that contradicts the ticket, an epic decision or a sibling ticket.
      Style, tests, lint, commits and code correctness are never grounds for one. Add the direction to
-     the task file first, then send a note: what is off course against which decision or sibling, and
+     the task file first, then write the verdict note (step 3): what is off course against which decision or sibling, and
      what to aim for instead. The worker fixes the work and asks again, stating the round and how
      each point was addressed.
    - **escalate:** the decision is the user's (scope, a conflict between decisions, anything on the
      user-only list). Say
      what they must decide; the worker runs a human review with your note.
-3. **The note is the reply.** Write it to repeat the direction you added to the task file (a worker in
-   a worktree may not see your edit). `review-verdict` types the verdict and its note into a
-   containerized worker's pane itself, and prints the note on the worker's own run: send nothing more.
-   A host worker gets one `SendMessage` line: the printed verdict, then the note. **Never comment on
+3. **Verdict notes: one rule.** The note is the reply, and it goes only in `review-verdict --note <file>`,
+   never in a separate `send` or pointer line. Keep the file at most **500 characters**: what is off
+   course, against which decision or sibling, and what to aim for. `review-verdict` folds it to one
+   line typed into a containerized worker's pane, so a longer direction goes in the task file first
+   (a worker in a worktree may not see your edit, so the note still names the point and the task file
+   section to read). `review-verdict` types the verdict and its note into a containerized worker's
+   pane itself, and prints the note on the worker's own run: send nothing more. A host worker gets one
+   `SendMessage` line: the printed verdict, then the note. **Never comment on
    code**: no fixes, style or correctness remarks, and no `for @reviewer:` notes.
 4. **Worker questions.** In a brief, answer direction questions from the ticket and the epic. A
    choice among design options goes through **A worker's question** (decided from the written

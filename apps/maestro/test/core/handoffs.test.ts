@@ -682,8 +682,8 @@ describe("test/reviewer handoff upgrade (164)", () => {
   });
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-  // The prior seed behind the pre-`298` one: it predates verified_tree and the re-run-after-last-edit rule.
-  const PRE_164 = PRIOR_SEEDS["test/reviewer"][1];
+  // The prior seed behind the pre-`342` and pre-`298` ones: it predates verified_tree and the re-run-after-last-edit rule.
+  const PRE_164 = PRIOR_SEEDS["test/reviewer"][2];
 
   it("the pre-164 body is still a prior seed and lacks verified_tree", () => {
     expect(PRE_164).toContain('"known_gaps"');

@@ -270,6 +270,32 @@
       "topic": "empty inbox report",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T03:42:18.770Z",
+      "description": "The team meeting owner run for refactor (a channel-only role) was refused by the channel-write guard when applying its approved skill edit; the manager applied refactor-2 and reviewer-2 by hand after the user agreed. owner-runs should skip channel-only roles, or the guard should honour the owner_runs marker.",
+      "evidence": "meeting decision.md rows refactor-2, reviewer-2; commit eb7eaef8",
+      "topic": "owner run blocked",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T12:17:50.380Z",
+      "description": "Team meeting apply (eb7eaef8) edited the tracked .claude/handoffs/test/reviewer.md without updating SEED_HANDOFFS, so main failed test-hints-155 (164); found only at 342's merge-turn full run",
+      "evidence": "r065, apps/maestro/test/core/test-hints-155.test.ts:172, verify-20261218T121231.log",
+      "topic": "meeting apply skipped seed",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

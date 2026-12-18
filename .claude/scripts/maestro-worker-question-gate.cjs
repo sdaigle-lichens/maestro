@@ -5,7 +5,8 @@
 // refuses such a question and names the command that asks the manager (`maestro-epic.cjs question`)
 // and the one that reads the recorded answer (`answer-check`). `338`: it first files each question of the
 // call for the manager itself (worker-question-filing.ts) and names the ids; only a filing failure
-// falls back to the manual refusal. A config refusal still denies before anything is filed.
+// falls back to the manual refusal. `342`: filed straight into the inbox under a per-question key, so a
+// re-ask returns the waiting id and nothing is written to the worktree. A config refusal still denies before anything is filed.
 // Logic: apps/maestro/src/core/worker-question-gate.ts (`checkWorkerQuestion`) and epics.ts
 // (`questionsGoToManager`).
 //
@@ -76,11 +77,11 @@ function emitDeny(reason) {
       });
       if (!verdict.allow) {
         // `338`: file each question for the manager here, so the worker only waits; a filing failure
-        // keeps today's refusal, which names the manual `question` command.
+        // keeps today's refusal, which names the manual `question` command. `342`: a re-asked question is
+        // the waiting one (no duplicate), and a call filed part-way names the unfiled questions only.
         let reason = verdict.reason;
         try {
-          const ids = epics.fileWorkerQuestions(s.root, task, p.tool_input);
-          reason = epics.filedQuestionsReason(path.basename(task), ids);
+          reason = epics.questionGateDenial(s.root, task, p.tool_input, verdict.reason);
         } catch {
           // The refusal text stands.
         }
