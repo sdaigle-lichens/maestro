@@ -2,9 +2,9 @@
   "slug": "token-saving",
   "created_at": "2026-12-17T18:19:06.009Z",
   "manager": {
-    "name": "maestro-mgr-89cbeb3f",
-    "set_at": "2026-12-18T17:15:20.659Z",
-    "session_id": "89cbeb3f-1a2d-429d-95c1-8e12c5c463bd"
+    "name": "maestro-mgr-b0d2f35d",
+    "set_at": "2026-12-18T19:05:28.925Z",
+    "session_id": "b0d2f35d-7d70-4a6f-8ae5-7a91e0c6d405"
   },
   "workers": [
     {
@@ -156,6 +156,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-18T18:47:44.846Z"
+    },
+    {
+      "name": "token-saving-353",
+      "task": ".claude/maestro-tasks/353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "pane": "wR:p52",
+      "added_at": "2026-12-18T19:10:47.980Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -1970,6 +1980,101 @@
       "file": "inbox/r086-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
       "at": "2026-12-18T18:47:44.661Z",
       "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "question",
+      "id": "q016",
+      "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "file": "inbox/q016-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "source": ".claude/maestro-tasks/notes/353-question-a-or-b.md",
+      "at": "2026-12-18T19:29:04.504Z",
+      "from": "token-saving-353"
+    },
+    {
+      "kind": "answer",
+      "id": "q016",
+      "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "text": "User's choice for 353 (2026-12-18): build option (a). After its install step, scripts/refresh-runtime.mjs strips the Maestro hook entries from .claude/settings.json with the plugin's existing removeMaestroHooks and prints which ids it removed and why. Permission rules, retired-hook removal and the plugin-hook migration still land. Cover both causes (an older installed plugin, and a project-scope entry first in installed_plugins.json) with a unit test. The accepted cost: a hook that is new on a branch does not run in this repo until the installed plugin is updated. No plugin file changes, no version bump.",
+      "at": "2026-12-18T19:32:45.292Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m015",
+      "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.review.md",
+      "at": "2026-12-18T19:36:37.680Z",
+      "from": "token-saving-353"
+    },
+    {
+      "kind": "verdict",
+      "id": "m015",
+      "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T19:36:53.006Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r087",
+      "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "file": "inbox/r087-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T19:42:47.321Z",
+      "from": "token-saving-353"
+    },
+    {
+      "kind": "ack",
+      "id": "r087",
+      "file": "inbox/r087-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:29:25.402Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r088",
+      "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "file": "inbox/r088-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:29:50.637Z",
+      "from": "token-saving-353"
+    },
+    {
+      "kind": "ack",
+      "id": "r088",
+      "file": "inbox/r088-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:30:00.051Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r089",
+      "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "file": "inbox/r089-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:35:41.271Z",
+      "from": "token-saving-353"
+    },
+    {
+      "kind": "ack",
+      "id": "r089",
+      "file": "inbox/r089-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:36:25.399Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r090",
+      "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "file": "inbox/r090-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:37:43.371Z",
+      "from": "token-saving-353"
+    },
+    {
+      "kind": "ack",
+      "id": "r090",
+      "file": "inbox/r090-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:38:06.957Z",
+      "by": "maestro-mgr-b0d2f35d"
     }
   ],
   "boundaries": {
