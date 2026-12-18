@@ -2586,7 +2586,17 @@
     }
   },
   "347-a-sizing-says-whether-a-coded-plan-taken-from-the-tasks-workflow-can-run-the-routing-in-hooks-and-cut-the-orchestrators-turns.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": []
+  },
+  "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "349-a-sizing-says-what-it-takes-to-place-one-agent-at-several-named-steps-of-a-workflow-each-backed-by-its-own-generated-agent.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }
