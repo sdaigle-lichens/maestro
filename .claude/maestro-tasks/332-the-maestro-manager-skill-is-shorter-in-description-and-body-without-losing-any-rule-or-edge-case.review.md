@@ -28,3 +28,19 @@ Shrink plugins/maestro/skills/maestro-manager/SKILL.md (description and body) wi
 
 ## Verified
 Uncommitted working tree on task-332. 21 manager-wording test files: 396 passed, 1 skipped; `pnpm --filter maestro check` and `just check` pass. Full verification left to the landing.
+
+## Proposed commit (commit stop)
+Staged by path: plugins/maestro/skills/maestro-manager/SKILL.md, plugins/maestro/skills/maestro-manager/references/ (5 files), plugins/maestro/.claude-plugin/plugin.json
+
+```
+docs(maestro-manager): shrink the manager skill without losing a rule (task 332)
+
+SKILL.md 97,818 -> 78,078 chars, description 890 -> 501. Five rare branches move
+to references/ with exact read conditions; user-only rules, the approval sequence
+and pinned sandbox-exempt forms stay in SKILL.md. Plugin version 0.16.112 -> 0.16.113.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+## Verified (round 2)
+Uncommitted tree on task-332 (base a7cd1840). The 21 manager-wording test files pass (396 passed, 1 skipped; reviewer's own run). `just check` passes. Reviewer round 2: SUCCESS. Full verification is left to the landing (the tested run in the merge turn).
