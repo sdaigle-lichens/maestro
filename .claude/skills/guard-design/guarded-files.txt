@@ -67,6 +67,17 @@ apps/maestro/src/core/manager-question-gate.ts
 apps/maestro/src/core/epics.ts
 apps/maestro/src/core/human-review-gate.ts
 
+# The code-built session plan (348): these write the plan the review gates read (the human-review
+# gate takes its current step from it). handback-judge.ts decides where a hand-back moves the plan
+# (handbackRoute); success-path.ts gives the plan its steps (successPathSteps) and names the agent
+# channel-write-guard.ts confines (bareAgentName).
+apps/maestro/src/core/plan.ts
+apps/maestro/src/core/next-action.ts
+apps/maestro/src/core/handback-judge.ts
+apps/maestro/src/core/success-path.ts
+plugins/maestro/scripts/maestro-next-action.js
+plugins/maestro/scripts/maestro-set-session-workflow.cjs
+
 # Plugin gate, guard and approval-relay scripts (row 5: maestro-secret-guard.js)
 plugins/maestro/scripts/maestro-*-guard.js
 plugins/maestro/scripts/maestro-*-gate*.js

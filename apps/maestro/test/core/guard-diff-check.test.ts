@@ -126,6 +126,33 @@ describe("guard-diff-check.mjs on a diff (346)", () => {
     }
   });
 
+  it("a diff touching the code-built plan (plan.ts) selects the cold review, as do the other plan writers (352)", () => {
+    repo();
+    const planWriters = [
+      "apps/maestro/src/core/plan.ts",
+      "apps/maestro/src/core/next-action.ts",
+      "apps/maestro/src/core/handback-judge.ts",
+      "apps/maestro/src/core/success-path.ts",
+      "plugins/maestro/scripts/maestro-next-action.js",
+      "plugins/maestro/scripts/maestro-set-session-workflow.cjs",
+    ];
+    for (const f of planWriters) {
+      git(["checkout", "-q", "-B", "probe", "main"]);
+      write(f, "changed\n");
+      const out = check();
+      expect(out.edge, f).toBe("cold-review\n");
+      expect(out.hits, f).toEqual([f]);
+      expect(out.status, f).toBe(0);
+      fs.rmSync(path.join(dir, f));
+    }
+    git(["checkout", "-q", "-B", "committed", "main"]);
+    write("apps/maestro/src/core/plan.ts", "changed\n");
+    fixtureCommit("plan change");
+    const committed = check(["main..HEAD"]);
+    expect(committed.edge).toBe("cold-review\n");
+    expect(committed.hits).toEqual(["apps/maestro/src/core/plan.ts"]);
+  });
+
   it("prints skip, with nothing on stderr, when only unguarded files changed", () => {
     repo();
     write("apps/maestro/src/core/seed.ts", "changed\n");

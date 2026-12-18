@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay (manager-approval.ts, worker-delivery.ts, epics.ts approval commands, recording and question-gate hooks), or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.24"
-  last-update: 8a726670a991bef78943eddc4c06a327cab1e178
+  version: "2.25"
+  last-update: 2765ddfc9042cf328f590206b8d24120afb8b4a2
 ---
 
 # Guard design
@@ -13,7 +13,7 @@ Read this before changing a Maestro permission guard: the approval guard (`apps/
 its merge-turn exception (`apps/maestro/src/core/merge-turn-gate.ts`), the REPL judge (`apps/maestro/src/core/repl-code.ts`) and the channel-write guard (`apps/maestro/src/core/channel-write-guard.ts`,
 with `worktree-write-guard.ts`). The hooks that run them are in `.claude/skills/maestro-architecture/sub-concepts/hooks.md`.
 
-**The guarded-file list (`346`).** `.claude/skills/guard-design/guarded-files.txt` lists the guard, approval-relay and gate-hook files. `scripts/guard-diff-check.mjs` matches a Backend run's diff against it and prints `cold-review` or `skip`, which decides whether the run takes the `@reviewer-cold` step after the manager review. A task that adds, renames or removes such a file updates the list in the same change; a file missing from it skips the cold review.
+**The guarded-file list (`346`).** `.claude/skills/guard-design/guarded-files.txt` lists the guard, approval-relay and gate-hook files, and the writers of the code-built session plan (`348`) that the review gates read. `scripts/guard-diff-check.mjs` matches a Backend run's diff against it and prints `cold-review` or `skip`, which decides whether the run takes the `@reviewer-cold` step after the manager review. A task that adds, renames or removes such a file updates the list in the same change; a file missing from it skips the cold review.
 
 Out of scope: the hand-back gate (`apps/maestro/src/core/handback-gate.ts`, `275`). It refuses a workflow subagent's bad hand-back, not a permission, and it fails open on purpose: an unreadable input or a missing route never refuses. Rule 1 (fail closed) does not apply to it.
 
