@@ -20,12 +20,12 @@
     {
       "name": "manager-sidebar-267",
       "task": ".claude/maestro-tasks/267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
-      "pane": "wR:p4P",
       "added_at": "2026-12-18T13:34:33.158Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T14:18:13.919Z"
     }
   ],
   "log": [
@@ -292,6 +292,13 @@
       "file": "inbox/r007-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
       "at": "2026-12-18T14:15:39.670Z",
       "from": "manager-sidebar-267"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "at": "2026-12-18T14:18:11.206Z",
+      "by": "maestro-mgr-8299ce4c"
     }
   ],
   "boundaries": {
