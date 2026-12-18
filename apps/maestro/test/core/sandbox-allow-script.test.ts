@@ -31,6 +31,8 @@ function ours(root: string): string[] {
     `${TASK_STATUS} --project ${m} freeform-check *`,
     `${TASK_STATUS} --project ${m} docker-merge *`,
     `node ${path.join(PROTECTED, "maestro-agent-forks.cjs")} --project ${m} update *`,
+    // `344`: the report reconcile opens the global report store, which the sandbox hides.
+    `node ${path.join(PROTECTED, "maestro-report-reconcile.cjs")} --project ${m} *`,
     `node ${path.join(PROTECTED, "maestro-epic.cjs")} --project ${m} approve *`,
     `node ${path.join(PROTECTED, "maestro-epic.cjs")} --project ${m} approval-escalate *`,
     `node ${path.join(PROTECTED, "maestro-epic.cjs")} --project ${m} approval-check *`,
@@ -136,8 +138,8 @@ describe("maestro-sandbox-allow.cjs", () => {
     run(root, "--apply");
 
     const preview = run(root, "--remove", "--dry-run");
-    // 13 entries (the host merge is not one; `330` adds finish-worker, `339` image and prune) + the denyWrite and the Edit deny
-    expect(preview.out.removed).toHaveLength(15);
+    // 14 entries (the host merge is not one; `330` adds finish-worker, `339` image and prune, `344` report-reconcile) + the denyWrite and the Edit deny
+    expect(preview.out.removed).toHaveLength(16);
     expect(readSettings(settingsPath).permissions.deny).toEqual(["Edit(/.claude/scripts/**)"]);
 
     expect(run(root, "--remove").code).toBe(0);
@@ -424,7 +426,7 @@ describe("maestro-sandbox-allow.cjs --herdr", () => {
     runEnv(hh.env, root, "--apply", "--herdr");
 
     const preview = runEnv(hh.env, root, "--remove", "--dry-run");
-    expect(preview.out.removed).toHaveLength(18); // 15 base + allowWrite, allowRead, allowUnixSockets
+    expect(preview.out.removed).toHaveLength(19); // 16 base + allowWrite, allowRead, allowUnixSockets
 
     expect(runEnv(hh.env, root, "--remove").code).toBe(0);
     expect(readSettings(settingsPath)).toEqual(original);

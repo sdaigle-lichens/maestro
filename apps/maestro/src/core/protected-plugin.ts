@@ -43,6 +43,7 @@ export const EXCLUDED_IDS = [
   "freeform-check",
   "docker-merge",
   "agent-forks-update",
+  "report-reconcile",
   "approve",
   "approval-escalate",
   "approval-check",
@@ -68,6 +69,9 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
   "freeform-check": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} freeform-check`, any: true },
   "docker-merge": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} docker-merge`, any: true },
   "agent-forks-update": { script: "maestro-agent-forks.cjs", pinned: (m) => `--project ${m} update`, any: true },
+  // `344`: the report reconcile (`list`, `show`, `apply`) opens the machine-wide report store under ~/.claude, which
+  // the sandbox hides; `apply` reads its merged texts only from inside the checkout (`readProjectTextFile`).
+  "report-reconcile": { script: "maestro-report-reconcile.cjs", pinned: (m) => `--project ${m}`, any: true },
   approve: { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approve`, any: true },
   "approval-escalate": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-escalate`, any: true },
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
@@ -86,11 +90,11 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
 
 /**
  * `319`: the oldest installed plugin that runs every command `ENTRY_SHAPE` pins to it (`--project` first
- * shipped in 0.16.92, task 289; `finish-worker` in 0.16.106, task 330; `worker-image` and `worker-prune` in 0.16.108, task 339). An installed copy recorded older than this is no protected copy: its scripts
+ * shipped in 0.16.92, task 289; `finish-worker` in 0.16.106, task 330; `worker-image` and `worker-prune` in 0.16.108, task 339; `report-reconcile` in 0.16.118, task 344). An installed copy recorded older than this is no protected copy: its scripts
  * would answer `unknown command` to the printed line. **Every new or changed pinned entry (a new id, a new
  * flag or subcommand in `pinned`, a new script) raises this floor to the plugin version that first ships it.**
  */
-export const PINNED_COMMANDS_MIN_VERSION = "0.16.108";
+export const PINNED_COMMANDS_MIN_VERSION = "0.16.118";
 
 /** Why an installed copy recorded at `version` is too old for the pinned commands, or null when it is not. */
 export function tooOldForPinnedCommands(version: string | null): string | null {
@@ -121,7 +125,7 @@ export const RETIRED_EXCLUDED: readonly string[] = [
  * a pinned project or `--project`. Matched by shape so an entry a plugin update made stale is recognised.
  */
 const OURS_ABSOLUTE =
-  /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|worker-runtime\.cjs --project \S+ (?:image|prune)|install\.js \S+ \*)$/;
+  /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|report-reconcile\.cjs --project \S+ \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|worker-runtime\.cjs --project \S+ (?:image|prune)|install\.js \S+ \*)$/;
 
 export function isRetiredExcluded(value: unknown): boolean {
   return typeof value === "string" && RETIRED_EXCLUDED.includes(value);
@@ -444,6 +448,8 @@ const ENTRY_WHY: Record<ExcludedId, string> = {
   "freeform-check": "a freeform run's worktree check reads git's worktree folders",
   "docker-merge": "a Docker worker's merge (git only) moves the default branch",
   "agent-forks-update": "updating a forked agent writes .claude/agents",
+  "report-reconcile":
+    "the report reconcile opens the global report store under ~/.claude and writes .claude/reports and maestro.json",
   approve: "the manager's approval record is written under ~/.config/maestro",
   "approval-escalate": "the manager's escalation is written under ~/.config/maestro",
   "approval-check": "the approval check reads the signing key under ~/.config/maestro",
@@ -1407,7 +1413,8 @@ export function hardenExcludedRun(argv: readonly string[], env: Env, cwd: string
     };
   const checkouts = () => verifiedCheckouts(main) ?? [];
   const mainCheckout = found[0]!;
-  const held = checkoutHolding(found, env.CLAUDE_PROJECT_DIR || cwd);
+  // `344`: an empty `cwd` (the caller's folder was deleted) falls back to main, never to a lookup of the cwd.
+  const held = checkoutHolding(found, env.CLAUDE_PROJECT_DIR || cwd || main);
   const inWorktree = held && held !== mainCheckout ? held : null;
   const checkout = inWorktree ? inWorktree.root : main;
   const listed = hardenedGitConfig(inWorktree ?? mainCheckout, env, git);
@@ -1988,7 +1995,15 @@ function gitRunner(execFile: AnyFn): GitRun {
  * changes nothing and the caller exits. `cp` is `require("child_process")`, wrapped in place.
  */
 export function applyExcludedRun(proc: RunProcess, cp: ChildProcessModule): HardenedRun {
-  const run = hardenExcludedRun(proc.argv.slice(2), proc.env, proc.cwd(), gitRunner(cp.execFileSync));
+  // `344`: a `!` shell whose folder was deleted has no cwd; the absolute `--project` decides the run, so a missing
+  // cwd is never an ENOENT (uv_cwd) crash.
+  let cwd = "";
+  try {
+    cwd = proc.cwd();
+  } catch {
+    cwd = "";
+  }
+  const run = hardenExcludedRun(proc.argv.slice(2), proc.env, cwd, gitRunner(cp.execFileSync));
   if (!run.pinned || run.refused !== undefined) return run;
   proc.argv.splice(2, proc.argv.length - 2, ...run.argv);
   for (const k of Object.keys(proc.env)) delete proc.env[k];

@@ -5,22 +5,38 @@ edited copy is left alone and reported in `reportsSync.staleCustomized`, so it k
 until someone merges it by hand. This step offers that merge. The script owns the state; you write the
 merged text and ask the question.
 
+## The command
+
+Every run below starts with the text `node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-sandbox-allow.cjs . --print report-reconcile`
+prints (written `<reconcile>` here): `node <installed plugin>/scripts/maestro-report-reconcile.cjs --project <project>`.
+Append the subcommand and run it alone in its call. The script opens the machine-wide report store under
+`~/.claude`, which the sandbox hides, so it runs through the `report-reconcile` exclusion that
+`maestro-update` step 1 offers. A printed text starting `! ` is the user's to run.
+
+Any refusal is one line of JSON, `{"ok": false, "refused", "run"}`, exit 1. When the store could not be
+opened, `run` is the exact command to run instead: give it to the user verbatim (a `!` line) and read its
+output once they have run it. Never retry the failed command.
+
 ## 1. Read the list
 
-`node .claude/scripts/maestro-report-reconcile.cjs list` prints
-`{"copies": [...]}`, one entry per edited copy:
+`<reconcile> list` prints `{"copies": [...]}`, one short entry per edited copy:
 
 | Field | Meaning |
 | --- | --- |
 | `agent`, `reportId`, `path` | Whose report, and the project file. |
 | `defaultAdvanced` | The default moved past the version the copy was synced from. Offer only when `true`: a `false` copy is edited but already on the newest default, so there is nothing new to bring in. |
-| `defaultText`, `defaultVersion` | The newest default. |
-| `baseBody` | The default the copy started from, or `null` when it is no longer recorded. |
-| `diffText` | Line diff, project copy to newest default. |
-| `hash` | The copy's current hash. Pass it back to `apply` unchanged. |
+| `defaultVersion` | The newest default's version. |
+| `baseKnown` | The default the copy started from is still recorded. |
+| `linesAdded`, `linesRemoved` | Size of the diff, project copy to newest default. |
+| `hash` | The copy's current hash. Put it in the manifest unchanged. |
 
 An empty list, or no entry with `defaultAdvanced` `true`: say "no report copy is behind" in the
 report and stop.
+
+For each copy you will offer, `<reconcile> show <agent>` prints its full texts: `defaultText` (the
+newest default), `baseBody` (the default the copy started from, or `null` when it is no longer
+recorded) and `diffText` (line diff, project copy to newest default). Read one copy at a time.
+`list --full` prints every copy's texts at once; avoid it, it is about 16 KB a copy.
 
 ## 2. Work out the merge, one copy at a time
 
@@ -33,28 +49,41 @@ report and stop.
 
 ## 3. Ask
 
-Show, for this one copy: what changed in the newest default (a short summary of the default-side lines
+Show, for each copy in turn: what changed in the newest default (a short summary of the default-side lines
 of `diffText`), the edits you will carry over, and any conflict. Then ask **one `AskUserQuestion`**:
 *"Rewrite `<path>` as the newest default with your edits carried over?"* Options: `Yes, rewrite it`,
 `No, leave it`. No answer means no.
 
-- **No:** run nothing. The file and its `maestro.json` tracking stay as they are, and the copy is
-  offered again on the next update.
-- **Yes:** write the merged text to a scratch file outside the project (for example under `$TMPDIR`),
-  then run, alone in its call:
+- **No:** nothing is written for it. The file and its `maestro.json` tracking stay as they are, and the
+  copy is offered again on the next update.
+- **Yes:** write the merged text to a scratch file **inside the project**, under
+  `.claude/logs/report-reconcile/<agent>.md` (gitignored). `apply` reads only files inside the project
+  folder, with no link on their path.
 
-  ```bash
-  node .claude/scripts/maestro-report-reconcile.cjs apply --agent <agent> --file <scratch file> --expect-hash <hash>
-  ```
+## 4. Apply every yes in one run
 
-  It writes the copy and records it in `maestro.json` as synced from the newest default, so the next
-  update reports it unchanged. When the default moves again later, the copy is offered again, never
-  overwritten (see the tracking field below). It
-  exits 1 and writes nothing when the copy changed since `list` (run `list` again and start over for
-  that copy) or is no longer edited. An `EPERM` is the sandbox: give the user the same command as a
-  `!` line.
+After the last question, if any copy got a yes, write the manifest
+`.claude/logs/report-reconcile/manifest.json`:
 
-Then move to the next copy.
+```json
+{ "merges": [{ "agent": "<agent>", "file": ".claude/logs/report-reconcile/<agent>.md", "hash": "<hash from list>" }] }
+```
+
+then run, alone in its call:
+
+```bash
+<reconcile> apply --manifest .claude/logs/report-reconcile/manifest.json
+```
+
+It prints `{"ok", "results": [...]}`, one result per copy. Each applied copy is written and recorded in
+`maestro.json` as synced from the newest default, so the next update reports it unchanged. When the
+default moves again later, the copy is offered again, never overwritten (see the tracking field below).
+A copy that changed since `list`, or is no longer edited, is refused (`refused` in its result) and
+nothing is written for it; the others are still applied, and `ok` is `false` (exit 1). Run `list`
+again and start over for a refused copy. A manifest or merged file that cannot be read refuses the whole
+run, writing nothing. Delete `.claude/logs/report-reconcile/` afterwards.
+
+`apply --agent <agent> --file <merged.md> --expect-hash <hash>` does the same for one copy.
 
 ## The tracking field: `syncedFrom.baseHash`
 
