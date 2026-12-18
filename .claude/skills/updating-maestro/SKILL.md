@@ -133,11 +133,11 @@ Then `/hooks` should list **SubagentStart → maestro-inject-agent-context.js**.
 
 ### The version floor for pinned commands (`319`)
 
-`PINNED_COMMANDS_MIN_VERSION` in `apps/maestro/src/core/protected-plugin.ts` (`0.16.117`) is the oldest installed
+`PINNED_COMMANDS_MIN_VERSION` in `apps/maestro/src/core/protected-plugin.ts` (`0.16.118`) is the oldest installed
 plugin that runs every command the protected copy is asked for. An installed copy recorded below it is no
 protected copy, so every consumer takes the no-copy path. **A change that adds or changes a pinned entry**
 (a new id, a new flag or subcommand in its pinned shape, a new script) **raises the floor** to the version that
-first ships it, in the same change (`344` raised it to `0.16.117` for the `report-reconcile` entry). A missing version is not refused.
+first ships it, in the same change (`344` raised it to `0.16.118` for the `report-reconcile` entry). A missing version is not refused.
 
 ### Which component to bump
 

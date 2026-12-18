@@ -1103,7 +1103,7 @@ var ENTRY_SHAPE = {
   "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false },
   uninstall: { script: "maestro-uninstall.js", pinned: (m) => m, any: false }
 };
-var PINNED_COMMANDS_MIN_VERSION = "0.16.117";
+var PINNED_COMMANDS_MIN_VERSION = "0.16.118";
 function tooOldForPinnedCommands(version) {
   if (compareRuntimeVersions(version, PINNED_COMMANDS_MIN_VERSION) !== "older") return null;
   return `the installed maestro plugin ${version} is older than ${PINNED_COMMANDS_MIN_VERSION}, the first version that runs the commands maestro pins to it; update the plugin with /plugin, then run /reload-plugins`;

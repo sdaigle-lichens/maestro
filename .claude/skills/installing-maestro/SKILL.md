@@ -51,7 +51,7 @@ form is used only when **all** of these hold; any failure gives the project form
 | --- | --- |
 | The maestro plugin is installed for this project | no record in `installed_plugins.json` (`protectedPluginCopy`) |
 | The copy is protected: no session-writable folder holds it | it lies in or under a writable root |
-| The copy is at or above the version floor (`319`) | recorded version older than `PINNED_COMMANDS_MIN_VERSION` (`0.16.117`); a missing version is not refused |
+| The copy is at or above the version floor (`319`) | recorded version older than `PINNED_COMMANDS_MIN_VERSION` (`0.16.118`); a missing version is not refused |
 | The plugin is enabled for the project | `enabledPlugins` does not set `maestro` to `true` |
 | Its `hooks/hooks.json` delivers every `HOOK_REGISTRATIONS` entry | an older plugin lacks one (all or nothing) |
 
@@ -247,7 +247,7 @@ HANDOFFS list), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, an
   in `EXCLUDED_IDS`. `report-reconcile` (`344`) is one: its apply writes `.claude/reports/<id>.md` and `.claude/maestro.json` outside the sandbox, because the global report store under `~/.claude` is hidden from it. Update and uninstall migrate the retired relative entries (`RETIRED_EXCLUDED`,
   `OURS_ABSOLUTE`). The three gates read `maestro.json` only through `gateProjectConfig` (`gate-project.ts`), which
   returns `{ config }` or `{ refused }`: a confirmed worktree reads main's file at the same relative path, and anything unconfirmable is refused.
-- **The protected copy's version floor (`319`).** `PINNED_COMMANDS_MIN_VERSION` (`protected-plugin.ts`, `0.16.117`)
+- **The protected copy's version floor (`319`).** `PINNED_COMMANDS_MIN_VERSION` (`protected-plugin.ts`, `0.16.118`)
   is the oldest plugin that runs every command pinned to it. An installed copy recorded below it counts as no
   protected copy (`protectedPluginCopy` returns the `why`), so the hooks are reported unprotected and the printed
   lines fall back to the no-copy form. Every new or changed pinned entry raises the floor (`updating-maestro`).

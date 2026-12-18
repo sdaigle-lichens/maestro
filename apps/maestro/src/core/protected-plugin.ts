@@ -90,11 +90,11 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
 
 /**
  * `319`: the oldest installed plugin that runs every command `ENTRY_SHAPE` pins to it (`--project` first
- * shipped in 0.16.92, task 289; `finish-worker` in 0.16.106, task 330; `worker-image` and `worker-prune` in 0.16.108, task 339; `report-reconcile` in 0.16.117, task 344). An installed copy recorded older than this is no protected copy: its scripts
+ * shipped in 0.16.92, task 289; `finish-worker` in 0.16.106, task 330; `worker-image` and `worker-prune` in 0.16.108, task 339; `report-reconcile` in 0.16.118, task 344). An installed copy recorded older than this is no protected copy: its scripts
  * would answer `unknown command` to the printed line. **Every new or changed pinned entry (a new id, a new
  * flag or subcommand in `pinned`, a new script) raises this floor to the plugin version that first ships it.**
  */
-export const PINNED_COMMANDS_MIN_VERSION = "0.16.117";
+export const PINNED_COMMANDS_MIN_VERSION = "0.16.118";
 
 /** Why an installed copy recorded at `version` is too old for the pinned commands, or null when it is not. */
 export function tooOldForPinnedCommands(version: string | null): string | null {
