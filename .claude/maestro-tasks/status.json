@@ -2608,7 +2608,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "ce42a4dfd94860a98840331d8913007ff79a7332",
+      "at": "2026-12-18T18:47:36.295Z"
+    }
   },
   "349-a-sizing-says-what-it-takes-to-place-one-agent-at-several-named-steps-of-a-workflow-each-backed-by-its-own-generated-agent.md": {
     "status": "done",
@@ -2621,7 +2625,7 @@
     }
   },
   "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
       "349-a-sizing-says-what-it-takes-to-place-one-agent-at-several-named-steps-of-a-workflow-each-backed-by-its-own-generated-agent.md"
