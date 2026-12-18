@@ -112,12 +112,12 @@
     {
       "name": "install-update-hygiene-344",
       "task": ".claude/maestro-tasks/344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
-      "pane": "wR:p4H",
       "added_at": "2026-12-18T11:32:44.764Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T12:45:59.594Z"
     }
   ],
   "log": [
@@ -1195,6 +1195,13 @@
       "file": "inbox/r041-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
       "at": "2026-12-18T12:45:03.617Z",
       "from": "install-update-hygiene-344"
+    },
+    {
+      "kind": "ack",
+      "id": "r041",
+      "file": "inbox/r041-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:45:55.410Z",
+      "by": "maestro-mgr-1d660838"
     }
   ],
   "boundaries": {
