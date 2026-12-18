@@ -66,6 +66,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "token-saving-340",
+      "task": ".claude/maestro-tasks/340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "pane": "wR:p45",
+      "added_at": "2026-12-17T23:56:29.803Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -631,15 +641,181 @@
       "file": "inbox/r027-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
       "at": "2026-12-17T23:56:01.870Z",
       "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m006",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.review.md",
+      "at": "2026-12-18T00:05:28.685Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "verdict",
+      "id": "m006",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T00:05:43.130Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m007",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.review.md",
+      "at": "2026-12-18T00:11:03.006Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "verdict",
+      "id": "m007",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T00:11:13.378Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q005",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/q005-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "source": ".claude/maestro-tasks/notes/235-refresh-runtime-request.md",
+      "at": "2026-12-18T00:22:17.961Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "answer",
+      "id": "q005",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-235 refresh:runtime on the host. Rerun the parity test and the affected tests, then send your commit request.",
+      "at": "2026-12-18T00:23:07.808Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r028",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "file": "inbox/r028-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:24:19.851Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "ack",
+      "id": "r028",
+      "file": "inbox/r028-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:26:06.224Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r029",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "file": "inbox/r029-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:26:38.239Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "ack",
+      "id": "r029",
+      "file": "inbox/r029-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:26:44.372Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r030",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r030-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:27:23.270Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "ack",
+      "id": "r030",
+      "file": "inbox/r030-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:28:01.732Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r031",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r031-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:28:34.086Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "report",
+      "id": "r032",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r032-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:28:40.437Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "ack",
+      "id": "r031",
+      "file": "inbox/r031-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:28:54.890Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r032",
+      "file": "inbox/r032-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:28:54.947Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r033",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r033-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:29:09.462Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "ack",
+      "id": "r033",
+      "file": "inbox/r033-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:29:38.602Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r034",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r034-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:32:29.970Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "ack",
+      "id": "r034",
+      "file": "inbox/r034-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:35:23.528Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r035",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r035-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:35:32.765Z",
+      "from": "token-saving-235"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
-    "base": "34e95a600bf8e5e22c59795db01a2a275a620604",
-    "at": "2026-12-17T23:51:34.481Z"
+    "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+    "base": "79a33af1fd59745bd71cfcae5b06b1ccd99a03a5",
+    "at": "2026-12-18T00:28:55.019Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -671,6 +847,12 @@
       "base": "34e95a600bf8e5e22c59795db01a2a275a620604",
       "result": "green",
       "at": "2026-12-17T23:55:22.713Z"
+    },
+    "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md": {
+      "commit": "8123db7e5a02b6e53ac57ca9c6ffcf26490c40b4",
+      "base": "79a33af1fd59745bd71cfcae5b06b1ccd99a03a5",
+      "result": "green",
+      "at": "2026-12-18T00:32:21.336Z"
     }
   }
 }

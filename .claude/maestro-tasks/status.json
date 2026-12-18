@@ -1429,9 +1429,10 @@
     }
   },
   "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "236-the-task-page-has-an-epics-tab-listing-every-epic-with-its-tasks-and-the-command-to-start-its-manager-and-a-tasks-tab-filterable-by-epic.md": {
     "status": "done",
@@ -2482,10 +2483,11 @@
     }
   },
   "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   }
 }
