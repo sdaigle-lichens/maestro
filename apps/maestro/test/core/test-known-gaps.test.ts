@@ -99,8 +99,11 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
     }
   });
 
-  it("the previous test report is a prior seed, so an unedited copy upgrades", () => {
-    expect(priorReportSeeds("test").some((b) => b.includes('"hintsSkipped"') && !b.includes("knownGaps"))).toBe(true);
+  // `340`: PRIOR_SEEDS keeps two bodies per agent; both kept test priors already carry knownGaps.
+  it("the previous test reports are prior seeds, so an unedited copy upgrades", () => {
+    const priors = priorReportSeeds("test");
+    expect(priors.length).toBe(2);
+    expect(priors.every((b) => b.includes('"knownGaps"'))).toBe(true);
   });
 
   it("the test -> reviewer seed carries known_gaps, and the previous body is a prior seed", () => {

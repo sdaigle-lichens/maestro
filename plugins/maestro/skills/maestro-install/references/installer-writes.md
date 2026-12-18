@@ -12,6 +12,8 @@ install step 6 or update step 2 (both run this installer). Idempotent: a re-run 
 - **Runtime scripts** into `.claude/scripts/`, overwriting older copies: hook scripts (renamed `.cjs`),
   `lib/*.cjs`, `maestro-step1-gates.cjs` and `maestro-end-skills.cjs`. The retired `bash-validation.sh`
   hook and script are removed (`hooksRemoved`, `retiredScriptsRemoved`).
+  `maestro-report-reconcile.cjs` and its lib are copied the same way. The install never runs them and
+  changes no report copy: only `/maestro-update`'s reconcile offer writes one, and only on a yes.
 - **Hooks** run outside the sandbox, in one of two forms:
   - *Protected* (`hooksProtected: true`, `hooksDelivery: "plugin"`) when the maestro plugin is installed
     for this project, enabled, delivers every Maestro hook from its `hooks/hooks.json`, and sits in no

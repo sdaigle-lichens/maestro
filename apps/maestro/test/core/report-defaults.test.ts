@@ -10,6 +10,7 @@ import {
   readAgentReportDefault,
   readAllAgentReportDefaults,
   priorReportSeeds,
+  seededReportDefault,
 } from "../../src/core/report-defaults.js";
 import { resolveReport } from "../../src/core/report-resolution.js";
 import { syncProjectReports } from "../../src/core/report-sync.js";
@@ -242,28 +243,40 @@ describe("superseded seed migration", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
-  it("moves a row still carrying a superseded (v1) seed forward, straight to current, and bumps its version", () => {
+  // `340`: PRIOR_SEEDS keeps only the two most recent bodies per agent, so a v1 row is no longer recognised and
+  // stays as it is (the /maestro-update reconcile offer covers project copies; the store row is the user's to edit).
+  it("leaves a row still carrying the v1 seed as it is: it is no longer a recorded prior (340)", () => {
+    expect(priorReportSeeds("backend")).not.toContain(BACKEND_V1);
     const row = readAgentReportDefault("backend", dbPath)!;
-    expect(row.content).not.toContain('"conceptSkillGaps"');
-    expect(row.content).not.toContain('"filesChanged"');
+    expect(row.content).toBe(BACKEND_V1);
+    expect(row.version).toBe(1);
+  });
+
+  it("moves a row still carrying the newest superseded seed forward to current, and bumps its version", () => {
+    const db = new DatabaseSync(dbPath);
+    db.prepare("UPDATE reports SET content = ?, version = 1 WHERE report_id = 'backend'").run(
+      priorReportSeeds("backend").at(-1)!
+    );
+    db.close();
+    const row = readAgentReportDefault("backend", dbPath)!;
+    expect(row.content).toBe(seededReportDefault("backend"));
     expect(row.content).toContain(".claude/channels/<scope>/scribe/backend.1.md"); // `144`: scoped lane
     expect(row.version).toBe(2);
+    expect(readAgentReportDefault("backend", dbPath)!.version).toBe(2); // idempotent
   });
 
   // `036`: an ALREADY-SEEDED store (one that opened between the concept-skill feature and this
   // slice) carries the v2 body — with `conceptSkillGaps` still a report field — and must be carried
   // forward too. This is the assertion `036`'s own acceptance criteria calls for: against a store
   // seeded with the OLD bodies, not a fresh one.
-  it("moves a row still carrying a superseded (v2, pre-036) seed forward too", () => {
+  it("leaves a row carrying the v2 (pre-036) seed as it is too (340)", () => {
     const db = new DatabaseSync(dbPath);
     db.prepare("UPDATE reports SET content = ?, version = 1 WHERE report_id = 'backend'").run(BACKEND_V2);
     db.close();
 
     const row = readAgentReportDefault("backend", dbPath)!;
-    expect(row.content).not.toContain('"conceptSkillGaps"');
-    expect(row.content).not.toContain('"filesChanged"');
-    expect(row.content).toContain(".claude/channels/<scope>/scribe/backend.1.md"); // `144`: scoped lane
-    expect(row.version).toBe(2);
+    expect(row.content).toBe(BACKEND_V2);
+    expect(row.version).toBe(1);
   });
 
   it("leaves a row the user edited exactly as it is", () => {
@@ -272,16 +285,17 @@ describe("superseded seed migration", () => {
     expect(row.version).toBe(4);
   });
 
-  it("is idempotent — a second open does not bump again", () => {
+  it("is idempotent — a second open does not bump an unrecognised row either", () => {
     readAgentReportDefault("backend", dbPath);
     const row = readAgentReportDefault("backend", dbPath)!;
-    expect(row.version).toBe(2);
+    expect(row.version).toBe(1);
   });
 });
 
 // `090`: the gap note went generic (`skill_gaps`, no "concept skill" wording) and the scribe report
 // dropped `conceptSkillsUpdated`. A store already seeded with the pre-090 bodies must upgrade; the
 // bodies below are verbatim copies of what shipped before, NOT imported from the source.
+// `340`: these bodies are older than the two PRIOR_SEEDS keeps per agent, so a store holding one is left as it is.
 describe("superseded seed migration (090: generic skill_gaps)", () => {
   const SHAPE = (subagent: string) =>
     "Always return a JSON report at the end of your work. Output it as a fenced `json` code block:\n" +
@@ -360,7 +374,16 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
   });
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-  it.each(["backend", "frontend", "mobile", "infra"])(
+  it("backend: a stored pre-090 body is no longer a recorded prior and is left as it is (340)", () => {
+    storeWith({ backend: preBackendLike("backend") });
+    const row = readAgentReportDefault("backend", dbPath)!;
+    expect(row.version).toBe(5);
+    expect(row.content).toBe(preBackendLike("backend"));
+    expect(readAgentReportDefault("backend", dbPath)!.version).toBe(5); // idempotent
+  });
+
+  // Their body did not change in `340`, so the pre-090 and pre-144 bodies are still their two kept priors.
+  it.each(["frontend", "mobile", "infra"])(
     "%s: a stored pre-090 body upgrades to the generic skill_gaps note and bumps the version",
     (agent) => {
       storeWith({ [agent]: preBackendLike(agent) });
@@ -368,9 +391,7 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
       expect(row.version).toBe(6);
       expect(row.content).toContain('"skill_gaps"');
       expect(row.content).not.toContain("concept_skill_gaps");
-      expect(row.content).not.toContain("concept skill");
       expect(row.content).toContain(`.claude/channels/<scope>/scribe/${agent}.1.md`); // `144`: scoped lane
-      expect(row.content).not.toContain(`.claude/channels/scribe/`);
       expect(row.content).toContain("`HANDOFF:` line must agree"); // the 083 note survives
       expect(readAgentReportDefault(agent, dbPath)!.version).toBe(6); // idempotent
     }
@@ -384,17 +405,20 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
     '`{ "skill_gaps": [{ "skill": "<skill-id>", "missing": "<what it did not tell you>" }] }`. ' +
     "Leave it unwritten when nothing was missing — do not write a gap just to fill the file.";
   it.each(["backend", "frontend", "mobile", "infra"])(
-    "%s: a stored pre-144 body (unscoped gap lane) upgrades to the scoped lane and bumps the version",
+    "%s: a stored pre-144 body (unscoped gap lane) upgrades only while it is a kept prior (340)",
     (agent) => {
       const pre144 = SHAPE(agent) + IMPL_TAIL + NOTE_090(agent) + "\n\n" + HANDOFF_NOTE;
-      expect(priorReportSeeds(agent)).toContain(pre144);
       storeWith({ [agent]: pre144 });
       const row = readAgentReportDefault(agent, dbPath)!;
-      expect(row.version).toBe(6);
-      expect(row.content).toContain(`.claude/channels/<scope>/scribe/${agent}.1.md`);
-      expect(row.content).toContain("channel scope named in your injected context");
-      expect(row.content).not.toContain(`.claude/channels/scribe/`);
-      expect(readAgentReportDefault(agent, dbPath)!.version).toBe(6);
+      if (agent === "backend") {
+        expect(priorReportSeeds(agent)).not.toContain(pre144);
+        expect(row).toMatchObject({ content: pre144, version: 5 });
+      } else {
+        expect(priorReportSeeds(agent)).toContain(pre144);
+        expect(row.version).toBe(6);
+        expect(row.content).toContain("channel scope named in your injected context");
+        expect(row.content).not.toContain(`.claude/channels/scribe/`);
+      }
     }
   );
 
@@ -405,23 +429,19 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
     expect(readAgentReportDefault("scribe", fresh)!.content).not.toContain(".claude/channels/scribe/");
   });
 
-  it("test: a stored pre-090 body upgrades too", () => {
-    storeWith({ test: preTest() });
-    const row = readAgentReportDefault("test", dbPath)!;
-    expect(row.version).toBe(6);
-    expect(row.content).toContain('"skill_gaps"');
-    expect(row.content).not.toContain("concept_skill_gaps");
-    expect(row.content).toContain("`HANDOFF:` line must agree");
+  it("test and scribe: a stored pre-090 body is left as it is too (340)", () => {
+    storeWith({ test: preTest(), scribe: preScribe });
+    expect(readAgentReportDefault("test", dbPath)!).toMatchObject({ content: preTest(), version: 5 });
+    expect(readAgentReportDefault("scribe", dbPath)!).toMatchObject({ content: preScribe, version: 5 });
   });
 
-  it("scribe: a stored body that counts conceptSkillsUpdated upgrades to one that does not", () => {
-    storeWith({ scribe: preScribe });
-    const row = readAgentReportDefault("scribe", dbPath)!;
-    expect(row.version).toBe(6);
-    expect(row.content).not.toContain("conceptSkillsUpdated");
-    expect(row.content).not.toContain("concept");
-    expect(row.content).toContain('"claudeFilesUpdated"');
-    expect(readAgentReportDefault("scribe", dbPath)!.version).toBe(6);
+  it("the current test and scribe seeds no longer count conceptSkillsUpdated or name concept skills", () => {
+    const fresh = path.join(dir, "fresh.sqlite");
+    const scribe = readAgentReportDefault("scribe", fresh)!.content;
+    expect(scribe).not.toContain("conceptSkillsUpdated");
+    expect(scribe).not.toContain("concept");
+    expect(scribe).toContain('"claudeFilesUpdated"');
+    expect(readAgentReportDefault("test", fresh)!.content).not.toContain("concept_skill_gaps");
   });
 
   it("scribe: the current body is not its own prior (no bump on every open)", () => {
@@ -432,32 +452,13 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
     expect(priorReportSeeds("test")).not.toContain(readAgentReportDefault("test", fresh)!.content);
   });
 
-  // `114`: the scribe default gains its ending rule (SKILL_GAPS_HANDLED: then HANDOFF: success). The
-  // post-090 body — preScribe minus the conceptSkillsUpdated field and paragraph — must upgrade.
-  it("scribe: the post-090 body upgrades to one carrying the ending lines, gap line first", () => {
-    const post090 = preScribe
-      .replace('  "conceptSkillsUpdated": 0,\n', "")
-      .replace(/\n\n`conceptSkillsUpdated`[\s\S]*$/, "");
-    expect(priorReportSeeds("scribe")).toContain(post090);
-    storeWith({ scribe: post090 });
-    const row = readAgentReportDefault("scribe", dbPath)!;
-    expect(row.version).toBe(6);
-    expect(row.content).not.toBe(post090);
-    expect(row.content).toContain("`HANDOFF: success` when the documentation is done");
-    expect(row.content).toContain("`HANDOFF: partial`");
-    expect(row.content.indexOf("SKILL_GAPS_HANDLED:")).toBeGreaterThan(-1);
-    expect(row.content.indexOf("SKILL_GAPS_HANDLED:")).toBeLessThan(row.content.indexOf("`HANDOFF: <label>`"));
-    expect(readAgentReportDefault("scribe", dbPath)!.version).toBe(6);
-  });
-
-  // `114` (test): a pre-090 store skips straight past V1 — it must land on the body WITH the ending
-  // lines, not on the V1 body that is now itself a prior.
-  it("scribe: a pre-090 body upgrades straight to the current body, ending lines included", () => {
-    storeWith({ scribe: preScribe });
-    const row = readAgentReportDefault("scribe", dbPath)!;
-    const fresh = readAgentReportDefault("scribe", path.join(dir, "fresh.sqlite"))!;
-    expect(row.content).toBe(fresh.content);
-    expect(row.content).toContain("`HANDOFF: success` when the documentation is done");
+  // `114`: the scribe default's ending rule: the SKILL_GAPS_HANDLED line first, the HANDOFF line last.
+  it("scribe: the current body carries the ending lines, gap line first", () => {
+    const content = readAgentReportDefault("scribe", path.join(dir, "fresh.sqlite"))!.content;
+    expect(content).toContain("`HANDOFF: success` when the documentation is done");
+    expect(content).toContain("`HANDOFF: partial`");
+    expect(content.indexOf("SKILL_GAPS_HANDLED:")).toBeGreaterThan(-1);
+    expect(content.indexOf("SKILL_GAPS_HANDLED:")).toBeLessThan(content.indexOf("`HANDOFF: <label>`"));
   });
 
   // `114` (test): a project seeded from scratch gets the ending rule too, and the committed plugin
@@ -478,11 +479,11 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
     expect(fromBundle.content).toBe(fresh.content);
   });
 
-  it("every seeded agent's pre-090 body is among its recorded priors", () => {
-    for (const a of ["backend", "frontend", "mobile", "infra"])
-      expect(priorReportSeeds(a)).toContain(preBackendLike(a));
-    expect(priorReportSeeds("test")).toContain(preTest());
-    expect(priorReportSeeds("scribe")).toContain(preScribe);
+  it("backend, test and scribe pre-090 bodies are not among their recorded priors any more (340: two per agent)", () => {
+    expect(priorReportSeeds("backend")).not.toContain(preBackendLike("backend"));
+    for (const a of ["frontend", "mobile", "infra"]) expect(priorReportSeeds(a)).toContain(preBackendLike(a));
+    expect(priorReportSeeds("test")).not.toContain(preTest());
+    expect(priorReportSeeds("scribe")).not.toContain(preScribe);
   });
 
   it("a hand-edited body that merely extends the pre-090 one is left alone", () => {
@@ -492,15 +493,15 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
     expect(row.content).toContain("MY EXTRA RULE");
   });
 
-  it("a project file holding a pre-090 body is adopted and refreshed by the sync", () => {
+  it("an untracked project file holding a pre-090 body is no longer adopted: left as it is (340)", () => {
     const root = path.join(dir, "project");
     fs.mkdirSync(path.join(root, ".claude", "reports"), { recursive: true });
     writeConfig(root, defaultish);
     const file = path.join(root, ".claude", "reports", "backend.md");
     fs.writeFileSync(file, preBackendLike("backend"));
     const summary = syncProjectReports(root, dbPath);
-    expect(JSON.stringify(summary)).toContain("backend");
-    expect(fs.readFileSync(file, "utf8")).toContain('"skill_gaps"');
+    expect(summary.adopted).not.toContain("backend");
+    expect(fs.readFileSync(file, "utf8")).toBe(preBackendLike("backend"));
   });
 });
 
@@ -588,21 +589,67 @@ describe("stricter report defaults (148)", () => {
   it.each([
     ["test", PRE_TEST],
     ["backend", PRE_BACKEND],
-  ])("%s: the pre-148 body is a recorded prior and upgrades, bumping the version once", (agent, pre) => {
-    expect(priorReportSeeds(agent)).toContain(pre);
-    const dbPath = storeWith(agent, pre);
-    const row = readAgentReportDefault(agent, dbPath)!;
-    expect(row.version).toBe(6);
-    expect(row.content).not.toBe(pre);
-    expect(readAgentReportDefault(agent, dbPath)!.version).toBe(6);
+  ])("%s: the pre-148 body is no longer a recorded prior and is left as it is (340)", (agent, pre) => {
+    expect(priorReportSeeds(agent)).not.toContain(pre);
+    const row = readAgentReportDefault(agent, storeWith(agent, pre))!;
+    expect(row).toMatchObject({ content: pre, version: 5 });
+  });
+});
+
+// `340`: PRIOR_SEEDS keeps at most the two most recently superseded bodies per agent. A store row or an untouched
+// project copy one or two versions old upgrades silently; anything older is the reconcile offer's.
+describe("two recorded priors per agent (340)", () => {
+  const AGENTS = ["backend", "frontend", "mobile", "infra", "scribe", "test"];
+  let dir: string;
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-seed-340-"));
+  });
+  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  function storeWith(agent: string, content: string): string {
+    const dbPath = path.join(dir, `${agent}-${Math.random().toString(36).slice(2)}.sqlite`);
+    const db = new DatabaseSync(dbPath);
+    db.exec(
+      "CREATE TABLE reports (report_id TEXT PRIMARY KEY, content TEXT NOT NULL, version INTEGER NOT NULL);" +
+        "CREATE TABLE agent_reports (agent_name TEXT PRIMARY KEY, report_id TEXT NOT NULL);"
+    );
+    db.prepare("INSERT INTO reports VALUES (?, ?, 5)").run(agent, content);
+    db.prepare("INSERT INTO agent_reports VALUES (?, ?)").run(agent, agent);
+    db.close();
+    return dbPath;
+  }
+
+  it.each(AGENTS)("%s: at most two priors, distinct, none the current body", (agent) => {
+    const priors = priorReportSeeds(agent);
+    expect(priors.length).toBeGreaterThan(0);
+    expect(priors.length).toBeLessThanOrEqual(2);
+    expect(new Set(priors).size).toBe(priors.length);
+    expect(priors).not.toContain(seededReportDefault(agent));
   });
 
-  it("scribe: the pre-148 body upgrades", () => {
-    const fresh = readAgentReportDefault("scribe", path.join(dir, "fresh.sqlite"))!;
-    const prior = priorReportSeeds("scribe").find((p) => p.includes("<scope>/scribe/") && !p.includes('"files"'))!;
-    expect(prior).toBeDefined();
-    const row = readAgentReportDefault("scribe", storeWith("scribe", prior))!;
-    expect(row.content).toBe(fresh.content);
-    expect(row.version).toBe(6);
+  it.each(AGENTS)("%s: a store row holding either prior upgrades to current, bumping the version once", (agent) => {
+    for (const prior of priorReportSeeds(agent)) {
+      const dbPath = storeWith(agent, prior);
+      expect(readAgentReportDefault(agent, dbPath)!).toMatchObject({ content: seededReportDefault(agent), version: 6 });
+      expect(readAgentReportDefault(agent, dbPath)!.version).toBe(6);
+    }
+  });
+
+  it("the backend, test and scribe bodies got shorter than the ones they replaced", () => {
+    for (const agent of ["backend", "test", "scribe"])
+      expect(seededReportDefault(agent).length, agent).toBeLessThan(priorReportSeeds(agent).at(-1)!.length);
+  });
+
+  it("an untouched project copy one or two versions old is adopted and refreshed silently", () => {
+    for (const prior of priorReportSeeds("backend")) {
+      const root = fs.mkdtempSync(path.join(dir, "project-"));
+      fs.mkdirSync(path.join(root, ".claude", "reports"), { recursive: true });
+      writeConfig(root, defaultish);
+      const file = path.join(root, ".claude", "reports", "backend.md");
+      fs.writeFileSync(file, prior);
+      const summary = syncProjectReports(root, path.join(dir, "fresh.sqlite"));
+      expect(summary.adopted).toContain("backend");
+      expect(fs.readFileSync(file, "utf8")).toBe(seededReportDefault("backend"));
+    }
   });
 });

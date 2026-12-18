@@ -111,6 +111,8 @@ bundled-name fallback (`BUNDLED_AGENT_NAMES` was removed from `contracts.ts` in 
 refuses a same-agent pair, and creating a pair that already exists SELECTS it rather than clobbering
 the body.
 
+**Possible follow-up (`340`, not done).** `handoff-seeds.ts` keeps an unbounded known-versions list. The report-side fix (two priors per agent plus a reconcile offer) would fit here too, but handoff protocols have no reconcile step yet.
+
 Files: `apps/maestro/src/core/handoff-defaults.ts` (the store),
 `apps/maestro/src/core/handoff-seeds.ts` (the seed tier, import-free),
 `apps/maestro/src/core/handoff-resolution.ts` (the pure three-tier decision),

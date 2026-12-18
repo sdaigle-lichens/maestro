@@ -3,8 +3,8 @@ name: agent-fork-sync
 description: "How a project-local fork of a global template is kept in step: decideSync in sync-decision.ts, shared by the report, agent and handoff syncs; version vs hash checks; agent-forks.json. Use when changing a *-sync.ts file, a fork is wrongly reported behind, or the app and terminal disagree."
 metadata:
   type: concept-skill
-  version: "2.6"
-  last-update: 61f4bb841bed8d630e46f89b1aff8b40e85a8fa1
+  version: "2.7"
+  last-update: 4675a48bb1ac68976153bb4b43252b276b8870cb
 ---
 
 # Keeping a copy in step with the thing it was copied from
@@ -187,6 +187,7 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 
 ## Relationships
 
+- `/maestro-update`'s report reconcile (`340`) — the report-side answer to `stale-customized`: `report-reconcile.ts` lists the edited copies and writes one merged copy per yes. See [the shared decision](sub-concepts/the-shared-decision.md).
 - [`agents-view`](../agents-view/SKILL.md) — the review card, the diverged banner, and why the block
   renders below the card rather than inside it.
 - [`global-stores`](../global-stores/SKILL.md) — `copyAgentAttributeRows`, the fourth writer of three

@@ -38,7 +38,19 @@
  * - `untracked` — there is no record at all. Distinct from `detached`: a file sitting where a copy
  *   would go, with nothing pointing at it, is somebody else's and is left alone.
  */
-export type SyncTracking = { kind: "tracked"; hash: string } | { kind: "detached" } | { kind: "untracked" };
+export type SyncTracking =
+  | {
+      kind: "tracked";
+      hash: string;
+      /**
+       * `340`: the copy is the template merged with the project's own edits (a reconcile wrote it), not the
+       * template verbatim. While it still matches `hash` it reads `unchanged`; once the template moves again it
+       * reads `stale-customized`, never `refresh`, because a refresh would overwrite the carried edits.
+       */
+      carriesEdits?: boolean;
+    }
+  | { kind: "detached" }
+  | { kind: "untracked" };
 
 export type SyncVerdict =
   /** Owned by the user — out of scope entirely. */
@@ -110,7 +122,8 @@ export function decideSync({
   // alone UNLESS its content is itself the evidence — see `matchesKnownVersion` above.
   if (tracking.kind === "untracked") return matchesKnownVersion ? "adopt" : "unchanged";
   if (localHash !== tracking.hash) return "stale-customized";
-  return templateAdvanced ? "refresh" : "unchanged";
+  if (!templateAdvanced) return "unchanged";
+  return tracking.carriesEdits ? "stale-customized" : "refresh";
 }
 
 // `331`: the steps the two STORE-backed callers (report-sync.ts, handoff-sync.ts) shared line for line. Both keep a
@@ -121,6 +134,11 @@ export function decideSync({
 export interface StoreSyncRecord {
   version: number;
   hash: string;
+  /**
+   * `340`: set only by a reconcile whose merged text is not the template verbatim — the hash of the template
+   * content the merge was rebased onto. Its presence marks the copy as carrying project edits (`carriesEdits`).
+   */
+  baseHash?: string;
 }
 
 /** A global store row: the template's current content and its integer version. */
@@ -134,14 +152,15 @@ export interface StoreTemplate {
  * without one is a hand-authored override (`detached`, the shape `saveProject*Override` writes), and no entry at
  * all is `untracked` (a file with nothing pointing at it).
  */
-export function trackingOf(entry: { syncedFrom?: { hash: string } } | undefined | null): SyncTracking {
-  return entry
-    ? entry.syncedFrom
-      ? { kind: "tracked", hash: entry.syncedFrom.hash }
-      : { kind: "detached" }
-    : {
-        kind: "untracked",
-      };
+export function trackingOf(
+  entry: { syncedFrom?: { hash: string; baseHash?: string } } | undefined | null
+): SyncTracking {
+  if (!entry) return { kind: "untracked" };
+  if (!entry.syncedFrom) return { kind: "detached" };
+  // `340`: the key is added only for a reconciled copy, so a plain tracked copy keeps its old shape.
+  return entry.syncedFrom.baseHash
+    ? { kind: "tracked", hash: entry.syncedFrom.hash, carriesEdits: true }
+    : { kind: "tracked", hash: entry.syncedFrom.hash };
 }
 
 /**

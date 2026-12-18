@@ -207,6 +207,9 @@ const STATIC_ASSETS: RuntimeAsset[] = [
   // the same reason every other orchestrator-invoked script is: the orchestrator calls it by
   // $CLAUDE_PROJECT_DIR path, and a project-local copy is refreshable without a version bump.
   { src: "scripts/maestro-agent-forks.cjs", dest: ".claude/scripts/maestro-agent-forks.cjs" },
+  // Report reconcile (`340`) — list / apply, driven by `maestro-update`: brings an edited report copy up to the
+  // newest default once the user says yes. A project copy for the same reason as maestro-agent-forks.cjs above.
+  { src: "scripts/maestro-report-reconcile.cjs", dest: ".claude/scripts/maestro-report-reconcile.cjs" },
   // The orchestrator's Step 1 gate configuration (`032`), read at invocation time and injected
   // into the skill body by the !`command` line in the STEPS region. Not a hook, and not required
   // by one: it is spawned by the harness expanding the skill. Its absence is the one asset gap
@@ -294,6 +297,7 @@ const STATIC_ASSETS: RuntimeAsset[] = [
   // materialized project file to answer from. Both requires stay inside a try/catch: `node`
   // < 22.5 has no `node:sqlite`, and the copy being present does not make it importable.
   { src: "scripts/lib/maestro-report-defaults.cjs", dest: ".claude/scripts/lib/maestro-report-defaults.cjs" },
+  { src: "scripts/lib/maestro-report-reconcile.cjs", dest: ".claude/scripts/lib/maestro-report-reconcile.cjs" },
   { src: "scripts/lib/maestro-handoff-defaults.cjs", dest: ".claude/scripts/lib/maestro-handoff-defaults.cjs" },
   // SessionEnd cleanup. NOT the plugin's maestro-session-cleanup.sh, which does the same three
   // deletions and nothing more (its container teardown went with M5) — the twin is node because

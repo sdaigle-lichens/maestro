@@ -63,6 +63,7 @@ export const PLUGIN_LIB_ENTRIES = [
   { name: "maestro-seed", entry: "src/core/plugin-entries/maestro-seed.ts" },
   { name: "maestro-skill-tags", entry: "src/core/plugin-entries/maestro-skill-tags.ts" },
   { name: "maestro-report-defaults", entry: "src/core/plugin-entries/maestro-report-defaults.ts" },
+  { name: "maestro-report-reconcile", entry: "src/core/plugin-entries/maestro-report-reconcile.ts" },
   { name: "maestro-project-tags", entry: "src/core/plugin-entries/maestro-project-tags.ts" },
   { name: "maestro-agent-project-tags", entry: "src/core/plugin-entries/maestro-agent-project-tags.ts" },
   { name: "maestro-agent-types", entry: "src/core/plugin-entries/maestro-agent-types.ts" },
