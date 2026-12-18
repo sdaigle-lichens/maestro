@@ -30,12 +30,12 @@
     {
       "name": "manager-sidebar-268",
       "task": ".claude/maestro-tasks/268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
-      "pane": "wR:p4T",
       "added_at": "2026-12-18T14:24:05.336Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T14:59:20.366Z"
     }
   ],
   "log": [
@@ -380,6 +380,13 @@
       "file": "inbox/r011-268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
       "at": "2026-12-18T14:53:04.902Z",
       "from": "manager-sidebar-268"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "at": "2026-12-18T14:59:19.586Z",
+      "by": "maestro-mgr-8299ce4c"
     }
   ],
   "boundaries": {
