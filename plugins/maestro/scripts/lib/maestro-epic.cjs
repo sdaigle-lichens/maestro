@@ -407,7 +407,7 @@ function isReviewFile(filename) {
 function currentReviewStop(plan) {
   if (!plan || !Array.isArray(plan.steps)) return null;
   const steps = plan.steps;
-  const next = steps.findIndex((s) => s && s.status !== "done");
+  const next = steps.findIndex((s) => s && s.status !== "done" && s.status !== "skipped");
   if (next === -1) return null;
   const label = steps[next].label;
   if (!isReviewStop(label)) return null;
@@ -2015,6 +2015,8 @@ var HOOK_REGISTRATIONS = [
   nodeHook("UserPromptExpansion", SESSION_NAME_EXPANSION_MATCHER, "maestro-session-name.cjs"),
   nodeHook("PreToolUse", "Skill", "maestro-session-name.cjs"),
   nodeHook("UserPromptSubmit", "", "maestro-session-name.cjs"),
+  // `348`: a subagent report arriving as a prompt gets its next action from code.
+  nodeHook("UserPromptSubmit", "", "maestro-next-action.cjs"),
   nodeHook("SessionStart", "", "maestro-session-name.cjs"),
   // `141`: the session heartbeat (claim liveness while the session waits on the user).
   nodeHook("SessionStart", "", "maestro-session-heartbeat.cjs"),

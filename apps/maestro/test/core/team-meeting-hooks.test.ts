@@ -767,7 +767,13 @@ describe("leak 7 — maestro-set-session-workflow removes `meeting` and keeps ev
     const after = readState(root);
     expect("meeting" in after).toBe(false);
     const { meeting: _m, ...rest } = before;
-    expect(after).toEqual({ ...rest, workflow: "docs", generated_instances: before.generated_instances ?? [] });
+    // `348`: recording the workflow also records its plan.
+    expect(after).toEqual({
+      ...rest,
+      workflow: "docs",
+      generated_instances: before.generated_instances ?? [],
+      plan: expect.objectContaining({ workflow: "docs" }),
+    });
     expect(fs.readFileSync(statePath(root, OTHER), "utf8")).toBe(otherBefore);
     // The meeting transcript directory is not removed by starting a workflow.
     expect(fs.existsSync(meetingDir(root))).toBe(true);

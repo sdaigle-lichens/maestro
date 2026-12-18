@@ -88,14 +88,15 @@ async function installed(config: MaestroConfigV3 = cfg): Promise<string> {
       path.join(path.dirname(root), "handoff-defaults.sqlite")
     );
   });
-  claim(root, S1, TASK);
-  claim(root, S2, TASK);
+  // `348`: an unknown workflow name is refused, so record the config's own workflow.
+  claim(root, S1, TASK, config.workflows[0].name);
+  claim(root, S2, TASK, config.workflows[0].name);
   return root;
 }
 
 /** What the orchestrator does at a run's start: record the workflow and the claimed task (`144`). */
-function claim(root: string, sess: string, task: string) {
-  const r = script(root, sess, "maestro-set-session-workflow.cjs", ["feature", "--task", task]);
+function claim(root: string, sess: string, task: string, workflow = "feature") {
+  const r = script(root, sess, "maestro-set-session-workflow.cjs", [workflow, "--task", task]);
   expect(r.code, r.stderr).toBe(0);
 }
 

@@ -20,11 +20,16 @@
 //       the orchestrator marks exactly the task it started without re-deriving
 //       the filename — and never the task a CONCURRENT session started.
 //
-//   node maestro-task-status.cjs plan <step>... | plan-step <step> <done|pending> | plan-show (`083`)
+//   node maestro-task-status.cjs plan <step>... | plan-step <step> <done|skipped|pending> | plan-show (`083`)
 //       The orchestrator's success-path tracker for when TaskCreate is unavailable: the planned steps
 //       (agent steps, human review, the loop-backs that reset them) and their progress live in THIS
 //       session's session.json. `done` REFUSES while a recorded plan has an unfinished step, so
 //       mark-task-done still runs only after every prior step, including human review.
+//
+//   node maestro-task-status.cjs next (`348`)
+//       Settles every hand-back the log holds that no hook settled yet (interim stops included),
+//       advances the plan from them, then prints the plan and ONE action line: NEXT / STOP / RUN /
+//       WAIT / ASK, or `NO PLAN: ...`. The fallback when no `NEXT:` line arrived with a report.
 //
 //   node maestro-task-status.cjs handoff-issues (`083`)
 //       Prints, then clears, the handoff problems the SubagentStop hook recorded (a missing HANDOFF
@@ -312,18 +317,9 @@ const {
   interimSettleEntry,
   appendSessionLog,
   landedHandback,
-  checkHandoff,
-  checkRoute,
-  checkPayload,
-  handoffRoutes,
-  testHintRoutes,
-  routesFrom,
-  payloadRoutes,
-  payloadWrittenSince,
   agentRunStartedAt,
   runProfile,
   readLogLines,
-  resolveSearchList,
   readGlobalHandoff,
   defaultBranch,
   originHeadUnsetMessage,
@@ -391,6 +387,20 @@ const {
   landingRecordSubject,
   summarizeVerifyOutput,
   refusedHandbackIds,
+  planOf,
+  buildPlan,
+  setPlanStep,
+  isPlanStepStatus,
+  unfinishedSteps,
+  isMarkTaskDoneLabel,
+  renderPlan,
+  judgeReport,
+  runStartAt,
+  settleHandback,
+  nextAction,
+  runKey,
+  channelScopeOf,
+  resolveSessionId,
 } = require("./lib/maestro-session.cjs");
 
 // `289`: every sandbox exclusion runs this script from the protected plugin copy as
@@ -3956,44 +3966,10 @@ function writeSessionState(file, state) {
 }
 
 // The recorded plan, or null when there is none (or no resolvable session).
+// `348`: the plan itself (build, mark, loop-back reset, `skipped`, the rendered list) is core's `plan.ts`.
 function readPlan() {
   const file = sessionStateFile();
-  if (!file) return null;
-  const plan = readSessionState(file).plan;
-  return plan && Array.isArray(plan.steps) && plan.steps.length ? plan : null;
-}
-
-function renderPlan(plan) {
-  const next = plan.steps.findIndex((s) => s.status !== "done" && !isMarkTaskDoneLabel(s.label));
-  const lines = plan.steps.map(
-    (s, i) => `  ${i + 1}. [${s.status === "done" ? "x" : " "}] ${s.label}${i === next ? "   <- next" : ""}`
-  );
-  return (
-    lines.join("\n") +
-    "\n" +
-    (next === -1
-      ? "Every planned step is done — you may run `done` (mark-task-done)."
-      : `Not finished: ${blockingSteps(plan).filter((s) => s.status !== "done").length} step(s) pending — \`done\` will refuse until they are done.`)
-  );
-}
-
-// `343`: mark-task-done is the `done` command itself, a non-agent step: it is never a plan step, never
-// auto-marked, and never blocks `done`. Recorded in a plan, it made the first `done` refuse on its own
-// step (four post-mortems). Matched on the label with case, spaces and underscores folded.
-function isMarkTaskDoneLabel(label) {
-  return (
-    typeof label === "string" &&
-    label
-      .trim()
-      .toLowerCase()
-      .replace(/[\s_]+/g, "-") === "mark-task-done"
-  );
-}
-
-// The planned steps `done` waits for: every step except a mark-task-done one (a plan recorded before
-// `plan` refused it can still hold one).
-function blockingSteps(plan) {
-  return plan.steps.filter((s) => !isMarkTaskDoneLabel(s.label));
+  return file ? planOf(readSessionState(file)) : null;
 }
 
 function requireSessionFile(what) {
@@ -4024,57 +4000,33 @@ function planCommand(labels) {
   }
   const file = requireSessionFile("record a plan");
   const state = readSessionState(file);
-  state.plan = { steps: labels.map((label) => ({ label, status: "pending" })), updated_at: new Date().toISOString() };
+  state.plan = buildPlan(labels, new Date().toISOString(), typeof state.workflow === "string" ? state.workflow : null);
   writeSessionState(file, state);
   process.stdout.write(`Maestro plan: recorded ${labels.length} step(s).\n${renderPlan(state.plan)}\n`);
 }
 
-// done: mark the FIRST pending step with that label done. pending: a loop-back — reset the LAST done
-// step with that label AND every step after it, because everything downstream has to run again
-// (except a manager review that is already done, see below).
+// done / skipped: mark the FIRST unfinished step with that label. pending: a loop-back — reset the LAST
+// step with that label AND every step after it, except a manager review already done after it (`150`).
 function planStepCommand(label, status) {
-  if (!label || (status !== "done" && status !== "pending")) {
-    process.stderr.write('maestro-task-status: usage: plan-step "<label>" <done|pending>\n');
+  if (!label || !isPlanStepStatus(status)) {
+    process.stderr.write('maestro-task-status: usage: plan-step "<label>" <done|skipped|pending>\n');
     process.exit(1);
   }
   const file = requireSessionFile("update the plan");
   const state = readSessionState(file);
-  const plan = state.plan;
-  if (!plan || !Array.isArray(plan.steps) || !plan.steps.length) {
+  const plan = planOf(state);
+  if (!plan) {
     process.stderr.write('maestro-task-status: no plan recorded for this session — run `plan "<step>" ...` first\n');
     process.exit(1);
   }
-  let index = -1;
-  if (status === "done") index = plan.steps.findIndex((s) => s.label === label && s.status !== "done");
-  else {
-    for (let i = plan.steps.length - 1; i >= 0; i--) {
-      if (plan.steps[i].label === label) {
-        index = i;
-        break;
-      }
-    }
-  }
-  if (index === -1) {
-    process.stderr.write(
-      `maestro-task-status: no ${status === "done" ? "pending " : ""}plan step labelled "${label}" — steps are: ${plan.steps.map((s) => `"${s.label}"`).join(", ")}\n`
-    );
+  const res = setPlanStep(plan, label, status, new Date().toISOString());
+  if (!res.ok) {
+    process.stderr.write(`maestro-task-status: ${res.error}\n`);
     process.exit(1);
   }
-  if (status === "done") plan.steps[index].status = "done";
-  else {
-    // `150`: a manager review that already passed (on-track) after the target is NOT reverted — the
-    // manager checks direction once; a test or reviewer loop-back does not reopen it. A redirect
-    // leaves the stop unfinished, so it re-runs by itself. A stop named as the target still resets.
-    for (let i = index; i < plan.steps.length; i++) {
-      if (i > index && plan.steps[i].label === "manager review" && plan.steps[i].status === "done") continue;
-      plan.steps[i].status = "pending";
-    }
-    // `130`: each loop-back starts a new human-review round (its own review file).
-    plan.loopbacks = (typeof plan.loopbacks === "number" ? plan.loopbacks : 0) + 1;
-  }
-  plan.updated_at = new Date().toISOString();
+  state.plan = res.plan;
   writeSessionState(file, state);
-  process.stdout.write(`Maestro plan: "${label}" -> ${status}.\n${renderPlan(plan)}\n`);
+  process.stdout.write(`Maestro plan: "${label}" -> ${status}.\n${renderPlan(res.plan)}\n`);
 }
 
 function planShowCommand() {
@@ -4084,32 +4036,110 @@ function planShowCommand() {
   );
 }
 
+// `348`: the next action from code. Settles interim stops (as `handoff-issues` does, without clearing
+// the issues), then every `handoff` / late-hand-back `interim_settled` log entry since the plan was
+// built whose run no hook settled, in log order, then prints the plan and one action line.
+function nextCommand() {
+  const file = requireSessionFile("compute the next action");
+  let state = readSessionState(file);
+  const claudeDir = path.join(projectDir, ".claude");
+  const raw = readJsonFile(path.join(claudeDir, "maestro.json"));
+  const cfg = raw && raw.version === 3 ? raw : null;
+  const nowIso = new Date().toISOString();
+  const interims = settleInterims(state, false);
+  if (interims.hadPending || interims.settled.issues.length) {
+    if (interims.recorded.length) state.handoff_issues = interims.recorded;
+    writeSessionState(file, state);
+    interims.logSettlements();
+  }
+  const sess = resolveSessionPaths(claudeDir);
+  let lines = [];
+  try {
+    lines = sess ? readLogLines(sess.log) : [];
+  } catch {
+    lines = [];
+  }
+  const notes = [];
+  let offPlan = null;
+  const plan = planOf(state);
+  if (plan) {
+    const since = Date.parse(plan.created_at || plan.updated_at || "") || 0;
+    for (const e of lines) {
+      if (!e || (e.kind !== "handoff" && e.kind !== "interim_settled")) continue;
+      if (e.meeting || e.owner_run || e.interim) continue;
+      if (e.kind === "interim_settled" && e.settled_as !== "late_handback") continue;
+      const at = Date.parse(e.kind === "interim_settled" ? e.stop_ts || e.ts : e.ts);
+      if (!(at >= since)) continue;
+      const agentType = e.kind === "handoff" ? e.origin : e.agent;
+      if (typeof e.agent_id !== "string" || !e.agent_id || typeof agentType !== "string") continue;
+      const runStart = runStartAt(lines, e.agent_id, at);
+      const message =
+        e.kind === "handoff" && typeof e.output === "string" && e.output
+          ? e.output
+          : e.label
+            ? `HANDOFF: ${e.label}`
+            : "";
+      let issue = e.handoff_issue && typeof e.handoff_issue === "object" ? e.handoff_issue : null;
+      // An issue `handoff-issues` already showed and cleared was handled by the orchestrator: not raised
+      // again. With no label left to route, the run is only marked settled.
+      if (
+        issue &&
+        issue.kind !== "near_miss" &&
+        !(state.handoff_issues || []).some((x) => x.kind === issue.kind && x.agent_id === e.agent_id)
+      ) {
+        issue = null;
+        if (!e.label) {
+          const key = runKey(e.agent_id, runStart);
+          if (!(state.settled_runs && state.settled_runs[key]))
+            state.settled_runs = { ...(state.settled_runs || {}), [key]: nowIso };
+          continue;
+        }
+      }
+      const r = settleHandback({ cfg, state, agentId: e.agent_id, agentType, runStart, message, issue, nowIso });
+      if (r.settled) {
+        state = r.state;
+        if (r.note) notes.push(r.note);
+        offPlan = r.offPlan;
+      }
+    }
+  }
+  let scope = null;
+  try {
+    scope = channelScopeOf(projectDir, resolveSessionId());
+  } catch {
+    scope = null;
+  }
+  const act = nextAction({
+    projectDir,
+    cfg,
+    state,
+    lines,
+    scope,
+    runId: typeof state.run_id === "string" ? state.run_id : null,
+    offPlan,
+  });
+  state = act.state;
+  writeSessionState(file, state);
+  const shown = planOf(state);
+  // The open hand-back issues, listed (not cleared: `handoff-issues` clears them once handled).
+  const openIssues = Array.isArray(state.handoff_issues) ? state.handoff_issues : [];
+  const issueText = openIssues.length
+    ? `Maestro handoff issues:\n${openIssues.map((x) => `  - @${x.agent} ${x.kind}: ${x.message}`).join("\n")}\n`
+    : "";
+  process.stdout.write(
+    (notes.length ? `Maestro next: ${notes.join(" ")}\n` : "") +
+      issueText +
+      (shown ? `Maestro plan:\n${renderPlan(shown)}\n` : "") +
+      `${act.line}\n`
+  );
+}
+
 // `160`: the SubagentStop hook's judgement (`maestro-subagent-log.js`) applied to a hand-back that
 // landed after the stop returned: `checkHandoff`, then `checkRoute` against the active workflow, then
 // `checkPayload` measured from the agent's first dispatch. Returns the issue, or null when valid.
 function judgeLandedHandback(stop, message, transcript, runSince, state) {
-  let issue = checkHandoff(message);
-  if (issue) return issue;
   const claudeDir = path.join(projectDir, ".claude");
   const cfg = readJsonFile(path.join(claudeDir, "maestro.json"));
-  if (!cfg || cfg.version !== 3) return null;
-  const { searchList, activeWorkflowName } = resolveSearchList(cfg, state);
-  const instances = cfg.workflow_instances || [];
-  // `198`: a unique near-miss is routed, non-blocking: keep it aside and still check the payload.
-  let nearMiss = null;
-  let activeRoutes;
-  if (activeWorkflowName && searchList.length && searchList.every((w) => w.name === activeWorkflowName)) {
-    activeRoutes = routesFrom(handoffRoutes(searchList, instances), stop.agent);
-    issue = checkRoute(message, activeRoutes, activeWorkflowName);
-    if (issue && issue.kind === "near_miss") {
-      nearMiss = issue;
-      issue = null;
-    }
-    if (issue) return issue;
-  }
-  const cwd = stop.cwd || projectDir;
-  const scope = stop.scope;
-  if (!scope) return nearMiss;
   const sess = resolveSessionPaths(claudeDir);
   let since = null;
   try {
@@ -4118,17 +4148,18 @@ function judgeLandedHandback(stop, message, transcript, runSince, state) {
     since = null;
   }
   const prof = runProfile(transcript, runSince, refusedHandbackIds(state.handback_refusals, stop.agent_id));
-  if (prof.resumed && !prof.wroteFiles) return nearMiss;
-  const routes = routesFrom(handoffRoutes(searchList, instances), stop.agent);
-  const hints = routesFrom(testHintRoutes(searchList, instances), stop.agent);
-  return (
-    checkPayload(
-      message,
-      payloadRoutes(cwd, scope, [...routes, ...hints], readGlobalHandoff),
-      (r) => payloadWrittenSince(cwd, r, since),
-      activeRoutes
-    ) || nearMiss
-  );
+  // `348`: the one judge, shared with both hooks.
+  return judgeReport({
+    message,
+    agentType: stop.agent,
+    cfg: cfg && cfg.version === 3 ? cfg : null,
+    state,
+    cwd: stop.cwd || projectDir,
+    scope: stop.scope || null,
+    since,
+    reverifyOnly: prof.resumed && !prof.wroteFiles,
+    readGlobal: readGlobalHandoff,
+  });
 }
 
 function readJsonFile(file) {
@@ -4140,17 +4171,9 @@ function readJsonFile(file) {
 }
 
 // Read-and-clear the handoff problems the SubagentStop hook recorded since the orchestrator last asked.
-function handoffIssuesCommand(final = false) {
-  const file = sessionStateFile();
-  const state = file ? readSessionState(file) : {};
-  // A `missing_payload` whose files are all in their lane now, stamped with THIS run's id, is
-  // resolved (a resumed agent's earlier file still exists): reporting it sends the orchestrator after
-  // a file that is already there. Same check `maestro-resume-target.cjs` makes (`139`).
-  // `160`: a stop with no hand-back was not judged when it happened (it may be mid-run). One that
-  // the orchestrator moved on from, or that this command already showed once with no resume since,
-  // was a final stop: it becomes a `missing` issue now. The rest stay pending and are noted below.
-  // A hand-back that reached the transcript after the stop's bounded wait settles the marker instead,
-  // judged like an on-time one: HANDOFF line, route in the active workflow, payload from the whole run.
+// `160`/`169`: settle this session's pending interim stops (moved on from, or late hand-backs) into
+// `state` (its `pending_interim` is updated in place). Shared by `handoff-issues` and `next` (`348`).
+function settleInterims(state, final) {
   const settledAt = new Date().toISOString();
   const settled = settleInterimStops(
     state.pending_interim,
@@ -4194,6 +4217,21 @@ function handoffIssuesCommand(final = false) {
       (s) => !(state.handoff_issues || []).some((i) => i.kind === "missing" && i.agent_id === s.agent_id)
     ),
   ];
+  return { settled, stillPending, hadPending, recorded, logSettlements };
+}
+
+function handoffIssuesCommand(final = false) {
+  const file = sessionStateFile();
+  const state = file ? readSessionState(file) : {};
+  const { stillPending, hadPending, recorded, logSettlements } = settleInterims(state, final);
+  // A `missing_payload` whose files are all in their lane now, stamped with THIS run's id, is
+  // resolved (a resumed agent's earlier file still exists): reporting it sends the orchestrator after
+  // a file that is already there. Same check `maestro-resume-target.cjs` makes (`139`).
+  // `160`: a stop with no hand-back was not judged when it happened (it may be mid-run). One that
+  // the orchestrator moved on from, or that this command already showed once with no resume since,
+  // was a final stop: it becomes a `missing` issue now. The rest stay pending and are noted below.
+  // A hand-back that reached the transcript after the stop's bounded wait settles the marker instead,
+  // judged like an on-time one: HANDOFF line, route in the active workflow, payload from the whole run.
   const pendingNote = stillPending.length
     ? `Maestro handoffs: ${stillPending.map((p) => p.agent).join(", ")} stopped without a HANDOFF line (not flagged yet: it may be waiting on background work). Resume it if so; if the next handoff check still finds it stopped, it is flagged missing.\n`
     : "";
@@ -4381,7 +4419,8 @@ try {
     }
     const filename = path.basename(target); // tolerate a path; key on the bare filename
     const plan = readPlan();
-    const pending = plan ? blockingSteps(plan).filter((s) => s.status !== "done") : [];
+    // `348`: a `skipped` step is finished like a done one; `343`: a mark-task-done step never blocks.
+    const pending = unfinishedSteps(plan);
     if (pending.length) {
       process.stdout.write(
         `Maestro tasks: done REFUSED — the recorded plan still has ${pending.length} unfinished step(s) ` +
@@ -4477,6 +4516,11 @@ try {
 
   if (command === "plan-show") {
     planShowCommand();
+    process.exit(0);
+  }
+
+  if (command === "next") {
+    nextCommand();
     process.exit(0);
   }
 
@@ -4722,7 +4766,7 @@ try {
   }
 
   process.stderr.write(
-    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs tested <filename|NNN> --base <sha>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs user-settings\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs handoff-issues\n"
+    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs tested <filename|NNN> --base <sha>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs user-settings\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|skipped|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs next\n  maestro-task-status.cjs handoff-issues\n"
   );
   process.exit(1);
 } catch (err) {

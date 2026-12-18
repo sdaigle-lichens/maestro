@@ -103,7 +103,8 @@ export function reviewFileName(taskFile: string, round: number): string {
 export function currentReviewStop(plan: PlanLike | null | undefined): { label: ReviewStopLabel; round: number } | null {
   if (!plan || !Array.isArray(plan.steps)) return null;
   const steps = plan.steps as PlanStepLike[];
-  const next = steps.findIndex((s) => s && s.status !== "done");
+  // `348`: a `skipped` step is finished too, so a skipped step before a review stop keeps the stop current.
+  const next = steps.findIndex((s) => s && s.status !== "done" && s.status !== "skipped");
   if (next === -1) return null;
   const label = steps[next].label;
   if (!isReviewStop(label)) return null;

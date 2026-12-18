@@ -606,6 +606,8 @@ const HOOK_REGISTRATIONS = [
   nodeHook("UserPromptExpansion", "^(maestro|(maestro:)?maestro-manager)$", "maestro-session-name.cjs"),
   nodeHook("PreToolUse", "Skill", "maestro-session-name.cjs"),
   nodeHook("UserPromptSubmit", "", "maestro-session-name.cjs"),
+  // `348`: a subagent report arriving as a prompt gets its next action from code.
+  nodeHook("UserPromptSubmit", "", "maestro-next-action.cjs"),
   nodeHook("SessionStart", "", "maestro-session-name.cjs"),
   // `141`: the session heartbeat (claim liveness while the session waits on the user).
   nodeHook("SessionStart", "", "maestro-session-heartbeat.cjs"),
@@ -988,6 +990,8 @@ const HOOK_SCRIPTS = [
   "maestro-post-mortem-context",
   // Records and applies the deterministic session name `maestro[-mgr]-<id8>` (113).
   "maestro-session-name",
+  // Settles a subagent report arriving as a prompt and prints the next action (348).
+  "maestro-next-action",
   // Confines the reviewer/refactor agents and meeting participants; refuses worktree-run writes
   // into the main checkout (078/082/121).
   "maestro-channel-write-guard",
