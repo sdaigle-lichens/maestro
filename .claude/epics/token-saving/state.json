@@ -160,12 +160,12 @@
     {
       "name": "token-saving-353",
       "task": ".claude/maestro-tasks/353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
-      "pane": "wR:p52",
       "added_at": "2026-12-18T19:10:47.980Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T20:56:02.978Z"
     }
   ],
   "log": [
@@ -2098,6 +2098,13 @@
       "file": "inbox/r092-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
       "at": "2026-12-18T20:45:18.505Z",
       "from": "token-saving-353"
+    },
+    {
+      "kind": "ack",
+      "id": "r092",
+      "file": "inbox/r092-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:55:58.155Z",
+      "by": "maestro-mgr-b0d2f35d"
     }
   ],
   "boundaries": {
