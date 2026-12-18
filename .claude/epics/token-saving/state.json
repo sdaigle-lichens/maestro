@@ -90,12 +90,12 @@
     {
       "name": "token-saving-337",
       "task": ".claude/maestro-tasks/337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
-      "pane": "wR:p47",
       "added_at": "2026-12-18T00:36:07.843Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T00:53:12.379Z"
     }
   ],
   "log": [
@@ -999,6 +999,13 @@
       "file": "inbox/r045-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
       "at": "2026-12-18T00:52:52.373Z",
       "from": "token-saving-332"
+    },
+    {
+      "kind": "ack",
+      "id": "r043",
+      "file": "inbox/r043-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:53:07.324Z",
+      "by": "maestro-mgr-7336ded2"
     }
   ],
   "boundaries": {
