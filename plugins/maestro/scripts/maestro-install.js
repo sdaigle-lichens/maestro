@@ -1019,6 +1019,8 @@ const STATIC_ASSETS = [
   // Forked-agent sync (031) — see apps/maestro/src/core/install.ts's STATIC_ASSETS for why it is
   // copied into the project rather than run from ${CLAUDE_PLUGIN_ROOT}.
   { src: "scripts/maestro-agent-forks.cjs", dest: ".claude/scripts/maestro-agent-forks.cjs" },
+  // Report reconcile (340) — see apps/maestro/src/core/install.ts's STATIC_ASSETS.
+  { src: "scripts/maestro-report-reconcile.cjs", dest: ".claude/scripts/maestro-report-reconcile.cjs" },
   // Step 1's gate configuration (032) — see apps/maestro/src/core/install.ts's STATIC_ASSETS for
   // why its absence is the one that breaks an invocation outright.
   { src: "scripts/maestro-step1-gates.cjs", dest: ".claude/scripts/maestro-step1-gates.cjs" },
@@ -1063,6 +1065,7 @@ const STATIC_ASSETS = [
   // apps/maestro/src/core/install.ts's STATIC_ASSETS for why a lib missing from this list fails
   // silently, and why the handoff store is copied even though its seed would have covered it.
   { src: "scripts/lib/maestro-report-defaults.cjs", dest: ".claude/scripts/lib/maestro-report-defaults.cjs" },
+  { src: "scripts/lib/maestro-report-reconcile.cjs", dest: ".claude/scripts/lib/maestro-report-reconcile.cjs" },
   { src: "scripts/lib/maestro-handoff-defaults.cjs", dest: ".claude/scripts/lib/maestro-handoff-defaults.cjs" },
   // SessionEnd cleanup. NOT the plugin's maestro-session-cleanup.sh — that one also tears down the
   // per-project web-app container, which is the plugin's business and not a project-local install's.
@@ -1100,7 +1103,9 @@ function checkoutTemplate(content, entry) {
   if (typeof content !== "string") return null;
   const synced = entry && entry.syncedFrom;
   if (!synced) return { content, version: 1 };
-  return { content, version: sha256(content) === synced.hash ? synced.version : synced.version + 1 };
+  // `340`: a reconciled copy's hash is the merged text; the default it was rebased onto is `baseHash`.
+  const base = synced.baseHash || synced.hash;
+  return { content, version: sha256(content) === base ? synced.version : synced.version + 1 };
 }
 
 function syncProjectReports(configPath, projectDir, checkoutSeeds = false) {
@@ -1134,14 +1139,18 @@ function syncProjectReports(configPath, projectDir, checkoutSeeds = false) {
     const onDisk = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
     const localHash = onDisk === null ? null : sha256(onDisk);
 
+    // `340`: a reconciled copy (`syncedFrom.baseHash`) carries project edits: never refreshed silently. Mirrors
+    // sync-decision.ts's `trackingOf`.
     const tracking = entry
       ? entry.syncedFrom
-        ? { kind: "tracked", hash: entry.syncedFrom.hash }
+        ? entry.syncedFrom.baseHash
+          ? { kind: "tracked", hash: entry.syncedFrom.hash, carriesEdits: true }
+          : { kind: "tracked", hash: entry.syncedFrom.hash }
         : { kind: "detached" }
       : { kind: "untracked" };
 
     // Known versions of this agent's report: the CURRENT global content, plus every body this
-    // agent has ever been seeded with. Mirrors report-sync.ts's own known-hash set exactly.
+    // agent's superseded seeds still recorded (at most two). Mirrors report-sync.ts's own known-hash set exactly.
     const knownHashes = global ? [global.content, ...priorReportSeeds(agentName)].map(sha256) : [];
 
     const verdict = decideSync({

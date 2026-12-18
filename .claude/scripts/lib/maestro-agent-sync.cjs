@@ -224,7 +224,8 @@ function decideSync({
   if (localHash === null) return "materialize";
   if (tracking.kind === "untracked") return matchesKnownVersion ? "adopt" : "unchanged";
   if (localHash !== tracking.hash) return "stale-customized";
-  return templateAdvanced ? "refresh" : "unchanged";
+  if (!templateAdvanced) return "unchanged";
+  return tracking.carriesEdits ? "stale-customized" : "refresh";
 }
 
 // src/core/agent-fork-record.ts

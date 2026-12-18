@@ -70,12 +70,32 @@
     {
       "name": "token-saving-340",
       "task": ".claude/maestro-tasks/340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
-      "pane": "wR:p45",
       "added_at": "2026-12-17T23:56:29.803Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T00:48:07.418Z"
+    },
+    {
+      "name": "token-saving-332",
+      "task": ".claude/maestro-tasks/332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "pane": "wR:p46",
+      "added_at": "2026-12-18T00:36:07.780Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "token-saving-337",
+      "task": ".claude/maestro-tasks/337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "added_at": "2026-12-18T00:36:07.843Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T00:53:12.379Z"
     }
   ],
   "log": [
@@ -814,15 +834,187 @@
       "file": "inbox/r035-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
       "at": "2026-12-18T00:35:38.014Z",
       "by": "host merge"
+    },
+    {
+      "kind": "review",
+      "id": "m008",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.review.md",
+      "at": "2026-12-18T00:39:23.631Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "verdict",
+      "id": "m008",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T00:39:30.842Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r036",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "file": "inbox/r036-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:43:37.543Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "report",
+      "id": "r037",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "file": "inbox/r037-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:43:44.086Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "ack",
+      "id": "r036",
+      "file": "inbox/r036-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:43:57.438Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r037",
+      "file": "inbox/r037-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:44:34.761Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r038",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "file": "inbox/r038-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:44:37.534Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "report",
+      "id": "r039",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "file": "inbox/r039-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:44:53.098Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "ack",
+      "id": "r038",
+      "file": "inbox/r038-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:45:04.385Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r039",
+      "file": "inbox/r039-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:45:05.994Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m009",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.review.md",
+      "at": "2026-12-18T00:46:19.993Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "verdict",
+      "id": "m009",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T00:46:31.185Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r040",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "file": "inbox/r040-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:47:28.080Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "ack",
+      "id": "r040",
+      "file": "inbox/r040-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:48:04.059Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r041",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "file": "inbox/r041-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:48:22.827Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "ack",
+      "id": "r041",
+      "file": "inbox/r041-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:49:02.048Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r042",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "file": "inbox/r042-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:49:15.081Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "ack",
+      "id": "r042",
+      "file": "inbox/r042-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:49:48.668Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r043",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "file": "inbox/r043-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:52:21.301Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "report",
+      "id": "r044",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "file": "inbox/r044-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:52:52.313Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "report",
+      "id": "r045",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "file": "inbox/r045-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:52:52.373Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "ack",
+      "id": "r043",
+      "file": "inbox/r043-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:53:07.324Z",
+      "by": "maestro-mgr-7336ded2"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
-    "base": "79a33af1fd59745bd71cfcae5b06b1ccd99a03a5",
-    "at": "2026-12-18T00:28:55.019Z"
+    "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+    "base": "00a23b2c18987304fe11d9c25ac0af09dd514035",
+    "at": "2026-12-18T00:48:15.537Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -860,6 +1052,18 @@
       "base": "79a33af1fd59745bd71cfcae5b06b1ccd99a03a5",
       "result": "green",
       "at": "2026-12-18T00:32:21.336Z"
+    },
+    "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md": {
+      "commit": "da4d1ee6cf0fd07f293fc7fd4e33305c9b13068b",
+      "base": "a7cd1840804a6198948f303dc4ed7fda2af52282",
+      "result": "green",
+      "at": "2026-12-18T00:47:09.199Z"
+    },
+    "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md": {
+      "commit": "fb1bb25d393bdc4f0666d033a211c84a3e2e1a7a",
+      "base": "00a23b2c18987304fe11d9c25ac0af09dd514035",
+      "result": "green",
+      "at": "2026-12-18T00:52:14.269Z"
     }
   }
 }

@@ -2404,12 +2404,13 @@
     }
   },
   "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
       "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md": {
     "status": "done",
@@ -2454,11 +2455,16 @@
     }
   },
   "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "9a7aee483b21eefa8c9103ed3ef0d5a9c54ca914",
+      "at": "2026-12-18T00:53:04.365Z"
+    }
   },
   "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md": {
     "status": "blocked",
@@ -2492,6 +2498,10 @@
       "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "0d1e09a5ec80a2b8c02b9fda413d703b61b006e0",
+      "at": "2026-12-18T00:48:01.747Z"
+    }
   }
 }

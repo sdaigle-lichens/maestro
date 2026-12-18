@@ -152,6 +152,19 @@ procedure is written down. To edit the config visually, open the project in the 
    If it names any, follow `references/forked-agents.md` to show the diff and apply the user's
    `update` / `keep` / `detach` decision.
 
+   **Then list edited report copies whose default moved on** (writes nothing), after step 2's sync:
+
+   ```bash
+   node .claude/scripts/maestro-report-reconcile.cjs list
+   ```
+
+   For each copy with `defaultAdvanced` `true`, follow `references/report-reconcile.md`: show what
+   changed in the newest default, offer a rewrite of the newest default with the project's edits carried
+   over, and write it only after the user says yes, one copy at a time. A no writes nothing. The offer
+   covers only this project's `.claude/reports/` copies, never the machine-wide report defaults store
+   (`~/.claude/maestro-report-defaults.sqlite`): a default edited in the desktop app's `/templates` is
+   the user's own and is not touched.
+
 5. **Check for skill references that no longer resolve** (an id whose plugin is uninstalled or not
    enabled here, or whose skill was deleted). Writes nothing, always exits 0:
 
@@ -233,7 +246,8 @@ procedure is written down. To edit the config visually, open the project in the 
      `<builder>` → `test` are used once per task each, the re-review once per fix asked for.
 
 9. **Report**: scripts refreshed, `orchestratorSkill.action`, the workflow → success-path rows now in
-   the table, each forked agent's decision (or that none diverged), step 5's dangling references, step
+   the table, each forked agent's decision (or that none diverged), each report copy's answer (or that
+   none was behind), step 5's dangling references, step
    6's herdr line, step 7's formatter lines, step 8's drift summary, and step 1's `! <applyCommand>` if
    still to run.
 
