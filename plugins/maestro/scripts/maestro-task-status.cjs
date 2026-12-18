@@ -3964,7 +3964,7 @@ function readPlan() {
 }
 
 function renderPlan(plan) {
-  const next = plan.steps.findIndex((s) => s.status !== "done");
+  const next = plan.steps.findIndex((s) => s.status !== "done" && !isMarkTaskDoneLabel(s.label));
   const lines = plan.steps.map(
     (s, i) => `  ${i + 1}. [${s.status === "done" ? "x" : " "}] ${s.label}${i === next ? "   <- next" : ""}`
   );
@@ -3973,8 +3973,27 @@ function renderPlan(plan) {
     "\n" +
     (next === -1
       ? "Every planned step is done — you may run `done` (mark-task-done)."
-      : `Not finished: ${plan.steps.filter((s) => s.status !== "done").length} step(s) pending — \`done\` will refuse until they are done.`)
+      : `Not finished: ${blockingSteps(plan).filter((s) => s.status !== "done").length} step(s) pending — \`done\` will refuse until they are done.`)
   );
+}
+
+// `343`: mark-task-done is the `done` command itself, a non-agent step: it is never a plan step, never
+// auto-marked, and never blocks `done`. Recorded in a plan, it made the first `done` refuse on its own
+// step (four post-mortems). Matched on the label with case, spaces and underscores folded.
+function isMarkTaskDoneLabel(label) {
+  return (
+    typeof label === "string" &&
+    label
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_]+/g, "-") === "mark-task-done"
+  );
+}
+
+// The planned steps `done` waits for: every step except a mark-task-done one (a plan recorded before
+// `plan` refused it can still hold one).
+function blockingSteps(plan) {
+  return plan.steps.filter((s) => !isMarkTaskDoneLabel(s.label));
 }
 
 function requireSessionFile(what) {
@@ -3990,6 +4009,16 @@ function planCommand(labels) {
   if (!labels.length) {
     process.stderr.write(
       'maestro-task-status: "plan" needs the success-path step labels, in order (e.g. plan "@backend" "human review" "@scribe")\n'
+    );
+    process.exit(1);
+  }
+  const markDone = labels.filter(isMarkTaskDoneLabel);
+  if (markDone.length) {
+    process.stderr.write(
+      `maestro-task-status: plan REFUSED — ${markDone.map((l) => `"${l}"`).join(", ")} is not a plan step: ` +
+        "mark-task-done is the `done` command itself, which runs after every planned step, so recording it would make " +
+        "`done` refuse on its own step. Nothing was recorded. Run `plan` again with the same labels minus that one " +
+        "(agent steps and review stops only); keep mark-task-done as the last TaskCreate node only.\n"
     );
     process.exit(1);
   }
@@ -4352,7 +4381,7 @@ try {
     }
     const filename = path.basename(target); // tolerate a path; key on the bare filename
     const plan = readPlan();
-    const pending = plan ? plan.steps.filter((s) => s.status !== "done") : [];
+    const pending = plan ? blockingSteps(plan).filter((s) => s.status !== "done") : [];
     if (pending.length) {
       process.stdout.write(
         `Maestro tasks: done REFUSED — the recorded plan still has ${pending.length} unfinished step(s) ` +

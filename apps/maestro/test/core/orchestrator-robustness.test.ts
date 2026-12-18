@@ -541,6 +541,89 @@ describe("the success-path tracker (083)", () => {
     expect(state.plan.steps).toHaveLength(1);
     expect(state.handoff_issues).toHaveLength(1);
   });
+
+  // `343`: mark-task-done is the `done` command itself, never a plan step: plan refuses it, nothing
+  // auto-marks a step done, and a leftover one in an older plan never blocks done.
+  it.each(["mark-task-done", "Mark task done", "MARK_TASK_DONE", "  mark_task-done  ", "Mark Task Done"])(
+    "plan refuses the mark-task-done label %j: exit 1, names the fix, records nothing",
+    async (label) => {
+      const root = await withSession();
+      const file = path.join(sessionDir(root, SESS), "session.json");
+      cli(root, ["plan", "@backend", "@scribe"], SESS);
+      const before = fs.readFileSync(file, "utf8");
+
+      const r = cli(root, ["plan", "@backend", label, "@scribe"], SESS);
+      expect(r.code).toBe(1);
+      expect(r.stderr).toContain("plan REFUSED");
+      expect(r.stderr).toContain(`"${label}"`);
+      expect(r.stderr).toContain("minus that one");
+      expect(r.stdout).toBe("");
+      expect(fs.readFileSync(file, "utf8")).toBe(before);
+    }
+  );
+
+  it("a refused plan with no earlier plan records nothing and writes no session.json", async () => {
+    const root = await withSession();
+    const file = path.join(sessionDir(root, SESS), "session.json");
+    expect(fs.existsSync(file)).toBe(false);
+    const r = cli(root, ["plan", "mark-task-done"], SESS);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("plan REFUSED");
+    expect(fs.existsSync(file)).toBe(false);
+    expect(cli(root, ["plan-show"], SESS).stdout).toContain("none recorded");
+  });
+
+  it("a plan recorded before the refusal keeps a mark-task-done step: plan-show skips it, done is blocked only by real steps", async () => {
+    const root = await withSession();
+    const file = path.join(sessionDir(root, SESS), "session.json");
+    fs.writeFileSync(
+      file,
+      JSON.stringify({
+        plan: {
+          steps: [
+            { label: "@backend", status: "pending" },
+            { label: "mark-task-done", status: "pending" },
+          ],
+        },
+      })
+    );
+
+    const show = cli(root, ["plan-show"], SESS);
+    expect(show.stdout).toContain("1. [ ] @backend   <- next");
+    expect(show.stdout).not.toContain("mark-task-done   <- next");
+    expect(show.stdout).toContain("Not finished: 1 step(s) pending");
+
+    const blocked = cli(root, ["done", "002-b.md"], SESS);
+    expect(blocked.code).toBe(1);
+    expect(blocked.stdout).toContain('"@backend"');
+    expect(blocked.stdout).toContain("1 unfinished step(s)");
+    expect(blocked.stdout).not.toContain("mark-task-done");
+
+    expect(cli(root, ["plan-step", "@backend", "done"], SESS).code).toBe(0);
+    expect(cli(root, ["plan-show"], SESS).stdout).toContain("you may run `done`");
+    const ok = cli(root, ["done", "002-b.md"], SESS);
+    expect(ok.code, ok.stdout + ok.stderr).toBe(0);
+  });
+
+  it("a FAIL hand-back or an interim stop never marks a planned step done", async () => {
+    const root = await withSession();
+    cli(root, ["plan", "@backend", "human review", "@scribe"], SESS);
+    const statuses = () => readState(root, SESS).plan.steps.map((s: any) => s.status);
+
+    stop(root, "backend", "a1", "Tests are red.\nHANDOFF: FAIL: backend code (a test exposes a defect)");
+    expect(statuses()).toEqual(["pending", "pending", "pending"]);
+
+    stop(root, "scribe", "a2", "still working on the docs"); // interim: no HANDOFF line
+    expect(statuses()).toEqual(["pending", "pending", "pending"]);
+    expect(readState(root, SESS).handoff_issues.length).toBeGreaterThanOrEqual(1);
+
+    cli(root, ["handoff-issues"], SESS);
+    expect(statuses()).toEqual(["pending", "pending", "pending"]);
+    expect(cli(root, ["plan-show"], SESS).stdout).toContain("@backend   <- next");
+
+    expect(cli(root, ["done", "002-b.md"], SESS).code).toBe(1);
+    expect(statuses()).toEqual(["pending", "pending", "pending"]);
+  });
 });
 
 // ── 2. merge on a dirty worktree ────────────────────────────────────────────────────────────────
