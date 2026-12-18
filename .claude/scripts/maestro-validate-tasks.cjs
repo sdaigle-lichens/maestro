@@ -172,7 +172,7 @@ function writeTasks(tasksFile, data) {
       JSON.stringify({
         hookSpecificOutput: {
           hookEventName: "PostToolUse",
-          additionalContext: `⚠️ Maestro task check: ${detail}. The selected workflow "${session.workflow}" expects: ${pathStr}. Add the missing task(s) before continuing.`,
+          additionalContext: `⚠️ Maestro task check: ${detail}. Workflow "${session.workflow}" expects: ${pathStr}. Add the missing task(s) before continuing.`,
         },
         systemMessage: `⚠️ Maestro: ${detail}`,
       })

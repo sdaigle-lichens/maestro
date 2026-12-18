@@ -1430,7 +1430,8 @@
   },
   "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md": {
     "status": "ready",
-    "blockedBy": []
+    "blockedBy": [],
+    "epic": "token-saving"
   },
   "236-the-task-page-has-an-epics-tab-listing-every-epic-with-its-tasks-and-the-command-to-start-its-manager-and-a-tasks-tab-filterable-by-epic.md": {
     "status": "done",
@@ -2441,7 +2442,11 @@
       "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "cbb6b6d6d82bc844158e4b9320f60bf7990d060c",
+      "at": "2026-12-17T23:55:59.409Z"
+    }
   },
   "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md": {
     "status": "blocked",
@@ -2477,7 +2482,7 @@
     }
   },
   "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md"
     ],

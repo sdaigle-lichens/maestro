@@ -162,11 +162,8 @@ function nestedSkillPaths(projectDir, ids) {
 function nestedSkillNote(nested) {
   const lines = nested.map((n) => `- \`${n.id}\` — read \`${n.path}\` directly.`);
   return (
-    `${nested.length === 1 ? "One of these" : "Some of these"} ${nested.length === 1 ? "lives" : "live"} outside this ` +
-    `project's root \`.claude/skills\`, so the Skill tool will answer "Unknown skill" for it instead of finding it:\n` +
-    `${lines.join("\n")}\n\n` +
-    `Reading the file gets you its content, not the Skill tool's own resource handling — for a prose-only skill with ` +
-    `no bundled scripts or resources that is the whole of it, so this is not a lesser substitute here.`
+    `The Skill tool answers "Unknown skill" for ${nested.length === 1 ? "this one" : "these"} (outside the project's ` +
+    `root \`.claude/skills\`); read the file instead:\n${lines.join("\n")}`
   );
 }
 
@@ -362,11 +359,10 @@ function collectReportContext(cfg, projectDir, agentType) {
     add(
       "worktree-note",
       `Git worktree: this session was started inside its task's own git worktree, ${wt.path} (branch ${wt.branch || "unknown"}).\n` +
-        `- Work ONLY inside ${wt.path}. Your shell starts there, so a bare \`pnpm\` or \`git\` already runs against it. Never \`cd\` to the main checkout (${mainRoot}) or aim a command at it.\n` +
-        `- Never edit files under ${mainRoot} outside its shared \`.claude/\` folders: that is another working tree, and a file-tool write there is refused.\n` +
-        `- The shared \`.claude/\` state stays in the main checkout: the task queue (${mainRoot}/.claude/maestro-tasks/) and this task's handoff channels (${mainRoot}/.claude/channels/${scope}/) are read and written at those absolute paths, not inside the worktree. Write exactly the channel file your routes name, with the Write tool (it creates the folder); never mkdir it from Bash.\n` +
-        `- If writing your handoff payload to a channel file under ${mainRoot}/.claude/channels/${scope}/ is denied, do not stall, retry in a loop or ask the user: include the full payload (the JSON block) in your final message, before your HANDOFF: line. The orchestrator writes the channel file for you from it.\n` +
-        `- The skill-stamping tool the scribe step uses (\`skills extract\`, \`apply\`, \`refresh-skills\`, any stamp) already acts on this worktree, because the project folder (\`CLAUDE_PROJECT_DIR\`) is the worktree: pass no \`--root\`.\n` +
+        `- Your shell starts there: work and run commands only in it. Never \`cd\` to the main checkout (${mainRoot}) or edit files there outside its shared \`.claude/\` folders.\n` +
+        `- The task queue (${mainRoot}/.claude/maestro-tasks/) and this task's channels (${mainRoot}/.claude/channels/${scope}/) stay in the main checkout: use those absolute paths. Write the channel file your routes name with the Write tool, never mkdir.\n` +
+        `- If a write under ${mainRoot}/.claude/channels/${scope}/ is denied, do not retry or ask the user: include the full payload (the JSON block) in your final message, before your HANDOFF: line. The orchestrator writes the channel file for you from it.\n` +
+        `- The skill-stamping tool (\`skills extract\`, \`apply\`, \`refresh-skills\`) already acts on this worktree: pass no \`--root\`.\n` +
         `- Do not merge, push, or remove the worktree or branch; the user does that.`,
       "required"
     );
@@ -375,13 +371,11 @@ function collectReportContext(cfg, projectDir, agentType) {
     worktreeRef = { main_root: mainRoot };
     add(
       "worktree-note",
-      `Git worktree: this task runs in its own git worktree, because another Maestro session is working in the main checkout.\n` +
-        `- Work ONLY inside ${wt.path} (branch ${wt.branch || "unknown"}). Use that directory as your working directory and absolute paths under it for every read, edit and command.\n` +
-        `- Never edit files under ${mainRoot} outside \`.claude/\` — that is the other session's working tree.\n` +
-        `- The shared \`.claude/\` state stays in the main checkout: the task queue (${mainRoot}/.claude/maestro-tasks/) and this task's handoff channels (${mainRoot}/.claude/channels/${scope}/) are read and written at those absolute paths, not inside the worktree. Write exactly the channel file your routes name, with the Write tool (it creates the folder); never mkdir it from Bash.\n` +
-        `- Your shell does NOT start in the worktree; it starts in the main checkout (${mainRoot}). Aim every command at the worktree from the first one: \`pnpm --dir ${wt.path} <cmd>\`, \`git -C ${wt.path} <cmd>\`, and absolute paths under ${wt.path}. Never \`cd\` (the project's guardrails forbid it); a bare \`pnpm\` or \`git\` runs against the main checkout.\n` +
-        `- If writing your handoff payload to a channel file under ${mainRoot}/.claude/channels/${scope}/ is denied, do not stall, retry in a loop or ask the user: include the full payload (the JSON block) in your final message, before your HANDOFF: line. The orchestrator writes the channel file for you from it.\n` +
-        `- Run every command of the skill-stamping tool the scribe step uses (\`skills extract\`, \`apply\`, \`refresh-skills\`, any stamp) by passing \`--root ${wt.path}\`. Without it the project is \`CLAUDE_PROJECT_DIR\` or the launch folder, which is the main checkout (${mainRoot}), and the stamp edits that checkout's skills and \`scribe-output/\` and uses its HEAD instead of this branch's.\n` +
+      `Git worktree: this task runs in its own git worktree, ${wt.path} (branch ${wt.branch || "unknown"}), because another Maestro session is working in the main checkout.\n` +
+        `- Your shell does NOT start in the worktree but in the main checkout (${mainRoot}). Never \`cd\`; aim every command at the worktree: \`pnpm --dir ${wt.path} <cmd>\`, \`git -C ${wt.path} <cmd>\`, absolute paths under it. Never edit ${mainRoot} outside \`.claude/\`.\n` +
+        `- The task queue (${mainRoot}/.claude/maestro-tasks/) and this task's channels (${mainRoot}/.claude/channels/${scope}/) stay in the main checkout: use those absolute paths. Write the channel file your routes name with the Write tool, never mkdir.\n` +
+        `- If a write under ${mainRoot}/.claude/channels/${scope}/ is denied, do not retry or ask the user: include the full payload (the JSON block) in your final message, before your HANDOFF: line. The orchestrator writes the channel file for you from it.\n` +
+        `- Pass \`--root ${wt.path}\` to every skill-stamping command (\`skills extract\`, \`apply\`, \`refresh-skills\`); without it they edit the main checkout.\n` +
         `- Do not merge, push, or remove the worktree or branch; the user does that.`,
       "required"
     );
@@ -402,10 +396,10 @@ function collectReportContext(cfg, projectDir, agentType) {
     add(
       "docker-note",
       `Containerized worker: don't trust what you read from the main checkout about the host. A file the host replaced by rename can still show its old content here.\n` +
-        `- Do not rely on the main checkout's git state (\`git status\`, \`log\`, \`HEAD\`, branch \`main\`) or on the files in its \`.claude/maestro-tasks/\`, \`status.json\` and task files included. Never hand-edit \`status.json\`.\n` +
-        `- Run your own \`git\` only in your task worktree. Wherever you would name \`main\` (a diff, a log, a comparison), even from the worktree, use the commit in \`MAESTRO_WORKER_BASE\`: the host's default-branch commit when the container was launched, which does not move afterwards. If it is unset, say so instead of guessing.\n` +
-        `- If a task file or a status looks outdated or contradicts your dispatch, report that to the agent that launched you.\n` +
-        `- The main checkout (${dockerMainRoot}) is mounted read-only here, except its shared \`.claude/\` folders (maestro-tasks, epics, channels, maestro_sessions, maestro-metrics, logs). A write that fails with "Read-only file system" went to the main checkout: write the same relative path under your task worktree (${process.env.MAESTRO_WORKER_WORKTREE || "the sibling folder <repo>-task-NNN, named by your orchestrator"}) instead, and do not retry the main path.`,
+        `- Do not rely on the main checkout's git state or its \`.claude/maestro-tasks/\` files, \`status.json\` included. Never hand-edit \`status.json\`.\n` +
+        `- Run your own \`git\` only in your task worktree. Where you would name \`main\`, use the commit in \`MAESTRO_WORKER_BASE\` (fixed at launch); if it is unset, say so instead of guessing.\n` +
+        `- If a task file or a status contradicts your dispatch, report that to the agent that launched you.\n` +
+        `- The main checkout (${dockerMainRoot}) is mounted read-only here, except its shared \`.claude/\` folders. On "Read-only file system", write the same relative path under your task worktree (${process.env.MAESTRO_WORKER_WORKTREE || "the sibling folder <repo>-task-NNN, named by your orchestrator"}) instead; do not retry the main path.`,
       "required"
     );
   }
@@ -430,9 +424,7 @@ function collectReportContext(cfg, projectDir, agentType) {
       add("warning", `⚠️ Maestro warning: ${result.warning}`, "required");
     }
     if (!isResume && result.loadedSkills.length > 0) {
-      let text =
-        `Skills to load for the \`${agentType}\` agent instance (maestro.json v3, loaded_skills): ${result.loadedSkills.join(", ")}.\n\n` +
-        `Load each one with the Skill tool before starting your work, then follow your agent file as written.`;
+      let text = `Skills to load for the \`${agentType}\` agent instance, with the Skill tool, before you start: ${result.loadedSkills.join(", ")}.`;
       const nested = nestedSkillPaths(projectDir, result.loadedSkills);
       if (nested.length > 0) text += `\n\n${nestedSkillNote(nested)}`;
       add("loaded-skills", text, "inline-preferred", { label: "The list of skills you must load before you work" });
@@ -440,13 +432,9 @@ function collectReportContext(cfg, projectDir, agentType) {
 
     if (!isResume && result.referencedSkills.length > 0) {
       let text =
-        `Skills available to the \`${agentType}\` agent instance (maestro.json v3, referenced_skills): ${result.referencedSkills.join(", ")}.\n\n` +
-        `Do NOT bulk-load these up front — but they exist because they document logic you would otherwise have to ` +
-        `reverse-engineer from source. So before you open or edit a source file, check what each one covers (its ` +
-        `description is in your skills list): if a referenced skill documents that file or the logic it implements, ` +
-        `load it with the Skill tool FIRST — ` +
-        `read the skill before the source, not after. Load only the ones whose logic the task actually touches and ` +
-        `ignore the rest, but do not rediscover from the code what a skill already explains.`;
+        `Skills available to the \`${agentType}\` agent instance: ${result.referencedSkills.join(", ")}.\n` +
+        `Do not bulk-load them. Before you open or edit a source file, load (Skill tool) each one whose description covers ` +
+        `that file or its logic, and read it before the source.`;
       const nested = nestedSkillPaths(projectDir, result.referencedSkills);
       if (nested.length > 0) text += `\n\n${nestedSkillNote(nested)}`;
       add("referenced-skills", text, "inline-preferred", { label: "The list of skills available to you" });
@@ -470,33 +458,27 @@ function collectReportContext(cfg, projectDir, agentType) {
     const lines = result.routes.map((r) => {
       const to = r.receiver ? ` (routes to \`${r.receiver}\`)` : "";
       return r.label === "success"
-        ? `- \`HANDOFF: success\` — continue along the workflow's success path${to}.`
+        ? `- \`HANDOFF: success\` — the success path${to}.`
         : `- \`HANDOFF: ${r.label}\` — when that condition applies${to}.`;
     });
     add(
       "handoff-routing",
-      `Handoff routing for the \`${agentType}\` agent. End your final message with exactly one \`HANDOFF:\` line so ` +
-        `the orchestrator can route deterministically:\n${lines.join("\n")}` +
+      `Handoff routing for the \`${agentType}\` agent. End your final message with exactly one \`HANDOFF:\` line:\n${lines.join("\n")}` +
         (hasSuccess ? "" : "\n(No success path leaves this node — it only feeds back via the condition above.)") +
         // `198`: an agent that shortened a label (dropping its parenthetical) got "no route" in task 197.
         (result.routes.some((r) => r.label !== "success")
-          ? "\n\nCopy the label after `HANDOFF:` exactly as listed above, in full, including any text in parentheses: " +
-            "never shorten, reword or reuse a label from another workflow, agent file or template."
+          ? "\nCopy the label exactly as listed, in full with any text in parentheses."
           : "") +
         // Which steps still run after this one: work they own (docs for @scribe) is not a defect here.
         (result.laterSteps && result.laterSteps.length
-          ? `\n\nStill to run after you on this workflow's success path: ${result.laterSteps.join(" → ")}. ` +
-            "Work one of those steps owns is not your failure: note it in your report, never FAIL on it."
+          ? `\nStill to run after you: ${result.laterSteps.join(" → ")}. Work one of them owns is not your failure: note it, never FAIL on it.`
           : "") +
-        "\n\nYour report's verdict and your HANDOFF line must agree. A real defect must end with the matching condition label " +
-        "when one is listed above. A report verdict of FAIL with `HANDOFF: success` is invalid, and so is ending with no " +
-        "HANDOFF line at all — the orchestrator is told about both and will not treat either as success." +
+        "\nYour verdict and HANDOFF line must agree: a real defect ends with its condition label when one is listed; " +
+        "FAIL with `HANDOFF: success`, or no HANDOFF line, is never treated as success." +
         // Two kinds of failure, two outcomes: a code defect takes its condition route back to the
         // implementer; a problem only the user can fix stops the run for them.
-        "\n\nIf you cannot go on because of something only the user can fix (setup or environment: a port in use, a " +
-        "service that will not start, missing credentials, a dependency you cannot install), end with " +
-        "`HANDOFF: blocked` and say exactly what the user must do. The run stops for them and resumes you after. " +
-        "Never use it for a code defect.",
+        "\nIf only the user can fix what stops you (setup or environment: a port in use, missing credentials, a " +
+        "dependency you cannot install), end with `HANDOFF: blocked` and say exactly what they must do; never for a code defect.",
       "required"
     );
   }

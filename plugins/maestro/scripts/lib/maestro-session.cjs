@@ -1999,6 +1999,11 @@ ${field}
 }
 \`\`\``);
 }
+var HOW_TO_RUN_V1 = `"<the project's own recipe or script that runs the relevant tests with their environment, never the raw tool under it; or 'none: no tests for this part yet' \u2014 never a test framework, runner or structure to create>"`;
+var HOW_TO_RUN = `"<the project's own recipe running these tests, never the raw tool or a new framework; or 'none: no tests for this part yet'>"`;
+function shorterHowToRun(body) {
+  return body.replace(HOW_TO_RUN_V1, () => HOW_TO_RUN);
+}
 function testHints(behavior, failureModes) {
   return `\`\`\`json
 {
@@ -2012,7 +2017,7 @@ function testHints(behavior, failureModes) {
     }
   ],
   "notHandled": ["<case the implementation deliberately does not handle or left as an open decision, or 'none'>"],
-  "howToRun": ["<the project's own recipe or script that runs the relevant tests with their environment, never the raw tool under it; or 'none: no tests for this part yet' \u2014 never a test framework, runner or structure to create>"],
+  "howToRun": [${HOW_TO_RUN_V1}],
   "preHandoffChecks": [{ "command": "<exact command run>", "result": "pass | fail | n/a" }]
 }
 \`\`\``;
@@ -2022,14 +2027,16 @@ var BACKEND_TO_TEST_V3 = testHints(
   "function/endpoint/store method",
   "empty/closed input | missing row | conflict | stale generated copy | edge input"
 );
-var BACKEND_TO_TEST = withField(BACKEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
-var INFRA_TO_TEST = withField(
+var BACKEND_TO_TEST_V4 = withField(BACKEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var BACKEND_TO_TEST = shorterHowToRun(BACKEND_TO_TEST_V4);
+var INFRA_TO_TEST_V1 = withField(
   testHints(
     "module/manifest/playbook",
     "missing or invalid variable | unexpected plan or diff | not idempotent | edge input"
   ),
   PARTIAL_REQUEST_FIELD
 );
+var INFRA_TO_TEST = shorterHowToRun(INFRA_TO_TEST_V1);
 var FRONTEND_TO_MOBILE = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "component_or_screen": "<the web feature being ported>",\n  "business_logic_to_reuse": ["<shared logic/hook/util the mobile version should reuse, or \'none\'>"],\n  "platform_differences_to_handle": ["<web-only API, layout, or interaction that needs a native equivalent, or \'none\'>"]\n}\n```';
 var FRONTEND_TO_REVIEWER_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "what_changed": ["<file:area \u2014 summary of the change>"],\n  "design_decisions": ["<decision and rationale, or \'none\'>"],\n  "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n}\n```';
 var FRONTEND_TO_TEST_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "behaviors_to_test": ["<component/page \u2014 expected behavior>"],\n  "how_to_run": ["<command to exercise the new UI, or \'none\'>"],\n  "edge_cases": ["<edge case the implementation handles, or \'none\'>"]\n}\n```';
@@ -2037,7 +2044,8 @@ var FRONTEND_TO_TEST_V3 = testHints(
   "component/page",
   "empty/loading/error state | invalid input | missing data | edge input"
 );
-var FRONTEND_TO_TEST = withField(FRONTEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var FRONTEND_TO_TEST_V4 = withField(FRONTEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var FRONTEND_TO_TEST = shorterHowToRun(FRONTEND_TO_TEST_V4);
 var MOBILE_TO_FRONTEND = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "component_or_screen": "<the mobile feature being ported>",\n  "business_logic_to_reuse": ["<shared logic/hook/util the web version should reuse, or \'none\'>"],\n  "platform_differences_to_handle": ["<native-only API, gesture, or interaction that needs a web equivalent, or \'none\'>"]\n}\n```';
 var MOBILE_TO_REVIEWER_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "what_changed": ["<file:area \u2014 summary of the change>"],\n  "design_decisions": ["<decision and rationale, or \'none\'>"],\n  "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n}\n```';
 var MOBILE_TO_TEST_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "behaviors_to_test": ["<screen/component \u2014 expected behavior>"],\n  "how_to_run": ["<command to exercise the new UI, or \'none\'>"],\n  "edge_cases": ["<edge case the implementation handles, or \'none\'>"]\n}\n```';
@@ -2045,7 +2053,8 @@ var MOBILE_TO_TEST_V3 = testHints(
   "screen/component",
   "empty/loading/error state | offline | invalid input | edge input"
 );
-var MOBILE_TO_TEST = withField(MOBILE_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var MOBILE_TO_TEST_V4 = withField(MOBILE_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var MOBILE_TO_TEST = shorterHowToRun(MOBILE_TO_TEST_V4);
 var BACKEND_TO_REVIEWER = withField(BACKEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
 var INFRA_TO_REVIEWER = withField(INFRA_TO_REVIEWER_V2, RE_REVIEW_FIELD);
 var FRONTEND_TO_REVIEWER = withField(FRONTEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
@@ -2212,6 +2221,7 @@ var PRIOR_SEEDS = {
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "what_changed": ["<file:area \u2014 summary of the change>"],\n    "design_decisions": ["<decision and rationale, or \'none\'>"],\n    "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n  }\n}\n```'
   ],
   "backend/test": [
+    BACKEND_TO_TEST_V4,
     BACKEND_TO_TEST_V3,
     BACKEND_TO_TEST_V2,
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "behaviors_to_test": ["<endpoint/function \u2014 expected behavior>"],\n    "how_to_run": ["<command to exercise the new code, or \'none\'>"],\n    "edge_cases": ["<edge case the implementation handles, or \'none\'>"]\n  }\n}\n```'
@@ -2224,10 +2234,12 @@ var PRIOR_SEEDS = {
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "what_changed": ["<file:area \u2014 summary of the change>"],\n    "design_decisions": ["<decision and rationale, or \'none\'>"],\n    "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n  }\n}\n```'
   ],
   "frontend/test": [
+    FRONTEND_TO_TEST_V4,
     FRONTEND_TO_TEST_V3,
     FRONTEND_TO_TEST_V2,
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "behaviors_to_test": ["<component/page \u2014 expected behavior>"],\n    "how_to_run": ["<command to exercise the new UI, or \'none\'>"],\n    "edge_cases": ["<edge case the implementation handles, or \'none\'>"]\n  }\n}\n```'
   ],
+  "infra/test": [INFRA_TO_TEST_V1],
   "mobile/frontend": [
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "component_or_screen": "<the mobile feature being ported>",\n    "business_logic_to_reuse": ["<shared logic/hook/util the web version should reuse, or \'none\'>"],\n    "platform_differences_to_handle": ["<native-only API, gesture, or interaction that needs a web equivalent, or \'none\'>"]\n  }\n}\n```'
   ],
@@ -2237,6 +2249,7 @@ var PRIOR_SEEDS = {
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "what_changed": ["<file:area \u2014 summary of the change>"],\n    "design_decisions": ["<decision and rationale, or \'none\'>"],\n    "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n  }\n}\n```'
   ],
   "mobile/test": [
+    MOBILE_TO_TEST_V4,
     MOBILE_TO_TEST_V3,
     MOBILE_TO_TEST_V2,
     '```json\n{\n  "handoff_details": {\n    "files_added_removed_renamed": ["<list, or \'none\'>"],\n    "behaviors_to_test": ["<screen/component \u2014 expected behavior>"],\n    "how_to_run": ["<command to exercise the new UI, or \'none\'>"],\n    "edge_cases": ["<edge case the implementation handles, or \'none\'>"]\n  }\n}\n```'
@@ -3415,7 +3428,7 @@ function isChannelOnlyAgent(agentType) {
 function denyMeeting(target, meetingDir) {
   return {
     allow: false,
-    reason: `Blocked: a Maestro team meeting is in progress and you are a participant \u2014 you may only write files under ${meetingDir}/ (the meeting directory). "${target}" is outside it (or reaches outside through a ".." segment or a symlink). Propose changes in your round file; never apply them.`
+    reason: `Blocked: a team meeting is in progress; as a participant you may write only under ${meetingDir}/, and "${target}" is outside it (or reaches out by ".." or a symlink). Propose changes in your round file; never apply them.`
   };
 }
 function realMeetingDir(meetingDir) {
@@ -3438,7 +3451,7 @@ function deny(target, scope) {
   const where = isChannelScope(scope) ? `.claude/channels/${scope}/` : ".claude/channels/<this session's scope>/";
   return {
     allow: false,
-    reason: `Blocked: this agent may only write files under ${where} (this session's handoff channel lanes \u2014 write exactly the channel file your injected routes name). "${target}" is outside it (another session's scope, the legacy unscoped layout, or reaching outside through a ".." segment or a symlink). Report findings in your final message instead; delegate edits to the responsible agent.`
+    reason: `Blocked: this agent may write only the channel file its routes name, under ${where}; "${target}" is outside it (another scope, the unscoped layout, "..", or a symlink). Report findings in your final message and delegate edits to the responsible agent.`
   };
 }
 function checkChannelWrite(input) {
@@ -4063,13 +4076,18 @@ function shown(r) {
 }
 function payloadRequirement(routes, opts) {
   if (routes.length === 0) return null;
-  const head = "REQUIRED before your HANDOFF line: write the payload for the route you take to that route's channel file. This is a step of the handoff, not a recommendation \u2014 the receiving agent starts from that file, and the stop hook checks it was written during THIS run. A missing payload is not skipped: the orchestrator resumes you to write it before the next agent is dispatched. When nothing applies, still write the file, containing an empty JSON object (`{}`). Create the file with the Write tool, which creates the folder too; do not run mkdir in Bash.";
+  const head = "REQUIRED before your HANDOFF line: write the payload for the route you take to its channel file, with the Write tool (it creates the folder; no mkdir). The next agent starts from that file and the stop hook checks it was written during THIS run; if it is missing you are resumed to write it. Nothing to say: the file holds `{}`.";
   if (opts.withShapes) {
-    const blocks = routes.map(
-      (r) => `Route \`HANDOFF: ${r.label}\` \u2192 \`${r.receiver}\` \u2014 write this to \`${shown(r)}\`:
+    const groups = [];
+    for (const r of routes) {
+      const line = `Route \`HANDOFF: ${r.label}\` \u2192 \`${r.receiver}\` \u2014 write this to \`${shown(r)}\`:`;
+      const same = groups.find((g) => g.protocol === r.protocol);
+      if (same) same.heads.push(line);
+      else groups.push({ heads: [line], protocol: r.protocol });
+    }
+    const blocks = groups.map((g) => `${g.heads.join("\n")}
 
-${r.protocol}`
-    );
+${g.protocol}`);
     return `${head}
 
 ${blocks.join("\n\n")}`;
@@ -4081,7 +4099,7 @@ ${opts.tail ?? "The shape for each route is the one from your first run."}`;
 }
 function testHintRequirement(routes, opts) {
   if (routes.length === 0) return null;
-  const head = "REQUIRED with `HANDOFF: success`, whatever agent that route goes to: `@test` runs later in this workflow, so write your test hints for it as well. They are hints, not @test's scope: @test plans from the acceptance criteria and the code first. Keep the `hintsOnly` line verbatim, do not try to list everything @test should cover, and do list in `notHandled` every case you deliberately left open. `howToRun` names the project's own test recipe or script, the one that sets up the environment the tests need, never the raw tool under it. Hint only at tests the project's EXISTING test setup can hold: never suggest a test framework, runner, config, folder structure or kind of test the project does not have yet. When this part of the project has no tests, still write the file, with `howToRun` set to `none: no tests for this part yet`. Create it with the Write tool. The stop hook checks it was written during THIS run.";
+  const head = "REQUIRED with `HANDOFF: success`, whatever agent that route goes to: `@test` runs later, so also write it test hints (Write tool; the stop hook checks this run wrote them). Keep `hintsOnly` verbatim, list every case you left open in `notHandled`, and name the project's own test recipe in `howToRun`, never the raw tool. Hint only at tests the EXISTING setup can hold, no new framework, runner or kind of test. No tests for this part: still write the file, `howToRun` set to `none: no tests for this part yet`.";
   if (opts.withShapes) {
     const blocks = routes.map(
       (r) => `Test hints for \`${r.receiver}\` \u2014 write this to \`${shown(r)}\`:
@@ -4555,7 +4573,7 @@ function checkWorktreeWrite(input) {
       if (within(target, import_node_path18.default.join(channels, channelScope))) break;
       return {
         allow: false,
-        reason: `Blocked: "${raw}" is in a channel scope that is not this session's. This session may write handoff channel files only under .claude/channels/${channelScope}/ \u2014 another task's lanes, and the legacy unscoped .claude/channels/<receiver>/ layout, are off limits.`
+        reason: `Blocked: "${raw}" is in another channel scope. Write handoff channel files only under .claude/channels/${channelScope}/.`
       };
     }
   }
@@ -4564,7 +4582,7 @@ function checkWorktreeWrite(input) {
   if (MAIN_CHECKOUT_SHARED_DIRS.some((d) => within(target, import_node_path18.default.join(main, ".claude", d)))) return { allow: true };
   return {
     allow: false,
-    reason: `Blocked: this session runs its task in the git worktree ${worktree.path}, and "${raw}" resolves to ${target}, inside the main checkout (${worktree.main_root}), which another session may be using and which a merge would later refuse to overwrite. Write the file at the same relative path under ${worktree.path} instead. Only ${MAIN_CHECKOUT_SHARED_DIRS.map((d) => `.claude/${d}/`).join(", ")} stay in the main checkout.`
+    reason: `Blocked: "${raw}" resolves to ${target}, in the main checkout (${worktree.main_root}); this task works in the git worktree ${worktree.path}. Write the same relative path under ${worktree.path} instead. Only ${MAIN_CHECKOUT_SHARED_DIRS.map((d) => `.claude/${d}/`).join(", ")} stay in the main checkout.`
   };
 }
 

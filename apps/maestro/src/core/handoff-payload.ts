@@ -114,15 +114,19 @@ export function payloadRequirement(
 ): string | null {
   if (routes.length === 0) return null;
   const head =
-    "REQUIRED before your HANDOFF line: write the payload for the route you take to that route's channel file. " +
-    "This is a step of the handoff, not a recommendation — the receiving agent starts from that file, and the stop " +
-    "hook checks it was written during THIS run. A missing payload is not skipped: the orchestrator resumes you to " +
-    "write it before the next agent is dispatched. When nothing applies, still write the file, containing an empty " +
-    "JSON object (`{}`). Create the file with the Write tool, which creates the folder too; do not run mkdir in Bash.";
+    "REQUIRED before your HANDOFF line: write the payload for the route you take to its channel file, with the Write " +
+    "tool (it creates the folder; no mkdir). The next agent starts from that file and the stop hook checks it was " +
+    "written during THIS run; if it is missing you are resumed to write it. Nothing to say: the file holds `{}`.";
   if (opts.withShapes) {
-    const blocks = routes.map(
-      (r) => `Route \`HANDOFF: ${r.label}\` → \`${r.receiver}\` — write this to \`${shown(r)}\`:\n\n${r.protocol}`
-    );
+    // `336`: routes with the same shape (`success` and `PARTIAL` to one receiver) share one copy of it.
+    const groups: { heads: string[]; protocol: string }[] = [];
+    for (const r of routes) {
+      const line = `Route \`HANDOFF: ${r.label}\` → \`${r.receiver}\` — write this to \`${shown(r)}\`:`;
+      const same = groups.find((g) => g.protocol === r.protocol);
+      if (same) same.heads.push(line);
+      else groups.push({ heads: [line], protocol: r.protocol });
+    }
+    const blocks = groups.map((g) => `${g.heads.join("\n")}\n\n${g.protocol}`);
     return `${head}\n\n${blocks.join("\n\n")}`;
   }
   const lines = routes.map((r) => `- \`HANDOFF: ${r.label}\` → write \`${shown(r)}\` (for \`${r.receiver}\`)`);
@@ -141,15 +145,11 @@ export function testHintRequirement(
 ): string | null {
   if (routes.length === 0) return null;
   const head =
-    "REQUIRED with `HANDOFF: success`, whatever agent that route goes to: `@test` runs later in this workflow, so " +
-    "write your test hints for it as well. They are hints, not @test's scope: @test plans from the acceptance " +
-    "criteria and the code first. Keep the `hintsOnly` line verbatim, do not try to list everything @test should " +
-    "cover, and do list in `notHandled` every case you deliberately left open. `howToRun` names the project's own " +
-    "test recipe or script, the one that sets up the environment the tests need, never the raw tool under it. Hint " +
-    "only at tests the project's EXISTING test setup can hold: never suggest a test framework, runner, config, " +
-    "folder structure or kind of test the project does not have yet. When this part of the project has no tests, " +
-    "still write the file, with `howToRun` set to `none: no tests for this part yet`. Create it with the Write tool. " +
-    "The stop hook checks it was written during THIS run.";
+    "REQUIRED with `HANDOFF: success`, whatever agent that route goes to: `@test` runs later, so also write it " +
+    "test hints (Write tool; the stop hook checks this run wrote them). Keep `hintsOnly` verbatim, list every case " +
+    "you left open in `notHandled`, and name the project's own test recipe in `howToRun`, never the raw tool. Hint " +
+    "only at tests the EXISTING setup can hold, no new framework, runner or kind of test. No tests for this part: " +
+    "still write the file, `howToRun` set to `none: no tests for this part yet`.";
   if (opts.withShapes) {
     const blocks = routes.map(
       (r) => `Test hints for \`${r.receiver}\` — write this to \`${shown(r)}\`:\n\n${r.protocol}`

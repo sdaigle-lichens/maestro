@@ -98,6 +98,19 @@ function withField(body: string, field: string): string {
   return body.replace(/\n}\n```$/, () => `,\n${field}\n}\n\`\`\``);
 }
 
+// `howToRun`'s placeholder from `155` to `336`; `shorterHowToRun` swaps it for the current one.
+const HOW_TO_RUN_V1 =
+  "\"<the project's own recipe or script that runs the relevant tests with their environment, never the raw tool " +
+  "under it; or 'none: no tests for this part yet' — never a test framework, runner or structure to create>\"";
+const HOW_TO_RUN =
+  "\"<the project's own recipe running these tests, never the raw tool or a new framework; or 'none: no tests for " +
+  "this part yet'>\"";
+
+/** `336`: `body` with the shorter `howToRun` placeholder. */
+function shorterHowToRun(body: string): string {
+  return body.replace(HOW_TO_RUN_V1, () => HOW_TO_RUN);
+}
+
 // The `155` shape: the superseded `*_V3` bodies, and the base the current ones add `partialRequest` to.
 function testHints(behavior: string, failureModes: string): string {
   return (
@@ -113,7 +126,7 @@ function testHints(behavior: string, failureModes: string): string {
     "    }\n" +
     "  ],\n" +
     '  "notHandled": ["<case the implementation deliberately does not handle or left as an open decision, or \'none\'>"],\n' +
-    '  "howToRun": ["<the project\'s own recipe or script that runs the relevant tests with their environment, never the raw tool under it; or \'none: no tests for this part yet\' — never a test framework, runner or structure to create>"],\n' +
+    `  "howToRun": [${HOW_TO_RUN_V1}],\n` +
     '  "preHandoffChecks": [{ "command": "<exact command run>", "result": "pass | fail | n/a" }]\n' +
     "}\n" +
     "```"
@@ -136,15 +149,19 @@ const BACKEND_TO_TEST_V3 = testHints(
   "function/endpoint/store method",
   "empty/closed input | missing row | conflict | stale generated copy | edge input"
 );
-const BACKEND_TO_TEST = withField(BACKEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+// Before `336`.
+const BACKEND_TO_TEST_V4 = withField(BACKEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+const BACKEND_TO_TEST = shorterHowToRun(BACKEND_TO_TEST_V4);
 
-const INFRA_TO_TEST = withField(
+// Before `336`.
+const INFRA_TO_TEST_V1 = withField(
   testHints(
     "module/manifest/playbook",
     "missing or invalid variable | unexpected plan or diff | not idempotent | edge input"
   ),
   PARTIAL_REQUEST_FIELD
 );
+const INFRA_TO_TEST = shorterHowToRun(INFRA_TO_TEST_V1);
 
 const FRONTEND_TO_MOBILE =
   "```json\n" +
@@ -182,7 +199,9 @@ const FRONTEND_TO_TEST_V3 = testHints(
   "component/page",
   "empty/loading/error state | invalid input | missing data | edge input"
 );
-const FRONTEND_TO_TEST = withField(FRONTEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+// Before `336`.
+const FRONTEND_TO_TEST_V4 = withField(FRONTEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+const FRONTEND_TO_TEST = shorterHowToRun(FRONTEND_TO_TEST_V4);
 
 const MOBILE_TO_FRONTEND =
   "```json\n" +
@@ -220,7 +239,9 @@ const MOBILE_TO_TEST_V3 = testHints(
   "screen/component",
   "empty/loading/error state | offline | invalid input | edge input"
 );
-const MOBILE_TO_TEST = withField(MOBILE_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+// Before `336`.
+const MOBILE_TO_TEST_V4 = withField(MOBILE_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+const MOBILE_TO_TEST = shorterHowToRun(MOBILE_TO_TEST_V4);
 
 const BACKEND_TO_REVIEWER = withField(BACKEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
 const INFRA_TO_REVIEWER = withField(INFRA_TO_REVIEWER_V2, RE_REVIEW_FIELD);
@@ -558,6 +579,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "backend/test": [
+    BACKEND_TO_TEST_V4,
     BACKEND_TO_TEST_V3,
     BACKEND_TO_TEST_V2,
     "```json\n" +
@@ -597,6 +619,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "frontend/test": [
+    FRONTEND_TO_TEST_V4,
     FRONTEND_TO_TEST_V3,
     FRONTEND_TO_TEST_V2,
     "```json\n" +
@@ -610,6 +633,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "}\n" +
       "```",
   ],
+  "infra/test": [INFRA_TO_TEST_V1],
   "mobile/frontend": [
     "```json\n" +
       "{\n" +
@@ -637,6 +661,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "mobile/test": [
+    MOBILE_TO_TEST_V4,
     MOBILE_TO_TEST_V3,
     MOBILE_TO_TEST_V2,
     "```json\n" +
