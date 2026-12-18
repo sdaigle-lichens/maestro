@@ -13,7 +13,7 @@ under `plugins/maestro/` is the runtime half — its `scripts/lib/*.cjs` files a
 `apps/maestro/src/core/plugin-entries/*.ts` via `apps/maestro/scripts/build-plugin-libs.mjs`. Run
 that after editing a `plugin-entries/*.ts` source, or the plugin's hooks silently run stale code.
 To refresh everything this repo tracks after a plugin change (libs, `.claude/scripts` mirrors, the
-rendered orchestrator's HANDOFFS and STEPS, the settings hooks) run `pnpm refresh:runtime`; a sandboxed
+rendered orchestrator's HANDOFFS and STEPS, the settings merge, then Maestro hook registrations kept out of the tracked `.claude/settings.json`) run `pnpm refresh:runtime`; a sandboxed
 agent cannot write those paths and hands the user exactly `! pnpm refresh:runtime`.
 `maestro-render-orchestrator.cjs` alone does not refresh STEPS.
 
