@@ -22,6 +22,7 @@ import {
 import { defaultish } from "./fixtures/configs.js";
 import { runScript } from "../helpers/run-script.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { compareRuntimeVersions } from "../../src/core/runtime-version.js";
 import { PLUGIN_ROOT, pluginVersion, recordInstalledPlugin } from "../helpers/protected-copy.js";
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -307,7 +308,8 @@ describe("the report-reconcile exclusion (344)", () => {
       JSON.stringify({ enabledPlugins: { "maestro@lichens-test": true } })
     );
     expect(EXCLUDED_IDS).toContain("report-reconcile");
-    expect(PINNED_COMMANDS_MIN_VERSION).toBe(pluginVersion());
+    // the floor is the version that first shipped the pinned commands: never newer than the plugin
+    expect(compareRuntimeVersions(pluginVersion(), PINNED_COMMANDS_MIN_VERSION)).not.toBe("older");
     const res = excludedCommands(root, {
       env: { HOME: home, CLAUDE_CONFIG_DIR: path.join(home, ".claude"), SANDBOX_RUNTIME: "0" },
     });

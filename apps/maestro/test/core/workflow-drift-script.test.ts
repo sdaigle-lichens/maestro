@@ -360,3 +360,39 @@ describe("maestro-workflow-drift.cjs, round-2 gap coverage", () => {
     expect(out.summary).toContain("6 missing in project");
   });
 });
+
+// `346`: a project fork of a core agent keeps its template's role. `reviewer-cold` is a fork of `reviewer`
+// (its record in agent-forks.json), so the seed is built without it as a builder; without the record it is
+// judged by its own name and gets the builder routes.
+describe("maestro-workflow-drift.cjs: a fork of a core agent is not a builder (346)", () => {
+  function coldReviewerProject(withRecord: boolean): { root: string } {
+    const cfg = seeded();
+    const def = workflowsOf(cfg).find((w) => w.name === "default")!;
+    def.nodes.push({ id: "reviewer-cold", type: "agent", instance: "reviewer-cold", position: { x: 0, y: 0 } });
+    def.edges.push({ from: "scribe", to: "reviewer-cold", kind: "condition", label: "probe" });
+    const p = project(cfg);
+    if (withRecord) {
+      const record = { "reviewer-cold": { agentName: "reviewer-cold", templateBody: "---\nname: reviewer\n---\n" } };
+      fs.writeFileSync(path.join(p.root, ".claude", "agent-forks.json"), JSON.stringify(record));
+    }
+    return p;
+  }
+
+  it("with its record, the fork gets no builder routes: its default workflow differs only by the node and edge added", () => {
+    const out = run(coldReviewerProject(true).root);
+    const d = wf(out, "default");
+    expect(d.verdict).toBe("differs");
+    expect(d.nodes).toEqual({ added: ["reviewer-cold"], removed: [] });
+    expect(d.edges.added).toEqual(["scribe -> reviewer-cold [probe]"]);
+    expect(d.edges.removed).toEqual([]);
+    expect(d.edges.retargeted).toEqual([]);
+    expect(verdicts(out).tdd).toBe("identical");
+  });
+
+  it("negative control: without the record, the same name is a builder and the seed's builder routes go missing", () => {
+    const out = run(coldReviewerProject(false).root);
+    const d = wf(out, "default");
+    expect(d.edges.removed.join("\n")).toContain("reviewer-cold -> reviewer");
+    expect(verdicts(out).tdd).toBe("differs");
+  });
+});

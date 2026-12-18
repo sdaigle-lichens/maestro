@@ -153,7 +153,7 @@ To learn the manager's name the hook lazily `require`s `./lib/maestro-epic.cjs` 
 
 | Effective verdict | Worker does |
 | --- | --- |
-| `on-track` | `plan-step "manager review" done`, continues the success path |
+| `on-track` | `plan-step "manager review" done`, continues the success path. Exception (`346`): a condition edge labelled `on-track, and <command>` runs that command on the first pass and is followed only when it prints the named output (the Backend workflow's cold review, `scripts/guard-diff-check.mjs`) |
 | `redirect` | follows `manager requested direction change` to the producing agent with the note (which repeats the direction the manager added to the task file); the redirect leaves the stop unfinished, so it re-runs as the next round. No such edge → `escalate` |
 | `escalate` | a `human review` inline at this stop, the manager's note added to the summary |
 

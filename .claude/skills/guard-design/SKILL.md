@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay (manager-approval.ts, worker-delivery.ts, epics.ts approval commands, recording and question-gate hooks), or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.22"
-  last-update: 0c03187f2f154c213c67201b03aeec656f645d32
+  version: "2.23"
+  last-update: 45e74ebf773694b0bd565b4b38937022cc577d05
 ---
 
 # Guard design
@@ -12,6 +12,8 @@ metadata:
 Read this before changing a Maestro permission guard: the approval guard (`apps/maestro/src/core/approval-guard.ts`),
 its merge-turn exception (`apps/maestro/src/core/merge-turn-gate.ts`), the REPL judge (`apps/maestro/src/core/repl-code.ts`) and the channel-write guard (`apps/maestro/src/core/channel-write-guard.ts`,
 with `worktree-write-guard.ts`). The hooks that run them are in `.claude/skills/maestro-architecture/sub-concepts/hooks.md`.
+
+**The guarded-file list (`346`).** `.claude/skills/guard-design/guarded-files.txt` lists the guard, approval-relay and gate-hook files. `scripts/guard-diff-check.mjs` matches a Backend run's diff against it and prints `cold-review` or `skip`, which decides whether the run takes the `@reviewer-cold` step after the manager review. A task that adds, renames or removes such a file updates the list in the same change; a file missing from it skips the cold review.
 
 Out of scope: the hand-back gate (`apps/maestro/src/core/handback-gate.ts`, `275`). It refuses a workflow subagent's bad hand-back, not a permission, and it fails open on purpose: an unreadable input or a missing route never refuses. Rule 1 (fail closed) does not apply to it.
 
@@ -28,9 +30,13 @@ it would run, with quoting removed. It is not a shell: variables and aliases sta
 3. **Trust nothing by name or location outside the guard's own folder.** A file a session can write is never trusted because
    of what it is called or where it sits. Trust needs byte equality with a reference the session cannot write.
 
+## A renamed fork of a confined agent (`346`)
+
+A project fork of `reviewer` or `refactor` (for example `reviewer-cold`) is channel-only too. `isChannelOnlyAgent` in `channel-write-guard.ts` reads the template's name from the fork's record in `.claude/agent-forks.json` (`forkTemplateOf`, `fork-template.ts`), never from the agent file's frontmatter, which a session can write. A fork with no record is judged by its own name. An unreadable record, for an agent that has a project agent file, counts as confined. A record only adds confinement: a name in `CHANNEL_ONLY_AGENTS` stays confined whatever a record says.
+
 ## Bypasses the 228 review found
 
-Four review rounds, each closed by the rule shown. Add a row here when a new bypass is found and closed.
+Four review rounds, each closed by the rule shown. Add a row here when a new bypass is found and closed. A row whose mechanism lives in a file missing from `guarded-files.txt` adds that file to the list in the same change (`346`); the Where column names symbols, so find the files from those names.
 
 | # | Bypass | Rule that closed it | Where |
 | --- | --- | --- | --- |

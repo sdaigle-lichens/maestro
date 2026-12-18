@@ -7,9 +7,10 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 
-import { checkChannelWrite } from "../../src/core/channel-write-guard.js";
+import { checkChannelWrite, isChannelOnlyAgent } from "../../src/core/channel-write-guard.js";
 import { sendMessageHandoff, lastHandoffLabel } from "../../src/core/handoff-label.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { runScript } from "../helpers/run-script.js";
 
 let root: string;
 let outside: string;
@@ -298,5 +299,173 @@ describe("SendMessage hand-back recovery", () => {
       .split("\n")
       .map((l) => JSON.parse(l));
     expect(log.find((e) => e.kind === "handoff")).toMatchObject({ status: "success", label: "success" });
+  });
+});
+
+// `346`: a project fork of a confined agent (`reviewer-cold`, forked from `reviewer`) is confined by its
+// TEMPLATE's name, read from its record in agent-forks.json. A fork with no record, or a record that cannot
+// be read, is never trusted by name or by its own frontmatter.
+const HOOK_346 = path.resolve(__dirname, "../../../../plugins/maestro/scripts/maestro-channel-write-guard.js");
+
+const forkRecord = (key: string, templateName: string) =>
+  JSON.stringify({
+    [key]: {
+      agentName: key,
+      sourceTier: "plugin",
+      templateBody: `---\nname: ${templateName}\ndescription: test\n---\n\nbody\n`,
+    },
+  });
+
+describe("project forks of a confined agent (346)", () => {
+  it("a fork with a record naming reviewer is channel-only; a namespaced plugin type is judged by name alone", () => {
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), forkRecord("reviewer-cold", "reviewer"));
+    expect(isChannelOnlyAgent("reviewer-cold", [root])).toBe(true);
+    expect(isChannelOnlyAgent("maestro:reviewer-cold", [root])).toBe(false);
+    expect(isChannelOnlyAgent("maestro:reviewer", [root])).toBe(true);
+    expect(isChannelOnlyAgent("reviewer", null)).toBe(true);
+  });
+
+  it("the fork is denied any write outside its own scope, and allowed its own channel file", () => {
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), forkRecord("reviewer-cold", "reviewer"));
+    expect(check("reviewer-cold", "apps/maestro/src/core/channel-write-guard.ts").allow).toBe(false);
+    expect(check("reviewer-cold", "src/index.ts").allow).toBe(false);
+    expect(check("reviewer-cold", "/etc/hosts").allow).toBe(false);
+    expect(check("reviewer-cold", `.claude/channels/${OTHER}/scribe/reviewer-cold.1.md`).allow).toBe(false);
+    expect(check("reviewer-cold", `.claude/channels/${SCOPE}/backend/reviewer-cold.1.md`).allow).toBe(true);
+    const bash = checkChannelWrite({
+      cwd: root,
+      agentType: "reviewer-cold",
+      toolName: "Bash",
+      toolInput: { command: "echo x > src/a.ts" },
+      channelScope: SCOPE,
+    });
+    expect(bash.allow).toBe(true);
+  });
+
+  it("a record that exists only in the worktree's main root is consulted and confines the fork", () => {
+    const main = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "maestro-guard-main-")));
+    try {
+      fs.mkdirSync(path.join(main, ".claude"), { recursive: true });
+      fs.writeFileSync(path.join(main, ".claude", "agent-forks.json"), forkRecord("reviewer-cold", "reviewer"));
+      const v = checkChannelWrite({
+        cwd: root,
+        projectDir: root,
+        worktreeMainRoot: main,
+        agentType: "reviewer-cold",
+        toolName: "Write",
+        toolInput: { file_path: "apps/maestro/src/core/x.ts" },
+        channelScope: SCOPE,
+      });
+      expect(v.allow).toBe(false);
+      expect(
+        isChannelOnlyAgent("reviewer-cold", [root, main]),
+        "the same lookup without the main root finds no record"
+      ).toBe(true);
+      expect(isChannelOnlyAgent("reviewer-cold", [root])).toBe(false);
+    } finally {
+      fs.rmSync(main, { recursive: true, force: true });
+    }
+  });
+
+  it("a fork of a non-confined template is not confined, and a fork of refactor is", () => {
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), forkRecord("backend-2", "backend"));
+    expect(isChannelOnlyAgent("backend-2", [root])).toBe(false);
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), forkRecord("refactor-2", "refactor"));
+    expect(isChannelOnlyAgent("refactor-2", [root])).toBe(true);
+  });
+
+  it("a project agent with no fork record is not channel-only by name, nor by its frontmatter", () => {
+    fs.mkdirSync(path.join(root, ".claude", "agents"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude", "agents", "reviewer-cold.md"), "---\nname: reviewer\n---\n\nbody\n");
+    expect(isChannelOnlyAgent("reviewer-cold", [root])).toBe(false);
+    expect(check("reviewer-cold", "apps/maestro/src/core/x.ts").allow).toBe(true);
+    // no record file at all: ENOENT is "not a fork", not "unreadable"
+    expect(fs.existsSync(path.join(root, ".claude", "agent-forks.json"))).toBe(false);
+  });
+
+  it.each([
+    ["invalid JSON", "{ not json"],
+    ["a JSON array", "[]"],
+    ["a JSON string", '"reviewer"'],
+    ["a record without templateBody", JSON.stringify({ "reviewer-cold": { agentName: "reviewer-cold" } })],
+    ["a record that is not an object", JSON.stringify({ "reviewer-cold": "reviewer" })],
+  ])("an unreadable record (%s) confines an agent that has a project agent file", (_label, text) => {
+    fs.mkdirSync(path.join(root, ".claude", "agents"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude", "agents", "reviewer-cold.md"), "---\nname: backend\n---\n");
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), text);
+    expect(isChannelOnlyAgent("reviewer-cold", [root])).toBe(true);
+    expect(check("reviewer-cold", "apps/maestro/src/core/x.ts").allow).toBe(false);
+    // the same broken record for an agent with no project file: not a fork of anything, so not confined
+    expect(isChannelOnlyAgent("backend", [root])).toBe(false);
+  });
+
+  it("an unreadable record does not confine an agent that has no project agent file", () => {
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), "{ not json");
+    expect(isChannelOnlyAgent("reviewer-cold", [root])).toBe(false);
+    expect(check("reviewer-cold", "apps/maestro/src/core/x.ts").allow).toBe(true);
+  });
+
+  it("a confined name stays confined whatever a record says", () => {
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), forkRecord("reviewer", "backend"));
+    expect(isChannelOnlyAgent("reviewer", [root])).toBe(true);
+  });
+});
+
+describe("the real channel write hook for a project fork (346)", () => {
+  let home: string;
+  beforeEach(() => {
+    home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "guard346-home-")));
+  });
+  afterEach(() => fs.rmSync(home, { recursive: true, force: true }));
+
+  function hook(payload: Record<string, unknown>): { allow: boolean; reason: string } {
+    const r = runScript([HOOK_346], {
+      encoding: "utf8",
+      env: pinnedEnv(home),
+      input: JSON.stringify({ hook_event_name: "PreToolUse", session_id: "g346-hook", cwd: root, ...payload }),
+    });
+    expect(r.status).toBe(0);
+    if (!r.stdout.trim()) return { allow: true, reason: "" };
+    const out = JSON.parse(r.stdout).hookSpecificOutput;
+    return { allow: out.permissionDecision !== "deny", reason: String(out.permissionDecisionReason) };
+  }
+  const write = (agent: string, file: string) => ({
+    agent_type: agent,
+    tool_name: "Write",
+    tool_input: { file_path: file, content: "x" },
+  });
+
+  it("denies a record-named reviewer-cold a code write, with the channel reason", () => {
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), forkRecord("reviewer-cold", "reviewer"));
+    const v = hook(write("reviewer-cold", "apps/maestro/src/core/x.ts"));
+    expect(v.allow).toBe(false);
+    expect(v.reason).toContain("channel file");
+  });
+
+  it("lets a non-confined agent with no record write the same path", () => {
+    expect(hook(write("backend", "apps/maestro/src/core/x.ts")).allow).toBe(true);
+    expect(hook(write("reviewer-cold", "apps/maestro/src/core/x.ts")).allow).toBe(true);
+  });
+
+  it("a corrupt record with a project agent file denies; without the file it does not", () => {
+    fs.mkdirSync(path.join(root, ".claude", "agents"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), "{ broken");
+    fs.writeFileSync(path.join(root, ".claude", "agents", "reviewer-cold.md"), "---\nname: reviewer\n---\n");
+    expect(hook(write("reviewer-cold", "apps/maestro/src/core/x.ts")).allow).toBe(false);
+    fs.rmSync(path.join(root, ".claude", "agents"), { recursive: true, force: true });
+    expect(hook(write("reviewer-cold", "apps/maestro/src/core/x.ts")).allow).toBe(true);
+  });
+
+  it("a hook-internal error fails closed for a confined fork, and also when the hook cannot tell the agent is not one", () => {
+    fs.writeFileSync(path.join(root, ".claude", "agent-forks.json"), forkRecord("reviewer-cold", "reviewer"));
+    // a numeric cwd makes the path checks throw inside the hook's try block
+    const bad = { agent_type: "reviewer-cold", tool_name: "Write", tool_input: { file_path: "apps/x.ts" }, cwd: 5 };
+    const v = hook(bad);
+    expect(v.allow).toBe(false);
+    expect(v.reason).toContain("channel write check failed");
+    // the hook cannot tell whether a malformed payload's agent is a fork, so it stays confined for any agent type
+    const other = hook({ ...bad, agent_type: "backend" });
+    expect(other.allow).toBe(false);
+    expect(other.reason).toContain("channel write check failed");
   });
 });

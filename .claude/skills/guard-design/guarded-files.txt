@@ -1,0 +1,75 @@
+# Files whose change sends a Backend run through the cold review (task 346).
+# Read by scripts/guard-diff-check.mjs. One repository path per line; `*` matches within one
+# path segment, `**` across segments; # starts a comment. A task that adds, renames or removes a
+# guard, an approval-relay step or a gate hook, or adds a row to guard-design's bypass table whose
+# mechanism lives in a file not listed here, updates this list in the same change. A file left off
+# skips the cold review silently, so when in doubt, list it.
+#
+# Deliberately left out (apps/maestro/src/core/ unless a path is given):
+#   handback-gate.ts            refuses a bad hand-back, not a permission; fails open by design (guard-design)
+#   resume-delivery.ts          delivers a channel payload to a resumed agent; decides no permission
+#   session-question.ts         the desktop pane's AskUserQuestion answers; not a permission prompt
+#   epic-boundary.ts, epic-overview.ts, landing.ts, landing-plan.ts, landing-pr.ts,
+#   landing-record.ts, landing-user-files.ts
+#                               epic and landing flow; the landing refusals live in landing-guards.ts.
+#                               guard-design names epic-boundary.ts only in its state-folder table
+#                               (the BOOKKEEPING pattern), not as a guard
+#   shared-stamp.ts, session-name.ts
+#                               named in guard-design's state-folder table only (which folders are walked)
+#   plugin-entries/*.ts         re-export the core files listed here; a guard change lands in the core file
+#   plugins/maestro/scripts/lib/*.cjs
+#                               generated from the core files listed here; a change there comes with one here
+
+# Approval guard and REPL judge (bypass rows 1-5, 10-18, 34-36)
+apps/maestro/src/core/approval-guard.ts
+apps/maestro/src/core/repl-code.ts
+apps/maestro/src/core/shell-commands.ts
+apps/maestro/src/core/installed-plugins.ts
+apps/maestro/src/core/merge-turn-gate.ts
+
+# Channel and worktree write guards
+apps/maestro/src/core/channel-write-guard.ts
+apps/maestro/src/core/worktree-write-guard.ts
+apps/maestro/src/core/fork-template.ts
+
+# Sandbox-excluded helpers and their hardening (rows 6, 7, 19-26, 37)
+apps/maestro/src/core/protected-plugin.ts
+apps/maestro/src/core/user-settings-files.ts
+plugins/maestro/scripts/maestro-advance-branch.cjs
+plugins/maestro/scripts/maestro-sandbox-allow.cjs
+plugins/maestro/scripts/maestro-task-status.cjs
+
+# Gate config, hook delivery and arbitration (rows 27-32)
+apps/maestro/src/core/gate-project.ts
+apps/maestro/src/core/hook-delivery.ts
+apps/maestro/src/core/hook-arbitration.ts
+
+# Worker launch, image and worktree footprint (rows 8, 9, 33, 37)
+apps/maestro/src/core/worker-runtime.ts
+apps/maestro/src/core/worker-image-inputs.ts
+apps/maestro/src/core/worktree-footprint.ts
+plugins/maestro/scripts/maestro-worker-runtime.cjs
+
+# Landing and rebase refusals
+apps/maestro/src/core/rebase-guard.ts
+apps/maestro/src/core/landing-guards.ts
+
+# Desktop pane permissions
+apps/maestro/src/core/session-permission.ts
+apps/maestro/src/core/permission-registry.ts
+
+# Approval relay and question gates
+apps/maestro/src/core/manager-approval.ts
+apps/maestro/src/core/worker-delivery.ts
+apps/maestro/src/core/worker-question-filing.ts
+apps/maestro/src/core/worker-question-gate.ts
+apps/maestro/src/core/manager-question-gate.ts
+apps/maestro/src/core/epics.ts
+apps/maestro/src/core/human-review-gate.ts
+
+# Plugin gate, guard and approval-relay scripts (row 5: maestro-secret-guard.js)
+plugins/maestro/scripts/maestro-*-guard.js
+plugins/maestro/scripts/maestro-*-gate*.js
+plugins/maestro/scripts/maestro-*-gate*.cjs
+plugins/maestro/scripts/maestro-epic.cjs
+plugins/maestro/scripts/maestro-epic-channel.cjs
