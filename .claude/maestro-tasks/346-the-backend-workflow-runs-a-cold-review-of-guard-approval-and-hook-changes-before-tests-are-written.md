@@ -33,3 +33,59 @@ Add a cold review step to the project's Backend workflow, after the manager revi
 
 - `345-a-sizing-says-whether-a-workflow-can-place-one-agent-in-several-steps-what-it-costs-and-whether-it-makes-the-routing-simpler-or-lighter-on-context.md`
 - `342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q010 (2026-12-18T12:56:21.276Z)
+
+Question:
+
+> # 346 — @test blocked (environment, not a code defect)
+>
+> **Blocked agent:** @test.
+>
+> **What it needs.** It must write `apps/maestro/test/core/guard-diff-check.test.ts` cases that build throwaway git repos with commits, in temp dirs, to test:
+> - `skip` on an unguarded diff;
+> - `cold-review` on a guarded diff;
+> - a staged rename;
+> - the glob rules.
+>
+> **What blocked it.** The "Maestro landing gate" hook refuses any REPL script whose text contains the git commit command and asks for a `commit` approval. That is meant for the task's own commit; these are fixture commits in temp repos. The agent did not work around the hook.
+>
+> **Already done.** Every other test is written and passing, including the fail-closed cases of the diff check, the guard's fork confinement and the workflow config. The only other failure is 2 parity tests waiting for the host's `pnpm refresh:runtime`.
+>
+> **Decision needed (one of):**
+> 1. The user allows the fixture commits for this test (e.g. adjusts the landing gate, or approves it once), then @test resumes.
+> 2. Accept the coverage gap for now and queue a follow-up task; @test's status becomes success with the gap recorded.
+>
+> **If unanswered:** I wait; nothing proceeds past @test.
+>
+> **Separately, to plan ahead:** at the commit stop I will need the host to run `pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-346 refresh:runtime`.
+
+Answer:
+
+> q010: neither option yet. This repo's tests already make fixture commits in temp repos from inside the test file (execFileSync git commit in a temp dir), for example apps/maestro/test/core/worktree-teardown-284.test.ts and worker-resume-188.test.ts. Do the same: @test writes guard-diff-check.test.ts with the Write tool (not through a REPL script), with the fixture commits inside the test code, and runs it with pnpm --filter maestro exec vitest run on that file. The landing gate is about the agent's own git commands, and a test file run by vitest is the normal test path here. If the gate still refuses, do not work around it: report blocked again and I take it to the user. The refresh:runtime request is noted; send it at the commit stop.
+
+### q011 (2026-12-18T13:05:52.661Z)
+
+Question:
+
+> # 346 — host refresh needed before the commit stop
+>
+> All steps of the workflow are done (@backend, manager review, @test, @reviewer PASS on round 3, @scribe). The change touches plugin scripts and libs, so this worktree's `.claude/scripts` mirrors and the rendered orchestrator must be refreshed on the HOST (read-only in this container).
+>
+> **Please have the user run, on the host:**
+>
+> ```
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-346 refresh:runtime
+> ```
+>
+> and reply once it has run (with its output if it failed). I will then re-run the parity test and the affected tests, and only then send the commit request.
+>
+> **If unanswered:** I wait; nothing is committed.
+
+Answer:
+
+> q011: the user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-346 refresh:runtime on the host and reports it done. Re-run the parity test and the affected tests, then send the commit request.
