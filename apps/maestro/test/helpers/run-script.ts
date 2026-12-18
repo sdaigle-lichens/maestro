@@ -66,6 +66,7 @@ export const IN_PROCESS: ReadonlySet<string> = new Set([
   "maestro-workflow-spec.cjs",
   "maestro-resolve-skill-path.cjs",
   "maestro-advance-branch.cjs",
+  "maestro-report-reconcile.cjs",
 ]);
 
 /** The asynchronous commands of a listed script. */

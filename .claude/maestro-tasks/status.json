@@ -2454,11 +2454,12 @@
     }
   },
   "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md": {
     "status": "blocked",
@@ -2492,6 +2493,10 @@
       "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "0d1e09a5ec80a2b8c02b9fda413d703b61b006e0",
+      "at": "2026-12-18T00:48:01.747Z"
+    }
   }
 }

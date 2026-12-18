@@ -32,8 +32,8 @@ import { readConfig, writeConfig } from "./config.js";
 import { sha256 } from "./shared-stamp.js";
 import { readAgentReportDefault, priorReportSeeds, DEFAULT_REPORT_DEFAULTS_DB_PATH } from "./report-defaults.js";
 import { isValidReportId } from "./report-resolution.js";
-import { decideSync, knownTemplateHashes, trackingOf, writeAndRecord } from "./sync-decision.js";
-import type { MaestroReportsSlice } from "./types.js";
+import { decideSync, knownTemplateHashes, trackingOf, writeAndRecord, type SyncVerdict } from "./sync-decision.js";
+import type { MaestroReportEntry, MaestroReportsSlice } from "./types.js";
 import type { ReportSyncSummary } from "./contracts.js";
 
 export type { ReportSyncSummary };
@@ -50,9 +50,65 @@ function reportFilePath(projectRoot: string, reportId: string): string {
   return path.join(reportsDir(projectRoot), `${reportId}.md`);
 }
 
-function writeReportFile(projectRoot: string, reportId: string, content: string): void {
+export function writeReportFile(projectRoot: string, reportId: string, content: string): void {
   fs.mkdirSync(reportsDir(projectRoot), { recursive: true });
   fs.writeFileSync(reportFilePath(projectRoot, reportId), content);
+}
+
+/** One agent's report copy, as the sync sees it: where it lives, its tracking, the default, and the verdict. */
+export interface ReportCopyState {
+  agentName: string;
+  reportId: string;
+  filePath: string;
+  entry: MaestroReportEntry | undefined;
+  global: { content: string; version: number } | null;
+  onDisk: string | null;
+  localHash: string | null;
+  verdict: SyncVerdict;
+}
+
+/**
+ * The verdict for one agent's report copy (`340`: shared by `syncProjectReports` and `report-reconcile.ts`, so
+ * the reconcile offer and the sync can never disagree about which copies are stale-customized). Null when the agent
+ * name or its report id is not a bare name: both come from a hand-editable maestro.json and the id becomes a path,
+ * so a malformed entry is skipped rather than thrown on.
+ */
+export function reportCopyState(
+  projectRoot: string,
+  reports: MaestroReportsSlice,
+  agentName: string,
+  dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH
+): ReportCopyState | null {
+  const entry = reports[agentName];
+  const reportId = entry?.id ?? agentName;
+  if (!isValidReportId(agentName) || !isValidReportId(reportId)) return null;
+  const global = readAgentReportDefault(agentName, dbPath);
+
+  const filePath = reportFilePath(projectRoot, reportId);
+  const onDisk = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
+  const localHash = onDisk === null ? null : sha256(onDisk);
+
+  // A `reports` entry with no `syncedFrom` is a hand-authored override — the user's own content,
+  // which `saveProjectReportOverride` marks by dropping the field. No entry at all is a
+  // different thing: a stray file with nothing pointing at it. `decideSync` keeps them apart —
+  // unless its bytes are themselves the evidence (`matchesKnownVersion` below). A reconciled copy
+  // (`syncedFrom.baseHash`) carries project edits and is never refreshed silently.
+  const tracking = trackingOf(entry);
+
+  // Known versions of this agent's report: the CURRENT global content, plus the bodies this module
+  // still recognises as superseded seeds (`PRIOR_SEEDS`, at most two). An id that was only ever
+  // hand-written through `/templates` has no prior seeds, so only the current content counts.
+  const knownHashes = knownTemplateHashes(global, global ? priorReportSeeds(agentName) : [], sha256);
+
+  const verdict = decideSync({
+    tracking,
+    localHash,
+    hasTemplate: global !== null,
+    // The global store's version is an integer that only ever goes up, so "advanced" is `>`.
+    templateAdvanced: !!global && !!entry?.syncedFrom && global.version > entry.syncedFrom.version,
+    matchesKnownVersion: localHash !== null && knownHashes.includes(localHash),
+  });
+  return { agentName, reportId, filePath, entry, global, onDisk, localHash, verdict };
 }
 
 /** No-op (returns all-empty) when the project has no `maestro.json` yet. */
@@ -75,38 +131,9 @@ export function syncProjectReports(
   let changed = false;
 
   for (const agentName of candidateAgents) {
-    const entry = reports[agentName];
-    const reportId = entry?.id ?? agentName;
-    // Both halves come from a hand-editable maestro.json and `reportId` becomes a path. A value
-    // that isn't a bare name is skipped rather than thrown on: one malformed entry must not take
-    // the whole install down.
-    if (!isValidReportId(agentName) || !isValidReportId(reportId)) continue;
-    const global = readAgentReportDefault(agentName, dbPath);
-
-    const filePath = reportFilePath(projectRoot, reportId);
-    const onDisk = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
-    const localHash = onDisk === null ? null : sha256(onDisk);
-
-    // A `reports` entry with no `syncedFrom` is a hand-authored override — the user's own content,
-    // which `saveProjectReportOverride` marks by dropping the field. No entry at all is a
-    // different thing: a stray file with nothing pointing at it. `decideSync` keeps them apart —
-    // unless its bytes are themselves the evidence (`matchesKnownVersion` below).
-    const tracking = trackingOf(entry);
-
-    // Known versions of this agent's report: the CURRENT global content, plus every body this
-    // module has ever seeded for it (`refreshSupersededSeeds`'s own history). An id that was only
-    // ever hand-written through `/templates` has no prior seeds, so only the current content
-    // counts — which is correct: there is nothing else recorded to attribute a match to.
-    const knownHashes = knownTemplateHashes(global, global ? priorReportSeeds(agentName) : [], sha256);
-
-    const verdict = decideSync({
-      tracking,
-      localHash,
-      hasTemplate: global !== null,
-      // The global store's version is an integer that only ever goes up, so "advanced" is `>`.
-      templateAdvanced: !!global && !!entry?.syncedFrom && global.version > entry.syncedFrom.version,
-      matchesKnownVersion: localHash !== null && knownHashes.includes(localHash),
-    });
+    const state = reportCopyState(projectRoot, reports, agentName, dbPath);
+    if (!state) continue;
+    const { reportId, global, verdict } = state;
 
     // Neither of these is a state the user needs told about: one is content they own outright, the
     // other is an agent with no global default to sync from in the first place.
