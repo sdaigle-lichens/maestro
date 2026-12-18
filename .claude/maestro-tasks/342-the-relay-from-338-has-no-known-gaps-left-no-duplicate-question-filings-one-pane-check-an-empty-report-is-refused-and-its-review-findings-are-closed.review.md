@@ -57,3 +57,28 @@ fix(maestro): close task 338's relay gaps and review findings (task 342)
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 Note: this commit changes skills (.claude/skills/**, plugins/maestro/skills, template) and .claude/scripts mirrors, so it needs the user's answer, not the manager's alone.
+
+## Scope addition (user-approved via the manager, option A): seed alignment
+Merge turn: merged 8de54466 -> d28b9889; `tested` RED with 1 pre-existing failure (test-hints-155 (164), seed drift from eb7eaef8). @backend aligned SEED_HANDOFFS test/reviewer and backend/reviewer with the tracked files (backend/test left alone per q009); libs regenerated; host refresh ran (q009). Re-review: SUCCESS.
+
+## Verified (commit stop, round 2)
+On the uncommitted tree on top of d28b9889: type check clean; parity + test-hints-155 + handoffs + test-known-gaps: 4 files, 162 passed, 0 failed. full verification left to the landing (`tested --base 8de54466` reruns after this commit).
+
+## Proposed commit (stop: commit, on d28b9889)
+Files (9): .claude/scripts/lib/maestro-handoff-defaults.cjs, .claude/scripts/lib/maestro-session.cjs, apps/maestro/src/core/handoff-seeds.ts, apps/maestro/test/core/handoffs.test.ts, apps/maestro/test/core/test-hints-155.test.ts, apps/maestro/test/core/test-known-gaps.test.ts, plugins/maestro/scripts/lib/maestro-handoff-defaults.cjs, plugins/maestro/scripts/lib/maestro-session.cjs, .claude/maestro-tasks/notes/342-question-refresh-2.md
+
+```
+fix(maestro): align test/reviewer and backend/reviewer handoff seeds with tracked files (task 342)
+
+The team-meeting commit eb7eaef8 added fields to the tracked
+.claude/handoffs/{test,backend}/reviewer.md without updating
+SEED_HANDOFFS, leaving test-hints-155 (164) red on the default branch.
+The seeds now match; the old bodies stay as the newest prior seeds.
+backend/test is a project override from before eb7eaef8: left alone.
+Libs maestro-session.cjs and maestro-handoff-defaults.cjs regenerated.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+## Proposed commit (stop: commit, on 60bf0419)
+Bookkeeping only: this review file (the round 2 proposal above was written after the file list was taken, so it was left out of 60bf0419). Message: "chore: task 342 review file, round 2 commit proposal". No code change; `tested --base 8de54466` runs right after it.
