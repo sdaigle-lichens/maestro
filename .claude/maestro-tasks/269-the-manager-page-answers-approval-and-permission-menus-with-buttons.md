@@ -9,7 +9,12 @@ Precondition, done by the user on the host before this task is spawned and recor
 
 ## Acceptance criteria
 
-- [ ] The precondition's result (versions, keys per option) is recorded in this task before it is spawned.
+- [x] The precondition's result (versions, keys per option) is recorded in this task before it is spawned.
+  Result (2026-12-18, Claude Code v2.1.352, herdr 0.9.5, scratch session in manual mode, keys sent with `herdr agent send-keys <pane> <key>`):
+  - herdr reports the pane's `agent_status` as `blocked` while either menu is open.
+  - Approval question menu (`AskUserQuestion`, options Approve / Reject): options are numbered `1. Approve`, `2. Reject`, `3. Type something else`. A single digit key picks that option at once, no Enter needed: `1` recorded Approve, `2` recorded Reject.
+  - Tool permission prompt (Bash): `1. Yes`, `2. Yes, and always allow access to <folder> from this project`, `3. Yes, and switch to auto mode`, `4. No`. `1` allowed once (the command ran). `esc` denied (the command did not run; the turn stopped with "Interrupted · What should Claude do instead?"). The list's length varies by prompt, so Deny must not be a fixed digit: use `esc`, or the digit read from the `No` line of the re-read screen.
+- [ ] The managers-rail skill's frontmatter `description` mentions the manager page (left out by 268).
 - [ ] Approve from the page leads the worker's approval-check to report approved, with the record written by the existing hook.
 - [ ] The approval card shows the latest review file path and opens it.
 - [ ] An unrecognised menu shows no buttons, and a screen that changed since it was read refuses the send.

@@ -9,7 +9,8 @@ Precondition, done by the user on the host before this task is spawned and recor
 
 ## Acceptance criteria
 
-- [ ] The precondition's result is recorded in this task before it is spawned.
+- [x] The precondition's result is recorded in this task before it is spawned.
+  Result (2026-12-18, Claude Code v2.1.352, herdr 0.9.5, scratch session): `herdr agent prompt <pane> "/probe-echo"` ran the project skill (it replied as the skill says); `herdr agent prompt <pane> "@note.txt what is the secret word? ..."` attached the file (shown as "Read note.txt", no tool call) and the answer came from it. `@agent` was not checked.
 - [ ] `/` and `@` show the manager's project's own skills, agents and files, not the open project's (test with two project roots).
 - [ ] A dropped file becomes an `@path` token; Enter sends, Shift+Enter adds a line, and a draft survives switching between managers.
 - [ ] Tests follow the epic's **Testing depth** decision: unit tests for the completion reader (two temporary project roots) and token insertion, no end-to-end, Electron or live herdr test, no complex new setup, and only seconds added to `just test` where possible. File drop and keyboard behaviour are checked by hand at acceptance.
