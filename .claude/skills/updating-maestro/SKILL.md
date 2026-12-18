@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.30"
-  last-update: 0c03187f2f154c213c67201b03aeec656f645d32
+  version: "2.31"
+  last-update: 6cd5093252b51fa46da5e0c3e5bd6ef47f320cc5
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -26,8 +26,9 @@ project-local (wins per hook)                 plugin-global (fallback / no-insta
 stands down when the project registers that same hook itself, arbitrated at runtime in
 `apps/maestro/src/core/hook-arbitration.ts`. Plugin hook scripts that have a project twin
 (`HOOK_SCRIPTS`) stand down through `projectOwnsHook`, including `maestro-session-cleanup.sh` (`321`,
-`SessionEnd`), `maestro-worker-question-gate.js` (`250`), `maestro-manager-question-gate.js` (`266`)
-and `maestro-handback-gate.js` (`275`), which fail open by design. `maestro-session-name.js` calls
+`SessionEnd`), `maestro-worker-question-gate.js` (`250`), `maestro-manager-question-gate.js` (`266`),
+`maestro-handback-gate.js` (`275`) and `maestro-next-action.js` (`348`, `UserPromptSubmit`), which fail
+open by design. `maestro-session-name.js` calls
 `pluginCopyStandsDown` (`185`), which also requires the project copy's file to exist, because its
 session record can sit outside the payload's `cwd` checkout. The three guards,
 `maestro-channel-write-guard.js` (`122`), `maestro-approval-guard.js` (`194`) and

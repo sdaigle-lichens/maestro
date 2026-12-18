@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.81"
-  last-update: 42196fb7dbbbde7a4774f98b429dc35024801075
+  version: "3.82"
+  last-update: 6cd5093252b51fa46da5e0c3e5bd6ef47f320cc5
 ---
 
 # Core ↔ plugin parity
@@ -657,6 +657,19 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `maestro-workflow-drift.cjs` requires `forkTemplateOf` in a try/catch behind a `typeof` check, so a stale
   bundle silently judges every fork by its own name. `agent-sync.ts` now takes `templateNameOf` from the same
   module, so `maestro-agent-sync` regenerates too. The grep stays `0` on both.
+- `348`: `maestro-session` adds all of three new modules: `plan.ts` (the success-path plan:
+  `PLAN_STEP_STATUSES`, `isStepFinished`, `isMarkTaskDoneLabel`, `isPlanStepStatus`, `planOf`, `buildPlan`,
+  `planForWorkflow`, `setPlanStep`, `resetFrom`, `renderPlan`, `unfinishedSteps`, `advancePlan`,
+  `agentStepIndexes`), `handback-judge.ts` (the one hand-back judge: `judgeReport`, `handbackRoute`,
+  `recordedWorkflow`) and `next-action.ts` (`runKey`, `isRunSettled`, `dispatchedAgentType`, `runStartAt`,
+  `settleHandback`, `nextAction`, `edgeCommand`, `parseReportEnvelopes`, `mergeSettledWrite`). Callers:
+  `maestro-task-status.cjs` (`plan`, `plan-step`, `next`), `maestro-set-session-workflow.cjs` (records the
+  plan), the SubagentStop hook (judge, settled runs) and the new `maestro-next-action.js`
+  (`UserPromptSubmit`, a `HOOK_SCRIPTS` entry, so it has a `.claude/scripts` mirror). That hook destructures
+  them with no `typeof` check; a stale bundle leaves them `undefined`, the first call throws inside its
+  fail-open try, and it silently prints no next action. The three modules import only `src/core` modules
+  (`success-path.ts`, the `handoff-*` modules, `resume-delivery.ts`, `human-review-gate.ts`, `agent-runs.ts`);
+  the grep stays `0`.
 
 ## The orchestrator description list (`278`)
 

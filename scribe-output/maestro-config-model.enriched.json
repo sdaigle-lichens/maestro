@@ -489,7 +489,7 @@
     },
     {
       "_key": "5a3a3a7dece736bc5b19264afb59c493",
-      "purpose": "One handoff problem the SubagentStop hook recorded for the orchestrator: kind missing, contradiction, missing_payload, unrouted, blocked or near_miss, with verdict, label, message, and optionally the channel files, the edge taken or the candidate edges.",
+      "purpose": "One logged hand-back issue for the orchestrator: kind (missing, contradiction, missing_payload, unrouted, blocked, near_miss, plan_mismatch since 348), verdict, label, message and optional files, edge or candidates.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -500,7 +500,7 @@
         "session-state"
       ],
       "sig_seen": "export interface HandoffIssueRecord {",
-      "hash_seen": "74a49b54a0ec674ef5bfd2095a6f8b715e200155cae094dda88797011d0d9fed"
+      "hash_seen": "1a5db571230f8df53a8a57e3c46c042f5c98a6907697e277734f13ff9d71389d"
     },
     {
       "_key": "5d118b6e8bef976fbe882e926ab7ce5f",
@@ -598,6 +598,22 @@
       ],
       "sig_seen": "export interface MaestroEdgeV3 {",
       "hash_seen": "536ea79a49ef22147b9f055df045b760f76cbc5c55c232fcfddd7fec65cbe8fe"
+    },
+    {
+      "_key": "67ec30d6cdfd2b65a43930de6c3f8db6",
+      "purpose": "Result of pressing a manager-page menu button: ok with the menu kind and button, or a refusal reason (unknown, not-live, not-blocked, changed, unrecognised, wrong-button, failed) with a message; the app writes no approval record.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract",
+        "discriminated-union"
+      ],
+      "sig_seen": "export type ManagerAnswerResult =",
+      "hash_seen": "b34415a1c5e53095bd69a426401ec750524905f13003cf1365d3ed1e31f06078"
     },
     {
       "_key": "6cfdbc86ac5c6c4898ebe4a9233f06f7",
@@ -805,6 +821,22 @@
       "hash_seen": "47a5305e1ed3ced0d85b5f94f2abd0706a2184937eca69bd9c95a3a4ddcd8a77"
     },
     {
+      "_key": "9df5bacfb7a94b2e2b65108eefc088fc",
+      "purpose": "Result of the manager page's Open review file: the review file path and the app-owned copy the OS opened, or none/failed/unknown with a message.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract",
+        "discriminated-union"
+      ],
+      "sig_seen": "export type ManagerOpenReviewResult =",
+      "hash_seen": "79a301bc5c3974c4bef88f3ba9cdcc1c1d15a6cb246e8b8b35e2737695db4c58"
+    },
+    {
       "_key": "9ecb07016b496af7ebee60ff23c14093",
       "purpose": "Save payload of the open-closed-managers slice: the ask, auto or never mode for opening a closed epic manager, and the epic slugs listed in open_closed_managers_always; ask and an empty list remove their key.",
       "inputs": [],
@@ -845,6 +877,22 @@
       ],
       "sig_seen": "export interface HostFree {",
       "hash_seen": "a0c7879197606e57567d5caf56f2d17732fa2c612612a4acc0e6b057feadd1a2"
+    },
+    {
+      "_key": "a307cf48df81c287c6fa81b9ac397c6d",
+      "purpose": "A menu recognised on a blocked manager's screen: an approval menu (task, stop, question, review file, buttons) or a tool permission prompt (tool, buttons).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract",
+        "discriminated-union"
+      ],
+      "sig_seen": "export type ManagerMenu =",
+      "hash_seen": "20f0ea543124da09e0a13f71efc988790f854df234c1dc2c9214a5b9e9e8ca6f"
     },
     {
       "_key": "a4fc3b8f01a46ca932c97416bea883b0",
@@ -899,7 +947,7 @@
     },
     {
       "_key": "b0b1a8cf1c309ff83de6eed7691b2dbe",
-      "purpose": "The per-session session.json record (workflow, generated instances, run_id, plan, resume deliveries and, since 300, path_deliveries: channel files a cold start named by path, retired by that agent's SubagentStop); session state, deliberately not in maestro.json.",
+      "purpose": "Per-session runtime state the hooks write (session-scoped, not maestro.json config): active workflow, plan, channel scope, run ids, interim stops, hand-back refusals, settled runs (348) and the session name.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -907,11 +955,10 @@
       ],
       "document_ref": null,
       "tags": [
-        "session-state",
-        "schema"
+        "session-state"
       ],
       "sig_seen": "export interface MaestroSession {",
-      "hash_seen": "07a7c900bbc8e3c5f86eb7816b3a276954a45c8741cc936e8477dc62d8ecf4d6"
+      "hash_seen": "b7cebbd5494410adb74cd326cfea391e692c6ea82ca3aea295502e48ed3f39ef"
     },
     {
       "_key": "b273ecdf3506f191f7b1d4d7a756d1be",
@@ -1044,7 +1091,7 @@
     },
     {
       "_key": "c785665f497ee2294f7a49d8227f78bc",
-      "purpose": "Everything the manager page draws for one manager: herdr and live state, whether the reply box is usable and why not, the newest conversation rows, the pinned question, a blocked manager's screen and the plain-questions-off hint.",
+      "purpose": "Everything the app's manager page draws for one epic manager: project, herdr liveness and pane, state, whether the reply box is usable and why not, recent conversation rows, pinned question, a blocked manager's screen and, since 269, the recognised menu.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -1052,10 +1099,10 @@
       ],
       "document_ref": null,
       "tags": [
-        "renderer-contract"
+        "ipc-contract"
       ],
       "sig_seen": "export interface ManagerPage {",
-      "hash_seen": "08cc8dadfb5b99da16b6d0b6552de989cb29e47d0a09dbf9689b32cdcea8fca4"
+      "hash_seen": "58ca5993e4133eadab15fc0b102cc40acb51bdfa4303890448e97636d1395f74"
     },
     {
       "_key": "d2bd30d5eacd667ae42cdbc7a09af248",
@@ -1216,6 +1263,21 @@
       "hash_seen": "01f046f1372587fa19c80e612679538adc847c5d1e4d5044d5cb8962de2fa4af"
     },
     {
+      "_key": "f16dbd162c442d3c301316031f393bef",
+      "purpose": "The buttons the manager page can show for a recognised menu: approve, reject, allow or deny.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export type ManagerMenuButton = \"approve\" | \"reject\" | \"allow\" | \"deny\";",
+      "hash_seen": "841134c97fbec01af0850fa064c2e0e91b5cb8cdea6805c5d38d7fddbf7cda4c"
+    },
+    {
       "_key": "f266de6dfbbe374d320fbd207d47c5a3",
       "purpose": "One receiver's channel lane under .claude/channels/<scope>/<receiver>/, with its file count, the age of its oldest file, and how many entries are current (stamped with the live run_id) versus stranded. A legacy unscoped lane has a null scope and only stranded entries. It is read-only and feeds the Channels block of /maestro.",
       "inputs": [],
@@ -1264,6 +1326,21 @@
       "hash_seen": "5ac206f14373e63df7a3557dade5a2b7f17a624148282e11d41f0d8080795982"
     },
     {
+      "_key": "fbeca330a6c356e0f86fdfe41a3e6450",
+      "purpose": "Status of one success-path plan step: pending, done, or skipped (finished like done, for a step a conditional edge or the model passed over).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "export type PlanStepStatus = \"pending\" | \"done\" | \"skipped\";",
+      "hash_seen": "3096dbeee9075ceb6fb15a4039d642baacc63cb803dcfee0aaa0fcf07b057eb3"
+    },
+    {
       "_key": "ff404ab3337081bf66a1fc4585da6e77",
       "purpose": "The worker-services slice (287): writes only worker_services, validated by the caller with parseWorkerServices first; an empty list removes the key.",
       "inputs": [],
@@ -1276,6 +1353,21 @@
       ],
       "sig_seen": "export interface MaestroWorkerServicesSlice {",
       "hash_seen": "1d21d8be7af6dde11adba007b751430fe31941cd8d3b290559357019921f0db2"
+    },
+    {
+      "_key": "ff55ce2b1574ef29812991fb43c61d2d",
+      "purpose": "The session's success-path plan: steps with status, update and creation times, the workflow it was built from, loop-backs applied and the step a condition edge routed to.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "session-state"
+      ],
+      "sig_seen": "export interface SessionPlan {",
+      "hash_seen": "f70df57e7153468a463cb7f7d50b69d9cdad5da5ea968326212c4a8fdf6c30d3"
     }
   ],
   "edges": [

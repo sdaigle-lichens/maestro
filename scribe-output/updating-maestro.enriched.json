@@ -125,6 +125,27 @@
       "hash_seen": "fb0e08342470c5c916fe46e14200d1a3b55fe56e6c5a72e2f96823a2bd432e91"
     },
     {
+      "_key": "1c2acf2fcbb88fe426f1cd7d6ec729e1",
+      "purpose": "Re-syncs a project's orchestrator SKILL.md on install or update: plugin-owned regions refreshed, the rendered HANDOFFS body kept, a known earlier template description moved forward, and a pre-marker file backed up and replaced.",
+      "inputs": [
+        "templatePath",
+        "destPath"
+      ],
+      "outputs": [
+        "{ action, regions, backup }"
+      ],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "managed-regions",
+        "frontmatter-description"
+      ],
+      "sig_seen": "function installOrchestratorSkill(templatePath: string, destPath: string): { action: OrchestratorSkillAction; regions: string[]; backup: string | null; }",
+      "hash_seen": "0bc5b53615fa60cebf2cfb2e75440c66f2972f78cbfe004917dfb61934b65369"
+    },
+    {
       "_key": "2265c53e78ff698fc668a519c51eb4a4",
       "purpose": "Computes the hex SHA-256 digest of a string or buffer; used to compare file content (never mtime) between the shipped and installed copies.",
       "inputs": [
@@ -976,6 +997,25 @@
       ],
       "sig_seen": "function pluginCopyStandsDown(scriptPath: string, where: { cwd: string; recordDir?: string; projectDirEnv?: string }, event?: string, env: NodeJS.ProcessEnv = process.env): boolean",
       "hash_seen": "736afb8ab9ae72bb755158667c72298ae6857cc7bf29d5b794e7da326b5e3f9a"
+    },
+    {
+      "_key": "f36964dc5c8d2a2844e36ba012852a63",
+      "purpose": "Renders the orchestrator's HANDOFFS list: one line per workflow with its success path, or a set-up hint when no workflows are configured.",
+      "inputs": [
+        "cfg: workflow_instances and workflows of maestro.json"
+      ],
+      "outputs": [
+        "string: the HANDOFFS region body"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "render-orchestrator"
+      ],
+      "sig_seen": "function handoffTable(cfg: Pick<MaestroConfigV3, \"workflow_instances\" | \"workflows\">): string",
+      "hash_seen": "56b32a6ed70ba5841ce4eb1f832f59e98f93e0d49f31b927baf4d8a04f922c15"
     },
     {
       "_key": "f8a0c92c1671af750b9338ab94af4e10",

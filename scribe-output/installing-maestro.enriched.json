@@ -213,6 +213,23 @@
       "hash_seen": "0a6f5bf5ca726f4e138f87201bff36b085b2a46d2fda5a603573d9d545cde289"
     },
     {
+      "_key": "18f8d5602f5cf936938b003fe3ca5555",
+      "purpose": "Lists the files git tracks under a root (git ls-files -z --cached), root-relative with forward slashes, answering [] outside a repository, without git or on timeout.",
+      "inputs": [
+        "root: folder to list"
+      ],
+      "outputs": [
+        "Promise<string[]> of tracked paths in git's order"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "fail-open"
+      ],
+      "sig_seen": "function listTrackedFiles(root: string): Promise<string[]>",
+      "hash_seen": "44531a642d269b93a418400a09865e5289cee7395f4c19600486b8da057fe531"
+    },
+    {
       "_key": "204e1008b61e8e771b9d30b16bf2543b",
       "purpose": "Lists the Markdown files a project has materialized in a given directory (reports or handoffs) so a purge or uninstall can report them as left behind.",
       "inputs": [
@@ -253,29 +270,29 @@
     },
     {
       "_key": "21bc17fd1d0af38101af2e3d9f0d0af6",
-      "purpose": "The app's install of Maestro's runtime into a project: refuses before any write on an unparseable settings file or unusable maestro.json, then copies only differing runtime assets, rewrites hooks and permissions, removes retired hooks and scripts, updates the gitignore and local settings, seeds maestro.json on first install, stamps the runtime version and syncs reports and handoffs; idempotent.",
+      "purpose": "Installs or updates Maestro's runtime in a project, idempotently: every refusal (no plugin root, unparseable settings, an unusable maestro.json) is checked before the first write, then it installs the orchestrator skill, copies the runtime asset manifest, registers hooks and syncs handoffs and reports.",
       "inputs": [
         "projectRoot",
         "pluginRoot",
-        "reportsDbPath",
-        "projectTagsDbPath",
-        "handoffsDbPath"
+        "reportsDbPath, projectTagsDbPath, handoffsDbPath: test-only store overrides"
       ],
       "outputs": [
         "Promise<InstallReport>"
       ],
       "cross_concept_refs": [
-        "maestro-config-model"
+        "maestro-config-model",
+        "global-stores",
+        "updating-maestro"
       ],
       "document_ref": null,
       "tags": [
-        "manifest",
-        "merge-never-clobber",
+        "preflight-before-write",
         "idempotent",
-        "refuse-before-write"
+        "asset-manifest",
+        "hook-registration"
       ],
       "sig_seen": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "hash_seen": "974ace1982497a5e06e46d2e145c5986f2c423d06339ee0e03f0669373be99e6"
+      "hash_seen": "6d60c064ab438e37b9a87792bbfbf5632275624a0d0eda76aa34ae53d22c1eca"
     },
     {
       "_key": "230d846bf5813579af19888810f0e9f7",
@@ -1129,6 +1146,28 @@
       "hash_seen": "d46a7cbcce8748fc7b9661d45cd53fcb8d1bf653df0f9cd16e41bed3a3a58228"
     },
     {
+      "_key": "7a0e5b4e9dbd5fb7ecbffb1c884b01e4",
+      "purpose": "Installs the orchestrator SKILL.md from the plugin template: copies it when absent, re-syncs the plugin-owned regions and moves a known earlier description forward when the markers exist, or backs up to SKILL.md.bak and replaces a pre-marker file.",
+      "inputs": [
+        "templatePath: plugin templates/maestro/SKILL.md",
+        "destPath: project .claude/skills/maestro/SKILL.md"
+      ],
+      "outputs": [
+        "{ action: installed|migrated|synced|unchanged, regions, backup }"
+      ],
+      "cross_concept_refs": [
+        "updating-maestro",
+        "plugin-libs-parity"
+      ],
+      "document_ref": null,
+      "tags": [
+        "managed-regions",
+        "idempotent"
+      ],
+      "sig_seen": "function installOrchestratorSkill(templatePath: string, destPath: string): { action: OrchestratorSkillAction; regions: string[]; backup: string | null; }",
+      "hash_seen": "0bc5b53615fa60cebf2cfb2e75440c66f2972f78cbfe004917dfb61934b65369"
+    },
+    {
       "_key": "7bef985c9faf09f48274afcc25480b80",
       "purpose": "Loads the saved worker runtime settings for the viewed project into the card's saved and draft state. A result that arrives after the root changes is ignored.",
       "inputs": [
@@ -1237,22 +1276,25 @@
     },
     {
       "_key": "80dcc20be00cb8ab5565cfd996a13d3a",
-      "purpose": "Computes the installed state of a project against the shipped runtime (missing or out-of-date scripts, unregistered hooks, out-of-date orchestrator skill, version stamp) and reports whether the project is stale, without writing anything.",
+      "purpose": "Reports a project's install state without writing: missing and out-of-date runtime assets, orchestrator skill drift, hook registrations (all delivered when the protected plugin delivers hooks, stale if a local Maestro hook remains), runtime digests and whether the app is behind the project's stamped runtimeVersion.",
       "inputs": [
         "projectRoot",
-        "pluginRoot: optional"
+        "pluginRoot: optional plugin folder"
       ],
       "outputs": [
         "Promise<InstallStatus>"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "updating-maestro"
+      ],
       "document_ref": null,
       "tags": [
         "staleness",
-        "manifest"
+        "hook-delivery",
+        "runtime-digest"
       ],
       "sig_seen": "function installStatus(projectRoot: string, pluginRoot?: string): Promise<InstallStatus>",
-      "hash_seen": "57026f16b46b988e4cdabaa3fd5e00a9208d3b959f2dd4e5f473dcb1e6d65112"
+      "hash_seen": "ab3d8683b70f394c547d13a7397202dd05870db157d089aa916d58a1971a77a2"
     },
     {
       "_key": "80e179e6134e761d7f5abd42f7639b1d",
@@ -1347,25 +1389,24 @@
     },
     {
       "_key": "8b1a2ef4a1a7765dccbe0f9070b3a90e",
-      "purpose": "Uninstalls Maestro's runtime from a project idempotently: preflights before any deletion, removes Maestro's hooks, channel and approval rules, workers-cache sandbox entries, session files and claims; on purge also deletes the copied runtime files, and deletes a settings file only when left empty.",
+      "purpose": "Removes Maestro's runtime from a project, idempotently and as a no-op when nothing is installed: the manifest and settings are read before the first deletion, then hooks, the legacy agent setting and the channel allow rule are removed, with purge deleting runtime files (and optionally maestro-tasks).",
       "inputs": [
         "projectRoot",
-        "options: UninstallOptions (purge, ...)"
+        "options: purge, deleteMaestroTasks, pluginRoot"
       ],
       "outputs": [
         "Promise<UninstallReport>"
       ],
-      "cross_concept_refs": [
-        "task-queue"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
+        "preflight-before-write",
         "uninstall",
         "purge",
         "idempotent"
       ],
       "sig_seen": "function uninstallRuntime(projectRoot: string, options: UninstallOptions = {}): Promise<UninstallReport>",
-      "hash_seen": "031b76542a76379adda06b7e81a8efc1f06833c5f797820a94dffd940d2c7fe5"
+      "hash_seen": "d08ffab8a06c8ed436acd189adfbb957030d4724be19113f8498d8f280395f56"
     },
     {
       "_key": "8e2ba44cb055cf837db88805597184af",
@@ -2242,23 +2283,43 @@
     },
     {
       "_key": "dea8e2d56fae751b8eb06375b24e8bba",
-      "purpose": "Uninstall's inverse of addSandboxReadWrite: drops exactly the given entries from both allowWrite and allowRead, and removes the lists, filesystem and sandbox objects only where this removal emptied them (exported also as removeSandboxAllowWrite).",
+      "purpose": "Uninstall inverse of addSandboxReadWrite: drops exactly the given entries from sandbox.filesystem allowWrite and allowRead, removing only the containers Maestro emptied.",
       "inputs": [
-        "settings: the parsed settings",
-        "entries: entries to remove"
+        "settings: parsed settings.json",
+        "entries: paths Maestro added"
       ],
       "outputs": [
-        "whether anything was removed"
+        "boolean: whether anything was removed"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "sandbox-entries",
-        "prune-only-what-we-emptied",
-        "uninstall"
+        "sandbox-settings",
+        "uninstall",
+        "preserve-user-keys"
       ],
       "sig_seen": "function removeSandboxReadWrite(settings: Settings, entries: string[]): boolean",
-      "hash_seen": "2e7746d5a30276efbf374b327c4723fc1d9a6134de999f8b73af42a1a80906ab"
+      "hash_seen": "02632d08aa17aba04bc6c67ba1ce9a4720a2f7a481d0d48e99ba3e130ad806a5"
+    },
+    {
+      "_key": "e2965084fff84ad076179d7ef85e3e9f",
+      "purpose": "Uninstall inverse of addSandboxAllowRead: drops the given entries from sandbox.filesystem.allowRead only, leaving the user's allowWrite untouched.",
+      "inputs": [
+        "settings: parsed settings.json",
+        "entries: paths Maestro added"
+      ],
+      "outputs": [
+        "boolean: whether anything was removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-settings",
+        "uninstall",
+        "preserve-user-keys"
+      ],
+      "sig_seen": "function removeSandboxAllowRead(settings: Settings, entries: string[]): boolean",
+      "hash_seen": "a13b9e6a0931b6406fbb9984b52d07f5f6696a2346397ea74087581a01fd30ff"
     },
     {
       "_key": "e61d3d2a7b991830d6b5367cedeae8f7",
@@ -2412,6 +2473,27 @@
       "hash_seen": "48bc02d7823133a0c70af6857fe22dc4fc2be984c40634231074d7c463a0b2dd"
     },
     {
+      "_key": "f669e2383400f0a2415af5696f3fc7b5",
+      "purpose": "Shared remover behind removeSandboxReadWrite and removeSandboxAllowRead: filters the entries out of the named sandbox lists and deletes a list, filesystem or sandbox object only when it became empty.",
+      "inputs": [
+        "settings",
+        "entries",
+        "keys: which lists (allowWrite, allowRead)"
+      ],
+      "outputs": [
+        "boolean: whether anything was removed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "sandbox-settings",
+        "uninstall",
+        "preserve-user-keys"
+      ],
+      "sig_seen": "function removeSandboxLists(settings: Settings, entries: string[], keys: readonly SandboxList[]): boolean",
+      "hash_seen": "1dbeba1dbeac7fcf30ccfa515bcc8bde1d6046e3ef34f6af50a133db8153ad1b"
+    },
+    {
       "_key": "f8b053f81c1499189588512acdda63d4",
       "purpose": "Returns the (possibly new) permissions object and the current allow or deny list to add rules to, or null when permissions or the list has an unexpected shape the installer must not repair.",
       "inputs": [
@@ -2428,6 +2510,26 @@
       ],
       "sig_seen": "function permissionList(settings: Settings, key: PermissionKey): { perms: Partial<Record<PermissionKey, unknown>>; rules: unknown[]; } | null",
       "hash_seen": "ee01c5409d0bc82394f96885467dbd3990fbc9482b4935fb7a1dc7eb342597ee"
+    },
+    {
+      "_key": "fc7319a239612f8b9c12335734efd012",
+      "purpose": "Returns the sandbox allowRead entry for the host launch records folder (MAESTRO_LAUNCHES_DIR or ~/.config/maestro/launches), never an allowWrite entry, so a manager can read but not forge launch records.",
+      "inputs": [
+        "env: environment, defaults to process.env"
+      ],
+      "outputs": [
+        "string[] with the one allowRead entry"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "sandbox-settings",
+        "mirrored-in-maestro-install-js"
+      ],
+      "sig_seen": "function launchesAllowReadEntries(env: Record<string, string | undefined> = process.env): string[]",
+      "hash_seen": "3bd9e122ff916d2226f221089855e40ef08a1d1bf25d8084d2a37fb449ef9802"
     },
     {
       "_key": "fd5d6a2d0916d4e8f1e7123d1004fc23",
