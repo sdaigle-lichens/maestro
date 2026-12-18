@@ -170,12 +170,12 @@
     {
       "name": "token-saving-352",
       "task": ".claude/maestro-tasks/352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
-      "pane": "wR:p53",
       "added_at": "2026-12-18T20:59:33.744Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T21:11:04.662Z"
     }
   ],
   "log": [
@@ -2203,6 +2203,13 @@
       "file": "inbox/r096-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
       "at": "2026-12-18T21:10:11.362Z",
       "from": "token-saving-352"
+    },
+    {
+      "kind": "ack",
+      "id": "r096",
+      "file": "inbox/r096-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "at": "2026-12-18T21:10:58.507Z",
+      "by": "maestro-mgr-b0d2f35d"
     }
   ],
   "boundaries": {
