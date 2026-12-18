@@ -60,12 +60,12 @@
     {
       "name": "token-saving-235",
       "task": ".claude/maestro-tasks/235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
-      "pane": "wR:p44",
       "added_at": "2026-12-17T23:53:10.874Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T00:35:42.349Z"
     },
     {
       "name": "token-saving-340",
@@ -807,6 +807,13 @@
       "file": "inbox/r035-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
       "at": "2026-12-18T00:35:32.765Z",
       "from": "token-saving-235"
+    },
+    {
+      "kind": "ack",
+      "id": "r035",
+      "file": "inbox/r035-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:35:38.014Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
