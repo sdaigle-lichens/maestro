@@ -1006,15 +1006,67 @@
       "file": "inbox/r043-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
       "at": "2026-12-18T00:53:07.324Z",
       "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r044",
+      "file": "inbox/r044-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:53:35.246Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r045",
+      "file": "inbox/r045-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:53:35.307Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r046",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "file": "inbox/r046-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:53:53.129Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "ack",
+      "id": "r046",
+      "file": "inbox/r046-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:53:59.158Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r047",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "file": "inbox/r047-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:55:13.466Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "ack",
+      "id": "r047",
+      "file": "inbox/r047-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:55:29.375Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r048",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "file": "inbox/r048-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:57:41.990Z",
+      "from": "token-saving-332"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
-    "base": "00a23b2c18987304fe11d9c25ac0af09dd514035",
-    "at": "2026-12-18T00:48:15.537Z"
+    "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+    "base": "38346f8eb8c3bbc3314864d552d29faa6fbdae7f",
+    "at": "2026-12-18T00:55:07.272Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -1064,6 +1116,12 @@
       "base": "00a23b2c18987304fe11d9c25ac0af09dd514035",
       "result": "green",
       "at": "2026-12-18T00:52:14.269Z"
+    },
+    "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md": {
+      "commit": "a9503b3a615a4bd473f15fff0fedb298724d2b93",
+      "base": "38346f8eb8c3bbc3314864d552d29faa6fbdae7f",
+      "result": "green",
+      "at": "2026-12-18T00:57:34.271Z"
     }
   }
 }
