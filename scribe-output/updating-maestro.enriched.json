@@ -348,24 +348,26 @@
     },
     {
       "_key": "69197352ff8d6877379f9e19a77c91ae",
-      "purpose": "Reports whether a project's Maestro install is present, missing pieces, or stale: compares installed scripts and orchestrator skill against the shipped plugin, checks registered hooks, and detects a project stamped newer than the app (appBehind).",
+      "purpose": "Reports whether a project's Maestro install is present, missing pieces or stale: compares every runtime asset with the shipped plugin, marks the orchestrator skill out of date when its managed regions are missing or its description would move forward (278), counts hooks as registered when the protected plugin delivers them (290) and flags an old-form local registration, and detects a project stamped newer than the app (appBehind).",
       "inputs": [
-        "projectRoot: the project folder",
-        "pluginRoot: optional plugin root, required to resolve through requirePluginRoot"
+        "projectRoot",
+        "pluginRoot?"
       ],
       "outputs": [
-        "InstallStatus: installed, orchestratorSkill, scriptsMissing and scriptsOutOfDate, hooksRegistered and hooksMissing, hooksProtected, shippedRuntimeId and installedRuntimeId, stale, appBehind, settingsUnreadable"
+        "InstallStatus"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "installing-maestro",
+        "plugin-libs-parity"
+      ],
       "document_ref": null,
       "tags": [
-        "stale-check",
-        "hook-registration",
-        "runtime-digest",
-        "appBehind"
+        "staleness",
+        "frontmatter-trap",
+        "hook-delivery"
       ],
       "sig_seen": "function installStatus(projectRoot: string, pluginRoot?: string): Promise<InstallStatus>",
-      "hash_seen": "57026f16b46b988e4cdabaa3fd5e00a9208d3b959f2dd4e5f473dcb1e6d65112"
+      "hash_seen": "ab3d8683b70f394c547d13a7397202dd05870db157d089aa916d58a1971a77a2"
     },
     {
       "_key": "6a05a2f2fc78503ab07f9418c2a1f649",
@@ -1042,6 +1044,10 @@
       "reason": "compareRuntimeVersions calls parse at line 62 to split the project version into its core and prerelease parts."
     },
     {
+      "_key": "0d15e2134dcac34bcf3729f79def6410",
+      "reason": "Reports whether the project has a maestro.json."
+    },
+    {
       "_key": "0d48df3c1be7b56a085a5c3f43ab7d79",
       "reason": "Rewrites the commands of already-registered hooks to their current form."
     },
@@ -1154,6 +1160,10 @@
       "reason": "removeRetiredHooks supplies scriptNameIn with the retired script names to decide which hook commands are Maestro's."
     },
     {
+      "_key": "2dff4f259e41db7bac46dbed8f122cb9",
+      "reason": "Computes the shipped runtime's content digest."
+    },
+    {
       "_key": "31dec048c9e479b4488689052af52744",
       "reason": "installRuntime resolves the project path of each copied script with projectPath."
     },
@@ -1246,6 +1256,18 @@
       "reason": "installRuntime adds the launch-records entry to sandbox.filesystem.allowRead only, via addSandboxAllowRead (read-only, never allowWrite)."
     },
     {
+      "_key": "4644d41160599dd54d3f9605f33f3e3c",
+      "reason": "Locates the project's settings.json to check hook registrations."
+    },
+    {
+      "_key": "479f2d7adf3b549b81d36cab1cb13460",
+      "reason": "Reads settings.json, flagging it unreadable on failure."
+    },
+    {
+      "_key": "488a6a12f8ec6f0433434b4e39a09d2d",
+      "reason": "Locates maestro.json to read the project's runtimeVersion stamp."
+    },
+    {
       "_key": "4a2a667f47e7a025f1ec2f7270494ac0",
       "reason": "installStatus calls readJsonSafe at line 751 to read the stamped runtimeVersion from maestro.json."
     },
@@ -1278,6 +1300,10 @@
       "reason": "managedCopyOwnsGuard calls matcherCovers at line 225 to confirm the managed hook matcher certainly covers the tool name."
     },
     {
+      "_key": "518d2190fdde44066f76f345ffba33f5",
+      "reason": "Reads the runtime version this app ships to compare with the project's stamp."
+    },
+    {
       "_key": "53614aac192c595f5ec71df069b9c892",
       "reason": "installRuntime calls readAllSkillTags at line 888 to load the skill tag store for the skill map."
     },
@@ -1286,8 +1312,16 @@
       "reason": "installRuntime builds the seeded skill map with skillMapFromTags."
     },
     {
+      "_key": "5534eaf61841075a2ac53288ac27b43d",
+      "reason": "Types the local settings read for old-form registrations."
+    },
+    {
       "_key": "55f746a27fbb63e3d0355dc3d93ea518",
       "reason": "removePermissionRules types its key parameter as PermissionKey."
+    },
+    {
+      "_key": "56c6f17c7fcf5205655999eb5ee09673",
+      "reason": "Checks each hook registration in settings when the protected plugin does not deliver hooks."
     },
     {
       "_key": "5a1b4b78f026ad27f8bea72e4efbe139",
@@ -1340,6 +1374,10 @@
     {
       "_key": "683e811d50ef4e08cbe3916587fb3b45",
       "reason": "installRuntime reads every agent type with readAllAgentTypes to seed agent attributes."
+    },
+    {
+      "_key": "6aefe37850acb289f7ad9e4dfca20794",
+      "reason": "Lists every runtime asset whose project copy is checked for presence and content."
     },
     {
       "_key": "6c052fa525ed5c6cad44271d0069b28c",
@@ -1454,6 +1492,10 @@
       "reason": "installRuntime calls skillMapFromTags at line 887 to build the skill-to-agent map for the seed."
     },
     {
+      "_key": "84b5ca10393be6381be6b021b01b264b",
+      "reason": "Checks the orchestrator skill's managed regions against the template; missing markers mean out of date."
+    },
+    {
       "_key": "86135ab5c884080c026f872d2d9b7464",
       "reason": "removeHooksWhere takes its settings argument typed as Settings."
     },
@@ -1494,6 +1536,10 @@
       "reason": "installRuntime discovers project skill collisions with discoverProjectSkillsTree on a first install."
     },
     {
+      "_key": "8b0276d60810cea7aa7dd200a3039b2a",
+      "reason": "Hashes the installed and shipped copies to find out-of-date scripts."
+    },
+    {
       "_key": "8b750434f98e584e8e3f83a13e6b12e5",
       "reason": "Formats the resolved root as the absolute allow rule."
     },
@@ -1508,6 +1554,10 @@
     {
       "_key": "8ed0f42deb4ae0a66e75fd853fa12dd1",
       "reason": "removeSandboxLists's keys parameter is typed as readonly SandboxList[]."
+    },
+    {
+      "_key": "8ed3515d3d8d7c27728a2f4ef04acde8",
+      "reason": "Types the project settings read for hook registrations."
     },
     {
       "_key": "905212433448408cecca2a5cafc21e26",
@@ -1590,12 +1640,20 @@
       "reason": "installRuntime returns refusedReport when maestro.json is an unusable config, so nothing is written."
     },
     {
+      "_key": "9ea60c8cf4f6f51f43a3de96112d7e51",
+      "reason": "Marks the skill out of date when an install would move its frontmatter description forward (278)."
+    },
+    {
       "_key": "9ea6d632c3a18ecc78fc57b97b69bf52",
       "reason": "installRuntime calls runtimeAssets at line 825 to get the list of files to copy into the project."
     },
     {
       "_key": "9ec2f0fbd3e5fc044ed6fa5c845936c7",
       "reason": "installRuntime resolves the orchestrator SKILL.md path with orchestratorSkillPath."
+    },
+    {
+      "_key": "a064d672c2b8311bcf7925b27325cb65",
+      "reason": "Maps each asset's destination to its path inside the project."
     },
     {
       "_key": "a1be63559ece12ed8df2c0a31e549874",
@@ -1624,6 +1682,10 @@
     {
       "_key": "a48f1cbb6951d0c649dbaeaccfb8240a",
       "reason": "installStatus gets the list of runtime assets to compare with runtimeAssets."
+    },
+    {
+      "_key": "a615d3f1f3c2b101e254e87b4af3a5f2",
+      "reason": "Detects a project stamped newer than the app, where an update would be a downgrade."
     },
     {
       "_key": "a88bb09354ed92398099b4bae610f2fc",
@@ -1662,6 +1724,10 @@
       "reason": "installRuntime calls findRepoRoot at line 865 to locate the repository root for the .gitignore update."
     },
     {
+      "_key": "b8da6450b927a08529415ca535c6c00a",
+      "reason": "Computes the installed runtime's content digest for comparison."
+    },
+    {
       "_key": "b8e9e77b2034ba82a7cbdb0bd8e7cf2d",
       "reason": "installStatus reads the local settings.local.json with readSettings for hook detection."
     },
@@ -1676,6 +1742,10 @@
     {
       "_key": "bc88fcfb7908d72b1b611077de850435",
       "reason": "installRuntime reads the project tag catalog with readAllProjectTags to split detected categories into recorded and flagged."
+    },
+    {
+      "_key": "bcf60020310b75422d8112bc5eb197cd",
+      "reason": "Resolves the plugin root the shipped assets are read from."
     },
     {
       "_key": "beab0edff6bd06a2b70740ee6cde85c5",
@@ -1700,6 +1770,10 @@
     {
       "_key": "c8eaa1443f052ac21feb51a3eb532d82",
       "reason": "installRuntime adds the channel write allow rule to the project settings with addChannelAllowRules."
+    },
+    {
+      "_key": "c94e2151573299c6f89581bc97854fe1",
+      "reason": "Reads maestro.json tolerantly for its runtimeVersion stamp."
     },
     {
       "_key": "c983699928bf453a7776ba90aaf1dc10",
@@ -1746,6 +1820,10 @@
       "reason": "installRuntime calls addChannelAllowRule at line 851 to add the channel Write allow rule to settings."
     },
     {
+      "_key": "da5982d07e01c674106e1918e0e69a32",
+      "reason": "Maps each asset to its project path while digesting the installed runtime."
+    },
+    {
       "_key": "da9d787d3b697d83f859f6bddda3888f",
       "reason": "The rule must name the main checkout's real path, even when installing from a worktree."
     },
@@ -1774,6 +1852,10 @@
       "reason": "projectOwnsHook calls containerRunsProjectHooks at line 311 so a Docker worker's plugin copy stands down."
     },
     {
+      "_key": "e3ae0788758a34e17fad58c708f76892",
+      "reason": "Locates settings.local.json, where an old-form Maestro hook registration can also live."
+    },
+    {
       "_key": "e44a42c2a5ecc7bec56107a3facc2cab",
       "reason": "installStatus calls runtimeAssets at line 707 to get the list of files a project install must hold."
     },
@@ -1784,6 +1866,14 @@
     {
       "_key": "e51ecdacf5501d29ea5098bd11e59d12",
       "reason": "installStatus reads the shipped runtime version for the appBehind comparison."
+    },
+    {
+      "_key": "ea1a0169acedcdc223cde3267798721d",
+      "reason": "Reads settings.local.json, defaulting to empty on failure."
+    },
+    {
+      "_key": "ea733192047faacaf8533721e123a665",
+      "reason": "Locates the project's rendered orchestrator skill."
     },
     {
       "_key": "eab82ea1f9075fefd61e688e3b70cd91",

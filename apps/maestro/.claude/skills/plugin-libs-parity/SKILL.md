@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.76"
-  last-update: a77c2c4c2ee31075af638f63c5ff74a3cadb6934
+  version: "3.77"
+  last-update: 262acdc9d9a605ae5bcc55abc7f2c295c2ef5d80
 ---
 
 # Core ↔ plugin parity
@@ -22,7 +22,7 @@ src/core/*.ts  →  src/core/plugin-entries/<name>.ts  →  esbuild  →  plugin
 Regenerate with `pnpm --filter maestro build:plugin-libs`.
 
 What this skill covers, in order: the quiet failure (a stale bundle), the hand-written scripts to
-search before calling a subcommand missing, the export-superset rule, the eighteen entries and which
+search before calling a subcommand missing, the export-superset rule, the nineteen entries and which
 are copied into projects, the two bundles (`maestro-session`, `maestro-agent-sync`) that must stay
 free of `node:sqlite`, `maestro-tasks.cjs` as the one hand-maintained lib, the mirror refresh, and
 why the build pins its working directory and tsconfig (a wrong tsconfig silently drops `"use strict"`).
@@ -101,7 +101,7 @@ callers is probably load-bearing for exactly that reason; check before deleting 
 
 **`216`: the launcher's own calls.** `plugins/maestro/scripts/maestro-worker-runtime.cjs` calls each worker-runtime helper as `rt.<name>`. Each one must be exported by `plugin-entries/maestro-worker-runtime.ts`, or the launcher fails only when a Docker worker starts. `apps/maestro/test/core/worker-launcher-lib-216.test.ts` checks every `rt.<name>` against the generated `lib/maestro-worker-runtime.cjs`. Export a helper from the entry before the launcher uses it.
 
-## The eighteen generated entries
+## The nineteen generated entries
 
 `maestro-session`, `maestro-skill-regions`, `maestro-seed` (also re-exports `maestroConfigRefusal` from `config-usable.ts`, `096` — rebuild after editing that file; `173`: `seed.ts` imports `manager-review-label.ts`, and `183`: `scribe-test-label.ts` (the scribe → test edge), and `192`: `skill-lists.ts`, so an edit to any of them reaches this bundle too), `maestro-skill-tags`,
 `maestro-report-defaults`, `maestro-project-tags`, `maestro-agent-project-tags`,
@@ -115,7 +115,7 @@ inbox; `085`: cross-epic notes, adding `listEpicSummaries`, `checkNoteRoute`, `w
 and `recordReviewVerdict`, and pulling in `human-review-gate.ts`, which imports nothing;
 `maestro-human-review-gate.js` requires `epicOfTask`/`readEpicState` from it; `158`: epic
 boundaries, adding `runEpicBoundary` and `formatBoundary` from `epic-boundary.ts`, which imports
-`node:child_process` for read-only git calls; copied into projects, no `node:sqlite`). `170`: `maestro-epic` also takes `checkReportCommit`, `shaCandidates`, `declaresDone` and `taskStatusOf` from `landing-guards.ts` (the report's commit guard). `173`: `epics.ts` claims review ids from the inbox, and `epic-boundary.ts`'s end check reads `unacknowledgedHandles`; neither is a new export of the bundle, so the list above is unchanged. `175`: `maestro-worker-runtime` is the eighteenth entry (`worker-runtime.ts`: the container launcher's image tag, mount list and settings filter; `fs`/`path`/`crypto` only (through `worktree.ts`), copied into projects, `grep -c "node:sqlite"` on the committed `.cjs` stays `0`). `176`: `maestro-epic` now also re-exports `isContainerWorker` from `worker-runtime.ts`, a new import edge from the epic bundle into that module, plus the `watch` helpers from `epics.ts` (`newInboxAnnouncements`, `inboxPointer`, `deliveryWords`, `reviewDeliveryWords`, `MANAGER_MESSAGE_MARKER`, `isValidPaneId`, `WATCH_*`); `maestro-worker-runtime` adds `userSettingsJsonFor`, `imagePluginProbe`, `parseProbeOutput`, `missingPluginMessage` and `isContainerWorker`. `177`: `manager-approval.ts` (`fs`/`path`/`crypto` only) is pulled into `maestro-epic` (the approve, approval-escalate and approval-check commands, and the gate's recorder) and into `maestro-worker-runtime` (the approvals mount); `maestro-session` is unchanged because the gate takes the manager-approval verdict as an argument. The hook script reads the epic bundle lazily, so an older install without it still works. `grep -c "node:sqlite"` stays `0` on both bundles. `179`: `maestro-worker-runtime` adds `refreshRuntimeWords`, `parsePackageManager`, `detectToolchain`, `packageManagerInstall` and `EMPTY_TOOLCHAIN`; `maestro-epic` re-exports `refreshRuntimeWords` (used by `maestro-task-status.cjs`'s refresh hint). Still `fs`/`path`/`crypto` only; the grep stays `0`. `181`: `worker-lock.ts` (`fs`/`path`/`crypto`, through `worker-runtime.ts`) rides `maestro-worker-runtime` only (`workerLockDir`, `acquireWorkerLock`, `describeLockHolder`, `readLockOwner`, `isProcessAlive`, `WORKER_LOCK_REL`, `WORKER_LOCK_TIMEOUT_MS`); `maestro-epic` does not import it. `maestro-epic` adds the per-worker recorded settings from `epics.ts` (`currentLaunchSettings`, `recordedManagerApproval`, `managerApprovalForTask`) and re-exports `gateManagerApproval` from `human-review-gate.ts` (a worker's recorded `manager_approval` wins over the live config). `maestro-rule-move` also regenerates, because it `readConfig`s from `config.ts`, which now carries the `worker-runtime` arm of `mergeSlice`. The grep stays `0` on all three. `186`: `maestro-worker-runtime` replaces `CONTAINER_SETTINGS_OVERRIDE` with `containerSettingsOverride(worktreePath)` and adds `liftReadBlock` (the settings copy without the read block); `grep -c "node:sqlite"` stays `0`. `184`: `maestro-worker-runtime` adds `TAG_INPUTS_LABEL`, `tagInputsLabelValue`, `parseTagInputsLabel`, `diffTagInputs` and `missingImageMessage` (the image records its tag inputs as a label, so a missing image names what changed). No new imports in `worker-runtime.ts`; the grep stays `0`. `189`: `maestro-worker-runtime` adds `GIT_WRITABLE_PATHS` and `GIT_REQUIRED_DIRS` (the `.git` subpaths a Docker worker may write, so it never overwrites the host's index or refs) and `WORKER_BASE_ENV` (`MAESTRO_WORKER_BASE`); `maestro-epic` re-exports `WORKER_BASE_ENV` too, so both bundles regenerate. No new imports in `worker-runtime.ts`; the grep stays `0` on both. `249`: `maestro-epic` now pulls in `manager-channels.ts` (`fs`/`os`/`path`, and `shellQuote` from `worker-runtime.ts`) through `epics.ts`, for the `open-manager` flag and the `channel-blocked` command; `grep -c "node:sqlite"` stays `0`.
+`node:child_process` for read-only git calls; copied into projects, no `node:sqlite`). `170`: `maestro-epic` also takes `checkReportCommit`, `shaCandidates`, `declaresDone` and `taskStatusOf` from `landing-guards.ts` (the report's commit guard). `173`: `epics.ts` claims review ids from the inbox, and `epic-boundary.ts`'s end check reads `unacknowledgedHandles`; neither is a new export of the bundle, so the list above is unchanged. `175`: `maestro-worker-runtime` is the eighteenth entry (`worker-runtime.ts`: the container launcher's image tag, mount list and settings filter; `fs`/`path`/`crypto` only (through `worktree.ts`), copied into projects, `grep -c "node:sqlite"` on the committed `.cjs` stays `0`). `176`: `maestro-epic` now also re-exports `isContainerWorker` from `worker-runtime.ts`, a new import edge from the epic bundle into that module, plus the `watch` helpers from `epics.ts` (`newInboxAnnouncements`, `inboxPointer`, `deliveryWords`, `reviewDeliveryWords`, `MANAGER_MESSAGE_MARKER`, `isValidPaneId`, `WATCH_*`); `maestro-worker-runtime` adds `userSettingsJsonFor`, `imagePluginProbe`, `parseProbeOutput`, `missingPluginMessage` and `isContainerWorker`. `177`: `manager-approval.ts` (`fs`/`path`/`crypto` only) is pulled into `maestro-epic` (the approve, approval-escalate and approval-check commands, and the gate's recorder) and into `maestro-worker-runtime` (the approvals mount); `maestro-session` is unchanged because the gate takes the manager-approval verdict as an argument. The hook script reads the epic bundle lazily, so an older install without it still works. `grep -c "node:sqlite"` stays `0` on both bundles. `179`: `maestro-worker-runtime` adds `refreshRuntimeWords`, `parsePackageManager`, `detectToolchain`, `packageManagerInstall` and `EMPTY_TOOLCHAIN`; `maestro-epic` re-exports `refreshRuntimeWords` (used by `maestro-task-status.cjs`'s refresh hint). Still `fs`/`path`/`crypto` only; the grep stays `0`. `181`: `worker-lock.ts` (`fs`/`path`/`crypto`, through `worker-runtime.ts`) rides `maestro-worker-runtime` only (`workerLockDir`, `acquireWorkerLock`, `describeLockHolder`, `readLockOwner`, `isProcessAlive`, `WORKER_LOCK_REL`, `WORKER_LOCK_TIMEOUT_MS`); `maestro-epic` does not import it. `maestro-epic` adds the per-worker recorded settings from `epics.ts` (`currentLaunchSettings`, `recordedManagerApproval`, `managerApprovalForTask`) and re-exports `gateManagerApproval` from `human-review-gate.ts` (a worker's recorded `manager_approval` wins over the live config). `maestro-rule-move` also regenerates, because it `readConfig`s from `config.ts`, which now carries the `worker-runtime` arm of `mergeSlice`. The grep stays `0` on all three. `186`: `maestro-worker-runtime` replaces `CONTAINER_SETTINGS_OVERRIDE` with `containerSettingsOverride(worktreePath)` and adds `liftReadBlock` (the settings copy without the read block); `grep -c "node:sqlite"` stays `0`. `184`: `maestro-worker-runtime` adds `TAG_INPUTS_LABEL`, `tagInputsLabelValue`, `parseTagInputsLabel`, `diffTagInputs` and `missingImageMessage` (the image records its tag inputs as a label, so a missing image names what changed). No new imports in `worker-runtime.ts`; the grep stays `0`. `189`: `maestro-worker-runtime` adds `GIT_WRITABLE_PATHS` and `GIT_REQUIRED_DIRS` (the `.git` subpaths a Docker worker may write, so it never overwrites the host's index or refs) and `WORKER_BASE_ENV` (`MAESTRO_WORKER_BASE`); `maestro-epic` re-exports `WORKER_BASE_ENV` too, so both bundles regenerate. No new imports in `worker-runtime.ts`; the grep stays `0` on both. `249`: `maestro-epic` now pulls in `manager-channels.ts` (`fs`/`os`/`path`, and `shellQuote` from `worker-runtime.ts`) through `epics.ts`, for the `open-manager` flag and the `channel-blocked` command; `grep -c "node:sqlite"` stays `0`. `340`: `maestro-report-reconcile` is the nineteenth entry (`listReportReconciles` and `applyReportReconcile` from `report-reconcile.ts`, plus `DEFAULT_REPORT_DEFAULTS_DB_PATH`), behind `maestro-report-reconcile.cjs`, which `/maestro-update` drives. It reaches `report-defaults.ts`, so its bundle **requires `node:sqlite`**; the CLI wraps that `require` in a try/catch for an older `node`.
 
 Each `apps/maestro/src/core/plugin-entries/<name>.ts` is a thin re-export naming exactly what the
 plugin's scripts need from `src/core`, mapping 1:1 to a `.cjs` in `plugins/maestro/scripts/lib/`.
@@ -138,14 +138,14 @@ and off the preview path: `epic-boundary.ts` (`158`, read-only `git` calls) and 
 (`316`, `spawnSync` of a real shell to expand a script word's glob/brace: argv only, no rc files,
 minimal env, 2 s timeout, at most 64 words). Adding a spawn elsewhere means a reviewed allow-list edit.
 
-**Ten of the eighteen are also COPIED into projects, which widens what a rename breaks (`035`).** A
+**Eleven of the nineteen are also COPIED into projects, which widens what a rename breaks (`035`).** A
 bundle runs from the marketplace cache _and_, if it is in `install.ts`'s `STATIC_ASSETS`, from
 `<project>/.claude/scripts/lib/` — where the copy is a snapshot that only a re-install refreshes.
 The copied set is `maestro-session`, `maestro-skill-regions`, `maestro-agent-sync`,
 `maestro-report-defaults` and `maestro-handoff-defaults` (since `035`), and — since `063` —
 `maestro-workflow-spec`, which backs the `maestro-workflow-spec.cjs` CLI the `create-workflow`/
 `update-workflow` skills invoke directly, and — since `084` — `maestro-epic`, behind the
-`maestro-epic.cjs` CLI, and — since `089` — `maestro-skill-lists`, and — since `175` — `maestro-worker-runtime` (behind the `maestro-worker-runtime.cjs` CLI), and — since `193` — `maestro-skill-availability` (behind `maestro-task-status.cjs pr-plan`) (plus the hand-maintained `maestro-tasks.cjs`). So removing
+`maestro-epic.cjs` CLI, and — since `089` — `maestro-skill-lists`, and — since `175` — `maestro-worker-runtime` (behind the `maestro-worker-runtime.cjs` CLI), and — since `193` — `maestro-skill-availability` (behind `maestro-task-status.cjs pr-plan`), and — since `340` — `maestro-report-reconcile` (behind `maestro-report-reconcile.cjs`, itself a copied script, in both installers) (plus the hand-maintained `maestro-tasks.cjs`). So removing
 or renaming an export from one of those breaks two populations with different clocks: the cache
 re-pulls on a `plugin.json` version bump, the project copies do not move until someone re-installs.
 See `installing-maestro`'s manifest sub-concept for the rule the copied list answers to, and why a
@@ -517,9 +517,10 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   and a stale bundle hurts each differently: `maestro-channel-write-guard.js` calls it inside the fail-open
   try, so the worktree write check is silently off; `maestro-inject-agent-context.js` calls it with no
   guard, so the hook throws and the agent gets no context. `maestro-resume-target.cjs` is the third.
-  `MAIN_CHECKOUT_SHARED_DIRS` (`worktree-write-guard.ts`) now lists the same six folders as
-  `SHARED_WRITABLE_DIRS`, duplicated on purpose so `worker-runtime.ts` stays out of this bundle;
-  `host-worker-main-channels-294.test.ts` keeps the two equal. The grep stays `0`.
+  `MAIN_CHECKOUT_SHARED_DIRS` (`worktree-write-guard.ts`) lists the same folders as
+  `SHARED_WRITABLE_DIRS` (seven since `235` added `managed-tasks`), duplicated on purpose so
+  `worker-runtime.ts` stays out of this bundle; `host-worker-main-channels-294.test.ts` keeps the two
+  equal. The grep stays `0`.
 - `275`: `maestro-session` adds all of the new `handback-gate.ts` (`judgeHandback`, `acceptedLabels`,
   `handbackRefusalReason`, `refusedThisRun`, `recordHandbackRefusal`, `clearHandbackRefusal`,
   `refusedHandbackIds`, `DELIBERATELY_UNROUTED`, `HANDBACK_REFUSAL_MARKER`) plus `isHandbackCall`
@@ -622,6 +623,17 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   check. `maestro-epic` re-exports `OS_JUNK_FILES` (`worktree-footprint.ts`, `331`): `maestro-epic.cjs`
   reads `epics.OS_JUNK_FILES` with no guard to treat a task folder holding only OS junk files as missing, so a
   stale bundle fails there with a `TypeError`. No new built-ins; the grep stays `0`.
+- `235`: a manager scope is an epic slug or a lone task's `task:<NNN>`, kept under `.claude/managed-tasks/`.
+  `maestro-epic` re-exports the scope helpers from `epics.ts` (`MANAGED_TASKS_DIR`, `isTaskScope`,
+  `isValidScope`, `canonicalScope`, `taskScopeNumber`, `taskScopeFor`, `scopeOfTask`, `taskScopeOfTask`,
+  `resolveScopeTask`, `openTaskScope`, `listTaskScopes`, `listManagerScopes`), which `maestro-epic.cjs`,
+  `maestro-approval-guard.js`, `maestro-epic-channel.cjs` and `maestro-worker-runtime.cjs` call. In
+  `maestro-session`, two names keep their arity but answer differently: `rederiveSessionName`
+  (`session-name.ts`) also reads `managed-tasks/*/state.json`, and `checkWorktreeWrite` allows
+  `.claude/managed-tasks`. Only a rebuild carries either. No new imports; the grep stays `0`.
+- `340`: the new `maestro-report-reconcile` entry (see the entry list above). `maestro-install.js` and
+  `install.ts` both copy the CLI and its lib into projects; the CLI's guarded `require` turns a failed
+  load into `cannot load lib/maestro-report-reconcile.cjs (…)` rather than a crash.
 
 ## The orchestrator description list (`278`)
 
@@ -647,7 +659,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
 | File                                           | Role                                                        |
 | ---------------------------------------------- | ----------------------------------------------------------- |
 | `apps/maestro/scripts/build-plugin-libs.mjs`   | The generator. Carries the reasoning above in comments.     |
-| `apps/maestro/src/core/plugin-entries/*.ts`    | The eighteen entry points — thin re-exports of `src/core`. |
+| `apps/maestro/src/core/plugin-entries/*.ts`    | The nineteen entry points — thin re-exports of `src/core`. |
 | `plugins/maestro/scripts/lib/*.cjs`            | Committed output, banner-marked `DO NOT EDIT`.              |
 | `apps/maestro/test/core/parity.test.ts`        | Differential test vs legacy CJS, plus bundle freshness and mirror checks. |
 | `apps/maestro/test/core/avatar-parity.test.ts` | Unrelated drift check: avatar part ids vs the renderer manifest. |

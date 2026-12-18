@@ -1086,22 +1086,25 @@
     },
     {
       "_key": "ad94fb0c8fb8d3c18d4c61e758e0ab72",
-      "purpose": "Recovers the name a session had before its session directory was swept. It checks the main checkout's claims first, for a claim held by this session that recorded a name, then the epics whose manager or worker matches the derived name. Returns null when nothing matches.",
+      "purpose": "Recovers the name a session had before its session directory was swept: first a claim held by this session id that recorded a session_name, then a manager scope (an epic under .claude/epics or, since 235, a lone-task scope under .claude/managed-tasks) whose manager or worker matches the derived maestro-mgr-/maestro- name; null when nothing matches.",
       "inputs": [
-        "claudeDir: the .claude directory",
-        "sessionId: the session id"
+        "claudeDir",
+        "sessionId"
       ],
       "outputs": [
-        "{ name, role } or null"
+        "{ name, role } | null"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue",
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "session-naming",
-        "claims"
+        "session-name",
+        "maestro-session-bundle"
       ],
       "sig_seen": "function rederiveSessionName(claudeDir: string, sessionId: unknown): { name: string; role: SessionNameRole; } | null",
-      "hash_seen": "1dcb4ef0717977209573022f2297428e88ac85916388d70443c23ed680e4c923"
+      "hash_seen": "98a87fe5aafa6e9bf220f943614d68c6c486ba6e99c78f610b512f2b3e2a0fb3"
     },
     {
       "_key": "aff8b474a9e6a628954ed6077b139184",

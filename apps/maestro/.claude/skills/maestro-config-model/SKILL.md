@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "MaestroConfigV3 in .claude/maestro.json: the slice-merge rule that keeps one page's save from clobbering another's, read-before-write, machine-owned fields, and state kept elsewhere. Use when adding a config field, when a saved change vanished, or to ask which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.32"
-  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
+  version: "2.33"
+  last-update: 262acdc9d9a605ae5bcc55abc7f2c295c2ef5d80
 ---
 
 # Maestro config model (v3)
@@ -24,7 +24,7 @@ entry point the IPC layer calls.
 | `workflow_instances`                    | Reusable agent+skills pairings (`MaestroInstanceV3`) that nodes point at.                                                                                                           |
 | `workflows`                             | The graphs themselves — `MaestroWorkflowV3`, made of `MaestroNodeV3` and `MaestroEdgeV3`.                                                                                           |
 | `rules`                                 | `MaestroRuleV3[]` — rule files and the scopes they are assigned to.                                                                                                                 |
-| `reports?`                              | Per-agent report overrides. Absent means "no project-level opinion", and resolution falls through to the global tier.                                                               |
+| `reports?`                              | Per-agent report overrides. Absent means "no project-level opinion", and resolution falls through to the global tier. `syncedFrom.baseHash` (`340`) marks a copy `/maestro-update`'s reconcile merged with project edits: it is never refreshed silently. |
 | `handoffs?`                             | Per-route `handoff_details` protocol overrides (`033`), keyed `"<sender>/<receiver>"` with **bare** agent names, flat rather than nested. Same absence rule as `reports?`.          |
 | `runtimeVersion?`                       | The plugin version whose runtime bundle was last installed here.                                                                                                                    |
 | `project_tags?`                         | Which Project Tags catalog entries this project belongs to.                                                                                                                         |
@@ -72,7 +72,8 @@ a wrong write.
 
 **`reports` and `handoffs` have no `mergeSlice` arm at all, and that is not an omission.** They are
 never written through `config:save`. Their writers are the install-time syncs (`report-sync.ts`,
-`handoff-sync.ts`) and the explicit save functions (`saveProjectReportOverride`,
+`handoff-sync.ts`), `/maestro-update`'s report reconcile (`applyReportReconcile` in
+`report-reconcile.ts`, `340`) and the explicit save functions (`saveProjectReportOverride`,
 `saveProjectHandoffOverride`), each of which does its own `readConfig` → mutate one key →
 `writeConfig`. Adding a `sliceType` for either would put a second, racier path onto state that
 already has a writer. `033` followed that precedent rather than reopening it.

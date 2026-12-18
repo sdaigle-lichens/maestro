@@ -3,23 +3,24 @@
   "vertices": [
     {
       "_key": "01b6b19a1e77e94bdb1f14d4ca57edd9",
-      "purpose": "Classifies a shell command line by judging every command shellRuns finds in it, nested shell texts and text piped into a shell included. A recorder hit returns at once; otherwise the first other hit is returned.",
+      "purpose": "Judges a command line for the approval guard: records line-level context (runs-first, fed input, write targets, env files) for nested checks, walks every simple command with judgeCommand plus judgeLater, returns at once on a hit refused for everyone, and restores the outer context afterwards.",
       "inputs": [
-        "text: the shell command line",
-        "whole: the full text used for the maestro check",
-        "depth: the current nesting depth"
+        "text",
+        "whole",
+        "depth",
+        "reach"
       ],
       "outputs": [
-        "'recorder', 'command' or null"
+        "ShellHit"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "shell-parsing",
-        "approval-record"
+        "approval-guard",
+        "shell-walker"
       ],
-      "sig_seen": "function judgeShell(text: string, whole: string, depth = 0): ShellHit",
-      "hash_seen": "07f9d924b9d0a6fdf6e51949ff006a92a6065ff10b81483dbd7674ca73f74e86"
+      "sig_seen": "function judgeShell(text: string, whole: string, depth = 0, reach: Reach = LINE): ShellHit",
+      "hash_seen": "31f3d9321e1f65fdab558a5cd175fc6f0317ddd8f0531644ee806d5d08839636"
     },
     {
       "_key": "0263f47123ebd43d4a6d20e9c14d95fd",
@@ -41,23 +42,24 @@
     },
     {
       "_key": "0c3de967875bdd57999fdc625718e758",
-      "purpose": "Judges one simple command by what it runs: the recording hook, the epic CLI with a manager-only subcommand, inline program text, or script files, which are read and judged by their content. For a shell with a script word it judges that file and, when the shell reads its input, the input too. A recorder hit wins over a command hit, and a subcommand that cannot be read is refused.",
+      "purpose": "Judges one simple command: refuses a decoded or unexpandable program word, re-judges each shell expansion of a glob or brace program word, refuses env -C before a later run, dispatches shells, eval and parallel ::: to their judges, flags recorder and manager-only epic subcommands, and reads interpreter scripts and inline code (a $-held program also as a shell), failing closed on a script word it cannot read.",
       "inputs": [
-        "run: the command found by shellRuns",
-        "whole: the entire command line with quoting removed"
+        "run",
+        "whole",
+        "reach"
       ],
       "outputs": [
-        "'recorder', 'command' or null"
+        "ShellHit"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "shell-parsing",
-        "approval-record",
-        "fail-closed"
+        "judge-by-effect",
+        "fail-closed",
+        "approval-guard"
       ],
-      "sig_seen": "function judgeCommand(run: ShellRun, whole: string): ShellHit",
-      "hash_seen": "f110d606ac2ba7c2ef0e67e09e20de35e02e5ff098b98fce8b047648b8ca44d8"
+      "sig_seen": "function judgeCommand(run: ShellRun, whole: string, reach: Reach = LINE): ShellHit",
+      "hash_seen": "8b631400484a1c2b658dcd9bc0c3799079a83f785464e09abcbcea85f0892ec3"
     },
     {
       "_key": "16d73c255ba1a166697fa6c0531531b2",
@@ -114,23 +116,23 @@
     },
     {
       "_key": "19f8e429e2524d0cac6d774eb927d96a",
-      "purpose": "Returns the shell texts a command runs in turn: the joined words of eval, the -c text of a shell, or whatever the walk says a shell without -c reads.",
+      "purpose": "Returns the shell texts a command runs in turn (eval's joined words, a shell's -c argument, or what walk.shellInput says a shell reads), or null when it runs none or the walk judges shells itself.",
       "inputs": [
-        "command: the parsed command",
-        "name: the program's base name",
-        "args: the words after the program",
-        "walk: the calling check's walk rules"
+        "command",
+        "name",
+        "args",
+        "walk"
       ],
       "outputs": [
-        "the nested shell texts, or null when the command itself goes to the check"
+        "string[] | null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "shell-parsing"
+        "shell-walker"
       ],
       "sig_seen": "function innerShellTexts(command: ShellCommand, name: string, args: string[], walk: ShellWalk): string[] | null",
-      "hash_seen": "826b51ab7b4277de6211a79c93483b5f3173deba9fd9d9236597400a761958f7"
+      "hash_seen": "086a8202a939de05d4861371124310a1322c07d0354a8ce222ad5ea8a803cf4b"
     },
     {
       "_key": "1e7f9cca5625a0d6205f86b4d62f486a",
@@ -263,25 +265,26 @@
     },
     {
       "_key": "3b54bd6324fc272eb3098f92e3b1a035",
-      "purpose": "Judges a script file by its language. Shell text is judged as a command line. Any other script is judged as a program, after its comments are stripped where that is certainly safe. A shipped script that is not the real copy is flagged as untrusted, and the innermost refused script is recorded as the reason for the refusal. Recursion stops past depth 4.",
+      "purpose": "Judges a script file an interpreter or shell runs, by its text: an unreadable file run by a shell fails closed (316), a file named like the epic CLI or a shipped script is trusted only when its text is the real shipped one, shell text is walked as a command line and other languages as a program with comments stripped; the innermost refused script is recorded for the refusal message.",
       "inputs": [
-        "file: the script path",
-        "shell: whether the file is shell text",
-        "depth: the current nesting depth",
-        "args: the arguments passed to the script"
+        "file",
+        "shell",
+        "depth",
+        "args",
+        "reach"
       ],
       "outputs": [
-        "the hit kind ('recorder', 'command' or null) for the script, null when it is unreadable or real and trusted"
+        "ShellHit"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "shell-parsing",
-        "trusted-script",
-        "fail-closed"
+        "judge-by-effect",
+        "fail-closed",
+        "script-reading"
       ],
-      "sig_seen": "function judgeScriptFile(file: string, shell: boolean, depth: number, args = \"\"): ShellHit",
-      "hash_seen": "d81781d899faea9d4f96aa11f36c0acd6df9b1463e3774ceaaab19637a926a12"
+      "sig_seen": "function judgeScriptFile(file: string, shell: boolean, depth: number, args = \"\", reach: Reach = LINE): ShellHit",
+      "hash_seen": "f77bca7beaac40ccfc8c78ddee216580ee65b42f3689f3119598f53322ca4a7d"
     },
     {
       "_key": "61665127ac4be8cbdc17983fe8675c3c",
@@ -384,17 +387,18 @@
     },
     {
       "_key": "883a70b461ebfb279f171b3bcfdbac94",
-      "purpose": "Holds the two points where the approval check and the landing check walk shell text differently: which texts a shell without -c is taken to read, and whether commands piped or substituted into a command are walked too.",
+      "purpose": "Configures how shellRuns walks shell text for its two callers: what a shell run without -c reads, whether piped or substituted commands' words are walked too, and (316) whether every shell is handed to the check itself.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "shell-parsing",
-        "landing-gate"
+        "shell-walker"
       ],
       "sig_seen": "interface ShellWalk {",
-      "hash_seen": "9290805c71538148894ee31f08825b13a1b43335a2b936c27c33936db5e51281"
+      "hash_seen": "43668d5949608108f618a9736ec27a641517a9e21dc09fc241e1c0a890be9ec2"
     },
     {
       "_key": "89e9181e94f03b185240b850b651c39f",
@@ -418,21 +422,25 @@
     },
     {
       "_key": "8c7e8aa607d1eb8de6c975121c770fd5",
-      "purpose": "Collects the texts a shell without -c may read as its script: here-documents, input file names (the files are not opened) and text piped in. Each source is returned on its own and also joined, so neither a source ending in a backslash nor a command split over two sources hides a run.",
+      "purpose": "Collects what a shell given no script reads on its input: here-documents, input files (and their text), piped-in text words and here-documents, and with contents what the producer before it writes; joins the sources in both orders so one cannot swallow the next, and reports the input as unread when nothing on the line shows what feeds it.",
       "inputs": [
-        "command: the parsed shell command, with its here-documents, inputs and piped commands"
+        "command",
+        "depth",
+        "contents",
+        "unknown"
       ],
       "outputs": [
-        "the distinct texts to judge, single and joined"
+        "Fed { texts, unread }"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "shell-parsing",
-        "fail-closed"
+        "fail-closed",
+        "stdin",
+        "judge-by-effect"
       ],
-      "sig_seen": "function shellStdin(command: ShellCommand): string[]",
-      "hash_seen": "0c9fb51449aeecb01a36c2f6a32e4c13f6ae42472b6a37e66138690469f36570"
+      "sig_seen": "function shellStdin(command: ShellCommand, depth = 0, contents = true, unknown = false): Fed",
+      "hash_seen": "f5ab47db3afab9432cc6629e53d5848d5cc23bafad6fd74b42f4b80ec89e3c8b"
     },
     {
       "_key": "901c01c3d7a6fca0169bc29d2b32b536",
@@ -472,23 +480,25 @@
     },
     {
       "_key": "9f687836131bee5bec0af2d24a71ec59",
-      "purpose": "The one shell walker that the approval check and the landing check share. It yields each simple command a text runs, in order, and descends into eval words, a shell's -c text and what a shell reads from its input. It yields nothing past depth 4.",
+      "purpose": "The one shell walker shared by the approval check and the landing-stop check: yields every simple command a text runs, splitting env prefixes and descending into eval words, a shell's -c text and the input a shell reads, at most four levels deep.",
       "inputs": [
-        "text: the shell text",
-        "walk: how the calling check reads shell input and piped or substituted commands",
-        "depth: the current nesting depth"
+        "text",
+        "walk",
+        "depth"
       ],
       "outputs": [
-        "a generator of ShellRun entries, one per simple command"
+        "Generator<ShellRun>"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "shell-parsing",
-        "landing-gate"
+        "shell-walker",
+        "depth-cap"
       ],
       "sig_seen": "function shellRuns(text: string, walk: ShellWalk, depth = 0): Generator<ShellRun, any, any>",
-      "hash_seen": "622b2abb4ea9d6eb4c7801f06d52c90be1aa3f2a24082999ed792cac5ba6f58a"
+      "hash_seen": "ac92017828ba802f15632fb6ca7e9ade60f540e307860c4e80ce538fb0cc8fa0"
     },
     {
       "_key": "a24a9c2ea0656b75ea0d048200c53e76",
@@ -548,18 +558,21 @@
     },
     {
       "_key": "b8ed457b24ee4cd66c82038d913f979d",
-      "purpose": "Reads installed_plugins.json and lists every maestro install it records, each with the marketplace it came from and its scripts folder. Entries without an absolute install path are skipped, and an unreadable record gives an empty list.",
+      "purpose": "Lists the maestro plugin's installed scripts folders (with their marketplace) from the installed-plugins record at the fixed ~/.claude location only, never from CLAUDE_CONFIG_DIR, so an unknown config dir yields a false refusal rather than false trust.",
       "inputs": [],
       "outputs": [
-        "a list of { marketplace, scripts } entries, one per recorded maestro install"
+        "{ marketplace, scripts }[]"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
       "document_ref": null,
       "tags": [
-        "trusted-script"
+        "fail-closed",
+        "trust-nothing-by-name"
       ],
       "sig_seen": "function installedMaestro(): { marketplace: string; scripts: string; }[]",
-      "hash_seen": "864f2897abdb7e8bcc6064f646be0b4968226bd45aaa948860a167787d783c70"
+      "hash_seen": "cdb6d765f01d2b96eb04785baa6660dd1b41820d708b0f9f7258928212b4cc16"
     },
     {
       "_key": "bb25637461195d4271eca4ca041673db",

@@ -339,6 +339,26 @@
       "hash_seen": "d19c97e7fe5591783fe0760caac5871b456f5edda64ee9c821b487d186adf33c"
     },
     {
+      "_key": "4d6d364833cd58c0ce4a92f16db4dc65",
+      "purpose": "One agent's entry in the project's reports slice: its report id and, when materialized from a global default, syncedFrom {version, hash} plus baseHash, which /maestro-update's reconcile writes for a merged copy carrying project edits so it is never refreshed silently.",
+      "inputs": [],
+      "outputs": [
+        "id",
+        "syncedFrom?: { version, hash, baseHash? }"
+      ],
+      "cross_concept_refs": [
+        "global-stores",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "reports-slice",
+        "no-mergeSlice-arm"
+      ],
+      "sig_seen": "export interface MaestroReportEntry {",
+      "hash_seen": "c3115b7607d4cf66df9a434cac7aceb01f233306132981fd6b11cf54b3f40f65"
+    },
+    {
       "_key": "4e683b8077ad1b50861c0c292e498844",
       "purpose": "A project's install state as the app reads it: whether the orchestrator skill, scripts and config exist, which runtime files and hooks are missing or out of date, the shipped and installed runtime digests, stale and appBehind, unreadable settings, and (290) whether the protected plugin delivers the hooks, with hooksWhy when it does not.",
       "inputs": [],

@@ -231,23 +231,23 @@
     },
     {
       "_key": "0b0ed609417506d67d38c1ae960f5cd6",
-      "purpose": "Builds the test-hints instruction, written on HANDOFF: success whatever the route's receiver, so a later @test has hints limited to the project's existing test setup.",
+      "purpose": "Builds the test-hints instruction (155): on HANDOFF success, whatever the receiver, the agent must also write hints for a later @test step to each test-hint route's channel file, keeping hintsOnly verbatim, listing notHandled cases and naming the project's own test recipe; null when there are no such routes.",
       "inputs": [
-        "routes: payload routes resolved for the test-hints file",
-        "opts.withShapes: inline each route's protocol when true",
-        "opts.tail: optional closing line for the file-names-only form"
+        "routes",
+        "opts.withShapes",
+        "opts.tail?"
       ],
       "outputs": [
-        "instruction text, or null when there are no routes"
+        "instruction string | null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff",
-        "payload"
+        "payload-injection",
+        "test-hints"
       ],
       "sig_seen": "function testHintRequirement(routes: PayloadRoute[], opts: { withShapes: boolean; tail?: string }): string | null",
-      "hash_seen": "16edab16394a74867fad3feb7311afdb6c357e983a4446469f434775ef11a232"
+      "hash_seen": "9b9bad81fdec54c7cbf1e70d9e82db3a968f76df8a8e5b027e3b2675a11bc8ea"
     },
     {
       "_key": "0b742bff4c969ff6c046d266fb5518ba",
@@ -1550,43 +1550,44 @@
     },
     {
       "_key": "53332e2acc385c9c2dfc6118f28755b2",
-      "purpose": "Builds the fenced JSON template an implementer fills in for its test hints, with the behavior and failure-mode placeholders filled from the given labels, plus fields for files changed, not-handled cases, how to run the project's own tests, and pre-handoff checks.",
+      "purpose": "Builds the 155-shape JSON body of the seeded handoffs into @test (hintsOnly, filesChanged, behaviors, notHandled, howToRun with the pre-336 placeholder, preHandoffChecks); kept for the superseded *_V3 bodies and as the base the current ones extend.",
       "inputs": [
-        "behavior: the behavior label",
-        "failureModes: the failure-mode label"
+        "behavior",
+        "failureModes"
       ],
       "outputs": [
-        "the fenced JSON template text"
+        "fenced json handoff body"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "global-stores"
+      ],
       "document_ref": null,
       "tags": [
-        "payload",
-        "seed"
+        "handoff-seed",
+        "prior-seed"
       ],
       "sig_seen": "function testHints(behavior: string, failureModes: string): string",
-      "hash_seen": "1325e639a565705d76ea404d4fb160870767720a67f2a6c047c6f0fd5e01cd07"
+      "hash_seen": "c31f9be8428c77037aba989ee3fe17a528f4f619a19b9a35a6888433f5540caa"
     },
     {
       "_key": "54dea01d0824d41638a18e2b2c4436d0",
-      "purpose": "Builds the REQUIRED-payload instruction for an agent's HANDOFF line, telling it to write each route's payload file before handing off, with the route protocols inlined on a first run or only the file names on a resume.",
+      "purpose": "Builds the required-payload instruction injected into a subagent for its outgoing routes: with shapes on a first or cold run (routes sharing one protocol grouped under one copy since 336), or just the file names per route on a resumed run; null when no route needs a payload.",
       "inputs": [
-        "routes: payload routes of the agent (label, receiver, file, protocol)",
-        "opts.withShapes: inline each route's protocol when true",
-        "opts.tail: optional closing line for the file-names-only form"
+        "routes",
+        "opts.withShapes",
+        "opts.tail?"
       ],
       "outputs": [
-        "instruction text, or null when there are no routes"
+        "instruction string | null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff",
-        "payload",
-        "hooks"
+        "payload-injection",
+        "channel-delivery"
       ],
       "sig_seen": "function payloadRequirement(routes: PayloadRoute[], opts: { withShapes: boolean; tail?: string }): string | null",
-      "hash_seen": "1eb3a1c515b9df35c419dc5af98f39ead721b676552ac2a0103649c6368e0b00"
+      "hash_seen": "1f4a854830f729a147187d3e7be8f4db00f7c3466efad5b5f3da33d7e5bb372f"
     },
     {
       "_key": "551a31a9b89e8a253433c191c821bcda",
@@ -2638,6 +2639,24 @@
       "hash_seen": "0e301418e4491fcac28365fe28e1a78be3ac98743658f9c209168cf6f9d15e97"
     },
     {
+      "_key": "8e9ac38d65fad17ab8e26227c41a5ca8",
+      "purpose": "The backend report body as it was before 340 shortened it (JSON verdict, skills triage, preHandoffChecks, a testHints field naming the channel file); kept as a prior seed so a project copy still equal to it is recognised as unedited.",
+      "inputs": [],
+      "outputs": [
+        "report body string"
+      ],
+      "cross_concept_refs": [
+        "global-stores"
+      ],
+      "document_ref": null,
+      "tags": [
+        "report-seed",
+        "prior-seed"
+      ],
+      "sig_seen": "function backendReportV8(): string",
+      "hash_seen": "ee956ff113b95dac101921d7f1a30faf612b81f2c7a599bb90e7b11920597702"
+    },
+    {
       "_key": "8edc6bc1e11f1c99cf141caf63aa33b3",
       "purpose": "Finds the Maestro project a folder belongs to without looking above its git checkout. It walks up from dir and returns the first ancestor that holds .claude/maestro.json or a .git entry, or null when neither is found.",
       "inputs": [
@@ -2953,13 +2972,13 @@
     },
     {
       "_key": "9bb13c9ca14d3b6c61ea93e4a50f899b",
-      "purpose": "Syncs each agent's project report file with its global report default through the shared sync-decision helpers: it materializes, refreshes or adopts the file and records its syncedFrom, reports a customized file as stale, skips detached overrides, agents with no default and malformed ids, and does nothing without a maestro.json.",
+      "purpose": "Install-time sync of a project's report copies with the global defaults: for each agent in the reports slice or agents_available, reads its reportCopyState and materializes, refreshes or adopts the current default (recording syncedFrom), lists stale-customized copies, skips detached and template-less agents, and writes maestro.json only when something changed.",
       "inputs": [
         "projectRoot",
-        "dbPath: global report defaults store"
+        "dbPath"
       ],
       "outputs": [
-        "ReportSyncSummary: materialized, refreshed, adopted, staleCustomized, unchanged"
+        "ReportSyncSummary { materialized, refreshed, adopted, staleCustomized, unchanged }"
       ],
       "cross_concept_refs": [
         "global-stores",
@@ -2968,10 +2987,10 @@
       "document_ref": null,
       "tags": [
         "report-sync",
-        "syncedFrom"
+        "install-time-sync"
       ],
       "sig_seen": "function syncProjectReports(projectRoot: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportSyncSummary",
-      "hash_seen": "893c4ee6f3f33d7e1a0b5024d60a89ff7a51cde71accfe71dfbad35acd3136e4"
+      "hash_seen": "fa9417257807bb1caface47e6d03c512be9566e17c9530312c92fefea5d3a32f"
     },
     {
       "_key": "9c3cf5de1d97d2e6a5a791e3d3f0eac7",
@@ -4826,22 +4845,6 @@
       ],
       "sig_seen": "function isChannelScope(name: unknown): boolean",
       "hash_seen": "570bdfe37261571ee76f6b0659d7a4fa999b5456390905e8453e5a44412acda2"
-    },
-    {
-      "_key": "fcb9ecb28963dd75f3d75bcbeb00891c",
-      "purpose": "Current backend report instruction: a JSON report with subagent, verdict, skillsTriage, description, preHandoffChecks and a testHints field pointing at a channel file or 'none: no later @test step', followed by the test-hints note, the skill-gap note and the verdict handoff note.",
-      "inputs": [],
-      "outputs": [
-        "report instruction text"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "gap-report",
-        "handoff-contract"
-      ],
-      "sig_seen": "function backendReport(): string",
-      "hash_seen": "5c401b1f4d9d324498a55688b663fa153e75d5c974040210eae4d392336b3e8a"
     },
     {
       "_key": "fcd8a896b293076c8ae92f5106a4f6cd",
