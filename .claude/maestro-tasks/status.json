@@ -2493,6 +2493,10 @@
       "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "0d1e09a5ec80a2b8c02b9fda413d703b61b006e0",
+      "at": "2026-12-18T00:48:01.747Z"
+    }
   }
 }
