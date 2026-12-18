@@ -190,12 +190,12 @@
     {
       "name": "token-saving-355",
       "task": ".claude/maestro-tasks/355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
-      "pane": "wR:p55",
       "added_at": "2026-12-18T21:13:57.878Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T21:53:52.599Z"
     }
   ],
   "log": [
@@ -2418,6 +2418,13 @@
       "file": "inbox/r102-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
       "at": "2026-12-18T21:46:31.088Z",
       "from": "token-saving-355"
+    },
+    {
+      "kind": "ack",
+      "id": "r102",
+      "file": "inbox/r102-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "at": "2026-12-18T21:53:51.919Z",
+      "by": "maestro-mgr-b0d2f35d"
     }
   ],
   "boundaries": {
