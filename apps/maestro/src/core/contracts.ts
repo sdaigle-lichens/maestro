@@ -2708,7 +2708,56 @@ export interface ManagerPage {
   screen: string | null;
   /** The project's `manager_plain_questions` is off: questions may open menus the page cannot answer. */
   plainQuestionsOff: boolean;
+  /**
+   * `269`: the menu a blocked manager shows, when the page recognises it (then it shows buttons for it); null
+   * when not blocked, unreadable or unrecognised (then only `screen` and "answer this in herdr").
+   */
+  menu: ManagerMenu | null;
 }
+
+/** `269`: a button the page shows for a recognised menu. */
+export type ManagerMenuButton = "approve" | "reject" | "allow" | "deny";
+
+/**
+ * `269`: a menu the page recognised on a blocked manager's screen. `approval`: the pending question carries the
+ * approval-escalation marker and the screen shows its Approve / Reject menu; `reviewFile` is the task's latest
+ * review file (absolute; the task worktree's first, else the main checkout's), or null when there is none.
+ * `permission`: a tool permission prompt (Allow once / Deny) for `tool`.
+ */
+export type ManagerMenu =
+  | {
+      kind: "approval";
+      task: string;
+      stop: string;
+      question: string;
+      reviewFile: string | null;
+      buttons: ManagerMenuButton[];
+    }
+  | { kind: "permission"; tool: string; buttons: ManagerMenuButton[] };
+
+/**
+ * `269`: a menu button pressed on the page. `ok`: herdr pressed the menu's keys (the answer is a real menu pick;
+ * the app writes no approval record). Refused, nothing pressed: `unknown` (key or button), `not-live`,
+ * `not-blocked`, `changed` (the screen differs from the one the page showed, or could not be re-read),
+ * `unrecognised` (the menu is no longer one the page answers), `wrong-button` (the button does not answer
+ * this menu). `failed`: herdr refused the keys (`message` carries its words).
+ */
+export type ManagerAnswerResult =
+  | { ok: true; kind: ManagerMenu["kind"]; button: ManagerMenuButton }
+  | {
+      ok: false;
+      reason: "unknown" | "not-live" | "not-blocked" | "changed" | "unrecognised" | "wrong-button" | "failed";
+      message: string;
+    };
+
+/**
+ * `269`: "Open review file". `ok`: `path` is the task's review file (shown to the person); `opened` the app-owned
+ * copy the OS opened (cold review C2b: the worker-writable path is never handed to the OS; absent from
+ * `managerReviewFile`, which only finds the file). `none`: no pending approval question, no review file, or one
+ * that failed its checks at copy time; `failed`: the OS could not open the copy.
+ */
+export type ManagerOpenReviewResult =
+  { ok: true; path: string; opened?: string } | { ok: false; reason: "unknown" | "none" | "failed"; message: string };
 
 /** `268`: `managers:page`. `unknown`: the key names no epic of that project. */
 export type ManagerPageResult = { ok: true; page: ManagerPage } | { ok: false; reason: "unknown"; message: string };

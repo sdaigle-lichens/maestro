@@ -8,9 +8,12 @@ import path from "node:path";
 
 import { readConfig, resolveManagerPlainQuestions } from "./config.js";
 import type {
+  ManagerAnswerResult,
   ManagerAvatar,
   ManagerConversationEntry,
   ManagerFocusResult,
+  ManagerMenuButton,
+  ManagerOpenReviewResult,
   ManagerPage,
   ManagerPageResult,
   ManagerReplyResult,
@@ -18,6 +21,17 @@ import type {
 } from "./contracts.js";
 import { listEpics, readEpicState } from "./epics.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
+import { parseEscalationAnswers } from "./manager-approval.js";
+import {
+  MENU_BUTTONS,
+  keysFor,
+  copyReviewFile,
+  latestReviewFile,
+  pageMenu,
+  pendingToolUses,
+  recogniseMenu,
+  sameScreen,
+} from "./manager-menu.js";
 import {
   findLiveManager,
   isManagerText,
@@ -209,6 +223,7 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
       open >= 0 ? { id: messageId(messages[open], open), text: textOf(messages[open].message).trim() } : null,
     screen,
     plainQuestionsOff: plainQuestionsOff(projectRoot),
+    menu: screen === null ? null : pageMenu(recogniseMenu(screen, messages), projectRoot),
   };
   return { ok: true, page };
 }
@@ -240,4 +255,129 @@ export async function focusManager(key: unknown, herdr: HerdrPort): Promise<Mana
   if (!live) return { ok: false, reason: "not-live", message: "This manager is not running in herdr." };
   const done = await herdr.focusPane(live.pane.paneId);
   return done.ok ? { ok: true } : { ok: false, reason: "failed", message: `herdr could not open it: ${done.error}` };
+}
+
+// ── 269: answering a recognised menu ─────────────────────────────────────────────────────────────
+
+async function readScreen(herdr: HerdrPort, paneId: string): Promise<string | null> {
+  try {
+    return await herdr.readPane(paneId);
+  } catch {
+    return null;
+  }
+}
+
+function isMenuButton(value: unknown): value is ManagerMenuButton {
+  return typeof value === "string" && (MENU_BUTTONS as readonly string[]).includes(value);
+}
+
+/**
+ * Presses one menu button (`approve`, `reject`, `allow`, `deny`) in the manager's pane through herdr. Right
+ * before sending, the screen is read again: the send is refused, nothing pressed, when it differs from
+ * `seenScreen` (what the page showed), when the manager is no longer blocked, when the menu is no longer
+ * recognised, or when the button does not answer that menu. The keys come from the re-read screen
+ * (`recogniseMenu`). The app writes no approval record: the human-review-gate hook signs it from the pick.
+ */
+export async function answerManagerMenu(
+  key: unknown,
+  button: unknown,
+  seenScreen: unknown,
+  opts: ManagerPageOptions
+): Promise<ManagerAnswerResult> {
+  const at = resolveKey(key);
+  if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
+  if (!isMenuButton(button))
+    return { ok: false, reason: "unknown", message: `"${String(button)}" is not a menu button. Nothing was sent.` };
+  const live = await liveManager(opts.herdr, at.projectRoot, at.slug);
+  if (!live) return { ok: false, ...NOT_LIVE };
+  if (stateOf(live.pane.agentStatus) !== "blocked")
+    return {
+      ok: false,
+      reason: "not-blocked",
+      message: "The manager is no longer waiting on a menu. Nothing was sent.",
+    };
+  const screen = await readScreen(opts.herdr, live.pane.paneId);
+  if (screen === null || typeof seenScreen !== "string" || !sameScreen(screen, seenScreen))
+    return {
+      ok: false,
+      reason: "changed",
+      message: "The manager's screen changed since the page read it. Nothing was sent: check the new screen.",
+    };
+  const messages = live.pane.sessionId
+    ? await readManagerTranscript(opts.readMessages, live.pane.sessionId, [live.pane.cwd, at.projectRoot])
+    : [];
+  const menu = recogniseMenu(screen, messages);
+  if (!menu)
+    return {
+      ok: false,
+      reason: "unrecognised",
+      message: "The page does not recognise this menu any more. Nothing was sent: answer this in herdr.",
+    };
+  const keys = keysFor(menu, button);
+  if (!keys)
+    return {
+      ok: false,
+      reason: "wrong-button",
+      message: `"${button}" does not answer this ${menu.kind} menu. Nothing was sent.`,
+    };
+  const sent = await opts.herdr.sendKeys(live.pane.paneId, keys);
+  return sent.ok
+    ? { ok: true, kind: menu.kind, button }
+    : { ok: false, reason: "failed", message: `herdr did not press the keys: ${sent.error}` };
+}
+
+/**
+ * The latest review file of the task the manager's pending approval question names (the task worktree's first),
+ * for "Open review file". Re-derived from the key and the transcript: the renderer never passes a path.
+ */
+export async function managerReviewFile(key: unknown, opts: ManagerPageOptions): Promise<ManagerOpenReviewResult> {
+  const at = resolveKey(key);
+  if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
+  const live = await liveManager(opts.herdr, at.projectRoot, at.slug);
+  const sessionId = live?.pane.sessionId ?? recordedSessionId(at.projectRoot, at.slug);
+  const messages = sessionId
+    ? await readManagerTranscript(opts.readMessages, sessionId, [live?.pane.cwd ?? "", at.projectRoot])
+    : [];
+  const all = pendingToolUses(messages);
+  const pending = all.length === 1 ? all[0] : undefined;
+  const [marked] = pending?.name === "AskUserQuestion" ? parseEscalationAnswers(pending.input, undefined) : [];
+  if (!marked) return { ok: false, reason: "none", message: "The manager is not asking for an approval." };
+  const file = latestReviewFile(at.projectRoot, marked.task);
+  return file
+    ? { ok: true, path: file }
+    : { ok: false, reason: "none", message: `No review file of ${marked.task} was found.` };
+}
+
+/** How `openManagerReview` opens a file: the folder its copies go in, and the OS opener (Electron's `shell.openPath`). */
+export interface ReviewOpener {
+  /** A folder no session can write (the app's userData); each open makes a fresh `0700` folder in it. */
+  copyRoot: string;
+  /** Resolves "" on success, or an error message. */
+  openPath: (file: string) => Promise<string>;
+}
+
+/**
+ * `269` `managers:openReview`: the task's latest review file (`managerReviewFile`), copied through its checked
+ * descriptor into an app-owned file (`copyReviewFile`, cold review C2b), and that COPY handed to the opener. The
+ * worker-writable path is never passed to the OS. The result's `path` is the review file (for display),
+ * `opened` the copy. `none` when the file fails a check at copy time (swapped for a link, too big, gone).
+ */
+export async function openManagerReview(
+  key: unknown,
+  opts: ManagerPageOptions,
+  opener: ReviewOpener
+): Promise<ManagerOpenReviewResult> {
+  const found = await managerReviewFile(key, opts);
+  if (!found.ok) return found;
+  const copy = copyReviewFile(found.path, opener.copyRoot);
+  if (!copy)
+    return {
+      ok: false,
+      reason: "none",
+      message: `${found.path} is not a plain review file any more, or is too large. Nothing was opened.`,
+    };
+  const error = await opener.openPath(copy);
+  return error
+    ? { ok: false, reason: "failed", message: `Could not open ${found.path}: ${error}` }
+    : { ok: true, path: found.path, opened: copy };
 }
