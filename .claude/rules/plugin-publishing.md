@@ -19,8 +19,9 @@ description: Invariants for everything under plugins/<name>/ — it ships to tha
   run `pnpm --filter maestro build:plugin-libs`.
 - After a plugin change, refresh this repo's tracked copies with the one command `pnpm refresh:runtime`
   (rebuilds the libs, copies every changed lib and plugin script over its `.claude/scripts/` mirror,
-  re-syncs the rendered orchestrator's HANDOFFS and STEPS, merges the `.claude/settings.json` hooks;
-  idempotent). A sandboxed agent cannot write those paths: it hands the user exactly
+  re-syncs the rendered orchestrator's HANDOFFS and STEPS, merges the `.claude/settings.json` hooks, then
+  strips the Maestro hook registrations from that file again (`353`: this repo runs its hooks from the plugin;
+  the install's other settings edits stay); idempotent). A sandboxed agent cannot write those paths: it hands the user exactly
   `! pnpm refresh:runtime`. `maestro-render-orchestrator.cjs` alone does NOT refresh STEPS. Then prove
   parity with `pnpm --filter maestro exec vitest run test/core/parity.test.ts` — it checks every
   `.claude/scripts/` asset in `runtimeAssets()` and the STEPS region, and names the command. The mirrors stay

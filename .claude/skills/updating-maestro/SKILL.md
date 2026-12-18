@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.31"
-  last-update: 6cd5093252b51fa46da5e0c3e5bd6ef47f320cc5
+  version: "2.32"
+  last-update: c01309b356390bce2301e75959760a08be075f38
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -187,6 +187,7 @@ registered and run nothing. Consequences:
   (`/plugin`, then `/reload-plugins`). `pnpm refresh:runtime` does not reach the hooks.
 - **Accepted cost (manager q046):** this repo's own sessions are covered too. Testing a hook edit here needs a
   plugin update, not just `pnpm refresh:runtime`.
+- **This repo's own tracked `settings.json` (`353`).** `pnpm refresh:runtime` strips every Maestro hook registration from it after the install, so the file never carries them. Permission rules, retired-hook removal and plugin-hook migration still land. Accepted cost: a hook new on a branch does not run in this repo until the installed plugin is updated (`/plugin`, then `/reload-plugins`).
 - A project without the plugin keeps the `.claude/scripts` form, which `/maestro-update` refreshes as before,
   and the install reports it unprotected.
 
@@ -215,7 +216,7 @@ committed because a project installs them by file copy, so they must exist in th
 lib that is in `STATIC_ASSETS` must also be copied over this repo's own `.claude/scripts/lib/`
 mirror — a second place a change can go stale. `pnpm refresh:runtime` does the whole refresh in
 order (rebuild libs, `maestro-install.js . --checkout-seeds` for the mirrors, the rendered orchestrator's
-STEPS and the settings hooks, then the HANDOFFS render) and is idempotent. `--checkout-seeds` (`171`)
+STEPS and the settings hooks, then strips those Maestro hook registrations again (`353`, below), then the HANDOFFS render) and is idempotent. `--checkout-seeds` (`171`)
 syncs `.claude/handoffs/` and `.claude/reports/` from this checkout's own bundled seeds and never opens
 the machine-wide `~/.claude/*.sqlite` stores, which every checkout and worktree shares; `parity.test.ts` names it when anything
 is stale, and a sandboxed agent hands the user `! pnpm refresh:runtime`. `maestro-render-orchestrator.cjs`
@@ -252,6 +253,7 @@ import graph needs the rebuild **and** a `git diff plugins/maestro/scripts/lib/`
 | A sandboxed manager's `close-worker` leaves a merged Docker worker's pane open (`327`) | The project's `settings.local.json` lacks the launch-records `allowRead` entry (installed before `327`). Re-install (path 1), then restart the manager session: its sandbox is set at start. |
 | `watch_epic` is not offered to a manager session, or the epic channel server is missing after an update (`246`) | The plugin cache predates `plugins/maestro/.mcp.json` or `scripts/maestro-epic-channel.cjs`. Check `ls ~/.claude/plugins/cache/maestro/<plugin>/<version>/scripts/maestro-epic-channel.cjs` and the `.mcp.json` beside `.claude-plugin/`; a missing file means the version was not bumped or the cache was not refreshed (path 2). `Channel flag: OFF` is not a stale cache: that session was launched without the channel flag. |
 | A printed `!` line fails with `unknown command`, or the install says the plugin is too old for the pinned commands (`319`) | The installed copy is below `PINNED_COMMANDS_MIN_VERSION`. Update with `/plugin`, then `/reload-plugins`; see "The version floor for pinned commands". |
+| `.claude/settings.json` in this repo shows Maestro hook entries after `pnpm refresh:runtime` (`353`) | Refresh strips them after the install. Re-run it and read its `removed N Maestro hook registrations` line; the `because` line names the install's reason (an older plugin, or a project-scope record first in `installed_plugins.json`). |
 | A hook change is not taking effect in a protected project (`290`) | Expected under option A: the hooks come only from the plugin. Bump `plugin.json` `version`, update with `/plugin`, then `/reload-plugins`. `pnpm refresh:runtime` does not reach them. |
 | Session start says the plugin is behind the project's `runtimeVersion` (`290`) | Update the plugin with `/plugin`, then `/reload-plugins`. The check warns only; see its limits above. |
 | `/maestro` aborts instead of running, right after an update | the orchestrator's frontmatter is missing the `allowed-tools` grant Step 1's injected command needs — an update never rewrites `allowed-tools` (only the `description` moves, `278`). Delete `.claude/skills/maestro/SKILL.md` and re-install, or purge and reinstall (see [the frontmatter trap](sub-concepts/frontmatter-trap.md)) |
