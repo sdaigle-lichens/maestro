@@ -1,6 +1,14 @@
 // `268`: pure helpers behind the manager page (routes/manager.$key.tsx). No React, no IPC.
 
-import type { ManagerPage, ManagerReplyResult, ManagerToolCall } from "../../../shared/ipc";
+import type {
+  ManagerAnswerResult,
+  ManagerMenu,
+  ManagerMenuButton,
+  ManagerOpenReviewResult,
+  ManagerPage,
+  ManagerReplyResult,
+  ManagerToolCall,
+} from "../../../shared/ipc";
 
 /** The heading a collapsed tool-activity row shows: the count, then the distinct tool names in first-use order. */
 export function toolActivitySummary(calls: ManagerToolCall[]): string {
@@ -35,4 +43,54 @@ export function replyOutcome(
 /** Whether the send button is usable: the manager can take a reply and there is something to send. */
 export function canSendReply(page: ManagerPage | null, text: string, sending: boolean): boolean {
   return !!page && page.canReply && !sending && text.trim() !== "";
+}
+
+/** `269`: the label each menu button shows. */
+export const MENU_BUTTON_LABELS: Record<ManagerMenuButton, string> = {
+  approve: "Approve",
+  reject: "Reject",
+  allow: "Allow once",
+  deny: "Deny",
+};
+
+/** `269`: the card's heading for a recognised menu. */
+export function menuHeading(menu: ManagerMenu): string {
+  return menu.kind === "approval"
+    ? `Approval asked for task ${menu.task}${menu.stop ? ` (${menu.stop})` : ""}`
+    : `Permission asked to use ${menu.tool}`;
+}
+
+/**
+ * `269`: the menu card the page shows, or null when it shows none (then only the read-only screen and "answer
+ * this in herdr"). Buttons need a blocked manager, a recognised menu and the screen it was read from, since
+ * that screen is what an answer is checked against.
+ */
+export function menuCard(page: ManagerPage): { menu: ManagerMenu; screen: string } | null {
+  if (page.state !== "blocked" || !page.menu || page.screen === null) return null;
+  return { menu: page.menu, screen: page.screen };
+}
+
+/** `269`: whether a menu button is usable: a card is shown and no answer is in flight. */
+export function canAnswerMenu(page: ManagerPage | null, sending: boolean): boolean {
+  return !!page && !sending && menuCard(page) !== null;
+}
+
+/**
+ * `269`: what the page says after a menu button. Every outcome reloads the page (the menu is gone, or the
+ * screen moved on); nothing is ever retried. `ok` names the pressed button; a refusal or a failed call shows
+ * main's sentence (`changed`: the screen differs from the one shown).
+ */
+export function answerOutcome(
+  result: ManagerAnswerResult | { ok: false; error: string }
+): { pressed: true; message: string } | { pressed: false; message: string } {
+  if (result.ok) return { pressed: true, message: `${MENU_BUTTON_LABELS[result.button]} was pressed in herdr.` };
+  if ("error" in result) return { pressed: false, message: `Nothing was sent: ${result.error}` };
+  return { pressed: false, message: result.message };
+}
+
+/** `269`: the line shown after "Open review file": null when it opened, else why not. */
+export function openReviewOutcome(result: ManagerOpenReviewResult | { ok: false; error: string }): string | null {
+  if (result.ok) return null;
+  if ("error" in result) return `Could not open the review file: ${result.error}`;
+  return result.message;
 }

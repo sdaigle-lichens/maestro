@@ -13,9 +13,10 @@ import { ArrowSquareOutIcon, QuestionIcon, WarningIcon } from "@phosphor-icons/r
 import Button from "@repo/ui/button";
 import TopNav from "../components/top-nav";
 import ManagerReplyBox from "../components/manager-reply-box";
+import ManagerMenuCard from "../components/manager-menu-card";
 import { callMain } from "../utils/call-main";
 import { useManagers } from "../utils/managers-context";
-import { PLAIN_QUESTIONS_OFF_HINT, managerStateLabel, toolActivitySummary } from "../utils/manager-page";
+import { PLAIN_QUESTIONS_OFF_HINT, managerStateLabel, menuCard, toolActivitySummary } from "../utils/manager-page";
 import type { ManagerConversationEntry, ManagerPage } from "../../../shared/ipc";
 
 export const Route = createFileRoute("/manager/$key")({
@@ -144,6 +145,9 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
 function ManagerPageBody({ page, onSent }: { page: ManagerPage; onSent: () => void }) {
   const scroller = useRef<HTMLDivElement>(null);
   const last = page.entries.at(-1)?.id;
+  // `269`: the line after a menu button (pressed, or why it was refused). Kept across the reload it triggers.
+  const [menuNotice, setMenuNotice] = useState<{ pressed: boolean; message: string } | null>(null);
+  const hasMenu = menuCard(page) !== null;
 
   // Follow the newest message: scroll to the bottom when a new row arrives (not on every refresh).
   useEffect(() => {
@@ -178,7 +182,9 @@ function ManagerPageBody({ page, onSent }: { page: ManagerPage; onSent: () => vo
             <section data-testid="manager-blocked" className="flex flex-col gap-1.5">
               <p className="m-0 flex items-center gap-1.5 text-[13px] font-semibold text-maestro">
                 <WarningIcon size={14} aria-hidden className="text-red-500" />
-                The manager is blocked: answer this in herdr.
+                {hasMenu
+                  ? "The manager is blocked on a menu: answer it below or in herdr."
+                  : "The manager is blocked: answer this in herdr."}
               </p>
               {page.screen !== null ? (
                 <pre
@@ -192,6 +198,24 @@ function ManagerPageBody({ page, onSent }: { page: ManagerPage; onSent: () => vo
                 <p className="m-0 text-xs text-maestro-muted">herdr could not read its screen.</p>
               )}
             </section>
+          ) : null}
+
+          <ManagerMenuCard
+            page={page}
+            onAnswered={(notice) => {
+              setMenuNotice(notice);
+              onSent();
+            }}
+          />
+          {menuNotice ? (
+            <p
+              data-testid="manager-menu-notice"
+              data-pressed={menuNotice.pressed}
+              role="status"
+              className={`m-0 text-xs ${menuNotice.pressed ? "text-maestro-muted" : "text-maestro-danger"}`}
+            >
+              {menuNotice.message}
+            </p>
           ) : null}
 
           {page.pinnedQuestion ? (

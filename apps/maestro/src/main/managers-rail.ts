@@ -4,11 +4,13 @@
 // keeps transcript reads to a changed pane or once per TRANSCRIPT_MAX_AGE_MS, and the seen record under
 // userData. Every decision is in core/managers.ts; this file supplies state and side effects only.
 
-import { app, BrowserWindow, clipboard } from "electron";
+import { app, BrowserWindow, clipboard, shell } from "electron";
 import path from "node:path";
 
 import type {
+  ManagerAnswerResult,
   ManagerFocusResult,
+  ManagerOpenReviewResult,
   ManagerPageResult,
   ManagerReplyResult,
   ManagerStartLine,
@@ -16,7 +18,13 @@ import type {
 } from "../core/contracts.js";
 import { nodeHerdr } from "../core/herdr-client.js";
 import { readStoredMessages } from "../core/index.js";
-import { focusManager, loadManagerPage, replyToManager } from "../core/manager-page.js";
+import {
+  answerManagerMenu,
+  focusManager,
+  loadManagerPage,
+  openManagerReview,
+  replyToManager,
+} from "../core/manager-page.js";
 import { markSeen, readSeen, snapshotManagers, startLine, type TranscriptCache } from "../core/managers.js";
 import { IPC_EVENTS } from "../shared/ipc.js";
 
@@ -138,4 +146,36 @@ export async function replyToManagerPane(key: unknown, text: unknown): Promise<M
 /** `268` `managers:focus`: "Open in herdr" (`herdr agent focus` on the manager's pane). */
 export function focusManagerPane(key: unknown): Promise<ManagerFocusResult> {
   return focusManager(key, herdr);
+}
+
+/**
+ * `269` `managers:answer`: presses a recognised menu's button in the manager's pane. Core re-reads the screen
+ * and refuses when it differs from `seenScreen` (what the page showed). A pressed button drops that key's
+ * transcript cache and triggers a poll, so the badge catches up. No approval record is written here.
+ */
+export async function answerManagerMenuPane(
+  key: unknown,
+  button: unknown,
+  seenScreen: unknown
+): Promise<ManagerAnswerResult> {
+  const result = await answerManagerMenu(key, button, seenScreen, { herdr, readMessages: readStoredMessages });
+  if (result.ok) {
+    if (typeof key === "string") transcripts.delete(key);
+    void refreshManagers().catch(() => undefined);
+  }
+  return result;
+}
+
+/**
+ * `269` `managers:openReview`: opens the latest review file of the task the manager's pending approval question
+ * names, with the OS's default app. The path is re-derived in core from the key; the renderer never passes one.
+ * The OS gets an app-owned copy under userData, read through the checked descriptor (cold review C2b), never
+ * the worker-writable file itself.
+ */
+export async function openManagerReviewFile(key: unknown): Promise<ManagerOpenReviewResult> {
+  return openManagerReview(
+    key,
+    { herdr, readMessages: readStoredMessages },
+    { copyRoot: path.join(app.getPath("userData"), "review-copies"), openPath: (file) => shell.openPath(file) }
+  );
 }

@@ -1,10 +1,10 @@
 ---
 name: managers-rail
-description: "The desktop app's managers rail: herdr-client.ts (the one herdr client), managers.ts (the pane-to-epic join, the needs-you badge, the Not running group, the start line), the main-side poll and seen record, and the renderer rail. Use when a manager avatar is missing, wrong or stale, a badge or unread dot is off, the Not running group or Copy start command misbehaves, or a herdr call is added."
+description: "The desktop app's managers rail and manager page (/manager/$key): herdr-client.ts (the one herdr client), managers.ts (the pane-to-epic join, the needs-you badge, the Not running group, the start line), the main-side poll and seen record, the renderer rail, and the manager page's conversation, reply box, approval and permission menu buttons (manager-menu.ts) and review file. Use when a manager avatar is missing, wrong or stale, a badge or unread dot is off, the Not running group or Copy start command misbehaves, a herdr call is added, or a manager page reply, menu button or review file misbehaves."
 metadata:
   type: concept-skill
-  version: "1.1"
-  last-update: c695e7a2a161149275a177f93ea59a59699d6eab
+  version: "1.2"
+  last-update: 8a726670a991bef78943eddc4c06a327cab1e178
 ---
 
 # Managers rail
@@ -31,6 +31,8 @@ only reads herdr and copies a line; it never launches a manager. Task `267`.
 | `renderer/src/routes/manager.$key.tsx` | The manager page an avatar click opens (`/manager/$key`). |
 | `renderer/src/components/manager-reply-box.tsx` | The reply box: disabled with main's reason while the manager is not waiting. |
 | `renderer/src/utils/manager-page.ts` | Pure page helpers: state label, tool-activity summary, reply outcome, send gate. |
+| `core/manager-menu.ts` | The menu recogniser (`menuOptions`, `recogniseMenu`, `keysFor`), the review-file lookup (`latestReviewFile`) and the checked copy (`copyReviewFile`). |
+| `renderer/src/components/manager-menu-card.tsx` | The menu card on the manager page: Approve / Reject or Allow once / Deny, the review file link, a refused answer's line. |
 
 The rail sits at the far right of the root layout (`__root.tsx`), beside the session pane.
 
@@ -134,7 +136,7 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 - **Handlers.** `managers:copyStartLine` acts only on a key in the cached `notRunning` list and writes the
   clipboard here. `managers:markSeen` acts only on a cached avatar key, records its newest message, and pushes
   the snapshot with the dot cleared. Unknown keys change nothing.
-- **IPC:** `managers:snapshot`, `managers:copyStartLine`, `managers:markSeen` and the event `managers:changed`. The manager page adds `managers:page`, `managers:reply` and `managers:focus` (below).
+- **IPC:** `managers:snapshot`, `managers:copyStartLine`, `managers:markSeen` and the event `managers:changed`. The manager page adds `managers:page`, `managers:reply`, `managers:focus`, `managers:answer` and `managers:openReview` (below).
 
 ## The manager page (`268`)
 
@@ -150,6 +152,27 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 - **Any project:** the page reads its own epic, transcript and pane, not the open project's.
 
 The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on each rail push and after a reply. `components/manager-reply-box.tsx` calls `managers.reply`. "Open in herdr" calls `managers.focus` (`herdr agent focus`).
+
+## The approval and permission menu (`269`)
+
+A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts` recognises the menu; `core/manager-page.ts` (`answerManagerMenu`) presses the keys.
+
+| Menu | Pending call | Buttons |
+| --- | --- | --- |
+| approval | one `AskUserQuestion` with the approval-escalation marker | Approve, Reject: the digit of each option as asked |
+| permission | one other tool call | Allow once (the `Yes` digit), Deny (`esc`, never a digit) |
+
+**Recogniser rules** (`recogniseMenu`, fail closed):
+
+- Digits come from the pending question's own options: an exact label match, then `Type something else`. A screen menu that differs in any label or order is refused.
+- Exactly one cursor and one `1.` run on the whole screen. A `>` in a description is never a cursor.
+- Exactly one pending tool call in the transcript. None, or two, is refused.
+
+**Send.** `answerManagerMenu` re-reads the screen just before it sends, and finds the pane again (`findLiveManager`). It presses nothing when the screen changed (`sameScreen`), the manager is no longer blocked, or the menu is no longer recognised. The keys come from the fresh screen, never from the card. The app writes no approval record: the pick is a real menu pick, and the human-review-gate hook records it.
+
+**Review file** (`latestReviewFile`, `managers:openReview`). The task's worktree is searched first, then the main checkout; the highest round that passes the safety check wins. The file is read through a checked no-follow descriptor (`withSafeReviewFd`) and copied into a fresh `0700` folder under userData `review-copies`. Only that copy goes to `shell.openPath`; the worker's path is never opened by the OS.
+
+**Leftovers.** Review copies are never pruned: each open leaves one folder under `review-copies`.
 
 ## The renderer rail
 
@@ -173,9 +196,14 @@ The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on 
 - **Reordering `MANAGER_PALETTE`** or changing the hash recolours every manager. The fixed-key colour test in `managers.test.ts` pins it.
 - **Changing the question rule** means editing `openQuestionIndex` only: the badge and the pinned question both read it.
 
+- **Changing the menu rules** means editing `menuOptions` and `recogniseMenu` in `manager-menu.ts`; the send path and the card both read them.
+
 ## Tests
 
 - `test/core/herdr-client.test.ts`: `parsePaneList` tolerance, explicit pane ids (no focused or current pane), refused session ids, and the argv each `herdrOver` call sends.
 - `test/core/managers.test.ts`: listing across projects, subfolder and linked-worktree cwds, the id join and the title fallback with `rerunSetManager`, initials and colour. Runs over tmp dirs and a fake herdr port; no live herdr.
 - `test/renderer/managers-rail-267.test.ts`: `readableTextOn`, `avatarTooltipLines` and `startLineToasts`.
 - `test/renderer/manager-page-268.test.ts`: the page's helpers `toolActivitySummary`, `managerStateLabel`, `replyOutcome` and `canSendReply`.
+- `test/core/manager-menu-269.test.ts`: the recogniser, the keys, the review-file lookup and the checked copy.
+- `test/core/manager-page-269.test.ts`: the answer refusals and `openManagerReview`.
+- `test/renderer/manager-menu-269.test.ts`: the menu card's helpers in `utils/manager-page.ts`.

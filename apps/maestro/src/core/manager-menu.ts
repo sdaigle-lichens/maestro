@@ -1,0 +1,361 @@
+// `269`: the manager page answers the two menus it recognises with buttons. This module is the pure half: it
+// reads a blocked manager's screen (`herdr agent read`) and its transcript, and says which menu is open and
+// which keys pick each answer. The keys come from the precondition recorded in the task (Claude Code v2.1.352,
+// herdr 0.9.5): a single digit picks a numbered option at once, no Enter; `esc` denies a tool permission
+// prompt. The digits are read from the screen's numbered lines, never fixed: a permission prompt's list length
+// varies. Anything this module cannot classify with certainty is unrecognised: no buttons, no keys.
+//
+// The app never writes an approval record: an Approve here is a real menu pick, and the existing
+// human-review-gate hook signs the record from it exactly as when the user picks in herdr.
+
+import fs from "node:fs";
+import path from "node:path";
+
+import type { ManagerMenu, ManagerMenuButton } from "./contracts.js";
+import { REVIEW_FILE_PATTERN } from "./human-review-gate.js";
+import { parseEscalationAnswers } from "./manager-approval.js";
+import { isUserReply, type ManagerMessage } from "./managers.js";
+import { TASKS_SUBDIR } from "./tasks.js";
+import { worktreePathFor } from "./worktree.js";
+
+/** One numbered option line of a menu on the screen. */
+export interface MenuOption {
+  /** The digit(s) that pick it (`"1"`). */
+  digit: string;
+  /** The option's text, without the number, the cursor or a box border. */
+  label: string;
+  /** The line carries the selection cursor (`❯` or `›`; never `>`, which quoted text uses). */
+  cursor: boolean;
+}
+
+/** A menu this module recognised, with the keys each of its buttons sends. */
+export type RecognisedMenu =
+  | {
+      kind: "approval";
+      /** The task file named by the pending question's approval-escalation marker. */
+      task: string;
+      stop: string;
+      /** The marked question as asked. */
+      question: string;
+      keys: { approve: string[]; reject: string[] };
+    }
+  | {
+      kind: "permission";
+      /** The tool the pending call is for (`Bash`, `Edit`, ...). */
+      tool: string;
+      keys: { allow: string[]; deny: string[] };
+    };
+
+export const MENU_BUTTONS: readonly ManagerMenuButton[] = ["approve", "reject", "allow", "deny"];
+
+/**
+ * A numbered option line: optional box border and spaces, an optional cursor (`❯` or `›`), the number, a dot,
+ * the label, an optional closing border. `│ ❯ 1. Approve` and `   4. No` match; `1) x`, `1.x` do not. A `>`
+ * is never a cursor (`269` cold review C1: a quoted line in a description must not pass for the selection).
+ */
+const OPTION_LINE = /^[\s│┃|]*?(?:([❯›])\s*)?(\d{1,2})\.\s+(\S.*?)\s*[│┃|]?\s*$/;
+
+/**
+ * The menu at the bottom of `screen`, failing closed (`269` cold review C1: numbered lines inside an option's
+ * description or quoted text must never form or bend the menu). Over EVERY numbered line on the screen:
+ *
+ * - exactly one line is numbered `1.` (a second `1.` run is refused, wherever it is);
+ * - from that line on, the numbered lines go `2.`, `3.`, ... with no gap, repeat or extra number (other
+ *   lines, such as a description, may sit between them), and there are at least two;
+ * - exactly one numbered line on the whole screen carries the cursor, and it is in the run.
+ *
+ * Numbered lines above the `1.` line (conversation text numbered from 2 up) are ignored. Null otherwise.
+ */
+export function menuOptions(screen: string): MenuOption[] | null {
+  const numbered: MenuOption[] = [];
+  for (const line of screen.split(/\r?\n/)) {
+    const m = OPTION_LINE.exec(line);
+    if (m) numbered.push({ digit: m[2] as string, label: (m[3] as string).trim(), cursor: m[1] !== undefined });
+  }
+  const firsts = numbered.filter((o) => Number(o.digit) === 1);
+  if (firsts.length !== 1) return null;
+  const run = numbered.slice(numbered.indexOf(firsts[0] as MenuOption));
+  if (run.length < 2 || run.some((o, i) => Number(o.digit) !== i + 1)) return null;
+  if (numbered.filter((o) => o.cursor).length !== 1) return null;
+  return run.some((o) => o.cursor) ? run : null;
+}
+
+/** A tool call of the manager itself, from its transcript. */
+export interface PendingToolUse {
+  id: string;
+  name: string;
+  input: unknown;
+}
+
+function blocks(message: unknown): Record<string, unknown>[] {
+  if (!message || typeof message !== "object") return [];
+  const content = (message as Record<string, unknown>).content;
+  return Array.isArray(content)
+    ? content.filter((b): b is Record<string, unknown> => !!b && typeof b === "object")
+    : [];
+}
+
+/**
+ * Every tool call of the manager itself that has no result yet and was made after the person's last typed reply,
+ * oldest first. Subagents' calls are left out.
+ */
+export function pendingToolUses(messages: ManagerMessage[]): PendingToolUse[] {
+  const answered = new Set<string>();
+  for (const m of messages) {
+    if (m.type !== "user") continue;
+    for (const b of blocks(m.message))
+      if (b.type === "tool_result" && typeof b.tool_use_id === "string") answered.add(b.tool_use_id);
+  }
+  let pending: PendingToolUse[] = [];
+  for (const m of messages) {
+    if (isUserReply(m)) pending = [];
+    if (m.type !== "assistant" || m.parent_tool_use_id) continue;
+    for (const b of blocks(m.message)) {
+      if (b.type !== "tool_use" || typeof b.id !== "string" || typeof b.name !== "string") continue;
+      if (!answered.has(b.id)) pending.push({ id: b.id, name: b.name, input: b.input });
+    }
+  }
+  return pending;
+}
+
+/**
+ * The manager's newest tool call that has no result yet and was made after the person's last typed reply:
+ * what a blocked manager is waiting on. Subagents' calls are left out. Null when every call has its result.
+ */
+export function pendingToolUse(messages: ManagerMessage[]): PendingToolUse | null {
+  return pendingToolUses(messages).at(-1) ?? null;
+}
+
+/** The one question of an `AskUserQuestion` input, or null when it has none or several. */
+function onlyQuestion(input: unknown): Record<string, unknown> | null {
+  const questions = (input as { questions?: unknown } | null | undefined)?.questions;
+  if (!Array.isArray(questions) || questions.length !== 1) return null;
+  const q = questions[0];
+  return q && typeof q === "object" ? (q as Record<string, unknown>) : null;
+}
+
+/** The option labels of a question as asked, in order, or null when any option has no string label. */
+function askedLabels(question: Record<string, unknown>): string[] | null {
+  const options = question.options;
+  if (!Array.isArray(options) || options.length === 0) return null;
+  const labels = options.map((o) =>
+    typeof o === "string" ? o : o && typeof o === "object" ? (o as Record<string, unknown>).label : null
+  );
+  return labels.every((l): l is string => typeof l === "string" && l.trim() !== "")
+    ? labels.map((l) => l.trim())
+    : null;
+}
+
+/** The option Claude Code adds after a question's own options. */
+export const TYPE_SOMETHING_ELSE = "Type something else";
+
+/**
+ * The approval keys, from the question as ASKED (`269` cold review C1): Approve is the position of the one
+ * option whose label starts with `Approve`, plus 1; Reject the same. Only when the screen's menu lists exactly
+ * those labels, in that order, followed by Claude Code's `Type something else` and nothing more. Else null.
+ */
+function approvalKeys(
+  question: Record<string, unknown>,
+  options: MenuOption[]
+): { approve: string[]; reject: string[] } | null {
+  const asked = askedLabels(question);
+  if (!asked) return null;
+  const onScreen = options.map((o) => o.label);
+  const expected = [...asked, TYPE_SOMETHING_ELSE];
+  if (onScreen.length !== expected.length || onScreen.some((l, i) => l !== expected[i])) return null;
+  const approve = asked.flatMap((l, i) => (/^approve\b/i.test(l) ? [i] : []));
+  const reject = asked.flatMap((l, i) => (/^reject\b/i.test(l) ? [i] : []));
+  if (approve.length !== 1 || reject.length !== 1) return null;
+  return { approve: [String((approve[0] as number) + 1)], reject: [String((reject[0] as number) + 1)] };
+}
+
+/**
+ * Which menu a blocked manager shows, from its re-read screen and its transcript. Both kinds need exactly ONE
+ * pending tool call (a question and a Bash call pending at once is unrecognised: the screen could be either's):
+ *
+ * - **approval**: the pending call is an `AskUserQuestion` with ONE question that carries the
+ *   approval-escalation marker (`parseEscalationAnswers`, the hook's own reader), and the screen's menu lists
+ *   that question's own options in order, then `Type something else`. The keys come from the asked order.
+ * - **permission**: the pending call is a tool other than `AskUserQuestion`, and the screen's menu has an
+ *   option that is exactly `Yes` and one starting `No`. Allow once sends the `Yes` digit; Deny sends `esc`
+ *   (recorded to deny; a "No" digit was not).
+ * - anything else (no menu on screen, no or several pending calls, an unmarked question, several questions): null.
+ */
+export function recogniseMenu(screen: string | null, messages: ManagerMessage[]): RecognisedMenu | null {
+  if (typeof screen !== "string") return null;
+  const options = menuOptions(screen);
+  if (!options) return null;
+  const pending = pendingToolUses(messages);
+  if (pending.length !== 1) return null;
+  const call = pending[0] as PendingToolUse;
+  if (call.name === "AskUserQuestion") {
+    const question = onlyQuestion(call.input);
+    if (!question) return null;
+    const [marked] = parseEscalationAnswers(call.input, undefined);
+    if (!marked) return null;
+    const keys = approvalKeys(question, options);
+    if (!keys) return null;
+    return { kind: "approval", task: marked.task, stop: marked.stop, question: marked.question ?? "", keys };
+  }
+  const yes = options.find((o) => /^yes\.?$/i.test(o.label));
+  const no = options.find((o) => /^no\b/i.test(o.label));
+  if (!yes || !no) return null;
+  return { kind: "permission", tool: call.name, keys: { allow: [yes.digit], deny: ["esc"] } };
+}
+
+/** The keys `button` sends on `menu`, or null when the button does not answer that menu. */
+export function keysFor(menu: RecognisedMenu, button: ManagerMenuButton): string[] | null {
+  const keys = menu.keys as Partial<Record<ManagerMenuButton, string[]>>;
+  return keys[button] ?? null;
+}
+
+/** The round of a review file of `base` (`<base>.review.md` is 1, `<base>.review-N.md` is N), else null. */
+function reviewRound(name: string, base: string): number | null {
+  if (!REVIEW_FILE_PATTERN.test(name)) return null;
+  if (name === `${base}.review.md`) return 1;
+  const prefix = `${base}.review-`;
+  if (!name.startsWith(prefix)) return null;
+  const n = name.slice(prefix.length, -".md".length);
+  return /^\d+$/.test(n) ? Number(n) : null;
+}
+
+/** The largest review file the app copies to open (`269` cold review C2b); a bigger one is refused. */
+export const REVIEW_COPY_MAX_BYTES = 4 * 1024 * 1024;
+
+/**
+ * Opens `name` in `<root>/.claude/maestro-tasks/` for reading, failing closed (`269` cold review C2, C2b), and
+ * hands the checked descriptor to `use`; the descriptor is closed afterwards. Null when any check fails:
+ *
+ * - before: `lstat` shows a regular file (not a symlink) with exactly one link;
+ * - the open uses `O_NOFOLLOW` where the platform has it, and `fstat` of the descriptor shows a regular,
+ *   single-link file with the same inode and device;
+ * - after the open: `.claude` and `.claude/maestro-tasks` under the real `root` are real folders (not
+ *   links), and the file at that path is still the opened inode. A parent folder swapped for a link during the
+ *   open would have led the open elsewhere, to a single-link file that cannot also sit at that path: refused.
+ *
+ * Whatever `use` reads, it reads through the checked descriptor, never by path again (guard-design row 8).
+ */
+function withSafeReviewFd<T>(root: string, name: string, use: (fd: number, size: number) => T): T | null {
+  if (path.basename(name) !== name || name === "." || name === "..") return null;
+  const file = path.join(root, TASKS_SUBDIR, name);
+  let fd: number | null = null;
+  try {
+    const st = fs.lstatSync(file);
+    if (!st.isFile() || st.nlink !== 1) return null;
+    fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
+    const fst = fs.fstatSync(fd);
+    if (!fst.isFile() || fst.nlink !== 1 || fst.ino !== st.ino || fst.dev !== st.dev) return null;
+    const realRoot = fs.realpathSync(root);
+    let dir = realRoot;
+    for (const part of TASKS_SUBDIR.split("/")) {
+      dir = path.join(dir, part);
+      if (!fs.lstatSync(dir).isDirectory()) return null;
+    }
+    const now = fs.lstatSync(path.join(dir, name));
+    if (!now.isFile() || now.ino !== fst.ino || now.dev !== fst.dev) return null;
+    if (fs.realpathSync(file) !== path.join(realRoot, TASKS_SUBDIR, name)) return null;
+    return use(fd, fst.size);
+  } catch {
+    return null;
+  } finally {
+    if (fd !== null) fs.closeSync(fd);
+  }
+}
+
+/** `269` cold review C2: `name` in `<root>/.claude/maestro-tasks/` passes every check of `withSafeReviewFd`. */
+export function isSafeReviewFile(root: string, name: string): boolean {
+  return withSafeReviewFd(root, name, () => true) === true;
+}
+
+/**
+ * `269` cold review C2b: the bytes of the review file at `reviewPath` (`<root>/.claude/maestro-tasks/<name>`),
+ * read through the descriptor `withSafeReviewFd` checked, written to a new file the app owns: a fresh `0700`
+ * folder made under `copyRoot` (a place no session writes, such as the app's userData), the same `.md` name,
+ * created `0600` and exclusively. The OS is handed this copy, never the worker-writable path. Null when the file
+ * fails a check, is larger than `REVIEW_COPY_MAX_BYTES`, or cannot be read or written.
+ */
+export function copyReviewFile(reviewPath: string, copyRoot: string): string | null {
+  const name = path.basename(reviewPath);
+  const tasksDir = path.dirname(reviewPath);
+  if (path.join(path.dirname(path.dirname(tasksDir)), TASKS_SUBDIR) !== tasksDir) return null;
+  const root = path.dirname(path.dirname(tasksDir));
+  const bytes = withSafeReviewFd(root, name, (fd, size) => {
+    if (size > REVIEW_COPY_MAX_BYTES) return null;
+    const buf = Buffer.alloc(REVIEW_COPY_MAX_BYTES + 1);
+    let read = 0;
+    for (;;) {
+      const n = fs.readSync(fd, buf, read, buf.length - read, read);
+      if (n === 0) break;
+      read += n;
+      if (read > REVIEW_COPY_MAX_BYTES) return null;
+    }
+    return buf.subarray(0, read);
+  });
+  if (!bytes) return null;
+  try {
+    fs.mkdirSync(copyRoot, { recursive: true, mode: 0o700 });
+    const dir = fs.mkdtempSync(path.join(copyRoot, "review-"));
+    fs.chmodSync(dir, 0o700);
+    const copy = path.join(dir, name);
+    fs.writeFileSync(copy, bytes, { flag: "wx", mode: 0o600 });
+    return copy;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The task's latest review file (the highest round that passes `isSafeReviewFile`), absolute: looked for in the
+ * task's worktree's `.claude/maestro-tasks/` first, then the main checkout's. A symlinked or otherwise unsafe
+ * candidate never wins: it is skipped. Null when neither folder holds a safe one. Only the base name of `task`
+ * is used, so a marker naming a path cannot point outside those folders.
+ */
+export function latestReviewFile(projectRoot: string, task: string): string | null {
+  const file = path.basename(task);
+  if (!/^[^\s/\\]+\.md$/.test(file)) return null;
+  const base = file.slice(0, -".md".length);
+  const worktree = worktreePathFor(projectRoot, file);
+  for (const root of [worktree, projectRoot]) {
+    if (!root) continue;
+    const dir = path.join(root, TASKS_SUBDIR);
+    let names: string[];
+    try {
+      names = fs.readdirSync(dir);
+    } catch {
+      continue;
+    }
+    const rounds = names
+      .map((name) => ({ name, round: reviewRound(name, base) }))
+      .filter((c): c is { name: string; round: number } => c.round !== null)
+      .sort((a, b) => b.round - a.round);
+    const best = rounds.find((c) => isSafeReviewFile(root, c.name));
+    if (best) return path.join(dir, best.name);
+  }
+  return null;
+}
+
+/** What the page gets for a recognised menu: the kind, its buttons and, for an approval, the review file. */
+export function pageMenu(menu: RecognisedMenu | null, projectRoot: string): ManagerMenu | null {
+  if (!menu) return null;
+  if (menu.kind === "approval")
+    return {
+      kind: "approval",
+      task: menu.task,
+      stop: menu.stop,
+      question: menu.question,
+      reviewFile: latestReviewFile(projectRoot, menu.task),
+      buttons: ["approve", "reject"],
+    };
+  return { kind: "permission", tool: menu.tool, buttons: ["allow", "deny"] };
+}
+
+/** Screens compare equal when only trailing spaces or trailing blank lines differ. */
+export function sameScreen(a: string, b: string): boolean {
+  const norm = (s: string) =>
+    s
+      .split(/\r?\n/)
+      .map((l) => l.trimEnd())
+      .join("\n")
+      .replace(/\n+$/, "");
+  return norm(a) === norm(b);
+}
