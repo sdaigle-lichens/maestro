@@ -2,9 +2,9 @@
   "slug": "token-saving",
   "created_at": "2026-12-17T18:19:06.009Z",
   "manager": {
-    "name": "maestro-mgr-9e5cf030",
-    "set_at": "2026-12-18T15:35:20.679Z",
-    "session_id": "9e5cf030-9feb-4eeb-9c8f-191822eddfe2"
+    "name": "maestro-mgr-89cbeb3f",
+    "set_at": "2026-12-18T17:15:20.659Z",
+    "session_id": "89cbeb3f-1a2d-429d-95c1-8e12c5c463bd"
   },
   "workers": [
     {
@@ -130,8 +130,18 @@
     {
       "name": "token-saving-349",
       "task": ".claude/maestro-tasks/349-a-sizing-says-what-it-takes-to-place-one-agent-at-several-named-steps-of-a-workflow-each-backed-by-its-own-generated-agent.md",
-      "pane": "wR:p4Z",
       "added_at": "2026-12-18T15:53:24.962Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T17:17:09.982Z"
+    },
+    {
+      "name": "token-saving-343",
+      "task": ".claude/maestro-tasks/343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "pane": "wR:p40",
+      "added_at": "2026-12-18T17:16:12.633Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
@@ -1682,6 +1692,20 @@
       "file": "inbox/r075-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
       "at": "2026-12-18T13:22:39.821Z",
       "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r076",
+      "task": "349-a-sizing-says-what-it-takes-to-place-one-agent-at-several-named-steps-of-a-workflow-each-backed-by-its-own-generated-agent.md",
+      "file": "inbox/r076-349-a-sizing-says-what-it-takes-to-place-one-agent-at-several-named-steps-of-a-workflow-each-backed-by-its-own-generated-agent.md",
+      "at": "2026-12-18T17:10:26.220Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r076",
+      "file": "inbox/r076-349-a-sizing-says-what-it-takes-to-place-one-agent-at-several-named-steps-of-a-workflow-each-backed-by-its-own-generated-agent.md",
+      "at": "2026-12-18T17:15:29.383Z",
+      "by": "maestro-mgr-89cbeb3f"
     }
   ],
   "boundaries": {
