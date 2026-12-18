@@ -28,6 +28,7 @@ Out: project rules. The plugin ships none of its own; the user dropped this item
 - 355 (user, 2026-12-18, from post-mortem p034): ready checks the Docker worker image through a read-only launcher check against a build record (F1: option a, the check runs `claude --version`; no docker call, stays sandboxed), and a refused launch writes a new `launch-failed` inbox entry carrying the full recovery. Plan-reviewed, F1–F5 closed. Held: not started until the user says so.
 - 357 (user, 2026-12-18, from post-mortem p035 and 353's r090): a background agent's HANDOFF label is read without the notification's closing tag, and (folded in by the user) a forward edge never passes over an unfinished manager or human review stop. Plan-reviewed (F1–F3 applied: real-notification fixture note before start, blocked on 352 and 353). Held. 356 (recordedInstall, first vs last record) is a lone task outside this epic.
 - Next after 353 (user, 2026-12-18): 352 is released to start once 353 has merged; 350 and 355 stay held.
+- After 352 merged (user, 2026-12-18): 357 and 355 started in parallel (no shared source; only plugin.json and libs/mirrors). 355 merges first, then 357 merges main in its turn, re-bumps and reruns refresh:runtime. 350 stays held; whoever merges after it does the same.
 - Shared files: plugin.json version (the later merge re-bumps) and the generated libs and mirrors (the later merge rebases and reruns pnpm refresh:runtime, never hand-merges).
 
 ## Merge plan
