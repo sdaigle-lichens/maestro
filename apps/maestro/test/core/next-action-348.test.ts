@@ -14,7 +14,16 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { currentReviewStop } from "../../src/core/human-review-gate.js";
 import { mergeSettledWrite, parseReportEnvelopes } from "../../src/core/next-action.js";
-import { advancePlan, buildPlan, resetFrom, setPlanStep } from "../../src/core/plan.js";
+import {
+  advancePlan,
+  buildPlan,
+  firstUnfinished,
+  planForWorkflow,
+  renderPlan,
+  resetFrom,
+  setPlanStep,
+  unfinishedSteps,
+} from "../../src/core/plan.js";
 import type { MaestroConfigV3, SessionPlan } from "../../src/core/types.js";
 import { fromTemplate } from "../helpers/template.js";
 import { runScript } from "../helpers/run-script.js";
@@ -444,6 +453,22 @@ describe("cold review round 1 (348)", () => {
 describe("plan core (348)", () => {
   const now = "2026-01-01T00:00:00.000Z";
   const inst = cfg.workflow_instances;
+  it("343: a mark-task-done step is never built into a plan, and one left in an older plan never blocks or is next", () => {
+    const wf = {
+      name: "with-done",
+      nodes: [
+        agentNode("backend", 100),
+        { id: "mark_task_done-1", type: "mark_task_done", position: { x: 0, y: 200 } },
+      ],
+      edges: [success("main-session", "backend"), success("backend", "mark_task_done-1")],
+    } as unknown as MaestroConfigV3["workflows"][number];
+    expect(planForWorkflow(wf, inst, now).steps.some((s) => /mark.task.done/i.test(s.label))).toBe(false);
+    let old = buildPlan(["@backend", "Mark Task Done"], now);
+    old = (setPlanStep(old, "@backend", "done", now) as { plan: SessionPlan }).plan;
+    expect(firstUnfinished(old)).toBe(-1);
+    expect(unfinishedSteps(old)).toEqual([]);
+    expect(renderPlan(old)).not.toContain("<- next");
+  });
   it("a skipped step counts as finished; resetFrom keeps a passed manager review", () => {
     let p = buildPlan(["@backend", "manager review", "@test", "human review"], now);
     p = (setPlanStep(p, "@backend", "done", now) as { plan: SessionPlan }).plan;

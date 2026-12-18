@@ -54,22 +54,46 @@ export function planForWorkflow(
   instances: MaestroInstanceV3[] | null | undefined,
   nowIso: string
 ): SessionPlan {
-  return buildPlan(successPathSteps(wf, instances), nowIso, wf.name);
+  return buildPlan(
+    successPathSteps(wf, instances).filter((l) => !isMarkTaskDoneLabel(l)),
+    nowIso,
+    wf.name
+  );
 }
 
-/** Index of the first unfinished step, -1 when every step is finished. */
+/**
+ * `343`: mark-task-done is the `done` command itself, a non-agent step: never a plan step, never
+ * marked, never blocking `done`. Matched on the label with case, spaces and underscores folded.
+ */
+export function isMarkTaskDoneLabel(label: unknown): boolean {
+  return (
+    typeof label === "string" &&
+    label
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_]+/g, "-") === "mark-task-done"
+  );
+}
+
+/** Still to run: unfinished, and not a mark-task-done step left in a plan recorded before `343`. */
+function isOpen(step: PlanStep): boolean {
+  return !isStepFinished(step) && !isMarkTaskDoneLabel(step.label);
+}
+
+/** Index of the first open step, -1 when every step is finished (a mark-task-done step never counts). */
 export function firstUnfinished(plan: SessionPlan): number {
-  return plan.steps.findIndex((s) => !isStepFinished(s));
+  return plan.steps.findIndex(isOpen);
 }
 
+/** The steps `done` waits for. */
 export function unfinishedSteps(plan: SessionPlan | null | undefined): PlanStep[] {
-  return plan ? plan.steps.filter((s) => !isStepFinished(s)) : [];
+  return plan ? plan.steps.filter(isOpen) : [];
 }
 
 /** The step the next action names: a routed edge target while it is unfinished, else the first unfinished. */
 export function nextStepIndex(plan: SessionPlan): number {
   const t = plan.route_target;
-  if (typeof t === "number" && t >= 0 && t < plan.steps.length && !isStepFinished(plan.steps[t])) return t;
+  if (typeof t === "number" && t >= 0 && t < plan.steps.length && isOpen(plan.steps[t])) return t;
   return firstUnfinished(plan);
 }
 

@@ -391,7 +391,8 @@ const {
   buildPlan,
   setPlanStep,
   isPlanStepStatus,
-  isStepFinished,
+  unfinishedSteps,
+  isMarkTaskDoneLabel,
   renderPlan,
   judgeReport,
   runStartAt,
@@ -3987,6 +3988,16 @@ function planCommand(labels) {
     );
     process.exit(1);
   }
+  const markDone = labels.filter(isMarkTaskDoneLabel);
+  if (markDone.length) {
+    process.stderr.write(
+      `maestro-task-status: plan REFUSED — ${markDone.map((l) => `"${l}"`).join(", ")} is not a plan step: ` +
+        "mark-task-done is the `done` command itself, which runs after every planned step, so recording it would make " +
+        "`done` refuse on its own step. Nothing was recorded. Run `plan` again with the same labels minus that one " +
+        "(agent steps and review stops only); keep mark-task-done as the last TaskCreate node only.\n"
+    );
+    process.exit(1);
+  }
   const file = requireSessionFile("record a plan");
   const state = readSessionState(file);
   state.plan = buildPlan(labels, new Date().toISOString(), typeof state.workflow === "string" ? state.workflow : null);
@@ -4408,8 +4419,8 @@ try {
     }
     const filename = path.basename(target); // tolerate a path; key on the bare filename
     const plan = readPlan();
-    // `348`: a `skipped` step is finished like a done one.
-    const pending = plan ? plan.steps.filter((s) => !isStepFinished(s)) : [];
+    // `348`: a `skipped` step is finished like a done one; `343`: a mark-task-done step never blocks.
+    const pending = unfinishedSteps(plan);
     if (pending.length) {
       process.stdout.write(
         `Maestro tasks: done REFUSED — the recorded plan still has ${pending.length} unfinished step(s) ` +

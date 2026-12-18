@@ -598,6 +598,7 @@ export {
 export {
   PLAN_STEP_STATUSES,
   isStepFinished,
+  isMarkTaskDoneLabel,
   isPlanStepStatus,
   planOf,
   buildPlan,

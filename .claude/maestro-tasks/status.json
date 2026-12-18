@@ -2557,7 +2557,7 @@
     }
   },
   "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
       "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
@@ -2565,7 +2565,12 @@
       "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
       "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "e6088e92e40d6e2114b86c02c185cb08e84262d6",
+      "at": "2026-12-18T17:41:53.085Z"
+    }
   },
   "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md": {
     "status": "done",

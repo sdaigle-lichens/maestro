@@ -203,6 +203,7 @@ __export(maestro_session_exports, {
   isLinkRefusal: () => isLinkRefusal,
   isLinkedWorktree: () => isLinkedWorktree,
   isMaestroStatePath: () => isMaestroStatePath,
+  isMarkTaskDoneLabel: () => isMarkTaskDoneLabel,
   isNeverCommitPath: () => isNeverCommitPath,
   isPlanStepStatus: () => isPlanStepStatus,
   isProcessAlive: () => isProcessAlive,
@@ -7699,17 +7700,27 @@ function buildPlan(labels, nowIso, workflow) {
   };
 }
 function planForWorkflow(wf, instances, nowIso) {
-  return buildPlan(successPathSteps(wf, instances), nowIso, wf.name);
+  return buildPlan(
+    successPathSteps(wf, instances).filter((l) => !isMarkTaskDoneLabel(l)),
+    nowIso,
+    wf.name
+  );
+}
+function isMarkTaskDoneLabel(label) {
+  return typeof label === "string" && label.trim().toLowerCase().replace(/[\s_]+/g, "-") === "mark-task-done";
+}
+function isOpen(step) {
+  return !isStepFinished(step) && !isMarkTaskDoneLabel(step.label);
 }
 function firstUnfinished(plan) {
-  return plan.steps.findIndex((s) => !isStepFinished(s));
+  return plan.steps.findIndex(isOpen);
 }
 function unfinishedSteps(plan) {
-  return plan ? plan.steps.filter((s) => !isStepFinished(s)) : [];
+  return plan ? plan.steps.filter(isOpen) : [];
 }
 function nextStepIndex(plan) {
   const t = plan.route_target;
-  if (typeof t === "number" && t >= 0 && t < plan.steps.length && !isStepFinished(plan.steps[t])) return t;
+  if (typeof t === "number" && t >= 0 && t < plan.steps.length && isOpen(plan.steps[t])) return t;
   return firstUnfinished(plan);
 }
 function renderPlan(plan) {
@@ -8411,6 +8422,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   isLinkRefusal,
   isLinkedWorktree,
   isMaestroStatePath,
+  isMarkTaskDoneLabel,
   isNeverCommitPath,
   isPlanStepStatus,
   isProcessAlive,

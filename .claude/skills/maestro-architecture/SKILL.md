@@ -78,7 +78,9 @@ Orchestrator (.claude/skills/maestro/SKILL.md):
           their name). No TaskCreate (`083`): the path is
           built in code from the workflow's success path when the workflow is recorded (`maestro-set-session-workflow.cjs`, `348`), `plan-step` marks each step in session.json, and Step 4's
           `done` refuses while a planned step (manager and human review included) is unfinished, or while a
-          workflow agent's stop is still unflagged in `pending_interim` (`203`). In a worktree
+          workflow agent's stop is still unflagged in `pending_interim` (`203`). `plan` refuses a
+          `mark-task-done` label (`343`): that node is the `done` command, never a plan step, and `done` and
+          `plan-show` skip one left in an older plan. In a worktree
           run Step 4 offers a user-approved commit before ever mentioning merge, and every command
           handed to the user carries absolute paths (the session's cwd IS the worktree). Step 3
           (`104`): a denied agent channel write is not retried by resuming — the orchestrator writes

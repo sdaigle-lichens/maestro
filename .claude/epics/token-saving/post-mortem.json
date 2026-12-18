@@ -366,6 +366,19 @@
       "topic": "re-review-skips-test",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p028",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-89cbeb3f"
+      },
+      "at": "2026-12-18T17:26:27.199Z",
+      "description": "343's worker needs a host pnpm refresh:runtime in its worktree before commit (container cannot write the rendered STEPS or .claude/scripts mirror); handed to the user as a ! command",
+      "evidence": "manager review m013 brief, Questions",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
