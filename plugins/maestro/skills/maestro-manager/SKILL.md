@@ -350,8 +350,8 @@ minute for a stopped session's heartbeat to lapse and run `worktree` again).
 ### The doorbell channel
 
 The plugin ships a channel MCP server (`epic`, `scripts/maestro-epic-channel.cjs`) that wakes this
-session within seconds when a report, a note or a manager review request lands in the epic inbox, even
-while the session is idle. It is the wake-up for every worker, host or containerized. It counts as
+session within seconds when a report, note, review request or launch-failed entry lands in the inbox, even
+while it is idle. It is the wake-up for every worker, host or containerized. It counts as
 working only once its test event has reached this session; until then, and whenever it does not, use
 **The fallback** below.
 

@@ -164,11 +164,19 @@ A container's Maestro hooks are registered by the launcher, not read from the im
 - A container started before this change keeps the old hook form until it is relaunched with `run --resume`.
   Its mounts and settings are set when it starts.
 
+## The image check and record (`355`)
+
+- The image build writes `.image-record.json` (tag and tag inputs) in the project's workers cache folder (`imageRecordPath`, `writeImageRecord`). Written through a temp file and rename, never followed through a link.
+- `image --check` is the read-only question `ready` asks before it prints `[spawn]` lines: it reads the record and computes the tag as `run` does, and never calls docker. No record means `unknown`, never `current`. A record naming another tag means `stale`, with the build command and the changed inputs.
+- `ready` prints the check's lines before the launch lines, and only when a `[spawn]` line launches a Docker worker. A host runtime leaves `ready` as it was.
+- Known limits: the first `ready` after this change says `unknown` until the next build writes a record; an image removed outside the plugin still reads as `current` here, and only the launch's refusal (a `launch-failed` inbox entry) catches it.
+
 ## Prune and the lock
 
 - `planPrune` removes nothing when the current tag is unknown. It removes only images with this project's
   label and the same repository name. An unlabelled image is skipped with a `docker rmi` command to run.
 - A failed docker query exits 1. No docker, or no daemon, exits 0 and says so.
+- A prune that removes the image the record names also removes `.image-record.json` (`pruneImageRecord`, `355`).
 - The lock is a folder. A waiter gives up after 45 minutes; a live holder keeps it with no limit. A dead
   process id makes it stale, as does having no owner for 5 seconds. Process ids only mean something on
   one machine.
