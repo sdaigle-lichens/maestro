@@ -1760,7 +1760,11 @@
       "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "c9d8e1ad995027ac1e10567b03ca24a5f7a5ccc3",
+      "at": "2026-12-18T16:25:21.765Z"
+    }
   },
   "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md": {
     "status": "done",
