@@ -10,10 +10,10 @@ They look alike and are not interchangeable. Pick by the question being asked.
 | Helper | File | Question | Covers |
 | --- | --- | --- | --- |
 | `isMaestroStatePath` | `landing-guards.ts` | Does this count as a dirty checkout? | All of `.claude/maestro-tasks/` and `.claude/epics/` |
-| `isBookkeepingPath` | `landing-guards.ts` | May `merge` commit this itself? | The tracker, review briefs, `.claude/epics/`, `scribe-output/`. **Not a task file.** |
+| `isBookkeepingPath` | `landing-guards.ts` | May `merge` commit this itself? | The tracker, review briefs, `.claude/epics/`, `.claude/managed-tasks/`, `scribe-output/`. **Not a task file.** |
 | `isBookkeepingMove` | `merge-trust.ts` | May the default branch move this without voiding a test record? | The above plus every task `.md`. `movedOutsideBookkeeping` adds stamp-only skill edits. |
 | `isOwnState` | `landing-user-files.ts` | Is this Maestro's, not the user's? | State paths plus Maestro's other files and channels under `.claude/` |
-| `BOOKKEEPING` | `epic-boundary.ts` | Is this left out of an epic's end scope? | Epics, task files, `scribe-output/`, anywhere in the path |
+| `BOOKKEEPING` | `epic-boundary.ts` | Is this left out of an epic's end scope? | Epics, task scopes (`managed-tasks`), task files, `scribe-output/`, anywhere in the path |
 
 ## Paths and git calls
 

@@ -200,6 +200,7 @@ const BOOKKEEPING = [
   /^\.claude\/maestro-tasks\/[^/]+\.md$/,
   /^\.claude\/maestro-tasks\/[^/]+\.review(?:-\d+)?\.md$/,
   /^\.claude\/epics\//,
+  /^\.claude\/managed-tasks\//,
   /^scribe-output\//,
 ];
 

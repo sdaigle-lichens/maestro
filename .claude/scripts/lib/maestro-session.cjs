@@ -4523,6 +4523,7 @@ var import_node_path18 = __toESM(require("node:path"), 1);
 var MAIN_CHECKOUT_SHARED_DIRS = [
   "maestro-tasks",
   "epics",
+  "managed-tasks",
   "channels",
   "maestro_sessions",
   "maestro-metrics",
@@ -5324,7 +5325,11 @@ function currentBranch(git, root) {
   const r = git(root, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
   return r.ok && r.out.trim() ? r.out.trim() : null;
 }
-var MAESTRO_STATE_DIRS = [".claude/maestro-tasks/", ".claude/epics/"];
+var MAESTRO_STATE_DIRS = [
+  ".claude/maestro-tasks/",
+  ".claude/epics/",
+  ".claude/managed-tasks/"
+];
 function repoPathForm(p) {
   return p.replace(/\\/g, "/").replace(/^\.\//, "");
 }
@@ -5362,7 +5367,7 @@ function untrackedFiles(git, cwd, extra = []) {
   const r = git(cwd, ["ls-files", "--others", "--exclude-standard", "--full-name", "-z", ...extra]);
   return r.ok ? r.out.split("\0").filter((rel) => rel !== "") : null;
 }
-var BOOKKEEPING_DIRS = [".claude/epics/", "scribe-output/"];
+var BOOKKEEPING_DIRS = [".claude/epics/", ".claude/managed-tasks/", "scribe-output/"];
 var REVIEW_BRIEF = /(?:^|\/)[^/]+\.review(?:-\d+)?\.md$/;
 function isBookkeepingPath(rel, projectPrefix, trackerRel) {
   const p = repoPathForm(rel);
@@ -5400,7 +5405,7 @@ function checkTargetCheckout(git, root, options = {}) {
   if (dirty.length)
     return no(
       "dirty",
-      `the main checkout (${root}) has uncommitted changes to ${dirty.length} tracked path(s) (e.g. ${dirty[0]}) \u2014 commit, stash or discard them first (Maestro's .claude/maestro-tasks/ and .claude/epics/ files and scribe-output/ do not count)`,
+      `the main checkout (${root}) has uncommitted changes to ${dirty.length} tracked path(s) (e.g. ${dirty[0]}) \u2014 commit, stash or discard them first (Maestro's .claude/maestro-tasks/, .claude/epics/ and .claude/managed-tasks/ files and scribe-output/ do not count)`,
       dirty
     );
   return { ok: true, branch, defaultBranch: def, untracked: untrackedPaths(git, root), tolerated };
@@ -7328,12 +7333,13 @@ function rederiveSessionName(claudeDir, sessionId) {
   }
   const manager = sessionNameFor(sessionId, "manager");
   const worker = sessionNameFor(sessionId, "worker");
-  const epicsRoot = import_node_path29.default.join(root, ".claude", "epics");
+  const stateFiles = ["epics", "managed-tasks"].flatMap((folder) => {
+    const scopesRoot = import_node_path29.default.join(root, ".claude", folder);
+    return listDirs2(scopesRoot).map((slug) => import_node_path29.default.join(scopesRoot, slug, "state.json"));
+  });
   let asWorker = null;
-  for (const slug of listDirs2(epicsRoot)) {
-    const state = readJson(
-      import_node_path29.default.join(epicsRoot, slug, "state.json")
-    );
+  for (const stateFile of stateFiles) {
+    const state = readJson(stateFile);
     if (!state) continue;
     if (manager && state.manager?.name === manager) return { name: manager, role: "manager" };
     const workers = Array.isArray(state.workers) ? state.workers : [];

@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.29"
-  last-update: 2e2046838ab901549a1263c7c25007420d7953e2
+  version: "3.31"
+  last-update: 34e95a600bf8e5e22c59795db01a2a275a620604
 ---
 
 # Workers and landing
@@ -121,6 +121,13 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   container's own spawns belong to `plugins/maestro/scripts/maestro-worker-runtime.cjs`.
 - **The app never builds or prunes an image itself.** It runs the same launcher command a user would, so
   the lock, the tag and the prune rules exist once.
+
+## Task scopes (`235`)
+
+- A task scope's state is in `<main>/.claude/managed-tasks/<NNN>/`, and its worker is named `task-<NNN>`.
+- `ready` lists only that task, with a cap of 1.
+- `.claude/managed-tasks` sits in every list `.claude/epics` sits in, and in no list wider: `SHARED_WRITABLE_DIRS` (`worker-runtime.ts`) and `MAIN_CHECKOUT_SHARED_DIRS` (`worktree-write-guard.ts`, seven folders: `maestro-tasks`, `epics`, `managed-tasks`, `channels`, `maestro_sessions`, `maestro-metrics`, `logs`).
+- The approval folder for a task scope is named with a colon (`task:<NNN>`). Windows does not allow that in a folder name: a known limit, not checked there.
 
 ## Epic boundaries and manager start
 

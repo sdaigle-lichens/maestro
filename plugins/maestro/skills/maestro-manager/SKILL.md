@@ -121,6 +121,25 @@ setting off or absent, ask as before.
 5. Run **Spawning workers** below for the tasks no session is working on yet (with `auto_spawn_workers` on, it starts them without asking).
 6. Run the end step of **Epic boundaries** below: the epic may have finished while you were away.
 
+## Managing a lone task (`task:<NNN>`)
+
+A task that belongs to no epic can still have a manager. When the user runs `/maestro:maestro-manager` with a task number or task file name instead of an epic, open a task scope:
+
+`node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" manage-task <NNN|task.md>`
+
+It records you as the manager and prints the scope, `task:<NNN>`. Running it again resumes the scope. From then on, use `task:<NNN>` wherever this skill says `<slug>`: `show`, `ready`, `add-worker`, `reports`, `ack`, `finish-worker`, `set-manager` and the rest all accept it. `task:7`, `task:07` and `task:007` name the same scope. Its state is kept apart from epics, and the task stays in no epic.
+
+`manage-task` refuses a task that already belongs to an epic and names that epic's manager. That manager runs the task.
+
+A task scope is smaller than an epic:
+
+- It has no `EPIC.md`, no start or end boundaries, and no merge-plan table.
+- `ready` lists only its one task, with a cap of 1.
+- `note` refuses a task scope on either side. Cross-epic notes go only between epics.
+- `create` and `link` refuse `task:<NNN>`. Linking the task to an epic is also refused while its task-scope manager is live, unless its worker has finished.
+
+Known limit: a task scope's approval folders are named with a colon (`task:<NNN>`), which has not been checked on Windows.
+
 ## Epic boundaries
 
 A project can configure skills to run once at the start of an epic and once at its end. One command decides everything: whether the step is due, whether it already ran, and what its scope is. Never work those out yourself, and never edit `state.json` to change them.

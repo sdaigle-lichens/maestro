@@ -155,7 +155,12 @@ function landingVerdict(p, epics) {
   return messages.length ? { deny: `Maestro landing gate: ${messages.join(" ")}` } : null;
 }
 
-// A session whose stored name is the recorded manager of one of the project's epics.
+// `235`: every manager scope, the epics and the task scopes; an older lib without task scopes lists epics only.
+function managerScopes(epics, root) {
+  return typeof epics.listManagerScopes === "function" ? epics.listManagerScopes(root) : epics.listEpics(root);
+}
+
+// A session whose stored name is the recorded manager of one of the project's epics or (`235`) task scopes.
 function isManagerSession(p, epics) {
   const lib = require("./lib/maestro-session.cjs");
   const id = lib.resolveSessionId(p);
@@ -164,7 +169,7 @@ function isManagerSession(p, epics) {
   const names = candidates.map((c) => lib.storedSessionName(path.join(c, ".claude"), id)?.name).filter(Boolean);
   if (!names.length) return false;
   return candidates.some((c) =>
-    epics.listEpics(c).some((slug) => names.includes(epics.readEpicState(c, slug)?.manager?.name))
+    managerScopes(epics, c).some((slug) => names.includes(epics.readEpicState(c, slug)?.manager?.name))
   );
 }
 
@@ -182,7 +187,7 @@ function renamedHint(p, epics) {
     const text = String(p.tool_input?.command ?? p.tool_input?.code ?? "");
     const task = /--task[=\s]+["']?([^\s"']+)/.exec(text)?.[1];
     const root = own.c;
-    const slugs = epics.listEpics(root);
+    const slugs = managerScopes(epics, root);
     const named = task ? epics.epicOfTask(root, path.basename(task)) : null;
     const list = (named ? [named] : slugs).map((slug) => {
       const s = epics.readEpicState(root, slug);

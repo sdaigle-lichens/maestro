@@ -13,6 +13,19 @@ export { OS_JUNK_FILES } from "../worktree-footprint.js";
 
 export {
   EPICS_DIR,
+  // `235`: a manager scope is an epic slug or a task scope `task:<NNN>`.
+  MANAGED_TASKS_DIR,
+  isTaskScope,
+  isValidScope,
+  canonicalScope,
+  taskScopeNumber,
+  taskScopeFor,
+  scopeOfTask,
+  taskScopeOfTask,
+  resolveScopeTask,
+  openTaskScope,
+  listTaskScopes,
+  listManagerScopes,
   isValidEpicSlug,
   epicDirFor,
   readEpicState,

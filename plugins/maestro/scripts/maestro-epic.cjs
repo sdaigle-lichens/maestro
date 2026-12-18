@@ -27,6 +27,13 @@
 //       listed as ready, and how many slots the cap leaves free. The cap is --cap, else `max_parallel_workers` from
 //       maestro.json (`251`, default 5). A host task whose file git ignores (an ignored-mode install)
 //       says on its prepare line that the file will be copied into the worktree (`244`).
+//   node maestro-epic.cjs manage-task <NNN|task:NNN|NNN-task.md> [<session name>]
+//       `235`: opens (or resumes) the task scope `task:<NNN>` of a task in no epic and records the calling
+//       session as its manager. Its state lives in .claude/managed-tasks/<NNN>/, never .claude/epics, and the
+//       tracker's `epic` field is left empty. Refused for a task that belongs to an epic (the epic's manager
+//       is named). Every command below that takes <slug> also takes `task:<NNN>`; a task scope has no
+//       EPIC.md and no boundaries, `ready` lists only its one task with cap 1, `note` refuses it, and
+//       `link` refuses a task whose scope has a live manager until its worker is finished.
 //   node maestro-epic.cjs set-manager <slug> [<session name>]
 //   node maestro-epic.cjs add-worker <slug> <session name> [--task <NNN-task.md>] [--pane <herdr pane id>]
 //       `176`: --pane records the worker's herdr pane id; `show` lists it. A containerized worker
@@ -587,8 +594,11 @@ function gitRunner(cwd, args) {
 function commitEpicState(slug, name) {
   const top = gitRunner(projectDir, ["rev-parse", "--show-toplevel"]);
   if (!top.ok || !top.out) return "";
+  // `235`: a task scope's state lives in `.claude/managed-tasks/<NNN>/`, an epic's in `.claude/epics/<slug>/`.
+  const dir = epics.epicDirFor(projectDir, slug);
+  if (!dir || !fs.existsSync(dir)) return "";
   const rel = path
-    .relative(fs.realpathSync(top.out), path.join(fs.realpathSync(projectDir), ".claude", "epics", slug, "state.json"))
+    .relative(fs.realpathSync(top.out), path.join(fs.realpathSync(dir), "state.json"))
     .split(path.sep)
     .join("/");
   const def = gitRunner(top.out, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
@@ -652,6 +662,9 @@ function removeWorkerServicesOf(name) {
 }
 
 const { positional, flags } = parse(argv.slice(1));
+// `235`: task:1, task:01 and task:000001 all name the scope opened as task:001.
+if (positional[0]) positional[0] = epics.canonicalScope(projectDir, positional[0]);
+if (typeof flags["from-epic"] === "string") flags["from-epic"] = epics.canonicalScope(projectDir, flags["from-epic"]);
 
 try {
   switch (command) {
@@ -730,6 +743,29 @@ try {
       // id already recorded is kept.
       epics.setManager(projectDir, slug, name, resolveSessionId(null));
       process.stdout.write(`Maestro epic: manager of "${slug}" is now "${name}"${overrideNote(positional[1], name)}\n`);
+      break;
+    }
+    case "manage-task": {
+      // `235`: open, or resume, the task scope `task:<NNN>` of a task in no epic, with the calling session
+      // as its manager. Every command that takes an epic slug then takes `task:<NNN>` too.
+      const usage = "manage-task <NNN|task.md> [<name>]";
+      const taskArg = need(positional[0], usage);
+      const name = need(managerName(positional[1]), usage);
+      const task = epics.resolveScopeTask(projectDir, taskArg);
+      const scope = epics.taskScopeFor(task);
+      // `194`: a worker must not become the manager that approves its own stops.
+      const workers = ((scope && epics.readEpicState(projectDir, scope)?.workers) || []).map((w) => w.name);
+      const worker = [name, ...callerNames()].find((n) => workers.includes(n));
+      if (worker)
+        fail(
+          `"${worker}" is a recorded worker of "${scope}": a worker is never its manager. If the user wants this session to manage the task, they confirm it, then remove-worker ${scope} "${worker}" first`
+        );
+      const r = epics.openTaskScope(projectDir, task, { manager: name, sessionId: resolveSessionId(null) });
+      process.stdout.write(
+        `Maestro epic: ${r.created ? "opened" : "resumed"} task scope "${r.scope}" for ${r.task} at ${r.dir}\n` +
+          `  manager: "${name}"${overrideNote(positional[1], name)}\n` +
+          `  use "${r.scope}" wherever a command takes an epic slug (ready, show, add-worker, reports, ack, finish-worker ...)\n`
+      );
       break;
     }
     case "add-worker": {
@@ -1423,7 +1459,7 @@ try {
     default:
       fail(
         "unknown command. Usage:\n  create <slug>\n  list [--json]\n  link <slug> <task.md>...\n  unlink <task.md>...\n  show <slug> [--json]\n  ready <slug> [--cap <n>] [--json]\n" +
-          "  set-manager <slug> <name>\n  add-worker <slug> <name>\n  remove-worker <slug> <name>\n  close-worker <slug> <name>\n  finish-worker <slug> <name>\n  report --task <task.md> [--file <path>|-]\n" +
+          "  set-manager <slug> <name>\n  manage-task <NNN|task.md> [<name>]\n  add-worker <slug> <name>\n  remove-worker <slug> <name>\n  close-worker <slug> <name>\n  finish-worker <slug> <name>\n  report --task <task.md> [--file <path>|-]\n" +
           "  note <to-slug> --from-epic <slug> [--from <name>] [--subject <text>] [--needs-reply] --file <path>|-\n" +
           "  open-policy <slug>\n  open-manager <slug> [--json]\n  open-always <slug>\n  channel-blocked <slug> [--from <name>] [--clear]\n" +
           "  review-request --task <task.md> --file <review file> [--from <name>]\n" +

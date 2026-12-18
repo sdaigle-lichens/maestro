@@ -10,7 +10,7 @@ A later mount wins over an earlier one, so moving a line in `workerMounts` chang
 | Order | Mount | Access |
 | --- | --- | --- |
 | 1 | The repository | read-only |
-| 2 | `SHARED_WRITABLE_DIRS`: task files, epics, channels, sessions, metrics, logs | writable |
+| 2 | `SHARED_WRITABLE_DIRS`: task files, epics, task scopes (`managed-tasks`), channels, sessions, metrics, logs | writable |
 | 3 | `READONLY_PATHS`: settings, scripts, hooks, `.git`, its hooks and config | read-only |
 | 4 | `GIT_WRITABLE_PATHS`: objects, refs, logs, lfs, rr-cache | writable |
 | 5 | `.git/worktrees`, then this worker's own entry | read-only, then writable |

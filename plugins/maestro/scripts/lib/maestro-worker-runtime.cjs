@@ -649,6 +649,8 @@ var READONLY_PATHS = [
 var SHARED_WRITABLE_DIRS = [
   ".claude/maestro-tasks",
   ".claude/epics",
+  // `235`: task scopes, a manager's state for a lone task in no epic.
+  ".claude/managed-tasks",
   ".claude/channels",
   ".claude/maestro_sessions",
   ".claude/maestro-metrics",
@@ -2489,7 +2491,8 @@ function dockerignoreText() {
 function isMarketplaceExcluded(rel) {
   if (isExcludedPath(rel)) return true;
   const segs = rel.split(/[\\/]/).filter(Boolean);
-  for (let i = 0; i + 1 < segs.length; i += 1) if (segs[i] === ".claude" && segs[i + 1] === "epics") return true;
+  for (let i = 0; i + 1 < segs.length; i += 1)
+    if (segs[i] === ".claude" && (segs[i + 1] === "epics" || segs[i + 1] === "managed-tasks")) return true;
   return false;
 }
 function writeBuildContext(dir, spec, overrides = {}) {
@@ -2889,10 +2892,12 @@ function stampTaskBodies(tasksDir) {
 }
 function stampSharedFiles(repoRoot) {
   const files = [import_node_path19.default.join(repoRoot, ".claude", "maestro-tasks", "status.json")];
-  const epics = import_node_path19.default.join(repoRoot, ".claude", "epics");
-  try {
-    for (const e of import_node_fs18.default.readdirSync(epics)) files.push(import_node_path19.default.join(epics, e, "state.json"));
-  } catch {
+  for (const folder of ["epics", "managed-tasks"]) {
+    const scopes = import_node_path19.default.join(repoRoot, ".claude", folder);
+    try {
+      for (const e of import_node_fs18.default.readdirSync(scopes)) files.push(import_node_path19.default.join(scopes, e, "state.json"));
+    } catch {
+    }
   }
   const done = [];
   for (const f of files) {

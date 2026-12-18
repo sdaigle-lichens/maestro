@@ -195,7 +195,7 @@
 //       Never pushes. No pull-request mode: the branch is an ordinary local branch the user
 //       can `git push` themselves (see .claude/skills/task-queue, "Finishing a worktree task").
 //       `170`: FIRST it refuses unless the main checkout is on the DEFAULT branch (what origin/HEAD
-//       points at, and only that: unset origin/HEAD refuses with `git remote set-head`, never main) with no tracked changes outside .claude/maestro-tasks/ and .claude/epics/
+//       points at, and only that: unset origin/HEAD refuses with `git remote set-head`, never main) with no tracked changes outside .claude/maestro-tasks/, .claude/epics/ and .claude/managed-tasks/
 //       (untracked files are only noted). A task branch with NO worktree (committed on task-NNN in the
 //       main checkout, then switched back) merges the same way, minus the worktree checks and removal.
 //       `189`: `merge` and `switch-back` run on the HOST only. In a containerized worker both refuse
@@ -225,8 +225,8 @@
 //       said only about what was read: node_modules, nested repositories and large files are not.
 //       `209`: the main checkout's leftover BOOKKEEPING is committed first, in one separate commit
 //       (`chore: bookkeeping before merging task-NNN`), taken back if the merge then does not happen.
-//       Bookkeeping is exactly: the task tracker status.json, everything under .claude/epics/ and
-//       everything under scribe-output/ (modified, staged or untracked); no question is asked. Any other
+//       Bookkeeping is exactly: the task tracker status.json, everything under .claude/epics/,
+//       everything under .claude/managed-tasks/ and everything under scribe-output/ (modified, staged or untracked); no question is asked. Any other
 //       dirty file still refuses, naming it.
 //       `173`: a task committed on its branch in the main checkout counts as done when the BRANCH's
 //       tracker says so, and the task tracker (status.json) is merged by Maestro itself, task by task,
@@ -2280,7 +2280,7 @@ function mergeWorktreeTask(arg) {
   // `212`: the untracked files there are now, so a failed merge's stray copies of the branch's new files are told apart.
   const untrackedBefore = new Set(untrackedFiles(top));
 
-  // `209`: the main checkout's leftover bookkeeping (the tracker, .claude/epics/**, scribe-output/**) is
+  // `209`: the main checkout's leftover bookkeeping (the tracker, .claude/epics/**, .claude/managed-tasks/**, scribe-output/**) is
   // committed first, on its own, naming the branch being merged. Nobody is asked: only these paths.
   if (bookkeeping.length) {
     const made = commitAutoPaths(gitTry, top, bookkeeping, bookkeepingSubject(branch));

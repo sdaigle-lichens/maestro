@@ -133,17 +133,19 @@ export function assertFreshTaskBodies(tasksDir: string, inContainer: boolean): v
 }
 
 /**
- * Stamps the current tracker, every epic's state.json and (`200`) every task body. The launcher calls it before a container
+ * Stamps the current tracker, every epic's and (`235`) every task scope's state.json and (`200`) every task body. The launcher calls it before a container
  * starts, so a file the host changed without a stamped write (a `git pull`) does not make the new
  * container refuse. Returns the files it stamped.
  */
 export function stampSharedFiles(repoRoot: string): string[] {
   const files = [path.join(repoRoot, ".claude", "maestro-tasks", "status.json")];
-  const epics = path.join(repoRoot, ".claude", "epics");
-  try {
-    for (const e of fs.readdirSync(epics)) files.push(path.join(epics, e, "state.json"));
-  } catch {
-    // no epics folder
+  for (const folder of ["epics", "managed-tasks"]) {
+    const scopes = path.join(repoRoot, ".claude", folder);
+    try {
+      for (const e of fs.readdirSync(scopes)) files.push(path.join(scopes, e, "state.json"));
+    } catch {
+      // no such folder
+    }
   }
   const done: string[] = [];
   for (const f of files) {
