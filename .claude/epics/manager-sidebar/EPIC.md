@@ -55,6 +55,8 @@ Expansion: now.
   - A criterion that needs a live manager (a reply reaching a pane, an approval recorded by the hook,
     two projects in herdr) is checked by hand at acceptance, not automated.
   - The live preconditions of 269 and 270 stay: they are one-time feasibility checks, not tests.
+- **Task-scope managers (`task:NNN`) are out of this epic** (manager, 2026-12-18, review m002): the
+  rail, page and reply box cover `.claude/epics/*` managers only. A later ticket can add them.
 - Plan review: 12 findings (F1–F12), all agreed or settled by the user; no disputes left.
 - **Worker clean-up needs the user until task 271 lands** (containerized-workers epic): this
   sandboxed manager cannot run `finish-worker` or a real worker-image `prune` yet. After each

@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "worker",
+        "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+        "session": "manager-sidebar-267"
+      },
+      "at": "2026-12-18T14:00:48.885Z",
+      "description": "maestro-epic.cjs question failed once with 'names epic manager-sidebar, which does not exist' although the epic and its state.json existed; an immediate retry succeeded (likely read during the host's rename of state.json at 13:38)",
+      "evidence": "maestro-epic: task \"267-...\" names epic \"manager-sidebar\", which does not exist [exit 1], then q002 recorded on retry",
+      "topic": "transient epic-state read in container",
+      "priority": "low",
+      "status": "unreviewed"
+    }
+  ]
+}
