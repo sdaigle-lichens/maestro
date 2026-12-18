@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.80"
-  last-update: be81d383dd08c0158df7aa64d13832ce4ab63cbb
+  version: "3.81"
+  last-update: 42196fb7dbbbde7a4774f98b429dc35024801075
 ---
 
 # Core ↔ plugin parity
@@ -649,6 +649,14 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   and both `apply` forms with a `TypeError`. `maestro-skill-availability` re-exports `protectedCommandWithWhy`
   (`protected-plugin.ts`): the CLI calls it inside a try/catch to name the protected re-run on a refusal, so a
   stale bundle only drops that command. No new built-ins.
+- `346`: `maestro-session` adds `forkTemplateOf`, `templateNameOf` and the `ForkTemplateLookup` type (the new
+  `fork-template.ts`, `fs`/`path` only: a project fork's template name, read from its `.claude/agent-forks.json`
+  record). `checkChannelWrite` keeps its name and arity but answers differently: a renamed fork of a
+  channel-only agent (`reviewer-cold` from `reviewer`) is now channel-only, and an unreadable record makes a
+  project agent count as one. Only a rebuild carries that to `maestro-channel-write-guard.js`.
+  `maestro-workflow-drift.cjs` requires `forkTemplateOf` in a try/catch behind a `typeof` check, so a stale
+  bundle silently judges every fork by its own name. `agent-sync.ts` now takes `templateNameOf` from the same
+  module, so `maestro-agent-sync` regenerates too. The grep stays `0` on both.
 
 ## The orchestrator description list (`278`)
 
