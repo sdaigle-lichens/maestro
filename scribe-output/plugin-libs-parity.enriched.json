@@ -190,23 +190,23 @@
     },
     {
       "_key": "1fe41aacbc2026f64e5108fe1ed06d0b",
-      "purpose": "Strips surrounding quotes and trailing . , ; : ! from a HANDOFF label (183); reaches the hooks only through a maestro-session rebuild because it changes lastHandoffLabel's answer without changing its signature.",
+      "purpose": "Strips surrounding quotes, trailing . , ; : ! (183) and well-formed closing tags at the very end such as </result> (357) from a HANDOFF label; reaches the hooks only through a maestro-session rebuild because it changes lastHandoffLabel's answer without changing its signature.",
       "inputs": [
-        "raw: the captured label text"
+        "raw: the label text after HANDOFF:"
       ],
       "outputs": [
-        "the edge-trimmed label"
+        "the normalized label string"
       ],
       "cross_concept_refs": [
         "maestro-architecture"
       ],
       "document_ref": null,
       "tags": [
-        "maestro-session",
-        "same-arity-behaviour-change"
+        "same-arity-different-answer",
+        "maestro-session"
       ],
       "sig_seen": "function normalizeHandoffLabel(raw: string): string",
-      "hash_seen": "90ccb46f9d8cab85de5003f337d8583163078f6f9ccdc3613ca0dbdc3eb5a4cc"
+      "hash_seen": "4f199b7aaf1f7807e70341610f42ee51055220a1a82370709655c3772ea0bedc"
     },
     {
       "_key": "2090fe189f2bd6640063f00e13e20ceb",

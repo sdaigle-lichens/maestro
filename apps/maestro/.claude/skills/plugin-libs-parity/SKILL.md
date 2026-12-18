@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.82"
-  last-update: 6cd5093252b51fa46da5e0c3e5bd6ef47f320cc5
+  version: "3.83"
+  last-update: c1f3417779743417ac565b4405f4388d35d7bc16
 ---
 
 # Core ↔ plugin parity
@@ -347,7 +347,8 @@ only; the grep stays `0`.
 `183` changes what `lastHandoffLabel` (`handoff-label.ts`, in `maestro-session`) returns without changing
 its signature: the label is read through the new `normalizeHandoffLabel`, which strips surrounding quotes
 and trailing `. , ; : !`. Same name, same arity, a different answer for `"success"` or `success.`, so only a
-rebuild carries it to the hooks. `fs`/`path`-free; the grep stays `0`.
+rebuild carries it to the hooks. `fs`/`path`-free; the grep stays `0`. `357` does the same again (see the
+`357` bullet below).
 `190` adds `gate-project.ts` to `maestro-session` (`projectRootCandidates`, `hasMaestroProject`,
 `checkoutRootOf`, `enclosingProjectRoot`, `locateSessions`), and `human-review-gate.ts` adds
 `isInMaestroRun`, `cannotTellReason` and `ReviewGateState`; `session-name.ts` and `hook-arbitration.ts`
@@ -670,6 +671,20 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   fail-open try, and it silently prints no next action. The three modules import only `src/core` modules
   (`success-path.ts`, the `handoff-*` modules, `resume-delivery.ts`, `human-review-gate.ts`, `agent-runs.ts`);
   the grep stays `0`.
+- `355`: two bundles grow for the worker image record and the refused-launch inbox entry.
+  `maestro-worker-runtime` adds `IMAGE_RECORD_FILE`, `imageRecordPath`, `writeImageRecord`, `readImageRecord`,
+  `removeImageRecord`, `pruneImageRecord`, `checkImageRecord` and `unknownImageCheck` (`worker-runtime.ts`).
+  The launcher calls `writeImageRecord`, `readImageRecord`, `checkImageRecord`, `pruneImageRecord` and
+  `unknownImageCheck` as `rt.<name>` (`image`, `image --check`, `prune`), so the `216` test covers them.
+  `maestro-epic` adds `writeLaunchFailed`, `launchFailedText` and `readyNeedsImageCheck` (`epics.ts`) and
+  re-exports `unknownImageCheck`. `maestro-worker-runtime.cjs run` calls `epics.writeLaunchFailed` inside a
+  best-effort try/catch (a stale bundle only loses the inbox entry; the refusal still prints), but
+  `maestro-epic.cjs ready` calls `epics.readyNeedsImageCheck` with no guard, so a stale epic bundle fails
+  `ready` with a `TypeError`. No new imports; the grep stays `0` on both.
+- `357`: `normalizeHandoffLabel` (`handoff-label.ts`, in `maestro-session`) keeps its name and arity but also
+  drops one or more well-formed closing tags at the very end of a label (`success</result>` reads as
+  `success`). Like `183`, only a rebuild carries it to `lastHandoffLabel` and every hook that routes on a
+  label. No new export or import; the grep stays `0`.
 
 ## The orchestrator description list (`278`)
 
