@@ -2551,7 +2551,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "install-update-hygiene",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "44a132532cf6b94738191e3e1198667712cb980c",
+      "at": "2026-12-18T12:45:52.420Z"
+    }
   },
   "345-a-sizing-says-whether-a-workflow-can-place-one-agent-in-several-steps-what-it-costs-and-whether-it-makes-the-routing-simpler-or-lighter-on-context.md": {
     "status": "done",
