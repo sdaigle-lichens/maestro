@@ -3,8 +3,8 @@ name: electron-shell-invariants
 description: "Invariants of the Electron shell: hash history, CSP without inline script, asar packaging, the settingSources lockstep in agent-sdk.ts, project-switch keying, code splitting, isolation. Use when changing Electron or Vite config, state across project switches, or a route blank only when packaged."
 metadata:
   type: concept-skill
-  version: "2.21"
-  last-update: fb4fded2ae1e364ed8659d52358dcffafdd3a090
+  version: "2.22"
+  last-update: 8a726670a991bef78943eddc4c06a327cab1e178
 ---
 
 # Electron shell invariants
@@ -144,6 +144,12 @@ derived state by `projectRoot` so the re-run can't clobber an edit.
 
 Decide per piece of state which side it is on; routing it through a retargeted/reset channel by habit
 kills it on every switch.
+
+## Dropped files: `webUtils.getPathForFile`
+
+`File.path` is gone since Electron 32. The preload's `shell.pathForFile(file)` wraps `webUtils.getPathForFile` and returns
+the absolute path, or `""` for a file with no path on disk. It is synchronous and sends nothing over IPC. Read a dropped
+file's path there, never from `file.path`.
 
 ## Code-splitting
 

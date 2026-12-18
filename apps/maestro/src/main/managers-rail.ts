@@ -8,6 +8,7 @@ import { app, BrowserWindow, clipboard, shell } from "electron";
 import path from "node:path";
 
 import type {
+  ManagerCompletionsResult,
   ManagerAnswerResult,
   ManagerFocusResult,
   ManagerOpenReviewResult,
@@ -18,6 +19,7 @@ import type {
 } from "../core/contracts.js";
 import { nodeHerdr } from "../core/herdr-client.js";
 import { readStoredMessages } from "../core/index.js";
+import { loadManagerCompletions } from "../core/manager-completions.js";
 import {
   answerManagerMenu,
   focusManager,
@@ -27,6 +29,7 @@ import {
 } from "../core/manager-page.js";
 import { markSeen, readSeen, snapshotManagers, startLine, type TranscriptCache } from "../core/managers.js";
 import { IPC_EVENTS } from "../shared/ipc.js";
+import { bundledAgentsDir } from "./bundled-assets.js";
 
 /** How often herdr's pane list is read while the app is open (`267` q002). */
 export const MANAGERS_POLL_MS = 5000;
@@ -146,6 +149,14 @@ export async function replyToManagerPane(key: unknown, text: unknown): Promise<M
 /** `268` `managers:focus`: "Open in herdr" (`herdr agent focus` on the manager's pane). */
 export function focusManagerPane(key: unknown): Promise<ManagerFocusResult> {
   return focusManager(key, herdr);
+}
+
+/**
+ * `270` `managers:completions`: the reply box's lists for the manager's own project, resolved from the key (never
+ * a renderer path), with the bundled agents folder the /agents page uses.
+ */
+export function managerCompletions(key: unknown): Promise<ManagerCompletionsResult> {
+  return loadManagerCompletions(key, { bundledAgentsDir: bundledAgentsDir() });
 }
 
 /**

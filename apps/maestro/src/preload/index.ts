@@ -3,7 +3,7 @@
 // Note what is NOT exposed: no `invoke(channel, …)` escape hatch, no fs, no child_process. The
 // renderer can call exactly the operations enumerated in ../shared/ipc.ts and nothing else.
 
-import { contextBridge, ipcRenderer } from "electron";
+import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { IPC, IPC_EVENTS } from "../shared/ipc.js";
 import type {
   ClaudeOutputChunk,
@@ -213,6 +213,7 @@ const api: MaestroApi = {
     page: (key) => ipcRenderer.invoke(IPC.managersPage, key),
     reply: (key, text) => ipcRenderer.invoke(IPC.managersReply, key, text),
     focus: (key) => ipcRenderer.invoke(IPC.managersFocus, key),
+    completions: (key) => ipcRenderer.invoke(IPC.managersCompletions, key),
     answer: (key, button, seenScreen) => ipcRenderer.invoke(IPC.managersAnswer, key, button, seenScreen),
     openReview: (key) => ipcRenderer.invoke(IPC.managersOpenReview, key),
     onChanged: (cb) => {
@@ -364,6 +365,7 @@ const api: MaestroApi = {
   },
   shell: {
     reveal: (target) => ipcRenderer.invoke(IPC.revealInFolder, target),
+    pathForFile: (f) => webUtils.getPathForFile(f),
   },
   channels: {
     pending: () => ipcRenderer.invoke(IPC.channelsPending),

@@ -220,6 +220,7 @@ import {
   answerManagerMenuPane,
   copyManagerStartLine,
   focusManagerPane,
+  managerCompletions,
   managerPage,
   managersSnapshot,
   markManagerSeen,
@@ -1353,6 +1354,7 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.managersPage, (_e, key: unknown) => managerPage(key));
   ipcMain.handle(IPC.managersReply, (_e, key: unknown, text: unknown) => replyToManagerPane(key, text));
   ipcMain.handle(IPC.managersFocus, (_e, key: unknown) => focusManagerPane(key));
+  ipcMain.handle(IPC.managersCompletions, (_e, key: unknown) => managerCompletions(key));
   // `269`: a recognised menu's button (core re-reads the screen and refuses a changed one) and "Open review
   // file" (the path is re-derived from the key in core, never taken from the renderer).
   ipcMain.handle(IPC.managersAnswer, (_e, key: unknown, button: unknown, seenScreen: unknown) =>
