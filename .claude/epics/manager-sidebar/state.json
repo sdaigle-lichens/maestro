@@ -50,12 +50,12 @@
     {
       "name": "manager-sidebar-270",
       "task": ".claude/maestro-tasks/270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md",
-      "pane": "wR:p4X",
       "added_at": "2026-12-18T15:25:35.454Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T16:35:23.879Z"
     }
   ],
   "log": [
@@ -603,6 +603,13 @@
       "file": "inbox/r021-270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md",
       "at": "2026-12-18T16:34:08.396Z",
       "from": "manager-sidebar-270"
+    },
+    {
+      "kind": "ack",
+      "id": "r021",
+      "file": "inbox/r021-270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md",
+      "at": "2026-12-18T16:35:23.086Z",
+      "by": "maestro-mgr-8299ce4c"
     }
   ],
   "boundaries": {
