@@ -105,6 +105,8 @@ export const READONLY_PATHS = [
 export const SHARED_WRITABLE_DIRS = [
   ".claude/maestro-tasks",
   ".claude/epics",
+  // `235`: task scopes, a manager's state for a lone task in no epic.
+  ".claude/managed-tasks",
   ".claude/channels",
   ".claude/maestro_sessions",
   ".claude/maestro-metrics",
@@ -3350,13 +3352,15 @@ export function dockerignoreText(): string {
 
 /**
  * `180`: a path left out of the plugin marketplace copy baked into the image, on top of
- * `isExcludedPath`: the repository's epic data (`.claude/epics/`, every `inbox/` included). It holds
+ * `isExcludedPath`: the repository's epic data (`.claude/epics/`, every `inbox/` included, and `235`'s
+ * task scopes in `.claude/managed-tasks/`). It holds
  * reports and decisions, not plugin files, and a worker reads the live epic through the bind-mounted repo.
  */
 export function isMarketplaceExcluded(rel: string): boolean {
   if (isExcludedPath(rel)) return true;
   const segs = rel.split(/[\\/]/).filter(Boolean);
-  for (let i = 0; i + 1 < segs.length; i += 1) if (segs[i] === ".claude" && segs[i + 1] === "epics") return true;
+  for (let i = 0; i + 1 < segs.length; i += 1)
+    if (segs[i] === ".claude" && (segs[i + 1] === "epics" || segs[i + 1] === "managed-tasks")) return true;
   return false;
 }
 

@@ -42,6 +42,7 @@ __export(maestro_epic_exports, {
   ESCALATION_TEXT: () => ESCALATION_TEXT,
   FAILURE_KINDS: () => FAILURE_KINDS,
   LAUNCHES_DIR_ENV: () => LAUNCHES_DIR_ENV,
+  MANAGED_TASKS_DIR: () => MANAGED_TASKS_DIR,
   MANAGER_MESSAGE_MARKER: () => MANAGER_MESSAGE_MARKER,
   MANAGER_QUESTION_MARKER: () => MANAGER_QUESTION_MARKER,
   MANAGER_REDIRECT_CAP: () => MANAGER_REDIRECT_CAP,
@@ -70,6 +71,7 @@ __export(maestro_epic_exports, {
   approvalsDir: () => approvalsDir,
   approvalsInManagerForTask: () => approvalsInManagerForTask,
   approveStop: () => approveStop,
+  canonicalScope: () => canonicalScope,
   checkApproval: () => checkApproval,
   checkManagerQuestion: () => checkManagerQuestion,
   checkNoteRoute: () => checkNoteRoute,
@@ -131,8 +133,10 @@ __export(maestro_epic_exports, {
   isPostMortemPriority: () => isPostMortemPriority,
   isReviewVerdict: () => isReviewVerdict,
   isStampOnlyChange: () => isStampOnlyChange,
+  isTaskScope: () => isTaskScope,
   isValidEpicSlug: () => isValidEpicSlug,
   isValidPaneId: () => isValidPaneId,
+  isValidScope: () => isValidScope,
   judgeHandedMerge: () => judgeHandedMerge,
   keysDir: () => keysDir,
   landingRecordLine: () => landingRecordLine,
@@ -144,6 +148,8 @@ __export(maestro_epic_exports, {
   linkTasks: () => linkTasks,
   listEpicSummaries: () => listEpicSummaries,
   listEpics: () => listEpics,
+  listManagerScopes: () => listManagerScopes,
+  listTaskScopes: () => listTaskScopes,
   mainCheckoutRoot: () => mainCheckoutRoot,
   managerApprovalApplies: () => managerApprovalApplies,
   managerApprovalForTask: () => managerApprovalForTask,
@@ -162,6 +168,7 @@ __export(maestro_epic_exports, {
   normalizeStop: () => normalizeStop,
   openManagerPlan: () => openManagerPlan,
   openPolicyFor: () => openPolicyFor,
+  openTaskScope: () => openTaskScope,
   parseEscalationAnswer: () => parseEscalationAnswer,
   parseEscalationAnswers: () => parseEscalationAnswers,
   parseTestRecord: () => parseTestRecord,
@@ -202,11 +209,13 @@ __export(maestro_epic_exports, {
   resolveManagerApproval: () => resolveManagerApproval,
   resolveManagerPlainQuestions: () => resolveManagerPlainQuestions,
   resolveMergeRuntime: () => resolveMergeRuntime,
+  resolveScopeTask: () => resolveScopeTask,
   reviewDeliveryWords: () => reviewDeliveryWords,
   reviewHistory: () => reviewHistory,
   reviewPostMortem: () => reviewPostMortem,
   runEpicBoundary: () => runEpicBoundary,
   sameCommit: () => sameCommit,
+  scopeOfTask: () => scopeOfTask,
   sendReport: () => sendReport,
   sendToWorker: () => sendToWorker,
   servicesProjectName: () => servicesProjectName,
@@ -218,6 +227,9 @@ __export(maestro_epic_exports, {
   suiteAttemptsOf: () => suiteAttemptsOf,
   suiteRouteOf: () => suiteRouteOf,
   taskClaimName: () => taskClaimName,
+  taskScopeFor: () => taskScopeFor,
+  taskScopeNumber: () => taskScopeNumber,
+  taskScopeOfTask: () => taskScopeOfTask,
   taskStatusOf: () => taskStatusOf,
   textChecksNote: () => textChecksNote,
   unacknowledgedReports: () => unacknowledgedReports,
@@ -805,6 +817,7 @@ var BOOKKEEPING = [
   /^\.claude\/maestro-tasks\/[^/]+\.md$/,
   /^\.claude\/maestro-tasks\/[^/]+\.review(?:-\d+)?\.md$/,
   /^\.claude\/epics\//,
+  /^\.claude\/managed-tasks\//,
   /^scribe-output\//
 ];
 function inProject(rel, prefix) {
@@ -2686,6 +2699,7 @@ function clearChannelsBlocked(mainRoot) {
 
 // src/core/epics.ts
 var EPICS_DIR = import_node_path26.default.join(".claude", "epics");
+var MANAGED_TASKS_DIR = import_node_path26.default.join(".claude", "managed-tasks");
 var EPIC_FILE = "EPIC.md";
 var STATE_FILE = "state.json";
 var INBOX_DIR = "inbox";
@@ -2703,7 +2717,35 @@ var SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 function isValidEpicSlug(slug) {
   return SLUG.test(slug);
 }
+var TASK_SCOPE = /^task:(\d{1,6})$/;
+function taskScopeNumber(scope) {
+  return TASK_SCOPE.exec(scope)?.[1] ?? null;
+}
+function isTaskScope(scope) {
+  return TASK_SCOPE.test(scope);
+}
+function isValidScope(scope) {
+  return isValidEpicSlug(scope) || isTaskScope(scope);
+}
+function taskScopeFor(filename) {
+  const num = /^(\d{1,6})-/.exec(import_node_path26.default.basename(filename))?.[1];
+  return num ? `task:${num}` : null;
+}
+function canonicalScope(projectRoot, scope) {
+  const num = taskScopeNumber(scope);
+  if (!num) return scope;
+  const root = import_node_path26.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR);
+  if (import_node_fs27.default.existsSync(import_node_path26.default.join(root, num, STATE_FILE))) return scope;
+  try {
+    const match = import_node_fs27.default.readdirSync(root).filter((d) => /^\d{1,6}$/.test(d) && Number(d) === Number(num) && import_node_fs27.default.existsSync(import_node_path26.default.join(root, d, STATE_FILE))).sort()[0];
+    return match ? `task:${match}` : scope;
+  } catch {
+    return scope;
+  }
+}
 function epicDirFor(projectRoot, slug) {
+  const num = taskScopeNumber(canonicalScope(projectRoot, slug));
+  if (num) return import_node_path26.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR, num);
   if (!isValidEpicSlug(slug)) return null;
   return import_node_path26.default.join(mainCheckoutRoot(projectRoot), EPICS_DIR, slug);
 }
@@ -2757,7 +2799,8 @@ function parseEpicState(dir, slug) {
     if (!data || typeof data !== "object") return null;
     const s = data;
     return {
-      slug,
+      // `235`: a task scope is named by its folder, whatever spelling of its number the caller used.
+      slug: isTaskScope(slug) ? `task:${import_node_path26.default.basename(dir)}` : slug,
       created_at: typeof s.created_at === "string" ? s.created_at : "",
       manager: s.manager && typeof s.manager.name === "string" ? s.manager : null,
       workers: Array.isArray(s.workers) ? s.workers : [],
@@ -2767,7 +2810,8 @@ function parseEpicState(dir, slug) {
       ...s.merge_turn && typeof s.merge_turn === "object" ? { merge_turn: s.merge_turn } : {},
       ...s.tested && typeof s.tested === "object" ? { tested: s.tested } : {},
       ...s.suite_attempts && typeof s.suite_attempts === "object" ? { suite_attempts: s.suite_attempts } : {},
-      ...s.suite_routes && typeof s.suite_routes === "object" ? { suite_routes: s.suite_routes } : {}
+      ...s.suite_routes && typeof s.suite_routes === "object" ? { suite_routes: s.suite_routes } : {},
+      ...isTaskScope(slug) && typeof s.task === "string" ? { task: s.task } : {}
     };
   } catch {
     return null;
@@ -2791,6 +2835,8 @@ function updateState(projectRoot, slug, fn) {
   });
 }
 function createEpic(projectRoot, slug, options = {}) {
+  if (isTaskScope(slug))
+    throw new Error(`"${slug}" is a task scope, not an epic: open it with manage-task ${taskScopeNumber(slug)}`);
   const dir = epicDirFor(projectRoot, slug);
   if (!dir)
     throw new Error(
@@ -2841,6 +2887,17 @@ function listEpics(projectRoot) {
     return [];
   }
 }
+function listTaskScopes(projectRoot) {
+  try {
+    const root = import_node_path26.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR);
+    return import_node_fs27.default.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && /^\d{1,6}$/.test(e.name) && import_node_fs27.default.existsSync(import_node_path26.default.join(root, e.name, STATE_FILE))).map((e) => `task:${e.name}`).sort();
+  } catch {
+    return [];
+  }
+}
+function listManagerScopes(projectRoot) {
+  return [...listEpics(projectRoot), ...listTaskScopes(projectRoot)];
+}
 function listEpicSummaries(projectRoot) {
   return listEpics(projectRoot).flatMap((slug) => {
     const state = readEpicState(projectRoot, slug);
@@ -2859,7 +2916,7 @@ function validSessionId(id) {
 }
 function epicOfManagerSession(projectRoot, sessionId) {
   if (!validSessionId(sessionId)) return null;
-  for (const slug of listEpics(projectRoot)) {
+  for (const slug of listManagerScopes(projectRoot)) {
     if (readEpicState(projectRoot, slug)?.manager?.session_id === sessionId) return slug;
   }
   return null;
@@ -2869,6 +2926,63 @@ function setManager(projectRoot, slug, name, sessionId) {
     const id = validSessionId(sessionId) ? sessionId : s.manager?.session_id;
     s.manager = { name, set_at: now(), ...validSessionId(id) ? { session_id: id } : {} };
   });
+}
+function resolveScopeTask(projectRoot, arg) {
+  const root = mainCheckoutRoot(projectRoot);
+  const dir = tasksDirFor(root);
+  let files;
+  try {
+    files = import_node_fs27.default.readdirSync(dir).filter((f) => /^\d{1,6}-.*\.md$/.test(f));
+  } catch {
+    throw new Error(`no task folder at ${dir}`);
+  }
+  const num = taskScopeNumber(arg) ?? (/^\d{1,6}$/.test(arg) ? arg : null);
+  if (num) {
+    const hits = files.filter((f) => Number(/^(\d+)-/.exec(f)?.[1]) === Number(num));
+    if (hits.length === 1) return hits[0];
+    if (hits.length > 1) throw new Error(`task ${num} is ambiguous: ${hits.sort().join(", ")}`);
+    throw new Error(`no task numbered ${num} in ${dir}`);
+  }
+  const base = import_node_path26.default.basename(arg);
+  if (files.includes(base)) return base;
+  throw new Error(`no task "${base}" in ${dir} (a task scope needs a numbered task file)`);
+}
+function openTaskScope(projectRoot, taskArg, options) {
+  const task = resolveScopeTask(projectRoot, taskArg);
+  const epic = readTaskTracker(mainCheckoutRoot(projectRoot))[task]?.epic;
+  if (epic) {
+    const manager = readEpicStateLoose(projectRoot, epic)?.manager?.name;
+    throw new Error(
+      `"${task}" belongs to epic "${epic}", whose manager is ${manager ? `"${manager}"` : "not recorded"}: that epic's manager runs it, not a task scope`
+    );
+  }
+  const scope = taskScopeFor(task);
+  const dir = scope ? epicDirFor(projectRoot, scope) : null;
+  if (!scope || !dir) throw new Error(`"${task}" has no task number, so it cannot have a task scope`);
+  const existing = readEpicStateLoose(projectRoot, scope);
+  if (existing) {
+    if (existing.task !== task)
+      throw new Error(
+        `task scope "${scope}" is already open for "${existing.task ?? "(no task recorded)"}", not "${task}"`
+      );
+    setManager(projectRoot, scope, options.manager, options.sessionId);
+    return { scope, dir, task, created: false };
+  }
+  import_node_fs27.default.mkdirSync(import_node_path26.default.join(dir, INBOX_DIR), { recursive: true });
+  const state = {
+    slug: scope,
+    created_at: now(),
+    manager: {
+      name: options.manager,
+      set_at: now(),
+      ...validSessionId(options.sessionId) ? { session_id: options.sessionId } : {}
+    },
+    workers: [],
+    log: [],
+    task
+  };
+  writeEpicState(dir, state);
+  return { scope, dir, task, created: true };
 }
 function currentLaunchSettings(projectRoot) {
   const config = readConfig(mainCheckoutRoot(projectRoot));
@@ -3011,8 +3125,24 @@ function removeLandedTaskModules(projectRoot, task, home = import_node_os5.defau
   return removeTaskWorkerModules(home, mainCheckoutRoot(projectRoot), task);
 }
 function linkTasks(projectRoot, slug, tasks) {
+  if (isTaskScope(slug)) throw new Error(`"${slug}" is a task scope, not an epic: link takes an epic`);
   if (!readEpicState(projectRoot, slug)) throw new Error(`no epic "${slug}"`);
+  for (const task of tasks) {
+    const why = taskScopeLinkBlocker(projectRoot, task);
+    if (why) throw new Error(`${why}. Nothing was linked.`);
+  }
   return setTaskEpic(projectRoot, tasks, slug);
+}
+function taskScopeLinkBlocker(projectRoot, task) {
+  const base = import_node_path26.default.basename(task);
+  const scope = taskScopeOfTask(projectRoot, base);
+  if (!scope) return null;
+  const state = readEpicStateLoose(projectRoot, scope);
+  const manager = state?.manager?.name;
+  if (!state || !manager || !isManagerSessionLive(projectRoot, manager)) return null;
+  const mine = state.workers.filter((w) => w.task && import_node_path26.default.basename(w.task) === base);
+  if (mine.length && mine.every((w) => w.finished_at)) return null;
+  return `"${base}" is managed on its own as task scope "${scope}" by the live manager "${manager}": link it once its worker is finished (finish-worker ${scope} <name>) or its manager is closed`;
 }
 function unlinkTasks(projectRoot, tasks) {
   return setTaskEpic(projectRoot, tasks, null);
@@ -3029,7 +3159,19 @@ function freshTracker(projectRoot) {
   return readTaskTracker(projectRoot);
 }
 function epicOfTask(projectRoot, filename) {
-  return readTaskTracker(projectRoot)[import_node_path26.default.basename(filename)]?.epic ?? null;
+  return scopeOfTask(projectRoot, filename);
+}
+function scopeOfTask(projectRoot, filename) {
+  const name = import_node_path26.default.basename(filename);
+  return readTaskTracker(projectRoot)[name]?.epic ?? taskScopeOfTask(projectRoot, name);
+}
+function taskScopeOfTask(projectRoot, filename) {
+  const name = import_node_path26.default.basename(filename);
+  const scope = taskScopeFor(name);
+  const dir = scope ? epicDirFor(projectRoot, scope) : null;
+  if (!scope || !dir) return null;
+  const state = parseEpicState(dir, scope);
+  return state && state.task === name ? scope : null;
 }
 function epicOfTaskStrict(projectRoot, filename) {
   const name = import_node_path26.default.basename(filename);
@@ -3039,7 +3181,7 @@ function epicOfTaskStrict(projectRoot, filename) {
   const entry = read2.tracker[name];
   if (!entry)
     return { ok: false, message: `cannot tell the epic of "${name}": the task tracker ${read2.file} does not list it` };
-  return { ok: true, epic: entry.epic ?? null };
+  return { ok: true, epic: entry.epic ?? taskScopeOfTask(projectRoot, name) };
 }
 function taskStatusOf(projectRoot, filename) {
   return freshTracker(projectRoot)[import_node_path26.default.basename(filename)]?.status ?? null;
@@ -3050,7 +3192,7 @@ function mergeRuntimeOf(projectRoot, task, env = process.env) {
   const launch = readLaunchRecord(launchesDir(env.HOME || import_node_os5.default.homedir(), env), project, base);
   let worker = recordedWorker(projectRoot, base);
   if (!worker) {
-    for (const slug of listEpics(projectRoot)) {
+    for (const slug of listManagerScopes(projectRoot)) {
       const s = readEpicStateLoose(projectRoot, slug);
       const mine = (s?.workers ?? []).filter((w) => w.task && import_node_path26.default.basename(w.task) === base);
       if (mine.length) {
@@ -3070,7 +3212,7 @@ function epicSlugForTask(projectRoot, task) {
   const name = import_node_path26.default.basename(task);
   const fromTracker = epicOfTask(projectRoot, name);
   if (fromTracker) return fromTracker;
-  for (const slug of listEpics(projectRoot)) {
+  for (const slug of listManagerScopes(projectRoot)) {
     const s = readEpicStateLoose(projectRoot, slug);
     if ((s?.workers ?? []).some((w) => w.task && import_node_path26.default.basename(w.task) === name)) return slug;
   }
@@ -3215,6 +3357,8 @@ function reportCommandFor(projectRoot, task, sessionName) {
 `;
 }
 function checkNoteRoute(projectRoot, toSlug, fromEpic) {
+  for (const scope of [toSlug, fromEpic])
+    if (isTaskScope(scope)) throw new Error(`"${scope}" is a task scope: a cross-epic note goes between two epics`);
   if (!readEpicState(projectRoot, toSlug)) throw new Error(`no epic "${toSlug}" to send a note to`);
   if (!readEpicState(projectRoot, fromEpic)) throw new Error(`no epic "${fromEpic}" to send a note from`);
   if (fromEpic === toSlug) throw new Error(`a note goes to ANOTHER epic; "${toSlug}" is the sender's own`);
@@ -3835,7 +3979,8 @@ function showEpic(projectRoot, slug, home = import_node_os5.default.homedir()) {
   const config = readConfig(root);
   const model = resolveWorkerModel(config);
   const runtime = resolveWorkerRuntime(config);
-  const tasks = Object.keys(tracker).filter((f) => tracker[f].epic === slug).sort((a, b) => a.localeCompare(b)).map((filename) => {
+  const member = scopeMember(state, slug, tracker);
+  const tasks = Object.keys(tracker).filter(member).sort((a, b) => a.localeCompare(b)).map((filename) => {
     const claim = claims.get(filename);
     const running = claim?.live ? { sessionId: claim.sessionId, sessionName: claim.sessionName ?? null } : null;
     const worker = state.workers.find((w) => w.task && import_node_path26.default.basename(w.task) === filename && !w.finished_at);
@@ -3853,9 +3998,10 @@ function showEpic(projectRoot, slug, home = import_node_os5.default.homedir()) {
     };
   });
   return {
-    slug,
+    slug: state.slug,
     dir,
-    goalFile: import_node_path26.default.join(dir, EPIC_FILE),
+    // `235`: a task scope has no EPIC.md: its goal is the task file itself.
+    goalFile: isTaskScope(slug) ? "" : import_node_path26.default.join(dir, EPIC_FILE),
     manager: state.manager?.name ?? null,
     managerSessionId: state.manager?.session_id ?? null,
     workers: state.workers.filter((w) => !w.finished_at),
@@ -3987,7 +4133,12 @@ var DEFAULT_SPAWN_CAP = DEFAULT_MAX_PARALLEL_WORKERS;
 function workerNameFor(slug, filename) {
   const base = import_node_path26.default.basename(filename).replace(/\.md$/, "");
   const num = /^(\d+)-/.exec(base);
-  return `${slug}-${num ? num[1] : base}`;
+  const prefix = isTaskScope(slug) ? "task" : slug;
+  return `${prefix}-${num ? num[1] : base}`;
+}
+function scopeMember(state, slug, tracker) {
+  if (!isTaskScope(slug)) return (f) => tracker[f]?.epic === slug;
+  return (f) => f === state.task && !tracker[f]?.epic;
 }
 function launchCommandFor(name, filename, model, runtime = "host") {
   if (runtime === "docker") return dockerLaunchCommandFor(name, filename, model);
@@ -4005,7 +4156,7 @@ function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os5.d
   if (!state) throw new Error(`no epic "${slug}"`);
   const root = mainCheckoutRoot(projectRoot);
   const config = readConfig(root);
-  const cap = capArg ?? resolveMaxParallelWorkers(config);
+  const cap = isTaskScope(slug) ? 1 : capArg ?? resolveMaxParallelWorkers(config);
   if (!Number.isInteger(cap) || cap < 1) throw new Error(`the cap must be a whole number of at least 1, not "${cap}"`);
   const tracker = freshTracker(root);
   const claims = readClaims(root, tasksDirFor(root));
@@ -4013,8 +4164,9 @@ function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os5.d
   const runtime = resolveWorkerRuntime(config);
   const workerOf = /* @__PURE__ */ new Map();
   for (const w of state.workers) if (w.task && !w.finished_at) workerOf.set(import_node_path26.default.basename(w.task), w);
+  const member = scopeMember(state, slug, tracker);
   const view = {
-    slug,
+    slug: state.slug,
     cwd: root,
     cap,
     running: [],
@@ -4022,15 +4174,15 @@ function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os5.d
     ready: [],
     waitingOnMerge: [],
     landings: Object.keys(tracker).sort((a, b) => a.localeCompare(b)).flatMap((filename) => {
-      const { epic, landing } = tracker[filename];
-      return epic === slug && landing ? [{ filename, landing }] : [];
+      const { landing } = tracker[filename];
+      return member(filename) && landing ? [{ filename, landing }] : [];
     }),
     brokenWorktrees: brokenRegistrations(root).filter(
-      (b) => Object.keys(tracker).some((f) => tracker[f].epic === slug && `task-${/^(\d+)-/.exec(f)?.[1]}` === b.branch)
+      (b) => Object.keys(tracker).some((f) => member(f) && `task-${/^(\d+)-/.exec(f)?.[1]}` === b.branch)
     ),
     slots: 0
   };
-  const own = Object.keys(tracker).filter((f) => tracker[f].epic === slug && tracker[f].status !== "done").sort((a, b) => a.localeCompare(b));
+  const own = Object.keys(tracker).filter((f) => member(f) && tracker[f].status !== "done").sort((a, b) => a.localeCompare(b));
   for (const filename of own) {
     const claim = claims.get(filename);
     if (claim?.live) {
@@ -4078,7 +4230,7 @@ function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os5.d
 var IGNORED_LAUNCH_NOTE = " (the only launch path in this ignored-mode project: from this worktree, after step 1 printed `is ready` with no `NOT ready` or `NOT copied`; never from the main checkout, where the worker has no task worktree with its task file and no commit grant)";
 function formatReady(view) {
   const lines = [
-    `Epic ${view.slug}: ${view.ready.length} ready, unclaimed task(s); ${view.running.length} running, ${view.pending.length} spawned but not claimed yet; cap ${view.cap}, ${view.slots} slot(s) free`,
+    `${isTaskScope(view.slug) ? "Task scope" : "Epic"} ${view.slug}: ${view.ready.length} ready, unclaimed task(s); ${view.running.length} running, ${view.pending.length} spawned but not claimed yet; cap ${view.cap}, ${view.slots} slot(s) free`,
     `  main checkout: ${view.cwd}`
   ];
   view.ready.forEach((t, i) => {
@@ -4134,8 +4286,8 @@ function formatCrossEpicEdge(edge) {
 }
 function formatEpic(view) {
   const lines = [
-    `Epic ${view.slug}`,
-    `  goal file: ${view.goalFile}`,
+    isTaskScope(view.slug) ? `Task scope ${view.slug}` : `Epic ${view.slug}`,
+    ...view.goalFile ? [`  goal file: ${view.goalFile}`] : [],
     `  manager:   ${view.manager ?? "(none recorded)"}`,
     ...view.managerSessionId ? [`  manager session: ${view.managerSessionId}`] : [],
     `  workers:   ${view.workers.length ? view.workers.map((w) => w.pane ? `${w.name} (pane ${w.pane})` : w.name).join(", ") : "(none recorded)"}`,
@@ -4516,7 +4668,7 @@ function changedSince(root, base) {
   const out = git(root, ["-c", "diff.relative=false", "diff", "--name-only", "-z", base, "HEAD", "--", "."]);
   return out === null ? null : out.split("\0").filter(Boolean);
 }
-var BOOKKEEPING2 = /(^|\/)(\.claude\/epics|\.claude\/maestro-tasks|scribe-output)\//;
+var BOOKKEEPING2 = /(^|\/)(\.claude\/epics|\.claude\/managed-tasks|\.claude\/maestro-tasks|scribe-output)\//;
 function changedByCommit(root, sha) {
   if (!/^[0-9a-f]{7,64}$/.test(sha)) return null;
   const out = git(root, ["-c", "diff.relative=false", "diff", "--name-only", "-z", `${sha}^1`, sha, "--", "."]);
@@ -4597,6 +4749,7 @@ function buildScope(root, phase, commit, tasks) {
   return scopeEntries(base, [...landed, ...surfaces(unlanded)]);
 }
 function recordEpicBase(projectRoot, slug) {
+  if (isTaskScope(slug)) return;
   const absoluteRoot = import_node_path27.default.resolve(projectRoot);
   const current = readEpicState(absoluteRoot, slug);
   if (!current || current.boundaries?.base) return;
@@ -4612,6 +4765,7 @@ function runEpicBoundary(projectRoot, slug, phase, options = {}) {
   const absoluteRoot = import_node_path27.default.resolve(projectRoot);
   const dir = epicDirFor(absoluteRoot, slug);
   if (!dir || !readEpicState(absoluteRoot, slug)) throw new Error(`no epic "${slug}"`);
+  if (isTaskScope(slug)) return { outcome: "none", reason: "a task scope has no boundaries" };
   const root = mainCheckoutRoot(absoluteRoot);
   const { managerStart, managerEnd } = resolveSkillLists(readConfig(root));
   const skills = phase === "start" ? managerStart : managerEnd;
@@ -4644,7 +4798,7 @@ function runEpicBoundary(projectRoot, slug, phase, options = {}) {
 function formatBoundary(result) {
   switch (result.outcome) {
     case "none":
-      return "Maestro epic: boundary has nothing to run";
+      return `Maestro epic: boundary has nothing to run${result.reason ? ` (${result.reason})` : ""}`;
     case "not-due":
       return `Maestro epic: boundary not due: ${result.reason}`;
     case "already-ran":
@@ -4896,7 +5050,7 @@ function paneRefusal(projectRoot, slug, name, pane, env) {
   return null;
 }
 function otherWorkerOnPane(projectRoot, slug, name, pane) {
-  for (const epic of listEpics(projectRoot)) {
+  for (const epic of listManagerScopes(projectRoot)) {
     const other = (readEpicState(projectRoot, epic)?.workers ?? []).find(
       (w) => !w.finished_at && w.pane?.trim() === pane && !(epic === slug && w.name === name)
     );
@@ -6957,6 +7111,7 @@ function judgeHandedMerge(input) {
   ESCALATION_TEXT,
   FAILURE_KINDS,
   LAUNCHES_DIR_ENV,
+  MANAGED_TASKS_DIR,
   MANAGER_MESSAGE_MARKER,
   MANAGER_QUESTION_MARKER,
   MANAGER_REDIRECT_CAP,
@@ -6985,6 +7140,7 @@ function judgeHandedMerge(input) {
   approvalsDir,
   approvalsInManagerForTask,
   approveStop,
+  canonicalScope,
   checkApproval,
   checkManagerQuestion,
   checkNoteRoute,
@@ -7046,8 +7202,10 @@ function judgeHandedMerge(input) {
   isPostMortemPriority,
   isReviewVerdict,
   isStampOnlyChange,
+  isTaskScope,
   isValidEpicSlug,
   isValidPaneId,
+  isValidScope,
   judgeHandedMerge,
   keysDir,
   landingRecordLine,
@@ -7059,6 +7217,8 @@ function judgeHandedMerge(input) {
   linkTasks,
   listEpicSummaries,
   listEpics,
+  listManagerScopes,
+  listTaskScopes,
   mainCheckoutRoot,
   managerApprovalApplies,
   managerApprovalForTask,
@@ -7077,6 +7237,7 @@ function judgeHandedMerge(input) {
   normalizeStop,
   openManagerPlan,
   openPolicyFor,
+  openTaskScope,
   parseEscalationAnswer,
   parseEscalationAnswers,
   parseTestRecord,
@@ -7117,11 +7278,13 @@ function judgeHandedMerge(input) {
   resolveManagerApproval,
   resolveManagerPlainQuestions,
   resolveMergeRuntime,
+  resolveScopeTask,
   reviewDeliveryWords,
   reviewHistory,
   reviewPostMortem,
   runEpicBoundary,
   sameCommit,
+  scopeOfTask,
   sendReport,
   sendToWorker,
   servicesProjectName,
@@ -7133,6 +7296,9 @@ function judgeHandedMerge(input) {
   suiteAttemptsOf,
   suiteRouteOf,
   taskClaimName,
+  taskScopeFor,
+  taskScopeNumber,
+  taskScopeOfTask,
   taskStatusOf,
   textChecksNote,
   unacknowledgedReports,

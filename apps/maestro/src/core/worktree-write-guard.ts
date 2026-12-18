@@ -10,7 +10,7 @@
 // This guard turns the prose into a refusal. For a session whose state records a worktree, a file
 // write whose REAL path lands in the main checkout is denied unless it is inside the worktree or
 // inside one of the shared-state directories the worktree design keeps in the main checkout (the
-// task queue, the epics, the handoff channels, the session state, the metrics, the logs). Everything else under the main checkout —
+// task queue, the epics and task scopes, the handoff channels, the session state, the metrics, the logs). Everything else under the main checkout —
 // application source, docs, `.claude/scripts`, `.claude/skills`, `.claude/rules` — is refused with a
 // message naming the worktree path to use instead.
 //
@@ -29,12 +29,13 @@ import { realResolve } from "./runtime-helpers.js";
 
 /**
  * The `.claude/` subdirectories that stay in the main checkout while a task runs in a worktree: the
- * same six a Docker worker gets writable (`SHARED_WRITABLE_DIRS` in worker-runtime.ts; a test keeps
+ * same seven a Docker worker gets writable (`SHARED_WRITABLE_DIRS` in worker-runtime.ts; a test keeps
  * the two lists equal, since importing that module here would drag it into the session bundle).
  */
 export const MAIN_CHECKOUT_SHARED_DIRS: readonly string[] = [
   "maestro-tasks",
   "epics",
+  "managed-tasks",
   "channels",
   "maestro_sessions",
   "maestro-metrics",

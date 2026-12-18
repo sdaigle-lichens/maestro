@@ -800,25 +800,29 @@
     },
     {
       "_key": "3de2d60d24c4292da3e0475a331b67b7",
-      "purpose": "Decides whether a file-writing tool call from a session running in a git worktree is allowed: it refuses writes that resolve into the main checkout, except its shared .claude folders, and, when a channel scope is given, refuses .claude/channels writes outside that session's own scope. Anything it cannot resolve is allowed (fails open).",
+      "purpose": "Decides whether a write tool call from a session working in a git worktree may go ahead: with a channel scope it refuses .claude/channels writes outside that scope, and it refuses writes resolving into the main checkout except its shared .claude folders, with a short reason naming the worktree path to use; anything it cannot resolve is allowed.",
       "inputs": [
-        "cwd: the working folder the relative path is resolved from",
-        "toolName: the write tool being called",
-        "toolInput: the tool arguments holding the target path",
-        "worktree: the path and main_root the session records",
-        "channelScope: this session's channel scope, optional"
+        "cwd",
+        "toolName",
+        "toolInput",
+        "worktree: path and main_root of the session's worktree",
+        "channelScope: optional session channel scope"
       ],
       "outputs": [
-        "ChannelWriteVerdict: allow true, or allow false with a reason naming the blocked path"
+        "ChannelWriteVerdict: allow, or a refusal with a reason"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "guard-design",
+        "plugin-libs-parity",
+        "task-queue"
+      ],
       "document_ref": null,
       "tags": [
         "worktree",
         "write-guard"
       ],
       "sig_seen": "function checkWorktreeWrite(input: {\n  cwd: string;\n  toolName: string | null | undefined;\n  toolInput: Record<string, unknown> | null | undefined;\n  worktree: { path?: unknown; main_root?: unknown } | null | undefined;\n  /**\n   * This session's channel scope (`147`, `channelScopeOf`). When given, EVERY caller of a worktree\n   * session — any agent, and the main session — may write under a `.claude/channels/` only inside\n   * `<scope>/`; another scope and the legacy unscoped root are refused. Absent: no channel rule.\n   */\n  channelScope?: string | null;\n}): ChannelWriteVerdict",
-      "hash_seen": "5c8c3837b09809141831c6eaf4064d5dee6348925ac8561f9d0eac7e507125e2"
+      "hash_seen": "a87bf5243bf86dfcbc72bf51fd01e4955e7f771e840fa63721bd4f139ca7b33e"
     },
     {
       "_key": "3ead4ea3bc31f5646fa0a84379fa5882",
@@ -2759,6 +2763,10 @@
       "reason": "confirmFd uses procFd to choose between the /proc/self/fd readlink check and the fallback path."
     },
     {
+      "_key": "0f7fe5f94eaa38307a8098c8b15847a7",
+      "reason": "Allows writes outside the main checkout, which this guard does not police."
+    },
+    {
       "_key": "0fad102fb5158b79e43dbe43c1d6a0e2",
       "reason": "Resolves entries through /proc/self/fd when available, else by plain path."
     },
@@ -3209,6 +3217,10 @@
     {
       "_key": "5a57fadd5e002032f4b5ed2a22efe1e2",
       "reason": "Shows a live worktree's sessions in the shared panes."
+    },
+    {
+      "_key": "5b0b48b15020c3c01cfafc1ea9f8e2a4",
+      "reason": "Allows writes into the main checkout's shared .claude folders."
     },
     {
       "_key": "5b200c3547dfb898e8b5f4d36cde4d9f",
@@ -3779,6 +3791,10 @@
       "reason": "Without /proc the file is confirmed by the generic descriptor check instead."
     },
     {
+      "_key": "b1001fcce069833c475941b0c05ad7f7",
+      "reason": "Applies the channel-scope rule only when the given scope is a valid channel scope."
+    },
+    {
       "_key": "b2a42cf74feac0fcfb37073654ecce0c",
       "reason": "Resolves a session's log path."
     },
@@ -3939,6 +3955,10 @@
       "reason": "Takes the injected git runner used for the ignored-file listing."
     },
     {
+      "_key": "d58862eb57f3aed2f0f74853eb069544",
+      "reason": "Checks whether the target lies under a .claude/channels folder of the main checkout or the worktree."
+    },
+    {
       "_key": "d63a538b08858e2e2140a2408d97cfee",
       "reason": "Empties a folder's contents before the folder itself is rmdir'd."
     },
@@ -4091,6 +4111,10 @@
       "reason": "Hands an incoming log event to the reducer, which applies the retention and reset rules."
     },
     {
+      "_key": "ed6ad8a6a08f658ae1727a734ed05727",
+      "reason": "Allows any write that resolves inside the worktree."
+    },
+    {
       "_key": "ed886890152c169df02445a8f1605c1c",
       "reason": "Returns the context value type."
     },
@@ -4105,6 +4129,10 @@
     {
       "_key": "ef22d5f97bdaf2a8b4ad69ca9effd15f",
       "reason": "Collects holders in a map of WorktreeHolder keyed by session id."
+    },
+    {
+      "_key": "efc1f9733dd89215043e90215c531e1e",
+      "reason": "Checks whether a channel write stays inside this session's own scope folder."
     },
     {
       "_key": "f05ed645d336f017ab31075c04e05c76",

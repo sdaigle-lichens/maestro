@@ -468,6 +468,7 @@ const MAESTRO_OWNED_PATHS = [
   ".claude/maestro_session*",
   ".claude/scripts/",
   ".claude/epics/",
+  ".claude/managed-tasks/",
   ".claude/logs/",
   ".claude/maestro-sandbox/",
   ".claude/agent-forks.json",

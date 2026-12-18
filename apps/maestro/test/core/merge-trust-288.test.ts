@@ -19,6 +19,7 @@ import {
   launchesDir,
   movedOutsideBookkeeping,
   planHostVerify,
+  isBookkeepingMove,
   planTrust,
   resolveMergeRuntime,
   writeLaunchRecord,
@@ -137,6 +138,19 @@ describe("classifyHostRun and bookkeeping (288)", () => {
     ];
     expect(movedOutsideBookkeeping(moved, () => true)).toEqual(["src/a.ts"]);
     expect(movedOutsideBookkeeping(moved, () => false)).toEqual([".claude/skills/s/SKILL.md", "src/a.ts"]);
+  });
+
+  it("a change confined to .claude/managed-tasks/ is bookkeeping, exactly as .claude/epics/ is (235)", () => {
+    const managed = [".claude/managed-tasks/235-lone/state.json", ".claude/managed-tasks/235-lone/notes/a.md"];
+    const epics = [".claude/epics/e/state.json", ".claude/epics/e/notes/a.md"];
+    for (const rel of [...managed, ...epics]) expect(isBookkeepingMove(rel)).toBe(true);
+    expect(movedOutsideBookkeeping([...managed, ...epics], () => true)).toEqual([]);
+    expect(movedOutsideBookkeeping([...managed, "src/a.ts"], () => true)).toEqual(["src/a.ts"]);
+    // A sibling folder that only shares the prefix is not the managed-tasks folder.
+    expect(isBookkeepingMove(".claude/managed-tasks-old/state.json")).toBe(false);
+    expect(movedOutsideBookkeeping([".claude/managed-tasks-old/state.json"], () => true)).toEqual([
+      ".claude/managed-tasks-old/state.json",
+    ]);
   });
 });
 

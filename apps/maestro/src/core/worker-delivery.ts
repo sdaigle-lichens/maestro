@@ -15,7 +15,7 @@ import {
   MANAGER_MESSAGE_MARKER,
   epicOfTask,
   isValidPaneId,
-  listEpics,
+  listManagerScopes,
   mergeRuntimeOf,
   readEpicState,
   recordedWorker,
@@ -346,9 +346,9 @@ function paneRefusal(
   return null;
 }
 
-/** Another unfinished worker, in any epic, recorded on the same pane. */
+/** Another unfinished worker, in any epic or (`235`) task scope, recorded on the same pane. */
 function otherWorkerOnPane(projectRoot: string, slug: string, name: string, pane: string): string | null {
-  for (const epic of listEpics(projectRoot)) {
+  for (const epic of listManagerScopes(projectRoot)) {
     const other = (readEpicState(projectRoot, epic)?.workers ?? []).find(
       (w) => !w.finished_at && w.pane?.trim() === pane && !(epic === slug && w.name === name)
     );

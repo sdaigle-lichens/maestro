@@ -162,6 +162,32 @@
       "topic": "reviewer skill loading refused",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T00:11:22.854Z",
+      "description": "review-verdict piped into head crashed with an unhandled EPIPE after recording, leaving it unclear whether the pane line was delivered; the manager resent the verdict with send",
+      "evidence": "maestro-epic.cjs review-verdict ... | head -2, m007 for 340",
+      "topic": "manager output handling",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T00:22:24.066Z",
+      "description": "235 needed the user to run refresh:runtime on the host before its commit stop",
+      "evidence": "q005, 235-refresh-runtime-request.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

@@ -975,6 +975,7 @@ describe("the writable folders of the main checkout (256)", () => {
     expect([...SHARED_WRITABLE_DIRS]).toEqual([
       ".claude/maestro-tasks",
       ".claude/epics",
+      ".claude/managed-tasks",
       ".claude/channels",
       ".claude/maestro_sessions",
       ".claude/maestro-metrics",

@@ -591,12 +591,15 @@ function hostFree() {
   return null;
 }
 
-// `287`: the workers still on record (not finished) in any of this project's epics: their services are kept.
+// `287`: the workers still on record (not finished) in any of this project's epics (`235`: or task scopes):
+// their services are kept.
 function recordedWorkerNames() {
   const names = [];
   try {
     const epics = require("./lib/maestro-epic.cjs");
-    for (const slug of epics.listEpics(root)) {
+    const scopes =
+      typeof epics.listManagerScopes === "function" ? epics.listManagerScopes(root) : epics.listEpics(root);
+    for (const slug of scopes) {
       const state = epics.readEpicState(root, slug);
       for (const w of (state && state.workers) || []) if (!w.finished_at) names.push(w.name);
     }

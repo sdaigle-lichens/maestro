@@ -1429,9 +1429,14 @@
     }
   },
   "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "393cc55ec57fbfe23c47aff60bf62215de654dc8",
+      "at": "2026-12-18T00:35:37.618Z"
+    }
   },
   "236-the-task-page-has-an-epics-tab-listing-every-epic-with-its-tasks-and-the-command-to-start-its-manager-and-a-tasks-tab-filterable-by-epic.md": {
     "status": "done",
@@ -2399,7 +2404,7 @@
     }
   },
   "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
       "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md"
@@ -2449,7 +2454,7 @@
     }
   },
   "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md"
     ],
@@ -2482,10 +2487,11 @@
     }
   },
   "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   }
 }
