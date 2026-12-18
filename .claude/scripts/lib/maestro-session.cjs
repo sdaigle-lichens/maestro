@@ -3667,8 +3667,18 @@ function reviewFileName(taskFile, round) {
 function currentReviewStop(plan) {
   if (!plan || !Array.isArray(plan.steps)) return null;
   const steps = plan.steps;
-  const next = steps.findIndex((s) => s && s.status !== "done" && s.status !== "skipped");
+  const open = (s) => !!s && s.status !== "done" && s.status !== "skipped";
+  let next = steps.findIndex(open);
   if (next === -1) return null;
+  const t = plan.route_target;
+  if (typeof t === "number" && Number.isInteger(t) && t > next && t < steps.length && open(steps[t])) {
+    for (let i = next; i < t; i++) {
+      if (open(steps[i]) && isReviewStop(steps[i].label)) {
+        next = i;
+        break;
+      }
+    }
+  }
   const label = steps[next].label;
   if (!isReviewStop(label)) return null;
   const doneReviews = steps.filter((s) => s && isReviewStop(s.label) && s.status === "done").length;
@@ -3744,8 +3754,9 @@ var HANDOFF_RE = /[`*]*HANDOFF:[ \t]*([^\n`*]+)[`*]*/gi;
 var HANDBACK_TOOLS = ["SubagentHandback", "SendMessage"];
 var HANDBACK_REFUSAL_MARKER = "[maestro-handback-gate]";
 var LABEL_EDGE_RE = /^[\s"'“”‘’]+|[\s"'“”‘’.,;:!]+$/g;
+var TRAILING_CLOSE_TAG_RE = /(?:\s*<\/[A-Za-z][\w.:-]*\s*>)+\s*$/;
 function normalizeHandoffLabel(raw) {
-  return raw.replace(LABEL_EDGE_RE, "");
+  return raw.replace(LABEL_EDGE_RE, "").replace(TRAILING_CLOSE_TAG_RE, "").replace(LABEL_EDGE_RE, "");
 }
 function lastHandoffLabel(msg) {
   if (typeof msg !== "string") return null;
@@ -7719,9 +7730,13 @@ function unfinishedSteps(plan) {
   return plan ? plan.steps.filter(isOpen) : [];
 }
 function nextStepIndex(plan) {
+  const first = firstUnfinished(plan);
   const t = plan.route_target;
-  if (typeof t === "number" && t >= 0 && t < plan.steps.length && isOpen(plan.steps[t])) return t;
-  return firstUnfinished(plan);
+  if (typeof t !== "number" || t < 0 || t >= plan.steps.length || !isOpen(plan.steps[t])) return first;
+  for (let i = Math.max(0, first); i < t; i++) {
+    if (isReviewStep(plan.steps[i].label) && isOpen(plan.steps[i])) return i;
+  }
+  return t;
 }
 function renderPlan(plan) {
   const next = nextStepIndex(plan);
@@ -8142,6 +8157,14 @@ function matchingClose(prompt, start, open, closeTag, spans = []) {
   }
   return -1;
 }
+function notificationResult(body) {
+  const open = /<result\b[^>]*>/.exec(body);
+  if (!open) return { text: "", closed: true };
+  const from = open.index + open[0].length;
+  const close = body.lastIndexOf("</result>");
+  if (close < from) return { text: body.slice(from), closed: false };
+  return { text: body.slice(from, close), closed: true };
+}
 function parseReportEnvelopes(prompt) {
   if (typeof prompt !== "string" || !prompt) return [];
   const all = [];
@@ -8192,14 +8215,17 @@ function parseReportEnvelopes(prompt) {
     coveredTo = s.end;
     let text2 = ownText(s);
     let id = s.id;
+    let resultClosed = true;
     if (s.kind === "tn") {
       const idm = /<task-id>\s*([^<\s]+)\s*<\/task-id>/.exec(text2);
       id = idm ? idm[1] : "";
-      if (idm) text2 = text2.replace(idm[0], "");
+      const body = notificationResult(text2);
+      text2 = body.text;
+      resultClosed = body.closed;
     }
     if (!AGENT_ID_RE.test(id) || seen.has(id)) continue;
     seen.add(id);
-    const closed = s.end > s.to;
+    const closed = s.end > s.to && resultClosed;
     top.push({ agentId: id, text: text2, cut: !closed || TRUNCATION_RE.test(text2) });
   }
   return top;

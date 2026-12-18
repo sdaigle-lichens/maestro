@@ -381,7 +381,8 @@ describe("cold review round 2 (348): same-class probes", () => {
       session_id: SESS,
       hook_event_name: "UserPromptSubmit",
       prompt:
-        "<task-notification><task-id>b1</task-id>quoting <task-notification><task-id>c1</task-id>HANDOFF: tests failed</task-notification> and HANDOFF: success</task-notification>",
+        // `357`: the report is the <result> body only, so the outer notification carries one.
+        "<task-notification><task-id>b1</task-id><result>quoting <task-notification><task-id>c1</task-id>HANDOFF: tests failed</task-notification> and HANDOFF: success</result></task-notification>",
     });
     expect(statusOf(root, "@backend")).toBe("done");
     expect(plan(root).loopbacks ?? 0).toBe(0);

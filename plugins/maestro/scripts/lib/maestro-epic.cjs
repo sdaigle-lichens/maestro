@@ -2107,8 +2107,18 @@ function isReviewFile(filename) {
 function currentReviewStop(plan) {
   if (!plan || !Array.isArray(plan.steps)) return null;
   const steps = plan.steps;
-  const next = steps.findIndex((s) => s && s.status !== "done" && s.status !== "skipped");
+  const open = (s) => !!s && s.status !== "done" && s.status !== "skipped";
+  let next = steps.findIndex(open);
   if (next === -1) return null;
+  const t = plan.route_target;
+  if (typeof t === "number" && Number.isInteger(t) && t > next && t < steps.length && open(steps[t])) {
+    for (let i = next; i < t; i++) {
+      if (open(steps[i]) && isReviewStop(steps[i].label)) {
+        next = i;
+        break;
+      }
+    }
+  }
   const label = steps[next].label;
   if (!isReviewStop(label)) return null;
   const doneReviews = steps.filter((s) => s && isReviewStop(s.label) && s.status === "done").length;
