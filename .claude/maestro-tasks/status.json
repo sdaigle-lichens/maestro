@@ -2410,7 +2410,11 @@
       "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "5b23cbeb1957bb0c3fada44d4d24593186f8f4a9",
+      "at": "2026-12-18T00:58:11.696Z"
+    }
   },
   "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md": {
     "status": "done",
@@ -2467,7 +2471,7 @@
     }
   },
   "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
       "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
