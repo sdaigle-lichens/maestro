@@ -22,6 +22,7 @@ Out: project rules. The plugin ships none of its own; the user dropped this item
 - 335 and 336 both set 0.16.110 on their branches: whichever merges second re-bumps above the first in its merge turn.
 - Repo forks (user, 2026-12-17): this repo's own .claude/agents/scribe.md and .claude/agents/test.md are not brought in line with 335's plugin agents; no ticket for it.
 - 341 split (user, 2026-12-18): 342 closes 338's known gaps and the review findings S3–S5, M1–M4; 343 evaluates real runs and the deferred cuts after manager-sidebar 267–270. After 338 lands, the user wants a team meeting on the reviewer subagent's performance (the plan-reviewer found B1, S1, S2 that @reviewer missed) and on improvements in general.
+- Team meeting on the reviewer (user, 2026-12-18): rows backend-1..4, refactor-2, reviewer-1, reviewer-2 applied (eb7eaef8). reviewer-5 (a cold review before @test) became 345 (size placing one agent in several steps; the user wants the best case kept) and 346 (the cold review step, after the manager review, script-decided for guard/approval/hook diffs, straight back to the cold review after its own FAIL, at most two rounds). reviewer-4 (plugin reviewer agent edit) stays blocked.
 - Shared files: plugin.json version (the later merge re-bumps) and the generated libs and mirrors (the later merge rebases and reruns pnpm refresh:runtime, never hand-merges).
 
 ## Merge plan
@@ -42,3 +43,5 @@ Base branch for every task: `main` (origin/HEAD). Version: each task bumps the p
 | 9 | 338 | main | everything above | last; blocked by all others, including 340 |
 | 10 | 342 | main | 338's relay code (question gate, worker-delivery, landing-guards, maestro-epic), manager skill, guard-design and plugin-libs-parity skills, libs/mirrors, plugin.json | blocked by 338; split from 341 by the user (2026-12-18); bumps patch above main at its merge turn |
 | 11 | 343 | main | notes/, plugin-entries, human-review gate and isolation test (1b), epic channel (#6), libs/mirrors, manager and landing skills, plugin.json | blocked by 342 and manager-sidebar 267–270; the epic's end step waits for it (341 closed, split into 342 and 343) |
+| 10a | 345 | main | notes/ and task 346's file only | sizing, no code; parallel OK with 342; marked done only after the user's choice is recorded and 346 amended |
+| 12 | 346 | main | .claude/maestro.json, .claude/handoffs, guard-design file list, rendered orchestrator, possibly runtime libs/mirrors and plugin.json | blocked by 345 and 342; merges after 342 (and after 343 if both touch libs); rebases and re-bumps |
