@@ -205,6 +205,27 @@
       "hash_seen": "00a8195b7c0297b57064798a4831b3c9f3b38b7b12a48a8d266771edce653dea"
     },
     {
+      "_key": "0cf6dcc0c3ce7de3e9e07b5cc8b82159",
+      "purpose": "Builds the manager page for a key: live pane state, conversation entries, open question, reply refusal, blocked screen, plain-questions hint and the recognised menu; never throws for herdr or a transcript.",
+      "inputs": [
+        "key: manager key",
+        "opts: herdr port and transcript reader"
+      ],
+      "outputs": [
+        "ManagerPageResult"
+      ],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "never-throws"
+      ],
+      "sig_seen": "function loadManagerPage(key: unknown, opts: ManagerPageOptions): Promise<ManagerPageResult>",
+      "hash_seen": "1db62e7d0c968865d38c22e59cae609c5ce616695fdb5770bd42ce4ebbc5d6f6"
+    },
+    {
       "_key": "0f7d31016beab3578282f204f03441e5",
       "purpose": "Puts a file back to a saved copy after a git step. If the file already matches, it does nothing; otherwise it removes the current file and recreates it as a symlink or a regular file with the saved mode, or leaves it absent when the saved copy was absent.",
       "inputs": [
@@ -335,6 +356,24 @@
       ],
       "sig_seen": "function queryOf(docker: DockerRun, args: string[]): { lines: string[] | null; reason?: string; }",
       "hash_seen": "0a3d22fe021de1f48a2245a2ac302a23bc63556860d8bf260e2ef8f8088f266e"
+    },
+    {
+      "_key": "1bac974babff50eeb7c1615414fd5372",
+      "purpose": "Compares two pane screens, ignoring only trailing spaces on lines and trailing blank lines.",
+      "inputs": [
+        "a",
+        "b"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function sameScreen(a: string, b: string): boolean",
+      "hash_seen": "65c5be779e010fc1cf9c3afd3c6239b30b0148ed206d9b75b21ee1aa6ee555c6"
     },
     {
       "_key": "1bd083c3caf62efc0e43543a3c2b59a5",
@@ -551,6 +590,23 @@
       ],
       "sig_seen": "function checkRebaseWritable(git: GitRunner, checkout: string, top: string, branch: string, onto: string): RebaseWriteCheck",
       "hash_seen": "bee88b63b0bd335416d58916199edcb4bbe6b0d92926b356b80af12cb0b7f64b"
+    },
+    {
+      "_key": "279fde55f51fa63da89763c3f60ba6c9",
+      "purpose": "Lists the manager's own tool calls that have no result yet and were made after the person's last typed reply, oldest first, leaving subagents' calls out.",
+      "inputs": [
+        "messages: the manager's transcript"
+      ],
+      "outputs": [
+        "PendingToolUse[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function pendingToolUses(messages: ManagerMessage[]): PendingToolUse[]",
+      "hash_seen": "6e013d28f22fe8abc738ed13f88c33b7a39ceae00ed82c16a0d0be96ed0ec800"
     },
     {
       "_key": "27dad0f06fe97b6d1159a82f655b6bd1",
@@ -886,6 +942,25 @@
       "hash_seen": "66d4fb3e26005200563bd7700e59551cfeda33d93a2dc3fa2478609d380a0c8e"
     },
     {
+      "_key": "37e537e540f3abad64af45f3eb24456d",
+      "purpose": "Says whether a review file name in a root's maestro-tasks folder passes every descriptor check of withSafeReviewFd.",
+      "inputs": [
+        "root",
+        "name"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "fd-pinned",
+        "fail-closed"
+      ],
+      "sig_seen": "function isSafeReviewFile(root: string, name: string): boolean",
+      "hash_seen": "5cfa8d34218d6391652459e89d17a7dc876a8ccb95bdb856020837da356c9c35"
+    },
+    {
       "_key": "3954c93a8ac4baf43e322bb394339c84",
       "purpose": "Plans what a merge does for one task. A host worker's merge is unchanged. A Docker worker's merge refuses, with a reason and next step, unless the record is green, is for this exact commit, and the default branch changed only in bookkeeping since the tested commit. If host-run paths changed and the user has not approved them, it returns needs-user with those paths. Otherwise it returns git-only.",
       "inputs": [
@@ -1150,6 +1225,23 @@
       "hash_seen": "5b7a4d78dacb3ab130bc2ff921d8ad60b9ceb2e259ea7a43f4b4974e488fa18d"
     },
     {
+      "_key": "4aac470451cc2129928699e8cd1ec83f",
+      "purpose": "Returns the newest pending tool call of the manager (what a blocked manager waits on), or null when every call has a result.",
+      "inputs": [
+        "messages: the manager's transcript"
+      ],
+      "outputs": [
+        "PendingToolUse or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function pendingToolUse(messages: ManagerMessage[]): PendingToolUse | null",
+      "hash_seen": "5bce56e7acdd035736d6625641f5d90d90e23d65e7b9b0f2acacd2d6bf859fcb"
+    },
+    {
       "_key": "4b062372c7ae8ebf32eb74937137cbfc",
       "purpose": "Renders a MergePlan as the line-per-fact text report the merge-plan command prints, so a script or the skill can read it without parsing prose: a MERGE-PLAN header with the verdict, change lines, BEHIND, CONFLICT, STASH, BLOCKER and NOTE lines, and a STEP line per command, marked SANDBOX-BLOCKED or SEPARATE where that applies.",
       "inputs": [
@@ -1398,6 +1490,27 @@
       "hash_seen": "1d76841908cf18d0ad03b5d07f192ba1b90ac78b808e2776bef24106e62df036"
     },
     {
+      "_key": "5f21ce32e181ce1c0c9b5bebb838b90d",
+      "purpose": "managers:completions handler core: resolves the manager key to its project (the epic must exist) and returns that project's completion lists; an unknown key reads nothing.",
+      "inputs": [
+        "key: manager key from the renderer",
+        "opts: CompletionOptions"
+      ],
+      "outputs": [
+        "ManagerCompletionsResult (ok with projectRoot and completions, or unknown)"
+      ],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "renderer-never-sends-path"
+      ],
+      "sig_seen": "function loadManagerCompletions(key: unknown, opts: CompletionOptions): Promise<ManagerCompletionsResult>",
+      "hash_seen": "cba103be920ec51a134de50165122fda261330592c7036275311f42cb663fb44"
+    },
+    {
       "_key": "5f2d99f4ab8a23a84f16d0b97154afe7",
       "purpose": "Decides whether a report about a task may be written. A report that declares the task done or starts with Merge request: must name a commit SHA that exists and either sits on the task branch (task-NNN) beyond the base, or, when the branch has no work of its own, is on the default branch with a message naming the task. Any passing candidate is enough. Other reports pass unchecked, and a refusal returns a message telling the author to commit first and then rerun.",
       "inputs": [
@@ -1566,6 +1679,30 @@
       ],
       "sig_seen": "function shellQuote(s: string): string",
       "hash_seen": "9ff77b3e3f0d2aa45871ac1d9125665310a2d080a689fa415fab7e84e938ddfa"
+    },
+    {
+      "_key": "67cddacc1cc425cca4b2d11e2b776824",
+      "purpose": "managers:openReview core: finds the pending approval's review file, copies it into an app-owned folder through its checked descriptor, and opens the copy with the injected OS opener.",
+      "inputs": [
+        "key",
+        "opts: ManagerPageOptions",
+        "opener: copyRoot and openPath"
+      ],
+      "outputs": [
+        "ManagerOpenReviewResult (path and opened copy, or none/failed)"
+      ],
+      "cross_concept_refs": [
+        "managers-rail",
+        "electron-shell-invariants"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "fd-pinned",
+        "renderer-never-sends-path"
+      ],
+      "sig_seen": "function openManagerReview(key: unknown, opts: ManagerPageOptions, opener: ReviewOpener): Promise<ManagerOpenReviewResult>",
+      "hash_seen": "835034e67ccff692156656799a71add59e1b3d1fbf66825933f71be0ebc82566"
     },
     {
       "_key": "67ff0130add8a15e45c50c0dfb0f3bc1",
@@ -1816,6 +1953,29 @@
       ],
       "sig_seen": "function workerRuntimeView(cfg: MaestroConfigV3 | null): WorkerRuntimeView",
       "hash_seen": "aad1aff1b4167ab5a103320629a8f56abf08634599734a4b22867ba192a15e8c"
+    },
+    {
+      "_key": "75668c332726c2b9770bdc82e572c3ff",
+      "purpose": "Builds the manager reply box's completion lists for one project root: skills then project and user slash commands (de-duplicated by name), agents, and git-tracked files capped at COMPLETION_FILES_MAX.",
+      "inputs": [
+        "projectRoot: the manager's own project root",
+        "opts: bundled agents folder and optional home dir"
+      ],
+      "outputs": [
+        "ManagerCompletions { slash, agents, files, filesTruncated }"
+      ],
+      "cross_concept_refs": [
+        "agents-view",
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "read-only",
+        "never-throws"
+      ],
+      "sig_seen": "function readCompletions(projectRoot: string, opts: CompletionOptions): Promise<ManagerCompletions>",
+      "hash_seen": "ff39f547dce2dbc214409ede24f1a3988611ff67043a1152fc0303489bd14e2c"
     },
     {
       "_key": "7573439847c1e8dfe82b77813ab817c4",
@@ -2993,6 +3153,38 @@
       "hash_seen": "c7fc496e29a3e82179deef502458263731c0f6c1791f62f587173492a5350095"
     },
     {
+      "_key": "bf6a9a74f5bf6ddd600dd6f5192f5118",
+      "purpose": "A menu the manager page recognised: an approval menu (task, stop, question, approve/reject keys) or a tool permission menu (tool, allow/deny keys).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "approval"
+      ],
+      "sig_seen": "export type RecognisedMenu =",
+      "hash_seen": "71f324d65a0de6bddb768f72542a346c7328d7916335336a4a625292764c4e2e"
+    },
+    {
+      "_key": "c45f4426e4f3d6e79d24916973e7b0db",
+      "purpose": "Returns the keys a button sends on a recognised menu, or null when that button does not answer the menu's kind.",
+      "inputs": [
+        "menu: RecognisedMenu",
+        "button: approve, reject, allow or deny"
+      ],
+      "outputs": [
+        "string[] keys or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function keysFor(menu: RecognisedMenu, button: ManagerMenuButton): string[] | null",
+      "hash_seen": "41091e32447ffce17596947b76a51ecdfd3797065d0f6f5cfcf8743b8264ea23"
+    },
+    {
       "_key": "c4882db35625d1d1074ae3f46cb9a29f",
       "purpose": "Reads the fragment a worker_image.dockerfile setting names from the host's main checkout and checks it, throwing with the setting and path when the file is missing, unreadable or refused.",
       "inputs": [
@@ -3047,6 +3239,29 @@
       "hash_seen": "64d76a2b88b8248086bec6ba5ddb53e46b563e85348ad4844f89836003f92694"
     },
     {
+      "_key": "c6f7196bc3b6c6cde8369da1a39fe031",
+      "purpose": "Opens a review file in <root>/.claude/maestro-tasks/ through one checked descriptor (single-link regular file, O_NOFOLLOW, matching inode, real parent folders, unchanged real path) and runs a callback on it; null on any failed check.",
+      "inputs": [
+        "root: worktree or project root",
+        "name: review file base name",
+        "use: callback given the fd and size"
+      ],
+      "outputs": [
+        "the callback's result or null"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "fd-pinned",
+        "fail-closed",
+        "no-symlink"
+      ],
+      "sig_seen": "function withSafeReviewFd(root: string, name: string, use: (fd: number, size: number) => T): T | null",
+      "hash_seen": "2aee1df39d3eb16992eac4c873b9cf42599403a3477ad27b530e07da6135d8f3"
+    },
+    {
       "_key": "c85f3546e7625e5a0115a10cd4ac046e",
       "purpose": "Formats a byte count for display. Values under 1024 show as bytes. Larger values are scaled by 1024 through KB, MB, GB and TB, with one decimal place.",
       "inputs": [
@@ -3062,6 +3277,32 @@
       ],
       "sig_seen": "function formatBytes(n: number): string",
       "hash_seen": "cf50d7434e5b1047e0c447234822b97b6bcc2111160b3386d676dbc1059491a0"
+    },
+    {
+      "_key": "ca0a5f08939fb50d289524966488f494",
+      "purpose": "Presses one menu button in the manager's pane through herdr after re-checking that the manager is live and blocked, the screen equals what the page showed, the menu is still recognised and the button answers it; writes no approval record.",
+      "inputs": [
+        "key",
+        "button",
+        "seenScreen: the screen the page displayed",
+        "opts: herdr port and transcript reader"
+      ],
+      "outputs": [
+        "ManagerAnswerResult (ok with kind and button, or unknown, not-live, not-blocked, changed, unrecognised, wrong-button, failed)"
+      ],
+      "cross_concept_refs": [
+        "managers-rail",
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "approval",
+        "fail-closed",
+        "never-an-approval-record"
+      ],
+      "sig_seen": "function answerManagerMenu(key: unknown, button: unknown, seenScreen: unknown, opts: ManagerPageOptions): Promise<ManagerAnswerResult>",
+      "hash_seen": "1dd2287848b5a6cbda2967a9cc6164a6bf38ffd35240de239a68481c9294a697"
     },
     {
       "_key": "cb00339abdd0fe188be4de035dfc34f0",
@@ -3134,6 +3375,26 @@
       "hash_seen": "40d84aef5702c7689b4479ba13c66ba6b337d5d915b216e182fc20bf98487f94"
     },
     {
+      "_key": "cf0d7d9fceaa14f27015c6a1a526f02a",
+      "purpose": "Derives the Approve and Reject digits from the question as asked, only when the screen lists exactly those option labels in order followed by 'Type something else', with exactly one Approve and one Reject label.",
+      "inputs": [
+        "question: the single asked AskUserQuestion question",
+        "options: the menu options on screen"
+      ],
+      "outputs": [
+        "{ approve, reject } key lists, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "approval",
+        "fail-closed"
+      ],
+      "sig_seen": "function approvalKeys(question: Record<string, unknown>, options: MenuOption[]): { approve: string[]; reject: string[]; } | null",
+      "hash_seen": "78ebd101eaed0776089cf5189b7d66728589c7b32b443e54d1f34bfebce16b50"
+    },
+    {
       "_key": "cf1fc69da8a945417cea07c8db7138cd",
       "purpose": "Validates the shape of worker_env_file and worker_credentials from maestro.json (and, given a context, that their paths sit outside the repository and task worktrees) without opening any file.",
       "inputs": [
@@ -3166,6 +3427,26 @@
       ],
       "sig_seen": "export interface DockerfileFragment {",
       "hash_seen": "4357d2ea3fe93d24ce9c98df2f6785c112b1e3965136dc199595e792869766b6"
+    },
+    {
+      "_key": "d4d4fe2bf2f338ebd3353191ad7deace",
+      "purpose": "Turns a recognised menu into what the page gets: kind, its buttons and, for an approval, the task, stop, question and latest review file.",
+      "inputs": [
+        "menu: RecognisedMenu or null",
+        "projectRoot"
+      ],
+      "outputs": [
+        "ManagerMenu or null"
+      ],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function pageMenu(menu: RecognisedMenu | null, projectRoot: string): ManagerMenu | null",
+      "hash_seen": "8580ed78a5cf6ef67c0ffa58b5d36b90c8f0251530af45ba61415502361e8727"
     },
     {
       "_key": "d746ade6d57db9530893159651751211",
@@ -3341,6 +3622,24 @@
       ],
       "sig_seen": "function fragmentPathProblem(p: unknown): string | null",
       "hash_seen": "15eb87ae1c3f06dc551e4ae1c1bea99511f16ad4e46585324f001157d6dda4d1"
+    },
+    {
+      "_key": "da8990f1dc7a49ce19b6ebe0b6a5e2c0",
+      "purpose": "Parses the numbered option run at the bottom of a pane screen, failing closed: exactly one '1.' line, consecutive numbers after it, at least two options, and exactly one cursor line (❯ or ›, never >) inside the run.",
+      "inputs": [
+        "screen: the pane text read from herdr"
+      ],
+      "outputs": [
+        "MenuOption[] or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "fail-closed"
+      ],
+      "sig_seen": "function menuOptions(screen: string): MenuOption[] | null",
+      "hash_seen": "d17d657f4672c3f84b96bdba3392f15eeaf9648866cad11cae5211bed091a3b1"
     },
     {
       "_key": "db34fac790138032934d859321395e25",
@@ -3581,6 +3880,26 @@
       "hash_seen": "f65035440f5821472a2bb765fa54000315981b272f82c790a2671a74f73ccd7f"
     },
     {
+      "_key": "e995b04a2b15b8b23d1b2120f152ee1a",
+      "purpose": "Resolves a manager key (<main checkout root>#<slug>) to its project root and slug only when the root is absolute and the epic exists; the one resolver shared by the page and the completions.",
+      "inputs": [
+        "key: unknown value from the renderer"
+      ],
+      "outputs": [
+        "{ projectRoot, slug } or null"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "renderer-never-sends-path"
+      ],
+      "sig_seen": "function resolveManagerKey(key: unknown): { projectRoot: string; slug: string; } | null",
+      "hash_seen": "1163415ddd2a16114c503a296a6c914dec9b318b55719ed808cc9e9c8d005577"
+    },
+    {
       "_key": "e9ff421f99b2f6d0ba2f7194addbc981",
       "purpose": "Path inside the container where the repo's Claude transcript directory is mounted, keyed by the project.",
       "inputs": [
@@ -3817,6 +4136,26 @@
       "hash_seen": "d041d5b8f8dff450f4ad5be1dc6b22b8e76c2ccda10de8ff2df5dbb9b4a055e6"
     },
     {
+      "_key": "efd7745d8f1376381528b366dfd004ab",
+      "purpose": "Classifies a blocked manager's screen plus transcript as an approval menu (one marked AskUserQuestion matching the screen) or a permission prompt (Yes/No options; deny is esc), requiring exactly one pending call; anything else is null.",
+      "inputs": [
+        "screen: re-read pane text or null",
+        "messages: the manager's transcript"
+      ],
+      "outputs": [
+        "RecognisedMenu or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "approval",
+        "fail-closed"
+      ],
+      "sig_seen": "function recogniseMenu(screen: string | null, messages: ManagerMessage[]): RecognisedMenu | null",
+      "hash_seen": "f8e2c165ea7978af3c21707bbc12fe84b6be70066530e6ae87b9154d2612acf6"
+    },
+    {
       "_key": "efe97010aa851c028f16e11bba5fad27",
       "purpose": "The recorded outcome of a task's branch: merged (with an optional sha), pr-opened (with the PR url and head branch), or refused (with a reason), each with an at timestamp. Read back by parseLandingRecord.",
       "inputs": [],
@@ -3944,6 +4283,27 @@
       "hash_seen": "9393cde38fb86259783ffaea28b1e5219042dd007fa9319a944eefb508d53ea0"
     },
     {
+      "_key": "f4c159ec09a0da17c0213c26b5b022f7",
+      "purpose": "Finds a task's highest-round safe review file, looking in the task worktree's maestro-tasks folder first and then the main checkout's, using only the task's base name.",
+      "inputs": [
+        "projectRoot: main checkout",
+        "task: task file named by the escalation marker"
+      ],
+      "outputs": [
+        "absolute review file path or null"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "fail-closed"
+      ],
+      "sig_seen": "function latestReviewFile(projectRoot: string, task: string): string | null",
+      "hash_seen": "dffa1e56c6085a5a1023933cffb4e6360c76014cbc75b8063ab27bf7bf9bb5da"
+    },
+    {
       "_key": "f5882c54e184c68abff279244a8be335",
       "purpose": "Builds git pathspecs that match exactly the given repo paths. The `:(top,literal)` magic makes each path match from the repo root and as literal text, so the current directory and special characters in names do not change what is matched.",
       "inputs": [
@@ -4019,6 +4379,27 @@
       "hash_seen": "d4ac84bb14457de6d601049e4833bb63b30d6dde9f85157c40a3fa0f6a0426af"
     },
     {
+      "_key": "f786096639bc22ca3c4f31b1c90df6e5",
+      "purpose": "Re-derives, from the key and the manager's transcript, the latest review file of the task named by the single pending approval-escalation question; the renderer never passes a path.",
+      "inputs": [
+        "key",
+        "opts: herdr port and transcript reader"
+      ],
+      "outputs": [
+        "ManagerOpenReviewResult (path, or unknown/none)"
+      ],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "renderer-never-sends-path"
+      ],
+      "sig_seen": "function managerReviewFile(key: unknown, opts: ManagerPageOptions): Promise<ManagerOpenReviewResult>",
+      "hash_seen": "b343b488b7fba229c9d2bdf4596895eb74aaeaba4fd0995b3e78ddd93aeb8e34"
+    },
+    {
       "_key": "f89c7996d84a22f3781b65dbfc254a15",
       "purpose": "Assembles the docker run arguments for a worker container: the token as a bare -e name, guardrails off, git config overrides, Code Mode, MAESTRO_WORKER_HOOKS=project when projectHooks is set (290), approvals, base commit, state-file and pnpm-store env, the branch and worktree env for the reference guard, git identity, the credentials variables and --env-file by path (285), and (287) the services network, compose-project label and MAESTRO_WORKER_SERVICES, then the mounts and the claude command with its settings override. A resumed run gets --resume and no task prompt.",
       "inputs": [
@@ -4053,6 +4434,28 @@
       ],
       "sig_seen": "function secretFileDenyRules(): string[]",
       "hash_seen": "5b311d79d920a1bf467a1a64f2ce7dfd9d6c0f501de9d67f8a49b0f85ca1f2d4"
+    },
+    {
+      "_key": "f9ea45ca7145f6d651838a754b3930c7",
+      "purpose": "Copies a checked review file (read through its verified descriptor, at most REVIEW_COPY_MAX_BYTES) into a fresh 0700 folder under an app-owned root as an exclusive 0600 file, so the OS is never handed the worker-writable path.",
+      "inputs": [
+        "reviewPath: <root>/.claude/maestro-tasks/<name>",
+        "copyRoot: app-owned folder such as userData"
+      ],
+      "outputs": [
+        "the copy's path or null"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "fd-pinned",
+        "fail-closed",
+        "manager-page"
+      ],
+      "sig_seen": "function copyReviewFile(reviewPath: string, copyRoot: string): string | null",
+      "hash_seen": "620b283090e67c82a8b7a8358b840461ef2a16f9109ebe867ff988f9475931db"
     },
     {
       "_key": "fa407bb375b255ebbf5f81ad53e083bf",
@@ -4390,6 +4793,10 @@
       "reason": "Reads the file's current state so putBack can skip the write when it already matches the saved copy."
     },
     {
+      "_key": "1641b0ad8b862d980f7c157a49ff72b5",
+      "reason": "Words the refusal for an unknown key."
+    },
+    {
       "_key": "167138adbc9ca03958fc7b376f6a1cb4",
       "reason": "Declares the runtime names the function returns, which are host or docker."
     },
@@ -4458,6 +4865,10 @@
       "reason": "Checks whether the user already answered this stop at this commit, so a manager cannot record over the user's decision."
     },
     {
+      "_key": "1f6c4b0ed0df531b382359ca62867359",
+      "reason": "Takes the injected herdr port and transcript reader."
+    },
+    {
       "_key": "1f7a7fb36d88f75099a5ca50e8ec1584",
       "reason": "removeWorkerServices calls firstLine to record the reason when a volume or network listing fails."
     },
@@ -4472,6 +4883,10 @@
     {
       "_key": "2041f6839b7c95c6a4965202aa35438c",
       "reason": "Captures the untracked file list now, so restoration can later tell which files the rebase itself left behind."
+    },
+    {
+      "_key": "205605b8108d8a5801499da4e44e99b9",
+      "reason": "Words the refusal for an unknown key."
     },
     {
       "_key": "20c01e860bed72c2f1855908e51ae120",
@@ -4582,12 +4997,20 @@
       "reason": "startWorkerServices checks the requested services against the compose config before starting anything."
     },
     {
+      "_key": "2a32a5d5e2e3b88ab6344b562e9418dc",
+      "reason": "Returns the parsed option run."
+    },
+    {
       "_key": "2b9d060fa64ca84c5d99cdbf83a44c35",
       "reason": "parseWorkerSecrets expands a leading ~/ in the env-file path through expandSettingPath when checking its location."
     },
     {
       "_key": "2c4d012d165e4413e91c61397ae48b97",
       "reason": "mountArg takes a Mount, the record whose source, target and readonly flag it turns into the docker volume spec."
+    },
+    {
+      "_key": "2ce162cba19765cba45bb3ffc9e26b3d",
+      "reason": "Resolves the key to an existing epic's project the same way the page does."
     },
     {
       "_key": "2d0ee380a89080af092c362c7594797a",
@@ -4622,8 +5045,16 @@
       "reason": "Returns the parsed ids or the refusal message as this union."
     },
     {
+      "_key": "2ea7c1e2afd4cc1cf21443948a9426eb",
+      "reason": "Runs every descriptor check without reading content."
+    },
+    {
       "_key": "2eb69356f02bfcea36caef1504ecb9a1",
       "reason": "Quotes the stash name inside the restore-stash step, so the printed stash pop command, which finds the stash by its reflog message, is safe to paste."
+    },
+    {
+      "_key": "2f96b3e0c75a40ede4373e07e96cd609",
+      "reason": "Works on the single pending call."
     },
     {
       "_key": "2fee372f3a166c739be5b9ea8683d588",
@@ -4668,6 +5099,10 @@
     {
       "_key": "330a2915b582ae0f16e101324d563d01",
       "reason": "Return type reporting whether the checkout was restored, whether anything changed, and what differences remain."
+    },
+    {
+      "_key": "331a44ca37f010aeec9d7a35326f89a9",
+      "reason": "Takes the injected herdr port and transcript reader."
     },
     {
       "_key": "33281616cef61fba576024da51e187f8",
@@ -4726,6 +5161,10 @@
       "reason": "planMerge asks defaultBranch which branch the task lands into."
     },
     {
+      "_key": "37626ef17c32b517d560fef5fd45c16d",
+      "reason": "Reads the content blocks of assistant messages to find tool_use calls."
+    },
+    {
       "_key": "376b637c082a9c876d1aecd7ec1b1c26",
       "reason": "startWorkerServices derives the compose project name from the main checkout and worker name."
     },
@@ -4740,6 +5179,10 @@
     {
       "_key": "38b45959eb03a5e216433614243eef6f",
       "reason": "planMerge's overlap entries are typed as OverwrittenPath."
+    },
+    {
+      "_key": "38c4e550180ca50f6c21b6666b78c3f7",
+      "reason": "Shapes the recognised menu for the page's buttons."
     },
     {
       "_key": "39e05f275d8acd330671de02b281d4ae",
@@ -4770,6 +5213,10 @@
       "reason": "Formats the text as the manager message line that is typed into the pane; that line is returned in the failed and delivered results (not when skipped)."
     },
     {
+      "_key": "3ca7f1f06e8bb6a1180d58cb5fd0ef96",
+      "reason": "Converts the recognised menu for the page."
+    },
+    {
       "_key": "3d4bb69449e39f4716a802dd787e3e3c",
       "reason": "Turns a failed `git add` result into the short reason string returned to the caller."
     },
@@ -4798,6 +5245,10 @@
       "reason": "Declares the parsed owner record as a partial type, since any field in the file may be absent before validation."
     },
     {
+      "_key": "3fd4d6f9436b227e51abf159f49c86fe",
+      "reason": "Builds the conversation shown on the page from the transcript."
+    },
+    {
       "_key": "407e3239eefa69b8de465de5d55a659b",
       "reason": "Captures each changed path's working copy."
     },
@@ -4824,6 +5275,10 @@
     {
       "_key": "42d5475b33942719247693d8468d1fbd",
       "reason": "Types the injected probe the function awaits; a throw from it is caught and turned into a not-reachable result."
+    },
+    {
+      "_key": "433f2fbc2419b1f8c1123584041d826f",
+      "reason": "Attaches the approval's latest review file for display."
     },
     {
       "_key": "434807e8f8e181f5531ceaabb76633bc",
@@ -4874,6 +5329,14 @@
       "reason": "Builds the `git restore` pathspec, so the reset to HEAD touches only the named path."
     },
     {
+      "_key": "460caa484316ff19438969efe1402c89",
+      "reason": "Finds the task's latest safe review file."
+    },
+    {
+      "_key": "46130d2ad0910b7aacec8267c50bba28",
+      "reason": "Accumulates the pending calls."
+    },
+    {
       "_key": "46263f7c5fcfae1e1fe283ffade8e4a7",
       "reason": "Gives the token path shown in the readiness token line, so the user can see where the worker token is expected."
     },
@@ -4892,6 +5355,10 @@
     {
       "_key": "47b3f40bc475e5012206dd23fe24408b",
       "reason": "The 'did not start' refusal quotes the first line of the failed compose up call."
+    },
+    {
+      "_key": "47d0ee9874b7593ba4ba89837f63bcaf",
+      "reason": "Re-recognises the menu from the re-read screen so the keys come from what is shown now."
     },
     {
       "_key": "47f7111dc72ed07b935124dff8cfd807",
@@ -4922,8 +5389,16 @@
       "reason": "Takes the first line of the failed git add output so the failure reason stays short and readable."
     },
     {
+      "_key": "4b53e2b16fc1d9170b3bceab83e79112",
+      "reason": "Takes the injected herdr port and transcript reader."
+    },
+    {
       "_key": "4b85cefb3f445ec3d8d7ad4760c408f0",
       "reason": "checkWorkerSecrets calls parseWorkerSecrets first to validate the shape and paths of the settings."
+    },
+    {
+      "_key": "4c5177303d5241c4b817ead792e487b3",
+      "reason": "Parses the numbered menu on the screen first; no menu means unrecognised."
     },
     {
       "_key": "4c836640d92dde0f153649363789b428",
@@ -4974,6 +5449,10 @@
       "reason": "Turns a failed `ls-files` result into the short reason string returned to the caller."
     },
     {
+      "_key": "500a6c6e1ed96b7e60f379ba6c8e51a3",
+      "reason": "Requires the AskUserQuestion to carry exactly one question."
+    },
+    {
       "_key": "519a8aa8391431007bcb96b0deaf1a29",
       "reason": "herdrPaneCloser is the concrete implementation of the PaneCloser type."
     },
@@ -4992,6 +5471,10 @@
     {
       "_key": "52d1bb6171d42cd3f592cf214790e140",
       "reason": "servicesOverrideYaml calls yq to quote the volume name when emitting the volumes block."
+    },
+    {
+      "_key": "52d8d927ce579885337f1119b9c34d00",
+      "reason": "Says why the reply box is refused in the manager's current state."
     },
     {
       "_key": "53028a680ce8fa208f88a273157b740a",
@@ -5014,6 +5497,10 @@
       "reason": "Types the function's input parameter, which carries the git runner, checkout, branch, collisions, blockers and command builder the plan reads."
     },
     {
+      "_key": "540fc37a8638e2e90866f5bae05d8f2d",
+      "reason": "Accepts the key only when its slug names an existing epic of that project."
+    },
+    {
       "_key": "547048a2a8a052b581a6e92bb579db91",
       "reason": "pruneWorkerServices calls firstLine to report why a worker-container query failed."
     },
@@ -5034,6 +5521,10 @@
       "reason": "Quotes the stash name and the set-aside paths in the stash push step, so the printed command can be run as written."
     },
     {
+      "_key": "55aa877d4a9720a154347d8154c52b5e",
+      "reason": "Adds the project's and the user's .claude/commands entries to the slash list."
+    },
+    {
       "_key": "5610c639839407f9a806ab065e6e808e",
       "reason": "startWorkerServices builds the compose up invocation with the override file and the planned services."
     },
@@ -5044,6 +5535,10 @@
     {
       "_key": "56900531186db0dafbf6149a45634caf",
       "reason": "Declares the return type, so callers read the ok, waited and held fields of the wait outcome."
+    },
+    {
+      "_key": "56c34c371b2da1ab2830bd537dbccc63",
+      "reason": "Adds the plain-questions hint when the setting is off."
     },
     {
       "_key": "570e3a8f6fa6b34945a3e3fd88d53242",
@@ -5076,6 +5571,10 @@
     {
       "_key": "59f8cc8574c75b3499133a3be30890f2",
       "reason": "dockerfileFor re-validates the toolchain's extra apt, Rust and Node values through parseWorkerImage before writing them into the Dockerfile."
+    },
+    {
+      "_key": "5aa080030f65fdd0cada0799bc13a8e2",
+      "reason": "Resolves the key to an existing epic before reading anything."
     },
     {
       "_key": "5aa790f146367d48edd43d7b434857dc",
@@ -5130,6 +5629,10 @@
       "reason": "Returns OverwrittenPath entries for the paths a merge would overwrite."
     },
     {
+      "_key": "5d5cda6f3a3e348d0d500bbf6b8d2ffb",
+      "reason": "Returns the recognised menu or null."
+    },
+    {
       "_key": "5d8b21c65bc2178c6865e45b51a7ba0b",
       "reason": "removeWorkerServices calls linesOf to split the volume and network ls output into ids."
     },
@@ -5168,6 +5671,10 @@
     {
       "_key": "60c94fd2a3712471afc8c6fd0dca5a05",
       "reason": "Writes the manager's accepted decision as a manager-source record, which is the only output for a rejection or an allowed approval."
+    },
+    {
+      "_key": "60db15715dc68a66bd74fe48c4fbee1a",
+      "reason": "Compares the screen's option labels with the asked ones."
     },
     {
       "_key": "619e33b20cb0993a938d676090ec6196",
@@ -5258,6 +5765,14 @@
       "reason": "Checks that docker is reachable first; when it is not, the run returns early as a no-op with exit 0."
     },
     {
+      "_key": "68191bca3570f527b78bc1440198cc21",
+      "reason": "Takes the newest of the pending calls."
+    },
+    {
+      "_key": "6826c21b0093a21a522a94dd9061681b",
+      "reason": "Refuses a value that is not one of the four menu buttons."
+    },
+    {
       "_key": "686b70d65b023b1ddbf069162aa2c4a6",
       "reason": "Resolves the command's directory to a real path so it can be checked against the task's worktree."
     },
@@ -5290,8 +5805,16 @@
       "reason": "Validates the stop name first, so an unknown stop is refused with bad-stop before any record is read or written."
     },
     {
+      "_key": "6cc1b619a1f18f92e67d245b851c5b18",
+      "reason": "Takes the injected herdr port and transcript reader."
+    },
+    {
       "_key": "6d021c9031ae701309d57aad9037d85a",
       "reason": "runEpicBoundary calls nextRunDir to pick a fresh run folder for this boundary's scope file, so each run's output stays separate."
+    },
+    {
+      "_key": "6d14e9debb3049f3c88c7af1fc7dadb7",
+      "reason": "Slices the run from the single '1.' option."
     },
     {
       "_key": "6d9ca008dbce7cede29033cb2de1627d",
@@ -5342,8 +5865,16 @@
       "reason": "checkWorkerServices calls isJsonObject to check a service entry from the compose config."
     },
     {
+      "_key": "7265a425d380c93884a14b06f018f322",
+      "reason": "Takes the bundled agents folder and home dir as options."
+    },
+    {
       "_key": "72d4a5be2190ba3c8da760bd090f035d",
       "reason": "Snapshots the untracked and ignored user files a failed merge must preserve."
+    },
+    {
+      "_key": "73ac905c91790271196bccafc46c468d",
+      "reason": "Ranks candidate review files by round."
     },
     {
       "_key": "73e2a779215cb00032a2d6b99f9bbadd",
@@ -5408,6 +5939,10 @@
     {
       "_key": "7947096e6e90bb9f93a164581fd30411",
       "reason": "Runs the real install argument builder so its env names are reserved too."
+    },
+    {
+      "_key": "79e126c33f76811dc5ece9fa96c108ec",
+      "reason": "Reads the git-tracked files under the root for file completion."
     },
     {
       "_key": "79e1d7f550da7717319dfa5013d4e0d7",
@@ -5478,6 +6013,10 @@
       "reason": "Types the refuse helper's missing argument as the failing branch of the verdict, so every refusal carries a reason the caller can switch on."
     },
     {
+      "_key": "7f3faac069a50f2c413f1de7ed3fc7a9",
+      "reason": "Requires a single pending call to name the task."
+    },
+    {
       "_key": "7fb36452a00aae6dfcabb6b45fdc63d6",
       "reason": "Declares the return type: ok with the record, or a coded refusal."
     },
@@ -5496,6 +6035,10 @@
     {
       "_key": "805b589cef7434f39981953a0e5ef73c",
       "reason": "parseWorkerSecrets is declared to return the WorkerSecretsParse result type."
+    },
+    {
+      "_key": "815fe1c6ac052ecd2f3cf7193c8358c5",
+      "reason": "Uses the approval hook's own marker reader to confirm the question is an approval escalation."
     },
     {
       "_key": "81f2af24ddb6ec3dc09b12cbebf22a29",
@@ -5552,6 +6095,10 @@
     {
       "_key": "849151725e8f3d8b685913fab8a2bf52",
       "reason": "Includes the kept-conversation folder among the probe mounts so the herdr state env is emitted."
+    },
+    {
+      "_key": "84a0e435504541998172d6f06986cd2f",
+      "reason": "Recognises the menu on a blocked manager's screen."
     },
     {
       "_key": "84e47fb012c7887b34b849f8dbb1bc11",
@@ -5614,6 +6161,10 @@
       "reason": "The parameter type shows that planPrune takes the Docker state: images, containers, current tag and project label."
     },
     {
+      "_key": "8bc5c364567efbf9148c61be01f590ee",
+      "reason": "Resolves the key to an existing epic first."
+    },
+    {
       "_key": "8d2952b3bd380948dd39ebae2c32112a",
       "reason": "Lists files that were not in the snapshot but exist now, so the ones on configured paths can be staged as new built output."
     },
@@ -5634,8 +6185,16 @@
       "reason": "gatherImageSpec reads the project's settings.json as one source of enabled plugins."
     },
     {
+      "_key": "8f7ff9868b6ddbcb43797228b90f8d46",
+      "reason": "Reads the completion lists for the resolved project root."
+    },
+    {
       "_key": "906ca57231f78df9c4ad424f2906d758",
       "reason": "servicesOverrideYaml calls yq to quote the worker name written as the started-service label value."
+    },
+    {
+      "_key": "90fb44dd794df759bd1027040849ba99",
+      "reason": "Collects every numbered line on the screen."
     },
     {
       "_key": "919881301afb636e34250ecda26cd14c",
@@ -5698,6 +6257,10 @@
       "reason": "runEpicBoundary calls buildScope to compute the entries written to the scope file for this run."
     },
     {
+      "_key": "980c9d802998a5d8a9f519c265a310c5",
+      "reason": "Reads the review bytes only through the checked descriptor."
+    },
+    {
       "_key": "987e4e785bc6a88e81f1d06d3b3ea063",
       "reason": "Rejects a malformed pane id before anything is typed into a pane."
     },
@@ -5742,8 +6305,20 @@
       "reason": "parseWorkerSecrets uses isJsonObject to require worker_credentials to be an object."
     },
     {
+      "_key": "9c84bc6a563bc971bec66638e6d957bf",
+      "reason": "Skips any unsafe candidate so a link never wins."
+    },
+    {
       "_key": "9c93fdaf8a0b36871f1a4175c918d976",
       "reason": "detectToolchain calls readJsonFile on each package folder's package.json to find that package's playwright dependency."
+    },
+    {
+      "_key": "9defdf18fe781c0fe3b951d38c1e10e7",
+      "reason": "Falls back to the recorded session id when the manager is not live."
+    },
+    {
+      "_key": "9e227d63d54dbb2796872a8268967ed9",
+      "reason": "Re-derives the review file from the key and transcript."
     },
     {
       "_key": "9e8343344ef43f47bf9f347351065363",
@@ -5790,6 +6365,10 @@
       "reason": "Adds the set-head fix text to the refusal when the task branch exists but there is no default branch to measure it against."
     },
     {
+      "_key": "a2248c1b2321b54e0637c7e3305b0e34",
+      "reason": "Reads the project's agents, as the /agents page does."
+    },
+    {
       "_key": "a3003f8c397c1c66f6050e7faa4b240e",
       "reason": "resolveVerifyCommand asks detectPackageManager which package manager to prefix the script with, and stops with a reason when the lockfiles disagree."
     },
@@ -5804,6 +6383,14 @@
     {
       "_key": "a3aaa534202e5af0805fc7bfe81f57d5",
       "reason": "Finds the base branch the pull request targets; a null result sends the function to the missing-base refusal."
+    },
+    {
+      "_key": "a421d70dd88f3188a09df45d3b6c4249",
+      "reason": "Takes the app-owned copy folder and the OS opener."
+    },
+    {
+      "_key": "a45bb1fa91e923ddf8673f375aedbf98",
+      "reason": "Returns the pending calls."
     },
     {
       "_key": "a45bdf23c0cc2b16c7f9c4b28c94119e",
@@ -5822,8 +6409,16 @@
       "reason": "workerProjectSegment gets the path hash from projectLabelFor and keeps its first 8 hex characters as the suffix that makes the folder name unique per project path."
     },
     {
+      "_key": "a629192d0cbdafac41588edf628ba5a7",
+      "reason": "Re-reads the pane right before sending."
+    },
+    {
       "_key": "a724604095af9a0c10dd8d6e8605e08d",
       "reason": "readWorkerToken calls tokenSetupMessage when the file cannot be read, so the user gets the setup instructions in place of a token."
+    },
+    {
+      "_key": "a79b0b5ecda5bbf4486b844e5610ec9e",
+      "reason": "Requires exactly one pending tool call so the screen can belong to only one."
     },
     {
       "_key": "a85fc8e75aff37942f29692c443388ad",
@@ -5850,6 +6445,10 @@
       "reason": "decideHandedMerge's merge-stop helper returns a HandedMergeVerdict."
     },
     {
+      "_key": "ab588bc8fc3c6b650eadbcbb56621622",
+      "reason": "Passes the completion options through to readCompletions."
+    },
+    {
       "_key": "abed2415b2125d65f9744786d4af63b6",
       "reason": "Reads and checks the project's Dockerfile fragment when worker_image names one."
     },
@@ -5868,6 +6467,10 @@
     {
       "_key": "aeac1077296bd24d6fa7bb173852825a",
       "reason": "Return type with reachable and a detail string that the caller shows to the user."
+    },
+    {
+      "_key": "aeb0b1f8c189573434ba8b674452c59c",
+      "reason": "Resolves the key to an existing epic first."
     },
     {
       "_key": "aeb71042659e3d89e91bc43645391085",
@@ -5958,12 +6561,20 @@
       "reason": "Types the `before` parameter as UserFiles, so the restore reads each saved copy from the snapshot taken before the operation."
     },
     {
+      "_key": "b785c031a2024cac8b1080f13f9fb492",
+      "reason": "Reads the question's option labels as asked."
+    },
+    {
       "_key": "b79c93f1ee5dd88e99cca5a88d6deba9",
       "reason": "closeWorkerPane's refusals use the CloseRefusal reason union."
     },
     {
       "_key": "b7bb54b23491416b0933cea8e974e4c6",
       "reason": "Passes the extra untracked paths as literal pathspecs, so clean removes exactly those files and no glob matches anything else."
+    },
+    {
+      "_key": "b7e1d822fc088e8fb7516df576fa2987",
+      "reason": "Reads the task from the pending question's approval-escalation marker."
     },
     {
       "_key": "b814e6c451869ef4a4e6af4ab76b84a6",
@@ -6030,6 +6641,10 @@
       "reason": "pruneWorkerServices calls serviceProjects to list the candidate service projects."
     },
     {
+      "_key": "bd929fa64139e00b7f2271a4be3631ab",
+      "reason": "Words the refusal for an unknown key."
+    },
+    {
       "_key": "bde0e454e7128cb0440251a28c45a647",
       "reason": "Quotes the worktree path and the conflicting files in the rebase-continue step, so the printed add and rebase --continue run in the task's worktree."
     },
@@ -6040,6 +6655,10 @@
     {
       "_key": "be97312563f70f75afc996ec3f4c866c",
       "reason": "Extracts the SHA-looking tokens from the body; these are the candidates the rest of the check resolves and tests."
+    },
+    {
+      "_key": "be9f3ee5f02923899b60bf5926b2446b",
+      "reason": "Returns one pending call or null."
     },
     {
       "_key": "c0fda83b1c9577ae870c20ef44639a48",
@@ -6094,6 +6713,10 @@
       "reason": "Lists the questions to scan for an approval prompt, one at a time."
     },
     {
+      "_key": "c5c7dce84464f64cce1659562a895775",
+      "reason": "Reads user message blocks to collect answered tool_use ids."
+    },
+    {
       "_key": "c5ef8a4cb4b28178541f0f3421f5fa99",
       "reason": "Normalises the `auto_commit_paths` value into the autoCommitPaths field of the returned settings."
     },
@@ -6126,6 +6749,10 @@
       "reason": "detectToolchain calls projectPackageDirs to list the root and one-level-down package folders, each of which is scanned for vitest config files."
     },
     {
+      "_key": "c77c27ddedf953304bda95373fc28fab",
+      "reason": "Reads the project's skills, as the /skills page does."
+    },
+    {
       "_key": "c7e62ca53c033206d31b0b753fc4902c",
       "reason": "judgeHandedMerge hands the gathered facts to decideHandedMerge to get the verdict."
     },
@@ -6152,6 +6779,10 @@
     {
       "_key": "ca188610eb38b95809f885ba24c8cb1c",
       "reason": "Declares the return type: ok with the full sha and default branch name, or a failure message."
+    },
+    {
+      "_key": "ca2fa0cfc44f684234c1acb5cb9201a2",
+      "reason": "Uses the live pane's session id when the manager runs."
     },
     {
       "_key": "ca35acb9d3dfd365500553d281905376",
@@ -6198,6 +6829,10 @@
       "reason": "Compiles each glob with globToRegExp so that the path test can run against every pattern in the list."
     },
     {
+      "_key": "ce2666f86cbd84dec97fe9e0e3820e41",
+      "reason": "Finds the manager's live pane, refusing when it is not running."
+    },
+    {
       "_key": "ce410a1d994130ae354f9fb55c16a9c3",
       "reason": "Declares the return shape: the printed text, the exit code and the structured report."
     },
@@ -6224,6 +6859,10 @@
     {
       "_key": "cf5797f9615b6002a15a62835acf33f4",
       "reason": "Declares the key type that identifies the task and stop whose record path is wanted."
+    },
+    {
+      "_key": "cf92d48c2e1f414a893121b804e94c04",
+      "reason": "Copies the file through its checked descriptor so only the copy is opened."
     },
     {
       "_key": "d0510458f752d896d6a53a7ab53c7abb",
@@ -6256,6 +6895,10 @@
     {
       "_key": "d29b73720d2a17a5f7308b03fde7edd9",
       "reason": "planMerge calls compareWithBranch to decide whether each dirty file matches the branch's copy (restore) or differs (set-aside)."
+    },
+    {
+      "_key": "d2ab037161dcf8fb7264e3a76add3fd7",
+      "reason": "Refuses when the screen changed since the page read it."
     },
     {
       "_key": "d2c04a165c0d59a0088ff0c8fe409581",
@@ -6398,6 +7041,10 @@
       "reason": "closeReport shell-quotes the worker name in the printed commands."
     },
     {
+      "_key": "e39e7addf891b5f2c4fff9ff88975f26",
+      "reason": "Gets the keys the button sends on that menu, refusing a wrong button."
+    },
+    {
       "_key": "e3bbb2d1356eef5c6a4b6d7d130c1842",
       "reason": "Declares the return type as the launcher result with a parsed prune report added."
     },
@@ -6454,6 +7101,10 @@
       "reason": "Declares the input that planTrust reads: runtime, test record, branch tip and the approval state."
     },
     {
+      "_key": "ea7a2d1cd7669503aadbccad9ae37936",
+      "reason": "Lists herdr panes to find the live manager."
+    },
+    {
       "_key": "eb6a910ea85f082e77d473d3e0760b5e",
       "reason": "stopWorkerServices calls projectContainers to list the running containers of the project before stopping them."
     },
@@ -6468,6 +7119,14 @@
     {
       "_key": "eca46f1c917118d15691b11656ac5c1f",
       "reason": "servicesOverrideYaml calls yq to quote the service alias and the maestro-owned network key in the attachment."
+    },
+    {
+      "_key": "ece3d9409a39a701e5481148ef979916",
+      "reason": "Falls back to the recorded session id when the manager is not live."
+    },
+    {
+      "_key": "eddf4e834e776d6d7db48e9e3f5fb5f0",
+      "reason": "Looks up the button in the menu's keys."
     },
     {
       "_key": "ede35826bbb9b346117549acd6b3f5d9",
@@ -6578,12 +7237,20 @@
       "reason": "The parameter type shows that gatherImageSpec receives the host-side inputs: home, ids, versions and the worker image setting."
     },
     {
+      "_key": "fc24a7a5bd506513bb60e4533942c129",
+      "reason": "Finds the task's worktree to look there before the main checkout."
+    },
+    {
       "_key": "fc3ed42967b9b43bbed383cee3e30932",
       "reason": "Declares the verdict type: allow, or refuse with a reason."
     },
     {
       "_key": "fca4fd215087dd5691e3df7e094382ef",
       "reason": "Gets the pattern that matches an option label acting on the work for this stop, used only when a declining option is present."
+    },
+    {
+      "_key": "fd3642b9d2de60e984aaeb83871d4adb",
+      "reason": "Derives approve and reject digits from the asked options."
     },
     {
       "_key": "fdddecc284c740fd5a669395e344ca03",

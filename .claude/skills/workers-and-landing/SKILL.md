@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.34"
-  last-update: fb4fded2ae1e364ed8659d52358dcffafdd3a090
+  version: "3.35"
+  last-update: 046a404a08949b8c9c8ffbb227b29d2f22e03ee5
 ---
 
 # Workers and landing
@@ -49,11 +49,13 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 
 | File | What it holds |
 | --- | --- |
-| `manager-approval.ts` | Approval records: `approveStop`, `escalateStop`, `recordUserAnswer`, `checkApproval`, `classifyEscalation`, `approvalRoute`. |
+| `manager-approval.ts` | Approval records: `approveStop`, `escalateStop`, `recordUserAnswer`, `checkApproval`, `classifyEscalation`, `approvalRoute`, `parseEscalationAnswers` (also the manager page's marker reader). |
 | `manager-channels.ts` | The `manager_channels` launch flag: `installedMaestroMarketplace`, `managerStartCommand`. |
 | `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |
 | `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |
-| `manager-page.ts` | `268`: the desktop app's manager page, not part of the worker or landing flow: `loadManagerPage`, `conversationEntries`, `replyRefusal`, `replyToManager`, `focusManager` (herdr injected as `HerdrPort`). It types the user's reply into the manager's pane only while it waits; that text is never an approval. Behaviour: `managers-rail` (in `apps/maestro/.claude/skills`). |
+| `manager-page.ts` | `268`: the desktop app's manager page, not part of the worker or landing flow: `loadManagerPage` (`269`: its `menu` field, from `pageMenu`), `conversationEntries`, `replyRefusal`, `replyToManager`, `focusManager`, `resolveManagerKey` (exported, `270`; the one key-to-project resolver, the epic must exist). `269`: `answerManagerMenu` (presses a button's keys), `managerReviewFile`, `openManagerReview` (with an injected `ReviewOpener`). Herdr is injected as `HerdrPort`. It types the user's reply into the manager's pane only while it waits; that text is never an approval. Behaviour: `managers-rail` (in `apps/maestro/.claude/skills`). |
+| `manager-menu.ts` | `269`: the pure half of the page's menu buttons: `menuOptions` (the numbered run on screen), `pendingToolUses`/`pendingToolUse` (transcript), `recogniseMenu` (`approval` or `permission`, else null), `keysFor`, `pageMenu`, `sameScreen`, and the review-file readers `latestReviewFile`, `isSafeReviewFile`, `copyReviewFile` (`REVIEW_COPY_MAX_BYTES`, 4 MB). |
+| `manager-completions.ts` | `270`: the reply box's completion lists for the manager's own project: `loadManagerCompletions` (key resolved by `resolveManagerKey`), `readCompletions` (skills, then project and user `.claude/commands`, agents, `listTrackedFiles` capped at `COMPLETION_FILES_MAX`), `readCommandsFromDir`. Read-only, never throws. |
 | `epic-boundary.ts` | `runEpicBoundary`: decides, claims and scopes an epic's start or end step. |
 
 ## Landing files
@@ -96,6 +98,17 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   an approval.
 - **Only the manager session's question hook records a user approval.** The epic CLI writes `manager`
   records and refuses anything on the escalation list.
+- **The manager page never writes an approval record (`269`).** Its Approve/Reject and Allow/Deny buttons
+  press real menu keys in the manager's pane; the human-review-gate hook signs the record from that pick,
+  as when the user picks in herdr. `recogniseMenu` fails closed: exactly one pending tool call, exactly one
+  `1.` run with one cursor (`❯`/`›`, never `>`), and for an approval the screen must list the marked
+  question's own options in order plus `Type something else`. The keys come from that re-read; Deny is
+  `esc`. `answerManagerMenu` re-reads the screen and refuses (`changed`) when it differs from what the
+  page showed (`sameScreen`).
+- **The app never hands the OS a worker-writable path (`269`).** "Open review file" re-derives the file
+  from the key and the transcript (never a renderer path), checks it through one descriptor
+  (`withSafeReviewFd`: single-link regular file, `O_NOFOLLOW`, real parent folders, same inode), copies it
+  into a fresh `0700` folder under the app's userData, and opens the copy. Rules: `guard-design` row 8.
 - **The manager answers design and confidence questions, never by approval (`250`).** A covered worker's
   design-option or confidence-check question is answered from its written proposal, `EPIC.md`, the ticket
   and the siblings (`answer` record). That answer is not an approval; the user-only list still goes to the user first.
@@ -149,7 +162,12 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **A project folder below the git top** breaks any check that mixes the two path bases. See
   [Landing code](sub-concepts/landing-code.md).
 - **Skill wording is an input.** `classifyApprovalPrompt` recognises commit and merge prompts by their
-  text, so rewording a landing skill can stop the gate seeing them.
+  text, so rewording a landing skill can stop the gate seeing them. The same holds for the manager page
+  (`269`): an approval question's option labels must start `Approve` and `Reject` (exactly one each), or
+  the page shows no buttons.
+- **The menu keys are a recorded precondition (`269`).** A single digit picks a numbered option with no
+  Enter, and `esc` denies a permission prompt (Claude Code v2.1.352, herdr 0.9.5). A Claude Code release
+  that changes either breaks the buttons silently; re-check them there.
 - **`worker-delivery.ts` skips host workers**, and a refused merge reaches the worker only when
   `mergeOutcomeNotifiesWorker` says so. A failed delivery prints the line to type.
 - **`close-worker` must run before `finish-worker`.** `finish-worker` drops the recorded pane id, so a
@@ -192,5 +210,5 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - `guard-design`: read it before changing a gate. It owns the merge-turn rule and the approval guard.
 - `maestro-architecture`: the hooks that run the question gates and the approval guard.
 - `maestro-config-model` (in `apps/maestro/.claude/skills`): the `maestro.json` keys read here.
-- `managers-rail` (same place): the app's managers rail and manager page, which `manager-page.ts` serves.
+- `managers-rail` (same place): the app's managers rail and manager page, which `manager-page.ts`, `manager-menu.ts` and `manager-completions.ts` serve.
 - `plugin-libs-parity` (same place): which bundle carries which file. Follow it after an edit.
