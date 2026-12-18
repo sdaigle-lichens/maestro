@@ -131,6 +131,42 @@
       "hash_seen": "9453df8bd847acb425ed38fe64cb67b11286fde5a0d9766a17169ab5a29da5b5"
     },
     {
+      "_key": "1556e3a76b817ba68afea58627641ff1",
+      "purpose": "Builds the superseded (pre-090) backend-like report body, pairing the shared body with the concept-gaps channel note and the verdict/HANDOFF note.",
+      "inputs": [
+        "subagent: string"
+      ],
+      "outputs": [
+        "report body text for the subagent"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-defaults",
+        "superseded-body"
+      ],
+      "sig_seen": "function backendLikeV4(subagent: string): string",
+      "hash_seen": "f6715a1b704f162bee52d570e1c2b7d37a319107e1307c30953c961fdf193577"
+    },
+    {
+      "_key": "1869b926284fe9db89113ceda8423ca9",
+      "purpose": "Produces the shortened skill-gap note telling an agent where and how to record a skill it had to work around, or to leave the file unwritten when nothing was missing.",
+      "inputs": [
+        "subagent: string"
+      ],
+      "outputs": [
+        "gap-note text with the channel path and json shape"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-defaults",
+        "gap-note"
+      ],
+      "sig_seen": "function skillGapsNote(subagent: string): string",
+      "hash_seen": "f5c8252c36d3002b916371b04166f8309ebe98582e5aa8d8b93240fb63a188be"
+    },
+    {
       "_key": "1b26172f3a0200c0b67596e53d4b13f3",
       "purpose": "Returns the cached project state, reading and pruning dead project paths only on first load so per-IPC reads never stat or rewrite the file.",
       "inputs": [],
@@ -361,6 +397,24 @@
       ],
       "sig_seen": "function readAllAgentProjectTags(dbPath: string = DEFAULT_AGENT_PROJECT_TAGS_DB_PATH, projectRoot?: string): Record<string, string>",
       "hash_seen": "7a04f637fb805fe78a61813ae25a31a202da04209f8a80bedde94d2a0b96fca0"
+    },
+    {
+      "_key": "4d033e8b7e4867ab3d766ec41dcdb214",
+      "purpose": "Swaps the v1 howToRun placeholder in a seeded handoff body for the current shorter one, so older bodies upgrade in place.",
+      "inputs": [
+        "body: string"
+      ],
+      "outputs": [
+        "body with the current howToRun placeholder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-defaults",
+        "seed-upgrade"
+      ],
+      "sig_seen": "function shorterHowToRun(body: string): string",
+      "hash_seen": "c52c4d79f87b65c35e437e7e6c0fa66ee9571eba65153bf4b2ddb16ef5951bf2"
     },
     {
       "_key": "54ccd2303ea53eb7c6956acf3acb9b82",
@@ -948,6 +1002,14 @@
     {
       "_key": "2ccf61f9440d79edfe1bad8a93b1e9b7",
       "reason": "Seeding only fills an empty store, so each open also moves rows still on an old seed body to the current one."
+    },
+    {
+      "_key": "385c34c73ac41703a3bfad6ba105ab6d",
+      "reason": "backendLikeV4 builds its body by calling backendLikeBody, the shared body builder, with the concept-gaps note as its gap section."
+    },
+    {
+      "_key": "432669a9e1820887de8705a004221d37",
+      "reason": "backendLikeV4 passes conceptGapsChannelNote in as the gap note that the pre-090 body was built with."
     },
     {
       "_key": "4b41a4491234d6353e594206d4832eae",
