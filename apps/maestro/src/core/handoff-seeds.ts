@@ -243,7 +243,15 @@ const MOBILE_TO_TEST_V3 = testHints(
 const MOBILE_TO_TEST_V4 = withField(MOBILE_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
 const MOBILE_TO_TEST = shorterHowToRun(MOBILE_TO_TEST_V4);
 
-const BACKEND_TO_REVIEWER = withField(BACKEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
+// Before `342` aligned it with the tracked .claude/handoffs/backend/reviewer.md (consumers, sibling_sites).
+const BACKEND_TO_REVIEWER_V3 = withField(BACKEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
+const BACKEND_TO_REVIEWER = BACKEND_TO_REVIEWER_V3.replace(
+  '  "areas_of_concern":',
+  () =>
+    '  "consumers": ["<output (command or hook and its line, record or value)> — <exact text per branch> — <reader and where it runs> — <reader\'s next action per branch>, or \'none\'"],\n' +
+    '  "sibling_sites": ["<other file:function that writes or reads the same text or value> — <updated | unchanged: why>, or \'none\'"],\n' +
+    '  "areas_of_concern":'
+);
 const INFRA_TO_REVIEWER = withField(INFRA_TO_REVIEWER_V2, RE_REVIEW_FIELD);
 const FRONTEND_TO_REVIEWER = withField(FRONTEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
 const MOBILE_TO_REVIEWER = withField(MOBILE_TO_REVIEWER_V2, RE_REVIEW_FIELD);
@@ -470,9 +478,20 @@ const TEST_TO_REVIEWER_V5 =
   "```";
 
 // `298`: the full suite runs once, at the landing, so the tester reports it as left there.
-const TEST_TO_REVIEWER = TEST_TO_REVIEWER_V5.replace(
+// Before `342` added the review inputs, the implementer's notes and the builder's consumers.
+const TEST_TO_REVIEWER_V6 = TEST_TO_REVIEWER_V5.replace(
   "never report an earlier run>",
   "never report an earlier run; unless the orchestrator asked for the full suite, add the line 'full suite: left to the landing'>"
+);
+
+// `342`: the reviewer reads what the tester was given and what the builder flagged, from this payload alone.
+const TEST_TO_REVIEWER = TEST_TO_REVIEWER_V6.replace(
+  "{\n",
+  () =>
+    "{\n" +
+    '  "review_inputs": ["<path of the task file, its direction brief (.review.md) and each notes/*plan-review*.md, or \'none\'>"],\n' +
+    '  "implementer_notes": ["<each notHandled entry, deviation and design decision from the builder\'s hints, copied word for word, or \'none\'>"],\n' +
+    "  \"builder_consumers\": [\"<each `consumers` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'\"],\n"
 );
 
 /**
@@ -566,6 +585,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "backend/reviewer": [
+    BACKEND_TO_REVIEWER_V3,
     BACKEND_TO_REVIEWER_V2,
     "```json\n" +
       "{\n" +
@@ -800,6 +820,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "test/reviewer": [
+    TEST_TO_REVIEWER_V6,
     TEST_TO_REVIEWER_V5,
     TEST_TO_REVIEWER_V4,
     TEST_TO_REVIEWER_V3,
