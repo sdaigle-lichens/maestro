@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.32"
-  last-update: 262acdc9d9a605ae5bcc55abc7f2c295c2ef5d80
+  version: "2.33"
+  last-update: 45e74ebf773694b0bd565b4b38937022cc577d05
 ---
 
 # Maestro Runtime Architecture
@@ -153,7 +153,7 @@ To learn the manager's name the hook lazily `require`s `./lib/maestro-epic.cjs` 
 
 | Effective verdict | Worker does |
 | --- | --- |
-| `on-track` | `plan-step "manager review" done`, continues the success path |
+| `on-track` | `plan-step "manager review" done`, continues the success path. Exception (`346`): a condition edge labelled `on-track, and <command>` runs that command on the first pass and is followed only when it prints the named output (the Backend workflow's cold review, `scripts/guard-diff-check.mjs`) |
 | `redirect` | follows `manager requested direction change` to the producing agent with the note (which repeats the direction the manager added to the task file); the redirect leaves the stop unfinished, so it re-runs as the next round. No such edge → `escalate` |
 | `escalate` | a `human review` inline at this stop, the manager's note added to the summary |
 

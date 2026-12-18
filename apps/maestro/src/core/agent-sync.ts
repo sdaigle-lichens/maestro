@@ -43,6 +43,7 @@ import {
   type InstalledPlugin,
 } from "@repo/claude-fs";
 import { diffLines } from "./diff.js";
+import { templateNameOf } from "./fork-template.js";
 import { decideSync, type SyncVerdict } from "./sync-decision.js";
 import {
   hashAgentBody,
@@ -91,21 +92,6 @@ interface ResolvedTemplate {
 
 function projectAgentsDir(projectRoot: string): string {
   return path.join(projectRoot, ".claude", "agents");
-}
-
-/**
- * The name the TEMPLATE goes by, which is not always the fork's own: a renamed fork rewrote its
- * `name:` line, and the sidecar keys on the fork's name. Recovered from the template body the fork
- * recorded — the reason `AgentForkRecord` carries those bytes at all.
- */
-function templateNameOf(record: AgentForkRecord): string {
-  const match = record.templateBody.match(/^---\s*\n([\s\S]*?)\n---/);
-  const line = match?.[1].split("\n").find((l) => /^name\s*:/.test(l));
-  const value = line
-    ?.slice(line.indexOf(":") + 1)
-    .trim()
-    .replace(/^["']|["']$/g, "");
-  return value || record.agentName;
 }
 
 /**

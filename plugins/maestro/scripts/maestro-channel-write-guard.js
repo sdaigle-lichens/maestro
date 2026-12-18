@@ -2,7 +2,7 @@
 // PreToolUse hook (matcher: Write|Edit|MultiEdit|NotebookEdit). Also refuses, for ANY caller, a
 // write into the main checkout while the session runs its task in a git worktree (`082`; logic in
 // apps/maestro/src/core/worktree-write-guard.ts). Its original job — confines the reviewer and
-// refactor agents' file writes to `<project>/.claude/channels/<scope>/` (the project resolved from
+// refactor agents' (and, `346`, their recorded project forks') file writes to `<project>/.claude/channels/<scope>/` (the project resolved from
 // any folder inside it, `190`; apps/maestro/src/core/gate-project.ts), this session's own channel
 // scope (`144`, resolved here from the session, never from the agent), so they can hand a payload
 // to the next agent without being able to modify code, docs or config, or another session's lanes.
@@ -79,6 +79,8 @@ const WRITE_PATH_KEYS = {
   let verdict;
   let participant = false;
   let loggedProjectDir = "";
+  // `346`: the roots whose `agent-forks.json` says whether this agent is a fork of a confined one.
+  let forkRoots = [];
   try {
     // `190`: `cwd` may be any folder inside the project, so the session is looked up, never assumed
     // to live under `<cwd>/.claude`.
@@ -111,9 +113,11 @@ const WRITE_PATH_KEYS = {
     // so a confined agent's own check accepts that base too (same scope confinement). `294`: so do those
     // of a session in a linked worktree that has no `worktree` block yet.
     let worktreeMainRoot = null;
+    forkRoots = [projectDir];
     try {
       if (p.cwd) {
         worktreeMainRoot = channelRootRef(projectDir, state && state.worktree)?.main_root ?? null;
+        forkRoots = [projectDir, worktreeMainRoot];
         worktreeVerdict = checkWorktreeWrite({
           cwd: p.cwd,
           toolName: p.tool_name,
@@ -134,12 +138,19 @@ const WRITE_PATH_KEYS = {
       toolInput: p.tool_input,
       meetingDir,
       worktreeMainRoot,
-      channelScope: isChannelOnlyAgent(p.agent_type) ? channelScope : null,
+      channelScope: isChannelOnlyAgent(p.agent_type, forkRoots) ? channelScope : null,
     });
     if (verdict.allow) verdict = worktreeVerdict;
   } catch (err) {
     // A restricted agent or a meeting participant must fail closed; anyone else was never in scope.
-    if (!participant && !isChannelOnlyAgent(p.agent_type)) process.exit(0);
+    let confined = true;
+    try {
+      const roots = [...forkRoots, p.cwd ? enclosingProjectRoot(p.cwd) : null, process.env.CLAUDE_PROJECT_DIR];
+      confined = isChannelOnlyAgent(p.agent_type, roots);
+    } catch {
+      // cannot tell whether it is a confined fork: stay confined
+    }
+    if (!participant && !confined) process.exit(0);
     verdict = { allow: false, reason: `Blocked: channel write check failed (${err && err.message}).` };
   }
 
