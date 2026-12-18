@@ -3,17 +3,19 @@
   "vertices": [
     {
       "_key": "026239de396536462a5edd7f0584e9a7",
-      "purpose": "The verdict recorded on one review request. It holds the verdict given and the effective verdict the worker acts on; a redirect that the redirect cap turned into an escalation is marked capped.",
+      "purpose": "One recorded manager-review verdict in an epic's log: the request, the verdict, whether a redirect was capped into an escalate, when and by whom, and (338) the manager's note on a redirect or escalate.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "verdict",
+        "epic-state",
         "manager-review"
       ],
       "sig_seen": "export interface EpicVerdictEntry {",
-      "hash_seen": "47f7235216fc21963d992280c1591b9b8c542d5926e80d55d71530518db8b09a"
+      "hash_seen": "a7ababdd8369c5d71405006ae12d11badd0ca7a4e2744579c791d5aa17e24107"
     },
     {
       "_key": "028b6a22d1b49e6e96c1e6e46203a18c",
@@ -128,27 +130,25 @@
     },
     {
       "_key": "05cb9aa94275b78acb53361bbfb3a036",
-      "purpose": "Opens a folder under root after checking no link is on the way, confirms the opened descriptor is still inside root, then runs the action with names resolved through /proc/self/fd so a link swapped in after the check cannot redirect it (310).",
+      "purpose": "Opens a folder under root after checking no link is on the way, confirms the descriptor is still inside root, then runs the action with entry names resolved through /proc/self/fd and a recheck callback that confirms the pinned folder again (329), so a link swapped in after the check cannot redirect it (310).",
       "inputs": [
         "root",
-        "dir: folder under root",
-        "act: callback given a name-to-pinned-path function"
+        "dir: folder at or below root",
+        "act(at, recheck)"
       ],
       "outputs": [
-        "the callback's result; throws WorktreeLinkRefusal when the folder escapes"
+        "the action's result"
       ],
       "cross_concept_refs": [
         "guard-design"
       ],
       "document_ref": null,
       "tags": [
-        "worktree-footprint",
         "no-follow",
-        "fd-pinned",
-        "310"
+        "worktree-footprint"
       ],
-      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string) => T): T",
-      "hash_seen": "216f5b518a725acf4cf11c3b8e8d8ece41ee74ad39665ded4be63f35fb0198b8"
+      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string, recheck: () => void) => T): T",
+      "hash_seen": "4c483c67963383009d92f8ba84715130e0509b4360739eb4b58245e34eadcacf"
     },
     {
       "_key": "068c9c841bb64b924fd6e49f4f0e6e46",
@@ -265,22 +265,22 @@
     },
     {
       "_key": "0c030394bf7b0d306056206f01085c16",
-      "purpose": "Returns the epic a task belongs to from the tracker's epic field, or null; 221: reads the tracker without a freshness check, since a task's epic never changes while its worker runs.",
+      "purpose": "The lenient task-to-scope lookup every report, approval, review and merge uses: delegates to scopeOfTask (the tracker's epic, else the task's own task scope, else null).",
       "inputs": [
         "projectRoot",
         "filename"
       ],
       "outputs": [
-        "epic slug | null"
+        "scope slug or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-membership",
-        "stale-container-view"
+        "loose-read",
+        "task-scope"
       ],
       "sig_seen": "function epicOfTask(projectRoot: string, filename: string): string | null",
-      "hash_seen": "05006465653afefc781af1c0b4f62b1b2b5b81c282bc219859ca696087c0890a"
+      "hash_seen": "d88be25ae4cb0d1af33c04bf91fe54109c8bd66845f20d6d7e6681a3acd20c2c"
     },
     {
       "_key": "0cfdfbc6c93b100e6f1d2e98b4d18e20",
@@ -325,21 +325,22 @@
     },
     {
       "_key": "0dc7bd142d696f521309be415905428a",
-      "purpose": "Returns the epic directory under the main checkout for a slug, or null when the slug is not a valid epic slug.",
+      "purpose": "Resolves a scope to its folder in the main checkout: .claude/managed-tasks/<NNN> for a task scope (after canonicalScope), .claude/epics/<slug> for a valid epic slug, else null so no path escapes.",
       "inputs": [
-        "projectRoot: project root path (resolved to the main checkout)",
-        "slug: epic slug"
+        "projectRoot",
+        "slug: epic slug or task:<NNN>"
       ],
       "outputs": [
-        "<main checkout>/<EPICS_DIR>/<slug> path, or null for an invalid slug"
+        "absolute folder path or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "main-checkout-root"
+        "task-scope",
+        "main-checkout"
       ],
       "sig_seen": "function epicDirFor(projectRoot: string, slug: string): string | null",
-      "hash_seen": "1e8a6b7ef29736a8e7e6e8f1bb705dcb85d2e1ffca94251865f47db8b71e20c4"
+      "hash_seen": "ebb3efbece8b4535beeba4e4e97e2c29159d1b221450d45a04e91adeafd4e3e0"
     },
     {
       "_key": "0f4ed15ac92ba280eb0d44d9a8bfe4d0",
@@ -577,39 +578,44 @@
     },
     {
       "_key": "18078d1d49fb196e6b096de30ba562cb",
-      "purpose": "The shape of an epic's state.json: manager (name and session id), workers, the append-only log, boundaries, the per-task unreachable map, and since 288 the merge turn, per-task test records, red-suite counts and their routes.",
+      "purpose": "The shape of a manager scope's state.json: manager record, workers, log, merge turn, test and suite records, and (235) the one task file of a task:<NNN> scope.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
         "epic-state",
-        "merge-turn"
+        "task-scope"
       ],
       "sig_seen": "export interface EpicState {",
-      "hash_seen": "95ced6edbc4ceac09fe4a385bae002748823054abc339c13e76ef816418111d1"
+      "hash_seen": "cb088147ccae029b91b6e35eea43d6c2629fac2ddeed918612677227e628cb3e"
     },
     {
       "_key": "1929c2d449f7d09599914516bcdc33a6",
-      "purpose": "132: records the manager's verdict on a review request; on the host it logs the verdict and also writes .verdicts/<id>-<task>.json (221), and in a stale container it only confirms a verdict already recorded, else throws telling the worker to wait for the manager's message.",
+      "purpose": "Records a manager-review verdict for a task's open request, capping repeated redirects into an escalate, persisting a .verdicts/ copy, confirming only in a stale container, and (338) storing the manager's note, refusing a noteless redirect or escalate when requireNote is set.",
       "inputs": [
         "projectRoot",
         "task",
-        "verdict: a ReviewVerdict",
-        "by: optional recorder name"
+        "verdict",
+        "by",
+        "opts: VerdictOptions (note, requireNote)"
       ],
       "outputs": [
         "RecordedVerdict"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
         "manager-review",
-        "verdict",
-        "stale-container-view"
+        "stale-container-view",
+        "epic-state"
       ],
-      "sig_seen": "function recordReviewVerdict(projectRoot: string, task: string, verdict: ReviewVerdict, by?: string): RecordedVerdict",
-      "hash_seen": "a3d8522c6f8f8166ded0cda2839b70bd54070bbd671d1c1e773189779b276346"
+      "sig_seen": "function recordReviewVerdict(projectRoot: string, task: string, verdict: ReviewVerdict, by?: string, opts: VerdictOptions = {}): RecordedVerdict",
+      "hash_seen": "f6c889ad67472c125fdb1375874d644b38cfabc70735d5133c6d1f66b7912814"
     },
     {
       "_key": "1b06390ce27406909b03f2460e262e6c",
@@ -1075,25 +1081,26 @@
     },
     {
       "_key": "335af66abc36f49a90289999fb1dd3c6",
-      "purpose": "Builds the manager's spawn list for an epic: ready tasks with their launch commands and, for host workers, the prepare command and its prepareWhy (319), running and pending workers, tasks waiting on an unmerged blocker, landing records, broken worktrees and free slots under the cap.",
+      "purpose": "The manager's spawn list: the scope's ready unclaimed tasks, running and pending workers, landings and broken worktrees, under a cap (max_parallel_workers, or always 1 for a task scope).",
       "inputs": [
         "projectRoot",
         "slug",
-        "capArg: optional cap",
-        "home",
-        "git: optional runner"
+        "capArg?"
       ],
       "outputs": [
         "EpicReadyView"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "epic",
-        "worker-spawn"
+        "spawn-list",
+        "task-scope",
+        "claims"
       ],
       "sig_seen": "function readyTasks(projectRoot: string, slug: string, capArg: number | undefined = undefined, home: string = os.homedir(), git?: GitRunner): EpicReadyView",
-      "hash_seen": "030a0981c8581005f0b902ad6d3e24f32b02d57547d79908118251ebe61bcce4"
+      "hash_seen": "31cb9b017c27bcaa85aed3aa9734eca5ce5bd1b8762af7fea09af437443a7b93"
     },
     {
       "_key": "3538e1408c267711a69ab51161744377",
@@ -1225,21 +1232,21 @@
     },
     {
       "_key": "39e16b1f603661de2b3e7159deec0315",
-      "purpose": "Renders an epic's ready view as plain text: each ready task is tagged spawn or waits for a slot and gets its prepare and launch steps, with a line under prepare saying why it is not the protected installed copy when prepareWhy is set (319) and IGNORED_LAUNCH_NOTE on an ignored-mode host task's launch line (222), then the running, pending, broken worktree, waiting-on-merge and landing lines.",
+      "purpose": "Renders an EpicReadyView as plain text (headed Epic or Task scope): what to spawn now, what waits for a slot, broken worktrees with recovery commands.",
       "inputs": [
         "view: EpicReadyView"
       ],
       "outputs": [
-        "plain-text spawn list"
+        "text"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic",
-        "worker-spawn"
+        "spawn-list",
+        "task-scope"
       ],
       "sig_seen": "function formatReady(view: EpicReadyView): string",
-      "hash_seen": "846709567d293d3d7ef4852ceeac384f6c1b3ce62e28ea45c4351611ee3eda27"
+      "hash_seen": "ed49aa41692aa7c6e4085bc61eb5d94447086999d2eee44412b1cbd4ac27f1ec"
     },
     {
       "_key": "39eaccc58f06270d5cc88ab682f9e539",
@@ -1418,17 +1425,16 @@
     },
     {
       "_key": "41f1affb4c0758a948e085e29abe91d5",
-      "purpose": "What recording a review verdict returns: the request it answers, the verdict and its effective outcome, whether the redirect cap capped it, the redirect count, and already when the request had a verdict on record.",
+      "purpose": "What recordReviewVerdict returns: the effective verdict, redirect count and cap, whether it was already recorded, and (338) the note stored with it.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "verdict",
         "manager-review"
       ],
       "sig_seen": "export interface RecordedVerdict {",
-      "hash_seen": "edbf5bddf6e221e0119187d3b4ce8305b7435dd453ce0d0adf1c6d5ade21d973"
+      "hash_seen": "8152efc40a05f07b7809b150c8007a4ff556c7fafb3c6b928f8f71c9a6c960f0"
     },
     {
       "_key": "42137ec6cec7502775917c9185a0cdd3",
@@ -1517,23 +1523,23 @@
     },
     {
       "_key": "462f5272515d01b15f59279e15cb7fbb",
-      "purpose": "Creates a new epic folder: it validates the slug, refuses an epic that already has a state.json, creates the inbox folder, and writes EPIC.md with the given goal or a placeholder, unless EPIC.md already exists. It then writes the initial state, recording the manager and its session id when they are given.",
+      "purpose": "Creates an epic folder with EPIC.md and state.json; refuses an existing epic, a bad slug, and (235) a task:<NNN> scope, which is opened with manage-task instead.",
       "inputs": [
-        "projectRoot: the project folder",
-        "slug: the new epic's name",
-        "options: goal, manager and session id"
+        "projectRoot",
+        "slug",
+        "options: CreateEpicOptions"
       ],
       "outputs": [
-        "{ dir }: the new epic folder"
+        "{ dir }"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "epic-state",
-        "epic-membership"
+        "task-scope"
       ],
       "sig_seen": "function createEpic(projectRoot: string, slug: string, options: CreateEpicOptions = {}): { dir: string; }",
-      "hash_seen": "a364167758b3e29578bda2687bf33e3718d370273088f1cdb30dfebe5db4fe1f"
+      "hash_seen": "cbf717ebb6fa17bade790c95fd0a8f29c4ad40d1dfdf92df40d85471c1162b53"
     },
     {
       "_key": "46f720971d288a791829c5e9df1f0405",
@@ -1719,24 +1725,26 @@
     },
     {
       "_key": "49c41f6cc53962cd621b6888b15d2e8c",
-      "purpose": "Writes the inbox text of an approval request, starting with Approval request and naming the task, stop and commit. When the user answers the stop, it tells the manager to run the printed approval-escalate command with --reason user-approval and ask the user exactly as printed, never answering itself; otherwise the manager judges it with approve or approval-escalate and replies with a [manager message].",
+      "purpose": "Writes the body of an approval request sent to the manager: which stop at which commit, (338) the evidence file to judge it on, and whether the manager judges it or escalates it to the user.",
       "inputs": [
-        "input.task: the task",
-        "input.stop: the stop being approved",
-        "input.commit: the commit",
-        "input.userAnswers: whether the user answers this stop"
+        "task",
+        "stop",
+        "commit",
+        "userAnswers",
+        "file?"
       ],
       "outputs": [
-        "the report body text"
+        "message text"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "epic",
-        "manager-approval"
+        "approvals"
       ],
-      "sig_seen": "function approvalRequestBody(input: {\n  task: string;\n  stop: string;\n  commit: string;\n  userAnswers: boolean;\n}): string",
-      "hash_seen": "d8f625e4373504b5a24db9f556c72b0cb4c1f246f9d0d85dc4e1bcca13bb7a67"
+      "sig_seen": "function approvalRequestBody(input: {\n  task: string;\n  stop: string;\n  commit: string;\n  userAnswers: boolean;\n  /** `338`: the round's review or report file the worker asks about (`approval-request --file`). */\n  file?: string;\n}): string",
+      "hash_seen": "5cf524a9fc5a18d63a487005792b1fc5be68e9348b0677b109e546ac06187016"
     },
     {
       "_key": "49d377c92b71306b16c7d0dfcc01b825",
@@ -2881,22 +2889,25 @@
     },
     {
       "_key": "7c9c6347c5a2c7ef16c2b4ab24e55e77",
-      "purpose": "Reports the state of a task's latest question for the worker's answer-check command: the recorded answer, or null while it waits. It only reads, and a container with a stale state.json still sees the answer through the answer files. Returns null when the task has no epic, no state, or no question.",
+      "purpose": "Reads a worker's filed question and its answer (null while waiting); (338) an optional id picks one of several open questions, else the latest.",
       "inputs": [
-        "projectRoot: the project folder",
-        "task: the task file name or path"
+        "projectRoot",
+        "task",
+        "id?"
       ],
       "outputs": [
-        "a QuestionStatus, or null"
+        "QuestionStatus or null"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "worker-delivery",
-        "epic-inbox"
+        "worker-question",
+        "loose-read"
       ],
-      "sig_seen": "function questionStatus(projectRoot: string, task: string): QuestionStatus | null",
-      "hash_seen": "e480de6d93448de056a7b43b44c4abd013716120c5f98e1144fef29a7d838594"
+      "sig_seen": "function questionStatus(projectRoot: string, task: string, id?: string): QuestionStatus | null",
+      "hash_seen": "85c728a5f9f91abb537e9c11b8f74d73516a8a08e1a009d5c7cef7cd44447e4a"
     },
     {
       "_key": "7e445d2fa3d40e7ed8fd33bb5cc9e987",
@@ -3201,6 +3212,26 @@
       "hash_seen": "a7c27609a3e5cb31699152a4ce0296f9cd1fae1196ddd6b6acf057887e3f96de"
     },
     {
+      "_key": "89b93550f67910a5fb11155282ef513f",
+      "purpose": "Opens or resumes the task:<NNN> scope of a task in no epic and records its manager, writing state under .claude/managed-tasks/<NNN>/ without touching the tracker; refuses a task that belongs to an epic or a scope already open for another task.",
+      "inputs": [
+        "projectRoot",
+        "taskArg: task:<NNN>, <NNN> or file name",
+        "options: { manager, sessionId }"
+      ],
+      "outputs": [
+        "OpenTaskScopeResult { scope, dir, task, created }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "task-scope",
+        "epic-state"
+      ],
+      "sig_seen": "function openTaskScope(projectRoot: string, taskArg: string, options: { manager: string; sessionId?: string | null }): OpenTaskScopeResult",
+      "hash_seen": "baa6007c4e441aecefe9923d72c23ab87b8db2adc9ea6e5bf18af695c64db4ff"
+    },
+    {
       "_key": "89c22cf64a50cca9c87191fae623114b",
       "purpose": "Finds the open pull requests a task waits on: for each of its blockers that is done with a landing result of pr-opened, it returns the blocker and that pull request's URL; other blockers are left out.",
       "inputs": [
@@ -3374,23 +3405,24 @@
     },
     {
       "_key": "93e98b81af47be947410f026323a388e",
-      "purpose": "Decides which merge path a task takes from evidence a worker cannot forge (the host launcher's launch record), with the recorded worker's runtime as the other input.",
+      "purpose": "Decides which runtime a task's merge may trust from its recorded worker, falling back to every manager scope's recorded workers because the tracker's epic field is the worker's to erase.",
       "inputs": [
         "projectRoot",
-        "task",
-        "env: for the home and launch-record folder"
+        "task"
       ],
       "outputs": [
-        "the runtime or unreadable, with the reason"
+        "the merge runtime decision"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "merge-trust",
-        "docker-worker"
+        "merge-turn",
+        "landing"
       ],
       "sig_seen": "function mergeRuntimeOf(projectRoot: string, task: string, env: Record<string, string | undefined> = process.env): { runtime: MergeRuntime | \"unreadable\"; why: string; }",
-      "hash_seen": "627aff131713dec32c81a2357d470300f87fe1c44b8e3564a5d143ac977103c6"
+      "hash_seen": "6799d719a45df10b67b5fd136b6a185f999d6eea7a13f7f675edb9aaebf63233"
     },
     {
       "_key": "975dd676396984b68a7edbc1401e8ffd",
@@ -4319,6 +4351,24 @@
       "hash_seen": "dab3c607bc78609c7eefd2bd105b455350bdb3160a59cc74ab937aaaf3456129"
     },
     {
+      "_key": "beb450612bb0169e7140e65b74d4ed05",
+      "purpose": "Says whether an ignored path is an OS junk FILE (.DS_Store, Thumbs.db, desktop.ini by exact last component, never a folder entry ending in /), which the would-be-lost check skips (331).",
+      "inputs": [
+        "rel: ignored path relative to the worktree"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "os-junk"
+      ],
+      "sig_seen": "isOsJunk(rel: string): boolean",
+      "hash_seen": "62d17a7fbfa00f2a779b50c77921cd341f8bbf557d45625ae448533b6a121655"
+    },
+    {
       "_key": "bf1f7f62a267e79bfb6fc8c9f1f31118",
       "purpose": "Guards a container worker against stale task files. Outside a container it does nothing. Inside one it throws the stale refusal for the first task body that matches no stamp.",
       "inputs": [
@@ -4399,21 +4449,24 @@
     },
     {
       "_key": "c3bc1fe29025c9a2a5a843155a7b58aa",
-      "purpose": "Finds the epic a task belongs to from the tracker, else from any epic's recorded workers, because the tracker's epic field is the worker's to erase.",
+      "purpose": "Names the scope a task belongs to: the tracker/task-scope lookup first, else any manager scope that recorded a worker for the task.",
       "inputs": [
         "projectRoot",
         "task"
       ],
       "outputs": [
-        "epic slug or null"
+        "scope slug or null"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "epic-state"
+        "landing",
+        "task-scope"
       ],
       "sig_seen": "function epicSlugForTask(projectRoot: string, task: string): string | null",
-      "hash_seen": "815b1a0ff8abdda8b0182c4fd4b71241c4669a008cd660fafa169bc91c7446e2"
+      "hash_seen": "9fb66d0956c8393298507cedc588409b39c1531827ccadfcee5975126aa6cd19"
     },
     {
       "_key": "c4c0cab32aea359d85dbfaaf6e292404",
@@ -4544,7 +4597,7 @@
     },
     {
       "_key": "c887148af8f3b5ebec8ef4c2f8d4b7c1",
-      "purpose": "An epic's record of one worker: name, task, herdr pane id and when it was added; finished_at is set once the user confirmed its session stopped (180) or the manager closed a Docker worker's pane itself (280), and the pane id is then dropped.",
+      "purpose": "An epic's record of one worker: name, task, herdr pane id (176; the manager's own messages reach a containerized worker's pane through maestro-epic.cjs send, 326) and when it was added; finished_at is set once its session is confirmed stopped (180) or the manager closed a Docker worker's pane (280).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -4552,10 +4605,11 @@
       ],
       "document_ref": null,
       "tags": [
-        "epics"
+        "epic-state",
+        "worker-delivery"
       ],
       "sig_seen": "export interface EpicWorker {",
-      "hash_seen": "99e53581414c98d58d0ee01cb83dc8e98ec7dfe33e1531a3446e3ca42a21898b"
+      "hash_seen": "87773861643474773a0ccd6019c6e7b8d78edeb9ade8799eebd7b20977b7be4e"
     },
     {
       "_key": "c8dc3b9ff99b6dc053f794f3e116761a",
@@ -4661,9 +4715,9 @@
     },
     {
       "_key": "cf2d2671c99e2bca9a205e52e65f9552",
-      "purpose": "Parses an epic's state.json into an EpicState, keeping only well-typed optional fields, and returns null when the file is missing or unreadable.",
+      "purpose": "Parses a scope's state.json into a normalised EpicState, naming a task scope by its folder and keeping the task field for task scopes only; returns null on unreadable or malformed data.",
       "inputs": [
-        "dir: the epic directory",
+        "dir: the scope folder",
         "slug"
       ],
       "outputs": [
@@ -4672,10 +4726,12 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-state"
+        "epic-state",
+        "task-scope",
+        "loose-read"
       ],
       "sig_seen": "function parseEpicState(dir: string, slug: string): EpicState | null",
-      "hash_seen": "03359b0c71901a423114761201790a6866706e54d31a3baf3ed8b390450b0fb7"
+      "hash_seen": "d8224777bafd893ef8126956e535388fde53f823f3aec064594be3b63049e12c"
     },
     {
       "_key": "cf6af699714eb324e4719c4649020aff",
@@ -4837,23 +4893,22 @@
     },
     {
       "_key": "d92c5ab0820ff5ffff5dce90ca5aad02",
-      "purpose": "266: the slug of the epic whose recorded manager.session_id equals the given session id, or null; matched on the id, never the name, so a renamed manager is still found. The manager question gate uses it to tell whether the asking session is an epic manager.",
+      "purpose": "Finds the manager scope (epic or task scope) whose recorded manager.session_id is the given session, matching on the id never the name; used by the manager question gate.",
       "inputs": [
         "projectRoot",
-        "sessionId: the calling session's id"
+        "sessionId"
       ],
       "outputs": [
-        "epic slug or null"
+        "scope slug or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epics",
-        "manager-question-gate",
-        "session-id"
+        "manager-lookup",
+        "task-scope"
       ],
       "sig_seen": "function epicOfManagerSession(projectRoot: string, sessionId: string | null | undefined): string | null",
-      "hash_seen": "98f1202379ece5208854043f5a22fdaffd9ffb2e42623b2939fd3a3e9129b5a0"
+      "hash_seen": "f30cc0c5b4785016bf89d7ba2f3b9c18ae6542a77e165d38b760cc6904e6e293"
     },
     {
       "_key": "daf86c154fac5e3f51109bbd3cb38bd8",
@@ -4911,26 +4966,22 @@
     },
     {
       "_key": "df67bdaa6805664594611fcd7bdf871f",
-      "purpose": "Returns the epic a task belongs to, or says why it cannot tell (tracker missing, unreadable, or task not listed).",
+      "purpose": "Strict task-to-scope lookup behind `maestro-epic.cjs of`: errors when the tracker is missing, unparseable or lacks the task, else returns its epic or (235) its task scope.",
       "inputs": [
-        "projectRoot: project folder path",
-        "filename: task file name (basename is used)"
+        "projectRoot",
+        "filename"
       ],
       "outputs": [
-        "{ ok: true, epic } with epic null when unassigned",
-        "{ ok: false, message } when the tracker cannot answer"
+        "{ ok: true, epic } or { ok: false, message }"
       ],
-      "cross_concept_refs": [
-        "workers-and-landing"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "tracker",
-        "epic",
-        "status.json"
+        "task-scope"
       ],
       "sig_seen": "function epicOfTaskStrict(projectRoot: string, filename: string): { ok: true; epic: string | null; } | { ok: false; message: string; }",
-      "hash_seen": "feaa6c26f0efa2d6db860028a8c8a3f9fc2e68a8901c07d26a30c7ac46135805"
+      "hash_seen": "8d240833f4ce8020393a6ca5366529b45bd8fa8f6e8e297e367f4ca02c06dc1b"
     },
     {
       "_key": "dfe0256e1dc31411bc06aa589ec5cf49",
@@ -5112,23 +5163,23 @@
     },
     {
       "_key": "e68ad72597e09d955be3a80a5ff55000",
-      "purpose": "Lists the ignored paths that exist in the worktree but not in the main checkout, which a merge would lose, skipping bookkeeping paths and dependency folders (node_modules), since those are environment rather than work.",
+      "purpose": "Lists the ignored paths that exist in the worktree but not in the main checkout, which a merge would lose, skipping Maestro bookkeeping, OS junk files (331) and node_modules folders at any depth, since those are not work.",
       "inputs": [
-        "git: the injected git runner",
-        "mainRoot: the main checkout folder",
-        "wtPath: the worktree folder"
+        "git: injected GitRunner",
+        "mainRoot",
+        "wtPath"
       ],
       "outputs": [
-        "the worktree-only ignored paths"
+        "string[] of worktree-relative ignored paths"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree-provision",
-        "merge"
+        "worktree-footprint",
+        "merge-refusal"
       ],
       "sig_seen": "function ignoredOnlyInWorktree(git: GitRunner, mainRoot: string, wtPath: string): string[]",
-      "hash_seen": "d7821e9ee4a2aaa9d69e20bb8c3d07c9748d63f6e18ba8932ae13a7260814ae0"
+      "hash_seen": "d2f6281d8cb676c3178e0db5b0ffce83567e90697c30259d4cc0da00d784d421"
     },
     {
       "_key": "e76b462803298e0f4e6ad4552a8ba918",
@@ -5171,26 +5222,25 @@
     },
     {
       "_key": "e9a97a75a09e4613a57beb70e3f41570",
-      "purpose": "Opens a file below the worktree root through a folder descriptor, refusing a symlink at the path or a hard-linked or non-regular file, and confirms the descriptor's real path.",
+      "purpose": "Opens a file below the worktree root through its confirmed folder, refusing a symlink at the path or a hard-linked or non-regular file, and confirms the open file is still the folder's entry with confirmEntryFd (329).",
       "inputs": [
-        "root: worktree root that bounds the open",
-        "file: absolute path of the file to open, below root",
-        "flags: open(2) flags, e.g. O_RDONLY or O_WRONLY|O_CREAT"
+        "root",
+        "file",
+        "flags: open flags (O_NOFOLLOW added)"
       ],
       "outputs": [
-        "file descriptor (number) opened without following links; caller must close it"
+        "an open file descriptor"
       ],
       "cross_concept_refs": [
         "guard-design"
       ],
       "document_ref": null,
       "tags": [
-        "worktree",
         "no-follow",
-        "symlink-guard"
+        "worktree-footprint"
       ],
       "sig_seen": "function openConfirmed(root: string, file: string, flags: number): number",
-      "hash_seen": "497a165e4d224bfa5dbbe05b0394b2ec6f5cac3ff642648eb402c945ef52b493"
+      "hash_seen": "6945f4f850bccea688568c7e22e5a27446723f2f2ea006c126634054d9018293"
     },
     {
       "_key": "ea08ee09e122c99ff2057f8e5ac94475",
@@ -5255,24 +5305,23 @@
     },
     {
       "_key": "eb9e4a907d42e74c60cd24be30db7b84",
-      "purpose": "Builds the epic view from the fresh tracker and the live claims: for each task of the epic it shows the status, the session running it, the landing, the open pull requests for unfinished tasks, and the resume command for an unfinished task whose containerized worker stopped. Throws when the epic does not exist.",
+      "purpose": "Builds the EpicView for `show`: the scope's member tasks with claims, manager, live workers and goal file (empty for a task scope, whose goal is the task file).",
       "inputs": [
-        "projectRoot: the project folder",
-        "slug: the epic slug",
-        "home: the home folder, defaults to the user's home"
+        "projectRoot",
+        "slug",
+        "home"
       ],
       "outputs": [
-        "an EpicView"
+        "EpicView"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epics",
-        "claims",
-        "cascade"
+        "epic-view",
+        "task-scope"
       ],
       "sig_seen": "function showEpic(projectRoot: string, slug: string, home: string = os.homedir()): EpicView",
-      "hash_seen": "2a587b07669b11f02f32a93b2419711faeb120304c76323a52ec9697a6f390c5"
+      "hash_seen": "5a6d3c03fbba16527e660e60db4c71c7395f62dfdd5d9727d05f16837f7f0689"
     },
     {
       "_key": "ebd89c565c3d1192e8fb7aa5cd9fd2e2",
@@ -5475,6 +5524,31 @@
       "hash_seen": "072119796dbf1f4c2c3faec32ee27e098980b8cba935c2b48d6687ca8d7bf40c"
     },
     {
+      "_key": "f36b9df2876631c69c73e6ffd6b13649",
+      "purpose": "Confirms a file opened no-follow inside a pinned folder is still that folder's entry: on Linux it re-confirms the folder and compares the entry's lstat device and inode with the descriptor's instead of reading the file's own /proc/self/fd path, which Docker Desktop's virtiofs names by its backing path (329); without /proc it falls back to confirmFd.",
+      "inputs": [
+        "root: worktree root",
+        "file: path of the opened file",
+        "fd: its descriptor",
+        "open: fstat of the descriptor",
+        "at: entry path through the pinned folder",
+        "recheck: re-confirms the pinned folder"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal when the entry moved, is not a regular file or differs"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "worktree-footprint"
+      ],
+      "sig_seen": "function confirmEntryFd(root: string, file: string, fd: number, open: fs.Stats, at: (name: string) => string, recheck: () => void): void",
+      "hash_seen": "117c6f4b0c44d8cf94b75c69b6819e90680faebeb3835c440b7e848521b856ad"
+    },
+    {
       "_key": "f3a535c99aa239538211b6bf0854524b",
       "purpose": "Describes the result of a worker's question being written to the epic inbox: the epic, question id, task, absolute inbox file path, the manager's name or null, and whether the question was already waiting (already true means nothing new was logged).",
       "inputs": [],
@@ -5513,22 +5587,24 @@
     },
     {
       "_key": "f60a7bd4e8a4df59b85bc4405c2e5c6d",
-      "purpose": "Names the session a spawned worker gets: the slug plus the task's leading number when the file has one, otherwise the slug plus the file's base name.",
+      "purpose": "Names a worker session from its scope and task number: <slug>-<NNN> for an epic, task-<NNN> for a task scope so no colon reaches a session name.",
       "inputs": [
-        "slug: the epic slug",
-        "filename: the task file name"
+        "slug",
+        "filename"
       ],
       "outputs": [
-        "the worker session name, such as slug-003"
+        "worker name"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "ids",
-        "epic"
+        "task-scope",
+        "spawn-list"
       ],
       "sig_seen": "function workerNameFor(slug: string, filename: string): string",
-      "hash_seen": "231a2b728d920d3fa0cc9c1f3e7564fcc2d349776960664c6944dec7845ba05d"
+      "hash_seen": "a69e0731b7d523b251d6008e24ec8d63ffd4e74ff65e9d15d370db652ee94b08"
     },
     {
       "_key": "fa8ce2d79de1153a8c1272b61a9be273",
@@ -5572,21 +5648,21 @@
     },
     {
       "_key": "fdcd71d5576eafd0aa689b4471560b91",
-      "purpose": "Renders an epic view as plain text for people and models reading CLI output: the goal file, manager and workers, each task with its status and any name mismatch, resume hint, landing or open pull request, then the unacknowledged inbox and cross-epic dependencies.",
+      "purpose": "Renders showEpic's view as plain text for a person or model, headed Epic or Task scope and omitting the goal-file line when there is none.",
       "inputs": [
-        "view: the epic view"
+        "view: EpicView"
       ],
       "outputs": [
-        "the multi-line text summary"
+        "text"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epics",
-        "inbox"
+        "epic-view",
+        "task-scope"
       ],
       "sig_seen": "function formatEpic(view: EpicView): string",
-      "hash_seen": "218ac7954241c61a59e8d0c174a6ed32a42a522c4ac68a0107b105ac6bb8a02a"
+      "hash_seen": "9c6548c88ab7d72c64b3246b9174814a79db5ad7b0ad1d33c3dbf583f26d09e1"
     },
     {
       "_key": "fdfb20defe7d7dc659c1947a1280a500",
@@ -5695,6 +5771,10 @@
       "reason": "writeQuestion calls looseViewOf when the state view is stale, so it writes the inbox file without the state."
     },
     {
+      "_key": "023e87707739843a5253a2e0e26c4d77",
+      "reason": "Takes the git runner as an injected port, since this core module may not spawn git itself."
+    },
+    {
       "_key": "0268fdb409db42fd72006649c4f6a14f",
       "reason": "formatPostMortemReview prints the PostMortemGroup values it is handed, so the group shape is its input."
     },
@@ -5791,6 +5871,10 @@
       "reason": "recordedManagerApproval calls recordedWorker to find the worker record for the task."
     },
     {
+      "_key": "083e8fbcb8c3967f3f74e0dd1e467614",
+      "reason": "The recheck callback confirms the pinned folder descriptor again on demand."
+    },
+    {
       "_key": "085c9b583427a45f8c363c5330428ede",
       "reason": "Each task's blockers come from its markdown."
     },
@@ -5809,6 +5893,10 @@
     {
       "_key": "0bea580fb3c28b14c30b176403dd75d6",
       "reason": "Reads the worker's recorded runtime before deciding what to clean up."
+    },
+    {
+      "_key": "0c3d9ae5128591253cd5e52d3d8a466d",
+      "reason": "Refuses a link at the folder or any folder above it before opening it."
     },
     {
       "_key": "0d8e201abba01513bb5eafaf7744a176",
@@ -5869,6 +5957,10 @@
     {
       "_key": "11c0e20308483627b82f032ca3685963",
       "reason": "Takes the injected git runner for the ignored-file listing."
+    },
+    {
+      "_key": "123454fdcdd6161e984cb3aacae7c8ca",
+      "reason": "Names the link that made the folder open fail, for the refusal."
     },
     {
       "_key": "124a6dfae74d181a00740c7991d1cebf",
@@ -5941,6 +6033,10 @@
     {
       "_key": "19a724be6218c2f7f4f0bf947eb47e0c",
       "reason": "acknowledgeReport resolves the id argument to entries through matchInboxEntries."
+    },
+    {
+      "_key": "1a041db4dac3d083482f98d2e70b8a30",
+      "reason": "Without /proc the file is confirmed by the generic descriptor check instead."
     },
     {
       "_key": "1a06a3da9d9e8a5c741721d3106b2983",
@@ -6417,6 +6513,10 @@
     {
       "_key": "478f3ea1610d16f706e6f2c71132657d",
       "reason": "readyTasks resolves the worker model from the project config to build launch commands."
+    },
+    {
+      "_key": "479b38061cf9964785ff558c9290be01",
+      "reason": "Confirms the just-opened file is still the pinned folder's entry."
     },
     {
       "_key": "48319b3e993e348924fa2c88c8439a01",
@@ -7019,6 +7119,14 @@
       "reason": "Reads status, epic, unmerged and blockers per task."
     },
     {
+      "_key": "7cecc53c133d20188b4c5a5cf3ab9b94",
+      "reason": "Skips OS junk files so a stray .DS_Store never blocks a merge (331)."
+    },
+    {
+      "_key": "7d7ccfe2bffa53968858b7fb7cf3ed78",
+      "reason": "Confirms the opened folder descriptor is still inside the worktree."
+    },
+    {
       "_key": "7da2a2dd4cf86c9f529dfaebd0b20c13",
       "reason": "showEpic calls pendingInboxViews to list the inbox entries still waiting."
     },
@@ -7213,6 +7321,10 @@
     {
       "_key": "8cbfb099c551e69e46b512f6147e3506",
       "reason": "Reads a fresh tracker for the epic's tasks."
+    },
+    {
+      "_key": "8d1f9eaf7481239a70108b0e5011a132",
+      "reason": "Reads the open error code to report a symlink at the path as a refusal."
     },
     {
       "_key": "8d783066f388d878b7eb4b65038468d7",
@@ -7467,6 +7579,10 @@
       "reason": "listEpicSummaries calls unacknowledgedReports to count each epic's reports not yet acknowledged."
     },
     {
+      "_key": "a12f0309476d9d94a7288baae64805a5",
+      "reason": "Reads the error code of a failed folder open to tell a link from other failures."
+    },
+    {
       "_key": "a1679f64df17468cb283fd58ebfd6017",
       "reason": "Derives ready versus blocked for a task with no tracker status."
     },
@@ -7583,8 +7699,16 @@
       "reason": "filterByEpic declares EpicFilter as the type of its filter argument."
     },
     {
+      "_key": "a8f2e0ecd0aca71afdd4b9b546dd888c",
+      "reason": "Skips Maestro's own per-session bookkeeping paths."
+    },
+    {
       "_key": "a99da7aec0a62ab84095edd62d196165",
       "reason": "showEpic calls readConfig to read the project config for the worker model and runtime."
+    },
+    {
+      "_key": "a9c29552618e8f49ea3462e098b2d686",
+      "reason": "Chooses between the inode comparison (with /proc) and the plain descriptor check."
     },
     {
       "_key": "ac0112a810da03c0bd954a52611677e7",
@@ -7895,6 +8019,10 @@
       "reason": "prepareCommandFor is the text-only wrapper around prepareStepFor."
     },
     {
+      "_key": "cd8ae3595bb082065e1b4216a29601e0",
+      "reason": "Gets the worktree's git-ignored paths to filter."
+    },
+    {
       "_key": "cd919fe5b56b831e2ef6ff8fd3ac2e12",
       "reason": "showEpic calls openPullRequestsOf to list the open pull requests that keep unfinished tasks waiting."
     },
@@ -7995,6 +8123,10 @@
       "reason": "Refuses to open a second session of a manager that is still live."
     },
     {
+      "_key": "d5bc8c582b2e59b1cc9980c9d3ab3e54",
+      "reason": "Opens the file through its confirmed parent folder."
+    },
+    {
       "_key": "d68974b3408d91782b7b2e59cc245489",
       "reason": "assertFreshTaskBodies checks each task body through assertFreshShared, which throws the refusal for the first stale one."
     },
@@ -8041,6 +8173,10 @@
     {
       "_key": "da4e9495a4f81f6902165c83cfe5351e",
       "reason": "claimTask calls nameOf to attach the winning claim's session name when reporting already-claimed after EEXIST."
+    },
+    {
+      "_key": "da6629379061696af06627e8bd4f3895",
+      "reason": "Resolves entries through /proc/self/fd when available, else by plain path."
     },
     {
       "_key": "da7d522164b11d9d3ef393ddba53b8de",

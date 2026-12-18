@@ -1429,8 +1429,14 @@
     }
   },
   "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md": {
-    "status": "ready",
-    "blockedBy": []
+    "status": "done",
+    "blockedBy": [],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "393cc55ec57fbfe23c47aff60bf62215de654dc8",
+      "at": "2026-12-18T00:35:37.618Z"
+    }
   },
   "236-the-task-page-has-an-epics-tab-listing-every-epic-with-its-tasks-and-the-command-to-start-its-manager-and-a-tasks-tab-filterable-by-epic.md": {
     "status": "done",
@@ -1725,28 +1731,38 @@
     }
   },
   "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "266-epic-managers-can-ask-their-questions-as-plain-marked-text-set-per-project-on-the-maestro-page-and-enforced-by-a-hook.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "landing": {
+      "result": "merged",
+      "sha": "385ae95547915069894ef6922c95c82fb9efad7e",
+      "at": "2026-12-18T14:18:06.910Z"
+    }
   },
   "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md": {
-    "status": "blocked",
+    "status": "done",
     "blockedBy": [
       "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "landing": {
+      "result": "merged",
+      "sha": "51aa6d7dc37eae6a1057956eb07ea083eb1aae80",
+      "at": "2026-12-18T14:59:15.904Z"
+    }
   },
   "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md"
     ],
     "epic": "manager-sidebar"
   },
   "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md"
     ],
@@ -1815,8 +1831,14 @@
     ]
   },
   "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
-    "status": "ready",
-    "blockedBy": []
+    "status": "done",
+    "blockedBy": [],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "68de915a615e0775031cf6c6f6594b818cff0e65",
+      "at": "2026-12-17T21:56:31.388Z"
+    }
   },
   "279-the-docker-worker-launcher-skips-builtin-plugins-and-the-plugins-a-project-lists-in-worker-skip-plugins.md": {
     "status": "done",
@@ -2301,30 +2323,280 @@
     }
   },
   "324-in-a-docker-worker-excluded-worktree-and-excluded-freeform-check-print-a-command-the-worker-runs-itself-never-a-hand-off-for-the-user.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "f978bcacfa5a44f6a20ec7d741b83dd41a5e783f",
+      "at": "2026-12-17T15:48:01.937Z"
+    }
   },
   "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "156a10a119798df85e89ccc564ca0fa422b0ae0d",
+      "at": "2026-12-17T16:30:47.597Z"
+    }
   },
   "326-the-epic-manager-sends-any-manager-message-to-a-docker-worker-with-one-epic-command-so-the-approval-guard-never-stops-its-reply-and-the-user-never-has-to-type-it.md": {
-    "status": "blocked",
+    "status": "done",
     "blockedBy": [
       "322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md",
       "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md"
     ],
-    "epic": "containerized-workers"
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "5aba55f51ae0575cd47251866c9999e6941226c7",
+      "at": "2026-12-17T17:19:14.560Z"
+    }
   },
   "327-the-epic-manager-closes-a-merged-docker-worker-s-pane-itself-because-close-worker-can-read-the-host-launch-record-from-the-manager-s-sandbox.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "c97236da164dc318e1dd604981434bffcd954881",
+      "at": "2026-12-17T15:57:19.356Z"
+    }
+  },
+  "328-with-no-zsh-installed-the-approval-guard-reads-a-word-whose-braces-make-as-a-recursive-glob-and-leaves-its-script-unread.md": {
+    "status": "done",
+    "blockedBy": [
+      "325-the-approval-guard-never-lets-a-script-reached-through-a-whole-component-with-no-slash-after-it-run-unread-whatever-turned-globstar-on.md"
+    ],
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "161a911061ad37b6e7aaee1b0e1066be30398896",
+      "at": "2026-12-17T17:51:12.018Z"
+    }
+  },
+  "329-a-docker-worker-launched-today-gets-a-ready-worktree-and-passes-guard-once-321-in-its-container-as-workers-launched-before-324-merged-did.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "72cb36984ab48bcd91b7510b56341eee9ec7e616",
+      "at": "2026-12-17T17:13:33.676Z"
+    }
+  },
+  "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "362e290f94c291165b279118d38f619a73d404d5",
+      "at": "2026-12-17T18:36:53.546Z"
+    }
+  },
+  "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md": {
+    "status": "done",
+    "blockedBy": [
+      "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md"
+    ],
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "27a85c714d24b7327d4261819308a9971b90f70a",
+      "at": "2026-12-17T19:12:41.764Z"
+    }
+  },
+  "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md": {
+    "status": "done",
+    "blockedBy": [
+      "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "330-the-epic-manager-lands-and-cleans-up-a-merged-docker-worker-itself-so-the-user-is-asked-only-for-the-approvals-that-need-them.md"
+    ],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "5b23cbeb1957bb0c3fada44d4d24593186f8f4a9",
+      "at": "2026-12-18T00:58:11.696Z"
+    }
+  },
+  "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "85ba61a9cb1c47cd46ce894c6ee0d60ea3395a3a",
+      "at": "2026-12-17T22:32:51.714Z"
+    }
+  },
+  "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "1a033491d3d283c0b90f3b3b3f6c1b5591d77b80",
+      "at": "2026-12-17T22:36:59.268Z"
+    }
+  },
+  "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "0b3c4d81efdc587493dc19913921c58592bbecac",
+      "at": "2026-12-17T23:46:30.733Z"
+    }
+  },
+  "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md": {
+    "status": "done",
+    "blockedBy": [
+      "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md"
+    ],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "cbb6b6d6d82bc844158e4b9320f60bf7990d060c",
+      "at": "2026-12-17T23:55:59.409Z"
+    }
+  },
+  "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md": {
+    "status": "done",
+    "blockedBy": [
+      "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md"
+    ],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "9a7aee483b21eefa8c9103ed3ef0d5a9c54ca914",
+      "at": "2026-12-18T00:53:04.365Z"
+    }
+  },
+  "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md": {
+    "status": "done",
+    "blockedBy": [
+      "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md"
+    ],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "4dc7290e9e5d842478965b95b6cbebab4e4fcbcf",
+      "at": "2026-12-18T03:08:43.508Z"
+    }
+  },
+  "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md": {
+    "status": "done",
+    "blockedBy": [
+      "331-four-refactors-from-the-containerized-workers-end-scout-one-docker-failure-reason-rule-one-installed-plugin-reader-one-writable-roots-list-one-sync-write-step.md"
+    ],
+    "epic": "containerized-workers",
+    "landing": {
+      "result": "merged",
+      "sha": "510e2be5a5a7511868a0993d68d29c4524490510",
+      "at": "2026-12-17T19:58:05.408Z"
+    }
+  },
+  "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md": {
+    "status": "done",
+    "blockedBy": [
+      "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md"
+    ],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "0d1e09a5ec80a2b8c02b9fda413d703b61b006e0",
+      "at": "2026-12-18T00:48:01.747Z"
+    }
+  },
+  "341-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated.md": {
+    "status": "done",
+    "blockedBy": [
+      "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+      "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md"
+    ],
+    "epic": "token-saving"
+  },
+  "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": {
+    "status": "done",
+    "blockedBy": [
+      "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md"
+    ],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "29f0b4d445877463dbc02f7ef58890b98663cc92",
+      "at": "2026-12-18T12:32:53.394Z"
+    }
+  },
+  "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+      "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md"
+    ],
+    "epic": "token-saving"
+  },
+  "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "install-update-hygiene",
+    "landing": {
+      "result": "merged",
+      "sha": "44a132532cf6b94738191e3e1198667712cb980c",
+      "at": "2026-12-18T12:45:52.420Z"
+    }
+  },
+  "345-a-sizing-says-whether-a-workflow-can-place-one-agent-in-several-steps-what-it-costs-and-whether-it-makes-the-routing-simpler-or-lighter-on-context.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": {
+    "status": "done",
+    "blockedBy": [
+      "345-a-sizing-says-whether-a-workflow-can-place-one-agent-in-several-steps-what-it-costs-and-whether-it-makes-the-routing-simpler-or-lighter-on-context.md",
+      "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md"
+    ],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "36aaaa90008b9f2eb658ced39f4cedc05ddeaa76",
+      "at": "2026-12-18T13:22:15.192Z"
+    }
+  },
+  "347-a-sizing-says-whether-a-coded-plan-taken-from-the-tasks-workflow-can-run-the-routing-in-hooks-and-cut-the-orchestrators-turns.md": {
+    "status": "done",
+    "blockedBy": []
+  },
+  "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md": {
     "status": "ready",
     "blockedBy": [],
-    "epic": "containerized-workers"
+    "epic": "token-saving"
+  },
+  "349-a-sizing-says-what-it-takes-to-place-one-agent-at-several-named-steps-of-a-workflow-each-backed-by-its-own-generated-agent.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }

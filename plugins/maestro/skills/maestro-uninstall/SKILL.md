@@ -6,112 +6,119 @@ disable-model-invocation: true
 
 # Maestro Uninstall
 
-Remove the Maestro orchestrator that `/maestro-install` installed. This is the inverse of the installer. By default it is conservative: it removes the Maestro hooks and clears ephemeral session state — your config (`maestro.json`) and the orchestrator skill are kept.
+The inverse of `/maestro-install`. By default it removes the Maestro hooks and the ephemeral session
+state (`.claude/maestro_sessions/`: each session's log, active workflow and step-label ledger) and keeps `maestro.json` and the orchestrator skill.
 
-There are **three** directories that survive a purge as the user's own content, and the uninstaller treats all three the same way — opt-in, purge-only, permission-gated deletions, never automatic, and never bundled into one all-or-nothing question:
+Four things are the user's own content and are deleted only in purge mode, each after its own explicit
+yes (never one all-or-nothing question; dropping stale handoffs while keeping a large task queue is
+the normal case):
 
-- **The file-based task queue** at `.claude/maestro-tasks/` (`NNN-*.md` prompt files + `status.json`), written by `/to-maestro-tasks`.
-- **Materialized report overrides** at `.claude/reports/` — the project's tracked copies of each agent's output-format protocol.
-- **Materialized handoff protocols** at `.claude/handoffs/` — the project's tracked copies of each route's `handoff_details` protocol.
+- the task queue `.claude/maestro-tasks/` (`NNN-*.md` prompts + `status.json`, from `/to-maestro-tasks`);
+- report overrides `.claude/reports/` (each agent's output-format protocol);
+- handoff protocols `.claude/handoffs/` (each route's `handoff_details`);
+- **Claude Code's own task list** (`TaskList`/`TaskGet`/`TaskUpdate`, tagged `metadata.maestro_step`),
+  which no script flag reaches (step 3).
 
-There is also a separate, fourth thing that can be deleted in purge mode: **Claude Code's own task list** (`TaskList`/`TaskGet`/`TaskUpdate`, tagged with `metadata.maestro_step`) — a different system entirely, with no script flag behind it (see step 3).
-
-The ephemeral `.claude/maestro_sessions/` the script always deletes is none of these — it holds only each session's own log, active workflow and ledger of step labels. Deleting any of the three directories is a separate, opt-in step handled in purge mode (step 3 below), asked about **one directory at a time** — wanting to drop stale materialized handoffs while keeping a large task queue is the normal case, not an edge one. The script itself never deletes any of the three unless you explicitly pass the matching `--delete-*` flag on a follow-up run.
+The script deletes none of the three directories unless a follow-up run passes its `--delete-*` flag.
 
 ## Workflow
 
-1. **Decide the scope.** Ask the user (or infer from their request):
-   - default — remove the Maestro hooks from settings (session files cleared); `maestro.json` and the orchestrator skill are kept
-   - `--purge` — also delete `.claude/skills/maestro/SKILL.md`, the copied runtime scripts (the `maestro-*.cjs` hook and helper scripts, `bash-validation.sh`, `lib/*.cjs`, and any `templates/handoffs/` protocols an install before 0.4.2 left behind — never `.claude/handoffs/`, which is the project's own), **and** the user-authored config (`.claude/maestro.json`) — everything the install pipeline produced. Use this only when the user wants Maestro fully gone. If `maestro.json` is tracked in git, the deletion will show up as a working-tree change to commit. Purge mode also makes the script *report* on the task queue and on what's materialized under `.claude/reports/` and `.claude/handoffs/` (see step 3) — it never deletes any of the three without a separate, explicitly-confirmed follow-up run.
+1. **Decide the scope** (ask, or infer from the request):
+   - default: remove the Maestro hooks and the session files; keep `maestro.json` and the orchestrator skill.
+   - `--purge`: also delete `.claude/skills/maestro/SKILL.md`, the copied runtime scripts (the
+     `maestro-*.cjs` hook and helper scripts, `bash-validation.sh`, `lib/*.cjs`, and any
+     `templates/handoffs/` left by an install before 0.4.2 — never `.claude/handoffs/`) **and**
+     `.claude/maestro.json`. Only when the user wants Maestro fully gone; a tracked `maestro.json`'s
+     deletion shows up as a working-tree change to commit. Purge also *reports* on the three
+     directories (step 3).
 
-2. **Run the uninstaller** from the project root:
+2. **Run the uninstaller** from the project root, with `--purge` appended for a purge:
 
    ```bash
    node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-uninstall.js" .
    ```
 
-   Add `--purge` as a trailing argument if the user asked to fully remove it:
-
-   ```bash
-   node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-uninstall.js" . --purge
-   ```
-
-   It prints a JSON summary: `removedAgentSetting`, `removedHooks`, `removedSession`, `purged`, `removedGitExclude`, `maestroTasks`, `materializedReports`, `materializedHandoffs`, `keptConfig`. In `--purge` mode:
-   - `removedGitExclude` is `true` when the script removed the `.claude/` line that `/maestro-install` added to the clone-local git exclude file (`.git/info/exclude`, found with `git rev-parse --git-path info/exclude`) for an "ignored" install. It removes only that line and its `# Maestro (added by maestro-install)` marker above it; a `.claude/` entry the user wrote themselves, or an exclude entry from an install that predates the marker, is left alone. For a `maestro-only` install it is `true` when the script removed the whole block between the `# Maestro begin` and `# Maestro end` lines it wrote. It is always `false` without `--purge`, because a default uninstall keeps `maestro.json` and the orchestrator skill that the entry hides;
-   - `maestroTasks` reports on the file-based queue — `{ dir, fileCount, files, hasStatusJson, deleted: false }`;
-   - `materializedReports` and `materializedHandoffs` report on `.claude/reports/` and `.claude/handoffs/` — `{ dir, fileCount, files, deleted: false }` each.
-
-   None of the three delete anything on this first pass. In default mode all three are `null`.
+   It prints `removedAgentSetting`, `removedHooks`, `removedSession`, `purged`, `removedGitExclude`,
+   `maestroTasks`, `materializedReports`, `materializedHandoffs`, `keptConfig`. With `--purge`:
+   - `removedGitExclude` is `true` when it removed the `.claude/` line an `ignored` install added to the
+     clone-local exclude file (`git rev-parse --git-path info/exclude`), with its
+     `# Maestro (added by maestro-install)` marker, or, for a `maestro-only` install, the whole
+     `# Maestro begin` … `# Maestro end` block. A user's own `.claude/` line, or one from an install
+     older than the marker, is left alone. Always `false` without `--purge` (the kept files need the entry).
+   - `maestroTasks`: `{ dir, fileCount, files, hasStatusJson, deleted: false }`;
+     `materializedReports` and `materializedHandoffs`: `{ dir, fileCount, files, deleted: false }`.
+     Nothing is deleted on this pass; all three are `null` in default mode.
 
    **Under the sandbox this step always fails** (`EPERM` / "Operation not permitted" on
-   `.claude/settings.json`): Claude Code never lets a sandboxed command write a settings file, and
-   the uninstaller is not one of the commands `maestro-sandbox-allow.cjs` excludes. Don't retry.
-   Get the `!` line the user runs, which names the protected installed plugin copy, never the
-   folder this skill ran from (it can be a folder a sandboxed session can write):
+   `.claude/settings.json`): no sandboxed command can write a settings file, and the uninstaller is not
+   excluded. Don't retry. Get the `!` line, which names the protected installed copy (never this
+   skill's folder, which can be sandbox-writable):
 
    ```bash
    node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-sandbox-allow.cjs . --print uninstall
    ```
 
-   Give the user the printed line with the same trailing arguments (`--purge`, any `--delete-*`
-   flag) appended, then continue from its output. The same applies to the follow-up run in step 3.
+   Give the user the printed line with the same trailing arguments (`--purge`, any `--delete-*`)
+   appended, and continue from its output. Step 3's follow-up run works the same way.
 
-   **Then check for sandbox entries Maestro added.** This writes nothing:
+   **Then check for sandbox entries Maestro added** (writes nothing):
 
    ```bash
    node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-sandbox-allow.cjs . --remove --dry-run
    ```
 
-   If `removed` is non-empty, tell the user `/maestro-install` or `/maestro-update` added those
-   entries to `.claude/settings.local.json` (see
-   [`../maestro-install/references/sandbox.md`](../maestro-install/references/sandbox.md)), and
-   give them `! <removeCommand>` to take them out, the printed command verbatim (it names the
-   protected installed copy when `commandsProtected` is `true`; otherwise tell them `commandsWhy`). A plain `--remove` takes out every entry Maestro
-   added, the herdr opt-in and the user-settings read access (`--user-settings`, the `allowRead`
-   entries for `~/.claude/settings.json` and `settings.local.json`) included; name those two when
-   `removed` lists them. It removes both forms of the excluded commands: the older relative
-   `node .claude/scripts/...` ones and the absolute ones naming the installed plugin. If
-   `staleWorktrees` is non-empty, name each task worktree's settings file: its own copies of the old
-   entries go only when the worktree is removed or the user deletes those lines. Never run `--remove` yourself: it writes a settings file. If `removed` is
-   empty, say nothing about it.
+   If `removed` is non-empty, tell the user `/maestro-install` or `/maestro-update` added those entries
+   to `.claude/settings.local.json` (see
+   [`../maestro-install/references/sandbox.md`](../maestro-install/references/sandbox.md)) and give
+   them `! <removeCommand>`, the printed command verbatim (it names the protected installed copy when
+   `commandsProtected` is `true`; otherwise tell them `commandsWhy`). It takes out every Maestro entry,
+   both the older relative `node .claude/scripts/...` exclusions and the absolute ones, the herdr opt-in
+   and the user-settings read access (`--user-settings`: `allowRead` for `~/.claude/settings.json` and
+   `settings.local.json`) included; name those two when `removed` lists them. If `staleWorktrees` is
+   non-empty, name each task worktree's settings file: its copies go only when the worktree is removed
+   or the user deletes the lines. Never run `--remove` yourself: it writes a settings file. If `removed`
+   is empty, say nothing.
 
-3. **In `--purge` mode only — ask permission for EACH of the three directories separately, then delete only the ones the user accepts.** The script never deletes any of them on the first pass; deletion is always a separate step, one question per directory, gated on the user's explicit yes. Skip a directory entirely if its `fileCount` (and, for the task queue, `hasStatusJson`) came back empty — an empty or absent directory isn't a question worth asking. Handle the ones that do have something:
-
-   - **File-based task queue (`.claude/maestro-tasks/`).** Read `maestroTasks` from the JSON the script already printed in step 2. If nonempty, show the user `maestroTasks.files` and ask whether to delete the whole directory.
-   - **Materialized report overrides (`.claude/reports/`).** Read `materializedReports`. If nonempty, show the user `materializedReports.files` and ask whether to delete the whole directory.
-   - **Materialized handoff protocols (`.claude/handoffs/`).** Read `materializedHandoffs`. If nonempty, show the user `materializedHandoffs.files` and ask whether to delete the whole directory.
-
-   Collect the answers, then re-run the script **once** with `--purge` plus one `--delete-*` flag per directory the user agreed to:
+3. **Purge mode only: ask about EACH directory separately, then delete only those the user accepts.**
+   Skip a directory whose `fileCount` is 0 (and, for the task queue, with no `hasStatusJson`). For each
+   other one, show its `files` (`maestroTasks`, `materializedReports`, `materializedHandoffs` from
+   step 2) and ask whether to delete the whole directory. Then re-run the script **once** with
+   `--purge` and only the flags the user agreed to:
 
    ```bash
    node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-uninstall.js" . --purge \
      --delete-maestro-tasks --delete-materialized-reports --delete-materialized-handoffs
    ```
 
-   (Include only the flags the user actually agreed to — a directory left out of the follow-up run is left alone.) Each flag's directory reports `deleted: true` and appears in `purged` once removed. Do not delete these directories yourself with `Bash`/`rm` — always go through the script so the deletion stays atomic and consistent with the rest of purge.
+   A deleted directory reports `deleted: true` and appears in `purged`. Never delete them yourself with
+   `rm`: go through the script so the purge stays consistent.
 
-   Separately, **Claude Code's own task list** is a different system the script cannot see or touch. Ask the user whether they also want to delete the Maestro tasks tracked there. If they decline, skip. If they agree:
-     - Call `TaskList` to enumerate the tasks.
-     - Identify the Maestro-created ones. Use `TaskGet` to inspect candidates: a Maestro task carries `metadata.maestro_step`. If metadata is missing (older tasks, heuristic creation), fall back to matching tasks whose subject/description names a workflow agent instance or step, and confirm the specific list with the user before deleting.
-     - Delete each confirmed task with `TaskUpdate` using `status: "deleted"`.
-     - Do **not** delete tasks you're unsure about — when in doubt, show the user the list and let them choose. Never delete non-Maestro tasks.
+   Then ask separately whether to delete the Maestro tasks in **Claude Code's task list**. If yes:
+   - `TaskList`, then `TaskGet` on candidates: a Maestro task carries `metadata.maestro_step`. Without
+     metadata (older tasks), match tasks whose subject or description names a workflow agent instance or
+     step, and confirm that list with the user.
+   - Delete each confirmed task with `TaskUpdate` `status: "deleted"`. When unsure, show the list and
+     let the user choose. Never delete non-Maestro tasks.
 
-   In default (non-purge) mode, skip this entire step — deletion of any of the four (three directories plus the task list) is purge-only.
-
-4. **Report** to the user: confirm whether the Maestro hooks were removed from `settings.json`, whether session files were cleared, the sandbox-entries command from step 2 if it found any, and (if `--purge`) which files were deleted, and — for each of the task queue, materialized reports and materialized handoffs — whether it was deleted, kept because the user declined, or never asked about because it was empty. Also report how many tasks (if any) were removed from Claude Code's task list. Without `--purge`, note that `maestro.json` and the orchestrator skill were kept, so they can re-enable Maestro any time by re-running `/maestro-install` (or `/maestro-update` if the skill is still present). With `--purge`, note that the config is gone too — re-enabling means re-authoring it via `/maestro-install`. After a `--purge` of an ignored install (`removedGitExclude` is `true`), tell the user that the kept `.claude/settings.json`, `reports/` and `handoffs/` now appear as untracked in `git status`, because the exclude line is gone.
+4. **Report**: whether the hooks were removed from `settings.json`, whether session files were
+   cleared, step 2's sandbox-entries command if any, and with `--purge` which files were deleted, and
+   for each of the three directories whether it was deleted, kept (declined) or not asked (empty), plus
+   how many tasks were removed from Claude Code's task list.
+   - Without `--purge`: `maestro.json` and the orchestrator skill were kept; re-enable with
+     `/maestro-install` (or `/maestro-update` if the skill is still there).
+   - With `--purge`: the config is gone too; re-enabling means `/maestro-install` again.
+   - After a purge with `removedGitExclude` `true`: the kept `.claude/settings.json`, `reports/` and
+     `handoffs/` now show as untracked in `git status`.
 
 ## Notes
 
-- **The desktop app does this without a session.** `apps/maestro`'s `/maestro` route (formerly `/install`) has both
-  levels: **Uninstall** (hooks + session files, keeps `maestro.json`) and **Delete everything**,
-  which names every file in a confirmation before deleting it. That path is `uninstallRuntime()`
-  in `apps/maestro/src/core`, and it is the one to prefer — it removes files the manifest knows about
-  *plus* anything an older release left in `.claude/scripts/`, and it refuses to run at all on a
-  `settings.json` that doesn't parse instead of silently skipping the hook removal (which this
-  script still does). This script now shares the app's reasoning for what to remove, though, not
-  just its outcome: `HOOK_SCRIPT_NAMES` and the purge target list are both derived from
-  `maestro-install.js`'s own manifest (required, not re-typed), the same way `uninstall.ts` derives
-  them from `install.ts` — so an asset or hook added to the installer is never missed here (`060`).
-  Of step 3's four things, only Claude Code's task list still needs a session to delete — the three
-  directories are deleted by the script itself, the same way the desktop app would.
-- Two sources register Maestro's hooks. A project whose hooks are not protected has them in its own `.claude/settings.json` (or `settings.local.json`), pointing at `.claude/scripts/` — those are what this script removes, from both files. A project installed with the protected plugin has none there: its hooks come only from the plugin. The **plugin's** own `hooks.json` (`SubagentStart`, `PreToolUse`, `SessionEnd`, …) lives in the plugin and fires in every project; uninstall does not (and cannot) edit it, and it already no-ops when `maestro.json` is absent. To stop those hooks too, disable or uninstall the plugin with `/plugin`.
+- **The desktop app** (`apps/maestro`, `/maestro` route) does both levels without a session —
+  **Uninstall** and **Delete everything**, which names every file before deleting — and is preferred:
+  it also removes files an older release left in `.claude/scripts/`, and it refuses to run on a
+  `settings.json` that does not parse, where this script silently skips the hook removal. Of step 3's
+  four, only Claude Code's task list needs a session.
+- **Hooks registered elsewhere.** Unprotected projects have Maestro's hooks in `.claude/settings.json`
+  or `settings.local.json`, pointing at `.claude/scripts/`: this script removes them from both. With
+  the protected plugin there are none there. The **plugin's** own `hooks.json` fires in every project
+  and cannot be edited by an uninstall; it no-ops without `maestro.json`. To stop it too, disable or
+  uninstall the plugin with `/plugin`.

@@ -196,8 +196,8 @@ function roleOfName(name: string): SessionNameRole {
  * the main checkout's queue and epics, in this order:
  *
  *   1. a task claim held by this session id that recorded a `session_name` (covers a custom name);
- *   2. an epic whose manager is `maestro-mgr-<id8>`;
- *   3. an epic with a worker named `maestro-<id8>`.
+ *   2. an epic (or `235` task scope) whose manager is `maestro-mgr-<id8>`;
+ *   3. an epic (or task scope) with a worker named `maestro-<id8>`.
  */
 export function rederiveSessionName(
   claudeDir: string,
@@ -218,12 +218,13 @@ export function rederiveSessionName(
 
   const manager = sessionNameFor(sessionId, "manager");
   const worker = sessionNameFor(sessionId, "worker");
-  const epicsRoot = path.join(root, ".claude", "epics");
+  const stateFiles = ["epics", "managed-tasks"].flatMap((folder) => {
+    const scopesRoot = path.join(root, ".claude", folder);
+    return listDirs(scopesRoot).map((slug) => path.join(scopesRoot, slug, "state.json"));
+  });
   let asWorker: string | null = null;
-  for (const slug of listDirs(epicsRoot)) {
-    const state = readJson<{ manager?: { name?: unknown } | null; workers?: unknown }>(
-      path.join(epicsRoot, slug, "state.json")
-    );
+  for (const stateFile of stateFiles) {
+    const state = readJson<{ manager?: { name?: unknown } | null; workers?: unknown }>(stateFile);
     if (!state) continue;
     if (manager && state.manager?.name === manager) return { name: manager, role: "manager" };
     const workers = Array.isArray(state.workers) ? (state.workers as { name?: unknown }[]) : [];

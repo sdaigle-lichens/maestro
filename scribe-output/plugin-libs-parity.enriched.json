@@ -885,28 +885,29 @@
     },
     {
       "_key": "72888926b2b59bc9906b9b36886272f5",
-      "purpose": "Decides a file-writing tool call for a worktree session: refuses writes into another channel scope and writes that resolve into the main checkout outside its shared .claude dirs, failing open otherwise.",
+      "purpose": "Decides a file-writing tool call for a worktree session: refuses a write into another channel scope, and a write whose real path lands in the main checkout outside the seven shared .claude dirs (MAIN_CHECKOUT_SHARED_DIRS, now including managed-tasks), failing open on anything unresolvable.",
       "inputs": [
         "cwd",
         "toolName",
         "toolInput",
-        "worktree: { path, main_root }",
+        "worktree { path, main_root }",
         "channelScope"
       ],
       "outputs": [
-        "ChannelWriteVerdict"
+        "ChannelWriteVerdict { allow, reason? }"
       ],
       "cross_concept_refs": [
-        "maestro-architecture"
+        "guard-design",
+        "workers-and-landing"
       ],
       "document_ref": null,
       "tags": [
         "maestro-session-bundle",
-        "write-guard",
-        "fails-open"
+        "fs-path-only",
+        "same-arity-different-answer"
       ],
       "sig_seen": "function checkWorktreeWrite(input: {\n  cwd: string;\n  toolName: string | null | undefined;\n  toolInput: Record<string, unknown> | null | undefined;\n  worktree: { path?: unknown; main_root?: unknown } | null | undefined;\n  /**\n   * This session's channel scope (`147`, `channelScopeOf`). When given, EVERY caller of a worktree\n   * session — any agent, and the main session — may write under a `.claude/channels/` only inside\n   * `<scope>/`; another scope and the legacy unscoped root are refused. Absent: no channel rule.\n   */\n  channelScope?: string | null;\n}): ChannelWriteVerdict",
-      "hash_seen": "5c8c3837b09809141831c6eaf4064d5dee6348925ac8561f9d0eac7e507125e2"
+      "hash_seen": "a87bf5243bf86dfcbc72bf51fd01e4955e7f771e840fa63721bd4f139ca7b33e"
     },
     {
       "_key": "76b0e4b00a9902c638af8b34a9e40007",
@@ -1771,6 +1772,10 @@
       "reason": "Reads every skill source, passing the sandboxed flag."
     },
     {
+      "_key": "41f722a054f5041bcdc1e04baddb2777",
+      "reason": "Checks whether the target lies inside the session's own channel scope folder."
+    },
+    {
       "_key": "4339ca1e6f96f4e40a93290e5263b4d5",
       "reason": "whyUnavailable starts from the raw verdict of the readable files."
     },
@@ -1909,6 +1914,10 @@
     {
       "_key": "6bebdeaf6c632c8979f981de710d77bb",
       "reason": "awaitHandback checks each re-read transcript with scanHandbacks until a hand-back call appears."
+    },
+    {
+      "_key": "6c4a8837ed7c6cb36aa64fe3bca3cdac",
+      "reason": "Checks whether the target lies outside the main checkout, which is always allowed."
     },
     {
       "_key": "6fa1c859a8c30411dda73b89420ae107",
@@ -2159,12 +2168,20 @@
       "reason": "maestroConfigRefusal formats the found version for its unsupported-version message via describeVersion."
     },
     {
+      "_key": "c265dc37ccfe090f0324c3f830564586",
+      "reason": "Checks whether the target lies under a .claude/channels folder at all before applying the scope rule."
+    },
+    {
       "_key": "c2d1d534cadb3f72a83d97f582e4a602",
       "reason": "checkWorktreeWrite allows the main checkout's shared .claude dirs."
     },
     {
       "_key": "c387f07bf31a9782573d9b952d203255",
       "reason": "buildTestsWorkflow labels each multi-agent test → impl failure edge with testFailLabel."
+    },
+    {
+      "_key": "c3bde336d35eb45531806dc0bf0f290e",
+      "reason": "Applies the channel-scope rule only when the session's channelScope is a valid scope."
     },
     {
       "_key": "c4acaf4c6ac34ac1162897313c1daf94",
@@ -2265,6 +2282,10 @@
     {
       "_key": "dca3024d65efdc300fceca972dca6641",
       "reason": "Takes the SkillSources the verdict was computed from."
+    },
+    {
+      "_key": "de914bce50633e11aa721dfcc3cd5d41",
+      "reason": "Allows any write that resolves inside the session's own worktree."
     },
     {
       "_key": "e13458dbc160433576e53fded1480d81",

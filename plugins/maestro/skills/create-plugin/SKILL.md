@@ -1,13 +1,13 @@
 ---
 name: create-plugin
-description: "Creates or finishes a plugin in a local marketplace: the plugin.json manifest, the skills/ and agents/ layout, its README, and its registration in marketplace.json. Use when the user asks to add a new plugin, create a plugin, write a plugin README, or register a plugin in a marketplace."
+description: "Creates or finishes a plugin in a local marketplace: plugin.json, the skills/ and agents/ layout, its README, and its registration in marketplace.json. Use when the user asks to add or create a plugin, write a plugin README, or register a plugin in a marketplace."
 ---
 
 # Create Plugin
 
-A plugin is the unit a marketplace distributes: a manifest, the skills and agents under it, and a
-README that tells someone whether they want it. Sometimes the manifest and the registration already
-exist and only the README is missing; sometimes nothing exists at all. Work out which first.
+A plugin is what a marketplace distributes: a manifest, its skills and agents, and a README. The
+manifest and registration may already exist (only the README missing), or nothing may. Work out
+which first.
 
 ## Which entry you are on
 
@@ -20,9 +20,9 @@ exist and only the README is missing; sometimes nothing exists at all. Work out 
 The cheap test: **is there already a `plugin.json` at the path you were handed?** Then you are on an
 app entry. Read it and the marketplace manifest before writing anything.
 
-Note the app path is slightly different from the other three forms: a plugin manifest is complete as
-scaffolded, so the confirmation does not open by itself. Reaching this skill from the app means the
-user pressed **Finish with Claude** — for the README, and for anything else they say they want.
+Unlike the other create forms, the app does not open the confirmation by itself (the scaffolded
+manifest is complete): reaching this skill from the app means the user pressed **Finish with
+Claude** — for the README, and anything else they ask for.
 
 Anything passed with the invocation is the user's intention: $ARGUMENTS
 (If that reads as an empty or literal placeholder, nothing was passed.)
@@ -30,13 +30,12 @@ Anything passed with the invocation is the user's intention: $ARGUMENTS
 ## The app entries — finish what the scaffold wrote
 
 The scaffold wrote `plugin.json` (author inherited from the marketplace owner), created `skills/`,
-and appended the plugin to the marketplace's `plugins` array. All three are done and none of them is
-yours to redo.
+and appended the plugin to the marketplace's `plugins` array. None of that is yours to redo.
 
-1. **Read `plugin.json` and the marketplace's `marketplace.json`.** Name, description, keywords,
-   author and homepage are all there — that is where the README's facts come from.
+1. **Read `plugin.json` and the marketplace's `marketplace.json`** — the README's facts (name,
+   description, keywords, author, homepage) come from there.
 2. **Do not re-ask for the name, description or keywords**, and **do not edit `marketplace.json`**:
-   the registration is already correct, and rewriting it risks the entry the app just added.
+   rewriting it risks the entry the app just added.
 3. **Write `README.md` in the plugin directory** — §What the README has to do.
 4. **No filesystem settings are loaded, so no `CLAUDE.md` reached you automatically.** Read the
    marketplace's own `CLAUDE.md` if there is one and its conventions matter.
@@ -44,13 +43,12 @@ yours to redo.
 
 ### What you may write, and what happens if you reach further
 
-- **Session pane.** The plugin's own directory is writable without interrupting anyone — the README,
-  a `hooks/hooks.json`, a skill or agent under it. A write outside that directory (the marketplace
-  manifest, another plugin, the repo root) is **not forbidden**: it pauses and asks the user, who
-  can allow it. If the work needs it, attempt the call and let them answer — do not decide on their
-  behalf that a boundary is a wall. Reads outside the project and the local marketplaces prompt the
-  same way and can be granted for the session; do not assume a read succeeded before you have its
-  content.
+- **Session pane.** The plugin's own directory is writable without prompting — the README, a
+  `hooks/hooks.json`, a skill or agent under it. A write outside it (the marketplace manifest,
+  another plugin, the repo root) is **not forbidden**: it pauses for the user to allow. If the work
+  needs it, attempt the call — do not decide for them that a boundary is a wall. Reads outside the
+  project and the local marketplaces prompt the same way and can be granted for the session; do not
+  assume a read succeeded before you have its content.
 - **Headless run.** You may write only the paths the confirmation listed — for this flow, the
   README. A write anywhere else is refused and there is nobody to appeal to. Put everything else in
   your reply.
@@ -90,20 +88,18 @@ yours to redo.
    { "name": "<name>", "source": "./plugins/<name>", "description": "<same one line>" }
    ```
 
-   Keep the file's existing formatting; a manifest reformatted wholesale is a diff nobody can review.
+   Keep the file's existing formatting — a wholesale reformat is an unreviewable diff.
 5. **Write the README** — §What the README has to do.
 6. **Hooks**, if it needs them: `hooks/hooks.json` in the plugin root (or inline in `plugin.json`),
-   never in the user's settings, so they are distributed with the plugin. Paths inside them resolve
-   through `${CLAUDE_PLUGIN_ROOT}`.
+   never in the user's settings, so they ship with the plugin. Paths inside resolve through
+   `${CLAUDE_PLUGIN_ROOT}`.
 
 ## Asking rather than guessing
 
-When a real decision is open, put it in front of the user with `AskUserQuestion` rather than picking
-quietly and mentioning it afterwards.
+When a real decision is open, ask with `AskUserQuestion` rather than picking quietly.
 
 - Every option needs a `label`, a `description` of what choosing it means, and — where the choice is
-  about **shape** — a `preview` with a few lines of the thing itself. Two README outlines side by
-  side settle in a glance what a paragraph does not.
+  about **shape** — a `preview` with a few lines of the thing itself (e.g. two README outlines).
 - `multiSelect` must match what you mean: "which sections should the README have" is multi, "who is
   this plugin for" is not.
 - **At least two labelled options, or ask in prose.** A malformed question is refused, not fixed up.
@@ -119,8 +115,8 @@ Someone reads this to decide whether to install it, in about twenty seconds.
 
 - **Title and one line.** What the plugin gives them, in their words rather than the repo's.
 - **What is inside** — the skills and agents it ships, one line each, and what each is for. Read the
-  directories rather than listing what you assume is there; on a freshly scaffolded plugin the
-  honest answer may be "nothing yet", and saying so is better than inventing contents.
+  directories rather than assume; on a fresh scaffold the honest answer may be "nothing yet" — say
+  so rather than invent contents.
 - **Install, from this marketplace**, with the real names substituted:
 
   ```bash
@@ -132,14 +128,14 @@ Someone reads this to decide whether to install it, in about twenty seconds.
 - **Anything it needs**: env vars, credentials, a runtime, a version floor. Nothing invented — only
   what the manifest or the code actually shows.
 
-Keep it short. A plugin README that runs to three screens is one nobody finishes.
+Keep it short — well under three screens.
 
 ## Reference docs, if you can reach them
 
 `docs/plugins.md`, `docs/marketplace.md` and `docs/hooks.md` in this repository (relative to this
 skill: `${CLAUDE_SKILL_DIR}/../../../../docs/`) cover the manifest fields, the marketplace layout
-and hook paths. On an app entry they may be outside what you can read — attempt the read if you need
-it, and carry on from this file if it is refused.
+and hook paths. On an app entry they may be unreadable — attempt the read if needed, and carry on
+from this file if refused.
 
 ## Report
 

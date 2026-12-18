@@ -3,7 +3,7 @@
 // read them from — so the table is that place's contract.
 
 import { describe, expect, it } from "vitest";
-import { decideSync, type SyncTracking } from "../../src/core/sync-decision.js";
+import { decideSync, trackingOf, type SyncTracking } from "../../src/core/sync-decision.js";
 
 const tracked: SyncTracking = { kind: "tracked", hash: "H" };
 
@@ -81,5 +81,36 @@ describe("decideSync", () => {
     expect(decideSync({ tracking: tracked, localHash: "H", hasTemplate: true, templateAdvanced: false })).toBe(
       "unchanged"
     );
+  });
+
+  // `340`: a reconciled copy carries project edits on top of the template it was rebased onto.
+  it("never refreshes a copy that carries edits: unchanged until the template moves, then stale-customized", () => {
+    const reconciled: SyncTracking = { kind: "tracked", hash: "M", carriesEdits: true };
+    expect(decideSync({ tracking: reconciled, localHash: "M", hasTemplate: true, templateAdvanced: false })).toBe(
+      "unchanged"
+    );
+    expect(decideSync({ tracking: reconciled, localHash: "M", hasTemplate: true, templateAdvanced: true })).toBe(
+      "stale-customized"
+    );
+    expect(decideSync({ tracking: reconciled, localHash: "EDITED", hasTemplate: true, templateAdvanced: false })).toBe(
+      "stale-customized"
+    );
+  });
+});
+
+describe("trackingOf", () => {
+  it("maps no entry, an entry without syncedFrom, and a synced entry to untracked, detached and tracked", () => {
+    expect(trackingOf(undefined)).toEqual({ kind: "untracked" });
+    expect(trackingOf(null)).toEqual({ kind: "untracked" });
+    expect(trackingOf({})).toEqual({ kind: "detached" });
+    expect(trackingOf({ syncedFrom: { hash: "H" } })).toEqual({ kind: "tracked", hash: "H" });
+  });
+
+  it("marks a reconciled entry (syncedFrom.baseHash) as carrying edits (340)", () => {
+    expect(trackingOf({ syncedFrom: { hash: "M", baseHash: "B" } })).toEqual({
+      kind: "tracked",
+      hash: "M",
+      carriesEdits: true,
+    });
   });
 });

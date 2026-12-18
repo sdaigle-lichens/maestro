@@ -31,6 +31,10 @@ set `decideSync`'s `adopt` verdict needs — see `agent-fork-sync`'s shared-deci
 `report-defaults.ts`'s equivalent of `handoff-seeds.ts`'s already-exported `PRIOR_SEEDS`, kept private
 until now only because nothing needed it outside this module.
 
+**At most two priors per agent (`340`).** `PRIOR_SEEDS` keeps the two most recently superseded bodies per agent; the comment beside it says why. An untouched store row or project copy one or two versions behind still upgrades silently. An older body is no longer recognised, so it is neither refreshed by the store nor adopted by the sync. An edited copy of it is reported `stale-customized` and brought forward by `/maestro-update`'s reconcile offer. The per-version history below is the pre-`340` record.
+
+**The reconcile offer does not cover this store.** An edited row in `~/.claude/maestro-report-defaults.sqlite` (the app's `/templates`) matches no prior and is left exactly as it is; `/maestro-update` never merges or rewrites it.
+
 **A body leaves `PRIOR_SEEDS` while it is current and returns when superseded.** A prior equal to
 the current body would be "refreshed" (version bumped) on every open. `090` made the scribe's V1
 body current again, so it was dropped from `PRIOR_SEEDS.scribe`; `114` appended

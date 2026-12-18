@@ -4,27 +4,35 @@
 // tells it from the user: pane input looks exactly like user input, so such a line is never the
 // user's approval. A host worker (not recorded as a docker worker) is left alone: it is reached by
 // SendMessage, as before. `280`: the same recorded pane is closed here once a Docker worker's task is
-// merged (`closeWorkerPane`). `fs`/`path`/`node:child_process` only.
+// merged (`closeWorkerPane`). `326`: the manager's own free-form message goes through `sendToWorker`
+// (`maestro-epic.cjs send`), never a `herdr pane run` the manager types itself: the approval guard reads
+// that quoted text as a command and refuses it. A delivery that fails hands the user one `!` line.
+// `fs`/`path`/`node:child_process` only.
 
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import {
   MANAGER_MESSAGE_MARKER,
+  epicOfTask,
   isValidPaneId,
-  listEpics,
+  listManagerScopes,
   mergeRuntimeOf,
   readEpicState,
   recordedWorker,
+  type EpicWorker,
 } from "./epics.js";
 import { readTaskTracker } from "./tasks.js";
+import { UNREADABLE_LAUNCH_FIX } from "./merge-trust.js";
 import { shellQuoteAlways } from "./runtime-helpers.js";
+import { isContainerWorker } from "./worker-runtime.js";
 
-export type DeliveryFailure = "no-pane" | "invalid-pane" | "unreachable";
+/** `338`: `finished`, `own-pane` and `shared-pane` are the checks `sendToWorker` makes; a delivery makes them too. */
+export type DeliveryFailure = "no-pane" | "invalid-pane" | "unreachable" | "finished" | "own-pane" | "shared-pane";
 
 export type DeliveryResult =
   | { status: "delivered"; pane: string; line: string }
   | { status: "skipped" }
-  | { status: "failed"; reason: DeliveryFailure; detail: string; line: string };
+  | { status: "failed"; reason: DeliveryFailure; detail: string; line: string; pane?: string };
 
 /** Types one line into a pane. Injected in tests; the default runs `herdr pane run`. */
 export type PaneRunner = (pane: string, line: string) => { ok: boolean; error?: string };
@@ -46,7 +54,8 @@ export function verdictMessage(
   round: number,
   verdict: string,
   effective: string,
-  capped: boolean
+  capped: boolean,
+  note?: string
 ): string {
   const next =
     effective === "on-track"
@@ -58,6 +67,7 @@ export function verdictMessage(
   return (
     `Manager review verdict for ${task} (${id}, round ${round}): ${effective}${cap}. ` +
     `Confirm it with: node .claude/scripts/maestro-epic.cjs review-verdict --task ${task} ${verdict}. Then ${next}. ` +
+    (note ? `Manager's note (review-verdict prints it too): ${note} ` : "") +
     "This line is the manager's verdict, never the user's approval."
   );
 }
@@ -66,8 +76,20 @@ export function verdictMessage(
 export function answerMessage(task: string, id: string): string {
   return (
     `Manager answer for ${task} (${id}) is recorded. ` +
-    `Confirm it with: node .claude/scripts/maestro-epic.cjs answer-check --task ${task}. Then continue on it; it is also in the task file's "Manager answers" section. ` +
+    `Confirm it with: node .claude/scripts/maestro-epic.cjs answer-check --task ${task} --id ${id}. Then continue on it; it is also in the task file's "Manager answers" section. ` +
     "This line is the manager's answer, never the user's approval."
+  );
+}
+
+/**
+ * `338`: the line `approve` types to a Docker worker once the manager's decision is recorded. It names the
+ * check to run; the record, never this line, is the approval.
+ */
+export function approvalDecisionMessage(task: string, stop: string, commit: string, decision: string): string {
+  return (
+    `Manager decision for the "${stop}" stop of ${task} at ${commit} is recorded (${decision}). ` +
+    `Run: node .claude/scripts/maestro-epic.cjs approval-check --task ${task} --stop "${stop}" --commit ${commit}. ` +
+    "Only the record that check reads is the approval, never this line."
   );
 }
 
@@ -110,30 +132,109 @@ export function managerMessageLine(text: string): string {
   return `${MANAGER_MESSAGE_MARKER} ${text.replace(/\s+/g, " ").trim()}`;
 }
 
+const LEADING_MARKERS = /^\s*(?:\[manager message\]\s*)+/i;
+
+/** `326`: `text` without the `[manager message]` marker(s) it may already start with, so it is never doubled. */
+export function withoutManagerMarker(text: string): string {
+  return text.replace(LEADING_MARKERS, "");
+}
+
+/**
+ * `342`: the one pane check behind `deliverToWorker` and `sendToWorker`, in this order: a worker recorded
+ * for `task` in its epic or task scope, not finished, recorded as a Docker worker, with a pane that is a
+ * herdr pane id, that is neither this session's own pane nor recorded for another unfinished worker. Only
+ * `ok` may be typed into. Each caller words the failure for its own output; none checks a pane itself.
+ */
+export type PaneCheck =
+  | { ok: true; worker: EpicWorker; pane: string }
+  | {
+      ok: false;
+      reason: "no-worker" | "finished" | "host-worker" | "no-pane" | "invalid-pane" | "own-pane" | "shared-pane";
+      worker?: EpicWorker;
+      pane?: string;
+      /** For `own-pane` and `shared-pane`: why, naming the pane. */
+      detail?: string;
+    };
+
+export function checkWorkerPane(
+  projectRoot: string,
+  task: string,
+  env: Record<string, string | undefined> = process.env
+): PaneCheck {
+  const slug = epicOfTask(projectRoot, task);
+  const worker = slug ? recordedWorker(projectRoot, task) : null;
+  if (!slug || !worker) return { ok: false, reason: "no-worker" };
+  if (worker.finished_at) return { ok: false, reason: "finished", worker };
+  if (worker.runtime !== "docker") return { ok: false, reason: "host-worker", worker };
+  const pane = worker.pane?.trim() ?? "";
+  if (!pane) return { ok: false, reason: "no-pane", worker };
+  if (!isValidPaneId(pane)) return { ok: false, reason: "invalid-pane", worker, pane };
+  const refused = paneRefusal(projectRoot, slug, worker.name, pane, env);
+  if (refused) return { ok: false, reason: refused.reason, worker, pane, detail: refused.detail };
+  return { ok: true, worker, pane };
+}
+
 /**
  * Types `text` as a manager message into the pane recorded for the containerized worker on `task`.
  * "skipped" for a task with no recorded worker or a host worker. A docker worker whose pane is
  * missing, malformed or unreachable is "failed" with the reason, so the caller says so plainly.
+ * `338`: a finished worker, this session's own pane, or a pane recorded for another unfinished worker is
+ * "failed" too, with no pane in the result, so the hand-off never names that pane. `342`: the checks are
+ * `checkWorkerPane`'s, shared with `sendToWorker`.
  */
 export function deliverToWorker(
   projectRoot: string,
   task: string,
   text: string,
-  runner: PaneRunner = herdrPaneRunner
+  runner: PaneRunner = herdrPaneRunner,
+  env: Record<string, string | undefined> = process.env
 ): DeliveryResult {
-  const worker = recordedWorker(projectRoot, task);
-  if (!worker || worker.runtime !== "docker") return { status: "skipped" };
+  const check = checkWorkerPane(projectRoot, task, env);
+  if (!check.ok) {
+    const worker = check.worker;
+    // A host worker, finished or not, is reached by SendMessage: nothing changes for it.
+    if (!worker || worker.runtime !== "docker") return { status: "skipped" };
+    const line = managerMessageLine(text);
+    switch (check.reason) {
+      case "finished":
+        return {
+          status: "failed",
+          reason: "finished",
+          detail: `worker "${worker.name}" is recorded as finished`,
+          line,
+        };
+      case "no-pane":
+        return {
+          status: "failed",
+          reason: "no-pane",
+          detail: `no herdr pane is recorded for worker "${worker.name}"`,
+          line,
+        };
+      case "invalid-pane":
+        return {
+          status: "failed",
+          reason: "invalid-pane",
+          detail: `"${check.pane ?? ""}" is not a herdr pane id`,
+          line,
+        };
+      case "own-pane":
+      case "shared-pane":
+        // `338`: the refused pane is never named, so nobody types the line into it.
+        return {
+          status: "failed",
+          reason: check.reason,
+          detail:
+            check.reason === "own-pane"
+              ? "the pane recorded for this worker is this session's own pane"
+              : "the pane recorded for this worker is also recorded for another unfinished worker",
+          line,
+        };
+      default:
+        return { status: "skipped" };
+    }
+  }
+  const { pane } = check;
   const line = managerMessageLine(text);
-  const pane = worker.pane?.trim() ?? "";
-  if (!pane)
-    return {
-      status: "failed",
-      reason: "no-pane",
-      detail: `no herdr pane is recorded for worker "${worker.name}"`,
-      line,
-    };
-  if (!isValidPaneId(pane))
-    return { status: "failed", reason: "invalid-pane", detail: `"${pane}" is not a herdr pane id`, line };
   const ran = runner(pane, line);
   if (!ran.ok)
     return {
@@ -141,8 +242,20 @@ export function deliverToWorker(
       reason: "unreachable",
       detail: `herdr could not type into pane ${pane}${ran.error ? `: ${ran.error}` : ""}`,
       line,
+      pane,
     };
   return { status: "delivered", pane, line };
+}
+
+/**
+ * `326`: what to do with a line that was NOT typed. Never a `herdr pane run` for the manager to run (the
+ * approval guard refuses the quoted line as a command): one `!` command for the user when herdr could not
+ * be reached on a usable pane, else the line for the user to type into the worker's own pane.
+ */
+function undeliveredHandOff(line: string, pane: string | undefined): string {
+  if (pane)
+    return `Do not retry. Give the user this one command:\n! herdr pane run ${shellQuoteAlways(pane)} ${shellQuoteAlways(line)}\n`;
+  return `Give the user this line to type into the worker's own pane: ${line}\n`;
 }
 
 /**
@@ -153,10 +266,109 @@ export function deliveryReport(result: DeliveryResult, task: string): string {
   if (result.status === "skipped") return "";
   if (result.status === "delivered")
     return `Delivered to the worker of ${task} (pane ${result.pane}): ${result.line}\n`;
-  return (
-    `NOT delivered to the worker of ${task}: ${result.detail}. ` +
-    `Type this into its pane yourself (herdr pane run <pane> "<text>"): ${result.line}\n`
-  );
+  if (result.reason === "finished")
+    return `NOT delivered to the worker of ${task}: ${result.detail}. Nothing was typed.\n`;
+  // `338`: a refused pane is no place to type: the user finds the worker's real session first.
+  if (result.reason === "own-pane" || result.reason === "shared-pane")
+    return `NOT delivered to the worker of ${task}: ${result.detail}. Nothing was typed, and the recorded pane is not the worker's: do not type into it. Ask the user which pane the worker really runs in, and give them this line to type there: ${result.line}\n`;
+  return `NOT delivered to the worker of ${task}: ${result.detail}. ${undeliveredHandOff(result.line, result.pane)}`;
+}
+
+// ------------------------------------------------------- the manager's free-form message (`326`)
+
+export type SendRefusal =
+  | "in-container"
+  | "empty"
+  | "no-worker"
+  | "host-worker"
+  | "no-pane"
+  | "invalid-pane"
+  | "own-pane"
+  | "shared-pane"
+  | "unreachable";
+
+export type SendResult =
+  | { status: "delivered"; worker: string; pane: string; line: string }
+  | { status: "not-sent"; reason: SendRefusal; detail: string; worker?: string; pane?: string; line?: string };
+
+/**
+ * `326`: `maestro-epic.cjs send`. Types the manager's `text` as one `[manager message]` line into the pane
+ * recorded for the Docker worker of `task`: a leading marker in `text` is dropped first, and whitespace is
+ * folded to one line. Host only. It types nothing for a host worker (SendMessage reaches it), a worker
+ * with no usable pane, or a pane that is this session's own or recorded for another unfinished worker (the
+ * checks `close-worker` makes). Records nothing.
+ */
+export function sendToWorker(
+  projectRoot: string,
+  task: string,
+  text: string,
+  runner: PaneRunner = herdrPaneRunner,
+  env: Record<string, string | undefined> = process.env
+): SendResult {
+  const base = path.basename(task);
+  if (isContainerWorker(env))
+    return {
+      status: "not-sent",
+      reason: "in-container",
+      detail: "a manager message is sent by the manager on the host, never from a worker container",
+    };
+  const body = withoutManagerMarker(text).replace(/\s+/g, " ").trim();
+  if (!body) return { status: "not-sent", reason: "empty", detail: "the message file holds no text" };
+  // `342`: the same pane check as `deliverToWorker` (`checkWorkerPane`).
+  const check = checkWorkerPane(projectRoot, task, env);
+  const worker = check.worker;
+  if (!worker || (!check.ok && (check.reason === "finished" || check.reason === "no-worker")))
+    return { status: "not-sent", reason: "no-worker", detail: `no unfinished worker is recorded for ${base}` };
+  const line = managerMessageLine(body);
+  const pane = worker.pane?.trim() ?? "";
+  const no = (reason: SendRefusal, detail: string): SendResult => ({
+    status: "not-sent",
+    reason,
+    detail,
+    worker: worker.name,
+    line,
+    ...(pane ? { pane } : {}),
+  });
+  if (!check.ok) {
+    switch (check.reason) {
+      case "host-worker":
+        return no("host-worker", "it is not recorded as a Docker worker");
+      case "no-pane":
+        return no("no-pane", "no herdr pane is recorded for it");
+      case "invalid-pane":
+        return no("invalid-pane", `the recorded pane "${pane}" is not a herdr pane id`);
+      case "own-pane":
+      case "shared-pane":
+        return no(check.reason, check.detail ?? `pane ${pane} is not this worker's alone`);
+      default:
+        return { status: "not-sent", reason: "no-worker", detail: `no unfinished worker is recorded for ${base}` };
+    }
+  }
+  const ran = runner(pane, line);
+  if (!ran.ok) return no("unreachable", `herdr could not type into pane ${pane}${ran.error ? `: ${ran.error}` : ""}`);
+  return { status: "delivered", worker: worker.name, pane, line };
+}
+
+/** What `send` prints: never silent. Only "delivered" is a success; the caller exits non-zero otherwise. */
+export function sendReport(result: SendResult, task: string): string {
+  const base = path.basename(task);
+  if (result.status === "delivered")
+    return `Delivered to worker "${result.worker}" of ${base} (pane ${result.pane}): ${result.line}\n`;
+  const who = result.worker ? `worker "${result.worker}" of ${base}` : base;
+  const head = `NOT sent to ${who}: ${result.detail}. Nothing was typed.`;
+  switch (result.reason) {
+    case "host-worker":
+      return `${head} A host worker is reached by SendMessage: send it the message that way.\n`;
+    case "unreachable":
+      return `${head} ${undeliveredHandOff(result.line ?? "", result.pane)}`;
+    case "no-pane":
+    case "invalid-pane":
+    case "own-pane":
+    case "shared-pane":
+      return `${head} ${undeliveredHandOff(result.line ?? "", undefined)}`;
+    default:
+      return `${head}\n`;
+  }
 }
 
 // ------------------------------------------------------- closing a finished worker's pane (`280`)
@@ -194,12 +406,13 @@ export const herdrPaneCloser: PaneCloser = (pane) => {
 };
 
 /**
- * `280`: the one pane form `herdr pane close` is given, as checked on herdr 0.9.5 (`w9:p47`). Stricter
+ * `280`: the one pane form `herdr pane close` is given: `w<id>:p<id>`, each id letters and digits only, as herdr
+ * prints them (`w9:p47` on herdr 0.9.5; `wR:p3F`, `wR:p3M` later, `330`). Stricter
  * than the shared `isValidPaneId` on purpose: a close ends a session, and the epic state is writable
  * from a container, so a word herdr might resolve to some other pane (`focused`, `all`, `1`) never
  * reaches it. Another form falls back to asking the user.
  */
-const HERDR_PANE_ID = /^w\d+:p\d+$/;
+const HERDR_PANE_ID = /^w[A-Za-z0-9]+:p[A-Za-z0-9]+$/;
 
 export function isHerdrPaneId(pane: string): boolean {
   return HERDR_PANE_ID.test(pane);
@@ -221,9 +434,25 @@ export type CloseRefusal =
 export type CloseResult =
   { status: "closed"; pane: string } | { status: "not-closed"; reason: CloseRefusal; detail: string; pane?: string };
 
-/** Another unfinished worker, in any epic, recorded on the same pane. */
+/** `280`, `326`: why a recorded pane is not this worker's alone: this session's own, or another worker's. */
+function paneRefusal(
+  projectRoot: string,
+  slug: string,
+  name: string,
+  pane: string,
+  env: Record<string, string | undefined>
+): { reason: "own-pane" | "shared-pane"; detail: string } | null {
+  if (env.HERDR_PANE_ID?.trim() === pane)
+    return { reason: "own-pane", detail: `pane ${pane} is this session's own pane` };
+  const other = otherWorkerOnPane(projectRoot, slug, name, pane);
+  if (other)
+    return { reason: "shared-pane", detail: `pane ${pane} is also recorded for the unfinished worker "${other}"` };
+  return null;
+}
+
+/** Another unfinished worker, in any epic or (`235`) task scope, recorded on the same pane. */
 function otherWorkerOnPane(projectRoot: string, slug: string, name: string, pane: string): string | null {
-  for (const epic of listEpics(projectRoot)) {
+  for (const epic of listManagerScopes(projectRoot)) {
     const other = (readEpicState(projectRoot, epic)?.workers ?? []).find(
       (w) => !w.finished_at && w.pane?.trim() === pane && !(epic === slug && w.name === name)
     );
@@ -274,11 +503,10 @@ export function closeWorkerPane(
 
   if (!pane) return no("no-pane", "no herdr pane is recorded for it");
   if (!isHerdrPaneId(pane))
-    return no("invalid-pane", `the recorded pane "${pane}" is not an explicit herdr pane id (w<n>:p<n>)`);
+    return no("invalid-pane", `the recorded pane "${pane}" is not an explicit herdr pane id (w<id>:p<id>)`);
   if (env.HERDR_ENV !== "1") return no("not-in-herdr", "this session does not run inside herdr");
-  if (env.HERDR_PANE_ID?.trim() === pane) return no("own-pane", `pane ${pane} is this session's own pane`);
-  const other = otherWorkerOnPane(projectRoot, slug, name, pane);
-  if (other) return no("shared-pane", `pane ${pane} is also recorded for the unfinished worker "${other}"`);
+  const shared = paneRefusal(projectRoot, slug, name, pane, env);
+  if (shared) return no(shared.reason, shared.detail);
 
   const ran = closer(pane);
   if (ran.ok) return { status: "closed", pane };
@@ -304,6 +532,11 @@ export function closeReport(result: CloseResult, slug: string, name: string): st
       `${head} Do not retry. Give the user this one command:\n` +
       `! herdr pane close ${shellQuoteAlways(result.pane)} && ${finish} && ${prune}\n`
     );
+  if (result.reason === "unreadable-launch")
+    return (
+      `${head} ${UNREADABLE_LAUNCH_FIX}. Do not retry before that. If the user does not want to update now, ask them to stop the session in its herdr tab, and ` +
+      `only once they confirm, run finish-worker, then prune:\n${finish}\n${prune}\n`
+    );
   const unproven =
     result.reason === "refused"
       ? " A pane herdr does not find is no proof that the session stopped: a moved pane gets a new id."
@@ -312,4 +545,35 @@ export function closeReport(result: CloseResult, slug: string, name: string): st
     `${head}${unproven} Tell the user why and ask them to stop the session in its herdr tab. ` +
     `Only once they confirm, run finish-worker, then prune:\n${finish}\n${prune}\n`
   );
+}
+
+/**
+ * `330`: whether the pinned, sandbox-exempt `finish-worker` may remove `name`'s task worktree and branch. The same
+ * facts as `closeWorkerPane`, read the same way (a fact that cannot be read refuses): a worker recorded in the
+ * epic, recorded as a Docker worker, whose host launch record does not say `host` and can be read, and whose task
+ * is recorded as merged. A finished worker passes: the sandboxed `finish-worker` has usually marked it already.
+ * The caller still proves the merge with git (`branch -d`, the ancestry check) and never runs a project command.
+ */
+export function exemptFinishCheck(
+  projectRoot: string,
+  slug: string,
+  name: string,
+  env: Record<string, string | undefined> = process.env
+):
+  | { ok: true; task: string }
+  | { ok: false; reason: "no-worker" | "host-worker" | "unreadable-launch" | "not-merged"; detail: string } {
+  const worker = readEpicState(projectRoot, slug)?.workers.find((w) => w.name === name);
+  if (!worker) return { ok: false, reason: "no-worker", detail: `epic "${slug}" records no worker "${name}"` };
+  if (worker.runtime !== "docker")
+    return { ok: false, reason: "host-worker", detail: `worker "${name}" is not recorded as a Docker worker` };
+  const task = worker.task ? path.basename(worker.task) : null;
+  if (!task) return { ok: false, reason: "not-merged", detail: `no task is recorded for worker "${name}"` };
+  const runtime = mergeRuntimeOf(projectRoot, task, env);
+  if (runtime.runtime === "host")
+    return { ok: false, reason: "host-worker", detail: "the host's launch record says its task ran in a host session" };
+  if (runtime.runtime === "unreadable") return { ok: false, reason: "unreadable-launch", detail: runtime.why };
+  const tracked = readTaskTracker(projectRoot)[task];
+  if (tracked?.landing?.result !== "merged" || tracked.unmerged)
+    return { ok: false, reason: "not-merged", detail: `${task} is not recorded as merged` };
+  return { ok: true, task };
 }

@@ -78,8 +78,13 @@ export {
   makeScratchObjects,
   darwinScratchParents,
   linkOnPath,
+  // `339`: the pinned image build refuses a plugin or marketplace folder a sandboxed session can write.
+  writableHolder,
+  pinnedToolCheck,
   userEntryRunsWritableFile,
   shellWord,
+  // `344`: the report reconcile's refusal names the exact command to run instead.
+  protectedCommandWithWhy,
   type ExcludedId,
   type PrintableId,
   type ExcludedEntry,

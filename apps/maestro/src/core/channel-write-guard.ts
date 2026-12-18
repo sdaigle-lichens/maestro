@@ -22,14 +22,18 @@
 // (`channelScopeOf`), never from tool input. Another scope's lanes, and the legacy unscoped
 // `.claude/channels/<receiver>/` root, are refused, and so is every write when the scope is
 // missing or malformed (fail closed).
+//
+// Forks (`346`): a project fork of a confined agent (`reviewer-cold`, forked from `reviewer`) is
+// confined too, judged by its template's name from its `agent-forks.json` record (`fork-template.ts`).
 
 import path from "node:path";
 import { isChannelScope } from "./handoff-channels.js";
 import { realResolve } from "./runtime-helpers.js";
 import { REPL_WRITE_WORDS, confinedReplRefusal, replCannotBeJudged } from "./repl-code.js";
 import { bareAgentName } from "./success-path.js";
+import { forkTemplateOf, isProjectAgent } from "./fork-template.js";
 
-/** Agents whose writes are confined to `.claude/channels/`. */
+/** Agents whose writes are confined to `.claude/channels/`, and every project fork of one (`346`). */
 export const CHANNEL_ONLY_AGENTS: readonly string[] = ["reviewer", "refactor"];
 
 /** The tools that write a file, and the input key that names the target. */
@@ -46,18 +50,45 @@ const REPL_REFUSAL =
 
 export type ChannelWriteVerdict = { allow: true } | { allow: false; reason: string };
 
-/** Is this agent type confined to channel writes? Accepts `plugin:agent` namespaced names. */
-export function isChannelOnlyAgent(agentType: string | null | undefined): boolean {
-  return CHANNEL_ONLY_AGENTS.includes(bareAgentName(agentType));
+/**
+ * Is this agent type confined to channel writes? Accepts `plugin:agent` namespaced names.
+ *
+ * `346`: with `projectRoots`, a project fork is judged by its TEMPLATE's name, read from its record in
+ * `<root>/.claude/agent-forks.json` (`templateNameOf`), so a renamed fork of `reviewer`
+ * (`reviewer-cold`) is confined like `reviewer`. The record decides, never the agent file's
+ * frontmatter (session-writable). A fork with no record is judged by its own name. A name in
+ * `CHANNEL_ONLY_AGENTS` is confined whatever any record says; each root can only add confinement.
+ * Fail closed: when a root's record file (or this agent's record) cannot be read and the agent is a
+ * project agent there (`.claude/agents/<name>.md`), it may be a fork of a confined agent, so it is
+ * confined. A namespaced (`plugin:agent`) type is a plugin agent, never a project fork: judged by name.
+ */
+export function isChannelOnlyAgent(
+  agentType: string | null | undefined,
+  projectRoots?: readonly (string | null | undefined)[] | null
+): boolean {
+  const bare = bareAgentName(agentType);
+  if (CHANNEL_ONLY_AGENTS.includes(bare)) return true;
+  if (!bare || !projectRoots || (agentType ?? "").includes(":")) return false;
+  for (const root of projectRoots) {
+    if (typeof root !== "string" || root === "") continue;
+    const found = forkTemplateOf(root, bare);
+    if (found.kind === "template" && CHANNEL_ONLY_AGENTS.includes(bareAgentName(found.name))) return true;
+    if (found.kind === "unreadable" && isProjectAgent(root, bare)) return true;
+  }
+  return false;
+}
+
+/** The project roots whose fork records `isChannelOnlyAgent` reads for a call (`346`). */
+function forkRecordRoots(cwd: string, projectDir?: string | null, worktreeMainRoot?: string | null): string[] {
+  return [projectDir || cwd, worktreeMainRoot].filter((r): r is string => typeof r === "string" && r !== "");
 }
 
 function denyMeeting(target: string, meetingDir: string): ChannelWriteVerdict {
   return {
     allow: false,
     reason:
-      `Blocked: a Maestro team meeting is in progress and you are a participant — you may only write files under ` +
-      `${meetingDir}/ (the meeting directory). "${target}" is outside it (or reaches outside through a ".." segment ` +
-      `or a symlink). Propose changes in your round file; never apply them.`,
+      `Blocked: a team meeting is in progress; as a participant you may write only under ${meetingDir}/, and "${target}" is outside ` +
+      `it (or reaches out by ".." or a symlink). Propose changes in your round file; never apply them.`,
   };
 }
 
@@ -91,17 +122,16 @@ function deny(target: string, scope: string | null | undefined): ChannelWriteVer
   return {
     allow: false,
     reason:
-      `Blocked: this agent may only write files under ${where} (this session's handoff channel lanes — ` +
-      `write exactly the channel file your injected routes name). ` +
-      `"${target}" is outside it (another session's scope, the legacy unscoped layout, or reaching outside ` +
-      `through a ".." segment or a symlink). ` +
-      `Report findings in your final message instead; delegate edits to the responsible agent.`,
+      `Blocked: this agent may write only the channel file its routes name, under ${where}; "${target}" is outside ` +
+      `it (another scope, the unscoped layout, "..", or a symlink). Report findings in your final message and ` +
+      `delegate edits to the responsible agent.`,
   };
 }
 
 /**
  * Decide whether a tool call is allowed. Non-restricted agents, and tools that do not write a
- * file, are always allowed — this guard only ever narrows the reviewer and refactor agents, and
+ * file, are always allowed — this guard only ever narrows the reviewer and refactor agents (and their
+ * recorded project forks, `346`), and
  * (when `meetingDir` is given) a team-meeting participant of any type.
  */
 export function checkChannelWrite(input: {
@@ -128,6 +158,7 @@ export function checkChannelWrite(input: {
   projectDir?: string | null;
 }): ChannelWriteVerdict {
   const { cwd, agentType, toolName, toolInput, meetingDir, channelScope, worktreeMainRoot, projectDir } = input;
+  const channelOnly = isChannelOnlyAgent(agentType, forkRecordRoots(cwd, projectDir, worktreeMainRoot));
   const key = toolName ? WRITE_TOOL_PATH_KEYS[toolName] : undefined;
 
   // Code Mode's `REPL` runs a JavaScript snippet whose file writes this guard cannot read. Its inner
@@ -151,7 +182,7 @@ export function checkChannelWrite(input: {
   // 223: a channel-only agent may run read-only checks and call the Write tool inside a snippet; only a
   // snippet that changes files or starts a process by a route no hook sees, or runs a shell command that
   // is not a read-only check, is refused. A meeting participant stays on the strict word check above.
-  if (toolName === "REPL" && !meetingDir && isChannelOnlyAgent(agentType)) {
+  if (toolName === "REPL" && !meetingDir && channelOnly) {
     const why = typeof code === "string" ? confinedReplRefusal(code) : "it has no code";
     if (why !== null) {
       return {
@@ -172,7 +203,7 @@ export function checkChannelWrite(input: {
     return target.startsWith(root + path.sep) ? { allow: true } : denyMeeting(raw, meetingDir);
   }
 
-  if (!isChannelOnlyAgent(agentType)) return { allow: true };
+  if (!channelOnly) return { allow: true };
   if (!key) return { allow: true };
 
   const raw = toolInput?.[key];

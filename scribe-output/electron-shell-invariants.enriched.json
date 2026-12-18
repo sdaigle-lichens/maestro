@@ -102,6 +102,26 @@
       "hash_seen": "dbd2e029900e313d6ca10641ee217f64cd7ff58fc4e93d2efb674a319958e346"
     },
     {
+      "_key": "304b1699325eb55dc75ae5a501dc2620",
+      "purpose": "The root route's layout: nests the app-wide providers (project, config watch, skill refs, install, worktree log, session, managers) around the routed Outlet, the right-hand session pane and the far-right managers rail.",
+      "inputs": [],
+      "outputs": [
+        "the app shell element tree"
+      ],
+      "cross_concept_refs": [
+        "claude-session-bridge",
+        "managers-rail",
+        "log-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "root-layout",
+        "survives-switch"
+      ],
+      "sig_seen": "function RootLayout(): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "3fc259f3c0e3f39f4176d708f908ebbabeff655afdced065b610c2b9f01d5406"
+    },
+    {
       "_key": "35896d7bfaee80d8cb7608740746a630",
       "purpose": "Maps a handler's projectScoped flag to the open project root, or undefined for the machine-wide store.",
       "inputs": [
@@ -122,25 +142,27 @@
     },
     {
       "_key": "359962e5b6d472a6f9be197a96f4d449",
-      "purpose": "Runs after a project switch in main: broadcasts project:changed, retargets log and task tails, restarts the config watch, clears outstanding run previews and ends live pane sessions rather than re-pointing them.",
+      "purpose": "Runs after a project switch in main: broadcasts project:changed, retargets log and task tails, restarts the config watch, refreshes only the managers rail's Not running group (its cross-project snapshot is kept), clears outstanding run previews and ends live pane sessions rather than re-pointing them.",
       "inputs": [
-        "ProjectState"
+        "state: the new ProjectState"
       ],
       "outputs": [
-        "ProjectState"
+        "the same ProjectState"
       ],
       "cross_concept_refs": [
         "log-view",
         "task-queue",
-        "claude-session-bridge"
+        "claude-session-bridge",
+        "managers-rail"
       ],
       "document_ref": null,
       "tags": [
         "project-switch",
-        "main-process"
+        "retarget",
+        "survives-switch"
       ],
       "sig_seen": "function announce(state: ProjectState): ProjectState",
-      "hash_seen": "4826272ef6477434609bf6e701aa1fac3e699d278fdf8f36adea07d62d2086c7"
+      "hash_seen": "68a23d3b3329f64b64b5e26980a53bfe6f1cb4d23efa0c71fa940da77be37886"
     },
     {
       "_key": "40226138e5c42e60d9fb2c0d51f320a7",
@@ -174,17 +196,19 @@
     },
     {
       "_key": "504798e63994fa669878f05bc6918ffb",
-      "purpose": "The typed window.maestro surface the preload exposes to the renderer: one method per IPC channel grouped by area (project setters such as workerSkipPlugins.set, data readers such as data.workerSkipPlugins), with no generic invoke escape hatch.",
+      "purpose": "The typed shape of window.maestro, the single namespace the preload exposes to the renderer; every renderer-to-main call (including the cross-project managers rail and manager page) is a named method here, with no generic invoke.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
       "document_ref": null,
       "tags": [
-        "ipc",
-        "process-boundary"
+        "process-boundary",
+        "ipc-contract"
       ],
       "sig_seen": "export interface MaestroApi {",
-      "hash_seen": "6b6a93f954b6b9445489b5ff484f6734c7a08b32ef7610b02dac3c1e09f54ca8"
+      "hash_seen": "e1149a9ce74ea5c005acb3df535165d83d4a30ac2198f29ee2aa9fec156acd40"
     },
     {
       "_key": "53e8de802fe1e44c53828c10cb6c4854",
@@ -415,23 +439,23 @@
     },
     {
       "_key": "c670afd5e2ad92c273898f575e8ce77b",
-      "purpose": "Registers every ipcMain handler: thin adapters that read the current project root and call into src/core, including the per-setting data:/project:...:set pairs, whose setters (worker-services, worker-skip-plugins) re-validate with the core parser and save only their own config slice.",
+      "purpose": "Registers every ipcMain handler of the app as thin adapters over src/core, starts the config watch and the app-wide managers-rail herdr poller, and wires project, data, session, epic, managers and create channels.",
       "inputs": [],
-      "outputs": [
-        "void: side effect of registering ipcMain handlers and starting the config watch and stale-session sweep"
-      ],
+      "outputs": [],
       "cross_concept_refs": [
-        "log-view",
-        "task-queue"
+        "maestro-config-model",
+        "claude-session-bridge",
+        "task-queue",
+        "managers-rail",
+        "log-view"
       ],
       "document_ref": null,
       "tags": [
-        "ipc",
-        "main-process",
-        "project-switch"
+        "ipc-handlers",
+        "process-boundary"
       ],
       "sig_seen": "function registerIpc(): void",
-      "hash_seen": "77b77ca10ba38923d638416982030ad88cda4d6679f66d224989d01fc1145aa5"
+      "hash_seen": "52ea3add2bb0edc771098e49f12281391f1909b01e68840706967b16d2ecdc49"
     },
     {
       "_key": "d329b518dd3a7c2c427f2acb0dc0e4d8",
@@ -448,6 +472,22 @@
       ],
       "sig_seen": "function broadcast(channel: string, payload?: unknown): void",
       "hash_seen": "77b07136331b6a528213335546c703948d8a964ccb7b0158953e64ee38eb7207"
+    },
+    {
+      "_key": "e2fab99729415c6c796a8be9aa2a3916",
+      "purpose": "Tears down main-process state on quit: clears tail and task subscribers, stops the config watch and the managers poller, and kills a cancelled run's detached child so Claude does not outlive the app.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail",
+        "claude-session-bridge"
+      ],
+      "document_ref": null,
+      "tags": [
+        "lifecycle"
+      ],
+      "sig_seen": "function disposeIpc(): void",
+      "hash_seen": "d6e22e6aef52555d15b786f4b1b718085c89e3c689e34d39bc75b779395429c8"
     },
     {
       "_key": "e5125d87779ea7a7c0f4861d3fcaee1f",

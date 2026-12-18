@@ -301,9 +301,9 @@ function handoffTable(cfg) {
   }
   const rows = workflows.map((wf) => {
     const sp = successPath(wf, instances) || "(no steps configured)";
-    return `| ${wf.name || "unnamed"} | ${sp} |`;
+    return `- ${wf.name || "unnamed"}: ${sp}`;
   });
-  return ["| Workflow | Success path |", "| --- | --- |", ...rows].join("\n");
+  return rows.join("\n");
 }
 function renderOrchestrator(projectRoot, cfg) {
   const config = cfg ?? readConfig(projectRoot);

@@ -79,11 +79,11 @@ describe("testHintRequirement", () => {
 
   it("keeps hints inside the test setup the project already has", () => {
     const text = testHintRequirement([route], { withShapes: true })!;
-    expect(text).toContain("EXISTING test setup");
-    expect(text).toContain("never suggest a test framework, runner, config, folder structure");
+    expect(text).toContain("EXISTING setup can hold");
+    expect(text).toContain("no new framework, runner or kind of test");
     expect(text).toContain("`none: no tests for this part yet`");
     for (const id of ["backend/test", "frontend/test", "mobile/test"])
-      expect(SEED_HANDOFFS[id]).toContain("never a test framework, runner or structure to create");
+      expect(SEED_HANDOFFS[id]).toContain("never the raw tool or a new framework");
   });
 
   it("names the file only on a resume, and nothing when there is no route", () => {
@@ -100,15 +100,16 @@ describe("hints-only seeds", () => {
     for (const k of ['"hintsOnly"', '"notHandled"', '"failureModes"', '"howToRun"', '"preHandoffChecks"'])
       expect(body).toContain(k);
     expect(body).not.toContain("edge_cases");
-    expect(PRIOR_SEEDS[id][0]).toContain('"hintsOnly"'); // the pre-`239` body upgrades
-    expect(PRIOR_SEEDS[id][1]).toContain("edge_cases"); // and so does the pre-`155` one
+    expect(PRIOR_SEEDS[id][0]).toContain('"partialRequest"'); // the pre-`336` body upgrades
+    expect(PRIOR_SEEDS[id][1]).toContain('"hintsOnly"'); // so does the pre-`239` one
+    expect(PRIOR_SEEDS[id][2]).toContain("edge_cases"); // and the pre-`155` one
   });
 
   it("test/reviewer carries the origin split, the acceptance mapping and the skipped hints", () => {
     for (const k of ['"test_origin"', '"acceptance_coverage"', '"hints_skipped"'])
       expect(SEED_HANDOFFS["test/reviewer"]).toContain(k);
     // The pre-`155` body is still a prior seed (newest first, so behind the pre-known_gaps one).
-    const pre155 = PRIOR_SEEDS["test/reviewer"][3];
+    const pre155 = PRIOR_SEEDS["test/reviewer"][4];
     expect(pre155).toContain('"commands_run"');
     expect(pre155).not.toContain('"test_origin"');
   });
@@ -119,7 +120,7 @@ describe("hints-only seeds", () => {
     expect(body).toMatch(/format, lint and type checks/);
     expect(body).toMatch(/AFTER your last edit/);
     expect(body).not.toMatch(/\b(pnpm|npm|yarn|bun|vitest|eslint|prettier|tsc|jest|make|cargo)\b/);
-    expect(PRIOR_SEEDS["test/reviewer"][1]).not.toContain("verified_tree");
+    expect(PRIOR_SEEDS["test/reviewer"][2]).not.toContain("verified_tree");
   });
 
   // `164`: the template may not name a tool, command or package manager, in any spelling the

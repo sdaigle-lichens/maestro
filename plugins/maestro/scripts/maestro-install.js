@@ -99,7 +99,7 @@ const childProcess = require("child_process");
 // `289`: every git call is an argv call, bound at call time, so the installer's git folder pinning
 // (`pinInstallerGit`) sees exactly which git runs and from which folder. Never a shell string.
 const execGit = (args, opts) => childProcess.execFileSync("git", args, opts);
-const { syncManagedRegions } = require("./lib/maestro-skill-regions.cjs");
+const { syncManagedRegions, syncOrchestratorDescription } = require("./lib/maestro-skill-regions.cjs");
 const {
   defaultV3Config,
   seededAgentNames,
@@ -147,7 +147,9 @@ function ensureDir(d) {
 
 // Install / refresh the orchestrator skill. Returns one of:
 //   { action: "installed" }                     — first install, template copied whole
-//   { action: "synced", regions: [...] }        — plugin-owned regions refreshed in place
+//   { action: "synced", regions: [...] }        — plugin-owned regions refreshed in place (and the
+//                                                 frontmatter description moved forward when it
+//                                                 still equals a known earlier one, `278`)
 //   { action: "unchanged" }                     — already identical to the template
 //   { action: "migrated", backup: "<path>" }    — pre-markers install, backed up + replaced
 function installOrchestratorSkill(templatePath, destPath) {
@@ -158,7 +160,7 @@ function installOrchestratorSkill(templatePath, destPath) {
   }
 
   const installed = fs.readFileSync(destPath, "utf8");
-  const { text, synced, missing } = syncManagedRegions(installed, template);
+  const { text: regionsSynced, synced, missing } = syncManagedRegions(installed, template);
 
   if (missing.length > 0) {
     // No markers to sync into: an install from before managed regions existed.
@@ -169,6 +171,7 @@ function installOrchestratorSkill(templatePath, destPath) {
     return { action: "migrated", backup };
   }
 
+  const { text } = syncOrchestratorDescription(regionsSynced, template);
   if (text === installed) return { action: "unchanged" };
   fs.writeFileSync(destPath, text);
   return { action: "synced", regions: synced };
@@ -465,6 +468,7 @@ const MAESTRO_OWNED_PATHS = [
   ".claude/maestro_session*",
   ".claude/scripts/",
   ".claude/epics/",
+  ".claude/managed-tasks/",
   ".claude/logs/",
   ".claude/maestro-sandbox/",
   ".claude/agent-forks.json",
@@ -827,6 +831,14 @@ function workerModulesAllowEntries(projectRoot) {
 function workerSandboxEntries(projectRoot) {
   return [...workersCacheAllowEntries(projectRoot), ...workerModulesAllowEntries(projectRoot)];
 }
+// `327`: the host launch-record folder close-worker reads (merge-trust.ts's launchesDir:
+// ~/.config/maestro/launches, or MAESTRO_LAUNCHES_DIR when set), for sandbox.filesystem.allowRead ONLY: a
+// sandboxed session must never write a launch record. Never the whole ~/.config/maestro (signing keys and
+// approvals stay denied). Mirrors install.ts's launchesAllowReadEntries.
+function launchesAllowReadEntries(env = process.env) {
+  const override = (env.MAESTRO_LAUNCHES_DIR || "").trim();
+  return [override || "~/.config/maestro/launches"];
+}
 
 // `248`, `271`: put `entries` in sandbox.filesystem.<key> in place (key: allowWrite or allowRead); mirrors
 // install.ts's addSandboxList. Anything not an object/array there is the user's and is left alone.
@@ -855,7 +867,11 @@ function addSandboxReadWrite(settings, entries) {
 // `248`, `271`: write the worker folders' sandbox entries (read and write) into the gitignored settings.local.json.
 function mergeLocalSandboxWrite(localPath, projectDir) {
   const settings = readSettingsFile(localPath);
-  const added = addSandboxReadWrite(settings, workerSandboxEntries(projectDir));
+  const added = [
+    ...addSandboxReadWrite(settings, workerSandboxEntries(projectDir)),
+    // `327`: read only, never allowWrite.
+    ...addSandboxList(settings, "allowRead", launchesAllowReadEntries()),
+  ];
   if (added.length) writeAtomic(localPath, JSON.stringify(settings, null, 2));
   return added;
 }
@@ -1003,6 +1019,8 @@ const STATIC_ASSETS = [
   // Forked-agent sync (031) — see apps/maestro/src/core/install.ts's STATIC_ASSETS for why it is
   // copied into the project rather than run from ${CLAUDE_PLUGIN_ROOT}.
   { src: "scripts/maestro-agent-forks.cjs", dest: ".claude/scripts/maestro-agent-forks.cjs" },
+  // Report reconcile (340) — see apps/maestro/src/core/install.ts's STATIC_ASSETS.
+  { src: "scripts/maestro-report-reconcile.cjs", dest: ".claude/scripts/maestro-report-reconcile.cjs" },
   // Step 1's gate configuration (032) — see apps/maestro/src/core/install.ts's STATIC_ASSETS for
   // why its absence is the one that breaks an invocation outright.
   { src: "scripts/maestro-step1-gates.cjs", dest: ".claude/scripts/maestro-step1-gates.cjs" },
@@ -1047,6 +1065,7 @@ const STATIC_ASSETS = [
   // apps/maestro/src/core/install.ts's STATIC_ASSETS for why a lib missing from this list fails
   // silently, and why the handoff store is copied even though its seed would have covered it.
   { src: "scripts/lib/maestro-report-defaults.cjs", dest: ".claude/scripts/lib/maestro-report-defaults.cjs" },
+  { src: "scripts/lib/maestro-report-reconcile.cjs", dest: ".claude/scripts/lib/maestro-report-reconcile.cjs" },
   { src: "scripts/lib/maestro-handoff-defaults.cjs", dest: ".claude/scripts/lib/maestro-handoff-defaults.cjs" },
   // SessionEnd cleanup. NOT the plugin's maestro-session-cleanup.sh — that one also tears down the
   // per-project web-app container, which is the plugin's business and not a project-local install's.
@@ -1084,7 +1103,9 @@ function checkoutTemplate(content, entry) {
   if (typeof content !== "string") return null;
   const synced = entry && entry.syncedFrom;
   if (!synced) return { content, version: 1 };
-  return { content, version: sha256(content) === synced.hash ? synced.version : synced.version + 1 };
+  // `340`: a reconciled copy's hash is the merged text; the default it was rebased onto is `baseHash`.
+  const base = synced.baseHash || synced.hash;
+  return { content, version: sha256(content) === base ? synced.version : synced.version + 1 };
 }
 
 function syncProjectReports(configPath, projectDir, checkoutSeeds = false) {
@@ -1118,14 +1139,18 @@ function syncProjectReports(configPath, projectDir, checkoutSeeds = false) {
     const onDisk = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
     const localHash = onDisk === null ? null : sha256(onDisk);
 
+    // `340`: a reconciled copy (`syncedFrom.baseHash`) carries project edits: never refreshed silently. Mirrors
+    // sync-decision.ts's `trackingOf`.
     const tracking = entry
       ? entry.syncedFrom
-        ? { kind: "tracked", hash: entry.syncedFrom.hash }
+        ? entry.syncedFrom.baseHash
+          ? { kind: "tracked", hash: entry.syncedFrom.hash, carriesEdits: true }
+          : { kind: "tracked", hash: entry.syncedFrom.hash }
         : { kind: "detached" }
       : { kind: "untracked" };
 
     // Known versions of this agent's report: the CURRENT global content, plus every body this
-    // agent has ever been seeded with. Mirrors report-sync.ts's own known-hash set exactly.
+    // agent's superseded seeds still recorded (at most two). Mirrors report-sync.ts's own known-hash set exactly.
     const knownHashes = global ? [global.content, ...priorReportSeeds(agentName)].map(sha256) : [];
 
     const verdict = decideSync({
@@ -1295,6 +1320,7 @@ module.exports = {
   workersCacheAllowEntries,
   workerModulesAllowEntries,
   workerSandboxEntries,
+  launchesAllowReadEntries,
   LEGACY_CHANNEL_WRITE_ALLOW_RULE,
 };
 

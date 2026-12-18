@@ -5,6 +5,7 @@
 
 import type { HostFree, DockerUsage, PruneReport } from "./types.js";
 import { WORKER_IMAGE_PREFIX, PROJECT_LABEL, planPrune, formatPrune, formatBytes } from "./worker-runtime.js";
+import { dockerFailureReason } from "./docker-reason.js";
 
 /** One `docker <args>` call: `status` null when it did not run, `error` the spawn error message. */
 export interface DockerResult {
@@ -42,12 +43,7 @@ export interface PruneOutcome {
 // so a failed query is never mistaken for an empty result.
 function queryOf(docker: DockerRun, args: string[]): { lines: string[] | null; reason?: string } {
   const r = docker(args);
-  if (r.error || r.status !== 0) {
-    const reason = String(r.error || r.stderr || `exit ${r.status}`)
-      .trim()
-      .split("\n")[0];
-    return { lines: null, reason };
-  }
+  if (r.error || r.status !== 0) return { lines: null, reason: dockerFailureReason(r) };
   return {
     lines: String(r.stdout)
       .split("\n")
@@ -148,10 +144,7 @@ export function runPrune(docker: DockerRun, req: PruneRequest): PruneOutcome {
     const tryRemove = (kind: "image" | "container", name: string, args: string[]): boolean => {
       const r = docker(args);
       if (!r.error && r.status === 0) return true;
-      const reason = String(r.error || r.stderr || "")
-        .trim()
-        .split("\n")[0];
-      failed.push({ kind, name, reason: reason ?? "" });
+      failed.push({ kind, name, reason: dockerFailureReason(r) });
       return false;
     };
     const goneContainers = plan.removeContainers.filter((c) => tryRemove("container", c.name, ["rm", c.name]));
@@ -186,9 +179,7 @@ export function runPrune(docker: DockerRun, req: PruneRequest): PruneOutcome {
     } else {
       const r = docker(["builder", "prune", "-f"]);
       if (r.error || r.status !== 0) {
-        const reason = String(r.error || r.stderr || `exit ${r.status}`)
-          .trim()
-          .split("\n")[0] as string;
+        const reason = dockerFailureReason(r);
         report.buildCache.error = reason;
         report.problems.push(`could not clear the Docker build cache: ${reason}`);
         exitCode = 1;

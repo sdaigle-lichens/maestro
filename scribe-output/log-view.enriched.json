@@ -496,23 +496,25 @@
     },
     {
       "_key": "28899f447726455c16c3d042ecf444f2",
-      "purpose": "Opens a file below the worktree through its confirmed folder, accepting only a single-link regular file, and returns the descriptor.",
+      "purpose": "Opens a file below the worktree through its confirmed folder, accepting only a single-link regular file, confirms it is still the folder's entry with confirmEntryFd (329), and returns the descriptor.",
       "inputs": [
-        "root: string: the worktree folder",
-        "file: string: the file path below root",
-        "flags: number: open flags"
+        "root",
+        "file",
+        "flags: open flags (O_NOFOLLOW added)"
       ],
       "outputs": [
-        "number: confirmed file descriptor"
+        "an open file descriptor"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
       "document_ref": null,
       "tags": [
-        "worktree",
-        "filesystem-safety"
+        "no-follow",
+        "worktree-footprint"
       ],
       "sig_seen": "function openConfirmed(root: string, file: string, flags: number): number",
-      "hash_seen": "497a165e4d224bfa5dbbe05b0394b2ec6f5cac3ff642648eb402c945ef52b493"
+      "hash_seen": "6945f4f850bccea688568c7e22e5a27446723f2f2ea006c126634054d9018293"
     },
     {
       "_key": "29745a0bce24963ee9015bcb8aadf979",
@@ -645,23 +647,25 @@
     },
     {
       "_key": "3546bc99ee8533a3ad0da0fb0e419c90",
-      "purpose": "Opens a folder without following links, confirms the descriptor, then runs an action whose entry paths go through that open folder, closing it afterwards. This closes the parent-folder race.",
+      "purpose": "Opens a folder without following links, confirms the descriptor, then runs an action whose entry paths go through that open folder plus a recheck callback that confirms the folder again (329), closing it afterwards. This closes the parent-folder race.",
       "inputs": [
-        "root: string: the worktree folder",
-        "dir: string: the folder to open (the worktree or one below it)",
-        "act: callback receiving an entry-path function `at(name)`"
+        "root",
+        "dir: folder at or below root",
+        "act(at, recheck)"
       ],
       "outputs": [
-        "T: the return value of act"
+        "the action's result"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
       "document_ref": null,
       "tags": [
-        "worktree",
-        "filesystem-safety"
+        "no-follow",
+        "worktree-footprint"
       ],
-      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string) => T): T",
-      "hash_seen": "216f5b518a725acf4cf11c3b8e8d8ece41ee74ad39665ded4be63f35fb0198b8"
+      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string, recheck: () => void) => T): T",
+      "hash_seen": "4c483c67963383009d92f8ba84715130e0509b4360739eb4b58245e34eadcacf"
     },
     {
       "_key": "3831525914210b19611342601168d370",
@@ -796,25 +800,29 @@
     },
     {
       "_key": "3de2d60d24c4292da3e0475a331b67b7",
-      "purpose": "Decides whether a file-writing tool call from a session running in a git worktree is allowed: it refuses writes that resolve into the main checkout, except its shared .claude folders, and, when a channel scope is given, refuses .claude/channels writes outside that session's own scope. Anything it cannot resolve is allowed (fails open).",
+      "purpose": "Decides whether a write tool call from a session working in a git worktree may go ahead: with a channel scope it refuses .claude/channels writes outside that scope, and it refuses writes resolving into the main checkout except its shared .claude folders, with a short reason naming the worktree path to use; anything it cannot resolve is allowed.",
       "inputs": [
-        "cwd: the working folder the relative path is resolved from",
-        "toolName: the write tool being called",
-        "toolInput: the tool arguments holding the target path",
-        "worktree: the path and main_root the session records",
-        "channelScope: this session's channel scope, optional"
+        "cwd",
+        "toolName",
+        "toolInput",
+        "worktree: path and main_root of the session's worktree",
+        "channelScope: optional session channel scope"
       ],
       "outputs": [
-        "ChannelWriteVerdict: allow true, or allow false with a reason naming the blocked path"
+        "ChannelWriteVerdict: allow, or a refusal with a reason"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "guard-design",
+        "plugin-libs-parity",
+        "task-queue"
+      ],
       "document_ref": null,
       "tags": [
         "worktree",
         "write-guard"
       ],
       "sig_seen": "function checkWorktreeWrite(input: {\n  cwd: string;\n  toolName: string | null | undefined;\n  toolInput: Record<string, unknown> | null | undefined;\n  worktree: { path?: unknown; main_root?: unknown } | null | undefined;\n  /**\n   * This session's channel scope (`147`, `channelScopeOf`). When given, EVERY caller of a worktree\n   * session — any agent, and the main session — may write under a `.claude/channels/` only inside\n   * `<scope>/`; another scope and the legacy unscoped root are refused. Absent: no channel rule.\n   */\n  channelScope?: string | null;\n}): ChannelWriteVerdict",
-      "hash_seen": "5c8c3837b09809141831c6eaf4064d5dee6348925ac8561f9d0eac7e507125e2"
+      "hash_seen": "a87bf5243bf86dfcbc72bf51fd01e4955e7f771e840fa63721bd4f139ca7b33e"
     },
     {
       "_key": "3ead4ea3bc31f5646fa0a84379fa5882",
@@ -1182,6 +1190,23 @@
       ],
       "sig_seen": "export interface ExcludedProvision {",
       "hash_seen": "ac1adb85fe51173d004aad006adf61f980e70d7ac1f8a0cd7cad274661e26ad0"
+    },
+    {
+      "_key": "5a56bd2f650480431596782e930edbb4",
+      "purpose": "Says whether an ignored path is an OS junk FILE (.DS_Store, Thumbs.db, desktop.ini by exact last component, never a folder entry ending in /), which the would-be-lost check skips (331).",
+      "inputs": [
+        "rel: ignored path relative to the worktree"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "isOsJunk(rel: string): boolean",
+      "hash_seen": "62d17a7fbfa00f2a779b50c77921cd341f8bbf557d45625ae448533b6a121655"
     },
     {
       "_key": "5d3c84d54042916589e77b75be83ae05",
@@ -1580,23 +1605,22 @@
     },
     {
       "_key": "8fd19cd4ea47eaccb18416b2ed11a57b",
-      "purpose": "Lists the git-ignored paths present in a worktree but absent from the main checkout (what a commit would not carry back), skipping Maestro bookkeeping and, since 231, any node_modules folder at any depth as environment.",
+      "purpose": "Lists the git-ignored paths present in a worktree but absent from the main checkout (what a commit would not carry back), skipping Maestro bookkeeping, OS junk files (331) and any node_modules folder at any depth (231).",
       "inputs": [
-        "git: injected git runner",
-        "mainRoot: main checkout root",
-        "wtPath: worktree path"
+        "git: injected GitRunner",
+        "mainRoot",
+        "wtPath"
       ],
       "outputs": [
-        "relative paths, wholly ignored directories collapsed to one entry"
+        "string[] of worktree-relative ignored paths"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
-      "tags": [
-        "worktree-footprint",
-        "injected-git-runner"
-      ],
+      "tags": [],
       "sig_seen": "function ignoredOnlyInWorktree(git: GitRunner, mainRoot: string, wtPath: string): string[]",
-      "hash_seen": "d7821e9ee4a2aaa9d69e20bb8c3d07c9748d63f6e18ba8932ae13a7260814ae0"
+      "hash_seen": "d2f6281d8cb676c3178e0db5b0ffce83567e90697c30259d4cc0da00d784d421"
     },
     {
       "_key": "934c0333b014ea501ea0c907c322839c",
@@ -1834,6 +1858,31 @@
       ],
       "sig_seen": "function SessionLogCards({ instances, activeId, onSelect }: SessionLogCardsProps): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "3f7604c0bec99217dfbe32e5436b81fad0507652d1fad3778fc6091ac10afafc"
+    },
+    {
+      "_key": "a4306a9d0c2db1e8ee1103515b79b238",
+      "purpose": "Confirms a file opened no-follow inside a pinned folder is still that folder's entry: on Linux it re-confirms the folder and compares the entry's lstat device and inode with the descriptor's instead of reading the file's own /proc/self/fd path, which Docker Desktop's virtiofs names by its backing path (329); without /proc it falls back to confirmFd.",
+      "inputs": [
+        "root: worktree root",
+        "file: path of the opened file",
+        "fd: its descriptor",
+        "open: fstat of the descriptor",
+        "at: entry path through the pinned folder",
+        "recheck: re-confirms the pinned folder"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal when the entry moved, is not a regular file or differs"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "worktree-footprint"
+      ],
+      "sig_seen": "function confirmEntryFd(root: string, file: string, fd: number, open: fs.Stats, at: (name: string) => string, recheck: () => void): void",
+      "hash_seen": "117c6f4b0c44d8cf94b75c69b6819e90680faebeb3835c440b7e848521b856ad"
     },
     {
       "_key": "a4d54aaae9695d5f44bd25487267b292",
@@ -2714,6 +2763,14 @@
       "reason": "confirmFd uses procFd to choose between the /proc/self/fd readlink check and the fallback path."
     },
     {
+      "_key": "0f7fe5f94eaa38307a8098c8b15847a7",
+      "reason": "Allows writes outside the main checkout, which this guard does not police."
+    },
+    {
+      "_key": "0fad102fb5158b79e43dbe43c1d6a0e2",
+      "reason": "Resolves entries through /proc/self/fd when available, else by plain path."
+    },
+    {
       "_key": "103fd0dde2554b0cf938d1dcccb9d1b1",
       "reason": "Types the component's props."
     },
@@ -2730,6 +2787,10 @@
       "reason": "openConfirmed opens the file's parent folder through inFolder so the file is reached through a confirmed folder."
     },
     {
+      "_key": "13274497e7a831f808252039cc9b4054",
+      "reason": "Skips Maestro's own per-session bookkeeping paths."
+    },
+    {
       "_key": "1367e944c54a3cc471294a926ce68b28",
       "reason": "dependencyStatus calls installCommand to build the suggested command when the lockfile names exactly one manager."
     },
@@ -2744,6 +2805,10 @@
     {
       "_key": "14c698190da410b293105c4ffa2e7595",
       "reason": "Replaces the link inside its confirmed folder so the rewrite cannot escape the worktree."
+    },
+    {
+      "_key": "1542f96b7c8f2c2fac388869d388fed2",
+      "reason": "Chooses between the inode comparison (with /proc) and the plain descriptor check."
     },
     {
       "_key": "155e2ef5ffd07376669b8efff9db07df",
@@ -2768,6 +2833,10 @@
     {
       "_key": "19bb7af92ef8b097ce5a4a90fc891ef5",
       "reason": "removeEntry operates inside a folder confirmed by inFolder."
+    },
+    {
+      "_key": "19fbe657c97eb2c7bcd8fc0761e04c5a",
+      "reason": "The recheck callback confirms the pinned folder descriptor again on demand."
     },
     {
       "_key": "1a051267b38a0aa00eb69fe913d6b420",
@@ -2796,6 +2865,10 @@
     {
       "_key": "1e3386bef960dc14918de6b9ced2cc76",
       "reason": "symlinkNoFollow creates the link's parent folder with mkdirNoFollow."
+    },
+    {
+      "_key": "1e4ef4aa89e9d2e182023318c3c75a8b",
+      "reason": "Opens the file through its confirmed parent folder."
     },
     {
       "_key": "1e882b0919db9b0bd552564d9eaad5c6",
@@ -2962,6 +3035,10 @@
       "reason": "Calls extractTriage on each fenced block, last first, until one yields a triage."
     },
     {
+      "_key": "366ba4b138c2308d42ed68640ca11fce",
+      "reason": "Names the link that made the folder open fail, for the refusal."
+    },
+    {
       "_key": "3684170bae8c79cae03254f92b15d6a2",
       "reason": "Checks for an interim_settled entry first, so that entry gets its own row."
     },
@@ -2972,6 +3049,10 @@
     {
       "_key": "36f60192074cbfbaba651562e3ab5e6b",
       "reason": "Types the callbacks the tail emits."
+    },
+    {
+      "_key": "3850dc5f2ba2cb938a062973e79e4ba7",
+      "reason": "Takes the git runner as an injected port, since this core module may not spawn git itself."
     },
     {
       "_key": "3a463dab28b24b1213cc0d720cdfe624",
@@ -3138,6 +3219,10 @@
       "reason": "Shows a live worktree's sessions in the shared panes."
     },
     {
+      "_key": "5b0b48b15020c3c01cfafc1ea9f8e2a4",
+      "reason": "Allows writes into the main checkout's shared .claude folders."
+    },
+    {
       "_key": "5b200c3547dfb898e8b5f4d36cde4d9f",
       "reason": "removeEntry uses errCode to tolerate ENOENT on lstat."
     },
@@ -3218,6 +3303,10 @@
       "reason": "tailSessionLog parses the whole file with parseLogLines to build the initial snapshot."
     },
     {
+      "_key": "697e91bf3c11ed2950f59e308bb4416a",
+      "reason": "Refuses a link at the folder or any folder above it before opening it."
+    },
+    {
       "_key": "69cd52e618d8e86cd26c5245c947a78f",
       "reason": "provisionWorktreeInclude takes the injected git runner and passes it to the ls-files helpers."
     },
@@ -3256,6 +3345,10 @@
     {
       "_key": "70d0842b9d5217fef0904c1df17f9ff1",
       "reason": "provisionWorktreeInclude calls listUntracked to get the ignored files the include list matches."
+    },
+    {
+      "_key": "70e237db04079f533f9f51a01703e26d",
+      "reason": "Confirms the opened folder descriptor is still inside the worktree."
     },
     {
       "_key": "717827233c68096b97a1c8c914d392c2",
@@ -3352,6 +3445,10 @@
     {
       "_key": "7e5c6928c266c58a6d0e6b86a5cf95c0",
       "reason": "mergeSettingsLocal calls readFileNoFollow to read the worktree's existing settings file without following links."
+    },
+    {
+      "_key": "7eb7cfde936d0f0646b19cf709fe4674",
+      "reason": "Gets the worktree's git-ignored paths to filter."
     },
     {
       "_key": "7ed47a0658f2bb05573a7ed55e23c557",
@@ -3666,6 +3763,10 @@
       "reason": "provisionExcludedDirs creates the folders above a copy with mkdirNoFollow."
     },
     {
+      "_key": "ae17effa9a15b7215f46cd96bb53919c",
+      "reason": "Reads the open error code to report a symlink at the path as a refusal."
+    },
+    {
       "_key": "ae7be15e1ed6f620f65953cccd7fc3c1",
       "reason": "Reads whether dependencies are missing and the detected install command; a non-missing state returns null."
     },
@@ -3686,8 +3787,20 @@
       "reason": "Takes the spawn function as an injected SpawnShell because core may not import child_process."
     },
     {
+      "_key": "b0a3c711703536ff7a968200dc12aa68",
+      "reason": "Without /proc the file is confirmed by the generic descriptor check instead."
+    },
+    {
+      "_key": "b1001fcce069833c475941b0c05ad7f7",
+      "reason": "Applies the channel-scope rule only when the given scope is a valid channel scope."
+    },
+    {
       "_key": "b2a42cf74feac0fcfb37073654ecce0c",
       "reason": "Resolves a session's log path."
+    },
+    {
+      "_key": "b3d1d00f3b15df780c5405fe9deeaccf",
+      "reason": "Confirms the just-opened file is still the pinned folder's entry."
     },
     {
       "_key": "b63ab37cb5f70c1ab3164ed95fc7a341",
@@ -3842,6 +3955,10 @@
       "reason": "Takes the injected git runner used for the ignored-file listing."
     },
     {
+      "_key": "d58862eb57f3aed2f0f74853eb069544",
+      "reason": "Checks whether the target lies under a .claude/channels folder of the main checkout or the worktree."
+    },
+    {
       "_key": "d63a538b08858e2e2140a2408d97cfee",
       "reason": "Empties a folder's contents before the folder itself is rmdir'd."
     },
@@ -3898,6 +4015,10 @@
       "reason": "sessionLogFileFor uses the per-session path lookup to get a named session's log path instead of building it itself."
     },
     {
+      "_key": "df2a673efaf597c15d66d3dcc2c69b9a",
+      "reason": "Skips OS junk files so a stray .DS_Store is never listed as would-be-lost (331)."
+    },
+    {
       "_key": "e003f9b94b77c18c280f796536beed47",
       "reason": "Quotes a path in a recovery command so it survives the shell."
     },
@@ -3916,6 +4037,10 @@
     {
       "_key": "e06ae373ef560c81322014629a828656",
       "reason": "Resolves the target path to a real path for the containment checks."
+    },
+    {
+      "_key": "e071e9edb181a0bb2c8ce72cd23ae770",
+      "reason": "Reads the error code of a failed folder open to tell a link from other failures."
     },
     {
       "_key": "e13ad574905fda371c362485e472eb64",
@@ -3986,6 +4111,10 @@
       "reason": "Hands an incoming log event to the reducer, which applies the retention and reset rules."
     },
     {
+      "_key": "ed6ad8a6a08f658ae1727a734ed05727",
+      "reason": "Allows any write that resolves inside the worktree."
+    },
+    {
       "_key": "ed886890152c169df02445a8f1605c1c",
       "reason": "Returns the context value type."
     },
@@ -4000,6 +4129,10 @@
     {
       "_key": "ef22d5f97bdaf2a8b4ad69ca9effd15f",
       "reason": "Collects holders in a map of WorktreeHolder keyed by session id."
+    },
+    {
+      "_key": "efc1f9733dd89215043e90215c531e1e",
+      "reason": "Checks whether a channel write stays inside this session's own scope folder."
     },
     {
       "_key": "f05ed645d336f017ab31075c04e05c76",

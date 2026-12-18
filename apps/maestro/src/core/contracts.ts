@@ -2608,3 +2608,130 @@ export interface WorktreeTabInfo {
 
 export type WorktreeOpenResult =
   { ok: true; root: string; state: WorktreeTabState } | { ok: false; reason: "no-project" | "not-a-worktree" };
+
+/** `267`: a live epic manager in herdr, as the managers rail shows it. Cross-project. */
+export interface ManagerAvatar {
+  /** `<main checkout root>#<slug>` (split at the last `#`): stable across restarts; what `markSeen` takes. */
+  key: string;
+  slug: string;
+  /** The main checkout folder's name. */
+  projectName: string;
+  /** The main checkout root. */
+  projectRoot: string;
+  /** The herdr pane the manager runs in (`w<id>:p<id>`). */
+  paneId: string;
+  /** One or two capitals from the slug. */
+  initials: string;
+  /** A `#rrggbb` from a fixed palette, chosen by a stable hash of `key`. */
+  color: string;
+  /** herdr's `agent_status`: `working`; `idle`/`done` (and anything unknown) read as `waiting`; `blocked`. */
+  state: "working" | "waiting" | "blocked";
+  /** The big badge: blocked, or the newest marked plain question has no later user reply. */
+  needsYou: boolean;
+  /** The small dot: a manager message newer than the one last seen, and not `needsYou`. */
+  unread: boolean;
+  /** Matched by pane title, not session id (an old epic, or after `/clear`): the manager should re-run set-manager. */
+  rerunSetManager: boolean;
+}
+
+/** `267`: a closed manager of the OPEN project, offered a "Copy start command". */
+export interface ClosedManager {
+  key: string;
+  slug: string;
+  projectName: string;
+  projectRoot: string;
+  initials: string;
+  color: string;
+  /** The recorded manager session name, or null. */
+  manager: string | null;
+  /** Tasks of the epic that are not done (at least 1). */
+  openTasks: number;
+}
+
+/** `267`: what the managers rail draws. `herdr: "unavailable"` means herdr is absent or not running. */
+export interface ManagersSnapshot {
+  herdr: "ok" | "unavailable";
+  avatars: ManagerAvatar[];
+  notRunning: ClosedManager[];
+}
+
+/** `268`: one tool call in a collapsed tool-activity row: the tool's name and a one-line hint of what it did. */
+export interface ManagerToolCall {
+  name: string;
+  /** The call's description, command, path, skill or pattern, first line only, cut to 160 characters; "" when none. */
+  detail: string;
+}
+
+/**
+ * `268`: one row of a manager's conversation, oldest first. `manager`: the manager's own text (`question` when
+ * it carries the plain-question marker). `user`: the person's typed reply. `input`: other text that arrived in
+ * the user's turn (a channel event, a `[manager message]`, a slash command, a system notice). `tools`:
+ * consecutive tool calls, to show collapsed. Subagents' messages and tool results are left out.
+ */
+export type ManagerConversationEntry =
+  | { kind: "manager"; id: string; text: string; question: boolean }
+  | { kind: "user"; id: string; text: string }
+  | { kind: "input"; id: string; text: string }
+  | { kind: "tools"; id: string; calls: ManagerToolCall[] };
+
+/** `268`: the question pinned above the reply box: the newest marked plain question with no later user reply. */
+export interface ManagerPinnedQuestion {
+  /** The `manager` entry it is (it may be outside `entries` when the conversation was cut to the newest rows). */
+  id: string;
+  text: string;
+}
+
+/** `268`: everything the manager page draws for one manager. Not tied to the project open in the app. */
+export interface ManagerPage {
+  key: string;
+  slug: string;
+  projectName: string;
+  projectRoot: string;
+  /** `ok`: herdr answered; `unavailable`: it is absent or not running (then `live` is false). */
+  herdr: "ok" | "unavailable";
+  /** A herdr pane is this manager right now. */
+  live: boolean;
+  /** Its pane (`w<id>:p<id>`), or null when not live. */
+  paneId: string | null;
+  /** As on the avatar; null when not live. */
+  state: ManagerAvatar["state"] | null;
+  /** The reply box is usable: live and waiting (herdr idle or done). */
+  canReply: boolean;
+  /** Why the reply box is refused right now (the same words a refused send returns), or null when `canReply`. */
+  replyBlockedReason: string | null;
+  /** The conversation's newest rows (at most `MANAGER_PAGE_MAX_ENTRIES`), oldest first. */
+  entries: ManagerConversationEntry[];
+  /** How many older rows were left out of `entries`. */
+  omittedEntries: number;
+  pinnedQuestion: ManagerPinnedQuestion | null;
+  /** A blocked manager's current screen (`herdr agent read`), read-only; null when not blocked or unreadable. */
+  screen: string | null;
+  /** The project's `manager_plain_questions` is off: questions may open menus the page cannot answer. */
+  plainQuestionsOff: boolean;
+}
+
+/** `268`: `managers:page`. `unknown`: the key names no epic of that project. */
+export type ManagerPageResult = { ok: true; page: ManagerPage } | { ok: false; reason: "unknown"; message: string };
+
+/**
+ * `268`: a reply from the page. `ok`: herdr typed it into the pane, verbatim. Refused, nothing typed: `working`,
+ * `blocked`, `not-live`, `empty`, `unknown`. `failed`: herdr itself refused or could not be reached
+ * (`message` carries its words).
+ */
+export type ManagerReplyResult =
+  | { ok: true }
+  | { ok: false; reason: "working" | "blocked" | "not-live" | "empty" | "unknown" | "failed"; message: string };
+
+/** `268`: "Open in herdr". `failed` carries herdr's words. */
+export type ManagerFocusResult =
+  { ok: true } | { ok: false; reason: "not-live" | "unknown" | "failed"; message: string };
+
+/**
+ * `267`: the "Copy start command" result. `ok`: `line` was computed (and, over IPC, written to the clipboard);
+ * `notices` are sentences to show beside it. `live`: the manager started meanwhile, nothing was copied.
+ * `error`: the epic is gone or unreadable, nothing was copied.
+ */
+export type ManagerStartLine =
+  | { ok: true; line: string; notices: string[] }
+  | { ok: false; reason: "live"; message: string }
+  | { ok: false; reason: "error"; message: string };

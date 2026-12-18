@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "MaestroConfigV3 in .claude/maestro.json: the slice-merge rule that keeps one page's save from clobbering another's, read-before-write, machine-owned fields, and state kept elsewhere. Use when adding a config field, when a saved change vanished, or to ask which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.31"
-  last-update: adcdbb4c424b6d28147c5d84825c32c898c13a2e
+  version: "2.34"
+  last-update: fb4fded2ae1e364ed8659d52358dcffafdd3a090
 ---
 
 # Maestro config model (v3)
@@ -24,7 +24,7 @@ entry point the IPC layer calls.
 | `workflow_instances`                    | Reusable agent+skills pairings (`MaestroInstanceV3`) that nodes point at.                                                                                                           |
 | `workflows`                             | The graphs themselves — `MaestroWorkflowV3`, made of `MaestroNodeV3` and `MaestroEdgeV3`.                                                                                           |
 | `rules`                                 | `MaestroRuleV3[]` — rule files and the scopes they are assigned to.                                                                                                                 |
-| `reports?`                              | Per-agent report overrides. Absent means "no project-level opinion", and resolution falls through to the global tier.                                                               |
+| `reports?`                              | Per-agent report overrides. Absent means "no project-level opinion", and resolution falls through to the global tier. `syncedFrom.baseHash` (`340`) marks a copy `/maestro-update`'s reconcile merged with project edits: it is never refreshed silently. |
 | `handoffs?`                             | Per-route `handoff_details` protocol overrides (`033`), keyed `"<sender>/<receiver>"` with **bare** agent names, flat rather than nested. Same absence rule as `reports?`.          |
 | `runtimeVersion?`                       | The plugin version whose runtime bundle was last installed here.                                                                                                                    |
 | `project_tags?`                         | Which Project Tags catalog entries this project belongs to.                                                                                                                         |
@@ -72,7 +72,8 @@ a wrong write.
 
 **`reports` and `handoffs` have no `mergeSlice` arm at all, and that is not an omission.** They are
 never written through `config:save`. Their writers are the install-time syncs (`report-sync.ts`,
-`handoff-sync.ts`) and the explicit save functions (`saveProjectReportOverride`,
+`handoff-sync.ts`), `/maestro-update`'s report reconcile (`applyReportReconcile` in
+`report-reconcile.ts`, `340`) and the explicit save functions (`saveProjectReportOverride`,
 `saveProjectHandoffOverride`), each of which does its own `readConfig` → mutate one key →
 `writeConfig`. Adding a `sliceType` for either would put a second, racier path onto state that
 already has a writer. `033` followed that precedent rather than reopening it.
@@ -154,7 +155,7 @@ The card keeps its own channels; the hook adds no contract.
 | `src/renderer/src/components/external-change-banner.tsx` | On `/workflows`: the file changed on disk while the canvas holds unsaved edits — Reload from disk / Keep mine. |
 | `src/core/config-validate.ts` | `duplicateAgentTypes`, `validateConfig` — reports collisions across placed instances, never repairs.                                                                                                           |
 | `src/core/save.ts`            | `saveConfig` — merge, write, re-render the orchestrator, apply rules.                                                                                                                                          |
-| `src/core/render.ts`          | Renders the orchestrator's handoff table from the config.                                                                                                                                                      |
+| `src/core/render.ts`          | Renders the orchestrator's HANDOFFS list from the config.                                                                                                                                                      |
 | `src/core/success-path.ts`    | Derives the agent→skill success path a workflow describes.                                                                                                                                                     |
 | `src/core/skill-ref-report.ts` | `skillRefReport` — the IPC-facing dangling-skill report over `findStaleSkillRefs`; advisory, never repairs (see `workflow-view`).                                                                              |
 | `src/renderer/src/utils/settings-slice.tsx` | `useSettingsSlice` (`313`) — the load, draft, dirty and save sequence every `/maestro` settings card shares. |

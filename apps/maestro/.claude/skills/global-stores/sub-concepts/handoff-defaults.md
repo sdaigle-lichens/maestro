@@ -50,7 +50,7 @@ the fall-through is simulated, not a property of the manifest.
 written to, so on any machine that has opened the db, editing `SEED_HANDOFFS` does nothing — the new
 body is in the source and no agent ever sees it. `refreshSupersededSeeds` closes that by moving a
 row still carrying a *previous* seed body forward while leaving a hand-edited row alone; both run on
-every `openDb()`. `171`: the store is shared by every checkout and worktree on the machine, so opening
+every `openDb()`. `336`: when a seed body changes, keep the old body as `*_V<n>` and put it FIRST in its `PRIOR_SEEDS[id]` list (infra/test gained its first entry this way). `171`: the store is shared by every checkout and worktree on the machine, so opening
 it from any build moves rows to THAT build's seed for all of them. A refresh that read it leaked
 another branch's body into a checkout. `maestro-install.js --checkout-seeds` (what `pnpm refresh:runtime`
 passes) never opens the store and syncs from the checkout's own `SEED_HANDOFFS`. It holds each id's pre-`036` body (the wrapper-shaped text, 23 ids — `infra/reviewer` arrived
@@ -110,6 +110,8 @@ picked one has no `agents_available`, the roster is empty and Create stays disab
 bundled-name fallback (`BUNDLED_AGENT_NAMES` was removed from `contracts.ts` in `043`). Create
 refuses a same-agent pair, and creating a pair that already exists SELECTS it rather than clobbering
 the body.
+
+**Possible follow-up (`340`, not done).** `handoff-seeds.ts` keeps an unbounded known-versions list. The report-side fix (two priors per agent plus a reconcile offer) would fit here too, but handoff protocols have no reconcile step yet.
 
 Files: `apps/maestro/src/core/handoff-defaults.ts` (the store),
 `apps/maestro/src/core/handoff-seeds.ts` (the seed tier, import-free),

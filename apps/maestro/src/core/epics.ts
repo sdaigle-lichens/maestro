@@ -96,6 +96,12 @@ import { shellQuoteAlways, sleepSync } from "./runtime-helpers.js";
 import { excludedCommandHint, protectedCommandWithWhy } from "./protected-plugin.js";
 
 export const EPICS_DIR = path.join(".claude", "epics");
+/**
+ * `235`: the task scopes' folder. A task in no epic can have a manager of its own: its scope is written
+ * `task:<NNN>` and its state lives in `<main checkout>/.claude/managed-tasks/<NNN>/`, never under
+ * `.claude/epics`, so the epic listings and the app's epic views never show it.
+ */
+export const MANAGED_TASKS_DIR = path.join(".claude", "managed-tasks");
 const EPIC_FILE = "EPIC.md";
 const STATE_FILE = "state.json";
 const INBOX_DIR = "inbox";
@@ -110,7 +116,8 @@ export interface EpicWorker {
   task?: string;
   /**
    * `176`: the worker's herdr pane id, when the manager recorded it. A containerized worker has no
-   * address the manager can SendMessage; the manager replies with `herdr pane run <pane> "<text>"`.
+   * address the manager can SendMessage; the manager replies with `maestro-epic.cjs send` (`326`), which
+   * types the line into this pane through `worker-delivery.ts`.
    */
   pane?: string;
   added_at: string;
@@ -146,7 +153,8 @@ export interface WorkerLaunchSettings {
 }
 
 /**
- * `176`: what a manager's `herdr pane run` text starts with. Pane input looks exactly like text the
+ * `176`: what a manager's line typed into a worker's pane starts with (`worker-delivery.ts`, `326`'s
+ * `send` included). Pane input looks exactly like text the
  * user typed, so the worker recognizes a manager's message by this marker and never counts it as the
  * user's approval.
  */
@@ -274,6 +282,8 @@ export interface EpicVerdictEntry {
   capped?: boolean;
   at: string;
   by?: string;
+  /** `338`: the manager's note on a redirect or escalate (`review-verdict --note`), typed with the verdict. */
+  note?: string;
 }
 
 /** Everything that lands in an epic's inbox and waits for an acknowledgement (or, a review, a verdict). */
@@ -331,6 +341,8 @@ export interface EpicState {
   suite_attempts?: Record<string, number>;
   /** `288`: where the latest red suite of each task was routed (`worker`, `rerun` or `user`). */
   suite_routes?: Record<string, FailureDecision["route"]>;
+  /** `235`: a task scope's one task file name (`task:<NNN>` scopes only; an epic has none). */
+  task?: string;
 }
 
 /** `288`: a merge turn: the task, the default-branch commit handed to its worker, and when. */
@@ -346,8 +358,59 @@ export function isValidEpicSlug(slug: string): boolean {
   return SLUG.test(slug);
 }
 
-/** `<main checkout>/.claude/epics/<slug>`, or null for an invalid slug (never a path escape). */
+// `235`: a manager scope is an epic slug or a task scope `task:<NNN>`. An epic slug cannot hold a colon,
+// so the two never collide.
+const TASK_SCOPE = /^task:(\d{1,6})$/;
+
+/** `235`: the task number of a task scope (`task:235` gives `235`), or null for anything else. */
+export function taskScopeNumber(scope: string): string | null {
+  return TASK_SCOPE.exec(scope)?.[1] ?? null;
+}
+
+/** `235`: whether `scope` is written as a task scope, `task:<NNN>`. */
+export function isTaskScope(scope: string): boolean {
+  return TASK_SCOPE.test(scope);
+}
+
+/** `235`: an epic slug or a task scope: what every command taking an epic slug accepts. */
+export function isValidScope(scope: string): boolean {
+  return isValidEpicSlug(scope) || isTaskScope(scope);
+}
+
+/** `235`: the task scope a task file would have (`task:` and its number as the file name writes it), or null. */
+export function taskScopeFor(filename: string): string | null {
+  const num = /^(\d{1,6})-/.exec(path.basename(filename))?.[1];
+  return num ? `task:${num}` : null;
+}
+
+/**
+ * `235`: the one spelling of a task scope. Every number the grammar accepts names the same scope: `task:1`,
+ * `task:01` and `task:000001` are the scope opened as `task:001` (its folder's name, the number as the task
+ * file writes it). With no open scope of that number the scope is returned as written; an epic slug always is.
+ */
+export function canonicalScope(projectRoot: string, scope: string): string {
+  const num = taskScopeNumber(scope);
+  if (!num) return scope;
+  const root = path.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR);
+  if (fs.existsSync(path.join(root, num, STATE_FILE))) return scope;
+  try {
+    const match = fs
+      .readdirSync(root)
+      .filter((d) => /^\d{1,6}$/.test(d) && Number(d) === Number(num) && fs.existsSync(path.join(root, d, STATE_FILE)))
+      .sort()[0];
+    return match ? `task:${match}` : scope;
+  } catch {
+    return scope;
+  }
+}
+
+/**
+ * `<main checkout>/.claude/epics/<slug>`, or null for an invalid slug (never a path escape). `235`: a task
+ * scope `task:<NNN>` is `<main checkout>/.claude/managed-tasks/<NNN>`.
+ */
 export function epicDirFor(projectRoot: string, slug: string): string | null {
+  const num = taskScopeNumber(canonicalScope(projectRoot, slug));
+  if (num) return path.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR, num);
   if (!isValidEpicSlug(slug)) return null;
   return path.join(mainCheckoutRoot(projectRoot), EPICS_DIR, slug);
 }
@@ -421,7 +484,8 @@ function parseEpicState(dir: string, slug: string): EpicState | null {
     if (!data || typeof data !== "object") return null;
     const s = data as Partial<EpicState>;
     return {
-      slug,
+      // `235`: a task scope is named by its folder, whatever spelling of its number the caller used.
+      slug: isTaskScope(slug) ? `task:${path.basename(dir)}` : slug,
       created_at: typeof s.created_at === "string" ? s.created_at : "",
       manager: s.manager && typeof s.manager.name === "string" ? s.manager : null,
       workers: Array.isArray(s.workers) ? s.workers : [],
@@ -432,6 +496,7 @@ function parseEpicState(dir: string, slug: string): EpicState | null {
       ...(s.tested && typeof s.tested === "object" ? { tested: s.tested } : {}),
       ...(s.suite_attempts && typeof s.suite_attempts === "object" ? { suite_attempts: s.suite_attempts } : {}),
       ...(s.suite_routes && typeof s.suite_routes === "object" ? { suite_routes: s.suite_routes } : {}),
+      ...(isTaskScope(slug) && typeof s.task === "string" ? { task: s.task } : {}),
     };
   } catch {
     return null;
@@ -471,6 +536,8 @@ export interface CreateEpicOptions {
 
 /** Create the epic directory, its EPIC.md and state.json. Refuses an existing epic or a bad slug. */
 export function createEpic(projectRoot: string, slug: string, options: CreateEpicOptions = {}): { dir: string } {
+  if (isTaskScope(slug))
+    throw new Error(`"${slug}" is a task scope, not an epic: open it with manage-task ${taskScopeNumber(slug)}`);
   const dir = epicDirFor(projectRoot, slug);
   if (!dir)
     throw new Error(
@@ -516,6 +583,25 @@ export function listEpics(projectRoot: string): string[] {
   }
 }
 
+/** `235`: every task scope with a state file, as `task:<NNN>`, sorted. Never part of `listEpics`. */
+export function listTaskScopes(projectRoot: string): string[] {
+  try {
+    const root = path.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR);
+    return fs
+      .readdirSync(root, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && /^\d{1,6}$/.test(e.name) && fs.existsSync(path.join(root, e.name, STATE_FILE)))
+      .map((e) => `task:${e.name}`)
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
+/** `235`: every manager scope: the epics, then the task scopes. What a lookup over all managers walks. */
+export function listManagerScopes(projectRoot: string): string[] {
+  return [...listEpics(projectRoot), ...listTaskScopes(projectRoot)];
+}
+
 export interface EpicSummary {
   slug: string;
   /** Manager session name to message, or null when none is recorded. */
@@ -549,7 +635,7 @@ function validSessionId(id: unknown): id is string {
  */
 export function epicOfManagerSession(projectRoot: string, sessionId: string | null | undefined): string | null {
   if (!validSessionId(sessionId)) return null;
-  for (const slug of listEpics(projectRoot)) {
+  for (const slug of listManagerScopes(projectRoot)) {
     if (readEpicState(projectRoot, slug)?.manager?.session_id === sessionId) return slug;
   }
   return null;
@@ -564,6 +650,88 @@ export function setManager(projectRoot: string, slug: string, name: string, sess
     const id = validSessionId(sessionId) ? sessionId : s.manager?.session_id;
     s.manager = { name, set_at: now(), ...(validSessionId(id) ? { session_id: id } : {}) };
   });
+}
+
+export interface OpenTaskScopeResult {
+  scope: string;
+  dir: string;
+  /** The task's file name in `.claude/maestro-tasks/`. */
+  task: string;
+  /** True when this call opened the scope; false when it resumed one already open. */
+  created: boolean;
+}
+
+/**
+ * `235`: the one task file `arg` names (`task:<NNN>`, `<NNN>` or the file name, a path allowed), from the
+ * `.md` files directly in the tasks folder. Throws when none matches or the number is ambiguous.
+ */
+export function resolveScopeTask(projectRoot: string, arg: string): string {
+  const root = mainCheckoutRoot(projectRoot);
+  const dir = tasksDirFor(root);
+  let files: string[];
+  try {
+    files = fs.readdirSync(dir).filter((f) => /^\d{1,6}-.*\.md$/.test(f));
+  } catch {
+    throw new Error(`no task folder at ${dir}`);
+  }
+  const num = taskScopeNumber(arg) ?? (/^\d{1,6}$/.test(arg) ? arg : null);
+  if (num) {
+    const hits = files.filter((f) => Number(/^(\d+)-/.exec(f)?.[1]) === Number(num));
+    if (hits.length === 1) return hits[0];
+    if (hits.length > 1) throw new Error(`task ${num} is ambiguous: ${hits.sort().join(", ")}`);
+    throw new Error(`no task numbered ${num} in ${dir}`);
+  }
+  const base = path.basename(arg);
+  if (files.includes(base)) return base;
+  throw new Error(`no task "${base}" in ${dir} (a task scope needs a numbered task file)`);
+}
+
+/**
+ * `235`: open, or resume, the task scope of a task in no epic and record its manager. The state goes to
+ * `<main checkout>/.claude/managed-tasks/<NNN>/`; the tracker is never touched, so the task's `epic` field
+ * stays empty. Refuses a task that belongs to an epic, naming that epic and its manager: the epic's
+ * manager runs it.
+ */
+export function openTaskScope(
+  projectRoot: string,
+  taskArg: string,
+  options: { manager: string; sessionId?: string | null }
+): OpenTaskScopeResult {
+  const task = resolveScopeTask(projectRoot, taskArg);
+  const epic = readTaskTracker(mainCheckoutRoot(projectRoot))[task]?.epic;
+  if (epic) {
+    const manager = readEpicStateLoose(projectRoot, epic)?.manager?.name;
+    throw new Error(
+      `"${task}" belongs to epic "${epic}", whose manager is ${manager ? `"${manager}"` : "not recorded"}: that epic's manager runs it, not a task scope`
+    );
+  }
+  const scope = taskScopeFor(task);
+  const dir = scope ? epicDirFor(projectRoot, scope) : null;
+  if (!scope || !dir) throw new Error(`"${task}" has no task number, so it cannot have a task scope`);
+  const existing = readEpicStateLoose(projectRoot, scope);
+  if (existing) {
+    if (existing.task !== task)
+      throw new Error(
+        `task scope "${scope}" is already open for "${existing.task ?? "(no task recorded)"}", not "${task}"`
+      );
+    setManager(projectRoot, scope, options.manager, options.sessionId);
+    return { scope, dir, task, created: false };
+  }
+  fs.mkdirSync(path.join(dir, INBOX_DIR), { recursive: true });
+  const state: EpicState = {
+    slug: scope,
+    created_at: now(),
+    manager: {
+      name: options.manager,
+      set_at: now(),
+      ...(validSessionId(options.sessionId) ? { session_id: options.sessionId } : {}),
+    },
+    workers: [],
+    log: [],
+    task,
+  };
+  writeEpicState(dir, state);
+  return { scope, dir, task, created: true };
 }
 
 /**
@@ -847,8 +1015,31 @@ export function removeLandedTaskModules(projectRoot: string, task: string, home:
 
 /** Link tasks to an epic in the tracker. Names with no task file come back in `missing`. */
 export function linkTasks(projectRoot: string, slug: string, tasks: string[]): SetEpicResult {
+  if (isTaskScope(slug)) throw new Error(`"${slug}" is a task scope, not an epic: link takes an epic`);
   if (!readEpicState(projectRoot, slug)) throw new Error(`no epic "${slug}"`);
+  // `235`: all or nothing, like a missing task: one task still run by its own live manager refuses the whole link.
+  for (const task of tasks) {
+    const why = taskScopeLinkBlocker(projectRoot, task);
+    if (why) throw new Error(`${why}. Nothing was linked.`);
+  }
   return setTaskEpic(projectRoot, tasks, slug);
+}
+
+/**
+ * `235`: why `task` cannot be linked to an epic now, or null. Refused while its task scope has a recorded,
+ * live manager, unless the scope's worker for the task is finished; a closed manager or a finished worker
+ * no longer holds it.
+ */
+function taskScopeLinkBlocker(projectRoot: string, task: string): string | null {
+  const base = path.basename(task);
+  const scope = taskScopeOfTask(projectRoot, base);
+  if (!scope) return null;
+  const state = readEpicStateLoose(projectRoot, scope);
+  const manager = state?.manager?.name;
+  if (!state || !manager || !isManagerSessionLive(projectRoot, manager)) return null;
+  const mine = state.workers.filter((w) => w.task && path.basename(w.task) === base);
+  if (mine.length && mine.every((w) => w.finished_at)) return null;
+  return `"${base}" is managed on its own as task scope "${scope}" by the live manager "${manager}": link it once its worker is finished (finish-worker ${scope} <name>) or its manager is closed`;
 }
 
 export function unlinkTasks(projectRoot: string, tasks: string[]): SetEpicResult {
@@ -877,11 +1068,33 @@ function freshTracker(projectRoot: string): ReturnType<typeof readTaskTracker> {
   return readTaskTracker(projectRoot);
 }
 
-/** The epic a task belongs to, from the tracker; null when it belongs to none. */
+/**
+ * The manager scope a task belongs to: its epic from the tracker, else (`235`) its task scope when one was
+ * opened for it, else null. Every report, approval, review and merge lookup goes through it.
+ */
 export function epicOfTask(projectRoot: string, filename: string): string | null {
+  return scopeOfTask(projectRoot, filename);
+}
+
+/** `235`: the one task-to-scope lookup: the task's epic, else its task scope if one exists, else null. */
+export function scopeOfTask(projectRoot: string, filename: string): string | null {
   // `221`: only the task's epic is read, and it never changes while the worker runs, so a tracker the
   // host has rewritten since this container started still answers it. Nothing here is written back.
-  return readTaskTracker(projectRoot)[path.basename(filename)]?.epic ?? null;
+  const name = path.basename(filename);
+  return readTaskTracker(projectRoot)[name]?.epic ?? taskScopeOfTask(projectRoot, name);
+}
+
+/**
+ * `235`: the task scope opened for `filename` (`task:<NNN>` with a state file recording this task), or null.
+ * Read with no freshness check, like the tracker above: a task scope's task never changes.
+ */
+export function taskScopeOfTask(projectRoot: string, filename: string): string | null {
+  const name = path.basename(filename);
+  const scope = taskScopeFor(name);
+  const dir = scope ? epicDirFor(projectRoot, scope) : null;
+  if (!scope || !dir) return null;
+  const state = parseEpicState(dir, scope);
+  return state && state.task === name ? scope : null;
 }
 
 /**
@@ -900,7 +1113,7 @@ export function epicOfTaskStrict(
   const entry = read.tracker[name];
   if (!entry)
     return { ok: false, message: `cannot tell the epic of "${name}": the task tracker ${read.file} does not list it` };
-  return { ok: true, epic: entry.epic ?? null };
+  return { ok: true, epic: entry.epic ?? taskScopeOfTask(projectRoot, name) };
 }
 
 /** A task's tracker status (`done`, `ready`, `blocked`, ...), or null when it is not in the tracker (`170`). */
@@ -927,7 +1140,7 @@ export function mergeRuntimeOf(
   let worker = recordedWorker(projectRoot, base);
   if (!worker) {
     // The tracker's epic field is the worker's to erase: look in every epic's own state too.
-    for (const slug of listEpics(projectRoot)) {
+    for (const slug of listManagerScopes(projectRoot)) {
       const s = readEpicStateLoose(projectRoot, slug);
       const mine = (s?.workers ?? []).filter((w) => w.task && path.basename(w.task) === base);
       if (mine.length) {
@@ -960,7 +1173,7 @@ export function epicSlugForTask(projectRoot: string, task: string): string | nul
   const name = path.basename(task);
   const fromTracker = epicOfTask(projectRoot, name);
   if (fromTracker) return fromTracker;
-  for (const slug of listEpics(projectRoot)) {
+  for (const slug of listManagerScopes(projectRoot)) {
     const s = readEpicStateLoose(projectRoot, slug);
     if ((s?.workers ?? []).some((w) => w.task && path.basename(w.task) === name)) return slug;
   }
@@ -1151,6 +1364,8 @@ export function writeReport(projectRoot: string, task: string, body: string, sen
   const base = path.basename(task);
   const slug = epicOfTask(projectRoot, base);
   if (!slug) return null;
+  // `342`: an empty report tells the manager nothing and still reads as one more unacknowledged report.
+  if (!body.trim()) throw new Error(`the report for "${base}" is empty or whitespace only: no report written`);
   // No sender given: the name the session recorded when it claimed the task (`done` deletes the
   // claim, so the command it prints carries --from; this covers a report written while it exists).
   const root = mainCheckoutRoot(projectRoot);
@@ -1223,6 +1438,9 @@ export type WrittenNote = WrittenReport;
  * the CLI can refuse BEFORE it reads a body from stdin, which may be held open.
  */
 export function checkNoteRoute(projectRoot: string, toSlug: string, fromEpic: string): void {
+  // `235`: a task scope sends and receives no cross-epic notes.
+  for (const scope of [toSlug, fromEpic])
+    if (isTaskScope(scope)) throw new Error(`"${scope}" is a task scope: a cross-epic note goes between two epics`);
   if (!readEpicState(projectRoot, toSlug)) throw new Error(`no epic "${toSlug}" to send a note to`);
   if (!readEpicState(projectRoot, fromEpic)) throw new Error(`no epic "${fromEpic}" to send a note from`);
   if (fromEpic === toSlug) throw new Error(`a note goes to ANOTHER epic; "${toSlug}" is the sender's own`);
@@ -1425,7 +1643,8 @@ function orphanInboxEntries(
     if (m[1] === "r") out.push({ kind: "report", id, task: `${rest}.md`, file, at, ...(from ? { from } : {}) });
     else if (m[1] === "q") {
       // `250`: a question a container wrote while its state.json was stale (see `writeQuestion`).
-      const source = header("Question file");
+      // `342`: a question the worker-question gate filed names its key, not a file.
+      const source = header("Question file") ?? header("Question key");
       out.push({
         kind: "question",
         id,
@@ -1717,6 +1936,16 @@ export interface RecordedVerdict {
   cap: number;
   /** True when the request already had a verdict; the recorded one is returned unchanged. */
   already: boolean;
+  /** `338`: the note recorded with the verdict, if any. */
+  note?: string;
+}
+
+/** `338`: what `recordReviewVerdict` takes beyond the verdict. */
+export interface VerdictOptions {
+  /** The manager's note (redirect or escalate), recorded with the verdict. */
+  note?: string;
+  /** Refuse a new redirect or escalate that carries no note (the manager's CLI run on the host). */
+  requireNote?: boolean;
 }
 
 export function isReviewVerdict(value: unknown): value is ReviewVerdict {
@@ -1734,7 +1963,8 @@ export function recordReviewVerdict(
   projectRoot: string,
   task: string,
   verdict: ReviewVerdict,
-  by?: string
+  by?: string,
+  opts: VerdictOptions = {}
 ): RecordedVerdict {
   if (!isReviewVerdict(verdict))
     throw new Error(`"${String(verdict)}" is not a verdict (one of ${REVIEW_VERDICTS.join(", ")})`);
@@ -1764,6 +1994,7 @@ export function recordReviewVerdict(
       capped: prior.capped === true,
       redirects: history.redirects,
       already: true,
+      ...(prior.note ? { note: prior.note } : {}),
     };
   }
   return updateState(projectRoot, slug, (s) => {
@@ -1782,7 +2013,14 @@ export function recordReviewVerdict(
         capped: prior.capped === true,
         redirects: history.redirects,
         already: true,
+        ...(prior.note ? { note: prior.note } : {}),
       };
+    const note = opts.note?.trim();
+    // `338`: the note travels with the verdict, so the manager sends no separate message.
+    if (opts.requireNote && verdict !== "on-track" && !note)
+      throw new Error(
+        `a ${verdict} verdict carries the manager's note: write it to a file and pass --note <file> (nothing was recorded)`
+      );
     const capped = verdict === "redirect" && history.redirects >= MANAGER_REDIRECT_CAP;
     const effective: ReviewVerdict = capped ? "escalate" : verdict;
     const entry: EpicVerdictEntry = {
@@ -1794,6 +2032,7 @@ export function recordReviewVerdict(
       ...(capped ? { capped: true } : {}),
       at: now(),
       ...(by ? { by } : {}),
+      ...(note ? { note } : {}),
     };
     s.log.push(entry);
     if (epicDir) persistVerdict(epicDir, entry);
@@ -1804,6 +2043,7 @@ export function recordReviewVerdict(
       capped,
       redirects: history.redirects + (effective === "redirect" ? 1 : 0),
       already: false,
+      ...(note ? { note } : {}),
     };
   });
 }
@@ -1923,11 +2163,7 @@ export function writeQuestion(
   sender?: string
 ): WrittenQuestion | null {
   const base = path.basename(task);
-  const slug = epicOfTask(projectRoot, base);
-  if (!slug) return null;
-  const dir = epicDirFor(projectRoot, slug);
-  if (!dir || !readEpicStateLoose(projectRoot, slug))
-    throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
+  if (!epicOfTask(projectRoot, base)) return null;
   const root = mainCheckoutRoot(projectRoot);
   const abs = path.resolve(projectRoot, file);
   if (!fs.existsSync(abs)) throw new Error(`question file ${abs} does not exist: write the question there first`);
@@ -1935,6 +2171,44 @@ export function writeQuestion(
   if (!text) throw new Error(`question file ${abs} is empty`);
   const rel = path.relative(root, abs);
   const source = rel.startsWith("..") || path.isAbsolute(rel) ? abs : rel.split(path.sep).join("/");
+  return fileQuestion(projectRoot, base, text, source, "Question file", sender);
+}
+
+/**
+ * `342`: a question filed straight from its text, with no file in the worktree (the worker-question gate's
+ * filing). `key` stands where `writeQuestion` puts the source file: the same key again while its question
+ * waits returns that question with `already`, so a re-ask or a retry after a part-filed call never files
+ * a duplicate. The inbox file names it as `- Question key:`. Null for a task in no epic.
+ */
+export function writeQuestionText(
+  projectRoot: string,
+  task: string,
+  text: string,
+  key: string,
+  sender?: string
+): WrittenQuestion | null {
+  const base = path.basename(task);
+  if (!epicOfTask(projectRoot, base)) return null;
+  const body = text.trim();
+  if (!body) throw new Error("the question text is empty");
+  if (!key.trim() || /[\r\n]/.test(key)) throw new Error("a question key is one non-empty line");
+  return fileQuestion(projectRoot, base, body, key.trim(), "Question key", sender);
+}
+
+function fileQuestion(
+  projectRoot: string,
+  base: string,
+  text: string,
+  source: string,
+  label: "Question file" | "Question key",
+  sender?: string
+): WrittenQuestion | null {
+  const slug = epicOfTask(projectRoot, base);
+  if (!slug) return null;
+  const dir = epicDirFor(projectRoot, slug);
+  if (!dir || !readEpicStateLoose(projectRoot, slug))
+    throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
+  const root = mainCheckoutRoot(projectRoot);
   const from = senderOrClaim(sender, root, base);
   const inbox = path.join(dir, INBOX_DIR);
   const put = (s: EpicState, logIt: boolean): WrittenQuestion => {
@@ -1949,7 +2223,7 @@ export function writeQuestion(
     fs.mkdirSync(inbox, { recursive: true });
     fs.writeFileSync(
       path.join(dir, pointer),
-      `# Question ${id}: ${base}\n\n- Task: ${base}\n- Question file: ${source}\n- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}\n${text}\n`,
+      `# Question ${id}: ${base}\n\n- Task: ${base}\n- ${label}: ${source}\n- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}\n${text}\n`,
       { flag: "wx" }
     );
     if (logIt) s.log.push({ kind: "question", id, task: base, file: pointer, source, at, ...(from ? { from } : {}) });
@@ -2078,13 +2352,15 @@ export interface QuestionStatus {
  * host recorded, or null in `answer` while it waits. Null when the task has no question. Reads only
  * (a container with a stale state.json sees the answer through its `.answers/` file).
  */
-export function questionStatus(projectRoot: string, task: string): QuestionStatus | null {
+export function questionStatus(projectRoot: string, task: string, id?: string): QuestionStatus | null {
   const base = path.basename(task);
   const slug = epicOfTask(projectRoot, base);
   const dir = slug ? epicDirFor(projectRoot, slug) : null;
   const state = slug ? readEpicStateLoose(projectRoot, slug) : null;
   if (!slug || !dir || !state) return null;
-  const latest = taskQuestions(state, dir, base).at(-1);
+  // `338`: `id` names one question, for a worker with two open (the gate files each question of a call).
+  const questions = taskQuestions(state, dir, base);
+  const latest = id ? questions.find((q) => q.id === id) : questions.at(-1);
   if (!latest) return null;
   const prior = allAnswers(state, dir).find((a) => a.id === latest.id);
   return { epic: slug, id: latest.id, task: base, question: questionText(dir, latest), answer: prior?.text ?? null };
@@ -2191,8 +2467,9 @@ export function showEpic(projectRoot: string, slug: string, home: string = os.ho
   const config = readConfig(root);
   const model = resolveWorkerModel(config);
   const runtime = resolveWorkerRuntime(config);
+  const member = scopeMember(state, slug, tracker);
   const tasks: EpicTaskView[] = Object.keys(tracker)
-    .filter((f) => tracker[f].epic === slug)
+    .filter(member)
     .sort((a, b) => a.localeCompare(b))
     .map((filename) => {
       const claim = claims.get(filename);
@@ -2217,9 +2494,10 @@ export function showEpic(projectRoot: string, slug: string, home: string = os.ho
       };
     });
   return {
-    slug,
+    slug: state.slug,
     dir,
-    goalFile: path.join(dir, EPIC_FILE),
+    // `235`: a task scope has no EPIC.md: its goal is the task file itself.
+    goalFile: isTaskScope(slug) ? "" : path.join(dir, EPIC_FILE),
     manager: state.manager?.name ?? null,
     managerSessionId: state.manager?.session_id ?? null,
     workers: state.workers.filter((w) => !w.finished_at),
@@ -2378,14 +2656,17 @@ export function approvalRequestBody(input: {
   stop: string;
   commit: string;
   userAnswers: boolean;
+  /** `338`: the round's review or report file the worker asks about (`approval-request --file`). */
+  file?: string;
 }): string {
   const args = `--task "${input.task}" --stop "${input.stop}" --commit ${input.commit}`;
-  const head = `Approval request: the "${input.stop}" stop of ${input.task} at commit ${input.commit}.\n\n`;
+  const evidence = input.file ? `What to judge it on: ${input.file}\n\n` : "";
+  const head = `Approval request: the "${input.stop}" stop of ${input.task} at commit ${input.commit}.\n\n${evidence}`;
   return input.userAnswers
     ? `${head}The user answers this one, never you. Run \`${excludedCommandHint("approval-escalate")}\` for the exact command, run it with \`${args} --reason user-approval\` appended, ` +
-        "ask the user the question it prints, exactly as printed and with no `answers` filled in, then tell the worker with a " +
-        "[manager message] that an answer is recorded."
-    : `${head}Judge it with \`maestro-epic.cjs approve\` or \`approval-escalate\` (${args}), then reply with a [manager message].`;
+        "ask the user the question it prints, exactly as printed and with no `answers` filled in. When the recording hook's line " +
+        "starts `RECORDED (` (the user's decision in the brackets), tell the worker with a [manager message] that an answer is recorded (or that it was rejected, with the user's reason); with no such line, run approval-check first."
+    : `${head}Judge it with \`maestro-epic.cjs approve\` or \`approval-escalate\` (${args}). \`approve\` types the decision into the worker's pane itself; after an escalation, tell the worker once the user's answer is recorded.`;
 }
 
 /** `194`: what `approval-request` prints once the report is saved. */
@@ -2514,7 +2795,22 @@ export interface EpicReadyView {
 export function workerNameFor(slug: string, filename: string): string {
   const base = path.basename(filename).replace(/\.md$/, "");
   const num = /^(\d+)-/.exec(base);
-  return `${slug}-${num ? num[1] : base}`;
+  // `235`: a task scope's worker is `task-<NNN>`, never `task:<NNN>-<NNN>` (a colon in a session name).
+  const prefix = isTaskScope(slug) ? "task" : slug;
+  return `${prefix}-${num ? num[1] : base}`;
+}
+
+/**
+ * `235`: which tracker tasks belong to a scope. An epic's are the tasks whose tracker `epic` is its slug; a
+ * task scope's is its one recorded task, and only while that task is in no epic.
+ */
+function scopeMember(
+  state: EpicState,
+  slug: string,
+  tracker: Record<string, TrackerEntry>
+): (filename: string) => boolean {
+  if (!isTaskScope(slug)) return (f) => tracker[f]?.epic === slug;
+  return (f) => f === state.task && !tracker[f]?.epic;
 }
 
 /**
@@ -2572,7 +2868,8 @@ export function readyTasks(
   const root = mainCheckoutRoot(projectRoot);
   const config = readConfig(root);
   // `251`: an explicit cap wins; without one the project's `max_parallel_workers` (default 5) is the cap.
-  const cap = capArg ?? resolveMaxParallelWorkers(config);
+  // `235`: a task scope has one task, so its cap is always 1.
+  const cap = isTaskScope(slug) ? 1 : (capArg ?? resolveMaxParallelWorkers(config));
   if (!Number.isInteger(cap) || cap < 1) throw new Error(`the cap must be a whole number of at least 1, not "${cap}"`);
   const tracker = freshTracker(root);
   const claims = readClaims(root, tasksDirFor(root));
@@ -2580,9 +2877,10 @@ export function readyTasks(
   const runtime = resolveWorkerRuntime(config);
   const workerOf = new Map<string, EpicWorker>();
   for (const w of state.workers) if (w.task && !w.finished_at) workerOf.set(path.basename(w.task), w);
+  const member = scopeMember(state, slug, tracker);
 
   const view: EpicReadyView = {
-    slug,
+    slug: state.slug,
     cwd: root,
     cap,
     running: [],
@@ -2592,16 +2890,16 @@ export function readyTasks(
     landings: Object.keys(tracker)
       .sort((a, b) => a.localeCompare(b))
       .flatMap((filename) => {
-        const { epic, landing } = tracker[filename];
-        return epic === slug && landing ? [{ filename, landing }] : [];
+        const { landing } = tracker[filename];
+        return member(filename) && landing ? [{ filename, landing }] : [];
       }),
     brokenWorktrees: brokenRegistrations(root).filter((b) =>
-      Object.keys(tracker).some((f) => tracker[f].epic === slug && `task-${/^(\d+)-/.exec(f)?.[1]}` === b.branch)
+      Object.keys(tracker).some((f) => member(f) && `task-${/^(\d+)-/.exec(f)?.[1]}` === b.branch)
     ),
     slots: 0,
   };
   const own = Object.keys(tracker)
-    .filter((f) => tracker[f].epic === slug && tracker[f].status !== "done")
+    .filter((f) => member(f) && tracker[f].status !== "done")
     .sort((a, b) => a.localeCompare(b));
   for (const filename of own) {
     const claim = claims.get(filename);
@@ -2662,7 +2960,7 @@ export const IGNORED_LAUNCH_NOTE =
 /** Plain-text rendering of `readyTasks`: what to spawn now, what waits for a free slot. */
 export function formatReady(view: EpicReadyView): string {
   const lines = [
-    `Epic ${view.slug}: ${view.ready.length} ready, unclaimed task(s); ${view.running.length} running, ` +
+    `${isTaskScope(view.slug) ? "Task scope" : "Epic"} ${view.slug}: ${view.ready.length} ready, unclaimed task(s); ${view.running.length} running, ` +
       `${view.pending.length} spawned but not claimed yet; cap ${view.cap}, ${view.slots} slot(s) free`,
     `  main checkout: ${view.cwd}`,
   ];
@@ -2721,6 +3019,35 @@ export function formatInboxEntry(
   return `${handle}  ${entry.task}  ${entry.path}`;
 }
 
+/** `338`: the largest inbox file `reports` prints inline; a longer one is read from its path. */
+export const INBOX_BODY_MAX_CHARS = 1500;
+export const INBOX_BODY_MAX_LINES = 30;
+
+/**
+ * `338`: an inbox line as the CLI's `reports` prints it: `formatInboxEntry`'s line, then the entry's file
+ * read now, indented under it when it is short (at most `INBOX_BODY_MAX_LINES` lines and
+ * `INBOX_BODY_MAX_CHARS` characters), so the manager decides without a separate Read. A longer or
+ * unreadable file prints one line saying to read the path. The body is the file's text, never the event's.
+ */
+export function formatInboxEntryWithBody(
+  entry: EpicInboxEntry & { path: string; redirects?: number; handle?: string }
+): string {
+  const head = formatInboxEntry(entry);
+  let body: string;
+  try {
+    body = fs.readFileSync(entry.path, "utf8").trim();
+  } catch {
+    return `${head}\n    (file unreadable: read ${entry.path})`;
+  }
+  const lines = body.split("\n");
+  // `342`: the hint names the cap that was hit, so a short file of long lines does not read as "few lines".
+  if (lines.length > INBOX_BODY_MAX_LINES)
+    return `${head}\n    (${lines.length} lines, over the ${INBOX_BODY_MAX_LINES}-line cap: read the file)`;
+  if (body.length > INBOX_BODY_MAX_CHARS)
+    return `${head}\n    (${body.length} characters, over the ${INBOX_BODY_MAX_CHARS}-character cap: read the file)`;
+  return [head, "    --- file content ---", ...lines.map((l) => `    ${l}`.trimEnd()), "    --- end ---"].join("\n");
+}
+
 function formatCrossEpicEdge(edge: CrossEpicEdge): string {
   const other = edge.otherEpic ? `epic ${edge.otherEpic}` : "no epic";
   return edge.direction === "blocked-by-other"
@@ -2731,8 +3058,8 @@ function formatCrossEpicEdge(edge: CrossEpicEdge): string {
 /** Plain-text rendering of `showEpic` for a person or a model reading CLI output. */
 export function formatEpic(view: EpicView): string {
   const lines = [
-    `Epic ${view.slug}`,
-    `  goal file: ${view.goalFile}`,
+    isTaskScope(view.slug) ? `Task scope ${view.slug}` : `Epic ${view.slug}`,
+    ...(view.goalFile ? [`  goal file: ${view.goalFile}`] : []),
     `  manager:   ${view.manager ?? "(none recorded)"}`,
     ...(view.managerSessionId ? [`  manager session: ${view.managerSessionId}`] : []),
     `  workers:   ${view.workers.length ? view.workers.map((w) => (w.pane ? `${w.name} (pane ${w.pane})` : w.name)).join(", ") : "(none recorded)"}`,

@@ -1,6 +1,6 @@
 # The shared decision
 
-`src/core/sync-decision.ts` is one exported function and three types. It has no `fs`, no imports
+`src/core/sync-decision.ts` is `decideSync` and three types, plus three helpers the report and handoff syncs share (`trackingOf`, `knownTemplateHashes`, `writeAndRecord`; `331`). It has no `fs`, no imports
 beyond its own types, and no knowledge of reports or agents.
 
 ```ts
@@ -30,14 +30,18 @@ The order is the contract, not an implementation detail — two of these positio
    consulted. This is why a caller that wants to report "there is an update you can't take
    automatically" needs `templateAdvanced` carried alongside the verdict rather than inferred from
    it.
-6. `templateAdvanced ? "refresh" : "unchanged"`.
+6. `templateAdvanced` is false → **`unchanged`**. Otherwise a copy whose `syncedFrom` has `baseHash` (a reconciled copy carrying project edits, `carriesEdits`) → **`stale-customized`**, never `refresh`, because a refresh would overwrite the carried edits. Any other copy → **`refresh`**.
 
 **`adopt`'s write is identical to `materialize`'s or `refresh`'s: the CURRENT template content, not
-the version the file happened to match.** A caller checks `matchesKnownVersion` against *any* known
+the version the file happened to match.**
+
+A caller checks `matchesKnownVersion` against *any* known
 version (current plus every recorded prior/superseded body), not only the current one — comparing
 only the current version would leave a project that skipped a release still frozen, which is most
 of the cases this verdict exists for — but adopting still writes current content in the same pass,
 so the freshly-tracked entry never claims a stale version number.
+
+**Report copies (`340`).** For reports, `matchesKnownVersion` checks at most the two most recently superseded bodies per agent (`PRIOR_SEEDS`, `report-defaults.ts`). An older untouched copy is not adopted; if it was edited it reads `stale-customized`, and `/maestro-update`'s reconcile offer (`report-reconcile.ts`) brings it forward on a yes. A copy the reconcile wrote with project edits carries `syncedFrom.baseHash`, so a would-be `refresh` on it reads `stale-customized` instead, and it is offered again rather than overwritten.
 
 Both ordering guarantees (1 outranks everything; 5 precedes 6) are asserted directly in
 `test/core/sync-decision.test.ts`, because a reordering would still pass every other test in the

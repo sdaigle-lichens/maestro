@@ -1,0 +1,266 @@
+// /manager/$key — one epic manager's page (`268`). `key` is `<main checkout root>#<slug>`, the key a
+// managers-rail avatar links with. The page is NOT tied to the project open in the app: main reads that
+// manager's own project, epic, transcript and herdr pane for the key.
+//
+// It reads `managers.page(key)` on mount, again on every rail push (`useManagers().snapshot` changes only when
+// main's poll saw a change) and after a reply. It shows the conversation (manager text, the user's replies,
+// other input, tool activity collapsed), the newest unanswered marked question pinned above the reply box, a
+// blocked manager's screen read-only plus "answer this in herdr", "Open in herdr", and the plain-questions hint.
+
+import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowSquareOutIcon, QuestionIcon, WarningIcon } from "@phosphor-icons/react";
+import Button from "@repo/ui/button";
+import TopNav from "../components/top-nav";
+import ManagerReplyBox from "../components/manager-reply-box";
+import { callMain } from "../utils/call-main";
+import { useManagers } from "../utils/managers-context";
+import { PLAIN_QUESTIONS_OFF_HINT, managerStateLabel, toolActivitySummary } from "../utils/manager-page";
+import type { ManagerConversationEntry, ManagerPage } from "../../../shared/ipc";
+
+export const Route = createFileRoute("/manager/$key")({
+  component: ManagerPageRoute,
+});
+
+type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; page: ManagerPage };
+
+function ManagerPageRoute() {
+  const { key } = Route.useParams();
+  // Remount per key: a draft, a refusal or a focus error never carries over to another manager.
+  return <ManagerPageView key={key} managerKey={key} />;
+}
+
+function fallbackNames(key: string): { slug: string; project: string } {
+  const hash = key.lastIndexOf("#");
+  return {
+    slug: hash >= 0 ? key.slice(hash + 1) : key,
+    project: hash >= 0 ? (key.slice(0, hash).split(/[\\/]/).filter(Boolean).pop() ?? "") : "",
+  };
+}
+
+function ManagerPageView({ managerKey }: { managerKey: string }) {
+  const { snapshot } = useManagers();
+  const [load, setLoad] = useState<Load>({ status: "loading" });
+  const [focusError, setFocusError] = useState<string | null>(null);
+  const request = useRef(0);
+
+  const refresh = useCallback(async (): Promise<void> => {
+    const id = ++request.current;
+    const res = await callMain(() => window.maestro.managers.page(managerKey));
+    if (id !== request.current) return; // a newer read answered or will answer
+    if (!res.ok) {
+      // Keep a page already on screen: a transient failure should not blank the conversation.
+      setLoad((prev) => (prev.status === "ready" ? prev : { status: "error", message: res.error }));
+      return;
+    }
+    setLoad(res.value.ok ? { status: "ready", page: res.value.page } : { status: "error", message: res.value.message });
+  }, [managerKey]);
+
+  // Mount, then every rail push (the snapshot object changes only when main published a new one).
+  useEffect(() => {
+    void refresh();
+  }, [refresh, snapshot]);
+
+  const openInHerdr = async (): Promise<void> => {
+    setFocusError(null);
+    const res = await callMain(() => window.maestro.managers.focus(managerKey));
+    if (!res.ok) setFocusError(`Could not open it in herdr: ${res.error}`);
+    else if (!res.value.ok) setFocusError(res.value.message);
+  };
+
+  const page = load.status === "ready" ? load.page : null;
+  const names = fallbackNames(managerKey);
+  const slug = page?.slug ?? names.slug;
+  const project = page?.projectName ?? names.project;
+
+  return (
+    <div className="w-full h-screen bg-maestro font-sans text-maestro overflow-hidden flex flex-col">
+      <TopNav />
+      <div data-testid="manager-page" data-key={managerKey} className="flex min-h-0 flex-1 flex-col">
+        <header className="mx-auto flex w-full max-w-3xl items-start justify-between gap-4 px-6 pb-3 pt-6">
+          <div className="min-w-0">
+            <span className="section-label mb-2 inline-block">Epic manager</span>
+            <h1 className="m-0 mb-0.5 text-2xl font-semibold text-maestro">{slug}</h1>
+            <p className="m-0 text-[13px] text-maestro-muted">
+              {project}
+              {page ? (
+                <>
+                  {project ? " · " : ""}
+                  <span data-testid="manager-page-state" data-state={page.state ?? "none"}>
+                    {managerStateLabel(page)}
+                  </span>
+                </>
+              ) : null}
+            </p>
+          </div>
+          {page?.live ? (
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <Button
+                variant="secondary"
+                icon={<ArrowSquareOutIcon size={14} aria-hidden />}
+                onClick={() => void openInHerdr()}
+              >
+                Open in herdr
+              </Button>
+              {focusError ? (
+                <p
+                  data-testid="manager-focus-error"
+                  role="status"
+                  className="m-0 max-w-[260px] text-right text-xs text-maestro-danger"
+                >
+                  {focusError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </header>
+
+        {page?.plainQuestionsOff ? (
+          <p
+            data-testid="manager-plain-questions-hint"
+            className="mx-auto m-0 w-full max-w-3xl px-6 pb-2 text-xs text-maestro-muted"
+          >
+            {PLAIN_QUESTIONS_OFF_HINT}
+          </p>
+        ) : null}
+
+        {load.status === "loading" ? (
+          <p className="mx-auto m-0 w-full max-w-3xl px-6 text-[13px] text-maestro-muted">Loading the conversation…</p>
+        ) : load.status === "error" ? (
+          <p
+            data-testid="manager-page-error"
+            className="mx-auto m-0 w-full max-w-3xl px-6 text-[13px] text-maestro-danger"
+          >
+            {load.message}
+          </p>
+        ) : (
+          <ManagerPageBody page={load.page} onSent={() => void refresh()} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ManagerPageBody({ page, onSent }: { page: ManagerPage; onSent: () => void }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const last = page.entries.at(-1)?.id;
+
+  // Follow the newest message: scroll to the bottom when a new row arrives (not on every refresh).
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [last]);
+
+  return (
+    <>
+      <div ref={scroller} data-testid="manager-conversation" className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex max-w-3xl flex-col gap-3 px-6 py-4">
+          {page.omittedEntries > 0 ? (
+            <p className="m-0 text-center text-xs text-maestro-muted">
+              {page.omittedEntries} older {page.omittedEntries === 1 ? "message" : "messages"} not shown
+            </p>
+          ) : null}
+          {page.entries.length === 0 ? (
+            <p data-testid="manager-conversation-empty" className="m-0 text-[13px] text-maestro-muted">
+              No conversation recorded for this manager yet.
+            </p>
+          ) : (
+            page.entries.map((entry) => (
+              <ConversationRow key={entry.id} entry={entry} pinnedId={page.pinnedQuestion?.id} />
+            ))
+          )}
+        </div>
+      </div>
+
+      <div className="border-t border-maestro bg-maestro">
+        <div className="mx-auto flex max-w-3xl flex-col gap-3 px-6 py-3">
+          {page.state === "blocked" ? (
+            <section data-testid="manager-blocked" className="flex flex-col gap-1.5">
+              <p className="m-0 flex items-center gap-1.5 text-[13px] font-semibold text-maestro">
+                <WarningIcon size={14} aria-hidden className="text-red-500" />
+                The manager is blocked: answer this in herdr.
+              </p>
+              {page.screen !== null ? (
+                <pre
+                  data-testid="manager-screen"
+                  aria-label="The manager's current screen, read-only"
+                  className="m-0 max-h-60 overflow-auto rounded-lg border border-maestro bg-maestro-elevated p-3 font-mono text-[12px] leading-snug text-maestro whitespace-pre"
+                >
+                  {page.screen}
+                </pre>
+              ) : (
+                <p className="m-0 text-xs text-maestro-muted">herdr could not read its screen.</p>
+              )}
+            </section>
+          ) : null}
+
+          {page.pinnedQuestion ? (
+            <section
+              data-testid="manager-pinned-question"
+              data-id={page.pinnedQuestion.id}
+              className="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg border border-amber-500/60 bg-amber-500/10 px-3 py-2"
+            >
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-amber-500">
+                <QuestionIcon size={13} aria-hidden />
+                Open question
+              </span>
+              <p className="m-0 whitespace-pre-wrap text-[13px] leading-relaxed text-maestro">
+                {page.pinnedQuestion.text}
+              </p>
+            </section>
+          ) : null}
+
+          <ManagerReplyBox page={page} onSent={onSent} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ConversationRow({ entry, pinnedId }: { entry: ManagerConversationEntry; pinnedId: string | undefined }) {
+  switch (entry.kind) {
+    case "manager":
+      return (
+        <div
+          data-testid="manager-entry"
+          data-kind="manager"
+          data-question={entry.question}
+          className={`rounded-lg border px-3 py-2 ${
+            entry.id === pinnedId ? "border-amber-500/60 bg-amber-500/5" : "border-maestro bg-maestro-elevated"
+          }`}
+        >
+          <p className="m-0 whitespace-pre-wrap text-[13px] leading-relaxed text-maestro">{entry.text}</p>
+        </div>
+      );
+    case "user":
+      return (
+        <div data-testid="manager-entry" data-kind="user" className="flex justify-end">
+          <p className="m-0 max-w-[85%] whitespace-pre-wrap rounded-lg bg-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-white">
+            {entry.text}
+          </p>
+        </div>
+      );
+    case "input":
+      return (
+        <div data-testid="manager-entry" data-kind="input" className="flex justify-end">
+          <p className="m-0 max-w-[85%] whitespace-pre-wrap rounded-lg border border-dashed border-maestro px-3 py-1.5 font-mono text-[11px] leading-snug text-maestro-muted">
+            {entry.text}
+          </p>
+        </div>
+      );
+    case "tools":
+      return (
+        <details data-testid="manager-entry" data-kind="tools" className="text-xs text-maestro-muted">
+          <summary className="cursor-pointer select-none">{toolActivitySummary(entry.calls)}</summary>
+          <ul className="m-0 mt-1 flex list-none flex-col gap-0.5 pl-4">
+            {entry.calls.map((call, i) => (
+              <li key={i} className="truncate font-mono text-[11px]">
+                <span className="font-semibold text-maestro">{call.name}</span>
+                {call.detail ? ` ${call.detail}` : ""}
+              </li>
+            ))}
+          </ul>
+        </details>
+      );
+  }
+}

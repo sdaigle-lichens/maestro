@@ -65,6 +65,9 @@ export {
   installCommandFor,
   workerInstallArgs,
   workerPrepareArgs,
+  // `329`: a prepare step that reported its worktree NOT ready stops the launch.
+  prepareNotReadyReason,
+  prepareRefusalMessage,
   CONTAINER_PNPM_STORE,
   JUST_NPM_PACKAGE,
   mountArg,
@@ -116,6 +119,7 @@ export {
   isExcludedPath,
   dockerignoreText,
   knownMarketplacesJsonFor,
+  cacheMarketplaceJson,
   managedSettingsJson,
   secretFileDenyRules,
   SECRET_FILE_PATTERNS,
@@ -171,6 +175,10 @@ export {
   pruneWorkerServices,
   runStepsHoldingServices,
 } from "../worker-services.js";
+
+// `339`: the pinned image build's inputs, read from the default branch's commit (git runner injected).
+export { committedImageInputs, IMAGE_CONFIG_KEYS } from "../worker-image-inputs.js";
+export type { CommittedImageInputs } from "../worker-image-inputs.js";
 
 // `177`, `194`: the launcher mounts the approvals directory only when `manager_approval` or
 // `approvals_in_manager` is on.

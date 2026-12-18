@@ -105,6 +105,30 @@ describe("closeWorkerPane (280)", () => {
     expect(worker("e1", "w1").finished_at).toBeUndefined();
   });
 
+  // `330`: herdr's ids are letters and digits, not digits only (`wR:p3F`, `wR:p3M`).
+  it.each(["wR:p3F", "wR:p3M", "w1:p2", "wAb9:pZ0z"])("closes a recorded pane in herdr's real form %s", (pane) => {
+    addWorker(root, "e1", "w6", TASKS[1], pane, DOCKER);
+    const { closer, calls } = fakeCloser();
+
+    const r = closeWorkerPane(root, "e1", "w6", closer, env);
+
+    expect(r).toEqual({ status: "closed", pane });
+    expect(calls).toEqual([pane]);
+  });
+
+  it("refuses an empty or whitespace-only recorded pane without calling the closer (330)", () => {
+    for (const pane of ["", "   "]) {
+      addWorker(root, "e1", "w7", TASKS[1], undefined, DOCKER);
+      editState("e1", (s) => {
+        for (const w of s.workers) if (w.name === "w7") w.pane = pane;
+      });
+      const { closer, calls } = fakeCloser();
+      const r = closeWorkerPane(root, "e1", "w7", closer, env);
+      expect(r).toMatchObject({ status: "not-closed", reason: "no-pane" });
+      expect(calls).toEqual([]);
+    }
+  });
+
   it("finish-worker after the close drops the pane and marks the worker finished", () => {
     closeWorkerPane(root, "e1", "w1", fakeCloser().closer, env);
     finishWorker(root, "e1", "w1");
@@ -147,6 +171,49 @@ describe("closeWorkerPane (280)", () => {
     expect(r).toMatchObject({ status: "not-closed", reason: "unreadable-launch" });
     expect(calls).toEqual([]);
   });
+
+  // `327`: an unreadable record is refused whether the file or its folder is the unreadable part. Root reads
+  // any file whatever its mode, so these two need a non-root user.
+  const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
+
+  it.skipIf(isRoot)(
+    "refuses when the host launch record file exists but cannot be read (chmod 000), without calling the closer",
+    () => {
+      const file = launchRecordFile(launches, projectKeyFor(root), TASKS[0]);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify({ version: 1, task: TASKS[0], runtime: "docker" }));
+      fs.chmodSync(file, 0o000);
+      const { closer, calls } = fakeCloser();
+      try {
+        const r = closeWorkerPane(root, "e1", "w1", closer, env);
+        expect(r).toMatchObject({ status: "not-closed", reason: "unreadable-launch" });
+        expect(calls).toEqual([]);
+      } finally {
+        fs.chmodSync(file, 0o600);
+      }
+    }
+  );
+
+  it.skipIf(isRoot)(
+    "refuses when the launches folder itself cannot be read (chmod 000), without calling the closer",
+    () => {
+      const dir = path.dirname(launchRecordFile(launches, projectKeyFor(root), TASKS[0]));
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, path.basename(launchRecordFile(launches, projectKeyFor(root), TASKS[0]))),
+        JSON.stringify({ runtime: "docker" })
+      );
+      fs.chmodSync(dir, 0o000);
+      const { closer, calls } = fakeCloser();
+      try {
+        const r = closeWorkerPane(root, "e1", "w1", closer, env);
+        expect(r).toMatchObject({ status: "not-closed", reason: "unreadable-launch" });
+        expect(calls).toEqual([]);
+      } finally {
+        fs.chmodSync(dir, 0o755);
+      }
+    }
+  );
 
   it("refuses when the tracker's status.json cannot be read, without calling the closer", () => {
     fs.writeFileSync(path.join(tasksDir(), "status.json"), "{ not json");
@@ -235,21 +302,38 @@ describe("closeWorkerPane (280)", () => {
   });
 
   // Same class as "focused": a word that is not a pane id but would still reach `herdr pane close`.
-  it.each(["focused", "all", "1", "w9", "1-2", "wR:p1"])(
-    "refuses a recorded pane %s that is not shaped like a herdr pane id (w<n>:p<n>)",
-    (pane) => {
-      addWorker(root, "e1", "w5", TASKS[2], undefined, DOCKER);
-      editState("e1", (s) => {
-        for (const w of s.workers) if (w.name === "w5") w.pane = pane;
-      });
-      const { closer, calls } = fakeCloser();
+  // `330`: also every near-miss of the widened `w<id>:p<id>` form (letters and digits only, one colon).
+  it.each([
+    "focused",
+    "all",
+    "1",
+    "w9",
+    "1-2",
+    "wR",
+    "wR:",
+    ":p3F",
+    "wR:p",
+    "w:p3F",
+    "wR:p3F:p1",
+    "wR:x3F",
+    "xR:p3F",
+    "wR:p3-F",
+    "wR:p3_F",
+    "wR:p3.F",
+    "WR:p3F",
+    "wR:P3F",
+  ])("refuses a recorded pane %s that is not shaped like a herdr pane id (w<id>:p<id>)", (pane) => {
+    addWorker(root, "e1", "w5", TASKS[2], undefined, DOCKER);
+    editState("e1", (s) => {
+      for (const w of s.workers) if (w.name === "w5") w.pane = pane;
+    });
+    const { closer, calls } = fakeCloser();
 
-      const r = closeWorkerPane(root, "e1", "w5", closer, env);
+    const r = closeWorkerPane(root, "e1", "w5", closer, env);
 
-      expect(r).toMatchObject({ status: "not-closed", reason: "invalid-pane" });
-      expect(calls).toEqual([]);
-    }
-  );
+    expect(r).toMatchObject({ status: "not-closed", reason: "invalid-pane" });
+    expect(calls).toEqual([]);
+  });
 
   it.each([
     ["HERDR_ENV unset", { HERDR_ENV: undefined }],
@@ -426,6 +510,22 @@ describe("closeReport (280)", () => {
 
     expect(text).toContain("NOT closed");
     expect(text).toContain("ask them to stop the session");
+    expect(bangLines(text)).toEqual([]);
+  });
+
+  // `327`: an unreadable launch record names the fix (/maestro-update) before the bare "stop the session" advice.
+  it("unreadable-launch: names /maestro-update and the launches folder as the fix, prints no `!` line", () => {
+    const text = closeReport(
+      { status: "not-closed", reason: "unreadable-launch", detail: "x", pane: PANE },
+      "e1",
+      "w1"
+    );
+
+    expect(text).toContain("NOT closed");
+    expect(text).toContain("/maestro-update");
+    expect(text).toContain("~/.config/maestro/launches");
+    expect(text).toContain("sandbox.filesystem.allowRead");
+    expect(text.indexOf("/maestro-update")).toBeLessThan(text.indexOf("stop the session"));
     expect(bangLines(text)).toEqual([]);
   });
 

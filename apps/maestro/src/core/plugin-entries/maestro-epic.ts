@@ -8,8 +8,24 @@
 // the manager's name. `epic-boundary.ts` adds `node:child_process` for its read-only git calls:
 // a built-in, so it stays external and the bundle still runs under bare node.
 
+// `339`: the pinned finish-worker treats a task folder holding only these OS junk files like a missing one.
+export { OS_JUNK_FILES } from "../worktree-footprint.js";
+
 export {
   EPICS_DIR,
+  // `235`: a manager scope is an epic slug or a task scope `task:<NNN>`.
+  MANAGED_TASKS_DIR,
+  isTaskScope,
+  isValidScope,
+  canonicalScope,
+  taskScopeNumber,
+  taskScopeFor,
+  scopeOfTask,
+  taskScopeOfTask,
+  resolveScopeTask,
+  openTaskScope,
+  listTaskScopes,
+  listManagerScopes,
   isValidEpicSlug,
   epicDirFor,
   readEpicState,
@@ -79,6 +95,7 @@ export {
   writeReviewRequest,
   recordReviewVerdict,
   writeQuestion,
+  writeQuestionText,
   recordAnswer,
   questionStatus,
   questionsGoToManager,
@@ -88,6 +105,7 @@ export {
   showEpic,
   formatEpic,
   formatInboxEntry,
+  formatInboxEntryWithBody,
   DEFAULT_SPAWN_CAP,
   workerNameFor,
   launchCommandFor,
@@ -122,7 +140,14 @@ export {
 export { gateManagerApproval } from "../human-review-gate.js";
 
 // `250`: the worker-question gate hook's rule (refuse a non-approval question in a covered worker).
-export { checkWorkerQuestion, workerQuestionRefusal } from "../worker-question-gate.js";
+// `342`: `questionGateDenial` files each question once (a re-ask returns its waiting id) and words the deny.
+export {
+  checkWorkerQuestion,
+  workerQuestionRefusal,
+  filedQuestionsReason,
+  partlyFiledQuestionsReason,
+} from "../worker-question-gate.js";
+export { fileWorkerQuestions, questionGateDenial } from "../worker-question-filing.js";
 
 // `266`: the manager question gate hook's rule, the session lookup and the setting's reader.
 export { checkManagerQuestion, managerQuestionRefusal, MANAGER_QUESTION_MARKER } from "../manager-question-gate.js";
@@ -153,6 +178,7 @@ export { commitLandingRecord, landingRecordLine, type LandingRecordCommit } from
 // `221`: the manager's typed message to a containerized worker (a verdict, a merge outcome).
 export {
   deliverToWorker,
+  approvalDecisionMessage,
   deliveryReport,
   managerMessageLine,
   verdictMessage,
@@ -163,6 +189,12 @@ export {
   // `280`: `close-worker` closes a merged Docker worker's recorded pane.
   closeWorkerPane,
   closeReport,
+  // `330`: the facts the pinned, sandbox-exempt `finish-worker` checks before it removes a worktree.
+  exemptFinishCheck,
+  // `326`: `send` types the manager's own message into a Docker worker's recorded pane.
+  sendToWorker,
+  sendReport,
+  withoutManagerMarker,
 } from "../worker-delivery.js";
 
 // `177`: manager approval. The epic CLI's approve / approval-escalate / approval-check commands and

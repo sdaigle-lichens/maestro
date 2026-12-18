@@ -672,6 +672,70 @@ describe("staleness", () => {
   });
 });
 
+// `278` — an installed orchestrator whose frontmatter description still equals an earlier template
+// description moves to the template's on install, through the app (installRuntime) and the terminal
+// installer (maestro-install.js) alike. A hand-edited description is kept by both.
+describe("orchestrator description moves forward (278)", () => {
+  const PRIOR = [
+    "\"Orchestrates Maestro workflows: classifies the user's request, runs the project's configured start skills, matches it to a workflow's success path, and manages the task graph. Invoke manually to drive a multi-agent workflow.\"",
+    "\"Orchestrates Maestro workflows: classifies the user's request, runs the project's configured Step 1 gates, matches it to a workflow's success path, and manages the task graph. Invoke manually to drive a multi-agent workflow.\"",
+    "\"Orchestrates Maestro workflows: classifies the user's request, runs confidence and design gates, matches it to a workflow's success path, and manages the task graph. Invoke manually to drive a multi-agent workflow.\"",
+  ];
+  const withDescription = (text: string, value: string) => text.replace(/^description: .*$/m, `description: ${value}`);
+  const skillOf = (root: string) => path.join(root, ".claude", "skills", "maestro", "SKILL.md");
+
+  it("moves each prior description to the template's, keeps the rest of the file, and clears the badge", async () => {
+    for (const prior of PRIOR) {
+      const root = makeProject(`prior-${PRIOR.indexOf(prior)}`);
+      await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
+      const clean = fs.readFileSync(skillOf(root), "utf8");
+      fs.writeFileSync(skillOf(root), withDescription(clean, prior));
+
+      expect((await installStatus(root, PLUGIN_ROOT)).orchestratorSkillOutOfDate).toBe(true);
+
+      const report = await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
+      expect(report.orchestratorSkill.action).toBe("synced");
+      expect(fs.readFileSync(skillOf(root), "utf8")).toBe(clean);
+      expect((await installStatus(root, PLUGIN_ROOT)).orchestratorSkillOutOfDate).toBe(false);
+    }
+  });
+
+  it("keeps a hand-edited description and reports the skill current", async () => {
+    const root = makeProject("hand-edit");
+    await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
+    const edited = withDescription(fs.readFileSync(skillOf(root), "utf8"), '"Written by a human for this project."');
+    fs.writeFileSync(skillOf(root), edited);
+
+    expect((await installStatus(root, PLUGIN_ROOT)).orchestratorSkillOutOfDate).toBe(false);
+
+    const report = await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
+    expect(report.orchestratorSkill.action).toBe("unchanged");
+    expect(fs.readFileSync(skillOf(root), "utf8")).toBe(edited);
+  });
+
+  it("the terminal installer does the same two cases, and agrees with the app's status", () => {
+    const home = path.join(tmp, "desc-home");
+    fs.mkdirSync(home, { recursive: true });
+    const installer = path.join(PLUGIN_ROOT, "scripts", "maestro-install.js");
+
+    const prior = makeProject("terminal-prior");
+    writeConfig(prior, defaultish);
+    runScriptOrThrow([installer, prior], { encoding: "utf8", env: pinnedEnv(home) });
+    const clean = fs.readFileSync(skillOf(prior), "utf8");
+    fs.writeFileSync(skillOf(prior), withDescription(clean, PRIOR[1]));
+    runScriptOrThrow([installer, prior], { encoding: "utf8", env: pinnedEnv(home) });
+    expect(fs.readFileSync(skillOf(prior), "utf8")).toBe(clean);
+
+    const edited = makeProject("terminal-edited");
+    writeConfig(edited, defaultish);
+    runScriptOrThrow([installer, edited], { encoding: "utf8", env: pinnedEnv(home) });
+    const mine = withDescription(fs.readFileSync(skillOf(edited), "utf8"), '"Written by a human for this project."');
+    fs.writeFileSync(skillOf(edited), mine);
+    runScriptOrThrow([installer, edited], { encoding: "utf8", env: pinnedEnv(home) });
+    expect(fs.readFileSync(skillOf(edited), "utf8")).toBe(mine);
+  });
+});
+
 describe("runtimeVersion (task 027)", () => {
   it("shippedRuntimeVersion reads the plugin's own plugin.json version", () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, ".claude-plugin", "plugin.json"), "utf8"));

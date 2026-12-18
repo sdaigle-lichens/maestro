@@ -15,6 +15,21 @@
       "hash_seen": "643aae560383c99fd06d168bead6b2d5bf2b3d5ebb36a7e0a32144ad61a7eef7"
     },
     {
+      "_key": "0214db48271ccdbf6c0bb02350441a4f",
+      "purpose": "What the managers rail draws: herdr availability, live manager avatars and the open project's not-running managers.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export interface ManagersSnapshot {",
+      "hash_seen": "68357cc84f77194b5b605fbb9c7cef3ab1bb5fdadccdc59167a323b00e6a19f4"
+    },
+    {
       "_key": "0217397d331544daaee5505709d91543",
       "purpose": "Sole reader of open_closed_managers_always: returns the trimmed, de-duplicated epic slugs whose closed manager opens without asking, or an empty list.",
       "inputs": [
@@ -152,6 +167,21 @@
       ],
       "sig_seen": "function mergeSlice(current: MaestroConfigV3, input: ConfigSlice): MaestroConfigV3",
       "hash_seen": "cbd3be578231bb62f1f3d04d6d39eed1acbd515e71237674fdd3e63379ce897e"
+    },
+    {
+      "_key": "25252a4d1b7dd7ee1e3c5e8a63cfe1e8",
+      "purpose": "One tool call in a collapsed tool-activity row of a manager's conversation: the tool name and a one-line detail cut to 160 characters.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export interface ManagerToolCall {",
+      "hash_seen": "934cdee37e5367de0a931a3b4d1e517f3147cb97069afb5807bd2edc8e7308d8"
     },
     {
       "_key": "2a9693f18900ba716aed47a74ba019fe",
@@ -323,6 +353,21 @@
       "hash_seen": "49deeba2d1dfea5e015f6f9a783dcd1ef4d7b70f0f0e57f8c04ec98e82a4b84f"
     },
     {
+      "_key": "454f22525c60610d93e7c5ff5928d541",
+      "purpose": "Result of a manager-page reply: typed verbatim into the pane, or refused with nothing typed (working, blocked, not-live, empty, unknown) or failed with herdr's words.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export type ManagerReplyResult =",
+      "hash_seen": "270d6251be2fcd9ca337996a8757319f84771760e118fe0eee991b0d1062eb1b"
+    },
+    {
       "_key": "4847b36472c02e7a7d53d6ef482bd1d1",
       "purpose": "The schema of .claude/maestro.json: workflows, rules, skill lists and every project setting, including the Docker worker keys worker_image (with the 286 dockerfile fragment path), worker_env_file, worker_credentials, worker_services (287) and worker_skip_plugins (279, read and validated only by parseWorkerSkipPlugins).",
       "inputs": [],
@@ -337,6 +382,26 @@
       ],
       "sig_seen": "export interface MaestroConfigV3 {",
       "hash_seen": "d19c97e7fe5591783fe0760caac5871b456f5edda64ee9c821b487d186adf33c"
+    },
+    {
+      "_key": "4d6d364833cd58c0ce4a92f16db4dc65",
+      "purpose": "One agent's entry in the project's reports slice: its report id and, when materialized from a global default, syncedFrom {version, hash} plus baseHash, which /maestro-update's reconcile writes for a merged copy carrying project edits so it is never refreshed silently.",
+      "inputs": [],
+      "outputs": [
+        "id",
+        "syncedFrom?: { version, hash, baseHash? }"
+      ],
+      "cross_concept_refs": [
+        "global-stores",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "reports-slice",
+        "no-mergeSlice-arm"
+      ],
+      "sig_seen": "export interface MaestroReportEntry {",
+      "hash_seen": "c3115b7607d4cf66df9a434cac7aceb01f233306132981fd6b11cf54b3f40f65"
     },
     {
       "_key": "4e683b8077ad1b50861c0c292e498844",
@@ -568,6 +633,21 @@
       "hash_seen": "6f165f81d0698a86878994ca02c2226ff26f2e9fb9194cab1f6ff6c748dd77a3"
     },
     {
+      "_key": "7380472b34bd542758aa1f394da54db1",
+      "purpose": "Result of managers:page: the page, or unknown when the key names no epic of that project.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export type ManagerPageResult = { ok: true; page: ManagerPage } | { ok: false; reason: \"unknown\"; message: string };",
+      "hash_seen": "c02cc0c1c00eb26891428278edc533b0a96e373a42456fd7208eb5bb19b7edd9"
+    },
+    {
       "_key": "73b10a3aaa40203b5345755e75d61a2e",
       "purpose": "Save payload of the worker-model slice, which writes only worker_model; undefined or blank removes the key.",
       "inputs": [],
@@ -580,6 +660,21 @@
       ],
       "sig_seen": "export interface MaestroWorkerModelSlice {",
       "hash_seen": "34d55585ceb08a2bba05464edd2bbd3ed0c4e2cc3660a99547832945988913ec"
+    },
+    {
+      "_key": "79b4dfa0f381144b967e0ed8efd7de5b",
+      "purpose": "One row of a manager's conversation on the manager page: manager text (flagged when it is a marked plain question), user reply, other user-turn input, or a group of tool calls.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export type ManagerConversationEntry =",
+      "hash_seen": "24d733cf944093b1f4d7980dd222ac3979266b98761e6fad0993376090e9a26e"
     },
     {
       "_key": "7c037939195458ad78cef4077b04f98b",
@@ -641,6 +736,21 @@
       ],
       "sig_seen": "export interface SkillRefReport {",
       "hash_seen": "abcb772cafa71f85bfed7ded70cec85ef5fc195a786010afd83461edda55ce08"
+    },
+    {
+      "_key": "87f6a73166f6402614a76c9ac3f4ed3c",
+      "purpose": "The newest marked plain question with no later user reply, pinned above the manager page's reply box.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export interface ManagerPinnedQuestion {",
+      "hash_seen": "3a64dcb4f4913b9d87222309ca90410adc60a86c5f189fa4743aee87bdd31cd2"
     },
     {
       "_key": "8934739e0d84ccbb02a5564ee6c05e51",
@@ -900,6 +1010,21 @@
       "hash_seen": "6cd1344e520dab93d16d30c5835a6a44ce0c1666818b8cdf930bd0be5bb45f82"
     },
     {
+      "_key": "c26bbb1fa92b328e8638c0981424635a",
+      "purpose": "Renderer-safe contract for a closed manager of the open project with open tasks, offered a Copy start command on the managers rail.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export interface ClosedManager {",
+      "hash_seen": "17dbe8256ebf5e2feb81aed5d5c4ed1ba6d771bc0a9d3c79b15efd61f80e2652"
+    },
+    {
       "_key": "c33834dc2ce6a7de1700f75d2e8274cb",
       "purpose": "Sole reader of open_closed_managers: returns ask, auto or never after trimming and lower-casing, with ask for anything absent or unknown.",
       "inputs": [
@@ -918,6 +1043,21 @@
       "hash_seen": "4f5521455a9cff2b7de9a1832a783ddfb8d0e5704473d3e835162a3d49ff15ce"
     },
     {
+      "_key": "c785665f497ee2294f7a49d8227f78bc",
+      "purpose": "Everything the manager page draws for one manager: herdr and live state, whether the reply box is usable and why not, the newest conversation rows, the pinned question, a blocked manager's screen and the plain-questions-off hint.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export interface ManagerPage {",
+      "hash_seen": "08cc8dadfb5b99da16b6d0b6552de989cb29e47d0a09dbf9689b32cdcea8fca4"
+    },
+    {
       "_key": "d2bd30d5eacd667ae42cdbc7a09af248",
       "purpose": "The worker-image slice: writes only worker_image; node and dockerfile (286) are carried as given so a writer that edits only apt and rust passes them through unchanged.",
       "inputs": [],
@@ -930,6 +1070,21 @@
       ],
       "sig_seen": "export interface MaestroWorkerImageSlice {",
       "hash_seen": "71dcdc9a235540f65e158dbd488f965487aea156dd22f34ec1accf8ea544e145"
+    },
+    {
+      "_key": "d5c883f21292a45b4500e1a2a6f2cc92",
+      "purpose": "Result of Copy start command for a not-running manager: the line and notices, or live (it started meanwhile) or error, with nothing copied.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export type ManagerStartLine =",
+      "hash_seen": "670862107ef61a9cd2db20738e9f1a4d47dbb451fc5657c05832f36d24e2c3e0"
     },
     {
       "_key": "da1963b60ab7d5d4e3c1a17e37aa013d",
@@ -1046,6 +1201,21 @@
       "hash_seen": "272211bb908903c49c8421f8b79d9463f403f26099834894fe15922fbf2a509c"
     },
     {
+      "_key": "ef55f910d962147046a5823258575db7",
+      "purpose": "Result of the manager page's Open in herdr action: ok, or not-live, unknown or failed with herdr's words.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export type ManagerFocusResult =",
+      "hash_seen": "01f046f1372587fa19c80e612679538adc847c5d1e4d5044d5cb8962de2fa4af"
+    },
+    {
       "_key": "f266de6dfbbe374d320fbd207d47c5a3",
       "purpose": "One receiver's channel lane under .claude/channels/<scope>/<receiver>/, with its file count, the age of its oldest file, and how many entries are current (stamped with the live run_id) versus stranded. A legacy unscoped lane has a null scope and only stranded entries. It is read-only and feeds the Channels block of /maestro.",
       "inputs": [],
@@ -1058,6 +1228,21 @@
       ],
       "sig_seen": "export interface PendingLane {",
       "hash_seen": "bc80352ae77c12266a2e52b9a54f1e2c6dfde3ff34175eea8dee306a908dbc50"
+    },
+    {
+      "_key": "f354a3143686dd2f9cd13cfb0ddc8e38",
+      "purpose": "Renderer-safe contract for one live epic manager in herdr as the managers rail draws it: key, project, pane, initials, color, working/waiting/blocked state, needsYou badge, unread dot and the rerunSetManager hint.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-contract"
+      ],
+      "sig_seen": "export interface ManagerAvatar {",
+      "hash_seen": "e3d4f76da88b6ea83df074bde51033f3e7b462886e87d276b37c70c3c4782654"
     },
     {
       "_key": "f65eef14ef01202500fd43ed1d5f97dd",

@@ -10,7 +10,7 @@
 // This guard turns the prose into a refusal. For a session whose state records a worktree, a file
 // write whose REAL path lands in the main checkout is denied unless it is inside the worktree or
 // inside one of the shared-state directories the worktree design keeps in the main checkout (the
-// task queue, the epics, the handoff channels, the session state, the metrics, the logs). Everything else under the main checkout —
+// task queue, the epics and task scopes, the handoff channels, the session state, the metrics, the logs). Everything else under the main checkout —
 // application source, docs, `.claude/scripts`, `.claude/skills`, `.claude/rules` — is refused with a
 // message naming the worktree path to use instead.
 //
@@ -29,12 +29,13 @@ import { realResolve } from "./runtime-helpers.js";
 
 /**
  * The `.claude/` subdirectories that stay in the main checkout while a task runs in a worktree: the
- * same six a Docker worker gets writable (`SHARED_WRITABLE_DIRS` in worker-runtime.ts; a test keeps
+ * same seven a Docker worker gets writable (`SHARED_WRITABLE_DIRS` in worker-runtime.ts; a test keeps
  * the two lists equal, since importing that module here would drag it into the session bundle).
  */
 export const MAIN_CHECKOUT_SHARED_DIRS: readonly string[] = [
   "maestro-tasks",
   "epics",
+  "managed-tasks",
   "channels",
   "maestro_sessions",
   "maestro-metrics",
@@ -90,9 +91,8 @@ export function checkWorktreeWrite(input: {
       return {
         allow: false,
         reason:
-          `Blocked: "${raw}" is in a channel scope that is not this session's. This session may write handoff ` +
-          `channel files only under .claude/channels/${channelScope}/ — another task's lanes, and the legacy ` +
-          `unscoped .claude/channels/<receiver>/ layout, are off limits.`,
+          `Blocked: "${raw}" is in another channel scope. Write handoff channel files only under ` +
+          `.claude/channels/${channelScope}/.`,
       };
     }
   }
@@ -104,9 +104,8 @@ export function checkWorktreeWrite(input: {
   return {
     allow: false,
     reason:
-      `Blocked: this session runs its task in the git worktree ${worktree.path}, and "${raw}" resolves to ${target}, ` +
-      `inside the main checkout (${worktree.main_root}), which another session may be using and which a merge ` +
-      `would later refuse to overwrite. Write the file at the same relative path under ${worktree.path} instead. ` +
-      `Only ${MAIN_CHECKOUT_SHARED_DIRS.map((d) => `.claude/${d}/`).join(", ")} stay in the main checkout.`,
+      `Blocked: "${raw}" resolves to ${target}, in the main checkout (${worktree.main_root}); this task works in ` +
+      `the git worktree ${worktree.path}. Write the same relative path under ${worktree.path} instead. Only ` +
+      `${MAIN_CHECKOUT_SHARED_DIRS.map((d) => `.claude/${d}/`).join(", ")} stay in the main checkout.`,
   };
 }

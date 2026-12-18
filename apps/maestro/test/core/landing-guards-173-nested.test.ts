@@ -130,6 +130,13 @@ function workedInNestedCheckout(repo: string, root: string, files: Record<string
   expect(git(repo, "rev-parse", "--abbrev-ref", "HEAD")).toBe("main");
 }
 
+/** `338`: a redirect recorded on the host carries the manager's note. */
+function noteFile(root: string): string {
+  const file = path.join(root, "verdict-note.md");
+  fs.writeFileSync(file, "Aim elsewhere.\n");
+  return file;
+}
+
 describe("nested layout: merge lands and names files relative to the git top (173 round 2)", () => {
   it("lands the task after switch-back when a Maestro state file is only modified locally (exempt)", async () => {
     const { repo, root } = await nestedProject();
@@ -310,7 +317,7 @@ describe("nested layout: review ids and the epic-end check (173 round 2)", () =>
       return cli(root, ["review-request", "--task", "001-a.md", "--file", path.join(".claude", "maestro-tasks", name)]);
     };
     expect(req(1).stdout).toContain("review request recorded: m001");
-    expect(cli(root, ["review-verdict", "--task", "001-a.md", "redirect"]).code).toBe(0);
+    expect(cli(root, ["review-verdict", "--task", "001-a.md", "redirect", "--note", noteFile(root)]).code).toBe(0);
     const committed = fs.readFileSync(statePath(root), "utf8");
     expect(req(2).stdout).toContain("review request recorded: m002");
     fs.writeFileSync(statePath(root), committed); // the log lost m002; its inbox file stays

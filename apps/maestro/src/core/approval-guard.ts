@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { readJsonSafe } from "./config.js";
+import { maestroInstallEntries } from "./installed-plugins.js";
 import { foldRepl, REPL_WRITES, replCannotBeJudged, replStartsProcess } from "./repl-code.js";
 import { inlineProgramText, isProgramText, shellCommands, type ShellCommand } from "./shell-commands.js";
 import { withinDirectory } from "./read-scope.js";
@@ -57,7 +58,8 @@ const EPIC_CLI = /^maestro-epic(?:\.cjs|\.?\*)?$/;
 /** The library functions that sign or write a record directly. */
 const WRITERS = /\b(?:recordUserAnswer|ensureSigningKey|writeApproval)\b/;
 const MANAGER_CALLS = /\b(?:approveStop|escalateStop)\b/;
-const MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate)$/;
+// `326`: `send` types the manager's message into a Docker worker's pane, so it is the manager's alone too.
+const MANAGER_SUBCOMMAND = /^(?:approve|approval-escalate|send)$/;
 
 /**
  * `289`: the epic CLI's subcommand word in its arguments. The sandbox exclusions run it pinned,
@@ -307,19 +309,21 @@ const CLI_NAME = ["maestro", "epic.cjs"].join("-");
  */
 const SHIPPED_SCRIPT = /^(?:maestro-sandbox-allow\.cjs|maestro-install\.js)$/;
 
-/** The maestro entries of the installed-plugins record: the marketplace each came from and its scripts folder. */
+/**
+ * The maestro entries of the installed-plugins record: the marketplace each came from and its scripts folder.
+ *
+ * `331`: the root is DELIBERATELY the guard's home (`~/.claude`, from the hook's `os.homedir()`, the same home its
+ * key and approval folders come from), never CLAUDE_CONFIG_DIR as protected-plugin.ts's `recordedInstall` reads.
+ * The guard extends trust from this record (a folder it names becomes a trusted place, rule 1 of
+ * `isRealShippedScript`), and an environment variable may name any folder, a session-writable one included, so the
+ * guard reads only the fixed location. With CLAUDE_CONFIG_DIR set elsewhere it finds no entry here and judges the
+ * script by its text: a false refusal, never a false trust (fail closed). `recordedInstall` may follow the variable
+ * because it trusts nothing the record names until it has checked no session-writable folder holds the copy.
+ */
 function installedMaestro(): { marketplace: string; scripts: string }[] {
-  const record = readJsonSafe(path.join(scriptBase.home, ".claude", "plugins", "installed_plugins.json")) as {
-    plugins?: Record<string, unknown>;
-  } | null;
-  const out: { marketplace: string; scripts: string }[] = [];
-  for (const [key, entries] of Object.entries(record?.plugins ?? {})) {
-    if (!key.startsWith("maestro@") || !Array.isArray(entries)) continue;
-    for (const e of entries as { installPath?: unknown }[])
-      if (typeof e?.installPath === "string" && path.isAbsolute(e.installPath))
-        out.push({ marketplace: key.slice("maestro@".length), scripts: path.join(e.installPath, "scripts") });
-  }
-  return out;
+  return maestroInstallEntries(path.join(scriptBase.home, ".claude")).flatMap((e) =>
+    e.installPath === null ? [] : [{ marketplace: e.marketplace, scripts: path.join(e.installPath, "scripts") }]
+  );
 }
 
 /** The plugin's scripts folders the installed-plugins record names for maestro (user scope or this machine's). */
@@ -507,7 +511,7 @@ export const lastScriptRefusal = (): ScriptRefusal | null => scriptRefusal;
 
 const REFUSED_TEXT: Record<Exclude<ShellHit, null>, string> = {
   recorder: "names the recording hook or a record writer",
-  command: "runs the epic CLI's manager-only `approve` or `approval-escalate`",
+  command: "runs the epic CLI's manager-only `approve`, `approval-escalate` or `send`",
   key: "names the approval signing key",
   record: "writes beside the approval records",
 };
@@ -546,6 +550,30 @@ const EXPANDERS: [string, string[]][] = [
   ["bash", ["--norc", "--noprofile", "-c", EXPAND_SCRIPT, "expand"]],
   ["zsh", ["-f", "-c", `setopt nullglob; ${EXPAND_SCRIPT}`, "expand"]],
 ];
+/**
+ * `325`: a whole path component `**` with no `/` after it (`dir/**`, a bare `**`, `{a,b}/**`, `{a/**,b}`).
+ * Plain bash and `zsh -f` read it as `*`, one level deep, but bash with `globstar` on reaches every file
+ * below, and globstar can be on outside the call's text (a `.bashrc`, the Bash tool's shell snapshot). The
+ * line's own `shopt` or `-O` is never read: such a word is always expanded once more, by bash with globstar
+ * on (`GLOBSTAR_EXPANDER`), and so is a word whose braces make one (`globstarReach`). A `**` with a `/` after it (a recursive name search) and `a**b` (not a whole component) are not this form.
+ */
+const TRAILING_GLOBSTAR = /(?:^|[/{,])\*\*(?=$|[},])/;
+/**
+ * `325`: bash with globstar on. `EXPAND_SCRIPT` exits 3 on a pattern it cannot expand; a bash without globstar
+ * (macOS's 3.2) exits 4 instead, and the word is unread.
+ */
+const GLOBSTAR_EXPANDER: [string, string[]] = [
+  "bash",
+  ["--norc", "--noprofile", "-c", `shopt -s globstar || exit 4; ${EXPAND_SCRIPT}`, "expand"],
+];
+/**
+ * `325`: brace expansion only, by the real bash (`set -f` turns pathname expansion off). Braces run before
+ * globbing, so `d/{*,}*` becomes `d/**`: the words the braces make are what `TRAILING_GLOBSTAR` is tested on.
+ */
+const BRACE_EXPANDER: [string, string[]] = [
+  "bash",
+  ["--norc", "--noprofile", "-c", `set -f; ${EXPAND_SCRIPT}`, "expand"],
+];
 /** Test-only: the path each expanding shell is run from, in place of `expanderPath` (`setExpanderPaths`). */
 let expanderOverride: Partial<Record<string, string>> = {};
 /** The expanding shell's absolute path in `/bin`, else its name for a `PATH` lookup. */
@@ -558,6 +586,7 @@ const expanderPath = (shell: string): string =>
 export function setExpanderPaths(paths: Partial<Record<"bash" | "zsh", string>>): void {
   expanderOverride = { ...paths };
   expansionCache.clear();
+  braceCache.clear();
 }
 /**
  * `322`: a recursive glob. Only zsh expands `**` recursively by default; bash reads it as `*` unless the
@@ -569,6 +598,85 @@ const RECURSIVE = /\*\*/;
 const MAX_EXPANSION = 64;
 /** The expansions of one judgement, by folder and word: a text is judged several times (each join). */
 const expansionCache = new Map<string, { lists: string[][]; unread: Unread | null }>();
+/**
+ * `328`: the words bash's braces make of each pattern in one judgement (`BRACE_EXPANDER`), by folder, home and
+ * pattern; `null` when that run failed. Shared by the trailing-globstar (`325`) and recursive (`322`) tests, so
+ * a pattern is brace-expanded at most once per judgement, whichever words it is expanded with.
+ */
+const braceCache = new Map<string, string[] | null>();
+
+/**
+ * `328`: the words the real bash's braces make (`set -f`: no pathname expansion) of each pattern holding `{`
+ * and `*`, `null` for a pattern whose run failed (an error status, a timeout, an unclear result). Only the
+ * patterns not yet in `braceCache` are run, in one bash call.
+ */
+function braceWords(patterns: string[]): Map<string, string[] | null> {
+  const braced = patterns.filter((p) => p.includes("{") && p.includes("*"));
+  const keyOf = (p: string): string => JSON.stringify([scriptBase.cwd, scriptBase.home, p]);
+  const todo = braced.filter((p) => !braceCache.has(keyOf(p)));
+  if (todo.length) {
+    const run = runExpander(BRACE_EXPANDER, todo);
+    for (const p of todo) braceCache.set(keyOf(p), "by" in run ? (run.by.get(p) ?? null) : null);
+  }
+  return new Map(braced.map((p) => [p, braceCache.get(keyOf(p)) ?? null]));
+}
+
+/** One expanding shell's words for each pattern, or why it gave none. */
+type Expansion = { by: Map<string, string[]> } | { missing: true } | { status: number | null } | { why: string };
+
+/** `316`: runs one expanding shell over `patterns` (argv only, minimal env, the call's folder, 2 s, capped). */
+function runExpander([shell, args]: [string, string[]], patterns: string[]): Expansion {
+  const run = spawnSync(expanderPath(shell), [...args, ...patterns], {
+    cwd: scriptBase.cwd,
+    env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: scriptBase.home, LC_ALL: "C" },
+    encoding: "utf8",
+    timeout: 2000,
+    maxBuffer: 1_000_000,
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  if ((run.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") return { missing: true };
+  if (run.error || run.status !== 0) return { status: run.error ? null : run.status };
+  const out = run.stdout.split("\0");
+  const by = new Map<string, string[]>();
+  let at = 0;
+  for (const pattern of patterns) {
+    const count = Number(out[at]);
+    if (!Number.isInteger(count) || count < 0) return { why: `${shell}'s expansion of \`${pattern}\` was unclear` };
+    if (count > MAX_EXPANSION) return { why: `\`${pattern}\` names more than ${MAX_EXPANSION} files or words` };
+    by.set(pattern, out.slice(at + 1, at + 1 + count));
+    at += 1 + count;
+  }
+  return { by };
+}
+
+/**
+ * `325`: the first pattern that is, or whose braces make, a whole-component `**` with no `/` after it, or
+ * undefined. A pattern with `{` and `*` is brace-expanded by the real bash (`BRACE_EXPANDER`), never by the
+ * guard; when that fails, every such pattern counts (fail closed).
+ */
+function globstarReach(patterns: string[], braces: () => Map<string, string[] | null>): string | undefined {
+  const plain = patterns.find((p) => TRAILING_GLOBSTAR.test(p));
+  if (plain !== undefined) return plain;
+  for (const [pattern, made] of braces())
+    if (made === null || made.some((w) => TRAILING_GLOBSTAR.test(w))) return pattern;
+  return undefined;
+}
+
+/**
+ * `322`, `328`: why a pattern may be a recursive glob, or undefined: it holds `**`, or bash's braces make one
+ * (`a/{*,}*` is `a/** a/*`), or its braces could not be expanded (fail closed). Read only when
+ * zsh is missing; the brace words are `shellExpand`'s, shared with `globstarReach`.
+ */
+function recursiveReach(patterns: string[], braces: () => Map<string, string[] | null>): string | undefined {
+  const plain = patterns.find((p) => RECURSIVE.test(p));
+  if (plain !== undefined) return `\`${plain}\` is a recursive glob`;
+  for (const [pattern, made] of braces()) {
+    if (made === null) return `\`${pattern}\`'s braces could not be expanded, so it may make a recursive glob`;
+    const deep = made.find((w) => RECURSIVE.test(w));
+    if (deep !== undefined) return `\`${pattern}\` makes \`${deep}\` by its braces, a recursive glob`;
+  }
+  return undefined;
+}
 
 /**
  * `316`: the words `words` become on a shell's line, one list per shell that may expand them, each word with
@@ -591,7 +699,8 @@ function shellExpand(words: string[]): { lists: string[][]; unread: Unread | nul
     return unreadOf(
       `the word \`${extended}\` holds \`^\`, \`#\` or a \`~\` after its start, a pattern under zsh's EXTENDED_GLOB, which the guard does not model`
     );
-  const key = JSON.stringify([scriptBase.cwd, patterns]);
+  // The folder and the home both change what a pattern names (`~` is the home).
+  const key = JSON.stringify([scriptBase.cwd, scriptBase.home, patterns]);
   const cached = expansionCache.get(key);
   if (cached) return cached;
   const odd = patterns.find((p) => !PATTERN_WORD.test(p));
@@ -603,43 +712,39 @@ function shellExpand(words: string[]): { lists: string[][]; unread: Unread | nul
     );
   const lists: string[][] = [];
   let deep: string | undefined;
-  for (const [shell, args] of EXPANDERS) {
-    const run = spawnSync(expanderPath(shell), [...args, ...patterns], {
-      cwd: scriptBase.cwd,
-      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: scriptBase.home, LC_ALL: "C" },
-      encoding: "utf8",
-      timeout: 2000,
-      maxBuffer: 1_000_000,
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-    if ((run.error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") {
-      if (shell === "zsh") deep = patterns.find((p) => RECURSIVE.test(p));
+  let noGlobstar: string | undefined;
+  // `328`: the brace words are computed once, and only when a test needs them.
+  let braceMap: Map<string, string[] | null> | undefined;
+  const braces = (): Map<string, string[] | null> => (braceMap ??= braceWords(patterns));
+  const trailing = globstarReach(patterns, braces);
+  const expanders = trailing === undefined ? EXPANDERS : [...EXPANDERS, GLOBSTAR_EXPANDER];
+  for (const [index, expander] of expanders.entries()) {
+    const shell = expander[0];
+    const withGlobstar = index === EXPANDERS.length;
+    const run = runExpander(expander, patterns);
+    // `325`: no bash, or a bash with no globstar: the levels below a trailing `**` cannot be read.
+    if (withGlobstar && ("missing" in run || ("status" in run && run.status === 4))) {
+      noGlobstar = "missing" in run ? "no bash is installed" : "this machine's bash has no globstar";
       continue;
     }
-    if (run.error || run.status !== 0)
-      return unreadOf(`${shell} could not expand \`${patterns.join(" ")}\` (an error, or past the time limit)`);
-    const out = run.stdout.split("\0");
-    const by = new Map<string, string[]>();
-    let at = 0;
-    for (const pattern of patterns) {
-      const count = Number(out[at]);
-      if (!Number.isInteger(count) || count < 0) return unreadOf(`${shell}'s expansion of \`${pattern}\` was unclear`);
-      if (count > MAX_EXPANSION) return unreadOf(`\`${pattern}\` names more than ${MAX_EXPANSION} files or words`);
-      by.set(pattern, out.slice(at + 1, at + 1 + count));
-      at += 1 + count;
+    if ("missing" in run) {
+      if (shell === "zsh") deep = recursiveReach(patterns, braces);
+      continue;
     }
-    lists.push(words.flatMap((w) => by.get(w) ?? [w]));
+    if ("status" in run)
+      return unreadOf(`${shell} could not expand \`${patterns.join(" ")}\` (an error, or past the time limit)`);
+    if ("why" in run) return unreadOf(run.why);
+    lists.push(words.flatMap((w) => run.by.get(w) ?? [w]));
   }
   if (!lists.length) return unreadOf(`no shell is installed to expand \`${patterns.join(" ")}\``);
   // `322`: the files the other shells found are still judged; the levels below them cannot be.
-  const unread: Unread | null =
-    deep === undefined
-      ? null
-      : {
-          why: `\`${deep}\` is a recursive glob and zsh, the shell that expands it at every depth, is not installed`,
-          fix: FIX.pattern,
-          kind: "other",
-        };
+  const why =
+    deep !== undefined
+      ? `${deep} and zsh, the shell that expands it at every depth, is not installed`
+      : noGlobstar !== undefined
+        ? `\`${trailing}\` may reach every depth under bash's globstar, and ${noGlobstar} to expand it so`
+        : undefined;
+  const unread: Unread | null = why === undefined ? null : { why, fix: FIX.pattern, kind: "other" };
   expansionCache.set(key, { lists, unread });
   return { lists, unread };
 }
@@ -932,7 +1037,8 @@ function judgeProgram(code: string, whole: string, args = ""): ShellHit {
   return managerSubcommandUsed(code, args) ? "command" : null;
 }
 
-const MANAGER_WORD = "(?<![\\w-])(?:approve|approval-escalate)(?![\\w-])";
+// `326`: `send` is manager-only too, so a program text that runs it is judged as the shell form is.
+const MANAGER_WORD = "(?<![\\w-])(?:approve|approval-escalate|send)(?![\\w-])";
 const MANAGER_USE = new RegExp(`${EPIC_CLI_PIECE}(?:(?![.!?;]\\s|\\n\\s*\\n)[\\s\\S]){0,200}?${MANAGER_WORD}`);
 const MANAGER_ARG = new RegExp(MANAGER_WORD);
 // A snippet that names the CLI in one statement and passes the word in a later one (a quoted argument,
@@ -1856,6 +1962,7 @@ export function approvalGuardHit(
   scriptRefusal = null;
   readingFiles.length = 0;
   expansionCache.clear();
+  braceCache.clear();
   // 237: the shortcut belongs to a Docker worker only. The runtime flag can only keep the text checks ON (a
   // host never gets the shortcut, whatever its folders look like); it never turns them off by itself.
   if (
@@ -1971,7 +2078,7 @@ const GUARD_REASONS: Record<ApprovalGuardHit, string> = {
     "no session, the manager included, runs the recording hook (`maestro-human-review-gate`) or calls the record writers itself: only the user's answer to the question records it. Reading the file is fine",
   record: "only the user's answer, or the epic's manager session, writes an approval record",
   command:
-    "only the epic's manager session runs `maestro-epic.cjs approve` or `approval-escalate`; a worker asks with `approval-request`",
+    "only the epic's manager session runs `maestro-epic.cjs approve`, `approval-escalate` or `send`; a worker asks with `approval-request`",
   dynamic:
     "this REPL code writes a file or starts a process using a path, program or command built at run time (concatenation, `path.join`, the home directory, decoding, `eval`), so it cannot be checked against the approvals and the key. Rewrite the call with literal paths and strings written out in full (no `path.join`, `os.homedir()`, `+` or decoding), or use the Read, Edit and Write tools. Read-only snippets with literal or built paths are not affected",
 };

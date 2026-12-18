@@ -1,0 +1,371 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:32:15.767Z",
+      "description": "Docker worker 333 needed a host pnpm refresh:runtime in its worktree, handed to the user as a ! command",
+      "evidence": "m003 brief, 333 review file",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+        "session": "token-saving-334"
+      },
+      "at": "2026-12-17T20:38:32.301Z",
+      "description": "Round 1 of the skill-tightening rewrite dropped guarantee sentences while claiming no path was lost: the not-an-editor guidance, the project-scoped instances note and the handoff-detail resolution order. Its self-check did not diff removed sentences against HEAD.",
+      "evidence": "@test round 1: HANDOFF: FAIL: backend code (a test exposes a defect); 2 new tests in protected-copy-floor-319.test.ts failed",
+      "topic": "rewrite drops guarantee sentence",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+        "session": "token-saving-334"
+      },
+      "at": "2026-12-17T20:38:32.434Z",
+      "description": "After round 2 the task report was still stale and incomplete. The tests section was out of date, removed items were missing, one row was wrong, and two update step 5 behaviour notes had been dropped without being listed. The report was only checked at the reviewer step.",
+      "evidence": "@reviewer round 1: HANDOFF: FAIL: backend code; findings in channels/task-334/backend/reviewer.1.md",
+      "topic": "report not reconciled with final diff",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+        "session": "token-saving-334"
+      },
+      "at": "2026-12-17T20:38:32.580Z",
+      "description": "protected-copy-floor-319.test.ts kept a describe title naming the removed re-run (maestro.md) guarantee. The backend may not edit tests, and the edge from the reviewer's re-review skipped @test, so nothing fixed it.",
+      "evidence": "@reviewer re-review warning: describe title still says 're-run and not-an-editor guarantees'",
+      "topic": "stale test title",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:39:24.407Z",
+      "description": "Docker worker 333 needed a second host refresh:runtime after a one-clause template fix",
+      "evidence": "q002, notes/333-refresh-question-2.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:39:45.015Z",
+      "description": "Docker worker 278 needed a host refresh:runtime in its worktree before its commit stop",
+      "evidence": "q003, notes/278-refresh-request.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+        "session": "token-saving-278"
+      },
+      "at": "2026-12-17T20:41:14.968Z",
+      "description": "Tightening to-maestro-tasks Step 2 replaced an explicit rule list with 'follows the amending rules above', which silently pulled in 'add only' for cross-task proposals that edit, fold and unblock tasks. The backend report called the edit a lossless dedup; only the reviewer caught it, which cost a backend+reviewer loop.",
+      "evidence": "reviewer round 1: HANDOFF: FAIL: backend code ... ('follows the amending rules above' now imports 'add only'); fixed in backend resume, reviewer round 2 PASS",
+      "topic": "lossy dedup when tightening skill text",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "worker",
+        "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+        "session": "token-saving-278"
+      },
+      "at": "2026-12-17T20:41:15.088Z",
+      "description": "@backend fanned the body tightening out to 5 general-purpose helper subagents under a fixed brief. The helpers produced the lossy rule-list merge, and the backend's own review of their diffs did not catch it.",
+      "evidence": "digest: 5 general-purpose helpers (201 tool calls) dispatched by maestro:backend; the lossy edit came from the to-maestro-tasks helper",
+      "topic": "builder delegating text edits to generic helpers",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "worker",
+        "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+        "session": "token-saving-278"
+      },
+      "at": "2026-12-17T20:41:15.208Z",
+      "description": "The orchestrator recorded 'mark-task-done' as a step in the plan CLI, so the first `done` refused until that step was marked done by hand.",
+      "evidence": "maestro-task-status.cjs done: REFUSED — the recorded plan still has 1 unfinished step(s) (\"mark-task-done\")",
+      "topic": "plan CLI and the mark-task-done node",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:44:01.882Z",
+      "description": "Workers 278 and 333 each sent an empty inbox report (r003, r008) before their real one; the report script wrote a header with no body",
+      "evidence": "inbox r003 and r008",
+      "topic": "empty worker report",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T22:34:39.434Z",
+      "description": "Worker 336 needed the user to run the host refresh:runtime for its .claude/scripts mirrors before its parity test could pass",
+      "evidence": "q004, ! pnpm --dir maestro-task-336 refresh:runtime",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "worker",
+        "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+        "session": "token-saving-336"
+      },
+      "at": "2026-12-17T22:54:15.714Z",
+      "description": "The @reviewer subagent could not load any injected skill: tools.Skill was refused in its REPL ('channel-only snippet may not reach'), so it reviewed guard text and lib regeneration without guard-design or plugin-libs-parity",
+      "evidence": "reviewer skillsTriage: loaded [], each skipped with 'tools.Skill is refused in this channel-only REPL'",
+      "topic": "reviewer skill loading refused",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T00:11:22.854Z",
+      "description": "review-verdict piped into head crashed with an unhandled EPIPE after recording, leaving it unclear whether the pane line was delivered; the manager resent the verdict with send",
+      "evidence": "maestro-epic.cjs review-verdict ... | head -2, m007 for 340",
+      "topic": "manager output handling",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T00:22:24.066Z",
+      "description": "235 needed the user to run refresh:runtime on the host before its commit stop",
+      "evidence": "q005, 235-refresh-runtime-request.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T02:17:45.840Z",
+      "description": "338 changed plugin-entries sources; the Docker worker cannot write the host .claude/scripts mirrors, so the user ran refresh:runtime for its worktree",
+      "evidence": "m010 brief, Sibling impact",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p016",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.451Z",
+      "description": "The first ranked candidate list had 4 blocking errors (O1 unsafe at merge stop, approval-request body without the review file, deliverToWorker missing pane checks, totals summing two exclusive routes) and inflated turn counts; only the user-requested plan-reviewer pass caught them, costing a full revision round.",
+      "evidence": "maestro:plan-reviewer returned 14 findings (F1, F5, F6, F9 blocking) on notes/338-candidates.md; @backend revised it (notes/338-plan-review.md)",
+      "topic": "analysis-quality",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p017",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.562Z",
+      "description": "@backend built the approved set without the edge cases the plan review had already named, so @test found two defects (refused pane still named in deliveryReport; approval-request printing no REJECTED) and the step looped back once.",
+      "evidence": "test a8b81ccd28242e0e2 -> FAIL: backend code (a test exposes a defect), 3 of 50 relay-338 tests failing",
+      "topic": "builder-edge-cases",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p018",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.670Z",
+      "description": "The loop-back defect payload channels/task-338/backend/test.1.md was retired before the resumed @backend re-read it; the agent reported the file gone (it had the content from the first read).",
+      "evidence": "@backend round-3 final message: \"the defect file ... (backend/test.1.md) was gone by the time I went to read it again\"",
+      "topic": "channel-retirement",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.776Z",
+      "description": "The orchestrator recorded \"mark-task-done\" as a plan step, so the first `done` refused with that step unfinished and needed an extra plan-step call.",
+      "evidence": "maestro-task-status.cjs done: REFUSED — the recorded plan still has 1 unfinished step(s) (\"mark-task-done\")",
+      "topic": "orchestrator-plan",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T02:45:33.728Z",
+      "description": "A Docker worker filed an inbox report with an empty body right after its commit approval (r044 from 332, r051 from 338)",
+      "evidence": "inbox r044, r051",
+      "topic": "empty inbox report",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T03:42:18.770Z",
+      "description": "The team meeting owner run for refactor (a channel-only role) was refused by the channel-write guard when applying its approved skill edit; the manager applied refactor-2 and reviewer-2 by hand after the user agreed. owner-runs should skip channel-only roles, or the guard should honour the owner_runs marker.",
+      "evidence": "meeting decision.md rows refactor-2, reviewer-2; commit eb7eaef8",
+      "topic": "owner run blocked",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T12:17:50.380Z",
+      "description": "Team meeting apply (eb7eaef8) edited the tracked .claude/handoffs/test/reviewer.md without updating SEED_HANDOFFS, so main failed test-hints-155 (164); found only at 342's merge-turn full run",
+      "evidence": "r065, apps/maestro/test/core/test-hints-155.test.ts:172, verify-20261218T121231.log",
+      "topic": "meeting apply skipped seed",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p023",
+      "source": {
+        "kind": "worker",
+        "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+        "session": "token-saving-342"
+      },
+      "at": "2026-12-18T12:33:00.575Z",
+      "description": "The default branch carried a red test into the merge turn: team-meeting commit eb7eaef8 edited tracked .claude/handoffs/{test,backend}/reviewer.md without updating SEED_HANDOFFS, so test-hints-155 (164) failed in 342's tested run and needed a scope addition and two extra approval rounds",
+      "evidence": "tested --base 8de54466: 1 failed (test-hints-155.test.ts:172), recorded RED for d28b9889",
+      "topic": "setup change skipped its own verification",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p024",
+      "source": {
+        "kind": "worker",
+        "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+        "session": "token-saving-342"
+      },
+      "at": "2026-12-18T12:33:00.693Z",
+      "description": "The worker appended the commit proposal to the review file after taking the file list, so the commit left it out and tested refused on a dirty worktree, costing one more commit approval round",
+      "evidence": "tested REFUSED — the worktree has uncommitted changes (...review.md)",
+      "topic": "commit file list taken before the last write",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p025",
+      "source": {
+        "kind": "worker",
+        "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+        "session": "token-saving-346"
+      },
+      "at": "2026-12-18T13:06:18.946Z",
+      "description": "guarded-files.txt was first built from the ticket's prose rather than from guard-design's bypass table, so the regular reviewer FAILed it twice (missing worker-question-gate.ts, maestro-step1-gates.cjs, then protected-plugin.ts, hook-arbitration.ts, worker-runtime.ts, ...) before a row-by-row sweep closed it.",
+      "evidence": "reviewer HANDOFF: FAIL: backend code ... (round 1 and round 2, guarded-files.txt omissions); backend round 3 'went through every row of guard-design's bypass table'",
+      "topic": "guarded-list-derivation",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p026",
+      "source": {
+        "kind": "worker",
+        "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+        "session": "token-saving-346"
+      },
+      "at": "2026-12-18T13:06:19.057Z",
+      "description": "@test was blocked by the Maestro landing gate: a REPL script containing the git commit text for throwaway fixture repos was refused as a task commit; resolved by the manager (q010) by writing the test file with the Write tool, as existing tests do.",
+      "evidence": "test HANDOFF: blocked (landing gate refused REPL script with fixture commits); q010 answer",
+      "topic": "landing-gate-fixture-commits",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p027",
+      "source": {
+        "kind": "worker",
+        "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+        "session": "token-saving-346"
+      },
+      "at": "2026-12-18T13:06:19.165Z",
+      "description": "The backend -> reviewer re-review edge skips @test, so the planned @test step was marked done after two code-fix rounds without a separate test run (backend and reviewer re-ran the affected tests each round).",
+      "evidence": "plan-step '@test' done after backend round 3 routed by 'a fix asked for after the review ... re-review'",
+      "topic": "re-review-skips-test",
+      "priority": "low",
+      "status": "unreviewed"
+    }
+  ]
+}

@@ -73,6 +73,24 @@
       "hash_seen": "985362d52b23a65047a8ac8534a54b7d95c095c1c03832596de9f7aec03dd772"
     },
     {
+      "_key": "09eeb97ebb060857975299e18d90a6e7",
+      "purpose": "The backend report body as it was before 340 shortened it (JSON verdict, skills triage, preHandoffChecks, a testHints field naming the channel file); kept as a prior seed so a project copy still equal to it is recognised as unedited and refreshed.",
+      "inputs": [],
+      "outputs": [
+        "report body string"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "report-seed",
+        "prior-seed"
+      ],
+      "sig_seen": "function backendReportV8(): string",
+      "hash_seen": "ee956ff113b95dac101921d7f1a30faf612b81f2c7a599bb90e7b11920597702"
+    },
+    {
       "_key": "0c887df3df87deb073cb90d7782e875e",
       "purpose": "Throws on a handoff id that is not a bare '<sender>/<receiver>' pair, so the store validates ids itself rather than trusting the sync to.",
       "inputs": [
@@ -113,6 +131,42 @@
       "hash_seen": "9453df8bd847acb425ed38fe64cb67b11286fde5a0d9766a17169ab5a29da5b5"
     },
     {
+      "_key": "1556e3a76b817ba68afea58627641ff1",
+      "purpose": "Builds the superseded (pre-090) backend-like report body, pairing the shared body with the concept-gaps channel note and the verdict/HANDOFF note.",
+      "inputs": [
+        "subagent: string"
+      ],
+      "outputs": [
+        "report body text for the subagent"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-defaults",
+        "superseded-body"
+      ],
+      "sig_seen": "function backendLikeV4(subagent: string): string",
+      "hash_seen": "f6715a1b704f162bee52d570e1c2b7d37a319107e1307c30953c961fdf193577"
+    },
+    {
+      "_key": "1869b926284fe9db89113ceda8423ca9",
+      "purpose": "Produces the shortened skill-gap note telling an agent where and how to record a skill it had to work around, or to leave the file unwritten when nothing was missing.",
+      "inputs": [
+        "subagent: string"
+      ],
+      "outputs": [
+        "gap-note text with the channel path and json shape"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-defaults",
+        "gap-note"
+      ],
+      "sig_seen": "function skillGapsNote(subagent: string): string",
+      "hash_seen": "f5c8252c36d3002b916371b04166f8309ebe98582e5aa8d8b93240fb63a188be"
+    },
+    {
       "_key": "1b26172f3a0200c0b67596e53d4b13f3",
       "purpose": "Returns the cached project state, reading and pruning dead project paths only on first load so per-IPC reads never stat or rewrite the file.",
       "inputs": [],
@@ -130,22 +184,24 @@
     },
     {
       "_key": "1c3296bf77772078458e315da0c6ff85",
-      "purpose": "Builds the shared JSON body for the seeded handoffs into @test: implementer hints (behaviours, failure modes, files, what was not handled, how to run tests), worded so they never narrow the test plan.",
+      "purpose": "Builds the 155-shape JSON body of the seeded handoffs into @test (hintsOnly, filesChanged, behaviors with failure modes and files, notHandled, howToRun with the pre-336 placeholder, preHandoffChecks); kept for the superseded *_V3 bodies and as the base the current ones extend.",
       "inputs": [
-        "behavior: placeholder wording for the behaviour",
-        "failureModes: placeholder wording for failure modes"
+        "behavior",
+        "failureModes"
       ],
       "outputs": [
-        "the handoff protocol text as a fenced JSON block"
+        "fenced json handoff body"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
       "document_ref": null,
       "tags": [
         "handoff-seed",
-        "import-free"
+        "prior-seed"
       ],
       "sig_seen": "function testHints(behavior: string, failureModes: string): string",
-      "hash_seen": "1325e639a565705d76ea404d4fb160870767720a67f2a6c047c6f0fd5e01cd07"
+      "hash_seen": "c31f9be8428c77037aba989ee3fe17a528f4f619a19b9a35a6888433f5540caa"
     },
     {
       "_key": "1f9edba246a03a5ae2459d7469da88b4",
@@ -341,6 +397,24 @@
       ],
       "sig_seen": "function readAllAgentProjectTags(dbPath: string = DEFAULT_AGENT_PROJECT_TAGS_DB_PATH, projectRoot?: string): Record<string, string>",
       "hash_seen": "7a04f637fb805fe78a61813ae25a31a202da04209f8a80bedde94d2a0b96fca0"
+    },
+    {
+      "_key": "4d033e8b7e4867ab3d766ec41dcdb214",
+      "purpose": "Swaps the v1 howToRun placeholder in a seeded handoff body for the current shorter one, so older bodies upgrade in place.",
+      "inputs": [
+        "body: string"
+      ],
+      "outputs": [
+        "body with the current howToRun placeholder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-defaults",
+        "seed-upgrade"
+      ],
+      "sig_seen": "function shorterHowToRun(body: string): string",
+      "hash_seen": "c52c4d79f87b65c35e437e7e6c0fa66ee9571eba65153bf4b2ddb16ef5951bf2"
     },
     {
       "_key": "54ccd2303ea53eb7c6956acf3acb9b82",
@@ -856,22 +930,6 @@
       "hash_seen": "712d3ad747ad294cd41785f87b4956e1c722f19baf1e33ed867b0b87606af912"
     },
     {
-      "_key": "e9a84913472ecd794444738a7607109f",
-      "purpose": "Builds the current seeded backend report body: JSON verdict, pre-handoff checks, and a testHints field that only names the channel file the hints were written to.",
-      "inputs": [],
-      "outputs": [
-        "the current backend report body"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "seed",
-        "fallback-tier"
-      ],
-      "sig_seen": "function backendReport(): string",
-      "hash_seen": "5c401b1f4d9d324498a55688b663fa153e75d5c974040210eae4d392336b3e8a"
-    },
-    {
       "_key": "f4e6b19b89bb178782bd80847257787e",
       "purpose": "Opens the machine-wide agent project-tags sqlite store, creating its parent folder, dropping a pre-030 table, creating the (project_root, agent_name)-keyed table and seeding it when empty.",
       "inputs": [
@@ -946,6 +1004,14 @@
       "reason": "Seeding only fills an empty store, so each open also moves rows still on an old seed body to the current one."
     },
     {
+      "_key": "385c34c73ac41703a3bfad6ba105ab6d",
+      "reason": "backendLikeV4 builds its body by calling backendLikeBody, the shared body builder, with the concept-gaps note as its gap section."
+    },
+    {
+      "_key": "432669a9e1820887de8705a004221d37",
+      "reason": "backendLikeV4 passes conceptGapsChannelNote in as the gap note that the pre-090 body was built with."
+    },
+    {
       "_key": "4b41a4491234d6353e594206d4832eae",
       "reason": "backendLikeV6 calls backendLikeReport to return the current back-end report."
     },
@@ -1004,6 +1070,10 @@
     {
       "_key": "c4cf1d43a44bf407642343e1e9fb3e43",
       "reason": "Reuses the list normaliser on a one-item array to validate and trim the single skill id."
+    },
+    {
+      "_key": "c824dcdfd076cf19808c004fdc03f5fa",
+      "reason": "Appends the pre-340 skill-gap channel instructions for the backend agent."
     },
     {
       "_key": "e9e9cc26eeda08e98791be1c22b7575d",

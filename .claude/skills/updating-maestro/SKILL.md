@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.26"
-  last-update: b2b4cc43145a5e10dee237972ef6fd0e28d1661f
+  version: "2.30"
+  last-update: 0c03187f2f154c213c67201b03aeec656f645d32
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -62,6 +62,11 @@ re-runs the install:
   never mtime**, because a `git clone` rewrites every mtime and an mtime comparison would report a
   fresh checkout as stale),
 - terminal → `/maestro-update`, which re-copies the scripts and then re-renders the orchestrator.
+
+The same snapshot rule covers the sandbox entries both installers merge into the gitignored
+`settings.local.json` (the worker folders, read and write; since `327` the host launch records
+`~/.config/maestro/launches` or `MAESTRO_LAUNCHES_DIR`, `allowRead` only, from
+`launchesAllowReadEntries`): a project installed before a new entry lacks it until a re-install.
 
 **Neither path refreshes a project down (`087`).** A project stamped newer than the plugin or the
 app is reported as the *plugin/app* being behind (`pluginBehind` notice at Step 0, `appBehind` in
@@ -128,11 +133,11 @@ Then `/hooks` should list **SubagentStart → maestro-inject-agent-context.js**.
 
 ### The version floor for pinned commands (`319`)
 
-`PINNED_COMMANDS_MIN_VERSION` in `apps/maestro/src/core/protected-plugin.ts` (`0.16.92`) is the oldest installed
+`PINNED_COMMANDS_MIN_VERSION` in `apps/maestro/src/core/protected-plugin.ts` (`0.16.118`) is the oldest installed
 plugin that runs every command the protected copy is asked for. An installed copy recorded below it is no
 protected copy, so every consumer takes the no-copy path. **A change that adds or changes a pinned entry**
 (a new id, a new flag or subcommand in its pinned shape, a new script) **raises the floor** to the version that
-first ships it, in the same change. A missing version is not refused.
+first ships it, in the same change (`344` raised it to `0.16.118` for the `report-reconcile` entry). A missing version is not refused.
 
 ### Which component to bump
 
@@ -168,10 +173,7 @@ re-install (`maestro-install.js` / `/maestro-update`), since the project copy li
 
 ### The frontmatter trap
 
-**`/maestro-update` re-syncs the orchestrator's managed regions. It never rewrites its
-frontmatter** — so a template change *outside* a `Maestro:*` region reaches new installs and nothing
-else, and since `032` the thing outside the region is an `allowed-tools` grant whose absence makes
-`/maestro` abort rather than degrade. The two fixes and the general rule:
+**`/maestro-update` re-syncs the orchestrator's managed regions and its frontmatter `description`, and nothing else in the frontmatter** — so a template change to the `allowed-tools` grant, or to any other frontmatter key outside a `Maestro:*` region, reaches new installs and nothing else. Since `032` that grant's absence makes `/maestro` abort rather than degrade. A changed `description` reaches an installed project only when its old text is in `PRIOR_ORCHESTRATOR_DESCRIPTIONS` (`278`). The two fixes and the general rule:
 [the frontmatter trap](sub-concepts/frontmatter-trap.md).
 
 ## Protected projects run hooks only from the plugin (`290`, option A)
@@ -246,11 +248,13 @@ import graph needs the rebuild **and** a `git diff plugins/maestro/scripts/lib/`
 | Hook fires from **neither** copy?         | a runtime older than `0.4.0` on a project reached through a **symlinked** ancestor. `projectOwnsHook` compared `path.resolve`d paths, so the project's own copy failed to recognise itself (`/tmp/p` vs `/private/tmp/p`), stood down, and the plugin's copy stood down too — no error, no output, nothing in the log. Fixed by `samePath` (realpath both sides). Subject to the same double version trap as `0.3.3`'s guard: re-install (path 1) **and** re-pull (path 2). |
 | An agent gets **no** output format, or the shipped handoff protocol instead of the customized one | the project is on a runtime older than `0.4.4`, so its `.claude/scripts/lib/` has no `maestro-report-defaults.cjs` / `maestro-handoff-defaults.cjs` and the global sqlite tier silently does not exist for its copy of the hook. Confirm with `ls <project>/.claude/scripts/lib/`; fix by re-installing (path 1). Note this only shows up where the project's copy **wins** the arbitration — the plugin's copy resolves the tier fine |
 | A running Docker worker can still move the default branch, or lacks `MAESTRO_WORKER_BRANCH` and the stamp check (`191`) | It was launched before the change. Its mounts, guard hook and stamps are set when a container starts, so a launcher change reaches only containers started after it. Refresh first (`pnpm refresh:runtime` in this repo, `/maestro-update` elsewhere), then relaunch the worker with `--resume`. A worker launched before `292` has no `launch_dir` in its launch record and resumes in the old repo-root layout. |
+| A sandboxed manager's `close-worker` leaves a merged Docker worker's pane open (`327`) | The project's `settings.local.json` lacks the launch-records `allowRead` entry (installed before `327`). Re-install (path 1), then restart the manager session: its sandbox is set at start. |
 | `watch_epic` is not offered to a manager session, or the epic channel server is missing after an update (`246`) | The plugin cache predates `plugins/maestro/.mcp.json` or `scripts/maestro-epic-channel.cjs`. Check `ls ~/.claude/plugins/cache/maestro/<plugin>/<version>/scripts/maestro-epic-channel.cjs` and the `.mcp.json` beside `.claude-plugin/`; a missing file means the version was not bumped or the cache was not refreshed (path 2). `Channel flag: OFF` is not a stale cache: that session was launched without the channel flag. |
 | A printed `!` line fails with `unknown command`, or the install says the plugin is too old for the pinned commands (`319`) | The installed copy is below `PINNED_COMMANDS_MIN_VERSION`. Update with `/plugin`, then `/reload-plugins`; see "The version floor for pinned commands". |
 | A hook change is not taking effect in a protected project (`290`) | Expected under option A: the hooks come only from the plugin. Bump `plugin.json` `version`, update with `/plugin`, then `/reload-plugins`. `pnpm refresh:runtime` does not reach them. |
 | Session start says the plugin is behind the project's `runtimeVersion` (`290`) | Update the plugin with `/plugin`, then `/reload-plugins`. The check warns only; see its limits above. |
-| `/maestro` aborts instead of running, right after an update | the orchestrator's frontmatter is missing the `allowed-tools` grant Step 1's injected command needs — an update never rewrites frontmatter. Delete `.claude/skills/maestro/SKILL.md` and re-install, or purge and reinstall (see [the frontmatter trap](sub-concepts/frontmatter-trap.md)) |
+| `/maestro` aborts instead of running, right after an update | the orchestrator's frontmatter is missing the `allowed-tools` grant Step 1's injected command needs — an update never rewrites `allowed-tools` (only the `description` moves, `278`). Delete `.claude/skills/maestro/SKILL.md` and re-install, or purge and reinstall (see [the frontmatter trap](sub-concepts/frontmatter-trap.md)) |
+| The HANDOFFS region still shows the old table, or `maestro-check-runtime` reports it out of step with `maestro.json`, after the plugin reached 0.16.109 | The project was rendered before 0.16.109, which changed the region from a table to a list. Until `/maestro-update` re-renders it, it stays out of step (accepted). |
 
 If skills work but `hooks/`/`scripts/` are absent from the cache → **stale cache, version was never
 bumped.**

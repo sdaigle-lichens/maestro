@@ -216,6 +216,17 @@ import {
   stopSession,
 } from "./claude-session.js";
 import { currentRoot, forgetProject, getState, openProject } from "./project-store.js";
+import {
+  copyManagerStartLine,
+  focusManagerPane,
+  managerPage,
+  managersSnapshot,
+  markManagerSeen,
+  refreshManagers,
+  replyToManagerPane,
+  startManagersPoller,
+  stopManagersPoller,
+} from "./managers-rail.js";
 
 /**
  * Active log tails, keyed by the webContents id that asked for one.
@@ -534,6 +545,8 @@ function announce(state: ProjectState): ProjectState {
   retargetTails();
   retargetTaskTails();
   restartConfigWatch();
+  // `267`: the rail's snapshot is kept (it is cross-project); only its "Not running" group follows the switch.
+  void refreshManagers().catch(() => undefined);
   // Outstanding previews name the OUTGOING project's working directory. A modal left open across
   // a project switch would otherwise still hold a runnable token, and pressing Run would spawn
   // Claude against the repo the window is no longer showing — the same class of bug the workflow
@@ -570,6 +583,9 @@ export function registerIpc(): void {
   // The project restored from the previous run is already open; the watcher follows later opens
   // through announce().
   restartConfigWatch();
+
+  // `267`: one app-wide herdr poll for the managers rail, running while the app is open.
+  startManagersPoller(() => currentRoot() || null);
 
   // ── project ──────────────────────────────────────────────────────────
   ipcMain.handle(IPC.projectGet, (): ProjectState => getState());
@@ -1326,6 +1342,16 @@ export function registerIpc(): void {
   // ── epics ────────────────────────────────────────────────────────────
   ipcMain.handle(IPC.epicsList, () => listEpicOverviews(currentRoot()));
 
+  // ── managers rail (267) ──────────────────────────────────────────────
+  ipcMain.handle(IPC.managersSnapshot, () => managersSnapshot());
+  ipcMain.handle(IPC.managersCopyStartLine, (_e, key: unknown) => copyManagerStartLine(key));
+  ipcMain.handle(IPC.managersMarkSeen, (_e, key: unknown) => markManagerSeen(key));
+  // `268`: the manager page. Each handler re-derives the pane from the key through the join; the renderer
+  // never names a pane id.
+  ipcMain.handle(IPC.managersPage, (_e, key: unknown) => managerPage(key));
+  ipcMain.handle(IPC.managersReply, (_e, key: unknown, text: unknown) => replyToManagerPane(key, text));
+  ipcMain.handle(IPC.managersFocus, (_e, key: unknown) => focusManagerPane(key));
+
   // ── create-* ─────────────────────────────────────────────────────────
   // The deterministic half of the four create forms. `create:scaffold` is the ONLY channel in the
   // app that writes an artifact from a form, and it cannot reach a model — `scaffoldCreate` is a
@@ -1620,6 +1646,7 @@ export function disposeIpc(): void {
   taskSubscribers.clear();
   stopConfigWatch?.();
   stopConfigWatch = null;
+  stopManagersPoller();
   // A cancelled run's child is spawned detached, so it outlives us by design unless it is killed.
   // Without this, quitting the app leaves Claude running against the user's repo with no window
   // left to stop it from.

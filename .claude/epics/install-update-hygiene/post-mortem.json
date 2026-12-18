@@ -231,6 +231,73 @@
       "topic": "parallel plugin version bump collision",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p018",
+      "source": {
+        "kind": "worker",
+        "task": "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+        "session": "install-update-hygiene-344"
+      },
+      "at": "2026-12-18T12:10:14.757Z",
+      "description": "@backend added a new sandbox-excluded command (report-reconcile apply) whose writes to .claude/maestro.json and the report copy had no symlink/hard-link refusal, though it loaded guard-design; @reviewer FAILed it and a second backend+test+review round was needed.",
+      "evidence": "reviewer round 1: HANDOFF: FAIL: backend code (security) — writeConfig by path with no link check; report copy no nlink>1 refusal (guard-design row 8 / 310)",
+      "topic": "new excluded helper missing write-target link checks",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "worker",
+        "task": "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+        "session": "install-update-hygiene-344"
+      },
+      "at": "2026-12-18T12:10:14.866Z",
+      "description": "Backend's post-review fix label routes straight to @reviewer, but the plan-step loop-back to @backend resets @test to pending, so done would refuse; the orchestrator ran @test before the re-review to keep the plan consistent. The edge and the loop-back reset disagree.",
+      "evidence": "backend HANDOFF 'a fix asked for after the review ... is done: re-review' -> reviewer edge while plan-show listed '@test <- next'",
+      "topic": "re-review edge vs plan loop-back reset",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-1d660838"
+      },
+      "at": "2026-12-18T12:10:29.520Z",
+      "description": "Docker worker 344 could not regenerate .claude/scripts mirrors and settings in its container; the user had to run pnpm refresh:runtime on the host before the commit stop",
+      "evidence": "question q001 (344-refresh-runtime-request.md)",
+      "topic": "refresh-runtime handed to user",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-1d660838"
+      },
+      "at": "2026-12-18T12:13:41.695Z",
+      "description": "refresh:runtime in the 344 worktree re-added every Maestro hook as project-local commands to .claude/settings.json, because 344 raised the protected floor to 0.16.117 while the installed plugin is 0.16.116; settings.json left out of the commit",
+      "evidence": "question q002 (344-settings-hooks-question.md)",
+      "topic": "protected floor vs installed plugin",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-1d660838"
+      },
+      "at": "2026-12-18T12:46:14.657Z",
+      "description": "After 344 merged, the pinned excluded forms for finish-worker and worker-prune printed ! lines: the installed plugin 0.16.116 is below the new protected floor 0.16.118, so the worktree removal was handed to the user",
+      "evidence": "excluded finish-worker and excluded worker-prune output after merge 44a13253",
+      "topic": "protected floor vs installed plugin",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

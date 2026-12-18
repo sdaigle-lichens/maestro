@@ -34,13 +34,14 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { sha256 } from "./shared-stamp.js";
-import { syncManagedRegions } from "./skill-regions.js";
+import { syncManagedRegions, syncOrchestratorDescription } from "./skill-regions.js";
 import { orchestratorSkillPath } from "./render.js";
 import { maestroJsonPath, readConfig, readJsonSafe, writeConfig, writeRuntimeVersion } from "./config.js";
 import { compareRuntimeVersions, runtimeNeedsRefresh } from "./runtime-version.js";
 import { syncProjectReports } from "./report-sync.js";
 import { syncProjectHandoffs } from "./handoff-sync.js";
 import { WORKER_MODULES_REL, WORKER_TRANSCRIPTS_REL, workerProjectSegment } from "./worker-runtime.js";
+import { LAUNCHES_DIR_ENV, LAUNCHES_REL } from "./merge-trust.js";
 import { duplicateAgentTypes } from "./config-validate.js";
 import { detectImplAgents } from "./detect.js";
 import { discoverSkills, discoverProjectSkillsTree, type SkillIdCollision } from "./discovery.js";
@@ -206,6 +207,9 @@ const STATIC_ASSETS: RuntimeAsset[] = [
   // the same reason every other orchestrator-invoked script is: the orchestrator calls it by
   // $CLAUDE_PROJECT_DIR path, and a project-local copy is refreshable without a version bump.
   { src: "scripts/maestro-agent-forks.cjs", dest: ".claude/scripts/maestro-agent-forks.cjs" },
+  // Report reconcile (`340`) — list / apply, driven by `maestro-update`: brings an edited report copy up to the
+  // newest default once the user says yes. A project copy for the same reason as maestro-agent-forks.cjs above.
+  { src: "scripts/maestro-report-reconcile.cjs", dest: ".claude/scripts/maestro-report-reconcile.cjs" },
   // The orchestrator's Step 1 gate configuration (`032`), read at invocation time and injected
   // into the skill body by the !`command` line in the STEPS region. Not a hook, and not required
   // by one: it is spawned by the harness expanding the skill. Its absence is the one asset gap
@@ -293,6 +297,7 @@ const STATIC_ASSETS: RuntimeAsset[] = [
   // materialized project file to answer from. Both requires stay inside a try/catch: `node`
   // < 22.5 has no `node:sqlite`, and the copy being present does not make it importable.
   { src: "scripts/lib/maestro-report-defaults.cjs", dest: ".claude/scripts/lib/maestro-report-defaults.cjs" },
+  { src: "scripts/lib/maestro-report-reconcile.cjs", dest: ".claude/scripts/lib/maestro-report-reconcile.cjs" },
   { src: "scripts/lib/maestro-handoff-defaults.cjs", dest: ".claude/scripts/lib/maestro-handoff-defaults.cjs" },
   // SessionEnd cleanup. NOT the plugin's maestro-session-cleanup.sh, which does the same three
   // deletions and nothing more (its container teardown went with M5) — the twin is node because
@@ -476,6 +481,18 @@ export function workerSandboxEntries(projectRoot: string): string[] {
   return [...workersCacheAllowEntries(projectRoot), ...workerModulesAllowEntries(projectRoot)];
 }
 
+/**
+ * `327`: the sandbox entry that lets a manager session READ the host launch records (`merge-trust.ts`'s
+ * `launchesDir`: `~/.config/maestro/launches`, or `MAESTRO_LAUNCHES_DIR` when set), so `close-worker` can tell a
+ * merged Docker worker's task from a host one. It goes in `allowRead` ONLY: a sandboxed session must never
+ * write a launch record (it could forge a `host` or `docker` one). Never the whole `~/.config/maestro`, which
+ * holds the signing keys and approvals that stay denied. Mirrored by `maestro-install.js`.
+ */
+export function launchesAllowReadEntries(env: Record<string, string | undefined> = process.env): string[] {
+  const override = env[LAUNCHES_DIR_ENV]?.trim();
+  return [override ? override : `~/${LAUNCHES_REL.split(path.sep).join("/")}`];
+}
+
 function homeRelativeEntries(projectRoot: string, rel: string): string[] {
   const roots = [realMainCheckoutRoot(projectRoot), path.resolve(projectRoot)];
   return [...new Set(roots)].map((r) => `~/${rel.split(path.sep).join("/")}/${workerProjectSegment(r)}`);
@@ -529,12 +546,21 @@ export function addSandboxReadWrite(settings: Settings, entries: string[]): stri
  * where WE emptied them. Returns whether anything was removed.
  */
 export function removeSandboxReadWrite(settings: Settings, entries: string[]): boolean {
+  return removeSandboxLists(settings, entries, ["allowWrite", "allowRead"]);
+}
+
+/** `327`: the inverse of `addSandboxAllowRead` for uninstall: `allowRead` only, the user's `allowWrite` untouched. */
+export function removeSandboxAllowRead(settings: Settings, entries: string[]): boolean {
+  return removeSandboxLists(settings, entries, ["allowRead"]);
+}
+
+function removeSandboxLists(settings: Settings, entries: string[], keys: readonly SandboxList[]): boolean {
   const s = settings as Record<string, unknown>;
   const sandbox = s.sandbox as Record<string, unknown> | undefined;
   const fsPart = sandbox?.filesystem as Record<string, unknown> | undefined;
   if (!sandbox || typeof sandbox !== "object" || !fsPart || typeof fsPart !== "object") return false;
   let removed = false;
-  for (const key of ["allowWrite", "allowRead"] as const) {
+  for (const key of keys) {
     const list = fsPart[key];
     if (!Array.isArray(list)) continue;
     const kept = list.filter((e) => !entries.includes(e as string));
@@ -765,7 +791,9 @@ export function projectPath(projectRoot: string, dest: string): string {
 /**
  * Install / refresh the orchestrator skill. Unchanged from the legacy script:
  *   absent            → the template, copied whole
- *   has the markers   → plugin-owned regions re-synced, the rendered HANDOFFS body preserved
+ *   has the markers   → plugin-owned regions re-synced, the rendered HANDOFFS body preserved, and
+ *                       the frontmatter description moved forward when it still equals a known
+ *                       earlier template description (a hand-edited one is kept, `278`)
  *   predates them     → backed up to SKILL.md.bak and replaced (nothing can locate the regions)
  */
 export function installOrchestratorSkill(
@@ -780,7 +808,7 @@ export function installOrchestratorSkill(
   }
 
   const installed = fs.readFileSync(destPath, "utf8");
-  const { text, synced, missing } = syncManagedRegions(installed, template);
+  const { text: regionsSynced, synced, missing } = syncManagedRegions(installed, template);
 
   if (missing.length > 0) {
     const backup = `${destPath}.bak`;
@@ -789,6 +817,7 @@ export function installOrchestratorSkill(
     return { action: "migrated", regions: [], backup };
   }
 
+  const { text } = syncOrchestratorDescription(regionsSynced, template);
   if (text === installed) return { action: "unchanged", regions: [], backup: null };
   fs.writeFileSync(destPath, text);
   return { action: "synced", regions: synced, backup: null };
@@ -916,7 +945,8 @@ export async function installStatus(projectRoot: string, pluginRoot?: string): P
     const template = fs.readFileSync(path.join(root, "templates", "maestro", "SKILL.md"), "utf8");
     const sync = syncManagedRegions(installed, template);
     // A pre-managed-regions install (missing markers) is out of date too — installing migrates it.
-    skillOutOfDate = sync.missing.length > 0 || sync.text !== installed;
+    // So is a description an install would move forward (`278`).
+    skillOutOfDate = sync.missing.length > 0 || syncOrchestratorDescription(sync.text, template).text !== installed;
   }
 
   const settingsPath = settingsPathFor(projectRoot);
@@ -1098,11 +1128,13 @@ export async function installRuntime(
   const channelLocal = addChannelAllowRules(localSettings, [channelLocalAllowRule(projectRoot)]);
   // `248`: and the workers cache folder the manager's finish-worker deletes from, as a sandbox allowed write.
   const workersCacheAdded = addSandboxReadWrite(localSettings, workerSandboxEntries(projectRoot));
-  if (channelLocal.changed || workersCacheAdded.length > 0 || localHooksMigrated.length > 0)
+  // `327`: and the host launch records close-worker reads, as a sandbox allowed READ only.
+  const launchesAdded = addSandboxAllowRead(localSettings, launchesAllowReadEntries());
+  if (channelLocal.changed || workersCacheAdded.length > 0 || launchesAdded.length > 0 || localHooksMigrated.length > 0)
     writeJsonAtomic(localSettingsPath, localSettings);
   const migrated = [...new Set([...hooksMigrated, ...localHooksMigrated])];
   const staleWorktrees = delivery.protected ? oldFormWorktrees(linkedWorktrees(projectRoot)) : [];
-  permissionsAdded.push(...channelLocal.added, ...workersCacheAdded);
+  permissionsAdded.push(...channelLocal.added, ...workersCacheAdded, ...launchesAdded);
 
   // First install only: no maestro.json yet, so seed one right here instead of waiting for
   // /workflows' first Save — bringing the app in line with what the terminal `/maestro-install`

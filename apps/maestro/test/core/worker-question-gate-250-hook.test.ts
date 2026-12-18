@@ -69,14 +69,14 @@ afterEach(() => {
 });
 
 describe("a covered containerized worker's non-approval question (250)", () => {
-  it("is refused, and the refusal names the commands that ask the manager", () => {
+  it("is refused, and (`338`) the hook files it for the manager and names the answer-check to run", () => {
     setup();
     const out = hook(askInput());
 
     expect(out?.permissionDecision).toBe("deny");
-    expect(out?.permissionDecisionReason).toContain(`maestro-epic.cjs question --task ${TASK} --file`);
-    expect(out?.permissionDecisionReason).toContain(`answer-check --task ${TASK}`);
-    expect(out?.permissionDecisionReason).toContain("250-hook.question.md");
+    expect(out?.permissionDecisionReason).toContain("already filed for the manager as q001");
+    expect(out?.permissionDecisionReason).toContain(`answer-check --task ${TASK} --id q001`);
+    expect(out?.permissionDecisionReason).not.toContain(`question --task ${TASK} --file`);
   });
 
   it("is allowed while the workflow's current plan step is a human review stop", () => {

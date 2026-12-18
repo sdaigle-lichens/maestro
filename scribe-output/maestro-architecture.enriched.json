@@ -231,23 +231,23 @@
     },
     {
       "_key": "0b0ed609417506d67d38c1ae960f5cd6",
-      "purpose": "Builds the test-hints instruction, written on HANDOFF: success whatever the route's receiver, so a later @test has hints limited to the project's existing test setup.",
+      "purpose": "Builds the test-hints instruction (155): on HANDOFF success, whatever the receiver, the agent must also write hints for a later @test step to each test-hint route's channel file, keeping hintsOnly verbatim, listing notHandled cases and naming the project's own test recipe; null when there are no such routes.",
       "inputs": [
-        "routes: payload routes resolved for the test-hints file",
-        "opts.withShapes: inline each route's protocol when true",
-        "opts.tail: optional closing line for the file-names-only form"
+        "routes",
+        "opts.withShapes",
+        "opts.tail?"
       ],
       "outputs": [
-        "instruction text, or null when there are no routes"
+        "instruction string | null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff",
-        "payload"
+        "payload-injection",
+        "test-hints"
       ],
       "sig_seen": "function testHintRequirement(routes: PayloadRoute[], opts: { withShapes: boolean; tail?: string }): string | null",
-      "hash_seen": "16edab16394a74867fad3feb7311afdb6c357e983a4446469f434775ef11a232"
+      "hash_seen": "9b9bad81fdec54c7cbf1e70d9e82db3a968f76df8a8e5b027e3b2675a11bc8ea"
     },
     {
       "_key": "0b742bff4c969ff6c046d266fb5518ba",
@@ -295,22 +295,25 @@
     },
     {
       "_key": "0c3b74f7adbccfa69b6100b81cb85e43",
-      "purpose": "Syncs each wired or tracked handoff file in a project with its global template: it materializes, refreshes or adopts the file and records what it synced from. A file the user customized is only reported as stale, a pair with no template clears its tracking, and nothing happens without a maestro.json.",
+      "purpose": "Syncs each wired or tracked handoff file in a project with its global template through the shared sync-decision helpers (trackingOf, knownTemplateHashes, decideSync, writeAndRecord): it materializes, refreshes or adopts the file and records its syncedFrom, only reports a customized file as stale, clears the tracking of a pair whose template was deleted, and does nothing without a maestro.json.",
       "inputs": [
-        "projectRoot: the project folder",
-        "dbPath: the global handoff database path"
+        "projectRoot",
+        "dbPath: global handoff defaults store"
       ],
       "outputs": [
-        "a HandoffSyncSummary listing materialized, refreshed, adopted, staleCustomized and unchanged ids"
+        "HandoffSyncSummary: materialized, refreshed, adopted, staleCustomized, unchanged"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "global-stores",
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
-        "seed",
-        "handoff-contract"
+        "handoff-sync",
+        "syncedFrom"
       ],
       "sig_seen": "function syncProjectHandoffs(projectRoot: string, dbPath: string = DEFAULT_HANDOFF_DEFAULTS_DB_PATH): HandoffSyncSummary",
-      "hash_seen": "0a24f8247c60bbcbe68a4a45bae6c76600fcd278a8a97516a2bc5210c71b7273"
+      "hash_seen": "71ba2ecfe3f85044984ce78b45a2b290ffad8fa244ed97fbf141230544392ac9"
     },
     {
       "_key": "0e1ad35f1356ecc5084fea0ed9a72034",
@@ -390,6 +393,20 @@
       ],
       "sig_seen": "function findStaleSkillRefs(projectRoot: string, cfg: unknown, homeDir?: string, options: StaleRefsOptions = {}): SkillRefReport",
       "hash_seen": "eac7dd28be47482d45f037403c0a429421f9c75de2bdcd7dcf69031e5d9110e7"
+    },
+    {
+      "_key": "11488cffb194ca2617fa5194b4bc1a10",
+      "purpose": "Result type of an apply: success with the synced-from record, or a refusal reason.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-reconcile",
+        "types"
+      ],
+      "sig_seen": "export type ReportReconcileResult =",
+      "hash_seen": "84d923f9086f1fa1ad7bfd92df167cbe19189832226fcc1344b38eb436814ce3"
     },
     {
       "_key": "11d332628924fdbd3e76b575b76eb18a",
@@ -720,6 +737,20 @@
       "hash_seen": "4d7c70055fe3e11df9c6347d13234fe10d59a4b882e4403754cef11fbd2c6897"
     },
     {
+      "_key": "20a45d9e5d11275da6b73a261cc015ea",
+      "purpose": "Describes one stale-customized report copy that the reconcile offer can bring up to the newest default, including its diff and base body.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-reconcile",
+        "types"
+      ],
+      "sig_seen": "export interface ReportReconcileCandidate {",
+      "hash_seen": "eee996b836fc1b441612767bfd82bf50180da6f50481f6cf48706983b3a548cd"
+    },
+    {
       "_key": "21e560bbee57f95f28653797f923955d",
       "purpose": "Decides whether a transcript entry opens a new run: a promptId change on a non-tool_result user entry (coordinator meta allowed), or any such opening entry when promptId is absent (151/153).",
       "inputs": [
@@ -1017,6 +1048,24 @@
       "hash_seen": "8ae991163a33c80ed6a28f574764c58cfd0d4dce147a9bb77379c41dab6b0c19"
     },
     {
+      "_key": "35422b11b10b5f07bac0be1a61c8e8b2",
+      "purpose": "Returns the instruction telling a subagent to write skill_gaps JSON to its scribe channel file when a loaded skill lacked needed information, and to leave it unwritten otherwise.",
+      "inputs": [
+        "subagent name"
+      ],
+      "outputs": [
+        "instruction text for the report template"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-templates",
+        "skill-gaps"
+      ],
+      "sig_seen": "function skillGapsNote(subagent: string): string",
+      "hash_seen": "f5c8252c36d3002b916371b04166f8309ebe98582e5aa8d8b93240fb63a188be"
+    },
+    {
       "_key": "3563def41f57850d004041039d3b8c21",
       "purpose": "Returns the lane file a sender writes its payload to for a receiver in a scope; the name is always <sender>.1.md, so a second write from the same sender overwrites the first, by design.",
       "inputs": [
@@ -1121,6 +1170,24 @@
       ],
       "sig_seen": "function closeMeeting(session: Record<string, unknown>, projectDir: string, scope: string): { state: Record<string, unknown>; ended: boolean; }",
       "hash_seen": "992cb0dfe2e9435cf287edcffaab022bb05f3d8331f1594a215de4820fedea12"
+    },
+    {
+      "_key": "3aa7eac64619b60952737ea06baaf4e4",
+      "purpose": "Lists every stale-customized report copy in the project without writing anything; empty when there is no maestro.json.",
+      "inputs": [
+        "projectRoot",
+        "dbPath"
+      ],
+      "outputs": [
+        "ReportReconcileCandidate[]"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-reconcile"
+      ],
+      "sig_seen": "function listReportReconciles(projectRoot: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportReconcileCandidate[]",
+      "hash_seen": "9f2956c20e2fbc82f4f696fba1e8d241940e28d1c19cfe2b122e9558fcc14176"
     },
     {
       "_key": "3b2bba301484030df455f837d3a0416e",
@@ -1489,6 +1556,22 @@
       "hash_seen": "d7fa0de8d18c048182ab5f92bc244e5a4bbf4b23d1a13359aa0f407a9a881b73"
     },
     {
+      "_key": "4de4fc01fd2ce0358fb9ff98486c6216",
+      "purpose": "One approved merge: the agent name, its merged text and the hash listed for that copy.",
+      "inputs": [],
+      "outputs": [
+        "ReportReconcileMerge"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reports",
+        "maestro-update"
+      ],
+      "sig_seen": "export interface ReportReconcileMerge {",
+      "hash_seen": "a023a7e4156abad46aa7655e93a174d44b12241a49b87fad2e909b75dd0af4b9"
+    },
+    {
       "_key": "4debc4157d196f8bafd32066fe2b59a7",
       "purpose": "Finds the review stop the session is at and its round, or null when the next unfinished step is not a review stop. The round is 1 plus recorded loop-backs plus review stops already done, so a second review in one plan and a re-review after corrections each get their own file.",
       "inputs": [
@@ -1547,43 +1630,44 @@
     },
     {
       "_key": "53332e2acc385c9c2dfc6118f28755b2",
-      "purpose": "Builds the fenced JSON template an implementer fills in for its test hints, with the behavior and failure-mode placeholders filled from the given labels, plus fields for files changed, not-handled cases, how to run the project's own tests, and pre-handoff checks.",
+      "purpose": "Builds the 155-shape JSON body of the seeded handoffs into @test (hintsOnly, filesChanged, behaviors, notHandled, howToRun with the pre-336 placeholder, preHandoffChecks); kept for the superseded *_V3 bodies and as the base the current ones extend.",
       "inputs": [
-        "behavior: the behavior label",
-        "failureModes: the failure-mode label"
+        "behavior",
+        "failureModes"
       ],
       "outputs": [
-        "the fenced JSON template text"
+        "fenced json handoff body"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "global-stores"
+      ],
       "document_ref": null,
       "tags": [
-        "payload",
-        "seed"
+        "handoff-seed",
+        "prior-seed"
       ],
       "sig_seen": "function testHints(behavior: string, failureModes: string): string",
-      "hash_seen": "1325e639a565705d76ea404d4fb160870767720a67f2a6c047c6f0fd5e01cd07"
+      "hash_seen": "c31f9be8428c77037aba989ee3fe17a528f4f619a19b9a35a6888433f5540caa"
     },
     {
       "_key": "54dea01d0824d41638a18e2b2c4436d0",
-      "purpose": "Builds the REQUIRED-payload instruction for an agent's HANDOFF line, telling it to write each route's payload file before handing off, with the route protocols inlined on a first run or only the file names on a resume.",
+      "purpose": "Builds the required-payload instruction injected into a subagent for its outgoing routes: with shapes on a first or cold run (routes sharing one protocol grouped under one copy since 336), or just the file names per route on a resumed run; null when no route needs a payload.",
       "inputs": [
-        "routes: payload routes of the agent (label, receiver, file, protocol)",
-        "opts.withShapes: inline each route's protocol when true",
-        "opts.tail: optional closing line for the file-names-only form"
+        "routes",
+        "opts.withShapes",
+        "opts.tail?"
       ],
       "outputs": [
-        "instruction text, or null when there are no routes"
+        "instruction string | null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff",
-        "payload",
-        "hooks"
+        "payload-injection",
+        "channel-delivery"
       ],
       "sig_seen": "function payloadRequirement(routes: PayloadRoute[], opts: { withShapes: boolean; tail?: string }): string | null",
-      "hash_seen": "1eb3a1c515b9df35c419dc5af98f39ead721b676552ac2a0103649c6368e0b00"
+      "hash_seen": "1f4a854830f729a147187d3e7be8f4db00f7c3466efad5b5f3da33d7e5bb372f"
     },
     {
       "_key": "551a31a9b89e8a253433c191c821bcda",
@@ -2028,6 +2112,24 @@
       "hash_seen": "ba61df4b39eb338791ee474223a21152f2dd68f304efe01522afde4245a2a5a0"
     },
     {
+      "_key": "69b439c16d8c5959dfe48664fc535b65",
+      "purpose": "Strips the diff line objects from a reconcile candidate so it can be printed as a detail view.",
+      "inputs": [
+        "ReportReconcileCandidate"
+      ],
+      "outputs": [
+        "ReportReconcileDetail"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reports",
+        "maestro-update"
+      ],
+      "sig_seen": "function reportReconcileDetail(c: ReportReconcileCandidate): ReportReconcileDetail",
+      "hash_seen": "3715258e4a2d199cca9159808653bae70756125ba2ff8a2c3d0a94f8c59afa14"
+    },
+    {
       "_key": "6b8b006a33a3e829b672c23fa66b0309",
       "purpose": "Opens the global handoff SQLite store at dbPath, creating its folder and the handoffs table if needed, then seeds it when empty and refreshes rows still holding superseded seed bodies.",
       "inputs": [
@@ -2101,6 +2203,23 @@
       ],
       "sig_seen": "function startOwnerRuns(statePath: string, opts: { meetingId: string; agents: string[]; now?: Date }): MaestroOwnerRunsState",
       "hash_seen": "8be797d265963f8181ea4ed02e05f685d143eefbed0ab5fea218336f88b6aadc"
+    },
+    {
+      "_key": "6dc2556159701c6c25793211e58aed39",
+      "purpose": "Reduces a reconcile candidate to its summary form: identity, versions, hash, whether the base is known, and added/removed line counts.",
+      "inputs": [
+        "ReportReconcileCandidate"
+      ],
+      "outputs": [
+        "ReportReconcileSummary"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-reconcile"
+      ],
+      "sig_seen": "function summarizeReportReconcile(c: ReportReconcileCandidate): ReportReconcileSummary",
+      "hash_seen": "977a428e3dca00b775bc62bdb219f58817363485259ccaeffd1e2712546ec85d"
     },
     {
       "_key": "6e855c56dd1b395e3f61773b3fac3242",
@@ -2446,6 +2565,24 @@
       "hash_seen": "efc762e28c6848db306fb7de82700e4f782bab5b60442db4ac878b4dc1213395"
     },
     {
+      "_key": "7eaae9d8413c3936cdc2909382a6b540",
+      "purpose": "Rewrites the v1 how-to-run block inside a seeded handoff protocol body to the current HOW_TO_RUN text.",
+      "inputs": [
+        "body: seeded handoff protocol text"
+      ],
+      "outputs": [
+        "body with the v1 how-to-run block replaced"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoffs",
+        "seeds"
+      ],
+      "sig_seen": "function shorterHowToRun(body: string): string",
+      "hash_seen": "c52c4d79f87b65c35e437e7e6c0fa66ee9571eba65153bf4b2ddb16ef5951bf2"
+    },
+    {
       "_key": "7f6b071a0a5579070aec46a6b58bcce2",
       "purpose": "Removes a folder with rmdir only when it is empty and has been untouched for the empty-folder grace period; it is never recursive and leaves the folder alone on any error.",
       "inputs": [
@@ -2462,6 +2599,27 @@
       ],
       "sig_seen": "function pruneEmptyDir(dir: string, now: number): void",
       "hash_seen": "db4e89aba4a36ed630f1d24f939f04423edc103dd2d15e51fb96e17296c7e964"
+    },
+    {
+      "_key": "81535212ec7126b863aadbcc87ca05bb",
+      "purpose": "Writes one merged report copy and its maestro.json tracking, only if the copy is still the listed stale-customized one with the expected hash and both write targets pass the safety checks.",
+      "inputs": [
+        "projectRoot",
+        "agent",
+        "merged text",
+        "expectHash",
+        "dbPath"
+      ],
+      "outputs": [
+        "ReportReconcileResult: ok with syncedFrom, or refused"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-reconcile"
+      ],
+      "sig_seen": "function applyReportReconcile(projectRoot: string, agent: string, merged: string, expectHash: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportReconcileResult",
+      "hash_seen": "f584cf17a0f1d558cf46191627a79d8179ab26fccefabb0cb4c4d1430e758083"
     },
     {
       "_key": "82ccf9169f7f4c4550d2df977aff4d3c",
@@ -2537,6 +2695,26 @@
       ],
       "sig_seen": "function shown(r: PayloadRoute): string",
       "hash_seen": "7ad23b777799ea2f6eb9034b9392021ecb0b8ecae3499254a98ae451f9f0649b"
+    },
+    {
+      "_key": "897210bd59f892b77713838cee879d88",
+      "purpose": "Applies every approved report merge in one run, each copy independently, and reports per-agent results.",
+      "inputs": [
+        "projectRoot",
+        "merges",
+        "dbPath"
+      ],
+      "outputs": [
+        "ok flag and per-agent results"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reports",
+        "maestro-update"
+      ],
+      "sig_seen": "function applyReportReconciles(projectRoot: string, merges: readonly ReportReconcileMerge[], dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): { ok: boolean; results: (ReportReconcileResult & { agent: string; })[]; }",
+      "hash_seen": "cb1120e326f17cf649e7a9fc7d7fc6729ee23ba45e91a7035e710779fbf1420d"
     },
     {
       "_key": "8ad6527c469e8fdf8b05eef8d1ee99e8",
@@ -2633,6 +2811,42 @@
       ],
       "sig_seen": "function bodyOf(label: string): string",
       "hash_seen": "0e301418e4491fcac28365fe28e1a78be3ac98743658f9c209168cf6f9d15e97"
+    },
+    {
+      "_key": "8dcac655a875295c02d715e954023e7d",
+      "purpose": "Produces the backend-like subagent's seeded report template body: the shared body plus the concept-gaps channel note and the verdict handoff note.",
+      "inputs": [
+        "subagent name"
+      ],
+      "outputs": [
+        "report template text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-templates",
+        "seeds"
+      ],
+      "sig_seen": "function backendLikeV4(subagent: string): string",
+      "hash_seen": "f6715a1b704f162bee52d570e1c2b7d37a319107e1307c30953c961fdf193577"
+    },
+    {
+      "_key": "8e9ac38d65fad17ab8e26227c41a5ca8",
+      "purpose": "The backend report body as it was before 340 shortened it (JSON verdict, skills triage, preHandoffChecks, a testHints field naming the channel file); kept as a prior seed so a project copy still equal to it is recognised as unedited.",
+      "inputs": [],
+      "outputs": [
+        "report body string"
+      ],
+      "cross_concept_refs": [
+        "global-stores"
+      ],
+      "document_ref": null,
+      "tags": [
+        "report-seed",
+        "prior-seed"
+      ],
+      "sig_seen": "function backendReportV8(): string",
+      "hash_seen": "ee956ff113b95dac101921d7f1a30faf612b81f2c7a599bb90e7b11920597702"
     },
     {
       "_key": "8edc6bc1e11f1c99cf141caf63aa33b3",
@@ -2854,6 +3068,27 @@
       "hash_seen": "7a9b5a8b1e23c70187ea56464a9c80a239c4602ebd8e40e372e49e03ff638ce1"
     },
     {
+      "_key": "96c95cf0989b23817389173c1420615a",
+      "purpose": "Computes the sync verdict for one agent's project report copy against the global default and its known versions.",
+      "inputs": [
+        "projectRoot",
+        "reports slice",
+        "agentName",
+        "dbPath"
+      ],
+      "outputs": [
+        "ReportCopyState or null for a malformed entry"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reports",
+        "sync"
+      ],
+      "sig_seen": "function reportCopyState(projectRoot: string, reports: MaestroReportsSlice, agentName: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportCopyState | null",
+      "hash_seen": "a2df0206c354248cecb65842487b31454ada14c4143735e03b7a3057ef8fa698"
+    },
+    {
       "_key": "981b5168c3996ba5099ccdfcdf1f42d5",
       "purpose": "Reads the owner_run_leftovers list from a parsed session and keeps only the entries that have a string path and numeric mtimeMs and size, dropping malformed entries; returns an empty list when the session or the list is missing.",
       "inputs": [
@@ -2907,6 +3142,22 @@
       "hash_seen": "e71cf0746b9580f41ad7ae8424e6f87cd947344e658354ad8a2cdbf045d88405"
     },
     {
+      "_key": "99fb6e77a772e986c9db8a54917c5478",
+      "purpose": "Result of syncing the orchestrator description: the new text and whether it was replaced.",
+      "inputs": [],
+      "outputs": [
+        "DescriptionSyncResult"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skills",
+        "frontmatter"
+      ],
+      "sig_seen": "export interface DescriptionSyncResult {",
+      "hash_seen": "68a13cccfb7fd57f14940eedf161c1a33c4dc829b24a6f87082bbe6e9d525293"
+    },
+    {
       "_key": "9afc88812e8fc8630df56b48cc34e72f",
       "purpose": "Lists the payload files in a receiver's lane in the given scope that carry this session's run id, as resume deliveries with their scoped path, sender and run id; returns nothing without a run id, so an unattributable file is never presented as this run's.",
       "inputs": [
@@ -2947,6 +3198,28 @@
       ],
       "sig_seen": "function unconfirmedNote(files: UnreadableFile[], ids: string[], recheckCommand?: string): string",
       "hash_seen": "a690e50c3b9a3df56dcfec7fe6cbc05b00c060ac99e52e72d04128cdb886fba0"
+    },
+    {
+      "_key": "9bb13c9ca14d3b6c61ea93e4a50f899b",
+      "purpose": "Install-time sync of a project's report copies with the global defaults: for each agent in the reports slice or agents_available, reads its reportCopyState and materializes, refreshes or adopts the current default (recording syncedFrom), lists stale-customized copies, skips detached and template-less agents, and writes maestro.json only when something changed.",
+      "inputs": [
+        "projectRoot",
+        "dbPath"
+      ],
+      "outputs": [
+        "ReportSyncSummary { materialized, refreshed, adopted, staleCustomized, unchanged }"
+      ],
+      "cross_concept_refs": [
+        "global-stores",
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "report-sync",
+        "install-time-sync"
+      ],
+      "sig_seen": "function syncProjectReports(projectRoot: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportSyncSummary",
+      "hash_seen": "fa9417257807bb1caface47e6d03c512be9566e17c9530312c92fefea5d3a32f"
     },
     {
       "_key": "9c3cf5de1d97d2e6a5a791e3d3f0eac7",
@@ -3027,6 +3300,26 @@
       ],
       "sig_seen": "function skillDisabledReason(sources: DisableRules, name: string, plugin?: string): UnavailableReason | null",
       "hash_seen": "5cbe90c31896aef2625472a3f6b3c7b82c8e7b86fb121244dc621898ae9df52d"
+    },
+    {
+      "_key": "9d8807fcedd7be4fffd8e2ffb70788b4",
+      "purpose": "Writes a report copy's content to its file under the project's reports directory, creating the directory first.",
+      "inputs": [
+        "projectRoot",
+        "reportId",
+        "content"
+      ],
+      "outputs": [
+        "file written to reports directory"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reports",
+        "sync"
+      ],
+      "sig_seen": "function writeReportFile(projectRoot: string, reportId: string, content: string): void",
+      "hash_seen": "44f154a8cc2b77f39ea2b2d38ced53e7c1a5827024fc0e9f8a146e6c98616ccb"
     },
     {
       "_key": "9df5c494cedf278cc7aa1426396b3039",
@@ -3219,6 +3512,26 @@
       "hash_seen": "6110198bc2f0fc740b0d3fcbdee1eed759dfe445d378d14e1615968a73b329c5"
     },
     {
+      "_key": "a9deb6590247f4e37ed73d34bb5a0cfe",
+      "purpose": "Reads a text file only if it lies inside the project checkout and passes the link, .git, regular-file, single-link and size checks.",
+      "inputs": [
+        "projectRoot",
+        "file"
+      ],
+      "outputs": [
+        "ok: path and text, or refused reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reports",
+        "maestro-update",
+        "sandbox"
+      ],
+      "sig_seen": "function readProjectTextFile(projectRoot: string, file: string): { ok: true; path: string; text: string; } | { ok: false; refused: string; }",
+      "hash_seen": "4c91c8aee5f6f4ec4d01e3adfaf74833f191e6701c6735283cf3309e62e9a7fa"
+    },
+    {
       "_key": "aa18d3377f6d9db200d31c2e41425fda",
       "purpose": "One handoff route ready for payload delivery: its label, sender and receiver, the channel scope, the project-relative channel file, an optional absolute path shown in a worktree session, and the resolved protocol body the agent must write.",
       "inputs": [],
@@ -3249,6 +3562,25 @@
       ],
       "sig_seen": "function buildCommonBrief(input: BriefInput): string",
       "hash_seen": "094182c28cc4c483a65c7dd78ced1ecf302554ff82a068ef587536443d610eaf"
+    },
+    {
+      "_key": "ab6e60d9bbbd2e1c21b5640e8ff21a6c",
+      "purpose": "Builds the HANDOFFS table text for the rendered orchestrator, one row per workflow with its success path.",
+      "inputs": [
+        "cfg.workflows",
+        "cfg.workflow_instances"
+      ],
+      "outputs": [
+        "markdown rows, or a no-workflows notice"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "render",
+        "handoffs"
+      ],
+      "sig_seen": "function handoffTable(cfg: Pick<MaestroConfigV3, \"workflow_instances\" | \"workflows\">): string",
+      "hash_seen": "56b32a6ed70ba5841ce4eb1f832f59e98f93e0d49f31b927baf4d8a04f922c15"
     },
     {
       "_key": "ab9b16decd7b41d964fed62a82d20749",
@@ -3303,6 +3635,20 @@
       "hash_seen": "45af2cb0a361a63b0601f4e007ff8f6e745d491329164442cc2fb32e055a6523"
     },
     {
+      "_key": "ad73505cc11d8ae3225912acb14af178",
+      "purpose": "Small per-copy summary that the list command prints, without the large text fields.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-reconcile",
+        "types"
+      ],
+      "sig_seen": "export interface ReportReconcileSummary {",
+      "hash_seen": "30233da5c8b21df35872c18ac952de4dcaef8d8c6b83d8528a6c2a30c63754ac"
+    },
+    {
       "_key": "ae35b7483fb8e50a963f363c86a1e928",
       "purpose": "A main checkout's or non-git project's own .claude/maestro.json: parsed object, config null when missing or malformed, refused when reached through a link or otherwise untrustworthy.",
       "inputs": [
@@ -3345,6 +3691,25 @@
       ],
       "sig_seen": "export interface DecisionRecord {",
       "hash_seen": "54b65b2697b1cedbe1dcb223556c1c3cafa29ec9af2e8dc2ce2f5a3f2440074f"
+    },
+    {
+      "_key": "b1b44d9e778b5b75a79bb9ae8fa0dc53",
+      "purpose": "Checks whether the target file or any folder between the project root and it is a symbolic link, returning the link path.",
+      "inputs": [
+        "projectRoot",
+        "file"
+      ],
+      "outputs": [
+        "path of the first link, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-reconcile",
+        "safety"
+      ],
+      "sig_seen": "function linkOnPath(projectRoot: string, file: string): string | null",
+      "hash_seen": "b096107d087840de0eea415c2e4b222f2ac41d2ad26d0bc5f4d6937db091594e"
     },
     {
       "_key": "b1b61f83e3f87c590c518ea57822fc47",
@@ -3903,6 +4268,43 @@
       "hash_seen": "95447a1142ab7ef3e78da7c4e3ee8f77a6813b8a9bf7bdf2a568f8d92ad5a0e4"
     },
     {
+      "_key": "c7a62249eb33c38cad298c909e4b736d",
+      "purpose": "Reads an apply manifest and every merged file it names, refusing the whole manifest on the first problem.",
+      "inputs": [
+        "projectRoot",
+        "manifestFile"
+      ],
+      "outputs": [
+        "ok: merges list, or refused reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reports",
+        "maestro-update",
+        "sandbox"
+      ],
+      "sig_seen": "function readReconcileManifest(projectRoot: string, manifestFile: string): { ok: true; merges: ReportReconcileMerge[]; } | { ok: false; refused: string; }",
+      "hash_seen": "9af40e2a87b9a820c3fbfb0f14e04c187e1aa41f993166ed5f42651f038068e1"
+    },
+    {
+      "_key": "ca8fece64b9b092de1ed3c46d0cb93fc",
+      "purpose": "Turns a report copy's sync state into a reconcile candidate, or null when the copy is not stale-customized with a recorded sync source.",
+      "inputs": [
+        "ReportCopyState"
+      ],
+      "outputs": [
+        "ReportReconcileCandidate or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-reconcile"
+      ],
+      "sig_seen": "function candidateOf(state: ReportCopyState): ReportReconcileCandidate | null",
+      "hash_seen": "9120a43f592728819e05f8c1bbde3cf45d364faf826af51043594a063f424c02"
+    },
+    {
       "_key": "cadff9aef4093eaa45a9c4d5a8a1d0dd",
       "purpose": "Checks whether a message body has a fenced json block whose top-level object holds a non-empty skill_gaps array (or the legacy concept_skill_gaps); an empty array does not count, so an empty report stays an ordinary payload.",
       "inputs": [
@@ -3921,6 +4323,25 @@
       "hash_seen": "2fea1c34631fa9c2a4c1302fc784e95307d0ceb98890c6b3c2e661ca1c413ba4"
     },
     {
+      "_key": "caf739b20e6f1d543a960b6b2d34c821",
+      "purpose": "Replaces the installed orchestrator's frontmatter description with the template's when it still equals a known earlier one.",
+      "inputs": [
+        "installed text",
+        "template text"
+      ],
+      "outputs": [
+        "text and replaced flag"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skills",
+        "frontmatter"
+      ],
+      "sig_seen": "function syncOrchestratorDescription(installed: string, template: string): DescriptionSyncResult",
+      "hash_seen": "9cb970e34d88115a5768e76d715100f59f4614009b0de518099a32a87a9b45f2"
+    },
+    {
       "_key": "cb11373993e8a6a15d1bcd246a8c0e46",
       "purpose": "Makes the cannot-tell verdict: a deny with ask set to true, carrying the cannot-tell reason for the given cause, so the user decides rather than the gate blocking silently.",
       "inputs": [
@@ -3936,6 +4357,22 @@
       ],
       "sig_seen": "cannotTell(why: string): HumanReviewVerdict",
       "hash_seen": "6c448dcf9b95bddebbb44cd3330a40aa2f1932c15e9a051e719e4417d11cf694"
+    },
+    {
+      "_key": "cb1778feef5e8ab4529fa82866e0d5ec",
+      "purpose": "Type for one reconcile candidate as shown by show, without its diff line objects.",
+      "inputs": [],
+      "outputs": [
+        "ReportReconcileDetail"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reports",
+        "maestro-update"
+      ],
+      "sig_seen": "export type ReportReconcileDetail = Omit<ReportReconcileCandidate, \"diff\">;",
+      "hash_seen": "06972c3555623bb20f86d585954b7f2f9f08b0aedd5a682e98d93676141b11e5"
     },
     {
       "_key": "cb9bd79230c1f31a293738d246d22f77",
@@ -4548,6 +4985,22 @@
       "hash_seen": "ebdf89d3e062bb02d49b4b19304f3df5763d3007654ea055bd1caa4990125d31"
     },
     {
+      "_key": "ebd8f1982957af539cd311042d91500a",
+      "purpose": "Describes one agent's report copy: its location, tracking entry, global default, on-disk text, hash and sync verdict.",
+      "inputs": [],
+      "outputs": [
+        "ReportCopyState"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reports",
+        "sync"
+      ],
+      "sig_seen": "export interface ReportCopyState {",
+      "hash_seen": "acc4f3629853ebd7367024ae627a1dd5e7fe133a2372a2ee2992024f28378966"
+    },
+    {
       "_key": "ecd850d030c2bc601fa40d1eb9448d29",
       "purpose": "Returns the symlink-resolved real path of a folder, falling back to the plain resolved path when the real path cannot be read, for example when the folder does not exist.",
       "inputs": [
@@ -4563,6 +5016,25 @@
       ],
       "sig_seen": "function realOf(dir: string): string",
       "hash_seen": "04586307d7893a8f72ed38a8954d6cf3c56b3367f4ee8f9709bb09257d5ea898"
+    },
+    {
+      "_key": "ef171a761e0fc0d550685bca1a64f995",
+      "purpose": "Refuses a write target that is a link, is unreadable, is not a regular file, or has a second hard link.",
+      "inputs": [
+        "projectRoot",
+        "file"
+      ],
+      "outputs": [
+        "refusal reason, or null when safe to write"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-reconcile",
+        "safety"
+      ],
+      "sig_seen": "function unsafeWriteTarget(projectRoot: string, file: string): string | null",
+      "hash_seen": "48aad9ea95a0157c3eaa4b032d0abcda0b0a83fab01c8c25a4f38ca45bf65e49"
     },
     {
       "_key": "ef537579a46ce561c8f2424dd7df2924",
@@ -4803,22 +5275,6 @@
       "hash_seen": "570bdfe37261571ee76f6b0659d7a4fa999b5456390905e8453e5a44412acda2"
     },
     {
-      "_key": "fcb9ecb28963dd75f3d75bcbeb00891c",
-      "purpose": "Current backend report instruction: a JSON report with subagent, verdict, skillsTriage, description, preHandoffChecks and a testHints field pointing at a channel file or 'none: no later @test step', followed by the test-hints note, the skill-gap note and the verdict handoff note.",
-      "inputs": [],
-      "outputs": [
-        "report instruction text"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "gap-report",
-        "handoff-contract"
-      ],
-      "sig_seen": "function backendReport(): string",
-      "hash_seen": "5c401b1f4d9d324498a55688b663fa153e75d5c974040210eae4d392336b3e8a"
-    },
-    {
       "_key": "fcd8a896b293076c8ae92f5106a4f6cd",
       "purpose": "Turns meeting mode on for one session. It creates the meeting directory and records a new meeting, with a fresh id and bare participant names, in session.json while keeping the other keys. Starting again replaces the existing meeting.",
       "inputs": [
@@ -4854,6 +5310,24 @@
       ],
       "sig_seen": "function pluginName(key: string): string",
       "hash_seen": "b0681bd8ecbaca80889a311ccd78481b484650f7319da327df8eb6c335b784ad"
+    },
+    {
+      "_key": "feca3558204d79af6a1df320b240c9bb",
+      "purpose": "Returns the raw single-line description value from a text's leading frontmatter, or null.",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "description value or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skills",
+        "frontmatter"
+      ],
+      "sig_seen": "function frontmatterDescription(text: string): string | null",
+      "hash_seen": "929f6a5cecde3fe5d9e098f80602bcc561fa75773c6c5c9bcfb603023f4d4c42"
     },
     {
       "_key": "ff1baa04882ce76559312f89cd0237b0",
@@ -4910,12 +5384,20 @@
       "reason": "extractRegion calls regionRe to build the pattern for the named region."
     },
     {
+      "_key": "02068a4678cc55d6cfaf827ed2892e5d",
+      "reason": "Asks decideSync for the verdict for this agent's report file."
+    },
+    {
       "_key": "02f531b9f48465b04adf4bca262b0b24",
       "reason": "parseProposalFile calls bareAgentName to normalise the agent name taken from the file, so the comparison with the filename ignores decoration."
     },
     {
       "_key": "0357e71a0115d7bf889bb689a801a5c4",
       "reason": "It is the element type of the sender routes it filters."
+    },
+    {
+      "_key": "0361fc8b5cca7e9fc5bff1f53600c04d",
+      "reason": "applyReportReconcile calls readConfig to load .claude/maestro.json before deciding whether to write."
     },
     {
       "_key": "03d027efed52964c4052a9bc3e054d51",
@@ -4962,6 +5444,10 @@
       "reason": "resolvedEdgeLabel is generic over RouteRef, the same minimum a route needs."
     },
     {
+      "_key": "093c6a679e09a51270f87334248c3158",
+      "reason": "Builds the hashes of the current report default and its prior seeds for adoption by content."
+    },
+    {
       "_key": "0a8fb76b3986ad88aa10419831637184",
       "reason": "readDirEntries returns ChannelEntry values, one per readable file in the folder."
     },
@@ -4996,6 +5482,10 @@
     {
       "_key": "0e57f998a4ecba190ae3948860923e71",
       "reason": "sweep calls isChannelScope to test a directory name before treating it as a scope."
+    },
+    {
+      "_key": "0f64b6164dc7bee3d85a9ce00ef1fa23",
+      "reason": "writeReportFile resolves the reports directory through reportsDir before writing."
     },
     {
       "_key": "0f8e9e401252e627a602b9ce82008de3",
@@ -5066,6 +5556,10 @@
       "reason": "pendingLanes calls channelsRoot to get the folder whose lanes it lists."
     },
     {
+      "_key": "167298ff7b978b428665579896fe2367",
+      "reason": "syncOrchestratorDescription reads the template description through frontmatterDescription."
+    },
+    {
       "_key": "16a54ac4e8b54f713fa8dd33214d2278",
       "reason": "resolveHandoffRoute returns a RouteResolution."
     },
@@ -5112,6 +5606,10 @@
     {
       "_key": "1b9c46445aa081ec172db63162fe27a5",
       "reason": "resolveHandoffRoute calls bodyOf to strip the written label to its comparable body before the fuzzy match."
+    },
+    {
+      "_key": "1bc3079aa75278750c49c8a5e28a6015",
+      "reason": "listReportReconciles calls candidateOf to turn each report's state into a candidate."
     },
     {
       "_key": "1c4750c58139eea888ee4b9bb31a98bc",
@@ -5270,6 +5768,10 @@
       "reason": "It casts the plan's steps to PlanStepLike so the step scan can read each label and status."
     },
     {
+      "_key": "2cc12f126eebd7958d5ec7305b15e136",
+      "reason": "Hashes the on-disk report file for the sync decision."
+    },
+    {
       "_key": "2cd39e4272810db6b5a5602ebd4d8219",
       "reason": "whyUnavailable calls whyUnavailableRaw to get the reason the readable files give, then applies the unreadable-settings caveat."
     },
@@ -5314,8 +5816,20 @@
       "reason": "A sender's moved gap report counts as its payload."
     },
     {
+      "_key": "30d4a8901cba54d45a889f3d7071a89e",
+      "reason": "summarizeReportReconcile takes a ReportReconcileCandidate parameter."
+    },
+    {
       "_key": "312065d454d09a9b9a6ff3590fc6e5f9",
       "reason": "tierOf returns a ProposalTier value, excluding the blocked tier."
+    },
+    {
+      "_key": "32187f0c014d784da7d853c883861d88",
+      "reason": "Asks decideSync for the verdict (materialize, refresh, adopt, stale-customized, detached, no-template) for this handoff file."
+    },
+    {
+      "_key": "32527137a8684c693790c2a9f824dd72",
+      "reason": "reportCopyState calls a helper at line 101 to build the verdict inputs."
     },
     {
       "_key": "32c84b82ca7f048a70d1dac02b8f49ea",
@@ -5372,6 +5886,10 @@
     {
       "_key": "36bf3760e7b9a356ddedc7812311e436",
       "reason": "Tells a missing session.json (skipped) from one that cannot be read (reported as unreadable)."
+    },
+    {
+      "_key": "3737507d940ad3a9feea78c27536db78",
+      "reason": "backendLikeV4 calls conceptGapsChannelNote to produce the note it appends to the backend-like body."
     },
     {
       "_key": "373ef7a52b60a35f37c4cd3b1e846981",
@@ -5506,6 +6024,14 @@
       "reason": "sweep calls sweepFiles to age out files in the legacy unscoped lane."
     },
     {
+      "_key": "43baae797278b25bc372e3885b39de5d",
+      "reason": "listReportReconciles' return type is an array of ReportReconcileCandidate."
+    },
+    {
+      "_key": "447cb4b85e0be21aeb239c464c25ec16",
+      "reason": "applyReportReconcile calls candidateOf to confirm the copy is still stale-customized and to get its hash."
+    },
+    {
       "_key": "4494341c324ad3dee47f7cdc7b835539",
       "reason": "findConflicts reads each agent's current proposals from currentPositions, so withdrawn and superseded proposals are ignored."
     },
@@ -5516,6 +6042,10 @@
     {
       "_key": "44c88febfae71cf9d2e641eca1e914be",
       "reason": "planOwnerRuns calls ownerOf on each approved row to decide which run it joins."
+    },
+    {
+      "_key": "45423311c21b152bda0ea62276d95301",
+      "reason": "candidateOf takes a ReportCopyState parameter, the sync state type from report-sync."
     },
     {
       "_key": "45938fdc2bacf0286154c03336f668b7",
@@ -5540,6 +6070,10 @@
     {
       "_key": "47ac6c1340a09fc71d3d2ac5ca067d4b",
       "reason": "Lists the session ids recorded under each root's .claude folder."
+    },
+    {
+      "_key": "4884ee069bc8a08b44267bafd76a686d",
+      "reason": "Collects the workflow graph's routes so every wired handoff pair gets a project file."
     },
     {
       "_key": "48b98c0eadeb9d61aafb8dc91ffc2744",
@@ -5598,6 +6132,10 @@
       "reason": "runProfile takes its resumed and wroteFiles flags from scanRun."
     },
     {
+      "_key": "4e576da04f60cbd67f2ee5cdd83bbf8c",
+      "reason": "Turns the wired routes into handoff pair ids, the sync candidates."
+    },
+    {
       "_key": "4e768ff066fcc32989cd83d8e2d7fdfd",
       "reason": "gateProjectConfig delegates the decision to gateProjectConfigOf on the canonical path."
     },
@@ -5628,6 +6166,10 @@
     {
       "_key": "51d786ae73d8aca11e9918d6556256eb",
       "reason": "acknowledgeGaps calls readLane to find the scribe-lane entries in the scope that the scribe may acknowledge."
+    },
+    {
+      "_key": "51f977e387504dcd911659e013f9d822",
+      "reason": "reportCopyState calls a helper at line 96 to derive the tracking state."
     },
     {
       "_key": "5201d2695a7dd3638711db172ae61e6c",
@@ -5822,6 +6364,10 @@
       "reason": "Computes the scope the session had before the active task is written."
     },
     {
+      "_key": "60638fc21da2018729631b5197ee4a53",
+      "reason": "reportCopyState calls a helper at line 89 to hash the on-disk copy."
+    },
+    {
       "_key": "60f686fb465d62040b524fe531bd751e",
       "reason": "whyUnavailableRaw takes SkillSources because the reason depends on the installed, enabled and disabled state of plugins."
     },
@@ -5846,6 +6392,10 @@
       "reason": "scanRun counts a SendMessage as a hand-back when it carries a malformed HANDOFF line, so the stop is final and flagged missing."
     },
     {
+      "_key": "650851cd07d103acdae3ac7237965efb",
+      "reason": "Fetches every body previously seeded for this agent's report, as known versions."
+    },
+    {
       "_key": "652b22b2bc619f990c185dee1e0615a6",
       "reason": "backendReport appends the same scoped skill-gap note as its pre-155 sibling so both versions tell the backend where gap reports go."
     },
@@ -5868,6 +6418,10 @@
     {
       "_key": "66bc88d235d9d33641c2e1676ea385ef",
       "reason": "resolvedEdgeLabel calls resolveHandoffRoute and returns the chosen route's label only for an exact or near result."
+    },
+    {
+      "_key": "6730d5501a25dfb8dd307653cc8726db",
+      "reason": "Derives tracked, detached or untracked from the reports slice entry."
     },
     {
       "_key": "6765be3087b552b33753711e5eb58873",
@@ -5922,6 +6476,10 @@
       "reason": "Confirms the found checkout's main; an unconfirmable main is refused."
     },
     {
+      "_key": "6953fff75224cdfee9dfd72de36c08d5",
+      "reason": "candidateOf calls unifiedDiffText to render the diff as text for the candidate's diffText field."
+    },
+    {
       "_key": "69a908f051b3466e45b7ac8f1a750056",
       "reason": "Refuses a project path under the checkout's .claude or .git folder."
     },
@@ -5946,6 +6504,10 @@
       "reason": "Reads the files waiting in each receiver's lane."
     },
     {
+      "_key": "6b04066daf6de71f015f1dcfb9567ca6",
+      "reason": "readReconcileManifest reads the manifest file through readProjectTextFile."
+    },
+    {
       "_key": "6c6c396b1755bf40014dc6b27dc97aeb",
       "reason": "Canonicalises the root before comparing paths."
     },
@@ -5968,6 +6530,10 @@
     {
       "_key": "6d5b72e1475b615fb363a47194b0963b",
       "reason": "isHandbackCall reads the SendMessage text through messageText to test for an uppercase HANDOFF line."
+    },
+    {
+      "_key": "6d762e0f08e40a34c8789d06634bf766",
+      "reason": "Skips an agent name or report id that is not a bare name, since it becomes a path."
     },
     {
       "_key": "6e2d1a76fc744a12ff2709665a77ac22",
@@ -6018,8 +6584,16 @@
       "reason": "parseStep returns a ParsedStep, so the type describes its result."
     },
     {
+      "_key": "72e5d12750e791712654e1e8922361c7",
+      "reason": "Hashes the on-disk handoff file to compare with the tracked and known template hashes."
+    },
+    {
       "_key": "73ac9791d0d72911e995666fa30ca5bf",
       "reason": "Uses isChannelScope to validate the scope string."
+    },
+    {
+      "_key": "73e32e7933878baf57c6e435456be261",
+      "reason": "syncOrchestratorDescription's return type is DescriptionSyncResult."
     },
     {
       "_key": "73f9c4ebc52dfa80db68c70c10656e4c",
@@ -6070,6 +6644,10 @@
       "reason": "A missing file is checked again for a dangling link before reading as missing."
     },
     {
+      "_key": "7838dafce34949fa029146a7b18c4bc5",
+      "reason": "summarizeReportReconcile returns the ReportReconcileSummary type."
+    },
+    {
       "_key": "78544cbc445d627c05d24318ee77dfa8",
       "reason": "Splits each unavailable reference into unconfirmed or dangling by whether any file doubts its verdict."
     },
@@ -6088,6 +6666,10 @@
     {
       "_key": "797505c40899ad8e68d6234c31674f3c",
       "reason": "Its state parameter is typed as the parsed session state the review gate reads."
+    },
+    {
+      "_key": "79b2e2560676105e4a90a249cb6ebc4d",
+      "reason": "Resolves the project file path of the report being synced."
     },
     {
       "_key": "79b8edfd5cd47eee56a786109b7b65f4",
@@ -6126,6 +6708,10 @@
       "reason": "It reduces the receiver to its bare name for the lane path."
     },
     {
+      "_key": "7b723377574f829608c653f169c34284",
+      "reason": "candidateOf returns the ReportReconcileCandidate type."
+    },
+    {
       "_key": "7b87751dd89339b1ba7c6e042f989e3d",
       "reason": "locateSessions calls sessionPathsFor to get the session id and state path inside each candidate's .claude folder."
     },
@@ -6150,12 +6736,20 @@
       "reason": "locateSessions calls readWorktreePointer to check whether a worktree pointer leads to a real location."
     },
     {
+      "_key": "7dba84a134aa29a6ce261f27b341b621",
+      "reason": "Reads the project's maestro.json; without one nothing is synced."
+    },
+    {
       "_key": "7dd48a9a9dc8dc8b7079aee459096b23",
       "reason": "scribeReport calls scribeEndingNote to append the scribe's closing instructions to the report."
     },
     {
       "_key": "7e13ceff4891be653194cfca10364de1",
       "reason": "retireScope moves each undelivered lane file into .consumed through retire."
+    },
+    {
+      "_key": "7e60fba6b92e059bb742ca367b3361f9",
+      "reason": "candidateOf calls seededReportDefault to get the shipped seed of the agent's report, one of the known base bodies."
     },
     {
       "_key": "7e6fde0c58d0ad98111ca61c08e760cb",
@@ -6184,6 +6778,10 @@
     {
       "_key": "80219f9445c66999c68fa862db61e655",
       "reason": "It reduces the agent type to its bare name for the notice text."
+    },
+    {
+      "_key": "806b2945b24db795eb53ff49cfc6e74c",
+      "reason": "reportCopyState resolves the copy's file path through reportFilePath."
     },
     {
       "_key": "80e2a8858e79de0d3125e7ca6975302c",
@@ -6254,6 +6852,10 @@
       "reason": "It reduces the participant names to bare agent names, so they compare equal to the bare agent type."
     },
     {
+      "_key": "85194d6102fab14e556061ba90727654",
+      "reason": "Resolves the project file path of the handoff pair being synced."
+    },
+    {
       "_key": "8538259163eb1c8bd15c0e107b2856c6",
       "reason": "cannotTell calls cannotTellReason to produce the explanation text shown with the ask."
     },
@@ -6278,12 +6880,20 @@
       "reason": "It reduces the owner-run agent names through bareAgentName, the same way the meeting participants are reduced."
     },
     {
+      "_key": "87794c3a0657b5e09c69d7e965e0885f",
+      "reason": "applyReportReconciles returns per-agent results typed as ReportReconcileResult."
+    },
+    {
       "_key": "8785868747b66cffbbfff0dec3e01d78",
       "reason": "Derives the enabled plugins from the merged switches."
     },
     {
       "_key": "87946292e2ce51ee25da737f6f568d88",
       "reason": "It clears the agent's record on the session once its files are retired."
+    },
+    {
+      "_key": "87d73f5567911b59e112d301113b6a10",
+      "reason": "Writes the updated handoffs slice back to maestro.json when any tracking changed."
     },
     {
       "_key": "8804acb46e6a80c8a9eda164de6625cb",
@@ -6302,12 +6912,24 @@
       "reason": "isSandboxed is the default for the sandboxed argument passed down to readSkillSettings."
     },
     {
+      "_key": "88b1d3157ec0f967e74fcd76e2c028c7",
+      "reason": "reportCopyState refuses malformed agent names and report ids through isValidReportId."
+    },
+    {
       "_key": "88da32ea7cf886b2350a037f70a3d94c",
       "reason": "doubtingFiles returns the UnreadableFile entries that leave the verdict open."
     },
     {
+      "_key": "890881b68ece100b4cff8c7a51d10939",
+      "reason": "Reads the pair's current global handoff template from the defaults store."
+    },
+    {
       "_key": "8995b29732ba670ddb15f67bc9144063",
       "reason": "Keys installed plugins by name without the @marketplace suffix."
+    },
+    {
+      "_key": "899947e2e9f4b20554f3838a8ccef2ce",
+      "reason": "Builds the hashes of the current template and every prior seed, so an untracked file matching one is adopted."
     },
     {
       "_key": "89bbbff173fe6286981adab797f19005",
@@ -6328,6 +6950,18 @@
     {
       "_key": "8daebe6424f2b2027f4abfecf956866b",
       "reason": "It collects the participants' current unstamped lane files through unstampedFilesOf, so their leftovers are recorded when the meeting ends."
+    },
+    {
+      "_key": "8dde6bd408cf7b7c46a2f10c404952f2",
+      "reason": "Writes the updated reports slice back to maestro.json when any tracking changed."
+    },
+    {
+      "_key": "8ede2e219d165a641b2212a5425284f4",
+      "reason": "applyReportReconcile calls sha256 on the newest default text to decide whether the merged text equals the default."
+    },
+    {
+      "_key": "8fcbc1405f54b8c7e50c7c5af995ca61",
+      "reason": "readReconcileManifest reads each merged file named in the manifest through readProjectTextFile."
     },
     {
       "_key": "90aaec49865b88c9609ac2e262105c9e",
@@ -6354,8 +6988,16 @@
       "reason": "isSkillListed takes a DisableRules value, because a list filter has only those settings."
     },
     {
+      "_key": "91ae1a619ddef0c7d2ecf3ace909fbe0",
+      "reason": "Derives tracked, detached or untracked from the handoffs slice entry."
+    },
+    {
       "_key": "929c1cc9349be7954ac2be1b2ebfaaa4",
       "reason": "Reads the session's worktree pointer and reports a pointer that leads nowhere as unreadable."
+    },
+    {
+      "_key": "932f5ae3abe5145ccf3d50b1a3da87e9",
+      "reason": "listReportReconciles calls reportCopyState to read each copy's state without writing."
     },
     {
       "_key": "9342dabf0932290c4d4616d4153b8520",
@@ -6364,6 +7006,10 @@
     {
       "_key": "939fff3fa34fb148356b37a958bf2bb4",
       "reason": "readConsumed calls isChannelScope to return an empty list for an invalid scope."
+    },
+    {
+      "_key": "93bb354faacc981404ec145f67e14138",
+      "reason": "candidateOf calls diffLines to compare the project copy with the newest default."
     },
     {
       "_key": "93d07c3b5840f8ff1fa4de2033d00397",
@@ -6416,6 +7062,10 @@
     {
       "_key": "977ea94cb03f0b6df7551551e1cad6b8",
       "reason": "sweepConsumed calls listDirs to get each receiver's folder under the consumed root."
+    },
+    {
+      "_key": "983c2194b8b86ea9f93635397bda59a8",
+      "reason": "Is the write callback writeAndRecord uses to put the report default on disk."
     },
     {
       "_key": "98b408dc8624ecf91142333135e6ba30",
@@ -6482,6 +7132,10 @@
       "reason": "unretire calls channelDir to get the receiver's lane folder, the destination for the restored file."
     },
     {
+      "_key": "9e876f519402735bb9e286235ee18e55",
+      "reason": "handoffTable calls successPath to get each workflow's success-path text for its HANDOFFS row."
+    },
+    {
       "_key": "9e90be0669cd461cb9fb9247945d0a47",
       "reason": "isUnconfirmed judges against a SkillSources snapshot."
     },
@@ -6522,12 +7176,20 @@
       "reason": "Keeps only the files this sender wrote."
     },
     {
+      "_key": "a45c3d1ad9e700d591c90e04dbdf1e93",
+      "reason": "applyReportReconcile calls sha256 on the merged text to record its hash in syncedFrom."
+    },
+    {
       "_key": "a4df9890d95b0901a9e4c513f70bdb8e",
       "reason": "replaceRegion calls endMarker to write the closing marker."
     },
     {
       "_key": "a58707483e058bbeaf51629e8eb87cf3",
       "reason": "It saves the file with the new marker in place of the old one."
+    },
+    {
+      "_key": "a5ae8867b8f48623e918e36ed46d4ef5",
+      "reason": "Adds the test-hint routes (155) so their templates also get project files."
     },
     {
       "_key": "a5fd7660053d13726b8e6186a42c8f50",
@@ -6546,6 +7208,10 @@
       "reason": "Probes each ancestor for .git, failing closed on filesystem errors."
     },
     {
+      "_key": "a7740e543533f35c3392d1ebbf019870",
+      "reason": "candidateOf calls sha256 to match known bodies against the recorded baseHash, selecting baseBody."
+    },
+    {
       "_key": "a7ce88def9f867d16b0f5e43fd684f67",
       "reason": "payloadRequirement calls shown to name the file in the list form without shapes."
     },
@@ -6556,6 +7222,10 @@
     {
       "_key": "a852b6c25aa479a3564f4015b38cb782",
       "reason": "sweep calls pruneEmptyDir to prune a receiver's lane folder after its files are swept."
+    },
+    {
+      "_key": "a870b54794508db037d35768f8a2b1ed",
+      "reason": "Writes the current report default for a materialize, refresh or adopt verdict and returns its syncedFrom record and bucket."
     },
     {
       "_key": "a8be63965546018726981581cbb31f0c",
@@ -6730,6 +7400,26 @@
       "reason": "Gets every session whose run could own a lane file."
     },
     {
+      "_key": "b7183eab44882f0c3282dd23a8849b37",
+      "reason": "backendLikeV4 calls backendLikeBody to build the shared body for the subagent."
+    },
+    {
+      "_key": "b7f167f5461cca364ecfaf5b12f86e6b",
+      "reason": "readReconcileManifest builds its merges list typed as ReportReconcileMerge."
+    },
+    {
+      "_key": "b804eaad2c9111c4cb7ae19037b72856",
+      "reason": "applyReportReconcile calls unsafeWriteTarget to refuse unsafe copy or maestro.json targets before writing."
+    },
+    {
+      "_key": "b873c5634818c22ee1e48243f62cbbb9",
+      "reason": "applyReportReconcile calls writeReportFile to write the merged report copy."
+    },
+    {
+      "_key": "b96534033598ed570920ba28b0905e57",
+      "reason": "Writes the current default for a materialize, refresh or adopt verdict and returns the syncedFrom record and summary bucket."
+    },
+    {
       "_key": "b98e3bf15c1d7ce0edfd861197d5f5a4",
       "reason": "Reads each settings layer with readJsonChecked so unreadable and sandbox-hidden files are recorded, not silently skipped."
     },
@@ -6862,6 +7552,10 @@
       "reason": "It declares the return type, which is the handoff the function finds."
     },
     {
+      "_key": "c4157e7bd64ab32f6bced154def8a76e",
+      "reason": "syncOrchestratorDescription reads the installed description through frontmatterDescription."
+    },
+    {
       "_key": "c425792aadf52e9d608c4bbc051883a7",
       "reason": "Accepts the given scope as the session's own only when it is valid and the session's end is not resumable."
     },
@@ -6894,6 +7588,10 @@
       "reason": "whyUnavailableRaw calls skillDisabledReason for each plugin that ships a bare id, so a disabled shipper does not hide an enabled one."
     },
     {
+      "_key": "c6d662cc6fe699425cf8e5aef19803b8",
+      "reason": "Reads the project's maestro.json; without one nothing is synced."
+    },
+    {
       "_key": "c6e19f4f60aa874afc13045a97673e2b",
       "reason": "testHintRoutes calls handoffRoutes to skip senders that already have a direct success route to @test."
     },
@@ -6922,6 +7620,10 @@
       "reason": "parseProposalFile constructs each accepted proposal as a Proposal value."
     },
     {
+      "_key": "c9894e0f12e8c76bc8cd1b21adff0f0e",
+      "reason": "reportCopyState reads the current global default through readAgentReportDefault."
+    },
+    {
       "_key": "ca9cacee9c5e9ba82a05068e0bb2c4dc",
       "reason": "It gets the session's last resumable end, which bounds which files may come back."
     },
@@ -6946,12 +7648,20 @@
       "reason": "sweepContext removes aged or all moved context files through sweepFiles."
     },
     {
+      "_key": "cdc213a636669c61a6623503c5a34e27",
+      "reason": "reportCopyState calls a helper at line 103 to decide the sync verdict."
+    },
+    {
       "_key": "ce0a5770928a8681cf47670c6dc9210b",
       "reason": "Resolves each receiver's lane directory."
     },
     {
       "_key": "ce30de65bf6f7f3b8a99954d2763cf15",
       "reason": "isSandboxed is the default for whether a missing user settings file counts as hidden."
+    },
+    {
+      "_key": "ce32373f1157b3bb29e637ee3e6add57",
+      "reason": "reportCopyState reads the prior superseded seed bodies through priorReportSeeds."
     },
     {
       "_key": "cf1a8e4d16b9d1a102f81919fed35ed9",
@@ -6974,6 +7684,14 @@
       "reason": "handoffRoutes calls bareAgentName again to name the sender of each edge's agent node."
     },
     {
+      "_key": "d004f484e3ff8e6ab73db177385d1903",
+      "reason": "applyReportReconciles takes its merges parameter typed as ReportReconcileMerge."
+    },
+    {
+      "_key": "d04e6e7642168b90afa4d959cb381424",
+      "reason": "readReconcileManifest declares its merges list as ReportReconcileMerge."
+    },
+    {
       "_key": "d052cb3af991ed1aa38eccefdb9bd2a6",
       "reason": "Gets each installed plugin's skills and the user-scope install records for the snapshot."
     },
@@ -6988,6 +7706,10 @@
     {
       "_key": "d3470f4d3fbde36d3032e8a3be5513a4",
       "reason": "replaceRegion calls startMarker to write the opening marker."
+    },
+    {
+      "_key": "d3736c7d202e9d2000663c612ea57e51",
+      "reason": "listReportReconciles' out array holds ReportReconcileCandidate values."
     },
     {
       "_key": "d3f998e1dfef6e9168dc7ca9ed91f87e",
@@ -7074,6 +7796,10 @@
       "reason": "Finds the session's state file to record the active task in; an invalid session id returns null."
     },
     {
+      "_key": "db54a3a69d3dcb55122f71452e32f08b",
+      "reason": "reportCopyState's return type is ReportCopyState."
+    },
+    {
       "_key": "db7798393bf0bf01a2619282ff2a8996",
       "reason": "It checks whether the receiver finished a run after each file was written."
     },
@@ -7104,6 +7830,10 @@
     {
       "_key": "ddb08ff3a594a994b039e8a05ede5b15",
       "reason": "readSkillSources returns a SkillSources snapshot."
+    },
+    {
+      "_key": "de46857563671097bc48b50574f52710",
+      "reason": "candidateOf calls priorReportSeeds to add the recorded prior seeds to the known base bodies."
     },
     {
       "_key": "de49a7295fcdef974c8c4b6f6d60cf84",
@@ -7154,8 +7884,20 @@
       "reason": "maestroProjectDirs calls hasMaestroConfig on the enclosing root, so that root is preferred only when it is a Maestro project."
     },
     {
+      "_key": "e2af1ebdc74c2f49f87bc5a42eeb6ad0",
+      "reason": "applyReportReconcile calls reportCopyState to re-read the copy's state before writing."
+    },
+    {
+      "_key": "e30a6d4418d2d880540dc060b54c0873",
+      "reason": "Parameter type of reportReconcileDetail names the candidate type it strips."
+    },
+    {
       "_key": "e3bc96597837f12750908f395bbd221f",
       "reason": "Checks the file and its plugins key are objects before walking them."
+    },
+    {
+      "_key": "e42450efecb59c25e98139d35eedec31",
+      "reason": "Return type of reportReconcileDetail is the detail type."
     },
     {
       "_key": "e44e4759b4a4410f9e0d0500fb031ace",
@@ -7194,12 +7936,20 @@
       "reason": "sweep checks the scope when deciding whether the session owns it, through isChannelScope."
     },
     {
+      "_key": "e6b2f9c95f1d47311bba3e3b3ca28bf6",
+      "reason": "Reads the agent's current global report default from the defaults store."
+    },
+    {
       "_key": "e702e6564abae849e5417167f2fdf97d",
       "reason": "Finds an enclosing .git and whether it is a real folder or a linked worktree file."
     },
     {
       "_key": "e7733de6021d9f8d091d62932ad87bbb",
       "reason": "The function returns a SessionLookup of sessions and unreadable paths."
+    },
+    {
+      "_key": "e82936ff418806951de6df834d5e69f7",
+      "reason": "listReportReconciles calls readConfig to load .claude/maestro.json, read only."
     },
     {
       "_key": "e86e78dfe2df041aeedb584bae3c46cd",
@@ -7212,6 +7962,10 @@
     {
       "_key": "e89d7463c5b6147f8d369246fe8b785d",
       "reason": "retireResumeDeliveries ignores a failed retire, leaving the file for the age-out sweep, through an unnamed helper."
+    },
+    {
+      "_key": "e8bc66f414532e3af170f61489443520",
+      "reason": "writeReportFile resolves the target file path through reportFilePath."
     },
     {
       "_key": "e8d2146fa7c58a7c600f7ad455381423",
@@ -7322,8 +8076,16 @@
       "reason": "It declares the variable that holds the latest handoff while the log is scanned."
     },
     {
+      "_key": "f2a249faf3bafbcad6aee0f8a0318801",
+      "reason": "unsafeWriteTarget calls linkOnPath to refuse a target reached through a symbolic link."
+    },
+    {
       "_key": "f35cff67c427e0f6af520a2bbf970a09",
       "reason": "payloadRoutes calls resolveHandoff to pick the protocol from the project and global tiers, and drops the route when nothing resolves."
+    },
+    {
+      "_key": "f3c6909ac77b79e4d55bd9265dd04936",
+      "reason": "applyReportReconcile calls writeConfig to save the updated reports slice to .claude/maestro.json."
     },
     {
       "_key": "f3d7b67b106417d08e59a4e1ad9233ee",
@@ -7344,6 +8106,10 @@
     {
       "_key": "f5e7956f7814e0e93a5c5dfd40538f9f",
       "reason": "It removes a marker from the Pending map it receives."
+    },
+    {
+      "_key": "f6254951d2118788daf126593bc2dea7",
+      "reason": "applyReportReconcile returns the ReportReconcileResult type."
     },
     {
       "_key": "f64e18eb55bc945e1e8cfa5105f75f87",
@@ -7394,6 +8160,10 @@
       "reason": "checkRoute returns a HandoffIssue, or null when the label is handled."
     },
     {
+      "_key": "fb4913181e64a7aea600d8969dda1f73",
+      "reason": "readProjectTextFile calls linkOnPath to refuse a file whose path passes through a link."
+    },
+    {
       "_key": "fb575a79c2f3535162b7fae2e806cadb",
       "reason": "whyUnavailableRaw calls skillDisabledReason for a bundled Claude Code skill when bundled skills are not switched off, to honour a skillOverrides entry."
     },
@@ -7440,6 +8210,10 @@
     {
       "_key": "ff8ac4f39b98a056833079981638ccee",
       "reason": "findConflicts takes the list of ProposalFile records as its input."
+    },
+    {
+      "_key": "ffa513ca30610f27311a05256575ebf9",
+      "reason": "applyReportReconciles applies each merge by calling applyReportReconcile."
     },
     {
       "_key": "ffc316f0414d824e8d4db5cabb0ffaaf",

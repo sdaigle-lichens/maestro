@@ -3,7 +3,7 @@
 Path 1 delivers by **file copy**, so its manifest — `STATIC_ASSETS` + `HOOK_SCRIPTS`, mirrored by
 hand in `install.ts` and `maestro-install.js` — is the list of what a project physically gets.
 `031`, `0.4.0`, `032`, `033`, `035`, `046` and `047` each moved it, and so did `039`, `061`, `063`,
-`084`, `089` and `113` (the rows below cover the early ones; `installing-maestro`'s manifest
+`084`, `089`, `113` and `340` (the rows below cover the early ones; `installing-maestro`'s manifest
 sub-concept has the full 30-file list). `033` took ~23 away.
 
 | Copied to | From | Why it is copied rather than run from the plugin |

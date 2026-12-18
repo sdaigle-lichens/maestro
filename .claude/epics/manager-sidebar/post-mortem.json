@@ -1,0 +1,73 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "worker",
+        "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+        "session": "manager-sidebar-267"
+      },
+      "at": "2026-12-18T14:00:48.885Z",
+      "description": "maestro-epic.cjs question failed once with 'names epic manager-sidebar, which does not exist' although the epic and its state.json existed; an immediate retry succeeded (likely read during the host's rename of state.json at 13:38)",
+      "evidence": "maestro-epic: task \"267-...\" names epic \"manager-sidebar\", which does not exist [exit 1], then q002 recorded on retry",
+      "topic": "transient epic-state read in container",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-8299ce4c"
+      },
+      "at": "2026-12-18T14:40:03.300Z",
+      "description": "A Docker worker's container could not see the epic (\"epic manager-sidebar does not exist\"), so its review request and report were refused; the user had to have it relaunched with --resume. 267 hit the same once (p001).",
+      "evidence": "268 pane after resume; 267 report r005 post-mortem p001",
+      "topic": "container-stale-epic-view",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+        "session": "manager-sidebar-268"
+      },
+      "at": "2026-12-18T14:45:34.190Z",
+      "description": "The worker container could not see epic manager-sidebar, though `of` named it, so the manager review request and the report were refused until the user had the manager relaunch the worker with --resume.",
+      "evidence": "maestro-epic.cjs review-request: 'names epic \"manager-sidebar\", which does not exist'; maestro-epic.cjs list and .claude/epics/ in the container did not show it",
+      "topic": "stale epic view in container",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+        "session": "manager-sidebar-268"
+      },
+      "at": "2026-12-18T14:45:34.299Z",
+      "description": "The reviewer's Skill tool call was refused in its sandbox (it read maestro-review-checklist with cat), and the scribe's edit to the managers-rail SKILL.md frontmatter description was refused by the auto-mode check, so the skill's description still omits the manager page.",
+      "evidence": "reviewer warning: 'The Skill tool was refused in this sandbox'; scribe known gap: 'The auto-mode check refused the edit because it touches the frontmatter block'",
+      "topic": "subagent permission refusals",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+        "session": "manager-sidebar-268"
+      },
+      "at": "2026-12-18T14:45:34.408Z",
+      "description": "The orchestrator recorded 'mark-task-done' as a plan step, so the first `done` refused until that step was marked by hand.",
+      "evidence": "maestro-task-status.cjs done: 'done REFUSED — the recorded plan still has 1 unfinished step(s) (\"mark-task-done\")'",
+      "topic": "plan includes mark-task-done",
+      "priority": "low",
+      "status": "unreviewed"
+    }
+  ]
+}

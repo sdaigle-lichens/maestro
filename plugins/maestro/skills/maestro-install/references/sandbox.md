@@ -29,6 +29,9 @@ and a sandboxed session can plant one there.
 | `maestro-agent-forks.cjs --project <main> update *` | `/maestro-update`: rewrites a forked agent's body in `.claude/agents` once you chose `update` |
 | `maestro-epic.cjs --project <main> approve *` and `… approval-escalate *` | the epic manager writes approval records under `~/.config/maestro/approvals`, which the install's deny rules keep sandboxed commands from writing |
 | `maestro-epic.cjs --project <main> approval-check *` | a worker reads those records and the public key, which the sandbox may hide |
+| `maestro-epic.cjs --project <main> finish-worker *` | removes a merged Docker worker's task worktree and deletes its branch (git only, `git branch -d`, no teardown), since `.git/worktrees` is read-only under the sandbox |
+| `maestro-worker-runtime.cjs --project <main> image` | the epic manager builds the Docker worker image (Docker's socket and build cache are outside the sandbox). Exact, no arguments; it refuses when `maestro.json`'s image keys or the Dockerfile fragment differ from what is committed on the default branch |
+| `maestro-worker-runtime.cjs --project <main> prune` | the epic manager removes this project's superseded worker images and stopped worker containers. Exact (`--dry-run` and `--json` are accepted when run by hand, but the exclusion matches only the bare form) |
 | `maestro-install.js <main> *` | `/maestro-install` and `/maestro-update`: writes the hooks into `.claude/settings.json` (or removes them there when the protected plugin delivers them) and the orchestrator skill |
 
 **The merge, the rebase and the switch back are never excluded.** They change the main checkout's
@@ -181,7 +184,28 @@ defaulting to No, when a sandboxed run finds a file hidden; a No is recorded in
 
 ## The workers cache entry (added by the installer)
 
-Separately from this script, `/maestro-install` and `/maestro-update` add two folders to `.claude/settings.local.json`, each to BOTH `sandbox.filesystem.allowRead` and `allowWrite` (the home folder is read-denied, and a recursive delete must read the tree): `~/.cache/maestro/workers/<project>-<hash8>` (the project folder's name plus a short hash of its path), the folder holding a project's kept worker conversations, and `~/.cache/maestro/worker-modules/<project>-<hash8>`, the workers' container-only `node_modules`. They let the manager session close a finished worker (`finish-worker` deletes under both) and run a real `prune` without a sandbox error. The per-project worker-image lock lives in `~/.cache/maestro/workers/<project>-<hash8>/.locks/`, inside the first folder, so the same entry covers it; nothing is written under `~/.config/maestro`. A lock an older running plugin left in `~/.config/maestro/locks` no longer serialises against the new one during an upgrade: accepted. Uninstall removes exactly these entries from both lists and nothing you added. A project not re-installed or updated since lacks the read entries, and the manager then gives you one `!` command to run instead.
+Separately from this script, `/maestro-install` and `/maestro-update` add to `.claude/settings.local.json`:
+
+- **Two folders, each in BOTH `sandbox.filesystem.allowRead` and `allowWrite`** (the home folder is
+  read-denied, and a recursive delete must read the tree): `~/.cache/maestro/workers/<project>-<hash8>`
+  (the project folder's name plus a short hash of its path), which holds a project's kept worker
+  conversations and, in its `.locks/`, the per-project worker-image lock; and
+  `~/.cache/maestro/worker-modules/<project>-<hash8>`, the workers' container-only `node_modules`. They
+  let the manager session close a finished worker (`finish-worker` deletes under both) and run a real
+  `prune` without a sandbox error. Nothing is written under `~/.config/maestro`; a lock an older running
+  plugin left in `~/.config/maestro/locks` does not serialise against the new one during an upgrade:
+  accepted. A project not re-installed or updated since lacks the read entries, and the manager then
+  gives you one `!` command to run instead.
+- **One folder in `sandbox.filesystem.allowRead` only, never `allowWrite`:** `~/.config/maestro/launches`
+  (or the folder `MAESTRO_LAUNCHES_DIR` names at install time). It holds the launch records the host
+  launcher writes when it starts a worker, which `close-worker` and the merge read to tell a Docker
+  worker's task from a host one; with it, the manager closes a merged Docker worker's pane itself. It is
+  read-only because a forged launch record could change how a task is merged, and it is never the whole
+  `~/.config/maestro`, which holds the approval signing key and the approvals. In a project not updated
+  since, `close-worker` refuses with `NOT closed` (the launch record could not be read): run
+  `/maestro-update`, then the manager runs it again.
+
+Uninstall removes exactly these entries and nothing you added.
 
 ## Running it
 

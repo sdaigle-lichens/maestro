@@ -42,7 +42,11 @@ export {
   extractRegion,
   replaceRegion,
   syncManagedRegions,
+  syncOrchestratorDescription,
+  frontmatterDescription,
+  PRIOR_ORCHESTRATOR_DESCRIPTIONS,
   type SyncResult,
+  type DescriptionSyncResult,
 } from "./skill-regions.js";
 
 export {

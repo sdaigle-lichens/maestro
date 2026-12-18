@@ -27,10 +27,18 @@
 //       listed as ready, and how many slots the cap leaves free. The cap is --cap, else `max_parallel_workers` from
 //       maestro.json (`251`, default 5). A host task whose file git ignores (an ignored-mode install)
 //       says on its prepare line that the file will be copied into the worktree (`244`).
+//   node maestro-epic.cjs manage-task <NNN|task:NNN|NNN-task.md> [<session name>]
+//       `235`: opens (or resumes) the task scope `task:<NNN>` of a task in no epic and records the calling
+//       session as its manager. Its state lives in .claude/managed-tasks/<NNN>/, never .claude/epics, and the
+//       tracker's `epic` field is left empty. Refused for a task that belongs to an epic (the epic's manager
+//       is named). Every command below that takes <slug> also takes `task:<NNN>`; a task scope has no
+//       EPIC.md and no boundaries, `ready` lists only its one task with cap 1, `note` refuses it, and
+//       `link` refuses a task whose scope has a live manager until its worker is finished.
 //   node maestro-epic.cjs set-manager <slug> [<session name>]
 //   node maestro-epic.cjs add-worker <slug> <session name> [--task <NNN-task.md>] [--pane <herdr pane id>]
 //       `176`: --pane records the worker's herdr pane id; `show` lists it. A containerized worker
-//       cannot be reached with SendMessage: the manager replies with `herdr pane run <pane> "<text>"`.
+//       cannot be reached with SendMessage: the manager replies with `send` (below), which types the line
+//       into that pane itself.
 //       Output wording: with MAESTRO_WORKER_RUNTIME=docker set (a containerized worker), `report`, `note`
 //       and `review-request` say no SendMessage or ListAgents is needed (the manager watches the inbox)
 //       and a recorded manager is enough for a manager review.
@@ -109,10 +117,10 @@
 //       round, and prints the one line to send the manager plus the redirects recorded so far. A
 //       re-run with the same file while the request waits is a re-send, not a new round. A task in
 //       no epic, or an epic with no manager recorded, prints the fallback: a human review.
-//   node maestro-epic.cjs review-verdict --task <NNN-task.md> <on-track|redirect|escalate> [--by "<session name>"]
+//   node maestro-epic.cjs review-verdict --task <NNN-task.md> <on-track|redirect|escalate> [--note <file>] [--by "<session name>"]
 //   node maestro-epic.cjs question --task <NNN-task.md> --file <question file> [--from "<session name>"]
 //   node maestro-epic.cjs answer --task <NNN-task.md> --file <answer file> [--id <qNNN>] [--by "<session name>"]
-//   node maestro-epic.cjs answer-check --task <NNN-task.md>
+//   node maestro-epic.cjs answer-check --task <NNN-task.md> [--id <qNNN>]
 //       `250`: a covered Docker worker's question to its manager (`question`, the text in a file) becomes
 //       an inbox entry qNNN; the manager's `answer` (host only, text from a file or -) is recorded, written
 //       into the task file's "Manager answers" section and typed to the worker as a [manager message];
@@ -121,8 +129,18 @@
 //       decides, the worker when it receives the reply; the second caller gets the recorded verdict
 //       back. Manager redirects are counted per ticket here (not plan.loopbacks): with 1 already
 //       recorded (`150`), a second redirect is recorded and printed as escalate.
+//       `338`: on the host a new redirect or escalate needs --note <file> (refused without it); the note is
+//       recorded with the verdict, typed with it into a Docker worker's pane and printed on every re-run.
+//   node maestro-epic.cjs send --task <NNN-task.md> --file <message file>
+//       `326`: the manager's own free-form message to the task's Docker worker, typed into its recorded herdr
+//       pane as one `[manager message] <text>` line (a leading marker in the file is dropped, whitespace
+//       folded). Never a `herdr pane run` the manager types: the approval guard reads the quoted line as a
+//       command and refuses it. Manager only (the approval guard's manager-only check), host only. Exit 0 only
+//       when delivered; a host worker (reach it by SendMessage), no pane, an invalid pane, the manager's own
+//       pane, another worker's pane and an unreachable herdr each print why and exit 1.
 //   node maestro-epic.cjs reports <slug>
-//       the unacknowledged reports and notes, and the review requests waiting for a verdict, oldest first
+//       the unacknowledged reports and notes, and the review requests waiting for a verdict, oldest first.
+//       `338`: a short entry file (at most 30 lines, 1500 characters) is printed under its line.
 //   node maestro-epic.cjs watch <slug> [--for <seconds>] [--interval <seconds>]
 //       `176`: the manager's inbox watcher, meant to run under Monitor. `247`: the fallback for a session
 //       the doorbell (`watch_epic`) does not reach. Prints one line per unacknowledged
@@ -147,19 +165,23 @@
 //       An approval is REFUSED when the suite is red, partial or missing (for a merge: not green) or any escalation reason applies (scope change, decision conflict, a push or other
 //       outward/destructive git operation, a change to agents/skills/workflows/rules/settings, a
 //       security finding, a second redirect), or while an escalation awaits the user. A rejection is
-//       always recorded (with --note). Refused inside a worker container.
+//       always recorded (with --note). Refused inside a worker container. `338`: once recorded, the decision
+//       is typed into a Docker worker's pane as a [manager message] line naming approval-check (never the approval).
 //   node maestro-epic.cjs approval-escalate --task <NNN-task.md> --stop "<stop>" --commit <sha> --reason <reason>
 //       `177`: marks the stop as needing the user and prints the AskUserQuestion to ask in THIS
 //       (manager) session. The user's answer is recorded by the AskUserQuestion hook, never by the
 //       manager.
 //       `194`: with `approvals_in_manager` on, `--reason user-approval` is how the manager puts a
 //       worker's approval request to the user; `approve` is refused for a stop the user answers.
-//   node maestro-epic.cjs approval-request --task <NNN-task.md> --stop "<stop>" [--commit <sha>] [--unreachable]
+//   node maestro-epic.cjs approval-request --task <NNN-task.md> --stop "<stop>" [--commit <sha>] [--file <path>] [--unreachable]
 //       `194`: the worker asks for this stop to be settled in the manager session: it saves an inbox
 //       report starting "Approval request:" and prints the one SendMessage line (a containerized
 //       worker sends none), or `FALLBACK` (exit 4: ask the user in this session). `--unreachable`
 //       records a failed send, which lets the review gate ask here again. It writes no approval
-//       record: the escalation is the manager's.
+//       record: the escalation is the manager's. `338`: `--file` names the round's review or report file in
+//       the request; an approval already recorded at the commit prints `APPROVED` and files nothing. A rejection
+//       does not settle the stop: it prints `REJECTED` with the previous round's recorded reason, then files the
+//       new request (one per call); the worker makes the changes if it has not yet, then waits for the reply.
 //   node maestro-epic.cjs approval-check --task <NNN-task.md> --stop "<stop>" [--commit <sha>]
 //       `177`, `194`: a worker's gate. Exit 0 and `APPROVED` only when a record exists for exactly
 //       this task, stop and commit (default: the task's commit); for a stop the user answers in the
@@ -327,7 +349,7 @@ function need(value, usage) {
 // is lost; what stays is named with the command that removes it. Returns the text to print.
 // `284`: `branch -d` with a `.git/config` that is locked or cannot be written still deletes the ref and exits 0 (git only
 // warns about the leftover config section), so that case needs nothing here.
-function removeTaskCheckout(task) {
+function removeTaskCheckout(task, exempt = null) {
   const num = (/^(\d+)-/.exec(path.basename(task)) || [])[1];
   if (!num) return "";
   const branch = `task-${num}`;
@@ -360,19 +382,203 @@ function removeTaskCheckout(task) {
     });
     if (teardown.kind !== "none") text += `Maestro epic: ${teardown.note}\n`;
     if (teardown.kind === "handed") return text;
+    // `339`: under the sandbox git's worktree folders are read-only, and `git worktree remove` deletes the worktree's
+    // files before it fails on its entry there, leaving a half-removed folder. When that entry cannot be written,
+    // removal is never started: the worktree stays intact and the line that removes it is named.
+    const blocked = worktreeEntryUnwritable(wt);
+    if (blocked)
+      return exempt
+        ? `${text}Maestro epic: did not start removing worktree ${wt}: ${blocked}; it is left intact. Remove it and its branch with the sandbox-exempt finish-worker (git only, no --force):\n  ${exempt}\n`
+        : `${text}Maestro epic: did not start removing worktree ${wt}: ${blocked}; it is left intact. To remove it yourself: git -C ${quote(main)} worktree remove ${quote(wt)}\n` +
+            `  ${afterFailedRemoval(main, branch, teardown)}\n`;
     const rm = git(["worktree", "remove", wt]);
     if (!rm.ok)
-      return (
-        `${text}Maestro epic: could not remove worktree ${wt} (it has changes or the sandbox blocked it); to remove it yourself: git -C ${quote(main)} worktree remove ${quote(wt)}\n` +
-        `  ${afterFailedRemoval(main, branch, teardown)}\n`
-      );
+      return exempt
+        ? `${text}Maestro epic: could not remove worktree ${wt} (it has changes or the sandbox blocked it); remove it and its branch with the sandbox-exempt finish-worker (git only, no --force):\n  ${exempt}\n`
+        : `${text}Maestro epic: could not remove worktree ${wt} (it has changes or the sandbox blocked it); to remove it yourself: git -C ${quote(main)} worktree remove ${quote(wt)}\n` +
+            `  ${afterFailedRemoval(main, branch, teardown)}\n`;
     text += `Maestro epic: removed worktree ${wt}\n`;
   }
   const del = git(["branch", "-d", branch]);
   text += del.ok
     ? `Maestro epic: deleted branch ${branch}\n`
-    : `Maestro epic: kept branch ${branch}; to delete it yourself: git -C ${quote(main)} branch -d ${branch}\n`;
+    : exempt
+      ? `Maestro epic: kept branch ${branch}; delete it with the sandbox-exempt finish-worker (git branch -d only):\n  ${exempt}\n`
+      : `Maestro epic: kept branch ${branch}; to delete it yourself: git -C ${quote(main)} branch -d ${branch}\n`;
   return text;
+}
+
+// `339`: why git's entry for worktree `wt` (its admin folder, and `.git/worktrees` that holds it) cannot be written by
+// this process, or null when both can (or git cannot name the entry: git then tries as before). Probed by creating
+// and removing one file in each, since the sandbox's read-only folders are not visible to a permission check alone.
+function worktreeEntryUnwritable(wt) {
+  const admin = gitRunner(wt, ["rev-parse", "--absolute-git-dir"]);
+  if (!admin.ok || !admin.out) return null;
+  for (const dir of [admin.out, path.dirname(admin.out)]) {
+    const probe = path.join(dir, `.maestro-write-probe-${process.pid}`);
+    try {
+      fs.closeSync(fs.openSync(probe, "wx"));
+      fs.unlinkSync(probe);
+    } catch (err) {
+      if (err && err.code === "EEXIST") continue;
+      return `git's worktree entry ${dir} cannot be written here (${(err && err.code) || "error"}: the sandbox keeps git's worktree folders read-only)`;
+    }
+  }
+  return null;
+}
+
+// `330`: the pinned, sandbox-exempt `finish-worker` command for a Docker worker (`! `-prefixed when the exclusion is
+// not in effect, so the user runs it), or null when it cannot be printed.
+function exemptFinishCommand(slug, name) {
+  const quote = (v) => `'${String(v).replace(/'/g, "'\\''")}'`;
+  try {
+    return require("./lib/maestro-skill-availability.cjs").protectedCommandFor(
+      projectDir,
+      "finish-worker",
+      `${quote(slug)} ${quote(name)}`
+    );
+  } catch {
+    return null;
+  }
+}
+
+// `330`: the pinned `finish-worker` (a sandbox exclusion, so it runs unsandboxed): removes a merged Docker worker's
+// task worktree (`git worktree remove`, no --force) and deletes its branch (`git branch -d`), nothing else. It
+// runs no worktree teardown, no compose call and no other project command, and changes no epic record: every one
+// of those reads files a sandboxed session can write. It refuses a worker the epic does not record, a host worker,
+// a task not recorded as merged, a branch not merged into main's HEAD, and a worktree that is not the task's own
+// verified one. `331`: a worktree whose folder is already gone and that git lists prunable at exactly the task's
+// expected path has its stale entry pruned (`git worktree prune`) instead, then the branch is deleted the same way.
+// `339`: a folder there holding only OS junk counts as gone (`staleTaskWorktree`); its junk files are deleted first.
+// Returns the exit code.
+function exemptFinish(slug, name) {
+  const refuse = (why) => {
+    process.stderr.write(`maestro-epic: refused: finish-worker (sandbox-exempt): ${why}\n`);
+    return 1;
+  };
+  const real = (p) => {
+    try {
+      return fs.realpathSync(p);
+    } catch {
+      return null;
+    }
+  };
+  const main = real(pinnedRun.main);
+  if (!main || real(pinnedRun.checkout) !== main)
+    return refuse("it runs only from the main checkout, never from a task worktree");
+  const check = epics.exemptFinishCheck(main, slug, name);
+  if (!check.ok) return refuse(check.detail);
+  const num = (/^(\d+)-/.exec(check.task) || [])[1];
+  if (!num) return refuse(`${check.task} has no task number, so it has no task branch`);
+  const branch = `task-${num}`;
+  const git = (args) => gitRunner(main, args);
+  if (!git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).ok) {
+    process.stdout.write(`Maestro epic: branch ${branch} is already gone; nothing to remove\n`);
+    return 0;
+  }
+  if (!git(["merge-base", "--is-ancestor", branch, "HEAD"]).ok)
+    return refuse(`branch ${branch} is not merged into the main checkout's HEAD`);
+  const listing = git(["worktree", "list", "--porcelain"]).out.split("\n\n");
+  const block = listing.find((b) => b.split("\n").includes(`branch refs/heads/${branch}`));
+  const wt = block ? block.split("\n")[0].replace(/^worktree /, "") : null;
+  let text = "";
+  const expected = epics.worktreePathFor(main, check.task);
+  // `331`: a worktree whose folder is already gone (a sandboxed finish deleted its files but not git's read-only
+  // `.git/worktrees` entry): git lists it prunable. Only when it is prunable at exactly the task's expected path is
+  // that stale entry pruned (`git worktree prune`, nothing forced); then the branch is deleted as below.
+  const stale = wt && block ? staleTaskWorktree(wt, block, expected) : null;
+  if (stale) {
+    // `339`: a folder holding only OS junk (`.DS_Store`, `Thumbs.db`, `desktop.ini`) counts as gone: those files are
+    // deleted and the folder removed first. Anything else in it, or any failure, refuses with nothing forced.
+    if (stale.junk) {
+      const why = removeJunkFolder(wt, stale.junk);
+      if (why)
+        return refuse(`the worktree folder of ${branch} (${wt}) holds only OS junk, but ${why}; nothing was forced`);
+      text += `Maestro epic: removed the folder ${wt}, which held only OS junk${stale.junk.length ? ` (${stale.junk.join(", ")})` : ""}\n`;
+    }
+    const pr = git(["worktree", "prune"]);
+    const again = git(["worktree", "list", "--porcelain"]);
+    if (
+      !pr.ok ||
+      !again.ok ||
+      again.out.split("\n\n").some((b) => b.split("\n").includes(`branch refs/heads/${branch}`))
+    )
+      return refuse(
+        `git could not prune the stale worktree entry of ${branch} (${wt}${pr.ok ? "" : `: ${(pr.err || "").split("\n")[0]}`}); nothing was forced`
+      );
+    text += `Maestro epic: pruned the stale worktree entry ${wt} (its folder was already gone)\n`;
+  } else if (wt) {
+    const wtReal = real(wt);
+    const verified = (pinnedRun.checkouts() || []).some((c) => real(c.root) === wtReal);
+    if (!wtReal || wtReal === main || !expected || real(expected) !== wtReal || !verified)
+      return refuse(
+        `the worktree of ${branch} (${wt}) is not the task's own verified worktree ${expected || ""}`.trim()
+      );
+    const rm = git(["worktree", "remove", wtReal]);
+    if (!rm.ok)
+      return refuse(
+        `git could not remove worktree ${wtReal} (${(rm.err || "").split("\n")[0] || "it has changes"}); nothing was forced. Commit, move or discard what is in it, then run this again`
+      );
+    text += `Maestro epic: removed worktree ${wtReal}\n`;
+  }
+  const del = git(["branch", "-d", branch]);
+  if (!del.ok) {
+    process.stdout.write(text);
+    return refuse(`git branch -d ${branch} refused (${(del.err || "").split("\n")[0]})`);
+  }
+  process.stdout.write(`${text}Maestro epic: deleted branch ${branch}\n`);
+  return 0;
+}
+
+// `331`: is `wt` (a `git worktree list --porcelain` block's path) a stale entry of the task's own worktree? Only
+// when git marks the block prunable, nothing exists at the path (not even a link), and the path is exactly
+// `expected` (the task's worktree path): compared as written, or by the real path of the folder holding it.
+// `339`: a real folder (not a link) at that path holding nothing but OS junk files (regular files named exactly as
+// `OS_JUNK_FILES`), or nothing at all, counts too. Returns null when it is not stale, else `{ junk }`: null when
+// the path is gone, the junk file names when a folder is there.
+function staleTaskWorktree(wt, block, expected) {
+  if (!expected || !block.split("\n").some((l) => l === "prunable" || l.startsWith("prunable "))) return null;
+  let junk = null;
+  let st = null;
+  try {
+    st = fs.lstatSync(wt);
+  } catch (err) {
+    if (!err || err.code !== "ENOENT") return null;
+  }
+  if (st) {
+    if (!st.isDirectory()) return null;
+    try {
+      junk = fs.readdirSync(wt);
+      if (!junk.every((n) => epics.OS_JUNK_FILES.includes(n) && fs.lstatSync(path.join(wt, n)).isFile())) return null;
+    } catch {
+      return null;
+    }
+  }
+  if (path.resolve(wt) === path.resolve(expected)) return { junk };
+  if (path.basename(wt) !== path.basename(expected)) return null;
+  try {
+    return fs.realpathSync(path.dirname(wt)) === fs.realpathSync(path.dirname(expected)) ? { junk } : null;
+  } catch {
+    return null;
+  }
+}
+
+// `339`: deletes the OS junk files `names` in folder `wt` (each re-checked as a regular file; unlink never follows a
+// link), then the folder itself (rmdir: only when empty, never through a link). Returns why it could not, or null.
+// A check by path: a folder swapped after it is the accepted `310` race, bounded to files of those three names.
+function removeJunkFolder(wt, names) {
+  try {
+    if (!fs.lstatSync(wt).isDirectory()) return "it is no longer a folder";
+    for (const n of names) {
+      const file = path.join(wt, n);
+      if (!epics.OS_JUNK_FILES.includes(n) || !fs.lstatSync(file).isFile()) return `${n} is not a junk file`;
+      fs.unlinkSync(file);
+    }
+    fs.rmdirSync(wt);
+    return null;
+  } catch (err) {
+    return `it could not be removed (${(err && err.code) || (err && err.message) || "error"})`;
+  }
 }
 
 // `170`: the git runner the report guard is given (a core module never spawns git itself).
@@ -395,8 +601,11 @@ function gitRunner(cwd, args) {
 function commitEpicState(slug, name) {
   const top = gitRunner(projectDir, ["rev-parse", "--show-toplevel"]);
   if (!top.ok || !top.out) return "";
+  // `235`: a task scope's state lives in `.claude/managed-tasks/<NNN>/`, an epic's in `.claude/epics/<slug>/`.
+  const dir = epics.epicDirFor(projectDir, slug);
+  if (!dir || !fs.existsSync(dir)) return "";
   const rel = path
-    .relative(fs.realpathSync(top.out), path.join(fs.realpathSync(projectDir), ".claude", "epics", slug, "state.json"))
+    .relative(fs.realpathSync(top.out), path.join(fs.realpathSync(dir), "state.json"))
     .split(path.sep)
     .join("/");
   const def = gitRunner(top.out, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
@@ -460,6 +669,9 @@ function removeWorkerServicesOf(name) {
 }
 
 const { positional, flags } = parse(argv.slice(1));
+// `235`: task:1, task:01 and task:000001 all name the scope opened as task:001.
+if (positional[0]) positional[0] = epics.canonicalScope(projectDir, positional[0]);
+if (typeof flags["from-epic"] === "string") flags["from-epic"] = epics.canonicalScope(projectDir, flags["from-epic"]);
 
 try {
   switch (command) {
@@ -540,6 +752,29 @@ try {
       process.stdout.write(`Maestro epic: manager of "${slug}" is now "${name}"${overrideNote(positional[1], name)}\n`);
       break;
     }
+    case "manage-task": {
+      // `235`: open, or resume, the task scope `task:<NNN>` of a task in no epic, with the calling session
+      // as its manager. Every command that takes an epic slug then takes `task:<NNN>` too.
+      const usage = "manage-task <NNN|task.md> [<name>]";
+      const taskArg = need(positional[0], usage);
+      const name = need(managerName(positional[1]), usage);
+      const task = epics.resolveScopeTask(projectDir, taskArg);
+      const scope = epics.taskScopeFor(task);
+      // `194`: a worker must not become the manager that approves its own stops.
+      const workers = ((scope && epics.readEpicState(projectDir, scope)?.workers) || []).map((w) => w.name);
+      const worker = [name, ...callerNames()].find((n) => workers.includes(n));
+      if (worker)
+        fail(
+          `"${worker}" is a recorded worker of "${scope}": a worker is never its manager. If the user wants this session to manage the task, they confirm it, then remove-worker ${scope} "${worker}" first`
+        );
+      const r = epics.openTaskScope(projectDir, task, { manager: name, sessionId: resolveSessionId(null) });
+      process.stdout.write(
+        `Maestro epic: ${r.created ? "opened" : "resumed"} task scope "${r.scope}" for ${r.task} at ${r.dir}\n` +
+          `  manager: "${name}"${overrideNote(positional[1], name)}\n` +
+          `  use "${r.scope}" wherever a command takes an epic slug (ready, show, add-worker, reports, ack, finish-worker ...)\n`
+      );
+      break;
+    }
     case "add-worker": {
       // `113`: the manager usually runs this FOR a worker, so the caller's own stored name is used
       // only when the caller is itself a worker that is not this epic's manager. Otherwise the
@@ -584,6 +819,11 @@ try {
       // no longer active.
       const slug = need(positional[0], "finish-worker <slug> <name>");
       const name = need(positional[1], "finish-worker <slug> <name>");
+      // `330`: the pinned form is the sandbox exclusion: git only, nothing else (see `exemptFinish`).
+      if (pinnedRun.pinned) {
+        process.exitCode = exemptFinish(slug, name);
+        break;
+      }
       const recorded =
         (epics.readEpicState(projectDir, slug) || { workers: [] }).workers.find((w) => w.name === name) || {};
       const task = recorded.task;
@@ -594,7 +834,11 @@ try {
       );
       // `287`: a Docker worker's compose services go with their volumes, whatever becomes of its worktree.
       if (recorded.runtime === "docker") process.stdout.write(removeWorkerServicesOf(name));
-      if (task) process.stdout.write(removeTaskCheckout(task));
+      // `330`: a Docker worker's leftover worktree and branch name the sandbox-exempt form, never raw git.
+      if (task)
+        process.stdout.write(
+          removeTaskCheckout(task, recorded.runtime === "docker" ? exemptFinishCommand(slug, name) : null)
+        );
       process.stdout.write(commitEpicState(slug, name));
       break;
     }
@@ -623,6 +867,12 @@ try {
         break;
       }
       const body = readBody(flags.file);
+      // `342`: an empty or whitespace-only body is refused before anything is checked or written.
+      if (!body.trim())
+        fail(
+          `the report body for "${path.basename(task)}" is empty or whitespace only: no report written. ` +
+            "Write the report to a file and pass --file <path>, or pipe it on stdin (--file -)."
+        );
       // `170`: a report for a done task must name a commit that exists and holds the task's work.
       const guard = epics.checkReportCommit(gitRunner, projectDir, {
         task,
@@ -739,12 +989,27 @@ try {
       break;
     }
     case "review-verdict": {
-      const usage = 'review-verdict --task <NNN-task.md> <on-track|redirect|escalate> [--by "<session name>"]';
+      const usage =
+        'review-verdict --task <NNN-task.md> <on-track|redirect|escalate> [--note <note file>] [--by "<session name>"]';
       const task = need(flags.task, usage);
       const verdict = need(positional[0], usage);
       if (!epics.isReviewVerdict(verdict))
         fail(`"${verdict}" is not a verdict (one of ${epics.REVIEW_VERDICTS.join(", ")}). Usage: ${usage}`);
-      const r = epics.recordReviewVerdict(projectDir, task, verdict, preferOwn(flags.by));
+      // `338`: a redirect or escalate recorded on the host carries the manager's note (--note <file>); the
+      // worker's confirming run needs none and gets the recorded note back.
+      const container = epics.isContainerWorker();
+      let note;
+      if (typeof flags.note === "string") {
+        try {
+          note = fs.readFileSync(flags.note === "-" ? 0 : flags.note, "utf8");
+        } catch (err) {
+          fail(`cannot read the note file ${flags.note}: ${err.message}. Usage: ${usage}`);
+        }
+      }
+      const r = epics.recordReviewVerdict(projectDir, task, verdict, preferOwn(flags.by), {
+        note,
+        requireNote: !container,
+      });
       const head = `Maestro epic: verdict on ${r.id} (round ${r.round}, "${r.task}")`;
       const capped = r.capped
         ? ` (asked: redirect; ${r.cap} redirects were already recorded on this ticket, so it escalates to human review)`
@@ -752,12 +1017,14 @@ try {
       process.stdout.write(
         (r.already
           ? `${head} was already recorded: ${r.effective}${capped}. Act on the recorded verdict.\n`
-          : `${head}: ${r.effective}${capped}\n`) + `  Manager redirects on this ticket: ${r.redirects} of ${r.cap}.\n`
+          : `${head}: ${r.effective}${capped}\n`) +
+          `  Manager redirects on this ticket: ${r.redirects} of ${r.cap}.\n` +
+          (r.note ? `  Manager's note: ${r.note}\n` : "")
       );
       // `221`: the host types the verdict into a containerized worker's pane (it has no other way to
       // learn it). A container only confirms what the host recorded; a host worker is reached by SendMessage.
-      if (!r.already && !epics.isContainerWorker()) {
-        const line = epics.verdictMessage(r.task, r.id, r.round, r.verdict, r.effective, r.capped);
+      if (!r.already && !container) {
+        const line = epics.verdictMessage(r.task, r.id, r.round, r.verdict, r.effective, r.capped, r.note);
         process.stdout.write(epics.deliveryReport(epics.deliverToWorker(projectDir, r.task, line), r.task));
       }
       break;
@@ -810,13 +1077,34 @@ try {
       }
       break;
     }
-    case "answer-check": {
-      const usage = "answer-check --task <NNN-task.md>";
+    case "send": {
+      // `326`: the manager's free-form message to a Docker worker, typed by the shared delivery code.
+      const usage = "send --task <NNN-task.md> --file <message file>";
+      if (epics.isContainerWorker())
+        fail("a manager message is sent by the manager on the host, never from a worker container; nothing was typed");
       const task = need(flags.task, usage);
-      const s = epics.questionStatus(projectDir, task);
+      const file = need(typeof flags.file === "string" ? flags.file : "", usage);
+      let text;
+      try {
+        text = fs.readFileSync(path.resolve(file), "utf8");
+      } catch (err) {
+        fail(`cannot read the message file ${file}: ${err.message}. Nothing was typed. Usage: ${usage}`);
+      }
+      const result = epics.sendToWorker(projectDir, task, text);
+      process.stdout.write(`Maestro epic: ${epics.sendReport(result, task)}`);
+      if (result.status !== "delivered") process.exitCode = 1;
+      break;
+    }
+    case "answer-check": {
+      const usage = "answer-check --task <NNN-task.md> [--id <qNNN>]";
+      const task = need(flags.task, usage);
+      const id = typeof flags.id === "string" ? flags.id : undefined;
+      const s = epics.questionStatus(projectDir, task, id);
       if (!s) {
         process.stdout.write(
-          `Maestro epic: no question recorded for "${path.basename(task)}". Ask it with: question --task ${task} --file <question file>\n`
+          id
+            ? `Maestro epic: no question ${id} recorded for "${path.basename(task)}".\n`
+            : `Maestro epic: no question recorded for "${path.basename(task)}". Ask it with: question --task ${task} --file <question file>\n`
         );
         process.exitCode = 4;
         break;
@@ -838,7 +1126,7 @@ try {
       const view = epics.showEpic(projectDir, need(positional[0], "reports <slug>"));
       process.stdout.write(
         view.unacknowledged.length
-          ? `${view.unacknowledged.map((r) => epics.formatInboxEntry(r)).join("\n")}\n`
+          ? `${view.unacknowledged.map((r) => epics.formatInboxEntryWithBody(r)).join("\n")}\n`
           : "Maestro epic: no unacknowledged reports, notes or review requests\n"
       );
       break;
@@ -892,9 +1180,9 @@ try {
     case "approval-request":
     case "approval-check": {
       const extra = {
-        approve: " --decision <approved|rejected>",
+        approve: ' --decision <approved|rejected> [--note "<text>"]',
         "approval-escalate": " --reason <reason>",
-        "approval-request": " [--unreachable]",
+        "approval-request": " [--file <review or report file>] [--unreachable]",
       };
       const usage = `${command} --task <NNN-task.md> --stop "<human review|commit|merge>" --commit <sha>${extra[command] ?? ""}`;
       const task = need(flags.task, usage);
@@ -988,11 +1276,26 @@ try {
           process.stdout.write(`APPROVED: ${epics.approvalGuidance(settled, task, normalized, route)}\n`);
           break;
         }
+        // `338`: a rejection at this commit does not settle the stop, so the request is filed again. The
+        // rejection is the previous round's decision: the worker may already have made its changes at this
+        // commit (human review is judged before any commit), so the line says to wait, never to ask again.
+        if (settled.code === "rejected")
+          process.stdout.write(
+            `REJECTED: the previous round's recorded decision at this commit: ${settled.reason}. ` +
+              "The new request below is filed for the manager's next round. If you have not made the requested changes yet, make them now; " +
+              "either way, do not run approval-request again: wait for the [manager message] line.\n"
+          );
+        // `338`: --file names the round's review or report file, so the manager reads that exact file.
+        // Stored absolute: the manager runs in the main checkout and would resolve a relative path there.
+        const evidence = typeof flags.file === "string" ? path.resolve(projectDir, flags.file) : undefined;
+        if (evidence && !fs.existsSync(evidence))
+          fail(`--file "${flags.file}" does not exist: pass the round's review or report file`);
         const body = epics.approvalRequestBody({
           task: base,
           stop: normalized,
           commit,
           userAnswers: route === "ask-manager",
+          file: evidence,
         });
         // `201`: `ownName()` is a {name, role} record, not a string; the sender is a name. Without
         // --from, the session's own name, else the claim's; with neither, refuse naming --from.
@@ -1080,6 +1383,17 @@ try {
       process.stdout.write(
         `Maestro epic: ${decision} recorded for ${path.basename(task)} / ${r.record.stop} at ${r.record.commit}${r.record.suite === epics.AFFECTED_GREEN ? ", affected tests green, full verification left to the landing" : ""} (${r.file})\n`
       );
+      // `338`: a Docker worker hears the decision as a typed line, so the manager sends nothing itself.
+      process.stdout.write(
+        epics.deliveryReport(
+          epics.deliverToWorker(
+            projectDir,
+            task,
+            epics.approvalDecisionMessage(path.basename(task), r.record.stop, r.record.commit, decision)
+          ),
+          path.basename(task)
+        )
+      );
       break;
     }
     case "merge-turn": {
@@ -1109,12 +1423,25 @@ try {
       if (!taken.ok) fail(taken.message);
       // `315`: a host worker takes the same turn; it merges on a detached HEAD and moves its branch with advance-branch.
       const host = typeof epics.isHostTaskWorker === "function" && epics.isHostTaskWorker(projectDir, task);
+      // `326`: a Docker worker's turn is typed into its recorded pane here, as merge and review-verdict do;
+      // the manager never runs herdr pane run with it (the approval guard refuses the quoted line).
+      const dockerTurn = host
+        ? ""
+        : epics.deliveryReport(
+            epics.deliverToWorker(
+              projectDir,
+              task,
+              `Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}`
+            ),
+            path.basename(task)
+          ) ||
+          `Its worker is not recorded as a Docker worker with a pane, so nothing was typed. Tell it by SendMessage: "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}"\n`;
       process.stdout.write(
         `Maestro epic: ${path.basename(task)} has the merge turn of "${slug}" with the default branch at ${taken.turn.base}. The other finished workers wait.\n` +
           (host
             ? `Tell its host worker (by SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base, true)}"\n` +
               "Its commit and merge approvals stay the user's: escalate them, never approve them yourself.\n"
-            : `Tell its worker (a containerized one with herdr pane run, never SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}"\n` +
+            : dockerTurn +
               "If the worker answers that its container shows an old copy of the epic's state, stop it and relaunch it with --resume: the turn stays given.\n") +
           `When the merge is done, or the worker is sent back, release the turn: merge-turn ${path.basename(task)} --release (a merged or finished task's turn is also free for the next one).\n`
       );
@@ -1191,18 +1518,18 @@ try {
     default:
       fail(
         "unknown command. Usage:\n  create <slug>\n  list [--json]\n  link <slug> <task.md>...\n  unlink <task.md>...\n  show <slug> [--json]\n  ready <slug> [--cap <n>] [--json]\n" +
-          "  set-manager <slug> <name>\n  add-worker <slug> <name>\n  remove-worker <slug> <name>\n  close-worker <slug> <name>\n  finish-worker <slug> <name>\n  report --task <task.md> [--file <path>|-]\n" +
+          "  set-manager <slug> <name>\n  manage-task <NNN|task.md> [<name>]\n  add-worker <slug> <name>\n  remove-worker <slug> <name>\n  close-worker <slug> <name>\n  finish-worker <slug> <name>\n  report --task <task.md> [--file <path>|-]\n" +
           "  note <to-slug> --from-epic <slug> [--from <name>] [--subject <text>] [--needs-reply] --file <path>|-\n" +
           "  open-policy <slug>\n  open-manager <slug> [--json]\n  open-always <slug>\n  channel-blocked <slug> [--from <name>] [--clear]\n" +
           "  review-request --task <task.md> --file <review file> [--from <name>]\n" +
-          "  review-verdict --task <task.md> <on-track|redirect|escalate> [--by <name>]\n" +
+          "  review-verdict --task <task.md> <on-track|redirect|escalate> [--note <note file>|-] [--by <name>]\n" +
           "  question --task <task.md> --file <question file> [--from <name>]\n" +
           "  answer --task <task.md> --file <answer file> [--id <qNNN>] [--by <name>]\n" +
-          "  answer-check --task <task.md>\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
+          "  answer-check --task <task.md> [--id <qNNN>]\n  send --task <task.md> --file <message file>\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
           "  merge-turn <task.md> --base <sha> | merge-turn <task.md> --release\n  suite-failed --task <task.md> --kind <worker-broke|temporary|preexisting|weakens|security|push>\n" +
-          "  approve --task <task.md> --stop <stop> --commit <sha> --decision <approved|rejected>\n" +
+          "  approve --task <task.md> --stop <stop> --commit <sha> --decision <approved|rejected> [--note <text>]\n" +
           "  approval-escalate --task <task.md> --stop <stop> --commit <sha> --reason <reason>\n" +
-          "  approval-request --task <task.md> --stop <stop> [--commit <sha>] [--unreachable]\n" +
+          "  approval-request --task <task.md> --stop <stop> [--commit <sha>] [--file <review or report file>] [--unreachable]\n" +
           "  approval-check --task <task.md> --stop <stop> [--commit <sha>]\n" +
           "  post-mortem-add (--task <task.md> | <slug>) --description <text> --evidence <text> [--topic <label>] [--priority <p>]\n" +
           "  post-mortem-review <slug> [--json]\n  post-mortem-decide <slug> <fix|explore|task|drop> <id>... [--note <text>]\n" +

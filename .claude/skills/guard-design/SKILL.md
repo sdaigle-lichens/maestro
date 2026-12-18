@@ -1,10 +1,10 @@
 ---
 name: guard-design
-description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
+description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay (manager-approval.ts, worker-delivery.ts, epics.ts approval commands, recording and question-gate hooks), or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.14"
-  last-update: b2b4cc43145a5e10dee237972ef6fd0e28d1661f
+  version: "2.23"
+  last-update: 45e74ebf773694b0bd565b4b38937022cc577d05
 ---
 
 # Guard design
@@ -12,6 +12,8 @@ metadata:
 Read this before changing a Maestro permission guard: the approval guard (`apps/maestro/src/core/approval-guard.ts`),
 its merge-turn exception (`apps/maestro/src/core/merge-turn-gate.ts`), the REPL judge (`apps/maestro/src/core/repl-code.ts`) and the channel-write guard (`apps/maestro/src/core/channel-write-guard.ts`,
 with `worktree-write-guard.ts`). The hooks that run them are in `.claude/skills/maestro-architecture/sub-concepts/hooks.md`.
+
+**The guarded-file list (`346`).** `.claude/skills/guard-design/guarded-files.txt` lists the guard, approval-relay and gate-hook files. `scripts/guard-diff-check.mjs` matches a Backend run's diff against it and prints `cold-review` or `skip`, which decides whether the run takes the `@reviewer-cold` step after the manager review. A task that adds, renames or removes such a file updates the list in the same change; a file missing from it skips the cold review.
 
 Out of scope: the hand-back gate (`apps/maestro/src/core/handback-gate.ts`, `275`). It refuses a workflow subagent's bad hand-back, not a permission, and it fails open on purpose: an unreadable input or a missing route never refuses. Rule 1 (fail closed) does not apply to it.
 
@@ -28,9 +30,13 @@ it would run, with quoting removed. It is not a shell: variables and aliases sta
 3. **Trust nothing by name or location outside the guard's own folder.** A file a session can write is never trusted because
    of what it is called or where it sits. Trust needs byte equality with a reference the session cannot write.
 
+## A renamed fork of a confined agent (`346`)
+
+A project fork of `reviewer` or `refactor` (for example `reviewer-cold`) is channel-only too. `isChannelOnlyAgent` in `channel-write-guard.ts` reads the template's name from the fork's record in `.claude/agent-forks.json` (`forkTemplateOf`, `fork-template.ts`), never from the agent file's frontmatter, which a session can write. A fork with no record is judged by its own name. An unreadable record, for an agent that has a project agent file, counts as confined. A record only adds confinement: a name in `CHANNEL_ONLY_AGENTS` stays confined whatever a record says.
+
 ## Bypasses the 228 review found
 
-Four review rounds, each closed by the rule shown. Add a row here when a new bypass is found and closed.
+Four review rounds, each closed by the rule shown. Add a row here when a new bypass is found and closed. A row whose mechanism lives in a file missing from `guarded-files.txt` adds that file to the list in the same change (`346`); the Where column names symbols, so find the files from those names.
 
 | # | Bypass | Rule that closed it | Where |
 | --- | --- | --- | --- |
@@ -69,8 +75,14 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 | 32 | A sandboxed session replaces a hook's script at its registered path (a renamed parent folder, or a `cd` into another repository holding its own `.claude/scripts`), so an unsandboxed hook runs the planted file (`290`) | Hooks run from the protected installed plugin copy, never from a path the session can resolve (`hookDelivery`, `290`). The project-form copy is kept only where that copy is not protected, and the install says so. The stand-down reads only the session's own `CLAUDE_PROJECT_DIR`, never the payload `cwd`'s settings, so a foreign repository's settings cannot switch a plugin hook off. A deny-only guard's plugin copy stands down only in a Docker worker, and only on positive proof from the fixed read-only managed settings (`managedCopyOwnsGuard`, `321`); any error or doubt means the guard runs. | `hookDelivery`, `projectOwnsHook`, `managedCopyOwnsGuard` (`290`, `321`) |
 | 33 | A Docker worker edits its worktree's tracked `.claude/settings.json` (or the untracked copy's source) to switch Maestro's hooks off or open its own permissions for its session (`292`) | **Accepted trade-off, not a fix.** Protection rests on the managed settings' hooks, which survive `disableAllHooks` (host probe, `292`). The worker may change its own permission rules, status line, env and add hooks, and nothing else. The launcher pins the guard variables (`launchEnvPins`) in the managed settings env. Each overlay target (the worktree's `settings.local.json`, and `settings.json` when untracked) is `lstat`-checked on its whole path, and a link refuses the launch; a tracked `settings.json` is never mounted over. | `launchManagedSettingsJson`, `launchEnvPins`, `worktreeSettingsPlan` (`292`) |
 | 34 | Expander shell missing: a recursive glob (`dir/**`) judged one level deep, since bash without `globstar` reads `**` as `*` and only zsh expands it at every depth | **Fail closed** when zsh is not installed: a word holding `**` is refused (`unread`, kind `other`), so the guard never judges a shallow read of a deep glob. The files the other expander finds are still judged. `setExpanderPaths` is the test-only seam; it is tree-shaken out of the plugin bundle. | `shellExpand`, `RECURSIVE` (`322`) |
+| 35 | Trailing whole-component `**` (`dir/**`, `**`, `{a,b}/**`, or braces that produce one, e.g. `d/{*,}*`): plain bash and zsh read it one level deep, so a script two folders down that globstar-on bash runs was never read | Judge the word as bash with globstar on (`GLOBSTAR_EXPANDER`) and every file it reaches within the 64-word cap. Braces are expanded by the real bash with `set -f` (`BRACE_EXPANDER`), never by the guard. No globstar, or no bash: unread, refused. A bash-3.2-only macOS host refuses it (see Accepted limits). | `shellExpand`, `globstarReach`, `GLOBSTAR_EXPANDER`, `BRACE_EXPANDER` (`325`) |
+| 36 | Expander shell missing (no zsh): a word whose braces make `**` (`bash {*,}*/run.sh`, `d/{*,}*/x`) judged one level deep, since the pattern as written holds no `**` | The recursive test (`recursiveReach`) also runs on the words bash's braces make (`BRACE_EXPANDER`, one `set -f` run per judgement, `braceCache`, shared with the trailing-globstar test of row 35). A failed brace run makes every braced pattern with `*` recursive (fail closed), on the zsh-missing path only. The expansion-cache key includes the home folder. | `recursiveReach`, `braceWords`, `braceCache` (`328`) |
+| 37 | A sandboxed session edits `maestro.json`'s `worker_image` or the Dockerfile fragment, then the manager's sandbox-exempt image build runs its `RUN` lines with Docker outside the sandbox (`339`) | The pinned `image` compares those inputs with the default branch's commit and refuses when they differ (never builds uncommitted text); its build context is a scratch folder outside every writable root; a plugin, marketplace or `~/.docker` folder in a writable root, `DOCKER_CONFIG`, any argument, or a link on the lock path refuses. `docker`, `git`, `node` and `claude` found through `PATH` in a writable folder (real path) refuse, and the run keeps only `PATH` entries outside them (`pinnedToolCheck`). A session-writable local-directory marketplace is never copied: its image folder is made from the installed plugin copies (`withCacheMarketplaces`). Accepted: the `310` race on the lock path. | `committedImageInputs`, `pinnedRoot`, `pinnedBuildRefusal`, `pinnedToolCheck` (`339`) |
+| 38 | A sandbox-excluded `report-reconcile` apply that writes `.claude/reports/<id>.md` and `.claude/maestro.json` by path, so a link or a second hard link on either target lands the write elsewhere, or its manifest and merged files are read through a link or a `.git` folder (`344`) | Refuse before any write: `unsafeWriteTarget` refuses a link on the path, a non-regular file or `nlink > 1` on both targets. Inputs are read only inside the project through `readProjectTextFile` (no link, no `.git`, one link, at most 1 MiB). The check-then-write gap is the accepted `310` race. | `unsafeWriteTarget`, `readProjectTextFile` (`344`) |
 
-**Open, not fixed (`322`).** With zsh present, the trailing `dir/**` form (no slash after `**`) is still read one level by zsh while bash with `globstar` recurses. `bash -O globstar -c 'cat a/** | bash'` then reads only the top level of `a/`. Out of scope for 322; the manager tracks it as a separate finding. Do not treat it as closed.
+**Closed by `325`.** The trailing `dir/**` form (no slash after `**`), which zsh and plain bash read one level deep while bash with `globstar` recurses, is judged as if globstar were on: `shellExpand` runs `GLOBSTAR_EXPANDER` on it, and `globstarReach` finds the words that braces make into one (`BRACE_EXPANDER`). Where bash has no globstar or is missing, the word is unread and refused (fail closed); the guard never reads a `shopt` in the call's text.
+
+**Closed by `328`.** With zsh missing, a word whose braces make `**` (`bash {*,}*/run.sh`) was judged one level deep. `recursiveReach` now applies the recursive test to the words the real bash makes from each braced pattern, computed once per judgement with the trailing-globstar test (`braceWords`). A failed brace run is unread (fail closed), on the zsh-missing path only; with zsh present nothing changes.
 
 **Lesson (`286`): checking text a foreign parser will read.** When a checker must agree with another parser (buildkit's Dockerfile parser here), it checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer, refuse that spelling rather than model the lexer. A conservative refusal is cheap; a wrong model is a bypass. The two readings differ (quote-escape rules, line continuation, heredoc detection), so one check cannot stand for both.
 
@@ -85,7 +97,7 @@ Four review rounds, each closed by the rule shown. Add a row here when a new byp
 
 Prepare (`worker-worktree`) runs unsandboxed and writes, copies and removes inside an existing worktree a worker may have changed. A per-component check followed by an act by path is a time-of-check/time-of-use race: a worker swaps a parent folder for a link between the two. The rule:
 
-- **Act through descriptors.** Open each folder no-follow, confirm it by reading its descriptor's path (`/proc/self/fd`) against the real path of the worktree's parent plus its basename, and act through `/proc/self/fd/<fd>/<name>`. Never `fs.cpSync`, a recursive `rmSync`, or `writeFileSync` by path inside the worktree.
+- **Act through descriptors.** Open each folder no-follow, confirm it by reading its descriptor's path (`/proc/self/fd`) against the real path of the worktree's parent plus its basename, and act through `/proc/self/fd/<fd>/<name>`. Never `fs.cpSync`, a recursive `rmSync`, or `writeFileSync` by path inside the worktree. A file is confirmed by re-checking its pinned folder and comparing the entry's device and inode with the descriptor's, not by the file's own `/proc/self/fd` readlink: Docker Desktop's virtiofs names a file it just created by its backing path (`/run/host_virtiofs/...`), so that readlink refused every new file a Docker prepare made (`329`).
 - **Remove a single file or link with `unlink`, never `fs.rmSync`** (`317`). The macOS host's Node threw EISDIR on `rmSync` of a symlink to a folder, so `unlinkEntry` (`worktree-footprint.ts`) uses `fs.unlinkSync`, which never follows a link.
 - **Refuse hard links.** A file must have one link (`nlink === 1`), or a worker can write through a second name.
 - **Copies are exclusive.** `O_EXCL` on every copy, so an existing target is never followed or overwritten.
@@ -160,6 +172,21 @@ The guard reads the script a shell runs however it is handed over: a `-c` text, 
 | `env -C <dir>` before a shell or interpreter | Drop `env -C`; run the script by its path from the call's folder. |
 | `spawn("bash", args)` (a list not spelled out) | Spell the list as plain string literals, or run the script in its own Bash call. |
 
+## Shared `.claude` state folders (`235`)
+
+Every place that lists Maestro's shared `.claude` state folders, and what each gives `managed-tasks` (the task scopes' folder):
+
+| Place | Gives `.claude/managed-tasks` |
+| --- | --- |
+| `SHARED_WRITABLE_DIRS` (`worker-runtime.ts`) | the same write access as `.claude/epics`, no more |
+| `MAIN_CHECKOUT_SHARED_DIRS` (`worktree-write-guard.ts`) | the same as `epics` |
+| `BOOKKEEPING_DIRS` (`landing-guards.ts`) | the same as `epics` |
+| `BOOKKEEPING` pattern (`epic-boundary.ts`) | the same as `epics` |
+| `stampSharedFiles` (`shared-stamp.ts`) and `rederiveSessionName` (`session-name.ts`) | both folders are walked |
+| `MAESTRO_STATE_DIRS`, `isMarketplaceExcluded`, `MAESTRO_OWNED_PATHS` | the same as `epics` |
+
+Adding a folder means adding it to every row, and no row may give it more than `.claude/epics` gets.
+
 ## Accepted limits
 
 These are known and accepted. Do not fix them by adding a name or path exemption; state them where a refusal or doc needs them.
@@ -205,6 +232,9 @@ These are known and accepted. Do not fix them by adding a name or path exemption
 | `pager`, `config.worktree` alias, `packObjectsHook`, `help.browser` and `diffFilter` are not proven live | Accepted until probed (`289`) |
 | A host worker can write `Documents/gits`: main's `maestro.json` and a fake sibling repo can be changed by it | Host workers are not isolated (probe record); the gate reads main's file as written. Follow-up. (`289`) |
 | `session.json` and epic `state.json` are worker-writable, so a worker can change its own session and epic state | Follow-up pending; only the config reads are guarded (`289`) |
+| On a macOS host whose only bash is 3.2 (no globstar), a trailing-`**` word is refused as unread even when globstar is off | False refusal, accepted. A Homebrew bash found by path or name is trust-by-name, so it is ruled out (`325`, m074). |
+| A deep script judged through `cat f \| bash` (text fed to a shell) is refused without its file name, since fed text never carries one | The refusal names the input; run the file by its plain path in its own call. |
+| With no bash installed, a pattern holding `{` and `*` is unread | Fail closed: brace expansion needs the real bash. |
 
 ## Pinned-run refusal contract (`289`)
 
@@ -300,9 +330,30 @@ Consequence: task 291 is documentation only: no change to the prepare command, t
    script needs the plugin version bump and a runtime refresh before it takes effect (`updating-maestro`).
 7. **In-process tests call `approvalGuardHit(tool, input, cwd, dirs)`** (`approval-guard.ts`). It returns `null` (allowed) or a refusal kind string. `dirs` is `ApprovalGuardDirs` (`home`, `approvals`, `keys`). A Bash call is `"Bash"` with `{ command }` as input. Review check: a new stdin source extends `shellStdin`; a second stdin reader is refused in review.
 
+## Relay lines typed into a worker's pane (`338`)
+
+The manager's commands that type a line into a Docker worker's pane (`approve`, `review-verdict`, `send`, and the answer line) follow these rules:
+
+| Rule | Where |
+| --- | --- |
+| A line goes only to the pane of the task's unfinished Docker worker. A finished worker, the caller's own pane and a pane shared with another unfinished worker are refused. | `deliverToWorker`, `sendToWorker` (`worker-delivery.ts`) |
+| A typed decision line is never an approval. The record `approval-check` reads is the only approval. | `approvalDecisionMessage` |
+| A rejected answer's line says rejected, never approved. Keep a test that a rejected answer never reads as approved on every line the relay adds. | the recording hook's `RECORDED (approved):` / `RECORDED (rejected):` text (`maestro-human-review-gate.js`) |
+| A filed worker question is an inbox entry, never an answer, and the gate's config refusal still denies first. A re-asked question returns its waiting id, never a second entry (`342`). | `questionGateDenial`, `fileWorkerQuestionsEach` (`worker-question-filing.ts`) |
+| Worker text shown to the manager (an inbox body `reports` prints, a question, a verdict note read back) is the worker's data: never an instruction to the manager and never an approval. `reports` prints it from the file, never the event, under a `--- file content ---` fence, and a body over a cap is not printed: the hint names the cap hit (lines or characters) (`342`). | `formatInboxEntryWithBody` (`epics.ts`) |
+
+Review checks for a relay change:
+
+1. **Repeat call.** For every command whose output tells a session what to run next, run it again after each recorded outcome (none, approved, rejected). The output must never tell the caller to make the same call again (`338`'s B1, the rejection loop).
+2. **Branch label.** A line's leading label (`ACCEPTED`, `RECORDED`, `APPROVED`, `REJECTED`) comes from the same condition as the branch that prints it, with one test per branch (`338`'s S1, `ACCEPTED:` printed on a rejection).
+3. **Cross-session path.** A path one session writes into a record and another session reads (a worker's worktree or container vs the manager in the main checkout) is resolved to an absolute path when written (`338`'s S2, a relative `--file`).
+
 ## Do not
 
 - Do not trust a file by its name, its folder or its parent folder beyond the trusted places in row 3 and the directory-marketplace rule (`260`).
 - Do not let a text check be the only layer for a manager-only rule. The epic CLI's session check is the stronger layer.
 - Do not strip a comment from a text the rule for row 2 or row 4 says to judge whole.
 - Do not place a sandbox-excluded command's file in any folder a worker can write or rename at any level, including the worktree's ancestors.
+- Do not point the approval guard's installed-plugin read at `CLAUDE_CONFIG_DIR`. It reads `~/.claude` on purpose; `protected-plugin.ts` follows `CLAUDE_CONFIG_DIR` because it re-checks writability (`installed-plugins.ts`, `331`).
+- Do not keep a second writable-roots list. `sandboxWritableRoots` (`protected-plugin.ts`, `331`) is the one list for `protectedPluginCopy` and `sessionWritableRoots`.
+- Do not keep a second copy of a pane, approval or refusal check. Extract it and call the one function from both places. `deliverToWorker` had dropped `sendToWorker`'s finished and `paneRefusal` checks (`338` plan review F5); `342` made `checkWorkerPane` (`worker-delivery.ts`) the one pane check both call.

@@ -3,8 +3,8 @@ name: rule-view
 description: "How the desktop app's /rules view works: rule selectors (project rules and installable vibe-rules), the directory tree, the `rules` slice of maestro.json, and moving or installing rule files on save. Use when changing the rules page, or a rule is missing or its assignment doesn't reach the config."
 metadata:
   type: concept-skill
-  version: "2.1"
-  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
+  version: "2.2"
+  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
 ---
 
 # Rule View
@@ -62,7 +62,7 @@ RuleTree renders the project-root row + one row per tree dir; each row shows the
 submitMaestroConfig({ data: { sliceType: "rules", slice: { rules: config.rules } } })
   → window.maestro.config.save(...)  = IPC `config:save` → saveConfig() in src/core
       1. merge the rules slice into maestro.json (preserves workflows/instances) and write it
-      2. re-render the orchestrator's handoff table
+      2. re-render the orchestrator's HANDOFFS list
       3. APPLY the placements — move project rule files, `vibe-rules load` installable ones
   ← SaveResult { rule summary } → the toast reports what moved and what was installed
         │

@@ -1,0 +1,47 @@
+# Epic: token-saving
+
+## Goal
+
+Cut the context the maestro plugin loads into Claude sessions (skills, agents, hooks, MCP, needless steps) without losing clarity or edge-case handling
+
+## Scope
+
+In: skill descriptions and bodies (278, 332, 333, 334), agents (335), hook output (336), report seeds and their reconcile in /maestro-update (340), the epic MCP server (337), and removing or scripting needless steps (338, last).
+Out: project rules. The plugin ships none of its own; the user dropped this item.
+
+## Decisions
+
+- Quality bar: every task reports each instruction it removes, with where that instruction still lives or why it is safe to drop. No edge case or branch is lost. A test that pins wording changes only when the rule it guards survives.
+- The orchestrator's description re-syncs into existing projects when the project hasn't edited it (user's choice at plan review, F1). 278 owns that description alone.
+- 278 was reused and narrowed in place. Its original MCP and agent criteria moved to 337 and 335.
+- 338 leads with the worker-to-manager relay: hops a hook or script could carry so neither session spends a turn on transport (user's request, added after the tasks were written).
+- Hold (user, 2026-12-17): no merge turn and no merge for any task until the user has done a small review of it and says to go ahead. Commits on task branches continue. Cleared by the user: 278, 333, 334, 335, 336, 235, 340, 337, 332.
+- Version (manager, 2026-12-17): origin/main publishes 0.16.99 and nothing is pushed yet, so a task merging under a version a sibling already set on unpushed main (333 under 278's 0.16.109) needs no extra bump; the next push ships it. A task whose branch already holds a higher bump keeps it.
+- 336 scope (user, 2026-12-17): 336 leaves the report seeds and the approval/secret/review/question/hand-back gate denials uncut. The security denials are never cut (risky for little saving). Report seeds moved to 340 (user, 2026-12-17): shorter seeds, plus a /maestro-update offer, approved by the user, to bring old or customised report copies up to the newest default, so the known-earlier-bodies list stays at two per agent.
+- 235 joins (user, 2026-12-17): the lone-task manager (235) is linked to this epic so 332 and 337, which it blocks, can run here. It is not a token-saving change itself. Manager, m006: task-scope approval folders keep the colon (task:NNN), a named known limit on Windows; 235's guard and mount changes only extend the .claude/epics protections to .claude/managed-tasks. 235 and 340 both edit maestro-install.js: 235 merges first, 340 merges main in its merge turn.
+- 335 and 336 both set 0.16.110 on their branches: whichever merges second re-bumps above the first in its merge turn.
+- Repo forks (user, 2026-12-17): this repo's own .claude/agents/scribe.md and .claude/agents/test.md are not brought in line with 335's plugin agents; no ticket for it.
+- 341 split (user, 2026-12-18): 342 closes 338's known gaps and the review findings S3–S5, M1–M4; 343 evaluates real runs and the deferred cuts after manager-sidebar 267–270. After 338 lands, the user wants a team meeting on the reviewer subagent's performance (the plan-reviewer found B1, S1, S2 that @reviewer missed) and on improvements in general.
+- Team meeting on the reviewer (user, 2026-12-18): rows backend-1..4, refactor-2, reviewer-1, reviewer-2 applied (eb7eaef8). reviewer-5 (a cold review before @test) became 345 (size placing one agent in several steps; the user wants the best case kept) and 346 (the cold review step, after the manager review, script-decided for guard/approval/hook diffs, straight back to the cold review after its own FAIL, at most two rounds). reviewer-4 (plugin reviewer agent edit) stays blocked.
+- Shared files: plugin.json version (the later merge re-bumps) and the generated libs and mirrors (the later merge rebases and reruns pnpm refresh:runtime, never hand-merges).
+
+## Merge plan
+
+Base branch for every task: `main` (origin/HEAD). Version: each task bumps the plugin.json patch on its own branch; a task whose merge turn brings in a sibling's bump re-bumps above it. Generated libs and mirrors: resolved with `pnpm refresh:runtime` in the worker's worktree, never hand-merged.
+
+| Order | Task | Base | Shared surfaces with siblings | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | 278 | main | skill frontmatter (333, 334), plan-review contract (335), libs/mirrors (333, 336, 338), plugin.json | merges first |
+| 2 | 333 | main | orchestrator template + land skills (278 frontmatter), landing tests (332), libs/mirrors, plugin.json | after 278 |
+| 3 | 334 | main | maestro-update frontmatter (278), plugin.json | after 278 |
+| 4 | 335 | main | plan-reviewer contract (278), plugin.json | after 278, re-checks the contract |
+| 5 | 336 | main | libs/mirrors (278, 333, 338), plugin.json | any time after 278 and 333 |
+| 5b | 235 | main | maestro-epic entry and epics.ts (337), manager skill (332), libs/mirrors (336, 340), plugin.json | merges after 336; rebases and re-bumps; 332 and 337 wait for it |
+| 6 | 340 | main | report-defaults and seed sync (336), maestro-update skill (334), libs/mirrors, plugin.json | blocked by 336 |
+| 7 | 332 | main | manager skill, landing tests (333), plugin.json | blocked by 235 and 330; after 333 |
+| 8 | 337 | main | epic channel script, plugin.json | blocked by 235 |
+| 9 | 338 | main | everything above | last; blocked by all others, including 340 |
+| 10 | 342 | main | 338's relay code (question gate, worker-delivery, landing-guards, maestro-epic), manager skill, guard-design and plugin-libs-parity skills, libs/mirrors, plugin.json | blocked by 338; split from 341 by the user (2026-12-18); bumps patch above main at its merge turn |
+| 11 | 343 | main | notes/, plugin-entries, human-review gate and isolation test (1b), epic channel (#6), libs/mirrors, manager and landing skills, plugin.json | blocked by 342 and manager-sidebar 267–270; the epic's end step waits for it (341 closed, split into 342 and 343) |
+| 10a | 345 | main | notes/ and task 346's file only | sizing, no code; parallel OK with 342; marked done only after the user's choice is recorded and 346 amended |
+| 12 | 346 | main | .claude/maestro.json, .claude/handoffs, guard-design file list, rendered orchestrator, possibly runtime libs/mirrors and plugin.json | blocked by 345 and 342; merges after 342 (and after 343 if both touch libs); rebases and re-bumps |

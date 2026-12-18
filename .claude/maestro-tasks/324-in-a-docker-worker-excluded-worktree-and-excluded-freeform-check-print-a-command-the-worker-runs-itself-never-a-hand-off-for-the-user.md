@@ -39,3 +39,23 @@ Precondition: launched as a Docker worker after task 322 has merged, with the pl
 ## Blocked by
 
 - `322-the-full-test-suite-is-green-inside-a-docker-worker-so-a-worker-s-tested-run-no-longer-fails-on-tests-that-pass-on-the-host.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q053 (2026-12-17T15:13:33.706Z)
+
+Question:
+
+> Task 324 plugin changes are complete (backend, test, reviewer, scribe all success; plugin 0.16.99 -> 0.16.100, libs regenerated). The .claude/scripts mirrors and the rendered .claude/skills/maestro/SKILL.md STEPS are read-only in this container.
+>
+> Please have the user run on the HOST, exactly:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-324 refresh:runtime
+>
+> and reply once it has run. Until then 4 tests fail only on stale mirrors (orchestrator-template-commands STEPS region, 3 parity checks); after it I re-run the parity test and the affected tests, then send the commit approval request.
+
+Answer:
+
+> Answer to q053 (task 324): the user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-324 refresh:runtime on the host (confirmed 2026-12-17). Re-run the parity test and the affected tests, then send the commit approval request with the suite result.

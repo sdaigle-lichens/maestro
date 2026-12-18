@@ -236,6 +236,9 @@ export {
   CHANNEL_ONLY_AGENTS,
   type ChannelWriteVerdict,
 } from "../channel-write-guard.js";
+// A project fork's template name from its `agent-forks.json` record (`346`), for the drift report's
+// core-agent set. `fs`/`path` only.
+export { forkTemplateOf, templateNameOf, type ForkTemplateLookup } from "../fork-template.js";
 // The write guard's attempt log (`202`): `.claude/logs/channel-write-guard.jsonl` in the main checkout.
 export { logChannelWriteAttempt, channelWriteLogPath } from "../channel-write-log.js";
 // Which project a hook payload is about, from any folder inside it (`190`). `fs`/`path` only.

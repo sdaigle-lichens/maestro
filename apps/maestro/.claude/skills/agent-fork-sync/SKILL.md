@@ -3,8 +3,8 @@ name: agent-fork-sync
 description: "How a project-local fork of a global template is kept in step: decideSync in sync-decision.ts, shared by the report, agent and handoff syncs; version vs hash checks; agent-forks.json. Use when changing a *-sync.ts file, a fork is wrongly reported behind, or the app and terminal disagree."
 metadata:
   type: concept-skill
-  version: "2.5"
-  last-update: 122c32993914b4a1dbd123ab6394c57246e219db
+  version: "2.8"
+  last-update: 45e74ebf773694b0bd565b4b38937022cc577d05
 ---
 
 # Keeping a copy in step with the thing it was copied from
@@ -146,7 +146,7 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 - **Template resolution must not go through `findAgentFile`.** It resolves in `discoverAgents`' tier
   order and hands back the fork itself — a same-name fork shadows its own template by design.
   `agent-sync.ts` consults only the tier the record names, and recovers the *template's* name from
-  `record.templateBody`'s frontmatter, since a renamed fork is keyed by its own name.
+  `record.templateBody`'s frontmatter, since a renamed fork is keyed by its own name. The channel write guard uses the same recovery (`forkTemplateOf` in `fork-template.ts`, `346`).
 - **A plugin template comes from the install that applies to THIS project, never "the" install.**
   `installed_plugins.json` keeps a project-scope record for every project that ever installed the
   plugin, deleted task worktrees at old versions included. Keyed by plugin name alone the last record
@@ -170,10 +170,11 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 
 | File | Role |
 | --- | --- |
-| `apps/maestro/src/core/sync-decision.ts` | `decideSync` — the one rule. Pure, no `fs`. |
+| `apps/maestro/src/core/sync-decision.ts` | `decideSync` — the one rule. Pure, no `fs`. `331`: also `trackingOf`, `knownTemplateHashes` and `writeAndRecord` (its write is injected), shared by the report and handoff syncs. |
 | `apps/maestro/src/core/report-sync.ts` | Caller 1: reports, on install/update. Writes. |
 | `apps/maestro/src/core/agent-sync.ts` | Caller 2: forked agents. `computeAgentSync` reads, `applyAgentSync` writes; `pluginSourcesFor` picks the plugin install that applies to the project. |
 | `apps/maestro/src/core/handoff-sync.ts` | Caller 3 (`033`): handoff protocols, on install/update. Writes. Candidates come from the workflow graph, not from a list of agents. |
+| `apps/maestro/src/core/fork-template.ts` | `templateNameOf` and `forkTemplateOf`: a fork's template name from its `agent-forks.json` record, for the channel write guard and the drift report. fs/path only, so the plugin bundle can import it. |
 | `apps/maestro/src/core/agent-fork-record.ts` | The `agent-forks.json` sidecar, `hashAgentBody` (full hex SHA-256 from `shared-stamp.ts`'s `sha256`, `308`), `mergeForkBody`, `renameAgentInFrontmatter`. No sqlite. |
 | `apps/maestro/src/core/agent-fork.ts` | `forkAgent` + `copyAgentAttributeRows`; re-exports the above. |
 | `apps/maestro/src/renderer/src/components/agents/agent-fork-review.tsx` | The `/agents` review card (diff, Update / Keep as fork / Detach). |
@@ -187,6 +188,7 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 
 ## Relationships
 
+- `/maestro-update`'s report reconcile (`340`) — the report-side answer to `stale-customized`: `report-reconcile.ts` lists the edited copies and writes one merged copy per yes. See [the shared decision](sub-concepts/the-shared-decision.md).
 - [`agents-view`](../agents-view/SKILL.md) — the review card, the diverged banner, and why the block
   renders below the card rather than inside it.
 - [`global-stores`](../global-stores/SKILL.md) — `copyAgentAttributeRows`, the fourth writer of three

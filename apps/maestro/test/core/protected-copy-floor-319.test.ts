@@ -1,5 +1,5 @@
-// 319: an installed maestro plugin recorded older than PINNED_COMMANDS_MIN_VERSION (0.16.92, the first that runs
-// the `--project` commands maestro pins to it) is no protected copy: no exclusion is written, `ready`'s prepare
+// 319: an installed maestro plugin recorded older than PINNED_COMMANDS_MIN_VERSION (0.16.118 since `344`, the first
+// that runs every `--project` command maestro pins to it, `report-reconcile` included) is no protected copy: no exclusion is written, `ready`'s prepare
 // line is the project copy with a `!`, the hooks stay in the project form, and the reason says to update the
 // plugin. The printed `!` lines of maestro-sandbox-allow.cjs and maestro-stale-refs.cjs name the protected copy,
 // not the folder the script ran from (a plugin installed from a `directory` marketplace runs its skills'
@@ -66,13 +66,14 @@ beforeEach(() => {
 afterEach(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 describe("the pinned-commands floor (319)", () => {
-  it("is one named version, 0.16.92", () => {
-    expect(PINNED_COMMANDS_MIN_VERSION).toBe("0.16.92");
+  it("is one named version, 0.16.118 (344: the first that runs the pinned report-reconcile)", () => {
+    expect(PINNED_COMMANDS_MIN_VERSION).toBe("0.16.118");
   });
 
   it("refuses only a version older than the floor; equal, newer and unknown pass", () => {
-    expect(tooOldForPinnedCommands("0.16.89")).toMatch(/0\.16\.89 is older than 0\.16\.92/);
-    expect(tooOldForPinnedCommands("0.16.92")).toBeNull();
+    expect(tooOldForPinnedCommands("0.16.89")).toMatch(/0\.16\.89 is older than 0\.16\.118/);
+    expect(tooOldForPinnedCommands("0.16.105")).toMatch(/0\.16\.105 is older than 0\.16\.118/);
+    expect(tooOldForPinnedCommands("0.16.118")).toBeNull();
     expect(tooOldForPinnedCommands("0.17.0")).toBeNull();
     expect(tooOldForPinnedCommands(null)).toBeNull();
   });
@@ -80,7 +81,7 @@ describe("the pinned-commands floor (319)", () => {
   it("an unknown version string is not refused; a pre-release of the floor is older than it, so it is", () => {
     expect(tooOldForPinnedCommands("")).toBeNull();
     expect(tooOldForPinnedCommands("latest")).toBeNull();
-    expect(tooOldForPinnedCommands("0.16.92-rc.1")).toMatch(/0\.16\.92-rc\.1 is older than 0\.16\.92/);
+    expect(tooOldForPinnedCommands("0.16.118-rc.1")).toMatch(/0\.16\.118-rc\.1 is older than 0\.16\.118/);
   });
 });
 
@@ -116,7 +117,7 @@ describe("an installed copy at 0.16.89 is no protected copy (319)", () => {
     expect(isProtectedCopy(copy)).toBe(false);
     if (isProtectedCopy(copy)) return;
     expect(copy.why).toContain("0.16.89");
-    expect(copy.why).toContain("0.16.92");
+    expect(copy.why).toContain("0.16.118");
     expect(copy.why).toMatch(/update the plugin with \/plugin, then run \/reload-plugins/);
     expect(copy.installRoot).toBe(realPlugin());
   });
@@ -125,7 +126,7 @@ describe("an installed copy at 0.16.89 is no protected copy (319)", () => {
     const res = excludedCommands(main, { env: envFor() });
     expect(res.entries).toEqual([]);
     expect(res.needBang).toEqual([...EXCLUDED_IDS]);
-    expect(res.why).toMatch(/older than 0\.16\.92/);
+    expect(res.why).toMatch(/older than 0\.16\.118/);
   });
 
   it("ready's prepare line is the project copy with a `!`, never the old plugin's script", () => {
@@ -148,11 +149,11 @@ describe("an installed copy at 0.16.89 is no protected copy (319)", () => {
   it("hookDelivery falls back to the project form with the update reason", () => {
     const d = hookDelivery(main, { env: envFor() });
     expect(d).toMatchObject({ protected: false, delivery: "project", pluginRoot: null });
-    expect(d.why).toMatch(/older than 0\.16\.92/);
+    expect(d.why).toMatch(/older than 0\.16\.118/);
   });
 });
 
-describe.each(["0.16.92", "0.16.95"])("an installed copy at %s is protected (319)", (version) => {
+describe.each(["0.16.118", "0.16.120"])("an installed copy at %s is protected (319)", (version) => {
   beforeEach(() => {
     recordInstalledPlugin(home, { version });
     enablePlugin();
@@ -189,7 +190,7 @@ describe("printed `!` lines name the protected copy (319)", () => {
     recordInstalledPlugin(home, { version: "0.16.89" });
     const old = protectedScriptOr(main, "maestro-stale-refs.cjs", "/fallback.cjs", { env: envFor() });
     expect(old).toMatchObject({ file: "/fallback.cjs", protected: false });
-    expect(old.why).toMatch(/older than 0\.16\.92/);
+    expect(old.why).toMatch(/older than 0\.16\.118/);
     recordInstalledPlugin(home);
     expect(protectedScriptOr(main, "maestro-stale-refs.cjs", "/fallback.cjs", { env: envFor() })).toEqual({
       file: path.join(realPlugin(), "scripts", "maestro-stale-refs.cjs"),
@@ -238,8 +239,8 @@ describe("printed `!` lines name the protected copy (319)", () => {
     });
     const out = JSON.parse(res.stdout);
     expect(out.commandsProtected).toBe(false);
-    expect(out.commandsWhy).toMatch(/older than 0\.16\.92/);
-    expect(out.excludedWhy).toMatch(/older than 0\.16\.92/);
+    expect(out.commandsWhy).toMatch(/older than 0\.16\.118/);
+    expect(out.excludedWhy).toMatch(/older than 0\.16\.118/);
     expect(out.applyCommand.startsWith(`node ${path.join(scripts, "maestro-sandbox-allow.cjs")} `)).toBe(true);
   });
 
@@ -398,7 +399,7 @@ describe("ready and worker-worktree in a project whose installed copy is too old
       encoding: "utf8",
       env: fenv(),
     });
-    expect(res.stdout).toMatch(/0\.16\.89 is older than 0\.16\.92/);
+    expect(res.stdout).toMatch(/0\.16\.89 is older than 0\.16\.118/);
     expect(res.stdout).toMatch(/update the plugin with \/plugin, then run \/reload-plugins/);
   });
 
@@ -414,7 +415,7 @@ describe("ready and worker-worktree in a project whose installed copy is too old
       }
     );
     const text = `${res.stdout}${res.stderr}`;
-    expect(text).toMatch(/0\.16\.89 is older than 0\.16\.92/);
+    expect(text).toMatch(/0\.16\.89 is older than 0\.16\.118/);
     expect(text).not.toContain(realPlugin());
     const local = path.join(base, "w", "r-task-001", ".claude", "settings.local.json");
     const granted = fs.existsSync(local) ? fs.readFileSync(local, "utf8") : "";
@@ -466,5 +467,18 @@ describe("the install, update and uninstall skills take every `!` line from scri
     const t = skill("maestro-uninstall");
     expect(t).toMatch(/--print uninstall/);
     expect(t).toMatch(/`! <removeCommand>`/);
+  });
+});
+
+// 334: the rewrite of the install skill must keep the guidance the old text stated: a user is told that anything beyond the seed is edited on the canvas or by hand, then
+// /maestro-update. Static over the skill text (plus its references/ file, where the rewrite may have moved it).
+describe("the install skill keeps its re-run and not-an-editor guarantees (334)", () => {
+  const installText = [
+    fs.readFileSync(path.join(PLUGIN_ROOT, "skills", "maestro-install", "SKILL.md"), "utf8"),
+    fs.readFileSync(path.join(PLUGIN_ROOT, "skills", "maestro-install", "references", "installer-writes.md"), "utf8"),
+  ].join("\n");
+
+  it("the install skill says that anything beyond the seed is not edited by the installer", () => {
+    expect(installText).toMatch(/not an editor/i);
   });
 });

@@ -28,6 +28,14 @@ export const LAUNCHES_DIR_ENV = "MAESTRO_LAUNCHES_DIR";
 /** Relative to the host user's home; never mounted into a worker container. */
 export const LAUNCHES_REL = path.join(".config", "maestro", "launches");
 
+/**
+ * `327`: what fixes an unreadable launch record when the reader is a sandboxed session. An install or update
+ * since `327` lists the launches folder in `sandbox.filesystem.allowRead` (read only); a project not updated
+ * since does not, and the sandbox then hides the record.
+ */
+export const UNREADABLE_LAUNCH_FIX =
+  "In a sandboxed session this usually means the project's sandbox does not list the launches folder in its allowed reads yet: the user runs /maestro-update (it adds ~/.config/maestro/launches to sandbox.filesystem.allowRead in .claude/settings.local.json, read only), then the command is run again";
+
 export function launchesDir(home: string, env: Record<string, string | undefined> = process.env): string {
   const override = env[LAUNCHES_DIR_ENV]?.trim();
   return override ? override : path.join(home, LAUNCHES_REL);
@@ -192,6 +200,7 @@ const BOOKKEEPING = [
   /^\.claude\/maestro-tasks\/[^/]+\.md$/,
   /^\.claude\/maestro-tasks\/[^/]+\.review(?:-\d+)?\.md$/,
   /^\.claude\/epics\//,
+  /^\.claude\/managed-tasks\//,
   /^scribe-output\//,
 ];
 

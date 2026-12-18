@@ -105,6 +105,8 @@ export const READONLY_PATHS = [
 export const SHARED_WRITABLE_DIRS = [
   ".claude/maestro-tasks",
   ".claude/epics",
+  // `235`: task scopes, a manager's state for a lone task in no epic.
+  ".claude/managed-tasks",
   ".claude/channels",
   ".claude/maestro_sessions",
   ".claude/maestro-metrics",
@@ -1076,6 +1078,27 @@ export function installCommandFor(pm: string | null): string[] | null {
   return null;
 }
 
+/**
+ * `329`: the reason a prepare step (`worker-worktree`) printed for a task worktree that is NOT ready, or null
+ * when its output has no such line. Every NOT ready line `maestro-task-status.cjs` prints has the form
+ * `Maestro tasks: worker worktree for <task> is NOT ready: <why>`; several lines are joined with a space.
+ */
+export function prepareNotReadyReason(output: string): string | null {
+  const reasons = String(output)
+    .split(/\r?\n/)
+    .map((line) => /^Maestro tasks: worker worktree for .+? is NOT ready: (.+)$/.exec(line.trim())?.[1])
+    .filter((why): why is string => !!why);
+  return reasons.length ? reasons.join(" ") : null;
+}
+
+/**
+ * `329`: the launcher's refusal after a prepare step reported its task worktree NOT ready. Nothing is installed
+ * and no worker container starts, as the prepare line itself says.
+ */
+export function prepareRefusalMessage(reason: string): string {
+  return `the task worktree's prepare step reported it NOT ready, so the worker was not started (no install, no container): ${reason}`;
+}
+
 export interface PrepareArgsInput {
   tag: string;
   name: string;
@@ -1966,6 +1989,12 @@ export interface MarketplacePin {
   entry: Record<string, unknown>;
   /** Host directory to copy into the image, or null when the host has none. */
   dir: string | null;
+  /**
+   * `339`: a local-directory marketplace the sandbox-exempt build may not copy (its source folder is one a sandboxed
+   * session can write): the image gets a marketplace folder made from the protected installed plugin copies
+   * instead (`cacheMarketplaceJson`), never from the source folder. `dir` is then null.
+   */
+  fromCache?: boolean;
 }
 
 /**
@@ -2494,6 +2523,18 @@ export function readDockerfileFragment(projectRoot: string, rel: string): Docker
   return { path: rel, text };
 }
 
+/** `339`: the given fragment when it is the one `rel` names, else the file read from `projectRoot`. */
+function fragmentFor(
+  projectRoot: string,
+  rel: string,
+  given: DockerfileFragment | null | undefined
+): DockerfileFragment {
+  if (given === undefined) return readDockerfileFragment(projectRoot, rel);
+  if (!given || given.path !== rel)
+    throw new Error(`worker_image.dockerfile names ${rel}, but no checked fragment of that path was given`);
+  return given;
+}
+
 export const EMPTY_TOOLCHAIN: Toolchain = {
   packageManager: null,
   playwright: null,
@@ -2878,14 +2919,16 @@ export function diffTagInputs(older: Record<string, unknown>, current: Record<st
 /**
  * `184`: the launcher's refusal for a missing image. With an older labelled image of this project to
  * compare against (`older` = its tag and recorded inputs), it names each input that differs so the
- * user sees why a rebuild is expected; without one, or when nothing differs, the original message.
+ * user sees why a rebuild is expected; without one, or when nothing differs, the original message. `339`:
+ * `buildCommand` is the build line to name (the launcher passes the pinned sandbox-exempt form).
  */
 export function missingImageMessage(
   tag: string,
   older: { tag: string; inputs: Record<string, unknown> } | null,
-  current: Record<string, unknown>
+  current: Record<string, unknown>,
+  buildCommand = "node .claude/scripts/maestro-worker-runtime.cjs image"
 ): string {
-  const base = `the worker image ${tag} does not exist. Build it first: node .claude/scripts/maestro-worker-runtime.cjs image`;
+  const base = `the worker image ${tag} does not exist. Build it first: ${buildCommand}`;
   const diffs = older ? diffTagInputs(older.inputs, current) : [];
   if (!older || !diffs.length) return base;
   return (
@@ -2955,7 +2998,10 @@ export function knownMarketplacesJsonFor(marketplaces: MarketplacePin[]): string
     // `176`: a local-directory marketplace names a HOST path, which does not exist in the container
     // (only this repo is mounted there). Point it at the copy baked into the image.
     const local =
-      source && typeof source === "object" && (source as { source?: unknown }).source === "directory" && m.dir;
+      source &&
+      typeof source === "object" &&
+      (source as { source?: unknown }).source === "directory" &&
+      (m.dir || m.fromCache);
     out[m.name] = {
       ...m.entry,
       ...(local ? { source: { ...(source as Record<string, unknown>), path: location } } : {}),
@@ -2963,6 +3009,19 @@ export function knownMarketplacesJsonFor(marketplaces: MarketplacePin[]): string
     };
   }
   return `${JSON.stringify(out, null, 2)}\n`;
+}
+
+/**
+ * `339`: the `.claude-plugin/marketplace.json` of a marketplace the sandbox-exempt build makes from the installed
+ * plugin copies (`MarketplacePin.fromCache`): one entry per pinned plugin of marketplace `name`, at
+ * `./plugins/<plugin>` with its pinned version. Nothing is read from the marketplace's own source folder.
+ */
+export function cacheMarketplaceJson(name: string, plugins: readonly PluginPin[]): string {
+  const entries = plugins
+    .filter((p) => pluginParts(p.id).marketplace === name)
+    .map((p) => ({ name: pluginParts(p.id).name, source: `./plugins/${pluginParts(p.id).name}`, version: p.version }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return `${JSON.stringify({ name, owner: { name }, plugins: entries }, null, 2)}\n`;
 }
 
 /** `176`: the image's own `~/.claude/settings.json`: it enables the plugins the host enabled at user scope. */
@@ -3056,6 +3115,11 @@ export interface GatherInput {
   workerImage?: unknown;
   /** `279`: `worker_skip_plugins` from maestro.json, as read (unvalidated). An invalid value makes `gatherImageSpec` throw. */
   workerSkipPlugins?: unknown;
+  /**
+   * `339`: the fragment `worker_image.dockerfile` names, already read and checked (`committedImageInputs`), used
+   * instead of reading the file again. Its path must be the one `workerImage` names, or `gatherImageSpec` throws.
+   */
+  fragment?: DockerfileFragment | null;
 }
 
 /**
@@ -3068,7 +3132,7 @@ export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: Im
   const image = parseWorkerImage(g.workerImage);
   if (!image.ok) throw new Error(image.message);
   // `286`: read and checked here, so a missing file or a refused line stops the build or launch first.
-  const fragment = image.setting.dockerfile ? readDockerfileFragment(projectRoot, image.setting.dockerfile) : null;
+  const fragment = image.setting.dockerfile ? fragmentFor(projectRoot, image.setting.dockerfile, g.fragment) : null;
   const skip = parseWorkerSkipPlugins(g.workerSkipPlugins);
   if (!skip.ok) throw new Error(skip.message);
   // `279`: a `@builtin` plugin and a skipped one are dropped here, before pinning, so they are never copied,
@@ -3247,11 +3311,15 @@ export function parseProbeOutput(out: string): string[] {
 }
 
 /** The launcher's refusal for an image without plugins the host session has enabled. */
-export function missingPluginMessage(tag: string, missing: string[]): string {
+export function missingPluginMessage(
+  tag: string,
+  missing: string[],
+  buildCommand = "node .claude/scripts/maestro-worker-runtime.cjs image"
+): string {
   return (
     `the worker image ${tag} does not carry ${missing.length === 1 ? "this plugin" : "these plugins"} ` +
     `the host session has enabled: ${missing.join(", ")}. A worker started on it would stop mid-run on a ` +
-    `missing agent or skill. Rebuild the image: node .claude/scripts/maestro-worker-runtime.cjs image ` +
+    `missing agent or skill. Rebuild the image: ${buildCommand} ` +
     `(if that reuses this image, remove it first with docker image rm ${tag}).`
   );
 }
@@ -3284,13 +3352,15 @@ export function dockerignoreText(): string {
 
 /**
  * `180`: a path left out of the plugin marketplace copy baked into the image, on top of
- * `isExcludedPath`: the repository's epic data (`.claude/epics/`, every `inbox/` included). It holds
+ * `isExcludedPath`: the repository's epic data (`.claude/epics/`, every `inbox/` included, and `235`'s
+ * task scopes in `.claude/managed-tasks/`). It holds
  * reports and decisions, not plugin files, and a worker reads the live epic through the bind-mounted repo.
  */
 export function isMarketplaceExcluded(rel: string): boolean {
   if (isExcludedPath(rel)) return true;
   const segs = rel.split(/[\\/]/).filter(Boolean);
-  for (let i = 0; i + 1 < segs.length; i += 1) if (segs[i] === ".claude" && segs[i + 1] === "epics") return true;
+  for (let i = 0; i + 1 < segs.length; i += 1)
+    if (segs[i] === ".claude" && (segs[i + 1] === "epics" || segs[i + 1] === "managed-tasks")) return true;
   return false;
 }
 
@@ -3327,6 +3397,18 @@ export function writeBuildContext(dir: string, spec: ImageSpec, overrides: Parti
   const copy = (from: string, to: string, excluded?: (rel: string) => boolean) =>
     io.copyDir(from, to, io.trackedFiles?.(from) ?? null, excluded);
   for (const m of marketplaces) if (m.dir) copy(m.dir, path.join(dir, "marketplaces", m.name), isMarketplaceExcluded);
+  // `339`: a marketplace made from the installed plugin copies: its manifest, and each of its plugins at the path
+  // the manifest names, copied from the plugin's own install folder (the one the image's plugins come from too).
+  for (const m of marketplaces) {
+    if (!m.fromCache) continue;
+    const root = path.join(dir, "marketplaces", m.name);
+    fs.mkdirSync(path.join(root, ".claude-plugin"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude-plugin", "marketplace.json"), cacheMarketplaceJson(m.name, spec.plugins));
+    for (const p of spec.plugins) {
+      const { name, marketplace } = pluginParts(p.id);
+      if (marketplace === m.name) copy(p.installPath, path.join(root, "plugins", name));
+    }
+  }
   for (const p of spec.plugins) {
     const { name, marketplace } = pluginParts(p.id);
     copy(p.installPath, path.join(dir, "plugins", marketplace, name, p.version));

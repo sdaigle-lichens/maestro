@@ -2,9 +2,9 @@
   "slug": "manager-sidebar",
   "created_at": "2026-12-08T01:57:52.291Z",
   "manager": {
-    "name": "sidebar-manager",
-    "set_at": "2026-12-08T13:56:58.468Z",
-    "session_id": "e6903835-afbf-4bd2-bd9f-97badeb056d7"
+    "name": "maestro-mgr-8299ce4c",
+    "set_at": "2026-12-18T02:50:51.625Z",
+    "session_id": "8299ce4c-51e7-4a62-954e-d89d787ac2be"
   },
   "workers": [
     {
@@ -16,6 +16,26 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-08T13:55:15.077Z"
+    },
+    {
+      "name": "manager-sidebar-267",
+      "task": ".claude/maestro-tasks/267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "added_at": "2026-12-18T13:34:33.158Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T14:18:13.919Z"
+    },
+    {
+      "name": "manager-sidebar-268",
+      "task": ".claude/maestro-tasks/268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "added_at": "2026-12-18T14:24:05.336Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T14:59:20.366Z"
     }
   ],
   "log": [
@@ -116,9 +136,279 @@
       "subject": "New workflow: Frontend - Simple",
       "file": "inbox/n002-from-host-workers.md",
       "at": "2026-12-13T13:00:10.914Z"
+    },
+    {
+      "kind": "note",
+      "id": "n003",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-7336ded2",
+      "subject": "Lone task 341 waits on 267-270 and reads your post-mortems",
+      "file": "inbox/n003-from-token-saving.md",
+      "at": "2026-12-18T02:07:30.597Z"
+    },
+    {
+      "kind": "note",
+      "id": "n004",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-7336ded2",
+      "subject": "341 now in token-saving",
+      "file": "inbox/n004-from-token-saving.md",
+      "at": "2026-12-18T02:09:05.057Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-host-workers.md",
+      "at": "2026-12-18T02:56:36.056Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-host-workers.md",
+      "at": "2026-12-18T02:56:36.122Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-token-saving.md",
+      "at": "2026-12-18T02:56:36.187Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-token-saving.md",
+      "at": "2026-12-18T02:56:36.250Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "note",
+      "id": "n005",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-7336ded2",
+      "subject": "341 split into 342 and 343",
+      "file": "inbox/n005-from-token-saving.md",
+      "at": "2026-12-18T03:02:47.553Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n005",
+      "file": "inbox/n005-from-token-saving.md",
+      "at": "2026-12-18T03:02:54.263Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "note",
+      "id": "n006",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-7336ded2",
+      "subject": "Maestro setup changes from a team meeting (hand-offs, reviewer, Backend workflow)",
+      "file": "inbox/n006-from-token-saving.md",
+      "at": "2026-12-18T03:23:50.241Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n006",
+      "file": "inbox/n006-from-token-saving.md",
+      "at": "2026-12-18T03:34:48.349Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "question",
+      "id": "q002",
+      "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "file": "inbox/q002-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "source": ".claude/maestro-tasks/notes/267-design-question.md",
+      "at": "2026-12-18T13:40:30.429Z",
+      "from": "manager-sidebar-267"
+    },
+    {
+      "kind": "answer",
+      "id": "q002",
+      "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "text": "Approved as written (design A: managers.ts plus the one herdr-client.ts module, injected HerdrPort and readMessages, one snapshot over IPC).\n\nOpen question 1: yes, opening a manager means clicking its avatar, which calls markSeen on navigation.\nOpen question 2: 5 s polling is fine for herdr pane list. Keep it cheap: re-read a manager's transcript only when its pane state or title changed since the last poll, or at most every 30 s, rather than every 5 s per manager.\n\nTests: the list in the brief matches the epic's Testing depth decision. Keep them unit-level over tmp dirs with the fake herdr and no new heavy setup. The two-projects, project-switch and restart criteria are checked by hand at acceptance.",
+      "at": "2026-12-18T13:40:40.791Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "review",
+      "id": "m002",
+      "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.review.md",
+      "at": "2026-12-18T13:51:17.886Z",
+      "from": "manager-sidebar-267"
+    },
+    {
+      "kind": "verdict",
+      "id": "m002",
+      "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T13:51:32.420Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "report",
+      "id": "r004",
+      "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "file": "inbox/r004-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "at": "2026-12-18T14:01:03.511Z",
+      "from": "manager-sidebar-267"
+    },
+    {
+      "kind": "ack",
+      "id": "r004",
+      "file": "inbox/r004-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "at": "2026-12-18T14:10:29.662Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "report",
+      "id": "r005",
+      "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "file": "inbox/r005-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "at": "2026-12-18T14:10:54.711Z",
+      "from": "manager-sidebar-267"
+    },
+    {
+      "kind": "ack",
+      "id": "r005",
+      "file": "inbox/r005-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "at": "2026-12-18T14:11:06.550Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "report",
+      "id": "r006",
+      "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "file": "inbox/r006-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "at": "2026-12-18T14:11:15.685Z",
+      "from": "manager-sidebar-267"
+    },
+    {
+      "kind": "ack",
+      "id": "r006",
+      "file": "inbox/r006-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "at": "2026-12-18T14:11:44.041Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "report",
+      "id": "r007",
+      "task": "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "file": "inbox/r007-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "at": "2026-12-18T14:15:39.670Z",
+      "from": "manager-sidebar-267"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "at": "2026-12-18T14:18:11.206Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "review",
+      "id": "m003",
+      "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.review.md",
+      "at": "2026-12-18T14:40:09.849Z",
+      "from": "manager-sidebar-268"
+    },
+    {
+      "kind": "verdict",
+      "id": "m003",
+      "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T14:40:21.425Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "report",
+      "id": "r008",
+      "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "file": "inbox/r008-268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "at": "2026-12-18T14:45:52.166Z",
+      "from": "manager-sidebar-268"
+    },
+    {
+      "kind": "ack",
+      "id": "r008",
+      "file": "inbox/r008-268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "at": "2026-12-18T14:46:34.146Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "report",
+      "id": "r009",
+      "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "file": "inbox/r009-268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "at": "2026-12-18T14:46:56.117Z",
+      "from": "manager-sidebar-268"
+    },
+    {
+      "kind": "ack",
+      "id": "r009",
+      "file": "inbox/r009-268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "at": "2026-12-18T14:47:03.483Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "file": "inbox/r010-268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "at": "2026-12-18T14:47:06.049Z",
+      "from": "manager-sidebar-268"
+    },
+    {
+      "kind": "ack",
+      "id": "r010",
+      "file": "inbox/r010-268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "at": "2026-12-18T14:50:02.510Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "file": "inbox/r011-268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "at": "2026-12-18T14:53:04.902Z",
+      "from": "manager-sidebar-268"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "at": "2026-12-18T14:59:19.586Z",
+      "by": "maestro-mgr-8299ce4c"
     }
   ],
   "boundaries": {
     "base": "74c303d7095a94e0edd18da017d4bcb563f20f63"
+  },
+  "merge_turn": {
+    "task": "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+    "base": "c695e7a2a161149275a177f93ea59a59699d6eab",
+    "at": "2026-12-18T14:47:03.564Z"
+  },
+  "tested": {
+    "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
+      "commit": "fb95eed1a9ec6edacfe4af58063f6e5f9499cd3a",
+      "base": "5bcc097ced4c3a15c3e55bd55d278a71f479cf88",
+      "result": "green",
+      "at": "2026-12-18T14:15:34.367Z"
+    },
+    "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md": {
+      "commit": "0b40a20d1a7f346922b852a3bf09fe9374cc436b",
+      "base": "c695e7a2a161149275a177f93ea59a59699d6eab",
+      "result": "green",
+      "at": "2026-12-18T14:52:59.826Z"
+    }
   }
 }

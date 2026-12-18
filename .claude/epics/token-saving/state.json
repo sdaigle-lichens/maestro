@@ -1,0 +1,1767 @@
+{
+  "slug": "token-saving",
+  "created_at": "2026-12-17T18:19:06.009Z",
+  "manager": {
+    "name": "maestro-mgr-7336ded2",
+    "set_at": "2026-12-17T20:14:15.514Z",
+    "session_id": "7336ded2-74c2-4f13-83d4-85a0c769094c"
+  },
+  "workers": [
+    {
+      "name": "token-saving-278",
+      "task": ".claude/maestro-tasks/278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "added_at": "2026-12-17T20:14:52.313Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-17T21:56:42.489Z"
+    },
+    {
+      "name": "token-saving-333",
+      "task": ".claude/maestro-tasks/333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "added_at": "2026-12-17T20:14:58.632Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-17T22:33:04.596Z"
+    },
+    {
+      "name": "token-saving-334",
+      "task": ".claude/maestro-tasks/334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "added_at": "2026-12-17T20:15:02.246Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-17T22:37:06.711Z"
+    },
+    {
+      "name": "token-saving-335",
+      "task": ".claude/maestro-tasks/335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "added_at": "2026-12-17T21:57:06.012Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-17T23:46:33.748Z"
+    },
+    {
+      "name": "token-saving-336",
+      "task": ".claude/maestro-tasks/336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "added_at": "2026-12-17T21:57:09.412Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-17T23:56:02.574Z"
+    },
+    {
+      "name": "token-saving-235",
+      "task": ".claude/maestro-tasks/235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "added_at": "2026-12-17T23:53:10.874Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T00:35:42.349Z"
+    },
+    {
+      "name": "token-saving-340",
+      "task": ".claude/maestro-tasks/340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "added_at": "2026-12-17T23:56:29.803Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T00:48:07.418Z"
+    },
+    {
+      "name": "token-saving-332",
+      "task": ".claude/maestro-tasks/332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "added_at": "2026-12-18T00:36:07.780Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T00:58:18.434Z"
+    },
+    {
+      "name": "token-saving-337",
+      "task": ".claude/maestro-tasks/337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "added_at": "2026-12-18T00:36:07.843Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T00:53:12.379Z"
+    },
+    {
+      "name": "token-saving-338",
+      "task": ".claude/maestro-tasks/338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "added_at": "2026-12-18T00:58:30.654Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T03:08:46.975Z"
+    },
+    {
+      "name": "token-saving-342",
+      "task": ".claude/maestro-tasks/342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "added_at": "2026-12-18T11:31:27.589Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T12:33:02.438Z"
+    },
+    {
+      "name": "token-saving-346",
+      "task": ".claude/maestro-tasks/346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "added_at": "2026-12-18T12:34:38.921Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T13:22:43.507Z"
+    }
+  ],
+  "log": [
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.review.md",
+      "at": "2026-12-17T20:23:54.058Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T20:24:02.377Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m002",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.review.md",
+      "at": "2026-12-17T20:26:06.153Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "verdict",
+      "id": "m002",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T20:26:14.521Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m003",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.review.md",
+      "at": "2026-12-17T20:32:02.491Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "verdict",
+      "id": "m003",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T20:32:09.807Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q001",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/q001-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "source": ".claude/maestro-tasks/notes/333-refresh-question.md",
+      "at": "2026-12-17T20:32:15.751Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "answer",
+      "id": "q001",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-333 refresh:runtime on the host and reports it done (no output was relayed). Rerun parity.test.ts, final-stop-203, orchestrator-template-commands and refresh-runtime-script now; if any still fails on stale copies, report it with the failing lines.",
+      "at": "2026-12-17T20:32:37.735Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r001-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T20:38:52.046Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "question",
+      "id": "q002",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/q002-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "source": ".claude/maestro-tasks/notes/333-refresh-question-2.md",
+      "at": "2026-12-17T20:39:04.111Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T20:39:21.737Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q003",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/q003-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "source": ".claude/maestro-tasks/notes/278-refresh-request.md",
+      "at": "2026-12-17T20:39:33.058Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r002-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T20:39:38.674Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "answer",
+      "id": "q002",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-333 refresh:runtime on the host a second time and reports it done (no output relayed). Rerun parity.test.ts and orchestrator-template-commands.test.ts and finish the re-review; report any failure that remains with its lines.",
+      "at": "2026-12-17T20:39:44.808Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T20:39:50.535Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "answer",
+      "id": "q003",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-278 refresh:runtime on the host and reports it done (no output relayed). Rerun parity.test.ts and the affected tests, then send your commit request; report any remaining failure with its lines.",
+      "at": "2026-12-17T20:40:12.202Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r003-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:41:44.247Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "report",
+      "id": "r004",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r004-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:41:44.356Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r003",
+      "file": "inbox/r003-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:41:53.249Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r005",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r005-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:41:58.114Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r004",
+      "file": "inbox/r004-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:42:08.967Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r005",
+      "file": "inbox/r005-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:42:09.032Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r006",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r006-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:42:55.441Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r006",
+      "file": "inbox/r006-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T20:43:04.879Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r007",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r007-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:43:18.869Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:43:40.131Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r008",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r008-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:43:50.860Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "report",
+      "id": "r009",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r009-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:43:59.691Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r008",
+      "file": "inbox/r008-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:44:09.431Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r009",
+      "file": "inbox/r009-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T20:44:09.491Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r010-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T21:51:10.168Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r010",
+      "file": "inbox/r010-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T21:52:36.238Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "file": "inbox/r011-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T21:55:06.459Z",
+      "from": "token-saving-278"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+      "at": "2026-12-17T21:56:35.058Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r012",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r012-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T21:58:06.385Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r012",
+      "file": "inbox/r012-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T21:59:13.431Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r013",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r013-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T21:59:23.496Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r013",
+      "file": "inbox/r013-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T21:59:29.410Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r014",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r014-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:01:15.885Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "ack",
+      "id": "r014",
+      "file": "inbox/r014-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:02:32.435Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r015",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r015-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:02:43.412Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "ack",
+      "id": "r015",
+      "file": "inbox/r015-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:02:49.885Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m004",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.review.md",
+      "at": "2026-12-17T22:03:56.554Z",
+      "from": "token-saving-335"
+    },
+    {
+      "kind": "verdict",
+      "id": "m004",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T22:04:06.924Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r016",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r016-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T22:05:39.186Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r016",
+      "file": "inbox/r016-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T22:05:54.524Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m005",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.review.md",
+      "at": "2026-12-17T22:25:33.977Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "verdict",
+      "id": "m005",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-17T22:27:31.926Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r017",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "file": "inbox/r017-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:27:34.850Z",
+      "from": "token-saving-335"
+    },
+    {
+      "kind": "report",
+      "id": "r018",
+      "task": "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "file": "inbox/r018-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T22:27:52.842Z",
+      "from": "token-saving-333"
+    },
+    {
+      "kind": "ack",
+      "id": "r017",
+      "file": "inbox/r017-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:30:14.719Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r019",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "file": "inbox/r019-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:30:27.260Z",
+      "from": "token-saving-335"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md",
+      "at": "2026-12-17T22:32:54.600Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r019",
+      "file": "inbox/r019-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:32:59.148Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r020",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r020-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:33:22.244Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "ack",
+      "id": "r020",
+      "file": "inbox/r020-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:33:57.680Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q004",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "file": "inbox/q004-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "source": ".claude/maestro-tasks/notes/336-refresh-runtime-question.md",
+      "at": "2026-12-17T22:34:34.612Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "report",
+      "id": "r021",
+      "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "file": "inbox/r021-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:36:38.110Z",
+      "from": "token-saving-334"
+    },
+    {
+      "kind": "ack",
+      "id": "r021",
+      "file": "inbox/r021-334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+      "at": "2026-12-17T22:37:05.841Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "answer",
+      "id": "q004",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "text": "The user ran on the host: pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-336 refresh:runtime (reported done, no error). Re-run the parity test and the affected tests, then send your commit request.",
+      "at": "2026-12-17T22:52:00.309Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r022",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "file": "inbox/r022-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:52:09.097Z",
+      "from": "token-saving-335"
+    },
+    {
+      "kind": "report",
+      "id": "r023",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "file": "inbox/r023-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T22:52:51.127Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "ack",
+      "id": "r022",
+      "file": "inbox/r022-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:53:31.291Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r023",
+      "file": "inbox/r023-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T22:53:55.824Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r024",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "file": "inbox/r024-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T22:54:24.528Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "ack",
+      "id": "r024",
+      "file": "inbox/r024-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T22:54:50.483Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r025",
+      "task": "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "file": "inbox/r025-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T22:55:53.481Z",
+      "from": "token-saving-335"
+    },
+    {
+      "kind": "ack",
+      "id": "r025",
+      "file": "inbox/r025-335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md",
+      "at": "2026-12-17T23:46:33.060Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r026",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "file": "inbox/r026-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T23:51:41.382Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "ack",
+      "id": "r026",
+      "file": "inbox/r026-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T23:52:07.030Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r027",
+      "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "file": "inbox/r027-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T23:55:33.986Z",
+      "from": "token-saving-336"
+    },
+    {
+      "kind": "ack",
+      "id": "r027",
+      "file": "inbox/r027-336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+      "at": "2026-12-17T23:56:01.870Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m006",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.review.md",
+      "at": "2026-12-18T00:05:28.685Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "verdict",
+      "id": "m006",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T00:05:43.130Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m007",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.review.md",
+      "at": "2026-12-18T00:11:03.006Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "verdict",
+      "id": "m007",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T00:11:13.378Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q005",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/q005-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "source": ".claude/maestro-tasks/notes/235-refresh-runtime-request.md",
+      "at": "2026-12-18T00:22:17.961Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "answer",
+      "id": "q005",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-235 refresh:runtime on the host. Rerun the parity test and the affected tests, then send your commit request.",
+      "at": "2026-12-18T00:23:07.808Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r028",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "file": "inbox/r028-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:24:19.851Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "ack",
+      "id": "r028",
+      "file": "inbox/r028-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:26:06.224Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r029",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "file": "inbox/r029-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:26:38.239Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "ack",
+      "id": "r029",
+      "file": "inbox/r029-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:26:44.372Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r030",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r030-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:27:23.270Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "ack",
+      "id": "r030",
+      "file": "inbox/r030-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:28:01.732Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r031",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r031-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:28:34.086Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "report",
+      "id": "r032",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r032-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:28:40.437Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "ack",
+      "id": "r031",
+      "file": "inbox/r031-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:28:54.890Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r032",
+      "file": "inbox/r032-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:28:54.947Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r033",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r033-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:29:09.462Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "ack",
+      "id": "r033",
+      "file": "inbox/r033-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:29:38.602Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r034",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r034-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:32:29.970Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "ack",
+      "id": "r034",
+      "file": "inbox/r034-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:35:23.528Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r035",
+      "task": "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "file": "inbox/r035-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:35:32.765Z",
+      "from": "token-saving-235"
+    },
+    {
+      "kind": "ack",
+      "id": "r035",
+      "file": "inbox/r035-235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md",
+      "at": "2026-12-18T00:35:38.014Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "review",
+      "id": "m008",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.review.md",
+      "at": "2026-12-18T00:39:23.631Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "verdict",
+      "id": "m008",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T00:39:30.842Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r036",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "file": "inbox/r036-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:43:37.543Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "report",
+      "id": "r037",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "file": "inbox/r037-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:43:44.086Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "ack",
+      "id": "r036",
+      "file": "inbox/r036-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:43:57.438Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r037",
+      "file": "inbox/r037-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:44:34.761Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r038",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "file": "inbox/r038-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:44:37.534Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "report",
+      "id": "r039",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "file": "inbox/r039-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:44:53.098Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "ack",
+      "id": "r038",
+      "file": "inbox/r038-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:45:04.385Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r039",
+      "file": "inbox/r039-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:45:05.994Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m009",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.review.md",
+      "at": "2026-12-18T00:46:19.993Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "verdict",
+      "id": "m009",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T00:46:31.185Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r040",
+      "task": "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "file": "inbox/r040-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:47:28.080Z",
+      "from": "token-saving-340"
+    },
+    {
+      "kind": "ack",
+      "id": "r040",
+      "file": "inbox/r040-340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md",
+      "at": "2026-12-18T00:48:04.059Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r041",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "file": "inbox/r041-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:48:22.827Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "ack",
+      "id": "r041",
+      "file": "inbox/r041-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:49:02.048Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r042",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "file": "inbox/r042-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:49:15.081Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "ack",
+      "id": "r042",
+      "file": "inbox/r042-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:49:48.668Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r043",
+      "task": "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "file": "inbox/r043-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:52:21.301Z",
+      "from": "token-saving-337"
+    },
+    {
+      "kind": "report",
+      "id": "r044",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "file": "inbox/r044-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:52:52.313Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "report",
+      "id": "r045",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "file": "inbox/r045-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:52:52.373Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "ack",
+      "id": "r043",
+      "file": "inbox/r043-337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
+      "at": "2026-12-18T00:53:07.324Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r044",
+      "file": "inbox/r044-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:53:35.246Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r045",
+      "file": "inbox/r045-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:53:35.307Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r046",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "file": "inbox/r046-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:53:53.129Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "ack",
+      "id": "r046",
+      "file": "inbox/r046-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:53:59.158Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r047",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "file": "inbox/r047-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:55:13.466Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "ack",
+      "id": "r047",
+      "file": "inbox/r047-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:55:29.375Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r048",
+      "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "file": "inbox/r048-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:57:41.990Z",
+      "from": "token-saving-332"
+    },
+    {
+      "kind": "ack",
+      "id": "r048",
+      "file": "inbox/r048-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:58:17.708Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r049",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r049-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:06:30.700Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r049",
+      "file": "inbox/r049-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:07:30.656Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m010",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.review.md",
+      "at": "2026-12-18T02:17:33.308Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "verdict",
+      "id": "m010",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T02:17:45.706Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r050",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r050-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:44:50.245Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r050",
+      "file": "inbox/r050-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:45:10.030Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r051",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r051-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:45:26.956Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "report",
+      "id": "r052",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r052-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:45:33.068Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r051",
+      "file": "inbox/r051-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:45:33.670Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r052",
+      "file": "inbox/r052-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:45:45.697Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r053",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r053-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:51:38.748Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "report",
+      "id": "r054",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r054-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:59:47.837Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "report",
+      "id": "r055",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r055-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:01:25.084Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "report",
+      "id": "r056",
+      "task": "341-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated.md",
+      "file": "inbox/r056-341-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated.md",
+      "at": "2026-12-18T03:02:34.663Z",
+      "from": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r053",
+      "file": "inbox/r053-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:02:47.311Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r054",
+      "file": "inbox/r054-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:02:47.368Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r056",
+      "file": "inbox/r056-341-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated.md",
+      "at": "2026-12-18T03:02:47.425Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r057",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r057-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:02:53.957Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r055",
+      "file": "inbox/r055-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:03:20.854Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r057",
+      "file": "inbox/r057-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:03:20.910Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r058",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r058-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:03:32.684Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r058",
+      "file": "inbox/r058-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:03:38.218Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r059",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r059-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:04:02.065Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r059",
+      "file": "inbox/r059-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:05:57.124Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r060",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r060-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:08:13.594Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r060",
+      "file": "inbox/r060-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:08:46.202Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q006",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/q006-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "source": "/Users/samueldaigle/Documents/gits/maestro-task-342/.claude/maestro-tasks/notes/342-question-s3-o1.md",
+      "at": "2026-12-18T11:33:08.661Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "question",
+      "id": "q007",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/q007-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "source": "/Users/samueldaigle/Documents/gits/maestro-task-342/.claude/maestro-tasks/notes/342-question-s4-escalate.md",
+      "at": "2026-12-18T11:33:08.780Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "answer",
+      "id": "q007",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "text": "S4: the user chose option 1, correct the notes. 338-candidates.md row 4b and 338-followup-request.md should say approval-escalate types nothing into the pane; the \"answer recorded\" line belongs to deferred cut 1b (task 343). Build nothing for it. q006 (O1) is still open: the user asked for a plan-reviewer read first, so wait for that answer before building O1.",
+      "at": "2026-12-18T11:35:22.102Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m011",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "round": 1,
+      "file": "/Users/samueldaigle/Documents/gits/maestro-task-342/.claude/maestro-tasks/342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.review.md",
+      "at": "2026-12-18T11:45:22.058Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "verdict",
+      "id": "m011",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T11:45:27.667Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "answer",
+      "id": "q006",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "text": "O1 (S3): the user chose option 1, narrow. Run the fresh `of` before an approval stop only while the task is not yet known to be in an epic; once an `of` in this run printed a slug, go straight to the check or approval-request. Keep the tpl:82 sentence that a refused call or a non-zero exit has not answered and the check runs (never read it as \"no epic\"). Correct 338s notes to count the real cost, including that each extra review round is one more stop (plan-reviewer finding). Template wording plus notes only.",
+      "at": "2026-12-18T11:59:25.083Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r061",
+      "task": "345-a-sizing-says-whether-a-workflow-can-place-one-agent-in-several-steps-what-it-costs-and-whether-it-makes-the-routing-simpler-or-lighter-on-context.md",
+      "file": "inbox/r061-345-a-sizing-says-whether-a-workflow-can-place-one-agent-in-several-steps-what-it-costs-and-whether-it-makes-the-routing-simpler-or-lighter-on-context.md",
+      "at": "2026-12-18T12:01:13.006Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r061",
+      "file": "inbox/r061-345-a-sizing-says-whether-a-workflow-can-place-one-agent-in-several-steps-what-it-costs-and-whether-it-makes-the-routing-simpler-or-lighter-on-context.md",
+      "at": "2026-12-18T12:01:22.121Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q008",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/q008-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "source": "/Users/samueldaigle/Documents/gits/maestro-task-342/.claude/maestro-tasks/notes/342-question-refresh.md",
+      "at": "2026-12-18T12:06:33.614Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "answer",
+      "id": "q008",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "text": "ran: the user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-342 refresh:runtime on the host and reported it done, no error pasted. Re-run the parity test and the affected tests, then send the commit approval request.",
+      "at": "2026-12-18T12:06:58.055Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r062",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/r062-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:07:31.039Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "ack",
+      "id": "r062",
+      "file": "inbox/r062-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:08:06.778Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r063",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/r063-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:08:26.484Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "ack",
+      "id": "r063",
+      "file": "inbox/r063-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:08:37.792Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r064",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/r064-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:09:43.576Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "ack",
+      "id": "r064",
+      "file": "inbox/r064-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:10:43.705Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r065",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/r065-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:12:52.994Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "ack",
+      "id": "r065",
+      "file": "inbox/r065-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:13:03.791Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q009",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/q009-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "source": "/Users/samueldaigle/Documents/gits/maestro-task-342/.claude/maestro-tasks/notes/342-question-refresh-2.md",
+      "at": "2026-12-18T12:21:02.395Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "note",
+      "id": "n001",
+      "from_epic": "install-update-hygiene",
+      "from": "maestro-mgr-1d660838",
+      "subject": "344 waits for 342 to merge (test-hints-155 red on main)",
+      "needs_reply": true,
+      "file": "inbox/n001-from-install-update-hygiene.md",
+      "at": "2026-12-18T12:25:37.367Z"
+    },
+    {
+      "kind": "answer",
+      "id": "q009",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "text": "ran: the user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-342 refresh:runtime on the host. Your two side questions: (1) leave the backend/test seed as it is (aligning it would change every project default, outside the approved scope); (2) no new pinning test for backend/reviewer in 342. Rerun parity and the affected tests, commit, rerun tested --base 8de54466, and send the merge request when green.",
+      "at": "2026-12-18T12:25:39.762Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-install-update-hygiene.md",
+      "at": "2026-12-18T12:25:46.044Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r066",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/r066-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:25:56.295Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "ack",
+      "id": "r066",
+      "file": "inbox/r066-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:26:22.911Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r067",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/r067-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:26:35.440Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "ack",
+      "id": "r067",
+      "file": "inbox/r067-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:29:58.281Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r068",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/r068-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:31:58.906Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "report",
+      "id": "r069",
+      "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "file": "inbox/r069-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:31:59.024Z",
+      "from": "token-saving-342"
+    },
+    {
+      "kind": "ack",
+      "id": "r068",
+      "file": "inbox/r068-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:32:53.741Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "ack",
+      "id": "r069",
+      "file": "inbox/r069-342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "at": "2026-12-18T12:33:01.586Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m012",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.review.md",
+      "at": "2026-12-18T12:45:49.286Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "verdict",
+      "id": "m012",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T12:50:41.743Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q010",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/q010-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "source": ".claude/maestro-tasks/notes/346-q-test-blocked.md",
+      "at": "2026-12-18T12:55:50.549Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "answer",
+      "id": "q010",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "text": "q010: neither option yet. This repo's tests already make fixture commits in temp repos from inside the test file (execFileSync git commit in a temp dir), for example apps/maestro/test/core/worktree-teardown-284.test.ts and worker-resume-188.test.ts. Do the same: @test writes guard-diff-check.test.ts with the Write tool (not through a REPL script), with the fixture commits inside the test code, and runs it with pnpm --filter maestro exec vitest run on that file. The landing gate is about the agent's own git commands, and a test file run by vitest is the normal test path here. If the gate still refuses, do not work around it: report blocked again and I take it to the user. The refresh:runtime request is noted; send it at the commit stop.",
+      "at": "2026-12-18T12:56:21.276Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q011",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/q011-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "source": ".claude/maestro-tasks/notes/346-q-refresh-runtime.md",
+      "at": "2026-12-18T13:05:32.513Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "answer",
+      "id": "q011",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "text": "q011: the user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-346 refresh:runtime on the host and reports it done. Re-run the parity test and the affected tests, then send the commit request.",
+      "at": "2026-12-18T13:05:52.661Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r070",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r070-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:06:37.497Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r070",
+      "file": "inbox/r070-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:08:48.209Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r071",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r071-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:09:08.617Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r071",
+      "file": "inbox/r071-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:09:19.761Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r072",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r072-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:09:22.640Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r072",
+      "file": "inbox/r072-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:09:38.272Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r073",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r073-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:12:34.396Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r073",
+      "file": "inbox/r073-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:16:38.910Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r074",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r074-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:17:10.950Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r074",
+      "file": "inbox/r074-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:18:10.269Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r075",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r075-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:20:03.968Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r075",
+      "file": "inbox/r075-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:22:39.821Z",
+      "by": "maestro-mgr-7336ded2"
+    }
+  ],
+  "boundaries": {
+    "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
+  },
+  "merge_turn": {
+    "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+    "base": "b8065485b87d93d3d49fffbc8e1e3ee908ed3abc",
+    "at": "2026-12-18T13:09:19.829Z"
+  },
+  "tested": {
+    "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
+      "commit": "f104fa1d3dd97a1287dd218a707884794699b399",
+      "base": "752334099f870f993815c0f6a3c5baf68ea1792a",
+      "result": "green",
+      "at": "2026-12-17T21:54:53.956Z"
+    },
+    "333-the-land-the-task-skills-and-the-orchestrator-body-say-the-same-with-less-text.md": {
+      "commit": "b3508cac411a6b88ffe5689721f4b9298dd0b92c",
+      "base": "70ed6f8ccb9f631eb7e7c29744bdb865a88e0bf8",
+      "result": "green",
+      "at": "2026-12-17T22:27:37.406Z"
+    },
+    "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md": {
+      "commit": "0309985db2085436452c8c46a4a5b147f1f0d4d0",
+      "base": "50fdfce043e92869a0e5886422123f8351f30383",
+      "result": "green",
+      "at": "2026-12-17T22:36:25.264Z"
+    },
+    "335-the-maestro-agents-have-one-line-descriptions-and-tighter-bodies.md": {
+      "commit": "6999602a06bbed0233cdf77aedacdba4eefa8468",
+      "base": "e05b29462afb1a12dd2217afb48779176f01841a",
+      "result": "green",
+      "at": "2026-12-17T22:55:39.065Z"
+    },
+    "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md": {
+      "commit": "2cdfa10611a7d74ac4c9b3bb6320304c19d3b108",
+      "base": "34e95a600bf8e5e22c59795db01a2a275a620604",
+      "result": "green",
+      "at": "2026-12-17T23:55:22.713Z"
+    },
+    "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md": {
+      "commit": "8123db7e5a02b6e53ac57ca9c6ffcf26490c40b4",
+      "base": "79a33af1fd59745bd71cfcae5b06b1ccd99a03a5",
+      "result": "green",
+      "at": "2026-12-18T00:32:21.336Z"
+    },
+    "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md": {
+      "commit": "da4d1ee6cf0fd07f293fc7fd4e33305c9b13068b",
+      "base": "a7cd1840804a6198948f303dc4ed7fda2af52282",
+      "result": "green",
+      "at": "2026-12-18T00:47:09.199Z"
+    },
+    "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md": {
+      "commit": "fb1bb25d393bdc4f0666d033a211c84a3e2e1a7a",
+      "base": "00a23b2c18987304fe11d9c25ac0af09dd514035",
+      "result": "green",
+      "at": "2026-12-18T00:52:14.269Z"
+    },
+    "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md": {
+      "commit": "a9503b3a615a4bd473f15fff0fedb298724d2b93",
+      "base": "38346f8eb8c3bbc3314864d552d29faa6fbdae7f",
+      "result": "green",
+      "at": "2026-12-18T00:57:34.271Z"
+    },
+    "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md": {
+      "commit": "bab2a08fa802ef29119ccfe57ea71f6991ba1a4b",
+      "base": "449b66b881aedb46e1bd8f0214222fa0abe11922",
+      "result": "green",
+      "at": "2026-12-18T03:08:05.631Z"
+    },
+    "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": {
+      "commit": "7fe36d3fd0bfd380375ceee405c1f46130029373",
+      "base": "8de54466ef8532b396adcbb3be6cef10de584199",
+      "result": "green",
+      "at": "2026-12-18T12:31:47.282Z"
+    },
+    "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": {
+      "commit": "57588df414fd69892156b09c37a77a82a8722a53",
+      "base": "b8065485b87d93d3d49fffbc8e1e3ee908ed3abc",
+      "result": "green",
+      "at": "2026-12-18T13:19:54.336Z"
+    }
+  },
+  "suite_attempts": {
+    "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": 1,
+    "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": 1
+  },
+  "suite_routes": {
+    "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
+    "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": "user"
+  }
+}

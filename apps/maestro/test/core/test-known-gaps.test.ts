@@ -99,18 +99,22 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
     }
   });
 
-  it("the previous test report is a prior seed, so an unedited copy upgrades", () => {
-    expect(priorReportSeeds("test").some((b) => b.includes('"hintsSkipped"') && !b.includes("knownGaps"))).toBe(true);
+  // `340`: PRIOR_SEEDS keeps two bodies per agent; both kept test priors already carry knownGaps.
+  it("the previous test reports are prior seeds, so an unedited copy upgrades", () => {
+    const priors = priorReportSeeds("test");
+    expect(priors.length).toBe(2);
+    expect(priors.every((b) => b.includes('"knownGaps"'))).toBe(true);
   });
 
   it("the test -> reviewer seed carries known_gaps, and the previous body is a prior seed", () => {
     expect(SEED_HANDOFFS["test/reviewer"]).toContain('"known_gaps"');
-    // newest first: [0] is the pre-`298` body, [1] the pre-`164` one (both have known_gaps), [2] the
-    // pre-known_gaps one.
+    // newest first: [0] is the pre-`342` body, [1] the pre-`298` one, [2] the pre-`164` one (all have
+    // known_gaps), [3] the pre-known_gaps one.
     expect(PRIOR_SEEDS["test/reviewer"][0]).toContain("known_gaps");
     expect(PRIOR_SEEDS["test/reviewer"][1]).toContain("known_gaps");
-    expect(PRIOR_SEEDS["test/reviewer"][2]).toContain('"test_origin"');
-    expect(PRIOR_SEEDS["test/reviewer"][2]).not.toContain("known_gaps");
+    expect(PRIOR_SEEDS["test/reviewer"][2]).toContain("known_gaps");
+    expect(PRIOR_SEEDS["test/reviewer"][3]).toContain('"test_origin"');
+    expect(PRIOR_SEEDS["test/reviewer"][3]).not.toContain("known_gaps");
   });
 
   it("both accept the full suite left to the landing as the stated reason, and keep the old bodies as priors (298)", () => {
@@ -131,8 +135,9 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
     }
     expect(SEED_HANDOFFS["test/reviewer"]).toContain(reason);
     expect(PRIOR_SEEDS["test/reviewer"]).not.toContain(SEED_HANDOFFS["test/reviewer"]);
-    expect(PRIOR_SEEDS["test/reviewer"][0]).toContain("every one run AFTER your last edit");
-    expect(PRIOR_SEEDS["test/reviewer"][0]).not.toContain(reason);
+    expect(PRIOR_SEEDS["test/reviewer"][0]).toContain(reason); // the pre-`342` body
+    expect(PRIOR_SEEDS["test/reviewer"][1]).toContain("every one run AFTER your last edit");
+    expect(PRIOR_SEEDS["test/reviewer"][1]).not.toContain(reason);
   });
 });
 

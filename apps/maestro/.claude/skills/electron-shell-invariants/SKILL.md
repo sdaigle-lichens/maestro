@@ -3,8 +3,8 @@ name: electron-shell-invariants
 description: "Invariants of the Electron shell: hash history, CSP without inline script, asar packaging, the settingSources lockstep in agent-sdk.ts, project-switch keying, code splitting, isolation. Use when changing Electron or Vite config, state across project switches, or a route blank only when packaged."
 metadata:
   type: concept-skill
-  version: "2.20"
-  last-update: f6f930fb6f78c2649fc894721ee772d1c426d5ef
+  version: "2.21"
+  last-update: fb4fded2ae1e364ed8659d52358dcffafdd3a090
 ---
 
 # Electron shell invariants
@@ -131,9 +131,17 @@ regression on its own.
 project switch are each an instance of this same shape — invalidate the loader, then key or guard
 derived state by `projectRoot` so the re-run can't clobber an edit.
 
-**The deliberate counter-instance: state that must NOT follow the open project.** `log-view`'s worktree
-tabs (`075`) are keyed by their own worktree root, live in a main-side registry (`worktreeTabs` in
-`src/main/ipc.ts`) and a provider (`WorktreeLogProvider`) that a project switch never touches, and the provider's list-fold only adds tabs.
+**The deliberate counter-instances: state that must NOT follow the open project.**
+
+- `log-view`'s worktree tabs (`075`) are keyed by their own worktree root, live in a main-side registry
+  (`worktreeTabs` in `src/main/ipc.ts`) and a provider (`WorktreeLogProvider`) that a project switch never
+  touches, and the provider's list-fold only adds tabs.
+- The managers rail (`267`) is cross-project: main owns one herdr poller (`startManagersPoller` in
+  `registerIpc`, stopped in `disposeIpc`) and pushes `managersChanged` to every window; `ManagersProvider`
+  in `__root.tsx` holds it. A project switch (`announce`) only calls `refreshManagers()`, which updates the
+  "Not running" group for the new project, and never clears the snapshot. Its handlers take a manager
+  `key` and re-derive the pane in main; the renderer never names a pane id. See `managers-rail`.
+
 Decide per piece of state which side it is on; routing it through a retargeted/reset channel by habit
 kills it on every switch.
 
@@ -201,7 +209,7 @@ guarantees) — that half belongs to `claude-session-bridge`'s own "invariants a
 | `apps/maestro/electron.vite.config.ts` | `externalizeDepsPlugin`, the hand-derived `EXTERNAL` list, `base: "./"`. |
 | `apps/maestro/src/main/project-store.ts` | `getState()`, `currentRoot()`, the read-once pruning rule. |
 | `apps/maestro/src/renderer/src/utils/call-main.ts` | `callMain()` — the one place a fallible IPC call is supposed to go through. |
-| `apps/maestro/src/renderer/src/utils/session-log-context.tsx`, `.../session-context.tsx` | Single-owner subscribers each retargeted on project switch — a `log-view`/`claude-session-bridge` concern, cited here as an instance of the keying pattern. (`.../worktree-log-context.tsx` is the opposite case: worktree tabs deliberately survive a switch.) |
+| `apps/maestro/src/renderer/src/utils/session-log-context.tsx`, `.../session-context.tsx` | Single-owner subscribers each retargeted on project switch — a `log-view`/`claude-session-bridge` concern, cited here as an instance of the keying pattern. (`.../worktree-log-context.tsx` and `.../managers-context.tsx` are the opposite case: state that deliberately survives a switch.) |
 | `apps/maestro/src/core/config-watch.ts`, `.../renderer/src/utils/config-watch-context.tsx` | Main-owned `maestro.json` poller and the provider that invalidates the router on `configChanged`. |
 | `apps/maestro/test/isolation.test.ts` | The process-boundary assertions this skill describes, plus the Claude-bridge-specific ones `claude-session-bridge` owns. |
 | `apps/maestro/test/workflow-store.test.ts` | Pins the `projectRoot`-keyed store half of the keying pattern. |
@@ -216,6 +224,8 @@ guarantees) — that half belongs to `claude-session-bridge`'s own "invariants a
 - [`log-view`](../log-view/SKILL.md), `task-queue` (at the repo root `.claude/skills`) — the
   tail-retargeting instance of the same pattern, for a poll-based live view
   instead of a loader.
+- [`managers-rail`](../managers-rail/SKILL.md) — the cross-project counter-instance: main-owned herdr
+  poll and push that a project switch does not reset.
 - [`docs-view`](../docs-view/SKILL.md) — the two markdown readers, and what the hash-history
   corollary above costs a route that wants to address a heading.
 - [`test-maestro`](../test-maestro/SKILL.md) — how to verify a packaged-build-only claim (code

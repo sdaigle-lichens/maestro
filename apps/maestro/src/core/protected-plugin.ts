@@ -25,6 +25,7 @@ import path from "node:path";
 
 import { compareRuntimeVersions } from "./runtime-version.js";
 import { isSandboxed } from "./skill-availability.js";
+import { maestroInstallEntries } from "./installed-plugins.js";
 import { userConfigDirs, userSettingsFiles } from "./user-settings-files.js";
 
 type Env = NodeJS.ProcessEnv;
@@ -42,9 +43,13 @@ export const EXCLUDED_IDS = [
   "freeform-check",
   "docker-merge",
   "agent-forks-update",
+  "report-reconcile",
   "approve",
   "approval-escalate",
   "approval-check",
+  "finish-worker",
+  "worker-image",
+  "worker-prune",
   "install",
 ] as const;
 export type ExcludedId = (typeof EXCLUDED_IDS)[number];
@@ -64,9 +69,18 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
   "freeform-check": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} freeform-check`, any: true },
   "docker-merge": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} docker-merge`, any: true },
   "agent-forks-update": { script: "maestro-agent-forks.cjs", pinned: (m) => `--project ${m} update`, any: true },
+  // `344`: the report reconcile (`list`, `show`, `apply`) opens the machine-wide report store under ~/.claude, which
+  // the sandbox hides; `apply` reads its merged texts only from inside the checkout (`readProjectTextFile`).
+  "report-reconcile": { script: "maestro-report-reconcile.cjs", pinned: (m) => `--project ${m}`, any: true },
   approve: { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approve`, any: true },
   "approval-escalate": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-escalate`, any: true },
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
+  // `330`: removes a merged Docker worker's task worktree and deletes its branch (`git branch -d`), git only.
+  "finish-worker": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} finish-worker`, any: true },
+  // `339`: builds the worker image from the inputs committed on the default branch (`committedImageInputs`), and
+  // prunes this project's labelled worker images and stopped worker containers. Exact entries: no argument passes.
+  "worker-image": { script: "maestro-worker-runtime.cjs", pinned: (m) => `--project ${m} image`, any: false },
+  "worker-prune": { script: "maestro-worker-runtime.cjs", pinned: (m) => `--project ${m} prune`, any: false },
   install: { script: "maestro-install.js", pinned: (m) => m, any: true },
   merge: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} merge`, any: false },
   rebase: { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} rebase`, any: false },
@@ -76,11 +90,11 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
 
 /**
  * `319`: the oldest installed plugin that runs every command `ENTRY_SHAPE` pins to it (`--project` first
- * shipped in 0.16.92, task 289). An installed copy recorded older than this is no protected copy: its scripts
+ * shipped in 0.16.92, task 289; `finish-worker` in 0.16.106, task 330; `worker-image` and `worker-prune` in 0.16.108, task 339; `report-reconcile` in 0.16.118, task 344). An installed copy recorded older than this is no protected copy: its scripts
  * would answer `unknown command` to the printed line. **Every new or changed pinned entry (a new id, a new
  * flag or subcommand in `pinned`, a new script) raises this floor to the plugin version that first ships it.**
  */
-export const PINNED_COMMANDS_MIN_VERSION = "0.16.92";
+export const PINNED_COMMANDS_MIN_VERSION = "0.16.118";
 
 /** Why an installed copy recorded at `version` is too old for the pinned commands, or null when it is not. */
 export function tooOldForPinnedCommands(version: string | null): string | null {
@@ -111,7 +125,7 @@ export const RETIRED_EXCLUDED: readonly string[] = [
  * a pinned project or `--project`. Matched by shape so an entry a plugin update made stale is recognised.
  */
 const OURS_ABSOLUTE =
-  /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check) \*|install\.js \S+ \*)$/;
+  /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|report-reconcile\.cjs --project \S+ \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|worker-runtime\.cjs --project \S+ (?:image|prune)|install\.js \S+ \*)$/;
 
 export function isRetiredExcluded(value: unknown): boolean {
   return typeof value === "string" && RETIRED_EXCLUDED.includes(value);
@@ -242,25 +256,20 @@ export function readUserSettingsStates(mainDir: string, env: Env = process.env):
   });
 }
 
-/** The maestro install the record names for this project: the install scoped to it first, else the last one. */
+/**
+ * The maestro install the record names for this project: the install scoped to it first, else the last one.
+ * `331`: read from Claude Code's config folder (CLAUDE_CONFIG_DIR when set), where the install really is; the
+ * approval guard reads `~/.claude` only, on purpose (see `installedMaestro` in approval-guard.ts). Following the
+ * variable here is safe because the copy it names is trusted only after `protectedPluginCopy` has checked that
+ * no folder a sandboxed session can write holds it.
+ */
 function recordedInstall(projectDir: string, env: Env): RecordedInstall | null {
-  const record = readJsonOr(path.join(userConfigDirs(env).configDir, "plugins", "installed_plugins.json")) as {
-    plugins?: Record<string, unknown>;
-  } | null;
   let install: RecordedInstall | null = null;
-  for (const [key, list] of Object.entries(record?.plugins ?? {})) {
-    if ((key.includes("@") ? key.slice(0, key.lastIndexOf("@")) : key) !== "maestro" || !Array.isArray(list)) continue;
-    for (const i of list as { installPath?: unknown; version?: unknown; projectPath?: unknown; scope?: unknown }[]) {
-      if (!i || typeof i.installPath !== "string" || !path.isAbsolute(i.installPath)) continue;
-      const scoped = typeof i.projectPath === "string" && path.resolve(i.projectPath) === path.resolve(projectDir);
-      if (!install || scoped)
-        install = {
-          installPath: i.installPath,
-          version: typeof i.version === "string" ? i.version : null,
-          scope: typeof i.scope === "string" ? i.scope : null,
-          projectPath: typeof i.projectPath === "string" ? i.projectPath : null,
-        };
-    }
+  for (const e of maestroInstallEntries(userConfigDirs(env).configDir)) {
+    if (e.installPath === null) continue;
+    const scoped = e.projectPath !== null && path.resolve(e.projectPath) === path.resolve(projectDir);
+    if (!install || scoped)
+      install = { installPath: e.installPath, version: e.version, scope: e.scope, projectPath: e.projectPath };
   }
   return install;
 }
@@ -301,6 +310,49 @@ export interface ProtectedCopyOptions {
   env?: Env;
 }
 
+/** One sandboxed session `sandboxWritableRoots` counts: its folder and, when given, its local settings. */
+export interface SandboxSession {
+  /** The session's checkout (a real path). */
+  dir: string;
+  /** Its `.claude/settings.local.json` as it will be (prepare); undefined reads it from disk. */
+  local?: unknown;
+}
+
+/**
+ * `331`: THE list of folders a sandboxed session of `sessions` can write (or rename into), for both
+ * `protectedPluginCopy` and a pinned run (`sessionWritableRoots`), so the two can never drift apart. Per session:
+ * `workerWritableRoots` over every settings file that grants it writes (the user files, its own `settings.json`
+ * and `settings.local.json`, main's `settings.local.json`, which Claude Code merges into a worktree session
+ * (`291`), and the managed settings), plus the folder holding it. Then `/tmp/claude-<uid>` (the sandbox's own
+ * temp folder, whatever TMPDIR says). `{ hidden }` (fail closed) when the sandbox hides a user settings file: a
+ * grant in it cannot be ruled out.
+ */
+export function sandboxWritableRoots(
+  main: string,
+  sessions: readonly SandboxSession[],
+  env: Env = process.env
+): { roots: string[] } | { hidden: string[] } {
+  const user = readUserSettingsStates(main, env);
+  const hidden = user.filter((f) => f.state === "hidden").map((f) => f.file);
+  if (hidden.length > 0) return { hidden };
+  const userJson = user.map((f) => f.json);
+  const mainLocal = readJsonOr(path.join(main, ".claude", "settings.local.json"));
+  const managed = MANAGED_SETTINGS_DIRS.flatMap(managedSettingsIn);
+  const uid = typeof process.getuid === "function" ? process.getuid() : null;
+  const roots = uid === null ? [] : [`/tmp/claude-${uid}`, `/private/tmp/claude-${uid}`].map(realPathOr);
+  for (const s of sessions) {
+    const list = [
+      ...userJson,
+      readJsonOr(path.join(s.dir, ".claude", "settings.json")),
+      s.local !== undefined ? s.local : readJsonOr(path.join(s.dir, ".claude", "settings.local.json")),
+      mainLocal,
+      ...managed,
+    ];
+    roots.push(...workerWritableRoots(s.dir, list, env), realPathOr(path.dirname(s.dir)));
+  }
+  return { roots };
+}
+
 /**
  * The installed maestro plugin's folder, when no folder a sandboxed session of `projectDir` (or of `worktree`)
  * can write or rename into holds it; otherwise why not. Fails closed on hidden user settings.
@@ -329,40 +381,18 @@ export function protectedPluginCopy(
       installRoot: root,
     };
   const main = realPathOr(projectDir);
-  const user = readUserSettingsStates(main, env);
-  const hidden = user.filter((f) => f.state === "hidden").map((f) => f.file);
-  if (hidden.length > 0)
+  const sessions: SandboxSession[] = [{ dir: main }];
+  if (opts.worktree) sessions.push({ dir: realPathOr(opts.worktree), local: opts.localSettings });
+  const writable = sandboxWritableRoots(main, sessions, env);
+  if ("hidden" in writable) {
+    const { hidden } = writable;
     return {
       hidden,
       installRoot: root,
       why: `the sandbox hides the user settings file${hidden.length > 1 ? "s" : ""} ${hidden.join(", ")}, so a write grant there that covers ${root} cannot be ruled out`,
     };
-  const mainLocal = readJsonOr(path.join(main, ".claude", "settings.local.json"));
-  const managed = MANAGED_SETTINGS_DIRS.flatMap(managedSettingsIn);
-  const userJson = user.map((f) => f.json);
-  // Claude Code merges main's settings.local.json into a worktree session (`291`), so main's grants count for both.
-  const sessions: { dir: string; local: unknown }[] = [{ dir: main, local: mainLocal }];
-  if (opts.worktree) {
-    const wt = realPathOr(opts.worktree);
-    sessions.push({
-      dir: wt,
-      local:
-        opts.localSettings !== undefined
-          ? opts.localSettings
-          : readJsonOr(path.join(wt, ".claude", "settings.local.json")),
-    });
   }
-  const roots: string[] = [];
-  for (const s of sessions) {
-    const list = [
-      ...userJson,
-      readJsonOr(path.join(s.dir, ".claude", "settings.json")),
-      s.local,
-      mainLocal,
-      ...managed,
-    ];
-    roots.push(...workerWritableRoots(s.dir, list, env), path.dirname(s.dir));
-  }
+  const { roots } = writable;
   // Either way round: a writable root inside the install folder makes the files under it session-writable too.
   const holder = roots.find((r) => under(root, r));
   if (holder)
@@ -418,9 +448,15 @@ const ENTRY_WHY: Record<ExcludedId, string> = {
   "freeform-check": "a freeform run's worktree check reads git's worktree folders",
   "docker-merge": "a Docker worker's merge (git only) moves the default branch",
   "agent-forks-update": "updating a forked agent writes .claude/agents",
+  "report-reconcile":
+    "the report reconcile opens the global report store under ~/.claude and writes .claude/reports and maestro.json",
   approve: "the manager's approval record is written under ~/.config/maestro",
   "approval-escalate": "the manager's escalation is written under ~/.config/maestro",
   "approval-check": "the approval check reads the signing key under ~/.config/maestro",
+  "finish-worker": "removing a merged Docker worker's task worktree (git only) writes git's worktree folders",
+  "worker-image": "building the worker image (from committed inputs only) needs the Docker daemon",
+  "worker-prune":
+    "removing this project's superseded worker images and stopped worker containers needs the Docker daemon",
   install: "a re-install writes .claude/settings.json and .claude/skills",
 };
 
@@ -515,7 +551,28 @@ export function protectedScriptOr(
 }
 
 /**
- * The command a session or the user runs for `id`, with `args` appended: the protected copy's command
+ * `324`: the ids a Docker worker runs itself. Its own worktree check and the freeform check act only on the
+ * worker's checkout; every other id (an approval, a host step) stays the text printed on the host.
+ */
+const WORKER_RUNS_ITSELF: readonly PrintableId[] = ["worktree", "freeform-check"];
+
+/**
+ * `324`: in a Docker worker (`MAESTRO_WORKER_RUNTIME=docker`), the plain command (no `! `) for `worktree` and
+ * `freeform-check`: the main checkout's own `.claude/scripts` copy (the project runtime's version, not the
+ * image's plugin), pinned with `--project <main>`. The container's sandbox is off and the host's exclusion list
+ * never names the image's plugin path, so the host form would always be a `! ` line the user cannot run for
+ * the worker. Null for every other id and outside a Docker worker.
+ */
+function workerRunsItself(projectDir: string, id: PrintableId, env: Env): string | null {
+  if (env.MAESTRO_WORKER_RUNTIME !== "docker" || !WORKER_RUNS_ITSELF.includes(id)) return null;
+  const main = realPathOr(projectDir);
+  const file = path.join(main, ".claude", "scripts", ENTRY_SHAPE[id].script);
+  return `node ${shellWord(file)} ${ENTRY_SHAPE[id].pinned(shellWord(main))}`;
+}
+
+/**
+ * The command a session or the user runs for `id`, with `args` appended: in a Docker worker, `worktree` and
+ * `freeform-check` run the project copy (`workerRunsItself`); otherwise the protected copy's command
  * (`excludedCommandText`), else the project copy's, which runs only with `!`. Never throws.
  */
 export function protectedCommandFor(projectDir: string, id: PrintableId, args = "", opts: { env?: Env } = {}): string {
@@ -536,6 +593,8 @@ export function protectedCommandWithWhy(
   let text: string;
   let why: string | null = null;
   try {
+    const own = workerRunsItself(projectDir, id, opts.env ?? process.env);
+    if (own !== null) return { text: args ? `${own} ${args}` : own, why: null };
     const found = excludedCommandText(projectDir, id, opts);
     if (found.text === null) why = found.why;
     text = found.text ?? unprotectedCommandText(id, projectDir);
@@ -1055,28 +1114,19 @@ export const SCRATCH_OBJECTS: unique symbol = Symbol.for("maestro.pinned-run.scr
 function sessionWritableRoots(checkouts: readonly VerifiedCheckout[], env: Env): string[] | null {
   const main = checkouts[0]?.root;
   if (!main) return null;
-  const user = readUserSettingsStates(main, env);
-  if (user.some((f) => f.state === "hidden")) return null;
-  const userJson = user.map((f) => f.json);
-  const mainLocal = readJsonOr(path.join(main, ".claude", "settings.local.json"));
-  const managed = MANAGED_SETTINGS_DIRS.flatMap(managedSettingsIn);
-  const uid = typeof process.getuid === "function" ? process.getuid() : null;
-  const roots = uid === null ? [] : [`/tmp/claude-${uid}`, `/private/tmp/claude-${uid}`].map(realPathOr);
-  for (const c of checkouts) {
-    const list = [
-      ...userJson,
-      readJsonOr(path.join(c.root, ".claude", "settings.json")),
-      readJsonOr(path.join(c.root, ".claude", "settings.local.json")),
-      mainLocal,
-      ...managed,
-    ];
-    roots.push(...workerWritableRoots(c.root, list, env), realPathOr(path.dirname(c.root)));
-  }
-  return roots;
+  const writable = sandboxWritableRoots(
+    main,
+    checkouts.map((c) => ({ dir: c.root })),
+    env
+  );
+  return "hidden" in writable ? null : writable.roots;
 }
 
-/** Why `real` (a real path) is in a folder a sandboxed session can write, or null. */
-function writableHolder(real: string, checkouts: readonly VerifiedCheckout[], env: Env): string | null {
+/**
+ * Why `real` (a real path) is in a folder a sandboxed session can write, or null. `339`: exported so the pinned
+ * image build refuses a plugin or marketplace folder it would copy into the build context from such a folder.
+ */
+export function writableHolder(real: string, checkouts: readonly VerifiedCheckout[], env: Env): string | null {
   const roots = sessionWritableRoots(checkouts, env);
   if (!roots) return "the sandbox hides a user settings file, so a write grant over it cannot be ruled out";
   const holder = roots.find((r) => under(real, r));
@@ -1107,6 +1157,60 @@ function scratchObjectsRefusal(dir: string, checkouts: readonly VerifiedCheckout
       return `${bad}: it is inside the checkout ${c.root}`;
   const held = writableHolder(real, checkouts, env);
   return held ? `${bad}: ${held}` : null;
+}
+
+/** `339`: what `pinnedToolCheck` found: the refusal, or the PATH the run keeps (only folders no session can write). */
+export type PinnedToolCheck = { refused: string } | { refused?: undefined; path: string };
+
+/**
+ * `339`: the programs a sandbox-exempt run finds through `PATH` (`names`, e.g. docker, git, node, claude) must not
+ * sit in a folder a sandboxed session can write, or the session would choose what runs outside the sandbox. Each
+ * name is looked up as the system would (the first executable regular file along `env.PATH`; an empty or
+ * relative entry is the current folder) and refused, naming the program and its path, when its real path (links
+ * followed) is inside such a folder (`writableHolder`'s roots, the main checkout's `verifiedCheckouts`). A name
+ * not found is not refused: its spawn fails on its own. `execPath` (the running node) is checked too. On success,
+ * `path` is `env.PATH` without its relative entries and the entries in a writable folder, so a program planted
+ * there after this check is never found. Run before anything is spawned; reads files only.
+ */
+export function pinnedToolCheck(
+  projectDir: string,
+  names: readonly string[],
+  env: Env,
+  cwd: string,
+  execPath?: string
+): PinnedToolCheck {
+  const checkouts = verifiedCheckouts(realPathOr(projectDir));
+  if (!checkouts) return { refused: `${projectDir} is not a main checkout` };
+  const roots = sessionWritableRoots(checkouts, env);
+  if (!roots)
+    return {
+      refused:
+        "the sandbox hides a user settings file, so the programs found through PATH cannot be proven outside every folder a session can write",
+    };
+  const holder = (p: string) => roots.find((r) => under(realPathOr(p), r)) ?? null;
+  const entries = (env.PATH ?? "").split(path.delimiter);
+  const held: string[] = [];
+  const check = (what: string, file: string) => {
+    const h = holder(file);
+    if (h)
+      held.push(`${what} resolves to ${file} (${realPathOr(file)}), inside ${h}, which a sandboxed session can write`);
+  };
+  for (const name of names) {
+    for (const e of entries) {
+      const file = path.resolve(cwd, e || ".", name);
+      try {
+        fs.accessSync(file, fs.constants.X_OK);
+        if (!fs.statSync(file).isFile()) continue;
+      } catch {
+        continue;
+      }
+      check(name, file);
+      break;
+    }
+  }
+  if (execPath) check("node (the running process)", execPath);
+  if (held.length) return { refused: held.join("; ") };
+  return { path: entries.filter((e) => e && path.isAbsolute(e) && !holder(e)).join(path.delimiter) };
 }
 
 /**
@@ -1181,12 +1285,14 @@ export function darwinScratchParents(run: (file: string, args: string[]) => stri
  * `/run/user/<uid>`. Each parent is checked as written, before any link is followed (`untrustedLinkOn`): a real
  * folder of this user that only it can write, outside every session-writable folder. The new folder is checked
  * again (`scratchObjectsRefusal`) and removed when it fails. `refused` when no parent qualifies: the caller runs
- * no preview, and never one in the repository.
+ * no preview, and never one in the repository. `339`: the pinned image build makes its build context the same way
+ * (`prefix` `maestro-worker-image-`), so no sandboxed session can change the Dockerfile docker reads.
  */
 export function makeScratchObjects(
   checkouts: readonly VerifiedCheckout[],
   env: Env,
-  darwin: string | null | readonly string[]
+  darwin: string | null | readonly string[],
+  prefix = "maestro-plan-"
 ): { dir: string; refused?: undefined } | { dir?: undefined; refused: string } {
   const uid = typeof process.getuid === "function" ? process.getuid() : null;
   const candidates = [
@@ -1219,7 +1325,7 @@ export function makeScratchObjects(
     }
     let dir: string;
     try {
-      dir = fs.mkdtempSync(path.join(real, "maestro-plan-"));
+      dir = fs.mkdtempSync(path.join(real, prefix));
     } catch (err) {
       why.push(`${c}: ${(err as Error).message}`);
       continue;
@@ -1307,7 +1413,8 @@ export function hardenExcludedRun(argv: readonly string[], env: Env, cwd: string
     };
   const checkouts = () => verifiedCheckouts(main) ?? [];
   const mainCheckout = found[0]!;
-  const held = checkoutHolding(found, env.CLAUDE_PROJECT_DIR || cwd);
+  // `344`: an empty `cwd` (the caller's folder was deleted) falls back to main, never to a lookup of the cwd.
+  const held = checkoutHolding(found, env.CLAUDE_PROJECT_DIR || cwd || main);
   const inWorktree = held && held !== mainCheckout ? held : null;
   const checkout = inWorktree ? inWorktree.root : main;
   const listed = hardenedGitConfig(inWorktree ?? mainCheckout, env, git);
@@ -1888,7 +1995,15 @@ function gitRunner(execFile: AnyFn): GitRun {
  * changes nothing and the caller exits. `cp` is `require("child_process")`, wrapped in place.
  */
 export function applyExcludedRun(proc: RunProcess, cp: ChildProcessModule): HardenedRun {
-  const run = hardenExcludedRun(proc.argv.slice(2), proc.env, proc.cwd(), gitRunner(cp.execFileSync));
+  // `344`: a `!` shell whose folder was deleted has no cwd; the absolute `--project` decides the run, so a missing
+  // cwd is never an ENOENT (uv_cwd) crash.
+  let cwd = "";
+  try {
+    cwd = proc.cwd();
+  } catch {
+    cwd = "";
+  }
+  const run = hardenExcludedRun(proc.argv.slice(2), proc.env, cwd, gitRunner(cp.execFileSync));
   if (!run.pinned || run.refused !== undefined) return run;
   proc.argv.splice(2, proc.argv.length - 2, ...run.argv);
   for (const k of Object.keys(proc.env)) delete proc.env[k];

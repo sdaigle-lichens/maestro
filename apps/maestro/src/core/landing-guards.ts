@@ -82,10 +82,15 @@ export function currentBranch(git: GitRunner, root: string): string | null {
 
 /**
  * Paths Maestro itself writes during a run in the main checkout, which other live sessions keep
- * changing too: the task tracker and task files, and the epics' state, EPIC.md and inbox. They never
+ * changing too: the task tracker and task files, and the epics' state, EPIC.md and inbox (`235`: and the
+ * task scopes' state and inbox). They never
  * make a checkout "dirty" for the merge guard.
  */
-export const MAESTRO_STATE_DIRS: readonly string[] = [".claude/maestro-tasks/", ".claude/epics/"];
+export const MAESTRO_STATE_DIRS: readonly string[] = [
+  ".claude/maestro-tasks/",
+  ".claude/epics/",
+  ".claude/managed-tasks/",
+];
 
 /** A path in the form git names it: forward slashes, no leading `./`. */
 function repoPathForm(p: string): string {
@@ -174,11 +179,11 @@ export function untrackedFiles(git: GitRunner, cwd: string, extra: readonly stri
 /**
  * The bookkeeping paths a merge commits for the user, in one separate commit, before it merges:
  * the shared task tracker (`.claude/maestro-tasks/status.json`, named by `trackerRel`), everything
- * under `.claude/epics/` (EPIC.md, state.json, inbox files) and everything under `scribe-output/`
+ * under `.claude/epics/` (EPIC.md, state.json, inbox files), `235`'s `.claude/managed-tasks/` and everything under `scribe-output/`
  * (code-graph's graphs). Nothing else is bookkeeping: a task file, a skill or a settings file is
  * the user's to commit.
  */
-export const BOOKKEEPING_DIRS: readonly string[] = [".claude/epics/", "scribe-output/"];
+export const BOOKKEEPING_DIRS: readonly string[] = [".claude/epics/", ".claude/managed-tasks/", "scribe-output/"];
 
 const REVIEW_BRIEF = /(?:^|\/)[^/]+\.review(?:-\d+)?\.md$/;
 
@@ -257,7 +262,7 @@ export function checkTargetCheckout(
   if (dirty.length)
     return no(
       "dirty",
-      `the main checkout (${root}) has uncommitted changes to ${dirty.length} tracked path(s) (e.g. ${dirty[0]}) — commit, stash or discard them first (Maestro's .claude/maestro-tasks/ and .claude/epics/ files and scribe-output/ do not count)`,
+      `the main checkout (${root}) has uncommitted changes to ${dirty.length} tracked path(s) (e.g. ${dirty[0]}) — commit, stash or discard them first (Maestro's .claude/maestro-tasks/, .claude/epics/ and .claude/managed-tasks/ files and scribe-output/ do not count)`,
       dirty
     );
   return { ok: true, branch, defaultBranch: def, untracked: untrackedPaths(git, root), tolerated };
