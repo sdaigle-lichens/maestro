@@ -2541,5 +2541,10 @@
       "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md"
     ],
     "epic": "token-saving"
+  },
+  "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "install-update-hygiene"
   }
 }

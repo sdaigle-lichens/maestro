@@ -27,7 +27,9 @@
     "log-view",
     "test-maestro-desktop",
     "code-graph:scribe",
-    "react-stack:react-stack"
+    "react-stack:react-stack",
+    "workers-and-landing",
+    "maestro-review-checklist"
   ],
   "workflow_instances": [
     {
@@ -73,9 +75,12 @@
     {
       "name": "reviewer",
       "agent": "reviewer",
-      "loaded_skills": [],
+      "loaded_skills": [
+        "maestro-review-checklist"
+      ],
       "referenced_skills": [
-        "guard-design"
+        "guard-design",
+        "workers-and-landing"
       ]
     },
     {
@@ -1499,8 +1504,9 @@
     "backend": {
       "id": "backend",
       "syncedFrom": {
-        "version": 5,
-        "hash": "25cf882445e686b0cc909add0c6a3527b1ff0812402d335e0e3b4b20ebc3f8a5"
+        "version": 8,
+        "hash": "eac98d7d70649c46a5b1b2198bba4b40851c7fa3ac41793e10e4331b92950d5d",
+        "baseHash": "f46f84761bff10179234b1fe37b6df802be6f89c6199b7cae49065473694b7e1"
       }
     },
     "frontend": {
@@ -1513,15 +1519,17 @@
     "scribe": {
       "id": "scribe",
       "syncedFrom": {
-        "version": 3,
-        "hash": "b0c6dd1fae4e0499e4cb2866a4d76e617db4d58bb4b7f3cadc44144c9cf08fc3"
+        "version": 6,
+        "hash": "f99b92d34ebd522a7f3ddc50f4f77a2d45c1302eaaa0ddfb8c81c594d0b7f264",
+        "baseHash": "c87cbac308a4f90beb15414d4e7038116675c00137424bebf8693bc90ae4cc5d"
       }
     },
     "test": {
       "id": "test",
       "syncedFrom": {
-        "version": 5,
-        "hash": "52ad831d85c50bdbc2f63044309e9fe045be7b05f0b9abb9e0a98634a3dfc272"
+        "version": 10,
+        "hash": "59b629f265cc4bc7b5337b737e68a93f515f3a0c6f41a38965b1b0149810d4ed",
+        "baseHash": "02c2cb4076e1140bbe77929586cae21a6c5684ed483a35415f641ccaf48f03a6"
       }
     }
   },
