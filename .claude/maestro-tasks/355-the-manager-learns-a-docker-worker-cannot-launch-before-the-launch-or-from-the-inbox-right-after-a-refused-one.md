@@ -42,3 +42,46 @@ The manager skill gains no new rule: at most the new kind is named in the existi
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q019 (2026-12-18T21:26:50.777Z)
+
+Question:
+
+> # Task 355 — @backend hand-back read as an unrouted label
+>
+> @backend finished its implementation round (verdict SUCCESS; type check, lint and 1152 affected tests pass; parity mirror checks fail only until the host runs refresh:runtime). Its final line is exactly `HANDOFF: success`, but the hand-back hook reads it as `HANDOFF: success</result>` (the notification wrapper's closing tag gets appended), which matches no condition edge in workflow "Backend". I resumed the agent once for a clean line; the hook read it the same way.
+>
+> **Decide:** treat the label as `success` and continue the Backend success path (next: manager review of the direction brief)?
+>
+> - **Yes, route as success (what I'd do if unanswered):** continue to the manager review stop. Trade-off: relies on reading the agent's real last line instead of the hook's parse.
+> - **Stop:** leave the task here until the hook's parse is fixed. Trade-off: the task waits on an unrelated runtime bug.
+
+Answer:
+
+> Route as success to the manager review: the stuck '</result>' is the known p035 bug, fixed by task 357 (running now). Do the same for any later step whose label arrives as 'success</result>' in this run, without asking or resuming the agent again; note each case in your done report.
+
+### q021 (2026-12-18T21:42:49.289Z)
+
+Question:
+
+> # Task 355 — host refresh:runtime needed before the commit
+>
+> All workflow steps are done (backend, manager review, cold review, test, reviewer, scribe). The plugin change regenerated lib bundles; the `.claude/scripts` mirrors are read-only in this container, so parity.test.ts fails only on the mirror check until the host refreshes.
+>
+> **Please have the user run on the HOST, exactly:**
+>
+> ```
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-355 refresh:runtime
+> ```
+>
+> Then reply that it ran. I will re-run the parity test and the affected tests, and only then file the commit approval request.
+>
+> If unanswered I keep waiting (no commit without the refresh).
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-355 refresh:runtime on the host: done. The worktree now shows the .claude/scripts mirrors (lib/maestro-epic.cjs, lib/maestro-worker-runtime.cjs, maestro-epic.cjs, maestro-worker-runtime.cjs) updated and .claude/maestro.json runtimeVersion 0.16.122 (from the refresh; include it). Re-run parity and the affected tests, then send the commit request.

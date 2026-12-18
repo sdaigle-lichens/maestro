@@ -1,0 +1,32 @@
+# Re-recording a plan with plan keeps the steps already finished
+
+Implement the following vertical slice. When complete, ensure every acceptance
+criterion below is met.
+
+## What to build
+
+Post-mortem item p038 (token-saving): adding the cold-review step with `maestro-task-status.cjs plan` rebuilt every step as pending, so the finished @backend step had to be re-marked done by hand. (p009 and p019, mark-task-done recorded as a plan step, are already fixed by 343: plan refuses that label; leave that unchanged.) When a plan is re-recorded, each step carries over the status of the matching step of the old plan: labels match in order, so a repeated label maps copy for copy, and any ambiguous match stays pending; a new label is pending; a label no longer in the list is dropped. A finished review stop (manager review, human review) placed after a newly inserted unfinished step goes back to pending, so a new step's work never lands without the review the gate exists to force. The plan's loop-back count is kept. A loop-back (`plan-step <label> pending`) still resets exactly as today. plan.ts is on the guarded list: the cold review is expected. Code changes in the plan core and the task-status entry, with tests, at most one sentence in the orchestrator template if it describes re-recording, a plugin.json patch bump, rebuilt plugin libs and refreshed .claude/scripts mirrors (a Docker worker hands the user `! pnpm --dir <worktree> refresh:runtime`).
+
+## Acceptance criteria
+
+- [ ] Re-recording with one inserted step keeps the earlier finished step done or skipped, and plan-show names the new step as next.
+- [ ] Repeated labels match in order; an ambiguous match stays pending; a new label is pending; a removed label is dropped.
+- [ ] A finished review stop after a newly inserted unfinished step goes back to pending.
+- [ ] The plan's loop-back count is kept across a re-record.
+- [ ] plan-step <label> pending still resets as before; plan still refuses mark-task-done; existing plan tests stay green.
+- [ ] plugin.json patch bumped; libs rebuilt; parity test passes.
+
+## Touched surfaces
+
+- apps/maestro/src/core/plan.ts (guarded)
+- apps/maestro/src/core/plugin-entries/ task-status entry (plan command)
+- plugins/maestro/scripts/maestro-task-status.cjs (also touched by 350)
+- plugins/maestro/templates/maestro/SKILL.md and the rendered orchestrator (at most one sentence)
+- tests under apps/maestro/test/core/
+- plugins/maestro/.claude-plugin/plugin.json (version)
+- plugins/maestro/scripts/lib/*.cjs and .claude/scripts mirrors (generated)
+- blocked by 350 (user, plan review F1); parallel OK with the A task (reviewer reads skills by path), merge order A then this task: this task rebases, re-bumps above A and reruns refresh:runtime
+
+## Blocked by
+
+- `350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md`

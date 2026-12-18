@@ -29,6 +29,7 @@ Out: project rules. The plugin ships none of its own; the user dropped this item
 - 357 (user, 2026-12-18, from post-mortem p035 and 353's r090): a background agent's HANDOFF label is read without the notification's closing tag, and (folded in by the user) a forward edge never passes over an unfinished manager or human review stop. Plan-reviewed (F1–F3 applied: real-notification fixture note before start, blocked on 352 and 353). Held. 356 (recordedInstall, first vs last record) is a lone task outside this epic.
 - Next after 353 (user, 2026-12-18): 352 is released to start once 353 has merged; 350 and 355 stay held.
 - After 352 merged (user, 2026-12-18): 357 and 355 started in parallel (no shared source; only plugin.json and libs/mirrors). 355 merges first, then 357 merges main in its turn, re-bumps and reruns refresh:runtime. 350 stays held; whoever merges after it does the same.
+- Post-mortem follow-ups (user, 2026-12-18): 358 (confined reviewer reads injected skills by SKILL.md path; user chose option b, Skill stays refused), 359 (re-recording a plan keeps finished steps; p009/p019 already fixed by 343), 360 (note only: why channel payloads go missing or are overwritten; the user picks the fix). Plan-reviewed, F1–F7 closed; F1: the user chose to block 358 and 359 on 350. Not started until the user says so. The refresh:runtime hand-off for Docker workers stays (decided 2026-12-06 in manager-worker-messaging: the container keeps .claude/scripts read-only). Other unreviewed post-mortem items stay notes.
 - Shared files: plugin.json version (the later merge re-bumps) and the generated libs and mirrors (the later merge rebases and reruns pnpm refresh:runtime, never hand-merges).
 
 ## Merge plan
@@ -59,3 +60,6 @@ Base branch for every task: `main` (origin/HEAD). Version: each task bumps the p
 | 18 | 354 | main | notes/ only | blocked by 350; needs 350's copied session folder |
 | 19 | 355 | main | epics.ts inbox and ready, worker-runtime, launcher script, epic channel script, manager skill (must not grow), libs/mirrors, plugin.json | parallel OK with 352 and 353; merges after 350, merges main in its merge turn, re-bumps and reruns refresh:runtime; held by the user |
 | 20 | 357 | main | next-action.ts, plan.ts, handoff-label.ts (maybe), libs/mirrors, plugin.json | blocked on 352 and 353; merges after 350 and 355, merges main in its merge turn, re-bumps and reruns refresh:runtime; held by the user |
+| 21 | 358 | main | repl-code.ts, channel-write-guard.ts (350), inject hook, libs/mirrors, plugin.json | blocked by 350; merges before 359 |
+| 22 | 359 | main | plan.ts, maestro-task-status (350), orchestrator template (one sentence at most), libs/mirrors, plugin.json | blocked by 350; merges after 358, rebases, re-bumps and reruns refresh:runtime |
+| 23 | 360 | main | notes/ only | note only, no code; parallel OK with every task |

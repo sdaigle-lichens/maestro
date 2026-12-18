@@ -45,3 +45,71 @@ Plugin code: plugin.json patch bump, generated plugin libs regenerated and .clau
 
 - `352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md`
 - `353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q018 (2026-12-18T21:18:58.803Z)
+
+Question:
+
+> # Task 357: @backend hand-back has no route (the p035 bug itself)
+>
+> @backend finished its round with verdict SUCCESS and a report whose last line is `HANDOFF: success`. The report reached me through a task-notification, so the runtime read the label as `success</result>`. That is exactly the bug this task fixes, and the installed runtime does not have the fix yet. handoff-issues flags it as NO ROUTE in workflow "Backend". No condition edge fits.
+>
+> What I need decided: may I route it as `success`, the Backend success path's next step (manager review, whose brief I'd write next)?
+>
+> If unanswered, I would assume: route on `success`, run the manager review stop, and tell the user in one line that the label was read with the notification's closing tag stuck to it.
+>
+> Options:
+> - Route as success → manager review: the agent's own verdict is SUCCESS, and the stuck tag is a wrapper artefact.
+> - Stop the task: nothing proceeds until the user decides; no benefit, since the label is unambiguous.
+
+Answer:
+
+> Route as success to the manager review: the stuck closing tag is the known p035 bug this task fixes, and the agent's verdict is SUCCESS. Do the same for any later step whose label arrives as 'success</result>' in this run, without asking again; note each case in your done report.
+
+### q020 (2026-12-18T21:38:46.801Z)
+
+Question:
+
+> # Task 357: host refresh needed before the commit stop
+>
+> The plugin changes for task 357 are complete: plugin.json 0.16.122, plugin libs regenerated, reviewed. This container cannot write .claude/scripts or .claude/settings.json, so the mirrors are stale. The parity test fails only on the two .claude/scripts/lib mirror checks (maestro-session.cjs, maestro-epic.cjs).
+>
+> Please have the user run this on the HOST, pasted with !, exactly:
+>
+>     pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-357 refresh:runtime
+>
+> (Plain `pnpm refresh:runtime` would refresh the main checkout instead.)
+>
+> What I need: an answer once it has run (OK, or its output if it failed). Then I re-run the parity test and the affected tests, and only then send the commit request.
+>
+> If unanswered: I wait. I won't commit with stale mirrors.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-357 refresh:runtime on the host: done. The worktree now shows the two .claude/scripts/lib mirrors updated and .claude/maestro.json runtimeVersion 0.16.122 (from the refresh; include it). Re-run parity and the affected tests, then send the commit request.
+
+### q022 (2026-12-18T21:56:57.916Z)
+
+Question:
+
+> # Task 357 merge turn: host refresh needed to resolve the mirror conflict
+>
+> Merged eefa929c into task-357 (not committed yet). The only conflicts were plugins/maestro/scripts/lib/maestro-epic.cjs and its mirror .claude/scripts/lib/maestro-epic.cjs. The plugin lib is rebuilt with `just plugin-libs` from the merged source (no markers). plugin.json and .claude/maestro.json runtimeVersion are set to 0.16.123. The type check is green on the merged tree.
+>
+> The mirror .claude/scripts/lib/maestro-epic.cjs still holds conflict markers, and this container can't write .claude/scripts. Please have the user run this on the HOST, pasted with !, exactly:
+>
+>     pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-357 refresh:runtime
+>
+> Then answer when it has run (OK, or its output if it failed). I will run the parity test and the affected tests, stage both files, commit the merge under the commit approval, then run tested --base eefa929c.
+>
+> If unanswered: I wait; I won't commit a mirror with conflict markers.
+>
+> Note: the worktree's .claude/scripts/maestro-epic.cjs cannot load until the refresh (it requires the conflicted mirror lib), so this question was filed with plugins/maestro/scripts/maestro-epic.cjs.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-357 refresh:runtime on the host: done. .claude/scripts/lib/maestro-epic.cjs now has no conflict markers (still unmerged in the index: stage it), and .claude/maestro.json shows runtimeVersion 0.16.123 unstaged (stage it too). Run parity and the affected tests, commit the merge, run tested --base eefa929c, then ask for the merge approval.
