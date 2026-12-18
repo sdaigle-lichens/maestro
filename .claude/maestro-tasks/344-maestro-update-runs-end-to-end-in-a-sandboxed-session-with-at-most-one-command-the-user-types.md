@@ -48,3 +48,48 @@ Assumed, unverified: findings 1-3 and 5 were seen in one session on macOS. Wheth
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q002 (2026-12-18T12:13:35.094Z)
+
+Question:
+
+> # Task 344: the host refresh re-added project-local hooks to .claude/settings.json
+>
+> After `pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-344 refresh:runtime`, the worktree's .claude/settings.json gained ~200 lines: every Maestro hook (PreToolUse guards, SubagentStart/Stop, SessionStart, UserPromptExpansion, ...) as project-local commands running `$(git rev-parse --show-toplevel)/.claude/scripts/*.cjs`.
+>
+> Task 290 (fe0405d9, "run Maestro's hooks only from files a sandboxed session cannot replace") removed exactly these. Likely cause: task 344 raised the protected-plugin floor to 0.16.117, the installed plugin on this machine is 0.16.116, so the installer no longer sees a protected copy and falls back to local hooks. Those would run from a worktree path a session can write, and duplicate the plugin's hooks.
+>
+> Everything else from the refresh looks right (.claude/scripts mirrors, maestro.json runtimeVersion 0.16.117, parity + affected tests: 7 files, 215 passed).
+>
+> What I propose, if unanswered: commit task 344 WITHOUT .claude/settings.json (leave it unstaged; the user restores it on the host with `! git -C /Users/samueldaigle/Documents/gits/maestro-task-344 restore .claude/settings.json`), and note in the report that after the merge the user should update the installed plugin to 0.16.117 (/plugin, then /reload-plugins) before the next refresh:runtime, or the same fallback recurs.
+>
+> Options:
+> 1. Exclude settings.json (proposed) — keeps 290's guarantee; the floor raise stays as agreed.
+> 2. Commit settings.json as-is — re-introduces hooks run from writable paths (security trade-off; needs the user).
+> 3. Re-open the floor decision (e.g. keep reconcile's report-reconcile entry from forcing a floor raise) — scope change back to @backend.
+
+Answer:
+
+> Option 1. Commit task 344 without .claude/settings.json and leave it unstaged; nothing that re-adds project-local hooks may be committed. I am handing the user the restore command. In your report, add that this repo must update its installed plugin to 0.16.117 (/plugin, then /reload-plugins) before the next refresh:runtime, or the same local-hook fallback comes back. Do not re-open the floor decision. Your commit and merge approvals proceed as usual.
+
+### q001 (2026-12-18T12:13:39.183Z)
+
+Question:
+
+> # Task 344: host refresh needed before the commit stop
+>
+> Task 344's plugin changes are complete and reviewed (uncommitted on task-344). The container cannot write .claude/scripts or .claude/settings.json, so please have the user run on the HOST:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-344 refresh:runtime
+>
+> Reply when it has run (or paste its output). I will then re-run the parity test and the affected tests, and only then send the commit request.
+>
+> If unanswered I wait; I will not commit with stale mirrors (parity.test.ts red for that reason only).
+
+Answer:
+
+> pnpm refresh:runtime has run on the host (you already checked its result: mirrors, runtimeVersion 0.16.117, parity and affected tests green). Continue as q002 says.
