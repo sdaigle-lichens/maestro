@@ -44,6 +44,10 @@ import type {
   TreeNode,
   MaestroTask,
   EpicOverview,
+  ManagerAvatar,
+  ClosedManager,
+  ManagersSnapshot,
+  ManagerStartLine,
   SessionLogEntry,
   SessionLogHandoffIssue,
   WorktreeTabInfo,
@@ -189,6 +193,10 @@ export type {
   TreeNode,
   MaestroTask,
   EpicOverview,
+  ManagerAvatar,
+  ClosedManager,
+  ManagersSnapshot,
+  ManagerStartLine,
   SessionLogEntry,
   SessionLogHandoffIssue,
   ChannelDelivery,
@@ -824,6 +832,12 @@ export const IPC = {
   tasksUnsubscribe: "tasks:unsubscribe",
   // `236`: the open project's epics for the Epics tab of /maestro-tasks. Never writes epic state.
   epicsList: "epics:list",
+  // `267`: the managers rail. `snapshot` = the cached cross-project snapshot (main polls herdr every 5 s);
+  // `copyStartLine` writes a "Not running" manager's start line to the clipboard in MAIN and returns it;
+  // `markSeen` records that the user opened a manager (clears its unread dot, survives a restart).
+  managersSnapshot: "managers:snapshot",
+  managersCopyStartLine: "managers:copyStartLine",
+  managersMarkSeen: "managers:markSeen",
 
   createOptions: "create:options",
   createScaffold: "create:scaffold",
@@ -943,6 +957,8 @@ export const IPC_EVENTS = {
   // Pushed to EVERY window when the open project's .claude/maestro.json text changed on disk —
   // our own save included. Carries no payload: the renderer re-reads via `data:workflows`.
   configChanged: "config:changed",
+  // `267`: the managers rail's snapshot, pushed to every window whenever it changed. NOT cleared by a project switch.
+  managersChanged: "managers:changed",
 } as const;
 
 // `065`. One tab per live session across every project the app knows about, so every push off
@@ -1444,6 +1460,23 @@ export interface MaestroApi {
   epics: {
     /** `236`: every epic of the open project, sorted by slug; empty when no project is open. */
     list(): Promise<EpicOverview[]>;
+  };
+  /**
+   * `267`: the managers rail. Cross-project and main-owned: it survives a project switch; only `notRunning`
+   * follows the open project.
+   */
+  managers: {
+    /** The cached snapshot (the first poll's when none ran yet). `herdr: "unavailable"` = show "herdr isn't running". */
+    snapshot(): Promise<ManagersSnapshot>;
+    /**
+     * Copies the start line of a manager from `notRunning` (by its `key`) to the clipboard. Main writes the
+     * clipboard; the result says what was copied (`ok`), or why nothing was (`live`, `error`).
+     */
+    copyStartLine(key: string): Promise<ManagerStartLine>;
+    /** The user opened this avatar's manager: clears its unread dot (persisted). Returns the updated snapshot. */
+    markSeen(key: string): Promise<ManagersSnapshot>;
+    /** Every new snapshot main polls (about every 5 s, only when it changed). Returns the unsubscribe. */
+    onChanged(cb: (snapshot: ManagersSnapshot) => void): () => void;
   };
   /**
    * The four create-* forms. Two operations, mirroring the bridge's own split for the same reason:

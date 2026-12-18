@@ -8,6 +8,8 @@ import { SkillRefProvider } from "../utils/skill-ref-context";
 import { InstallProvider } from "../utils/install-context";
 import { SessionProvider } from "../utils/session-context";
 import SessionPane from "../components/session-pane";
+import ManagersRail from "../components/managers-rail";
+import { ManagersProvider } from "../utils/managers-context";
 
 // No `shellComponent` here, unlike the web app: TanStack Start rendered the whole <html>
 // document server-side, so the root route owned <head>/<body>/<Scripts> and injected the theme
@@ -40,12 +42,16 @@ function RootLayout() {
               and that was the right shape for a panel you dismiss and the wrong one for a session
               you steer. Routes still own their own full-height shell inside that column.
             */}
-                  <div className="flex h-screen w-full overflow-hidden">
-                    <div className="flex-1 min-w-0 overflow-hidden">
-                      <Outlet />
+                  <ManagersProvider>
+                    <div className="flex h-screen w-full overflow-hidden">
+                      <div className="flex-1 min-w-0 overflow-hidden">
+                        <Outlet />
+                      </div>
+                      <SessionPane />
+                      {/* `267`: far right, beside the pane. Main-owned state: a project switch does not reset it. */}
+                      <ManagersRail />
                     </div>
-                    <SessionPane />
-                  </div>
+                  </ManagersProvider>
                   <Toaster />
                 </SessionProvider>
               </WorktreeLogProvider>
