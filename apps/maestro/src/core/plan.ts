@@ -1,0 +1,256 @@
+// The orchestrator's success-path plan (`083`, `348`): built from the workflow's success path, marked
+// step by step, reset by a loop-back. One implementation for `maestro-task-status.cjs` (`plan`,
+// `plan-step`, `next`), `maestro-set-session-workflow.cjs` (builds it on record) and the
+// `UserPromptSubmit` hook `maestro-next-action.js` (advances it on a report). Pure and `fs`-free.
+//
+// Statuses: `pending`, `done`, and `skipped` (`348`), which counts as finished everywhere `done` does
+// (the review gate's current stop, `done`'s refusal, the rendered list).
+//
+// A hook only ever marks an `@<instance>` step whose instance resolves to the stopping agent's type.
+// Review stops (`manager review`, `human review`) and skill steps (`/<skill>`) have no agent, so no
+// hook path can mark them: the model does, with `plan-step`.
+
+import { bareAgentName, successPathSteps } from "./success-path.js";
+import type { MaestroInstanceV3, MaestroWorkflowV3, PlanStepStatus, SessionPlan } from "./types.js";
+
+export const PLAN_STEP_STATUSES: readonly PlanStepStatus[] = ["done", "pending", "skipped"];
+export const MANAGER_REVIEW_STEP = "manager review";
+export const HUMAN_REVIEW_STEP = "human review";
+
+export type PlanStep = SessionPlan["steps"][number];
+
+/** `done` or `skipped`: nothing left to run for this step. */
+export function isStepFinished(step: { status?: unknown } | null | undefined): boolean {
+  return !!step && (step.status === "done" || step.status === "skipped");
+}
+
+export function isPlanStepStatus(s: unknown): s is PlanStepStatus {
+  return typeof s === "string" && (PLAN_STEP_STATUSES as readonly string[]).includes(s);
+}
+
+export function isReviewStep(label: string): boolean {
+  return label === MANAGER_REVIEW_STEP || label === HUMAN_REVIEW_STEP;
+}
+
+/** A session state's plan when it is a usable one (a non-empty step list), else null. */
+export function planOf(state: { plan?: unknown } | null | undefined): SessionPlan | null {
+  const plan = state && (state.plan as SessionPlan | null | undefined);
+  return plan && Array.isArray(plan.steps) && plan.steps.length ? plan : null;
+}
+
+/** A fresh plan, every step pending. */
+export function buildPlan(labels: string[], nowIso: string, workflow?: string | null): SessionPlan {
+  return {
+    steps: labels.map((label) => ({ label, status: "pending" as const })),
+    created_at: nowIso,
+    updated_at: nowIso,
+    ...(workflow ? { workflow } : {}),
+  };
+}
+
+/** The plan for a workflow: its success path's labels (`successPathSteps`, the sole source of order). */
+export function planForWorkflow(
+  wf: MaestroWorkflowV3,
+  instances: MaestroInstanceV3[] | null | undefined,
+  nowIso: string
+): SessionPlan {
+  return buildPlan(successPathSteps(wf, instances), nowIso, wf.name);
+}
+
+/** Index of the first unfinished step, -1 when every step is finished. */
+export function firstUnfinished(plan: SessionPlan): number {
+  return plan.steps.findIndex((s) => !isStepFinished(s));
+}
+
+export function unfinishedSteps(plan: SessionPlan | null | undefined): PlanStep[] {
+  return plan ? plan.steps.filter((s) => !isStepFinished(s)) : [];
+}
+
+/** The step the next action names: a routed edge target while it is unfinished, else the first unfinished. */
+export function nextStepIndex(plan: SessionPlan): number {
+  const t = plan.route_target;
+  if (typeof t === "number" && t >= 0 && t < plan.steps.length && !isStepFinished(plan.steps[t])) return t;
+  return firstUnfinished(plan);
+}
+
+/** The numbered list `plan`, `plan-step`, `plan-show` and `next` print. */
+export function renderPlan(plan: SessionPlan): string {
+  const next = nextStepIndex(plan);
+  const mark = (s: PlanStep) => (s.status === "done" ? "x" : s.status === "skipped" ? "-" : " ");
+  const lines = plan.steps.map(
+    (s, i) =>
+      `  ${i + 1}. [${mark(s)}] ${s.label}${s.status === "skipped" ? " (skipped)" : ""}${i === next ? "   <- next" : ""}`
+  );
+  const left = unfinishedSteps(plan).length;
+  return (
+    lines.join("\n") +
+    "\n" +
+    (left === 0
+      ? "Every planned step is done — you may run `done` (mark-task-done)."
+      : `Not finished: ${left} step(s) pending — \`done\` will refuse until they are done.`)
+  );
+}
+
+function stamp(plan: SessionPlan, nowIso: string): SessionPlan {
+  return { ...plan, updated_at: nowIso };
+}
+
+/**
+ * A loop-back to step `index`: it and every later step go back to pending, except a `manager review`
+ * already done after it (`150`: the manager checks direction once; a test or reviewer loop-back does
+ * not reopen it; a stop named as the target still resets). Counts one loop-back (`130`: a new review
+ * round). Not idempotent, which is why only one writer applies it per run (`348`).
+ */
+export function resetFrom(plan: SessionPlan, index: number, nowIso: string): SessionPlan {
+  const steps = plan.steps.map((s, i) => {
+    if (i < index) return s;
+    if (i > index && s.label === MANAGER_REVIEW_STEP && s.status === "done") return s;
+    return { ...s, status: "pending" as const };
+  });
+  const loopbacks = (typeof plan.loopbacks === "number" ? plan.loopbacks : 0) + 1;
+  const next: SessionPlan = { ...plan, steps, loopbacks, updated_at: nowIso };
+  delete next.route_target;
+  return next;
+}
+
+export type SetStepResult = { ok: true; plan: SessionPlan; index: number } | { ok: false; error: string };
+
+/**
+ * `plan-step <label> <status>`. done/skipped: the FIRST unfinished step with that label. pending: a
+ * loop-back, the LAST step with that label and everything after it (`resetFrom`).
+ */
+export function setPlanStep(plan: SessionPlan, label: string, status: PlanStepStatus, nowIso: string): SetStepResult {
+  let index = -1;
+  if (status === "pending") {
+    for (let i = plan.steps.length - 1; i >= 0; i--) {
+      if (plan.steps[i].label === label) {
+        index = i;
+        break;
+      }
+    }
+  } else index = plan.steps.findIndex((s) => s.label === label && !isStepFinished(s));
+  if (index === -1) {
+    return {
+      ok: false,
+      error: `no ${status === "pending" ? "" : "pending "}plan step labelled "${label}" — steps are: ${plan.steps
+        .map((s) => `"${s.label}"`)
+        .join(", ")}`,
+    };
+  }
+  if (status === "pending") return { ok: true, plan: resetFrom(plan, index, nowIso), index };
+  const steps = plan.steps.map((s, i) => (i === index ? { ...s, status } : s));
+  const next: SessionPlan = stamp({ ...plan, steps }, nowIso);
+  if (next.route_target === index) delete next.route_target;
+  return { ok: true, plan: next, index };
+}
+
+/** The instance name of an `@<instance>` step label, or null for a review stop or skill step. */
+export function agentStepInstance(label: string): string | null {
+  return label.startsWith("@") && label.length > 1 ? label.slice(1) : null;
+}
+
+/** Does this `@` step's instance resolve to `agentType` (both sides bare)? */
+export function stepIsAgent(
+  label: string,
+  agentType: string,
+  instances: MaestroInstanceV3[] | null | undefined
+): boolean {
+  const name = agentStepInstance(label);
+  const want = bareAgentName(agentType);
+  if (!name || !want) return false;
+  const inst = (instances ?? []).find((i) => i.name === name);
+  return bareAgentName(inst ? inst.agent : name) === want;
+}
+
+/** Indexes of the `@` steps whose instance resolves to `agentType` (one, when types are unique per workflow). */
+export function agentStepIndexes(
+  plan: SessionPlan,
+  agentType: string,
+  instances: MaestroInstanceV3[] | null | undefined
+): number[] {
+  const out: number[] = [];
+  plan.steps.forEach((s, i) => {
+    if (stepIsAgent(s.label, agentType, instances)) out.push(i);
+  });
+  return out;
+}
+
+/** Where a judged hand-back goes: down the success path, or along a condition edge to a step label. */
+export type HandbackRoute = { kind: "success" } | { kind: "edge"; edge: string; target: string | null };
+
+export type AdvanceResult =
+  /** No `@` step of this type: an agent outside the plan. Nothing changes and the run is not settled. */
+  | { kind: "no_step" }
+  /** Two or more `@` steps of this type (a hand-edited workflow): nothing marked, `plan_mismatch`. */
+  | { kind: "mismatch"; candidates: string[] }
+  | {
+      kind: "advanced";
+      plan: SessionPlan;
+      /** The step marked done, when one was. */
+      marked: string | null;
+      /** A loop-back's target, when the edge pointed back (or to the stopping step itself). */
+      reset: string | null;
+      /** An edge target the plan has no step for (`refactor` off the success path): named, not stored. */
+      offPlan: string | null;
+    };
+
+/**
+ * Apply one judged hand-back of `agentType` to the plan (`348`). Marks only the one `@` step of that type:
+ *
+ * - success: that step done (a repeat is a no-op);
+ * - an edge to an earlier step or to itself: the loop-back reset from the target (`resetFrom`);
+ * - an edge to a later step: the stopping step done, the target becomes `route_target`, so the next
+ *   action names it and lists the unfinished steps it passes over (`skips:`);
+ * - an edge to a node with no plan step: nothing marked, the target named as off the plan.
+ */
+export function advancePlan(
+  plan: SessionPlan,
+  input: { agentType: string; instances: MaestroInstanceV3[] | null | undefined; route: HandbackRoute },
+  nowIso: string
+): AdvanceResult {
+  const found = agentStepIndexes(plan, input.agentType, input.instances);
+  if (found.length === 0) return { kind: "no_step" };
+  if (found.length > 1) return { kind: "mismatch", candidates: found.map((i) => plan.steps[i].label) };
+  const index = found[0];
+  const markDone = (p: SessionPlan): SessionPlan => {
+    const steps = p.steps.map((s, i) => (i === index ? { ...s, status: "done" as const } : s));
+    const next: SessionPlan = { ...p, steps, updated_at: nowIso };
+    if (next.route_target === index) delete next.route_target;
+    return next;
+  };
+  const route = input.route;
+  if (route.kind === "success") {
+    return { kind: "advanced", plan: markDone(plan), marked: plan.steps[index].label, reset: null, offPlan: null };
+  }
+  const target = route.target;
+  let t = -1;
+  if (target) {
+    for (let i = plan.steps.length - 1; i >= 0; i--) {
+      if (plan.steps[i].label === target) {
+        t = i;
+        break;
+      }
+    }
+  }
+  if (t === -1) return { kind: "advanced", plan, marked: null, reset: null, offPlan: target };
+  if (t <= index) {
+    return {
+      kind: "advanced",
+      plan: resetFrom(plan, t, nowIso),
+      marked: null,
+      reset: plan.steps[t].label,
+      offPlan: null,
+    };
+  }
+  const next = markDone(plan);
+  next.route_target = t;
+  return { kind: "advanced", plan: next, marked: plan.steps[index].label, reset: null, offPlan: null };
+}
+
+/** The unfinished steps before `index` that a routed target passes over (`skips: @test`). */
+export function skippedBefore(plan: SessionPlan, index: number): string[] {
+  return plan.steps
+    .slice(0, Math.max(0, index))
+    .filter((s) => !isStepFinished(s))
+    .map((s) => s.label);
+}

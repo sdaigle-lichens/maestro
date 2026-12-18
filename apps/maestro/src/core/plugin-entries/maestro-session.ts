@@ -591,3 +591,33 @@ export {
   ownerRunLeftovers,
   ownerRunNotice,
 } from "../meeting-mode.js";
+
+// `348`: the success-path plan, the one hand-back judge, and the next action computed from them,
+// for maestro-task-status.cjs (plan, plan-step, next), maestro-set-session-workflow.cjs (records the
+// plan), the stop hook (judge, settled runs) and maestro-next-action.js (UserPromptSubmit).
+export {
+  PLAN_STEP_STATUSES,
+  isStepFinished,
+  isPlanStepStatus,
+  planOf,
+  buildPlan,
+  planForWorkflow,
+  setPlanStep,
+  resetFrom,
+  renderPlan,
+  unfinishedSteps,
+  advancePlan,
+  agentStepIndexes,
+} from "../plan.js";
+export { judgeReport, handbackRoute, recordedWorkflow } from "../handback-judge.js";
+export {
+  runKey,
+  isRunSettled,
+  dispatchedAgentType,
+  runStartAt,
+  settleHandback,
+  nextAction,
+  edgeCommand,
+  parseReportEnvelopes,
+  mergeSettledWrite,
+} from "../next-action.js";

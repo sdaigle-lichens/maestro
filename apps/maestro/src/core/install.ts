@@ -170,6 +170,8 @@ const HOOK_SCRIPTS = [
   // /maestro-manager entrances and applies it as the session title on UserPromptSubmit and
   // SessionStart, so a restarted session keeps the name its epic and claims recorded.
   "maestro-session-name",
+  // `348`: after each hand-back the orchestrator's next action comes from code (UserPromptSubmit).
+  "maestro-next-action",
   // The write guard (`078`/`082`): confines the reviewer and refactor agents (and team-meeting
   // participants) and refuses worktree-run writes into the main checkout. It is registered here
   // because those agents' frontmatter carries no `disallowedTools` — a project that gets its

@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.33"
-  last-update: be81d383dd08c0158df7aa64d13832ce4ab63cbb
+  version: "2.35"
+  last-update: 852c1375c91e3e05cac63a95a7687c4950c2b781
 ---
 
 # Maestro Runtime Architecture
@@ -76,7 +76,7 @@ Orchestrator (.claude/skills/maestro/SKILL.md):
           TaskCreate per step, Task() each agent step (`203`: the project's `.claude/agents/<name>.md`
           first, `maestro:<name>` only when the plugin ships it; built-in and other plugins' agents keep
           their name). No TaskCreate (`083`): the path is
-          recorded with `maestro-task-status.cjs plan` / `plan-step` in session.json, and Step 4's
+          built in code from the workflow's success path when the workflow is recorded (`maestro-set-session-workflow.cjs`, `348`), `plan-step` marks each step in session.json, and Step 4's
           `done` refuses while a planned step (manager and human review included) is unfinished, or while a
           workflow agent's stop is still unflagged in `pending_interim` (`203`). In a worktree
           run Step 4 offers a user-approved commit before ever mentioning merge, and every command
@@ -116,6 +116,7 @@ Subagent runs, writes its payload, ends with a HANDOFF: line (in its final text,
 SubagentHandback/SendMessage tool call — the SubagentStop hook recovers it from the transcript)
         │   SubagentStop judges it: a stop with no hand-back call yet is an INTERIM stop (`160`), held
         │   in session.json pending_interim and judged by `handoff-issues`, not by the stop itself
+        │   UserPromptSubmit hook (`maestro-next-action.js`, `348`), in no fixed order with it: judges the report in the prompt, settles the run once in session.json `settled_runs`, and prints one NEXT / STOP / RUN / WAIT / ASK line (see Next action from code)
         ▼
 Orchestrator reads HANDOFF:  → `success` continues the success path; a matching label routes back
                                to that node (resuming that agent when it already ran this session)
@@ -134,6 +135,24 @@ SessionEnd hook → maestro-session-cleanup.sh (plugin) / .cjs (project copy)
                     outright, a resumable one only ages it out (`159`); everything else only
                     past 14 days (`144`). Keeps maestro.json and the orchestrator skill.
 ```
+
+**Next action from code (`348`).** After a hand-back the orchestrator's next action is computed, not looked up. Two writers only, the `UserPromptSubmit` hook and `maestro-task-status.cjs next`; the SubagentStop hook settles nothing in the plan.
+
+| Line | Meaning |
+| --- | --- |
+| `NEXT:` | a fresh dispatch, or a `SendMessage` resume with the `deliver:` files to name |
+| `STOP:` | a manager or human review stop |
+| `RUN:` | a step a project script decides (the cold-review check); take the edge its label names |
+| `WAIT:` | a parallel agent still running on a step that is next or earlier |
+| `ASK:` | no single route; ask the user |
+| `NO PLAN:` | the session has no plan; the run is loud, never silent |
+
+- **The plan is built in code.** `maestro-set-session-workflow.cjs` builds it from the recorded workflow's success path (`planForWorkflow`). An unknown workflow name is refused with the existing ones listed (no refusal when none are configured). Re-recording the same workflow keeps the plan; a real switch rebuilds it and says so.
+- **Settled once per run.** A run is keyed `<agent_id>@<run start ms>` in session.json `settled_runs`. A resume keeps its agent id but is a new run, so it advances the plan again; both hook orders apply a loop-back once. The stop hook reads `settled_runs` only to skip its own interim and issue writes for a run already settled.
+- **Reports are read by envelope.** Report envelopes are matched by nesting depth, and quoted same-kind envelopes are removed first. An unclosed envelope counts as cut: the hand-back is then read from the agent's transcript, else nothing is printed.
+- **Never settled.** A review stop and a skill step are never marked by a hook (only by the model). An agent with no type, or a report with no planned `@` step, prints nothing and is not settled.
+- **Loop-backs.** A loop-back follows the edge's target and lists the pending steps it skips, so the model decides whether to rerun them. A passed `manager review` survives a hook-driven reset.
+- **Without the hook** (an older runtime), run `maestro-task-status.cjs next` after each hand-back.
 
 **Review gate (`130`, `132`).** A second `PreToolUse` hook, matcher `AskUserQuestion|SendMessage` (`maestro-human-review-gate.js` in the plugin, `.cjs` project copy), gates both review stops. The current step is the first unfinished step of `plan` in `session.json`. The review file is `.claude/maestro-tasks/<task>.review.md` for round 1 and `<task>.review-N.md` after that. Round = 1 + `plan.loopbacks` + review stops (human or manager) already done (`currentReviewStop`); `plan-step <label> pending` increments the optional numeric `plan.loopbacks` (any loop-back, not only one at a review).
 

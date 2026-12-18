@@ -229,6 +229,11 @@ describe("two concurrent sessions against one project (064)", () => {
     // Each session's active workflow is its own: B's set does not overwrite A's, which is what
     // used to make A's next SubagentStart inject B's workflow's skills.
     expect(cli(root, "maestro-set-session-workflow.cjs", ["default"], SESSION_A).code).toBe(0);
+    // `348`: the name must be a configured workflow, so add a second one.
+    const cfgFile = path.join(root, ".claude", "maestro.json");
+    const cfgNow = JSON.parse(fs.readFileSync(cfgFile, "utf8"));
+    cfgNow.workflows.push({ ...cfgNow.workflows[0], name: "some-other-workflow" });
+    fs.writeFileSync(cfgFile, JSON.stringify(cfgNow, null, 2));
     expect(cli(root, "maestro-set-session-workflow.cjs", ["some-other-workflow"], SESSION_B).code).toBe(0);
     expect(JSON.parse(fs.readFileSync(stateFile(root, SESSION_A), "utf8")).workflow).toBe("default");
     expect(JSON.parse(fs.readFileSync(stateFile(root, SESSION_B), "utf8")).workflow).toBe("some-other-workflow");

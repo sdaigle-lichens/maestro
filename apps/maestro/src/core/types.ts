@@ -565,6 +565,12 @@ export interface MaestroSession {
   /** The orchestrator's own success-path tracker, the fallback when TaskCreate is unavailable (`083`). */
   plan?: SessionPlan | null;
   /**
+   * Agent runs whose hand-back already advanced the plan (`348`), keyed `<agent_id>@<run start ms>`
+   * (`runKey` in `next-action.ts`), valued with when. Keyed per RUN, never per agent id: a resume keeps
+   * the id and is a new run. The stop hook skips its interim and issue writes for a settled run.
+   */
+  settled_runs?: Record<string, string>;
+  /**
    * This session's name for cross-session messages (`113`): `maestro-<id8>` / `maestro-mgr-<id8>`
    * recorded by the first /maestro or /maestro-manager entrance, or the user's own custom title.
    * Written by `session-name.ts` only; the epic and claim CLIs prefer it over a passed-in name.
@@ -629,7 +635,8 @@ export interface HandoffIssueRecord {
   /** `unrouted` (`108`): a condition label the active workflow has no edge for. */
   /** `blocked`: the agent ended `HANDOFF: blocked` (setup or environment only the user can fix). */
   /** `near_miss` (`198`): the label fits exactly one edge; it was routed there (non-blocking). */
-  kind: "missing" | "contradiction" | "missing_payload" | "unrouted" | "blocked" | "near_miss";
+  /** `plan_mismatch` (`348`): a report matched two planned steps of its agent type, so none was marked. */
+  kind: "missing" | "contradiction" | "missing_payload" | "unrouted" | "blocked" | "near_miss" | "plan_mismatch";
   verdict: "SUCCESS" | "FAIL" | null;
   label: string | null;
   message: string;
@@ -650,11 +657,20 @@ export interface ResumeDelivery {
   run_id: string;
 }
 
-export type PlanStepStatus = "pending" | "done";
+/** `348`: `skipped` is finished like `done` (a step a conditional edge or the model passed over). */
+export type PlanStepStatus = "pending" | "done" | "skipped";
 
 export interface SessionPlan {
   steps: { label: string; status: PlanStepStatus }[];
   updated_at: string;
+  /** When the plan was built (`348`): hand-backs logged before it never advance it. */
+  created_at?: string;
+  /** The workflow it was built from (`348`), so a re-record of the same workflow keeps it. */
+  workflow?: string;
+  /** Loop-backs applied; each starts a new review round (`130`). */
+  loopbacks?: number;
+  /** `348`: the step a condition edge routed to, while it is unfinished; the next action names it. */
+  route_target?: number;
 }
 
 export interface MaestroMeetingState {

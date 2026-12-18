@@ -86,6 +86,8 @@ export const HOOK_REGISTRATIONS: HookRegistration[] = [
   nodeHook("UserPromptExpansion", SESSION_NAME_EXPANSION_MATCHER, "maestro-session-name.cjs"),
   nodeHook("PreToolUse", "Skill", "maestro-session-name.cjs"),
   nodeHook("UserPromptSubmit", "", "maestro-session-name.cjs"),
+  // `348`: a subagent report arriving as a prompt gets its next action from code.
+  nodeHook("UserPromptSubmit", "", "maestro-next-action.cjs"),
   nodeHook("SessionStart", "", "maestro-session-name.cjs"),
   // `141`: the session heartbeat (claim liveness while the session waits on the user).
   nodeHook("SessionStart", "", "maestro-session-heartbeat.cjs"),

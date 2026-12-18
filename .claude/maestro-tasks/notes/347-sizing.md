@@ -317,3 +317,10 @@ Recorded 2026-12-18.
   settled state is keyed per run. The user adds: "maybe the hooks should be refactored if needed", so the
   B+ ticket may restructure `maestro-subagent-log.js` (e.g. split logging from judging into the shared
   core judge) rather than bolt a second writer beside it.
+
+## Decided in 348
+
+The workflow hint is **no field**: a task file gains no workflow hint (the question was a hint in task files, never one in `maestro.json`), and none would be binding. The
+action line is computed from the plan, the log and the workflow graph alone (`next-action.ts`), and a
+step that a project script decides (the cold-review check) is read from its condition edge's label
+(`<label>, and \`<command>\` ...`), which already carries it. `to-maestro-tasks` is unchanged.
