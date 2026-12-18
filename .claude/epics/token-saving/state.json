@@ -180,12 +180,12 @@
     {
       "name": "token-saving-357",
       "task": ".claude/maestro-tasks/357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
-      "pane": "wR:p54",
       "added_at": "2026-12-18T21:13:11.394Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T21:59:31.083Z"
     },
     {
       "name": "token-saving-355",
@@ -2465,6 +2465,13 @@
       "file": "inbox/r104-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
       "at": "2026-12-18T21:59:07.726Z",
       "from": "token-saving-357"
+    },
+    {
+      "kind": "ack",
+      "id": "r104",
+      "file": "inbox/r104-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "at": "2026-12-18T21:59:30.373Z",
+      "by": "maestro-mgr-b0d2f35d"
     }
   ],
   "boundaries": {
