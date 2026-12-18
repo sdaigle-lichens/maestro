@@ -516,6 +516,33 @@
       "topic": "plan rewrite drops finished marks",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p039",
+      "source": {
+        "kind": "worker",
+        "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+        "session": "token-saving-360"
+      },
+      "at": "2026-12-18T23:02:43.826Z",
+      "description": "The approval guard refused @scribe's REPL write of a plain investigation note under .claude/maestro-tasks/notes/ with 'the approval signing key is the recording hook's alone'; the note touched no key or approval path. The scribe retried with the Write tool, which passed. Likely a false positive in repl-code / approval-guard target detection, triggered by the note's text about approvals and settings.",
+      "evidence": "scribe report, task 360 round 1: first REPL write refused by the approval guard hook; same content written with Write",
+      "topic": "approval guard false positive on REPL write",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p040",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-18T23:07:02.384Z",
+      "description": "docker-merge of 360 refused: the worker's review brief (.review.md) was left uncommitted in its worktree after a green tested run and merge approval, so a new commit, test and approvals are needed",
+      "evidence": "merge-plan BLOCKER line; docker-merge REFUSED for task 360 at 76a63082",
+      "topic": "review brief left uncommitted before merge request",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

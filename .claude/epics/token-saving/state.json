@@ -196,6 +196,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-18T21:53:52.599Z"
+    },
+    {
+      "name": "token-saving-360",
+      "task": ".claude/maestro-tasks/360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "pane": "wR:p56",
+      "added_at": "2026-12-18T22:28:46.628Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2472,15 +2482,115 @@
       "file": "inbox/r104-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
       "at": "2026-12-18T21:59:30.373Z",
       "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q023",
+      "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "file": "inbox/q023-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "source": "/Users/samueldaigle/Documents/gits/maestro-task-360/.claude/maestro-tasks/notes/360-question-pick.md",
+      "at": "2026-12-18T22:31:45.935Z",
+      "from": "token-saving-360"
+    },
+    {
+      "kind": "answer",
+      "id": "q023",
+      "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "text": "The user picked option 1: per-round file names (<sender>.<round>.md). Record it in the note as the user's pick (user, 2026-12-18, via the manager); the fix becomes a later task, nothing is built here.",
+      "at": "2026-12-18T23:02:10.337Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r105",
+      "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "file": "inbox/r105-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:02:54.407Z",
+      "from": "token-saving-360"
+    },
+    {
+      "kind": "ack",
+      "id": "r105",
+      "file": "inbox/r105-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:03:17.879Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r106",
+      "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "file": "inbox/r106-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:03:28.418Z",
+      "from": "token-saving-360"
+    },
+    {
+      "kind": "ack",
+      "id": "r106",
+      "file": "inbox/r106-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:03:37.597Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r107",
+      "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "file": "inbox/r107-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:03:40.626Z",
+      "from": "token-saving-360"
+    },
+    {
+      "kind": "ack",
+      "id": "r107",
+      "file": "inbox/r107-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:03:55.828Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r108",
+      "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "file": "inbox/r108-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:06:12.325Z",
+      "from": "token-saving-360"
+    },
+    {
+      "kind": "ack",
+      "id": "r108",
+      "file": "inbox/r108-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:06:31.526Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r109",
+      "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "file": "inbox/r109-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:06:37.917Z",
+      "from": "token-saving-360"
+    },
+    {
+      "kind": "ack",
+      "id": "r109",
+      "file": "inbox/r109-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:06:58.142Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r110",
+      "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "file": "inbox/r110-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+      "at": "2026-12-18T23:07:08.446Z",
+      "from": "token-saving-360"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
-    "base": "eefa929c93d74a5a34328c1c1cdb3a9929049da9",
-    "at": "2026-12-18T21:54:05.838Z"
+    "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+    "base": "5844699926a8fda91e7181bbc2f94a3c7c0f2df4",
+    "at": "2026-12-18T23:03:37.664Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -2590,6 +2700,12 @@
       "base": "eefa929c93d74a5a34328c1c1cdb3a9929049da9",
       "result": "green",
       "at": "2026-12-18T21:59:01.896Z"
+    },
+    "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md": {
+      "commit": "76a630821522aa14648892fd45f91fb83b496609",
+      "base": "5844699926a8fda91e7181bbc2f94a3c7c0f2df4",
+      "result": "green",
+      "at": "2026-12-18T23:06:07.680Z"
     }
   },
   "suite_attempts": {
