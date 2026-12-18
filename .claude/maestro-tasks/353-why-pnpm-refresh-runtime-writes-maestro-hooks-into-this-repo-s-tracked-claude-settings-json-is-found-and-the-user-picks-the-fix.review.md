@@ -92,3 +92,30 @@ docs(claude-md): note refresh:runtime keeps Maestro hooks out of settings.json (
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+---
+
+# Commit stop 3 (merge turn, step 2)
+
+The current branch commit is 17825a9ebf3ed425a321b2b50727906e306cee11 (03c18292 fix + 17825a9e CLAUDE.md line, on c01309b3). Requesting the commit approval for this commit, as the merge turn requires, before:
+- running `git -C /Users/samueldaigle/Documents/gits/maestro-task-353 merge ca98ab834668f806bd2fbfffb5565150e787c9c8`;
+- then `tested --base ca98ab83` (full suite).
+
+No new changes since the two approved commits.
+
+## Verified
+- Affected tests green earlier (11/11; 125/125 across 3 files).
+- Full verification left to the landing (the `tested` run that follows).
+
+---
+
+# Merge stop
+
+## Merge plan
+- Merge task-353 at b920a632250fc6c891c13e4dafd944f620579f4a into the default branch, on the host. This is the merge of c01309b3 + 03c18292 (fix) + 17825a9e (CLAUDE.md) with the handed base ca98ab83, a clean merge of bookkeeping only.
+- The host runs `merge`. No project command runs on the host. The branch changes host-run files (.claude/rules/plugin-publishing.md, .claude/skills/installing-maestro, .claude/skills/updating-maestro, CLAUDE.md), so **the merge needs the user's recorded answer for this commit**.
+- No version rule applies: nothing under plugins/ changed, so there is no plugin.json bump.
+
+## Verified
+- Commit b920a632250fc6c891c13e4dafd944f620579f4a: `tested --base ca98ab83` ran `pnpm verify`, exit 0, VERIFY PASSED, recorded GREEN. Log: /Users/samueldaigle/Documents/gits/maestro/.claude/logs/verify-20261218T204512.log.
+- Full verification green on it.

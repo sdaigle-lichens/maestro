@@ -2075,15 +2075,38 @@
       "file": "inbox/r090-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
       "at": "2026-12-18T20:38:06.957Z",
       "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r091",
+      "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "file": "inbox/r091-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:41:15.710Z",
+      "from": "token-saving-353"
+    },
+    {
+      "kind": "ack",
+      "id": "r091",
+      "file": "inbox/r091-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:42:58.551Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r092",
+      "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "file": "inbox/r092-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+      "at": "2026-12-18T20:45:18.505Z",
+      "from": "token-saving-353"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
-    "base": "c872ae2173943bd64ccbad5b303716df9dc4b5a6",
-    "at": "2026-12-18T18:38:56.446Z"
+    "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+    "base": "ca98ab834668f806bd2fbfffb5565150e787c9c8",
+    "at": "2026-12-18T20:41:07.553Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -2169,6 +2192,12 @@
       "base": "c872ae2173943bd64ccbad5b303716df9dc4b5a6",
       "result": "green",
       "at": "2026-12-18T18:44:50.942Z"
+    },
+    "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md": {
+      "commit": "b920a632250fc6c891c13e4dafd944f620579f4a",
+      "base": "ca98ab834668f806bd2fbfffb5565150e787c9c8",
+      "result": "green",
+      "at": "2026-12-18T20:45:12.292Z"
     }
   },
   "suite_attempts": {
