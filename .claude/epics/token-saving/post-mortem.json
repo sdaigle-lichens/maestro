@@ -379,6 +379,74 @@
       "topic": "host refresh:runtime hand-off",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p029",
+      "source": {
+        "kind": "worker",
+        "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+        "session": "token-saving-348"
+      },
+      "at": "2026-12-18T18:03:50.734Z",
+      "description": "The quoted report-envelope defect in parseReportEnvelopes took three review rounds (cold round 1, cold round 2, test) to close: the first fix handled only an envelope quoted at the top level, not a same-kind envelope inside an envelope's body",
+      "evidence": "cold review rounds 1-2 FAIL then test FAIL 'quoted same-kind envelope cuts the outer report'",
+      "topic": "parser of untrusted text fixed piecemeal",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p030",
+      "source": {
+        "kind": "worker",
+        "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+        "session": "token-saving-348"
+      },
+      "at": "2026-12-18T18:03:50.837Z",
+      "description": "The scribe raised a PARTIAL asking backend to rewrite the template, from the stale rendered .claude/skills/maestro/SKILL.md, not the edited plugins/maestro/templates copy",
+      "evidence": "scribe HANDOFF: PARTIAL; the template at line 61 and lines 101-106 already had the change",
+      "topic": "stale rendered copy read as the source",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p031",
+      "source": {
+        "kind": "worker",
+        "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+        "session": "token-saving-348"
+      },
+      "at": "2026-12-18T18:03:50.944Z",
+      "description": "Channel payload files were overwritten or not readable between rounds: the cold reviewer's round 2 wrote the same reviewer-cold.1.md name, and both reviewers reported the backend's payload read as refused or missing",
+      "evidence": "reviewer-cold round 2: 'could not read ... backend.1.md (the read was refused)'; reviewer: '... reviewer-cold.1.md doesn't exist any more'",
+      "topic": "channel round numbering",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p032",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-89cbeb3f"
+      },
+      "at": "2026-12-18T18:37:04.232Z",
+      "description": "pnpm refresh:runtime run in a task worktree wrote all 29 Maestro hooks as project-local commands into the tracked .claude/settings.json (211 lines), though this repo gets them from the plugin; committing would double-run every hook. User excluded it for 348; may be a refresh:runtime bug worth a ticket",
+      "evidence": "q014 (348), .claude/maestro-tasks/notes/348-settings-question.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p033",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-89cbeb3f"
+      },
+      "at": "2026-12-18T18:42:41.080Z",
+      "description": "A Docker worker's merge turn needed a second host refresh:runtime: the container cannot write .claude/scripts mirrors, so a conflicted mirror kept its conflict markers until the user ran it. Third hand-off of this kind in the session (343 once, 348 twice)",
+      "evidence": "q013, q015 (348); m013 (343)",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

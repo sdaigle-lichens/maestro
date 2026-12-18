@@ -1835,15 +1835,135 @@
       "file": "inbox/r081-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
       "at": "2026-12-18T17:41:53.413Z",
       "by": "host merge"
+    },
+    {
+      "kind": "verdict",
+      "id": "m014",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T17:42:25.074Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "question",
+      "id": "q013",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "file": "inbox/q013-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "source": ".claude/maestro-tasks/notes/348-refresh-request.md",
+      "at": "2026-12-18T18:04:02.411Z",
+      "from": "token-saving-348"
+    },
+    {
+      "kind": "answer",
+      "id": "q013",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-348 refresh:runtime on the host. Re-run the parity test and the affected tests, then send your commit request.",
+      "at": "2026-12-18T18:11:09.645Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "question",
+      "id": "q014",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "file": "inbox/q014-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "source": ".claude/maestro-tasks/notes/348-settings-question.md",
+      "at": "2026-12-18T18:11:58.715Z",
+      "from": "token-saving-348"
+    },
+    {
+      "kind": "answer",
+      "id": "q014",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "text": "The user's choice (asked in the manager session): exclude .claude/settings.json. Do not commit it; restore it with git checkout .claude/settings.json in your worktree, commit everything else, then send your commit request. The manager records the refresh writing these hooks as a post-mortem item.",
+      "at": "2026-12-18T18:37:02.947Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "report",
+      "id": "r082",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "file": "inbox/r082-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "at": "2026-12-18T18:37:16.942Z",
+      "from": "token-saving-348"
+    },
+    {
+      "kind": "ack",
+      "id": "r082",
+      "file": "inbox/r082-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "at": "2026-12-18T18:38:01.131Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "report",
+      "id": "r083",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "file": "inbox/r083-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "at": "2026-12-18T18:38:15.798Z",
+      "from": "token-saving-348"
+    },
+    {
+      "kind": "ack",
+      "id": "r083",
+      "file": "inbox/r083-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "at": "2026-12-18T18:38:23.684Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "report",
+      "id": "r084",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "file": "inbox/r084-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "at": "2026-12-18T18:38:59.627Z",
+      "from": "token-saving-348"
+    },
+    {
+      "kind": "ack",
+      "id": "r084",
+      "file": "inbox/r084-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "at": "2026-12-18T18:39:12.292Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "question",
+      "id": "q015",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "file": "inbox/q015-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "source": ".claude/maestro-tasks/notes/348-refresh-request-2.md",
+      "at": "2026-12-18T18:42:13.692Z",
+      "from": "token-saving-348"
+    },
+    {
+      "kind": "answer",
+      "id": "q015",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-348 refresh:runtime on the host. Restore .claude/settings.json (excluded per q014), stage the mirrors, check for no conflict markers and a green parity test, commit the merge under the existing commit approval, then run tested.",
+      "at": "2026-12-18T18:42:38.208Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "report",
+      "id": "r085",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "file": "inbox/r085-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "at": "2026-12-18T18:44:58.007Z",
+      "from": "token-saving-348"
+    },
+    {
+      "kind": "ack",
+      "id": "r085",
+      "file": "inbox/r085-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "at": "2026-12-18T18:47:27.965Z",
+      "by": "maestro-mgr-89cbeb3f"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
-    "base": "852c1375c91e3e05cac63a95a7687c4950c2b781",
-    "at": "2026-12-18T17:37:29.580Z"
+    "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+    "base": "c872ae2173943bd64ccbad5b303716df9dc4b5a6",
+    "at": "2026-12-18T18:38:56.446Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -1923,6 +2043,12 @@
       "base": "852c1375c91e3e05cac63a95a7687c4950c2b781",
       "result": "green",
       "at": "2026-12-18T17:40:41.009Z"
+    },
+    "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md": {
+      "commit": "aec20a462dd2d56f168933b30fd47634f5490db8",
+      "base": "c872ae2173943bd64ccbad5b303716df9dc4b5a6",
+      "result": "green",
+      "at": "2026-12-18T18:44:50.942Z"
     }
   },
   "suite_attempts": {

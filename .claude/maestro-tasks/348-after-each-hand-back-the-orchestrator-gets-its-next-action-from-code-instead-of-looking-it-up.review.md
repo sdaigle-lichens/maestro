@@ -27,3 +27,34 @@ None.
 
 ## Verified
 Working tree on 852c1375c91e3e05cac63a95a7687c4950c2b781 plus uncommitted changes (nothing committed yet). The type check, check and lint pass. The affected test files pass, except parity and the STEPS test, which need the host refresh. Full verification left to the landing.
+
+
+## Commit proposal (round 1)
+
+Branch task-348, on 852c1375c91e3e05cac63a95a7687c4950c2b781. Staged: 40 files (all of the task's changes; .claude/settings.json excluded per the user's answer to q014).
+
+Verified on the staged tree: type check passes; parity + affected tests 7 files / 227 tests pass; template/STEPS test files 6 files / 170 tests pass. Full verification left to the landing.
+
+Proposed message:
+
+```
+feat(maestro): orchestrator gets its next action from code after each hand-back (348)
+
+Recording a workflow builds the plan from its success path (unknown names
+refused). A new UserPromptSubmit hook, maestro-next-action, judges each
+report and prints one NEXT/STOP/RUN/WAIT/ASK line; `maestro-task-status.cjs
+next` is the fallback. Plan logic moves to core plan.ts / next-action.ts /
+handback-judge.ts; the stop hook no longer writes the plan. Template routing
+text replaced. Plugin 0.16.120, libs and mirrors regenerated.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+
+## Merge proposal (merge turn, base c872ae21)
+
+- Branch task-348 at aec20a462dd2d56f168933b30fd47634f5490db8: merge commit of c872ae21 into a83e0e14 (348's work).
+- Conflicts resolved: maestro-task-status.cjs (plugin and mirror), the orchestrator template and the rendered STEPS, the maestro-architecture skill, and its ast.json (main's version kept). 343's mark-task-done refusal and skips are kept in the code-built plan (plan.ts `isMarkTaskDoneLabel`, `next`, `done`, `plan-show`), along with 343's STEPS clause.
+- plugin.json 0.16.121 (main had 0.16.120). Libs rebuilt, mirrors refreshed by the host refresh:runtime, .claude/settings.json excluded (q014), runtimeVersion 0.16.121.
+- `tested` against c872ae21: VERIFY PASSED (`pnpm verify`, exit 0), recorded GREEN for aec20a46. Full verification green on it.
+- Host-run files changed (`.claude/scripts/**`, `.claude/skills/**`, `.claude/maestro.json`), so this merge needs the user's recorded answer.
