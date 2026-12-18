@@ -14,6 +14,7 @@ The manager page the rail links to. Data sources: the conversation from the SDK'
 - [ ] After the manager handles a report following an open marked question, the page still pins that question.
 - [ ] A blocked manager shows its screen and 'answer this in herdr'; 'Open in herdr' focuses its pane.
 - [ ] The hint shows for a manager of a project with `manager_plain_questions` off.
+- [ ] Tests follow the epic's **Testing depth** decision: unit tests with a fake herdr (the refusal rule, which question is pinned), no end-to-end, Electron or live herdr test, no complex new setup, and only seconds added to `just test` where possible. A reply reaching a live manager and 'Open in herdr' are checked by hand at acceptance.
 
 ## Touched surfaces
 

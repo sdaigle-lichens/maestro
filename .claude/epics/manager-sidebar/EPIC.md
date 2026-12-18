@@ -42,6 +42,19 @@ Expansion: now.
 - **Closed managers get a copied start command** (user decision, 2026-12-12; they were out of scope
   before). Task 267 reuses `openManagerPlan()`, which adds the channel flag when `manager_channels`
   is on. The app copies the command and never launches it.
+- **Testing depth: simple tests only** (user decision, 2026-12-17). This epic is nice-to-have; tests
+  are there so it does not break easily, not to prove it end to end.
+  - Unit tests through each module's interface: the herdr module with a fake herdr, the recogniser
+    with recorded screen snapshots and transcript entries, the copy-command builder, the reply
+    refusal rule, the completion reader.
+  - No end-to-end tests: no Electron or Playwright run, no live herdr, no real Claude session. The
+    fake herdr is the accepted interface for this epic; the test step never swaps in the real binary.
+  - UI components get at most a light test of their key states (empty, waiting, blocked), or none.
+  - Tests stay cheap: no complex new setup (no new test framework, fixture service, container or
+    long wait), reuse the existing helpers, and add only seconds to `just test` where possible.
+  - A criterion that needs a live manager (a reply reaching a pane, an approval recorded by the hook,
+    two projects in herdr) is checked by hand at acceptance, not automated.
+  - The live preconditions of 269 and 270 stay: they are one-time feasibility checks, not tests.
 - Plan review: 12 findings (F1–F12), all agreed or settled by the user; no disputes left.
 - **Worker clean-up needs the user until task 271 lands** (containerized-workers epic): this
   sandboxed manager cannot run `finish-worker` or a real worker-image `prune` yet. After each

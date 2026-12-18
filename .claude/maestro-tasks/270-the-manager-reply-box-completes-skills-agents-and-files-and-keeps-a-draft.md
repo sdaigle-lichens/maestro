@@ -12,6 +12,7 @@ Precondition, done by the user on the host before this task is spawned and recor
 - [ ] The precondition's result is recorded in this task before it is spawned.
 - [ ] `/` and `@` show the manager's project's own skills, agents and files, not the open project's (test with two project roots).
 - [ ] A dropped file becomes an `@path` token; Enter sends, Shift+Enter adds a line, and a draft survives switching between managers.
+- [ ] Tests follow the epic's **Testing depth** decision: unit tests for the completion reader (two temporary project roots) and token insertion, no end-to-end, Electron or live herdr test, no complex new setup, and only seconds added to `just test` where possible. File drop and keyboard behaviour are checked by hand at acceptance.
 
 ## Touched surfaces
 

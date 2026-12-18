@@ -24,6 +24,7 @@ The button copies one line for any terminal: `cd <launchFrom> && <command>`, wit
 - [ ] With `manager_channels` on, the copied command carries the channel flag; off, it does not; on without a single known marketplace, it is copied without the flag and the app says why.
 - [ ] A manager that started after the list was drawn is not offered a second session: the click copies nothing and says it is already running.
 - [ ] The group's rule and the copied line (resume, fresh, channels on, off and unknown marketplace, a path with a space) are unit-tested.
+- [ ] Tests follow the epic's **Testing depth** decision: unit tests with a fake herdr, no end-to-end, Electron or live herdr test, no complex new setup, and only seconds added to `just test` where possible. Criteria that need live managers in herdr (two projects, a project switch, a restart) are checked by hand at acceptance.
 
 ## Touched surfaces
 

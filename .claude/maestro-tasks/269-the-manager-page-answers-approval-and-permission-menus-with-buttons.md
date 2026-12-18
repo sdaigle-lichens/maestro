@@ -14,6 +14,7 @@ Precondition, done by the user on the host before this task is spawned and recor
 - [ ] The approval card shows the latest review file path and opens it.
 - [ ] An unrecognised menu shows no buttons, and a screen that changed since it was read refuses the send.
 - [ ] The recogniser is unit-tested on recorded screen snapshots and transcript entries.
+- [ ] Tests follow the epic's **Testing depth** decision: unit tests on snapshots and a fake herdr (the recogniser, the changed-screen refusal, which keys each button sends), no end-to-end, Electron or live herdr test, no complex new setup, and only seconds added to `just test` where possible. An approval recorded by the real hook is checked by hand at acceptance.
 
 ## Touched surfaces
 
