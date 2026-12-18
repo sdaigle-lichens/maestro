@@ -40,12 +40,12 @@
     {
       "name": "manager-sidebar-269",
       "task": ".claude/maestro-tasks/269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
-      "pane": "wR:p4W",
       "added_at": "2026-12-18T15:25:35.386Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T16:25:27.575Z"
     },
     {
       "name": "manager-sidebar-270",
@@ -551,6 +551,20 @@
       "file": "inbox/r018-269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
       "at": "2026-12-18T16:17:28.380Z",
       "from": "manager-sidebar-269"
+    },
+    {
+      "kind": "ack",
+      "id": "r017",
+      "file": "inbox/r017-269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+      "at": "2026-12-18T16:25:26.763Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+      "at": "2026-12-18T16:25:26.822Z",
+      "by": "maestro-mgr-8299ce4c"
     }
   ],
   "boundaries": {
