@@ -2608,12 +2608,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true,
     "landing": {
-      "result": "pr-opened",
-      "url": "https://github.com/sdaigle-lichens/maestro/pull/28",
-      "head": "745707a998b82cf6e30b593b915181ea3fad0ced",
-      "at": "2026-12-18T17:12:04.140Z"
+      "result": "merged",
+      "sha": "745707a998b82cf6e30b593b915181ea3fad0ced",
+      "at": "2026-12-18T17:12:47.420Z"
     }
   },
   "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md": {
