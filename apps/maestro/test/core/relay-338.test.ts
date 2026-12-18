@@ -18,16 +18,29 @@ import {
   INBOX_BODY_MAX_LINES,
   questionStatus,
   readEpicState,
+  recordAnswer,
   recordReviewVerdict,
   reviewHistory,
+  writeReport,
   writeReviewRequest,
   type WorkerLaunchSettings,
 } from "../../src/core/epics.js";
-import { askedQuestions, checkWorkerQuestion, filedQuestionsReason } from "../../src/core/worker-question-gate.js";
-import { fileWorkerQuestions } from "../../src/core/worker-question-filing.js";
+import {
+  askedQuestions,
+  checkWorkerQuestion,
+  filedQuestionsReason,
+  partlyFiledQuestionsReason,
+  workerQuestionRefusal,
+} from "../../src/core/worker-question-gate.js";
+import {
+  fileWorkerQuestions,
+  fileWorkerQuestionsEach,
+  questionGateDenial,
+} from "../../src/core/worker-question-filing.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import {
   approvalDecisionMessage,
+  checkWorkerPane,
   deliverToWorker,
   deliveryReport,
   sendToWorker,
@@ -94,6 +107,17 @@ function fakeRunner() {
 }
 
 const NO_ENV: Record<string, string | undefined> = {};
+
+const inboxDir = () => path.join(root, ".claude", "epics", "e1", "inbox");
+/** Every file's text in the epic's inbox (flat). */
+function inboxTexts(): string[] {
+  return fs.existsSync(inboxDir())
+    ? fs.readdirSync(inboxDir()).map((n) => fs.readFileSync(path.join(inboxDir(), n), "utf8"))
+    : [];
+}
+const questionEntries = () => inboxTexts().filter((t) => t.includes("- Question key: AskUserQuestion "));
+const reportEntries = () => inboxTexts().filter((t) => t.includes("# Report "));
+const notesDir = () => path.join(root, ".claude", "maestro-tasks", "notes");
 
 describe("P0: deliverToWorker refuses the same panes sendToWorker refuses (338)", () => {
   beforeEach(() => {
@@ -297,16 +321,16 @@ describe("#2: a covered worker's questions are filed one by one, each with its o
   it("files every question of a multi-question call under its own id, oldest first", () => {
     const ids = fileWorkerQuestions(root, TASK, TWO_QUESTIONS, undefined, 1);
     expect(ids).toEqual(["q001", "q002"]);
-    const notes = fs.readdirSync(path.join(root, ".claude", "maestro-tasks", "notes"));
-    expect(notes.filter((n) => n.includes("question-1-")).sort()).toHaveLength(2);
+    expect(questionEntries()).toHaveLength(2);
+    expect(questionEntries().some((t) => t.includes("Which column order?"))).toBe(true);
+    expect(questionEntries().some((t) => t.includes("Which sort?"))).toBe(true);
+    // 342 (M2): no question file is written into the worktree's notes folder any more.
+    expect(fs.existsSync(notesDir())).toBe(false);
   });
 
   it("the file keeps each option's label and description for the manager to relay", () => {
     fileWorkerQuestions(root, TASK, TWO_QUESTIONS, undefined, 2);
-    const first = fs.readFileSync(
-      path.join(root, ".claude", "maestro-tasks", "notes", "338-relay.question-2-1.md"),
-      "utf8"
-    );
+    const first = questionEntries().find((t) => t.includes("Which column order?"))!;
     expect(first).toContain("# Order");
     expect(first).toContain("Which column order?");
     expect(first).toContain("- Old: keep the current order");
@@ -339,10 +363,10 @@ describe("#2: a covered worker's questions are filed one by one, each with its o
     expect(() => fileWorkerQuestions(root, TASK, { questions: [] }, undefined, 5)).toThrow();
   });
 
-  it("a blocked notes folder throws, so the hook can fall back to the refusal text", () => {
-    fs.mkdirSync(path.join(root, ".claude", "maestro-tasks"), { recursive: true });
-    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", "notes"), "not a folder");
-    expect(() => fileWorkerQuestions(root, TASK, TWO_QUESTIONS, undefined, 6)).toThrow();
+  it("a blocked inbox throws, so the hook can fall back to the refusal text", () => {
+    fs.rmSync(inboxDir(), { recursive: true, force: true });
+    fs.writeFileSync(inboxDir(), "not a folder");
+    expect(() => fileWorkerQuestions(root, TASK, TWO_QUESTIONS, undefined, 6)).toThrow(/could not be filed/);
   });
 
   it("drops a question with no text, and reads a missing description as absent", () => {
@@ -385,7 +409,9 @@ describe("#7: reports prints a short entry's body from its file, never from the 
     const long = path.join(tmp, "long.md");
     fs.writeFileSync(long, Array.from({ length: INBOX_BODY_MAX_LINES + 1 }, (_, i) => `line ${i}`).join("\n"));
     const out = formatInboxEntryWithBody(entry(long));
-    expect(out).toContain(`(${INBOX_BODY_MAX_LINES + 1} lines: read the file)`);
+    expect(out).toContain(
+      `(${INBOX_BODY_MAX_LINES + 1} lines, over the ${INBOX_BODY_MAX_LINES}-line cap: read the file)`
+    );
     expect(out).not.toContain("--- file content ---");
   });
 
@@ -397,9 +423,128 @@ describe("#7: reports prints a short entry's body from its file, never from the 
     expect(out).not.toContain("--- file content ---");
   });
 
+  it("the hint names the cap that was hit: few lines but over the character cap says characters (342 M4)", () => {
+    const text = Array.from({ length: 5 }, (_, i) => `${i}`.padEnd(400, "x")).join("\n");
+    const f = path.join(tmp, "chars.md");
+    fs.writeFileSync(f, text);
+    const out = formatInboxEntryWithBody(entry(f));
+    expect(out).toContain(`(${text.length} characters, over the ${INBOX_BODY_MAX_CHARS}-character cap: read the file)`);
+    expect(out).not.toContain("--- file content ---");
+  });
+
   it("a missing file prints that it is unreadable, with its path", () => {
     const gone = path.join(tmp, "gone.md");
     const out = formatInboxEntryWithBody(entry(gone));
     expect(out).toContain(`(file unreadable: read ${gone})`);
+  });
+});
+
+describe("342 gap 2: a question already filed is never filed again, even inside a later call", () => {
+  beforeEach(() => {
+    addWorker(root, "e1", "w-box", TASK, undefined, DOCKER);
+  });
+
+  it("a question filed alone, then the two-question call: one id each, no third filing", () => {
+    expect(fileWorkerQuestions(root, TASK, { questions: [TWO_QUESTIONS.questions[0]] }, undefined, 7)).toEqual([
+      "q001",
+    ]);
+    expect(fileWorkerQuestionsEach(root, TASK, TWO_QUESTIONS)).toEqual({ ids: ["q001", "q002"], unfiled: [] });
+    expect(questionStatus(root, TASK, "q003")).toBeNull();
+    expect(questionEntries()).toHaveLength(2);
+  });
+
+  it("asking the same question again, with other case, spacing, header and options, returns the waiting id", () => {
+    fileWorkerQuestions(root, TASK, TWO_QUESTIONS, undefined, 8);
+    const again = fileWorkerQuestionsEach(root, TASK, {
+      questions: [{ header: "Other", question: "  which   COLUMN order? ", options: [{ label: "Left" }] }],
+    });
+    expect(again).toEqual({ ids: ["q001"], unfiled: [] });
+    expect(questionEntries()).toHaveLength(2);
+  });
+
+  it("after the manager answers, the same question asked again files a new id", () => {
+    fileWorkerQuestions(root, TASK, TWO_QUESTIONS, undefined, 9);
+    recordAnswer(root, TASK, "Old", { id: "q001" });
+    expect(fileWorkerQuestionsEach(root, TASK, { questions: [TWO_QUESTIONS.questions[0]] }).ids).toEqual(["q003"]);
+  });
+
+  it("partlyFiledQuestionsReason names the filed id, only the unfiled question, the manual path, and never approved", () => {
+    const reason = partlyFiledQuestionsReason(TASK, ["q001"], ["Which sort?"]);
+    expect(reason).toContain("already filed for the manager as q001");
+    expect(reason).toContain(`answer-check --task ${TASK} --id q001`);
+    expect(reason).toContain('"Which sort?"');
+    expect(reason).not.toContain("Which column order?");
+    expect(reason).toContain(`question --task ${TASK} --file`);
+    expect(reason).not.toMatch(/\bapproved\b/i);
+  });
+
+  it("nothing filed (task in no epic): questionGateDenial returns the refusal text unchanged", () => {
+    const refusal = workerQuestionRefusal(TASK);
+    expect(questionGateDenial(root, "341-loose.md", TWO_QUESTIONS, refusal)).toBe(refusal);
+  });
+});
+
+describe("342 gap 3: checkWorkerPane is the one pane check for deliverToWorker and sendToWorker", () => {
+  beforeEach(() => {
+    addWorker(root, "e1", "w-box", TASK, undefined, DOCKER);
+    editWorkers((w) => (w[0]!.pane = PANE));
+  });
+
+  it("returns ok with the worker and the pane for a normal Docker worker", () => {
+    expect(checkWorkerPane(root, TASK, NO_ENV)).toMatchObject({ ok: true, pane: PANE });
+  });
+
+  it("own-pane: this session's own pane is refused, naming the pane in the detail", () => {
+    const c = checkWorkerPane(root, TASK, { HERDR_PANE_ID: PANE });
+    expect(c).toMatchObject({ ok: false, reason: "own-pane", pane: PANE });
+    expect((c as { detail?: string }).detail).toContain(PANE);
+  });
+
+  it("shared-pane: a pane recorded for another unfinished worker is refused", () => {
+    addWorker(root, "e1", "w-other", OTHER_TASK, undefined, DOCKER);
+    editWorkers((w) => (w[1]!.pane = PANE));
+    expect(checkWorkerPane(root, TASK, NO_ENV)).toMatchObject({ ok: false, reason: "shared-pane" });
+  });
+
+  it("finished: a finished worker is refused", () => {
+    editWorkers((w) => (w[0]!.finished_at = "2026-12-18T00:00:00.000Z"));
+    expect(checkWorkerPane(root, TASK, NO_ENV)).toMatchObject({ ok: false, reason: "finished" });
+  });
+
+  it("no-worker: a task with no recorded worker", () => {
+    expect(checkWorkerPane(root, OTHER_TASK, NO_ENV)).toMatchObject({ ok: false, reason: "no-worker" });
+  });
+
+  it("host-worker: a host worker has no pane to type into", () => {
+    const hostTask = "340-host.md";
+    fs.writeFileSync(path.join(root, ".claude", "maestro-tasks", hostTask), BODY);
+    setTaskEpic(root, [hostTask], "e1");
+    addWorker(root, "e1", "w-host", hostTask, undefined, HOST);
+    expect(checkWorkerPane(root, hostTask, NO_ENV)).toMatchObject({ ok: false, reason: "host-worker" });
+  });
+
+  it("no-pane: a Docker worker with no recorded pane", () => {
+    editWorkers((w) => (w[0]!.pane = undefined));
+    expect(checkWorkerPane(root, TASK, NO_ENV)).toMatchObject({ ok: false, reason: "no-pane" });
+  });
+
+  it("invalid-pane: a recorded pane that is not a herdr pane id", () => {
+    editWorkers((w) => (w[0]!.pane = "bad pane;id"));
+    expect(checkWorkerPane(root, TASK, NO_ENV)).toMatchObject({ ok: false, reason: "invalid-pane" });
+  });
+});
+
+describe("342 gap 6: writeReport refuses an empty or whitespace-only body and writes nothing", () => {
+  it.each([
+    ["an empty body", ""],
+    ["a whitespace-only body", " \n\t \n"],
+  ])("refuses %s", (_name, body) => {
+    expect(() => writeReport(root, TASK, body)).toThrow(/empty or whitespace only: no report written/);
+    expect(reportEntries()).toHaveLength(0);
+  });
+
+  it("a body with text is still written", () => {
+    expect(writeReport(root, TASK, "Done.")).toMatchObject({ epic: "e1" });
+    expect(reportEntries()).toHaveLength(1);
   });
 });

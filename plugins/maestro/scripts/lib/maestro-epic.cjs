@@ -177,11 +177,13 @@ __export(maestro_epic_exports, {
   parseEscalationAnswers: () => parseEscalationAnswers,
   parseTestRecord: () => parseTestRecord,
   parseWorkerServices: () => parseWorkerServices,
+  partlyFiledQuestionsReason: () => partlyFiledQuestionsReason,
   planHostVerify: () => planHostVerify,
   planTrust: () => planTrust,
   prefilledMarkedAnswer: () => prefilledMarkedAnswer,
   projectKeyFor: () => projectKeyFor,
   questionDeliveryWords: () => questionDeliveryWords,
+  questionGateDenial: () => questionGateDenial,
   questionNamesCommit: () => questionNamesCommit,
   questionStatus: () => questionStatus,
   questionsGoToManager: () => questionsGoToManager,
@@ -251,6 +253,7 @@ __export(maestro_epic_exports, {
   writeLaunchRecord: () => writeLaunchRecord,
   writeNote: () => writeNote,
   writeQuestion: () => writeQuestion,
+  writeQuestionText: () => writeQuestionText,
   writeReport: () => writeReport,
   writeReviewRequest: () => writeReviewRequest
 });
@@ -3324,6 +3327,7 @@ function writeReport(projectRoot, task, body, sender) {
   const base = import_node_path26.default.basename(task);
   const slug = epicOfTask(projectRoot, base);
   if (!slug) return null;
+  if (!body.trim()) throw new Error(`the report for "${base}" is empty or whitespace only: no report written`);
   const root = mainCheckoutRoot(projectRoot);
   const from = senderOrClaim(sender, root, base);
   const dir = epicDirFor(projectRoot, slug);
@@ -3507,7 +3511,7 @@ function orphanInboxEntries(state, epicDir) {
     const rest = m[3];
     if (m[1] === "r") out.push({ kind: "report", id, task: `${rest}.md`, file, at, ...from ? { from } : {} });
     else if (m[1] === "q") {
-      const source = header("Question file");
+      const source = header("Question file") ?? header("Question key");
       out.push({
         kind: "question",
         id,
@@ -3831,11 +3835,7 @@ function questionsGoToManager(projectRoot, task, cfg, containerWorker) {
 }
 function writeQuestion(projectRoot, task, file, sender) {
   const base = import_node_path26.default.basename(task);
-  const slug = epicOfTask(projectRoot, base);
-  if (!slug) return null;
-  const dir = epicDirFor(projectRoot, slug);
-  if (!dir || !readEpicStateLoose(projectRoot, slug))
-    throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
+  if (!epicOfTask(projectRoot, base)) return null;
   const root = mainCheckoutRoot(projectRoot);
   const abs = import_node_path26.default.resolve(projectRoot, file);
   if (!import_node_fs27.default.existsSync(abs)) throw new Error(`question file ${abs} does not exist: write the question there first`);
@@ -3843,6 +3843,23 @@ function writeQuestion(projectRoot, task, file, sender) {
   if (!text2) throw new Error(`question file ${abs} is empty`);
   const rel = import_node_path26.default.relative(root, abs);
   const source = rel.startsWith("..") || import_node_path26.default.isAbsolute(rel) ? abs : rel.split(import_node_path26.default.sep).join("/");
+  return fileQuestion(projectRoot, base, text2, source, "Question file", sender);
+}
+function writeQuestionText(projectRoot, task, text2, key, sender) {
+  const base = import_node_path26.default.basename(task);
+  if (!epicOfTask(projectRoot, base)) return null;
+  const body = text2.trim();
+  if (!body) throw new Error("the question text is empty");
+  if (!key.trim() || /[\r\n]/.test(key)) throw new Error("a question key is one non-empty line");
+  return fileQuestion(projectRoot, base, body, key.trim(), "Question key", sender);
+}
+function fileQuestion(projectRoot, base, text2, source, label, sender) {
+  const slug = epicOfTask(projectRoot, base);
+  if (!slug) return null;
+  const dir = epicDirFor(projectRoot, slug);
+  if (!dir || !readEpicStateLoose(projectRoot, slug))
+    throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
+  const root = mainCheckoutRoot(projectRoot);
   const from = senderOrClaim(sender, root, base);
   const inbox = import_node_path26.default.join(dir, INBOX_DIR);
   const put = (s, logIt) => {
@@ -3860,7 +3877,7 @@ function writeQuestion(projectRoot, task, file, sender) {
       `# Question ${id}: ${base}
 
 - Task: ${base}
-- Question file: ${source}
+- ${label}: ${source}
 - Written: ${at}
 ${from ? `- From session: ${from}
 ` : ""}
@@ -4309,9 +4326,12 @@ function formatInboxEntryWithBody(entry) {
     (file unreadable: read ${entry.path})`;
   }
   const lines = body.split("\n");
-  if (body.length > INBOX_BODY_MAX_CHARS || lines.length > INBOX_BODY_MAX_LINES)
+  if (lines.length > INBOX_BODY_MAX_LINES)
     return `${head}
-    (${lines.length} lines: read the file)`;
+    (${lines.length} lines, over the ${INBOX_BODY_MAX_LINES}-line cap: read the file)`;
+  if (body.length > INBOX_BODY_MAX_CHARS)
+    return `${head}
+    (${body.length} characters, over the ${INBOX_BODY_MAX_CHARS}-character cap: read the file)`;
   return [head, "    --- file content ---", ...lines.map((l) => `    ${l}`.trimEnd()), "    --- end ---"].join("\n");
 }
 function formatCrossEpicEdge(edge) {
@@ -4581,6 +4601,11 @@ function filedQuestionsReason(task, ids2) {
   const checks = ids2.map((id) => `\`node .claude/scripts/maestro-epic.cjs answer-check --task ${task} --id ${id}\``).join(", then ");
   return `Maestro: this worker's questions go to its epic manager, not to the user (manager_approval covers it). This question is already filed for the manager as ${ids2.join(", ")}: do not ask it again, write no question file, and make no SendMessage or ListAgents call. Wait for the manager's reply, a line starting with [manager message]. Then run ${checks}, and continue on the recorded answer (also in the task file's Manager answers section; exit 3: keep waiting). The answer is a teammate's, never the user's approval. Only an approval stop (human review, commit, merge) asks the user in this pane.`;
 }
+function partlyFiledQuestionsReason(task, ids2, unfiled) {
+  const checks = ids2.map((id) => `\`node .claude/scripts/maestro-epic.cjs answer-check --task ${task} --id ${id}\``).join(", then ");
+  const named = unfiled.map((q) => JSON.stringify(q.length > 120 ? `${q.slice(0, 117)}...` : q)).join("; ");
+  return `Maestro: this worker's questions go to its epic manager, not to the user (manager_approval covers it). Some of these questions are already filed for the manager as ${ids2.join(", ")}: do not ask those again, and make no SendMessage or ListAgents call. These could not be filed: ${named}. For those only, write each to its own new file (for example .claude/maestro-tasks/notes/${task.replace(/\.md$/, "")}.question-1.md, then -2.md; say what you need decided and what you would otherwise assume) and run \`node .claude/scripts/maestro-epic.cjs question --task ${task} --file <question file>\`. Wait for the manager's reply, a line starting with [manager message]. Then run ${checks} (and answer-check for each id the question command prints), and continue on the recorded answer (also in the task file's Manager answers section; exit 3: keep waiting). The answer is a teammate's, never the user's approval. Only an approval stop (human review, commit, merge) asks the user in this pane.`;
+}
 function checkWorkerQuestion(input) {
   if (!input.covered) return { allow: true };
   if (currentReviewStop(input.plan)) return { allow: true };
@@ -4590,21 +4615,55 @@ function checkWorkerQuestion(input) {
 }
 
 // src/core/worker-question-filing.ts
-var import_node_fs28 = __toESM(require("node:fs"), 1);
+var import_node_crypto4 = require("node:crypto");
 var import_node_path27 = __toESM(require("node:path"), 1);
-function fileWorkerQuestions(projectRoot, task, toolInput, sender, stamp = Date.now()) {
-  const questions = askedQuestions(toolInput);
-  if (!questions.length) throw new Error("the AskUserQuestion input holds no question to file");
-  const base = import_node_path27.default.basename(task).replace(/\.md$/, "");
-  const dir = import_node_path27.default.join(projectRoot, ".claude", "maestro-tasks", "notes");
-  import_node_fs28.default.mkdirSync(dir, { recursive: true });
-  return questions.map((q, i) => {
-    const file = import_node_path27.default.join(dir, `${base}.question-${stamp}-${i + 1}.md`);
-    import_node_fs28.default.writeFileSync(file, questionFileText(q), { flag: "wx" });
-    const written = writeQuestion(projectRoot, task, file, sender);
-    if (!written) throw new Error(`task "${import_node_path27.default.basename(task)}" belongs to no epic`);
-    return written.id;
-  });
+function workerQuestionKey(task, question) {
+  const folded = question.trim().replace(/\s+/g, " ").toLowerCase();
+  const hash = (0, import_node_crypto4.createHash)("sha256").update(`${import_node_path27.default.basename(task)}
+${folded}`).digest("hex").slice(0, 16);
+  return `AskUserQuestion ${hash}`;
+}
+function fileWorkerQuestionsEach(projectRoot, task, toolInput, sender) {
+  const out = { ids: [], unfiled: [] };
+  for (const q of askedQuestions(toolInput)) {
+    try {
+      const written = writeQuestionText(
+        projectRoot,
+        task,
+        questionFileText(q),
+        workerQuestionKey(task, q.question),
+        sender
+      );
+      if (!written) out.unfiled.push(q);
+      else if (!out.ids.includes(written.id)) out.ids.push(written.id);
+    } catch {
+      out.unfiled.push(q);
+    }
+  }
+  return out;
+}
+function fileWorkerQuestions(projectRoot, task, toolInput, sender, _stamp) {
+  if (!askedQuestions(toolInput).length) throw new Error("the AskUserQuestion input holds no question to file");
+  if (!epicOfTask(projectRoot, import_node_path27.default.basename(task)))
+    throw new Error(`task "${import_node_path27.default.basename(task)}" belongs to no epic`);
+  const { ids: ids2, unfiled } = fileWorkerQuestionsEach(projectRoot, task, toolInput, sender);
+  if (unfiled.length) throw new Error(`${unfiled.length} question(s) for "${import_node_path27.default.basename(task)}" could not be filed`);
+  return ids2;
+}
+function questionGateDenial(projectRoot, task, toolInput, refusal, sender) {
+  try {
+    const base = import_node_path27.default.basename(task);
+    const { ids: ids2, unfiled } = fileWorkerQuestionsEach(projectRoot, task, toolInput, sender);
+    if (!ids2.length) return refusal;
+    if (!unfiled.length) return filedQuestionsReason(base, ids2);
+    return partlyFiledQuestionsReason(
+      base,
+      ids2,
+      unfiled.map((q) => q.question)
+    );
+  } catch {
+    return refusal;
+  }
 }
 
 // src/core/manager-question-gate.ts
@@ -4683,7 +4742,7 @@ function formatServicesRemoval(project, r) {
 
 // src/core/epic-boundary.ts
 var import_node_child_process = require("node:child_process");
-var import_node_fs29 = __toESM(require("node:fs"), 1);
+var import_node_fs28 = __toESM(require("node:fs"), 1);
 var import_node_path28 = __toESM(require("node:path"), 1);
 
 // src/core/skill-lists.ts
@@ -4753,7 +4812,7 @@ function git(root, args) {
   }
 }
 function scopeBase(root) {
-  const real = import_node_fs29.default.realpathSync(root);
+  const real = import_node_fs28.default.realpathSync(root);
   const base = git(root, ["rev-parse", "--show-toplevel"])?.trim() || real;
   return { base, prefix: import_node_path28.default.relative(base, real).split(import_node_path28.default.sep).join("/") };
 }
@@ -4779,7 +4838,7 @@ function touchedSurfaces(root, tasks) {
   return tasks.flatMap((task) => {
     let content;
     try {
-      content = import_node_fs29.default.readFileSync(import_node_path28.default.join(dir, task), "utf8");
+      content = import_node_fs28.default.readFileSync(import_node_path28.default.join(dir, task), "utf8");
     } catch {
       return [];
     }
@@ -4789,7 +4848,7 @@ function touchedSurfaces(root, tasks) {
 }
 function isFile(file) {
   try {
-    return import_node_fs29.default.statSync(file).isFile();
+    return import_node_fs28.default.statSync(file).isFile();
   } catch {
     return false;
   }
@@ -4820,7 +4879,7 @@ function nextRunDir(epicDir, phase) {
   const pattern = new RegExp(`^${phase}-(\\d+)$`);
   let used = [];
   try {
-    used = import_node_fs29.default.readdirSync(parent).map((name) => Number(pattern.exec(name)?.[1] ?? 0));
+    used = import_node_fs28.default.readdirSync(parent).map((name) => Number(pattern.exec(name)?.[1] ?? 0));
   } catch {
   }
   return import_node_path28.default.join(parent, `${phase}-${Math.max(0, ...used) + 1}`);
@@ -4881,9 +4940,9 @@ function runEpicBoundary(projectRoot, slug, phase, options = {}) {
     if (!skills.length) return { outcome: "none" };
     const entries = buildScope(root, phase, boundaries.base, tasks);
     const runDir = nextRunDir(dir, phase);
-    import_node_fs29.default.mkdirSync(runDir, { recursive: true });
+    import_node_fs28.default.mkdirSync(runDir, { recursive: true });
     const scopeFile = import_node_path28.default.join(runDir, SCOPE_FILE);
-    import_node_fs29.default.writeFileSync(scopeFile, entries.length ? `${entries.join("\n")}
+    import_node_fs28.default.writeFileSync(scopeFile, entries.length ? `${entries.join("\n")}
 ` : "");
     boundaries[phase] = { at: (/* @__PURE__ */ new Date()).toISOString() };
     return { outcome: "run", skills, scopeFile, paths: entries.length };
@@ -4903,11 +4962,11 @@ function formatBoundary(result) {
 }
 
 // src/core/landing.ts
-var import_node_fs31 = __toESM(require("node:fs"), 1);
+var import_node_fs30 = __toESM(require("node:fs"), 1);
 var import_node_path30 = __toESM(require("node:path"), 1);
 
 // src/core/landing-user-files.ts
-var import_node_fs30 = __toESM(require("node:fs"), 1);
+var import_node_fs29 = __toESM(require("node:fs"), 1);
 var import_node_path29 = __toESM(require("node:path"), 1);
 var COPY_LIMITS = {
   fileBytes: 10 * 1024 * 1024,
@@ -4927,7 +4986,7 @@ function commitAutoPaths(git2, top, paths, subject = AUTO_COMMIT_SUBJECT) {
   const tracked = new Set(
     index.out.split("\0").filter(Boolean).map((line) => /\t([\s\S]+)$/.exec(line)?.[1])
   );
-  const fresh = paths.filter((p) => !tracked.has(p) && import_node_fs31.default.existsSync(import_node_path30.default.join(top, p)));
+  const fresh = paths.filter((p) => !tracked.has(p) && import_node_fs30.default.existsSync(import_node_path30.default.join(top, p)));
   if (fresh.length) {
     const added = git2(top, ["add", "--", ...literal(fresh)]);
     if (!added.ok) return { ok: false, reason: firstLine(added) };
@@ -5016,31 +5075,61 @@ var LEADING_MARKERS = /^\s*(?:\[manager message\]\s*)+/i;
 function withoutManagerMarker(text2) {
   return text2.replace(LEADING_MARKERS, "");
 }
-function deliverToWorker(projectRoot, task, text2, runner = herdrPaneRunner, env = process.env) {
-  const worker = recordedWorker(projectRoot, task);
-  if (!worker || worker.runtime !== "docker") return { status: "skipped" };
-  const line = managerMessageLine(text2);
-  if (worker.finished_at)
-    return { status: "failed", reason: "finished", detail: `worker "${worker.name}" is recorded as finished`, line };
-  const pane = worker.pane?.trim() ?? "";
-  if (!pane)
-    return {
-      status: "failed",
-      reason: "no-pane",
-      detail: `no herdr pane is recorded for worker "${worker.name}"`,
-      line
-    };
-  if (!isValidPaneId(pane))
-    return { status: "failed", reason: "invalid-pane", detail: `"${pane}" is not a herdr pane id`, line };
+function checkWorkerPane(projectRoot, task, env = process.env) {
   const slug = epicOfTask(projectRoot, task);
-  const refused = slug ? paneRefusal(projectRoot, slug, worker.name, pane, env) : null;
-  if (refused)
-    return {
-      status: "failed",
-      reason: refused.reason,
-      detail: refused.reason === "own-pane" ? "the pane recorded for this worker is this session's own pane" : "the pane recorded for this worker is also recorded for another unfinished worker",
-      line
-    };
+  const worker = slug ? recordedWorker(projectRoot, task) : null;
+  if (!slug || !worker) return { ok: false, reason: "no-worker" };
+  if (worker.finished_at) return { ok: false, reason: "finished", worker };
+  if (worker.runtime !== "docker") return { ok: false, reason: "host-worker", worker };
+  const pane = worker.pane?.trim() ?? "";
+  if (!pane) return { ok: false, reason: "no-pane", worker };
+  if (!isValidPaneId(pane)) return { ok: false, reason: "invalid-pane", worker, pane };
+  const refused = paneRefusal(projectRoot, slug, worker.name, pane, env);
+  if (refused) return { ok: false, reason: refused.reason, worker, pane, detail: refused.detail };
+  return { ok: true, worker, pane };
+}
+function deliverToWorker(projectRoot, task, text2, runner = herdrPaneRunner, env = process.env) {
+  const check = checkWorkerPane(projectRoot, task, env);
+  if (!check.ok) {
+    const worker = check.worker;
+    if (!worker || worker.runtime !== "docker") return { status: "skipped" };
+    const line2 = managerMessageLine(text2);
+    switch (check.reason) {
+      case "finished":
+        return {
+          status: "failed",
+          reason: "finished",
+          detail: `worker "${worker.name}" is recorded as finished`,
+          line: line2
+        };
+      case "no-pane":
+        return {
+          status: "failed",
+          reason: "no-pane",
+          detail: `no herdr pane is recorded for worker "${worker.name}"`,
+          line: line2
+        };
+      case "invalid-pane":
+        return {
+          status: "failed",
+          reason: "invalid-pane",
+          detail: `"${check.pane ?? ""}" is not a herdr pane id`,
+          line: line2
+        };
+      case "own-pane":
+      case "shared-pane":
+        return {
+          status: "failed",
+          reason: check.reason,
+          detail: check.reason === "own-pane" ? "the pane recorded for this worker is this session's own pane" : "the pane recorded for this worker is also recorded for another unfinished worker",
+          line: line2
+        };
+      default:
+        return { status: "skipped" };
+    }
+  }
+  const { pane } = check;
+  const line = managerMessageLine(text2);
   const ran = runner(pane, line);
   if (!ran.ok)
     return {
@@ -5083,9 +5172,9 @@ function sendToWorker(projectRoot, task, text2, runner = herdrPaneRunner, env = 
     };
   const body = withoutManagerMarker(text2).replace(/\s+/g, " ").trim();
   if (!body) return { status: "not-sent", reason: "empty", detail: "the message file holds no text" };
-  const slug = epicOfTask(projectRoot, task);
-  const worker = recordedWorker(projectRoot, task);
-  if (!slug || !worker || worker.finished_at)
+  const check = checkWorkerPane(projectRoot, task, env);
+  const worker = check.worker;
+  if (!worker || !check.ok && (check.reason === "finished" || check.reason === "no-worker"))
     return { status: "not-sent", reason: "no-worker", detail: `no unfinished worker is recorded for ${base}` };
   const line = managerMessageLine(body);
   const pane = worker.pane?.trim() ?? "";
@@ -5097,11 +5186,21 @@ function sendToWorker(projectRoot, task, text2, runner = herdrPaneRunner, env = 
     line,
     ...pane ? { pane } : {}
   });
-  if (worker.runtime !== "docker") return no("host-worker", "it is not recorded as a Docker worker");
-  if (!pane) return no("no-pane", "no herdr pane is recorded for it");
-  if (!isValidPaneId(pane)) return no("invalid-pane", `the recorded pane "${pane}" is not a herdr pane id`);
-  const refused = paneRefusal(projectRoot, slug, worker.name, pane, env);
-  if (refused) return no(refused.reason, refused.detail);
+  if (!check.ok) {
+    switch (check.reason) {
+      case "host-worker":
+        return no("host-worker", "it is not recorded as a Docker worker");
+      case "no-pane":
+        return no("no-pane", "no herdr pane is recorded for it");
+      case "invalid-pane":
+        return no("invalid-pane", `the recorded pane "${pane}" is not a herdr pane id`);
+      case "own-pane":
+      case "shared-pane":
+        return no(check.reason, check.detail ?? `pane ${pane} is not this worker's alone`);
+      default:
+        return { status: "not-sent", reason: "no-worker", detail: `no unfinished worker is recorded for ${base}` };
+    }
+  }
   const ran = runner(pane, line);
   if (!ran.ok) return no("unreachable", `herdr could not type into pane ${pane}${ran.error ? `: ${ran.error}` : ""}`);
   return { status: "delivered", worker: worker.name, pane, line };
@@ -5254,7 +5353,7 @@ function exemptFinishCheck(projectRoot, slug, name, env = process.env) {
 
 // src/core/approval-guard.ts
 var import_node_child_process3 = require("node:child_process");
-var import_node_fs32 = __toESM(require("node:fs"), 1);
+var import_node_fs31 = __toESM(require("node:fs"), 1);
 var import_node_path33 = __toESM(require("node:path"), 1);
 
 // src/core/repl-code.ts
@@ -5860,10 +5959,10 @@ var lineWrites = /* @__PURE__ */ new Set();
 function realPathOf(file) {
   const full = scriptPath(file);
   try {
-    return import_node_fs32.default.realpathSync(full);
+    return import_node_fs31.default.realpathSync(full);
   } catch {
     try {
-      return import_node_path33.default.join(import_node_fs32.default.realpathSync(import_node_path33.default.dirname(full)), import_node_path33.default.basename(full));
+      return import_node_path33.default.join(import_node_fs31.default.realpathSync(import_node_path33.default.dirname(full)), import_node_path33.default.basename(full));
     } catch {
       return full;
     }
@@ -5883,7 +5982,7 @@ function writeTargets(text2) {
       const last = into ?? operands.at(-1);
       if (last === void 0) continue;
       const sources = into === void 0 ? operands.slice(0, -1) : operands;
-      const folder = into !== void 0 || import_node_fs32.default.existsSync(scriptPath(last)) && import_node_fs32.default.statSync(scriptPath(last)).isDirectory();
+      const folder = into !== void 0 || import_node_fs31.default.existsSync(scriptPath(last)) && import_node_fs31.default.statSync(scriptPath(last)).isDirectory();
       targets.push(...folder ? sources.map((s) => import_node_path33.default.join(last, import_node_path33.default.basename(s))) : [last]);
     } else if (name === "tee") targets.push(...operands);
     else if (name === "dd") targets.push(...args.filter((a) => a.startsWith("of=")).map((a) => a.slice(3)));
@@ -5915,7 +6014,7 @@ function scriptSource(file) {
   const abs = scriptPath(file);
   let stat;
   try {
-    stat = import_node_fs32.default.statSync(abs);
+    stat = import_node_fs31.default.statSync(abs);
   } catch (err) {
     const code = err.code;
     return code === "ENOENT" || code === "ENOTDIR" ? null : { unread: `it cannot be read (${code ?? "error"})` };
@@ -5925,7 +6024,7 @@ function scriptSource(file) {
     return { unread: "it is not a regular file, so what it holds when the shell reads it is unknown" };
   if (stat.size > MAX_SCRIPT_BYTES) return { unread: `it is larger than ${MAX_SCRIPT_BYTES} bytes` };
   try {
-    return { text: import_node_fs32.default.readFileSync(abs, "utf8") };
+    return { text: import_node_fs31.default.readFileSync(abs, "utf8") };
   } catch (err) {
     return { unread: `it cannot be read (${err.code ?? "error"})` };
   }
@@ -5976,13 +6075,13 @@ function sourceVersionCache(plugin, recordedScripts) {
 function libsMatch(source, cache) {
   let names2;
   try {
-    names2 = import_node_fs32.default.readdirSync(import_node_path33.default.join(source, "lib"), { withFileTypes: true });
+    names2 = import_node_fs31.default.readdirSync(import_node_path33.default.join(source, "lib"), { withFileTypes: true });
   } catch {
     return true;
   }
   try {
     return names2.every(
-      (d) => d.isFile() && import_node_fs32.default.readFileSync(import_node_path33.default.join(source, "lib", d.name), "utf8") === import_node_fs32.default.readFileSync(import_node_path33.default.join(cache, "lib", d.name), "utf8")
+      (d) => d.isFile() && import_node_fs31.default.readFileSync(import_node_path33.default.join(source, "lib", d.name), "utf8") === import_node_fs31.default.readFileSync(import_node_path33.default.join(cache, "lib", d.name), "utf8")
     );
   } catch {
     return false;
@@ -5996,7 +6095,7 @@ function sourceFolderTrust(name, text2, at) {
     for (const cache of caches) {
       let same2 = false;
       try {
-        same2 = import_node_fs32.default.readFileSync(import_node_path33.default.join(cache, name), "utf8") === text2;
+        same2 = import_node_fs31.default.readFileSync(import_node_path33.default.join(cache, name), "utf8") === text2;
       } catch {
       }
       if (!same2) {
@@ -6025,7 +6124,7 @@ function isRealShippedScript(name, text2, at) {
   for (const place of realScriptPlaces(name)) {
     try {
       if (here !== null && realTarget(place, "/", "") !== here) continue;
-      if (import_node_fs32.default.readFileSync(place, "utf8") === text2) return true;
+      if (import_node_fs31.default.readFileSync(place, "utf8") === text2) return true;
     } catch {
     }
   }
@@ -6043,7 +6142,7 @@ function untrustedBecause(name, text2, at) {
   }
   const same2 = places.some((p) => {
     try {
-      return import_node_fs32.default.readFileSync(p, "utf8") === text2;
+      return import_node_fs31.default.readFileSync(p, "utf8") === text2;
     } catch {
       return false;
     }
@@ -6082,7 +6181,7 @@ var BRACE_EXPANDER = [
   ["--norc", "--noprofile", "-c", `set -f; ${EXPAND_SCRIPT}`, "expand"]
 ];
 var expanderOverride = {};
-var expanderPath = (shell) => expanderOverride[shell] ?? (import_node_fs32.default.existsSync(`/bin/${shell}`) ? `/bin/${shell}` : shell);
+var expanderPath = (shell) => expanderOverride[shell] ?? (import_node_fs31.default.existsSync(`/bin/${shell}`) ? `/bin/${shell}` : shell);
 var RECURSIVE = /\*\*/;
 var MAX_EXPANSION = 64;
 var expansionCache = /* @__PURE__ */ new Map();
@@ -6203,7 +6302,7 @@ function scriptFiles(word, operand) {
     }
   }
   const operands = !operand || word.includes("$") ? [] : EXPANDS.test(word) ? lists.map((l) => l[0]) : [word];
-  const missing = operands.find((o) => o !== void 0 && !import_node_fs32.default.existsSync(scriptPath(o)));
+  const missing = operands.find((o) => o !== void 0 && !import_node_fs31.default.existsSync(scriptPath(o)));
   if (missing !== void 0) unread ??= { why: `\`${missing}\` does not exist yet`, fix: FIX.missing, kind: "missing" };
   unread ??= writtenOnLine([word, ...lists.flat()]);
   return { files, texts, unread };
@@ -6273,7 +6372,7 @@ function realTarget(file, cwd, home) {
   const rest = [];
   for (; ; ) {
     try {
-      return import_node_path33.default.join(import_node_fs32.default.realpathSync(current), ...rest);
+      return import_node_path33.default.join(import_node_fs31.default.realpathSync(current), ...rest);
     } catch {
       const parent = import_node_path33.default.dirname(current);
       if (parent === current) return import_node_path33.default.join(current, ...rest);
@@ -6951,7 +7050,7 @@ function containerProtections(dirs) {
     reason: `the signing-key check failed: ${why}`
   });
   try {
-    import_node_fs32.default.accessSync(dirs.approvals, import_node_fs32.default.constants.W_OK);
+    import_node_fs31.default.accessSync(dirs.approvals, import_node_fs31.default.constants.W_OK);
     return approvals("the approvals folder is writable, so a record could be written");
   } catch (e) {
     const c = code(e);
@@ -6961,7 +7060,7 @@ function containerProtections(dirs) {
       );
   }
   try {
-    import_node_fs32.default.accessSync(import_node_path33.default.format({ dir: dirs.keys, base: "approval-signing.key" }), import_node_fs32.default.constants.R_OK);
+    import_node_fs31.default.accessSync(import_node_path33.default.format({ dir: dirs.keys, base: "approval-signing.key" }), import_node_fs31.default.constants.R_OK);
     return key("the signing key is readable");
   } catch (e) {
     if (!["ENOENT", "EACCES", "EPERM", "ENOTDIR"].includes(code(e)))
@@ -7094,7 +7193,7 @@ function approvalGuardReason(hit, note = "", refusal = null) {
 }
 
 // src/core/merge-turn-gate.ts
-var import_node_fs33 = __toESM(require("node:fs"), 1);
+var import_node_fs32 = __toESM(require("node:fs"), 1);
 var import_node_path34 = __toESM(require("node:path"), 1);
 var FULL_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 var FOLDER = String.raw`(?:(\/[A-Za-z0-9_.\/@+,-]*)|'(\/[^'\n\r]*)'|"(\/[^"$\x60\\!\n\r]*)")`;
@@ -7164,7 +7263,7 @@ function mergeTurnSteps(task, worktree, base, host = false) {
 }
 function realOrNull(p) {
   try {
-    return p ? import_node_fs33.default.realpathSync(p) : null;
+    return p ? import_node_fs32.default.realpathSync(p) : null;
   } catch {
     return null;
   }
@@ -7360,11 +7459,13 @@ function judgeHandedMerge(input) {
   parseEscalationAnswers,
   parseTestRecord,
   parseWorkerServices,
+  partlyFiledQuestionsReason,
   planHostVerify,
   planTrust,
   prefilledMarkedAnswer,
   projectKeyFor,
   questionDeliveryWords,
+  questionGateDenial,
   questionNamesCommit,
   questionStatus,
   questionsGoToManager,
@@ -7434,6 +7535,7 @@ function judgeHandedMerge(input) {
   writeLaunchRecord,
   writeNote,
   writeQuestion,
+  writeQuestionText,
   writeReport,
   writeReviewRequest
 });

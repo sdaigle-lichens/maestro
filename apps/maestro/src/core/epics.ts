@@ -1364,6 +1364,8 @@ export function writeReport(projectRoot: string, task: string, body: string, sen
   const base = path.basename(task);
   const slug = epicOfTask(projectRoot, base);
   if (!slug) return null;
+  // `342`: an empty report tells the manager nothing and still reads as one more unacknowledged report.
+  if (!body.trim()) throw new Error(`the report for "${base}" is empty or whitespace only: no report written`);
   // No sender given: the name the session recorded when it claimed the task (`done` deletes the
   // claim, so the command it prints carries --from; this covers a report written while it exists).
   const root = mainCheckoutRoot(projectRoot);
@@ -1641,7 +1643,8 @@ function orphanInboxEntries(
     if (m[1] === "r") out.push({ kind: "report", id, task: `${rest}.md`, file, at, ...(from ? { from } : {}) });
     else if (m[1] === "q") {
       // `250`: a question a container wrote while its state.json was stale (see `writeQuestion`).
-      const source = header("Question file");
+      // `342`: a question the worker-question gate filed names its key, not a file.
+      const source = header("Question file") ?? header("Question key");
       out.push({
         kind: "question",
         id,
@@ -2160,11 +2163,7 @@ export function writeQuestion(
   sender?: string
 ): WrittenQuestion | null {
   const base = path.basename(task);
-  const slug = epicOfTask(projectRoot, base);
-  if (!slug) return null;
-  const dir = epicDirFor(projectRoot, slug);
-  if (!dir || !readEpicStateLoose(projectRoot, slug))
-    throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
+  if (!epicOfTask(projectRoot, base)) return null;
   const root = mainCheckoutRoot(projectRoot);
   const abs = path.resolve(projectRoot, file);
   if (!fs.existsSync(abs)) throw new Error(`question file ${abs} does not exist: write the question there first`);
@@ -2172,6 +2171,44 @@ export function writeQuestion(
   if (!text) throw new Error(`question file ${abs} is empty`);
   const rel = path.relative(root, abs);
   const source = rel.startsWith("..") || path.isAbsolute(rel) ? abs : rel.split(path.sep).join("/");
+  return fileQuestion(projectRoot, base, text, source, "Question file", sender);
+}
+
+/**
+ * `342`: a question filed straight from its text, with no file in the worktree (the worker-question gate's
+ * filing). `key` stands where `writeQuestion` puts the source file: the same key again while its question
+ * waits returns that question with `already`, so a re-ask or a retry after a part-filed call never files
+ * a duplicate. The inbox file names it as `- Question key:`. Null for a task in no epic.
+ */
+export function writeQuestionText(
+  projectRoot: string,
+  task: string,
+  text: string,
+  key: string,
+  sender?: string
+): WrittenQuestion | null {
+  const base = path.basename(task);
+  if (!epicOfTask(projectRoot, base)) return null;
+  const body = text.trim();
+  if (!body) throw new Error("the question text is empty");
+  if (!key.trim() || /[\r\n]/.test(key)) throw new Error("a question key is one non-empty line");
+  return fileQuestion(projectRoot, base, body, key.trim(), "Question key", sender);
+}
+
+function fileQuestion(
+  projectRoot: string,
+  base: string,
+  text: string,
+  source: string,
+  label: "Question file" | "Question key",
+  sender?: string
+): WrittenQuestion | null {
+  const slug = epicOfTask(projectRoot, base);
+  if (!slug) return null;
+  const dir = epicDirFor(projectRoot, slug);
+  if (!dir || !readEpicStateLoose(projectRoot, slug))
+    throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
+  const root = mainCheckoutRoot(projectRoot);
   const from = senderOrClaim(sender, root, base);
   const inbox = path.join(dir, INBOX_DIR);
   const put = (s: EpicState, logIt: boolean): WrittenQuestion => {
@@ -2186,7 +2223,7 @@ export function writeQuestion(
     fs.mkdirSync(inbox, { recursive: true });
     fs.writeFileSync(
       path.join(dir, pointer),
-      `# Question ${id}: ${base}\n\n- Task: ${base}\n- Question file: ${source}\n- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}\n${text}\n`,
+      `# Question ${id}: ${base}\n\n- Task: ${base}\n- ${label}: ${source}\n- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}\n${text}\n`,
       { flag: "wx" }
     );
     if (logIt) s.log.push({ kind: "question", id, task: base, file: pointer, source, at, ...(from ? { from } : {}) });
@@ -3003,8 +3040,11 @@ export function formatInboxEntryWithBody(
     return `${head}\n    (file unreadable: read ${entry.path})`;
   }
   const lines = body.split("\n");
-  if (body.length > INBOX_BODY_MAX_CHARS || lines.length > INBOX_BODY_MAX_LINES)
-    return `${head}\n    (${lines.length} lines: read the file)`;
+  // `342`: the hint names the cap that was hit, so a short file of long lines does not read as "few lines".
+  if (lines.length > INBOX_BODY_MAX_LINES)
+    return `${head}\n    (${lines.length} lines, over the ${INBOX_BODY_MAX_LINES}-line cap: read the file)`;
+  if (body.length > INBOX_BODY_MAX_CHARS)
+    return `${head}\n    (${body.length} characters, over the ${INBOX_BODY_MAX_CHARS}-character cap: read the file)`;
   return [head, "    --- file content ---", ...lines.map((l) => `    ${l}`.trimEnd()), "    --- end ---"].join("\n");
 }
 

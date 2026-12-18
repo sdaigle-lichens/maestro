@@ -1349,10 +1349,12 @@ describe("container versus host wording (176)", () => {
     const rf = ".claude/maestro-tasks/001-a.review.md";
     fs.writeFileSync(path.join(root, rf), "summary");
 
-    const host = epicIn(root, ["report", "--task", "001-a.md"]);
+    const bodyRel = ".claude/maestro-tasks/001-a.report-body.md";
+    fs.writeFileSync(path.join(root, bodyRel), "Done: the body is not empty.\n");
+    const host = epicIn(root, ["report", "--task", "001-a.md", "--file", path.join(root, bodyRel)]);
     expect(host.stdout).toContain("If that SendMessage fails, run ListAgents");
 
-    const box = epicIn(root, ["report", "--task", "001-a.md"], DOCKER);
+    const box = epicIn(root, ["report", "--task", "001-a.md", "--file", path.join(root, bodyRel)], DOCKER);
     expect(box.code).toBe(0);
     expect(box.stdout).not.toContain("run ListAgents");
     expect(box.stdout).toContain("[manager message]");

@@ -15,6 +15,7 @@ import {
   addWorker,
   createEpic,
   readEpicState,
+  recordAnswer,
   reviewHistory,
   writeQuestion,
   writeReviewRequest,
@@ -148,7 +149,9 @@ describe("#2: the question gate files a covered worker's questions and names eac
     expect(out?.permissionDecisionReason).toContain("already filed for the manager as q001, q002");
     expect(out?.permissionDecisionReason).toContain(`answer-check --task ${TASK} --id q001`);
     expect(out?.permissionDecisionReason).toContain(`answer-check --task ${TASK} --id q002`);
-    expect(notesNamed("338-hook.question-")).toHaveLength(2);
+    expect(notesNamed("338-hook.question-")).toHaveLength(0);
+    expect(fs.existsSync(notesDir())).toBe(false);
+    expect(epicCli(["answer-check", "--task", TASK, "--id", "q002"]).stdout).toContain("q002 is WAITING");
   });
 
   it("answer-check --id reads the named question from the CLI, not the latest one", () => {
@@ -177,8 +180,9 @@ describe("#2: the question gate files a covered worker's questions and names eac
   });
 
   it("a filing failure falls back to today's refusal text", () => {
-    // The notes folder cannot be created: a plain file sits where it goes.
-    fs.writeFileSync(notesDir(), "not a folder");
+    // The epic's inbox cannot be created: a plain file sits where it goes.
+    fs.rmSync(path.join(root, ".claude", "epics", EPIC, "inbox"), { recursive: true, force: true });
+    fs.writeFileSync(path.join(root, ".claude", "epics", EPIC, "inbox"), "not a folder");
     workerSession();
     const out = questionHook(askInput(TWO));
     expect(out?.permissionDecision).toBe("deny");
@@ -263,12 +267,12 @@ describe("#7: reports prints a short body from the file, a long one as a count (
     expect(out.stdout).toContain("Which column order?");
     expect(out.stdout).toContain("--- end ---");
 
-    const long = path.join(root, ".claude", "maestro-tasks", "notes", "338-hook.long.md");
+    const long = path.join(tmp, "338-hook.long.md");
     fs.writeFileSync(long, Array.from({ length: 40 }, (_, i) => `line ${i}`).join("\n"));
     writeQuestion(root, TASK, long, undefined);
     const again = epicCli(["reports", EPIC]);
     // The inbox entry's own file is counted, not the question file: its lines are longer than 30.
-    expect(again.stdout).toMatch(/q003 .*\n {4}\(\d+ lines: read the file\)/);
+    expect(again.stdout).toMatch(/q003 .*\n {4}\(\d+ lines, over the 30-line cap: read the file\)/);
   });
 });
 
@@ -503,7 +507,195 @@ describe("#5 and O1: skill text (338)", () => {
     expect(tpl()).toContain("wait for the manager's answer");
   });
 
-  it("O1: the orchestrator re-runs of right before each approval stop, never reuses an earlier answer", () => {
+  it("O1: the fresh of runs only while the task is not known to be in an epic; a known epic goes straight to the check; an earlier empty result is never reused; a refused call or non-zero exit still runs the check", () => {
+    expect(tpl()).toContain("while the task is not yet known to be in an epic");
     expect(tpl()).toContain("again, right before the stop (a manager can link the task to an epic mid-run)");
+    expect(tpl()).toContain("an earlier empty result is never reused");
+    expect(tpl()).toContain(
+      "Once an `of` in this run has printed an epic slug, skip that call and go straight to the check"
+    );
+    expect(tpl()).toContain('only "in an epic" is reused, never "no epic"');
+    expect(tpl()).toContain("A refused call or a non-zero exit has not answered: run the check.");
+  });
+});
+
+// ---- 342: no duplicate filings, empty reports refused, the S5 end-to-end runs ----
+const inboxOf = () => path.join(root, ".claude", "epics", EPIC, "inbox");
+const inboxTexts = (): string[] =>
+  fs.existsSync(inboxOf())
+    ? fs.readdirSync(inboxOf()).map((n) => fs.readFileSync(path.join(inboxOf(), n), "utf8"))
+    : [];
+const questionEntries = () => inboxTexts().filter((t) => t.includes("- Question key: AskUserQuestion "));
+const reportEntries = () => inboxTexts().filter((t) => t.includes("# Report "));
+const WPANE = "wR:p1";
+
+/** Records the worker's herdr pane in the epic state (addWorker takes no pane). */
+function setPane(pane: string) {
+  const f = path.join(root, ".claude", "epics", EPIC, "state.json");
+  const data = JSON.parse(fs.readFileSync(f, "utf8")) as { workers: { pane?: string }[] };
+  data.workers[0]!.pane = pane;
+  fs.writeFileSync(f, JSON.stringify(data));
+}
+
+/** A fake `herdr` on PATH that logs its argv: the pane runner's real spawn, with no herdr installed. */
+function fakeHerdr() {
+  const bin = path.join(tmp, "bin");
+  const log = path.join(tmp, "herdr.log");
+  fs.mkdirSync(bin, { recursive: true });
+  fs.writeFileSync(path.join(bin, "herdr"), `#!/bin/sh\nprintf '%s\\n' "$*" >> '${log}'\n`, { mode: 0o755 });
+  return {
+    PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
+    typed: () => (fs.existsSync(log) ? fs.readFileSync(log, "utf8") : ""),
+  };
+}
+
+describe("342 gap 1: a re-ask after the hook filed and refused it files nothing new", () => {
+  it("the same question asked again, in other case, spacing and header, gets the waiting ids and files nothing", () => {
+    workerSession();
+    questionHook(askInput(TWO));
+    const again = questionHook(
+      askInput({
+        questions: [
+          { header: "Again", question: "  WHICH column   order? ", options: [{ label: "Left" }] },
+          TWO.questions[1],
+        ],
+      })
+    );
+    expect(again?.permissionDecisionReason).toContain("already filed for the manager as q001, q002");
+    expect(questionEntries()).toHaveLength(2);
+    expect(fs.existsSync(path.join(root, ".claude", "maestro-tasks", "notes"))).toBe(false);
+  });
+
+  it("after the manager answers q001, asking it again files a new question (q003), not a duplicate of a waiting one", () => {
+    workerSession();
+    questionHook(askInput(TWO));
+    recordAnswer(root, TASK, "Old", { id: "q001" });
+    const out = questionHook(askInput({ questions: [TWO.questions[0]] }));
+    expect(out?.permissionDecisionReason).toContain("already filed for the manager as q003");
+    expect(out?.permissionDecisionReason).not.toContain("q001");
+    expect(questionEntries()).toHaveLength(3);
+  });
+
+  it("no question file is left in the worktree's notes folder after the hook files (M2)", () => {
+    workerSession();
+    questionHook(askInput(TWO));
+    expect(fs.existsSync(path.join(root, ".claude", "maestro-tasks", "notes"))).toBe(false);
+    const untracked = fs.readdirSync(path.join(root, ".claude", "maestro-tasks")).filter((n) => n.includes("question"));
+    expect(untracked).toEqual([]);
+  });
+});
+
+describe("342 gap 6: reports refuses an empty body from the CLI and writes nothing", () => {
+  it("empty stdin: exit 1, stderr names the refusal, no report file", () => {
+    const r = epicCli(["report", "--task", TASK], {}, "");
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("empty or whitespace only: no report written");
+    expect(reportEntries()).toHaveLength(0);
+  });
+
+  it("whitespace-only stdin: refused the same way", () => {
+    const r = epicCli(["report", "--task", TASK], {}, "   \n\n\t\n");
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("empty or whitespace only");
+    expect(reportEntries()).toHaveLength(0);
+  });
+
+  it("an empty --file is refused too", () => {
+    const empty = path.join(tmp, "empty.md");
+    fs.writeFileSync(empty, "  \n");
+    const r = epicCli(["report", "--task", TASK, "--file", empty]);
+    expect(r.code).toBe(1);
+    expect(reportEntries()).toHaveLength(0);
+  });
+});
+
+describe("M1: the usage text names the flags 338 added", () => {
+  it("review-verdict names --note", () => {
+    expect(epicCli(["review-verdict"]).stderr).toContain("[--note <note file>]");
+  });
+
+  it("approve names --note with its decision", () => {
+    const r = epicCli(["approve", "--task", TASK, "--stop", "commit", "--commit", COMMIT]);
+    expect(r.stderr).toContain('--decision <approved|rejected> [--note "<text>"]');
+  });
+
+  it("approval-request names --file", () => {
+    expect(epicCli(["approval-request"]).stderr).toContain("[--file <review or report file>]");
+  });
+});
+
+describe("342 S5: the CLI reaches the pane runner, and a rejection never reads as an approval", () => {
+  beforeEach(() => {
+    setPane(WPANE);
+    const brief = path.join(root, ".claude", "maestro-tasks", "338-hook.review.md");
+    fs.writeFileSync(brief, "## Goal\n\nx\n");
+    writeReviewRequest(root, TASK, brief, MANAGER);
+  });
+
+  const noteFile = (text: string) => {
+    const f = path.join(tmp, "note.md");
+    fs.writeFileSync(f, text);
+    return f;
+  };
+  const APPROVE = ["approve", "--task", TASK, "--stop", "commit", "--commit", COMMIT];
+
+  it("(a) review-verdict redirect --note on the host types the note into the worker's pane", () => {
+    const h = fakeHerdr();
+    const r = epicCli(
+      ["review-verdict", "--task", TASK, "redirect", "--note", noteFile("Cover the empty case first.")],
+      {
+        PATH: h.PATH,
+      }
+    );
+    expect(r.code).toBe(0);
+    expect(h.typed()).toContain(`pane run ${WPANE}`);
+    expect(h.typed()).toContain("Cover the empty case first.");
+  });
+
+  it("(a) approve --decision approved on the host types the decision line into the worker's pane", () => {
+    const h = fakeHerdr();
+    const r = epicCli([...APPROVE, "--decision", "approved", "--suite", "green", "--note", "Ship it."], {
+      PATH: h.PATH,
+    });
+    expect(r.code).toBe(0);
+    expect(h.typed()).toContain(`pane run ${WPANE}`);
+    expect(h.typed()).toContain("(approved)");
+  });
+
+  it("(b) a container's confirming review-verdict prints the note the host recorded, and types nothing", () => {
+    const h = fakeHerdr();
+    epicCli(["review-verdict", "--task", TASK, "redirect", "--note", noteFile("Cover the empty case first.")], {
+      PATH: h.PATH,
+    });
+    const typedByHost = h.typed();
+    const c = epicCli(["review-verdict", "--task", TASK, "redirect"], {
+      MAESTRO_WORKER_RUNTIME: "docker",
+      PATH: h.PATH,
+    });
+    expect(c.code).toBe(0);
+    expect(c.stdout).toContain("was already recorded");
+    expect(c.stdout).toContain("Manager's note: Cover the empty case first.");
+    expect(h.typed()).toBe(typedByHost);
+  });
+
+  it("(b) a container's own fresh redirect with --note prints the note back and types nothing", () => {
+    const h = fakeHerdr();
+    const c = epicCli(["review-verdict", "--task", TASK, "redirect", "--note", noteFile("Tighten the test.")], {
+      MAESTRO_WORKER_RUNTIME: "docker",
+      PATH: h.PATH,
+    });
+    expect(c.code).toBe(0);
+    expect(c.stdout).toContain("Manager's note: Tighten the test.");
+    expect(h.typed()).toBe("");
+  });
+
+  it("(c) a rejected approve types a line that says rejected and never approved", () => {
+    const h = fakeHerdr();
+    const r = epicCli([...APPROVE, "--decision", "rejected", "--note", "Fix the race."], { PATH: h.PATH });
+    expect(r.code).toBe(0);
+    const typed = h.typed();
+    expect(typed).toContain("(rejected)");
+    expect(typed).toContain("approval-check");
+    expect(typed).not.toMatch(/\bapproved\b/i);
   });
 });

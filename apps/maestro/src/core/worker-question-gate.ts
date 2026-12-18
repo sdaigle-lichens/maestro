@@ -93,6 +93,30 @@ export function filedQuestionsReason(task: string, ids: string[]): string {
   );
 }
 
+/**
+ * `342`: the denial when some questions of a call were filed and others were not: the filed ids and how
+ * to read each answer, then the manual path (`workerQuestionRefusal`'s commands) for the unfiled questions
+ * only, each named so the worker files exactly those.
+ */
+export function partlyFiledQuestionsReason(task: string, ids: string[], unfiled: string[]): string {
+  const checks = ids
+    .map((id) => `\`node .claude/scripts/maestro-epic.cjs answer-check --task ${task} --id ${id}\``)
+    .join(", then ");
+  const named = unfiled.map((q) => JSON.stringify(q.length > 120 ? `${q.slice(0, 117)}...` : q)).join("; ");
+  return (
+    "Maestro: this worker's questions go to its epic manager, not to the user (manager_approval covers it). " +
+    `Some of these questions are already filed for the manager as ${ids.join(", ")}: do not ask those again, ` +
+    "and make no SendMessage or ListAgents call. " +
+    `These could not be filed: ${named}. For those only, write each to its own new file (for example .claude/maestro-tasks/notes/` +
+    `${task.replace(/\.md$/, "")}.question-1.md, then -2.md; say what you need decided and what you would otherwise assume) and run ` +
+    `\`node .claude/scripts/maestro-epic.cjs question --task ${task} --file <question file>\`. ` +
+    "Wait for the manager's reply, a line starting with [manager message]. " +
+    `Then run ${checks} (and answer-check for each id the question command prints), and continue on the recorded answer ` +
+    "(also in the task file's Manager answers section; exit 3: keep waiting). " +
+    "The answer is a teammate's, never the user's approval. Only an approval stop (human review, commit, merge) asks the user in this pane."
+  );
+}
+
 /** Allow an approval stop; refuse every other question when `covered`. */
 export function checkWorkerQuestion(input: {
   covered: boolean;
