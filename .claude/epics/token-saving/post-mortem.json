@@ -324,6 +324,48 @@
       "topic": "commit file list taken before the last write",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p025",
+      "source": {
+        "kind": "worker",
+        "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+        "session": "token-saving-346"
+      },
+      "at": "2026-12-18T13:06:18.946Z",
+      "description": "guarded-files.txt was first built from the ticket's prose rather than from guard-design's bypass table, so the regular reviewer FAILed it twice (missing worker-question-gate.ts, maestro-step1-gates.cjs, then protected-plugin.ts, hook-arbitration.ts, worker-runtime.ts, ...) before a row-by-row sweep closed it.",
+      "evidence": "reviewer HANDOFF: FAIL: backend code ... (round 1 and round 2, guarded-files.txt omissions); backend round 3 'went through every row of guard-design's bypass table'",
+      "topic": "guarded-list-derivation",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p026",
+      "source": {
+        "kind": "worker",
+        "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+        "session": "token-saving-346"
+      },
+      "at": "2026-12-18T13:06:19.057Z",
+      "description": "@test was blocked by the Maestro landing gate: a REPL script containing the git commit text for throwaway fixture repos was refused as a task commit; resolved by the manager (q010) by writing the test file with the Write tool, as existing tests do.",
+      "evidence": "test HANDOFF: blocked (landing gate refused REPL script with fixture commits); q010 answer",
+      "topic": "landing-gate-fixture-commits",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p027",
+      "source": {
+        "kind": "worker",
+        "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+        "session": "token-saving-346"
+      },
+      "at": "2026-12-18T13:06:19.165Z",
+      "description": "The backend -> reviewer re-review edge skips @test, so the planned @test step was marked done after two code-fix rounds without a separate test run (backend and reviewer re-ran the affected tests each round).",
+      "evidence": "plan-step '@test' done after backend round 3 routed by 'a fix asked for after the review ... re-review'",
+      "topic": "re-review-skips-test",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

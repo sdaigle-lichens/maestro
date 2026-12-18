@@ -1202,6 +1202,15 @@
       "file": "inbox/r041-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
       "at": "2026-12-18T12:45:55.410Z",
       "by": "maestro-mgr-1d660838"
+    },
+    {
+      "kind": "note",
+      "id": "n015",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-7336ded2",
+      "subject": "346 loosens a 344 version test",
+      "file": "inbox/n015-from-token-saving.md",
+      "at": "2026-12-18T13:16:39.049Z"
     }
   ],
   "boundaries": {

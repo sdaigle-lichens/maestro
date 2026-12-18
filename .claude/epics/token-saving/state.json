@@ -1539,15 +1539,141 @@
       "file": ".claude/maestro-tasks/346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.review.md",
       "at": "2026-12-18T12:45:49.286Z",
       "from": "token-saving-346"
+    },
+    {
+      "kind": "verdict",
+      "id": "m012",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T12:50:41.743Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q010",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/q010-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "source": ".claude/maestro-tasks/notes/346-q-test-blocked.md",
+      "at": "2026-12-18T12:55:50.549Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "answer",
+      "id": "q010",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "text": "q010: neither option yet. This repo's tests already make fixture commits in temp repos from inside the test file (execFileSync git commit in a temp dir), for example apps/maestro/test/core/worktree-teardown-284.test.ts and worker-resume-188.test.ts. Do the same: @test writes guard-diff-check.test.ts with the Write tool (not through a REPL script), with the fixture commits inside the test code, and runs it with pnpm --filter maestro exec vitest run on that file. The landing gate is about the agent's own git commands, and a test file run by vitest is the normal test path here. If the gate still refuses, do not work around it: report blocked again and I take it to the user. The refresh:runtime request is noted; send it at the commit stop.",
+      "at": "2026-12-18T12:56:21.276Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "question",
+      "id": "q011",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/q011-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "source": ".claude/maestro-tasks/notes/346-q-refresh-runtime.md",
+      "at": "2026-12-18T13:05:32.513Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "answer",
+      "id": "q011",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "text": "q011: the user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-346 refresh:runtime on the host and reports it done. Re-run the parity test and the affected tests, then send the commit request.",
+      "at": "2026-12-18T13:05:52.661Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r070",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r070-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:06:37.497Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r070",
+      "file": "inbox/r070-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:08:48.209Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r071",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r071-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:09:08.617Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r071",
+      "file": "inbox/r071-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:09:19.761Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r072",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r072-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:09:22.640Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r072",
+      "file": "inbox/r072-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:09:38.272Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r073",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r073-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:12:34.396Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r073",
+      "file": "inbox/r073-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:16:38.910Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r074",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r074-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:17:10.950Z",
+      "from": "token-saving-346"
+    },
+    {
+      "kind": "ack",
+      "id": "r074",
+      "file": "inbox/r074-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:18:10.269Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r075",
+      "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "file": "inbox/r075-346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+      "at": "2026-12-18T13:20:03.968Z",
+      "from": "token-saving-346"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
-    "base": "8de54466ef8532b396adcbb3be6cef10de584199",
-    "at": "2026-12-18T12:09:40.845Z"
+    "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+    "base": "b8065485b87d93d3d49fffbc8e1e3ee908ed3abc",
+    "at": "2026-12-18T13:09:19.829Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -1615,12 +1741,20 @@
       "base": "8de54466ef8532b396adcbb3be6cef10de584199",
       "result": "green",
       "at": "2026-12-18T12:31:47.282Z"
+    },
+    "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": {
+      "commit": "57588df414fd69892156b09c37a77a82a8722a53",
+      "base": "b8065485b87d93d3d49fffbc8e1e3ee908ed3abc",
+      "result": "green",
+      "at": "2026-12-18T13:19:54.336Z"
     }
   },
   "suite_attempts": {
-    "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": 1
+    "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": 1,
+    "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": 1
   },
   "suite_routes": {
-    "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user"
+    "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
+    "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": "user"
   }
 }
