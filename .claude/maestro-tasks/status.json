@@ -1755,18 +1755,20 @@
     }
   },
   "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "271-a-sandboxed-manager-can-finish-a-docker-worker-and-prune-its-images-in-its-own-session.md": {
     "status": "done",
