@@ -1743,11 +1743,12 @@
     }
   },
   "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md": {
     "status": "blocked",
