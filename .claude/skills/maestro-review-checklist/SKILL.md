@@ -1,0 +1,16 @@
+---
+name: maestro-review-checklist
+description: "The reviewer's checklist for a Maestro change: relay checks, the builder's consumers table, the brief's deviations, and the recurring mechanical FAILs. Use when reviewing a task's diff before the verdict."
+---
+
+# Maestro review checklist
+
+Work through every item before the verdict. A test name in `acceptance_coverage` is not evidence for an item: run the branch.
+
+1. **Relay changes.** When the diff touches the approval relay, a guard or a hook, apply guard-design's "Review checks for a relay change" (repeat call after each recorded outcome, branch label from the branch's own condition, cross-session paths absolute). These three caught `338`'s B1, S1 and S2 only after the review.
+2. **The builder's consumers table.** For every row of `builder_consumers` (the printed line or stored value another actor reads), run that branch yourself, with one CLI or hook call on a temp project, and check the text, the reader's location and the reader's next action against the code. A row marked `untested` with no run of your own is a FAIL to test.
+3. **The brief's deviations.** Read `review_inputs`: each deviation in the direction brief (`.review.md`) and each plan-review finding the task names gets one targeted check. A dropped plan item (for example "the planned REJECTED short-cut dropped") is where a defect hides.
+4. **Recurring mechanical FAILs.**
+   - Prettier: the root `just check` covers `plugins/`; `pnpm --filter maestro check` does not.
+   - One `plugin.json` version bump per change, not one per round.
+   - After a `plugin-entries/*.ts` change: the libs rebuilt and the parity test green (`plugin-libs-parity`).

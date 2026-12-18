@@ -1,5 +1,7 @@
 If the change classifies free text (regexes, label parsing, prefix or keyword checks), write the grammar BEFORE coding and carry it in `grammar`: the accepted forms, the rejected forms, and one example of each. @test derives its edge sweep from this grammar, so a form missing from it is a form nobody tests. Use `"grammar": null` when nothing classifies free text.
 
+If the change prints a line, writes a record or stores a value that another actor reads (a worker or manager model reading CLI or hook output, another process or checkout reading a stored path), fill `consumers` BEFORE handing off: one row per output, with the exact text or value on every branch (success, rejected, refused, failed), who reads it, where that reader runs (cwd, checkout, container) and what it does next on each branch. Fix these before handing off: a next action that runs the same command again with nothing changed (a loop), one prefix shared by branches that mean opposite things, a relative path read from another directory. Use `"consumers": []` when no other actor reads anything new.
+
 ```json
 {
   "hintsOnly": "Implementer hints, not the test scope. Derive your test plan from the ticket's acceptance criteria and the code first, then check these hints against it. They never narrow what you test: this list is biased toward what the implementer already handled, and the gaps are what it did not think of.",
@@ -18,6 +20,16 @@ If the change classifies free text (regexes, label parsing, prefix or keyword ch
       "files": ["<source files the behavior lives in>"]
     }
   ],
+  "consumers": [
+    {
+      "output": "<command or hook, and the line, record or value it emits>",
+      "branches": [{ "branch": "<success | rejected | refused | failed>", "text": "<exact text or value on this branch>" }],
+      "reader": "<who reads it: worker model, manager model, another script>",
+      "readerRunsIn": "<cwd, checkout or container the reader resolves it in>",
+      "nextAction": "<what the reader does next on each branch; never the same call again with nothing changed>"
+    }
+  ],
+  "sourceFindings": ["<each plan-review finding, direction-brief deviation or manager answer the task names> => <file:function that handles it, or 'not handled: <why>'>, or 'none'"],
   "notHandled": ["<case the implementation deliberately does not handle or left as an open decision, or 'none'>"],
   "howToRun": ["<the project's own recipe or script that runs the relevant tests with their environment, never the raw tool under it; or 'none: no tests for this part yet' — never a test framework, runner or structure to create>"],
   "preHandoffChecks": [{ "command": "<exact command run>", "result": "pass | fail | n/a" }],

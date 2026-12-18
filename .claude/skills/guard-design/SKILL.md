@@ -1,6 +1,6 @@
 ---
 name: guard-design
-description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts or any PreToolUse guard judging shell, REPL or file text, or when a guard allows or refuses wrongly."
+description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay (manager-approval.ts, worker-delivery.ts, epics.ts approval commands, recording and question-gate hooks), or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
   version: "2.21"
@@ -334,6 +334,12 @@ The manager's commands that type a line into a Docker worker's pane (`approve`, 
 | A rejected answer's line says rejected, never approved. Keep a test that a rejected answer never reads as approved on every line the relay adds. | the recording hook's `RECORDED (approved):` / `RECORDED (rejected):` text (`maestro-human-review-gate.js`) |
 | A filed worker question is an inbox entry, never an answer, and the gate's config refusal still denies first. | `fileWorkerQuestions` (`worker-question-filing.ts`) |
 
+Review checks for a relay change:
+
+1. **Repeat call.** For every command whose output tells a session what to run next, run it again after each recorded outcome (none, approved, rejected). The output must never tell the caller to make the same call again (`338`'s B1, the rejection loop).
+2. **Branch label.** A line's leading label (`ACCEPTED`, `RECORDED`, `APPROVED`, `REJECTED`) comes from the same condition as the branch that prints it, with one test per branch (`338`'s S1, `ACCEPTED:` printed on a rejection).
+3. **Cross-session path.** A path one session writes into a record and another session reads (a worker's worktree or container vs the manager in the main checkout) is resolved to an absolute path when written (`338`'s S2, a relative `--file`).
+
 ## Do not
 
 - Do not trust a file by its name, its folder or its parent folder beyond the trusted places in row 3 and the directory-marketplace rule (`260`).
@@ -342,3 +348,4 @@ The manager's commands that type a line into a Docker worker's pane (`approve`, 
 - Do not place a sandbox-excluded command's file in any folder a worker can write or rename at any level, including the worktree's ancestors.
 - Do not point the approval guard's installed-plugin read at `CLAUDE_CONFIG_DIR`. It reads `~/.claude` on purpose; `protected-plugin.ts` follows `CLAUDE_CONFIG_DIR` because it re-checks writability (`installed-plugins.ts`, `331`).
 - Do not keep a second writable-roots list. `sandboxWritableRoots` (`protected-plugin.ts`, `331`) is the one list for `protectedPluginCopy` and `sessionWritableRoots`.
+- Do not keep a second copy of a pane, approval or refusal check. Extract it and call the one function from both places. `deliverToWorker` had dropped `sendToWorker`'s finished and `paneRefusal` checks (`338` plan review F5); task `342` removes the second copy.

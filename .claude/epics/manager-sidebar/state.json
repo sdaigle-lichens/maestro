@@ -178,6 +178,15 @@
       "file": "inbox/n005-from-token-saving.md",
       "at": "2026-12-18T03:02:54.263Z",
       "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "note",
+      "id": "n006",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-7336ded2",
+      "subject": "Maestro setup changes from a team meeting (hand-offs, reviewer, Backend workflow)",
+      "file": "inbox/n006-from-token-saving.md",
+      "at": "2026-12-18T03:23:50.241Z"
     }
   ],
   "boundaries": {
