@@ -80,7 +80,9 @@ function listVia(p: SyncPath): { agent: string; hash: string; defaultText: strin
 /** The apply step (on yes) through the path under test. */
 function applyVia(p: SyncPath, merged: string, expectHash: string): boolean {
   if (p === "app") return applyReportReconcile(root, "backend", merged, expectHash, storeFor(p)).ok;
-  const mergedFile = path.join(dir, `merged-${sha(merged).slice(0, 8)}.md`);
+  // `344`: apply reads merged texts only from inside the project folder.
+  const mergedFile = path.join(root, ".claude", "logs", `merged-${sha(merged).slice(0, 8)}.md`);
+  fs.mkdirSync(path.dirname(mergedFile), { recursive: true });
   fs.writeFileSync(mergedFile, merged);
   const r = runScript([RECONCILE, "apply", "--agent", "backend", "--file", mergedFile, "--expect-hash", expectHash], {
     cwd: root,

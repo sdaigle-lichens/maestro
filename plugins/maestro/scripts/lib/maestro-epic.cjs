@@ -1082,6 +1082,9 @@ var ENTRY_SHAPE = {
   "freeform-check": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} freeform-check`, any: true },
   "docker-merge": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} docker-merge`, any: true },
   "agent-forks-update": { script: "maestro-agent-forks.cjs", pinned: (m) => `--project ${m} update`, any: true },
+  // `344`: the report reconcile (`list`, `show`, `apply`) opens the machine-wide report store under ~/.claude, which
+  // the sandbox hides; `apply` reads its merged texts only from inside the checkout (`readProjectTextFile`).
+  "report-reconcile": { script: "maestro-report-reconcile.cjs", pinned: (m) => `--project ${m}`, any: true },
   approve: { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approve`, any: true },
   "approval-escalate": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-escalate`, any: true },
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
@@ -1097,7 +1100,7 @@ var ENTRY_SHAPE = {
   "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false },
   uninstall: { script: "maestro-uninstall.js", pinned: (m) => m, any: false }
 };
-var PINNED_COMMANDS_MIN_VERSION = "0.16.108";
+var PINNED_COMMANDS_MIN_VERSION = "0.16.117";
 function tooOldForPinnedCommands(version) {
   if (compareRuntimeVersions(version, PINNED_COMMANDS_MIN_VERSION) !== "older") return null;
   return `the installed maestro plugin ${version} is older than ${PINNED_COMMANDS_MIN_VERSION}, the first version that runs the commands maestro pins to it; update the plugin with /plugin, then run /reload-plugins`;

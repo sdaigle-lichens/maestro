@@ -77,10 +77,17 @@ procedure is written down. To edit the config visually, open the project in the 
      file set) is asked as a fresh question.
    - **Not `upToDate` (in the run you are using):** show each entry as `value` with its `why`, point to
      [`../maestro-install/references/sandbox.md`](../maestro-install/references/sandbox.md), and ask the
-     user to run `! <applyCommand>` themselves, verbatim. **Never run `--apply` yourself**: a
-     sandboxed command can never write a settings file, and what runs outside the sandbox is the user's
-     choice. If `broadEntries` is non-empty, say those wide patterns can be deleted by hand once the
-     narrow entries are in. Continue with step 2 either way.
+     user to run `! <applyCommand>` themselves, verbatim: the one `!` line this update needs.
+     **Never run `--apply` yourself**: a sandboxed command can never write a settings file, and what
+     runs outside the sandbox is the user's choice. If `broadEntries` is non-empty, say those wide patterns
+     can be deleted by hand once the narrow entries are in.
+
+     **Wait for it before step 2.** Steps 2 to 4 run the installer, the renderer, a fork update and the
+     report reconcile through `excludedCommands` entries, and each entry names the plugin's versioned
+     folder: after a plugin update the old entries match nothing, so those steps would fail with
+     `EPERM`. Once the user says it ran, re-run the same dry run: `upToDate` `true` means steps 2 to 4
+     run as printed, with no further `!` line. If the user declines, or `upToDate` stays `false`,
+     continue anyway: each printed line then starts `! ` and is the user's to run.
    - **`staleEntries` non-empty** (retired relative `node .claude/scripts/...` exclusions, which ran
      whatever file sat at that path): the `applyCommand` replaces them with absolute entries naming the
      installed plugin. Name each task worktree in `staleWorktrees` (`settingsPath`, `entries`): re-running
@@ -150,17 +157,20 @@ procedure is written down. To edit the config visually, open the project in the 
    ```
 
    If it names any, follow `references/forked-agents.md` to show the diff and apply the user's
-   `update` / `keep` / `detach` decision.
+   `update` / `keep` / `detach` decision (an `update` runs the printed `agent-forks-update` command).
 
-   **Then list edited report copies whose default moved on** (writes nothing), after step 2's sync:
+   **Then list edited report copies whose default moved on** (writes nothing), after step 2's sync. The
+   reconcile reads the machine-wide report store under `~/.claude`, which the sandbox hides, so it runs
+   through its own exclusion. Print its command once:
 
    ```bash
-   node .claude/scripts/maestro-report-reconcile.cjs list
+   node ${CLAUDE_PLUGIN_ROOT}/scripts/maestro-sandbox-allow.cjs . --print report-reconcile
    ```
 
-   For each copy with `defaultAdvanced` `true`, follow `references/report-reconcile.md`: show what
-   changed in the newest default, offer a rewrite of the newest default with the project's edits carried
-   over, and write it only after the user says yes, one copy at a time. A no writes nothing. The offer
+   and run the printed text with ` list` appended, alone in its call. For each copy with
+   `defaultAdvanced` `true`, follow `references/report-reconcile.md`: show what changed in the newest
+   default, offer a rewrite of the newest default with the project's edits carried over, and apply every
+   copy the user said yes to with one `apply --manifest` run. A no writes nothing. The offer
    covers only this project's `.claude/reports/` copies, never the machine-wide report defaults store
    (`~/.claude/maestro-report-defaults.sqlite`): a default edited in the desktop app's `/templates` is
    the user's own and is not touched.
@@ -249,13 +259,17 @@ procedure is written down. To edit the config visually, open the project in the 
    the table, each forked agent's decision (or that none diverged), each report copy's answer (or that
    none was behind), step 5's dangling references, step
    6's herdr line, step 7's formatter lines, step 8's drift summary, and step 1's `! <applyCommand>` if
-   still to run.
+   still to run, with every printed `!` line from steps 2 to 4 the user still has to run.
 
 ## Notes
 
 - Run each command exactly as written, one per call: sandbox exclude rules match the command text.
-- An `EPERM` on `.claude/skills/maestro/SKILL.md` or `.claude/settings.json` is the sandbox. Don't
-  retry; give the user a `!` run of the failed command, and point to
+- A script given an absolute project folder (`--project <main>`, or the installer's and renderer's first
+  argument) never reads the current folder, so a printed `!` line runs even from a shell whose folder
+  was deleted.
+- An `EPERM` on `.claude/skills/maestro/SKILL.md`, `.claude/settings.json` or `.claude/agents` is the
+  sandbox: the step 1 entries are not in place yet. Don't retry; give the user a `!` run of the failed
+  command, and point to
   [`../maestro-install/references/sandbox.md`](../maestro-install/references/sandbox.md) for the
   allow-list step 1 offers. Never edit sandbox settings yourself.
 - `maestro.json` is the source of truth, read at runtime by the `SubagentStart` hook; only the handoff

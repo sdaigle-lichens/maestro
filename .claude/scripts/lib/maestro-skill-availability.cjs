@@ -70,6 +70,7 @@ __export(maestro_skill_availability_exports, {
   planPrLanding: () => planPrLanding,
   programOverrides: () => programOverrides,
   protectedCommandFor: () => protectedCommandFor,
+  protectedCommandWithWhy: () => protectedCommandWithWhy,
   protectedPluginCopy: () => protectedPluginCopy,
   protectedScriptOr: () => protectedScriptOr,
   readSkillSources: () => readSkillSources,
@@ -751,6 +752,7 @@ var EXCLUDED_IDS = [
   "freeform-check",
   "docker-merge",
   "agent-forks-update",
+  "report-reconcile",
   "approve",
   "approval-escalate",
   "approval-check",
@@ -768,6 +770,9 @@ var ENTRY_SHAPE = {
   "freeform-check": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} freeform-check`, any: true },
   "docker-merge": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} docker-merge`, any: true },
   "agent-forks-update": { script: "maestro-agent-forks.cjs", pinned: (m) => `--project ${m} update`, any: true },
+  // `344`: the report reconcile (`list`, `show`, `apply`) opens the machine-wide report store under ~/.claude, which
+  // the sandbox hides; `apply` reads its merged texts only from inside the checkout (`readProjectTextFile`).
+  "report-reconcile": { script: "maestro-report-reconcile.cjs", pinned: (m) => `--project ${m}`, any: true },
   approve: { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approve`, any: true },
   "approval-escalate": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-escalate`, any: true },
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
@@ -783,7 +788,7 @@ var ENTRY_SHAPE = {
   "switch-back": { script: "maestro-task-status.cjs", pinned: (m) => `--project ${m} switch-back`, any: false },
   uninstall: { script: "maestro-uninstall.js", pinned: (m) => m, any: false }
 };
-var PINNED_COMMANDS_MIN_VERSION = "0.16.108";
+var PINNED_COMMANDS_MIN_VERSION = "0.16.117";
 function tooOldForPinnedCommands(version) {
   if (compareRuntimeVersions(version, PINNED_COMMANDS_MIN_VERSION) !== "older") return null;
   return `the installed maestro plugin ${version} is older than ${PINNED_COMMANDS_MIN_VERSION}, the first version that runs the commands maestro pins to it; update the plugin with /plugin, then run /reload-plugins`;
@@ -800,7 +805,7 @@ var RETIRED_EXCLUDED = [
   "node .claude/scripts/maestro-epic.cjs approval-escalate *",
   "node .claude/scripts/maestro-epic.cjs approval-check *"
 ];
-var OURS_ABSOLUTE = /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|worker-runtime\.cjs --project \S+ (?:image|prune)|install\.js \S+ \*)$/;
+var OURS_ABSOLUTE = /^node \/\S*\/scripts\/maestro-(?:render-orchestrator\.cjs \S+|task-status\.cjs --project \S+ (?:worktree|worker-worktree|freeform-check|docker-merge) \*|agent-forks\.cjs --project \S+ update \*|report-reconcile\.cjs --project \S+ \*|epic\.cjs --project \S+ (?:approve|approval-escalate|approval-check|finish-worker) \*|worker-runtime\.cjs --project \S+ (?:image|prune)|install\.js \S+ \*)$/;
 function isRetiredExcluded(value) {
   return typeof value === "string" && RETIRED_EXCLUDED.includes(value);
 }
@@ -1001,6 +1006,7 @@ var ENTRY_WHY = {
   "freeform-check": "a freeform run's worktree check reads git's worktree folders",
   "docker-merge": "a Docker worker's merge (git only) moves the default branch",
   "agent-forks-update": "updating a forked agent writes .claude/agents",
+  "report-reconcile": "the report reconcile opens the global report store under ~/.claude and writes .claude/reports and maestro.json",
   approve: "the manager's approval record is written under ~/.config/maestro",
   "approval-escalate": "the manager's escalation is written under ~/.config/maestro",
   "approval-check": "the approval check reads the signing key under ~/.config/maestro",
@@ -1613,7 +1619,7 @@ function hardenExcludedRun(argv, env, cwd, git) {
     };
   const checkouts = () => verifiedCheckouts(main) ?? [];
   const mainCheckout = found[0];
-  const held = checkoutHolding(found, env.CLAUDE_PROJECT_DIR || cwd);
+  const held = checkoutHolding(found, env.CLAUDE_PROJECT_DIR || cwd || main);
   const inWorktree = held && held !== mainCheckout ? held : null;
   const checkout = inWorktree ? inWorktree.root : main;
   const listed = hardenedGitConfig(inWorktree ?? mainCheckout, env, git);
@@ -2036,7 +2042,13 @@ function gitRunner(execFile) {
   };
 }
 function applyExcludedRun(proc, cp) {
-  const run = hardenExcludedRun(proc.argv.slice(2), proc.env, proc.cwd(), gitRunner(cp.execFileSync));
+  let cwd = "";
+  try {
+    cwd = proc.cwd();
+  } catch {
+    cwd = "";
+  }
+  const run = hardenExcludedRun(proc.argv.slice(2), proc.env, cwd, gitRunner(cp.execFileSync));
   if (!run.pinned || run.refused !== void 0) return run;
   proc.argv.splice(2, proc.argv.length - 2, ...run.argv);
   for (const k of Object.keys(proc.env)) delete proc.env[k];
@@ -2266,6 +2278,7 @@ function oldFormWorktrees(worktrees) {
   planPrLanding,
   programOverrides,
   protectedCommandFor,
+  protectedCommandWithWhy,
   protectedPluginCopy,
   protectedScriptOr,
   readSkillSources,
