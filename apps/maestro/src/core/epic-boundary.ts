@@ -19,7 +19,7 @@ import path from "node:path";
 
 import { readClaims } from "./claims.js";
 import { readConfig } from "./config.js";
-import { epicDirFor, readEpicState, unacknowledgedHandles, updateState, type EpicState } from "./epics.js";
+import { epicDirFor, isTaskScope, readEpicState, unacknowledgedHandles, updateState, type EpicState } from "./epics.js";
 import { resolveSkillLists } from "./skill-lists.js";
 import { readTaskTracker, sectionOf, tasksDirFor, type TrackerEntry } from "./tasks.js";
 import { mainCheckoutRoot } from "./worktree.js";
@@ -27,7 +27,7 @@ import { mainCheckoutRoot } from "./worktree.js";
 export type EpicBoundaryPhase = "start" | "end";
 
 export type EpicBoundaryResult =
-  | { outcome: "none" }
+  | { outcome: "none"; reason?: string }
   | { outcome: "not-due"; reason: string }
   | { outcome: "already-ran"; at: string }
   | {
@@ -81,7 +81,7 @@ function changedSince(root: string, base: string): string[] | null {
 }
 
 /** Bookkeeping a task's landing merge carries that is not the epic's own code. */
-const BOOKKEEPING = /(^|\/)(\.claude\/epics|\.claude\/maestro-tasks|scribe-output)\//;
+const BOOKKEEPING = /(^|\/)(\.claude\/epics|\.claude\/managed-tasks|\.claude\/maestro-tasks|scribe-output)\//;
 
 /**
  * Files the first-parent diff of one landing commit changed, or null when it can't be diffed (an
@@ -211,6 +211,8 @@ function buildScope(root: string, phase: EpicBoundaryPhase, commit: string | und
  * start boundary records its own start-moment base, which an earlier one would pre-empt. Never moves a recorded base; a failure to read git records nothing.
  */
 export function recordEpicBase(projectRoot: string, slug: string): void {
+  // `235`: a task scope has no boundaries, so no base either.
+  if (isTaskScope(slug)) return;
   const absoluteRoot = path.resolve(projectRoot);
   const current = readEpicState(absoluteRoot, slug);
   if (!current || current.boundaries?.base) return;
@@ -241,6 +243,8 @@ export function runEpicBoundary(
   const absoluteRoot = path.resolve(projectRoot);
   const dir = epicDirFor(absoluteRoot, slug);
   if (!dir || !readEpicState(absoluteRoot, slug)) throw new Error(`no epic "${slug}"`);
+  // `235`: a task scope has no start or end boundary; nothing is claimed or written.
+  if (isTaskScope(slug)) return { outcome: "none", reason: "a task scope has no boundaries" };
   const root = mainCheckoutRoot(absoluteRoot);
   const { managerStart, managerEnd } = resolveSkillLists(readConfig(root));
   const skills = phase === "start" ? managerStart : managerEnd;
@@ -281,7 +285,7 @@ export function runEpicBoundary(
 export function formatBoundary(result: EpicBoundaryResult): string {
   switch (result.outcome) {
     case "none":
-      return "Maestro epic: boundary has nothing to run";
+      return `Maestro epic: boundary has nothing to run${result.reason ? ` (${result.reason})` : ""}`;
     case "not-due":
       return `Maestro epic: boundary not due: ${result.reason}`;
     case "already-ran":

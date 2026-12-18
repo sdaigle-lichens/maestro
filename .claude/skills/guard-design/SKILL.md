@@ -4,7 +4,7 @@ description: "Rules and bypass catalogue for Maestro guards: fail closed, judge 
 metadata:
   type: concept-skill
   version: "2.20"
-  last-update: a77c2c4c2ee31075af638f63c5ff74a3cadb6934
+  last-update: 34e95a600bf8e5e22c59795db01a2a275a620604
 ---
 
 # Guard design
@@ -164,6 +164,21 @@ The guard reads the script a shell runs however it is handed over: a `-c` text, 
 | `bash -c "echo $USER"` | `bash -c 'echo "$1"' _ "$USER"` |
 | `env -C <dir>` before a shell or interpreter | Drop `env -C`; run the script by its path from the call's folder. |
 | `spawn("bash", args)` (a list not spelled out) | Spell the list as plain string literals, or run the script in its own Bash call. |
+
+## Shared `.claude` state folders (`235`)
+
+Every place that lists Maestro's shared `.claude` state folders, and what each gives `managed-tasks` (the task scopes' folder):
+
+| Place | Gives `.claude/managed-tasks` |
+| --- | --- |
+| `SHARED_WRITABLE_DIRS` (`worker-runtime.ts`) | the same write access as `.claude/epics`, no more |
+| `MAIN_CHECKOUT_SHARED_DIRS` (`worktree-write-guard.ts`) | the same as `epics` |
+| `BOOKKEEPING_DIRS` (`landing-guards.ts`) | the same as `epics` |
+| `BOOKKEEPING` pattern (`epic-boundary.ts`) | the same as `epics` |
+| `stampSharedFiles` (`shared-stamp.ts`) and `rederiveSessionName` (`session-name.ts`) | both folders are walked |
+| `MAESTRO_STATE_DIRS`, `isMarketplaceExcluded`, `MAESTRO_OWNED_PATHS` | the same as `epics` |
+
+Adding a folder means adding it to every row, and no row may give it more than `.claude/epics` gets.
 
 ## Accepted limits
 

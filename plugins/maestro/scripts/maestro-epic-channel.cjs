@@ -130,8 +130,9 @@ function poll(slug) {
  * event the caller sends next. Throws for an unknown epic.
  */
 function watchEpic(slug, testId) {
-  if (typeof slug !== "string" || !epics.isValidEpicSlug(slug))
-    throw new Error(`"${oneLine(slug)}" is not an epic slug`);
+  // `235`: a task scope `task:<NNN>` is watched like an epic.
+  const valid = typeof epics.isValidScope === "function" ? epics.isValidScope : epics.isValidEpicSlug;
+  if (typeof slug !== "string" || !valid(slug)) throw new Error(`"${oneLine(slug)}" is not an epic slug or task scope`);
   const waiting = epics.waitingInboxViews(projectRoot(), slug); // throws "no epic" when there is none
   const already = watched.has(slug);
   if (!already) {
@@ -176,7 +177,13 @@ const TOOL = {
     "Tell the Maestro epic doorbell which epic this session manages. Returns whether the session has the channel flag, the id of a test event that proves delivery when it arrives, and every inbox entry already waiting; from then on each new unacknowledged report, note or manager review request arrives as a channel event.",
   inputSchema: {
     type: "object",
-    properties: { slug: { type: "string", description: "The epic slug, as in .claude/epics/<slug>/" } },
+    properties: {
+      slug: {
+        type: "string",
+        description:
+          "The epic slug, as in .claude/epics/<slug>/, or a task scope task:<NNN> (.claude/managed-tasks/<NNN>/)",
+      },
+    },
     required: ["slug"],
     additionalProperties: false,
   },
