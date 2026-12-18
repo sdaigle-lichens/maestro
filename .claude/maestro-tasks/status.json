@@ -2460,7 +2460,11 @@
       "235-the-maestro-manager-can-manage-a-lone-task-that-belongs-to-no-epic.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "9a7aee483b21eefa8c9103ed3ef0d5a9c54ca914",
+      "at": "2026-12-18T00:53:04.365Z"
+    }
   },
   "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md": {
     "status": "blocked",
