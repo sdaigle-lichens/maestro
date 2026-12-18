@@ -2483,7 +2483,11 @@
       "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "4dc7290e9e5d842478965b95b6cbebab4e4fcbcf",
+      "at": "2026-12-18T03:08:43.508Z"
+    }
   },
   "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md": {
     "status": "done",
@@ -2521,7 +2525,7 @@
     "epic": "token-saving"
   },
   "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md"
     ],
