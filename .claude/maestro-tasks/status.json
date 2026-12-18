@@ -2648,7 +2648,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "7a7da7de48989db1a34dd3a3abed2f5c89c2cbbb",
+      "at": "2026-12-18T20:55:54.497Z"
+    }
   },
   "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md": {
     "status": "blocked",
