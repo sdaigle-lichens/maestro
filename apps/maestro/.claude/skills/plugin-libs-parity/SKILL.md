@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.78"
-  last-update: aa7b74523f636e81df6c702f02cac559c90156b7
+  version: "3.79"
+  last-update: 0c03187f2f154c213c67201b03aeec656f645d32
 ---
 
 # Core ↔ plugin parity
@@ -631,6 +631,14 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `maestro-session`, two names keep their arity but answer differently: `rederiveSessionName`
   (`session-name.ts`) also reads `managed-tasks/*/state.json`, and `checkWorktreeWrite` allows
   `.claude/managed-tasks`. Only a rebuild carries either. No new imports; the grep stays `0`.
+- `338`, `342`: `maestro-epic` re-exports `formatInboxEntryWithBody` (`epics.ts`, `reports` prints a short
+  entry's body), `approvalDecisionMessage` (`worker-delivery.ts`, the line `approve` types),
+  `filedQuestionsReason` (`worker-question-gate.ts`) and `fileWorkerQuestions` (`worker-question-filing.ts`,
+  new to this bundle, `node:crypto` since `342`). `342` adds `writeQuestionText` (`epics.ts`: a question filed
+  from its text under a key, no file in the worktree), `partlyFiledQuestionsReason` and `questionGateDenial`
+  (the whole deny of `maestro-worker-question-gate.js`, which never throws). The hook calls
+  `epics.questionGateDenial` inside a try/catch, so a stale bundle without it keeps the manual refusal text.
+  No new export was renamed or removed; the grep stays `0`.
 - `340`: the new `maestro-report-reconcile` entry (see the entry list above). `maestro-install.js` and
   `install.ts` both copy the CLI and its lib into projects; the CLI's guarded `require` turns a failed
   load into `cannot load lib/maestro-report-reconcile.cjs (…)` rather than a crash.
