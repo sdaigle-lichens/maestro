@@ -4,7 +4,7 @@ description: "How the Maestro runtime works: maestro.json to live orchestrator, 
 metadata:
   type: concept-skill
   version: "2.33"
-  last-update: 45e74ebf773694b0bd565b4b38937022cc577d05
+  last-update: be81d383dd08c0158df7aa64d13832ce4ab63cbb
 ---
 
 # Maestro Runtime Architecture
@@ -425,6 +425,16 @@ run-boundary misread: that suspect was ruled out for this shape.
   "missing" (`UncheckablePath`). Names compare case- and Unicode-folded (`foldName`). Only the
   Docker-worker merge stays excluded; the host merge is a `!` line. Details: `installing-maestro`,
   `workers-and-landing`, `guard-design`.
+
+- **An excluded run never depends on the current folder (`344`).** A `!` shell can sit in a folder
+  that was deleted, and then `process.cwd()` throws `ENOENT: uv_cwd`. `applyExcludedRun`
+  (`protected-plugin.ts`) reads the cwd in a `try` and passes `""` on failure. `hardenExcludedRun`
+  then finds the checkout from `CLAUDE_PROJECT_DIR`, else the cwd, else main (the absolute
+  `--project`), and never looks up a missing cwd. After pinning, the process `chdir`s into the
+  verified checkout, so later git calls have a real folder. Rule for any script the `maestro-update`
+  flow runs: an absolute `--project` (or project argument) decides the run, and nothing calls
+  `process.cwd()` before that is settled. `report-reconcile-344.test.ts` covers the deleted-folder
+  case.
 
 - **Docker worker prints a plain command for `worktree` and `freeform-check` (`324`).** With `MAESTRO_WORKER_RUNTIME=docker`, `excluded worktree` and `excluded freeform-check` print `node .claude/scripts/maestro-task-status.cjs --project <main> <id>` with no `! `, from the main checkout's own copy. The container's sandbox is off, so the worker runs it itself, alone in its call. Every other id keeps the protected `!` line. Code: `protectedCommandWithWhy` (`protected-plugin.ts`).
 

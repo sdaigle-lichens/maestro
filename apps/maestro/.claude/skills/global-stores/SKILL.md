@@ -3,8 +3,8 @@ name: global-stores
 description: "Maestro's machine-wide node:sqlite stores under ~/.claude: skill tags, agent types and project tags, report and handoff defaults, avatars, and why each is global. Use when adding a store, or asking where a tag or default comes from, why it survives a project switch, or why agent-fork.ts was split."
 metadata:
   type: concept-skill
-  version: "2.13"
-  last-update: 262acdc9d9a605ae5bcc55abc7f2c295c2ef5d80
+  version: "2.14"
+  last-update: be81d383dd08c0158df7aa64d13832ce4ab63cbb
 ---
 
 # Global stores

@@ -193,7 +193,9 @@ describe("the CLI and the installer mirror", () => {
     const [c] = (JSON.parse(listed.stdout) as { copies: { agent: string; hash: string }[] }).copies;
     expect(c).toMatchObject({ agent: "backend", hash: sha(edited) });
 
-    const mergedFile = path.join(dir, "merged.md");
+    // `344`: apply reads merged texts only from inside the project folder.
+    const mergedFile = path.join(root, ".claude", "logs", "merged.md");
+    fs.mkdirSync(path.dirname(mergedFile), { recursive: true });
     const merged = next + "\nPROJECT RULE\n";
     fs.writeFileSync(mergedFile, merged);
     const stale = runScript([script, "apply", "--agent", "backend", "--file", mergedFile, "--expect-hash", "0"], {

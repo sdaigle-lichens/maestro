@@ -136,7 +136,7 @@
 //
 //   node maestro-task-status.cjs excluded <id>   (`289`)
 //       Prints the exact command of a sandbox exclusion (render, worktree, worker-worktree, freeform-check,
-//       docker-merge, agent-forks-update, approve, approval-escalate, approval-check, finish-worker, worker-image, worker-prune, install) or of `merge`
+//       docker-merge, agent-forks-update, report-reconcile, approve, approval-escalate, approval-check, finish-worker, worker-image, worker-prune, install) or of `merge`
 //       (the host merge, never excluded): the installed plugin's copy of the script, pinned with
 //       `--project <main>`. Append the arguments. A line starting `! ` is for the user to run on the host.
 //       `324`: in a Docker worker (MAESTRO_WORKER_RUNTIME=docker), `worktree` and `freeform-check` print the

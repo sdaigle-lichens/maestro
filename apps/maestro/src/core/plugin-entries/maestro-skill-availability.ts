@@ -83,6 +83,8 @@ export {
   pinnedToolCheck,
   userEntryRunsWritableFile,
   shellWord,
+  // `344`: the report reconcile's refusal names the exact command to run instead.
+  protectedCommandWithWhy,
   type ExcludedId,
   type PrintableId,
   type ExcludedEntry,

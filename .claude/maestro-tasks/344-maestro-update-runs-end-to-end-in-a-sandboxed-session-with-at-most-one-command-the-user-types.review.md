@@ -58,3 +58,25 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
 Follow-up for the user: update the installed plugin to 0.16.117 (/plugin, then /reload-plugins) before the next refresh:runtime, or the local-hook fallback returns.
+
+
+## Commit proposal (merge turn 2, version commit on ddab3297)
+
+Staged by path, .claude/settings.json NOT staged:
+.claude/maestro.json, .claude/scripts/lib/maestro-epic.cjs, .claude/scripts/lib/maestro-skill-availability.cjs, .claude/skills/installing-maestro/SKILL.md, .claude/skills/updating-maestro/SKILL.md, apps/maestro/src/core/protected-plugin.ts, apps/maestro/test/core/protected-copy-floor-319.test.ts, plugins/maestro/.claude-plugin/plugin.json, plugins/maestro/scripts/lib/maestro-epic.cjs, plugins/maestro/scripts/lib/maestro-skill-availability.cjs
+
+Message:
+    chore(maestro): take 0.16.118 after merging main's 0.16.117 (344)
+
+    - plugin.json and maestro.json runtimeVersion 0.16.118
+    - PINNED_COMMANDS_MIN_VERSION 0.16.118: main's 0.16.117 (342) has no report-reconcile
+    - libs rebuilt, mirrors refreshed on the host
+
+Verified on the working tree over ddab3297: parity + 5 affected files, 6 files, 194 passed. Full verification left to the landing (tested --base 45e74ebf after this commit).
+
+
+## Merge proposal (merge turn 2)
+
+Merge task-344 at 1fe6b9765da8c900bf5e1c120f063e3b0f78e57d into main (contains 45e74ebf). tested --base 45e74ebf: GREEN, pnpm verify exited 0 on 1fe6b976 (log .claude/logs/verify-20261218T124454.log); full verification green on it.
+The branch changes host-run files (.claude/scripts/lib/*, .claude/skills/*, .claude/maestro.json, plugin source), so it needs the user's recorded answer (host-run-change). .claude/settings.json is not changed by the branch. Version 0.16.118 (patch, per plugin-publishing).
+After the approval, `maestro-task-status.cjs merge` prints the host-side command; I send a Merge request: report with it.

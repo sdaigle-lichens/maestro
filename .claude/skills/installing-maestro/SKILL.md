@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.41"
-  last-update: 4675a48bb1ac68976153bb4b43252b276b8870cb
+  version: "3.42"
+  last-update: 0c03187f2f154c213c67201b03aeec656f645d32
 ---
 
 # Installing Maestro
@@ -51,7 +51,7 @@ form is used only when **all** of these hold; any failure gives the project form
 | --- | --- |
 | The maestro plugin is installed for this project | no record in `installed_plugins.json` (`protectedPluginCopy`) |
 | The copy is protected: no session-writable folder holds it | it lies in or under a writable root |
-| The copy is at or above the version floor (`319`) | recorded version older than `PINNED_COMMANDS_MIN_VERSION` (`0.16.92`); a missing version is not refused |
+| The copy is at or above the version floor (`319`) | recorded version older than `PINNED_COMMANDS_MIN_VERSION` (`0.16.118`); a missing version is not refused |
 | The plugin is enabled for the project | `enabledPlugins` does not set `maestro` to `true` |
 | Its `hooks/hooks.json` delivers every `HOOK_REGISTRATIONS` entry | an older plugin lacks one (all or nothing) |
 
@@ -244,10 +244,10 @@ HANDOFFS list), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, an
   `maestro-sandbox-allow.cjs --print <id>` (or `maestro-task-status.cjs excluded <id>`), with the JSON fields
   `needBang`, `excludedWhy`, `staleEntries` and `staleWorktrees`. Only the Docker-worker merge stays
   excluded; the host merge, rebase and switch-back are printed with `!` (`HOST_ONLY_IDS`). The excluded ids are
-  in `EXCLUDED_IDS`. Update and uninstall migrate the retired relative entries (`RETIRED_EXCLUDED`,
+  in `EXCLUDED_IDS`. `report-reconcile` (`344`) is one: its apply writes `.claude/reports/<id>.md` and `.claude/maestro.json` outside the sandbox, because the global report store under `~/.claude` is hidden from it. Update and uninstall migrate the retired relative entries (`RETIRED_EXCLUDED`,
   `OURS_ABSOLUTE`). The three gates read `maestro.json` only through `gateProjectConfig` (`gate-project.ts`), which
   returns `{ config }` or `{ refused }`: a confirmed worktree reads main's file at the same relative path, and anything unconfirmable is refused.
-- **The protected copy's version floor (`319`).** `PINNED_COMMANDS_MIN_VERSION` (`protected-plugin.ts`, `0.16.92`)
+- **The protected copy's version floor (`319`).** `PINNED_COMMANDS_MIN_VERSION` (`protected-plugin.ts`, `0.16.118`)
   is the oldest plugin that runs every command pinned to it. An installed copy recorded below it counts as no
   protected copy (`protectedPluginCopy` returns the `why`), so the hooks are reported unprotected and the printed
   lines fall back to the no-copy form. Every new or changed pinned entry raises the floor (`updating-maestro`).

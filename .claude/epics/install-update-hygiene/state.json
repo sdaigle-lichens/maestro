@@ -112,12 +112,12 @@
     {
       "name": "install-update-hygiene-344",
       "task": ".claude/maestro-tasks/344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
-      "pane": "wR:p4H",
       "added_at": "2026-12-18T11:32:44.764Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T12:45:59.594Z"
     }
   ],
   "log": [
@@ -1111,6 +1111,97 @@
       "file": "inbox/n013-from-token-saving.md",
       "at": "2026-12-18T12:25:52.565Z",
       "by": "maestro-mgr-1d660838"
+    },
+    {
+      "kind": "note",
+      "id": "n014",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-7336ded2",
+      "subject": "342 merged; main green again",
+      "file": "inbox/n014-from-token-saving.md",
+      "at": "2026-12-18T12:33:12.546Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n014",
+      "file": "inbox/n014-from-token-saving.md",
+      "at": "2026-12-18T12:33:22.377Z",
+      "by": "maestro-mgr-1d660838"
+    },
+    {
+      "kind": "report",
+      "id": "r037",
+      "task": "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "file": "inbox/r037-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:33:29.320Z",
+      "from": "install-update-hygiene-344"
+    },
+    {
+      "kind": "ack",
+      "id": "r037",
+      "file": "inbox/r037-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:34:33.995Z",
+      "by": "maestro-mgr-1d660838"
+    },
+    {
+      "kind": "report",
+      "id": "r038",
+      "task": "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "file": "inbox/r038-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:35:46.056Z",
+      "from": "install-update-hygiene-344"
+    },
+    {
+      "kind": "ack",
+      "id": "r038",
+      "file": "inbox/r038-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:35:53.924Z",
+      "by": "maestro-mgr-1d660838"
+    },
+    {
+      "kind": "report",
+      "id": "r039",
+      "task": "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "file": "inbox/r039-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:36:35.485Z",
+      "from": "install-update-hygiene-344"
+    },
+    {
+      "kind": "ack",
+      "id": "r039",
+      "file": "inbox/r039-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:42:01.068Z",
+      "by": "maestro-mgr-1d660838"
+    },
+    {
+      "kind": "report",
+      "id": "r040",
+      "task": "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "file": "inbox/r040-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:42:14.995Z",
+      "from": "install-update-hygiene-344"
+    },
+    {
+      "kind": "ack",
+      "id": "r040",
+      "file": "inbox/r040-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:42:24.016Z",
+      "by": "maestro-mgr-1d660838"
+    },
+    {
+      "kind": "report",
+      "id": "r041",
+      "task": "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "file": "inbox/r041-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:45:03.617Z",
+      "from": "install-update-hygiene-344"
+    },
+    {
+      "kind": "ack",
+      "id": "r041",
+      "file": "inbox/r041-344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+      "at": "2026-12-18T12:45:55.410Z",
+      "by": "maestro-mgr-1d660838"
     }
   ],
   "boundaries": {
@@ -1118,6 +1209,11 @@
     "end": {
       "at": "2026-12-06T03:47:44.743Z"
     }
+  },
+  "merge_turn": {
+    "task": "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md",
+    "base": "45e74ebf773694b0bd565b4b38937022cc577d05",
+    "at": "2026-12-18T12:33:24.450Z"
   },
   "tested": {
     "253-the-pull-request-landing-check-is-tested-with-an-unreadable-settings-file-and-the-app-shows-the-cannot-confirm-note-for-a-plugin-skill-it-cannot-check.md": {
@@ -1163,10 +1259,10 @@
       "at": "2026-12-14T13:34:49.335Z"
     },
     "344-maestro-update-runs-end-to-end-in-a-sandboxed-session-with-at-most-one-command-the-user-types.md": {
-      "commit": "44c9c722d47a3bd84929c7ec1ee2f726439cd7ad",
-      "base": "8de54466ef8532b396adcbb3be6cef10de584199",
-      "result": "red",
-      "at": "2026-12-18T12:20:58.255Z"
+      "commit": "1fe6b9765da8c900bf5e1c120f063e3b0f78e57d",
+      "base": "45e74ebf773694b0bd565b4b38937022cc577d05",
+      "result": "green",
+      "at": "2026-12-18T12:44:54.660Z"
     }
   },
   "suite_attempts": {

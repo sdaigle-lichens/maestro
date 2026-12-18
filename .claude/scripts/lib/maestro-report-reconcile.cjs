@@ -35,7 +35,12 @@ var maestro_report_reconcile_exports = {};
 __export(maestro_report_reconcile_exports, {
   DEFAULT_REPORT_DEFAULTS_DB_PATH: () => DEFAULT_REPORT_DEFAULTS_DB_PATH,
   applyReportReconcile: () => applyReportReconcile,
-  listReportReconciles: () => listReportReconciles
+  applyReportReconciles: () => applyReportReconciles,
+  listReportReconciles: () => listReportReconciles,
+  readProjectTextFile: () => readProjectTextFile,
+  readReconcileManifest: () => readReconcileManifest,
+  reportReconcileDetail: () => reportReconcileDetail,
+  summarizeReportReconcile: () => summarizeReportReconcile
 });
 module.exports = __toCommonJS(maestro_report_reconcile_exports);
 
@@ -494,6 +499,19 @@ function linkOnPath(projectRoot, file) {
   }
   return null;
 }
+function unsafeWriteTarget(projectRoot, file) {
+  const link = linkOnPath(projectRoot, file);
+  if (link) return `${link} is a link`;
+  let st;
+  try {
+    st = import_node_fs6.default.lstatSync(file);
+  } catch {
+    return `${file} cannot be read`;
+  }
+  if (!st.isFile()) return `${file} is not a regular file`;
+  if (st.nlink > 1) return `${file} has a second hard link`;
+  return null;
+}
 function applyReportReconcile(projectRoot, agent, merged, expectHash, dbPath = DEFAULT_REPORT_DEFAULTS_DB_PATH) {
   const cfg = readConfig(projectRoot);
   if (!cfg) return { ok: false, refused: "no .claude/maestro.json in this project" };
@@ -507,8 +525,10 @@ function applyReportReconcile(projectRoot, agent, merged, expectHash, dbPath = D
   if (candidate.hash !== expectHash)
     return { ok: false, refused: `${candidate.path} changed since it was listed: run list again` };
   if (merged.trim() === "") return { ok: false, refused: "the merged text is empty" };
-  const link = linkOnPath(projectRoot, candidate.path);
-  if (link) return { ok: false, refused: `${link} is a link` };
+  for (const target of [candidate.path, import_node_path6.default.join(projectRoot, ".claude", "maestro.json")]) {
+    const unsafe = unsafeWriteTarget(projectRoot, target);
+    if (unsafe) return { ok: false, refused: unsafe };
+  }
   const defaultHash = sha256(state.global.content);
   const mergedHash = sha256(merged);
   const syncedFrom = mergedHash === defaultHash ? { version: state.global.version, hash: mergedHash } : { version: state.global.version, hash: mergedHash, baseHash: defaultHash };
@@ -517,9 +537,98 @@ function applyReportReconcile(projectRoot, agent, merged, expectHash, dbPath = D
   writeConfig(projectRoot, { ...cfg, reports });
   return { ok: true, agent, file: candidate.path, syncedFrom };
 }
+function summarizeReportReconcile(c) {
+  return {
+    agent: c.agent,
+    reportId: c.reportId,
+    path: c.path,
+    defaultVersion: c.defaultVersion,
+    defaultAdvanced: c.defaultAdvanced,
+    hash: c.hash,
+    baseKnown: c.baseBody !== null,
+    linesAdded: c.diff.filter((l) => l.kind === "add").length,
+    linesRemoved: c.diff.filter((l) => l.kind === "del").length
+  };
+}
+function reportReconcileDetail(c) {
+  const { diff: _diff, ...rest } = c;
+  return rest;
+}
+var RECONCILE_FILE_MAX_BYTES = 1024 * 1024;
+function readProjectTextFile(projectRoot, file) {
+  const roots = [import_node_path6.default.resolve(projectRoot)];
+  try {
+    const real = import_node_fs6.default.realpathSync(projectRoot);
+    if (!roots.includes(real)) roots.push(real);
+  } catch {
+  }
+  const abs = import_node_path6.default.resolve(roots[0], file);
+  const root = roots.find((r) => {
+    const rel = import_node_path6.default.relative(r, abs);
+    return rel !== "" && !rel.startsWith("..") && !import_node_path6.default.isAbsolute(rel);
+  });
+  if (!root) return { ok: false, refused: `${abs} is not inside the project folder ${roots[0]}` };
+  if (import_node_path6.default.relative(root, abs).split(import_node_path6.default.sep).includes(".git")) return { ok: false, refused: `${abs} is inside .git` };
+  const link = linkOnPath(root, abs);
+  if (link) return { ok: false, refused: `${link} is a link` };
+  let fd;
+  try {
+    fd = import_node_fs6.default.openSync(abs, import_node_fs6.default.constants.O_RDONLY | (import_node_fs6.default.constants.O_NOFOLLOW ?? 0));
+  } catch (err) {
+    return { ok: false, refused: `cannot read ${abs}: ${err instanceof Error ? err.message : String(err)}` };
+  }
+  try {
+    const st = import_node_fs6.default.fstatSync(fd);
+    if (!st.isFile()) return { ok: false, refused: `${abs} is not a regular file` };
+    if (st.nlink !== 1) return { ok: false, refused: `${abs} has more than one link` };
+    if (st.size > RECONCILE_FILE_MAX_BYTES)
+      return { ok: false, refused: `${abs} is larger than ${RECONCILE_FILE_MAX_BYTES} bytes` };
+    return { ok: true, path: abs, text: import_node_fs6.default.readFileSync(fd, "utf8") };
+  } finally {
+    import_node_fs6.default.closeSync(fd);
+  }
+}
+function readReconcileManifest(projectRoot, manifestFile) {
+  const read = readProjectTextFile(projectRoot, manifestFile);
+  if (!read.ok) return read;
+  let parsed;
+  try {
+    parsed = JSON.parse(read.text);
+  } catch (err) {
+    return { ok: false, refused: `${read.path} is not JSON: ${err instanceof Error ? err.message : String(err)}` };
+  }
+  const list = Array.isArray(parsed) ? parsed : parsed?.merges;
+  if (!Array.isArray(list) || list.length === 0)
+    return { ok: false, refused: `${read.path} names no merge: write {"merges": [{"agent", "file", "hash"}]}` };
+  const merges = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const [i, item] of list.entries()) {
+    const { agent, file, hash } = item ?? {};
+    if (typeof agent !== "string" || !agent || typeof file !== "string" || !file || typeof hash !== "string" || !hash)
+      return { ok: false, refused: `merge ${i + 1} in ${read.path} needs non-empty "agent", "file" and "hash"` };
+    if (seen.has(agent)) return { ok: false, refused: `${read.path} names "${agent}" twice` };
+    seen.add(agent);
+    const merged = readProjectTextFile(projectRoot, file);
+    if (!merged.ok) return merged;
+    merges.push({ agent, merged: merged.text, expectHash: hash });
+  }
+  return { ok: true, merges };
+}
+function applyReportReconciles(projectRoot, merges, dbPath = DEFAULT_REPORT_DEFAULTS_DB_PATH) {
+  const results = merges.map((m) => {
+    const r = applyReportReconcile(projectRoot, m.agent, m.merged, m.expectHash, dbPath);
+    return r.ok ? r : { ...r, agent: m.agent };
+  });
+  return { ok: results.every((r) => r.ok), results };
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   DEFAULT_REPORT_DEFAULTS_DB_PATH,
   applyReportReconcile,
-  listReportReconciles
+  applyReportReconciles,
+  listReportReconciles,
+  readProjectTextFile,
+  readReconcileManifest,
+  reportReconcileDetail,
+  summarizeReportReconcile
 });

@@ -63,8 +63,8 @@
 // user-settings entries alone; a plain --remove takes them out along with the rest.
 //
 //   node maestro-sandbox-allow.cjs [projectDir] --print <id>   (`289`) the exact command for an exclusion id
-//   (render, worktree, worker-worktree, freeform-check, docker-merge, agent-forks-update, approve,
-//   approval-escalate, approval-check, finish-worker (`330`), worker-image, worker-prune (`339`), install) or `merge`; `! `-prefixed when the user runs it on the host.
+//   (render, worktree, worker-worktree, freeform-check, docker-merge, agent-forks-update, report-reconcile (`344`),
+//   approve, approval-escalate, approval-check, finish-worker (`330`), worker-image, worker-prune (`339`), install) or `merge`; `! `-prefixed when the user runs it on the host.
 //
 // Prints one JSON object:
 //   { ok, mode, dryRun, settingsPath, sandboxEnabled, upToDate, added, removed, entries, broadEntries,

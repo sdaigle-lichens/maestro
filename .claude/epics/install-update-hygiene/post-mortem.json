@@ -285,6 +285,19 @@
       "topic": "protected floor vs installed plugin",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-1d660838"
+      },
+      "at": "2026-12-18T12:46:14.657Z",
+      "description": "After 344 merged, the pinned excluded forms for finish-worker and worker-prune printed ! lines: the installed plugin 0.16.116 is below the new protected floor 0.16.118, so the worktree removal was handed to the user",
+      "evidence": "excluded finish-worker and excluded worker-prune output after merge 44a13253",
+      "topic": "protected floor vs installed plugin",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

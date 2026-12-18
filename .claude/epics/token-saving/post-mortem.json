@@ -296,6 +296,34 @@
       "topic": "meeting apply skipped seed",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p023",
+      "source": {
+        "kind": "worker",
+        "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+        "session": "token-saving-342"
+      },
+      "at": "2026-12-18T12:33:00.575Z",
+      "description": "The default branch carried a red test into the merge turn: team-meeting commit eb7eaef8 edited tracked .claude/handoffs/{test,backend}/reviewer.md without updating SEED_HANDOFFS, so test-hints-155 (164) failed in 342's tested run and needed a scope addition and two extra approval rounds",
+      "evidence": "tested --base 8de54466: 1 failed (test-hints-155.test.ts:172), recorded RED for d28b9889",
+      "topic": "setup change skipped its own verification",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p024",
+      "source": {
+        "kind": "worker",
+        "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+        "session": "token-saving-342"
+      },
+      "at": "2026-12-18T12:33:00.693Z",
+      "description": "The worker appended the commit proposal to the review file after taking the file list, so the commit left it out and tested refused on a dirty worktree, costing one more commit approval round",
+      "evidence": "tested REFUSED — the worktree has uncommitted changes (...review.md)",
+      "topic": "commit file list taken before the last write",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
