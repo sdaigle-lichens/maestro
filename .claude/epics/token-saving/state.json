@@ -2425,15 +2425,55 @@
       "file": "inbox/r102-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
       "at": "2026-12-18T21:53:51.919Z",
       "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r103",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "file": "inbox/r103-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "at": "2026-12-18T21:54:11.084Z",
+      "from": "token-saving-357"
+    },
+    {
+      "kind": "ack",
+      "id": "r103",
+      "file": "inbox/r103-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "at": "2026-12-18T21:55:14.587Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q022",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "file": "inbox/q022-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "source": ".claude/maestro-tasks/notes/357-q-refresh-runtime-merge.md",
+      "at": "2026-12-18T21:56:25.517Z",
+      "from": "token-saving-357"
+    },
+    {
+      "kind": "answer",
+      "id": "q022",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-357 refresh:runtime on the host: done. .claude/scripts/lib/maestro-epic.cjs now has no conflict markers (still unmerged in the index: stage it), and .claude/maestro.json shows runtimeVersion 0.16.123 unstaged (stage it too). Run parity and the affected tests, commit the merge, run tested --base eefa929c, then ask for the merge approval.",
+      "at": "2026-12-18T21:56:57.916Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r104",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "file": "inbox/r104-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "at": "2026-12-18T21:59:07.726Z",
+      "from": "token-saving-357"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
-    "base": "da2075b5fa1d1916b2d92cc929758c7602153b44",
-    "at": "2026-12-18T21:44:17.209Z"
+    "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+    "base": "eefa929c93d74a5a34328c1c1cdb3a9929049da9",
+    "at": "2026-12-18T21:54:05.838Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -2537,6 +2577,12 @@
       "base": "da2075b5fa1d1916b2d92cc929758c7602153b44",
       "result": "green",
       "at": "2026-12-18T21:46:26.279Z"
+    },
+    "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md": {
+      "commit": "0238269a76c131bbb17653b5e825dc406b285161",
+      "base": "eefa929c93d74a5a34328c1c1cdb3a9929049da9",
+      "result": "green",
+      "at": "2026-12-18T21:59:01.896Z"
     }
   },
   "suite_attempts": {

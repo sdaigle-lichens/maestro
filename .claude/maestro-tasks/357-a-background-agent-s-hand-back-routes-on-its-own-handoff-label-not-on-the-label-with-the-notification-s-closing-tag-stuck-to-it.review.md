@@ -83,3 +83,16 @@ On the uncommitted tree at parent da2075b5fa1d1916b2d92cc929758c7602153b44, afte
 
 ## Routing notes
 Five hand-backs (backend, reviewer-cold, test, reviewer, scribe) arrived as `success</result>` (the p035 bug this task fixes) and were routed as success per manager answer q018.
+
+
+## Merge turn (base eefa929c93d74a5a34328c1c1cdb3a9929049da9)
+Commit for approval: ee5e4c99f3c899d9f52fddbb61112c2611033a01 (task-357's current commit, the one committed as ee5e4c99 under the earlier commit approval).
+Plan: git -C /Users/samueldaigle/Documents/gits/maestro-task-357 merge eefa929c93d74a5a34328c1c1cdb3a9929049da9 (never rebase); a conflict is resolved in the worktree, with a version re-bump and a host pnpm refresh:runtime if generated libs or plugin.json conflict; then tested --base eefa929c; then the merge approval for the new commit.
+
+
+## Merge request (round after the merge turn)
+Commit: 0238269a76c131bbb17653b5e825dc406b285161 on task-357. It is the merge of the handed base eefa929c into ee5e4c99.
+Merge resolution: the only conflicts were plugins/maestro/scripts/lib/maestro-epic.cjs and its .claude/scripts/lib mirror. Both were rebuilt, never hand-merged: just plugin-libs in the worktree, then the host's pnpm --dir <worktree> refresh:runtime (q022). plugin.json and .claude/maestro.json runtimeVersion are set to 0.16.123 (355 took 0.16.122).
+## Verified
+On 0238269a: parity and 11 affected test files, 12 files, 224 tests passed; just typecheck passed. `tested --base eefa929c` ran `pnpm verify`: VERIFY PASSED, recorded GREEN (log /Users/samueldaigle/Documents/gits/maestro/.claude/logs/verify-20261218T215901.log). Full verification green on it.
+Host-run paths changed by this branch: .claude/maestro.json, .claude/scripts/lib/*.cjs, .claude/skills/maestro-architecture/**. The merge needs the user's recorded answer (host-run-change).
