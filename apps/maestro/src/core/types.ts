@@ -453,7 +453,12 @@ export type ConfigSlice =
  */
 export interface MaestroReportEntry {
   id: string;
-  syncedFrom?: { version: number; hash: string };
+  /**
+   * `baseHash` (`340`): written only by `/maestro-update`'s reconcile (`report-reconcile.ts`) when the merged copy
+   * is not the default verbatim — the hash of the default content it was rebased onto. Present means the copy
+   * carries project edits: it is never refreshed silently, and reads stale-customized once the default advances.
+   */
+  syncedFrom?: { version: number; hash: string; baseHash?: string };
 }
 
 /** `<project>/.claude/maestro.json`'s `reports` slice: agent name -> its report entry. */
