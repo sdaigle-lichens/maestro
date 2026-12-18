@@ -2711,11 +2711,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "worktree /Users/samueldaigle/Documents/gits/maestro-task-360 has uncommitted changes (1 path(s): .claude/maestro-tasks/360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.review.md) — commit or discard them first",
-      "at": "2026-12-18T23:06:57.633Z"
+      "result": "merged",
+      "sha": "dd8dcd8e4b64a4c6f71a5dff9d1e035736077517",
+      "at": "2026-12-18T23:07:22.738Z"
     }
   }
 }
