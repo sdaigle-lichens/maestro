@@ -12,11 +12,21 @@
 //                             machine, and any build that opens one moves its rows to ITS seed, so a
 //                             refresh that read them wrote another branch's handoff body (and its
 //                             maestro.json tracking entry) into this checkout.
+//      Then (`353`) the Maestro hook registrations are stripped from .claude/settings.json again: this
+//                             repo runs its hooks from the enabled maestro plugin, but the install's hook
+//                             delivery is all or nothing, so an installed plugin older than the branch (one
+//                             hook missing) or a project-scope install record for another path (a task
+//                             worktree) makes it write all of them as project-local commands into the
+//                             tracked file. Only those registrations go: the install's other edits (permission
+//                             rules, retired-hook removal, migration to plugin hooks) stay. Accepted cost: a
+//                             hook new on a branch does not run here until the installed plugin is updated.
 //   3. maestro-render-orchestrator.cjs .   re-renders the HANDOFFS table from .claude/maestro.json
 //                             (the install keeps whatever table was there; this alone does NOT refresh
 //                             STEPS, which is why it runs last, not instead)
 
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,6 +44,7 @@ export function refreshSteps(root) {
       label: "install runtime mirrors, orchestrator STEPS and settings hooks",
       command: process.execPath,
       args: [path.join(root, "plugins/maestro/scripts/maestro-install.js"), root, "--checkout-seeds"],
+      stripMaestroHooks: true,
     },
     {
       label: "render orchestrator HANDOFFS",
@@ -43,17 +54,58 @@ export function refreshSteps(root) {
   ];
 }
 
-/** Runs the steps in order, stopping at the first failure. Returns the process exit code. */
-export function refresh(root, run = spawnSync) {
+/**
+ * `353`: removes every Maestro hook registration (the project-local `.claude/scripts` form) from `root`'s
+ * `.claude/settings.json` with the plugin's own `removeMaestroHooks`, and rewrites the file (in the
+ * installer's format) only when something was removed. `settings.local.json` is left alone. Returns the
+ * removed ids and `hookDelivery`'s reason the install chose the project form (null when it did not).
+ * Throws on an unreadable or unparsable file, so a hook write is never left in silently.
+ */
+export function stripMaestroHooks(root, env = process.env) {
+  const file = path.join(root, ".claude", "settings.json");
+  if (!fs.existsSync(file)) return { removed: [], why: null };
+  const settings = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (!settings || typeof settings !== "object" || Array.isArray(settings))
+    throw new Error(`${file} is not a JSON object`);
+  // Required here, after the libs build, so the freshly built bundle answers.
+  const lib = createRequire(import.meta.url)(
+    path.join(root, "plugins/maestro/scripts/lib/maestro-skill-availability.cjs")
+  );
+  const removed = lib.removeMaestroHooks(settings);
+  if (removed.length === 0) return { removed, why: null };
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(settings, null, 2));
+  fs.renameSync(tmp, file);
+  return { removed, why: lib.hookDelivery(root, { env }).why };
+}
+
+/**
+ * Runs the steps in order, stopping at the first failure. Returns the process exit code. `env` is the
+ * environment every step and the hook strip run with (HOME and CLAUDE_CONFIG_DIR decide hook delivery).
+ */
+export function refresh(root, run = spawnSync, env = process.env) {
+  const fail = (label, status) => {
+    process.stderr.write(`refresh: "${label}" failed; later steps skipped. Fix it and re-run ${REFRESH_COMMAND}.\n`);
+    return status ?? 1;
+  };
   for (const step of refreshSteps(root)) {
     process.stdout.write(`refresh: ${step.label}\n`);
-    const res = run(step.command, step.args, { cwd: root, stdio: "inherit" });
-    if (res.status !== 0) {
-      process.stderr.write(
-        `refresh: "${step.label}" failed; later steps skipped. Fix it and re-run ${REFRESH_COMMAND}.\n`
-      );
-      return res.status ?? 1;
+    const res = run(step.command, step.args, { cwd: root, stdio: "inherit", env });
+    if (res.status !== 0) return fail(step.label, res.status);
+    if (!step.stripMaestroHooks) continue;
+    const label = "keep Maestro hook registrations out of .claude/settings.json";
+    let strip;
+    try {
+      strip = stripMaestroHooks(root, env);
+    } catch (err) {
+      process.stderr.write(`refresh: ${label}: ${err instanceof Error ? err.message : String(err)}\n`);
+      return fail(label, 1);
     }
+    if (strip.removed.length > 0)
+      process.stdout.write(
+        `refresh: removed ${strip.removed.length} Maestro hook registrations from .claude/settings.json; this repo runs them from the enabled maestro plugin: ${strip.removed.join(", ")}\n` +
+          `refresh: the install wrote them because ${strip.why ?? "its hook delivery chose the project form"}\n`
+      );
   }
   return 0;
 }

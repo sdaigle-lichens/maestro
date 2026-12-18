@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.44"
-  last-update: 6cd5093252b51fa46da5e0c3e5bd6ef47f320cc5
+  version: "3.45"
+  last-update: c01309b356390bce2301e75959760a08be075f38
 ---
 
 # Installing Maestro
@@ -67,6 +67,13 @@ form is used only when **all** of these hold; any failure gives the project form
 **Accepted cost and a trap (reviewer).** A clone without the plugin gets no Maestro hooks from the tracked
 `settings.json` until it runs the install, and that install writes the project form back into the tracked
 file. Hook changes in this repo reach its own sessions only after a plugin update: see `updating-maestro`.
+
+**`pnpm refresh:runtime` strips them again (`353`).** `scripts/refresh-runtime.mjs` runs the install and then removes every Maestro hook registration from the tracked `settings.json` (the plugin's `removeMaestroHooks`, `stripMaestroHooks`). Only those go; the install's permission rules, retired-hook removal and plugin-hook migration stay, and the strip prints the ids it removed and the install's reason. Two causes make the install write the project form:
+
+1. an installed plugin older than the branch lacks one hook (all or nothing, above);
+2. `recordedInstall` (`protected-plugin.ts`) keeps the **first** non-scoped `installed_plugins.json` entry, although its comment says "else the last one". A project-scope entry for the main checkout listed before the user entry makes `hookDelivery` refuse every task worktree ("project-scope install for <main>, not this project"), so the install writes the project form. Plugin code is not changed by this repo's refresh.
+
+Reproducing either in a throwaway HOME: `/tmp/claude-<uid>` and the project's parent folder are always session-writable roots (`sessionWritableRoots`, `protected-plugin.ts`), so a fake plugin cache there is never protected unless the repo copy sits in a sibling folder and `process.getuid` is overridden. The `353` unit test stages its stale copy under the repo's `node_modules/.cache` for this reason.
 
 **What stays unprotected (not Maestro's to fix):**
 
@@ -131,7 +138,7 @@ block. See the manifest, two-implementations and uninstall-and-purge sub-concept
 
 **Terminal-only: `--checkout-seeds` (`171`).** Syncs `.claude/handoffs/` and `.claude/reports/` from
 this plugin checkout's own bundled seeds and never opens the machine-wide `~/.claude/*.sqlite` stores
-(the first-install tag and catalog reads are skipped too). `pnpm refresh:runtime` passes it. The stores
+(the first-install tag and catalog reads are skipped too). `pnpm refresh:runtime` passes it, and strips the Maestro hook registrations after the install (`353`, below). The stores
 are shared by every checkout on the machine, and opening one moves its rows to that build's seed, so a
 store-reading refresh could copy another branch's body into a checkout. The app's `installRuntime()`
 has no equivalent flag.
