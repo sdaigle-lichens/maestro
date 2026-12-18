@@ -146,6 +146,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "token-saving-348",
+      "task": ".claude/maestro-tasks/348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "pane": "wR:p51",
+      "added_at": "2026-12-18T17:17:21.815Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -1706,15 +1716,127 @@
       "file": "inbox/r076-349-a-sizing-says-what-it-takes-to-place-one-agent-at-several-named-steps-of-a-workflow-each-backed-by-its-own-generated-agent.md",
       "at": "2026-12-18T17:15:29.383Z",
       "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "question",
+      "id": "q012",
+      "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "file": "inbox/q012-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "source": "/Users/samueldaigle/Documents/gits/maestro-task-343/.claude/maestro-tasks/notes/343-question-choices.md",
+      "at": "2026-12-18T17:22:54.986Z",
+      "from": "token-saving-343"
+    },
+    {
+      "kind": "answer",
+      "id": "q012",
+      "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "text": "The user's choice, item by item (asked in the manager session): O5, narrowed to p019, BUILD: plan refuses a mark-task-done step; the rest of O5 (auto-marking steps done) stays out. 1b: don't build. O4: don't build. #6: don't build. O2: don't build. Record these choices with the ranked list, then build only O5 with its test, a plugin patch bump and regenerated libs and mirrors. Merge hold still applies: no merge turn until the user has reviewed 343.",
+      "at": "2026-12-18T17:24:09.901Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "review",
+      "id": "m013",
+      "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.review.md",
+      "at": "2026-12-18T17:26:14.663Z",
+      "from": "token-saving-343"
+    },
+    {
+      "kind": "verdict",
+      "id": "m013",
+      "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T17:26:24.756Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "report",
+      "id": "r077",
+      "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "file": "inbox/r077-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "at": "2026-12-18T17:32:06.042Z",
+      "from": "token-saving-343"
+    },
+    {
+      "kind": "ack",
+      "id": "r077",
+      "file": "inbox/r077-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "at": "2026-12-18T17:33:12.255Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "report",
+      "id": "r078",
+      "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "file": "inbox/r078-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "at": "2026-12-18T17:33:34.227Z",
+      "from": "token-saving-343"
+    },
+    {
+      "kind": "ack",
+      "id": "r078",
+      "file": "inbox/r078-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "at": "2026-12-18T17:33:42.060Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "report",
+      "id": "r079",
+      "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "file": "inbox/r079-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "at": "2026-12-18T17:37:36.402Z",
+      "from": "token-saving-343"
+    },
+    {
+      "kind": "ack",
+      "id": "r079",
+      "file": "inbox/r079-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "at": "2026-12-18T17:38:11.083Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "report",
+      "id": "r080",
+      "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "file": "inbox/r080-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "at": "2026-12-18T17:40:48.147Z",
+      "from": "token-saving-343"
+    },
+    {
+      "kind": "review",
+      "id": "m014",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.review.md",
+      "at": "2026-12-18T17:41:14.299Z",
+      "from": "token-saving-348"
+    },
+    {
+      "kind": "ack",
+      "id": "r080",
+      "file": "inbox/r080-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "at": "2026-12-18T17:41:40.541Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "report",
+      "id": "r081",
+      "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "file": "inbox/r081-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "at": "2026-12-18T17:41:46.109Z",
+      "from": "token-saving-343"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
-    "base": "b8065485b87d93d3d49fffbc8e1e3ee908ed3abc",
-    "at": "2026-12-18T13:09:19.829Z"
+    "task": "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+    "base": "852c1375c91e3e05cac63a95a7687c4950c2b781",
+    "at": "2026-12-18T17:37:29.580Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -1788,6 +1910,12 @@
       "base": "b8065485b87d93d3d49fffbc8e1e3ee908ed3abc",
       "result": "green",
       "at": "2026-12-18T13:19:54.336Z"
+    },
+    "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md": {
+      "commit": "1b705284399cf4a63cb71f40b192e63aef8222eb",
+      "base": "852c1375c91e3e05cac63a95a7687c4950c2b781",
+      "result": "green",
+      "at": "2026-12-18T17:40:41.009Z"
     }
   },
   "suite_attempts": {
