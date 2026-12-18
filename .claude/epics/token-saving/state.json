@@ -140,12 +140,12 @@
     {
       "name": "token-saving-343",
       "task": ".claude/maestro-tasks/343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
-      "pane": "wR:p40",
       "added_at": "2026-12-18T17:16:12.633Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T17:42:00.240Z"
     },
     {
       "name": "token-saving-348",
@@ -1828,6 +1828,13 @@
       "file": "inbox/r081-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
       "at": "2026-12-18T17:41:46.109Z",
       "from": "token-saving-343"
+    },
+    {
+      "kind": "ack",
+      "id": "r081",
+      "file": "inbox/r081-343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md",
+      "at": "2026-12-18T17:41:53.413Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
