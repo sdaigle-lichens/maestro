@@ -166,6 +166,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-18T20:56:02.978Z"
+    },
+    {
+      "name": "token-saving-352",
+      "task": ".claude/maestro-tasks/352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "pane": "wR:p53",
+      "added_at": "2026-12-18T20:59:33.744Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2105,15 +2115,103 @@
       "file": "inbox/r092-353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
       "at": "2026-12-18T20:55:58.155Z",
       "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q017",
+      "task": "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "file": "inbox/q017-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "source": "/tmp/claude-501/q-352-backend-handoff.md",
+      "at": "2026-12-18T21:02:26.203Z",
+      "from": "token-saving-352"
+    },
+    {
+      "kind": "answer",
+      "id": "q017",
+      "task": "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "text": "Take the success edge: read the label as success, mark @backend done and go on to the manager review stop. The trailing </result> is the known parser bug from post-mortem p035; task 357 (blocked on this task) fixes it, so do not stop for it and do not file a follow-up. Note in your done report how many times it forced manual routing.",
+      "at": "2026-12-18T21:02:34.507Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m016",
+      "task": "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.review.md",
+      "at": "2026-12-18T21:02:47.895Z",
+      "from": "token-saving-352"
+    },
+    {
+      "kind": "verdict",
+      "id": "m016",
+      "task": "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T21:02:53.254Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r093",
+      "task": "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "file": "inbox/r093-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "at": "2026-12-18T21:05:58.176Z",
+      "from": "token-saving-352"
+    },
+    {
+      "kind": "ack",
+      "id": "r093",
+      "file": "inbox/r093-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "at": "2026-12-18T21:06:44.035Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r094",
+      "task": "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "file": "inbox/r094-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "at": "2026-12-18T21:07:03.382Z",
+      "from": "token-saving-352"
+    },
+    {
+      "kind": "ack",
+      "id": "r094",
+      "file": "inbox/r094-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "at": "2026-12-18T21:07:14.495Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r095",
+      "task": "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "file": "inbox/r095-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "at": "2026-12-18T21:07:18.300Z",
+      "from": "token-saving-352"
+    },
+    {
+      "kind": "ack",
+      "id": "r095",
+      "file": "inbox/r095-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "at": "2026-12-18T21:07:36.594Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r096",
+      "task": "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "file": "inbox/r096-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+      "at": "2026-12-18T21:10:11.362Z",
+      "from": "token-saving-352"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
-    "base": "ca98ab834668f806bd2fbfffb5565150e787c9c8",
-    "at": "2026-12-18T20:41:07.553Z"
+    "task": "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
+    "base": "925911b6a0c5c79fcc7b8cd2646726cb2ec4d150",
+    "at": "2026-12-18T21:07:14.897Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -2205,6 +2303,12 @@
       "base": "ca98ab834668f806bd2fbfffb5565150e787c9c8",
       "result": "green",
       "at": "2026-12-18T20:45:12.292Z"
+    },
+    "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md": {
+      "commit": "f6a4ffa33eb0871c7d7dbcb89b85e5e6605b5c3b",
+      "base": "925911b6a0c5c79fcc7b8cd2646726cb2ec4d150",
+      "result": "green",
+      "at": "2026-12-18T21:10:06.661Z"
     }
   },
   "suite_attempts": {

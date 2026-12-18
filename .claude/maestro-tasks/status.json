@@ -2640,9 +2640,10 @@
     ]
   },
   "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md": {
     "status": "done",
