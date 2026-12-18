@@ -258,7 +258,7 @@ function ManagerPageBody({
             </section>
           ) : null}
 
-          <ManagerReplyBox page={page} completions={completions} onSent={onSent} />
+          <ManagerReplyBox page={page} completions={completions} menuShown={hasMenu} onSent={onSent} />
         </div>
       </div>
     </>

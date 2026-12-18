@@ -38,6 +38,9 @@ const SEGMENT_CLASS: Record<ReplySegmentKind, string> = {
   file: "font-semibold text-emerald-600",
 };
 
+/** The disabled box's hint while the page shows buttons for the manager's menu (main's reason says "herdr"). */
+export const MENU_BLOCKED_REASON = "The manager is blocked on a menu: use the buttons above.";
+
 const OPTION_KIND_LABEL: Record<CompletionOption["kind"], string> = {
   skill: "skill",
   command: "command",
@@ -48,10 +51,13 @@ const OPTION_KIND_LABEL: Record<CompletionOption["kind"], string> = {
 export default function ManagerReplyBox({
   page,
   completions,
+  menuShown = false,
   onSent,
 }: {
   page: ManagerPage;
   completions: ReplyCompletions | null;
+  /** `269`: the page shows buttons for the menu the manager is blocked on, so the hint points at them, not herdr. */
+  menuShown?: boolean;
   onSent: () => void;
 }) {
   const [text, setTextState] = useState(() => readDraft(page.key));
@@ -175,7 +181,8 @@ export default function ManagerReplyBox({
     if (edit.text !== text) applyEdit(edit);
   };
 
-  const reason = refusal ?? (page.canReply ? null : page.replyBlockedReason);
+  const blockedReason = menuShown && page.state === "blocked" ? MENU_BLOCKED_REASON : page.replyBlockedReason;
+  const reason = refusal ?? (page.canReply ? null : blockedReason);
   const listId = "manager-reply-completions";
   const truncatedFiles = trigger?.kind === "@" && completions?.completions.filesTruncated;
 
