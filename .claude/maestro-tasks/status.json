@@ -2687,6 +2687,10 @@
       "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "4079fb86c3bbdc6c4f4d0ab888206686ec9b27df",
+      "at": "2026-12-18T21:59:27.616Z"
+    }
   }
 }
