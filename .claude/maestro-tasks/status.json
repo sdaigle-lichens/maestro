@@ -2569,7 +2569,11 @@
       "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "36aaaa90008b9f2eb658ced39f4cedc05ddeaa76",
+      "at": "2026-12-18T13:22:15.192Z"
+    }
   },
   "347-a-sizing-says-whether-a-coded-plan-taken-from-the-tasks-workflow-can-run-the-routing-in-hooks-and-cut-the-orchestrators-turns.md": {
     "status": "ready",
