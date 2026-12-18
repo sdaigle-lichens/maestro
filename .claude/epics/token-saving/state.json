@@ -150,12 +150,12 @@
     {
       "name": "token-saving-348",
       "task": ".claude/maestro-tasks/348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
-      "pane": "wR:p51",
       "added_at": "2026-12-18T17:17:21.815Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T18:47:44.846Z"
     }
   ],
   "log": [
@@ -1954,6 +1954,21 @@
       "id": "r085",
       "file": "inbox/r085-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
       "at": "2026-12-18T18:47:27.965Z",
+      "by": "maestro-mgr-89cbeb3f"
+    },
+    {
+      "kind": "report",
+      "id": "r086",
+      "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "file": "inbox/r086-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "at": "2026-12-18T18:47:37.843Z",
+      "from": "token-saving-348"
+    },
+    {
+      "kind": "ack",
+      "id": "r086",
+      "file": "inbox/r086-348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+      "at": "2026-12-18T18:47:44.661Z",
       "by": "maestro-mgr-89cbeb3f"
     }
   ],
