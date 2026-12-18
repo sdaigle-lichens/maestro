@@ -110,6 +110,19 @@
       "topic": "orchestrator plan/labels",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-8299ce4c"
+      },
+      "at": "2026-12-18T16:25:42.609Z",
+      "description": "A Docker worker edited its own review brief after its last commit (merge-turn notes), so merge-plan refused on an uncommitted path; the worker had to copy the notes out and restore the file",
+      "evidence": "merge-plan BLOCKER for task 269; reports r017, r018",
+      "topic": "review-brief-dirty-at-merge",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
