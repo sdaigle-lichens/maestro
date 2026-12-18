@@ -205,7 +205,8 @@ function recordOneEscalationAnswer(p, startDirs, answer) {
     return {
       ok: true,
       text:
-        `ACCEPTED: Recorded the user's ${answer.decision} answer for ${answer.task}, stop "${answer.stop}", commit ${result.commit}, ` +
+        // `338`: a neutral prefix with the decision right after it: a rejection never reads as accepted.
+        `RECORDED (${check.ok ? "approved" : "rejected"}): Recorded the user's ${answer.decision} answer for ${answer.task}, stop "${answer.stop}", commit ${result.commit}, ` +
         // `338`: this line is the check the manager used to re-run: it tells the worker on it directly.
         (check.ok
           ? "and the worker's approval-check accepts it. Tell the worker an answer is recorded now; no approval-check is needed first."

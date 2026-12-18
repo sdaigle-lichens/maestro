@@ -2628,7 +2628,7 @@ export function approvalRequestBody(input: {
   return input.userAnswers
     ? `${head}The user answers this one, never you. Run \`${excludedCommandHint("approval-escalate")}\` for the exact command, run it with \`${args} --reason user-approval\` appended, ` +
         "ask the user the question it prints, exactly as printed and with no `answers` filled in. When the recording hook's line " +
-        "starts `ACCEPTED:`, tell the worker with a [manager message] that an answer is recorded; with no such line, run approval-check first."
+        "starts `RECORDED (` (the user's decision in the brackets), tell the worker with a [manager message] that an answer is recorded (or that it was rejected, with the user's reason); with no such line, run approval-check first."
     : `${head}Judge it with \`maestro-epic.cjs approve\` or \`approval-escalate\` (${args}). \`approve\` types the decision into the worker's pane itself; after an escalation, tell the worker once the user's answer is recorded.`;
 }
 

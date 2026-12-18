@@ -482,11 +482,11 @@ case it is: "The user answers this one" (below) or "Judge it" (**Rules that neve
 3. Ask with `AskUserQuestion`, options `Approve` and `Reject` (their reason through the free-text
    option), using the printed question exactly, marker and commit included. Pass no `answers`: a hook
    denies a marked question that arrives already answered, and records only what the user picks.
-4. **Tell the worker on the hook's accepted line.** After the answer, the recording hook adds a line to
-   this session saying the answer was recorded or why it was not. A line starting `ACCEPTED:` is the
-   check itself: tell the worker at once, in one line starting `[manager message]` (`SendMessage` for a
-   host worker, its pane for a containerized one), that an answer is recorded, or, when the line says
-   rejected, that it was rejected, with the user's reason (no fallback of step 5 then). With no line,
+4. **Tell the worker on the hook's recorded line.** After the answer, the recording hook adds a line to
+   this session saying the answer was recorded or why it was not. A line starting `RECORDED (approved):` or
+   `RECORDED (rejected):` is the check itself: tell the worker at once, in one line starting
+   `[manager message]` (`SendMessage` for a host worker, its pane for a containerized one), that an answer
+   is recorded, or, for `RECORDED (rejected):`, that it was rejected, with the user's reason (no fallback of step 5 then). With no line,
    or any other line, run the text `node .claude/scripts/maestro-task-status.cjs excluded approval-check`
    prints, with `--task <task.md> --stop "<stop>" --commit <sha>` appended, and tell the worker only as
    it says (`NOT APPROVED (rejected)` is a recorded answer too). Never state it as an approval: the

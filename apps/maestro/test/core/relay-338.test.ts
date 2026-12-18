@@ -232,7 +232,8 @@ describe("1c / 4b / 3: the typed lines name approval-check and never call a reje
       file: "338-relay.report.md",
     });
     expect(userBody).toContain("What to judge it on: 338-relay.report.md");
-    expect(userBody).toContain("ACCEPTED:");
+    expect(userBody).toContain("RECORDED (");
+    expect(userBody).not.toContain("ACCEPTED");
     expect(userBody).not.toMatch(APPROVED);
   });
 

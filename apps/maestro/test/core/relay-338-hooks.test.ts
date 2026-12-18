@@ -1,6 +1,6 @@
 // `338`, end to end: the REAL plugin scripts run as child processes against a throwaway project (HOME
 // pinned, CLAUDE_CODE_SESSION_ID set per spawn, never inherited). Covers the question gate's filing and its
-// fallbacks (#2), the recording hook's ACCEPTED line (1c), and the CLI wiring of `reports` (#7),
+// fallbacks (#2), the recording hook's RECORDED line (1c), and the CLI wiring of `reports` (#7),
 // `answer-check --id` (#2) and `review-verdict --note` (3). The pane typing itself needs herdr and is
 // covered in-process by relay-338.test.ts (P0, 4b).
 
@@ -75,6 +75,24 @@ beforeEach(() => {
 afterEach(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
+
+/** Every filed approval request's text, from the epic's folder (the inbox and anything under it). */
+function approvalRequestBodies(): string[] {
+  const out: string[] = [];
+  const walk = (dir: string) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.isFile()) {
+        const text = fs.readFileSync(p, "utf8");
+        if (text.includes("Approval request: the ")) out.push(text);
+      }
+    }
+  };
+  walk(path.join(root, ".claude", "epics", EPIC));
+  return out;
+}
+const approvalRequestsFiled = () => approvalRequestBodies().length;
 
 /** A Maestro run on TASK for the worker session SID. */
 function workerSession(state: object = { active_task: TASK }) {
@@ -175,7 +193,7 @@ describe("#2: the question gate files a covered worker's questions and names eac
   });
 });
 
-describe("1c: the recording hook's ACCEPTED line, and a rejection never reads as approved (338)", () => {
+describe("1c: the recording hook's RECORDED line, and a rejection never reads as approved (338)", () => {
   const key = () => ({ project: projectKeyFor(root), epic: EPIC, task: TASK, stop: "commit" as const });
   const APPROVED = /\bapproved\b/i;
 
@@ -204,32 +222,34 @@ describe("1c: the recording hook's ACCEPTED line, and a rejection never reads as
     return text;
   }
 
-  it("an Approve prints an ACCEPTED line that points at approval-check and records the approval", () => {
+  it("an Approve prints a RECORDED (approved) line that points at approval-check and records the approval", () => {
     const text = answer("Approve");
-    expect(text).toMatch(/^ACCEPTED: Recorded the user's approved answer/m);
+    expect(text).toMatch(/^RECORDED \(approved\): Recorded the user's approved answer/m);
     expect(text).toContain("approval-check");
     expect(readApproval(approvals, key())).toMatchObject({ decision: "approved", commit: COMMIT });
   });
 
-  it("a Reject prints an ACCEPTED line that reads it as rejected, never as approved", () => {
+  it("a Reject prints a RECORDED (rejected) line that never starts with ACCEPTED or approved", () => {
     const text = answer("Reject");
-    const accepted = text.split("\n").find((l) => l.startsWith("ACCEPTED:")) ?? "";
-    expect(accepted).toContain("reads it as rejected");
-    expect(accepted).toContain("approval-check");
-    expect(accepted).not.toMatch(APPROVED);
+    const recorded = text.split("\n").find((l) => l.startsWith("RECORDED (rejected):")) ?? "";
+    expect(recorded).toContain("reads it as rejected");
+    expect(recorded).toContain("approval-check");
+    expect(recorded).not.toMatch(APPROVED);
+    for (const line of text.split("\n")) expect(line).not.toMatch(/^\W*(ACCEPTED|approved)\b/i);
+    expect(text).not.toContain("ACCEPTED");
   });
 
-  it("a free-text answer records nothing and prints no ACCEPTED line", () => {
+  it("a free-text answer records nothing and prints no RECORDED line", () => {
     const text = answer("maybe later");
-    expect(text).not.toContain("ACCEPTED:");
+    expect(text).not.toContain("RECORDED (");
     expect(readApproval(approvals, key())).toBeNull();
   });
 
-  it("a worker session's answer is not recorded and prints no ACCEPTED line", () => {
+  it("a worker session's answer is not recorded and prints no RECORDED line", () => {
     const sess = sessionPathsFor(path.join(root, ".claude"), "worker-338")!;
     fs.mkdirSync(sess.dir, { recursive: true });
     fs.writeFileSync(sess.state, JSON.stringify({ session_name: "maestro-worker338" }));
-    expect(answer("Approve", "worker-338")).not.toContain("ACCEPTED:");
+    expect(answer("Approve", "worker-338")).not.toContain("RECORDED (");
   });
 });
 
@@ -319,7 +339,7 @@ describe("1a / 4a: approval-request --file, and a re-request after a rejection (
     expect(fs.readdirSync(path.join(root, ".claude", "epics", EPIC)).length).toBe(before);
   });
 
-  it("after a recorded Reject, the same commit's approval-request still files and says REJECTED, never APPROVED", () => {
+  it("after a recorded Reject, the same commit's approval-request files one request, says REJECTED and to wait, never to ask again", () => {
     workerSession();
     const sess = sessionPathsFor(path.join(root, ".claude"), MANAGER_SID)!;
     fs.mkdirSync(sess.dir, { recursive: true });
@@ -359,6 +379,25 @@ describe("1a / 4a: approval-request --file, and a re-request after a rejection (
     expect(check.out).toContain("rejected");
     expect(req.out).toContain("REJECTED");
     expect(req.out).not.toMatch(/\bAPPROVED\b/);
+    const rejected = req.out.split("\n").find((l) => l.startsWith("REJECTED")) ?? "";
+    expect(rejected).toContain("previous round's recorded decision");
+    expect(rejected).toContain("wait for the [manager message] line");
+    expect(rejected).toContain("do not run approval-request again");
+    expect(rejected).not.toMatch(/\bask again\b|then ask\b|goes to the manager again/i);
+    expect(approvalRequestsFiled()).toBe(1);
+    // A second pass (the worker re-runs it anyway) files exactly one more: one per call, never a loop.
+    worker([
+      "approval-request",
+      "--task",
+      TASK,
+      "--stop",
+      "commit",
+      "--commit",
+      COMMIT,
+      "--from",
+      "maestro-worker-338",
+    ]);
+    expect(approvalRequestsFiled()).toBe(2);
   });
 
   it("a rejection recorded at another commit prints no REJECTED line: the request is filed as before", () => {
@@ -399,6 +438,57 @@ describe("1a / 4a: approval-request --file, and a re-request after a rejection (
     expect(req.code).toBe(0);
     expect(req.out).not.toContain("REJECTED");
     expect(req.out).not.toMatch(/\bAPPROVED\b/);
+  });
+});
+
+describe("S2: approval-request --file from a task worktree stores the absolute path (338)", () => {
+  it("a relative --file in a worktree-shaped project is named by its absolute worktree path in the request body", () => {
+    const g = (cwd: string, ...args: string[]) =>
+      execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], {
+        cwd,
+        encoding: "utf8",
+        env: pinnedEnv(tmp, {}),
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    g(root, "init", "-q", "-b", "main");
+    g(root, "add", "-A");
+    g(root, "commit", "-q", "-m", "init");
+    const wt = path.join(tmp, "proj-task-338");
+    g(root, "worktree", "add", "-q", "--no-track", "-b", "task-338", wt);
+    fs.mkdirSync(path.join(wt, "notes"), { recursive: true });
+    fs.writeFileSync(path.join(wt, "notes", "338-hook.review.md"), "## Review\n");
+    const r = runScript(
+      [
+        EPIC_CLI,
+        "approval-request",
+        "--task",
+        TASK,
+        "--stop",
+        "commit",
+        "--commit",
+        COMMIT,
+        "--from",
+        "maestro-worker-338",
+        "--file",
+        "notes/338-hook.review.md",
+      ],
+      {
+        cwd: wt,
+        encoding: "utf8",
+        env: pinnedEnv(tmp, {
+          CLAUDE_PROJECT_DIR: wt,
+          CLAUDE_CODE_SESSION_ID: SID,
+          MAESTRO_WORKER_RUNTIME: "docker",
+          MAESTRO_APPROVALS_DIR: approvals,
+        }),
+      }
+    );
+    expect((r.stdout ?? "") + (r.stderr ?? "")).toContain("approval request");
+    expect(r.status).toBe(0);
+    const bodies = approvalRequestBodies();
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toContain(`What to judge it on: ${path.join(wt, "notes", "338-hook.review.md")}`);
+    expect(bodies[0]).not.toContain("What to judge it on: notes/");
   });
 });
 

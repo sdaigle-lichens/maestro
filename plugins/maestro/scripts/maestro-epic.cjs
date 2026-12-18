@@ -180,8 +180,8 @@
 //       records a failed send, which lets the review gate ask here again. It writes no approval
 //       record: the escalation is the manager's. `338`: `--file` names the round's review or report file in
 //       the request; an approval already recorded at the commit prints `APPROVED` and files nothing. A rejection
-//       does not settle the stop: it prints `REJECTED` with the recorded reason, then files the request again
-//       (the worker asks again after its changes, at the same commit or a new one).
+//       does not settle the stop: it prints `REJECTED` with the previous round's recorded reason, then files the
+//       new request (one per call); the worker makes the changes if it has not yet, then waits for the reply.
 //   node maestro-epic.cjs approval-check --task <NNN-task.md> --stop "<stop>" [--commit <sha>]
 //       `177`, `194`: a worker's gate. Exit 0 and `APPROVED` only when a record exists for exactly
 //       this task, stop and commit (default: the task's commit); for a stop the user answers in the
@@ -1270,16 +1270,20 @@ try {
           process.stdout.write(`APPROVED: ${epics.approvalGuidance(settled, task, normalized, route)}\n`);
           break;
         }
-        // `338`: a rejection at this commit does not settle the stop, so the request is filed again; it is
-        // printed first, with its reason, so the worker makes the requested changes.
+        // `338`: a rejection at this commit does not settle the stop, so the request is filed again. The
+        // rejection is the previous round's decision: the worker may already have made its changes at this
+        // commit (human review is judged before any commit), so the line says to wait, never to ask again.
         if (settled.code === "rejected")
           process.stdout.write(
-            `REJECTED: ${settled.reason}. Make the requested changes; this request goes to the manager again for the next round.\n`
+            `REJECTED: the previous round's recorded decision at this commit: ${settled.reason}. ` +
+              "The new request below is filed for the manager's next round. If you have not made the requested changes yet, make them now; " +
+              "either way, do not run approval-request again: wait for the [manager message] line.\n"
           );
         // `338`: --file names the round's review or report file, so the manager reads that exact file.
-        const evidence = typeof flags.file === "string" ? flags.file : undefined;
-        if (evidence && !fs.existsSync(path.resolve(projectDir, evidence)))
-          fail(`--file "${evidence}" does not exist: pass the round's review or report file`);
+        // Stored absolute: the manager runs in the main checkout and would resolve a relative path there.
+        const evidence = typeof flags.file === "string" ? path.resolve(projectDir, flags.file) : undefined;
+        if (evidence && !fs.existsSync(evidence))
+          fail(`--file "${flags.file}" does not exist: pass the round's review or report file`);
         const body = epics.approvalRequestBody({
           task: base,
           stop: normalized,

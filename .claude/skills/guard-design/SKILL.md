@@ -331,7 +331,7 @@ The manager's commands that type a line into a Docker worker's pane (`approve`, 
 | --- | --- |
 | A line goes only to the pane of the task's unfinished Docker worker. A finished worker, the caller's own pane and a pane shared with another unfinished worker are refused. | `deliverToWorker`, `sendToWorker` (`worker-delivery.ts`) |
 | A typed decision line is never an approval. The record `approval-check` reads is the only approval. | `approvalDecisionMessage` |
-| A rejected answer's line says rejected, never approved. Keep a test that a rejected answer never reads as approved on every line the relay adds. | the recording hook's `ACCEPTED:` text (`maestro-human-review-gate.js`) |
+| A rejected answer's line says rejected, never approved. Keep a test that a rejected answer never reads as approved on every line the relay adds. | the recording hook's `RECORDED (approved):` / `RECORDED (rejected):` text (`maestro-human-review-gate.js`) |
 | A filed worker question is an inbox entry, never an answer, and the gate's config refusal still denies first. | `fileWorkerQuestions` (`worker-question-filing.ts`) |
 
 ## Do not
