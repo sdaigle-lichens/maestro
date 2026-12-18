@@ -52,6 +52,9 @@ import type {
   ManagerPageResult,
   ManagerReplyResult,
   ManagerFocusResult,
+  ManagerCompletions,
+  ManagerCompletionsResult,
+  CompletionEntry,
   ManagerConversationEntry,
   ManagerPinnedQuestion,
   ManagerToolCall,
@@ -208,6 +211,9 @@ export type {
   ManagerPageResult,
   ManagerReplyResult,
   ManagerFocusResult,
+  ManagerCompletions,
+  ManagerCompletionsResult,
+  CompletionEntry,
   ManagerConversationEntry,
   ManagerPinnedQuestion,
   ManagerToolCall,
@@ -858,6 +864,9 @@ export const IPC = {
   managersPage: "managers:page",
   managersReply: "managers:reply",
   managersFocus: "managers:focus",
+  // `270`: the reply box's completion lists (skills and commands, agents, git-tracked files) for the manager's
+  // own project, resolved from the key like `page`. The renderer never sends a path.
+  managersCompletions: "managers:completions",
 
   createOptions: "create:options",
   createScaffold: "create:scaffold",
@@ -1509,6 +1518,12 @@ export interface MaestroApi {
     reply(key: string, text: string): Promise<ManagerReplyResult>;
     /** `268`: "Open in herdr": herdr jumps to the manager's pane. */
     focus(key: string): Promise<ManagerFocusResult>;
+    /**
+     * `270`: what the reply box completes for this manager's project (not the open project): `slash` (skills,
+     * then commands), `agents`, and the files git tracks there. Read fresh at each call; call it once per page
+     * open. `unknown`: the key names no epic.
+     */
+    completions(key: string): Promise<ManagerCompletionsResult>;
   };
   /**
    * The four create-* forms. Two operations, mirroring the bridge's own split for the same reason:
@@ -1865,6 +1880,11 @@ export interface MaestroApi {
   };
   shell: {
     reveal(target: string): Promise<void>;
+    /**
+     * `270`: the absolute path of a file dropped on the window (Electron's `webUtils.getPathForFile`; `File.path` is
+     * gone since Electron 32). "" for a file that has no path on disk. Synchronous, no IPC.
+     */
+    pathForFile(file: File): string;
   };
   /**
    * `/maestro`'s Channels block (`037`) — every receiver lane in `.claude/channels/<scope>/`

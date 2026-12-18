@@ -2722,6 +2722,37 @@ export type ManagerReplyResult =
   | { ok: true }
   | { ok: false; reason: "working" | "blocked" | "not-live" | "empty" | "unknown" | "failed"; message: string };
 
+/**
+ * `270`: one row of the manager reply box's completion list. `kind` says which list it came from: `skill`
+ * (the /skills page's `discoverSkills`), `command` (a `.claude/commands` markdown file), `agent`
+ * (the /agents page's `discoverAgents`). `name` is what follows the `/` or `@`; `source` is the tier
+ * ("project", "user", "maestro" or a plugin name).
+ */
+export interface CompletionEntry {
+  name: string;
+  description: string;
+  source: string;
+  kind: "skill" | "command" | "agent";
+}
+
+/**
+ * `270`: what the reply box completes for ONE project root (the manager's, never the open project's).
+ * `slash`: skills then commands, deduped by name (a skill wins). `agents`: that root's agents. `files`:
+ * what `git ls-files` tracks under the root, root-relative with `/`, sorted; empty for a folder that is
+ * not in a git repository. `filesTruncated`: the list was cut at `COMPLETION_FILES_MAX`.
+ */
+export interface ManagerCompletions {
+  slash: CompletionEntry[];
+  agents: CompletionEntry[];
+  files: string[];
+  filesTruncated: boolean;
+}
+
+/** `270`: `managers:completions`. `unknown`: the key names no epic of that project. */
+export type ManagerCompletionsResult =
+  | { ok: true; projectRoot: string; completions: ManagerCompletions }
+  | { ok: false; reason: "unknown"; message: string };
+
 /** `268`: "Open in herdr". `failed` carries herdr's words. */
 export type ManagerFocusResult =
   { ok: true } | { ok: false; reason: "not-live" | "unknown" | "failed"; message: string };

@@ -3,8 +3,8 @@ name: managers-rail
 description: "The desktop app's managers rail: herdr-client.ts (the one herdr client), managers.ts (the pane-to-epic join, the needs-you badge, the Not running group, the start line), the main-side poll and seen record, and the renderer rail. Use when a manager avatar is missing, wrong or stale, a badge or unread dot is off, the Not running group or Copy start command misbehaves, or a herdr call is added."
 metadata:
   type: concept-skill
-  version: "1.1"
-  last-update: c695e7a2a161149275a177f93ea59a59699d6eab
+  version: "1.2"
+  last-update: 8a726670a991bef78943eddc4c06a327cab1e178
 ---
 
 # Managers rail
@@ -31,6 +31,9 @@ only reads herdr and copies a line; it never launches a manager. Task `267`.
 | `renderer/src/routes/manager.$key.tsx` | The manager page an avatar click opens (`/manager/$key`). |
 | `renderer/src/components/manager-reply-box.tsx` | The reply box: disabled with main's reason while the manager is not waiting. |
 | `renderer/src/utils/manager-page.ts` | Pure page helpers: state label, tool-activity summary, reply outcome, send gate. |
+| `core/manager-completions.ts` | The reply box's lists for the manager's project: skills, commands, agents, git-tracked files (`270`). |
+| `renderer/src/utils/reply-tokens.ts` | Pure token grammar: `/name`, `@agent-<name>`, `@path`, quoted `@"path"`; matching, insertion, preview segments (`270`). |
+| `renderer/src/utils/reply-box.ts` | The per-manager in-memory draft store and the completion options for the reply box (`270`). |
 
 The rail sits at the far right of the root layout (`__root.tsx`), beside the session pane.
 
@@ -134,7 +137,7 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 - **Handlers.** `managers:copyStartLine` acts only on a key in the cached `notRunning` list and writes the
   clipboard here. `managers:markSeen` acts only on a cached avatar key, records its newest message, and pushes
   the snapshot with the dot cleared. Unknown keys change nothing.
-- **IPC:** `managers:snapshot`, `managers:copyStartLine`, `managers:markSeen` and the event `managers:changed`. The manager page adds `managers:page`, `managers:reply` and `managers:focus` (below).
+- **IPC:** `managers:snapshot`, `managers:copyStartLine`, `managers:markSeen` and the event `managers:changed`. The manager page adds `managers:page`, `managers:reply`, `managers:focus` and `managers:completions` (below).
 
 ## The manager page (`268`)
 
@@ -150,6 +153,22 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 - **Any project:** the page reads its own epic, transcript and pane, not the open project's.
 
 The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on each rail push and after a reply. `components/manager-reply-box.tsx` calls `managers.reply`. "Open in herdr" calls `managers.focus` (`herdr agent focus`).
+
+## The reply box's completions and draft (`270`)
+
+- **`managers:completions(key)`** answers the lists for the project of the manager the key names (`resolveManagerKey`,
+  now exported from `manager-page.ts`), never the open project. The renderer sends no path. An unknown key answers
+  `unknown` and reads nothing. Read it once per page open.
+- **Lists** (`readCompletions`): `slash` is `discoverSkills`, then `.claude/commands` (project, then user; a name
+  already listed is dropped); `agents` is `discoverAgents` with the bundled folder; `files` is `listTrackedFiles`
+  (`git ls-files -z --cached`, sorted, capped at `COMPLETION_FILES_MAX`). A folder outside git gives `[]` files, never a throw.
+- **Token grammar** (`reply-tokens.ts`): `/name` only as the first word; `@name` only at the start or after whitespace.
+  An agent is inserted as `@agent-<name>` (the form Claude Code's own @ typeahead uses) and is colour-marked only when
+  `<name>` is listed as an agent. Any other `@x` is a file, never checked on disk. A quoted `@"..."` is always a file.
+- **Dropped files** become a file token relative to the manager's own root (`dropToken`), absolute outside it. The path
+  comes from `shell.pathForFile` in the preload (see [`electron-shell-invariants`](../electron-shell-invariants/SKILL.md)).
+- **Draft** (`utils/reply-box.ts`): one unsent reply per manager key in module memory. It survives the page remounting
+  per key, is lost on app restart, is never written to disk, and a blank draft is forgotten. A send clears it.
 
 ## The renderer rail
 
@@ -172,6 +191,7 @@ The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on 
   forbids. Call `startLine` or `openManagerPlan`.
 - **Reordering `MANAGER_PALETTE`** or changing the hash recolours every manager. The fixed-key colour test in `managers.test.ts` pins it.
 - **Changing the question rule** means editing `openQuestionIndex` only: the badge and the pinned question both read it.
+- **Writing a file token as `@agent-…`** for a file named `agent-x` is read as an agent when `x` is a listed agent. Quote it (`@"agent-x"`) to force a file.
 
 ## Tests
 

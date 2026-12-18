@@ -12,7 +12,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowSquareOutIcon, QuestionIcon, WarningIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import TopNav from "../components/top-nav";
-import ManagerReplyBox from "../components/manager-reply-box";
+import ManagerReplyBox, { type ReplyCompletions } from "../components/manager-reply-box";
 import { callMain } from "../utils/call-main";
 import { useManagers } from "../utils/managers-context";
 import { PLAIN_QUESTIONS_OFF_HINT, managerStateLabel, toolActivitySummary } from "../utils/manager-page";
@@ -26,7 +26,8 @@ type Load = { status: "loading" } | { status: "error"; message: string } | { sta
 
 function ManagerPageRoute() {
   const { key } = Route.useParams();
-  // Remount per key: a draft, a refusal or a focus error never carries over to another manager.
+  // Remount per key: a refusal or a focus error never carries over to another manager. The unsent draft is kept
+  // per key outside the view (`utils/reply-box.ts`), so it comes back when the user returns to this manager.
   return <ManagerPageView key={key} managerKey={key} />;
 }
 
@@ -54,6 +55,21 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
       return;
     }
     setLoad(res.value.ok ? { status: "ready", page: res.value.page } : { status: "error", message: res.value.message });
+  }, [managerKey]);
+
+  // `270`: what the reply box completes, read once per page open (the view remounts per key), never per keystroke.
+  // A failure leaves the box usable without completions.
+  const [completions, setCompletions] = useState<ReplyCompletions | null>(null);
+  useEffect(() => {
+    let live = true;
+    void callMain(() => window.maestro.managers.completions(managerKey)).then((res) => {
+      if (live && res.ok && res.value.ok) {
+        setCompletions({ projectRoot: res.value.projectRoot, completions: res.value.completions });
+      }
+    });
+    return () => {
+      live = false;
+    };
   }, [managerKey]);
 
   // Mount, then every rail push (the snapshot object changes only when main published a new one).
@@ -134,14 +150,22 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
             {load.message}
           </p>
         ) : (
-          <ManagerPageBody page={load.page} onSent={() => void refresh()} />
+          <ManagerPageBody page={load.page} completions={completions} onSent={() => void refresh()} />
         )}
       </div>
     </div>
   );
 }
 
-function ManagerPageBody({ page, onSent }: { page: ManagerPage; onSent: () => void }) {
+function ManagerPageBody({
+  page,
+  completions,
+  onSent,
+}: {
+  page: ManagerPage;
+  completions: ReplyCompletions | null;
+  onSent: () => void;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
   const last = page.entries.at(-1)?.id;
 
@@ -210,7 +234,7 @@ function ManagerPageBody({ page, onSent }: { page: ManagerPage; onSent: () => vo
             </section>
           ) : null}
 
-          <ManagerReplyBox page={page} onSent={onSent} />
+          <ManagerReplyBox page={page} completions={completions} onSent={onSent} />
         </div>
       </div>
     </>

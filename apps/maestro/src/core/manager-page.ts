@@ -124,8 +124,11 @@ export interface ManagerPageOptions {
   readMessages: ReadMessages;
 }
 
-/** The key's project root and slug when it names an existing epic, else null. Reads only. */
-function resolveKey(key: unknown): { projectRoot: string; slug: string } | null {
+/**
+ * The key's project root and slug when it names an existing epic, else null. Reads only. Exported for
+ * `manager-completions.ts` (`270`), which resolves the reply box's project the same way.
+ */
+export function resolveManagerKey(key: unknown): { projectRoot: string; slug: string } | null {
   if (typeof key !== "string") return null;
   const parsed = parseManagerKey(key);
   if (!parsed || !path.isAbsolute(parsed.projectRoot)) return null;
@@ -171,7 +174,7 @@ function plainQuestionsOff(projectRoot: string): boolean {
  * question, the screen of a blocked manager and the plain-questions hint. Never throws for herdr or a transcript.
  */
 export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): Promise<ManagerPageResult> {
-  const at = resolveKey(key);
+  const at = resolveManagerKey(key);
   if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
   const { projectRoot, slug } = at;
   const panes = await panesOf(opts.herdr);
@@ -219,7 +222,7 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
  * blank text: refused with the reason, nothing typed. herdr's own refusal (it rejects a blocked agent) is `failed`.
  */
 export async function replyToManager(key: unknown, text: unknown, herdr: HerdrPort): Promise<ManagerReplyResult> {
-  const at = resolveKey(key);
+  const at = resolveManagerKey(key);
   if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
   if (typeof text !== "string" || text.trim() === "")
     return { ok: false, reason: "empty", message: "Type a reply first. Nothing was sent." };
@@ -234,7 +237,7 @@ export async function replyToManager(key: unknown, text: unknown, herdr: HerdrPo
 
 /** "Open in herdr": focuses the manager's pane (`herdr agent focus <pane id>`), found fresh by the join. */
 export async function focusManager(key: unknown, herdr: HerdrPort): Promise<ManagerFocusResult> {
-  const at = resolveKey(key);
+  const at = resolveManagerKey(key);
   if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
   const live = await liveManager(herdr, at.projectRoot, at.slug);
   if (!live) return { ok: false, reason: "not-live", message: "This manager is not running in herdr." };

@@ -107,6 +107,27 @@ export async function discoverAgents(projectRoot: string, bundledDir: string | n
   ]).sort((a, b) => a.id.localeCompare(b.id));
 }
 
+/**
+ * `270`: the files git tracks under `root`, root-relative with `/` (git's own form), in git's order.
+ * `-z` so a name with a quote, a space or a non-ASCII character comes back as written, not C-quoted.
+ * A folder outside any repository, a missing `git` or a timeout all answer [] (never a throw): the reply
+ * box then completes skills and agents only.
+ */
+export async function listTrackedFiles(root: string): Promise<string[]> {
+  if (!root) return [];
+  try {
+    const { stdout } = await execFileAsync("git", ["ls-files", "-z", "--cached"], {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: 10_000,
+    });
+    return stdout.split("\0").filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 /** Two (or more) skill directories in the tree that would resolve to the same id. */
 export interface SkillIdCollision {
   id: string;

@@ -219,6 +219,7 @@ import { currentRoot, forgetProject, getState, openProject } from "./project-sto
 import {
   copyManagerStartLine,
   focusManagerPane,
+  managerCompletions,
   managerPage,
   managersSnapshot,
   markManagerSeen,
@@ -1351,6 +1352,7 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.managersPage, (_e, key: unknown) => managerPage(key));
   ipcMain.handle(IPC.managersReply, (_e, key: unknown, text: unknown) => replyToManagerPane(key, text));
   ipcMain.handle(IPC.managersFocus, (_e, key: unknown) => focusManagerPane(key));
+  ipcMain.handle(IPC.managersCompletions, (_e, key: unknown) => managerCompletions(key));
 
   // ── create-* ─────────────────────────────────────────────────────────
   // The deterministic half of the four create forms. `create:scaffold` is the ONLY channel in the

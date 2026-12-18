@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useState, type ReactNode, type InputHTMLAttributes, type Ref, type TextareaHTMLAttributes } from "react";
 
 interface FieldProps {
   id?: string;
@@ -65,6 +65,8 @@ export function Input({ value, onChange, mono, error, ...rest }: InputProps) {
 }
 
 interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange"> {
+  /** Reaches the inner `<textarea>` (React 19 passes `ref` as a prop), e.g. to read or set the caret. */
+  ref?: Ref<HTMLTextAreaElement>;
   value: string;
   onChange: (v: string) => void;
   error?: string | null;
