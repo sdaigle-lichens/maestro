@@ -52,6 +52,7 @@ scheme.
     name. `show`/`reports` print the handle.
   - `171`: a report or note file no log entry names is listed as an orphan, and `ack` re-logs it first.
   - `171`: `withLock` writes an owner token and releases only its own lock.
+- **Launch failures (`355`).** A launch the host launcher refuses before the container starts (no token, a stale or missing image, secrets, services, a missing plugin) writes one `launch-failed` entry: `inbox/fNNN-<task>.md` (prefix `f`, `EpicLaunchFailedEntry`, `writeLaunchFailed`, `launchFailedText`). It holds the reason, the printed message and the recovery steps. It is never a report, never counts as done and never feeds the landing. One unacknowledged entry per task and reason; a repeat adds nothing. `reports`/`show` count it and `ack` clears it; orphan recovery reads prefix `f` with `Reason` and `Worker` headers. The channel's `kind` list names `launch-failed`.
 - **Write discipline.** All `state.json` writes go through `updateState`: mkdir lock (5 s wait, 15 s
   stale), reread fresh, atomic rename. The tracker write is read-then-rename without a lock, so it is
   safe for sequential writers, not for overlapping ones (four simultaneous `link` processes lost

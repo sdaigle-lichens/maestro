@@ -67,6 +67,12 @@
 //       Both refuse a docker, git, node or claude found through PATH in such a folder, and keep only PATH entries
 //       outside them. `prune` takes no --build-cache and never removes compose services (the epic state they are judged by is
 //       session-writable). Every refusal names the plain `!` form the user can run instead.
+//   node maestro-worker-runtime.cjs image --check [--json]
+//       `355`: read-only, sandboxed (in no exempt form), never docker: compares the tag `run` would need with the
+//       record the last build wrote (`.image-record.json` in the project's workers cache folder; prune removes it
+//       with its image). Prints nothing when current, the build step and the changed inputs when stale, one
+//       "state unknown" line when it cannot tell; exits 0. `maestro-epic.cjs ready` asks it before Docker launches.
+//       A `run` refused before its container starts writes a `launch-failed` entry into the task's epic inbox.
 
 const fs = require("fs");
 const os = require("os");
@@ -95,7 +101,40 @@ function releaseHeldServices() {
   );
 }
 
+// `355`: the launch `run` is attempting, until its container starts: `stage` names the refusal's class
+// (`image`, `token`, ...). A refusal while it is set writes one `launch-failed` entry into the task's epic
+// or task scope inbox, so the manager learns of it without reading the pane. Null outside `run` and once
+// `docker run` has been spawned (a failure after that is the worker's own, not a refused launch).
+let launchAttempt = null;
+
+function recordLaunchRefusal(message) {
+  const attempt = launchAttempt;
+  launchAttempt = null;
+  if (!attempt) return;
+  try {
+    const epics = require("./lib/maestro-epic.cjs");
+    const fix = attempt.stage === "image" || attempt.stage === "plugin" ? imageBuildCommand() : undefined;
+    const written = epics.writeLaunchFailed(root, attempt.taskRel, {
+      reason: attempt.stage,
+      message,
+      worker: attempt.name,
+      relaunch: rt.dockerLaunchCommandFor(attempt.name, attempt.taskRel, attempt.model, attempt.resume),
+      ...(fix ? { fix } : {}),
+    });
+    if (written)
+      process.stderr.write(
+        written.already
+          ? `maestro worker: this refusal already waits in the manager's inbox as ${written.id} (${written.file})\n`
+          : `maestro worker: the manager's inbox has this refusal as launch-failed ${written.id} (${written.file})\n`
+      );
+  } catch (err) {
+    // best effort: the refusal itself is already printed and the exit status stays 1
+    process.stderr.write(`maestro worker: could not record the refusal in the epic inbox: ${err && err.message}\n`);
+  }
+}
+
 function fail(message) {
+  recordLaunchRefusal(message);
   if (heldServicesProject !== null) {
     process.stderr.write(`maestro worker: the worker was not started: ${message}\n`);
     releaseHeldServices();
@@ -107,6 +146,7 @@ function fail(message) {
 
 // `287`: a launch refused over the worker's compose services, worded as the launcher's other worker lines.
 function refuseWorker(message) {
+  recordLaunchRefusal(message);
   process.stderr.write(`maestro worker: ${message}\n`);
   releaseHeldServices();
   process.exit(1);
@@ -118,6 +158,7 @@ function parse(args) {
   const packages = [];
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === "--print-tag") flags["print-tag"] = true;
+    else if (args[i] === "--check") flags.check = true;
     else if (args[i] === "--dry-run") flags["dry-run"] = true;
     else if (args[i] === "--build-cache") flags["build-cache"] = true;
     else if (args[i] === "--json") flags.json = true;
@@ -182,11 +223,16 @@ function gitTrackedFiles(dir) {
   return String(r.stdout).split("\0").filter(Boolean);
 }
 
-function claudeVersion() {
+function claudeVersionOrNull() {
   const out = capture("claude", ["--version"]);
   const m = out && /(\d+\.\d+\.\d+[^\s]*)/.exec(out);
-  if (!m) fail("cannot read the Claude Code version: `claude --version` did not answer");
-  return m[1];
+  return m ? m[1] : null;
+}
+
+function claudeVersion() {
+  const version = claudeVersionOrNull();
+  if (!version) fail("cannot read the Claude Code version: `claude --version` did not answer");
+  return version;
 }
 
 function requireDocker() {
@@ -316,29 +362,35 @@ function refuseIfUserSettingsHidden() {
 
 // `339`: `committed` (a pinned build) replaces the working tree's image keys and fragment with the ones
 // `committedImageInputs` read from the default branch.
+// `355`: the one place the image spec's inputs are put together, so `image --check` computes the tag exactly as
+// `run` and `image` do (the same keys of maestro.json, the user's plugin settings, `claude --version`).
+function imageSpecOptions(root, extraPackages, committed, version) {
+  return {
+    ...(committed
+      ? {
+          verifyCommand: committed.verifyCommand,
+          workerImage: committed.workerImage,
+          workerSkipPlugins: committed.workerSkipPlugins,
+          fragment: committed.fragment,
+        }
+      : {
+          verifyCommand: verifyCommandOf(root),
+          workerImage: workerImageOf(root),
+          workerSkipPlugins: workerSkipPluginsOf(root),
+        }),
+    home: os.homedir(),
+    uid: process.getuid(),
+    gid: process.getgid(),
+    claudeVersion: version,
+    extraPackages,
+  };
+}
+
 function specFor(root, extraPackages, committed = null) {
   refuseIfUserSettingsHidden();
   let gathered;
   try {
-    gathered = rt.gatherImageSpec(root, {
-      ...(committed
-        ? {
-            verifyCommand: committed.verifyCommand,
-            workerImage: committed.workerImage,
-            workerSkipPlugins: committed.workerSkipPlugins,
-            fragment: committed.fragment,
-          }
-        : {
-            verifyCommand: verifyCommandOf(root),
-            workerImage: workerImageOf(root),
-            workerSkipPlugins: workerSkipPluginsOf(root),
-          }),
-      home: os.homedir(),
-      uid: process.getuid(),
-      gid: process.getgid(),
-      claudeVersion: claudeVersion(),
-      extraPackages,
-    });
+    gathered = rt.gatherImageSpec(root, imageSpecOptions(root, extraPackages, committed, claudeVersion()));
   } catch (e) {
     return fail(e instanceof Error ? e.message : String(e));
   }
@@ -346,6 +398,52 @@ function specFor(root, extraPackages, committed = null) {
   if (missing.length)
     fail(`these enabled plugins have no install on this host: ${missing.join(", ")}. Install them with /plugin first.`);
   return spec;
+}
+
+// `355`: `image --check`, the read-only question `maestro-epic.cjs ready` asks before it prints Docker launch lines.
+// It computes the tag exactly as `run` does and compares it with the record the image build writes in the project's
+// workers cache folder; it never calls docker (unreachable from the manager's sandbox) and never builds. It stays a
+// sandboxed command: it is in no sandbox-exempt form (the pinned `image` refuses any argument). Where it cannot tell
+// (no record yet, the sandbox hides the user settings, no `claude --version`) it prints one "state unknown" line and
+// exits 0; it never reports a current image by default. Known limits: the first `ready` after this landed says
+// unknown until the next build; an image removed outside the plugin (`docker rmi`, a Docker Desktop reset, `docker
+// system prune`) still reads as current here, and only the launch's refusal (a `launch-failed` inbox entry) catches it.
+function imageCheckCommand(json) {
+  const result = (() => {
+    if (userSettingsHidden())
+      return rt.unknownImageCheck(
+        `the sandbox hides ${path.join(os.homedir(), ".claude", "settings.json")}, whose enabled plugins go into the image tag`
+      );
+    const version = claudeVersionOrNull();
+    if (!version) return rt.unknownImageCheck("`claude --version` did not answer");
+    let gathered;
+    try {
+      gathered = rt.gatherImageSpec(root, imageSpecOptions(root, [], null, version));
+    } catch (e) {
+      return rt.unknownImageCheck(`the image inputs cannot be read: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    if (gathered.missing.length)
+      return rt.unknownImageCheck(
+        `these enabled plugins have no install on this host: ${gathered.missing.join(", ")}; the launch refuses until they are installed`
+      );
+    const spec = gathered.spec;
+    return rt.checkImageRecord(
+      { tag: rt.imageTag(spec), inputs: rt.imageTagInputs(spec) },
+      rt.readImageRecord(os.homedir(), root),
+      skillLib.protectedCommandFor(root, "worker-image", "")
+    );
+  })();
+  process.stdout.write(json ? `${JSON.stringify(result)}\n` : result.lines.map((l) => `${l}\n`).join(""));
+}
+
+// `355`: record the image the build made or found up to date. Best effort: a failed write leaves `ready` saying the
+// state is stale or unknown, never a failed build.
+function recordImage(spec) {
+  try {
+    rt.writeImageRecord(os.homedir(), root, spec);
+  } catch (err) {
+    process.stderr.write(`maestro worker: could not record the built image for \`ready\`: ${err && err.message}\n`);
+  }
 }
 
 // `181`: run `fn` holding the project's worker-image lock (outside the repository and every container
@@ -621,6 +719,18 @@ function pruneCommand(dryRun, buildCache, json) {
   });
   if (out.exitCode) process.exitCode = out.exitCode;
   process.stdout.write(out.stdout);
+  // `355`: an image this prune removed is no longer the recorded one: the record goes with it, so `ready` says
+  // unknown instead of current. Prune is the plugin's only image removal (a build runs it too).
+  if (!dryRun)
+    try {
+      rt.pruneImageRecord(
+        os.homedir(),
+        root,
+        out.report.removedImages.map((i) => i.ref)
+      );
+    } catch (err) {
+      process.stderr.write(`maestro worker: could not update the image record: ${err && err.message}\n`);
+    }
   // `339`: the pinned prune never removes compose services: which workers are still recorded comes from the epic
   // state, which a sandboxed session can write. The plain prune (or the user's own `!` one) still does.
   if (pinnedRun.pinned) {
@@ -812,6 +922,11 @@ function imageBuildCommand() {
   try {
     switch (command) {
       case "image": {
+        // `355`: the read-only check `ready` asks; never docker, never a build, never the pinned form.
+        if (flags.check === true) {
+          imageCheckCommand(flags.json === true);
+          break;
+        }
         // `339`: a pinned build uses only the image inputs committed on the default branch, and refuses when the
         // working tree's differ (recorded in the `workers-and-landing` skill), naming the plain `!` form.
         let committed = null;
@@ -853,6 +968,7 @@ function imageBuildCommand() {
                 ? `maestro worker image ${tag} was built by another build of this project while waiting; reusing it\n`
                 : `maestro worker image ${tag} is up to date; reusing it\n`
             );
+            recordImage(spec);
             return;
           }
           const ctx = pinnedRun.pinned
@@ -881,6 +997,7 @@ function imageBuildCommand() {
             fs.rmSync(ctx, { recursive: true, force: true });
           }
           process.stdout.write(`built ${tag}\n`);
+          recordImage(spec);
           built = true;
         });
         // `282`: a rebuild leaves the superseded image behind, so the project's own image prune runs now
@@ -916,6 +1033,9 @@ function imageBuildCommand() {
         // keyed on that directory.
         const launchTaskRel = path.posix.join(".claude", "maestro-tasks", path.basename(taskArg));
         let launchDir = rt.freshLaunchDir(root, launchTaskRel);
+        // `355`: from here until `docker run` is spawned, a refusal leaves a `launch-failed` entry in the inbox. A
+        // resume with no kept conversation is relaunched fresh, so its entry names the launch without --resume.
+        launchAttempt = { taskRel: launchTaskRel, name, model: flags.model, resume: false, stage: "resume" };
         if (flags.resume) {
           let recorded = null;
           try {
@@ -942,18 +1062,23 @@ function imageBuildCommand() {
                 `Start it fresh without --resume (it continues in the task's existing worktree when that is free)`
             );
         }
+        launchAttempt.resume = flags.resume === true;
+        launchAttempt.stage = "token";
         // The token first: a missing file stops here, before docker is touched.
         const tokenPath = path.join(os.homedir(), rt.WORKER_TOKEN_REL);
         const token = rt.readWorkerToken(tokenPath);
         if (!token.ok) {
           process.stderr.write(`${token.message}\n`);
+          recordLaunchRefusal(token.message);
           process.exit(1);
         }
+        launchAttempt.stage = "setup";
         const taskRel = path.posix.join(".claude", "maestro-tasks", path.basename(taskArg));
         if (!fs.existsSync(path.join(root, taskRel))) fail(`no such task file: ${taskRel}`);
         // `285`: the project's env file and credentials folder, re-read at every launch and every resume and
         // checked before docker is touched. A refusal names the setting and the reason (a line number, never a
         // value); nothing here prints or logs a value.
+        launchAttempt.stage = "secrets";
         const secrets = rt.checkWorkerSecrets(readMaestroJson(root), {
           repoRoot: root,
           home,
@@ -961,11 +1086,13 @@ function imageBuildCommand() {
         });
         if (!secrets.ok) fail(secrets.message);
         // `287`: the worker's compose services, re-read at every launch and resume. Absent: nothing changes.
+        launchAttempt.stage = "services";
         const workerServices = rt.parseWorkerServices((readMaestroJson(root) || {}).worker_services);
         if (!workerServices.ok) refuseWorker(workerServices.message);
         // `187`: Code Mode, from the project's `worker_code_mode`. A resumed worker keeps the value it was
         // launched with (a Code Mode session cannot be resumed with it off). Code Mode needs a full model
         // id, so an alias is resolved or the launch is refused here, before docker is touched.
+        launchAttempt.stage = "code-mode";
         let codeMode = false;
         try {
           codeMode = rt.resolveWorkerCodeMode(
@@ -998,15 +1125,19 @@ function imageBuildCommand() {
           if (!resolved.ok) fail(resolved.message);
           model = resolved.model;
         }
+        launchAttempt.stage = "docker";
         requireDocker();
+        launchAttempt.stage = "image-inputs";
         const spec = specFor(root, []);
         const tag = rt.imageTag(spec);
+        launchAttempt.stage = "image";
         // `339`: the refusal names the build line the epic manager runs itself (the pinned form when it is in effect).
         if (!imageExists(tag))
           fail(rt.missingImageMessage(tag, newestLabelledImage(tag), rt.imageTagInputs(spec), imageBuildCommand()));
 
         // `176`: refuse an image that lacks a plugin the host session has enabled, instead of a worker
         // that stops mid-run on a missing agent. Shell-only: nothing of claude runs.
+        launchAttempt.stage = "plugin";
         const probe = spawnSync("docker", ["run", "--rm", "--entrypoint", "sh", tag, "-c", rt.imagePluginProbe(spec)], {
           encoding: "utf8",
           stdio: ["ignore", "pipe", "pipe"],
@@ -1015,6 +1146,7 @@ function imageBuildCommand() {
           fail(`cannot check the plugins in image ${tag}: ${String(probe.stderr || probe.error).trim()}`);
         const lacking = rt.parseProbeOutput(String(probe.stdout));
         if (lacking.length) fail(rt.missingPluginMessage(tag, lacking, imageBuildCommand()));
+        launchAttempt.stage = "setup";
 
         const worktreePath = rt.worktreeMountPath(root, taskRel);
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-worker-"));
@@ -1233,6 +1365,7 @@ function imageBuildCommand() {
           // does. A refusal has already stopped what it started.
           let started = null;
           if (workerServices.services.length) {
+            launchAttempt.stage = "services";
             const out = rt.startWorkerServices(dockerSpawn, {
               mainRoot: root,
               workerName: name,
@@ -1247,6 +1380,7 @@ function imageBuildCommand() {
             if (!out.ok) refuseWorker(out.message);
             started = out;
             heldServicesProject = out.project;
+            launchAttempt.stage = "setup";
             process.stderr.write(`${out.note}\n`);
           }
           // `287`: from here to `docker run`, a failure of any step stops the services just started (launch and
@@ -1355,6 +1489,8 @@ function imageBuildCommand() {
           } catch {
             // no relay, the launch is unchanged
           }
+          // `355`: the container starts now; a failure from here on is no refused launch.
+          launchAttempt = null;
           try {
             dockerStatus = await new Promise((resolve) => {
               const child = spawn("docker", args, {
@@ -1412,7 +1548,7 @@ function imageBuildCommand() {
       }
       default:
         fail(
-          "usage: image [--with-package <name@version>]... [--print-tag] | run --name <name> [--resume] [--model <m>] <task.md> | prune [--dry-run] [--build-cache] [--json]"
+          "usage: image [--with-package <name@version>]... [--print-tag] | image --check [--json] | run --name <name> [--resume] [--model <m>] <task.md> | prune [--dry-run] [--build-cache] [--json]"
         );
     }
   } catch (err) {

@@ -2667,20 +2667,26 @@
     "epic": "token-saving"
   },
   "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "0d96686b6d4da3cde26b62e51c867ad68db692bf",
+      "at": "2026-12-18T21:53:47.853Z"
+    }
   },
   "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md": {
     "status": "ready",
     "blockedBy": []
   },
   "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
       "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   }
 }

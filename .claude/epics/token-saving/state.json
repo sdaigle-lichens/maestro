@@ -176,6 +176,26 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-18T21:11:04.662Z"
+    },
+    {
+      "name": "token-saving-357",
+      "task": ".claude/maestro-tasks/357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "pane": "wR:p54",
+      "added_at": "2026-12-18T21:13:11.394Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-355",
+      "task": ".claude/maestro-tasks/355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "added_at": "2026-12-18T21:13:57.878Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-18T21:53:52.599Z"
     }
   ],
   "log": [
@@ -2210,15 +2230,210 @@
       "file": "inbox/r096-352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
       "at": "2026-12-18T21:10:58.507Z",
       "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q018",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "file": "inbox/q018-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "source": ".claude/maestro-tasks/notes/357-q-backend-noroute.md",
+      "at": "2026-12-18T21:18:51.288Z",
+      "from": "token-saving-357"
+    },
+    {
+      "kind": "answer",
+      "id": "q018",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "text": "Route as success to the manager review: the stuck closing tag is the known p035 bug this task fixes, and the agent's verdict is SUCCESS. Do the same for any later step whose label arrives as 'success</result>' in this run, without asking again; note each case in your done report.",
+      "at": "2026-12-18T21:18:58.803Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m017",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.review.md",
+      "at": "2026-12-18T21:19:20.511Z",
+      "from": "token-saving-357"
+    },
+    {
+      "kind": "verdict",
+      "id": "m017",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T21:19:28.239Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q019",
+      "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "file": "inbox/q019-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "source": ".claude/maestro-tasks/notes/355-q-handoff-route.md",
+      "at": "2026-12-18T21:26:44.349Z",
+      "from": "token-saving-355"
+    },
+    {
+      "kind": "answer",
+      "id": "q019",
+      "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "text": "Route as success to the manager review: the stuck '</result>' is the known p035 bug, fixed by task 357 (running now). Do the same for any later step whose label arrives as 'success</result>' in this run, without asking or resuming the agent again; note each case in your done report.",
+      "at": "2026-12-18T21:26:50.777Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m018",
+      "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.review.md",
+      "at": "2026-12-18T21:27:07.797Z",
+      "from": "token-saving-355"
+    },
+    {
+      "kind": "verdict",
+      "id": "m018",
+      "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T21:27:17.388Z",
+      "by": "maestro-mgr-b0d2f35d",
+      "note": "On track. One update to the merge order: 350 is held, so this task now merges before 357 (EPIC.md decision of 2026-12-18); 357 re-bumps after you. Your bump to 0.16.122 stands."
+    },
+    {
+      "kind": "question",
+      "id": "q020",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "file": "inbox/q020-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "source": ".claude/maestro-tasks/notes/357-q-refresh-runtime.md",
+      "at": "2026-12-18T21:29:00.828Z",
+      "from": "token-saving-357"
+    },
+    {
+      "kind": "answer",
+      "id": "q020",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-357 refresh:runtime on the host: done. The worktree now shows the two .claude/scripts/lib mirrors updated and .claude/maestro.json runtimeVersion 0.16.122 (from the refresh; include it). Re-run parity and the affected tests, then send the commit request.",
+      "at": "2026-12-18T21:38:46.801Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r097",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "file": "inbox/r097-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "at": "2026-12-18T21:39:31.811Z",
+      "from": "token-saving-357"
+    },
+    {
+      "kind": "question",
+      "id": "q021",
+      "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "file": "inbox/q021-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "source": ".claude/maestro-tasks/notes/355-q-refresh-runtime.md",
+      "at": "2026-12-18T21:40:27.974Z",
+      "from": "token-saving-355"
+    },
+    {
+      "kind": "ack",
+      "id": "r097",
+      "file": "inbox/r097-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "at": "2026-12-18T21:42:26.911Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "answer",
+      "id": "q021",
+      "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-355 refresh:runtime on the host: done. The worktree now shows the .claude/scripts mirrors (lib/maestro-epic.cjs, lib/maestro-worker-runtime.cjs, maestro-epic.cjs, maestro-worker-runtime.cjs) updated and .claude/maestro.json runtimeVersion 0.16.122 (from the refresh; include it). Re-run parity and the affected tests, then send the commit request.",
+      "at": "2026-12-18T21:42:49.289Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r098",
+      "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "file": "inbox/r098-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "at": "2026-12-18T21:43:03.240Z",
+      "from": "token-saving-357"
+    },
+    {
+      "kind": "ack",
+      "id": "r098",
+      "file": "inbox/r098-357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+      "at": "2026-12-18T21:43:10.213Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r099",
+      "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "file": "inbox/r099-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "at": "2026-12-18T21:43:25.427Z",
+      "from": "token-saving-355"
+    },
+    {
+      "kind": "ack",
+      "id": "r099",
+      "file": "inbox/r099-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "at": "2026-12-18T21:43:41.457Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r100",
+      "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "file": "inbox/r100-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "at": "2026-12-18T21:44:07.092Z",
+      "from": "token-saving-355"
+    },
+    {
+      "kind": "ack",
+      "id": "r100",
+      "file": "inbox/r100-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "at": "2026-12-18T21:44:17.139Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r101",
+      "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "file": "inbox/r101-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "at": "2026-12-18T21:44:20.168Z",
+      "from": "token-saving-355"
+    },
+    {
+      "kind": "ack",
+      "id": "r101",
+      "file": "inbox/r101-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "at": "2026-12-18T21:44:39.247Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r102",
+      "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "file": "inbox/r102-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "at": "2026-12-18T21:46:31.088Z",
+      "from": "token-saving-355"
+    },
+    {
+      "kind": "ack",
+      "id": "r102",
+      "file": "inbox/r102-355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+      "at": "2026-12-18T21:53:51.919Z",
+      "by": "maestro-mgr-b0d2f35d"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md",
-    "base": "925911b6a0c5c79fcc7b8cd2646726cb2ec4d150",
-    "at": "2026-12-18T21:07:14.897Z"
+    "task": "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md",
+    "base": "da2075b5fa1d1916b2d92cc929758c7602153b44",
+    "at": "2026-12-18T21:44:17.209Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -2316,6 +2531,12 @@
       "base": "925911b6a0c5c79fcc7b8cd2646726cb2ec4d150",
       "result": "green",
       "at": "2026-12-18T21:10:06.661Z"
+    },
+    "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md": {
+      "commit": "b8b1350a44dcfc735ab3fdebe6270958889f7439",
+      "base": "da2075b5fa1d1916b2d92cc929758c7602153b44",
+      "result": "green",
+      "at": "2026-12-18T21:46:26.279Z"
     }
   },
   "suite_attempts": {

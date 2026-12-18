@@ -47,6 +47,7 @@ __export(maestro_worker_runtime_exports, {
   HERDR_STATE_FILE_ENV: () => HERDR_STATE_FILE_ENV,
   HERDR_STATE_FILE_NAME: () => HERDR_STATE_FILE_NAME,
   IMAGE_CONFIG_KEYS: () => IMAGE_CONFIG_KEYS,
+  IMAGE_RECORD_FILE: () => IMAGE_RECORD_FILE,
   JUST_NPM_PACKAGE: () => JUST_NPM_PACKAGE,
   KNOWN_HOOK_PACKAGES: () => KNOWN_HOOK_PACKAGES,
   PROJECT_LABEL: () => PROJECT_LABEL,
@@ -74,6 +75,7 @@ __export(maestro_worker_runtime_exports, {
   cacheMarketplaceJson: () => cacheMarketplaceJson,
   checkDockerfileFragment: () => checkDockerfileFragment,
   checkEnvFileText: () => checkEnvFileText,
+  checkImageRecord: () => checkImageRecord,
   checkWorkerSecrets: () => checkWorkerSecrets,
   claudeJsonFor: () => claudeJsonFor,
   committedImageInputs: () => committedImageInputs,
@@ -101,6 +103,7 @@ __export(maestro_worker_runtime_exports, {
   hookStateFor: () => hookStateFor,
   hostStatusLine: () => hostStatusLine,
   imagePluginProbe: () => imagePluginProbe,
+  imageRecordPath: () => imageRecordPath,
   imageTag: () => imageTag,
   imageTagInputs: () => imageTagInputs,
   installCommandFor: () => installCommandFor,
@@ -140,15 +143,18 @@ __export(maestro_worker_runtime_exports, {
   prepareRefusalMessage: () => prepareRefusalMessage,
   projectLabelFor: () => projectLabelFor,
   protectedPathReason: () => protectedPathReason,
+  pruneImageRecord: () => pruneImageRecord,
   pruneWorkerServices: () => pruneWorkerServices,
   readConversationCodeMode: () => readConversationCodeMode,
   readDockerfileFragment: () => readDockerfileFragment,
+  readImageRecord: () => readImageRecord,
   readLockOwner: () => readLockOwner,
   readStateFile: () => readStateFile,
   readWorkerToken: () => readWorkerToken,
   recordWorkerModulesTask: () => recordWorkerModulesTask,
   refGuardScript: () => refGuardScript,
   refreshRuntimeWords: () => refreshRuntimeWords,
+  removeImageRecord: () => removeImageRecord,
   removeWorkerModules: () => removeWorkerModules,
   removeWorkerTranscripts: () => removeWorkerTranscripts,
   reservedEnvReason: () => reservedEnvReason,
@@ -172,6 +178,7 @@ __export(maestro_worker_runtime_exports, {
   tokenSetupMessage: () => tokenSetupMessage,
   transcriptProjectKey: () => transcriptProjectKey,
   trustedPaths: () => trustedPaths,
+  unknownImageCheck: () => unknownImageCheck,
   userSettingsJsonFor: () => userSettingsJsonFor,
   workerInstallArgs: () => workerInstallArgs,
   workerLockDir: () => workerLockDir,
@@ -187,6 +194,7 @@ __export(maestro_worker_runtime_exports, {
   worktreePackageManager: () => worktreePackageManager,
   worktreeSettingsPlan: () => worktreeSettingsPlan,
   writeBuildContext: () => writeBuildContext,
+  writeImageRecord: () => writeImageRecord,
   writeStateFile: () => writeStateFile
 });
 module.exports = __toCommonJS(maestro_worker_runtime_exports);
@@ -2239,6 +2247,75 @@ function missingImageMessage(tag, older, current, buildCommand = "node .claude/s
   if (!older || !diffs.length) return base;
   return `${base}. This project's older image ${older.tag} was built from different inputs, so a rebuild is expected. Inputs that changed since then: ${diffs.join("; ")}`;
 }
+var IMAGE_RECORD_FILE = ".image-record.json";
+function imageRecordPath(home, projectRoot) {
+  return import_node_path16.default.join(home, WORKER_TRANSCRIPTS_REL, workerProjectSegment(projectRoot), IMAGE_RECORD_FILE);
+}
+function writeImageRecord(home, projectRoot, spec, at = (/* @__PURE__ */ new Date()).toISOString()) {
+  const file = imageRecordPath(home, projectRoot);
+  import_node_fs15.default.mkdirSync(import_node_path16.default.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  import_node_fs15.default.rmSync(tmp, { force: true });
+  const record = { tag: imageTag(spec), inputs: imageTagInputs(spec), at };
+  import_node_fs15.default.writeFileSync(tmp, `${JSON.stringify(record)}
+`, { flag: "wx" });
+  import_node_fs15.default.renameSync(tmp, file);
+}
+function readImageRecord(home, projectRoot) {
+  let parsed;
+  try {
+    parsed = JSON.parse(import_node_fs15.default.readFileSync(imageRecordPath(home, projectRoot), "utf8"));
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const r = parsed;
+  const inputs = r.inputs;
+  if (typeof r.tag !== "string" || !r.tag || inputs === null || typeof inputs !== "object" || Array.isArray(inputs))
+    return null;
+  return { tag: r.tag, inputs, at: typeof r.at === "string" ? r.at : "" };
+}
+function removeImageRecord(home, projectRoot) {
+  const file = imageRecordPath(home, projectRoot);
+  if (!import_node_fs15.default.existsSync(file) && !isLink(file)) return false;
+  import_node_fs15.default.rmSync(file, { force: true });
+  return true;
+}
+function isLink(file) {
+  try {
+    return import_node_fs15.default.lstatSync(file).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+function pruneImageRecord(home, projectRoot, removedRefs) {
+  const record = readImageRecord(home, projectRoot);
+  if (!record || !removedRefs.includes(record.tag)) return false;
+  return removeImageRecord(home, projectRoot);
+}
+function unknownImageCheck(why) {
+  return {
+    state: "unknown",
+    tag: null,
+    lines: [
+      `worker image: state unknown (${why}); a launch that finds no image refuses and leaves a launch-failed entry in the inbox`
+    ]
+  };
+}
+function checkImageRecord(current, record, buildCommand) {
+  if (!record) return unknownImageCheck("no image build is recorded for this project yet; the next build records one");
+  if (record.tag === current.tag) return { state: "current", tag: current.tag, lines: [] };
+  const diffs = diffTagInputs(record.inputs, current.inputs);
+  return {
+    state: "stale",
+    tag: current.tag,
+    lines: [
+      `worker image: the launch needs ${current.tag}, but the last image built is ${record.tag}. Build it before launching:`,
+      `  ${buildCommand}`,
+      ...diffs.length ? [`  inputs that changed since then: ${diffs.join("; ")}`] : []
+    ]
+  };
+}
 function imageTag(spec) {
   const hash = import_node_crypto.default.createHash("sha256").update(JSON.stringify(imageTagInputs(spec))).digest("hex").slice(0, 12);
   const slug = import_node_path16.default.basename(spec.projectRoot).toLowerCase().replace(/[^a-z0-9_.-]/g, "-").replace(/^[-.]+/, "") || "project";
@@ -3483,6 +3560,7 @@ function committedImageInputs(git, projectDir, readWorking) {
   HERDR_STATE_FILE_ENV,
   HERDR_STATE_FILE_NAME,
   IMAGE_CONFIG_KEYS,
+  IMAGE_RECORD_FILE,
   JUST_NPM_PACKAGE,
   KNOWN_HOOK_PACKAGES,
   PROJECT_LABEL,
@@ -3510,6 +3588,7 @@ function committedImageInputs(git, projectDir, readWorking) {
   cacheMarketplaceJson,
   checkDockerfileFragment,
   checkEnvFileText,
+  checkImageRecord,
   checkWorkerSecrets,
   claudeJsonFor,
   committedImageInputs,
@@ -3537,6 +3616,7 @@ function committedImageInputs(git, projectDir, readWorking) {
   hookStateFor,
   hostStatusLine,
   imagePluginProbe,
+  imageRecordPath,
   imageTag,
   imageTagInputs,
   installCommandFor,
@@ -3576,15 +3656,18 @@ function committedImageInputs(git, projectDir, readWorking) {
   prepareRefusalMessage,
   projectLabelFor,
   protectedPathReason,
+  pruneImageRecord,
   pruneWorkerServices,
   readConversationCodeMode,
   readDockerfileFragment,
+  readImageRecord,
   readLockOwner,
   readStateFile,
   readWorkerToken,
   recordWorkerModulesTask,
   refGuardScript,
   refreshRuntimeWords,
+  removeImageRecord,
   removeWorkerModules,
   removeWorkerTranscripts,
   reservedEnvReason,
@@ -3608,6 +3691,7 @@ function committedImageInputs(git, projectDir, readWorking) {
   tokenSetupMessage,
   transcriptProjectKey,
   trustedPaths,
+  unknownImageCheck,
   userSettingsJsonFor,
   workerInstallArgs,
   workerLockDir,
@@ -3623,5 +3707,6 @@ function committedImageInputs(git, projectDir, readWorking) {
   worktreePackageManager,
   worktreeSettingsPlan,
   writeBuildContext,
+  writeImageRecord,
   writeStateFile
 });

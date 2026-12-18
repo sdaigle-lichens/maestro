@@ -474,6 +474,48 @@
       "topic": "handoff label parsing",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p036",
+      "source": {
+        "kind": "worker",
+        "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+        "session": "token-saving-357"
+      },
+      "at": "2026-12-18T21:39:17.699Z",
+      "description": "Every background agent's hand-back (backend, reviewer-cold, test, reviewer, scribe) was flagged NO ROUTE as 'success</result>' because the installed runtime predates this task's fix; routed by manager answer q018 each time",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: success</result> (5 times this run)",
+      "topic": "p035 trailing tag (fixed by this task)",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p037",
+      "source": {
+        "kind": "worker",
+        "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+        "session": "token-saving-357"
+      },
+      "at": "2026-12-18T21:39:17.814Z",
+      "description": "Subagents could not load skills with tools.Skill inside their REPL: reviewer-cold skipped guard-design (refused) and the reviewer read SKILL.md files by hand",
+      "evidence": "reviewer-cold skillsTriage: 'the REPL hook refused tools.Skill'; reviewer warning: 'Skills could not be loaded with tools.Skill in Code Mode'",
+      "topic": "subagent skill loading in REPL",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p038",
+      "source": {
+        "kind": "worker",
+        "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+        "session": "token-saving-357"
+      },
+      "at": "2026-12-18T21:39:17.934Z",
+      "description": "Adding the cold-review step with `plan` reset the already-finished @backend step to pending, so it had to be re-marked done by hand",
+      "evidence": "maestro-task-status.cjs plan ... printed '1. [ ] @backend <- next' after @backend was done",
+      "topic": "plan rewrite drops finished marks",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
