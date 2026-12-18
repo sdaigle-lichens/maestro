@@ -2,9 +2,9 @@
   "slug": "manager-sidebar",
   "created_at": "2026-12-08T01:57:52.291Z",
   "manager": {
-    "name": "sidebar-manager",
-    "set_at": "2026-12-08T13:56:58.468Z",
-    "session_id": "e6903835-afbf-4bd2-bd9f-97badeb056d7"
+    "name": "maestro-mgr-8299ce4c",
+    "set_at": "2026-12-18T02:50:51.625Z",
+    "session_id": "8299ce4c-51e7-4a62-954e-d89d787ac2be"
   },
   "workers": [
     {
@@ -116,6 +116,68 @@
       "subject": "New workflow: Frontend - Simple",
       "file": "inbox/n002-from-host-workers.md",
       "at": "2026-12-13T13:00:10.914Z"
+    },
+    {
+      "kind": "note",
+      "id": "n003",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-7336ded2",
+      "subject": "Lone task 341 waits on 267-270 and reads your post-mortems",
+      "file": "inbox/n003-from-token-saving.md",
+      "at": "2026-12-18T02:07:30.597Z"
+    },
+    {
+      "kind": "note",
+      "id": "n004",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-7336ded2",
+      "subject": "341 now in token-saving",
+      "file": "inbox/n004-from-token-saving.md",
+      "at": "2026-12-18T02:09:05.057Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-host-workers.md",
+      "at": "2026-12-18T02:56:36.056Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-host-workers.md",
+      "at": "2026-12-18T02:56:36.122Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-token-saving.md",
+      "at": "2026-12-18T02:56:36.187Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "ack",
+      "id": "n004",
+      "file": "inbox/n004-from-token-saving.md",
+      "at": "2026-12-18T02:56:36.250Z",
+      "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "note",
+      "id": "n005",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-7336ded2",
+      "subject": "341 split into 342 and 343",
+      "file": "inbox/n005-from-token-saving.md",
+      "at": "2026-12-18T03:02:47.553Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n005",
+      "file": "inbox/n005-from-token-saving.md",
+      "at": "2026-12-18T03:02:54.263Z",
+      "by": "maestro-mgr-8299ce4c"
     }
   ],
   "boundaries": {

@@ -2471,7 +2471,7 @@
     }
   },
   "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
       "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
@@ -2482,7 +2482,8 @@
       "337-the-epic-mcp-server-sends-shorter-instructions-and-only-in-projects-set-up-for-managed-epics-or-tasks.md",
       "340-maestro-report-seeds-are-shorter-and-maestro-update-offers-to-bring-old-or-customised-report-copies-up-to-the-newest-default.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "339-the-epic-manager-rebuilds-and-prunes-docker-worker-images-itself-through-pinned-sandbox-exempt-commands-so-the-user-is-never-asked-to-run-them.md": {
     "status": "done",
@@ -2507,5 +2508,34 @@
       "sha": "0d1e09a5ec80a2b8c02b9fda413d703b61b006e0",
       "at": "2026-12-18T00:48:01.747Z"
     }
+  },
+  "341-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated.md": {
+    "status": "done",
+    "blockedBy": [
+      "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+      "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md"
+    ],
+    "epic": "token-saving"
+  },
+  "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md"
+    ],
+    "epic": "token-saving"
+  },
+  "343-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated-2.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+      "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md",
+      "268-a-manager-s-page-shows-its-conversation-and-open-question-and-the-user-replies-from-the-maestro-app.md",
+      "269-the-manager-page-answers-approval-and-permission-menus-with-buttons.md",
+      "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md"
+    ],
+    "epic": "token-saving"
   }
 }

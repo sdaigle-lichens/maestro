@@ -188,6 +188,88 @@
       "topic": "host refresh:runtime hand-off",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T02:17:45.840Z",
+      "description": "338 changed plugin-entries sources; the Docker worker cannot write the host .claude/scripts mirrors, so the user ran refresh:runtime for its worktree",
+      "evidence": "m010 brief, Sibling impact",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p016",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.451Z",
+      "description": "The first ranked candidate list had 4 blocking errors (O1 unsafe at merge stop, approval-request body without the review file, deliverToWorker missing pane checks, totals summing two exclusive routes) and inflated turn counts; only the user-requested plan-reviewer pass caught them, costing a full revision round.",
+      "evidence": "maestro:plan-reviewer returned 14 findings (F1, F5, F6, F9 blocking) on notes/338-candidates.md; @backend revised it (notes/338-plan-review.md)",
+      "topic": "analysis-quality",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p017",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.562Z",
+      "description": "@backend built the approved set without the edge cases the plan review had already named, so @test found two defects (refused pane still named in deliveryReport; approval-request printing no REJECTED) and the step looped back once.",
+      "evidence": "test a8b81ccd28242e0e2 -> FAIL: backend code (a test exposes a defect), 3 of 50 relay-338 tests failing",
+      "topic": "builder-edge-cases",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p018",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.670Z",
+      "description": "The loop-back defect payload channels/task-338/backend/test.1.md was retired before the resumed @backend re-read it; the agent reported the file gone (it had the content from the first read).",
+      "evidence": "@backend round-3 final message: \"the defect file ... (backend/test.1.md) was gone by the time I went to read it again\"",
+      "topic": "channel-retirement",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.776Z",
+      "description": "The orchestrator recorded \"mark-task-done\" as a plan step, so the first `done` refused with that step unfinished and needed an extra plan-step call.",
+      "evidence": "maestro-task-status.cjs done: REFUSED — the recorded plan still has 1 unfinished step(s) (\"mark-task-done\")",
+      "topic": "orchestrator-plan",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T02:45:33.728Z",
+      "description": "A Docker worker filed an inbox report with an empty body right after its commit approval (r044 from 332, r051 from 338)",
+      "evidence": "inbox r044, r051",
+      "topic": "empty inbox report",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

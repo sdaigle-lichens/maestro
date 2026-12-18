@@ -96,6 +96,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-18T00:53:12.379Z"
+    },
+    {
+      "name": "token-saving-338",
+      "task": ".claude/maestro-tasks/338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "pane": "wR:p48",
+      "added_at": "2026-12-18T00:58:30.654Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -1065,15 +1075,206 @@
       "file": "inbox/r048-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
       "at": "2026-12-18T00:58:17.708Z",
       "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r049",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r049-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:06:30.700Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r049",
+      "file": "inbox/r049-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:07:30.656Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "review",
+      "id": "m010",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.review.md",
+      "at": "2026-12-18T02:17:33.308Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "verdict",
+      "id": "m010",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T02:17:45.706Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r050",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r050-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:44:50.245Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r050",
+      "file": "inbox/r050-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:45:10.030Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r051",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r051-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:45:26.956Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "report",
+      "id": "r052",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r052-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:45:33.068Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r051",
+      "file": "inbox/r051-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:45:33.670Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r052",
+      "file": "inbox/r052-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:45:45.697Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r053",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r053-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:51:38.748Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "report",
+      "id": "r054",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r054-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T02:59:47.837Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "report",
+      "id": "r055",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r055-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:01:25.084Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "report",
+      "id": "r056",
+      "task": "341-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated.md",
+      "file": "inbox/r056-341-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated.md",
+      "at": "2026-12-18T03:02:34.663Z",
+      "from": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r053",
+      "file": "inbox/r053-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:02:47.311Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r054",
+      "file": "inbox/r054-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:02:47.368Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r056",
+      "file": "inbox/r056-341-after-the-manager-sidebar-epic-the-relay-cuts-from-338-are-checked-against-real-runs-and-the-deferred-cuts-are-re-evaluated.md",
+      "at": "2026-12-18T03:02:47.425Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r057",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r057-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:02:53.957Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r055",
+      "file": "inbox/r055-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:03:20.854Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "ack",
+      "id": "r057",
+      "file": "inbox/r057-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:03:20.910Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r058",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r058-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:03:32.684Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r058",
+      "file": "inbox/r058-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:03:38.218Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r059",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r059-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:04:02.065Z",
+      "from": "token-saving-338"
+    },
+    {
+      "kind": "ack",
+      "id": "r059",
+      "file": "inbox/r059-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:05:57.124Z",
+      "by": "maestro-mgr-7336ded2"
+    },
+    {
+      "kind": "report",
+      "id": "r060",
+      "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "file": "inbox/r060-338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+      "at": "2026-12-18T03:08:13.594Z",
+      "from": "token-saving-338"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
-    "base": "38346f8eb8c3bbc3314864d552d29faa6fbdae7f",
-    "at": "2026-12-18T00:55:07.272Z"
+    "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+    "base": "449b66b881aedb46e1bd8f0214222fa0abe11922",
+    "at": "2026-12-18T03:03:55.460Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -1129,6 +1330,12 @@
       "base": "38346f8eb8c3bbc3314864d552d29faa6fbdae7f",
       "result": "green",
       "at": "2026-12-18T00:57:34.271Z"
+    },
+    "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md": {
+      "commit": "bab2a08fa802ef29119ccfe57ea71f6991ba1a4b",
+      "base": "449b66b881aedb46e1bd8f0214222fa0abe11922",
+      "result": "green",
+      "at": "2026-12-18T03:08:05.631Z"
     }
   }
 }
