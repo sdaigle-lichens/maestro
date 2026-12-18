@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.33"
-  last-update: 0c03187f2f154c213c67201b03aeec656f645d32
+  version: "3.34"
+  last-update: fb4fded2ae1e364ed8659d52358dcffafdd3a090
 ---
 
 # Workers and landing
@@ -53,6 +53,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `manager-channels.ts` | The `manager_channels` launch flag: `installedMaestroMarketplace`, `managerStartCommand`. |
 | `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |
 | `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |
+| `manager-page.ts` | `268`: the desktop app's manager page, not part of the worker or landing flow: `loadManagerPage`, `conversationEntries`, `replyRefusal`, `replyToManager`, `focusManager` (herdr injected as `HerdrPort`). It types the user's reply into the manager's pane only while it waits; that text is never an approval. Behaviour: `managers-rail` (in `apps/maestro/.claude/skills`). |
 | `epic-boundary.ts` | `runEpicBoundary`: decides, claims and scopes an epic's start or end step. |
 
 ## Landing files
@@ -191,4 +192,5 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - `guard-design`: read it before changing a gate. It owns the merge-turn rule and the approval guard.
 - `maestro-architecture`: the hooks that run the question gates and the approval guard.
 - `maestro-config-model` (in `apps/maestro/.claude/skills`): the `maestro.json` keys read here.
+- `managers-rail` (same place): the app's managers rail and manager page, which `manager-page.ts` serves.
 - `plugin-libs-parity` (same place): which bundle carries which file. Follow it after an edit.
