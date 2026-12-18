@@ -8,6 +8,9 @@
 // the manager's name. `epic-boundary.ts` adds `node:child_process` for its read-only git calls:
 // a built-in, so it stays external and the bundle still runs under bare node.
 
+// `355`: `ready`'s "image state unknown" line when the launcher's image check cannot answer.
+export { unknownImageCheck } from "../worker-runtime.js";
+
 // `339`: the pinned finish-worker treats a task folder holding only these OS junk files like a missing one.
 export { OS_JUNK_FILES } from "../worktree-footprint.js";
 
@@ -96,6 +99,9 @@ export {
   recordReviewVerdict,
   writeQuestion,
   writeQuestionText,
+  // `355`: the launcher's record of a launch it refused before the container started.
+  writeLaunchFailed,
+  launchFailedText,
   recordAnswer,
   questionStatus,
   questionsGoToManager,
@@ -111,6 +117,8 @@ export {
   launchCommandFor,
   readyTasks,
   formatReady,
+  // `355`: whether `ready` asks the launcher's read-only image check.
+  readyNeedsImageCheck,
   MANAGER_MESSAGE_MARKER,
   isValidPaneId,
   inboxPointer,

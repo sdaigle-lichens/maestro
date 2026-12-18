@@ -90,6 +90,7 @@ import {
   resolveWorkerRuntime,
   resumableSession,
   workerTranscriptDir,
+  WORKER_RUNTIME_SCRIPT,
   type WorkerRuntime,
 } from "./worker-runtime.js";
 import { shellQuoteAlways, sleepSync } from "./runtime-helpers.js";
@@ -286,8 +287,29 @@ export interface EpicVerdictEntry {
   note?: string;
 }
 
+/**
+ * `355`: the host launcher refused to start a Docker worker before its container started (a stale or
+ * missing image, no token, secrets, services, a missing plugin, another setup error). Never a report: it
+ * never counts as a done report and never feeds the landing. Its file `inbox/fNNN-<task>.md` holds the
+ * reason and the recovery (the printed fix, `remove-worker`, the relaunch). Acknowledged like a report.
+ */
+export interface EpicLaunchFailedEntry {
+  kind: "launch-failed";
+  /** `f001`, `f002`, ... unique within the epic. */
+  id: string;
+  task: string;
+  /** Path of the inbox file relative to the epic directory. */
+  file: string;
+  /** The refusal's short class (`image`, `token`, `secrets`, ...): one unacknowledged entry per task and reason. */
+  reason: string;
+  /** The worker the refused launch was for. */
+  worker?: string;
+  at: string;
+}
+
 /** Everything that lands in an epic's inbox and waits for an acknowledgement (or, a review, a verdict). */
-export type EpicInboxEntry = EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicQuestionEntry;
+export type EpicInboxEntry =
+  EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicQuestionEntry | EpicLaunchFailedEntry;
 
 export type EpicLogEntry =
   | EpicReportEntry
@@ -296,7 +318,8 @@ export type EpicLogEntry =
   | EpicAckEntry
   | EpicVerdictEntry
   | EpicQuestionEntry
-  | EpicAnswerEntry;
+  | EpicAnswerEntry
+  | EpicLaunchFailedEntry;
 
 /** The claimed start and end boundaries of an epic. Owned by epic-boundary.ts. */
 export interface EpicBoundaries {
@@ -1304,6 +1327,8 @@ const INBOX_PREFIX: Record<EpicInboxEntry["kind"], string> = {
   note: "n",
   review: "m",
   question: "q",
+  // `355`: f for a failed launch.
+  "launch-failed": "f",
 };
 
 /**
@@ -1559,7 +1584,13 @@ function looseViewOf(projectRoot: string, slug: string, dir: string): EpicState 
 }
 
 function isInboxEntry(e: EpicLogEntry): e is EpicInboxEntry {
-  return e.kind === "report" || e.kind === "note" || e.kind === "review" || e.kind === "question";
+  return (
+    e.kind === "report" ||
+    e.kind === "note" ||
+    e.kind === "review" ||
+    e.kind === "question" ||
+    e.kind === "launch-failed"
+  );
 }
 
 /** A report's or note's file name without `.md`: `r009-167-cut-the-number-of...`. */
@@ -1577,7 +1608,7 @@ function ackedEntries(state: EpicState): Set<EpicInboxEntry> {
   const acked = new Set<EpicInboxEntry>();
   const seen: EpicInboxEntry[] = [];
   for (const e of state.log) {
-    if (e.kind === "report" || e.kind === "note") seen.push(e);
+    if (e.kind === "report" || e.kind === "note" || e.kind === "launch-failed") seen.push(e);
     if (e.kind !== "ack") continue;
     const target = e.file
       ? seen.find((x) => x.id === e.id && x.file === e.file)
@@ -1609,10 +1640,7 @@ function matchInboxEntries(log: readonly EpicLogEntry[], selector: string): Epic
  * sees it again. Each comes back as the entry its file describes (id and task from the name, time and
  * sender from the header it was written with), oldest first, so it lists and acks like any other.
  */
-function orphanInboxEntries(
-  state: EpicState,
-  epicDir: string
-): Array<EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicQuestionEntry> {
+function orphanInboxEntries(state: EpicState, epicDir: string): EpicInboxEntry[] {
   let names: string[];
   try {
     names = fs.readdirSync(path.join(epicDir, INBOX_DIR));
@@ -1623,9 +1651,9 @@ function orphanInboxEntries(
   const named = new Set(
     state.log.filter(isInboxEntry).map((e) => (e.kind === "review" ? reviewPointerFile(e) : e.file))
   );
-  const out: Array<EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicQuestionEntry> = [];
+  const out: EpicInboxEntry[] = [];
   for (const name of names.sort()) {
-    const m = /^([rnmq])(\d+)-(.+)\.md$/.exec(name);
+    const m = /^([rnmqf])(\d+)-(.+)\.md$/.exec(name);
     if (!m) continue;
     const file = path.posix.join(INBOX_DIR, name);
     if (named.has(file)) continue;
@@ -1641,7 +1669,19 @@ function orphanInboxEntries(
     const from = header("From session");
     const rest = m[3] as string;
     if (m[1] === "r") out.push({ kind: "report", id, task: `${rest}.md`, file, at, ...(from ? { from } : {}) });
-    else if (m[1] === "q") {
+    else if (m[1] === "f") {
+      // `355`: a launch failure written while state.json was stale, or dropped from the log by a git reset.
+      const worker = header("Worker");
+      out.push({
+        kind: "launch-failed",
+        id,
+        task: `${rest}.md`,
+        file,
+        reason: header("Reason") ?? "setup",
+        ...(worker ? { worker } : {}),
+        at,
+      });
+    } else if (m[1] === "q") {
       // `250`: a question a container wrote while its state.json was stale (see `writeQuestion`).
       // `342`: a question the worker-question gate filed names its key, not a file.
       const source = header("Question file") ?? header("Question key");
@@ -2233,6 +2273,87 @@ function fileQuestion(
   return updateState(projectRoot, slug, (s) => put(s, true));
 }
 
+export interface LaunchFailure {
+  /** The refusal's short class (`image`, `token`, ...): a second refusal of the same class adds no entry. */
+  reason: string;
+  /** What the launcher printed, verbatim (it holds the build or token step exactly as printed). */
+  message: string;
+  /** The worker the launch was for. */
+  worker: string;
+  /** The launch command to run again once the cause is fixed. */
+  relaunch: string;
+  /** The fix step on its own line when the launcher names one (the image build line). */
+  fix?: string;
+}
+
+export interface WrittenLaunchFailure {
+  epic: string;
+  id: string;
+  /** Absolute path of the inbox file. */
+  file: string;
+  /** True when an unacknowledged entry for the same task and reason already waits; nothing was written. */
+  already: boolean;
+}
+
+/** `355`: the inbox file text of a launch failure: the reason, the printed message and the recovery steps. */
+export function launchFailedText(id: string, base: string, slug: string, failure: LaunchFailure, at: string): string {
+  const steps = [
+    ...(failure.fix ? [`fix the cause: ${failure.fix}`] : ["fix the cause the message above names"]),
+    `clear the unclaimed worker record: node .claude/scripts/maestro-epic.cjs remove-worker ${slug} "${failure.worker}"`,
+    `relaunch: ${failure.relaunch}`,
+    `acknowledge this entry: node .claude/scripts/maestro-epic.cjs ack ${slug} ${id}`,
+  ];
+  return (
+    `# Launch failed ${id}: ${base}\n\n- Task: ${base}\n- Worker: ${failure.worker}\n- Reason: ${failure.reason}\n- Written: ${at}\n\n` +
+    `The launcher refused to start worker "${failure.worker}" before its container started; nothing ran. It printed:\n\n` +
+    `${failure.message.trim()}\n\nRecovery:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n`
+  );
+}
+
+/**
+ * `355`: the host launcher's record of a launch it refused before the container started: one
+ * `launch-failed` entry (`inbox/fNNN-<task>.md`) in the task's epic or task scope. Null when the task
+ * belongs to neither. A second refusal for the same task and reason adds no entry while the earlier one is
+ * unacknowledged (`already: true`, the waiting entry returned). Never a report.
+ */
+export function writeLaunchFailed(
+  projectRoot: string,
+  task: string,
+  failure: LaunchFailure
+): WrittenLaunchFailure | null {
+  const base = path.basename(task);
+  const slug = epicOfTask(projectRoot, base);
+  if (!slug) return null;
+  const dir = epicDirFor(projectRoot, slug);
+  if (!dir || !readEpicStateLoose(projectRoot, slug))
+    throw new Error(`task "${base}" names epic "${slug}", which does not exist`);
+  const inbox = path.join(dir, INBOX_DIR);
+  const put = (s: EpicState, logIt: boolean): WrittenLaunchFailure => {
+    const open = unacknowledgedReports(s, dir).find(
+      (e): e is EpicLaunchFailedEntry => e.kind === "launch-failed" && e.task === base && e.reason === failure.reason
+    );
+    if (open) return { epic: slug, id: open.id, file: path.join(dir, open.file), already: true };
+    const id = nextInboxId(s, "launch-failed", inbox);
+    const rel = path.posix.join(INBOX_DIR, `${id}-${base.replace(/\.md$/, "")}.md`);
+    const at = now();
+    fs.mkdirSync(inbox, { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), launchFailedText(id, base, slug, failure, at), { flag: "wx" });
+    if (logIt)
+      s.log.push({
+        kind: "launch-failed",
+        id,
+        task: base,
+        file: rel,
+        reason: failure.reason,
+        worker: failure.worker,
+        at,
+      });
+    return { epic: slug, id, file: path.join(dir, rel), already: false };
+  };
+  if (viewIsStale(dir)) return withLock(dir, () => put(looseViewOf(projectRoot, slug, dir), false));
+  return updateState(projectRoot, slug, (s) => put(s, true));
+}
+
 export interface RecordedAnswer {
   epic: string;
   id: string;
@@ -2532,6 +2653,7 @@ export function inboxPointer(entry: EpicInboxView): string {
     return `manager review ${entry.id} (round ${entry.round}) for ${entry.task} is in ${entry.path}`;
   const handle = entry.handle ?? entry.id;
   if (entry.kind === "question") return `question ${handle} for ${entry.task} is in ${entry.path}`;
+  if (entry.kind === "launch-failed") return `launch failure ${handle} for ${entry.task} is in ${entry.path}`;
   if (entry.kind === "note")
     return `note ${handle}${entry.needs_reply ? " (NEEDS A REPLY)" : ""} from epic ${entry.from_epic} is in ${entry.path}`;
   return `report ${handle} for ${entry.task} is in ${entry.path}`;
@@ -2581,6 +2703,8 @@ function announcedKind(view: EpicInboxView, dir: string): string {
   if (view.kind === "review") return `manager review request, round ${view.round}`;
   if (view.kind === "note") return view.needs_reply ? "note, needs a reply" : "note";
   if (view.kind === "question") return "worker question, answer it with answer";
+  if (view.kind === "launch-failed")
+    return `launch refused before the container started (${view.reason}); ack it once handled`;
   let body = "";
   try {
     body = fs.readFileSync(path.join(dir, view.file), "utf8");
@@ -2786,6 +2910,25 @@ export interface EpicReadyView {
   brokenWorktrees: BrokenRegistration[];
   /** `cap` minus running and pending, never below 0: how many of `ready` may be spawned now. */
   slots: number;
+  /**
+   * `355`: the launcher's read-only image check (`maestro-worker-runtime.cjs image --check`), set by the CLI
+   * only when a [spawn] line launches a Docker worker. `lines` print before the launch lines; none when current.
+   */
+  imageCheck?: ReadyImageCheck;
+}
+
+/** `355`: what the launcher's image check answered, as `ready` prints it. */
+export interface ReadyImageCheck {
+  state: "current" | "stale" | "unknown";
+  lines: string[];
+}
+
+/**
+ * `355`: whether `ready` asks the launcher's image check: at least one [spawn] line, and it launches a Docker
+ * worker (`worker_runtime` docker). A host runtime or no free slot leaves `ready` as it was.
+ */
+export function readyNeedsImageCheck(view: EpicReadyView): boolean {
+  return view.ready.slice(0, view.slots).some((t) => t.command.startsWith(`node ${WORKER_RUNTIME_SCRIPT} run `));
 }
 
 /**
@@ -2963,6 +3106,7 @@ export function formatReady(view: EpicReadyView): string {
     `${isTaskScope(view.slug) ? "Task scope" : "Epic"} ${view.slug}: ${view.ready.length} ready, unclaimed task(s); ${view.running.length} running, ` +
       `${view.pending.length} spawned but not claimed yet; cap ${view.cap}, ${view.slots} slot(s) free`,
     `  main checkout: ${view.cwd}`,
+    ...(view.imageCheck?.lines ?? []).map((l) => `  ${l}`),
   ];
   view.ready.forEach((t, i) => {
     const tag = i < view.slots ? "spawn" : "waits for a slot";
@@ -3014,6 +3158,8 @@ export function formatInboxEntry(
   const handle = entry.handle ?? entry.id;
   if (entry.kind === "question")
     return `${handle}  worker question for ${entry.task}${entry.from ? ` (${entry.from})` : ""}  ${entry.path}`;
+  if (entry.kind === "launch-failed")
+    return `${handle}  launch failed for ${entry.task}${entry.worker ? ` (worker "${entry.worker}")` : ""}: ${entry.reason}  ${entry.path}`;
   if (entry.kind === "note")
     return `${handle}  from epic ${entry.from_epic}${entry.from ? ` (${entry.from})` : ""}${entry.needs_reply ? "  NEEDS REPLY" : ""}  ${entry.path}`;
   return `${handle}  ${entry.task}  ${entry.path}`;

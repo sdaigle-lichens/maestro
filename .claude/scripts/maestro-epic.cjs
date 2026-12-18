@@ -595,6 +595,46 @@ function gitRunner(cwd, args) {
   }
 }
 
+// `355`: the launcher's read-only image check (`maestro-worker-runtime.cjs image --check --json`) for `ready`. The
+// launcher computes the tag exactly as its `run` does and never calls docker; this script only runs it with node. An
+// answer it cannot read is "unknown", never "current".
+function readyImageCheck() {
+  const unknown = (why) => epics.unknownImageCheck(why);
+  let out;
+  try {
+    out = execFileSync(
+      process.execPath,
+      [path.join(__dirname, "maestro-worker-runtime.cjs"), "image", "--check", "--json"],
+      {
+        cwd: projectDir,
+        env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir },
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        timeout: 60000,
+      }
+    );
+  } catch (err) {
+    const why = String((err && err.stderr) || (err && err.message) || "")
+      .trim()
+      .split("\n")
+      .pop();
+    return unknown(`the image check failed: ${why || "no answer"}`);
+  }
+  try {
+    const parsed = JSON.parse(String(out).trim().split("\n").pop());
+    if (
+      parsed &&
+      ["current", "stale", "unknown"].includes(parsed.state) &&
+      Array.isArray(parsed.lines) &&
+      parsed.lines.every((l) => typeof l === "string")
+    )
+      return { state: parsed.state, lines: parsed.lines };
+  } catch {
+    // unreadable: unknown below
+  }
+  return unknown("the image check's answer could not be read");
+}
+
 // `212`: `finish-worker` changes the epic's `state.json`; it commits that file on its own, on the default
 // branch only, so no bookkeeping is left behind. Never pushes, never takes another path with it, and a
 // commit git refuses (a read-only checkout) is one line naming the file; the finish still succeeded.
@@ -731,6 +771,9 @@ try {
       }
       // `244`: the git runner lets a host task's prepare line say an ignored task file will be copied.
       const view = epics.readyTasks(projectDir, slug, cap, undefined, gitRunner);
+      // `355`: a Docker [spawn] line first asks the launcher's read-only image check (it never calls docker or
+      // builds); a stale or unknown image is printed before the launch lines. The launcher owns that spawn.
+      if (epics.readyNeedsImageCheck(view)) view.imageCheck = readyImageCheck();
       process.stdout.write(flags.json ? `${JSON.stringify(view)}\n` : `${epics.formatReady(view)}\n`);
       break;
     }

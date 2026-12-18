@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.35"
-  last-update: 046a404a08949b8c9c8ffbb227b29d2f22e03ee5
+  version: "3.36"
+  last-update: da2075b5fa1d1916b2d92cc929758c7602153b44
 ---
 
 # Workers and landing

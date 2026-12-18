@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay (manager-approval.ts, worker-delivery.ts, epics.ts approval commands, recording and question-gate hooks), or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.25"
-  last-update: 2765ddfc9042cf328f590206b8d24120afb8b4a2
+  version: "2.26"
+  last-update: da2075b5fa1d1916b2d92cc929758c7602153b44
 ---
 
 # Guard design
@@ -234,6 +234,7 @@ These are known and accepted. Do not fix them by adding a name or path exemption
 | `pager`, `config.worktree` alias, `packObjectsHook`, `help.browser` and `diffFilter` are not proven live | Accepted until probed (`289`) |
 | A host worker can write `Documents/gits`: main's `maestro.json` and a fake sibling repo can be changed by it | Host workers are not isolated (probe record); the gate reads main's file as written. Follow-up. (`289`) |
 | `session.json` and epic `state.json` are worker-writable, so a worker can change its own session and epic state | Follow-up pending; only the config reads are guarded (`289`) |
+| The unsandboxed launcher writes a `launch-failed` entry as `inbox/fNNN-<task>.md` by path, with `wx` (never overwrites), the same accepted pattern as its `addWorker` state write | Accepted (`355`); `writeLaunchFailed` in `epics.ts` |
 | On a macOS host whose only bash is 3.2 (no globstar), a trailing-`**` word is refused as unread even when globstar is off | False refusal, accepted. A Homebrew bash found by path or name is trust-by-name, so it is ruled out (`325`, m074). |
 | A deep script judged through `cat f \| bash` (text fed to a shell) is refused without its file name, since fed text never carries one | The refusal names the input; run the file by its plain path in its own call. |
 | With no bash installed, a pattern holding `{` and `*` is unread | Fail closed: brace expansion needs the real bash. |
