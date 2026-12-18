@@ -7,9 +7,16 @@
 import { app, BrowserWindow, clipboard } from "electron";
 import path from "node:path";
 
-import type { ManagerStartLine, ManagersSnapshot } from "../core/contracts.js";
+import type {
+  ManagerFocusResult,
+  ManagerPageResult,
+  ManagerReplyResult,
+  ManagerStartLine,
+  ManagersSnapshot,
+} from "../core/contracts.js";
 import { nodeHerdr } from "../core/herdr-client.js";
 import { readStoredMessages } from "../core/index.js";
+import { focusManager, loadManagerPage, replyToManager } from "../core/manager-page.js";
 import { markSeen, readSeen, snapshotManagers, startLine, type TranscriptCache } from "../core/managers.js";
 import { IPC_EVENTS } from "../shared/ipc.js";
 
@@ -105,4 +112,30 @@ export async function markManagerSeen(key: unknown): Promise<ManagersSnapshot> {
   };
   publish(next);
   return next;
+}
+
+/**
+ * `268` `managers:page`: one manager's page, read fresh (herdr's panes, the transcript, a blocked manager's
+ * screen). Any project's manager, not only the open project's; an unknown key answers `unknown`.
+ */
+export function managerPage(key: unknown): Promise<ManagerPageResult> {
+  return loadManagerPage(key, { herdr, readMessages: readStoredMessages });
+}
+
+/**
+ * `268` `managers:reply`: types the text into the manager's pane verbatim, only while it waits (decided in
+ * core from herdr's state at send time). A sent reply triggers a poll so the rail's badge catches up.
+ */
+export async function replyToManagerPane(key: unknown, text: unknown): Promise<ManagerReplyResult> {
+  const result = await replyToManager(key, text, herdr);
+  if (result.ok) {
+    if (typeof key === "string") transcripts.delete(key);
+    void refreshManagers().catch(() => undefined);
+  }
+  return result;
+}
+
+/** `268` `managers:focus`: "Open in herdr" (`herdr agent focus` on the manager's pane). */
+export function focusManagerPane(key: unknown): Promise<ManagerFocusResult> {
+  return focusManager(key, herdr);
 }

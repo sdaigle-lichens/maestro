@@ -218,9 +218,12 @@ import {
 import { currentRoot, forgetProject, getState, openProject } from "./project-store.js";
 import {
   copyManagerStartLine,
+  focusManagerPane,
+  managerPage,
   managersSnapshot,
   markManagerSeen,
   refreshManagers,
+  replyToManagerPane,
   startManagersPoller,
   stopManagersPoller,
 } from "./managers-rail.js";
@@ -1343,6 +1346,11 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.managersSnapshot, () => managersSnapshot());
   ipcMain.handle(IPC.managersCopyStartLine, (_e, key: unknown) => copyManagerStartLine(key));
   ipcMain.handle(IPC.managersMarkSeen, (_e, key: unknown) => markManagerSeen(key));
+  // `268`: the manager page. Each handler re-derives the pane from the key through the join; the renderer
+  // never names a pane id.
+  ipcMain.handle(IPC.managersPage, (_e, key: unknown) => managerPage(key));
+  ipcMain.handle(IPC.managersReply, (_e, key: unknown, text: unknown) => replyToManagerPane(key, text));
+  ipcMain.handle(IPC.managersFocus, (_e, key: unknown) => focusManagerPane(key));
 
   // ── create-* ─────────────────────────────────────────────────────────
   // The deterministic half of the four create forms. `create:scaffold` is the ONLY channel in the

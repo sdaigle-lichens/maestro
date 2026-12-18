@@ -117,7 +117,7 @@ export interface TranscriptFacts {
 }
 
 /** The text of a message's content: a string, or its `text` blocks joined. Tool calls and results are not text. */
-function textOf(message: unknown): string {
+export function textOf(message: unknown): string {
   if (!message || typeof message !== "object") return "";
   const content = (message as Record<string, unknown>).content;
   if (typeof content === "string") return content;
@@ -132,36 +132,70 @@ function textOf(message: unknown): string {
     .join("\n");
 }
 
+/** An opening tag at the very start: `<name` (a letter, then letters, digits, `_`, `-`), optional attributes, `>`. */
+const OPENING_TAG = /^<([A-Za-z][\w-]*)(?:\s[^>]*)?>/;
+
+/**
+ * Text Claude Code or a channel put in the user's turn, not the person: it opens with a tag that the same text
+ * also closes (`<channel source="epic" ...>...</channel>`, `<command-message>...</command-message>`,
+ * `<local-command-stdout>...</local-command-stdout>`, `<system-reminder>...</system-reminder>`). `268`: a
+ * person's reply that merely starts with `<` (`<3`, `< 2`, `<- the first one`, `<option 2>`) is not one.
+ */
+export function opensWithHarnessTag(text: string): boolean {
+  const m = OPENING_TAG.exec(text);
+  return m !== null && text.includes(`</${m[1]}>`);
+}
+
 /**
  * A user message that answers a question: typed text from the person. Not a tool result (no text), not a
- * subagent's message, not a `[manager message]` line a worker or the app typed into the pane, and not text
- * that opens with a tag (`<channel ...>`, `<command-name>`, `<local-command-stdout>`, a system reminder).
+ * subagent's message, not a `[manager message]` line a worker or the app typed into the pane, and not a block
+ * the harness wrapped in a tag (`opensWithHarnessTag`). Text that only starts with `<` is a reply (`268`).
  */
 export function isUserReply(m: ManagerMessage): boolean {
   if (m.type !== "user" || m.parent_tool_use_id) return false;
   const text = textOf(m.message).trim();
-  return text !== "" && !text.startsWith(MANAGER_MESSAGE_MARKER) && !text.startsWith("<");
+  return text !== "" && !text.startsWith(MANAGER_MESSAGE_MARKER) && !opensWithHarnessTag(text);
 }
 
-function isManagerText(m: ManagerMessage): boolean {
+/** An assistant message of the manager itself (not a subagent's) that carries text. */
+export function isManagerText(m: ManagerMessage): boolean {
   return m.type === "assistant" && !m.parent_tool_use_id && textOf(m.message).trim() !== "";
+}
+
+/** A manager text message carrying `MANAGER_QUESTION_MARKER`: a marked plain question (`266`). */
+export function isMarkedQuestion(m: ManagerMessage): boolean {
+  return isManagerText(m) && textOf(m.message).includes(MANAGER_QUESTION_MARKER);
+}
+
+/**
+ * The index of the open marked question: the newest marked question with no user reply after it, else -1.
+ * Reports, channel lines and the manager's own status text in between do not close it (`268`: the page pins
+ * it); only a reply from the person does. The badge (`transcriptFacts`) and the page share this one rule.
+ */
+export function openQuestionIndex(messages: ManagerMessage[]): number {
+  let lastQuestion = -1;
+  let lastReply = -1;
+  messages.forEach((m, i) => {
+    if (isMarkedQuestion(m)) lastQuestion = i;
+    else if (isUserReply(m)) lastReply = i;
+  });
+  return lastQuestion > lastReply ? lastQuestion : -1;
+}
+
+/** A message's id: its uuid, else `#<index>`. */
+export function messageId(m: ManagerMessage, index: number): string {
+  return typeof m.uuid === "string" && m.uuid ? m.uuid : `#${index}`;
 }
 
 /** The badge and dot facts of one transcript, oldest message first. */
 export function transcriptFacts(messages: ManagerMessage[]): TranscriptFacts {
-  let lastQuestion = -1;
-  let lastReply = -1;
   let lastText = -1;
   messages.forEach((m, i) => {
-    if (isManagerText(m)) {
-      lastText = i;
-      if (textOf(m.message).includes(MANAGER_QUESTION_MARKER)) lastQuestion = i;
-    } else if (isUserReply(m)) lastReply = i;
+    if (isManagerText(m)) lastText = i;
   });
-  const uuid = lastText >= 0 ? messages[lastText].uuid : null;
   return {
-    openQuestion: lastQuestion >= 0 && lastQuestion > lastReply,
-    lastMessageId: lastText < 0 ? null : typeof uuid === "string" && uuid ? uuid : `#${lastText}`,
+    openQuestion: openQuestionIndex(messages) >= 0,
+    lastMessageId: lastText < 0 ? null : messageId(messages[lastText], lastText),
   };
 }
 
@@ -228,7 +262,7 @@ export interface SnapshotOptions {
   transcripts?: TranscriptCache;
 }
 
-function stateOf(agentStatus: string | null): ManagerAvatar["state"] {
+export function stateOf(agentStatus: string | null): ManagerAvatar["state"] {
   if (agentStatus === "working") return "working";
   if (agentStatus === "blocked") return "blocked";
   return "waiting";
@@ -308,6 +342,44 @@ function joinPanes(panes: HerdrPane[]): Match[] {
   return matches;
 }
 
+/** A live manager's pane, as the join finds it. */
+export interface LiveManager {
+  projectRoot: string;
+  slug: string;
+  pane: HerdrPane;
+}
+
+/**
+ * `268`: the pane that is `slug`'s manager in `projectRoot` (a main checkout), by the same join the rail uses
+ * (ids first, then the title fallback), over the panes of that checkout only. Null when none is.
+ */
+export function findLiveManager(panes: HerdrPane[], projectRoot: string, slug: string): LiveManager | null {
+  const here = panes.filter((p) => {
+    const git = gitRootOf(p.cwd);
+    return git !== null && mainCheckoutRoot(git) === projectRoot;
+  });
+  const match = joinPanes(here).find((m) => m.root === projectRoot && m.slug === slug);
+  return match ? { projectRoot, slug, pane: match.pane } : null;
+}
+
+/** One manager's transcript, tried in each folder in turn (the pane's cwd, then the main checkout); never throws. */
+export async function readManagerTranscript(
+  read: ReadMessages,
+  sessionId: string,
+  dirs: string[]
+): Promise<ManagerMessage[]> {
+  for (const dir of [...new Set(dirs.filter(Boolean))]) {
+    let messages: ManagerMessage[] = [];
+    try {
+      messages = await read(sessionId, dir);
+    } catch {
+      messages = [];
+    }
+    if (messages.length > 0) return messages;
+  }
+  return [];
+}
+
 async function factsFor(match: Match, key: string, opts: SnapshotOptions, now: number): Promise<TranscriptFacts> {
   const { pane } = match;
   const none: TranscriptFacts = { openQuestion: false, lastMessageId: null };
@@ -321,16 +393,7 @@ async function factsFor(match: Match, key: string, opts: SnapshotOptions, now: n
     now - cached.readAt < TRANSCRIPT_MAX_AGE_MS
   )
     return cached.facts;
-  const dirs = [...new Set([pane.cwd, match.root].filter(Boolean))];
-  let messages: ManagerMessage[] = [];
-  for (const dir of dirs) {
-    try {
-      messages = await opts.readMessages(pane.sessionId, dir);
-    } catch {
-      messages = [];
-    }
-    if (messages.length > 0) break;
-  }
+  const messages = await readManagerTranscript(opts.readMessages, pane.sessionId, [pane.cwd, match.root]);
   const facts = transcriptFacts(messages);
   opts.transcripts?.set(key, {
     sessionId: pane.sessionId,

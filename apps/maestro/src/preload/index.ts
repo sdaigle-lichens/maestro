@@ -210,6 +210,9 @@ const api: MaestroApi = {
     snapshot: () => ipcRenderer.invoke(IPC.managersSnapshot),
     copyStartLine: (key) => ipcRenderer.invoke(IPC.managersCopyStartLine, key),
     markSeen: (key) => ipcRenderer.invoke(IPC.managersMarkSeen, key),
+    page: (key) => ipcRenderer.invoke(IPC.managersPage, key),
+    reply: (key, text) => ipcRenderer.invoke(IPC.managersReply, key, text),
+    focus: (key) => ipcRenderer.invoke(IPC.managersFocus, key),
     onChanged: (cb) => {
       const listener = (_e: unknown, snapshot: ManagersSnapshot) => cb(snapshot);
       ipcRenderer.on(IPC_EVENTS.managersChanged, listener);
