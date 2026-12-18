@@ -3,8 +3,8 @@ name: managers-rail
 description: "The desktop app's managers rail: herdr-client.ts (the one herdr client), managers.ts (the pane-to-epic join, the needs-you badge, the Not running group, the start line), the main-side poll and seen record, and the renderer rail. Use when a manager avatar is missing, wrong or stale, a badge or unread dot is off, the Not running group or Copy start command misbehaves, or a herdr call is added."
 metadata:
   type: concept-skill
-  version: "1.0"
-  last-update: 42196fb7dbbbde7a4774f98b429dc35024801075
+  version: "1.1"
+  last-update: c695e7a2a161149275a177f93ea59a59699d6eab
 ---
 
 # Managers rail
@@ -27,7 +27,10 @@ only reads herdr and copies a line; it never launches a manager. Task `267`.
 | `renderer/src/components/managers-rail.tsx` | The rail: avatars, tooltip, badges, herdr-absent state, Not running group. |
 | `renderer/src/utils/managers-context.tsx` | `ManagersProvider`: subscribes to pushes, seeds once, wraps `markSeen` and `copyStartLine`. |
 | `renderer/src/utils/managers.ts` | Pure renderer helpers: tooltip lines, start-line toasts, readable text on a colour. |
-| `renderer/src/routes/manager.$key.tsx` | The placeholder manager page an avatar click opens; the next task fills it. |
+| `core/manager-page.ts` | The manager page's rules: the reply refusal, the conversation rows, the pinned question, `loadManagerPage`, `replyToManager`, `focusManager`. |
+| `renderer/src/routes/manager.$key.tsx` | The manager page an avatar click opens (`/manager/$key`). |
+| `renderer/src/components/manager-reply-box.tsx` | The reply box: disabled with main's reason while the manager is not waiting. |
+| `renderer/src/utils/manager-page.ts` | Pure page helpers: state label, tool-activity summary, reply outcome, send gate. |
 
 The rail sits at the far right of the root layout (`__root.tsx`), beside the session pane.
 
@@ -73,14 +76,15 @@ across restarts for the same project and epic.
 
 **State.** `agent_status`: `working` → working, `blocked` → blocked, anything else → waiting.
 
-**Badge and dot.** `needsYou = blocked || openQuestion`. `openQuestion` is true when the newest manager text
-containing `MANAGER_QUESTION_MARKER` comes after the last user reply. `unread` is the smaller dot: not
+**Badge and dot.** `needsYou = blocked || openQuestion`. `openQuestion` is `openQuestionIndex(messages) >= 0`: the newest marked question (manager text containing `MANAGER_QUESTION_MARKER`) with no user reply after it. Reports and status text in between do not close it. The badge and the page's pinned question share this one rule (`268`); change it only in `openQuestionIndex`. `unread` is the smaller dot: not
 `needsYou`, a newest manager message exists, and its id differs from the seen record's. An ordinary status
 message therefore shows only the dot.
 
 - **Manager text** is an assistant message with text, not from a subagent (`isManagerText`).
 - **A user reply** is typed text from the person (`isUserReply`): not a tool result, not a subagent, not a
-  `[manager message]` line the app or a worker typed, and not text that opens with a tag.
+  `[manager message]` line the app or a worker typed, and not a block the harness wrapped in a tag
+  (`opensWithHarnessTag`: an opening tag the same text closes). Text that only starts with `<` (`<3`, `<- the first one`)
+  is a reply: the `268` fix, so such a reply clears the badge.
 - **Message id** is the message's `uuid`, else its position (`#<index>`).
 
 **Transcripts.** Read through the injected `readMessages`, which is `readStoredMessages` in `agent-sdk.ts`
@@ -130,7 +134,22 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 - **Handlers.** `managers:copyStartLine` acts only on a key in the cached `notRunning` list and writes the
   clipboard here. `managers:markSeen` acts only on a cached avatar key, records its newest message, and pushes
   the snapshot with the dot cleared. Unknown keys change nothing.
-- **IPC:** `managers:snapshot`, `managers:copyStartLine`, `managers:markSeen` and the event `managers:changed`.
+- **IPC:** `managers:snapshot`, `managers:copyStartLine`, `managers:markSeen` and the event `managers:changed`. The manager page adds `managers:page`, `managers:reply` and `managers:focus` (below).
+
+## The manager page (`268`)
+
+`core/manager-page.ts` builds the page for `managers:page`, `managers:reply` and `managers:focus`. It takes the injected `HerdrPort` and `readMessages`; nothing here spawns.
+
+- **Key only.** The renderer sends `<main checkout root>#<slug>`. `resolveKey` checks the epic exists in that project. Each call re-derives the pane with `findLiveManager` (the same join); the renderer never names a pane id.
+- **Reply rule** (`replyRefusal`): only `waiting` (herdr idle or done) takes a reply. `working`, `blocked` and not-live are refused with a reason and nothing is typed. The state is read from herdr at send time, not from the cached snapshot. Blank text is `empty`; herdr refusing the prompt is `failed`.
+- **Verbatim send:** `herdr.promptAgent(paneId, text)`. A sent reply drops that key's transcript cache and triggers a poll, so the badge catches up.
+- **Conversation** (`conversationEntries`): manager text (marked questions flagged), the person's replies, other user-turn input, and consecutive tool calls merged into one `tools` row. Subagent messages and tool results are left out. The newest `MANAGER_PAGE_MAX_ENTRIES` (400) rows are kept; the rest are counted in `omittedEntries`.
+- **Pinned question:** `openQuestionIndex`, the same rule as the badge. It can be outside `entries` when the list is cut.
+- **Blocked screen:** a blocked manager's `herdr agent read` output is returned read-only; the reply box says to answer in herdr.
+- **Plain-questions hint:** `plainQuestionsOff` when the project's `manager_plain_questions` is off.
+- **Any project:** the page reads its own epic, transcript and pane, not the open project's.
+
+The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on each rail push and after a reply. `components/manager-reply-box.tsx` calls `managers.reply`. "Open in herdr" calls `managers.focus` (`herdr agent focus`).
 
 ## The renderer rail
 
@@ -139,7 +158,7 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 - Calls go through `callMain()` (see [`electron-shell-invariants`](../electron-shell-invariants/SKILL.md)).
 - **Avatar:** initials on the fixed colour; tooltip with epic and project; state dot; the big needs-you
   badge or the small unread dot; the re-run set-manager hint. Click calls `markSeen` and navigates to the
-  placeholder `/manager/$key`.
+  manager page, `/manager/$key` (see below).
 - **herdr absent** (`herdr: "unavailable"`): one "herdr isn't running" state replaces the avatars. The Not
   running group still shows, because it needs no herdr.
 - **Copy start command:** calls `copyStartLine`; the toasts come from `startLineToasts`. The app copies only.
@@ -152,9 +171,11 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 - **Building the start command again** in the rail, the poll or a test fixture is the failure this design
   forbids. Call `startLine` or `openManagerPlan`.
 - **Reordering `MANAGER_PALETTE`** or changing the hash recolours every manager. The fixed-key colour test in `managers.test.ts` pins it.
+- **Changing the question rule** means editing `openQuestionIndex` only: the badge and the pinned question both read it.
 
 ## Tests
 
 - `test/core/herdr-client.test.ts`: `parsePaneList` tolerance, explicit pane ids (no focused or current pane), refused session ids, and the argv each `herdrOver` call sends.
 - `test/core/managers.test.ts`: listing across projects, subfolder and linked-worktree cwds, the id join and the title fallback with `rerunSetManager`, initials and colour. Runs over tmp dirs and a fake herdr port; no live herdr.
 - `test/renderer/managers-rail-267.test.ts`: `readableTextOn`, `avatarTooltipLines` and `startLineToasts`.
+- `test/renderer/manager-page-268.test.ts`: the page's helpers `toolActivitySummary`, `managerStateLabel`, `replyOutcome` and `canSendReply`.

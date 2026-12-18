@@ -48,6 +48,13 @@ import type {
   ClosedManager,
   ManagersSnapshot,
   ManagerStartLine,
+  ManagerPage,
+  ManagerPageResult,
+  ManagerReplyResult,
+  ManagerFocusResult,
+  ManagerConversationEntry,
+  ManagerPinnedQuestion,
+  ManagerToolCall,
   SessionLogEntry,
   SessionLogHandoffIssue,
   WorktreeTabInfo,
@@ -197,6 +204,13 @@ export type {
   ClosedManager,
   ManagersSnapshot,
   ManagerStartLine,
+  ManagerPage,
+  ManagerPageResult,
+  ManagerReplyResult,
+  ManagerFocusResult,
+  ManagerConversationEntry,
+  ManagerPinnedQuestion,
+  ManagerToolCall,
   SessionLogEntry,
   SessionLogHandoffIssue,
   ChannelDelivery,
@@ -838,6 +852,12 @@ export const IPC = {
   managersSnapshot: "managers:snapshot",
   managersCopyStartLine: "managers:copyStartLine",
   managersMarkSeen: "managers:markSeen",
+  // `268`: the manager page. `page` = one manager's conversation, pinned question, herdr state and (blocked)
+  // screen, read fresh for that key; `reply` types the user's text into its pane verbatim, only while it
+  // waits; `focus` = "Open in herdr". Any project's manager, not the open project's.
+  managersPage: "managers:page",
+  managersReply: "managers:reply",
+  managersFocus: "managers:focus",
 
   createOptions: "create:options",
   createScaffold: "create:scaffold",
@@ -1477,6 +1497,18 @@ export interface MaestroApi {
     markSeen(key: string): Promise<ManagersSnapshot>;
     /** Every new snapshot main polls (about every 5 s, only when it changed). Returns the unsubscribe. */
     onChanged(cb: (snapshot: ManagersSnapshot) => void): () => void;
+    /**
+     * `268`: one manager's page (conversation, pinned question, state, a blocked manager's screen, the
+     * plain-questions hint), read fresh. Not cached or pushed: re-call it (e.g. on `onChanged`) to refresh.
+     */
+    page(key: string): Promise<ManagerPageResult>;
+    /**
+     * `268`: sends `text` verbatim to the manager's herdr pane, only while it waits (idle/done). Working,
+     * blocked, not live or blank: refused with `message`, nothing typed.
+     */
+    reply(key: string, text: string): Promise<ManagerReplyResult>;
+    /** `268`: "Open in herdr": herdr jumps to the manager's pane. */
+    focus(key: string): Promise<ManagerFocusResult>;
   };
   /**
    * The four create-* forms. Two operations, mirroring the bridge's own split for the same reason:
