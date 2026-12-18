@@ -80,12 +80,12 @@
     {
       "name": "token-saving-332",
       "task": ".claude/maestro-tasks/332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
-      "pane": "wR:p46",
       "added_at": "2026-12-18T00:36:07.780Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-18T00:58:18.434Z"
     },
     {
       "name": "token-saving-337",
@@ -1058,6 +1058,13 @@
       "file": "inbox/r048-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
       "at": "2026-12-18T00:57:41.990Z",
       "from": "token-saving-332"
+    },
+    {
+      "kind": "ack",
+      "id": "r048",
+      "file": "inbox/r048-332-the-maestro-manager-skill-is-shorter-in-description-and-body-without-losing-any-rule-or-edge-case.md",
+      "at": "2026-12-18T00:58:17.708Z",
+      "by": "maestro-mgr-7336ded2"
     }
   ],
   "boundaries": {
