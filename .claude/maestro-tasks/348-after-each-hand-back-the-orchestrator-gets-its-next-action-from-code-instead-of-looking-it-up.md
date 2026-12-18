@@ -42,6 +42,70 @@ This changes plugin scripts, a hook entry, generated libs, the orchestrator temp
 - plugins/maestro/.claude-plugin/plugin.json (version; this task bumps it)
 - parallel OK with the generated-agents sizing task: it writes only a note
 
+## Manager direction (2026-12-18, after 343 landed)
+
+343 merged into main (e6088e92) and overlaps this task: in maestro-task-status.cjs, `plan` refuses a `mark-task-done` step (case, spaces, underscores folded; exit 1, records nothing) and `done` and `plan-show` skip one left in an older plan; the orchestrator STEPS template says never to put `mark-task-done` in `plan`; plugin.json is 0.16.120 on main. Aim: when your merge turn brings in main, keep all three behaviours in the code-built plan (plan.ts and `next`), keep 343's tests in orchestrator-robustness.test.ts passing, keep its STEPS line, and bump plugin.json above 0.16.120.
+
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q013 (2026-12-18T18:11:09.645Z)
+
+Question:
+
+> # 348: host refresh:runtime needed before the commit stop
+>
+> 348's plugin changes are complete (all workflow steps done, task marked done, nothing committed yet). This container can't write .claude/scripts or .claude/settings.json, so please have the user run this on the host, in the task worktree:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-348 refresh:runtime
+>
+> Once it has run, I re-run the parity test and the affected tests, then send the commit request.
+>
+> If unanswered: I keep waiting and send no commit request. Parity stays red only because the refresh hasn't run.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-348 refresh:runtime on the host. Re-run the parity test and the affected tests, then send your commit request.
+
+### q014 (2026-12-18T18:37:02.947Z)
+
+Question:
+
+> # 348: the host refresh added 29 Maestro hooks to the tracked .claude/settings.json
+>
+> After `pnpm --dir <task worktree> refresh:runtime`, the worktree's tracked .claude/settings.json gained 211 lines: every Maestro hook (step0, session-log, channel-write, approval, secret and human-review guards, the new maestro-next-action, and the rest) as project-local commands. On the base commit (852c1375) that file has no maestro- hook at all; this repo gets them from the plugin. Committing it would likely run each hook twice, once from the plugin and once from the local copy, and it is a settings change, so it needs the user.
+>
+> The parity test and the affected tests pass without it (7 files / 227 tests, plus the template/STEPS files, 170 tests), and the type check passes.
+>
+> What I'll do if unanswered: commit everything else (code, tests, libs, .claude/scripts mirrors, the rendered STEPS, docs, the .claude/maestro.json runtimeVersion bump to 0.16.120), leave .claude/settings.json uncommitted, and restore it with `git checkout .claude/settings.json` in the worktree.
+>
+> Options:
+> - Exclude it (recommended): the plugin keeps delivering the hooks, nothing doubles. A refresh:runtime that writes these may be a bug worth its own ticket.
+> - Commit it: the project runs local copies of every hook. Check first that the plugin's hooks don't also fire.
+
+Answer:
+
+> The user's choice (asked in the manager session): exclude .claude/settings.json. Do not commit it; restore it with git checkout .claude/settings.json in your worktree, commit everything else, then send your commit request. The manager records the refresh writing these hooks as a post-mortem item.
+
+### q015 (2026-12-18T18:42:38.208Z)
+
+Question:
+
+> # 348 merge turn: a second host refresh:runtime is needed before the merge commit
+>
+> The merge of c872ae21 into task-348 is resolved and green, except one mirror the container may not write. .claude/scripts/maestro-task-status.cjs still has conflict markers, and .claude/scripts/lib/maestro-session.cjs is stale (parity 42/44). Please have the user run, on the host:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-348 refresh:runtime
+>
+> Once it has run, I restore .claude/settings.json (the refresh rewrites it with the Maestro hooks again; the user chose to exclude it in q014), stage the two mirrors, check for no conflict markers and a green parity test, commit the merge under the existing commit approval, then run `tested`.
+>
+> If unanswered: I wait and commit nothing. A commit now would put conflict markers on the branch.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-348 refresh:runtime on the host. Restore .claude/settings.json (excluded per q014), stage the mirrors, check for no conflict markers and a green parity test, commit the merge under the existing commit approval, then run tested.

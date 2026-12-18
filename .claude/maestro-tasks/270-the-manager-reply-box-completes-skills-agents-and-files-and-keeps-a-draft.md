@@ -10,6 +10,7 @@ Precondition, done by the user on the host before this task is spawned and recor
 ## Acceptance criteria
 
 - [x] The precondition's result is recorded in this task before it is spawned.
+  Manager direction (review m004): an agent inserts as `@agent-<name>`, the form Claude Code's own `@` typeahead uses; checked by hand at acceptance.
   Result (2026-12-18, Claude Code v2.1.352, herdr 0.9.5, scratch session): `herdr agent prompt <pane> "/probe-echo"` ran the project skill (it replied as the skill says); `herdr agent prompt <pane> "@note.txt what is the secret word? ..."` attached the file (shown as "Read note.txt", no tool call) and the answer came from it. `@agent` was not checked.
 - [ ] `/` and `@` show the manager's project's own skills, agents and files, not the open project's (test with two project roots).
 - [ ] A dropped file becomes an `@path` token; Enter sends, Shift+Enter adds a line, and a draft survives switching between managers.

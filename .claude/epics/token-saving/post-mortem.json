@@ -447,6 +447,33 @@
       "topic": "host refresh:runtime hand-off",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p034",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-18T19:24:09.464Z",
+      "description": "Manager launched worker 353 and reported it started without reading the pane; the launcher had refused on a stale worker image (plugin 0.16.119 -> 0.16.121). The user noticed. The skill has no step to confirm the launch took.",
+      "evidence": "herdr pane read wR:p52: worker image maestro-worker-maestro:4994e45b772f does not exist",
+      "topic": "launch not verified",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p035",
+      "source": {
+        "kind": "worker",
+        "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+        "session": "token-saving-353"
+      },
+      "at": "2026-12-18T19:42:25.039Z",
+      "description": "The hand-back parser read every async subagent's HANDOFF label with a trailing '</result>' from the task-notification wrapper, so @backend's PARTIAL became a near-miss and @test's and @scribe's 'success' became NO ROUTE, forcing manual routing three times",
+      "evidence": "handoff-issues: 'NO ROUTE for HANDOFF: success</result> (verdict SUCCESS)' for test and scribe; 'routed PARTIAL: ...make</result> -> PARTIAL: ...' for maestro:backend",
+      "topic": "handoff label parsing",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
