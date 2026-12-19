@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import type { ManagerMenu, ManagerMenuButton } from "./contracts.js";
+import { openCheckedFile } from "./descriptor-check.js";
 import { REVIEW_FILE_PATTERN } from "./human-review-gate.js";
 import { parseEscalationAnswers } from "./manager-approval.js";
 import { isUserReply, type ManagerMessage } from "./managers.js";
@@ -242,9 +243,12 @@ function withSafeReviewFd<T>(root: string, name: string, use: (fd: number, size:
   try {
     const st = fs.lstatSync(file);
     if (!st.isFile() || st.nlink !== 1) return null;
-    fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
-    const fst = fs.fstatSync(fd);
-    if (!fst.isFile() || fst.nlink !== 1 || fst.ino !== st.ino || fst.dev !== st.dev) return null;
+    // The shared descriptor check (`descriptor-check.ts`, `364`): no-follow open, regular file, one link.
+    const opened = openCheckedFile(file);
+    if (!opened.ok) return null;
+    fd = opened.fd;
+    const fst = opened.stat;
+    if (fst.ino !== st.ino || fst.dev !== st.dev) return null;
     const realRoot = fs.realpathSync(root);
     let dir = realRoot;
     for (const part of TASKS_SUBDIR.split("/")) {

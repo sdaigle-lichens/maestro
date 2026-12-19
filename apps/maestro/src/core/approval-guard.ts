@@ -13,6 +13,7 @@ import { maestroInstallEntries } from "./installed-plugins.js";
 import { foldRepl, REPL_WRITES, replCannotBeJudged, replStartsProcess } from "./repl-code.js";
 import { inlineProgramText, isProgramText, shellCommands, type ShellCommand } from "./shell-commands.js";
 import { withinDirectory } from "./read-scope.js";
+import { WRITE_TOOLS } from "./write-tools.js";
 
 /**
  * `key`, `recorder` and `dynamic`: refused for every session, the manager included (it must never
@@ -27,7 +28,8 @@ export interface ApprovalGuardDirs {
   keys: string;
 }
 
-const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
+/** The write tools (`write-tools.ts`), judged by their target path. */
+const FILE_TOOLS = new Set<string>(WRITE_TOOLS);
 /** The tools that run a shell command given as `command`. */
 const SHELL_TOOLS = new Set(["Bash", "Monitor"]);
 

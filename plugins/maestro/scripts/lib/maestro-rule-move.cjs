@@ -238,12 +238,19 @@ var import_node_fs2 = __toESM(require("node:fs"), 1);
 var import_node_path2 = __toESM(require("node:path"), 1);
 
 // src/core/success-path.ts
+function nodeById(wf, id) {
+  return (wf.nodes ?? []).find((n) => n.id === id);
+}
+function nodeInstance(node, instances) {
+  if (!node || node.type !== "agent" || node.instance === void 0) return void 0;
+  return (instances ?? []).find((i) => i.name === node.instance);
+}
 function nodeLabel(id, wf, instances) {
   if (id === "main-session") return "";
-  const n = (wf.nodes ?? []).find((x) => x.id === id);
+  const n = nodeById(wf, id);
   if (!n) return id;
   if (n.type === "agent") {
-    const inst = (instances ?? []).find((i) => i.name === n.instance);
+    const inst = nodeInstance(n, instances);
     return "@" + (inst?.name || n.instance || n.id);
   }
   if (n.type === "skill") return "/" + (n.skill || n.id);

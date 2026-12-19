@@ -20,6 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readConfig, writeConfig } from "./config.js";
 import { sha256 } from "./shared-stamp.js";
+import { openCheckedFile } from "./descriptor-check.js";
 import { DEFAULT_REPORT_DEFAULTS_DB_PATH, priorReportSeeds, seededReportDefault } from "./report-defaults.js";
 import { reportCopyState, writeReportFile, type ReportCopyState } from "./report-sync.js";
 import { diffLines, unifiedDiffText, type DiffLine } from "./diff.js";
@@ -244,16 +245,20 @@ export function readProjectTextFile(
   if (path.relative(root, abs).split(path.sep).includes(".git")) return { ok: false, refused: `${abs} is inside .git` };
   const link = linkOnPath(root, abs);
   if (link) return { ok: false, refused: `${link} is a link` };
-  let fd: number;
-  try {
-    fd = fs.openSync(abs, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
-  } catch (err) {
-    return { ok: false, refused: `cannot read ${abs}: ${err instanceof Error ? err.message : String(err)}` };
+  // The shared descriptor check (`descriptor-check.ts`, `364`): no-follow open, regular file, one link.
+  const opened = openCheckedFile(abs);
+  if (!opened.ok) {
+    if (opened.refused === "open") {
+      const err = opened.error;
+      return { ok: false, refused: `cannot read ${abs}: ${err instanceof Error ? err.message : String(err)}` };
+    }
+    return {
+      ok: false,
+      refused: opened.refused === "not-regular" ? `${abs} is not a regular file` : `${abs} has more than one link`,
+    };
   }
+  const { fd, stat: st } = opened;
   try {
-    const st = fs.fstatSync(fd);
-    if (!st.isFile()) return { ok: false, refused: `${abs} is not a regular file` };
-    if (st.nlink !== 1) return { ok: false, refused: `${abs} has more than one link` };
     if (st.size > RECONCILE_FILE_MAX_BYTES)
       return { ok: false, refused: `${abs} is larger than ${RECONCILE_FILE_MAX_BYTES} bytes` };
     return { ok: true, path: abs, text: fs.readFileSync(fd, "utf8") };
