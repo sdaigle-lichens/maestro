@@ -2913,6 +2913,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "7ad34160c1ac71ce1f7e26a9df6b9661088d3838",
+      "at": "2026-12-19T19:05:35.878Z"
+    }
   }
 }
