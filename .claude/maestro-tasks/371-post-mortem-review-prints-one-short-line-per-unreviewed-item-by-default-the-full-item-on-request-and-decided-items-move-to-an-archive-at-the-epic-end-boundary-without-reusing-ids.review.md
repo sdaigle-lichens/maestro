@@ -52,3 +52,37 @@ refreshed, plugin 0.16.131, manager reference and dev skills updated.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Proposed commit (merge turn, red-suite fix: manager-routed, one attempt)
+
+HEAD 1f81854a (merge of cf28f91e). Change: plugins/maestro/skills/maestro-manager/SKILL.md only, the 371 sentence about the second boundary line removed. Words 12647 (cap 12681) and chars 79534 (cap 79549). Affected tests green: containerized-merge-wording-189, launch-failed-355, post-mortem-archive-371, parity (74/74). Full verification will be re-run with tested --base cf28f91e after the commit.
+
+```
+fix(maestro-manager): keep SKILL.md within the size cap after merging main (371)
+
+Drop 371's boundary-section sentence about the archive line from the manager
+SKILL.md; 372's size tests cap the file at its base size. The archive line stays
+documented in references/post-mortem-review.md.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+## Proposed commit (merge turn, the user's two fixes relayed by the manager)
+
+HEAD 107b5ecb9f2ecdb5239240d1007f89d4e9248fe8. Files: plugins/maestro/skills/maestro-manager/SKILL.md (stray ".:" removed; 12647 words / 79533 chars, within caps), apps/maestro/src/core/epic-boundary.ts (real slug in the archive-failure line), apps/maestro/test/core/post-mortem-archive-371.test.ts (asserts the real slug, no literal <slug>), plugins/maestro/scripts/lib/maestro-epic.cjs (rebuilt), .claude/scripts/lib/maestro-epic.cjs (host refresh). Affected tests after the refresh: parity, post-mortem-archive-371, post-mortem-items-252, epic-boundary-cli, containerized-merge-wording-189, launch-failed-355: 137/137 passed. The tested run on 107b5ecb was stopped; the full verification will run with tested --base cf28f91e after this commit.
+
+```
+fix(epics): name the real slug in the archive-failure line; drop a stray ".:" in the manager SKILL.md (371)
+
+The end boundary's "post-mortem archive NOT done" line now says
+"run boundary <real slug> end again" instead of a literal <slug>; the 371 CLI
+test asserts it. Libs rebuilt, mirrors refreshed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+## Merge plan (merge stop)
+
+Branch task-371 at cb776e7d012967c0ea4baa30433f889d54df820f (contains the handed default-branch commit cf28f91e). Full verification (pnpm verify via tested --base cf28f91e) recorded GREEN on it; log /Users/samueldaigle/Documents/gits/maestro/.claude/logs/verify-20261219T171957.log. Full verification green on it.
+
+The merge runs on the host (docker-merge exclusion). The branch changes host-run files (.claude/scripts/maestro-epic.cjs and lib mirror, .claude/skills/*, .claude/maestro.json runtimeVersion 0.16.134), so it needs the user's recorded answer for this commit. Plugin version 0.16.134 (main 0.16.133).

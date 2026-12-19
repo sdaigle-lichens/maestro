@@ -4329,6 +4329,107 @@
       "file": "inbox/r191-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
       "at": "2026-12-19T16:03:30.494Z",
       "from": "token-saving-371"
+    },
+    {
+      "kind": "ack",
+      "id": "r191",
+      "file": "inbox/r191-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T16:03:43.905Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q035",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "file": "inbox/q035-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "source": "/tmp/claude-501/q-371-refresh-2.md",
+      "at": "2026-12-19T16:23:48.181Z",
+      "from": "token-saving-371"
+    },
+    {
+      "kind": "answer",
+      "id": "q035",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-371 refresh:runtime on the host. Re-run parity, commit the merge, run tested --base cf28f91e, then ask for the merge approval.",
+      "at": "2026-12-19T16:57:41.318Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r192",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "file": "inbox/r192-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T17:00:02.658Z",
+      "from": "token-saving-371"
+    },
+    {
+      "kind": "ack",
+      "id": "r192",
+      "file": "inbox/r192-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T17:00:19.761Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r193",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "file": "inbox/r193-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T17:01:24.895Z",
+      "from": "token-saving-371"
+    },
+    {
+      "kind": "ack",
+      "id": "r193",
+      "file": "inbox/r193-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T17:01:34.277Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q036",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "file": "inbox/q036-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "source": "/tmp/claude-501/q-371-refresh-3.md",
+      "at": "2026-12-19T17:05:59.841Z",
+      "from": "token-saving-371"
+    },
+    {
+      "kind": "answer",
+      "id": "q036",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-371 refresh:runtime on the host. Re-run parity and the affected tests, ask for the commit approval, then tested --base cf28f91e and the merge approval.",
+      "at": "2026-12-19T17:09:28.850Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r194",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "file": "inbox/r194-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T17:09:50.515Z",
+      "from": "token-saving-371"
+    },
+    {
+      "kind": "ack",
+      "id": "r194",
+      "file": "inbox/r194-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T17:09:58.859Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r195",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "file": "inbox/r195-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T17:20:04.919Z",
+      "from": "token-saving-371"
+    },
+    {
+      "kind": "ack",
+      "id": "r195",
+      "file": "inbox/r195-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T17:20:13.635Z",
+      "by": "maestro-mgr-b0d2f35d"
     }
   ],
   "boundaries": {
@@ -4534,6 +4635,12 @@
       "base": "0ff3bc0aa9b3870040027baa8d2ed9f934f90f81",
       "result": "green",
       "at": "2026-12-19T16:01:14.923Z"
+    },
+    "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": {
+      "commit": "cb776e7d012967c0ea4baa30433f889d54df820f",
+      "base": "cf28f91ea38f0293a2896193a8118b1eff643c9c",
+      "result": "green",
+      "at": "2026-12-19T17:19:57.725Z"
     }
   },
   "suite_attempts": {
@@ -4541,13 +4648,15 @@
     "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": 1,
     "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": 1,
     "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": 1,
-    "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": 1
+    "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": 1,
+    "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
     "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": "user",
     "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": "worker",
     "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": "worker",
-    "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": "rerun"
+    "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": "rerun",
+    "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": "worker"
   }
 }

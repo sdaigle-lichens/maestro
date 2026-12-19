@@ -693,6 +693,33 @@
       "topic": "workflow routing for plugin skill text",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p052",
+      "source": {
+        "kind": "worker",
+        "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+        "session": "token-saving-371"
+      },
+      "at": "2026-12-19T17:00:08.629Z",
+      "description": "The merge turn's full suite went red: 372, merged meanwhile, caps the manager SKILL.md size, and 371 had added a sentence to that file in its second round.",
+      "evidence": "verify-20261219T165946.log: containerized-merge-wording-189 12686 > 12681 words; launch-failed-355 79793 > 79549 chars",
+      "topic": "sibling size cap on manager SKILL.md",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p053",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T17:02:36.276Z",
+      "description": "371's size-cap fix left a stray '.:' after 'it will not be offered again' in maestro-manager SKILL.md and dropped the sentence on the end-boundary archive line; the archive-failure line also prints a literal <slug>. Small follow-up.",
+      "evidence": "371 fix commit after 1f81854a; report r189 findings",
+      "topic": "371 follow-up",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
