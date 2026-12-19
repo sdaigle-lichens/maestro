@@ -2631,7 +2631,11 @@
       "349-a-sizing-says-what-it-takes-to-place-one-agent-at-several-named-steps-of-a-workflow-each-backed-by-its-own-generated-agent.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "116c6b84f5e71beb3895d9cb781dcd5e91937af5",
+      "at": "2026-12-19T00:08:18.937Z"
+    }
   },
   "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": {
     "status": "ready",
@@ -2661,7 +2665,7 @@
     }
   },
   "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md"
     ],
@@ -2695,14 +2699,14 @@
     }
   },
   "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md"
     ],
     "epic": "token-saving"
   },
   "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md"
     ],
