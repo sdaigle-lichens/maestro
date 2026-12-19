@@ -774,3 +774,116 @@ export function checkReportCommit(
     `${where}, and commit ${named} is not ${proof} on ${def} (origin/HEAD; it could be the commit the task started from)`
   );
 }
+
+// ── a merge request needs a committed task worktree (`365`) ────────────────
+
+/**
+ * `365`: the one definition of the uncommitted `git status --porcelain` lines a task worktree may hold when
+ * `merge` (and its sandbox-excluded form `docker-merge`) removes it: the untracked `.claude/maestro.json` copy
+ * `worktree` made, or the whole untracked `.claude/` of an ignored-mode install. Every other line, the task's
+ * own files under `.claude/maestro-tasks/` (its review brief, notes and request files) included, is
+ * uncommitted work that `merge` refuses over. `maestro-task-status.cjs` reads this same function, so the
+ * merge-request check below can never tolerate more, or less, than the merge itself.
+ */
+export function isToleratedWorktreeStatusLine(line: string): boolean {
+  return line === "?? .claude/maestro.json" || line === "?? .claude/";
+}
+
+/**
+ * The path of a `git status --porcelain` (v1) line, as git prints it. The injected runner may trim its
+ * output, which drops the leading space of a first line such as ` M a`, so a one-letter status is read
+ * too. A line that fits neither form is returned whole, so it is still named (and still refuses).
+ */
+function statusLinePath(line: string): string {
+  const m = /^.. (.+)$/.exec(line) ?? /^\S (.+)$/.exec(line);
+  return m ? m[1] : line;
+}
+
+export type TaskWorktreeVerdict =
+  | { ok: true; worktree: string | null }
+  | {
+      ok: false;
+      kind: "dirty" | "unreadable" | "no-branch";
+      worktree: string | null;
+      paths: string[];
+      message: string;
+    };
+
+/**
+ * `365`: whether the worktree of `task`'s branch (`task-NNN`) holds no uncommitted change beyond the lines
+ * `isToleratedWorktreeStatusLine` accepts. A `Merge request:` report and `approval-request --stop merge` are
+ * refused otherwise (`action` picks the wording): `docker-merge` would refuse that worktree, and the run
+ * would pay another commit, test and approval round. The commit stop is never checked here: it is asked
+ * for with the changes still uncommitted.
+ *
+ * Fails closed: a task with no number (no branch to find), an unreadable `git worktree list` and an
+ * unreadable `git status` all refuse. A branch checked out in no worktree passes: `merge` has no worktree
+ * to remove then, and makes no worktree check either. `root` is any checkout of the repository.
+ */
+export function checkTaskWorktreeCommitted(
+  git: GitRunner,
+  root: string,
+  input: { task: string; action: "report" | "approval-request" }
+): TaskWorktreeVerdict {
+  const base = path.basename(input.task);
+  const branch = worktreeBranchFor(base);
+  const asked = input.action === "report" ? "this merge request" : "this merge approval request";
+  const head = `${input.action} REFUSED — `;
+  const tail = " Nothing was written.";
+  if (!branch)
+    return {
+      ok: false,
+      kind: "no-branch",
+      worktree: null,
+      paths: [],
+      message: `${head}"${base}" has no task number, so its task branch and worktree cannot be found to check for uncommitted changes.${tail}`,
+    };
+  const list = git(root, ["worktree", "list", "--porcelain"]);
+  if (!list.ok)
+    return {
+      ok: false,
+      kind: "unreadable",
+      worktree: null,
+      paths: [],
+      message: `${head}could not list the worktrees from ${root} to check ${branch} for uncommitted changes, so ${asked} cannot be checked. Run it again once \`git worktree list\` works there.${tail}`,
+    };
+  let cur: string | null = null;
+  let worktree: string | null = null;
+  for (const line of list.out.split("\n")) {
+    if (line.startsWith("worktree ")) cur = line.slice("worktree ".length);
+    else if (line === `branch refs/heads/${branch}` && cur) {
+      worktree = cur;
+      break;
+    }
+  }
+  if (!worktree) return { ok: true, worktree: null };
+  const status = git(worktree, ["status", "--porcelain"]);
+  if (!status.ok)
+    return {
+      ok: false,
+      kind: "unreadable",
+      worktree,
+      paths: [],
+      message: `${head}could not read \`git status\` in the task worktree ${worktree}, so ${asked} cannot be checked for uncommitted changes. Run it again once \`git status\` works there.${tail}`,
+    };
+  const paths = status.out
+    .split("\n")
+    .filter((l) => l.trim() !== "" && !isToleratedWorktreeStatusLine(l))
+    .map(statusLinePath);
+  if (paths.length === 0) return { ok: true, worktree };
+  const shown = paths.length > 20 ? [...paths.slice(0, 20), `and ${paths.length - 20} more`] : paths;
+  const next =
+    input.action === "report"
+      ? "then send the merge request again naming the new commit's SHA"
+      : "then run approval-request --stop merge again at the new commit";
+  return {
+    ok: false,
+    kind: "dirty",
+    worktree,
+    paths,
+    message:
+      `${head}the task worktree ${worktree} has ${paths.length} uncommitted path(s): ${shown.join(", ")}. ` +
+      `docker-merge refuses a task worktree with uncommitted changes, the task's own files under .claude/maestro-tasks/ (review brief, notes, request files) included, so ${asked} would only cost another commit, test and approval round. ` +
+      `Commit these files on ${branch} first (the user approves the commit), ${next}.${tail}`,
+  };
+}

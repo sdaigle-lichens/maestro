@@ -220,6 +220,7 @@ __export(maestro_session_exports, {
   isRunSettled: () => isRunSettled,
   isSeededHandoff: () => isSeededHandoff,
   isStepFinished: () => isStepFinished,
+  isToleratedWorktreeStatusLine: () => isToleratedWorktreeStatusLine,
   isValidHandoffId: () => isValidHandoffId,
   isValidSessionId: () => isValidSessionId,
   judgeHandback: () => judgeHandback,
@@ -6150,6 +6151,9 @@ function trackerMarksDone(git, top, rev, rel, task) {
   const r = git(top, ["show", `${rev}:${rel}`]);
   return r.ok && parseTracker(r.out)[task]?.status === "done";
 }
+function isToleratedWorktreeStatusLine(line) {
+  return line === "?? .claude/maestro.json" || line === "?? .claude/";
+}
 
 // src/core/rebase-guard.ts
 var import_node_fs23 = __toESM(require("node:fs"), 1);
@@ -8804,6 +8808,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   isRunSettled,
   isSeededHandoff,
   isStepFinished,
+  isToleratedWorktreeStatusLine,
   isValidHandoffId,
   isValidSessionId,
   judgeHandback,

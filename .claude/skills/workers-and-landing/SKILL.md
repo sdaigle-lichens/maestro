@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.37"
-  last-update: c1f3417779743417ac565b4405f4388d35d7bc16
+  version: "3.38"
+  last-update: 640912b47a72bfdf3226f2f4861eebdd88e2dbd6
 ---
 
 # Workers and landing
@@ -62,7 +62,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 
 | File | What it holds |
 | --- | --- |
-| `landing-guards.ts` | `checkReportCommit`, `checkTargetCheckout`, `unwritablePaths`, `mergeTaskTrackers`, the path helpers. |
+| `landing-guards.ts` | `checkReportCommit`, `checkTargetCheckout`, `unwritablePaths`, `mergeTaskTrackers`, the path helpers. `365`: `isToleratedWorktreeStatusLine` (the one definition of the uncommitted task-worktree lines `merge` and `docker-merge` tolerate) and `checkTaskWorktreeCommitted` (refuses a `Merge request:` report and `approval-request --stop merge` over any other uncommitted line). |
 | `landing-plan.ts` | `planMerge`, `formatMergePlan`: the read-only `merge-plan` report. |
 | `landing.ts` | `resolveLandingSettings`, `waitForLocks`, `commitAutoPaths`, `setAsidePaths`, `regenerateConflicts`, `reachableFromDefault`. |
 | `landing-user-files.ts` | `snapshotUserFiles`, `restoreUserFiles`: untracked and ignored files around a git step. |
@@ -88,6 +88,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   exclusion. A pinned `!` merge, verify, regenerate or teardown refuses git words with `$` or globs, `-c`,
   `GIT_*`, and non-built-in git subcommands (help, bundle, archive included). See `guard-design`'s pinned-run
   refusal contract. On Linux with no runtime folder the merge preview shows the blocker.
+- **A merge request needs a clean task worktree (`365`).** `Merge request:` reports and `approval-request --stop merge` are refused while the task worktree holds any uncommitted line other than the two `isToleratedWorktreeStatusLine` accepts, the task's own `.claude/maestro-tasks/` files included. Both callers are in `plugins/maestro/scripts/maestro-epic.cjs` (the `report` and `approval-request` handlers, not `epics.ts`); `maestro-task-status.cjs` `mergePreconditions` and `merge-plan` read the same function. The commit stop is not checked.
 - **A Docker worker's merge is the `docker-merge` exclusion (`330`).** `merge-plan` prints it as its own step (`PlanInput.dockerMerge`): separate when the exclusion is in effect, else part of the user's `!` line. A sandboxed `merge` of a Docker task refuses and names it.
 - **The pinned `finish-worker` is git only (`330`).** `excluded finish-worker` prints `node <plugin>/scripts/maestro-epic.cjs --project <main> finish-worker`, a sandbox exclusion run from the main checkout only. It removes a merged Docker worker's task worktree (`git worktree remove`, no `--force`) and deletes its `task-NNN` branch with `-d`, nothing else: no worktree teardown, no compose call, no project command and no epic record change, since those read files a sandboxed session can write. It refuses for no recorded Docker worker, a host launch record that says host or cannot be read, a task not recorded as merged, a branch not merged into the main checkout's HEAD, or a worktree that is not the task's own. Listed in `protected-plugin.ts` (`EXCLUDED_IDS`, `ENTRY_SHAPE`); its floor is plugin 0.16.106 (`PINNED_COMMANDS_MIN_VERSION`). `331`: it prunes a stale worktree entry at exactly the task's expected path, then runs `git branch -d`; `git worktree prune` clears every stale entry in the repository, not only that one. `339`: a real folder at that path holding only OS junk files (`OS_JUNK_FILES`, exact names, regular files) counts as gone: the files are unlinked one by one and the folder removed with `rmdir` before the prune; anything else refuses. A sandboxed `finish-worker` first probes git's worktree entry (its admin folder and `.git/worktrees`, by creating one file) and, when either cannot be written, never starts `git worktree remove` (which deletes the files before it fails on the entry) and names the exempt form.
 - **The pinned image build refuses a working tree that differs (`339`).** The manager runs `maestro-worker-runtime.cjs --project <main> image` and `prune` as sandbox exclusions. A sandboxed session can write `maestro.json` and the Dockerfile fragment, and the image build runs the fragment's `RUN` lines with Docker outside the sandbox, so the pinned build reads those inputs from the default branch's commit and **refuses when the working tree's differ** (the other choice, building the committed text whatever the working tree holds, was rejected: the launch computes its tag from the working tree, so a build from committed text would make a tag the launch never finds, and the manager would loop on "image missing"). The user's own `!` image keeps reading the working tree. The exempt runs also refuse a `docker`, `git`, `node` or `claude` found through `PATH` in a session-writable folder, and build a local-directory marketplace from the installed plugin copies, never its source folder. Details: [Container](sub-concepts/container.md), "The pinned image build and prune".
