@@ -406,6 +406,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-19T19:05:42.364Z"
+    },
+    {
+      "name": "token-saving-356",
+      "task": ".claude/maestro-tasks/356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "pane": "wR:p5Z",
+      "added_at": "2026-12-19T19:26:45.915Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -5019,6 +5029,110 @@
       "file": "inbox/r222-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
       "at": "2026-12-19T19:09:15.650Z",
       "by": "host merge"
+    },
+    {
+      "kind": "review",
+      "id": "m034",
+      "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.review.md",
+      "at": "2026-12-19T19:33:38.891Z",
+      "from": "token-saving-356"
+    },
+    {
+      "kind": "verdict",
+      "id": "m034",
+      "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T19:42:07.603Z",
+      "by": "maestro-mgr-b0d2f35d",
+      "note": "On track. Q1: the user chose to follow the Claude Code docs: the main checkout's project-scope record applies to its verified worktrees; another project's record never applies. Keep your ranking and say in the done report that the worktree rule comes from the docs and was the user's choice."
+    },
+    {
+      "kind": "question",
+      "id": "q040",
+      "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "file": "inbox/q040-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "source": "/tmp/claude-501/356-refresh-question.md",
+      "at": "2026-12-19T19:48:32.470Z",
+      "from": "token-saving-356"
+    },
+    {
+      "kind": "answer",
+      "id": "q040",
+      "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "text": "ran. The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-356 refresh:runtime. Your worktree now shows the two .claude/scripts/lib mirrors updated, plus the .claude/maestro.json runtimeVersion stamp. Rerun the parity and affected tests, then send the commit approval request.",
+      "at": "2026-12-19T19:50:51.532Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r223",
+      "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "file": "inbox/r223-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "at": "2026-12-19T19:51:17.887Z",
+      "from": "token-saving-356"
+    },
+    {
+      "kind": "ack",
+      "id": "r223",
+      "file": "inbox/r223-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "at": "2026-12-19T19:51:26.250Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r224",
+      "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "file": "inbox/r224-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "at": "2026-12-19T19:52:17.243Z",
+      "from": "token-saving-356"
+    },
+    {
+      "kind": "ack",
+      "id": "r224",
+      "file": "inbox/r224-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "at": "2026-12-19T19:52:26.297Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r225",
+      "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "file": "inbox/r225-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "at": "2026-12-19T19:52:31.046Z",
+      "from": "token-saving-356"
+    },
+    {
+      "kind": "ack",
+      "id": "r225",
+      "file": "inbox/r225-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "at": "2026-12-19T19:52:38.984Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r226",
+      "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "file": "inbox/r226-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "at": "2026-12-19T19:55:40.483Z",
+      "from": "token-saving-356"
+    },
+    {
+      "kind": "ack",
+      "id": "r226",
+      "file": "inbox/r226-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "at": "2026-12-19T19:55:49.989Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r227",
+      "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "file": "inbox/r227-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "at": "2026-12-19T19:57:22.092Z",
+      "from": "token-saving-356"
     }
   ],
   "boundaries": {
@@ -5028,9 +5142,9 @@
     }
   },
   "merge_turn": {
-    "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
-    "base": "8369a368a25d91a1993ebb99cea703e6df54fcc0",
-    "at": "2026-12-19T19:05:49.187Z"
+    "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+    "base": "da8f576a7a6c8c65a9af5569f37c36f7793159b6",
+    "at": "2026-12-19T19:52:26.368Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -5260,6 +5374,12 @@
       "base": "8369a368a25d91a1993ebb99cea703e6df54fcc0",
       "result": "green",
       "at": "2026-12-19T19:08:21.681Z"
+    },
+    "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md": {
+      "commit": "502c1c8050e10842fa02dca328fac87d1c46764e",
+      "base": "da8f576a7a6c8c65a9af5569f37c36f7793159b6",
+      "result": "green",
+      "at": "2026-12-19T19:55:29.059Z"
     }
   },
   "suite_attempts": {

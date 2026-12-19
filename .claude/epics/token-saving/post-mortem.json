@@ -838,6 +838,19 @@
       "topic": "docker refresh:runtime hand-off",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p062",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T19:50:51.850Z",
+      "description": "356 needed a host refresh:runtime hand-off for two regenerated lib mirrors before its parity test could pass",
+      "evidence": "q040",
+      "topic": "docker refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
