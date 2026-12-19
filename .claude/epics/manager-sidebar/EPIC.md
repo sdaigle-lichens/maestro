@@ -11,7 +11,9 @@ Covers: a right-hand rail of manager avatars (initials, fixed colour, needs-you 
 herdr workspace; a manager page with the conversation, the open question and a reply box; a
 per-project `manager_plain_questions` setting enforced by a hook; answering approval and permission
 menus from the page; easy wins in the reply box (`/` and `@` completion, file drop, drafts); a
-"Copy start command" button for the open project's closed managers (task 267).
+"Copy start command" button for the open project's closed managers (task 267). Added 2026-12-18 from
+the user's first use: a marked question's numbered options picked with the arrow keys (362) and
+updates within about a second from herdr events instead of the 5 s poll (363).
 Out: managers not running in herdr; anything else for closed managers (the app never launches one);
 image or clipboard attachments; chips inside the text field.
 Owns: the app-only herdr client module (rail task); the plain-question marker line (setting task);
@@ -57,6 +59,7 @@ Expansion: now.
   - The live preconditions of 269 and 270 stay: they are one-time feasibility checks, not tests.
 - **Task-scope managers (`task:NNN`) are out of this epic** (manager, 2026-12-18, review m002): the
   rail, page and reply box cover `.claude/epics/*` managers only. A later ticket can add them.
+- **A picked option sends `<number>. <option text>`** (user decision, 2026-12-18, task 362).
 - Plan review: 12 findings (F1–F12), all agreed or settled by the user; no disputes left.
 - **Worker clean-up needs the user until task 271 lands** (containerized-workers epic): this
   sandboxed manager cannot run `finish-worker` or a real worker-image `prune` yet. After each
@@ -75,3 +78,9 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 | 3 | 268 manager page | main after 267 merged | managers + herdr modules; IPC files; route tree |
 | 4 | 269 approval/permission buttons | main after 268 merged | manager page; managers + herdr modules; IPC files — merges before 270 |
 | 5 | 270 reply-box easy wins | main after 268 merged | reply box component; IPC files — merges after 269, rebases onto it |
+| 6 | 362 arrow-key options for a plain question | main | `managers.ts`; manager page; page payload types — merges before 363 |
+| 7 | 363 herdr events instead of the 5 s poll | main | herdr module (owner); `managers-rail.ts`; manager page; page payload types — merges after 362, merges main into its branch |
+
+362 and 363 are blocked by 361 (token-saving epic; user decision 2026-12-18: that refactor lands
+first). 362 and 363 change no plugin file: no plugin version bump. 363 waits for its live precondition
+(the user confirms a socket `events.subscribe` delivers `pane_agent_status_changed`) before it is spawned.
