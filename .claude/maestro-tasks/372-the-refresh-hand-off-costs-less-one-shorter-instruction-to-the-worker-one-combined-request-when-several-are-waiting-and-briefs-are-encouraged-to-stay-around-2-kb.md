@@ -28,3 +28,22 @@ Three wording changes, no code. (1) The containerized-worker refresh paragraph e
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q034 (2026-12-19T15:57:11.113Z)
+
+Question:
+
+> Refresh request for task 372 (merge turn; the edits are final: merged 0ff3bc0a, re-trimmed the manager SKILL.md to 79533 chars and 12647 words, and plugin.json is at 0.16.133). Please ask the user to run this on the host:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-372 refresh:runtime
+>
+> Needed because the container cannot write .claude/scripts or .claude/settings.json, and the rendered .claude/skills/maestro/SKILL.md is stale (parity, refresh-runtime-script and orchestrator-template-commands fail only on that). Once it has run, I re-run the parity test and the affected tests, commit the merge-turn fixes plus the rendered file (that commit needs its own approval), then run tested --base 0ff3bc0a.
+> If unanswered I wait; I won't commit with a stale render.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-372 refresh:runtime on the host. Re-run the parity and affected tests and continue.

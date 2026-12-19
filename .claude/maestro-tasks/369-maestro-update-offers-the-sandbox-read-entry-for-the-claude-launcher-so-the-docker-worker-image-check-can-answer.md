@@ -26,3 +26,34 @@ Code in the plugin's sandbox-entry script, its tests, the maestro-update (and if
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q029 (2026-12-19T15:01:41.108Z)
+
+Question:
+
+> # Task 369 — host check needed before the commit stop (acceptance criterion 4)
+>
+> The --claude-launcher opt-in is built, tested and reviewed in the task worktree (uncommitted). Your review note asked for the host check before the commit stop. It can only run on the host. Please relay to the user:
+>
+> 1. Preview (writes nothing):
+>    ! node /Users/samueldaigle/Documents/gits/maestro-task-369/plugins/maestro/scripts/maestro-sandbox-allow.cjs /Users/samueldaigle/Documents/gits/maestro --claude-launcher
+> 2. Apply the entry to the main checkout's .claude/settings.local.json:
+>    ! node /Users/samueldaigle/Documents/gits/maestro-task-369/plugins/maestro/scripts/maestro-sandbox-allow.cjs /Users/samueldaigle/Documents/gits/maestro --apply --claude-launcher
+> 3. In a sandboxed host session (the manager's; a sandbox settings change may need that session restarted to take effect), run:
+>    node .claude/scripts/maestro-epic.cjs ready token-saving
+>    and send me its worker image line.
+>
+> What I need decided: whether the image line still says "`claude --version` did not answer".
+> - If it no longer does (it may still say no build is recorded): criterion 4 is met; I proceed to the commit stop.
+> - If it still does: per your note, I loop back to @backend to add the launcher target's versions parent folder to this same opt-in. Also send the dry run's claudeLauncher object (target, targetReadable) from step 1.
+> If unanswered, I wait; I will not commit without this.
+
+Answer:
+
+> Host check done. The user ran the preview and the --apply --claude-launcher commands. This manager session's sandbox now lists the launcher link (home .local/bin/claude) in allowRead, and `claude --version` answers "2.1.353 (Claude Code)" inside the sandbox. `ready token-saving` printed no worker image line this time, only because no task is ready to spawn. Its probe is the same `claude --version` call, which now answers.
+>
+> The launcher's target version folder was already readable in this session before the apply, through the entry Claude Code adds for its own running version, so no versions-parent entry is needed. Criterion 4 is met: proceed to the commit stop. Expect to re-bump plugin.json at your merge turn (365 takes 0.16.129).

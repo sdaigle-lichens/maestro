@@ -2856,5 +2856,46 @@
       "sha": "9258052f328341d7cf155012f8d14ef8b938a2e4",
       "at": "2026-12-19T16:03:22.227Z"
     }
+  },
+  "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md"
+    ],
+    "epic": "token-saving"
+  },
+  "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md"
+    ],
+    "epic": "token-saving"
+  },
+  "376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md": {
+    "status": "ready",
+    "blockedBy": [
+      "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md"
+    ],
+    "epic": "token-saving"
+  },
+  "377-update-skill-tags-is-hidden-from-the-model-and-started-by-its-slash-command-from-the-app-button-and-manage-marketplace-becomes-user-only.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }

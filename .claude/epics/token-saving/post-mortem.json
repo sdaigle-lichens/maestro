@@ -678,7 +678,9 @@
       "evidence": "report r148; apps/maestro/test/core/epics-cli.test.ts:1388; .claude/logs/verify-20261219T143208.log",
       "topic": "flaky test",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-19T17:58:09.465Z",
+      "decision_note": "Small fix: match the pane id exactly instead of any w2 substring (random tmp path)."
     },
     {
       "id": "p051",
@@ -692,7 +694,9 @@
       "evidence": "scribe HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make; handoff-issues: NO ROUTE in workflow Documentation",
       "topic": "workflow routing for plugin skill text",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T17:58:09.525Z",
+      "decision_note": "Design note first: how a plugin skill-text task is routed; changing workflow selection is on the user-only list."
     },
     {
       "id": "p052",
@@ -719,7 +723,9 @@
       "evidence": "371 fix commit after 1f81854a; report r189 findings",
       "topic": "371 follow-up",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "fix",
+      "decided_at": "2026-12-19T17:22:34.953Z",
+      "decision_note": "Done in 371 (cb776e7d): stray '.:' removed, real slug in the archive-failure line; the archive sentence stays out of SKILL.md by the user's choice."
     }
   ]
 }

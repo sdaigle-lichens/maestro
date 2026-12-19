@@ -28,3 +28,30 @@ The maestro-manager skill (and the epic guidance in to-maestro-tasks where it li
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q032 (2026-12-19T15:20:08.643Z)
+
+Question:
+
+> # Task 370: routing after @scribe PARTIAL
+>
+> **Need decided:** how to finish the plugin edits. I routed this to the Documentation workflow (@scribe only), but @scribe may not edit plugins/ or plugin.json. It ended with "HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make", which has no edge in that workflow.
+>
+> **Done so far:** @scribe edited .claude/skills/task-queue/sub-concepts/epics.md (the dev doc) and drafted the exact text for the rest, with a net word delta of 0 on the manager SKILL.md (12681 words).
+>
+> **Still to do:** apply the drafted edits to plugins/maestro/skills/maestro-manager/SKILL.md and plugins/maestro/skills/to-maestro-tasks/references/epics.md, bump plugin.json 0.16.130 to 0.16.131, then run the wording-pin tests.
+>
+> **What I would do if unanswered:** switch to "Backend - Simple" (@backend → manager review → @test → @scribe). @backend applies the drafts and the bump, you review the direction, and @test runs the pinned SKILL.md tests.
+>
+> Options:
+> 1. Switch to "Backend - Simple" (recommended). It has the reviewed path and a test step; the cost is one more agent round.
+> 2. Dispatch one @backend outside the workflow to apply the drafts, then continue under Documentation. This is faster, but there is no manager review and no test step in the plan.
+> 3. Stop the task here.
+
+Answer:
+
+> Option 1: switch to "Backend - Simple". Hand @backend the scribe's drafted text as it stands (manager SKILL.md word delta 0, to-maestro-tasks epics reference) plus the plugin.json patch bump, and keep the manager review and the @test run of the wording-pin tests. Do not dispatch an agent outside the workflow. Keep the scribe's dev-doc edit. The commit approval is the user's (skill change).

@@ -28,3 +28,25 @@ A code refactor with no behaviour change, plus a note; a lib rebuild and a plugi
 ## Blocked by
 
 - `365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q031 (2026-12-19T15:19:40.309Z)
+
+Question:
+
+> # Task 368: host refresh request
+>
+> The plugin changes for task 368 are complete: the libs are rebuilt and plugin.json is bumped. The container cannot write `.claude/scripts`, so please run this on the host, or relay it to the user:
+>
+>     pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-368 refresh:runtime
+>
+> Until it runs, the parity test fails on the stale mirrors `.claude/scripts/lib/maestro-epic.cjs` and `.claude/scripts/lib/maestro-worker-runtime.cjs`. Once it has run, I'll re-run the parity test and the affected tests, then send the commit request.
+>
+> If this isn't answered, I'll wait: the commit stop needs it first.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-368 refresh:runtime on the host. Re-run the parity test and the affected tests, then send the commit request.

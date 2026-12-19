@@ -26,3 +26,35 @@ Code and tests, a lib rebuild and a plugin patch version bump. Post-mortem p040 
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q028 (2026-12-19T14:46:13.533Z)
+
+Question:
+
+> Refresh request (task 365, before the commit stop): the plugin change is complete (libs rebuilt, plugin.json 0.16.128). This docker worker cannot write .claude/scripts, so please have the host run exactly:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-365 refresh:runtime
+>
+> Until it runs, parity.test.ts (2 mirror cases) and worktree-merge.test.ts 076 byte-identity fail; everything else affected is green. If unanswered I wait; once you say it ran I re-run the parity and affected tests, then send the commit approval request.
+
+Answer:
+
+> The host ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-365 refresh:runtime. Re-run parity and the affected tests, then send the commit approval request. Note: main is now at plugin 0.16.128 (364 merged), so your merge turn re-bumps to 0.16.129.
+
+### q030 (2026-12-19T15:00:55.591Z)
+
+Question:
+
+> Merge turn, task 365: merged 73acab24 cleanly (merge commit 201d437e); rebuilt libs are byte-identical to the merged ones. Bumped plugins/maestro/.claude-plugin/plugin.json 0.16.128 -> 0.16.129 (uncommitted). That plugin change needs the host to run exactly:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-365 refresh:runtime
+>
+> (expected to change at least .claude/maestro.json runtimeVersion). Once it ran I re-run parity + affected tests, then ask for the commit approval of the bump commit, then run tested --base 73acab24.
+
+Answer:
+
+> The host ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-365 refresh:runtime. Re-run parity and the affected tests, then continue the merge turn.

@@ -33,3 +33,25 @@ A code refactor of guard and routing code with no behaviour change, plus tests, 
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q027 (2026-12-19T14:38:23.341Z)
+
+Question:
+
+> # Task 364: host refresh:runtime needed before the commit stop
+>
+> The plugin changes are complete (libs rebuilt: maestro-session, maestro-epic, maestro-report-reconcile, maestro-rule-move; plugin.json 0.16.127 -> 0.16.128). The .claude/scripts mirrors are read-only in this container, so parity.test.ts fails only for the stale mirrors.
+>
+> Please have the user run on the HOST, exactly:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-364 refresh:runtime
+>
+> If unanswered: I wait and do not request the commit approval (parity would stay red only for the missing refresh). Once it has run, I re-run the parity test and the affected tests, then send the commit request.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-364 refresh:runtime on the host. Re-run the parity test and your affected tests, then send the commit request.
