@@ -35,7 +35,7 @@ import { mainCheckoutRoot } from "./worktree.js";
 export type EpicBoundaryPhase = "start" | "end";
 
 /** `371`: what the end boundary did with the decided post-mortem items. */
-export type PostMortemArchiveOutcome = { moved: number } | { error: string };
+export type PostMortemArchiveOutcome = { moved: number } | { error: string; slug: string };
 
 export type EpicBoundaryResult =
   | { outcome: "none"; reason?: string; archive?: PostMortemArchiveOutcome }
@@ -204,7 +204,7 @@ function archiveDecided(projectRoot: string, slug: string): PostMortemArchiveOut
   try {
     return { moved: archivePostMortem(projectRoot, slug) };
   } catch (err) {
-    return { error: (err as Error).message };
+    return { error: (err as Error).message, slug };
   }
 }
 
@@ -338,7 +338,7 @@ export function runEpicBoundary(
 export function formatArchiveLine(archive: PostMortemArchiveOutcome | undefined): string | null {
   if (!archive) return null;
   if ("error" in archive)
-    return `Maestro epic: post-mortem archive NOT done: ${archive.error}; run boundary <slug> end again to retry`;
+    return `Maestro epic: post-mortem archive NOT done: ${archive.error}; run boundary ${archive.slug} end again to retry`;
   return archive.moved
     ? `Maestro epic: ${archive.moved} decided post-mortem item(s) moved to post-mortem-archive.json`
     : null;

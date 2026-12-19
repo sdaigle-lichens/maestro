@@ -168,7 +168,7 @@ or edit `state.json` to change them.
 
 It prints one line: nothing to run, not due with the reason, already ran, or the skills to run with a
 scope file and its path count. Only the last asks anything of you, and that run is already claimed, so
-it will not be offered again.:
+it will not be offered again:
 
 1. **Run the listed skills in order, in your own context**, giving each the absolute path of the scope
    file (one path per line, relative to the git root, or the project root outside git). If the scope

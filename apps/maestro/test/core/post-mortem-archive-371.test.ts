@@ -180,8 +180,10 @@ describe("post-mortem archive: failure, retry, recovery and the CLI (371)", () =
     expect(lines).toHaveLength(2);
     expect(lines[0]).toMatch(/^Maestro epic: boundary due: run sweep with scope file .* \(\d+ paths\)$/);
     expect(lines[1]).toMatch(
-      /^Maestro epic: post-mortem archive NOT done: .+; nothing was written; run boundary <slug> end again to retry$/
+      /^Maestro epic: post-mortem archive NOT done: .+; nothing was written; run boundary e371 end again to retry$/
     );
+    // 371 (user decision): the retry line names the real epic, never a literal <slug>
+    expect(lines[1]).not.toContain("<slug>");
     // nothing was lost: the live file still holds all three items
     expect(items(live()).map((i) => i.id)).toEqual(["p001", "p002", "p003"]);
     // repair the archive; the next end run is already-ran and still archives the decided items

@@ -5132,7 +5132,7 @@ function archiveDecided(projectRoot, slug) {
   try {
     return { moved: archivePostMortem(projectRoot, slug) };
   } catch (err) {
-    return { error: err.message };
+    return { error: err.message, slug };
   }
 }
 function nextRunDir(epicDir, phase) {
@@ -5221,7 +5221,7 @@ function runEpicBoundary(projectRoot, slug, phase, options = {}) {
 function formatArchiveLine(archive) {
   if (!archive) return null;
   if ("error" in archive)
-    return `Maestro epic: post-mortem archive NOT done: ${archive.error}; run boundary <slug> end again to retry`;
+    return `Maestro epic: post-mortem archive NOT done: ${archive.error}; run boundary ${archive.slug} end again to retry`;
   return archive.moved ? `Maestro epic: ${archive.moved} decided post-mortem item(s) moved to post-mortem-archive.json` : null;
 }
 function boundaryLine(result) {
