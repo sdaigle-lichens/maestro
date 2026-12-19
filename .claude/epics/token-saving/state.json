@@ -420,12 +420,12 @@
     {
       "name": "token-saving-374",
       "task": ".claude/maestro-tasks/374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
-      "pane": "wR:p50",
       "added_at": "2026-12-19T22:00:56.104Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T22:53:09.025Z"
     }
   ],
   "log": [
@@ -5380,6 +5380,13 @@
       "file": "inbox/r238-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
       "at": "2026-12-19T22:52:54.492Z",
       "from": "token-saving-374"
+    },
+    {
+      "kind": "ack",
+      "id": "r238",
+      "file": "inbox/r238-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "at": "2026-12-19T22:53:03.767Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
