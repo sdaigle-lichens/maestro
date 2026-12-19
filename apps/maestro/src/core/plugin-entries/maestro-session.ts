@@ -476,6 +476,8 @@ export {
   isBookkeepingPath,
   bookkeepingChanges,
   bookkeepingSubject,
+  // `365`: the uncommitted task-worktree lines `merge` and `docker-merge` tolerate (one definition).
+  isToleratedWorktreeStatusLine,
 } from "../landing-guards.js";
 // `209`: `rebase` checks the files it would rewrite are writable first, and undoes a failed start.
 export {

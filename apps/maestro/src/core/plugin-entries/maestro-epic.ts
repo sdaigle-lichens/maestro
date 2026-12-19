@@ -179,6 +179,9 @@ export {
   declaresDone,
   isMergeRequestReport,
   type ReportCommitVerdict,
+  // `365`: a merge request and a merge approval request need a committed task worktree.
+  checkTaskWorktreeCommitted,
+  type TaskWorktreeVerdict,
 } from "../landing-guards.js";
 // `212`: `finish-worker` commits its own epic state on its own, like the landing record.
 export { commitLandingRecord, landingRecordLine, type LandingRecordCommit } from "../landing.js";

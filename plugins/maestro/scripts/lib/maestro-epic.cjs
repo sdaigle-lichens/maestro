@@ -77,6 +77,7 @@ __export(maestro_epic_exports, {
   checkManagerQuestion: () => checkManagerQuestion,
   checkNoteRoute: () => checkNoteRoute,
   checkReportCommit: () => checkReportCommit,
+  checkTaskWorktreeCommitted: () => checkTaskWorktreeCommitted,
   checkWorkerQuestion: () => checkWorkerQuestion,
   claimMergeTurn: () => claimMergeTurn,
   classifyApprovalPrompt: () => classifyApprovalPrompt,
@@ -2662,6 +2663,67 @@ function checkReportCommit(git2, root, input) {
     "not-on-branch",
     `${where}, and commit ${named} is not ${proof} on ${def} (origin/HEAD; it could be the commit the task started from)`
   );
+}
+function isToleratedWorktreeStatusLine(line) {
+  return line === "?? .claude/maestro.json" || line === "?? .claude/";
+}
+function statusLinePath(line) {
+  const m = /^.. (.+)$/.exec(line) ?? /^\S (.+)$/.exec(line);
+  return m ? m[1] : line;
+}
+function checkTaskWorktreeCommitted(git2, root, input) {
+  const base = import_node_path23.default.basename(input.task);
+  const branch = worktreeBranchFor(base);
+  const asked = input.action === "report" ? "this merge request" : "this merge approval request";
+  const head = `${input.action} REFUSED \u2014 `;
+  const tail = " Nothing was written.";
+  if (!branch)
+    return {
+      ok: false,
+      kind: "no-branch",
+      worktree: null,
+      paths: [],
+      message: `${head}"${base}" has no task number, so its task branch and worktree cannot be found to check for uncommitted changes.${tail}`
+    };
+  const list = git2(root, ["worktree", "list", "--porcelain"]);
+  if (!list.ok)
+    return {
+      ok: false,
+      kind: "unreadable",
+      worktree: null,
+      paths: [],
+      message: `${head}could not list the worktrees from ${root} to check ${branch} for uncommitted changes, so ${asked} cannot be checked. Run it again once \`git worktree list\` works there.${tail}`
+    };
+  let cur = null;
+  let worktree = null;
+  for (const line of list.out.split("\n")) {
+    if (line.startsWith("worktree ")) cur = line.slice("worktree ".length);
+    else if (line === `branch refs/heads/${branch}` && cur) {
+      worktree = cur;
+      break;
+    }
+  }
+  if (!worktree) return { ok: true, worktree: null };
+  const status = git2(worktree, ["status", "--porcelain"]);
+  if (!status.ok)
+    return {
+      ok: false,
+      kind: "unreadable",
+      worktree,
+      paths: [],
+      message: `${head}could not read \`git status\` in the task worktree ${worktree}, so ${asked} cannot be checked for uncommitted changes. Run it again once \`git status\` works there.${tail}`
+    };
+  const paths = status.out.split("\n").filter((l) => l.trim() !== "" && !isToleratedWorktreeStatusLine(l)).map(statusLinePath);
+  if (paths.length === 0) return { ok: true, worktree };
+  const shown = paths.length > 20 ? [...paths.slice(0, 20), `and ${paths.length - 20} more`] : paths;
+  const next = input.action === "report" ? "then send the merge request again naming the new commit's SHA" : "then run approval-request --stop merge again at the new commit";
+  return {
+    ok: false,
+    kind: "dirty",
+    worktree,
+    paths,
+    message: `${head}the task worktree ${worktree} has ${paths.length} uncommitted path(s): ${shown.join(", ")}. docker-merge refuses a task worktree with uncommitted changes, the task's own files under .claude/maestro-tasks/ (review brief, notes, request files) included, so ${asked} would only cost another commit, test and approval round. Commit these files on ${branch} first (the user approves the commit), ${next}.${tail}`
+  };
 }
 
 // src/core/session-name.ts
@@ -7467,6 +7529,7 @@ function judgeHandedMerge(input) {
   checkManagerQuestion,
   checkNoteRoute,
   checkReportCommit,
+  checkTaskWorktreeCommitted,
   checkWorkerQuestion,
   claimMergeTurn,
   classifyApprovalPrompt,
