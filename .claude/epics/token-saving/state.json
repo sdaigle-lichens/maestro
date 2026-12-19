@@ -290,12 +290,12 @@
     {
       "name": "token-saving-367",
       "task": ".claude/maestro-tasks/367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
-      "pane": "wR:p5J",
       "added_at": "2026-12-19T14:37:08.870Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T15:12:17.521Z"
     },
     {
       "name": "token-saving-369",
@@ -312,6 +312,26 @@
       "task": ".claude/maestro-tasks/368-the-pure-worker-image-and-compose-services-code-moves-out-of-worker-runtime-ts-into-named-modules-and-a-note-ranks-other-large-files-worth-splitting-and-proposes-a-file-size-rule.md",
       "pane": "wR:p5M",
       "added_at": "2026-12-19T15:07:42.217Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-370",
+      "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "pane": "wR:p5N",
+      "added_at": "2026-12-19T15:12:12.413Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-371",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "pane": "wR:p5P",
+      "added_at": "2026-12-19T15:12:12.665Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
