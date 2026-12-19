@@ -28,7 +28,7 @@ repository state), adds that **one** path to the pane session's write scope, and
 with `shouldQuery: false` so nothing is spent until the user types. `handoff` is `null` for a
 `maestro-task` preview and the channel refuses such a token — a task's write target is the whole
 project. The scope entry is the artifact's own directory (`CreateTarget.dir`), or the artifact FILE
-where `dir` is `""` — a project-target subagent shares `.claude/agents/` with every other agent.
+where `dir` is `""` — a project-target subagent shares `.claude/agents/` with every other agent. `update-skill-tags` is the one exception to the `shouldQuery: false` seed: it sends a slash command turn (`377`, see the bridge's `resume-and-handoff`).
 
 ## The guidance lives in exactly one place (`026`)
 

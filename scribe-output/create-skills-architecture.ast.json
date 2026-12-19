@@ -443,7 +443,7 @@
       "start_line": 261,
       "end_line": 295,
       "signature": "function buildUpdateSkillTags(projectRoot: string): Promise<BuiltRequest>",
-      "contentHash": "99228e9dad392b4ed3a0be6bbf29102e8e6bb4e3ee5d08a2918deccb34f4071e",
+      "contentHash": "3f34f7681531fdad4d788955bcff1c902e7d380ebf68f99bfae5066f5756268f",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3683,9 +3683,9 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-15T13:31:20.786Z",
+    "extracted_at": "2026-12-19T18:13:28.197Z",
     "files": {
-      "apps/maestro/src/core/claude-preview.ts": "sha256:7563e9ebc87f00bfb4a297a1ceb0736d7c6ee5b14dbf1b21e9af7905e0268031",
+      "apps/maestro/src/core/claude-preview.ts": "sha256:9c316de27705fa691f2c391d131ad78fe21c693739fe616a6c309f90b463d8cf",
       "apps/maestro/src/core/git.ts": "sha256:9864542585d52f433eddcf1cec83059cf29e1afd5c3b0b20fdbd92b52fd4ad36",
       "apps/maestro/src/core/marketplaces.ts": "sha256:855bcd1710f3028b286a0755c8a6d43d5f2fa548ddf6d72c6250737fd1eadd35",
       "apps/maestro/src/core/scaffold.ts": "sha256:ddf76a1c01daa063f5a61afd6dd15828e3174b3aabf0d658d4461401abdb40ee",

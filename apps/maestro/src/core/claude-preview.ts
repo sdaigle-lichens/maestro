@@ -284,7 +284,7 @@ async function buildUpdateSkillTags(projectRoot: string): Promise<BuiltRequest> 
       `every already-tagged row, re-derive both dimensions the same way and flag any change. A row`,
       `with no description and no usable signal in its id may be skipped — say so rather than`,
       `guessing. Present the full proposed table and wait for the user to confirm before writing`,
-      `anything. Follow the update-skill-tags skill for exactly how to apply what's confirmed.`,
+      `anything. The update-skill-tags skill this command loaded says exactly how to apply what's confirmed.`,
       "",
       table,
     ].join("\n"),

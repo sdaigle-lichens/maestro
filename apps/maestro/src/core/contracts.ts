@@ -1713,8 +1713,12 @@ export type SessionEvent =
    * is a transcript entry rather than a notice because the user is entitled to read the whole of
    * what was put in front of the model on their behalf — and because it is the one entry that costs
    * nothing: `shouldQuery: false` holds it until the user's first typed turn.
+   *
+   * `sent` is the exception (`377`): "Update skill tags" sends its context as the arguments of a
+   * `/maestro:update-skill-tags` turn, so the entry IS a turn, and the renderer goes busy on it the
+   * way it does on a typed one. Absent or false on every create-\* seed.
    */
-  | { kind: "context"; seq: number; title: string; text: string }
+  | { kind: "context"; seq: number; title: string; text: string; sent?: boolean }
   /** Something about the session itself: stderr worth surfacing, a boundary event. */
   | { kind: "notice"; seq: number; text: string }
   /** A turn finished. `ok: false` means the session reported an error rather than an answer. */

@@ -53,6 +53,8 @@ what the form already decided rather than re-asking for it. `handoffNotice` is r
 the inline transcript line naming which directory just became writable, because a scope that grew
 silently is a scope nobody consented to.
 
+**The one exception (`377`).** "Update skill tags" sends its seed as the arguments of `/maestro:update-skill-tags`, in one sent turn (`handoffTurn`, then `PaneSession.command`), not as a `shouldQuery: false` seed. The skill is `disable-model-invocation: true`, so a seed naming it never loads it, and a seed followed by the command was measured to lose the command turn. `command` accepts only text starting with `/`, carries no `origin`, and is counted as a turn. Every create-* handoff still seeds with `shouldQuery: false`.
+
 **Nothing new is invented here.** Every fact in the seed is one the user has already seen — the
 artifact the scaffold reported, the frontmatter the form's live preview rendered, the repository
 state, and the previewed prompt verbatim. That is what makes "the session starts from what you
