@@ -182,6 +182,18 @@ defaulting to No, when a sandboxed run finds a file hidden; a No is recorded in
 (`--ask-user-settings` asks again). `--remove --user-settings` takes out only these entries; a plain
 `--remove`, and `/maestro-uninstall`, take them out with the rest.
 
+## Reading the claude launcher (`--claude-launcher`)
+
+The manager's `ready` asks whether the Docker worker image is current by running `claude --version`.
+When `claude` on your PATH is a launcher under your home folder (such as `~/.local/bin/claude`), the
+sandbox hides it and `ready` says the image state is unknown. `--claude-launcher` adds that launcher,
+read-only and by its absolute path, to `sandbox.filesystem.allowRead`; never its folder, and nothing
+when it is outside your home folder. It is never part of a plain `--apply`. `/maestro-update` offers it,
+defaulting to No, only in a project with Docker workers; a No is recorded in
+`.claude/maestro-sandbox/claude-launcher-decline.json` (`--ask-claude-launcher` asks again).
+`--remove --claude-launcher` takes out only this entry. The dry run's `claudeLauncher.target` and
+`targetReadable` say whether the version file the launcher points to is readable too; it gets no entry.
+
 ## The workers cache entry (added by the installer)
 
 Separately from this script, `/maestro-install` and `/maestro-update` add to `.claude/settings.local.json`:
@@ -220,6 +232,7 @@ node <plugin root>/scripts/maestro-sandbox-allow.cjs .                      # pr
 ! node <plugin root>/scripts/maestro-sandbox-allow.cjs <project> --remove    # take them all out
 ! node <plugin root>/scripts/maestro-sandbox-allow.cjs <project> --apply --herdr   # also the herdr opt-in
 ! node <plugin root>/scripts/maestro-sandbox-allow.cjs <project> --apply --user-settings   # also read access to your user settings
+! node <plugin root>/scripts/maestro-sandbox-allow.cjs <project> --apply --claude-launcher   # also read access to the claude launcher
 ```
 
 The preview prints one JSON object. `added` and `removed` are what `--apply` would change,

@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.86"
-  last-update: 6cd6e7aa191175b445cea57771ac48e809a59563
+  version: "3.87"
+  last-update: 827c9161551d7b3f2590551c55f75fda5f835d82
 ---
 
 # Core ↔ plugin parity
@@ -708,6 +708,18 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   a `typeof … === "function"` check, so a stale bundle fails no test and silently keeps the pre-`361`
   behaviour (no round recorded, every current-run file delivered); only a rebuild carries the rounds. The grep
   stays `0`.
+- `364`: no new export. The new `write-tools.ts` (`WRITE_TOOLS`, `WRITE_TOOL_PATH_KEYS`; imports nothing) is
+  the one write-tool list, read by `handoff-label.ts`, `worktree-write-guard.ts` and `write-scope.ts`, so it
+  rides `maestro-session` and `maestro-epic`: an edit to it regenerates both. The new `descriptor-check.ts`
+  (`openCheckedFile`, `fs` only) rides `maestro-report-reconcile`. `success-path.ts` gains `nodeById`,
+  `nodeInstance` and `nodeAgent`, which `handoff-routes.ts` now calls; the route answers are unchanged.
+- `365`: `maestro-epic` adds `checkTaskWorktreeCommitted` and the `TaskWorktreeVerdict` type, and
+  `maestro-session` adds `isToleratedWorktreeStatusLine` (both `landing-guards.ts`). `maestro-epic.cjs` calls
+  `epics.checkTaskWorktreeCommitted` with no guard before a `Merge request:` report and before
+  `approval-request --stop merge`, so a stale epic bundle fails both with a `TypeError`.
+  `maestro-task-status.cjs` destructures `isToleratedWorktreeStatusLine` with no guard for `merge`'s own
+  dirty-worktree filter, so a stale session bundle fails every `merge`. No new imports; the grep stays `0` on
+  both.
 
 ## The orchestrator description list (`278`)
 

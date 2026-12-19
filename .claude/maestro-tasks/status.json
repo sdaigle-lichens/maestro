@@ -2816,6 +2816,25 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "da304d3801b924eef3f231c9db31486aaf95bde6",
+      "at": "2026-12-19T15:11:51.467Z"
+    }
+  },
+  "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }
