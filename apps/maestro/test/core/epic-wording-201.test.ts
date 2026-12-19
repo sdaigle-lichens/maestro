@@ -82,3 +82,40 @@ describe("worker-facing instructions for a containerized worker (201 gap)", () =
     expect(tpl).toMatch(/send nothing and call neither `SendMessage` nor `ListAgents`/);
   });
 });
+
+describe("settled-decisions wording (370)", () => {
+  const TO_TASKS_EPICS = path.resolve(
+    __dirname,
+    "../../../../plugins/maestro/skills/to-maestro-tasks/references/epics.md"
+  );
+
+  it("the manager skill has a Settled decisions rule: when a line or row moves, what stays, the pointer form", () => {
+    const skill = fs.readFileSync(MANAGER_SKILL, "utf8");
+    expect(skill).toMatch(/## Settled decisions/);
+    expect(skill).toMatch(/every task a decision line or merge-plan row\s+names has merged/);
+    expect(skill).toMatch(/\.claude\/epics\/<slug>\/EPIC-decisions\.md/);
+    expect(skill).toMatch(/leaving a pointer in `EPIC\.md` \(`- 361 scribe lane:\s+see EPIC-decisions\.md`\)/);
+    expect(skill).toMatch(/Mixed lines stay\./);
+    expect(skill).toMatch(/standing\s+rules \(quality bar, Hold, Version, Shared files\) and unmerged rows/);
+  });
+
+  it("the merge plan holds one row per unmerged task; a remaining row citing a moved task is not stale", () => {
+    const skill = fs.readFileSync(MANAGER_SKILL, "utf8");
+    expect(skill).toMatch(/one row\s+per task not merged yet \(merged rows: `EPIC-decisions\.md`\)/);
+    expect(skill).toMatch(/a remaining row citing a moved task\s+is not\s+stale/);
+    expect(skill).toMatch(
+      /Order each overlap \(`blockedBy` edge or merge order\), run the \*\*Epic boundaries\*\* start step,\s+then spawn in the table's order\./
+    );
+  });
+
+  it("the reading rules name EPIC-decisions.md for moved points (Answer from what you have, direction review)", () => {
+    const skill = fs.readFileSync(MANAGER_SKILL, "utf8");
+    expect(skill).toMatch(/\(`EPIC-decisions\.md` for moved\s+points\)/);
+    expect(skill).toMatch(/decisions \(`EPIC-decisions\.md` for moved points\)/);
+  });
+
+  it("to-maestro-tasks reads EPIC-decisions.md alongside EPIC.md when expanding an epic", () => {
+    const ref = fs.readFileSync(TO_TASKS_EPICS, "utf8");
+    expect(ref).toMatch(/Read the epic's `EPIC\.md` \(and `EPIC-decisions\.md`, for settled decisions\)/);
+  });
+});

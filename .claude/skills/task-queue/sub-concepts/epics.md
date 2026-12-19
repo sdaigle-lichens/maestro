@@ -3,6 +3,8 @@
 An epic groups related tasks that several `/maestro` sessions run at once, coordinated by one
 resumable `maestro-manager` session. A task in no epic behaves exactly as before.
 
+**Epic files:** `EPIC.md` (goal, scope, open decisions, cross-task standing rules, unmerged merge-plan rows), `EPIC-decisions.md` (settled decisions and merged rows, moved there by the manager once every task they name has merged), `state.json`, `inbox/`.
+
 ## Design Brief (the decisions)
 
 **Module:** `apps/maestro/src/core/epics.ts`, shipped to projects as the generated lib
@@ -146,7 +148,7 @@ file overlap.
 
 ## Spawning workers: `ready` (`125`)
 
-Before the first spawn the manager makes sure `EPIC.md` holds a merge-plan table (`145`): one row per task with merge order, base branch, the version-file owner and the shared touched surfaces. Spawning follows that order. `ready <slug> [--cap <n>] [--json]` is the manager's spawn list (`readyTasks`, `formatReady`). The
+Before the first spawn the manager makes sure `EPIC.md` holds a merge-plan table (`145`): one row per task not merged yet, with merge order, base branch, the version-file owner and the shared touched surfaces. Spawning follows that order. `ready <slug> [--cap <n>] [--json]` is the manager's spawn list (`readyTasks`, `formatReady`). The
 `maestro-manager` skill runs it, then opens one herdr tab per `[spawn]` task (`herdr tab create`,
 `herdr pane run <launch command>`, then `add-worker --task`); without herdr, or outside a herdr pane
 (`HERDR_ENV` not `1`), or with `herdr status server` not printing `status: running`, it prints the
