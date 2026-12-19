@@ -1,4 +1,4 @@
-import { writeStamp } from "../../src/core/handoff-channels.js";
+import { roundFileName, writeStamp } from "../../src/core/handoff-channels.js";
 // `361`: per-round channel names through the REAL installed hook scripts (SubagentStart / SubagentStop,
 // UserPromptSubmit, maestro-resume-target, maestro-task-status). A temp project, HOME pinned and the session
 // id always set; nothing mocked. The pure helpers are in channel-rounds-361.test.ts.
@@ -435,6 +435,24 @@ describe("scribe lane and the newest round on resume (361)", () => {
     expect(resumeLines(root, "backend")).toContain("write: " + w);
     await startRun(root, "backend", "b1");
     stopRun(root, "backend", "b1", OK); // resumed, and it does not rewrite its file
+    expect(missingOf(root)).toEqual([]);
+  });
+
+  it("F3: a reviewer's ordinary payload to the scribe lane after .consumed/scribe/reviewer.2.md exists stays on reviewer.1.md", async () => {
+    const root = await recorded();
+    // A gap report from an earlier run, already delivered and retired: it lives only under .consumed/.
+    writeFile(root, laneRel(".consumed", "scribe", "reviewer.2.md"), "old gap report, delivered\n");
+    await startRun(root, "reviewer", "r1");
+    // An ordinary payload: the seeded reviewer -> scribe shape with nothing to report (empty skill_gaps).
+    writeFile(root, laneRel("scribe", "reviewer.1.md"), '```json\n{"skill_gaps":[]}\n```\n');
+    stopRun(root, "reviewer", "r1", OK);
+    // F3: the scribe lane keeps the .1.md slot; no live reviewer.2.md is created, and the consumed copy is untouched.
+    expect(readFile(root, laneRel("scribe", "reviewer.1.md"))).toMatch(
+      /^<!-- maestro:run_id=\S+ -->\n[\s\S]*skill_gaps":\[\]/
+    );
+    expect(exists(root, laneRel("scribe", "reviewer.2.md"))).toBe(false);
+    expect(readFile(root, laneRel(".consumed", "scribe", "reviewer.2.md"))).toBe("old gap report, delivered\n");
+    expect(roundFileName("reviewer", "scribe", 2)).toBe("reviewer.1.md");
     expect(missingOf(root)).toEqual([]);
   });
 });
