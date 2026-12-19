@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.38"
-  last-update: 37cb1d56aecea55ec2cbf971d4639e7da7b30d18
+  version: "2.40"
+  last-update: 38c33a1fac4b5ff6a055fc70d95460da47306e00
 ---
 
 # Maestro Runtime Architecture
@@ -149,7 +149,7 @@ SessionEnd hook → maestro-session-cleanup.sh (plugin) / .cjs (project copy)
 | `ASK:` | no single route; ask the user |
 | `NO PLAN:` | the session has no plan; the run is loud, never silent |
 
-- **The plan is built in code.** `maestro-set-session-workflow.cjs` builds it from the recorded workflow's success path (`planForWorkflow`). An unknown workflow name is refused with the existing ones listed (no refusal when none are configured). Re-recording the same workflow keeps the plan; a real switch rebuilds it and says so.
+- **The plan is built in code.** `maestro-set-session-workflow.cjs` builds it from the recorded workflow's success path (`planForWorkflow`). An unknown workflow name is refused with the existing ones listed (no refusal when none are configured). Re-recording the same workflow keeps the plan; a real switch rebuilds it and says so. `plan <labels...>` over an existing plan (`359`, `rerecordPlan`): each step keeps the done or skipped status of its matching old step (the k-th copy maps to the old k-th copy only when the label count is unchanged, otherwise it stays pending), a new label is pending, a dropped label is gone, the loop-back count is kept, and a finished manager or human review stop reopens when an unfinished step now runs before it that did not before (a new, ambiguous or moved step).
 - **Settled once per run.** A run is keyed `<agent_id>@<run start ms>` in session.json `settled_runs`. A resume keeps its agent id but is a new run, so it advances the plan again; both hook orders apply a loop-back once. The stop hook reads `settled_runs` only to skip its own interim and issue writes for a run already settled.
 - **Reports are read by envelope.** Report envelopes are matched by nesting depth, and quoted same-kind envelopes are removed first. A `task-notification`'s report is its `<result>` body only (`357`, `notificationResult`): a HANDOFF line quoted in its summary is never the hand-back, and a report ending `HANDOFF: <label></result>` routes on `<label>`. No `<result>` element means no report. An unclosed envelope counts as cut: the hand-back is then read from the agent's transcript, else nothing is printed.
 - **Never settled.** A review stop and a skill step are never marked by a hook (only by the model). An agent with no type, or a report with no planned `@` step, prints nothing and is not settled.

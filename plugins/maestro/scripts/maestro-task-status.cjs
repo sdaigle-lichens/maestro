@@ -389,6 +389,7 @@ const {
   refusedHandbackIds,
   planOf,
   buildPlan,
+  rerecordPlan,
   setPlanStep,
   isPlanStepStatus,
   unfinishedSteps,
@@ -4000,9 +4001,24 @@ function planCommand(labels) {
   }
   const file = requireSessionFile("record a plan");
   const state = readSessionState(file);
-  state.plan = buildPlan(labels, new Date().toISOString(), typeof state.workflow === "string" ? state.workflow : null);
+  const nowIso = new Date().toISOString();
+  const workflow = typeof state.workflow === "string" ? state.workflow : null;
+  // `359`: a re-record keeps each matching step's status; a stale lib without rerecordPlan builds it fresh.
+  const res =
+    typeof rerecordPlan === "function"
+      ? rerecordPlan(planOf(state), labels, nowIso, workflow)
+      : { plan: buildPlan(labels, nowIso, workflow), kept: [], reopened: [] };
+  state.plan = res.plan;
   writeSessionState(file, state);
-  process.stdout.write(`Maestro plan: recorded ${labels.length} step(s).\n${renderPlan(state.plan)}\n`);
+  const carried = res.kept.length
+    ? ` Kept from the earlier plan: ${res.kept.map((l) => `"${l}"`).join(", ")} (finished).`
+    : "";
+  const reopened = res.reopened.length
+    ? ` Reopened (a new step now runs before it): ${res.reopened.map((l) => `"${l}"`).join(", ")}.`
+    : "";
+  process.stdout.write(
+    `Maestro plan: recorded ${labels.length} step(s).${carried}${reopened}\n${renderPlan(state.plan)}\n`
+  );
 }
 
 // done / skipped: mark the FIRST unfinished step with that label. pending: a loop-back — reset the LAST
