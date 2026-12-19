@@ -26,3 +26,23 @@ Manager sessions reload the maestro-manager skill (about 20k tokens each time) a
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q041 (2026-12-19T21:27:34.099Z)
+
+Question:
+
+> Please have the user run this on the HOST (read-only: it scans ~/.claude/projects/*/*.jsonl and writes only the report file next to the script):
+>
+> ! python3 /Users/samueldaigle/Documents/gits/maestro-task-378/.scratch-378/manager-loads.py
+>
+> It prints, for every session with 2+ maestro:maestro-manager Skill loads, the load count and compaction count, plus a tally of which phrase appears in the user/tool text right before each load (epic channel event, a maestro-epic.cjs / maestro-task-status.cjs output phrase, a manager message, the typed command, a compaction summary). The full per-load report is written to /Users/samueldaigle/Documents/gits/maestro-task-378/.scratch-378/manager-loads-report.txt, which I can read from the worktree. Reply with the printed summary, or just "ran it".
+>
+> If unanswered: I wait. I will not guess the trigger, because the ticket's first criterion needs the transcript evidence.
+
+Answer:
+
+> ran. The user ran manager-loads.py on the host; the full report is at /Users/samueldaigle/Documents/gits/maestro-task-378/.scratch-378/manager-loads-report.txt (20 sessions with 2+ loads). Phrase tally before a load: 61 no known phrase, 23 compaction summary, 11 manager message line, 1 typed command. Read the per-load lines in the report to name the trigger for the 61, then continue.

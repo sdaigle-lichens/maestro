@@ -30,3 +30,24 @@ The orchestrator template's Step 3 carries, in every /maestro run, the full bodi
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q038 (2026-12-19T18:37:10.189Z)
+
+Question:
+
+> Task 373 needs a runtime refresh on the HOST before its commit stop (the container's .claude/scripts and settings are read-only by design).
+>
+> Please ask the user to run exactly this in a host session:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-373 refresh:runtime
+>
+> Why: the change adds lib/maestro-stop-instructions.cjs and updates maestro-task-status.cjs, maestro-epic.cjs, lib/maestro-session.cjs and lib/maestro-epic.cjs; their .claude/scripts mirrors are stale, so parity.test.ts fails only for that reason.
+> If unanswered I would wait; I will not commit before it has run. Once you confirm it ran, I re-run the parity test and the affected tests, then send the commit request.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-373 refresh:runtime on the host. Re-run the parity test and the affected tests, then send the commit request.
