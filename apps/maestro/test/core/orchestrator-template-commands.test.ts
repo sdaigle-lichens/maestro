@@ -567,15 +567,21 @@ describe("orchestrator template `handoff` checks are unchanged (control)", () =>
   });
 });
 
-// `361` (manager review m022): the fallback route raises the loop-back count before resume-target runs, so
-// resume-target's `write:` lines name the new round and never overwrite an earlier round's file.
-describe("resume-target fallback order (361)", () => {
-  it("plan-step ... pending comes before maestro-resume-target.cjs on the fallback line", () => {
-    const line = TEMPLATE.split("\n").find((l) => l.includes("**A runtime without `next`**")) ?? "";
-    const loopBack = line.indexOf("maestro-task-status.cjs plan-step");
-    const resume = line.indexOf("maestro-resume-target.cjs");
-    expect(loopBack).toBeGreaterThan(-1);
-    expect(line.slice(loopBack, resume)).toContain("pending");
-    expect(resume).toBeGreaterThan(loopBack);
-  });
+// 375: the orchestrator has no "runtime without `next`" fallback. A runtime whose script copy prints
+// usage is not a route the template describes; the template keeps only the `next` instruction.
+describe("orchestrator template has no runtime-without-next fallback (375)", () => {
+  const RENDERED = path.join(REPO_ROOT, ".claude", "skills", "maestro", "SKILL.md");
+  for (const [label, text] of [
+    ["template", TEMPLATE],
+    ["rendered copy", fs.readFileSync(RENDERED, "utf8")],
+  ] as const) {
+    it(`the ${label} carries no runtime-without-next fallback`, () => {
+      expect(text).not.toMatch(/runtime without `next`/i);
+      expect(text).not.toMatch(/it prints usage\)/i);
+    });
+    it(`the ${label} still tells the orchestrator to run \`next\` on a missing action line`, () => {
+      const line = text.split("\n").find((l) => l.includes("**No action line arrived**")) ?? "";
+      expect(line).toContain("node .claude/scripts/maestro-task-status.cjs next");
+    });
+  }
 });
