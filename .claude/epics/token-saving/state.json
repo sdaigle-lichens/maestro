@@ -260,12 +260,12 @@
     {
       "name": "token-saving-364",
       "task": ".claude/maestro-tasks/364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
-      "pane": "wR:p5F",
       "added_at": "2026-12-19T14:20:09.464Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T14:43:15.765Z"
     },
     {
       "name": "token-saving-365",
@@ -286,6 +286,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-19T14:36:52.658Z"
+    },
+    {
+      "name": "token-saving-367",
+      "task": ".claude/maestro-tasks/367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "pane": "wR:p5J",
+      "added_at": "2026-12-19T14:37:08.870Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -3430,6 +3440,137 @@
       "file": "inbox/r150-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
       "at": "2026-12-19T14:36:46.528Z",
       "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q027",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/q027-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "source": "/tmp/claude-501/task-364-refresh-question.md",
+      "at": "2026-12-19T14:37:56.016Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "answer",
+      "id": "q027",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-364 refresh:runtime on the host. Re-run the parity test and your affected tests, then send the commit request.",
+      "at": "2026-12-19T14:38:23.341Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r151",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/r151-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:38:48.242Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r151",
+      "file": "inbox/r151-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:39:17.751Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r152",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/r152-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:39:44.446Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r152",
+      "file": "inbox/r152-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:39:50.478Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r153",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/r153-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:39:57.037Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r153",
+      "file": "inbox/r153-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:40:23.872Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r154",
+      "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "file": "inbox/r154-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:41:04.148Z",
+      "from": "token-saving-367"
+    },
+    {
+      "kind": "ack",
+      "id": "r154",
+      "file": "inbox/r154-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:41:24.021Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r155",
+      "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "file": "inbox/r155-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:41:36.433Z",
+      "from": "token-saving-367"
+    },
+    {
+      "kind": "ack",
+      "id": "r155",
+      "file": "inbox/r155-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:41:45.975Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r156",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/r156-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:42:30.577Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r156",
+      "file": "inbox/r156-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:42:50.921Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r157",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/r157-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:43:00.622Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r157",
+      "file": "inbox/r157-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:43:10.616Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q028",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/q028-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "source": "/tmp/claude-501/task-365-refresh-q.md",
+      "at": "2026-12-19T14:43:13.200Z",
+      "from": "token-saving-365"
     }
   ],
   "boundaries": {
@@ -3439,9 +3580,9 @@
     }
   },
   "merge_turn": {
-    "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
-    "base": "640912b47a72bfdf3226f2f4861eebdd88e2dbd6",
-    "at": "2026-12-19T14:27:36.187Z"
+    "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+    "base": "7630378909afa8b78bcaa48078fc523249979387",
+    "at": "2026-12-19T14:39:53.058Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -3593,6 +3734,12 @@
       "base": "640912b47a72bfdf3226f2f4861eebdd88e2dbd6",
       "result": "green",
       "at": "2026-12-19T14:34:22.294Z"
+    },
+    "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md": {
+      "commit": "a01bf545e001f93ed288fc6e5a9e65220c20344a",
+      "base": "7630378909afa8b78bcaa48078fc523249979387",
+      "result": "green",
+      "at": "2026-12-19T14:42:24.701Z"
     }
   },
   "suite_attempts": {

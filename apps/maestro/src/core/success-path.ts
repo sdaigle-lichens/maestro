@@ -7,7 +7,7 @@
 // Keep it free of node built-ins — everything here is pure, which is what makes the parity
 // tests and the CJS re-bundle straightforward.
 
-import type { MaestroConfigV3, MaestroInstanceV3, MaestroWorkflowV3, MaestroSession } from "./types.js";
+import type { MaestroConfigV3, MaestroInstanceV3, MaestroNodeV3, MaestroWorkflowV3, MaestroSession } from "./types.js";
 
 /**
  * Active workflow name resolution: an explicit name wins, otherwise the first configured
@@ -72,6 +72,38 @@ export function bareAgentName(s: string | null | undefined): string {
   return (s || "").split(":").pop() ?? "";
 }
 
+/** The node of `wf` with id `id`, else undefined (`364`: the one node-by-id lookup). */
+export function nodeById(wf: Pick<MaestroWorkflowV3, "nodes">, id: string): MaestroNodeV3 | undefined {
+  return (wf.nodes ?? []).find((n) => n.id === id);
+}
+
+/**
+ * `364`: the one lookup from a workflow node to its entry in `workflow_instances`. Undefined for a missing node,
+ * a node that is not an agent, an agent node with no instance name, or a name no instance has. Every caller that
+ * resolves a node to its agent goes through this (`handoff-routes.ts`, `handback-judge.ts`, this module).
+ * `plan.ts` resolves a step LABEL, not a node, and keeps its own lookup.
+ */
+export function nodeInstance(
+  node: MaestroNodeV3 | null | undefined,
+  instances: readonly MaestroInstanceV3[] | null | undefined
+): MaestroInstanceV3 | undefined {
+  if (!node || node.type !== "agent" || node.instance === undefined) return undefined;
+  return (instances ?? []).find((i) => i.name === node.instance);
+}
+
+/**
+ * `364`: a workflow node's BARE agent type through `workflow_instances` (`nodeInstance`), or null when the node
+ * resolves to no instance. Null is the answer every route walk wants; `laterSuccessSteps` (`handoff-routes.ts`)
+ * labels a dangling instance by its own name instead, with `nodeAgent(node, instances) ?? node.instance`.
+ */
+export function nodeAgent(
+  node: MaestroNodeV3 | null | undefined,
+  instances: readonly MaestroInstanceV3[] | null | undefined
+): string | null {
+  const inst = nodeInstance(node, instances);
+  return inst ? bareAgentName(inst.agent) : null;
+}
+
 export interface AgentSkills {
   loaded: string[];
   referenced: string[];
@@ -88,7 +120,6 @@ export function collectAgentSkills(
   instances: MaestroInstanceV3[] | null | undefined,
   agentType: string | null | undefined
 ): AgentSkills {
-  const instByName = (name: string | undefined) => (instances ?? []).find((i) => i.name === name);
   const wantAgent = bareAgentName(agentType);
   const loadedSet = new Set<string>();
   const referencedSet = new Set<string>();
@@ -96,8 +127,7 @@ export function collectAgentSkills(
 
   for (const wf of searchList ?? []) {
     for (const node of wf.nodes ?? []) {
-      if (node.type !== "agent") continue;
-      const inst = instByName(node.instance);
+      const inst = nodeInstance(node, instances);
       if (!inst || bareAgentName(inst.agent) !== wantAgent) continue;
       matchedInstances.push(node.instance as string);
       for (const s of inst.loaded_skills ?? []) loadedSet.add(s);
@@ -121,10 +151,10 @@ export function nodeLabel(
   instances: MaestroInstanceV3[] | null | undefined
 ): string {
   if (id === "main-session") return "";
-  const n = (wf.nodes ?? []).find((x) => x.id === id);
+  const n = nodeById(wf, id);
   if (!n) return id;
   if (n.type === "agent") {
-    const inst = (instances ?? []).find((i) => i.name === n.instance);
+    const inst = nodeInstance(n, instances);
     return "@" + (inst?.name || n.instance || n.id);
   }
   if (n.type === "skill") return "/" + (n.skill || n.id);

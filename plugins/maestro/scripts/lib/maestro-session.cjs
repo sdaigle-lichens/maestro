@@ -456,16 +456,25 @@ function resolveSearchList(cfg, session) {
 function bareAgentName(s) {
   return (s || "").split(":").pop() ?? "";
 }
+function nodeById(wf, id) {
+  return (wf.nodes ?? []).find((n) => n.id === id);
+}
+function nodeInstance(node, instances) {
+  if (!node || node.type !== "agent" || node.instance === void 0) return void 0;
+  return (instances ?? []).find((i) => i.name === node.instance);
+}
+function nodeAgent(node, instances) {
+  const inst = nodeInstance(node, instances);
+  return inst ? bareAgentName(inst.agent) : null;
+}
 function collectAgentSkills(searchList, instances, agentType) {
-  const instByName = (name) => (instances ?? []).find((i) => i.name === name);
   const wantAgent = bareAgentName(agentType);
   const loadedSet = /* @__PURE__ */ new Set();
   const referencedSet = /* @__PURE__ */ new Set();
   const matchedInstances = [];
   for (const wf of searchList ?? []) {
     for (const node of wf.nodes ?? []) {
-      if (node.type !== "agent") continue;
-      const inst = instByName(node.instance);
+      const inst = nodeInstance(node, instances);
       if (!inst || bareAgentName(inst.agent) !== wantAgent) continue;
       matchedInstances.push(node.instance);
       for (const s of inst.loaded_skills ?? []) loadedSet.add(s);
@@ -481,10 +490,10 @@ function collectAgentSkills(searchList, instances, agentType) {
 }
 function nodeLabel(id, wf, instances) {
   if (id === "main-session") return "";
-  const n = (wf.nodes ?? []).find((x) => x.id === id);
+  const n = nodeById(wf, id);
   if (!n) return id;
   if (n.type === "agent") {
-    const inst = (instances ?? []).find((i) => i.name === n.instance);
+    const inst = nodeInstance(n, instances);
     return "@" + (inst?.name || n.instance || n.id);
   }
   if (n.type === "skill") return "/" + (n.skill || n.id);
@@ -1940,30 +1949,22 @@ function parentProbe(pid, infoOf = processInfo) {
 
 // src/core/handoff-routes.ts
 function handoffRoutes(workflows, instances) {
-  const instList = instances ?? [];
-  const instByName = (name) => name === void 0 ? void 0 : instList.find((i) => i.name === name);
   const out = [];
   const seen = /* @__PURE__ */ new Set();
   for (const wf of workflows ?? []) {
     const nodes = wf.nodes ?? [];
     const edges = wf.edges ?? [];
-    const nodeById = (id) => nodes.find((n) => n.id === id);
     const agentOfNode = (node, followSuccess, visited = /* @__PURE__ */ new Set()) => {
       if (!node || visited.has(node.id)) return null;
       visited.add(node.id);
-      if (node.type === "agent") {
-        const inst = instByName(node.instance);
-        return inst ? bareAgentName(inst.agent) : null;
-      }
+      if (node.type === "agent") return nodeAgent(node, instances);
       if (!followSuccess) return null;
       const next = edges.find((e) => e.from === node.id && e.kind === "success");
-      return next ? agentOfNode(nodeById(next.to), true, visited) : null;
+      return next ? agentOfNode(nodeById(wf, next.to), true, visited) : null;
     };
     for (const node of nodes) {
-      if (node.type !== "agent") continue;
-      const inst = instByName(node.instance);
-      if (!inst) continue;
-      const sender = bareAgentName(inst.agent);
+      const sender = nodeAgent(node, instances);
+      if (sender === null) continue;
       for (const edge of edges) {
         if (edge.from !== node.id) continue;
         const label = edge.kind === "success" ? "success" : edge.label;
@@ -1971,7 +1972,7 @@ function handoffRoutes(workflows, instances) {
         const key = `${sender} ${label}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        out.push({ sender, receiver: agentOfNode(nodeById(edge.to), edge.kind === "success"), label });
+        out.push({ sender, receiver: agentOfNode(nodeById(wf, edge.to), edge.kind === "success"), label });
       }
     }
   }
@@ -1980,12 +1981,6 @@ function handoffRoutes(workflows, instances) {
 var TEST_HINT_SENDERS = ["backend", "frontend", "mobile"];
 var TEST_HINT_RECEIVER = "test";
 function testHintRoutes(workflows, instances, roleOf2 = (agent) => agent) {
-  const instList = instances ?? [];
-  const agentOf = (node) => {
-    if (!node || node.type !== "agent") return null;
-    const inst = instList.find((i) => i.name === node.instance);
-    return inst ? bareAgentName(inst.agent) : null;
-  };
   const out = [];
   const seen = /* @__PURE__ */ new Set();
   const direct = new Set(
@@ -1994,19 +1989,18 @@ function testHintRoutes(workflows, instances, roleOf2 = (agent) => agent) {
   for (const wf of workflows ?? []) {
     const nodes = wf.nodes ?? [];
     const edges = wf.edges ?? [];
-    const nodeById = (id) => nodes.find((n) => n.id === id);
     const testsLater = (fromId, visited, found) => {
       for (const edge of edges) {
         if (edge.from !== fromId || edge.kind !== "success" || visited.has(edge.to)) continue;
         visited.add(edge.to);
-        const agent = agentOf(nodeById(edge.to));
+        const agent = nodeAgent(nodeById(wf, edge.to), instances);
         if (agent && roleOf2(agent) === TEST_HINT_RECEIVER && !found.includes(agent)) found.push(agent);
         testsLater(edge.to, visited, found);
       }
       return found;
     };
     for (const node of nodes) {
-      const sender = agentOf(node);
+      const sender = nodeAgent(node, instances);
       if (!sender || !TEST_HINT_SENDERS.includes(roleOf2(sender))) continue;
       for (const receiver of testsLater(node.id, /* @__PURE__ */ new Set([node.id]), [])) {
         const key = `${sender}/${receiver}`;
@@ -2020,12 +2014,8 @@ function testHintRoutes(workflows, instances, roleOf2 = (agent) => agent) {
 }
 function laterSuccessSteps(workflows, instances, agent) {
   const bare2 = bareAgentName(agent);
-  const instList = instances ?? [];
   const label = (node) => {
-    if (node.type === "agent") {
-      const inst = instList.find((i) => i.name === node.instance);
-      return `@${inst ? bareAgentName(inst.agent) : node.instance}`;
-    }
+    if (node.type === "agent") return `@${nodeAgent(node, instances) ?? node.instance}`;
     if (node.type === "skill") return `skill:${node.skill ?? node.id}`;
     return node.type;
   };
@@ -2043,7 +2033,7 @@ function laterSuccessSteps(workflows, instances, agent) {
         for (const e of edges) {
           if (e.from !== id || e.kind !== "success" || visited.has(e.to)) continue;
           visited.add(e.to);
-          const node = nodes.find((n) => n.id === e.to);
+          const node = nodeById(wf, e.to);
           if (!node) continue;
           const name = label(node);
           if (name !== `@${bare2}` && !out.includes(name)) out.push(name);
@@ -2795,6 +2785,15 @@ ${tail}`;
 
 // src/core/channel-write-guard.ts
 var import_node_path15 = __toESM(require("node:path"), 1);
+
+// src/core/write-tools.ts
+var WRITE_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
+var WRITE_TOOL_PATH_KEYS = {
+  Write: "file_path",
+  Edit: "file_path",
+  MultiEdit: "file_path",
+  NotebookEdit: "notebook_path"
+};
 
 // src/core/repl-code.ts
 var REPL_WRITE_WORDS = /\b(?:write|append|unlink|rename|copy|mkdir|rmdir|rm|truncate|chmod|symlink|link|exec|spawn|fork|cp|mv|tee|sed)\w*|\w*Write\w*|\bopen(?:Sync)?\s*\([^)]*['"`](?:[wa]|r\+)[^'"`]*['"`]|O_(?:WRONLY|RDWR|CREAT|APPEND|TRUNC)/i;
@@ -3688,12 +3687,6 @@ function isProjectAgent(projectRoot, agentName) {
 
 // src/core/channel-write-guard.ts
 var CHANNEL_ONLY_AGENTS = ["reviewer", "refactor"];
-var WRITE_TOOL_PATH_KEYS = {
-  Write: "file_path",
-  Edit: "file_path",
-  MultiEdit: "file_path",
-  NotebookEdit: "notebook_path"
-};
 var REPL_REFUSAL = "Blocked: this agent's file writes are confined (<WHY>). In a REPL snippet you may run read-only checks (test, lint, typecheck, read-only git) written out as a literal command, and call tools.Write for your own channel file. Anything that changes files stays refused.";
 function skillRefusalNote(injectedSkills) {
   let entries = [];
@@ -4020,7 +4013,7 @@ function scanHandbacks(transcript, sinceMs = null, refusedIds = []) {
   const { text: text2, sawCall } = scanRun(transcript, sinceMs, refusedIds);
   return { text: text2, sawCall };
 }
-var EDIT_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
+var EDIT_TOOLS = WRITE_TOOLS;
 function runProfile(transcript, sinceMs = null, refusedIds = []) {
   const { resumed, wroteFiles } = scanRun(transcript, sinceMs, refusedIds);
   return { resumed, wroteFiles };
@@ -5140,16 +5133,10 @@ var MAIN_CHECKOUT_SHARED_DIRS = [
   "maestro-metrics",
   "logs"
 ];
-var WRITE_TOOL_PATH_KEYS2 = {
-  Write: "file_path",
-  Edit: "file_path",
-  MultiEdit: "file_path",
-  NotebookEdit: "notebook_path"
-};
 var within = (target, root) => target === root || target.startsWith(root + import_node_path19.default.sep);
 function checkWorktreeWrite(input) {
   const { cwd, toolName, toolInput, worktree, channelScope } = input;
-  const key = toolName ? WRITE_TOOL_PATH_KEYS2[toolName] : void 0;
+  const key = toolName ? WRITE_TOOL_PATH_KEYS[toolName] : void 0;
   if (!key || !worktree) return { allow: true };
   if (typeof worktree.path !== "string" || typeof worktree.main_root !== "string") return { allow: true };
   if (!worktree.path || !worktree.main_root) return { allow: true };
@@ -8221,12 +8208,10 @@ function handbackRoute(message, agentType, wf, cfg) {
   const instances = cfg.workflow_instances || [];
   const want = bareAgentName(agentType);
   const agentNodes = new Set(
-    (wf.nodes ?? []).filter((n) => n.type === "agent" && bareAgentName(instances.find((x) => x.name === n.instance)?.agent) === want).map((n) => n.id)
+    (wf.nodes ?? []).filter((n) => n.type === "agent" && (nodeAgent(n, instances) ?? "") === want).map((n) => n.id)
   );
   const edges = (wf.edges ?? []).filter((e) => agentNodes.has(e.from) && e.kind === "condition" && e.label).map((e) => {
-    const target = (wf.nodes ?? []).find((n) => n.id === e.to);
-    const inst = target && target.type === "agent" ? instances.find((x) => x.name === target.instance) : void 0;
-    return { label: e.label, receiver: inst ? bareAgentName(inst.agent) : null, to: e.to };
+    return { label: e.label, receiver: nodeAgent(nodeById(wf, e.to), instances), to: e.to };
   });
   const res = resolveHandoffRoute(label, edges, reportVerdict(message));
   if (res.kind !== "exact" && res.kind !== "near") return null;

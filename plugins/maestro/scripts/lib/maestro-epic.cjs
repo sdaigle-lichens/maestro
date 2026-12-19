@@ -5993,8 +5993,11 @@ function withinDirectory(parent, child) {
   return rel === "" || !rel.startsWith(`..${import_node_path32.default.sep}`) && rel !== ".." && !import_node_path32.default.isAbsolute(rel);
 }
 
+// src/core/write-tools.ts
+var WRITE_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
+
 // src/core/approval-guard.ts
-var FILE_TOOLS = /* @__PURE__ */ new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
+var FILE_TOOLS = new Set(WRITE_TOOLS);
 var SHELL_TOOLS = /* @__PURE__ */ new Set(["Bash", "Monitor"]);
 var INTERPRETER = /^(?:node|nodejs|bun|deno|tsx|ts-node)(?:\.exe)?$/;
 var SHELL = /^(?:sh|bash|zsh|dash|ksh|mksh|lksh|oksh|pdksh|ash|yash|posh)$/;

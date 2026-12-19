@@ -24,16 +24,17 @@
 import path from "node:path";
 import { withinDirectory } from "./read-scope.js";
 import type { PermissionAnswer } from "./contracts.js";
+import { WRITE_TOOLS } from "./write-tools.js";
 
 /**
- * Tools whose whole purpose is to modify the filesystem. Every one of them is checked against the
- * allowed paths; none of them is allowed unconditionally.
+ * Tools whose whole purpose is to modify the filesystem (the one list, `write-tools.ts`, `364`). Every
+ * one of them is checked against the allowed paths; none of them is allowed unconditionally.
  *
  * Wider than the tool set a session is actually offered (`NotebookEdit` and `MultiEdit` are not),
  * and deliberately so: this list is what the check RECOGNISES, and a tool that arrives here because
  * someone widened the session's tools gets checked rather than falling through.
  */
-export const WRITE_TOOLS = ["Edit", "Write", "MultiEdit", "NotebookEdit"] as const;
+export { WRITE_TOOLS };
 
 /**
  * Tools that cannot write to the filesystem at all, and are therefore allowed without a path check.
