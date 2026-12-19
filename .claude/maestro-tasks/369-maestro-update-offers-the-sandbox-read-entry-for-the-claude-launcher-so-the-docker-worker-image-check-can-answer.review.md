@@ -56,3 +56,18 @@ Tests, install reference, installing-maestro dev skill; plugin 0.16.129.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Merge turn — version re-bump commit
+Merged 11d2a55d into task-369 (clean, merge commit d73307cc). Both sides carry plugin.json 0.16.129 (365 took it), so this task's plugin change needs the next patch. Proposed commit on task-369 (one file, plugins/maestro/.claude-plugin/plugin.json 0.16.129 -> 0.16.130):
+
+```
+chore(maestro): bump plugin to 0.16.130 after merging 11d2a55d (365 took 0.16.129) (369)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+Then: tested --base 11d2a55d (full suite), then the merge approval.
+
+## Merge stop
+Branch task-369 tip 30c26b571c16bce10c46b2f2e1161f6bc4e7ad4f: merge of 11d2a55d (clean) plus the plugin bump to 0.16.130. `tested --base 11d2a55d` ran `pnpm verify` on it: VERIFY PASSED, recorded GREEN (log /Users/samueldaigle/Documents/gits/maestro/.claude/logs/verify-20261219T151009.log). Full verification green on it.
+
+Merge plan: the host merges task-369 (30c26b57) into the default branch with `--no-ff` via `maestro-task-status.cjs excluded merge` (git only; no project command runs on the host). Then it removes the worktree and branch per the landing settings. Changes on the branch that the host itself runs: .claude/skills/installing-maestro/SKILL.md, plus plugin source under plugins/maestro/. Those need the user's recorded answer.

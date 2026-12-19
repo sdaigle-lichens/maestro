@@ -306,6 +306,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "token-saving-368",
+      "task": ".claude/maestro-tasks/368-the-pure-worker-image-and-compose-services-code-moves-out-of-worker-runtime-ts-into-named-modules-and-a-note-ranks-other-large-files-worth-splitting-and-proposes-a-file-size-rule.md",
+      "pane": "wR:p5M",
+      "added_at": "2026-12-19T15:07:42.217Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -3815,6 +3825,51 @@
       "file": "inbox/r169-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
       "at": "2026-12-19T15:06:32.446Z",
       "from": "token-saving-369"
+    },
+    {
+      "kind": "ack",
+      "id": "r169",
+      "file": "inbox/r169-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:07:35.125Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r170",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "file": "inbox/r170-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:07:53.127Z",
+      "from": "token-saving-369"
+    },
+    {
+      "kind": "ack",
+      "id": "r170",
+      "file": "inbox/r170-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:08:16.841Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r171",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "file": "inbox/r171-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:10:15.256Z",
+      "from": "token-saving-369"
+    },
+    {
+      "kind": "ack",
+      "id": "r171",
+      "file": "inbox/r171-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:10:28.008Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r172",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "file": "inbox/r172-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:10:44.291Z",
+      "from": "token-saving-369"
     }
   ],
   "boundaries": {
@@ -3996,6 +4051,12 @@
       "base": "73acab2491f2e130cb7f3efd1cc7b0fe081d0c49",
       "result": "green",
       "at": "2026-12-19T15:03:23.344Z"
+    },
+    "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md": {
+      "commit": "30c26b571c16bce10c46b2f2e1161f6bc4e7ad4f",
+      "base": "11d2a55d1a225798ee611a3a08efb60a3f473cf4",
+      "result": "green",
+      "at": "2026-12-19T15:10:09.295Z"
     }
   },
   "suite_attempts": {
