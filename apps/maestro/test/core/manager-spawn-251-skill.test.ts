@@ -75,3 +75,32 @@ describe("maestro-manager skill: spawning workers branches on auto_spawn_workers
     expect(text).toContain("add `--cap <n>` only when the user asked for a different limit");
   });
 });
+
+describe("maestro-manager skill loads once per session (378)", () => {
+  const description = /^description: "(.*)"$/m.exec(SKILL)?.[1] ?? "";
+  const loadRule = SKILL.indexOf("**Load this skill once per session.**");
+
+  it("the frontmatter description keeps every Use-when trigger and says load once per session", () => {
+    expect(description).not.toBe("");
+    expect(description).toContain("Use when the user wants to manage, coordinate, open or resume an epic");
+    expect(description).toContain("when a worker session sends a report or a manager review request");
+    expect(description).toContain("or when another epic's manager sends a note");
+    expect(description).toContain("Load it once per session; later events use its text in context.");
+    expect(description.length).toBeLessThanOrEqual(1024);
+  });
+
+  it("the opening says load once per session and never re-invoke for an event, before the command form", () => {
+    expect(loadRule).toBeGreaterThan(-1);
+    expect(loadRule).toBeLessThan(SKILL.indexOf("**Command form.**"));
+    const opening = flat(SKILL.slice(loadRule, SKILL.indexOf("**Command form.**")));
+    expect(opening).toContain("Handle every later event, message or reply with its text in");
+    expect(opening).toContain("never re-invoke it for an event or to reread a section still there");
+    expect(opening).toContain("Reload once only in a new session or after a compaction");
+  });
+
+  it("the reload rule counts a summary mention or a cut-short copy as not in context", () => {
+    const opening = flat(SKILL.slice(loadRule, SKILL.indexOf("**Command form.**")));
+    expect(opening).toContain("a compaction that kept just a summary mention or a cut-short copy");
+    expect(opening).toContain("(truncated text counts as not in context)");
+  });
+});

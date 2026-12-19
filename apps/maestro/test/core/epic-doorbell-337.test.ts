@@ -117,6 +117,22 @@ describe("initialize instructions follow the project's manager scopes (337)", ()
     expect(s.init.instructions).toContain("only proves delivery");
   });
 
+  it("tells the manager to handle an event with the skill text already in context, re-invoking only when it is gone, in the order the rules read (378)", async () => {
+    expect(script("maestro-epic.cjs", ["create", "e1", "--manager", "boss"]).code).toBe(0);
+    const s = await ready();
+    const text = s.init.instructions as string;
+    expect(text).toContain("handle it with the maestro-manager skill text already in this conversation");
+    expect(text).toContain("Invoke that skill again only when its text is no longer in context");
+    expect(text).toContain("a new session, or a compaction that dropped it or kept it cut short");
+    expect(text).toContain("never once per event");
+    expect(text).not.toContain("handle it with the maestro-manager skill. ");
+    const at = (needle: string) => text.indexOf(needle);
+    expect(at("run `reports <epic>`")).toBeGreaterThan(-1);
+    expect(at("never once per event")).toBeGreaterThan(at("run `reports <epic>`"));
+    expect(at(SAFETY)).toBeGreaterThan(at("never once per event"));
+    expect(at('kind="test"')).toBeGreaterThan(at(SAFETY));
+  });
+
   it("carries the instructions in a project with only a managed lone task, and no epic exists", async () => {
     addLoneTask();
     expect(script("maestro-epic.cjs", ["manage-task", "1", "mgr"]).code).toBe(0);
