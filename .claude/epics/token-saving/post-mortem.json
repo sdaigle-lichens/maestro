@@ -726,6 +726,37 @@
       "status": "fix",
       "decided_at": "2026-12-19T17:22:34.953Z",
       "decision_note": "Done in 371 (cb776e7d): stray '.:' removed, real slug in the archive-failure line; the archive sentence stays out of SKILL.md by the user's choice."
+    },
+    {
+      "id": "p054",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T18:03:38.242Z",
+      "description": "Second plugin skill-text task (376) routed to the Documentation workflow; scribe ended PARTIAL with no route, costing a question (q037) and a switch to Backend - Simple. Same cause as p051.",
+      "evidence": "q037; 376 task file",
+      "topic": "workflow routing for plugin skill text",
+      "priority": "normal",
+      "status": "fix",
+      "decided_at": "2026-12-19T18:10:16.579Z",
+      "decision_note": "Documentation workflow now routes a scribe PARTIAL to backend then test (1b979797); also resolves p051 (explored)."
+    },
+    {
+      "id": "p055",
+      "source": {
+        "kind": "worker",
+        "task": "376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+        "session": "token-saving-376"
+      },
+      "at": "2026-12-19T18:08:06.493Z",
+      "description": "The orchestrator routed a plugins/ skill-text change to the Documentation workflow (@scribe only). The scribe may not edit plugins/, so it ended HANDOFF: partial (unrouted), which cost a manager question round (q037) and a workflow switch to Backend - Simple. This repeats 370 / p051.",
+      "evidence": "@scribe report 'HANDOFF: partial' -> handoff-issues 'NO ROUTE for HANDOFF: partial' in workflow Documentation; q037 answer: switch to Backend - Simple",
+      "topic": "workflow pick for plugin skill text",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T18:09:13.245Z",
+      "decision_note": "Duplicate of p054 (manager recorded the same 376 misroute); fixed by the Documentation route added for p051."
     }
   ]
 }
