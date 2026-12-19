@@ -320,12 +320,12 @@
     {
       "name": "token-saving-370",
       "task": ".claude/maestro-tasks/370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
-      "pane": "wR:p5N",
       "added_at": "2026-12-19T15:12:12.413Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T15:37:37.625Z"
     },
     {
       "name": "token-saving-371",
@@ -4175,6 +4175,13 @@
       "file": "inbox/r183-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
       "at": "2026-12-19T15:37:22.702Z",
       "from": "token-saving-370"
+    },
+    {
+      "kind": "ack",
+      "id": "r183",
+      "file": "inbox/r183-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:37:32.523Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
