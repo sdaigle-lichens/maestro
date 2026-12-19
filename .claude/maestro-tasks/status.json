@@ -2776,9 +2776,14 @@
     "epic": "token-saving"
   },
   "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "6dbd2cef4de8afd56491f971361fadcff796d332",
+      "at": "2026-12-19T14:36:46.197Z"
+    }
   },
   "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md": {
     "status": "ready",

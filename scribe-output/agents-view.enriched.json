@@ -178,25 +178,6 @@
       "hash_seen": "90a398ba1664577e139cf8bf4488a7cd2455b378aeaa7620f3a9f05a8a6b4715"
     },
     {
-      "_key": "82fb650622cd32d6521c51f9b06a614d",
-      "purpose": "Grows a protocol textarea to fit its whole content whenever its value or the panel's open state changes. The panel then scrolls as one, instead of showing a fixed-height box with its own scrollbar.",
-      "inputs": [
-        "value: the textarea text",
-        "open: whether the panel is expanded"
-      ],
-      "outputs": [
-        "none; sets the textarea height"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "handoffs",
-        "edit-session"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "e80bb62188a5acfdfe66021711083ea3f9c1e22cbb94f8d50308116f2b2eacc4"
-    },
-    {
       "_key": "9b1549976d12544bfa16debe2f10c6d4",
       "purpose": "Describes the in-progress copy an edit session works on, covering description, type, tag, layers, skills, report, handoffs and content.",
       "inputs": [],
@@ -288,6 +269,25 @@
       ],
       "sig_seen": "function describeUneditableSource(agentName: string, source: string): string",
       "hash_seen": "e0196cee110ad393c1adde0f18b5a78f5fe4fd9282892a01c052056e70236e86"
+    },
+    {
+      "_key": "c5b26f01c55adc9d5f608ce242ea7240",
+      "purpose": "Grows a protocol textarea to fit its whole content whenever its value or the panel's open state changes. The panel then scrolls as one, instead of showing a fixed-height box with its own scrollbar.",
+      "inputs": [
+        "value: the textarea text",
+        "open: whether the panel is expanded"
+      ],
+      "outputs": [
+        "none; sets the textarea height"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoffs",
+        "edit-session"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "e80bb62188a5acfdfe66021711083ea3f9c1e22cbb94f8d50308116f2b2eacc4"
     },
     {
       "_key": "e37aa06396f0677670c1e5e70033de44",

@@ -666,6 +666,19 @@
       "topic": "scribe lane naming",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p050",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T14:32:32.331Z",
+      "description": "Flaky test: epics-cli.test.ts (176 pane id) asserts show output does not contain the bare substring w2, but the output includes a random /tmp/maestro-* path that can contain w2; turned 366's merge-turn suite red once",
+      "evidence": "report r148; apps/maestro/test/core/epics-cli.test.ts:1388; .claude/logs/verify-20261219T143208.log",
+      "topic": "flaky test",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

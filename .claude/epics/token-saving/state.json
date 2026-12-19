@@ -256,6 +256,36 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-19T01:58:39.219Z"
+    },
+    {
+      "name": "token-saving-364",
+      "task": ".claude/maestro-tasks/364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "pane": "wR:p5F",
+      "added_at": "2026-12-19T14:20:09.464Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-365",
+      "task": ".claude/maestro-tasks/365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "pane": "wR:p5G",
+      "added_at": "2026-12-19T14:20:09.676Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-366",
+      "task": ".claude/maestro-tasks/366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "added_at": "2026-12-19T14:20:09.869Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-19T14:36:52.658Z"
     }
   ],
   "log": [
@@ -3273,6 +3303,133 @@
       "file": "inbox/r144-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
       "at": "2026-12-19T01:58:32.377Z",
       "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r145",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r145-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:26:16.219Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r145",
+      "file": "inbox/r145-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:27:05.049Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r146",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r146-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:27:22.248Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r146",
+      "file": "inbox/r146-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:27:31.859Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r147",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r147-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:27:45.643Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "review",
+      "id": "m023",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.review.md",
+      "at": "2026-12-19T14:27:47.016Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "verdict",
+      "id": "m023",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T14:28:04.771Z",
+      "by": "maestro-mgr-b0d2f35d",
+      "note": "On track. success-path.ts is an acceptable home for the shared lookup (351 extends it there). The malformed-config difference (nameless instance no longer matching an instance-less agent node) is accepted; name it in the done report. guarded-files lines go to the user."
+    },
+    {
+      "kind": "ack",
+      "id": "r147",
+      "file": "inbox/r147-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:28:18.991Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r148",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r148-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:32:20.303Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r148",
+      "file": "inbox/r148-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:32:35.560Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m024",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.review.md",
+      "at": "2026-12-19T14:33:21.050Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "verdict",
+      "id": "m024",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T14:33:31.536Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r149",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r149-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:34:29.294Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r149",
+      "file": "inbox/r149-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:36:15.149Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r150",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r150-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:36:26.262Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r150",
+      "file": "inbox/r150-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:36:46.528Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
@@ -3282,9 +3439,9 @@
     }
   },
   "merge_turn": {
-    "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
-    "base": "301b6c4291fabf601d5e5272c9a243fb3f20b5ff",
-    "at": "2026-12-19T01:47:37.461Z"
+    "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+    "base": "640912b47a72bfdf3226f2f4861eebdd88e2dbd6",
+    "at": "2026-12-19T14:27:36.187Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -3430,18 +3587,26 @@
       "base": "301b6c4291fabf601d5e5272c9a243fb3f20b5ff",
       "result": "green",
       "at": "2026-12-19T01:53:49.653Z"
+    },
+    "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": {
+      "commit": "fb00b312df1ae9f0ff0f2e411f69c538c4946985",
+      "base": "640912b47a72bfdf3226f2f4861eebdd88e2dbd6",
+      "result": "green",
+      "at": "2026-12-19T14:34:22.294Z"
     }
   },
   "suite_attempts": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": 1,
     "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": 1,
     "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": 1,
-    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": 1
+    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": 1,
+    "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
     "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": "user",
     "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": "worker",
-    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": "worker"
+    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": "worker",
+    "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": "rerun"
   }
 }
