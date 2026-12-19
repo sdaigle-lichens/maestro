@@ -9,6 +9,8 @@ import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import fs from "node:fs";
 
 import { CONTEXT_BUDGET } from "../../src/core/context-budget.js";
+import { roundFileName } from "../../src/core/handoff-channels.js";
+import { channelRound } from "../../src/core/plan.js";
 import {
   makeHarness,
   pickWorkflow,
@@ -16,6 +18,8 @@ import {
   putHandoff,
   start,
   readRepoConfig,
+  readSessionState,
+  whereOf,
   expectedLabels,
   expectedReceivers,
   BIG_BODY,
@@ -28,6 +32,13 @@ vi.setConfig({ testTimeout: 900_000 });
 const config = readRepoConfig();
 const BUDGET = CONTEXT_BUDGET;
 const HANDOFF_MARK = "HANDOFF-PAYLOAD-300";
+
+// The file a sender's payload to `receiver` must be named after: the round the hook would use, read from
+// the session's own plan (round_base + loopbacks + 1, scribe always .1.md). Exact, never a pattern.
+function expectedRoundFile(h: Harness, kind: Kind, agent: string, receiver: string): string {
+  const w = whereOf(h, kind);
+  return roundFileName(agent, receiver, channelRound(readSessionState(w.projectDir, w.session)));
+}
 
 // Every (workflow, agent) pair the repo's workflows place an agent node in.
 const cases: Array<{ workflow: string; agent: string }> = [];
@@ -66,7 +77,9 @@ describe.each(KINDS)("SubagentStart size matrix, %s session", (kind) => {
       expect(ctx, `missing HANDOFF label ${label}`).toContain(`\`HANDOFF: ${label}\``);
     }
     for (const receiver of expectedReceivers(config, workflow, agent, h.root)) {
-      expect(ctx, `missing payload file for ${agent} -> ${receiver}`).toContain(`${receiver}/${agent}.1.md`);
+      expect(ctx, `missing payload file for ${agent} -> ${receiver}`).toContain(
+        `${receiver}/${expectedRoundFile(h, kind, agent, receiver)}`
+      );
     }
   });
 
@@ -88,7 +101,9 @@ describe.each(KINDS)("SubagentStart size matrix, %s session", (kind) => {
         expect(ctx, `missing HANDOFF label ${label}`).toContain(`\`HANDOFF: ${label}\``);
       }
       for (const receiver of expectedReceivers(config, workflow, agent, h.root)) {
-        expect(ctx, `missing payload file for ${agent} -> ${receiver}`).toContain(`${receiver}/${agent}.1.md`);
+        expect(ctx, `missing payload file for ${agent} -> ${receiver}`).toContain(
+          `${receiver}/${expectedRoundFile(h, kind, agent, receiver)}`
+        );
       }
       // The hand-off reaches the agent in full, or by its absolute lane path (never a preview).
       const inline = ctx.includes(HANDOFF_MARK);

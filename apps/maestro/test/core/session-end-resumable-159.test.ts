@@ -193,9 +193,11 @@ function stop(root: string, sess: string, agent: string, id: string, message: st
 
 /** The orchestrator's resume of `test` (`maestro-resume-target.cjs`): its printed lines, in order. */
 function resumeTest(root: string, sess: string): string[] {
+  // `361`: `write:` lines (the round the resumed agent writes in) are not what these tests check.
   return ok(script(root, sess, "maestro-resume-target.cjs", ["test"]))
     .stdout.split("\n")
-    .filter(Boolean);
+    .filter(Boolean)
+    .filter((l) => !l.startsWith("write: "));
 }
 
 type LogEntry = Record<string, unknown>;

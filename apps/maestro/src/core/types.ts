@@ -562,6 +562,13 @@ export interface MaestroSession {
    * SubagentStart, retired and removed by that agent's own SubagentStop (`via: "path"`).
    */
   path_deliveries?: Record<string, ResumeDelivery[]>;
+  /**
+   * `361` (F9): the channel round each agent run's current stretch was given, keyed by `agent_id`: in
+   * its cold route text (SubagentStart) or in the `write:` part of its resume (next-action,
+   * `maestro-resume-target.cjs`). The payload checkers count a sender's file only when its round is at
+   * least this; no record keeps the older rule (any round written since the run started).
+   */
+  payload_rounds?: Record<string, number>;
   /** The orchestrator's own success-path tracker, the fallback when TaskCreate is unavailable (`083`). */
   plan?: SessionPlan | null;
   /**
@@ -669,6 +676,12 @@ export interface SessionPlan {
   workflow?: string;
   /** Loop-backs applied; each starts a new review round (`130`). */
   loopbacks?: number;
+  /**
+   * `361` (F12): the highest channel round any sender had used in the scope when this plan was built
+   * fresh over existing lane files, so channel file names (`channelRound`) continue above it. Never
+   * read by the review stop's round.
+   */
+  round_base?: number;
   /** `348`: the step a condition edge routed to, while it is unfinished; the next action names it. */
   route_target?: number;
 }

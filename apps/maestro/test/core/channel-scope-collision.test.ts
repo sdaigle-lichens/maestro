@@ -191,10 +191,14 @@ function sessionEnd(root: string, sess: string) {
   );
 }
 
+// `361`: resume-target also prints `write: <file>` lines (the round the resumed agent writes in);
+// these assertions are about `deliver:`/`missing:`, so the helper drops them.
+const notWrite = (l: string) => !l.startsWith("write: ");
 const resumeTarget = (root: string, sess: string, agent: string) =>
   ok(script(root, sess, "maestro-resume-target.cjs", [agent]))
     .stdout.split("\n")
-    .filter(Boolean);
+    .filter(Boolean)
+    .filter(notWrite);
 
 /** A PreToolUse Write through the installed channel/worktree write guard; true when denied. */
 function denied(root: string, sess: string, agent: string | null, filePath: string): boolean {

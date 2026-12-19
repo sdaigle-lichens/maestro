@@ -204,15 +204,115 @@ export function channelAbsPath(projectDir: string, rel: string): string {
 }
 
 /**
- * The path a `sender` writes its payload for `receiver` to, in `scope`. Always `.1.md` — the seed
- * bodies tell an agent to write there literally; there is no multi-file protocol for one
- * sender/receiver pair in this slice, so a second write simply overwrites the first (a stale,
- * undelivered file being clobbered by a fresher one from the same sender is the desired behaviour,
- * not a bug). The one exception (`112`): `writeStamp` moves a stamped scribe-lane gap report off
- * this slot to `<sender>.<n>.md`, because an unhandled gap must survive the sender's next one.
+ * The round-1 path a `sender` writes its payload for `receiver` to, in `scope`: `<sender>.1.md`.
+ * `361`: a later round of a loop-back writes `<sender>.<round>.md` instead (`roundFileName`), so an
+ * earlier round's file is never overwritten; the scribe lane keeps this `.1.md` slot in every round.
+ * `112`: `writeStamp` moves a stamped scribe-lane gap report off this slot to `<sender>.<n>.md`,
+ * because an unhandled gap must survive the sender's next one.
  */
 export function laneFor(projectDir: string, scope: string, sender: string, receiver: string): string {
   return path.join(channelDir(projectDir, scope, receiver), `${sender}.1.md`);
+}
+
+const ROUND_FILE_RE = /^(.+)\.(\d+)\.md$/;
+
+/** `361`: a lane file named `<sender>.<n>.md`, as its sender and round; null for any other name. */
+export function roundFileOf(fileName: string): { sender: string; round: number } | null {
+  const m = ROUND_FILE_RE.exec(fileName);
+  if (!m) return null;
+  const round = Number(m[2]);
+  return Number.isSafeInteger(round) && round >= 1 ? { sender: m[1] as string, round } : null;
+}
+
+/**
+ * `361`: the file `sender` writes for `receiver` in `round`: `<sender>.<round>.md`. Round 1 (or no
+ * round) is `.1.md`, as before. F3: the scribe lane keeps `.1.md` in every round, so a later round's
+ * ordinary payload to the scribe overwrites an undelivered earlier one there on purpose.
+ */
+export function roundFileName(sender: string, receiver: string, round?: number | null): string {
+  const n = receiver === SCRIBE_LANE || typeof round !== "number" || !(round >= 1) ? 1 : Math.floor(round);
+  return `${sender}.${n}.md`;
+}
+
+/**
+ * `361` (F2, F8, F9): does channel file `candidate` stand for the expected file `expected`? Both are
+ * paths in the same form (project-relative or absolute). They match when they are in the same lane and
+ * name the same sender, whatever round: no reader computes an exact expected name, because the
+ * loop-back count is raised after the sender wrote its file and numbers may skip. `minRound` (the
+ * round the sender's stretch was given, F9) is a lower bound on the candidate's round; null keeps
+ * today's rule (any round). The scribe lane ignores it (F3: one `.1.md` slot plus gap reports). A name
+ * that is not `<sender>.<n>.md` only matches itself.
+ */
+export function matchesRoundFile(expected: string, candidate: string, minRound?: number | null): boolean {
+  const cut = (p: string): [string, string] => {
+    const i = p.lastIndexOf("/");
+    return [p.slice(0, i), p.slice(i + 1)];
+  };
+  const [eDir, eName] = cut(expected);
+  const [cDir, cName] = cut(candidate);
+  if (eDir !== cDir) return false;
+  const lane = eDir.slice(eDir.lastIndexOf("/") + 1);
+  return roundNameMatches(eName, cName, lane === SCRIBE_LANE ? null : minRound);
+}
+
+/** `361`: `matchesRoundFile` on bare file names, the lane already known to be the same. */
+export function roundNameMatches(expectedName: string, candidateName: string, minRound?: number | null): boolean {
+  const e = roundFileOf(expectedName);
+  const c = roundFileOf(candidateName);
+  if (!e || !c) return expectedName === candidateName;
+  if (e.sender !== c.sender) return false;
+  return typeof minRound !== "number" || c.round >= minRound;
+}
+
+/**
+ * `361` (F4): split `items` (lane files for `receiver`) into each sender's NEWEST round, compared as a
+ * number (never as a string, never by mtime, which the stamp rewrites), and every older round of the
+ * same sender, with the round that superseded it. A name that is not `<sender>.<n>.md` is kept as
+ * newest. The scribe lane is never split (F3): its gap reports are kept files, not rounds.
+ */
+export function newestRounds<T>(
+  items: readonly T[],
+  nameOf: (item: T) => string,
+  receiver: string
+): { newest: T[]; superseded: { item: T; by: number }[] } {
+  if (receiver === SCRIBE_LANE) return { newest: [...items], superseded: [] };
+  const top = new Map<string, number>();
+  for (const item of items) {
+    const r = roundFileOf(nameOf(item));
+    if (r && r.round > (top.get(r.sender) ?? 0)) top.set(r.sender, r.round);
+  }
+  const newest: T[] = [];
+  const superseded: { item: T; by: number }[] = [];
+  for (const item of items) {
+    const r = roundFileOf(nameOf(item));
+    const by = r ? (top.get(r.sender) ?? r.round) : 0;
+    if (r && r.round < by) superseded.push({ item, by });
+    else newest.push(item);
+  }
+  return { newest, superseded };
+}
+
+/**
+ * `361` (F12): the highest round number any sender used in `scope`'s lanes and their `.consumed/`
+ * copies, the scribe lane skipped (F3); 0 when there is none. Read once, when a fresh plan is built
+ * over a scope that already holds lane files, and stored as the plan's `round_base`, so the next
+ * round's files are numbered above every earlier one.
+ */
+export function highestLaneRound(projectDir: string, scope: string): number {
+  if (!isChannelScope(scope)) return 0;
+  const root = scopeRoot(projectDir, scope);
+  const receivers = new Set([...listDirs(root), ...listDirs(path.join(root, ".consumed"))]);
+  let top = 0;
+  for (const receiver of receivers) {
+    if (receiver === SCRIBE_LANE) continue;
+    for (const dir of [channelDir(projectDir, scope, receiver), consumedDir(projectDir, scope, receiver)]) {
+      for (const fileName of listFiles(dir)) {
+        const r = roundFileOf(fileName);
+        if (r && r.round > top) top = r.round;
+      }
+    }
+  }
+  return top;
 }
 
 const STAMP_RE = /^<!-- maestro:run_id=([^\s>]+) -->\n/;

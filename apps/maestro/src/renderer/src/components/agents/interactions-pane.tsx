@@ -210,7 +210,11 @@ export default function InteractionsPane({
             // content of the file its own SubagentStart writes into the receiver's lane. Only
             // routes with a receiver have one to name. `<scope>` (`144`) is resolved per session by the
             // hooks — the active task's `task-<NNN>`, else `session-<id8>` — so it stays a placeholder.
-            const lanePath = route.receiver ? `.claude/channels/<scope>/${route.receiver}/${route.sender}.1.md` : null;
+            // `<round>` (`361`) is the same: each later round of a sender writes its own numbered
+            // file, counted from the session's plan, which this pane (config only, no session) has not.
+            const lanePath = route.receiver
+              ? `.claude/channels/<scope>/${route.receiver}/${route.sender}.<round>.md`
+              : null;
             return (
               <Entry
                 key={`${route.label}:${route.receiver ?? "—"}`}
@@ -329,6 +333,11 @@ function Entry({
       {note && <p className="m-0 text-[10.5px] leading-[1.55] text-maestro-muted text-pretty">{note}</p>}
       {lanePath && (
         <p className="m-0 text-[10.5px] leading-[1.55] text-maestro-muted font-mono truncate">→ {lanePath}</p>
+      )}
+      {lanePath && (
+        <p className="m-0 text-[10.5px] leading-[1.55] text-maestro-muted text-pretty">
+          Round 1 is <code className="font-mono">.1.md</code>; a later round of the same sender writes the next number.
+        </p>
       )}
     </div>
   );

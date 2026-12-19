@@ -15,7 +15,6 @@
 
 import { resumeTarget } from "./agent-runs.js";
 import type { HandoffIssue } from "./handoff-check.js";
-import { channelPathFor, channelRootRef } from "./handoff-channels.js";
 import { handbackRoute, recordedWorkflow } from "./handback-judge.js";
 import { currentReviewStop } from "./human-review-gate.js";
 import {
@@ -29,7 +28,8 @@ import {
   skippedBefore,
   type HandbackRoute,
 } from "./plan.js";
-import { appendHandoffIssue, pendingResumeDeliveries, recordResumeDeliveries } from "./resume-delivery.js";
+import type { GlobalHandoffInput } from "./handoff-resolution.js";
+import { appendHandoffIssue, resumeHandover } from "./resume-delivery.js";
 import { bareAgentName, nodeLabel, resolveSearchList, successPathSteps } from "./success-path.js";
 import type { HandoffIssueRecord, MaestroConfigV3, MaestroSession } from "./types.js";
 import { lastHandoffLabel } from "./handoff-label.js";
@@ -211,6 +211,13 @@ export interface NextActionInput {
   reporterId?: string | null;
   /** A condition target with no plan step (`SettleResult.offPlan`). */
   offPlan?: string | null;
+  /**
+   * `361` (F1): the global-tier handoff reader, so a resume's line names the files the resumed agent
+   * writes this round (`write:`). Absent (an older caller): no `write:` part and no recorded round.
+   */
+  readGlobal?: ((handoffId: string) => GlobalHandoffInput | null) | null;
+  /** `350`: an agent's role, for its test-hint routes; default `roleResolver` over the session's roots. */
+  roleOf?: (agent: string) => string;
 }
 
 function agentOfStep(label: string, cfg: MaestroConfigV3 | null): string {
@@ -224,21 +231,32 @@ function agentAction(label: string, i: NextActionInput, suffix: string): { line:
   const id = resumeTarget(i.lines, i.cfg, i.state, type);
   if (!id) return { line: `NEXT: Task ${label}${suffix}`, state: i.state };
   let state = i.state;
-  let deliver = "";
+  let parts = "";
   if (i.scope) {
     try {
-      const ds = pendingResumeDeliveries(i.projectDir, i.scope, type, i.runId);
-      state = recordResumeDeliveries(state, id, ds);
-      const root = channelRootRef(
-        i.projectDir,
-        (state as { worktree?: { main_root?: string | null } | null }).worktree
-      );
-      if (ds.length) deliver = ` — deliver: ${ds.map((d) => channelPathFor(d.file, root)).join(", ")}`;
+      // `361`: the newest round of each sender in `deliver:`, older rounds by path only (F4), and the
+      // files this agent writes in the round it is given (`write:`, F1).
+      const h = resumeHandover({
+        projectDir: i.projectDir,
+        scope: i.scope,
+        cfg: i.cfg,
+        state,
+        agentType: type,
+        agentId: id,
+        runId: i.runId,
+        readGlobal: i.readGlobal,
+        roleOf: i.roleOf,
+      });
+      state = h.state;
+      if (h.deliver.length) parts += ` — deliver: ${h.deliver.join(", ")}`;
+      if (h.superseded.length)
+        parts += ` — superseded: ${h.superseded.map((s) => `${s.file} (by round ${s.by})`).join(", ")}`;
+      if (h.write.length) parts += ` — write: ${h.write.join(", ")}`;
     } catch {
       // Best-effort: a resume with no deliver line reads its lane at its next cold start.
     }
   }
-  return { line: `NEXT: SendMessage ${id} (resume ${label})${deliver}${suffix}`, state };
+  return { line: `NEXT: SendMessage ${id} (resume ${label})${parts}${suffix}`, state };
 }
 
 /** The one line the orchestrator acts on next. Also returns the state with any recorded resume deliveries. */
@@ -489,7 +507,7 @@ export function parseReportEnvelopes(prompt: unknown): ReportEnvelope[] {
   return top;
 }
 
-const MAP_KEYS = new Set(["settled_runs", "pending_interim", "resume_deliveries"]);
+const MAP_KEYS = new Set(["settled_runs", "pending_interim", "resume_deliveries", "path_deliveries", "payload_rounds"]);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 

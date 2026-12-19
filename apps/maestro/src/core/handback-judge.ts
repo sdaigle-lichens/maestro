@@ -18,6 +18,7 @@ import { handoffRoutes, routesFrom, testHintRoutes, type HandoffRoute } from "./
 import type { GlobalHandoffInput } from "./handoff-resolution.js";
 import { roleResolver, roleRoots } from "./fork-template.js";
 import type { HandbackRoute } from "./plan.js";
+import { givenRound } from "./resume-delivery.js";
 import { bareAgentName, nodeLabel, resolveSearchList } from "./success-path.js";
 import type { MaestroConfigV3, MaestroSession, MaestroWorkflowV3 } from "./types.js";
 
@@ -41,6 +42,11 @@ export interface JudgeReportInput {
    * main checkout (`roleRoots`), so every caller agrees on a renamed fork's test hints and pairs.
    */
   roleOf?: (agent: string) => string;
+  /**
+   * `361` (F9): the judged run's `agent_id`. Its recorded given round (`payload_rounds`) names the
+   * expected file and is the lowest round a written file may carry; no id or no record: any round.
+   */
+  agentId?: string | null;
 }
 
 /** The recorded workflow when the search list is exactly it, else null (`108`). */
@@ -84,11 +90,12 @@ export function judgeReport(i: JudgeReportInput): HandoffIssue | null {
     const routes = routesFrom(handoffRoutes(searchList, instances), i.agentType);
     const hints = routesFrom(testHintRoutes(searchList, instances, roleOf), i.agentType);
     const since = i.since;
+    const minRound = givenRound(i.state, i.agentId);
     return (
       checkPayload(
         i.message,
-        payloadRoutes(i.cwd, i.scope, [...routes, ...hints], i.readGlobal, null, roleOf),
-        (r) => payloadWrittenSince(i.cwd, r, since),
+        payloadRoutes(i.cwd, i.scope, [...routes, ...hints], i.readGlobal, null, roleOf, minRound),
+        (r) => payloadWrittenSince(i.cwd, r, since, minRound),
         activeRoutes
       ) || nearMiss
     );

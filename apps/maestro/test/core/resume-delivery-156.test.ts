@@ -53,11 +53,12 @@ describe("156: dropResolvedMissingPayloads with writtenAt", () => {
   });
 
   it("a multi-file issue resolves only when every file is present and fresh", () => {
-    const FILE2 = ".claude/channels/task-156/backend/test.2.md";
+    // `361` (F8): a file is matched by lane and sender at any round, so the second file is another sender's.
+    const FILE2 = ".claude/channels/task-156/backend/reviewer.1.md";
     const two = issue({ files: [FILE, FILE2] });
     const both = [
       { file: FILE, sender: "test", run_id: "r1" },
-      { file: FILE2, sender: "test", run_id: "r1" },
+      { file: FILE2, sender: "reviewer", run_id: "r1" },
     ] as unknown as ResumeDelivery[];
     expect(dropResolvedMissingPayloads([two], both, () => T + 5_000)).toEqual([]);
     expect(dropResolvedMissingPayloads([two], both, (f) => (f === FILE ? T + 5_000 : T - 60_000))).toHaveLength(1);

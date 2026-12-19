@@ -3,8 +3,8 @@ name: agents-view
 description: "How the desktop app's /agents view works: three-pane shell, Project/Global split, one edit session saving to eight paths, forking global agents, skill chips, avatar editor, Interactions and Content tabs. Use when changing the agents page, or a save, lock, fork or handoff editor misbehaves."
 metadata:
   type: concept-skill
-  version: "1.19"
-  last-update: 38c33a1fac4b5ff6a055fc70d95460da47306e00
+  version: "1.21"
+  last-update: 4b146110a6475e3b682d554e35d1213f76c4eb8f
 ---
 
 # Agents View
@@ -185,8 +185,8 @@ The card's cosmetic avatar editor — tabs-and-arrows over seven categories, the
 ## The Interactions pane (`034`)
 
 The right pane's two tabs (`044`) — the Interactions list (the resolved report plus one editor per
-outgoing handoff route, each labelled since `037` with its `.claude/channels/<scope>/<receiver>/<sender>.1.md`
-lane path, `<scope>` left a literal placeholder since `144`) and the Content tab (`044` read-only, `045` editable for a project-tier agent) — plus the
+outgoing handoff route, each labelled since `037` with its `.claude/channels/<scope>/<receiver>/<sender>.<round>.md`
+lane path, `<scope>` left a literal placeholder since `144`, and `<round>` likewise since `361`, round 1 being `.1.md`) and the Content tab (`044` read-only, `045` editable for a project-tier agent) — plus the
 content and handoff write paths they own, are [`interactions-pane`](sub-concepts/interactions-pane.md).
 
 ## Forking a global agent

@@ -67,3 +67,7 @@ Rejected: injection only with no re-read — breaks the rule that payloads trave
 ## User's pick
 
 Option 1, per-round file names (`<sender>.<round>.md`). Picked by the user on 2026-12-18, relayed through the epic manager (question q023). The fix becomes a later task; nothing is built here.
+
+## After task 361
+
+p018 stays open: per-round names (task 361) do not fix it. A resumed run's stop still retires every file delivered to it, whatever its round (`retireResumeDeliveries`, `via:"resume"` and `via:"path"`), so an agent that re-reads a delivered file after that stop still finds it in `.consumed/`. Option 2 or 3 above is still needed for p018.

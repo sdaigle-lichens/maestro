@@ -160,7 +160,11 @@ function stop(root: string, agent: string, id: string, message: string, sess = S
 const resumeTarget = (root: string, agent: string, sess = SESS) => {
   const r = script(root, "maestro-resume-target.cjs", [agent], undefined, sess);
   expect(r.code, r.stderr).toBe(0);
-  return r.stdout.split("\n").filter(Boolean);
+  // `361`: `write:` lines (the round the resumed agent writes in) are not what these tests check.
+  return r.stdout
+    .split("\n")
+    .filter(Boolean)
+    .filter((l) => !l.startsWith("write: "));
 };
 const handoffIssues = (root: string) => script(root, "maestro-task-status.cjs", ["handoff-issues"]).stdout;
 

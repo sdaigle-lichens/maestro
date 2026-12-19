@@ -21,7 +21,15 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { channelPathFor, channelRelPath, isGapReport, laneFor, readLane } from "./handoff-channels.js";
+import {
+  channelPathFor,
+  channelRelPath,
+  isGapReport,
+  laneFor,
+  readLane,
+  roundFileName,
+  roundFileOf,
+} from "./handoff-channels.js";
 import { resolveHandoff, type GlobalHandoffInput } from "./handoff-resolution.js";
 import { handoffId, splitHandoffId } from "./handoff-seeds.js";
 import type { HandoffRoute } from "./handoff-routes.js";
@@ -106,6 +114,8 @@ export function resolvePairProtocol(
  * `readGlobal` is the caller's global-tier reader (null on a `node` with no `node:sqlite` — the
  * seed tier still answers then). `roleOf` (`350`, a `roleResolver`) lets a renamed fork's pair
  * fall back to its template's (`handoffCandidates`); the channel file keeps the fork's own names.
+ * `round` (`361`, `channelRound`): the file is `<sender>.<round>.md`; absent, round 1 (`.1.md`). The
+ * scribe lane is `.1.md` in every round (F3).
  */
 export function payloadRoutes(
   projectDir: string,
@@ -113,14 +123,15 @@ export function payloadRoutes(
   routes: HandoffRoute[],
   readGlobal: (handoffId: string) => GlobalHandoffInput | null,
   worktree?: { main_root?: string | null } | null,
-  roleOf?: (agent: string) => string
+  roleOf?: (agent: string) => string,
+  round?: number | null
 ): PayloadRoute[] {
   const out: PayloadRoute[] = [];
   for (const r of routes) {
     if (!r.receiver) continue;
     const protocol = resolvePairProtocol(projectDir, r.sender, r.receiver, readGlobal, roleOf);
     if (!protocol) continue;
-    const channelFile = channelRelPath(scope, r.receiver, `${r.sender}.1.md`);
+    const channelFile = channelRelPath(scope, r.receiver, roundFileName(r.sender, r.receiver, round));
     const presented = channelPathFor(channelFile, worktree);
     out.push({
       label: r.label,
@@ -251,14 +262,25 @@ const MTIME_SLACK_MS = 1000;
  *
  * Only `route.scope`'s lane is looked at (`144`): a concurrent session's write to the same pair
  * never satisfies this run's requirement.
+ *
+ * `361` (F2, F9): any `<sender>.<n>.md` of the sender counts, never one exact computed name. With
+ * `minRound` (the round this stretch was given, recorded in `payload_rounds`), only a file whose round
+ * is at least that counts, so a resumed sender's older round file still in the lane never stands in
+ * for its new round's. Null keeps today's rule. The scribe lane ignores it (F3).
  */
-export function payloadWrittenSince(projectDir: string, route: PayloadRoute, sinceMs: number | null): boolean {
-  const candidates = [laneFor(projectDir, route.scope, route.sender, route.receiver)];
+export function payloadWrittenSince(
+  projectDir: string,
+  route: PayloadRoute,
+  sinceMs: number | null,
+  minRound?: number | null
+): boolean {
+  const min = route.receiver === "scribe" || typeof minRound !== "number" ? null : minRound;
+  const candidates = min === null || min <= 1 ? [laneFor(projectDir, route.scope, route.sender, route.receiver)] : [];
   for (const entry of readLane(projectDir, route.scope, route.receiver)) {
+    if (entry.sender !== route.sender) continue;
     // `153`: a resumed sender writes its next-numbered file (`test.2.md`) as readily as `test.1.md`.
-    if (entry.sender === route.sender && (isGapReport(entry) || /\.\d+\.md$/.test(entry.fileName))) {
-      candidates.push(entry.path);
-    }
+    const r = roundFileOf(entry.fileName);
+    if ((min === null && isGapReport(entry)) || (r && (min === null || r.round >= min))) candidates.push(entry.path);
   }
   return candidates.some((filePath) => writtenSince(filePath, sinceMs));
 }
