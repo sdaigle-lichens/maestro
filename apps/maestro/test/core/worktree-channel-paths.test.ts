@@ -174,6 +174,8 @@ function resume(root: string, sess: string, agent: string): string[] {
     .stdout.split("\n")
     .filter(Boolean);
 }
+/** `361`: the lines without `write:` (the round the resumed agent writes in), checked on their own. */
+const noWrite = (lines: string[]) => lines.filter((l) => !l.startsWith("write: "));
 
 const lane = (root: string, ...parts: string[]) => path.join(root, ".claude", "channels", ...parts);
 const rel = (...parts: string[]) => path.posix.join(".claude", "channels", ...parts);
@@ -246,7 +248,12 @@ describe("resume-target paths (163)", () => {
   it("every deliver: line in a worktree session is the absolute main-checkout path", async () => {
     const { root } = await setup();
     testFailedThenBackendWrites(root, SB, B_SCOPE);
-    expect(resume(root, SB, "test")).toEqual(["t1", `deliver: ${root}/${rel(B_SCOPE, "test", "backend.1.md")}`]);
+    // `361`: the `write:` line is the same absolute main-checkout path.
+    expect(resume(root, SB, "test")).toEqual([
+      "t1",
+      `deliver: ${root}/${rel(B_SCOPE, "test", "backend.1.md")}`,
+      `write: ${root}/${rel(B_SCOPE, "backend", "test.1.md")}`,
+    ]);
   });
 
   it("a missing: line in a worktree session is absolute too, and the stored issue stays relative", async () => {
@@ -256,7 +263,7 @@ describe("resume-target paths (163)", () => {
     start(root, SB, "backend", "b1");
     // backend ends without writing its payload for test.
     stop(root, SB, "backend", "b1", '"verdict": "SUCCESS"\nHANDOFF: success');
-    const lines = resume(root, SB, "test");
+    const lines = noWrite(resume(root, SB, "test"));
     expect(lines).toEqual(["t1", `missing: ${root}/${rel(B_SCOPE, "test", "backend.1.md")} (from backend)`]);
     const state = JSON.parse(
       fs.readFileSync(path.join(wt, ".claude", "maestro_sessions", SB, "session.json"), "utf8")
@@ -282,7 +289,7 @@ describe("resume-target paths (163)", () => {
       })
     );
 
-    const lines = resume(root, SB, "test");
+    const lines = noWrite(resume(root, SB, "test"));
     expect(lines).toEqual(["t1", `deliver: ${root}/${rel(B_SCOPE, "test", "backend.1.md")}`]);
     expect(lines.some((l) => l.startsWith("missing:"))).toBe(false);
     const state = JSON.parse(
@@ -291,10 +298,31 @@ describe("resume-target paths (163)", () => {
     expect(state.resume_deliveries?.t1?.map((d) => d.file)).toEqual([rel(B_SCOPE, "test", "backend.1.md")]);
   });
 
+  // `361` (manager review m022): the template's fallback raises the loop-back count with `plan-step ... pending`
+  // BEFORE it runs resume-target, so the resumed sender's `write:` names the next round's file, never the
+  // round-1 file it already wrote.
+  it("fallback order: plan-step pending first, then resume-target names the next round in write:", async () => {
+    const { root } = await setup();
+    start(root, SA, "backend", "b1");
+    put(lane(root, A_SCOPE, "test", "backend.1.md"), '{"round":1}\n');
+    stop(root, SA, "backend", "b1", '"verdict": "SUCCESS"\nHANDOFF: success');
+    start(root, SA, "test", "t1");
+    stop(root, SA, "test", "t1", '"verdict": "FAIL"\nHANDOFF: tests failed');
+    ok(script(root, SA, "maestro-task-status.cjs", ["plan-step", "@backend", "pending"]));
+    const lines = resume(root, SA, "backend");
+    expect(lines[0]).toBe("b1");
+    expect(lines).toContain(`write: ${rel(A_SCOPE, "test", "backend.2.md")}`);
+    expect(lines).not.toContain(`write: ${rel(A_SCOPE, "test", "backend.1.md")}`);
+  });
+
   it("outside a worktree the deliver: line stays project-relative", async () => {
     const { root } = await setup();
     testFailedThenBackendWrites(root, SA, A_SCOPE);
-    expect(resume(root, SA, "test")).toEqual(["t1", `deliver: ${rel(A_SCOPE, "test", "backend.1.md")}`]);
+    expect(resume(root, SA, "test")).toEqual([
+      "t1",
+      `deliver: ${rel(A_SCOPE, "test", "backend.1.md")}`,
+      `write: ${rel(A_SCOPE, "backend", "test.1.md")}`,
+    ]);
   });
 });
 

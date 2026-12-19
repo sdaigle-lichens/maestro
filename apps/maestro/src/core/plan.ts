@@ -99,8 +99,22 @@ export function rerecordPlan(
   });
   const plan: SessionPlan = { ...fresh, steps };
   if (typeof prior?.loopbacks === "number") plan.loopbacks = prior.loopbacks;
+  if (typeof prior?.round_base === "number") plan.round_base = prior.round_base;
   const kept = steps.filter((s) => isStepFinished(s)).map((s) => s.label);
   return { plan, kept, reopened };
+}
+
+/**
+ * `361`: the round a channel file written now is named after, `<sender>.<round>.md`:
+ * `round_base + loopbacks + 1` from the session plan (F12: `round_base` is absent, i.e. 0, until a fresh
+ * plan is built over a scope that already holds lane files). No plan: round 1, exactly as before. The
+ * review stop's round (`currentReviewStop`) and next-action's printed round never read `round_base`.
+ */
+export function channelRound(state: { plan?: unknown } | null | undefined): number {
+  const plan = planOf(state);
+  if (!plan) return 1;
+  const n = (v: unknown) => (typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : 0);
+  return n(plan.round_base) + n(plan.loopbacks) + 1;
 }
 
 /** The plan for a workflow: its success path's labels (`successPathSteps`, the sole source of order). */

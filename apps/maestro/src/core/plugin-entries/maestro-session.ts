@@ -131,6 +131,12 @@ export {
   isGapReport,
   acknowledgeGaps,
   parseGapsHandled,
+  roundFileOf,
+  roundFileName,
+  matchesRoundFile,
+  roundNameMatches,
+  newestRounds,
+  highestLaneRound,
   type ChannelFileMark,
   type ChannelEntry,
   type SweepResult,
@@ -373,8 +379,13 @@ export {
   payloadDeliveredAfter,
   channelFileMtime,
   appendHandoffIssue,
+  givenRound,
+  recordGivenRound,
+  resumeHandover,
   type LatestHandoff,
   type DeliveryRecord,
+  type ResumeHandover,
+  type ResumeHandoverInput,
 } from "../resume-delivery.js";
 
 // `300`: SubagentStart keeps its additionalContext under Claude Code's 10,000-character hook-output
@@ -624,6 +635,7 @@ export {
   unfinishedSteps,
   advancePlan,
   agentStepIndexes,
+  channelRound,
 } from "../plan.js";
 export { judgeReport, handbackRoute, recordedWorkflow } from "../handback-judge.js";
 export {

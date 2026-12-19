@@ -104,6 +104,7 @@ __export(maestro_session_exports, {
   channelPathFor: () => channelPathFor,
   channelRelPath: () => channelRelPath,
   channelRootRef: () => channelRootRef,
+  channelRound: () => channelRound,
   channelScopeFromState: () => channelScopeFromState,
   channelScopeOf: () => channelScopeOf,
   channelWriteLogPath: () => channelWriteLogPath,
@@ -172,6 +173,7 @@ __export(maestro_session_exports, {
   freeformWorktreePathFor: () => freeformWorktreePathFor,
   gateProjectConfig: () => gateProjectConfig,
   gitTopLevel: () => gitTopLevel,
+  givenRound: () => givenRound,
   handbackHandoff: () => handbackHandoff,
   handbackRefusalReason: () => handbackRefusalReason,
   handbackRoute: () => handbackRoute,
@@ -186,6 +188,7 @@ __export(maestro_session_exports, {
   heartbeatTargets: () => heartbeatTargets,
   heartbeatTick: () => heartbeatTick,
   heartbeatVerdict: () => heartbeatVerdict,
+  highestLaneRound: () => highestLaneRound,
   hookProjectDir: () => hookProjectDir,
   ignoredOnlyInWorktree: () => ignoredOnlyInWorktree,
   injectedSkillIds: () => injectedSkillIds,
@@ -238,6 +241,7 @@ __export(maestro_session_exports, {
   logChannelWriteAttempt: () => logChannelWriteAttempt,
   mainCheckoutRoot: () => mainCheckoutRoot,
   managedCopyOwnsGuard: () => managedCopyOwnsGuard,
+  matchesRoundFile: () => matchesRoundFile,
   meetingDirFor: () => meetingDirFor,
   meetingFor: () => meetingFor,
   meetingLeftovers: () => meetingLeftovers,
@@ -249,6 +253,7 @@ __export(maestro_session_exports, {
   metricsFileFor: () => metricsFileFor,
   missingDependenciesNotice: () => missingDependenciesNotice,
   missingLoopbackPayload: () => missingLoopbackPayload,
+  newestRounds: () => newestRounds,
   nextAction: () => nextAction,
   nodeLabel: () => nodeLabel,
   normalizeHandoffLabel: () => normalizeHandoffLabel,
@@ -306,6 +311,7 @@ __export(maestro_session_exports, {
   readWorktreePointer: () => readWorktreePointer,
   recentRunsLimit: () => recentRunsLimit,
   recordActiveTask: () => recordActiveTask,
+  recordGivenRound: () => recordGivenRound,
   recordHandbackRefusal: () => recordHandbackRefusal,
   recordInterimStop: () => recordInterimStop,
   recordPathDeliveries: () => recordPathDeliveries,
@@ -337,6 +343,7 @@ __export(maestro_session_exports, {
   restoreAfterFailedRebase: () => restoreAfterFailedRebase,
   restoreInterruptedDeliveries: () => restoreInterruptedDeliveries,
   restoreUserFiles: () => restoreUserFiles,
+  resumeHandover: () => resumeHandover,
   resumeTarget: () => resumeTarget,
   retire: () => retire,
   retireResumeDeliveries: () => retireResumeDeliveries,
@@ -345,6 +352,9 @@ __export(maestro_session_exports, {
   roleOf: () => roleOf,
   roleResolver: () => roleResolver,
   roleRoots: () => roleRoots,
+  roundFileName: () => roundFileName,
+  roundFileOf: () => roundFileOf,
+  roundNameMatches: () => roundNameMatches,
   routedEdgeLabel: () => routedEdgeLabel,
   routesFrom: () => routesFrom,
   runKey: () => runKey,
@@ -1431,6 +1441,68 @@ function channelAbsPath(projectDir, rel) {
 }
 function laneFor(projectDir, scope, sender, receiver) {
   return import_node_path7.default.join(channelDir(projectDir, scope, receiver), `${sender}.1.md`);
+}
+var ROUND_FILE_RE = /^(.+)\.(\d+)\.md$/;
+function roundFileOf(fileName) {
+  const m = ROUND_FILE_RE.exec(fileName);
+  if (!m) return null;
+  const round = Number(m[2]);
+  return Number.isSafeInteger(round) && round >= 1 ? { sender: m[1], round } : null;
+}
+function roundFileName(sender, receiver, round) {
+  const n = receiver === SCRIBE_LANE || typeof round !== "number" || !(round >= 1) ? 1 : Math.floor(round);
+  return `${sender}.${n}.md`;
+}
+function matchesRoundFile(expected, candidate, minRound) {
+  const cut = (p) => {
+    const i = p.lastIndexOf("/");
+    return [p.slice(0, i), p.slice(i + 1)];
+  };
+  const [eDir, eName] = cut(expected);
+  const [cDir, cName] = cut(candidate);
+  if (eDir !== cDir) return false;
+  const lane = eDir.slice(eDir.lastIndexOf("/") + 1);
+  return roundNameMatches(eName, cName, lane === SCRIBE_LANE ? null : minRound);
+}
+function roundNameMatches(expectedName, candidateName, minRound) {
+  const e = roundFileOf(expectedName);
+  const c = roundFileOf(candidateName);
+  if (!e || !c) return expectedName === candidateName;
+  if (e.sender !== c.sender) return false;
+  return typeof minRound !== "number" || c.round >= minRound;
+}
+function newestRounds(items, nameOf, receiver) {
+  if (receiver === SCRIBE_LANE) return { newest: [...items], superseded: [] };
+  const top = /* @__PURE__ */ new Map();
+  for (const item of items) {
+    const r = roundFileOf(nameOf(item));
+    if (r && r.round > (top.get(r.sender) ?? 0)) top.set(r.sender, r.round);
+  }
+  const newest = [];
+  const superseded = [];
+  for (const item of items) {
+    const r = roundFileOf(nameOf(item));
+    const by = r ? top.get(r.sender) ?? r.round : 0;
+    if (r && r.round < by) superseded.push({ item, by });
+    else newest.push(item);
+  }
+  return { newest, superseded };
+}
+function highestLaneRound(projectDir, scope) {
+  if (!isChannelScope(scope)) return 0;
+  const root = scopeRoot(projectDir, scope);
+  const receivers = /* @__PURE__ */ new Set([...listDirs(root), ...listDirs(import_node_path7.default.join(root, ".consumed"))]);
+  let top = 0;
+  for (const receiver of receivers) {
+    if (receiver === SCRIBE_LANE) continue;
+    for (const dir of [channelDir(projectDir, scope, receiver), consumedDir(projectDir, scope, receiver)]) {
+      for (const fileName of listFiles(dir)) {
+        const r = roundFileOf(fileName);
+        if (r && r.round > top) top = r.round;
+      }
+    }
+  }
+  return top;
 }
 var STAMP_RE = /^<!-- maestro:run_id=([^\s>]+) -->\n/;
 function formatStampedContent(body, runId) {
@@ -4319,13 +4391,13 @@ function resolvePairProtocol(projectDir, sender, receiver, readGlobal, roleOf2) 
   }
   return null;
 }
-function payloadRoutes(projectDir, scope, routes, readGlobal, worktree, roleOf2) {
+function payloadRoutes(projectDir, scope, routes, readGlobal, worktree, roleOf2, round) {
   const out = [];
   for (const r of routes) {
     if (!r.receiver) continue;
     const protocol = resolvePairProtocol(projectDir, r.sender, r.receiver, readGlobal, roleOf2);
     if (!protocol) continue;
-    const channelFile = channelRelPath(scope, r.receiver, `${r.sender}.1.md`);
+    const channelFile = channelRelPath(scope, r.receiver, roundFileName(r.sender, r.receiver, round));
     const presented = channelPathFor(channelFile, worktree);
     out.push({
       label: r.label,
@@ -4409,12 +4481,13 @@ function agentRunStartedAt(lines, agentId) {
   return null;
 }
 var MTIME_SLACK_MS = 1e3;
-function payloadWrittenSince(projectDir, route, sinceMs) {
-  const candidates = [laneFor(projectDir, route.scope, route.sender, route.receiver)];
+function payloadWrittenSince(projectDir, route, sinceMs, minRound) {
+  const min = route.receiver === "scribe" || typeof minRound !== "number" ? null : minRound;
+  const candidates = min === null || min <= 1 ? [laneFor(projectDir, route.scope, route.sender, route.receiver)] : [];
   for (const entry of readLane(projectDir, route.scope, route.receiver)) {
-    if (entry.sender === route.sender && (isGapReport(entry) || /\.\d+\.md$/.test(entry.fileName))) {
-      candidates.push(entry.path);
-    }
+    if (entry.sender !== route.sender) continue;
+    const r = roundFileOf(entry.fileName);
+    if (min === null && isGapReport(entry) || r && (min === null || r.round >= min)) candidates.push(entry.path);
   }
   return candidates.some((filePath) => writtenSince(filePath, sinceMs));
 }
@@ -4529,6 +4602,204 @@ function settleInterimStops(pending, nowIso, recheck, final = false) {
 
 // src/core/resume-delivery.ts
 var import_node_fs19 = __toESM(require("node:fs"), 1);
+
+// src/core/plan.ts
+var PLAN_STEP_STATUSES = ["done", "pending", "skipped"];
+var MANAGER_REVIEW_STEP = "manager review";
+var HUMAN_REVIEW_STEP = "human review";
+function isStepFinished(step) {
+  return !!step && (step.status === "done" || step.status === "skipped");
+}
+function isPlanStepStatus(s) {
+  return typeof s === "string" && PLAN_STEP_STATUSES.includes(s);
+}
+function isReviewStep(label) {
+  return label === MANAGER_REVIEW_STEP || label === HUMAN_REVIEW_STEP;
+}
+function planOf(state) {
+  const plan = state && state.plan;
+  return plan && Array.isArray(plan.steps) && plan.steps.length ? plan : null;
+}
+function buildPlan(labels, nowIso, workflow) {
+  return {
+    steps: labels.map((label) => ({ label, status: "pending" })),
+    created_at: nowIso,
+    updated_at: nowIso,
+    ...workflow ? { workflow } : {}
+  };
+}
+function rerecordPlan(prior, labels, nowIso, workflow) {
+  const fresh2 = buildPlan(labels, nowIso, workflow);
+  const old = prior && Array.isArray(prior.steps) ? prior.steps : [];
+  if (!old.length) return { plan: fresh2, kept: [], reopened: [] };
+  const count = (list, l) => list.filter((x) => x === l).length;
+  const oldLabels = old.map((s) => s.label);
+  const seen = /* @__PURE__ */ new Map();
+  const match = labels.map((label) => {
+    const k = seen.get(label) ?? 0;
+    seen.set(label, k + 1);
+    if (count(oldLabels, label) !== count(labels, label)) return -1;
+    let n = -1;
+    return old.findIndex((s) => s.label === label && ++n === k);
+  });
+  const steps = fresh2.steps.map((s, i) => {
+    const o = match[i] === -1 ? null : old[match[i]];
+    return o && isPlanStepStatus(o.status) ? { ...s, status: o.status } : s;
+  });
+  const reopened = [];
+  steps.forEach((s, j) => {
+    if (!isReviewStep(s.label) || !isStepFinished(s)) return;
+    const moved = steps.slice(0, j).some((p, i) => !isStepFinished(p) && (match[i] === -1 || match[i] > match[j]));
+    if (!moved) return;
+    steps[j] = { ...s, status: "pending" };
+    reopened.push(s.label);
+  });
+  const plan = { ...fresh2, steps };
+  if (typeof prior?.loopbacks === "number") plan.loopbacks = prior.loopbacks;
+  if (typeof prior?.round_base === "number") plan.round_base = prior.round_base;
+  const kept = steps.filter((s) => isStepFinished(s)).map((s) => s.label);
+  return { plan, kept, reopened };
+}
+function channelRound(state) {
+  const plan = planOf(state);
+  if (!plan) return 1;
+  const n = (v) => typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : 0;
+  return n(plan.round_base) + n(plan.loopbacks) + 1;
+}
+function planForWorkflow(wf, instances, nowIso) {
+  return buildPlan(
+    successPathSteps(wf, instances).filter((l) => !isMarkTaskDoneLabel(l)),
+    nowIso,
+    wf.name
+  );
+}
+function isMarkTaskDoneLabel(label) {
+  return typeof label === "string" && label.trim().toLowerCase().replace(/[\s_]+/g, "-") === "mark-task-done";
+}
+function isOpen(step) {
+  return !isStepFinished(step) && !isMarkTaskDoneLabel(step.label);
+}
+function firstUnfinished(plan) {
+  return plan.steps.findIndex(isOpen);
+}
+function unfinishedSteps(plan) {
+  return plan ? plan.steps.filter(isOpen) : [];
+}
+function nextStepIndex(plan) {
+  const first = firstUnfinished(plan);
+  const t = plan.route_target;
+  if (typeof t !== "number" || t < 0 || t >= plan.steps.length || !isOpen(plan.steps[t])) return first;
+  for (let i = Math.max(0, first); i < t; i++) {
+    if (isReviewStep(plan.steps[i].label) && isOpen(plan.steps[i])) return i;
+  }
+  return t;
+}
+function renderPlan(plan) {
+  const next = nextStepIndex(plan);
+  const mark = (s) => s.status === "done" ? "x" : s.status === "skipped" ? "-" : " ";
+  const lines = plan.steps.map(
+    (s, i) => `  ${i + 1}. [${mark(s)}] ${s.label}${s.status === "skipped" ? " (skipped)" : ""}${i === next ? "   <- next" : ""}`
+  );
+  const left = unfinishedSteps(plan).length;
+  return lines.join("\n") + "\n" + (left === 0 ? "Every planned step is done \u2014 you may run `done` (mark-task-done)." : `Not finished: ${left} step(s) pending \u2014 \`done\` will refuse until they are done.`);
+}
+function stamp2(plan, nowIso) {
+  return { ...plan, updated_at: nowIso };
+}
+function resetFrom(plan, index, nowIso) {
+  const steps = plan.steps.map((s, i) => {
+    if (i < index) return s;
+    if (i > index && s.label === MANAGER_REVIEW_STEP && s.status === "done") return s;
+    return { ...s, status: "pending" };
+  });
+  const loopbacks = (typeof plan.loopbacks === "number" ? plan.loopbacks : 0) + 1;
+  const next = { ...plan, steps, loopbacks, updated_at: nowIso };
+  delete next.route_target;
+  return next;
+}
+function setPlanStep(plan, label, status, nowIso) {
+  let index = -1;
+  if (status === "pending") {
+    for (let i = plan.steps.length - 1; i >= 0; i--) {
+      if (plan.steps[i].label === label) {
+        index = i;
+        break;
+      }
+    }
+  } else index = plan.steps.findIndex((s) => s.label === label && !isStepFinished(s));
+  if (index === -1) {
+    return {
+      ok: false,
+      error: `no ${status === "pending" ? "" : "pending "}plan step labelled "${label}" \u2014 steps are: ${plan.steps.map((s) => `"${s.label}"`).join(", ")}`
+    };
+  }
+  if (status === "pending") return { ok: true, plan: resetFrom(plan, index, nowIso), index };
+  const steps = plan.steps.map((s, i) => i === index ? { ...s, status } : s);
+  const next = stamp2({ ...plan, steps }, nowIso);
+  if (next.route_target === index) delete next.route_target;
+  return { ok: true, plan: next, index };
+}
+function agentStepInstance(label) {
+  return label.startsWith("@") && label.length > 1 ? label.slice(1) : null;
+}
+function stepIsAgent(label, agentType, instances) {
+  const name = agentStepInstance(label);
+  const want = bareAgentName(agentType);
+  if (!name || !want) return false;
+  const inst = (instances ?? []).find((i) => i.name === name);
+  return bareAgentName(inst ? inst.agent : name) === want;
+}
+function agentStepIndexes(plan, agentType, instances) {
+  const out = [];
+  plan.steps.forEach((s, i) => {
+    if (stepIsAgent(s.label, agentType, instances)) out.push(i);
+  });
+  return out;
+}
+function advancePlan(plan, input, nowIso) {
+  const found = agentStepIndexes(plan, input.agentType, input.instances);
+  if (found.length === 0) return { kind: "no_step" };
+  if (found.length > 1) return { kind: "mismatch", candidates: found.map((i) => plan.steps[i].label) };
+  const index = found[0];
+  const markDone = (p) => {
+    const steps = p.steps.map((s, i) => i === index ? { ...s, status: "done" } : s);
+    const next2 = { ...p, steps, updated_at: nowIso };
+    if (next2.route_target === index) delete next2.route_target;
+    return next2;
+  };
+  const route = input.route;
+  if (route.kind === "success") {
+    return { kind: "advanced", plan: markDone(plan), marked: plan.steps[index].label, reset: null, offPlan: null };
+  }
+  const target = route.target;
+  let t = -1;
+  if (target) {
+    for (let i = plan.steps.length - 1; i >= 0; i--) {
+      if (plan.steps[i].label === target) {
+        t = i;
+        break;
+      }
+    }
+  }
+  if (t === -1) return { kind: "advanced", plan, marked: null, reset: null, offPlan: target };
+  if (t <= index) {
+    return {
+      kind: "advanced",
+      plan: resetFrom(plan, t, nowIso),
+      marked: null,
+      reset: plan.steps[t].label,
+      offPlan: null
+    };
+  }
+  const next = markDone(plan);
+  next.route_target = t;
+  return { kind: "advanced", plan: next, marked: plan.steps[index].label, reset: null, offPlan: null };
+}
+function skippedBefore(plan, index) {
+  return plan.steps.slice(0, Math.max(0, index)).filter((s) => !isStepFinished(s)).map((s) => s.label);
+}
+
+// src/core/resume-delivery.ts
 function pendingResumeDeliveries(projectDir, scope, receiver, runId) {
   if (!runId) return [];
   const bare2 = bareAgentName(receiver);
@@ -4624,6 +4895,57 @@ function retireResumeDeliveries(projectDir, scope, session, agentId, receiver, f
   }
   return { session: recordResumeDeliveries(session, agentId, [], field), retired };
 }
+function givenRound(session, agentId) {
+  const n = agentId && session && session.payload_rounds ? session.payload_rounds[agentId] : void 0;
+  return typeof n === "number" && Number.isSafeInteger(n) && n >= 1 ? n : null;
+}
+function recordGivenRound(session, agentId, round) {
+  if (!agentId || !(round >= 1)) return session;
+  if (session.payload_rounds?.[agentId] === round) return session;
+  return { ...session, payload_rounds: { ...session.payload_rounds ?? {}, [agentId]: round } };
+}
+function fileNameOf(file) {
+  return file.slice(file.lastIndexOf("/") + 1);
+}
+function resumeHandover(i) {
+  const type = bareAgentName(i.agentType);
+  const root = channelRootRef(i.projectDir, i.state.worktree);
+  const ds = pendingResumeDeliveries(i.projectDir, i.scope, type, i.runId);
+  const { newest, superseded } = newestRounds(ds, (d) => fileNameOf(d.file), type);
+  let state = recordResumeDeliveries(i.state, i.agentId, newest);
+  if (superseded.length > 0)
+    state = recordPathDeliveries(
+      state,
+      i.agentId,
+      superseded.map((s) => s.item)
+    );
+  const round = channelRound(state);
+  const write = [];
+  if (i.readGlobal && i.cfg && i.cfg.version === 3 && planOf(state)) {
+    try {
+      const instances = i.cfg.workflow_instances || [];
+      const { searchList } = resolveSearchList(i.cfg, state);
+      const roleOf2 = i.roleOf ?? roleResolver(roleRoots(i.projectDir, state.worktree));
+      const routes = [
+        ...routesFrom(handoffRoutes(searchList, instances), type),
+        ...routesFrom(testHintRoutes(searchList, instances, roleOf2), type)
+      ];
+      for (const r of payloadRoutes(i.projectDir, i.scope, routes, i.readGlobal, root, roleOf2, round)) {
+        const shown2 = r.presentedFile ?? r.channelFile;
+        if (!write.includes(shown2)) write.push(shown2);
+      }
+      state = recordGivenRound(state, i.agentId, round);
+    } catch {
+    }
+  }
+  return {
+    deliver: newest.map((d) => channelPathFor(d.file, root)),
+    superseded: superseded.map((s) => ({ file: channelPathFor(s.item.file, root), by: s.by })),
+    write,
+    round,
+    state
+  };
+}
 function latestWorkflowHandoff(lines) {
   let latest = null;
   for (const line of lines ?? []) {
@@ -4641,9 +4963,8 @@ function expectedLoopbackPayloads(latest, senderRoutes, target, allRoutes) {
   const receiver = bareAgentName(target);
   return senderRoutes.filter((r) => r.label.toLowerCase() === want && r.receiver === receiver);
 }
-function missingLoopbackPayload(latest, expected, deliveries, now = /* @__PURE__ */ new Date()) {
-  const present = new Set(deliveries.map((d) => d.file));
-  const missing = expected.filter((r) => !present.has(r.channelFile));
+function missingLoopbackPayload(latest, expected, deliveries, now = /* @__PURE__ */ new Date(), minRound) {
+  const missing = expected.filter((r) => !deliveries.some((d) => matchesRoundFile(r.channelFile, d.file, minRound)));
   if (missing.length === 0) return null;
   const files = missing.map((r) => r.channelFile);
   const receivers = [...new Set(missing.map((r) => r.receiver))];
@@ -4666,9 +4987,8 @@ function channelFileMtime(projectDir, file) {
     return null;
   }
 }
-function dropResolvedMissingPayloads(issues, present, writtenAt) {
+function dropResolvedMissingPayloads(issues, present, writtenAt, minRoundOf) {
   const list = Array.isArray(issues) ? issues : [];
-  const files = new Set(present.map((d) => d.file));
   const fresh2 = (file, ts) => {
     if (!writtenAt) return true;
     const warned = Date.parse(ts);
@@ -4676,7 +4996,10 @@ function dropResolvedMissingPayloads(issues, present, writtenAt) {
     return Number.isFinite(warned) && at !== null && at >= warned - RESOLVED_SLACK_MS;
   };
   return list.filter(
-    (i) => i.kind !== "missing_payload" || !i.files || i.files.length === 0 || !i.files.every((f) => files.has(f) && fresh2(f, i.ts))
+    (i) => i.kind !== "missing_payload" || !i.files || i.files.length === 0 || !i.files.every((f) => {
+      const min = minRoundOf && i.agent_id ? minRoundOf(i.agent_id) : null;
+      return present.some((d) => matchesRoundFile(f, d.file, min) && fresh2(d.file, i.ts));
+    })
   );
 }
 function fallbackDeliveries(projectDir, scope, receiver) {
@@ -4693,7 +5016,9 @@ function payloadDeliveredAfter(projectDir, files, sinceIso) {
     const scope = m[1];
     const receiver = m[2];
     const entries = [...readLane(projectDir, scope, receiver, now), ...readConsumed(projectDir, scope, receiver, now)];
-    return entries.some((e) => e.fileName === m[3] && now - e.ageMs >= since - RESOLVED_SLACK_MS);
+    return entries.some(
+      (e) => roundNameMatches(m[3], e.fileName) && now - e.ageMs >= since - RESOLVED_SLACK_MS
+    );
   });
 }
 function appendHandoffIssue(issues, issue) {
@@ -7844,195 +8169,6 @@ function meetingNotice(meeting, agentType) {
 - Follow the moderator's brief, and end your reply with one short line saying what you wrote.`;
 }
 
-// src/core/plan.ts
-var PLAN_STEP_STATUSES = ["done", "pending", "skipped"];
-var MANAGER_REVIEW_STEP = "manager review";
-var HUMAN_REVIEW_STEP = "human review";
-function isStepFinished(step) {
-  return !!step && (step.status === "done" || step.status === "skipped");
-}
-function isPlanStepStatus(s) {
-  return typeof s === "string" && PLAN_STEP_STATUSES.includes(s);
-}
-function isReviewStep(label) {
-  return label === MANAGER_REVIEW_STEP || label === HUMAN_REVIEW_STEP;
-}
-function planOf(state) {
-  const plan = state && state.plan;
-  return plan && Array.isArray(plan.steps) && plan.steps.length ? plan : null;
-}
-function buildPlan(labels, nowIso, workflow) {
-  return {
-    steps: labels.map((label) => ({ label, status: "pending" })),
-    created_at: nowIso,
-    updated_at: nowIso,
-    ...workflow ? { workflow } : {}
-  };
-}
-function rerecordPlan(prior, labels, nowIso, workflow) {
-  const fresh2 = buildPlan(labels, nowIso, workflow);
-  const old = prior && Array.isArray(prior.steps) ? prior.steps : [];
-  if (!old.length) return { plan: fresh2, kept: [], reopened: [] };
-  const count = (list, l) => list.filter((x) => x === l).length;
-  const oldLabels = old.map((s) => s.label);
-  const seen = /* @__PURE__ */ new Map();
-  const match = labels.map((label) => {
-    const k = seen.get(label) ?? 0;
-    seen.set(label, k + 1);
-    if (count(oldLabels, label) !== count(labels, label)) return -1;
-    let n = -1;
-    return old.findIndex((s) => s.label === label && ++n === k);
-  });
-  const steps = fresh2.steps.map((s, i) => {
-    const o = match[i] === -1 ? null : old[match[i]];
-    return o && isPlanStepStatus(o.status) ? { ...s, status: o.status } : s;
-  });
-  const reopened = [];
-  steps.forEach((s, j) => {
-    if (!isReviewStep(s.label) || !isStepFinished(s)) return;
-    const moved = steps.slice(0, j).some((p, i) => !isStepFinished(p) && (match[i] === -1 || match[i] > match[j]));
-    if (!moved) return;
-    steps[j] = { ...s, status: "pending" };
-    reopened.push(s.label);
-  });
-  const plan = { ...fresh2, steps };
-  if (typeof prior?.loopbacks === "number") plan.loopbacks = prior.loopbacks;
-  const kept = steps.filter((s) => isStepFinished(s)).map((s) => s.label);
-  return { plan, kept, reopened };
-}
-function planForWorkflow(wf, instances, nowIso) {
-  return buildPlan(
-    successPathSteps(wf, instances).filter((l) => !isMarkTaskDoneLabel(l)),
-    nowIso,
-    wf.name
-  );
-}
-function isMarkTaskDoneLabel(label) {
-  return typeof label === "string" && label.trim().toLowerCase().replace(/[\s_]+/g, "-") === "mark-task-done";
-}
-function isOpen(step) {
-  return !isStepFinished(step) && !isMarkTaskDoneLabel(step.label);
-}
-function firstUnfinished(plan) {
-  return plan.steps.findIndex(isOpen);
-}
-function unfinishedSteps(plan) {
-  return plan ? plan.steps.filter(isOpen) : [];
-}
-function nextStepIndex(plan) {
-  const first = firstUnfinished(plan);
-  const t = plan.route_target;
-  if (typeof t !== "number" || t < 0 || t >= plan.steps.length || !isOpen(plan.steps[t])) return first;
-  for (let i = Math.max(0, first); i < t; i++) {
-    if (isReviewStep(plan.steps[i].label) && isOpen(plan.steps[i])) return i;
-  }
-  return t;
-}
-function renderPlan(plan) {
-  const next = nextStepIndex(plan);
-  const mark = (s) => s.status === "done" ? "x" : s.status === "skipped" ? "-" : " ";
-  const lines = plan.steps.map(
-    (s, i) => `  ${i + 1}. [${mark(s)}] ${s.label}${s.status === "skipped" ? " (skipped)" : ""}${i === next ? "   <- next" : ""}`
-  );
-  const left = unfinishedSteps(plan).length;
-  return lines.join("\n") + "\n" + (left === 0 ? "Every planned step is done \u2014 you may run `done` (mark-task-done)." : `Not finished: ${left} step(s) pending \u2014 \`done\` will refuse until they are done.`);
-}
-function stamp2(plan, nowIso) {
-  return { ...plan, updated_at: nowIso };
-}
-function resetFrom(plan, index, nowIso) {
-  const steps = plan.steps.map((s, i) => {
-    if (i < index) return s;
-    if (i > index && s.label === MANAGER_REVIEW_STEP && s.status === "done") return s;
-    return { ...s, status: "pending" };
-  });
-  const loopbacks = (typeof plan.loopbacks === "number" ? plan.loopbacks : 0) + 1;
-  const next = { ...plan, steps, loopbacks, updated_at: nowIso };
-  delete next.route_target;
-  return next;
-}
-function setPlanStep(plan, label, status, nowIso) {
-  let index = -1;
-  if (status === "pending") {
-    for (let i = plan.steps.length - 1; i >= 0; i--) {
-      if (plan.steps[i].label === label) {
-        index = i;
-        break;
-      }
-    }
-  } else index = plan.steps.findIndex((s) => s.label === label && !isStepFinished(s));
-  if (index === -1) {
-    return {
-      ok: false,
-      error: `no ${status === "pending" ? "" : "pending "}plan step labelled "${label}" \u2014 steps are: ${plan.steps.map((s) => `"${s.label}"`).join(", ")}`
-    };
-  }
-  if (status === "pending") return { ok: true, plan: resetFrom(plan, index, nowIso), index };
-  const steps = plan.steps.map((s, i) => i === index ? { ...s, status } : s);
-  const next = stamp2({ ...plan, steps }, nowIso);
-  if (next.route_target === index) delete next.route_target;
-  return { ok: true, plan: next, index };
-}
-function agentStepInstance(label) {
-  return label.startsWith("@") && label.length > 1 ? label.slice(1) : null;
-}
-function stepIsAgent(label, agentType, instances) {
-  const name = agentStepInstance(label);
-  const want = bareAgentName(agentType);
-  if (!name || !want) return false;
-  const inst = (instances ?? []).find((i) => i.name === name);
-  return bareAgentName(inst ? inst.agent : name) === want;
-}
-function agentStepIndexes(plan, agentType, instances) {
-  const out = [];
-  plan.steps.forEach((s, i) => {
-    if (stepIsAgent(s.label, agentType, instances)) out.push(i);
-  });
-  return out;
-}
-function advancePlan(plan, input, nowIso) {
-  const found = agentStepIndexes(plan, input.agentType, input.instances);
-  if (found.length === 0) return { kind: "no_step" };
-  if (found.length > 1) return { kind: "mismatch", candidates: found.map((i) => plan.steps[i].label) };
-  const index = found[0];
-  const markDone = (p) => {
-    const steps = p.steps.map((s, i) => i === index ? { ...s, status: "done" } : s);
-    const next2 = { ...p, steps, updated_at: nowIso };
-    if (next2.route_target === index) delete next2.route_target;
-    return next2;
-  };
-  const route = input.route;
-  if (route.kind === "success") {
-    return { kind: "advanced", plan: markDone(plan), marked: plan.steps[index].label, reset: null, offPlan: null };
-  }
-  const target = route.target;
-  let t = -1;
-  if (target) {
-    for (let i = plan.steps.length - 1; i >= 0; i--) {
-      if (plan.steps[i].label === target) {
-        t = i;
-        break;
-      }
-    }
-  }
-  if (t === -1) return { kind: "advanced", plan, marked: null, reset: null, offPlan: target };
-  if (t <= index) {
-    return {
-      kind: "advanced",
-      plan: resetFrom(plan, t, nowIso),
-      marked: null,
-      reset: plan.steps[t].label,
-      offPlan: null
-    };
-  }
-  const next = markDone(plan);
-  next.route_target = t;
-  return { kind: "advanced", plan: next, marked: plan.steps[index].label, reset: null, offPlan: null };
-}
-function skippedBefore(plan, index) {
-  return plan.steps.slice(0, Math.max(0, index)).filter((s) => !isStepFinished(s)).map((s) => s.label);
-}
-
 // src/core/handback-judge.ts
 function recordedWorkflow(cfg, state) {
   if (!cfg || cfg.version !== 3) return null;
@@ -8067,10 +8203,11 @@ function judgeReport(i) {
     const routes = routesFrom(handoffRoutes(searchList, instances), i.agentType);
     const hints = routesFrom(testHintRoutes(searchList, instances, roleOf2), i.agentType);
     const since = i.since;
+    const minRound = givenRound(i.state, i.agentId);
     return checkPayload(
       i.message,
-      payloadRoutes(i.cwd, i.scope, [...routes, ...hints], i.readGlobal, null, roleOf2),
-      (r) => payloadWrittenSince(i.cwd, r, since),
+      payloadRoutes(i.cwd, i.scope, [...routes, ...hints], i.readGlobal, null, roleOf2, minRound),
+      (r) => payloadWrittenSince(i.cwd, r, since, minRound),
       activeRoutes
     ) || nearMiss;
   } catch {
@@ -8218,20 +8355,29 @@ function agentAction(label, i, suffix) {
   const id = resumeTarget(i.lines, i.cfg, i.state, type);
   if (!id) return { line: `NEXT: Task ${label}${suffix}`, state: i.state };
   let state = i.state;
-  let deliver = "";
+  let parts = "";
   if (i.scope) {
     try {
-      const ds = pendingResumeDeliveries(i.projectDir, i.scope, type, i.runId);
-      state = recordResumeDeliveries(state, id, ds);
-      const root = channelRootRef(
-        i.projectDir,
-        state.worktree
-      );
-      if (ds.length) deliver = ` \u2014 deliver: ${ds.map((d) => channelPathFor(d.file, root)).join(", ")}`;
+      const h = resumeHandover({
+        projectDir: i.projectDir,
+        scope: i.scope,
+        cfg: i.cfg,
+        state,
+        agentType: type,
+        agentId: id,
+        runId: i.runId,
+        readGlobal: i.readGlobal,
+        roleOf: i.roleOf
+      });
+      state = h.state;
+      if (h.deliver.length) parts += ` \u2014 deliver: ${h.deliver.join(", ")}`;
+      if (h.superseded.length)
+        parts += ` \u2014 superseded: ${h.superseded.map((s) => `${s.file} (by round ${s.by})`).join(", ")}`;
+      if (h.write.length) parts += ` \u2014 write: ${h.write.join(", ")}`;
     } catch {
     }
   }
-  return { line: `NEXT: SendMessage ${id} (resume ${label})${deliver}${suffix}`, state };
+  return { line: `NEXT: SendMessage ${id} (resume ${label})${parts}${suffix}`, state };
 }
 function nextAction(i) {
   const state = i.state;
@@ -8423,7 +8569,7 @@ function parseReportEnvelopes(prompt) {
   }
   return top;
 }
-var MAP_KEYS = /* @__PURE__ */ new Set(["settled_runs", "pending_interim", "resume_deliveries"]);
+var MAP_KEYS = /* @__PURE__ */ new Set(["settled_runs", "pending_interim", "resume_deliveries", "path_deliveries", "payload_rounds"]);
 var same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 var isMap = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 function mergeSettledWrite(fresh2, before, after, settledAgents) {
@@ -8542,6 +8688,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   channelPathFor,
   channelRelPath,
   channelRootRef,
+  channelRound,
   channelScopeFromState,
   channelScopeOf,
   channelWriteLogPath,
@@ -8610,6 +8757,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   freeformWorktreePathFor,
   gateProjectConfig,
   gitTopLevel,
+  givenRound,
   handbackHandoff,
   handbackRefusalReason,
   handbackRoute,
@@ -8624,6 +8772,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   heartbeatTargets,
   heartbeatTick,
   heartbeatVerdict,
+  highestLaneRound,
   hookProjectDir,
   ignoredOnlyInWorktree,
   injectedSkillIds,
@@ -8676,6 +8825,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   logChannelWriteAttempt,
   mainCheckoutRoot,
   managedCopyOwnsGuard,
+  matchesRoundFile,
   meetingDirFor,
   meetingFor,
   meetingLeftovers,
@@ -8687,6 +8837,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   metricsFileFor,
   missingDependenciesNotice,
   missingLoopbackPayload,
+  newestRounds,
   nextAction,
   nodeLabel,
   normalizeHandoffLabel,
@@ -8744,6 +8895,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   readWorktreePointer,
   recentRunsLimit,
   recordActiveTask,
+  recordGivenRound,
   recordHandbackRefusal,
   recordInterimStop,
   recordPathDeliveries,
@@ -8775,6 +8927,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   restoreAfterFailedRebase,
   restoreInterruptedDeliveries,
   restoreUserFiles,
+  resumeHandover,
   resumeTarget,
   retire,
   retireResumeDeliveries,
@@ -8783,6 +8936,9 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   roleOf,
   roleResolver,
   roleRoots,
+  roundFileName,
+  roundFileOf,
+  roundNameMatches,
   routedEdgeLabel,
   routesFrom,
   runKey,

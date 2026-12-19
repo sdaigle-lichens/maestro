@@ -133,6 +133,12 @@ const {
   CONTEXT_SEPARATOR,
   roleResolver,
   roleRoots,
+  planOf,
+  channelRound,
+  givenRound,
+  recordGivenRound,
+  newestRounds,
+  roundFileOf,
 } = require("./lib/maestro-session.cjs");
 
 /** `294`: is the session's project folder the worktree itself (or inside it)? False when either is gone. */
@@ -562,8 +568,43 @@ function collectReportContext(cfg, projectDir, agentType, roleOf) {
   // requirement too, without the shapes: `040` drops the routing block above on a resume, and that
   // is how task 086's second @reviewer pass ended without writing its payload — the one
   // instruction that governs the NEW hand-back must not be static.
+  // `361`: the round this stretch writes in, `<sender>.<round>.md`. A cold start is given the session's
+  // current round (`channelRound`) and it is recorded for its agent_id (F9), so the payload checkers
+  // count only a file of that round or later; no plan keeps round 1 and records nothing, as before.
+  // A resume was given its round in the orchestrator's `write:` part (this context never reaches it).
+  let payloadRound = null;
+  if (typeof channelRound === "function") {
+    if (!isResume) payloadRound = channelRound(sessionState);
+    else if (typeof givenRound === "function") payloadRound = givenRound(sessionState, payload.agent_id);
+  }
+  if (
+    !offWorkflow &&
+    !isResume &&
+    result &&
+    (result.routes.length > 0 || result.hintRoutes.length > 0) &&
+    sess &&
+    payload.agent_id &&
+    typeof planOf === "function" &&
+    planOf(sessionState) &&
+    typeof recordGivenRound === "function"
+  ) {
+    try {
+      updateSessionState(sess.state, (s) => recordGivenRound(s, payload.agent_id, payloadRound));
+    } catch {
+      // Best-effort: no record keeps the older rule (any round written since the run started).
+    }
+  }
+
   if (!offWorkflow && result && result.routes.length > 0) {
-    const routes = payloadRoutes(projectDir, scope, result.routes, readGlobalHandoff, worktreeRef, roleOf);
+    const routes = payloadRoutes(
+      projectDir,
+      scope,
+      result.routes,
+      readGlobalHandoff,
+      worktreeRef,
+      roleOf,
+      payloadRound
+    );
     const required = payloadRequirement(routes, { withShapes: !isResume });
     // `300`: the shapes may move to a file; the head and every route's file name always stay inline.
     if (required && isResume) add("payload-files", required, "required");
@@ -580,7 +621,15 @@ function collectReportContext(cfg, projectDir, agentType, roleOf) {
   // `155`: test hints for a later `@test` step that no route of this agent reaches. Same three-tier
   // resolution of the `<sender>/test` shape; on a resume, file names only, like the block above.
   if (!offWorkflow && result && result.hintRoutes.length > 0) {
-    const hints = payloadRoutes(projectDir, scope, result.hintRoutes, readGlobalHandoff, worktreeRef, roleOf);
+    const hints = payloadRoutes(
+      projectDir,
+      scope,
+      result.hintRoutes,
+      readGlobalHandoff,
+      worktreeRef,
+      roleOf,
+      payloadRound
+    );
     const required = testHintRequirement(hints, { withShapes: !isResume });
     if (required && isResume) add("test-hint-files", required, "required");
     else if (required)
@@ -718,7 +767,30 @@ function collectReportContext(cfg, projectDir, agentType, roleOf) {
           "required"
         );
       } else if (delivered.length > 0) {
-        const blocks = delivered.map((e) => `From \`${e.sender}\` (\`${e.fileName}\`):\n\n${e.body.trim()}`);
+        // `361` (F4): per sender, the newest round (by number) is the hand-off, inlined with its round;
+        // each older round is named by path only and retired at this agent's stop as a path delivery.
+        const split =
+          typeof newestRounds === "function"
+            ? newestRounds(delivered, (e) => e.fileName, bareAgent)
+            : { newest: delivered, superseded: [] };
+        const newest = split.newest;
+        const older = split.superseded;
+        const roundTag = (e) => {
+          const r = bareAgent !== "scribe" && typeof roundFileOf === "function" ? roundFileOf(e.fileName) : null;
+          return r && r.round > 1 ? `, round ${r.round}` : "";
+        };
+        if (older.length > 0) {
+          add(
+            "superseded-files",
+            `Earlier rounds in your channel, each superseded by a newer round from the same sender delivered to you — Read one ` +
+              `only if that newer round refers to it (retired when this run ends):\n` +
+              older
+                .map((s) => `- from \`${s.item.sender}\`, superseded by round ${s.by}: \`${absOf(s.item)}\``)
+                .join("\n"),
+            "required"
+          );
+        }
+        const blocks = newest.map((e) => `From \`${e.sender}\` (\`${e.fileName}\`${roundTag(e)}):\n\n${e.body.trim()}`);
         add(
           "delivered",
           `Delivered to your channel (\`${laneDir}\`) — inlined verbatim, nothing to re-derive:\n\n` +
@@ -729,41 +801,37 @@ function collectReportContext(cfg, projectDir, agentType, roleOf) {
             // this agent's own SubagentStop retires it (session.json `path_deliveries`).
             replacement:
               `Delivered to your channel from this run, too large to inline here — Read each file with the ` +
-              `Read tool before you start: it is your hand-off (retired when this run ends):\n${byPathLines(delivered)}`,
+              `Read tool before you start: it is your hand-off (retired when this run ends):\n${byPathLines(newest)}`,
           }
         );
         // Retire and log only once `fitContext` has decided: an inlined hand-off is retired now, as
         // before; a by-path one stays in the lane until this agent's stop.
         afterFit.push((spilledIds) => {
-          const files = delivered.map((e) => channelRelPath(scope, bareAgent, e.fileName));
-          if (spilledIds.has("delivered")) {
-            if (sess && payload.agent_id) {
-              try {
-                updateSessionState(sess.state, (s) =>
-                  recordPathDeliveries(
-                    s,
-                    payload.agent_id,
-                    delivered.map((e) => ({
-                      file: channelRelPath(scope, bareAgent, e.fileName),
-                      sender: e.sender,
-                      run_id: e.runId,
-                    }))
-                  )
-                );
-              } catch {
-                // Best-effort — the 14-day sweep still bounds a file nobody retires.
-              }
-            }
-            return;
-          }
+          const spilled = spilledIds.has("delivered");
+          const files = newest.map((e) => channelRelPath(scope, bareAgent, e.fileName));
+          // By path: the older rounds always, the newest too when it did not fit.
+          const byPath = [...(spilled ? newest : []), ...older.map((s) => s.item)];
           if (sess) {
             try {
-              updateSessionState(sess.state, (s) => dropPathDeliveries(s, files));
+              updateSessionState(sess.state, (s) => {
+                const next = spilled ? s : dropPathDeliveries(s, files);
+                if (!payload.agent_id || byPath.length === 0) return next;
+                return recordPathDeliveries(
+                  next,
+                  payload.agent_id,
+                  byPath.map((e) => ({
+                    file: channelRelPath(scope, bareAgent, e.fileName),
+                    sender: e.sender,
+                    run_id: e.runId,
+                  }))
+                );
+              });
             } catch {
-              // Best-effort.
+              // Best-effort — the 14-day sweep still bounds a file nobody retires.
             }
           }
-          for (const e of delivered) {
+          if (spilled) return;
+          for (const e of newest) {
             retire(projectDir, scope, bareAgent, e);
             try {
               appendSessionLog(

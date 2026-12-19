@@ -390,6 +390,8 @@ const {
   planOf,
   buildPlan,
   rerecordPlan,
+  highestLaneRound,
+  givenRound,
   setPlanStep,
   isPlanStepStatus,
   unfinishedSteps,
@@ -4008,6 +4010,16 @@ function planCommand(labels) {
     typeof rerecordPlan === "function"
       ? rerecordPlan(planOf(state), labels, nowIso, workflow)
       : { plan: buildPlan(labels, nowIso, workflow), kept: [], reopened: [] };
+  // `361` (F12): a plan recorded fresh numbers its channel rounds above every file already in the
+  // scope's lanes, so a later round never lands on an earlier round's name. A re-record keeps its base.
+  if (!planOf(state) && typeof highestLaneRound === "function") {
+    try {
+      const base = highestLaneRound(projectDir, channelScopeOf(projectDir, resolveSessionId()));
+      if (base > 0) res.plan = { ...res.plan, round_base: base };
+    } catch {
+      // Best-effort: no base numbers from round 1, as before.
+    }
+  }
   state.plan = res.plan;
   writeSessionState(file, state);
   const carried = res.kept.length
@@ -4133,6 +4145,7 @@ function nextCommand() {
     scope,
     runId: typeof state.run_id === "string" ? state.run_id : null,
     offPlan,
+    readGlobal: readGlobalHandoff,
   });
   state = act.state;
   writeSessionState(file, state);
@@ -4175,6 +4188,7 @@ function judgeLandedHandback(stop, message, transcript, runSince, state) {
     since,
     reverifyOnly: prof.resumed && !prof.wroteFiles,
     readGlobal: readGlobalHandoff,
+    agentId: stop.agent_id,
   });
 }
 
@@ -4274,7 +4288,9 @@ function handoffIssuesCommand(final = false) {
       }
       // `156`: only a file written after the warning resolves it; an earlier run's file of the
       // same session carries the same run_id and must not.
-      issues = dropResolvedMissingPayloads(recorded, present, (f) => channelFileMtime(projectDir, f));
+      // `361` (F8, F9): a file of the sender's recorded round or later, of any number.
+      const roundOf = (aid) => (typeof givenRound === "function" ? givenRound(state, aid) : null);
+      issues = dropResolvedMissingPayloads(recorded, present, (f) => channelFileMtime(projectDir, f), roundOf);
     } catch {
       issues = recorded;
     }

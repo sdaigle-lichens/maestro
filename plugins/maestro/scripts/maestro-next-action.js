@@ -131,6 +131,7 @@ function readText(file) {
         since: agentRunStartedAt(lines, env.agentId),
         reverifyOnly,
         readGlobal: readGlobalHandoff,
+        agentId: env.agentId,
       });
       const r = settleHandback({
         cfg,
@@ -163,6 +164,7 @@ function readText(file) {
       runId: typeof state.run_id === "string" ? state.run_id : null,
       reporterId: reporter,
       offPlan,
+      readGlobal: readGlobalHandoff,
     });
     // Re-read just before writing: the stop hook may have written this file meanwhile, for this agent or
     // another (two parallel agents). Only what this hook changed is applied onto that fresh read.

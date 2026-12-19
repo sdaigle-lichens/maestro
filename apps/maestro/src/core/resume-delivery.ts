@@ -30,21 +30,30 @@
 // `fs`/`path` only: rides in the maestro-session bundle, which must stay free of `node:sqlite`.
 
 import fs from "node:fs";
+import { roleResolver, roleRoots } from "./fork-template.js";
 import {
   channelAbsPath,
+  channelPathFor,
   channelRelPath,
+  channelRootRef,
   isGapReport,
+  matchesRoundFile,
+  newestRounds,
   readConsumed,
   readLane,
   retire,
+  roundNameMatches,
   unretire,
   type ChannelEntry,
 } from "./handoff-channels.js";
-import type { PayloadRoute } from "./handoff-payload.js";
+import { payloadRoutes, type PayloadRoute } from "./handoff-payload.js";
+import type { GlobalHandoffInput } from "./handoff-resolution.js";
 import { resolvedEdgeLabel, type RouteRef } from "./handoff-route.js";
+import { handoffRoutes, routesFrom, testHintRoutes } from "./handoff-routes.js";
+import { channelRound, planOf } from "./plan.js";
 import { SESSION_END_LOG_KIND } from "./session-paths.js";
-import { bareAgentName } from "./success-path.js";
-import type { HandoffIssueRecord, MaestroSession, ResumeDelivery } from "./types.js";
+import { bareAgentName, resolveSearchList } from "./success-path.js";
+import type { HandoffIssueRecord, MaestroConfigV3, MaestroSession, ResumeDelivery } from "./types.js";
 
 /**
  * The files in `receiver`'s lane IN `scope` (`144`, the resuming session's own) stamped with this
@@ -244,6 +253,111 @@ export function retireResumeDeliveries(
   return { session: recordResumeDeliveries(session, agentId, [], field), retired };
 }
 
+/**
+ * `361` (F9): the round `agentId`'s current stretch was given (`payload_rounds`), or null when none was
+ * recorded (the checkers then keep the older rule: any round).
+ */
+export function givenRound(
+  session: Partial<MaestroSession> | null | undefined,
+  agentId: string | null | undefined
+): number | null {
+  const n = agentId && session && session.payload_rounds ? session.payload_rounds[agentId] : undefined;
+  return typeof n === "number" && Number.isSafeInteger(n) && n >= 1 ? n : null;
+}
+
+/** `361` (F9): `session` with `round` recorded as the round `agentId`'s stretch was given. */
+export function recordGivenRound(session: MaestroSession, agentId: string, round: number): MaestroSession {
+  if (!agentId || !(round >= 1)) return session;
+  if (session.payload_rounds?.[agentId] === round) return session;
+  return { ...session, payload_rounds: { ...(session.payload_rounds ?? {}), [agentId]: round } };
+}
+
+/** The bare file name of a channel path. */
+function fileNameOf(file: string): string {
+  return file.slice(file.lastIndexOf("/") + 1);
+}
+
+/** What a resumed agent is handed in the orchestrator's `SendMessage` (`361`, F1 and F4). */
+export interface ResumeHandover {
+  /** The newest round of each sender's current-run files, as shown (`deliver:`). */
+  deliver: string[];
+  /** Each older round of a sender, as shown, with the round that superseded it (by path only). */
+  superseded: { file: string; by: number }[];
+  /** The files this agent writes its payloads and test hints to in the round it is given (`write:`). */
+  write: string[];
+  /** The round given (recorded in `payload_rounds`). */
+  round: number;
+  /** `state` with the deliveries, the superseded files and the given round recorded. */
+  state: MaestroSession;
+}
+
+export interface ResumeHandoverInput {
+  projectDir: string;
+  scope: string;
+  cfg: MaestroConfigV3 | null;
+  state: MaestroSession;
+  /** The resumed agent's type (bare or not) and id. */
+  agentType: string;
+  agentId: string;
+  runId: string | null | undefined;
+  /** Global-tier handoff reader; absent, no `write:` files are resolved and no round is recorded. */
+  readGlobal?: ((handoffId: string) => GlobalHandoffInput | null) | null;
+  roleOf?: (agent: string) => string;
+}
+
+/**
+ * `361`: the one hand-over of a resume, shared by next-action's `NEXT: SendMessage` line and
+ * `maestro-resume-target.cjs`. The target's current-run lane files are split per sender (F4): the
+ * newest round goes in `deliver:` (recorded in `resume_deliveries`), each older round by path only,
+ * recorded in `path_deliveries` so the agent's own stop retires it as a path delivery. The target's own
+ * payload and test-hint files at the current round (`channelRound`) are its `write:` files (F1), and
+ * that round is recorded as the one this stretch was given (F9).
+ */
+export function resumeHandover(i: ResumeHandoverInput): ResumeHandover {
+  const type = bareAgentName(i.agentType);
+  const root = channelRootRef(i.projectDir, (i.state as { worktree?: { main_root?: string | null } | null }).worktree);
+  const ds = pendingResumeDeliveries(i.projectDir, i.scope, type, i.runId);
+  const { newest, superseded } = newestRounds(ds, (d) => fileNameOf(d.file), type);
+  let state = recordResumeDeliveries(i.state, i.agentId, newest);
+  if (superseded.length > 0)
+    state = recordPathDeliveries(
+      state,
+      i.agentId,
+      superseded.map((s) => s.item)
+    );
+  const round = channelRound(state);
+  const write: string[] = [];
+  // No plan: no round to name (every file stays `.1.md`, as the agent's first run was told), so the
+  // resume line is unchanged from before `361`.
+  if (i.readGlobal && i.cfg && i.cfg.version === 3 && planOf(state)) {
+    try {
+      const instances = i.cfg.workflow_instances || [];
+      const { searchList } = resolveSearchList(i.cfg, state);
+      const roleOf =
+        i.roleOf ??
+        roleResolver(roleRoots(i.projectDir, (state as { worktree?: { main_root?: unknown } | null }).worktree));
+      const routes = [
+        ...routesFrom(handoffRoutes(searchList, instances), type),
+        ...routesFrom(testHintRoutes(searchList, instances, roleOf), type),
+      ];
+      for (const r of payloadRoutes(i.projectDir, i.scope, routes, i.readGlobal, root, roleOf, round)) {
+        const shown = r.presentedFile ?? r.channelFile;
+        if (!write.includes(shown)) write.push(shown);
+      }
+      state = recordGivenRound(state, i.agentId, round);
+    } catch {
+      // Best-effort: no `write:` part, no record; the checkers keep the older rule for this stretch.
+    }
+  }
+  return {
+    deliver: newest.map((d) => channelPathFor(d.file, root)),
+    superseded: superseded.map((s) => ({ file: channelPathFor(s.item.file, root), by: s.by })),
+    write,
+    round,
+    state,
+  };
+}
+
 /** The handoff a loop-back answers: the most recent workflow `kind:"handoff"` entry with a label. */
 export interface LatestHandoff {
   agentType: string;
@@ -286,16 +400,17 @@ export function expectedLoopbackPayloads(
 /**
  * The expected routes whose payload is NOT in the target's lane as a current-run file, as a
  * `missing_payload` issue to append to `session.json`'s `handoff_issues` — or null when every one
- * is there.
+ * is there. `361` (F2, F9): a delivery stands for an expected file when it is the same sender's
+ * `<sender>.<n>.md` in the same lane with `n` at least `minRound` (the sender's given round; null: any).
  */
 export function missingLoopbackPayload(
   latest: LatestHandoff,
   expected: PayloadRoute[],
   deliveries: ResumeDelivery[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  minRound?: number | null
 ): HandoffIssueRecord | null {
-  const present = new Set(deliveries.map((d) => d.file));
-  const missing = expected.filter((r) => !present.has(r.channelFile));
+  const missing = expected.filter((r) => !deliveries.some((d) => matchesRoundFile(r.channelFile, d.file, minRound)));
   if (missing.length === 0) return null;
   const files = missing.map((r) => r.channelFile);
   const receivers = [...new Set(missing.map((r) => r.receiver))];
@@ -335,14 +450,19 @@ export function channelFileMtime(projectDir: string, file: string): number | nul
  * payload looked fulfilled by its first run's `test.1.md`). With `writtenAt`, a file resolves an
  * issue only when it was written at or after the issue's own timestamp (less the hook's 1 s slack);
  * a file whose time is unknown, or an issue without a parseable timestamp, never resolves it.
+ *
+ * `361` (F8): a recorded file is matched by lane, sender and any `<sender>.<n>.md`, never by the exact
+ * name stored in the issue (the loop-back count moves between the warning and the write). `minRoundOf`
+ * gives the sender's recorded round (`givenRound` of the issue's `agent_id`, F9): a file below it
+ * never resolves the issue.
  */
 export function dropResolvedMissingPayloads(
   issues: HandoffIssueRecord[] | undefined,
   present: ResumeDelivery[],
-  writtenAt?: (file: string) => number | null
+  writtenAt?: (file: string) => number | null,
+  minRoundOf?: (agentId: string) => number | null
 ): HandoffIssueRecord[] {
   const list = Array.isArray(issues) ? issues : [];
-  const files = new Set(present.map((d) => d.file));
   const fresh = (file: string, ts: string): boolean => {
     if (!writtenAt) return true;
     const warned = Date.parse(ts);
@@ -354,7 +474,10 @@ export function dropResolvedMissingPayloads(
       i.kind !== "missing_payload" ||
       !i.files ||
       i.files.length === 0 ||
-      !i.files.every((f) => files.has(f) && fresh(f, i.ts))
+      !i.files.every((f) => {
+        const min = minRoundOf && i.agent_id ? minRoundOf(i.agent_id) : null;
+        return present.some((d) => matchesRoundFile(f, d.file, min) && fresh(d.file, i.ts));
+      })
   );
 }
 
@@ -376,6 +499,8 @@ export function fallbackDeliveries(projectDir: string, scope: string, receiver: 
  * 223: were ALL of these project-relative channel files written at or after `sinceIso`, whether they are
  * still in the lane or already moved to `.consumed/`? The post-mortem uses it so a payload the fallback
  * delivered is not judged missing. False for an unparseable time, no files, or any file not found.
+ * `361` (F8): a file is found as the same sender's `<sender>.<n>.md` in its lane or `.consumed/`, any
+ * round, never only the exact name the issue recorded.
  */
 export function payloadDeliveredAfter(projectDir: string, files: string[], sinceIso: string | undefined): boolean {
   const since = Date.parse(sinceIso ?? "");
@@ -387,7 +512,9 @@ export function payloadDeliveredAfter(projectDir: string, files: string[], since
     const scope = m[1] as string;
     const receiver = m[2] as string;
     const entries = [...readLane(projectDir, scope, receiver, now), ...readConsumed(projectDir, scope, receiver, now)];
-    return entries.some((e) => e.fileName === m[3] && now - e.ageMs >= since - RESOLVED_SLACK_MS);
+    return entries.some(
+      (e) => roundNameMatches(m[3] as string, e.fileName) && now - e.ageMs >= since - RESOLVED_SLACK_MS
+    );
   });
 }
 

@@ -330,6 +330,7 @@ function parseHandoff(msg) {
             since: wholeRunSince,
             reverifyOnly,
             readGlobal: readGlobalHandoff,
+            agentId,
           });
         }
         // `088`: a RESUMED run was handed its current-run channel files by path, in the

@@ -495,7 +495,8 @@ describe("leak 5 — a workflow agent resumed into a post-mortem meeting is no l
   const resumeCli = (root: string, agentType: string) => {
     const r = projectCli(root, "maestro-resume-target.cjs", [agentType]);
     expect(r.code, r.stderr).toBe(0);
-    return r.stdout.trim();
+    // The agent_id line only (`361` adds `write:` lines after it).
+    return r.stdout.trim().split("\n")[0];
   };
 
   it("control: backend's workflow run A1 is the resume target when no meeting touched it", async () => {

@@ -149,10 +149,12 @@ async function start(root: string, agent: string, id: string) {
     agent_id: id,
   });
   expect(r.code, r.stderr).toBe(0);
-  // The payload every route out of this agent may expect, written during this run.
+  // The payload every route out of this agent may expect, written during this run, in the round this
+  // stretch was given (`361`: a resume's `write:` round, recorded in `payload_rounds`; else round 1).
+  const round = (readState(root).payload_rounds as Record<string, number> | undefined)?.[id] ?? 1;
   for (const receiver of ["backend", "test", "scribe"]) {
     if (receiver === agent) continue;
-    const f = path.join(root, ".claude", "channels", SCOPE, receiver, `${agent}.1.md`);
+    const f = path.join(root, ".claude", "channels", SCOPE, receiver, `${agent}.${round}.md`);
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, "{}\n");
   }

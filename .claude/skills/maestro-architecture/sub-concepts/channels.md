@@ -6,7 +6,7 @@ directory of per-scope, per-receiver lanes:
 ```
 <project>/.claude/channels/
   <scope>/                        <- `144`: task-<NNN> | session-<id8> | session-none
-    <receiver>/<sender>.1.md      <- the payload the sender wrote
+    <receiver>/<sender>.<round>.md <- the payload the sender wrote (`<round>` 1 is `.1.md`, `361`)
     scribe/<sender>.<n>.md        <- a stamped skill-gap report, kept until acknowledged (`112`)
     .consumed/<receiver>/...      <- retired after delivery (or, for a gap report, acknowledgement)
     .context/<agent_id>/<id>.md   <- parts of a starting context moved out of the hook output (`300`)
@@ -54,6 +54,25 @@ each other's payloads — 045's `test/backend.1.md` reached 048's `@test`.
 A sender writes its `handoff_details` payload straight to the receiver's lane instead of putting it
 in its final message; the orchestrator never sees it (see `handoff-contract.md`).
 
+## Per-round names (`361`)
+
+A sender's payload is `<sender>.<round>.md`, not a fixed `<sender>.1.md`, so a loop-back's later round
+never overwrites an earlier round's file. Round 1 is still `.1.md`.
+
+| Term | Meaning |
+| --- | --- |
+| `round` | `round_base + loopbacks + 1` from the session plan (`channelRound`, `plan.ts`). |
+| `round_base` | A plan field set only when a fresh plan is built over a scope that already holds lane files (a workflow switch, or a re-record with no old steps): the highest `<n>` any sender used in the non-scribe lanes and their `.consumed/`. Absent (0) otherwise. |
+| `payload_rounds` | `session.json` map from `agent_id` to the round that run's stretch was given (its cold route text or its `write:`). Recorded when handed out. |
+| `write:` | A part of the resume `SendMessage` line, beside `deliver:`, naming the file the resumed sender writes its payload to for its round. Built by `next-action` and by `maestro-resume-target.cjs`'s fallback. A cold sender gets the path in its route text. |
+| `superseded:` | An older round of a sender still undelivered, named by path only: `superseded: <file> (by round n)`. |
+
+- **Readers match, never compute.** A checker matches by lane, sender and any `<sender>.<n>.md` (`matchesRoundFile`, `payloadWrittenSince`). With a `payload_rounds` record it accepts only `n` at least the given round; with no record it keeps today's rule, any round written since the run started. The loop-back count can move after the sender has written its file, so no reader computes an exact name from it.
+- **Newest inline, older by path (F4).** When one sender has several undelivered rounds, the receiver gets the newest, compared as a number (round 10 beats round 2), inline or in `deliver:` with its round in the header. Each older round is `superseded:` by path only, and is retired at the receiver's own stop as a path delivery (no new delivery kind).
+- **Scribe lane (F3).** The scribe lane keeps `.1.md`. A later round's ordinary payload there overwrites an undelivered earlier one, on purpose. Kept gap reports still move to `<sender>.<n>.md` and are skipped by delivery, the newest-round rule and the `round_base` scan.
+- **Workflow switch (F12).** A fresh plan over existing lane files gets `round_base`, so its round files number above every earlier one. The review stop's round (`1 + loopbacks + doneReviews`) and next-action's printed round never read `round_base`.
+- **Known edges.** A cleaned `.consumed/` can let a new number meet an already delivered copy, which `retire` renames over. A hand edit that lowers `loopbacks` is not covered.
+
 ## Delivery
 
 `maestro-inject-agent-context.js`'s **fourth, independent block** delivers whatever is waiting for
@@ -69,7 +88,7 @@ which is what lets a gap reach `@scribe` on a run whose workflow never wired a r
 exceptions: a team-meeting participant gets no delivery at all, so nothing is inlined or retired
 (see `team-meeting.md`); and a **resumed** run (`088`) is neither inlined nor retired, because
 Claude Code drops a resume's `additionalContext`. Its current-run files are handed over by path —
-`maestro-resume-target.cjs` prints them as `deliver:` lines for the orchestrator's `SendMessage` and
+`maestro-resume-target.cjs` prints the newest round of each sender as `deliver:` lines, each older round as `superseded:` (by path), and the `write:` path for its round, for the orchestrator's `SendMessage` and
 records them in `session.json` `resume_deliveries` — and retired at that run's own `SubagentStop`,
 logged as `channel_delivery` with `via:"resume"` (see `agent-resume.md`).
 
@@ -142,7 +161,7 @@ nothing to report — is an ordinary payload and keeps deliver-once.
 
 | Step | What happens to a gap report |
 | --- | --- |
-| Sender's `SubagentStop` (`writeStamp`) | Stamped, then renamed off the `<sender>.1.md` write slot to the next free `<sender>.<n>.md` (`n >= 2`), so the sender's next gap can't clobber an unhandled one. |
+| Sender's `SubagentStop` (`writeStamp`) | Stamped, then renamed off the `<sender>.1.md` write slot (the scribe lane's slot in every round, `361`/F3) to the next free `<sender>.<n>.md` (`n >= 2`), so the sender's next gap can't clobber an unhandled one. |
 | Any scribe's cold `SubagentStart` **in the same scope** (`144`) | Inlined **whatever run stamped it** (logged as an ordinary `channel_delivery`, once per scribe start) and **never retired**. The injected block tells the scribe to end with `SKILL_GAPS_HANDLED: <file>, <file>`. An unstamped one is only mentioned, like any unattributable file. |
 | Resumed scribe | A current-run gap goes as a `deliver:` line like any file, but `retireResumeDeliveries` skips it. |
 | Scribe's `SubagentStop` | `parseGapsHandled` reads every `SKILL_GAPS_HANDLED:` line; `acknowledgeGaps` retires exactly those files (gap reports only; a path-shaped or unknown name is ignored), each logged as `channel_delivery` with `via:"ack"`. Skipped for a meeting participant or owner run. |

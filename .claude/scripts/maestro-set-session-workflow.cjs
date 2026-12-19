@@ -43,6 +43,7 @@ const {
   planOf,
   planForWorkflow,
   renderPlan,
+  highestLaneRound,
 } = require("./lib/maestro-session.cjs");
 
 // Parse args: the first non-flag positional is the workflow name; `--task <f>`
@@ -146,6 +147,17 @@ try {
       planNote = `Maestro plan: kept (workflow "${resolvedName}" unchanged).\n`;
     } else {
       updated.plan = planForWorkflow(workflow, cfg.workflow_instances || [], new Date().toISOString());
+      // `361` (F12): number this plan's channel rounds above every file already in the scope's lanes
+      // (and `.consumed/`), so a later round never overwrites an earlier one's name. The review round
+      // reads `loopbacks` only and is unchanged.
+      if (typeof highestLaneRound === "function") {
+        try {
+          const base = highestLaneRound(projectDir, channelScopeFromState(updated, resolveSessionId()));
+          if (base > 0) updated.plan.round_base = base;
+        } catch {
+          // Best-effort: no base numbers from round 1, as before.
+        }
+      }
       planNote =
         (prior
           ? `Maestro plan: REBUILT for workflow "${resolvedName}" (it was for "${priorWorkflow || "unknown"}"; its progress is dropped).\n`

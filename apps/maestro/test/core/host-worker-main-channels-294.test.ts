@@ -224,7 +224,12 @@ describe.each([
     put(lane(root, SCOPE, "test", "backend.1.md"), "fixed\n");
     stop(wt, "backend", "b1", '"verdict": "SUCCESS"\nHANDOFF: success');
     const lines = script(wt, "maestro-resume-target.cjs", ["test"]).split("\n").filter(Boolean);
-    expect(lines).toEqual(["t1", `deliver: ${lane(root, SCOPE, "test", "backend.1.md")}`]);
+    // `361`: the `write:` line names the file test writes this round, by the main checkout's path too.
+    expect(lines).toEqual([
+      "t1",
+      `deliver: ${lane(root, SCOPE, "test", "backend.1.md")}`,
+      `write: ${lane(root, SCOPE, "backend", "test.1.md")}`,
+    ]);
   });
 
   it("has the worktree block after its first claim, its state in the worktree and a pointer in main", async () => {
