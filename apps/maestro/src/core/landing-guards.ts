@@ -182,6 +182,12 @@ export function untrackedFiles(git: GitRunner, cwd: string, extra: readonly stri
  * under `.claude/epics/` (EPIC.md, state.json, inbox files), `235`'s `.claude/managed-tasks/` and everything under `scribe-output/`
  * (code-graph's graphs). Nothing else is bookkeeping: a task file, a skill or a settings file is
  * the user's to commit.
+ *
+ * One of three bookkeeping lists, kept apart on purpose (`364`). This one is the narrowest: what a merge may
+ * commit FOR the user, so a task file stays out. `merge-trust.ts`'s `isBookkeepingMove` also accepts task
+ * files and `status.json` (a default branch may move them without voiding a test record), and
+ * `epic-boundary.ts`'s `BOOKKEEPING` drops all of `.claude/maestro-tasks/` from an epic's changed files.
+ * Widening this list to either would commit the user's own files in a merge.
  */
 export const BOOKKEEPING_DIRS: readonly string[] = [".claude/epics/", ".claude/managed-tasks/", "scribe-output/"];
 

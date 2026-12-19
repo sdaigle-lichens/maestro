@@ -45,7 +45,7 @@ __export(maestro_report_reconcile_exports, {
 module.exports = __toCommonJS(maestro_report_reconcile_exports);
 
 // src/core/report-reconcile.ts
-var import_node_fs6 = __toESM(require("node:fs"), 1);
+var import_node_fs7 = __toESM(require("node:fs"), 1);
 var import_node_path6 = __toESM(require("node:path"), 1);
 
 // src/core/config.ts
@@ -103,8 +103,29 @@ function sha256(data) {
   return import_node_crypto.default.createHash("sha256").update(data).digest("hex");
 }
 
-// src/core/report-defaults.ts
+// src/core/descriptor-check.ts
 var import_node_fs4 = __toESM(require("node:fs"), 1);
+function openCheckedFile(file) {
+  let fd;
+  try {
+    fd = import_node_fs4.default.openSync(file, import_node_fs4.default.constants.O_RDONLY | (import_node_fs4.default.constants.O_NOFOLLOW ?? 0));
+  } catch (error) {
+    return { ok: false, refused: "open", error };
+  }
+  let keep = false;
+  try {
+    const stat = import_node_fs4.default.fstatSync(fd);
+    if (!stat.isFile()) return { ok: false, refused: "not-regular" };
+    if (stat.nlink !== 1) return { ok: false, refused: "links" };
+    keep = true;
+    return { ok: true, fd, stat };
+  } finally {
+    if (!keep) import_node_fs4.default.closeSync(fd);
+  }
+}
+
+// src/core/report-defaults.ts
+var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_os = __toESM(require("node:os"), 1);
 var import_node_path4 = __toESM(require("node:path"), 1);
 var import_node_sqlite = require("node:sqlite");
@@ -247,7 +268,7 @@ var PRIOR_SEEDS = {
   test: [TEST_REPORT_V9, TEST_REPORT_V10]
 };
 function openDb(dbPath) {
-  import_node_fs4.default.mkdirSync(import_node_path4.default.dirname(dbPath), { recursive: true });
+  import_node_fs5.default.mkdirSync(import_node_path4.default.dirname(dbPath), { recursive: true });
   const db = new import_node_sqlite.DatabaseSync(dbPath);
   db.exec(`
     CREATE TABLE IF NOT EXISTS reports (
@@ -323,7 +344,7 @@ function readAgentReportDefault(agentName, dbPath = DEFAULT_REPORT_DEFAULTS_DB_P
 }
 
 // src/core/report-sync.ts
-var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_fs6 = __toESM(require("node:fs"), 1);
 var import_node_path5 = __toESM(require("node:path"), 1);
 
 // src/core/report-resolution.ts
@@ -365,8 +386,8 @@ function reportFilePath(projectRoot, reportId) {
   return import_node_path5.default.join(reportsDir(projectRoot), `${reportId}.md`);
 }
 function writeReportFile(projectRoot, reportId, content) {
-  import_node_fs5.default.mkdirSync(reportsDir(projectRoot), { recursive: true });
-  import_node_fs5.default.writeFileSync(reportFilePath(projectRoot, reportId), content);
+  import_node_fs6.default.mkdirSync(reportsDir(projectRoot), { recursive: true });
+  import_node_fs6.default.writeFileSync(reportFilePath(projectRoot, reportId), content);
 }
 function reportCopyState(projectRoot, reports, agentName, dbPath = DEFAULT_REPORT_DEFAULTS_DB_PATH) {
   const entry = reports[agentName];
@@ -374,7 +395,7 @@ function reportCopyState(projectRoot, reports, agentName, dbPath = DEFAULT_REPOR
   if (!isValidReportId(agentName) || !isValidReportId(reportId)) return null;
   const global = readAgentReportDefault(agentName, dbPath);
   const filePath = reportFilePath(projectRoot, reportId);
-  const onDisk = import_node_fs5.default.existsSync(filePath) ? import_node_fs5.default.readFileSync(filePath, "utf8") : null;
+  const onDisk = import_node_fs6.default.existsSync(filePath) ? import_node_fs6.default.readFileSync(filePath, "utf8") : null;
   const localHash = onDisk === null ? null : sha256(onDisk);
   const tracking = trackingOf(entry);
   const knownHashes = knownTemplateHashes(global, global ? priorReportSeeds(agentName) : [], sha256);
@@ -492,7 +513,7 @@ function linkOnPath(projectRoot, file) {
   for (const part of import_node_path6.default.relative(cur, file).split(import_node_path6.default.sep)) {
     cur = import_node_path6.default.join(cur, part);
     try {
-      if (import_node_fs6.default.lstatSync(cur).isSymbolicLink()) return cur;
+      if (import_node_fs7.default.lstatSync(cur).isSymbolicLink()) return cur;
     } catch {
       return null;
     }
@@ -504,7 +525,7 @@ function unsafeWriteTarget(projectRoot, file) {
   if (link) return `${link} is a link`;
   let st;
   try {
-    st = import_node_fs6.default.lstatSync(file);
+    st = import_node_fs7.default.lstatSync(file);
   } catch {
     return `${file} cannot be read`;
   }
@@ -558,7 +579,7 @@ var RECONCILE_FILE_MAX_BYTES = 1024 * 1024;
 function readProjectTextFile(projectRoot, file) {
   const roots = [import_node_path6.default.resolve(projectRoot)];
   try {
-    const real = import_node_fs6.default.realpathSync(projectRoot);
+    const real = import_node_fs7.default.realpathSync(projectRoot);
     if (!roots.includes(real)) roots.push(real);
   } catch {
   }
@@ -571,21 +592,24 @@ function readProjectTextFile(projectRoot, file) {
   if (import_node_path6.default.relative(root, abs).split(import_node_path6.default.sep).includes(".git")) return { ok: false, refused: `${abs} is inside .git` };
   const link = linkOnPath(root, abs);
   if (link) return { ok: false, refused: `${link} is a link` };
-  let fd;
-  try {
-    fd = import_node_fs6.default.openSync(abs, import_node_fs6.default.constants.O_RDONLY | (import_node_fs6.default.constants.O_NOFOLLOW ?? 0));
-  } catch (err) {
-    return { ok: false, refused: `cannot read ${abs}: ${err instanceof Error ? err.message : String(err)}` };
+  const opened = openCheckedFile(abs);
+  if (!opened.ok) {
+    if (opened.refused === "open") {
+      const err = opened.error;
+      return { ok: false, refused: `cannot read ${abs}: ${err instanceof Error ? err.message : String(err)}` };
+    }
+    return {
+      ok: false,
+      refused: opened.refused === "not-regular" ? `${abs} is not a regular file` : `${abs} has more than one link`
+    };
   }
+  const { fd, stat: st } = opened;
   try {
-    const st = import_node_fs6.default.fstatSync(fd);
-    if (!st.isFile()) return { ok: false, refused: `${abs} is not a regular file` };
-    if (st.nlink !== 1) return { ok: false, refused: `${abs} has more than one link` };
     if (st.size > RECONCILE_FILE_MAX_BYTES)
       return { ok: false, refused: `${abs} is larger than ${RECONCILE_FILE_MAX_BYTES} bytes` };
-    return { ok: true, path: abs, text: import_node_fs6.default.readFileSync(fd, "utf8") };
+    return { ok: true, path: abs, text: import_node_fs7.default.readFileSync(fd, "utf8") };
   } finally {
-    import_node_fs6.default.closeSync(fd);
+    import_node_fs7.default.closeSync(fd);
   }
 }
 function readReconcileManifest(projectRoot, manifestFile) {

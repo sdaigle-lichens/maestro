@@ -14,6 +14,8 @@
 //     agent's report — HANDOFF line included — was invisible to the stop hook and each was
 //     flagged `missing`.
 
+import { WRITE_TOOLS } from "./write-tools.js";
+
 const HANDOFF_RE = /[`*]*HANDOFF:[ \t]*([^\n`*]+)[`*]*/gi;
 
 /** Tool names whose `input` carries an agent's hand-back report. */
@@ -184,8 +186,8 @@ function scanHandbacks(
   return { text, sawCall };
 }
 
-/** Tools that change files: a run with none of these changed nothing. */
-const EDIT_TOOLS: readonly string[] = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
+/** Tools that change files (`write-tools.ts`): a run with none of these changed nothing. */
+const EDIT_TOOLS: readonly string[] = WRITE_TOOLS;
 
 /**
  * What the CURRENT run looked like (`153`): `resumed` when an earlier run's hand-back precedes the

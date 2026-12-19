@@ -195,6 +195,15 @@ export function planHostVerify(
 
 // ----------------------------------------------------------------------- bookkeeping moves
 
+/**
+ * What a default branch may move without voiding a test record. One of three bookkeeping lists, kept apart
+ * on purpose (`364`): `landing-guards.ts`'s `BOOKKEEPING_DIRS` / `isBookkeepingPath` is what a merge
+ * commits for the user (no task files, so narrower), and `epic-boundary.ts`'s `BOOKKEEPING` drops paths from
+ * an epic's changed files (any `.claude/maestro-tasks/` file at any depth, so wider). This one accepts a
+ * task file only directly in `.claude/maestro-tasks/`, never in a subfolder, and anchors at the project
+ * prefix. The wider list would let a test record survive a change it never ran against; the narrower one
+ * would void a record for the tracker's own moves.
+ */
 const BOOKKEEPING = [
   /^\.claude\/maestro-tasks\/status\.json$/,
   /^\.claude\/maestro-tasks\/[^/]+\.md$/,

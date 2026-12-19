@@ -256,6 +256,56 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-19T01:58:39.219Z"
+    },
+    {
+      "name": "token-saving-364",
+      "task": ".claude/maestro-tasks/364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "added_at": "2026-12-19T14:20:09.464Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-19T14:43:15.765Z"
+    },
+    {
+      "name": "token-saving-365",
+      "task": ".claude/maestro-tasks/365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "pane": "wR:p5G",
+      "added_at": "2026-12-19T14:20:09.676Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-366",
+      "task": ".claude/maestro-tasks/366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "added_at": "2026-12-19T14:20:09.869Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-19T14:36:52.658Z"
+    },
+    {
+      "name": "token-saving-367",
+      "task": ".claude/maestro-tasks/367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "pane": "wR:p5J",
+      "added_at": "2026-12-19T14:37:08.870Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-369",
+      "task": ".claude/maestro-tasks/369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "pane": "wR:p5K",
+      "added_at": "2026-12-19T14:43:37.501Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -3273,6 +3323,359 @@
       "file": "inbox/r144-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
       "at": "2026-12-19T01:58:32.377Z",
       "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r145",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r145-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:26:16.219Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r145",
+      "file": "inbox/r145-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:27:05.049Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r146",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r146-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:27:22.248Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r146",
+      "file": "inbox/r146-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:27:31.859Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r147",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r147-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:27:45.643Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "review",
+      "id": "m023",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.review.md",
+      "at": "2026-12-19T14:27:47.016Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "verdict",
+      "id": "m023",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T14:28:04.771Z",
+      "by": "maestro-mgr-b0d2f35d",
+      "note": "On track. success-path.ts is an acceptable home for the shared lookup (351 extends it there). The malformed-config difference (nameless instance no longer matching an instance-less agent node) is accepted; name it in the done report. guarded-files lines go to the user."
+    },
+    {
+      "kind": "ack",
+      "id": "r147",
+      "file": "inbox/r147-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:28:18.991Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r148",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r148-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:32:20.303Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r148",
+      "file": "inbox/r148-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:32:35.560Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m024",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.review.md",
+      "at": "2026-12-19T14:33:21.050Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "verdict",
+      "id": "m024",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T14:33:31.536Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r149",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r149-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:34:29.294Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r149",
+      "file": "inbox/r149-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:36:15.149Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r150",
+      "task": "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "file": "inbox/r150-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:36:26.262Z",
+      "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r150",
+      "file": "inbox/r150-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:36:46.528Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q027",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/q027-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "source": "/tmp/claude-501/task-364-refresh-question.md",
+      "at": "2026-12-19T14:37:56.016Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "answer",
+      "id": "q027",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-364 refresh:runtime on the host. Re-run the parity test and your affected tests, then send the commit request.",
+      "at": "2026-12-19T14:38:23.341Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r151",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/r151-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:38:48.242Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r151",
+      "file": "inbox/r151-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:39:17.751Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r152",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/r152-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:39:44.446Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r152",
+      "file": "inbox/r152-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:39:50.478Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r153",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/r153-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:39:57.037Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r153",
+      "file": "inbox/r153-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:40:23.872Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r154",
+      "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "file": "inbox/r154-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:41:04.148Z",
+      "from": "token-saving-367"
+    },
+    {
+      "kind": "ack",
+      "id": "r154",
+      "file": "inbox/r154-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:41:24.021Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r155",
+      "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "file": "inbox/r155-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:41:36.433Z",
+      "from": "token-saving-367"
+    },
+    {
+      "kind": "ack",
+      "id": "r155",
+      "file": "inbox/r155-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:41:45.975Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r156",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/r156-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:42:30.577Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r156",
+      "file": "inbox/r156-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:42:50.921Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r157",
+      "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "file": "inbox/r157-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:43:00.622Z",
+      "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r157",
+      "file": "inbox/r157-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:43:10.616Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q028",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/q028-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "source": "/tmp/claude-501/task-365-refresh-q.md",
+      "at": "2026-12-19T14:43:13.200Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "answer",
+      "id": "q028",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "text": "The host ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-365 refresh:runtime. Re-run parity and the affected tests, then send the commit approval request. Note: main is now at plugin 0.16.128 (364 merged), so your merge turn re-bumps to 0.16.129.",
+      "at": "2026-12-19T14:46:13.533Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r158",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/r158-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T14:46:36.708Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "ack",
+      "id": "r158",
+      "file": "inbox/r158-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T14:48:45.228Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m025",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.review.md",
+      "at": "2026-12-19T14:48:51.737Z",
+      "from": "token-saving-369"
+    },
+    {
+      "kind": "report",
+      "id": "r159",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/r159-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T14:49:06.067Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "verdict",
+      "id": "m025",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T14:49:07.541Z",
+      "by": "maestro-mgr-b0d2f35d",
+      "note": "On track. One point to settle before the commit stop: the launcher is usually a symlink into a version folder under the home folder. If the sandbox can read the link but not its target, `claude --version` still fails. Have the host check (ready after --apply --claude-launcher) confirm the image line no longer says \"did not answer\"; if it still does, add the target's versions parent folder (not one version) as part of the same opt-in, not a second one. Version: 365 merges next and takes 0.16.129, so expect to re-bump at your merge turn."
+    },
+    {
+      "kind": "ack",
+      "id": "r159",
+      "file": "inbox/r159-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T14:49:17.360Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r160",
+      "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "file": "inbox/r160-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:49:21.100Z",
+      "from": "token-saving-367"
+    },
+    {
+      "kind": "ack",
+      "id": "r160",
+      "file": "inbox/r160-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:49:36.681Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r161",
+      "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "file": "inbox/r161-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:51:54.537Z",
+      "from": "token-saving-367"
+    },
+    {
+      "kind": "ack",
+      "id": "r161",
+      "file": "inbox/r161-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:52:19.073Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r162",
+      "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "file": "inbox/r162-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:52:28.799Z",
+      "from": "token-saving-367"
     }
   ],
   "boundaries": {
@@ -3282,9 +3685,9 @@
     }
   },
   "merge_turn": {
-    "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
-    "base": "301b6c4291fabf601d5e5272c9a243fb3f20b5ff",
-    "at": "2026-12-19T01:47:37.461Z"
+    "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+    "base": "7b9e700b1d11ab1fd09d36b6fa972fdf8525d71d",
+    "at": "2026-12-19T14:49:14.930Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -3430,18 +3833,38 @@
       "base": "301b6c4291fabf601d5e5272c9a243fb3f20b5ff",
       "result": "green",
       "at": "2026-12-19T01:53:49.653Z"
+    },
+    "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": {
+      "commit": "fb00b312df1ae9f0ff0f2e411f69c538c4946985",
+      "base": "640912b47a72bfdf3226f2f4861eebdd88e2dbd6",
+      "result": "green",
+      "at": "2026-12-19T14:34:22.294Z"
+    },
+    "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md": {
+      "commit": "a01bf545e001f93ed288fc6e5a9e65220c20344a",
+      "base": "7630378909afa8b78bcaa48078fc523249979387",
+      "result": "green",
+      "at": "2026-12-19T14:42:24.701Z"
+    },
+    "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md": {
+      "commit": "87a386262ae34f2958126fa6ce0709c7c304bdbf",
+      "base": "7b9e700b1d11ab1fd09d36b6fa972fdf8525d71d",
+      "result": "green",
+      "at": "2026-12-19T14:51:45.669Z"
     }
   },
   "suite_attempts": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": 1,
     "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": 1,
     "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": 1,
-    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": 1
+    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": 1,
+    "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
     "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": "user",
     "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": "worker",
-    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": "worker"
+    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": "worker",
+    "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": "rerun"
   }
 }
