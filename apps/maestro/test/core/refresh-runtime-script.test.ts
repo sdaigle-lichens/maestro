@@ -259,7 +259,9 @@ describe("refresh strips Maestro hook registrations from settings.json (353)", (
     expect(fs.readFileSync(settingsPath(project))).toEqual(once);
   });
 
-  it("cause 2: a project-scope record for another path listed first, run on a linked worktree: strips it, leaves the main checkout alone", () => {
+  // `356` removed cause 2: main's project-scope record now applies to its linked worktree (recordedInstall), so the
+  // install takes the plugin form there and the strip has nothing to remove.
+  it("former cause 2 (356): main's project-scope record listed first, run on a linked worktree: plugin form, nothing removed, main untouched", () => {
     const base = scratch();
     const home = makeHome(base);
     const env = envFor(home);
@@ -277,7 +279,7 @@ describe("refresh strips Maestro hook registrations from settings.json (353)", (
 
     const first = runRefresh(wt, env);
     expect(first.status).toBe(0);
-    expect(first.out).toMatch(/removed \d+ Maestro hook registrations from .claude\/settings.json/);
+    expect(first.out).not.toContain("removed ");
     assertStripped(wt);
     expect(fs.readFileSync(settingsPath(main))).toEqual(mainBefore);
 

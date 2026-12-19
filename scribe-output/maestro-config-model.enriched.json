@@ -1412,7 +1412,7 @@
     },
     {
       "_key": "ff55ce2b1574ef29812991fb43c61d2d",
-      "purpose": "The session's success-path plan: steps with status, update and creation times, the workflow it was built from, loop-backs applied, the round base channel file names continue above (round_base, 361) and the step a condition edge routed to.",
+      "purpose": "The session's success-path plan (per-session state, not maestro.json config): steps with status, timestamps, source workflow, applied loop-backs, round_base (361), the step a condition edge routed to (route_target, 348), and since 373 the orchestrator stops whose full instructions were already printed this run (stops_shown) with the active task they were recorded for (stops_task).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -1423,7 +1423,7 @@
         "session-state"
       ],
       "sig_seen": "export interface SessionPlan {",
-      "hash_seen": "24387f854801938fdbd985fd7acabe68726ec98bea66463d6e6282dfe0040fac"
+      "hash_seen": "218d17b7ce03e5793b698ef4bbd1b6e3b1b5550b715b41109db2e061e742928f"
     }
   ],
   "edges": [

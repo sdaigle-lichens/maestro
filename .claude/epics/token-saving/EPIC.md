@@ -11,6 +11,7 @@ Out: project rules. The plugin ships none of its own; the user dropped this item
 
 ## Decisions
 
+- 356 worktree rule (user, 2026-12-19): follow Claude Code's docs. The main checkout's project-scope maestro record applies to that repository's verified worktrees; a record scoped to any other project never applies. This repo's refresh:runtime hook strip (353) may become unneeded for worktrees; not changed in 356.
 - Quality bar: every task reports each instruction it removes, with where that instruction still lives or why it is safe to drop. No edge case or branch is lost. A test that pins wording changes only when the rule it guards survives.
 - Settled decisions (278 description re-sync, 278 reuse, 338 relay, 336 scope, 235 joins, 335/336 bump, repo forks, 341 split, reviewer team meeting, 343 deferred cuts, 348 follow-ups, 355, 352 release, 352/355/357 order, 358-360 follow-ups, 361, 350 start): see EPIC-decisions.md
 - Hold (user, 2026-12-17): no merge turn and no merge for any task until the user has done a small review of it and says to go ahead. Commits on task branches continue. Cleared by the user: 278, 333, 334, 335, 336, 235, 340, 337, 332, 343 (2026-12-18, merged), 348 (2026-12-18, merge turn given).
@@ -44,3 +45,4 @@ Merged rows (orders 1 to 32, tasks 278 to 372): see EPIC-decisions.md.
 | 37 | 374 | main | orchestrator template + rendered copy, maestro-manager SKILL.md, land-the-task, libs and mirrors, plugin.json | blocked by 373; after 378 in merge order |
 | 38 | 375 | main | orchestrator template + rendered copy, plugin.json | blocked by 373; same template as 374: whichever merges second merges main in and reruns refresh:runtime |
 | 39 | 379 | main | none (one test file) | parallel OK with all; post-mortem p050 |
+| 40 | 356 | main | protected-plugin.ts (recordedInstall), libs and mirrors, plugin.json | linked late (user, after 375 merged); parallel OK with 378 and 374: whoever merges later merges main in, re-bumps the patch and reruns refresh:runtime |
