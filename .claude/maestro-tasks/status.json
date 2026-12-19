@@ -2809,8 +2809,9 @@
     "epic": "token-saving"
   },
   "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   }
 }

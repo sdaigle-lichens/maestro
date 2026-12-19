@@ -3676,6 +3676,130 @@
       "file": "inbox/r162-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
       "at": "2026-12-19T14:52:28.799Z",
       "from": "token-saving-367"
+    },
+    {
+      "kind": "ack",
+      "id": "r162",
+      "file": "inbox/r162-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:52:44.497Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r163",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/r163-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T14:52:59.757Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "question",
+      "id": "q029",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "file": "inbox/q029-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "source": "/tmp/claude-501/task-369-host-check.md",
+      "at": "2026-12-19T14:57:23.937Z",
+      "from": "token-saving-369"
+    },
+    {
+      "kind": "ack",
+      "id": "r163",
+      "file": "inbox/r163-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T15:00:08.735Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q030",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/q030-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "source": "/tmp/claude-501/task-365-refresh-q2.md",
+      "at": "2026-12-19T15:00:32.473Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "answer",
+      "id": "q030",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "text": "The host ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-365 refresh:runtime. Re-run parity and the affected tests, then continue the merge turn.",
+      "at": "2026-12-19T15:00:55.591Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r164",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/r164-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T15:01:09.487Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "ack",
+      "id": "r164",
+      "file": "inbox/r164-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T15:01:30.529Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "answer",
+      "id": "q029",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "text": "Host check done. The user ran the preview and the --apply --claude-launcher commands. This manager session's sandbox now lists the launcher link (home .local/bin/claude) in allowRead, and `claude --version` answers \"2.1.353 (Claude Code)\" inside the sandbox. `ready token-saving` printed no worker image line this time, only because no task is ready to spawn. Its probe is the same `claude --version` call, which now answers.\n\nThe launcher's target version folder was already readable in this session before the apply, through the entry Claude Code adds for its own running version, so no versions-parent entry is needed. Criterion 4 is met: proceed to the commit stop. Expect to re-bump plugin.json at your merge turn (365 takes 0.16.129).",
+      "at": "2026-12-19T15:01:41.108Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r165",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "file": "inbox/r165-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:01:56.247Z",
+      "from": "token-saving-369"
+    },
+    {
+      "kind": "ack",
+      "id": "r165",
+      "file": "inbox/r165-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:02:50.507Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r166",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "file": "inbox/r166-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:03:16.583Z",
+      "from": "token-saving-369"
+    },
+    {
+      "kind": "ack",
+      "id": "r166",
+      "file": "inbox/r166-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:03:25.049Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r167",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/r167-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T15:03:32.270Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "ack",
+      "id": "r167",
+      "file": "inbox/r167-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T15:05:10.264Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r168",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/r168-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T15:05:16.629Z",
+      "from": "token-saving-365"
     }
   ],
   "boundaries": {
@@ -3685,9 +3809,9 @@
     }
   },
   "merge_turn": {
-    "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
-    "base": "7b9e700b1d11ab1fd09d36b6fa972fdf8525d71d",
-    "at": "2026-12-19T14:49:14.930Z"
+    "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+    "base": "73acab2491f2e130cb7f3efd1cc7b0fe081d0c49",
+    "at": "2026-12-19T14:52:50.413Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -3851,6 +3975,12 @@
       "base": "7b9e700b1d11ab1fd09d36b6fa972fdf8525d71d",
       "result": "green",
       "at": "2026-12-19T14:51:45.669Z"
+    },
+    "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md": {
+      "commit": "e6b43d3bb6ad553b347478c2d68cfab95fcd3e16",
+      "base": "73acab2491f2e130cb7f3efd1cc7b0fe081d0c49",
+      "result": "green",
+      "at": "2026-12-19T15:03:23.344Z"
     }
   },
   "suite_attempts": {
