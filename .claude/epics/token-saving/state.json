@@ -250,12 +250,12 @@
     {
       "name": "token-saving-361",
       "task": ".claude/maestro-tasks/361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
-      "pane": "wR:p5D",
       "added_at": "2026-12-19T01:09:54.789Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T01:58:39.219Z"
     }
   ],
   "log": [
@@ -3266,6 +3266,13 @@
       "file": "inbox/r144-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
       "at": "2026-12-19T01:58:17.454Z",
       "from": "token-saving-361"
+    },
+    {
+      "kind": "ack",
+      "id": "r144",
+      "file": "inbox/r144-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:58:32.377Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
