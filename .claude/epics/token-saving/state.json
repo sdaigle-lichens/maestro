@@ -410,12 +410,12 @@
     {
       "name": "token-saving-356",
       "task": ".claude/maestro-tasks/356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
-      "pane": "wR:p5Z",
       "added_at": "2026-12-19T19:26:45.915Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T19:57:36.703Z"
     }
   ],
   "log": [
@@ -5133,6 +5133,13 @@
       "file": "inbox/r227-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
       "at": "2026-12-19T19:57:22.092Z",
       "from": "token-saving-356"
+    },
+    {
+      "kind": "ack",
+      "id": "r227",
+      "file": "inbox/r227-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
+      "at": "2026-12-19T19:57:31.467Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
