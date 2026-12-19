@@ -2892,7 +2892,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "996960d19d44a012d06d4b291f5193db1efc47bd",
+      "at": "2026-12-19T18:26:12.480Z"
+    }
   },
   "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md": {
     "status": "ready",
