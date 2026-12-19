@@ -20,6 +20,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { skillSearchDirs } from "./fs-scan.js";
+import { collectAgentSkills, resolveSearchList } from "./success-path.js";
+import type { MaestroConfigV3, MaestroSession } from "./types.js";
 
 const FRONTMATTER_NAME_RE = /^---\s*[\s\S]*?\bname:\s*(\S+)[\s\S]*?---/;
 
@@ -88,4 +90,93 @@ export function isRootSkillPath(root: string, skillPath: string): boolean {
   const skillDir = path.dirname(skillPath);
   const rootSkillsDir = path.join(root, ".claude", "skills");
   return path.dirname(skillDir) === rootSkillsDir;
+}
+
+// ── `358`: an injected skill's SKILL.md as a path a confined agent can Read where it runs ──────────
+//
+// A channel-only agent (reviewer, refactor and their forks) has tools.Skill refused in a Code Mode
+// snippet (the 223 default-deny check in repl-code.ts): a skill load can run a skill body's shell lines
+// and apply its allowed-tools, exactly what that check refuses. It reads the skill's SKILL.md instead.
+// Each id is resolved per root, in the order given (the agent's own worktree first, then the project
+// folder, then the main checkout: the reasoning channel paths use, the first that holds the id and whose
+// file is readable there wins). A skill no root holds (a plugin skill in the user's plugin cache, outside
+// the project, which a Docker worker cannot reach either) gets no path: it is named as not readable there.
+
+/** Where an agent can read one injected skill's `SKILL.md`; `path` is absolute, or null when it cannot. */
+export interface SkillReadPath {
+  id: string;
+  path: string | null;
+}
+
+function readableFile(p: string): boolean {
+  try {
+    if (!fs.statSync(p).isFile()) return false;
+    fs.accessSync(p, fs.constants.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Each id's absolute `SKILL.md` path under the first root that holds the id as a project skill (nested
+ * ids resolve to their nested folder, root-wins as `resolveProjectSkillPath`) and whose file is a
+ * readable regular file, or `path: null` when no root does. Each root is walked once, only when needed.
+ */
+export function skillReadPaths(roots: readonly (string | null | undefined)[], ids: readonly string[]): SkillReadPath[] {
+  const seen = new Set<string>();
+  const usable: string[] = [];
+  for (const r of roots) {
+    if (typeof r !== "string" || r === "") continue;
+    const abs = path.resolve(r);
+    if (seen.has(abs)) continue;
+    seen.add(abs);
+    usable.push(abs);
+  }
+  const walks = new Map<string, ProjectSkillEntry[]>();
+  const walkOf = (root: string): ProjectSkillEntry[] => {
+    let w = walks.get(root);
+    if (!w) {
+      w = walkProjectSkillIds(root);
+      walks.set(root, w);
+    }
+    return w;
+  };
+  return ids.map((id) => {
+    if (id && !id.includes(":")) {
+      for (const root of usable) {
+        const entry = walkOf(root).find((e) => e.id === id);
+        if (!entry) continue;
+        const file = path.join(root, entry.dirs[0] as string, "SKILL.md");
+        if (readableFile(file)) return { id, path: file };
+      }
+    }
+    return { id, path: null };
+  });
+}
+
+/** One line per skill: the path to Read, or that it is not readable where the agent runs (no path). */
+export function skillReadLines(entries: readonly SkillReadPath[]): string {
+  return entries
+    .map((e) =>
+      e.path
+        ? `- \`${e.id}\`: Read \`${e.path}\``
+        : `- \`${e.id}\`: not readable where you run (not a project skill: a plugin skill in the user's plugin cache, outside this project); no path`
+    )
+    .join("\n");
+}
+
+/**
+ * `358`: the skill ids the agent-context hook injects for `agentType` (loaded first, then referenced), by
+ * the same walk (`resolveSearchList` + `collectAgentSkills`). Empty when the config is not v3.
+ */
+export function injectedSkillIds(
+  cfg: Partial<MaestroConfigV3> | null | undefined,
+  session: Partial<MaestroSession> | null | undefined,
+  agentType: string | null | undefined
+): string[] {
+  if (!cfg || cfg.version !== 3) return [];
+  const { searchList } = resolveSearchList(cfg, session ?? null);
+  const { loaded, referenced } = collectAgentSkills(searchList, cfg.workflow_instances, agentType);
+  return [...loaded, ...referenced];
 }

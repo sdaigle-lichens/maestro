@@ -49,6 +49,9 @@ const {
   channelRootRef,
   logChannelWriteAttempt,
   managedCopyOwnsGuard,
+  readJson,
+  skillReadPaths,
+  injectedSkillIds,
 } = require("./lib/maestro-session.cjs");
 
 // The file-write tools and the input key naming their target (same set the guard judges).
@@ -139,6 +142,15 @@ const WRITE_PATH_KEYS = {
       meetingDir,
       worktreeMainRoot,
       channelScope: isChannelOnlyAgent(p.agent_type, forkRoots) ? channelScope : null,
+      // `358`: names this agent's injected skills as SKILL.md paths when it refuses a Skill call. Text only.
+      injectedSkills:
+        typeof skillReadPaths === "function" && typeof injectedSkillIds === "function"
+          ? () =>
+              skillReadPaths(
+                [state && state.worktree && state.worktree.path, projectDir, worktreeMainRoot],
+                injectedSkillIds(readJson(path.join(projectDir, ".claude", "maestro.json")), state, p.agent_type)
+              )
+          : null,
     });
     if (verdict.allow) verdict = worktreeVerdict;
   } catch (err) {

@@ -34,6 +34,10 @@ it would run, with quoting removed. It is not a shell: variables and aliases sta
 
 A project fork of `reviewer` or `refactor` (for example `reviewer-cold`) is channel-only too. `isChannelOnlyAgent` in `channel-write-guard.ts` reads the template's name from the fork's record in `.claude/agent-forks.json` (`forkTemplateOf`, `fork-template.ts`), never from the agent file's frontmatter, which a session can write. The records it reads are those of the project folder and the main checkout, from `forkRecordRoots` (`fork-template.ts` since `350`, shared with the role lookup `roleOf`). A fork with no record is judged by its own name. An unreadable record, for an agent that has a project agent file, counts as confined. A record only adds confinement: a name in `CHANNEL_ONLY_AGENTS` stays confined whatever a record says.
 
+## The Skill refusal names SKILL.md paths (`358`)
+
+`tools.Skill` stays refused to a channel-only agent in a Code Mode snippet (the 223 check). The refusal text (`skillRefusalNote` in `channel-write-guard.ts`, picked by `isSkillToolRefusal` in `repl-code.ts`) names each injected skill's `SKILL.md` as an absolute path to Read. `skillReadPaths` (`skill-resolve.ts`) tries the agent's worktree, then the project folder, then the main checkout, and takes the first root that holds the id with a readable file. A skill no root holds (a plugin skill in the plugin cache) is named as not readable there, with no path. The path text never changes a verdict: every other refusal of the 223 check is as before. Pinned by `skill-read-358.test.ts` and `skill-read-358-hooks.test.ts`.
+
 ## Bypasses the 228 review found
 
 Four review rounds, each closed by the rule shown. Add a row here when a new bypass is found and closed. A row whose mechanism lives in a file missing from `guarded-files.txt` adds that file to the list in the same change (`346`); the Where column names symbols, so find the files from those names.

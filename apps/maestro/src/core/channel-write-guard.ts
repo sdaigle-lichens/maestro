@@ -29,7 +29,8 @@
 import path from "node:path";
 import { isChannelScope } from "./handoff-channels.js";
 import { realResolve } from "./runtime-helpers.js";
-import { REPL_WRITE_WORDS, confinedReplRefusal, replCannotBeJudged } from "./repl-code.js";
+import { REPL_WRITE_WORDS, confinedReplRefusal, isSkillToolRefusal, replCannotBeJudged } from "./repl-code.js";
+import { skillReadLines, type SkillReadPath } from "./skill-resolve.js";
 import { bareAgentName } from "./success-path.js";
 import { forkRecordRoots, forkTemplateOf, isProjectAgent } from "./fork-template.js";
 
@@ -47,6 +48,25 @@ const WRITE_TOOL_PATH_KEYS: Record<string, string> = {
 /** The refusal a channel-only agent gets for a Code Mode snippet (223). */
 const REPL_REFUSAL =
   "Blocked: this agent's file writes are confined (<WHY>). In a REPL snippet you may run read-only checks (test, lint, typecheck, read-only git) written out as a literal command, and call tools.Write for your own channel file. Anything that changes files stays refused.";
+
+/**
+ * `358`: added to the REPL refusal when the snippet calls the Skill tool. The tool stays refused (a skill
+ * load can run a skill body's shell lines and apply its allowed-tools); the agent reads the SKILL.md.
+ */
+function skillRefusalNote(injectedSkills: (() => readonly SkillReadPath[]) | null | undefined): string {
+  let entries: readonly SkillReadPath[] = [];
+  try {
+    entries = injectedSkills ? injectedSkills() : [];
+  } catch {
+    entries = [];
+  }
+  const head =
+    " The Skill tool stays refused to this agent in a snippet: read a skill's SKILL.md with tools.Read instead.";
+  if (entries.length === 0) {
+    return `${head} Use the SKILL.md path your injected skill list names; a skill it names as not readable here has no path to read.`;
+  }
+  return `${head} Your injected skills:\n${skillReadLines(entries)}`;
+}
 
 export type ChannelWriteVerdict = { allow: true } | { allow: false; reason: string };
 
@@ -151,8 +171,23 @@ export function checkChannelWrite(input: {
    * still resolve against `cwd`. Absent: `cwd` is the root.
    */
   projectDir?: string | null;
+  /**
+   * `358`: this agent's injected skills as SKILL.md paths it can read (`skillReadPaths`), called only to
+   * word a refused Skill call. Text only: it never changes a verdict, and a throw counts as none.
+   */
+  injectedSkills?: (() => readonly SkillReadPath[]) | null;
 }): ChannelWriteVerdict {
-  const { cwd, agentType, toolName, toolInput, meetingDir, channelScope, worktreeMainRoot, projectDir } = input;
+  const {
+    cwd,
+    agentType,
+    toolName,
+    toolInput,
+    meetingDir,
+    channelScope,
+    worktreeMainRoot,
+    projectDir,
+    injectedSkills,
+  } = input;
   const channelOnly = isChannelOnlyAgent(agentType, forkRecordRoots(cwd, projectDir, worktreeMainRoot));
   const key = toolName ? WRITE_TOOL_PATH_KEYS[toolName] : undefined;
 
@@ -182,7 +217,8 @@ export function checkChannelWrite(input: {
     if (why !== null) {
       return {
         allow: false,
-        reason: REPL_REFUSAL.replace("<WHY>", () => why),
+        reason:
+          REPL_REFUSAL.replace("<WHY>", () => why) + (isSkillToolRefusal(why) ? skillRefusalNote(injectedSkills) : ""),
       };
     }
   }
