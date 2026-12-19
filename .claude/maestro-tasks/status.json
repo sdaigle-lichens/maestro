@@ -2691,7 +2691,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "c9ad9fab6c51cde153e8a4313a90bfafa89b141a",
+      "at": "2026-12-19T19:57:31.123Z"
+    }
   },
   "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md": {
     "status": "done",
