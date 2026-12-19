@@ -340,12 +340,12 @@
     {
       "name": "token-saving-372",
       "task": ".claude/maestro-tasks/372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
-      "pane": "wR:p5R",
       "added_at": "2026-12-19T15:29:49.766Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T16:03:32.611Z"
     }
   ],
   "log": [
@@ -4321,6 +4321,14 @@
       "file": "inbox/r190-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
       "at": "2026-12-19T16:01:33.605Z",
       "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r191",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "file": "inbox/r191-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T16:03:30.494Z",
+      "from": "token-saving-371"
     }
   ],
   "boundaries": {
@@ -4330,9 +4338,9 @@
     }
   },
   "merge_turn": {
-    "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
-    "base": "0ff3bc0aa9b3870040027baa8d2ed9f934f90f81",
-    "at": "2026-12-19T15:45:48.101Z"
+    "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+    "base": "cf28f91ea38f0293a2896193a8118b1eff643c9c",
+    "at": "2026-12-19T16:03:26.995Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
