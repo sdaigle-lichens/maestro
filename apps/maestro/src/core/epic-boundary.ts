@@ -80,7 +80,16 @@ function changedSince(root: string, base: string): string[] | null {
   return out === null ? null : out.split("\0").filter(Boolean);
 }
 
-/** Bookkeeping a task's landing merge carries that is not the epic's own code. */
+/**
+ * Bookkeeping a task's landing merge carries that is not the epic's own code.
+ *
+ * One of three bookkeeping lists, kept apart on purpose (`364`): `landing-guards.ts`'s `BOOKKEEPING_DIRS` /
+ * `isBookkeepingPath` and `merge-trust.ts`'s `isBookkeepingMove` answer other questions. This one only
+ * drops paths from the files an epic's landings changed (the end boundary's scope), so it is the widest: the
+ * whole of `.claude/maestro-tasks/` (task files included) at any depth of the path, no project prefix. A
+ * task file is not code the epic wrote, but a merge still leaves it to the user (`landing-guards.ts`), and
+ * only a top-level one is a bookkeeping move (`merge-trust.ts`), so neither of those can take this list.
+ */
 const BOOKKEEPING = /(^|\/)(\.claude\/epics|\.claude\/managed-tasks|\.claude\/maestro-tasks|scribe-output)\//;
 
 /**

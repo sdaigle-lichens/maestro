@@ -29,6 +29,7 @@
 import path from "node:path";
 import { isChannelScope } from "./handoff-channels.js";
 import { realResolve } from "./runtime-helpers.js";
+import { WRITE_TOOL_PATH_KEYS } from "./write-tools.js";
 import { REPL_WRITE_WORDS, confinedReplRefusal, isSkillToolRefusal, replCannotBeJudged } from "./repl-code.js";
 import { skillReadLines, type SkillReadPath } from "./skill-resolve.js";
 import { bareAgentName } from "./success-path.js";
@@ -36,14 +37,6 @@ import { forkRecordRoots, forkTemplateOf, isProjectAgent } from "./fork-template
 
 /** Agents whose writes are confined to `.claude/channels/`, and every project fork of one (`346`). */
 export const CHANNEL_ONLY_AGENTS: readonly string[] = ["reviewer", "refactor"];
-
-/** The tools that write a file, and the input key that names the target. */
-const WRITE_TOOL_PATH_KEYS: Record<string, string> = {
-  Write: "file_path",
-  Edit: "file_path",
-  MultiEdit: "file_path",
-  NotebookEdit: "notebook_path",
-};
 
 /** The refusal a channel-only agent gets for a Code Mode snippet (223). */
 const REPL_REFUSAL =

@@ -26,6 +26,7 @@ import path from "node:path";
 import type { ChannelWriteVerdict } from "./channel-write-guard.js";
 import { isChannelScope } from "./handoff-channels.js";
 import { realResolve } from "./runtime-helpers.js";
+import { WRITE_TOOL_PATH_KEYS } from "./write-tools.js";
 
 /**
  * The `.claude/` subdirectories that stay in the main checkout while a task runs in a worktree: the
@@ -41,13 +42,6 @@ export const MAIN_CHECKOUT_SHARED_DIRS: readonly string[] = [
   "maestro-metrics",
   "logs",
 ];
-
-const WRITE_TOOL_PATH_KEYS: Record<string, string> = {
-  Write: "file_path",
-  Edit: "file_path",
-  MultiEdit: "file_path",
-  NotebookEdit: "notebook_path",
-};
 
 const within = (target: string, root: string): boolean => target === root || target.startsWith(root + path.sep);
 

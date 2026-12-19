@@ -16,7 +16,7 @@
 // its `searchList` (the active workflow, or the union-and-warn fallback), the sync passes every
 // workflow in the config.
 
-import { bareAgentName } from "./success-path.js";
+import { bareAgentName, nodeAgent, nodeById } from "./success-path.js";
 import type { MaestroInstanceV3, MaestroNodeV3, MaestroWorkflowV3 } from "./types.js";
 
 export interface HandoffRoute {
@@ -51,17 +51,12 @@ export function handoffRoutes(
   workflows: MaestroWorkflowV3[] | null | undefined,
   instances: MaestroInstanceV3[] | null | undefined
 ): HandoffRoute[] {
-  const instList = instances ?? [];
-  const instByName = (name: string | undefined): MaestroInstanceV3 | undefined =>
-    name === undefined ? undefined : instList.find((i) => i.name === name);
-
   const out: HandoffRoute[] = [];
   const seen = new Set<string>();
 
   for (const wf of workflows ?? []) {
     const nodes = wf.nodes ?? [];
     const edges = wf.edges ?? [];
-    const nodeById = (id: string): MaestroNodeV3 | undefined => nodes.find((n) => n.id === id);
 
     // `followSuccess` is what separates the two rules above. Bounded by `visited` because a
     // workflow graph is user-authored and a success cycle through two human_review nodes would
@@ -73,20 +68,15 @@ export function handoffRoutes(
     ): string | null => {
       if (!node || visited.has(node.id)) return null;
       visited.add(node.id);
-      if (node.type === "agent") {
-        const inst = instByName(node.instance);
-        return inst ? bareAgentName(inst.agent) : null;
-      }
+      if (node.type === "agent") return nodeAgent(node, instances);
       if (!followSuccess) return null;
       const next = edges.find((e) => e.from === node.id && e.kind === "success");
-      return next ? agentOfNode(nodeById(next.to), true, visited) : null;
+      return next ? agentOfNode(nodeById(wf, next.to), true, visited) : null;
     };
 
     for (const node of nodes) {
-      if (node.type !== "agent") continue;
-      const inst = instByName(node.instance);
-      if (!inst) continue;
-      const sender = bareAgentName(inst.agent);
+      const sender = nodeAgent(node, instances);
+      if (sender === null) continue;
 
       for (const edge of edges) {
         if (edge.from !== node.id) continue;
@@ -95,7 +85,7 @@ export function handoffRoutes(
         const key = `${sender} ${label}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        out.push({ sender, receiver: agentOfNode(nodeById(edge.to), edge.kind === "success"), label });
+        out.push({ sender, receiver: agentOfNode(nodeById(wf, edge.to), edge.kind === "success"), label });
       }
     }
   }
@@ -133,13 +123,6 @@ export function testHintRoutes(
   instances: MaestroInstanceV3[] | null | undefined,
   roleOf: (agent: string) => string = (agent) => agent
 ): HandoffRoute[] {
-  const instList = instances ?? [];
-  const agentOf = (node: MaestroNodeV3 | undefined): string | null => {
-    if (!node || node.type !== "agent") return null;
-    const inst = instList.find((i) => i.name === node.instance);
-    return inst ? bareAgentName(inst.agent) : null;
-  };
-
   const out: HandoffRoute[] = [];
   const seen = new Set<string>();
   const direct = new Set(
@@ -151,7 +134,6 @@ export function testHintRoutes(
   for (const wf of workflows ?? []) {
     const nodes = wf.nodes ?? [];
     const edges = wf.edges ?? [];
-    const nodeById = (id: string): MaestroNodeV3 | undefined => nodes.find((n) => n.id === id);
 
     // Every test-role agent after `fromId` on the success path, in walk order. Bounded by `visited`:
     // a user-authored success cycle must not recurse forever.
@@ -159,7 +141,7 @@ export function testHintRoutes(
       for (const edge of edges) {
         if (edge.from !== fromId || edge.kind !== "success" || visited.has(edge.to)) continue;
         visited.add(edge.to);
-        const agent = agentOf(nodeById(edge.to));
+        const agent = nodeAgent(nodeById(wf, edge.to), instances);
         if (agent && roleOf(agent) === TEST_HINT_RECEIVER && !found.includes(agent)) found.push(agent);
         testsLater(edge.to, visited, found);
       }
@@ -167,7 +149,7 @@ export function testHintRoutes(
     };
 
     for (const node of nodes) {
-      const sender = agentOf(node);
+      const sender = nodeAgent(node, instances);
       if (!sender || !TEST_HINT_SENDERS.includes(roleOf(sender))) continue;
       for (const receiver of testsLater(node.id, new Set([node.id]), [])) {
         const key = `${sender}/${receiver}`;
@@ -194,12 +176,9 @@ export function laterSuccessSteps(
   agent: string
 ): string[] {
   const bare = bareAgentName(agent);
-  const instList = instances ?? [];
   const label = (node: MaestroNodeV3): string => {
-    if (node.type === "agent") {
-      const inst = instList.find((i) => i.name === node.instance);
-      return `@${inst ? bareAgentName(inst.agent) : node.instance}`;
-    }
+    // A dangling instance keeps its own name in the label, where the routes above get null.
+    if (node.type === "agent") return `@${nodeAgent(node, instances) ?? node.instance}`;
     if (node.type === "skill") return `skill:${node.skill ?? node.id}`;
     return node.type;
   };
@@ -219,7 +198,7 @@ export function laterSuccessSteps(
         for (const e of edges) {
           if (e.from !== id || e.kind !== "success" || visited.has(e.to)) continue;
           visited.add(e.to);
-          const node = nodes.find((n) => n.id === e.to);
+          const node = nodeById(wf, e.to);
           if (!node) continue;
           const name = label(node);
           if (name !== `@${bare}` && !out.includes(name)) out.push(name);

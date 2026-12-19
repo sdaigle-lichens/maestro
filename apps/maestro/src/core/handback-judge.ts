@@ -19,7 +19,7 @@ import type { GlobalHandoffInput } from "./handoff-resolution.js";
 import { roleResolver, roleRoots } from "./fork-template.js";
 import type { HandbackRoute } from "./plan.js";
 import { givenRound } from "./resume-delivery.js";
-import { bareAgentName, nodeLabel, resolveSearchList } from "./success-path.js";
+import { bareAgentName, nodeAgent, nodeById, nodeLabel, resolveSearchList } from "./success-path.js";
 import type { MaestroConfigV3, MaestroSession, MaestroWorkflowV3 } from "./types.js";
 
 export interface JudgeReportInput {
@@ -123,15 +123,14 @@ export function handbackRoute(
   const want = bareAgentName(agentType);
   const agentNodes = new Set(
     (wf.nodes ?? [])
-      .filter((n) => n.type === "agent" && bareAgentName(instances.find((x) => x.name === n.instance)?.agent) === want)
+      // An unresolved node reads as "" (as `bareAgentName(undefined)` did), so an empty `want` still matches it.
+      .filter((n) => n.type === "agent" && (nodeAgent(n, instances) ?? "") === want)
       .map((n) => n.id)
   );
   const edges = (wf.edges ?? [])
     .filter((e) => agentNodes.has(e.from) && e.kind === "condition" && e.label)
     .map((e) => {
-      const target = (wf.nodes ?? []).find((n) => n.id === e.to);
-      const inst = target && target.type === "agent" ? instances.find((x) => x.name === target.instance) : undefined;
-      return { label: e.label as string, receiver: inst ? bareAgentName(inst.agent) : null, to: e.to };
+      return { label: e.label as string, receiver: nodeAgent(nodeById(wf, e.to), instances), to: e.to };
     });
   const res = resolveHandoffRoute(label, edges, reportVerdict(message));
   if (res.kind !== "exact" && res.kind !== "near") return null;
