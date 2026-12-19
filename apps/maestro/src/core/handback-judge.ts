@@ -16,6 +16,7 @@ import { payloadRoutes, payloadWrittenSince } from "./handoff-payload.js";
 import { resolveHandoffRoute } from "./handoff-route.js";
 import { handoffRoutes, routesFrom, testHintRoutes, type HandoffRoute } from "./handoff-routes.js";
 import type { GlobalHandoffInput } from "./handoff-resolution.js";
+import { roleResolver, roleRoots } from "./fork-template.js";
 import type { HandbackRoute } from "./plan.js";
 import { bareAgentName, nodeLabel, resolveSearchList } from "./success-path.js";
 import type { MaestroConfigV3, MaestroSession, MaestroWorkflowV3 } from "./types.js";
@@ -35,6 +36,11 @@ export interface JudgeReportInput {
   /** A resumed run that changed no file only re-verified (`runProfile`): no payload to write. */
   reverifyOnly?: boolean;
   readGlobal: (handoffId: string) => GlobalHandoffInput | null;
+  /**
+   * `350`: an agent's role (`roleResolver`). Default: the fork records of `cwd` and the session's
+   * main checkout (`roleRoots`), so every caller agrees on a renamed fork's test hints and pairs.
+   */
+  roleOf?: (agent: string) => string;
 }
 
 /** The recorded workflow when the search list is exactly it, else null (`108`). */
@@ -70,13 +76,18 @@ export function judgeReport(i: JudgeReportInput): HandoffIssue | null {
   }
   if (!i.scope || i.reverifyOnly) return nearMiss;
   try {
+    const roleOf =
+      i.roleOf ??
+      roleResolver(
+        roleRoots(i.cwd, (i.state as { worktree?: { main_root?: unknown } | null } | null | undefined)?.worktree)
+      );
     const routes = routesFrom(handoffRoutes(searchList, instances), i.agentType);
-    const hints = routesFrom(testHintRoutes(searchList, instances), i.agentType);
+    const hints = routesFrom(testHintRoutes(searchList, instances, roleOf), i.agentType);
     const since = i.since;
     return (
       checkPayload(
         i.message,
-        payloadRoutes(i.cwd, i.scope, [...routes, ...hints], i.readGlobal),
+        payloadRoutes(i.cwd, i.scope, [...routes, ...hints], i.readGlobal, null, roleOf),
         (r) => payloadWrittenSince(i.cwd, r, since),
         activeRoutes
       ) || nearMiss

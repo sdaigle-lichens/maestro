@@ -6,6 +6,7 @@
 // taller than its content (which view mode always is, having no category row and no arrows) the
 // three groups spread instead of bunching at the top.
 
+import { useState } from "react";
 import { CopyIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import {
   AGENT_TYPES,
@@ -127,6 +128,7 @@ export default function AgentCard({
   onCancel,
   onSave,
   onFork,
+  forkRecorded = false,
 }: {
   name: string;
   /** The tier this agent resolved from — "project", "user", "maestro", or a plugin name. */
@@ -163,10 +165,20 @@ export default function AgentCard({
   onStartEdit: () => void;
   onCancel: () => void;
   onSave: () => void;
-  /** "Copy into the project" — the read-only card's escape hatch. Always shadows under the same name. */
+  /**
+   * "Copy into the project" — the read-only card's escape hatch, which shadows under the same name.
+   * On a project agent with a fork record (`forkRecorded`) it forks under the typed new name instead.
+   */
   onFork: (newName: string) => void;
+  /**
+   * `350`: this project agent has its own fork record in `.claude/agent-forks.json` (test, scribe),
+   * so `forkAgent` accepts it under a new name. A project agent without one gets no fork control.
+   */
+  forkRecorded?: boolean;
 }) {
   const isProjectTier = source === "project";
+  const [forkName, setForkName] = useState("");
+  const trimmedForkName = forkName.trim();
 
   return (
     <div className="max-w-[500px] mx-auto px-7 pt-7 pb-14">
@@ -326,7 +338,37 @@ export default function AgentCard({
         </div>
       ) : (
         <div className="flex items-center justify-between gap-2.5 mt-[18px]">
-          {isProjectTier ? (
+          {isProjectTier && forkRecorded ? (
+            // A recorded project agent forks under a new name only: the core refuses a same-name
+            // fork, and any refusal it makes reaches the user as its own message (a toast).
+            <form
+              className="flex items-center gap-1.5"
+              data-testid="agent-fork-rename"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (trimmedForkName && !forking) onFork(trimmedForkName);
+              }}
+            >
+              <input
+                type="text"
+                value={forkName}
+                onChange={(e) => setForkName(e.target.value)}
+                placeholder={`New name (e.g. ${name}-two)`}
+                aria-label={`Fork ${name} under a new name`}
+                data-testid="agent-fork-name"
+                className={`${FIELD_CONTROL} w-[180px]`}
+              />
+              <button
+                type="submit"
+                disabled={forking || !trimmedForkName}
+                title={forking ? "Forking…" : "Fork under the new name"}
+                data-testid="agent-fork-button"
+                className={FOOTER_BUTTON}
+              >
+                <CopyIcon size={13} />
+              </button>
+            </form>
+          ) : isProjectTier ? (
             <span />
           ) : (
             // "Copy into the project" sits exactly where the read-only description just told the

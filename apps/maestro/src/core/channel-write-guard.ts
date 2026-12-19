@@ -31,7 +31,7 @@ import { isChannelScope } from "./handoff-channels.js";
 import { realResolve } from "./runtime-helpers.js";
 import { REPL_WRITE_WORDS, confinedReplRefusal, replCannotBeJudged } from "./repl-code.js";
 import { bareAgentName } from "./success-path.js";
-import { forkTemplateOf, isProjectAgent } from "./fork-template.js";
+import { forkRecordRoots, forkTemplateOf, isProjectAgent } from "./fork-template.js";
 
 /** Agents whose writes are confined to `.claude/channels/`, and every project fork of one (`346`). */
 export const CHANNEL_ONLY_AGENTS: readonly string[] = ["reviewer", "refactor"];
@@ -76,11 +76,6 @@ export function isChannelOnlyAgent(
     if (found.kind === "unreadable" && isProjectAgent(root, bare)) return true;
   }
   return false;
-}
-
-/** The project roots whose fork records `isChannelOnlyAgent` reads for a call (`346`). */
-function forkRecordRoots(cwd: string, projectDir?: string | null, worktreeMainRoot?: string | null): string[] {
-  return [projectDir || cwd, worktreeMainRoot].filter((r): r is string => typeof r === "string" && r !== "");
 }
 
 function denyMeeting(target: string, meetingDir: string): ChannelWriteVerdict {

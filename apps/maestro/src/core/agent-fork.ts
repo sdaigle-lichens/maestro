@@ -23,7 +23,7 @@ import { getAvatar, setAvatar } from "./avatar-store.js";
 import { readAllAgentTypes, setAgentType } from "./agent-types.js";
 import { readAllAgentProjectTags, setAgentProjectTag } from "./agent-project-tags.js";
 import { findAgentFile } from "./agent-descriptions.js";
-import { hashAgentBody, renameAgentInFrontmatter, writeAgentForkRecord } from "./agent-fork-record.js";
+import { hashAgentBody, readAgentForks, renameAgentInFrontmatter, writeAgentForkRecord } from "./agent-fork-record.js";
 import type { AgentForkRecord, AgentForkResult } from "./contracts.js";
 
 export type { AgentForkRecord, AgentForkResult };
@@ -86,12 +86,61 @@ export function copyAgentAttributeRows(
 }
 
 /**
+ * `350`: fork a PROJECT agent that is itself a recorded fork (a project `test` or `scribe` forked
+ * from the plugin) under a new name. The body is the project file's, renamed; the record is the
+ * base's record field for field (template tier, plugin, version, template body and hash, any
+ * `acknowledgedFrom`), only `agentName` and `forkedAt` changed, so the new fork tracks the same
+ * template, plays the same role and is not reported behind after a plugin bump that leaves it alone.
+ *
+ * Refused: a same name (that file IS the base), and a project agent with no usable record (nothing
+ * says which template it tracks; a project tier of templates is not supported yet).
+ */
+async function forkProjectAgent(
+  projectRoot: string,
+  baseFile: string,
+  agentName: string,
+  targetName: string,
+  storeDbPaths?: { avatar?: string; agentTypes?: string; agentProjectTags?: string }
+): Promise<AgentForkResult> {
+  if (!targetName || targetName === agentName) {
+    throw new Error(
+      `"${agentName}" is already a project agent: a fork of it needs a new name (a same-name fork would be the same file).`
+    );
+  }
+  if (!KEBAB_CASE.test(targetName)) {
+    throw new Error("Use kebab-case: lowercase letters, numbers, and dashes.");
+  }
+  const base = readAgentForks(projectRoot)[agentName];
+  if (!base) {
+    throw new Error(
+      `"${agentName}" is a project agent with no fork record in .claude/agent-forks.json, so nothing says which ` +
+        "template it tracks. Only a project agent forked from a plugin or user template can be forked again; " +
+        "a project agent of your own cannot be a template yet."
+    );
+  }
+  const dir = path.join(projectRoot, ".claude", "agents");
+  const targetFile = path.join(dir, `${targetName}.md`);
+  if (fs.existsSync(targetFile)) {
+    throw new Error(`"${targetName}" already exists in this project's .claude/agents/.`);
+  }
+
+  const body = fs.readFileSync(baseFile, "utf8");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(targetFile, renameAgentInFrontmatter(body, targetName), "utf8");
+  copyAgentAttributeRows(agentName, targetName, projectRoot, storeDbPaths);
+
+  const record: AgentForkRecord = { ...base, agentName: targetName, forkedAt: new Date().toISOString() };
+  writeAgentForkRecord(projectRoot, record);
+  return { name: targetName, file: targetFile };
+}
+
+/**
  * Fork `agentName` — which must resolve to a global tier (`user`, `maestro`, or an installed
  * plugin's) — into `<projectRoot>/.claude/agents/<newName ?? agentName>.md`.
  *
- * Rejects rather than silently no-opping: no project open, the agent not found anywhere, the agent
- * already project-tier (nothing to fork FROM), a bad new name, or a rename that collides with a
- * file already in `.claude/agents/`.
+ * Rejects rather than silently no-opping: no project open, the agent not found anywhere, a bad new
+ * name, or a rename that collides with a file already in `.claude/agents/`. A project-tier agent is
+ * forked only under a new name and only when it has its own fork record (`forkProjectAgent`, `350`).
  *
  * `storeDbPaths` overrides the three global stores' default (`~/.claude/...`) paths — unused in
  * production (every real caller wants the real machine stores) and here only so a test can fork
@@ -109,9 +158,11 @@ export async function forkAgent(
 
   const ref = await findAgentFile(projectRoot, bundledDir, agentName);
   if (!ref) throw new Error(`No definition file found for "${agentName}".`);
-  if (ref.source === "project") throw new Error(`"${agentName}" is already a project agent — there's nothing to fork.`);
 
   const targetName = (newName ?? agentName).trim();
+  if (ref.source === "project") {
+    return forkProjectAgent(projectRoot, ref.file, agentName, targetName, storeDbPaths);
+  }
   if (!targetName) throw new Error("A forked agent needs a name.");
   if (!KEBAB_CASE.test(targetName)) {
     throw new Error("Use kebab-case: lowercase letters, numbers, and dashes.");

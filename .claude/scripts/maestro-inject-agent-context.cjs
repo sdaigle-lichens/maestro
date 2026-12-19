@@ -128,6 +128,8 @@ const {
   recordPathDeliveries,
   dropPathDeliveries,
   CONTEXT_SEPARATOR,
+  roleResolver,
+  roleRoots,
 } = require("./lib/maestro-session.cjs");
 
 /** `294`: is the session's project folder the worktree itself (or inside it)? False when either is gone. */
@@ -184,7 +186,7 @@ function nestedSkillNote(nested) {
 // the same pure function apps/maestro's own surfaces call, so the hook and the app cannot disagree
 // about what an agent will be told to emit.
 
-function collect(cfg, sessionPath, agentType) {
+function collect(cfg, sessionPath, agentType, roleOf) {
   const instances = cfg.workflow_instances || [];
 
   const session = readSession(sessionPath);
@@ -212,7 +214,8 @@ function collect(cfg, sessionPath, agentType) {
   // protocol at all, silently.
   const routes = routesFrom(handoffRoutes(searchList, instances), agentType);
   // `155`: an implementer with `@test` later on its success path but no edge of its own into it.
-  const hintRoutes = routesFrom(testHintRoutes(searchList, instances), agentType);
+  // `350`: by role, so a renamed fork of backend sends hints and a renamed fork of test gets its own.
+  const hintRoutes = routesFrom(testHintRoutes(searchList, instances, roleOf), agentType);
   // Guarded: an older lib next to this script (a half-refreshed install) has no such export.
   const laterSteps = typeof laterSuccessSteps === "function" ? laterSuccessSteps(searchList, instances, agentType) : [];
 
@@ -296,9 +299,15 @@ function readGlobalReportDefault(bareAgent) {
 // Order: project override -> global default -> none (nothing emitted). `cfg` may be null (no
 // maestro.json at all) — a project override is then impossible, but the global tier still applies,
 // which is the whole reason this is a separate, unconditional branch.
-function collectReportContext(cfg, projectDir, agentType) {
+// `350`: a renamed fork with no report of its own (no project entry, no global row under its name)
+// falls back to its template's, in the same two tiers. A code fallback only: nothing is written.
+function collectReportContext(cfg, projectDir, agentType, roleOf) {
   const bareAgent = bareAgentName(agentType);
-  const resolved = readProjectReportOverride(projectDir, cfg, bareAgent) || readGlobalReportDefault(bareAgent);
+  const role = typeof roleOf === "function" ? roleOf(agentType) || bareAgent : bareAgent;
+  const resolved =
+    readProjectReportOverride(projectDir, cfg, bareAgent) ||
+    readGlobalReportDefault(bareAgent) ||
+    (role !== bareAgent ? readProjectReportOverride(projectDir, cfg, role) || readGlobalReportDefault(role) : null);
   if (!resolved) return null;
   return `Mandatory output format for the \`${agentType}\` agent:\n\n${resolved.content}`;
 }
@@ -352,6 +361,12 @@ function collectReportContext(cfg, projectDir, agentType) {
   // `163`: set in a worktree session; every channel path shown below goes through channelPathFor with it.
   // `294`: a session in a linked worktree that has no block yet reads its lanes in the main checkout too.
   let worktreeRef = channelRootRef(projectDir, wt);
+  // `350`: an agent's role (a renamed fork plays its template's), read from the fork records of this
+  // folder and the main checkout: a worker worktree has no `agent-forks.json` of its own.
+  const roleOf =
+    typeof roleResolver === "function" && typeof roleRoots === "function"
+      ? roleResolver(roleRoots(projectDir, wt))
+      : (name) => bareAgentName(name);
   if (wt && typeof wt.path === "string" && wt.path && startedInside(projectDir, wt.path)) {
     // `294`: a session STARTED in its worktree (a host worker): its shell and project folder are the
     // worktree, so what the note below says about both would be wrong.
@@ -404,7 +419,7 @@ function collectReportContext(cfg, projectDir, agentType) {
     );
   }
 
-  const result = cfg && cfg.version === 3 ? collect(cfg, sess ? sess.state : null, agentType) : null;
+  const result = cfg && cfg.version === 3 ? collect(cfg, sess ? sess.state : null, agentType, roleOf) : null;
 
   // Team meeting: null unless this session runs one AND lists this agent type as a participant.
   const meeting = meetingFor(sessionState, agentType);
@@ -449,7 +464,7 @@ function collectReportContext(cfg, projectDir, agentType) {
   } else if (ownerRun) {
     add("owner-run-notice", ownerRunNotice(ownerRun, agentType), "required");
   } else if (isResume) {
-    const line = resumeLine(result, collectReportContext(cfg, projectDir, agentType) != null);
+    const line = resumeLine(result, collectReportContext(cfg, projectDir, agentType, roleOf) != null);
     if (line) add("resume-line", line, "required");
   }
 
@@ -499,7 +514,7 @@ function collectReportContext(cfg, projectDir, agentType) {
   // is how task 086's second @reviewer pass ended without writing its payload — the one
   // instruction that governs the NEW hand-back must not be static.
   if (!offWorkflow && result && result.routes.length > 0) {
-    const routes = payloadRoutes(projectDir, scope, result.routes, readGlobalHandoff, worktreeRef);
+    const routes = payloadRoutes(projectDir, scope, result.routes, readGlobalHandoff, worktreeRef, roleOf);
     const required = payloadRequirement(routes, { withShapes: !isResume });
     // `300`: the shapes may move to a file; the head and every route's file name always stay inline.
     if (required && isResume) add("payload-files", required, "required");
@@ -516,7 +531,7 @@ function collectReportContext(cfg, projectDir, agentType) {
   // `155`: test hints for a later `@test` step that no route of this agent reaches. Same three-tier
   // resolution of the `<sender>/test` shape; on a resume, file names only, like the block above.
   if (!offWorkflow && result && result.hintRoutes.length > 0) {
-    const hints = payloadRoutes(projectDir, scope, result.hintRoutes, readGlobalHandoff, worktreeRef);
+    const hints = payloadRoutes(projectDir, scope, result.hintRoutes, readGlobalHandoff, worktreeRef, roleOf);
     const required = testHintRequirement(hints, { withShapes: !isResume });
     if (required && isResume) add("test-hint-files", required, "required");
     else if (required)
@@ -556,9 +571,17 @@ function collectReportContext(cfg, projectDir, agentType) {
         // Best-effort — never fail the hook over it; the lane is read as it is.
       }
     }
-    const entries = readLane(projectDir, scope, bareAgent);
+    // `350`: a renamed fork of scribe also reads the scribe lane, its stamped gap reports ONLY: the
+    // base scribe's own payloads there are never inlined, mentioned or retired for the fork.
+    const scribeGaps =
+      bareAgent !== "scribe" && roleOf(agentType) === "scribe"
+        ? readLane(projectDir, scope, "scribe").filter((e) => e.runId != null && isGapReport(e))
+        : [];
+    const entries = [...readLane(projectDir, scope, bareAgent), ...scribeGaps];
     const laneDir = channelPathFor(channelRelPath(scope, bareAgent, ""), worktreeRef);
-    const fileOf = (e) => channelPathFor(channelRelPath(scope, bareAgent, e.fileName), worktreeRef);
+    // The lane an entry was read from: the agent's own, or the scribe lane for a fork's gap report.
+    const laneOf = (e) => (scribeGaps.includes(e) ? "scribe" : bareAgent);
+    const fileOf = (e) => channelPathFor(channelRelPath(scope, laneOf(e), e.fileName), worktreeRef);
     if (entries.length > 0) {
       // `064`: no session directory ⇒ no `run_id` to mint or compare against, so nothing matches
       // and every entry falls into `waiting` — MENTIONED rather than inlined. That is the same
@@ -581,7 +604,7 @@ function collectReportContext(cfg, projectDir, agentType) {
         `or found the concept has no graph. A gap file you do not name stays in your channel for the next scribe run.`;
 
       // `300`: the absolute lane path, so a by-path delivery resolves from any session folder.
-      const absOf = (e) => channelAbsPath(projectDir, channelRelPath(scope, bareAgent, e.fileName));
+      const absOf = (e) => channelAbsPath(projectDir, channelRelPath(scope, laneOf(e), e.fileName));
       const byPathLines = (list) => list.map((e) => `- from \`${e.sender}\`: \`${absOf(e)}\``).join("\n");
 
       if (gaps.length > 0 && isResume) {
@@ -595,7 +618,7 @@ function collectReportContext(cfg, projectDir, agentType) {
         const blocks = gaps.map((e) => `From \`${e.sender}\` (\`${e.fileName}\`):\n\n${e.body.trim()}`);
         add(
           "gap-reports",
-          `Skill-gap reports in your channel (\`${laneDir}\`) — inlined verbatim, kept until you ` +
+          `Skill-gap reports in your channel (\`${scribeGaps.length > 0 ? channelPathFor(channelRelPath(scope, "scribe", ""), worktreeRef) : laneDir}\`) — inlined verbatim, kept until you ` +
             `acknowledge them:\n\n${blocks.join("\n\n---\n\n")}\n\n${gapAck}`,
           "inline-preferred",
           {
@@ -736,7 +759,7 @@ function collectReportContext(cfg, projectDir, agentType) {
   // one of the five static blocks `040` skips on a resume — it governs the NEW final message the
   // resumed agent is about to write, but that message is already in its history from the first run.
   if (!offWorkflow && !isResume) {
-    const reportPart = collectReportContext(cfg, projectDir, agentType);
+    const reportPart = collectReportContext(cfg, projectDir, agentType, roleOf);
     if (reportPart) {
       add("report", reportPart, "spillable", { label: "Your mandatory final report format" });
       // `144`: the report's skill-gap note names `.claude/channels/<scope>/scribe/…` — this is the

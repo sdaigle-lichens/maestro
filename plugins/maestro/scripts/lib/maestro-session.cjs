@@ -157,6 +157,7 @@ __export(maestro_session_exports, {
   fallbackDeliveries: () => fallbackDeliveries,
   fitContext: () => fitContext,
   foldRun: () => foldRun,
+  forkRecordRoots: () => forkRecordRoots,
   forkTemplateOf: () => forkTemplateOf,
   formatBrokenRegistration: () => formatBrokenRegistration,
   formatExcludedProvision: () => formatExcludedProvision,
@@ -174,6 +175,7 @@ __export(maestro_session_exports, {
   handbackHandoff: () => handbackHandoff,
   handbackRefusalReason: () => handbackRefusalReason,
   handbackRoute: () => handbackRoute,
+  handoffCandidates: () => handoffCandidates,
   handoffId: () => handoffId,
   handoffPairs: () => handoffPairs,
   handoffRoutes: () => handoffRoutes,
@@ -338,6 +340,9 @@ __export(maestro_session_exports, {
   retireResumeDeliveries: () => retireResumeDeliveries,
   retireScope: () => retireScope,
   reviewFileName: () => reviewFileName,
+  roleOf: () => roleOf,
+  roleResolver: () => roleResolver,
+  roleRoots: () => roleRoots,
   routedEdgeLabel: () => routedEdgeLabel,
   routesFrom: () => routesFrom,
   runKey: () => runKey,
@@ -1898,7 +1903,7 @@ function handoffRoutes(workflows, instances) {
 }
 var TEST_HINT_SENDERS = ["backend", "frontend", "mobile"];
 var TEST_HINT_RECEIVER = "test";
-function testHintRoutes(workflows, instances) {
+function testHintRoutes(workflows, instances, roleOf2 = (agent) => agent) {
   const instList = instances ?? [];
   const agentOf = (node) => {
     if (!node || node.type !== "agent") return null;
@@ -1908,33 +1913,37 @@ function testHintRoutes(workflows, instances) {
   const out = [];
   const seen = /* @__PURE__ */ new Set();
   const direct = new Set(
-    handoffRoutes(workflows, instances).filter((r) => r.label === "success" && r.receiver === TEST_HINT_RECEIVER).map((r) => r.sender)
+    handoffRoutes(workflows, instances).filter((r) => r.label === "success" && r.receiver).map((r) => `${r.sender}/${r.receiver}`)
   );
   for (const wf of workflows ?? []) {
     const nodes = wf.nodes ?? [];
     const edges = wf.edges ?? [];
     const nodeById = (id) => nodes.find((n) => n.id === id);
-    const testLater = (fromId, visited) => {
+    const testsLater = (fromId, visited, found) => {
       for (const edge of edges) {
         if (edge.from !== fromId || edge.kind !== "success" || visited.has(edge.to)) continue;
         visited.add(edge.to);
-        if (agentOf(nodeById(edge.to)) === TEST_HINT_RECEIVER) return true;
-        if (testLater(edge.to, visited)) return true;
+        const agent = agentOf(nodeById(edge.to));
+        if (agent && roleOf2(agent) === TEST_HINT_RECEIVER && !found.includes(agent)) found.push(agent);
+        testsLater(edge.to, visited, found);
       }
-      return false;
+      return found;
     };
     for (const node of nodes) {
       const sender = agentOf(node);
-      if (!sender || !TEST_HINT_SENDERS.includes(sender) || direct.has(sender) || seen.has(sender)) continue;
-      if (!testLater(node.id, /* @__PURE__ */ new Set([node.id]))) continue;
-      seen.add(sender);
-      out.push({ sender, receiver: TEST_HINT_RECEIVER, label: "success" });
+      if (!sender || !TEST_HINT_SENDERS.includes(roleOf2(sender))) continue;
+      for (const receiver of testsLater(node.id, /* @__PURE__ */ new Set([node.id]), [])) {
+        const key = `${sender}/${receiver}`;
+        if (direct.has(key) || seen.has(key)) continue;
+        seen.add(key);
+        out.push({ sender, receiver, label: "success" });
+      }
     }
   }
   return out;
 }
 function laterSuccessSteps(workflows, instances, agent) {
-  const bare = bareAgentName(agent);
+  const bare2 = bareAgentName(agent);
   const instList = instances ?? [];
   const label = (node) => {
     if (node.type === "agent") {
@@ -1948,7 +1957,7 @@ function laterSuccessSteps(workflows, instances, agent) {
   for (const wf of workflows ?? []) {
     const nodes = wf.nodes ?? [];
     const edges = wf.edges ?? [];
-    const start = nodes.find((n) => n.type === "agent" && label(n) === `@${bare}`);
+    const start = nodes.find((n) => n.type === "agent" && label(n) === `@${bare2}`);
     if (!start) continue;
     const visited = /* @__PURE__ */ new Set([start.id]);
     let frontier = [start.id];
@@ -1961,7 +1970,7 @@ function laterSuccessSteps(workflows, instances, agent) {
           const node = nodes.find((n) => n.id === e.to);
           if (!node) continue;
           const name = label(node);
-          if (name !== `@${bare}` && !out.includes(name)) out.push(name);
+          if (name !== `@${bare2}` && !out.includes(name)) out.push(name);
           next.push(e.to);
         }
       }
@@ -1971,8 +1980,8 @@ function laterSuccessSteps(workflows, instances, agent) {
   return out;
 }
 function routesFrom(routes, agent) {
-  const bare = bareAgentName(agent);
-  return routes.filter((r) => r.sender === bare);
+  const bare2 = bareAgentName(agent);
+  return routes.filter((r) => r.sender === bare2);
 }
 function handoffPairs(routes) {
   const ids = /* @__PURE__ */ new Set();
@@ -3022,8 +3031,8 @@ var READ = {
   df: { flags: ["-h", "-k", "-T"], ops: "paths" }
 };
 function toolFits(program, args) {
-  const bare = program?.startsWith("node_modules/.bin/") ? program.slice(18) : program;
-  const tpl = bare === void 0 || bare.includes("/") ? void 0 : own(TOOLS, bare);
+  const bare2 = program?.startsWith("node_modules/.bin/") ? program.slice(18) : program;
+  const tpl = bare2 === void 0 || bare2.includes("/") ? void 0 : own(TOOLS, bare2);
   return tpl !== void 0 && fits(tpl, args);
 }
 function packageRunFits(args) {
@@ -3489,6 +3498,55 @@ function forkTemplateOf(projectRoot, agentName) {
   });
   return { kind: "template", name };
 }
+function forkRecordRoots(cwd, projectDir, worktreeMainRoot) {
+  const out = [];
+  for (const r of [projectDir || cwd, worktreeMainRoot]) {
+    if (typeof r === "string" && r !== "" && !out.includes(r)) out.push(r);
+  }
+  return out;
+}
+function roleRoots(projectDir, worktree) {
+  const recorded = worktree && typeof worktree.main_root === "string" ? worktree.main_root : "";
+  let main = recorded;
+  if (!main && projectDir) {
+    try {
+      main = mainCheckoutRoot(projectDir);
+    } catch {
+      main = "";
+    }
+  }
+  return forkRecordRoots(projectDir, projectDir, main || null);
+}
+function bare(name) {
+  return name.slice(name.lastIndexOf(":") + 1);
+}
+function roleOf(roots, agentName) {
+  if (typeof agentName !== "string" || !agentName) return "";
+  const own2 = bare(agentName);
+  if (agentName.includes(":")) return own2;
+  for (const root of roots) {
+    let found;
+    try {
+      found = forkTemplateOf(root, own2);
+    } catch {
+      continue;
+    }
+    if (found.kind === "template") return bare(found.name) || own2;
+  }
+  return own2;
+}
+function roleResolver(roots) {
+  const cache = /* @__PURE__ */ new Map();
+  return (agentName) => {
+    const key = typeof agentName === "string" ? agentName : "";
+    let role = cache.get(key);
+    if (role === void 0) {
+      role = roleOf(roots, key);
+      cache.set(key, role);
+    }
+    return role;
+  };
+}
 function isProjectAgent(projectRoot, agentName) {
   if (!projectRoot || !agentName || /[\\/]/.test(agentName) || agentName.startsWith(".")) return false;
   try {
@@ -3508,19 +3566,16 @@ var WRITE_TOOL_PATH_KEYS = {
 };
 var REPL_REFUSAL = "Blocked: this agent's file writes are confined (<WHY>). In a REPL snippet you may run read-only checks (test, lint, typecheck, read-only git) written out as a literal command, and call tools.Write for your own channel file. Anything that changes files stays refused.";
 function isChannelOnlyAgent(agentType, projectRoots) {
-  const bare = bareAgentName(agentType);
-  if (CHANNEL_ONLY_AGENTS.includes(bare)) return true;
-  if (!bare || !projectRoots || (agentType ?? "").includes(":")) return false;
+  const bare2 = bareAgentName(agentType);
+  if (CHANNEL_ONLY_AGENTS.includes(bare2)) return true;
+  if (!bare2 || !projectRoots || (agentType ?? "").includes(":")) return false;
   for (const root of projectRoots) {
     if (typeof root !== "string" || root === "") continue;
-    const found = forkTemplateOf(root, bare);
+    const found = forkTemplateOf(root, bare2);
     if (found.kind === "template" && CHANNEL_ONLY_AGENTS.includes(bareAgentName(found.name))) return true;
-    if (found.kind === "unreadable" && isProjectAgent(root, bare)) return true;
+    if (found.kind === "unreadable" && isProjectAgent(root, bare2)) return true;
   }
   return false;
-}
-function forkRecordRoots(cwd, projectDir, worktreeMainRoot) {
-  return [projectDir || cwd, worktreeMainRoot].filter((r) => typeof r === "string" && r !== "");
 }
 function denyMeeting(target, meetingDir) {
   return {
@@ -4111,15 +4166,16 @@ function judgeHandback(input) {
   if (!isHandbackCall(toolName, input.toolInput)) return { refuse: false, why: "not_handback" };
   const text2 = reportText(input.toolInput);
   let issue = checkHandoff(text2);
+  const role = input.role || input.agentType;
   if (!issue) {
-    const v = judgeRoute(text2, input.routes, input.workflow, input.agentType);
+    const v = judgeRoute(text2, input.routes, input.workflow, role);
     if (!v.refuse) return v;
     issue = v.issue;
   }
   return {
     refuse: true,
     issue,
-    reason: handbackRefusalReason(issue, input.routes, input.workflow, toolName, input.agentType)
+    reason: handbackRefusalReason(issue, input.routes, input.workflow, toolName, role)
   };
 }
 function refusedThisRun(refusals, agentId, runSince) {
@@ -4153,11 +4209,23 @@ function readProjectHandoff(projectDir, id) {
     return null;
   }
 }
-function payloadRoutes(projectDir, scope, routes, readGlobal, worktree) {
-  const out = [];
-  for (const r of routes) {
-    if (!r.receiver) continue;
-    const id = handoffId(r.sender, r.receiver);
+function handoffCandidates(sender, receiver, roleOf2) {
+  const ids = [handoffId(sender, receiver)];
+  if (!roleOf2) return ids;
+  const sRole = roleOf2(sender) || sender;
+  const rRole = roleOf2(receiver) || receiver;
+  for (const [s, r] of [
+    [sRole, receiver],
+    [sender, rRole],
+    [sRole, rRole]
+  ]) {
+    const id = handoffId(s, r);
+    if (!ids.includes(id)) ids.push(id);
+  }
+  return ids;
+}
+function resolvePairProtocol(projectDir, sender, receiver, readGlobal, roleOf2) {
+  for (const id of handoffCandidates(sender, receiver, roleOf2)) {
     let global = null;
     try {
       global = readGlobal(id);
@@ -4165,7 +4233,16 @@ function payloadRoutes(projectDir, scope, routes, readGlobal, worktree) {
       global = null;
     }
     const resolved = resolveHandoff(id, readProjectHandoff(projectDir, id), global);
-    if (!resolved.content) continue;
+    if (resolved.content) return resolved.content;
+  }
+  return null;
+}
+function payloadRoutes(projectDir, scope, routes, readGlobal, worktree, roleOf2) {
+  const out = [];
+  for (const r of routes) {
+    if (!r.receiver) continue;
+    const protocol = resolvePairProtocol(projectDir, r.sender, r.receiver, readGlobal, roleOf2);
+    if (!protocol) continue;
     const channelFile = channelRelPath(scope, r.receiver, `${r.sender}.1.md`);
     const presented = channelPathFor(channelFile, worktree);
     out.push({
@@ -4175,7 +4252,7 @@ function payloadRoutes(projectDir, scope, routes, readGlobal, worktree) {
       scope,
       channelFile,
       ...presented !== channelFile ? { presentedFile: presented } : {},
-      protocol: resolved.content
+      protocol
     });
   }
   return out;
@@ -4372,8 +4449,8 @@ function settleInterimStops(pending, nowIso, recheck, final = false) {
 var import_node_fs19 = __toESM(require("node:fs"), 1);
 function pendingResumeDeliveries(projectDir, scope, receiver, runId) {
   if (!runId) return [];
-  const bare = bareAgentName(receiver);
-  return readLane(projectDir, scope, bare).filter((e) => e.runId === runId).map((e) => ({ file: channelRelPath(scope, bare, e.fileName), sender: e.sender, run_id: runId }));
+  const bare2 = bareAgentName(receiver);
+  return readLane(projectDir, scope, bare2).filter((e) => e.runId === runId).map((e) => ({ file: channelRelPath(scope, bare2, e.fileName), sender: e.sender, run_id: runId }));
 }
 function latestAt(lines, match) {
   let latest = null;
@@ -4390,31 +4467,31 @@ function lastResumableEndAt(lines) {
   return latestAt(lines, (e) => e.kind === SESSION_END_LOG_KIND);
 }
 function lastFinishedRunAt(lines, receiver) {
-  const bare = bareAgentName(receiver);
+  const bare2 = bareAgentName(receiver);
   return latestAt(
     lines,
-    (e) => e.kind === "handoff" && e.meeting !== true && typeof e.label === "string" && e.label !== "" && typeof e.origin === "string" && bareAgentName(e.origin) === bare
+    (e) => e.kind === "handoff" && e.meeting !== true && typeof e.label === "string" && e.label !== "" && typeof e.origin === "string" && bareAgentName(e.origin) === bare2
   );
 }
 function restoreInterruptedDeliveries(projectDir, scope, receiver, runId, lines, now = Date.now()) {
   if (!runId) return [];
   const endAt = lastResumableEndAt(lines);
   if (endAt === null) return [];
-  const bare = bareAgentName(receiver);
-  const finishedAt = lastFinishedRunAt(lines, bare);
+  const bare2 = bareAgentName(receiver);
+  const finishedAt = lastFinishedRunAt(lines, bare2);
   const restored = [];
-  for (const e of readConsumed(projectDir, scope, bare, now)) {
+  for (const e of readConsumed(projectDir, scope, bare2, now)) {
     if (e.runId !== runId || isGapReport(e)) continue;
     const writtenAt = now - e.ageMs;
     if (writtenAt > endAt) continue;
     if (finishedAt !== null && writtenAt <= finishedAt) continue;
     const redelivered = latestAt(
       lines,
-      (l) => l.kind === "channel_delivery" && l.sender === e.sender && l.receiver === bare
+      (l) => l.kind === "channel_delivery" && l.sender === e.sender && l.receiver === bare2
     );
     if (redelivered !== null && redelivered > endAt) continue;
     try {
-      if (unretire(projectDir, scope, bare, e)) restored.push(e);
+      if (unretire(projectDir, scope, bare2, e)) restored.push(e);
     } catch {
     }
   }
@@ -4450,15 +4527,15 @@ function dropPathDeliveries(session, files) {
 function retireResumeDeliveries(projectDir, scope, session, agentId, receiver, field = "resume_deliveries") {
   const recorded = session[field]?.[agentId];
   if (!agentId || !recorded || recorded.length === 0) return { session, retired: [] };
-  const bare = bareAgentName(receiver);
+  const bare2 = bareAgentName(receiver);
   const want = new Map(recorded.map((d) => [d.file, d.run_id]));
   const retired = [];
-  for (const e of readLane(projectDir, scope, bare)) {
-    const runId = want.get(channelRelPath(scope, bare, e.fileName));
+  for (const e of readLane(projectDir, scope, bare2)) {
+    const runId = want.get(channelRelPath(scope, bare2, e.fileName));
     if (runId === void 0 || e.runId !== runId) continue;
     if (isGapReport(e)) continue;
     try {
-      retire(projectDir, scope, bare, e);
+      retire(projectDir, scope, bare2, e);
       retired.push(e);
     } catch {
     }
@@ -4521,8 +4598,8 @@ function dropResolvedMissingPayloads(issues, present, writtenAt) {
   );
 }
 function fallbackDeliveries(projectDir, scope, receiver) {
-  const bare = bareAgentName(receiver);
-  return readLane(projectDir, scope, bare).filter((e) => e.runId === null).map((e) => ({ file: channelRelPath(scope, bare, e.fileName), sender: e.sender, run_id: "" }));
+  const bare2 = bareAgentName(receiver);
+  return readLane(projectDir, scope, bare2).filter((e) => e.runId === null).map((e) => ({ file: channelRelPath(scope, bare2, e.fileName), sender: e.sender, run_id: "" }));
 }
 function payloadDeliveredAfter(projectDir, files, sinceIso) {
   const since = Date.parse(sinceIso ?? "");
@@ -7381,9 +7458,9 @@ function isGeneratedSessionName(sessionId, name) {
 }
 function entranceRoleFor(name) {
   if (typeof name !== "string") return null;
-  const bare = name.trim().replace(/^\//, "").split(":").pop() ?? "";
-  if (bare === "maestro") return "worker";
-  if (bare === "maestro-manager") return "manager";
+  const bare2 = name.trim().replace(/^\//, "").split(":").pop() ?? "";
+  if (bare2 === "maestro") return "worker";
+  if (bare2 === "maestro-manager") return "manager";
   return null;
 }
 function promptEntranceRole(prompt) {
@@ -7546,10 +7623,10 @@ function readMeeting(session) {
   };
 }
 function meetingFor(session, agentType) {
-  const bare = bareAgentName(agentType);
-  if (!bare) return null;
+  const bare2 = bareAgentName(agentType);
+  if (!bare2) return null;
   const meeting = readMeeting(session);
-  return meeting && meeting.participants.includes(bare) ? meeting : null;
+  return meeting && meeting.participants.includes(bare2) ? meeting : null;
 }
 function withoutMeeting(session) {
   const copy = { ...session };
@@ -7628,10 +7705,10 @@ function readOwnerRuns(session) {
   };
 }
 function ownerRunFor(session, agentType) {
-  const bare = bareAgentName(agentType);
-  if (!bare) return null;
+  const bare2 = bareAgentName(agentType);
+  if (!bare2) return null;
   const state = readOwnerRuns(session);
-  return state && state.agents.includes(bare) ? state : null;
+  return state && state.agents.includes(bare2) ? state : null;
 }
 function startOwnerRuns(statePath, opts) {
   const state = {
@@ -7670,17 +7747,17 @@ function endOwnerRuns(statePath, projectDir = projectDirOfState(statePath)) {
   return ended;
 }
 function ownerRunNotice(state, agentType) {
-  const bare = bareAgentName(agentType);
-  return `Maestro owner run (${state.meeting_id || "team meeting"}): you are applying changes a team meeting approved for you (${bare}). This is NOT a workflow step.
+  const bare2 = bareAgentName(agentType);
+  return `Maestro owner run (${state.meeting_id || "team meeting"}): you are applying changes a team meeting approved for you (${bare2}). This is NOT a workflow step.
 - Ignore any HANDOFF routing line, handoff payload / channel-file instruction or mandatory output format from an earlier run in your history. Do not end with a HANDOFF: line and do not write anything under .claude/channels/.
 - Otherwise work as normal: use your own skills and tools, and make exactly the approved changes the moderator names \u2014 nothing more.
 - End your reply with a short summary of what you changed.`;
 }
 function meetingNotice(meeting, agentType) {
-  const bare = bareAgentName(agentType);
+  const bare2 = bareAgentName(agentType);
   return `Maestro team meeting in progress (${meeting.mode}, ${meeting.id}). This run is a meeting turn, NOT a workflow step:
 - Ignore every HANDOFF routing line, handoff payload / channel-file instruction and mandatory output format you were given, including any from an earlier run in your history. Do not end with a HANDOFF: line.
-- Do not write anything under .claude/channels/. Your only writable location is the meeting directory: ${meeting.dir}/ \u2014 write your proposals to the round file the moderator names (e.g. round-1/${bare}.json).
+- Do not write anything under .claude/channels/. Your only writable location is the meeting directory: ${meeting.dir}/ \u2014 write your proposals to the round file the moderator names (e.g. round-1/${bare2}.json).
 - Propose, never apply: do not edit project files, agents, skills, rules or .claude/maestro.json. Bash is for read-only checks only \u2014 never write or modify a file with it.
 - Follow the moderator's brief, and end your reply with one short line saying what you wrote.`;
 }
@@ -7871,12 +7948,15 @@ function judgeReport(i) {
   }
   if (!i.scope || i.reverifyOnly) return nearMiss;
   try {
+    const roleOf2 = i.roleOf ?? roleResolver(
+      roleRoots(i.cwd, i.state?.worktree)
+    );
     const routes = routesFrom(handoffRoutes(searchList, instances), i.agentType);
-    const hints = routesFrom(testHintRoutes(searchList, instances), i.agentType);
+    const hints = routesFrom(testHintRoutes(searchList, instances, roleOf2), i.agentType);
     const since = i.since;
     return checkPayload(
       i.message,
-      payloadRoutes(i.cwd, i.scope, [...routes, ...hints], i.readGlobal),
+      payloadRoutes(i.cwd, i.scope, [...routes, ...hints], i.readGlobal, null, roleOf2),
       (r) => payloadWrittenSince(i.cwd, r, since),
       activeRoutes
     ) || nearMiss;
@@ -8402,6 +8482,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   fallbackDeliveries,
   fitContext,
   foldRun,
+  forkRecordRoots,
   forkTemplateOf,
   formatBrokenRegistration,
   formatExcludedProvision,
@@ -8419,6 +8500,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   handbackHandoff,
   handbackRefusalReason,
   handbackRoute,
+  handoffCandidates,
   handoffId,
   handoffPairs,
   handoffRoutes,
@@ -8583,6 +8665,9 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   retireResumeDeliveries,
   retireScope,
   reviewFileName,
+  roleOf,
+  roleResolver,
+  roleRoots,
   routedEdgeLabel,
   routesFrom,
   runKey,

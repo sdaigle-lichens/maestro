@@ -3,8 +3,8 @@ name: workflow-view
 description: "How the desktop app's /workflows view works: the React Flow canvas, agents and skills pane, workflow selector, and how nodes, edges, success and condition paths and instances map to maestro.json. Use when changing the canvas, a duplicate-agent banner shows, or a change doesn't reach the config."
 metadata:
   type: concept-skill
-  version: "2.6"
-  last-update: 752334099f870f993815c0f6a3c5baf68ea1792a
+  version: "2.7"
+  last-update: 37cb1d56aecea55ec2cbf971d4639e7da7b30d18
 ---
 
 # Workflow View

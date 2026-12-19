@@ -78,13 +78,13 @@ export default function InstancePicker({
    */
   onForked?: (newAgentName: string) => void;
   /**
-   * The agents `forkAgent` will actually accept — every discovered agent whose `source` is not
-   * `"project"`. It throws on a project-tier agent ("already a project agent — there's nothing to
-   * fork"), which is why `/agents` hides its own fork affordance for those (`agent-card.tsx`'s
-   * `isProjectTier`); this list is how the dead end below applies the same rule instead of
-   * offering a choice that can only fail. A fork's own output is project-tier, so it correctly
-   * drops out of this list once it exists. Defaults to none — a caller that doesn't pass it gets
-   * no fork affordance, the same way omitting `onForked` does.
+   * The agents `forkAgent` will actually accept (`utils/forkable-agents.ts`): every discovered
+   * agent whose `source` is not `"project"`, plus (`350`) a project agent that has its own fork
+   * record, such as test or scribe. This picker always forks under a new name, which is what a
+   * project agent needs. A project agent with no record is left out, as the core refuses it; any
+   * refusal the core still makes (a taken name, a bad name) shows as its message. Defaults to
+   * none — a caller that doesn't pass it gets no fork affordance, the same way omitting
+   * `onForked` does.
    */
   forkableAgents?: string[];
 }) {

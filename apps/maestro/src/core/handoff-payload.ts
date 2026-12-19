@@ -58,22 +58,36 @@ export function readProjectHandoff(projectDir: string, id: string): string | nul
 }
 
 /**
- * The routes in `routes` (already narrowed to one sender) whose pair resolves a protocol, each
- * with the exact channel file to write in `scope` (the calling session's `channelScopeOf`).
- * `readGlobal` is the caller's global-tier reader (null on a `node` with no `node:sqlite` — the
- * seed tier still answers then).
+ * The handoff ids a `(sender, receiver)` pair is resolved through, in order (`350`): the pair itself,
+ * then, when either end is a renamed fork, the pair with that end's template name (sender side
+ * first), then both. Each id is tried in all three tiers before the next, so a project file for the
+ * fork's OWN pair wins over everything its template's pair offers.
  */
-export function payloadRoutes(
+export function handoffCandidates(sender: string, receiver: string, roleOf?: (agent: string) => string): string[] {
+  const ids = [handoffId(sender, receiver)];
+  if (!roleOf) return ids;
+  const sRole = roleOf(sender) || sender;
+  const rRole = roleOf(receiver) || receiver;
+  for (const [s, r] of [
+    [sRole, receiver],
+    [sender, rRole],
+    [sRole, rRole],
+  ]) {
+    const id = handoffId(s, r);
+    if (!ids.includes(id)) ids.push(id);
+  }
+  return ids;
+}
+
+/** The first candidate pair (`handoffCandidates`) that resolves a protocol in any tier, or null. */
+export function resolvePairProtocol(
   projectDir: string,
-  scope: string,
-  routes: HandoffRoute[],
+  sender: string,
+  receiver: string,
   readGlobal: (handoffId: string) => GlobalHandoffInput | null,
-  worktree?: { main_root?: string | null } | null
-): PayloadRoute[] {
-  const out: PayloadRoute[] = [];
-  for (const r of routes) {
-    if (!r.receiver) continue;
-    const id = handoffId(r.sender, r.receiver);
+  roleOf?: (agent: string) => string
+): string | null {
+  for (const id of handoffCandidates(sender, receiver, roleOf)) {
     let global: GlobalHandoffInput | null = null;
     try {
       global = readGlobal(id);
@@ -81,7 +95,31 @@ export function payloadRoutes(
       global = null;
     }
     const resolved = resolveHandoff(id, readProjectHandoff(projectDir, id), global);
-    if (!resolved.content) continue;
+    if (resolved.content) return resolved.content;
+  }
+  return null;
+}
+
+/**
+ * The routes in `routes` (already narrowed to one sender) whose pair resolves a protocol, each
+ * with the exact channel file to write in `scope` (the calling session's `channelScopeOf`).
+ * `readGlobal` is the caller's global-tier reader (null on a `node` with no `node:sqlite` — the
+ * seed tier still answers then). `roleOf` (`350`, a `roleResolver`) lets a renamed fork's pair
+ * fall back to its template's (`handoffCandidates`); the channel file keeps the fork's own names.
+ */
+export function payloadRoutes(
+  projectDir: string,
+  scope: string,
+  routes: HandoffRoute[],
+  readGlobal: (handoffId: string) => GlobalHandoffInput | null,
+  worktree?: { main_root?: string | null } | null,
+  roleOf?: (agent: string) => string
+): PayloadRoute[] {
+  const out: PayloadRoute[] = [];
+  for (const r of routes) {
+    if (!r.receiver) continue;
+    const protocol = resolvePairProtocol(projectDir, r.sender, r.receiver, readGlobal, roleOf);
+    if (!protocol) continue;
     const channelFile = channelRelPath(scope, r.receiver, `${r.sender}.1.md`);
     const presented = channelPathFor(channelFile, worktree);
     out.push({
@@ -91,7 +129,7 @@ export function payloadRoutes(
       scope,
       channelFile,
       ...(presented !== channelFile ? { presentedFile: presented } : {}),
-      protocol: resolved.content,
+      protocol,
     });
   }
   return out;

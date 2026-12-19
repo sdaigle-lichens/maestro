@@ -47,6 +47,8 @@ that the hook and the app both call:
 | 2 | the machine-wide row in `~/.claude/maestro-handoff-defaults.sqlite` | `/templates`' **Handoffs** tab |
 | 3 | the `SEED_HANDOFFS` constant (`src/core/handoff-seeds.ts`), shipped **inside** `lib/maestro-session.cjs` | none — a compiled-in constant, edited in source |
 
+**Renamed forks (`350`).** `resolvePairProtocol` (`handoff-payload.ts`) tries a pair's `handoffCandidates` in order: the pair itself, then, when an end is a renamed fork, the pair with that end's role (its template's bare name from `roleOf`), sender side first, then both. Each candidate is tried in all three tiers before the next, so a project file for the fork's own pair always wins. The channel file keeps the fork's own names.
+
 The seed tier is a real source, not a synonym for the global one: the sqlite bundle is `require`d in
 a try/catch, so on a `node` older than 22.5 the seed is what still answers.
 

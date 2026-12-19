@@ -75,12 +75,18 @@ function emitDeny(reason) {
     if (lib.collectAgentSkills(searchList, instances, agentType).matchedInstances.length === 0) process.exit(0);
     const routes = lib.routesFrom(lib.handoffRoutes(searchList, instances), agentType);
 
+    // `350`: a renamed fork of scribe keeps scribe's deliberately unrouted labels.
+    const role =
+      typeof lib.roleOf === "function" && typeof lib.roleRoots === "function"
+        ? lib.roleOf(lib.roleRoots(root, session.worktree), agentType)
+        : undefined;
     const verdict = lib.judgeHandback({
       toolName: p.tool_name,
       toolInput: p.tool_input,
       agentType,
       routes,
       workflow: activeWorkflowName,
+      ...(role ? { role } : {}),
     });
     if (!verdict.refuse) process.exit(0);
 

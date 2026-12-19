@@ -148,6 +148,8 @@ nothing to report — is an ordinary payload and keeps deliver-once.
 | Scribe's `SubagentStop` | `parseGapsHandled` reads every `SKILL_GAPS_HANDLED:` line; `acknowledgeGaps` retires exactly those files (gap reports only; a path-shaped or unknown name is ignored), each logged as `channel_delivery` with `via:"ack"`. Skipped for a meeting participant or owner run. |
 | `SessionEnd`'s `sweep()` | Ages an unacknowledged one out at `CHANNEL_AGE_CAP_MS` like any lane file. |
 
+A **renamed fork of scribe** (`350`) plays the role `scribe`, so it reads and acknowledges the gap reports in that lane like scribe does, and no other entry there. Gap writers (reviewer, refactor and their forks) still write to `scribe/`.
+
 "Handled" is whatever the scribe names: an enrich-only run (no SKILL.md edit, no stamp), a "left to
 enrich" remainder and a concept with no graph all count. Maestro never parses a gap's `missing`
 text, and never infers "handled" from a skill re-stamp. `payloadWrittenSince` (the `087` missing-
