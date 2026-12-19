@@ -2841,7 +2841,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "b92cb6cc8013a286173c687c4e78fdfa307ed285",
+      "at": "2026-12-19T17:20:40.784Z"
+    }
   },
   "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md": {
     "status": "done",
