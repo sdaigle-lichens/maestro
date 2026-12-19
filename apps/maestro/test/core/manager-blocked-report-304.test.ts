@@ -6,6 +6,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { withStops } from "../helpers/stop-text.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(here, "../../../..");
@@ -26,7 +27,7 @@ function section(md: string, heading: string): string {
 }
 
 const skill = fs.readFileSync(SKILL, "utf8");
-const template = norm(fs.readFileSync(TEMPLATE, "utf8"));
+const template = norm(withStops(fs.readFileSync(TEMPLATE, "utf8"))); // 373: the blocked stop's output
 const blocked = section(skill, "## A worker's blocked report");
 const loop = section(skill, "## The loop");
 const question = section(skill, "## A worker's question (`question`, `qNNN`)");

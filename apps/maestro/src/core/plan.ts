@@ -100,6 +100,9 @@ export function rerecordPlan(
   const plan: SessionPlan = { ...fresh, steps };
   if (typeof prior?.loopbacks === "number") plan.loopbacks = prior.loopbacks;
   if (typeof prior?.round_base === "number") plan.round_base = prior.round_base;
+  // `373`: a stop printed in full stays printed for the rest of the run.
+  if (prior?.stops_shown && typeof prior.stops_shown === "object") plan.stops_shown = { ...prior.stops_shown };
+  if (prior && prior.stops_task !== undefined) plan.stops_task = prior.stops_task;
   const kept = steps.filter((s) => isStepFinished(s)).map((s) => s.label);
   return { plan, kept, reopened };
 }

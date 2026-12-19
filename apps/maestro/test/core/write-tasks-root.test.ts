@@ -11,6 +11,7 @@ import { createRequire } from "node:module";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
 import { runScript } from "../helpers/run-script.js";
+import { withStops } from "../helpers/stop-text.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(findUpPluginRoot(here)!, "scripts", "maestro-write-tasks.cjs");
@@ -212,7 +213,10 @@ describe("maestro-write-tasks touchedSurfaces", () => {
 
 // Task 145: the shipped orchestrator template carries the red-suite / verified-commit rule.
 describe("orchestrator template red-suite rule", () => {
-  const tpl = fs.readFileSync(path.join(path.dirname(SCRIPT), "..", "templates", "maestro", "SKILL.md"), "utf8");
+  // 373: the review-stop bodies print from `stop manager-review` / `stop human-review`.
+  const tpl = withStops(
+    fs.readFileSync(path.join(path.dirname(SCRIPT), "..", "templates", "maestro", "SKILL.md"), "utf8")
+  );
   it("requires a Verified section in the human review file, and in the brief only on the fallback and escalation paths", () => {
     expect(tpl.match(/## Verified/g)?.length).toBeGreaterThanOrEqual(2);
     expect(tpl).toContain("`## Verified` (the commit, what was run on it and the result");

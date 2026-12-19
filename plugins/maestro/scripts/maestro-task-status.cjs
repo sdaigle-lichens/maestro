@@ -4350,6 +4350,29 @@ function handoffIssuesCommand(final = false) {
   );
 }
 
+// `373`: `stop <name> [--full]` prints an orchestrator stop's full instructions the first time this run
+// reaches it, then one reminder line (`--full` prints them again). The text and the rule are the
+// `maestro-stop-instructions` bundle's (`runStop`); this only reads and writes the session state.
+function stopInstructionsCommand(args) {
+  const { runStop } = require("./lib/maestro-stop-instructions.cjs");
+  const file = sessionStateFile();
+  const state = file ? readSessionState(file) : {};
+  const r = runStop({
+    projectRoot: projectDir,
+    state,
+    env: process.env,
+    name: args.find((a) => !a.startsWith("--")),
+    full: args.includes("--full"),
+    nowIso: new Date().toISOString(),
+  });
+  if (!r.ok) {
+    process.stderr.write(`maestro-task-status: ${r.error}\n`);
+    process.exit(1);
+  }
+  if (r.state && file) writeSessionState(file, r.state);
+  process.stdout.write(r.output);
+}
+
 // The epic report command `done` prints for a task in an epic ("" for one in no epic). The epic
 // bundle is required lazily so a project without it still marks tasks done.
 function epicReportCommand(filename, sessionName) {
@@ -4559,6 +4582,11 @@ try {
   if (command === "handoff-issues") {
     // `203`: `--final` after the path's last agent step, where no later check would flag a stop with no HANDOFF.
     handoffIssuesCommand(process.argv.includes("--final"));
+    process.exit(0);
+  }
+
+  if (command === "stop") {
+    stopInstructionsCommand(process.argv.slice(3));
     process.exit(0);
   }
 
@@ -4798,7 +4826,7 @@ try {
   }
 
   process.stderr.write(
-    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs tested <filename|NNN> --base <sha>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs user-settings\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|skipped|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs next\n  maestro-task-status.cjs handoff-issues\n"
+    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs tested <filename|NNN> --base <sha>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs user-settings\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|skipped|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs next\n  maestro-task-status.cjs handoff-issues\n  maestro-task-status.cjs stop <manager-review|human-review|approval|handoff-issues|blocked|question> [--full]\n"
   );
   process.exit(1);
 } catch (err) {

@@ -32,6 +32,7 @@ import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { runScript } from "../helpers/run-script.js";
+import { withStops } from "../helpers/stop-text.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = path.resolve(here, "../../../../plugins/maestro/scripts");
@@ -497,7 +498,9 @@ describe("S2: approval-request --file from a task worktree stores the absolute p
 });
 
 describe("#5 and O1: skill text (338)", () => {
-  const tpl = () => fs.readFileSync(path.join(here, "../../../../plugins/maestro/templates/maestro/SKILL.md"), "utf8");
+  // 373: the approval check and blocked handling print from `stop approval` / `stop blocked`.
+  const tpl = () =>
+    withStops(fs.readFileSync(path.join(here, "../../../../plugins/maestro/templates/maestro/SKILL.md"), "utf8"));
   const mgr = () =>
     fs.readFileSync(path.join(here, "../../../../plugins/maestro/skills/maestro-manager/SKILL.md"), "utf8");
 

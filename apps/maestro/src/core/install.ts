@@ -290,6 +290,9 @@ const STATIC_ASSETS: RuntimeAsset[] = [
   // Backs `maestro-task-status.cjs pr-plan` (`193`): whether the pull-request skill is available, and
   // the base branch, generated from skill-availability.ts and landing-pr.ts.
   { src: "scripts/lib/maestro-skill-availability.cjs", dest: ".claude/scripts/lib/maestro-skill-availability.cjs" },
+  // Backs `maestro-task-status.cjs stop <name>` (`373`): each orchestrator stop's full instructions,
+  // printed when a run reaches it, generated from stop-instructions.ts.
+  { src: "scripts/lib/maestro-stop-instructions.cjs", dest: ".claude/scripts/lib/maestro-stop-instructions.cjs" },
   // The two global sqlite tiers maestro-inject-agent-context requires (`035`). Reports have no
   // seed tier at all, so without this file a project-local hook resolves NO output format for an
   // agent whose report is only global — the failure that motivated the slice. Handoffs do have a

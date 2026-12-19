@@ -1252,6 +1252,9 @@ try {
       const container = epics.isContainerWorker();
       // `181`, `194`: the values recorded for the worker at launch decide, not the live maestro.json.
       const routeNow = () => epics.approvalRouteForTask(projectDir, task, cfg, container);
+      // `373`: the approval stop's full instructions are printed by the project-copy `stop approval` command.
+      const approvalStopLine = () =>
+        typeof epics.stopCommand === "function" ? `Instructions for this stop: ${epics.stopCommand("approval")}\n` : "";
       if (command === "approval-check") {
         const notApplicable = (why) => {
           process.stdout.write(`NOT-APPLICABLE: ${why}; ask the user as before.\n`);
@@ -1279,13 +1282,15 @@ try {
         }
         if (!normalized) fail(`"${stop}" is not a stop (one of ${epics.APPROVAL_STOPS.join(", ")})`);
         const words = epics.approvalGuidance(verdict, task, normalized, route);
-        process.stdout.write(verdict.ok ? `APPROVED: ${words}\n` : `NOT APPROVED (${verdict.code}): ${words}\n`);
+        process.stdout.write(
+          verdict.ok ? `APPROVED: ${words}\n` : `NOT APPROVED (${verdict.code}): ${words}\n${approvalStopLine()}`
+        );
         process.exitCode = verdict.ok ? 0 : 2;
         break;
       }
       if (command === "approval-request") {
         const fallback = (why) => {
-          process.stdout.write(`FALLBACK: ${why}. Ask the user in this session.\n`);
+          process.stdout.write(`FALLBACK: ${why}. Ask the user in this session.\n${approvalStopLine()}`);
           process.exitCode = 4;
         };
         const normalized = epics.normalizeStop(stop);
@@ -1370,7 +1375,8 @@ try {
         const report = epics.writeReport(projectDir, task, body, sender);
         process.stdout.write(
           `Maestro epic: approval request ${report.id} saved (${report.file}).\n` +
-            epics.approvalRequestWords(report, base, container)
+            epics.approvalRequestWords(report, base, container) +
+            approvalStopLine()
         );
         break;
       }

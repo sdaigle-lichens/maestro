@@ -236,6 +236,7 @@ __export(maestro_epic_exports, {
   showEpic: () => showEpic,
   showPostMortem: () => showPostMortem,
   staleEpicStateMessage: () => staleEpicStateMessage,
+  stopCommand: () => stopCommand,
   stopCommitFor: () => stopCommitFor,
   suiteAttemptsOf: () => suiteAttemptsOf,
   suiteRouteOf: () => suiteRouteOf,
@@ -7597,6 +7598,11 @@ function judgeHandedMerge(input) {
   const form = holds && worktreePath ? ` In your merge turn the handed commit needs only the commit approval for your branch's current commit, with exactly this command, alone in a Bash call: \`${handedMergeCommand(worktreePath, turn.base)}\` (only --no-ff and --no-edit may be added)${hostWorker ? ", run on your branch or on a HEAD detached at its tip" : ""}. Never rebase.` : "";
   return { stop: verdict.stop, hint: why + form, relaunch: false };
 }
+
+// src/core/stop-instructions.ts
+function stopCommand(name, full = false) {
+  return `node .claude/scripts/maestro-task-status.cjs stop ${name}${full ? " --full" : ""}`;
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   AFFECTED_GREEN,
@@ -7802,6 +7808,7 @@ function judgeHandedMerge(input) {
   showEpic,
   showPostMortem,
   staleEpicStateMessage,
+  stopCommand,
   stopCommitFor,
   suiteAttemptsOf,
   suiteRouteOf,

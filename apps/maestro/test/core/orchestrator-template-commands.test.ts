@@ -10,6 +10,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
+import { STOP_NAMES, type StopName } from "../../src/core/stop-instructions.js";
+import { stopText } from "../helpers/stop-text.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -161,6 +163,9 @@ describe("orchestrator template `human review` step kind (126)", () => {
   });
 });
 
+// 373: most of these rules moved out of Step 3 into the stop bodies that
+// `node .claude/scripts/maestro-task-status.cjs stop <name>` prints; each rule reads its own source
+// (Step 3, one stop's output, or Step 3 and every stop together) and each mutant edits the source that holds its text.
 // Step 3 guidance: interim stops, blocked stops, empty or refused epic lookups, documentation
 // timing, the payload fallback and the absence of a payload-timing rule. Each rule is key terms in
 // order on the one Step 3 line that carries it, so a same-meaning reword still passes. The same
@@ -214,6 +219,35 @@ const missingHandoffLine = (region: string) => oneLine(region, [/missing `HANDOF
 
 const MANAGER_REVIEW_FALLBACK_RULE =
   "manager-review line: exit 0 or a non-zero exit falls back, naming the unreadable tracker; refused stops and tells the user";
+
+type Sources = { step3: string; stops: Record<StopName, string> };
+type Pick = (s: Sources) => string;
+const ALL: Pick = (s) => [s.step3, ...STOP_NAMES.map((n) => s.stops[n])].join("\n");
+const STEP3: Pick = (s) => s.step3;
+const STOP =
+  (name: StopName): Pick =>
+  (s) =>
+    s.stops[name];
+const REAL_STOPS = Object.fromEntries(STOP_NAMES.map((n) => [n, stopText(n)])) as Record<StopName, string>;
+const sourcesOf = (template: string, stops: Record<StopName, string> = REAL_STOPS): Sources => ({
+  step3: step3Of(template),
+  stops,
+});
+// Which source each rule reads, by rule name; a rule not listed reads Step 3.
+const RULE_SOURCE: Record<string, Pick> = {
+  "every 'prints nothing' says exit 0": ALL,
+  [MANAGER_REVIEW_FALLBACK_RULE]: STOP("manager-review"),
+  "blocked: manager gets the report first, the user is asked only after": STOP("blocked"),
+  "blocked: manager fixes only environment problems, otherwise relays; never the user's approval": STOP("blocked"),
+  "blocked: no manager keeps asking the user and sends no report": STOP("blocked"),
+  "blocked: never routed to a fix loop": STOP("blocked"),
+  "interim stop: resume the same agent with the remaining work, never treat the step as done": STOP("handoff-issues"),
+  "interim stop: the sentence appears once in Step 3": ALL,
+  "interim stop: names no agent": STOP("handoff-issues"),
+  "payload fallback: no payload in the final message means resume for the payload JSON": STOP("handoff-issues"),
+  "payload fallback: the write branch needs a payload, and a payload is never made up": STOP("handoff-issues"),
+};
+const regionFor = (name: string, s: Sources): string => (RULE_SOURCE[name] ?? STEP3)(s);
 
 const GUIDANCE_RULES: Array<[string, (r: string) => boolean]> = [
   [
@@ -364,11 +398,21 @@ const payloadTiming = (text: string): string[] =>
   text.split(/(?<=[.!?])\s+|\n/).filter((s) => /payload/i.test(s) && PAYLOAD_TIMING.test(s));
 
 // Names of the guidance rules the text breaks; empty means it carries all of them.
-const guidanceFailures = (text: string): string[] => {
-  const region = step3Of(text);
-  const failed = GUIDANCE_RULES.filter(([, rule]) => !rule(region)).map(([name]) => name);
-  if (payloadTiming(text).length > 0) failed.push("no payload-timing rule anywhere");
+const guidanceFailures = (text: string, stops: Record<StopName, string> = REAL_STOPS): string[] => {
+  const src = sourcesOf(text, stops);
+  const failed = GUIDANCE_RULES.filter(([name, rule]) => !rule(regionFor(name, src))).map(([name]) => name);
+  if (payloadTiming([text, ...STOP_NAMES.map((n) => stops[n])].join("\n")).length > 0) {
+    failed.push("no payload-timing rule anywhere");
+  }
   return failed;
+};
+
+// A mutant edits the template when its text is there, else the one stop output that holds it.
+const mutantFailures = (from: string, to: string): string[] => {
+  if (TEMPLATE.includes(from)) return guidanceFailures(TEMPLATE.replace(from, to));
+  const holders = STOP_NAMES.filter((n) => REAL_STOPS[n].includes(from));
+  expect(holders, `mutant source text held by exactly one stop: ${from}`).toHaveLength(1);
+  return guidanceFailures(TEMPLATE, { ...REAL_STOPS, [holders[0]]: REAL_STOPS[holders[0]].replace(from, to) });
 };
 
 // Each mutant rewrites one sentence of the real template into a broken meaning; the named rule
@@ -495,6 +539,7 @@ describe("orchestrator template Step 3 guidance (key terms, order, real agent re
 
     it("does not fire on the real template, nor on the template with a neutral sentence added", () => {
       expect(payloadTiming(TEMPLATE)).toEqual([]);
+      expect(payloadTiming(STOP_NAMES.map((n) => REAL_STOPS[n]).join("\n"))).toEqual([]);
       expect(guidanceFailures(TEMPLATE + "\nCheck the payload before dispatching the receiver.\n")).toEqual([]);
     });
 
@@ -507,8 +552,9 @@ describe("orchestrator template Step 3 guidance (key terms, order, real agent re
 
   describe("each rule fails on a mutated template", () => {
     it.each(MUTANTS)("$name -> $rule", ({ from, to, rule }) => {
-      expect(TEMPLATE, `mutant source text missing from the template: ${from}`).toContain(from);
-      expect(guidanceFailures(TEMPLATE.replace(from, to))).toContain(rule);
+      const held = TEMPLATE.includes(from) || STOP_NAMES.some((n) => REAL_STOPS[n].includes(from));
+      expect(held, `mutant source text missing from the template and every stop: ${from}`).toBe(true);
+      expect(mutantFailures(from, to)).toContain(rule);
     });
   });
 });
@@ -516,7 +562,7 @@ describe("orchestrator template Step 3 guidance (key terms, order, real agent re
 describe("orchestrator template `handoff` checks are unchanged (control)", () => {
   it("the unmutated template fails no guidance rule", () => {
     for (const [name, rule] of GUIDANCE_RULES) {
-      expect(rule(step3Of(TEMPLATE)), name).toBe(true);
+      expect(rule(regionFor(name, sourcesOf(TEMPLATE))), name).toBe(true);
     }
   });
 });

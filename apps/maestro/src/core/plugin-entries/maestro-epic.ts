@@ -290,3 +290,5 @@ export {
 // `297`: the one merge judged as a commit stop, a Docker worker's in its merge turn (`315`: a host worker's too).
 export { handedMergeCommand, judgeHandedMerge, mergeTurnSteps } from "../merge-turn-gate.js";
 export { mainCheckoutRoot, worktreePathFor } from "../worktree.js";
+// `373`: the approval commands' output repeats the command that prints the approval stop's instructions.
+export { stopCommand } from "../stop-instructions.js";
