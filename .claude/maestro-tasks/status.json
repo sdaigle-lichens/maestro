@@ -2816,7 +2816,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "da304d3801b924eef3f231c9db31486aaf95bde6",
+      "at": "2026-12-19T15:11:51.467Z"
+    }
   },
   "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md": {
     "status": "ready",
