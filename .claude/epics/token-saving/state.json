@@ -310,12 +310,12 @@
     {
       "name": "token-saving-368",
       "task": ".claude/maestro-tasks/368-the-pure-worker-image-and-compose-services-code-moves-out-of-worker-runtime-ts-into-named-modules-and-a-note-ranks-other-large-files-worth-splitting-and-proposes-a-file-size-rule.md",
-      "pane": "wR:p5M",
       "added_at": "2026-12-19T15:07:42.217Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T15:29:24.394Z"
     },
     {
       "name": "token-saving-370",
@@ -4056,6 +4056,13 @@
       "file": "inbox/r177-368-the-pure-worker-image-and-compose-services-code-moves-out-of-worker-runtime-ts-into-named-modules-and-a-note-ranks-other-large-files-worth-splitting-and-proposes-a-file-size-rule.md",
       "at": "2026-12-19T15:29:01.519Z",
       "from": "token-saving-368"
+    },
+    {
+      "kind": "ack",
+      "id": "r177",
+      "file": "inbox/r177-368-the-pure-worker-image-and-compose-services-code-moves-out-of-worker-runtime-ts-into-named-modules-and-a-note-ranks-other-large-files-worth-splitting-and-proposes-a-file-size-rule.md",
+      "at": "2026-12-19T15:29:19.176Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
