@@ -4373,6 +4373,18 @@ function stopInstructionsCommand(args) {
   process.stdout.write(r.output);
 }
 
+// `374`: `runtime <worker|merge>` prints the orchestrator's rules for this session's runtime
+// (`MAESTRO_WORKER_RUNTIME` docker or not), from the same bundle (`runRuntime`). It reads and writes no state.
+function runtimeInstructionsCommand(args) {
+  const { runRuntime } = require("./lib/maestro-stop-instructions.cjs");
+  const r = runRuntime({ env: process.env, part: args.find((a) => !a.startsWith("--")) });
+  if (!r.ok) {
+    process.stderr.write(`maestro-task-status: ${r.error}\n`);
+    process.exit(1);
+  }
+  process.stdout.write(`${r.output}\n`);
+}
+
 // The epic report command `done` prints for a task in an epic ("" for one in no epic). The epic
 // bundle is required lazily so a project without it still marks tasks done.
 function epicReportCommand(filename, sessionName) {
@@ -4587,6 +4599,11 @@ try {
 
   if (command === "stop") {
     stopInstructionsCommand(process.argv.slice(3));
+    process.exit(0);
+  }
+
+  if (command === "runtime") {
+    runtimeInstructionsCommand(process.argv.slice(3));
     process.exit(0);
   }
 

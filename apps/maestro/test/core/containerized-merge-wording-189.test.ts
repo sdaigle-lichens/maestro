@@ -12,12 +12,16 @@ import { fileURLToPath } from "node:url";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
 import { stopText } from "../helpers/stop-text.js";
+import { renderRuntime } from "../../src/core/runtime-instructions.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
 const TEMPLATE = path.join(PLUGIN_ROOT, "templates", "maestro", "SKILL.md");
 const MANAGER = path.join(PLUGIN_ROOT, "skills", "maestro-manager", "SKILL.md");
 const LAND = path.join(PLUGIN_ROOT, "skills", "land-the-task", "SKILL.md");
+// 374: the containerized landing passages (step 5's host refresh included) moved to this reference.
+const LAND_CONTAINER = path.join(PLUGIN_ROOT, "skills", "land-the-task", "references", "containerized-worker.md");
+const MANAGER_CONTAINER = path.join(PLUGIN_ROOT, "skills", "maestro-manager", "references", "containerized-worker.md");
 
 /** Every shipped markdown file under plugins/maestro, for the "appears in full only once" checks. */
 function shippedMarkdown(dir = PLUGIN_ROOT): string[] {
@@ -41,11 +45,12 @@ function stepsRegion(): string {
 }
 
 describe("the orchestrator template's containerized-worker wording (189)", () => {
+  // 374: Step 2's containerized rules print from `maestro-task-status.cjs runtime worker`, which STEPS runs.
   it("Step 2 (inside STEPS) tells a containerized worker the stale-state rule and to confirm doubtful state", () => {
-    const steps = stepsRegion();
-    expect(steps).toContain(
-      "**Containerized worker (`MAESTRO_WORKER_RUNTIME` is `docker`): don't trust what you read from the main checkout about the host.**"
-    );
+    expect(stepsRegion()).toContain("node .claude/scripts/maestro-task-status.cjs runtime worker");
+    const steps = renderRuntime("worker", true);
+    expect(steps).toContain("Containerized worker (`MAESTRO_WORKER_RUNTIME` is `docker`)");
+    expect(steps).toContain("**Don't trust what you read from the main checkout about the host.**");
     expect(steps).toContain("That covers the main checkout's git state");
     expect(steps).toContain("`MAESTRO_WORKER_BASE`");
     expect(steps).toContain("(unset: ask)");
@@ -53,7 +58,8 @@ describe("the orchestrator template's containerized-worker wording (189)", () =>
   });
 
   it("the Step 8 merge says the merge runs on the host, that merge and switch-back refuse in the container, and who runs it", () => {
-    const steps = stepsRegion();
+    expect(stepsRegion()).toContain("node .claude/scripts/maestro-task-status.cjs runtime merge");
+    const steps = renderRuntime("merge", true);
     expect(steps).toContain(
       "**Containerized worker (`MAESTRO_WORKER_RUNTIME` is `docker`): the merge runs on the host.**"
     );
@@ -65,8 +71,9 @@ describe("the orchestrator template's containerized-worker wording (189)", () =>
 
 describe("the manager skill names who merges a containerized worker's task (189)", () => {
   it("has a section that says a containerized worker never merges, and the host merge is by the manager or the user", () => {
-    const text = fs.readFileSync(MANAGER, "utf8");
-    const at = text.indexOf("## Merging a containerized worker's task");
+    // 374: the containerized half of the merge moved to the manager's containerized-worker reference.
+    const text = fs.readFileSync(MANAGER_CONTAINER, "utf8");
+    const at = text.indexOf("## Merging its task");
     expect(at).toBeGreaterThan(-1);
     const section = text.slice(at, text.indexOf("\n## ", at + 5));
     expect(section).toContain("A containerized worker never merges");
@@ -79,7 +86,10 @@ describe("the manager skill names who merges a containerized worker's task (189)
   it("the manager's pointer to that section from its approval rules is present", () => {
     const text = fs.readFileSync(MANAGER, "utf8");
     expect(text).toContain(
-      "A containerized worker's\n  merge is approved the same way, but runs on the host (**Merging a containerized worker's task**)."
+      "A Docker worker's merge is\n  approved the same way, but runs on the host (**Docker workers**)."
+    );
+    expect(text).toContain(
+      "before\nyou reply to it or tell it anything, resume it, give it its merge turn, merge its task"
     );
   });
 });
@@ -91,10 +101,14 @@ describe("the containerized refresh instruction is written in full only in land-
   const FULL_LEAD = "In a containerized worker never run `pnpm refresh:runtime`";
 
   it("land-the-task step 5 keeps the exact --dir command, 'never plain', 'on the host', and the parity plus affected-tests re-run", () => {
-    const text = fs.readFileSync(LAND, "utf8");
+    // 374: step 5 points to the containerized reference, whose step 5 section holds the paragraph.
+    expect(fs.readFileSync(LAND, "utf8")).toContain(
+      "[references/containerized-worker.md](references/containerized-worker.md) says how the host runs it"
+    );
+    const text = fs.readFileSync(LAND_CONTAINER, "utf8");
     const at = text.indexOf(FULL_LEAD);
     expect(at).toBeGreaterThan(-1);
-    const step5 = text.indexOf("## 5. Rebuild generated files");
+    const step5 = text.indexOf("## Step 5: `pnpm refresh:runtime` runs on the host");
     const step6 = text.indexOf("\n## ", step5 + 5);
     expect(step5).toBeGreaterThan(-1);
     expect(at).toBeGreaterThan(step5);
@@ -110,15 +124,17 @@ describe("the containerized refresh instruction is written in full only in land-
 
   it("the full paragraph is written once in the shipped plugin: no other file repeats it", () => {
     const hits = shippedMarkdown().filter((f) => fs.readFileSync(f, "utf8").includes(FULL_LEAD));
-    expect(hits).toEqual([LAND]);
+    expect(hits).toEqual([LAND_CONTAINER]);
     const plain = shippedMarkdown().filter((f) =>
       fs.readFileSync(f, "utf8").includes("would refresh the main checkout")
     );
-    expect(plain).toEqual([LAND]);
+    expect(plain).toEqual([LAND_CONTAINER]);
   });
 
   it("the template keeps exactly one refresh:runtime line, pointing at land-the-task step 5", () => {
-    const text = fs.readFileSync(TEMPLATE, "utf8");
+    // 374: the line moved from the template's principles to the containerized worker's runtime text.
+    expect(fs.readFileSync(TEMPLATE, "utf8")).not.toContain("refresh:runtime");
+    const text = renderRuntime("worker", true);
     const lines = text.split("\n").filter((l) => l.includes("refresh:runtime"));
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("never run `pnpm refresh:runtime` in the container");

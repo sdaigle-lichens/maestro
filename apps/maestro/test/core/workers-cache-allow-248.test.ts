@@ -240,6 +240,14 @@ describe("workers cache sandbox entry (248)", () => {
     // After an install the manager runs finish-worker and prune itself (acceptance 1); a leftover
     // "Never run it yourself" from before 248 contradicts that.
     expect(text.slice(start, end)).not.toContain("Never run it yourself");
+    // 374: the prune's Docker details moved to the containerized-worker reference.
+    const ref = fs.readFileSync(
+      path.join(PLUGIN_ROOT, "skills", "maestro-manager", "references", "containerized-worker.md"),
+      "utf8"
+    );
+    const prune = ref.slice(ref.indexOf("Step 3, the prune:"));
+    expect(prune).toContain("you run it yourself");
+    expect(prune.slice(0, prune.indexOf("\n\n"))).not.toContain("Never run it yourself");
   });
 });
 

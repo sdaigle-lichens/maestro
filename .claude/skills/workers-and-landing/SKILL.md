@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.40"
-  last-update: a72a738177d7729365c7cd9e9f607e6443b68d99
+  version: "3.41"
+  last-update: 2453f86387ac32a6ad708bbc10d2340df9022a43
 ---
 
 # Workers and landing
@@ -36,6 +36,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `worker-image-record.ts` | `368`: the image record (`.image-record.json`): `readImageRecord`, `writeImageRecord`, `checkImageRecord`, `pruneImageRecord`, `unknownImageCheck`. Reads and writes the record file only; spawns nothing. |
 | `worker-prune-plan.ts` | `368`: the pure prune planning: `planPrune`, `formatPrune`, `formatBytes` and the prune input and plan types. `worker-prune.ts` runs docker and calls it. |
 | `worker-status-line.ts` | `283`: `hostStatusLine`, the host user's `statusLine` for a Docker worker's launch-time settings (read at every launch; returns the object or none, plus one notice line). The launcher passes it to `workerRunArgs` (`statusLine`), which `containerSettingsOverride` puts in `--settings`. Rules: `maestro-architecture`. |
+| `runtime-instructions.ts` | `374`: the orchestrator's runtime-specific rules (`renderRuntime`, `runtimeCommand`, `RUNTIME_PARTS`), printed by `maestro-task-status.cjs runtime <worker\|merge>` from `MAESTRO_WORKER_RUNTIME`. Text only; the CLI glue is `plugin-entries/maestro-stop-instructions.ts`. |
 | `worker-prune.ts` | `runPrune`, the docker side of `prune`, and `parsePruneReport` for the app. The pure planning is `worker-prune-plan.ts` (`368`). |
 | `worker-image-inputs.ts` | `339`: `committedImageInputs`: the image keys of `maestro.json` and the Dockerfile fragment from the default branch's commit, refused when the working tree differs. Only the pinned `image` and `prune` use it. |
 | `worker-lock.ts` | `acquireWorkerLock`: one lock per project for an image build and a real prune. |
@@ -86,6 +87,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   launcher writes under the user's home.
 - **A fact that can't be read never passes a gate.** It is `null` or `unreadable`, and that refuses. It
   never means "no record", and a failed docker query never means "no images".
+- **Docker-only manager and landing text is read per worker (`374`).** Its home is the plugin's `references/` files, read by each worker's recorded runtime (`show` and `reports` print `worker runtime: docker|host|not recorded`), never the live `worker_runtime`: the manager's `containerized-worker.md`, and `land-the-task`'s `containerized-worker.md` and `host-merge-turn.md`. A move keeps every rule; a reference a runtime reads alone must stand on its own.
 - **A Docker worker runs `worktree` and `freeform-check` itself (`324`).** `excluded` prints the plain `node .claude/scripts/maestro-task-status.cjs --project <main> <id>` line with no `! `, since the container's sandbox is off. Other ids stay `!` lines. Rules: `maestro-architecture`.
 - **A host merge is a `!` line, not an excluded command (`289`).** Only the Docker-worker merge is a sandbox
   exclusion. A pinned `!` merge, verify, regenerate or teardown refuses git words with `$` or globs, `-c`,

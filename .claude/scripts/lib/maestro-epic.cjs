@@ -4242,7 +4242,8 @@ function showEpic(projectRoot, slug, home = import_node_os5.default.homedir()) {
       ...nameMismatch ? { nameMismatch } : {},
       landing: tracker[filename].landing,
       openPullRequests: tracker[filename].status === "done" ? [] : openPullRequestsOf(tracker, filename),
-      ...resume ? { resume } : {}
+      ...resume ? { resume } : {},
+      ...worker ? { workerRuntime: worker.runtime ?? "unrecorded" } : {}
     };
   });
   return {
@@ -4260,10 +4261,23 @@ function showEpic(projectRoot, slug, home = import_node_os5.default.homedir()) {
   };
 }
 function pendingInboxViews(state, dir, root) {
-  return unacknowledgedReports(state, dir).map(
-    (r) => r.kind === "review" ? { ...r, path: reviewFilePath(root, r.file), redirects: reviewHistory(state, r.task).redirects } : { ...r, path: import_node_path27.default.join(dir, r.file), handle: inboxHandle(r, inboxLog(state, dir).filter(isInboxEntry)) }
-  );
+  return unacknowledgedReports(state, dir).map((r) => {
+    const docker = "task" in r && r.task && isDockerWorkerTask(state, r.task) ? { workerRuntime: "docker" } : {};
+    return r.kind === "review" ? { ...r, path: reviewFilePath(root, r.file), redirects: reviewHistory(state, r.task).redirects, ...docker } : {
+      ...r,
+      path: import_node_path27.default.join(dir, r.file),
+      handle: inboxHandle(r, inboxLog(state, dir).filter(isInboxEntry)),
+      ...docker
+    };
+  });
 }
+function isDockerWorkerTask(state, task) {
+  const name = import_node_path27.default.basename(task);
+  const mine = state.workers.filter((w) => w.task && import_node_path27.default.basename(w.task) === name);
+  const worker = mine.find((w) => !w.finished_at) ?? mine.at(-1);
+  return worker?.runtime === "docker";
+}
+var DOCKER_RUNTIME_LINE = "worker runtime: docker (recorded at launch): read the manager skill's references/containerized-worker.md before you reply, merge, resume, clean up or answer its question";
 function announceKey(e) {
   return `${e.kind}:${e.id}:${e.file}`;
 }
@@ -4543,6 +4557,11 @@ function formatInboxEntry(entry) {
 var INBOX_BODY_MAX_CHARS = 1500;
 var INBOX_BODY_MAX_LINES = 30;
 function formatInboxEntryWithBody(entry) {
+  const runtime = entry.workerRuntime === "docker" ? `
+    ${DOCKER_RUNTIME_LINE}` : "";
+  return inboxEntryBody(entry) + runtime;
+}
+function inboxEntryBody(entry) {
   const head = formatInboxEntry(entry);
   let body;
   try {
@@ -4581,6 +4600,10 @@ function formatEpic(view) {
       lines.push(
         `      name mismatch: the recorded worker is "${t.nameMismatch.recorded}" but the claim's session is "${t.nameMismatch.claim}"; its reports arrive under the claim's name, so a message addressed by the recorded name may miss it`
       );
+    if (t.workerRuntime === "docker") lines.push(`      ${DOCKER_RUNTIME_LINE}`);
+    else if (t.workerRuntime === "host") lines.push("      worker runtime: host (recorded at launch)");
+    else if (t.workerRuntime)
+      lines.push("      worker runtime: not recorded (launched before 181): ask the user which runtime it ran in");
     if (t.resume) lines.push(`      if its worker's session stopped, resume it with its conversation: ${t.resume}`);
     if (t.landing) lines.push(`      landing: ${formatLandingRecord(t.landing)}`);
     for (const why of openPullRequestWords(t.openPullRequests)) lines.push(`      ${why}`);

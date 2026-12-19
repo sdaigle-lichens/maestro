@@ -484,7 +484,11 @@ describe("every merge-turn text gives the same order and command (297)", () => {
   };
   const texts = (): [string, string][] => [
     ["merge-turn message", mergeTurnSteps(TASK, "/w", "a".repeat(40))],
-    ["landing skill", section(read("plugins/maestro/skills/land-the-task/SKILL.md"), "### The merge turn")],
+    // 374: a Docker worker's merge-turn steps moved to the landing skill's containerized-worker reference.
+    [
+      "landing skill",
+      section(read("plugins/maestro/skills/land-the-task/references/containerized-worker.md"), "## The merge turn"),
+    ],
     ["manager skill", section(read("plugins/maestro/skills/maestro-manager/SKILL.md"), "### The merge turn")],
   ];
 

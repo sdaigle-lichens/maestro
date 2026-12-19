@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.88"
-  last-update: a72a738177d7729365c7cd9e9f607e6443b68d99
+  version: "3.89"
+  last-update: 2453f86387ac32a6ad708bbc10d2340df9022a43
 ---
 
 # Core ↔ plugin parity
@@ -275,6 +275,8 @@ alongside `src/core/tasks.ts`, kept in sync so a task close from the UI and one 
 cannot disagree about which tasks are ready. Editing `tasks.ts` alone is not enough.
 
 - `368`: the pure compose-services code (`worker-services-config.ts`), the image record (`worker-image-record.ts`) and prune planning (`worker-prune-plan.ts`) moved out of `worker-runtime.ts`. `maestro-worker-runtime` and `maestro-epic` re-export the same names from the new modules; no export was renamed.
+
+- `374`: `maestro-stop-instructions` also carries `runtime-instructions.ts` (`RUNTIME_PARTS`, `isRuntimePart`, `renderRuntime`, `runtimeCommand`, behind `maestro-task-status.cjs runtime`). The entry re-exports them; the module imports nothing, so the grep stays `0`. `maestro-epic` regenerates too (`epics.ts`: the `worker runtime:` line in `show` and `reports`, the `workerRuntime` view fields).
 
 ## After rebuilding: refresh the `.claude/scripts/lib` mirrors and run the parity test (`082`)
 
