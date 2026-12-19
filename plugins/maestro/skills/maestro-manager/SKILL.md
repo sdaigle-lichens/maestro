@@ -168,9 +168,7 @@ or edit `state.json` to change them.
 
 It prints one line: nothing to run, not due with the reason, already ran, or the skills to run with a
 scope file and its path count. Only the last asks anything of you, and that run is already claimed, so
-it will not be offered again. At the end, a second line may follow: `N decided post-mortem item(s) moved to
-post-mortem-archive.json` (nothing to do), or `post-mortem archive NOT done: <why>`: fix the cause and run
-`boundary <slug> end` again, which archives without re-running the skills:
+it will not be offered again.:
 
 1. **Run the listed skills in order, in your own context**, giving each the absolute path of the scope
    file (one path per line, relative to the git root, or the project root outside git). If the scope
