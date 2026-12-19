@@ -679,6 +679,20 @@
       "topic": "flaky test",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p051",
+      "source": {
+        "kind": "worker",
+        "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+        "session": "token-saving-370"
+      },
+      "at": "2026-12-19T15:29:15.425Z",
+      "description": "Orchestrator routed a plugin skill-text task to the Documentation workflow (@scribe only); scribe may not edit plugins/ or plugin.json, ended HANDOFF: PARTIAL with no route, costing a manager question (q032) and a workflow switch to Backend - Simple.",
+      "evidence": "scribe HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make; handoff-issues: NO ROUTE in workflow Documentation",
+      "topic": "workflow routing for plugin skill text",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
