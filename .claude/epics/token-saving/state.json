@@ -210,12 +210,12 @@
     {
       "name": "token-saving-350",
       "task": ".claude/maestro-tasks/350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
-      "pane": "wR:p57",
       "added_at": "2026-12-18T23:32:51.836Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T00:08:24.555Z"
     }
   ],
   "log": [
@@ -2685,6 +2685,13 @@
       "file": "inbox/r115-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
       "at": "2026-12-19T00:08:08.894Z",
       "from": "token-saving-350"
+    },
+    {
+      "kind": "ack",
+      "id": "r115",
+      "file": "inbox/r115-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "at": "2026-12-19T00:08:19.279Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
