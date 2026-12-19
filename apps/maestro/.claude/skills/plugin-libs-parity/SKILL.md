@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.83"
-  last-update: c1f3417779743417ac565b4405f4388d35d7bc16
+  version: "3.84"
+  last-update: 38c33a1fac4b5ff6a055fc70d95460da47306e00
 ---
 
 # Core ↔ plugin parity
@@ -671,6 +671,15 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   fail-open try, and it silently prints no next action. The three modules import only `src/core` modules
   (`success-path.ts`, the `handoff-*` modules, `resume-delivery.ts`, `human-review-gate.ts`, `agent-runs.ts`);
   the grep stays `0`.
+- `350`: a renamed fork plays its template's role. `maestro-session` adds `forkRecordRoots` (moved from
+  `channel-write-guard.ts`), `roleOf`, `roleResolver` and `roleRoots` (`fork-template.ts`: the role read from the
+  fork records of the project folder and the main checkout, since a worker worktree has no `agent-forks.json`)
+  and `handoffCandidates` (`handoff-payload.ts`: the handoff ids to try for a sender/receiver pair, by name then
+  by role). `testHintRoutes` (`handoff-routes.ts`) gains an optional third argument, `roleOf`: without it every
+  agent plays its own name (the pre-`350` answer), and the receiver is now each test-role node's own agent, so
+  one sender can get several hint routes. `maestro-inject-agent-context.js` and `maestro-handback-gate.js` call
+  the role helpers behind a `typeof` check, so a stale bundle silently falls back to bare names. No new
+  built-ins; the grep stays `0`.
 - `355`: two bundles grow for the worker image record and the refused-launch inbox entry.
   `maestro-worker-runtime` adds `IMAGE_RECORD_FILE`, `imageRecordPath`, `writeImageRecord`, `readImageRecord`,
   `removeImageRecord`, `pruneImageRecord`, `checkImageRecord` and `unknownImageCheck` (`worker-runtime.ts`).

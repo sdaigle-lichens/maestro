@@ -227,6 +227,27 @@
       "hash_seen": "fac64cafb926ec2a577b747a04272268b3f4391cc9d241cbd274243b246b7aa4"
     },
     {
+      "_key": "2d224c871c1e0969336d60b15854f026",
+      "purpose": "Says whether an agent type is confined to channel writes: a CHANNEL_ONLY_AGENTS name always is; a bare project agent is also confined when its fork record in any given root names a confined template, or when that record is unreadable and the agent has a project agent file (fail closed). A namespaced plugin agent is judged by name only.",
+      "inputs": [
+        "agentType: bare or plugin:agent name",
+        "projectRoots: roots whose .claude/agent-forks.json is read (from forkRecordRoots)"
+      ],
+      "outputs": [
+        "boolean: true when the agent may write only to its channel"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "fail-closed",
+        "trust-nothing-by-name",
+        "fork-record",
+        "channel-write-guard"
+      ],
+      "sig_seen": "function isChannelOnlyAgent(agentType: string | null | undefined, projectRoots?: readonly (string | null | undefined)[] | null): boolean",
+      "hash_seen": "8c2e66f5b906c2615610463e6db254aed15ae67a33a3b9bf2af0919fa7a4b3f7"
+    },
+    {
       "_key": "311367e52209180a9ed252d11a0aae75",
       "purpose": "Lists the landing stops (commit, merge) a tool call would carry out, from a shell command or a REPL snippet. Dry runs and merge --abort or --quit are not stops; cherry-pick, rebase, pull and git aliases are not judged.",
       "inputs": [
