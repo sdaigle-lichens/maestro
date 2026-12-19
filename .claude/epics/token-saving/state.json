@@ -206,6 +206,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-18T23:07:29.356Z"
+    },
+    {
+      "name": "token-saving-350",
+      "task": ".claude/maestro-tasks/350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "pane": "wR:p57",
+      "added_at": "2026-12-18T23:32:51.836Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2589,15 +2599,101 @@
       "file": "inbox/r110-360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
       "at": "2026-12-18T23:07:23.616Z",
       "by": "host merge"
+    },
+    {
+      "kind": "review",
+      "id": "m019",
+      "task": "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.review.md",
+      "at": "2026-12-18T23:46:12.417Z",
+      "from": "token-saving-350"
+    },
+    {
+      "kind": "verdict",
+      "id": "m019",
+      "task": "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-18T23:46:20.947Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r111",
+      "task": "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "file": "inbox/r111-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "at": "2026-12-18T23:57:52.946Z",
+      "from": "token-saving-350"
+    },
+    {
+      "kind": "ack",
+      "id": "r111",
+      "file": "inbox/r111-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "at": "2026-12-19T00:03:39.929Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r112",
+      "task": "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "file": "inbox/r112-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "at": "2026-12-19T00:04:03.830Z",
+      "from": "token-saving-350"
+    },
+    {
+      "kind": "ack",
+      "id": "r112",
+      "file": "inbox/r112-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "at": "2026-12-19T00:04:12.618Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r113",
+      "task": "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "file": "inbox/r113-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "at": "2026-12-19T00:04:17.027Z",
+      "from": "token-saving-350"
+    },
+    {
+      "kind": "ack",
+      "id": "r113",
+      "file": "inbox/r113-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "at": "2026-12-19T00:05:33.227Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r114",
+      "task": "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "file": "inbox/r114-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "at": "2026-12-19T00:07:25.729Z",
+      "from": "token-saving-350"
+    },
+    {
+      "kind": "ack",
+      "id": "r114",
+      "file": "inbox/r114-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "at": "2026-12-19T00:07:59.855Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r115",
+      "task": "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "file": "inbox/r115-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+      "at": "2026-12-19T00:08:08.894Z",
+      "from": "token-saving-350"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
-    "base": "5844699926a8fda91e7181bbc2f94a3c7c0f2df4",
-    "at": "2026-12-18T23:03:37.664Z"
+    "task": "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+    "base": "37cb1d56aecea55ec2cbf971d4639e7da7b30d18",
+    "at": "2026-12-19T00:04:12.687Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -2713,6 +2809,12 @@
       "base": "5844699926a8fda91e7181bbc2f94a3c7c0f2df4",
       "result": "green",
       "at": "2026-12-18T23:06:07.680Z"
+    },
+    "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md": {
+      "commit": "c124623de8c22b259b741dc13ce906dccc0c50ca",
+      "base": "37cb1d56aecea55ec2cbf971d4639e7da7b30d18",
+      "result": "green",
+      "at": "2026-12-19T00:07:20.702Z"
     }
   },
   "suite_attempts": {

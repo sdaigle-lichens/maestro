@@ -543,6 +543,19 @@
       "topic": "review brief left uncommitted before merge request",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p041",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-18T23:46:23.085Z",
+      "description": "350 needed the host refresh:runtime handed to the user as a ! command (Docker worker cannot write .claude/scripts)",
+      "evidence": "350 manager review brief m019, Sibling impact",
+      "topic": "refresh:runtime handed to user",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
