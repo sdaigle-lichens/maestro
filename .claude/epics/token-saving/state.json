@@ -400,12 +400,12 @@
     {
       "name": "token-saving-379",
       "task": ".claude/maestro-tasks/379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
-      "pane": "wR:p5Y",
       "added_at": "2026-12-19T18:52:13.385Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T19:05:42.364Z"
     }
   ],
   "log": [
@@ -4967,6 +4967,13 @@
       "file": "inbox/r219-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
       "at": "2026-12-19T19:05:24.093Z",
       "from": "token-saving-379"
+    },
+    {
+      "kind": "ack",
+      "id": "r219",
+      "file": "inbox/r219-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T19:05:36.237Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
