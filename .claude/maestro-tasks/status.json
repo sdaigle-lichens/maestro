@@ -2831,7 +2831,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "8918c374fc88e6c1093a9f4e76da34dd61d1ca39",
+      "at": "2026-12-19T15:37:32.113Z"
+    }
   },
   "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": {
     "status": "ready",
