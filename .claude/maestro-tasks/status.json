@@ -2882,7 +2882,11 @@
       "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "af747b82e930aa5b1a50712e52ebb4f6206cfccd",
+      "at": "2026-12-19T18:15:53.834Z"
+    }
   },
   "377-update-skill-tags-is-hidden-from-the-model-and-started-by-its-slash-command-from-the-app-button-and-manage-marketplace-becomes-user-only.md": {
     "status": "done",
