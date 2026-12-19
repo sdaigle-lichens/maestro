@@ -582,6 +582,62 @@
       "topic": "review brief left uncommitted before merge request",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p044",
+      "source": {
+        "kind": "worker",
+        "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+        "session": "token-saving-358"
+      },
+      "at": "2026-12-19T00:29:56.717Z",
+      "description": "A confined reviewer cannot run `just lint-file`, so hand-written plugin scripts went unlinted until the orchestrator asked @test to lint them",
+      "evidence": "reviewer report: 'just lint-file refused by the confinement'; test round 2 ran just lint-file on both plugin scripts",
+      "topic": "confined reviewer cannot lint",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p045",
+      "source": {
+        "kind": "worker",
+        "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+        "session": "token-saving-358"
+      },
+      "at": "2026-12-19T00:29:56.734Z",
+      "description": "The scribe's injected context named a reviewer.1.md payload that did not exist; the reviewer's scribe handoff was taken from reviewer.2.md alone",
+      "evidence": "scribe report: 'the reviewer.1.md payload the injected context named does not exist'",
+      "topic": "injected payload name mismatch after reviewer resume",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p046",
+      "source": {
+        "kind": "worker",
+        "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+        "session": "token-saving-358"
+      },
+      "at": "2026-12-19T00:29:56.739Z",
+      "description": "@test round 1 skipped the hook-spawn tests for the inject hook and channel-write guard, claiming they would only exercise the stale .claude/scripts mirror; the reviewer FAILed it and a second test round was needed",
+      "evidence": "reviewer FAIL: a test — fork-role-350-hooks.test.ts:119 installs from plugins/maestro into a temp project, so a spawn test runs current code",
+      "topic": "test skips hook spawn on a false premise",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p047",
+      "source": {
+        "kind": "worker",
+        "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+        "session": "token-saving-358"
+      },
+      "at": "2026-12-19T00:29:56.751Z",
+      "description": "Adding the cold-review step with `maestro-task-status.cjs plan ...` re-recorded the whole plan and reset the already-finished @backend step to pending; it had to be re-marked done by hand",
+      "evidence": "plan-show after `plan @backend \"manager review\" @reviewer-cold ...` showed '1. [ ] @backend <- next'",
+      "topic": "plan re-record resets finished steps",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
