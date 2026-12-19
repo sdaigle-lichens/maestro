@@ -757,6 +757,74 @@
       "status": "drop",
       "decided_at": "2026-12-19T18:09:13.245Z",
       "decision_note": "Duplicate of p054 (manager recorded the same 376 misroute); fixed by the Documentation route added for p051."
+    },
+    {
+      "id": "p056",
+      "source": {
+        "kind": "worker",
+        "task": "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
+        "session": "token-saving-373"
+      },
+      "at": "2026-12-19T18:35:24.703Z",
+      "description": "The orchestrator's design brief said 'full body once per run' without defining what identifies a run; @backend keyed stops_shown by stop name only, so a new --task on the same workflow in the same session got only reminders pointing at another task's mode-dependent body. Caught by @reviewer, cost a FAIL loop-back to @backend.",
+      "evidence": "@reviewer round 1: HANDOFF: FAIL: backend code — 'stops_shown carries over and only the reminder prints, pointing at another task's mode-dependent body'",
+      "topic": "design brief left a key term undefined",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p057",
+      "source": {
+        "kind": "worker",
+        "task": "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
+        "session": "token-saving-373"
+      },
+      "at": "2026-12-19T18:35:24.812Z",
+      "description": "@test was told a same-workflow new-run case might fail and to route it as a defect, but it pinned the suspect behaviour (stops_shown kept across a same-workflow re-set) as current behaviour and returned success, leaving the judgment to the reviewer.",
+      "evidence": "@test round 1 report: 'same-workflow re-set and plan re-record keep the printed stop' pinned as current behaviour; 'that is a design call, not a test failure'",
+      "topic": "test pins suspected defect instead of routing",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p058",
+      "source": {
+        "kind": "worker",
+        "task": "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
+        "session": "token-saving-373"
+      },
+      "at": "2026-12-19T18:35:24.925Z",
+      "description": "After @backend's review fix, the loop-back route went straight to @reviewer, skipping @reviewer-cold and @test, so the reviewer had to FAIL a second time only to get tests for the fix (round 3), then the route re-ran @reviewer-cold.",
+      "evidence": "Hook line after backend round 2: 'NEXT: SendMessage ... (resume @reviewer) ... skips: @reviewer-cold, @test'; @reviewer round 2: HANDOFF: FAIL: a test",
+      "topic": "review-fix loop-back skips the test step",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p059",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T18:37:13.922Z",
+      "description": "373 (Docker worker) needed the user to run refresh:runtime in its worktree before its commit stop, because the container cannot refresh the .claude/scripts mirrors",
+      "evidence": "q038; ! pnpm --dir .../maestro-task-373 refresh:runtime",
+      "topic": "docker refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p060",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T18:46:09.403Z",
+      "description": "verify-runs.test.ts:855 regex /^host\\s+.*\\s3\\s/ also matches a measured peak RAM of 3 MB, so the full suite went red on 373 for a machine measurement",
+      "evidence": "r209; .claude/logs/verify-20261219T184546.log",
+      "topic": "flaky test assertion",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

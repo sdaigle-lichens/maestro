@@ -2858,9 +2858,10 @@
     }
   },
   "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md": {
     "status": "blocked",
