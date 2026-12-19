@@ -57,7 +57,7 @@ when no API key is in play, which is the state this app wants to be in.
 | `PANE_TOOLS`               | `SESSION_TOOLS` + `AskUserQuestion`          | needs a person, so it arrives with the pane                                                       |
 | `SESSION_DISALLOWED_TOOLS` | `Bash`, `Agent`, `NotebookEdit`              | named _as well as_ omitted — `disallowedTools` removes a tool even if something else puts it back |
 | `SESSION_SKILLS`           | the four create-\* skills                    | the single source of "how to finish a scaffolded artifact"                                        |
-| `PANE_SKILLS`              | + `maestro-help`, `update-skill-tags`        | the latter is pane-only; it never runs headlessly                                                 |
+| `PANE_SKILLS`              | + `maestro-help`, `update-skill-tags`        | the latter is pane-only and sent as a slash command; never headless                               |
 
 **`skills` alone does not make a name resolvable.** With `settingSources: []` the query loads no
 installed plugins, and the `Skill` tool answers "Unknown skill" for every name — measured in the
@@ -85,8 +85,9 @@ import is dynamic (1.3 MB a launch that runs nothing should not parse), so the q
 yet on return, and `close()`/`say()` are written to cope with that window — a turn typed early is
 queued, not lost. Every failure arrives as a result or an `ended` event, never as a throw.
 
-Two turn shapes, and the difference is checkable rather than trusted: `humanTurn` stamps
-`origin: { kind: "human" }`, `contextTurn` sets `shouldQuery: false` and **no origin**. Stamping app
+Three turn shapes, and the difference is checkable rather than trusted: `humanTurn` stamps
+`origin: { kind: "human" }`, `contextTurn` sets `shouldQuery: false` and **no origin**, and `commandTurn`
+(`PaneSession.command`, `377`) sends an app-built slash command as a querying turn with **no origin**, refusing any text that does not start with `/`. Stamping app
 context as human would make the invariant `session:say` exists to guarantee stop meaning anything.
 
 ## Verifying the packaging in a real launch

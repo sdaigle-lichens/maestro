@@ -41,3 +41,24 @@ describe("landing skill references (333)", () => {
     expect(ref).toContain("landing.worktree_teardown");
   });
 });
+
+// The post-mortem skill's step 5 moved to references/explore-fixes.md: the pointer must carry the exact
+// read condition (user-run retro only), and the reference must exist where the pointer resolves.
+describe("post-mortem skill reference (step 5 pointer)", () => {
+  const PM = path.join(SKILLS, "maestro-post-mortem");
+
+  it("every relative link in the post-mortem SKILL.md resolves to a shipped file", () => {
+    const body = fs.readFileSync(path.join(PM, "SKILL.md"), "utf8");
+    const links = relativeLinks(body);
+    expect(links).toContain("references/explore-fixes.md");
+    for (const link of links) {
+      expect(fs.existsSync(path.resolve(PM, link)), link).toBe(true);
+    }
+  });
+
+  it("step 5 reads the reference only when the user asked for /maestro-post-mortem", () => {
+    const body = fs.readFileSync(path.join(PM, "SKILL.md"), "utf8");
+    expect(body).toMatch(/When the user asked for `\/maestro-post-mortem`, read \[`references\/explore-fixes\.md`\]/);
+    expect(body).toContain("Never read it in an epic worker's orchestrator Step 5");
+  });
+});

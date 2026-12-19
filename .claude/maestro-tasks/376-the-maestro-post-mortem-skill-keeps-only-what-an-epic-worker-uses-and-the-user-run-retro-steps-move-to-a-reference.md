@@ -24,3 +24,26 @@ Every epic worker loads the whole maestro-post-mortem skill (8.4 KB) at Step 5 b
 ## Blocked by
 
 - `371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q037 (2026-12-19T18:03:38.032Z)
+
+Question:
+
+> # 376: workflow cannot make the change
+>
+> The task is routed to the "Documentation" workflow (@scribe only). The scribe ended with `HANDOFF: partial` and edited nothing. Every edit the ticket names is under plugins/maestro/ (the post-mortem SKILL.md, a new references/ file, the manager's post-mortem-review.md and the plugin.json patch bump), and the scribe may not change plugins/. No condition edge handles that label.
+>
+> Candidate routes:
+> 1. **Switch to "Backend - Simple"** (@backend → manager review → @test → @scribe). @backend can edit plugins/, and the manager review and test steps are kept. Trade-off: it adds a manager-review round and a test step for a markdown-only change.
+> 2. **Switch to "Backend"** (the same path plus @reviewer). Trade-off: a fuller review than a text move needs.
+> 3. **Stop** and leave the task unclaimed.
+>
+> If unanswered, I would take option 1, "Backend - Simple".
+
+Answer:
+
+> Option 1: switch to "Backend - Simple". Same case as 370 (post-mortem p051): a plugin skill-text change needs @backend, not the scribe. Keep the change to the markdown moves and the plugin.json patch bump; the test step only needs to run the affected wording/size pins.

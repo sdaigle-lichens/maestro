@@ -743,7 +743,7 @@ describe("the session pane", () => {
     expect(preload, "the renderer picks what the session may write").not.toMatch(/sessionHandoff,\s*token,/);
   });
 
-  it("seeds a handoff's context without spending a turn, and says so in the transcript", () => {
+  it("seeds a create-* handoff's context without spending a turn, sends update-skill-tags as a command turn, and says so in the transcript", () => {
     // THE WHOLE POINT OF THE SEED IS WHAT IT DOES NOT DO. `shouldQuery: false` appends the context
     // and starts nothing; drop it and every create-* handoff silently spends a model call the user
     // did not ask for, with nothing on screen distinguishing it from one they did.
@@ -765,8 +765,15 @@ describe("the session pane", () => {
     // What the model was given is what the transcript shows — one string, built once.
     const session = stripComments(read("src/main/claude-session.ts"));
     expect(session).toMatch(/const seed = handoffSeed\(handoff, invocation\.prompt\)/);
-    expect(session).toMatch(/entry\.session\.seed\(seed\)/);
-    expect(session).toMatch(/kind: "context"[\s\S]{0,120}text: seed/);
+    // `377`: "Update skill tags" SENDS its context as the arguments of a slash-command turn, since the
+    // skill is hidden from the model; every create-* form still seeds it without a turn.
+    expect(session).toMatch(/const turn = handoffTurn\(handoff, seed\)/);
+    expect(session).toMatch(/if \(turn\) entry\.session\.command\(turn\);\s*else entry\.session\.seed\(seed\);/);
+    expect(session).toMatch(/kind: "context"[\s\S]{0,120}text: turn \?\? seed,\s*sent: turn !== null/);
+    // The command turn is the app's, not a person's: no `origin`, and only a slash command gets through.
+    const command = sdk.slice(sdk.indexOf("function commandTurn"), sdk.indexOf("function commandTurn") + 400);
+    expect(command).not.toMatch(/origin/);
+    expect(sdk).toMatch(/if \(closed \|\| !turn\.startsWith\("\/"\)\) return false;\s*awaitingTurns\+\+;/);
     // The addition itself is announced inline, beside it.
     expect(session).toMatch(/handoffNotice\(handoff\)/);
   });

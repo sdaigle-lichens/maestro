@@ -3,8 +3,8 @@ name: tools-view
 description: "The desktop app's machine and project read-outs: /tools (plugins, marketplaces, usage stats, curated tools, rules), /skills and /templates. Use when changing those routes, a components/tabs/*.tsx file, ccusage.ts, curated.ts or commands.ts, or a tab is empty, wrong or won't run."
 metadata:
   type: concept-skill
-  version: "1.1"
-  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db
+  version: "1.2"
+  last-update: bbddc8cf564b6c00c25f75d00f78f4df7bc77f4e
 ---
 
 # Tools, Skills and Templates views
@@ -65,8 +65,10 @@ This is the one tab that isn't a read: with no local `ccusage`, running it downl
 
 - A tag click saves at once and shows what the store returned. A skill reaches an agent only when **both**
   rows match (project tags and agent types); `global` matches everything on its row.
-- "Update skill tags" opens the Claude session pane with a token from `claude.preview`. There is no
-  confirmation step in between.
+- "Update skill tags" gets a token from `claude.preview`, then `session.handoff` opens the Claude session
+  pane and **sends** `/maestro:update-skill-tags` with the description/tags table as its arguments
+  (`377`): a real turn, not a `shouldQuery: false` seed, so the pane goes busy at once. There is no
+  confirmation step in between. The prompt text lives in `buildUpdateSkillTags` (`core/claude-preview.ts`).
 
 ## Templates page
 
@@ -97,5 +99,5 @@ Handoffs create row reads a project's agent names through its own `ProjectSelect
 - `global-stores`: the stores behind `/templates` and the tags.
 - `rule-view`, `agents-view`, `docs-view`: the pages that grew out of this one or sit beside it.
 - `create-skills-architecture`: the "Create" links, and the plugin and marketplace readers.
-- `claude-session-bridge`: the preview-then-run tokens and the session pane.
+- `claude-session-bridge`: the preview-then-run tokens, the session pane, and the sent `context` entry.
 - `electron-shell-invariants`: the rules for any new IPC channel.

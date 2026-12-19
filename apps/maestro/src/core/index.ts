@@ -417,7 +417,14 @@ export {
 // What a create-* form says to the session it hands off into: the seeded context the model reads
 // and the announcement the user reads. Pure — it phrases a `HandoffContext` the preview resolved,
 // and reads nothing itself. See ./session-handoff.ts.
-export { handoffNotice, handoffSeed, handoffTitle, writeScopeNote } from "./session-handoff.js";
+export {
+  handoffNotice,
+  handoffSeed,
+  handoffTitle,
+  handoffTurn,
+  writeScopeNote,
+  UPDATE_SKILL_TAGS_COMMAND,
+} from "./session-handoff.js";
 
 // The Claude Agent SDK — the steerable path to the same CLI, and the ground the session pane is
 // built on. `runAgentSdkSmoke` proves a query runs in a PACKAGED build, which is the only place

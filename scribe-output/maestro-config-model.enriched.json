@@ -369,7 +369,7 @@
     },
     {
       "_key": "4847b36472c02e7a7d53d6ef482bd1d1",
-      "purpose": "The schema of .claude/maestro.json: workflows, rules, skill lists and every project setting, including the Docker worker keys worker_image (with the 286 dockerfile fragment path), worker_env_file, worker_credentials, worker_services (287) and worker_skip_plugins (279, read and validated only by parseWorkerSkipPlugins).",
+      "purpose": "The schema of .claude/maestro.json: workflows, rules, skill lists and every project setting, including landing, metrics, the manager keys (auto_spawn_workers, max_parallel_workers, open_closed_managers) and the Docker worker keys worker_image (with the 286 dockerfile fragment path), worker_env_file, worker_credentials, worker_services (287) and worker_skip_plugins (279, read and validated only by parseWorkerSkipPlugins).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -377,11 +377,10 @@
       ],
       "document_ref": null,
       "tags": [
-        "schema",
-        "maestro-json"
+        "config-schema"
       ],
       "sig_seen": "export interface MaestroConfigV3 {",
-      "hash_seen": "d19c97e7fe5591783fe0760caac5871b456f5edda64ee9c821b487d186adf33c"
+      "hash_seen": "3b57a524e14cb6d4d1ad1e5d12c1e055ea81ca32bc9540572af91a5e407d5d25"
     },
     {
       "_key": "4d6d364833cd58c0ce4a92f16db4dc65",
@@ -1145,6 +1144,21 @@
       ],
       "sig_seen": "export interface MaestroWorkerImageSlice {",
       "hash_seen": "71dcdc9a235540f65e158dbd488f965487aea156dd22f34ec1accf8ea544e145"
+    },
+    {
+      "_key": "d4db8e4ad81b4c78646a913129048aa7",
+      "purpose": "Renderer-safe discriminated union of everything a live pane session emits (assistant prose, tool use, refusal, permission, question, context, notice, turn end); the context member's optional sent flag (377) marks the one context entry that is a real turn (update-skill-tags) rather than a shouldQuery:false seed.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "claude-session-bridge"
+      ],
+      "document_ref": null,
+      "tags": [
+        "renderer-safe-contract"
+      ],
+      "sig_seen": "export type SessionEvent =",
+      "hash_seen": "8c119ff8780812247eb3042363136c117339eaf711de9a69e2ad1e36bbb8d36d"
     },
     {
       "_key": "d5c883f21292a45b4500e1a2a6f2cc92",

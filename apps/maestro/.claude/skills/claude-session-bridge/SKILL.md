@@ -3,8 +3,8 @@ name: claude-session-bridge
 description: "How the desktop app runs Claude: the preview, token and run pipeline, the live Agent SDK pane session, the refusal routes, and pure scope, budget, permission and resume modules. Use when asking how a run starts, why a read or write was refused, where a prompt comes from, or how a session resumes."
 metadata:
   type: concept-skill
-  version: "2.14"
-  last-update: 827c9161551d7b3f2590551c55f75fda5f835d82
+  version: "2.15"
+  last-update: 651b0bf1edacbc0a9fa18ab19673e2dcd0da65ca
 ---
 
 # Claude session bridge
@@ -25,7 +25,7 @@ them is not the spawn path but the **authorisation**:
 The invariant the whole cluster is built around: **the module that builds a prompt cannot start a
 process, and the module that starts a process cannot build a prompt.** `claude-preview.ts` issues a
 one-time token; `claude-run.ts` takes a token _and nothing else_. The pane restates it from the
-other side: main never composes a prompt, so the only prompts there are ones the user **wrote**.
+other side: main never composes a prompt, so the only prompts there are ones the user **wrote**, plus one fixed slash command the user's Update skill tags click sends: `/maestro:update-skill-tags` with the previewed table as its arguments (`377`, `resume-and-handoff.md`).
 
 That is a claim about the import graph, and it is **enforced by tests, not by convention** — see
 [The invariants are asserted](#the-invariants-are-asserted). Adding an `fs` or `child_process`

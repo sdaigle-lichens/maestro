@@ -8,11 +8,13 @@
 //
 // WHAT THIS MODULE MAY NOT DO. It never composes a prompt. `say` forwards the user's text verbatim
 // into the SDK's input stream, stamped `origin: { kind: "human" }` by `startPaneSession`, and
-// there is no other way to add a TURN. `handoffToSession` is the near miss and is not an exception:
-// it appends context the user has already been shown — a preview they confirmed, phrased by
-// `session-handoff.ts` — with `shouldQuery: false`, so it starts no turn, carries no `origin`, and
-// asks the model for nothing. What it can add comes off a claimed token; nothing about it is
-// supplied by the renderer. That is the pane's restatement of the bridge's invariant:
+// there is no other way to add a HUMAN turn. `handoffToSession` is the near miss and is not an
+// exception: it adds context the user has already been shown, phrased by `session-handoff.ts` and
+// carrying no `origin`. For a create-* form that context is appended with `shouldQuery: false`, so it
+// starts no turn. For "Update skill tags" (`377`) it is sent as the arguments of one fixed slash
+// command, `/maestro:update-skill-tags` (`handoffTurn`), because that skill is hidden from the model
+// and only the command loads it; the user's click on the button is what asked for that turn. What
+// either can add comes off a claimed token; nothing about it is supplied by the renderer. That is the pane's restatement of the bridge's invariant:
 // `claude:run` guarantees the only executable prompts are ones the user was SHOWN; here the only
 // prompts are ones the user WROTE. It also resolves no path to the CLI itself (`paneSessionTarget`
 // does, inside the SDK module) and imports no `child_process` (`spawnClaudeChild` does) — both so
@@ -29,6 +31,7 @@ import {
   handoffNotice,
   handoffSeed,
   handoffTitle,
+  handoffTurn,
   isEffortLevel,
   listMarketplaces,
   listStoredSessions,
@@ -673,12 +676,15 @@ export async function continueSession(webContentsId: number, id: string): Promis
  *
  * Three things then happen, and they are the same three a grant does — widen the enforcement input,
  * tell the SDK, re-derive the disclosure — plus one that is this slice's own: the conversation is
- * seeded with what was scaffolded, WITHOUT a model turn.
+ * seeded with what was scaffolded, WITHOUT a model turn — except "Update skill tags", which sends one.
  *
  *   1. `allowWrites` appends the artifact's own directory to the live write scope. Exactly one
  *      entry, whatever the form; a second submit appends a second.
  *   2. `seed` appends the context as a non-querying message. It costs nothing until the user types,
- *      and it is what stops the model re-asking for the name the form captured.
+ *      and it is what stops the model re-asking for the name the form captured. "Update skill tags"
+ *      instead SENDS `/maestro:update-skill-tags` with the same context as its arguments (`377`,
+ *      `handoffTurn`): the skill is `disable-model-invocation: true`, so a seed naming it would no
+ *      longer reach it, and a seed followed by the command was measured to lose the command turn.
  *   3. The addition is announced inline in the transcript and the header re-reads the scope from
  *      the `scope` event, so what the boundary enforces and what the pane says cannot drift.
  *
@@ -727,8 +733,16 @@ export async function handoffToSession(
   // same text, built once — a transcript that paraphrased what was actually seeded would be the
   // one thing worse than not showing it at all.
   const seed = handoffSeed(handoff, invocation.prompt);
-  entry.session.seed(seed);
-  send(webContentsId, { kind: "context", seq: --injectedSeq, title: handoffTitle(handoff), text: seed });
+  const turn = handoffTurn(handoff, seed);
+  if (turn) entry.session.command(turn);
+  else entry.session.seed(seed);
+  send(webContentsId, {
+    kind: "context",
+    seq: --injectedSeq,
+    title: handoffTitle(handoff),
+    text: turn ?? seed,
+    sent: turn !== null,
+  });
 
   if (added.length > 0) {
     entry.writes.push({

@@ -252,6 +252,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         );
         setOpen(true);
       }
+      // A handoff that SENT its context as a turn ("Update skill tags", `377`) is running now, so the
+      // pane shows Stop until its `turn` event, like a typed turn.
+      if (event.kind === "context" && event.sent) setBusy(true);
       if (event.kind === "turn") setBusy(false);
       if (event.kind === "ended") {
         sessionId.current = null;

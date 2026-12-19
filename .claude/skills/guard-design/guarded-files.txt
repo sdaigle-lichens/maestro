@@ -46,6 +46,9 @@ apps/maestro/src/core/hook-arbitration.ts
 
 # Worker launch, image and worktree footprint (rows 8, 9, 33, 37)
 apps/maestro/src/core/worker-runtime.ts
+apps/maestro/src/core/worker-services-config.ts
+apps/maestro/src/core/worker-image-record.ts
+apps/maestro/src/core/worker-prune-plan.ts
 apps/maestro/src/core/worker-image-inputs.ts
 apps/maestro/src/core/worktree-footprint.ts
 plugins/maestro/scripts/maestro-worker-runtime.cjs

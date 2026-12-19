@@ -1,5 +1,6 @@
 ---
 name: manage-marketplace
+disable-model-invocation: true
 description: "Reference for installing, adding, updating and removing Claude Code plugins and marketplaces. Use when the user asks how to install, add, update or remove a plugin or marketplace, or how to manage their plugin setup."
 ---
 

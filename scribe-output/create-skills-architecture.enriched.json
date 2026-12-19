@@ -150,6 +150,28 @@
       "hash_seen": "fc27e563c68161bbe2f5fa70d9af7a5ef1705357281ebe2d841c2bc7db95dfed"
     },
     {
+      "_key": "394309bb3b5d5289bb3fd31ae291a020",
+      "purpose": "Builds the update-skill-tags request: a prompt carrying only a table of the project's skills' current descriptions and tags plus the live Project Tags and agent-type vocabularies, sent as the arguments of the /maestro:update-skill-tags turn (377), targeting only SKILL.md description frontmatter.",
+      "inputs": [
+        "projectRoot: the project whose .claude/skills/ are tabled"
+      ],
+      "outputs": [
+        "BuiltRequest: prompt text and a single modify target on .claude/skills/"
+      ],
+      "cross_concept_refs": [
+        "global-stores",
+        "tools-view",
+        "claude-session-bridge"
+      ],
+      "document_ref": null,
+      "tags": [
+        "update-skill-tags",
+        "built-request"
+      ],
+      "sig_seen": "function buildUpdateSkillTags(projectRoot: string): Promise<BuiltRequest>",
+      "hash_seen": "3f34f7681531fdad4d788955bcff1c902e7d380ebf68f99bfae5066f5756268f"
+    },
+    {
       "_key": "4218fac052601287d75403e333c3ff24",
       "purpose": "Reads the installed-plugins registry file from the plugins directory, returning null when it is missing or unparseable.",
       "inputs": [],
@@ -469,8 +491,16 @@
       "reason": "listMarketplaces uses homeDir to find known_marketplaces.json under the chosen home directory."
     },
     {
+      "_key": "4e54bbd1d5cda24acb8e92dc68ad42e1",
+      "reason": "Reads the project's skills with their descriptions and tags to build the table rows."
+    },
+    {
       "_key": "5fb429ed0918faf113fabf5388262e25",
       "reason": "readInstalledPluginsRaw uses readJsonSafe so a missing or broken registry file gives null rather than an error."
+    },
+    {
+      "_key": "64fcadb437697954a0c6ff53554379b1",
+      "reason": "Returns the BuiltRequest shape every claude.preview request builder produces."
     },
     {
       "_key": "6b856d47d266c077963b35b7d6647244",
@@ -491,6 +521,10 @@
     {
       "_key": "721d9dd26767f090e5cba9a07331123a",
       "reason": "Leaves out skills that the project's disable rules switch off."
+    },
+    {
+      "_key": "77577ad67633443e0c0e8e287f5210ce",
+      "reason": "Reads the live Project Tags catalog so the prompt names the exact allowed tag set."
     },
     {
       "_key": "7a158236b8c5ee7a77badbfd955e486f",
