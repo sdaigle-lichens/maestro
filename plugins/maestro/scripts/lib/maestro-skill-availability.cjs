@@ -900,13 +900,27 @@ function readUserSettingsStates(mainDir, env = process.env) {
     }
   });
 }
+function installAppliesTo(record, projectDir) {
+  if (record.scope === null || record.scope === "user") return "user";
+  if (record.projectPath === null || !import_node_path13.default.isAbsolute(record.projectPath)) return null;
+  const here = realPathOr(projectDir);
+  const recorded = realPathOr(record.projectPath);
+  if (recorded === here) return "project";
+  if (record.scope !== "project") return null;
+  const checkouts = verifiedCheckouts(recorded);
+  if (!checkouts || checkouts[0].root !== recorded) return null;
+  return checkouts.slice(1).some((c) => c.root === here) ? "main-checkout" : null;
+}
+var APPLIES_RANK = { project: 0, "main-checkout": 1, user: 2 };
 function recordedInstall(projectDir, env) {
   let install = null;
+  let rank = Number.POSITIVE_INFINITY;
   for (const e of maestroInstallEntries(userConfigDirs(env).configDir)) {
     if (e.installPath === null) continue;
-    const scoped = e.projectPath !== null && import_node_path13.default.resolve(e.projectPath) === import_node_path13.default.resolve(projectDir);
-    if (!install || scoped)
-      install = { installPath: e.installPath, version: e.version, scope: e.scope, projectPath: e.projectPath };
+    const applies = installAppliesTo(e, projectDir);
+    if (applies === null || APPLIES_RANK[applies] >= rank) continue;
+    rank = APPLIES_RANK[applies];
+    install = { installPath: e.installPath, version: e.version, scope: e.scope, projectPath: e.projectPath };
   }
   return install;
 }
@@ -934,8 +948,14 @@ function sandboxWritableRoots(main, sessions, env = process.env) {
 function protectedPluginCopy(projectDir, opts = {}) {
   const env = opts.env ?? process.env;
   const install = recordedInstall(projectDir, env);
-  if (!install)
+  if (!install) {
+    const other = maestroInstallEntries(userConfigDirs(env).configDir).find((e) => e.installPath !== null);
+    if (other)
+      return {
+        why: `the maestro plugin is not installed for this project (installed_plugins.json names only a ${other.scope}-scope install for ${other.projectPath ?? "another project"})`
+      };
     return { why: "the maestro plugin is not installed on this machine (installed_plugins.json names none)" };
+  }
   const root = realPathOr(install.installPath);
   const tooOld = tooOldForPinnedCommands(install.version);
   if (tooOld) return { why: tooOld, installRoot: root };
@@ -2193,8 +2213,7 @@ function hookDelivery(projectRoot, opts = {}) {
   const copy = protectedPluginCopy(projectRoot, { env });
   if (!isProtectedCopy(copy)) return project(copy.why);
   const scope = copy.scope ?? null;
-  const forProject = copy.projectPath ? realPathOr2(copy.projectPath) === realPathOr2(projectRoot) : false;
-  if (scope !== null && scope !== "user" && !forProject)
+  if (installAppliesTo({ scope, projectPath: copy.projectPath ?? null }, projectRoot) === null)
     return project(
       `the installed maestro plugin is a ${scope}-scope install for ${copy.projectPath ?? "another project"}, not this project`
     );

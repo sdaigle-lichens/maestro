@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.47"
-  last-update: 7b9e700b1d11ab1fd09d36b6fa972fdf8525d71d
+  version: "3.48"
+  last-update: a12981de1da4d7a5bbb288745c56be7b4136146d
 ---
 
 # Installing Maestro
@@ -49,7 +49,7 @@ form is used only when **all** of these hold; any failure gives the project form
 
 | Condition | Fails when |
 | --- | --- |
-| The maestro plugin is installed for this project | no record in `installed_plugins.json` (`protectedPluginCopy`) |
+| The maestro plugin is installed for this project | no record in `installed_plugins.json` that applies to it (`protectedPluginCopy`, `installAppliesTo`, `356`) |
 | The copy is protected: no session-writable folder holds it | it lies in or under a writable root |
 | The copy is at or above the version floor (`319`) | recorded version older than `PINNED_COMMANDS_MIN_VERSION` (`0.16.118`); a missing version is not refused |
 | The plugin is enabled for the project | `enabledPlugins` does not set `maestro` to `true` |
@@ -71,7 +71,7 @@ file. Hook changes in this repo reach its own sessions only after a plugin updat
 **`pnpm refresh:runtime` strips them again (`353`).** `scripts/refresh-runtime.mjs` runs the install and then removes every Maestro hook registration from the tracked `settings.json` (the plugin's `removeMaestroHooks`, `stripMaestroHooks`). Only those go; the install's permission rules, retired-hook removal and plugin-hook migration stay, and the strip prints the ids it removed and the install's reason. Two causes make the install write the project form:
 
 1. an installed plugin older than the branch lacks one hook (all or nothing, above);
-2. `recordedInstall` (`protected-plugin.ts`) keeps the **first** non-scoped `installed_plugins.json` entry, although its comment says "else the last one". A project-scope entry for the main checkout listed before the user entry makes `hookDelivery` refuse every task worktree ("project-scope install for <main>, not this project"), so the install writes the project form. Plugin code is not changed by this repo's refresh.
+2. Fixed by `356`, no longer a cause: `recordedInstall` (`protected-plugin.ts`) used to keep the first non-scoped `installed_plugins.json` entry, so a project-scope entry for the main checkout listed first made `hookDelivery` refuse every task worktree ("project-scope install for <main>, not this project"). The rule now lives in `installAppliesTo`, shared with `hookDelivery`, and ranks records: (a) the record scoped to this project; (b) the main checkout's **project**-scope record when this folder is a verified linked worktree of it (the worktree's `gitdir` back-pointer; from Claude Code's worktrees docs, the user's choice; a main-checkout `local`-scope record does not count, not confirmed in the docs); (c) the first user-scope record; (d) none. A record scoped to another project never applies. A worktree therefore gets the plugin form and this repo's refresh has no hooks to strip for that reason. Plugin code is not changed by this repo's refresh.
 
 Reproducing either in a throwaway HOME: `/tmp/claude-<uid>` and the project's parent folder are always session-writable roots (`sessionWritableRoots`, `protected-plugin.ts`), so a fake plugin cache there is never protected unless the repo copy sits in a sibling folder and `process.getuid` is overridden. The `353` unit test stages its stale copy under the repo's `node_modules/.cache` for this reason.
 
@@ -247,8 +247,7 @@ HANDOFFS list), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, an
   legacy root), not the allow rule's.
 - **`--herdr` is a full sandbox escape, not a narrow exception.** Once herdr's socket is reachable, `herdr pane run` runs any command outside the sandbox, so every sandboxed command can escape. Opt in only if you accept that (`maestro-install/references/sandbox.md`, "The herdr opt-in").
 - **Every sandbox exclusion runs the protected installed-plugin copy (`289`).** `protectedPluginCopy`
-  (`protected-plugin.ts`) reads the installed-plugins record under `CLAUDE_CONFIG_DIR` (else `~/.claude`, `331`), prefers the install scoped to
-  the project, and refuses a copy that lies in or contains a session-writable root. The roots come from `sandboxWritableRoots`, the one list `protectedPluginCopy` and `sessionWritableRoots` share (`331`). The printed command is
+  (`protected-plugin.ts`) reads the installed-plugins record under `CLAUDE_CONFIG_DIR` (else `~/.claude`, `331`), and takes the record that applies (`installAppliesTo`, `356`: scoped to this project, then the main checkout's project-scope record for a verified worktree, then user-scope; never another project's), and refuses a copy that lies in or contains a session-writable root. The roots come from `sandboxWritableRoots`, the one list `protectedPluginCopy` and `sessionWritableRoots` share (`331`). The printed command is
   `maestro-sandbox-allow.cjs --print <id>` (or `maestro-task-status.cjs excluded <id>`), with the JSON fields
   `needBang`, `excludedWhy`, `staleEntries` and `staleWorktrees`. Only the Docker-worker merge stays
   excluded; the host merge, rebase and switch-back are printed with `!` (`HOST_ONLY_IDS`). The excluded ids are

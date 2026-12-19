@@ -2,7 +2,8 @@
 // or a project command a sandboxed session could write.
 //
 // - `protectedPluginCopy` names the ONE place an excluded command may run a file from: the installed
-//   maestro plugin (installed_plugins.json, the install scoped to this project first), and only when no
+//   maestro plugin (installed_plugins.json: the install scoped to this project, else its main checkout's
+//   project-scope one, else the user-scope one; never another project's, `356`), and only when no
 //   folder a sandboxed session can write (or rename into) holds it. Never `__dirname`, never the project's
 //   `.claude/scripts` copy. It generalises task 218's advance-branch helper check.
 // - `excludedCommands` is every sandbox exclusion maestro writes: absolute paths into that copy, each pinned
@@ -257,7 +258,37 @@ export function readUserSettingsStates(mainDir: string, env: Env = process.env):
 }
 
 /**
- * The maestro install the record names for this project: the install scoped to it first, else the last one.
+ * `356`: how an installed-plugins record applies to the project in `projectDir`, or null when it does not:
+ *   - `"project"`: a `project`- or `local`-scope record whose `projectPath` is `projectDir` (real paths).
+ *   - `"main-checkout"`: a `project`-scope record whose `projectPath` is the main checkout of which `projectDir`
+ *     is a linked worktree, verified by the worktree's `gitdir` back-pointer (`verifiedCheckouts`). Claude Code's
+ *     docs: "plugins installed at project scope from the main checkout also load in worktrees of the same
+ *     repository". A `local`-scope record of the main checkout does not count here (not confirmed in the docs).
+ *   - `"user"`: a record that names no project scope (`user`, or no `scope` at all), for every project.
+ * A `project` or `local` record for any other folder, or with no `projectPath`, never applies (null).
+ */
+export function installAppliesTo(
+  record: { scope: string | null; projectPath: string | null },
+  projectDir: string
+): "project" | "main-checkout" | "user" | null {
+  if (record.scope === null || record.scope === "user") return "user";
+  if (record.projectPath === null || !path.isAbsolute(record.projectPath)) return null;
+  const here = realPathOr(projectDir);
+  const recorded = realPathOr(record.projectPath);
+  if (recorded === here) return "project";
+  if (record.scope !== "project") return null;
+  const checkouts = verifiedCheckouts(recorded);
+  if (!checkouts || checkouts[0]!.root !== recorded) return null;
+  return checkouts.slice(1).some((c) => c.root === here) ? "main-checkout" : null;
+}
+
+const APPLIES_RANK = { project: 0, "main-checkout": 1, user: 2 } as const;
+
+/**
+ * The maestro install the record names for this project (`356`): the first record scoped to this project, else
+ * the first project-scope record of its main checkout (when it is a linked worktree), else the first user-scope
+ * record, else null. A record scoped to another project is never chosen, wherever it is listed
+ * (`installAppliesTo`). "First" is record order (`maestroInstallEntries`).
  * `331`: read from Claude Code's config folder (CLAUDE_CONFIG_DIR when set), where the install really is; the
  * approval guard reads `~/.claude` only, on purpose (see `installedMaestro` in approval-guard.ts). Following the
  * variable here is safe because the copy it names is trusted only after `protectedPluginCopy` has checked that
@@ -265,11 +296,13 @@ export function readUserSettingsStates(mainDir: string, env: Env = process.env):
  */
 function recordedInstall(projectDir: string, env: Env): RecordedInstall | null {
   let install: RecordedInstall | null = null;
+  let rank: number = Number.POSITIVE_INFINITY;
   for (const e of maestroInstallEntries(userConfigDirs(env).configDir)) {
     if (e.installPath === null) continue;
-    const scoped = e.projectPath !== null && path.resolve(e.projectPath) === path.resolve(projectDir);
-    if (!install || scoped)
-      install = { installPath: e.installPath, version: e.version, scope: e.scope, projectPath: e.projectPath };
+    const applies = installAppliesTo(e, projectDir);
+    if (applies === null || APPLIES_RANK[applies] >= rank) continue;
+    rank = APPLIES_RANK[applies];
+    install = { installPath: e.installPath, version: e.version, scope: e.scope, projectPath: e.projectPath };
   }
   return install;
 }
@@ -363,8 +396,15 @@ export function protectedPluginCopy(
 ): ProtectedCopy | NoProtectedCopy {
   const env = opts.env ?? process.env;
   const install = recordedInstall(projectDir, env);
-  if (!install)
+  if (!install) {
+    // `356`: a record scoped to another project never applies here; name it so the reason is not "none".
+    const other = maestroInstallEntries(userConfigDirs(env).configDir).find((e) => e.installPath !== null);
+    if (other)
+      return {
+        why: `the maestro plugin is not installed for this project (installed_plugins.json names only a ${other.scope}-scope install for ${other.projectPath ?? "another project"})`,
+      };
     return { why: "the maestro plugin is not installed on this machine (installed_plugins.json names none)" };
+  }
   const root = realPathOr(install.installPath);
   // `319`: a copy too old for the pinned commands counts as none, so every consumer takes the no-copy path.
   const tooOld = tooOldForPinnedCommands(install.version);

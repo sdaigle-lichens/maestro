@@ -1008,13 +1008,27 @@ function readUserSettingsStates(mainDir, env = process.env) {
     }
   });
 }
+function installAppliesTo(record, projectDir) {
+  if (record.scope === null || record.scope === "user") return "user";
+  if (record.projectPath === null || !import_node_path9.default.isAbsolute(record.projectPath)) return null;
+  const here = realPathOr(projectDir);
+  const recorded = realPathOr(record.projectPath);
+  if (recorded === here) return "project";
+  if (record.scope !== "project") return null;
+  const checkouts = verifiedCheckouts(recorded);
+  if (!checkouts || checkouts[0].root !== recorded) return null;
+  return checkouts.slice(1).some((c) => c.root === here) ? "main-checkout" : null;
+}
+var APPLIES_RANK = { project: 0, "main-checkout": 1, user: 2 };
 function recordedInstall(projectDir, env) {
   let install = null;
+  let rank = Number.POSITIVE_INFINITY;
   for (const e of maestroInstallEntries(userConfigDirs(env).configDir)) {
     if (e.installPath === null) continue;
-    const scoped = e.projectPath !== null && import_node_path9.default.resolve(e.projectPath) === import_node_path9.default.resolve(projectDir);
-    if (!install || scoped)
-      install = { installPath: e.installPath, version: e.version, scope: e.scope, projectPath: e.projectPath };
+    const applies = installAppliesTo(e, projectDir);
+    if (applies === null || APPLIES_RANK[applies] >= rank) continue;
+    rank = APPLIES_RANK[applies];
+    install = { installPath: e.installPath, version: e.version, scope: e.scope, projectPath: e.projectPath };
   }
   return install;
 }
@@ -1042,8 +1056,14 @@ function sandboxWritableRoots(main, sessions, env = process.env) {
 function protectedPluginCopy(projectDir, opts = {}) {
   const env = opts.env ?? process.env;
   const install = recordedInstall(projectDir, env);
-  if (!install)
+  if (!install) {
+    const other = maestroInstallEntries(userConfigDirs(env).configDir).find((e) => e.installPath !== null);
+    if (other)
+      return {
+        why: `the maestro plugin is not installed for this project (installed_plugins.json names only a ${other.scope}-scope install for ${other.projectPath ?? "another project"})`
+      };
     return { why: "the maestro plugin is not installed on this machine (installed_plugins.json names none)" };
+  }
   const root = realPathOr(install.installPath);
   const tooOld = tooOldForPinnedCommands(install.version);
   if (tooOld) return { why: tooOld, installRoot: root };
@@ -1179,6 +1199,66 @@ var GIT_FIXED = [
   ["uploadpack.packObjectsHook", ""],
   ["interactive.diffFilter", ""]
 ];
+function verifiedCheckouts(main) {
+  let top = null;
+  for (let d = realPathOr(main); ; d = import_node_path9.default.dirname(d)) {
+    let st = null;
+    try {
+      st = import_node_fs8.default.lstatSync(import_node_path9.default.join(d, ".git"));
+    } catch {
+      st = null;
+    }
+    if (st) {
+      if (!st.isDirectory()) return null;
+      top = d;
+      break;
+    }
+    if (import_node_path9.default.dirname(d) === d) return null;
+  }
+  const common = import_node_path9.default.join(top, ".git");
+  if (import_node_fs8.default.existsSync(import_node_path9.default.join(common, "commondir"))) return null;
+  const realCommon = realPathOr(common);
+  const out = [{ root: top, gitDir: common }];
+  let admins = [];
+  try {
+    admins = import_node_fs8.default.readdirSync(import_node_path9.default.join(common, "worktrees"));
+  } catch {
+    admins = [];
+  }
+  for (const name of admins) {
+    const admin = import_node_path9.default.join(common, "worktrees", name);
+    try {
+      if (!import_node_fs8.default.lstatSync(admin).isDirectory()) continue;
+    } catch {
+      continue;
+    }
+    let commondir = "";
+    try {
+      commondir = import_node_fs8.default.readFileSync(import_node_path9.default.join(admin, "commondir"), "utf8").trim();
+    } catch {
+      continue;
+    }
+    if (!commondir || realPathOr(import_node_path9.default.resolve(admin, commondir)) !== realCommon) continue;
+    let pointer = "";
+    try {
+      pointer = import_node_fs8.default.readFileSync(import_node_path9.default.join(admin, "gitdir"), "utf8").trim();
+    } catch {
+      continue;
+    }
+    if (!import_node_path9.default.isAbsolute(pointer) || import_node_path9.default.basename(pointer) !== ".git") continue;
+    const dotGit = import_node_path9.default.join(import_node_path9.default.dirname(pointer), ".git");
+    try {
+      if (!import_node_fs8.default.lstatSync(dotGit).isFile()) continue;
+      const m = /^gitdir:\s*(.+?)\s*$/m.exec(import_node_fs8.default.readFileSync(dotGit, "utf8"));
+      if (!m || realPathOr(import_node_path9.default.resolve(import_node_path9.default.dirname(dotGit), m[1])) !== realPathOr(admin)) continue;
+    } catch {
+      continue;
+    }
+    out.push({ root: realPathOr(import_node_path9.default.dirname(pointer)), gitDir: admin });
+  }
+  const nested = (c) => out.some((o) => o !== c && under(o.root, c.root)) || under(top, c.root);
+  return [out[0], ...out.slice(1).filter((c) => !nested(c))];
+}
 
 // src/core/worktree.ts
 var import_node_fs9 = __toESM(require("node:fs"), 1);
