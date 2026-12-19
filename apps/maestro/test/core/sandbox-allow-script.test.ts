@@ -1080,3 +1080,344 @@ describe("maestro-sandbox-allow.cjs worker-worktree exclusion (310)", () => {
     expect(matches(ENTRY, `${TASK_STATUS} --project ${fs.realpathSync(root)} *`)).toBe(false);
   });
 });
+
+// `369`: the claude-launcher read opt-in. The launcher is the `claude` PATH resolves to (the symlink path, never its
+// target), offered only when it is under HOME; the decline and ask-again records and the dry-run verdict follow the herdr pair.
+describe("maestro-sandbox-allow.cjs --claude-launcher (369)", () => {
+  let c = 0;
+  const enabled = { sandbox: { enabled: true } };
+  const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
+  const recordFile = (root: string) => path.join(root, ".claude", "maestro-sandbox", "claude-launcher-decline.json");
+  const allowReadOf = (settingsPath: string): string[] =>
+    readSettings(settingsPath).sandbox?.filesystem?.allowRead ?? [];
+
+  // A HOME with a Claude Code install the way the native installer lays it out: ~/.local/bin/claude is a symlink
+  // into a version file under ~/.local/share/claude/versions. where: "home" puts the link under HOME on PATH,
+  // "outside" puts it in a folder outside HOME, "none" leaves PATH with no claude at all.
+  function claudeHome(opts: { where?: "home" | "outside" | "none" } = {}) {
+    const hh = path.join(tmp, `claude-home-${c}`);
+    const outside = path.join(tmp, `claude-outside-${c++}`);
+    fs.mkdirSync(path.join(hh, ".claude"), { recursive: true });
+    fs.mkdirSync(outside, { recursive: true });
+    recordInstalledPlugin(hh);
+    const where = opts.where ?? "home";
+    const binDir = where === "home" ? path.join(hh, ".local", "bin") : outside;
+    const version = path.join(hh, ".local", "share", "claude", "versions", "9.9.9");
+    if (where !== "none") {
+      fs.mkdirSync(path.dirname(version), { recursive: true });
+      fs.writeFileSync(version, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      fs.mkdirSync(binDir, { recursive: true });
+      fs.symlinkSync(version, path.join(binDir, "claude"));
+    }
+    const PATH = where === "none" ? outside : `${binDir}${path.delimiter}${process.env.PATH}`;
+    return {
+      home: hh,
+      binDir,
+      version,
+      launcher: path.join(binDir, "claude"),
+      env: { HOME: hh, PATH, HERDR_ENV: "" } as NodeJS.ProcessEnv,
+    };
+  }
+
+  it("a dry run names the absolute symlink path under HOME, its real target, and writes nothing", () => {
+    const h = claudeHome();
+    const { root, settingsPath } = project(enabled);
+    const before = fs.readFileSync(settingsPath, "utf8");
+    const cl = runEnv(h.env, root).out.claudeLauncher;
+    expect(cl).toMatchObject({
+      optIn: false,
+      launcher: h.launcher,
+      hidden: false,
+      underHome: true,
+      target: fs.realpathSync(h.version),
+      targetReadable: true,
+      present: false,
+      ask: true,
+      declined: false,
+    });
+    expect(fs.readFileSync(settingsPath, "utf8")).toBe(before);
+  });
+
+  it("the default list has no launcher entry, dry run or --apply, even with claude under HOME", () => {
+    const h = claudeHome();
+    const { root, settingsPath } = project(enabled);
+    const dry = runEnv(h.env, root).out;
+    expect(JSON.stringify(dry.entries)).not.toContain(h.launcher);
+    expect(dry.applyCommand).not.toMatch(/--claude-launcher/);
+    expect(runEnv(h.env, root, "--apply").code).toBe(0);
+    expect(fs.readFileSync(settingsPath, "utf8")).not.toContain(h.launcher);
+    expect(allowReadOf(settingsPath)).toEqual([]);
+  });
+
+  it("--apply --claude-launcher adds the absolute entry once; a re-run is up to date and changes nothing", () => {
+    const h = claudeHome();
+    const { root, settingsPath } = project(enabled);
+    const dry = runEnv(h.env, root, "--claude-launcher").out;
+    expect(dry.added).toContainEqual({ kind: "allowRead", value: h.launcher });
+    expect(dry.claudeLauncher.optIn).toBe(true);
+
+    expect(runEnv(h.env, root, "--apply", "--claude-launcher").code).toBe(0);
+    expect(allowReadOf(settingsPath)).toEqual([h.launcher]);
+    const once = fs.readFileSync(settingsPath, "utf8");
+
+    const again = runEnv(h.env, root, "--apply", "--claude-launcher").out;
+    expect(again.upToDate).toBe(true);
+    expect(fs.readFileSync(settingsPath, "utf8")).toBe(once);
+    expect(runEnv(h.env, root, "--claude-launcher").out.claudeLauncher).toMatchObject({ present: true, ask: false });
+  });
+
+  it("a launcher outside HOME gets no entry, and the verdict is no", () => {
+    const h = claudeHome({ where: "outside" });
+    const { root, settingsPath } = project(enabled);
+    const out = runEnv(h.env, root, "--claude-launcher").out;
+    expect(out.claudeLauncher).toMatchObject({ launcher: h.launcher, underHome: false, ask: false });
+    expect(out.added.filter((a: { kind: string }) => a.kind === "allowRead")).toEqual([]);
+    expect(runEnv(h.env, root, "--apply", "--claude-launcher").code).toBe(0);
+    expect(allowReadOf(settingsPath)).toEqual([]);
+  });
+
+  it("with no claude on PATH the launcher is null: no entry and no verdict", () => {
+    const h = claudeHome({ where: "none" });
+    const { root } = project(enabled);
+    expect(runEnv(h.env, root, "--claude-launcher").out.claudeLauncher).toMatchObject({
+      launcher: null,
+      underHome: false,
+      target: null,
+      targetReadable: null,
+      ask: false,
+    });
+  });
+
+  it("the first claude PATH resolves to decides: an outside one ahead of the one under HOME means no entry", () => {
+    const h = claudeHome();
+    const { root, settingsPath } = project(enabled);
+    const first = path.join(tmp, `claude-first-${c++}`);
+    fs.mkdirSync(first, { recursive: true });
+    fs.writeFileSync(path.join(first, "claude"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    const env = { ...h.env, PATH: `${first}${path.delimiter}${h.env.PATH}` };
+    const cl = runEnv(env, root, "--claude-launcher").out.claudeLauncher;
+    expect(cl).toMatchObject({ launcher: path.join(first, "claude"), underHome: false, ask: false });
+    expect(runEnv(env, root, "--apply", "--claude-launcher").code).toBe(0);
+    expect(allowReadOf(settingsPath)).toEqual([]);
+  });
+
+  it("a dangling launcher link is not a launcher: no entry, no target", () => {
+    const h = claudeHome();
+    const { root } = project(enabled);
+    fs.rmSync(h.version);
+    // Only the dead link on PATH: this machine's own claude must not be found after it.
+    const env = { ...h.env, PATH: h.binDir };
+    expect(runEnv(env, root, "--claude-launcher").out.claudeLauncher).toMatchObject({
+      launcher: null,
+      target: null,
+      targetReadable: null,
+      ask: false,
+    });
+  });
+
+  it("--remove --claude-launcher takes out only its entry; herdr and base entries stay", () => {
+    const h = claudeHome();
+    const herdrBin = path.join(h.binDir, "herdr");
+    fs.writeFileSync(herdrBin, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    const { root, settingsPath } = project(enabled);
+    expect(runEnv(h.env, root, "--apply", "--herdr", "--claude-launcher").code).toBe(0);
+    const both = readSettings(settingsPath);
+    expect(allowReadOf(settingsPath)).toEqual(expect.arrayContaining([h.launcher, herdrBin]));
+
+    expect(runEnv(h.env, root, "--remove", "--claude-launcher").code).toBe(0);
+    const after = readSettings(settingsPath);
+    expect(after).toEqual({
+      ...both,
+      sandbox: {
+        ...both.sandbox,
+        filesystem: { ...both.sandbox.filesystem, allowRead: [herdrBin] },
+      },
+    });
+  });
+
+  it("a plain --remove after --apply --claude-launcher takes the entry out too", () => {
+    const h = claudeHome();
+    const { root, settingsPath } = project(enabled);
+    runEnv(h.env, root, "--apply", "--claude-launcher");
+    expect(allowReadOf(settingsPath)).toEqual([h.launcher]);
+    expect(runEnv(h.env, root, "--remove").code).toBe(0);
+    expect(allowReadOf(settingsPath)).toEqual([]);
+    expect(JSON.stringify(readSettings(settingsPath))).not.toContain(h.launcher);
+  });
+
+  it("a hand-written ~ form of the launcher counts as present: no duplicate, and --remove --claude-launcher keeps it", () => {
+    const h = claudeHome();
+    const { root, settingsPath } = project({ sandbox: { filesystem: { allowRead: ["~/.local/bin/claude"] } } });
+    const cl = runEnv(h.env, root, "--claude-launcher").out;
+    expect(cl.claudeLauncher).toMatchObject({ present: true, ask: false });
+    expect(cl.added.filter((a: { kind: string }) => a.kind === "allowRead")).toEqual([]);
+    expect(runEnv(h.env, root, "--apply", "--claude-launcher").code).toBe(0);
+    expect(allowReadOf(settingsPath)).toEqual(["~/.local/bin/claude"]);
+    expect(runEnv(h.env, root, "--remove", "--claude-launcher").code).toBe(0);
+    expect(allowReadOf(settingsPath)).toEqual(["~/.local/bin/claude"]);
+  });
+
+  it("user-written entries for other claude paths are never touched by apply or either removal", () => {
+    const h = claudeHome();
+    const userEntries = ["/x/claude", "~/other/claude"];
+    const { root, settingsPath } = project({ sandbox: { filesystem: { allowRead: [...userEntries] } } });
+    runEnv(h.env, root, "--apply", "--claude-launcher");
+    expect(allowReadOf(settingsPath)).toEqual([...userEntries, h.launcher]);
+    runEnv(h.env, root, "--remove", "--claude-launcher");
+    expect(allowReadOf(settingsPath)).toEqual(userEntries);
+    runEnv(h.env, root, "--apply", "--claude-launcher");
+    runEnv(h.env, root, "--remove");
+    expect(allowReadOf(settingsPath)).toEqual(userEntries);
+  });
+
+  it("a plain --apply leaves an existing launcher entry alone", () => {
+    const h = claudeHome();
+    const { root, settingsPath } = project(enabled);
+    runEnv(h.env, root, "--apply", "--claude-launcher");
+    const before = fs.readFileSync(settingsPath, "utf8");
+    expect(runEnv(h.env, root, "--apply").out.upToDate).toBe(true);
+    expect(fs.readFileSync(settingsPath, "utf8")).toBe(before);
+  });
+
+  it("the printed apply, remove and decline commands carry the flag only for this opt-in", () => {
+    const h = claudeHome();
+    const { root } = project(enabled);
+    const plain = runEnv(h.env, root).out;
+    expect(plain.applyCommand).not.toMatch(/claude-launcher/);
+    expect(plain.claudeLauncher.applyCommand).toMatch(/ --apply --claude-launcher$/);
+    expect(plain.claudeLauncher.declineCommand).toMatch(/ --dry-run --decline-claude-launcher$/);
+    const flagged = runEnv(h.env, root, "--claude-launcher").out;
+    expect(flagged.applyCommand).toMatch(/ --apply --claude-launcher$/);
+    expect(flagged.removeCommand).toMatch(/ --remove --claude-launcher$/);
+  });
+
+  it.skipIf(isRoot)(
+    "sandboxed: a PATH folder under HOME the sandbox refuses is the hidden launcher, until a listed entry wins",
+    () => {
+      const h = claudeHome();
+      const { root, settingsPath } = project(enabled);
+      const env = { ...h.env, SANDBOX_RUNTIME: "1" };
+      fs.chmodSync(h.binDir, 0o000);
+      try {
+        expect(runEnv(env, root).out.claudeLauncher).toMatchObject({
+          launcher: h.launcher,
+          hidden: true,
+          target: null,
+          targetReadable: null,
+          underHome: true,
+          ask: true,
+        });
+        // The host's apply (run outside the sandbox) lists it: the sandboxed run now resolves to the listed path.
+        fs.writeFileSync(settingsPath, JSON.stringify({ sandbox: { filesystem: { allowRead: [h.launcher] } } }));
+        expect(runEnv(env, root).out.claudeLauncher).toMatchObject({
+          launcher: h.launcher,
+          hidden: false,
+          present: true,
+          ask: false,
+        });
+      } finally {
+        fs.chmodSync(h.binDir, 0o755);
+      }
+    }
+  );
+
+  it.skipIf(isRoot)(
+    "outside the sandbox an unreadable PATH folder is skipped, like command -v: not reported hidden",
+    () => {
+      const h = claudeHome();
+      const { root } = project(enabled);
+      fs.chmodSync(h.binDir, 0o000);
+      try {
+        const cl = runEnv(h.env, root).out.claudeLauncher;
+        expect(cl.hidden).toBe(false);
+        expect(cl.launcher).not.toBe(h.launcher);
+      } finally {
+        fs.chmodSync(h.binDir, 0o755);
+      }
+    }
+  );
+
+  describe("decline record", () => {
+    it("--decline-claude-launcher writes its record and no settings file; the next run does not ask", () => {
+      const h = claudeHome();
+      const { root, settingsPath } = project(enabled);
+      expect(runEnv(h.env, root, "--claude-launcher").out.claudeLauncher).toMatchObject({ ask: true, declined: false });
+      const before = fs.readFileSync(settingsPath, "utf8");
+      const rec = runEnv(h.env, root, "--decline-claude-launcher").out.claudeLauncher;
+      expect(rec).toMatchObject({ declineRecorded: true, declined: true, ask: false });
+      expect(fs.existsSync(recordFile(root))).toBe(true);
+      expect(fs.readFileSync(path.join(root, ".claude", "maestro-sandbox", ".gitignore"), "utf8")).toBe("*\n");
+      expect(fs.readFileSync(settingsPath, "utf8")).toBe(before);
+      expect(runEnv(h.env, root).out.claudeLauncher).toMatchObject({
+        ask: false,
+        declined: true,
+        declineStale: false,
+        declineRecorded: false,
+      });
+    });
+
+    it("--ask-claude-launcher re-asks for one run and leaves the record; the run after it is declined again", () => {
+      const h = claudeHome();
+      const { root } = project(enabled);
+      runEnv(h.env, root, "--decline-claude-launcher");
+      expect(runEnv(h.env, root, "--ask-claude-launcher").out.claudeLauncher).toMatchObject({
+        ask: true,
+        declined: false,
+      });
+      expect(fs.existsSync(recordFile(root))).toBe(true);
+      expect(runEnv(h.env, root).out.claudeLauncher).toMatchObject({ ask: false, declined: true });
+    });
+
+    it("an apply with the opt-in adds the entry and clears the record", () => {
+      const h = claudeHome();
+      const { root, settingsPath } = project(enabled);
+      runEnv(h.env, root, "--decline-claude-launcher");
+      expect(runEnv(h.env, root, "--apply", "--claude-launcher").code).toBe(0);
+      expect(fs.existsSync(recordFile(root))).toBe(false);
+      expect(allowReadOf(settingsPath)).toEqual([h.launcher]);
+      expect(runEnv(h.env, root).out.claudeLauncher).toMatchObject({ present: true, ask: false, declined: false });
+    });
+
+    it("a launcher that moves to another path changes the entry, so it is asked again (declineStale)", () => {
+      const h = claudeHome();
+      const { root } = project(enabled);
+      runEnv(h.env, root, "--decline-claude-launcher");
+      const other = path.join(h.home, ".local", "other-bin");
+      fs.mkdirSync(other, { recursive: true });
+      fs.symlinkSync(h.version, path.join(other, "claude"));
+      const moved = { ...h.env, PATH: `${other}${path.delimiter}${h.env.PATH}` };
+      expect(runEnv(moved, root).out.claudeLauncher).toMatchObject({
+        launcher: path.join(other, "claude"),
+        ask: true,
+        declined: false,
+        declineStale: true,
+      });
+    });
+
+    it("never asks while the sandbox is off; a recorded decline still holds once it is turned on", () => {
+      const h = claudeHome();
+      const { root, settingsPath } = project({ sandbox: { enabled: false } });
+      expect(runEnv(h.env, root, "--claude-launcher").out.claudeLauncher.ask).toBe(false);
+      runEnv(h.env, root, "--decline-claude-launcher");
+      fs.writeFileSync(settingsPath, JSON.stringify(enabled));
+      expect(runEnv(h.env, root).out.claudeLauncher).toMatchObject({ ask: false, declined: true });
+    });
+  });
+
+  it("the dry-run verdict: ask is true only with the sandbox known on, the launcher under HOME and the entry missing", () => {
+    const h = claudeHome();
+    const verdict = (settings: object) => {
+      const { root } = project(settings);
+      return runEnv(h.env, root).out.claudeLauncher.ask;
+    };
+    expect(verdict(enabled)).toBe(true);
+    expect(verdict({ sandbox: { enabled: false } })).toBe(false);
+    expect(verdict({})).toBe(false);
+    // A hidden user settings file (sandboxed run, none readable) could set sandbox.enabled: unknown.
+    const { root } = project({});
+    expect(runEnv({ ...h.env, SANDBOX_RUNTIME: "1" }, root).out.claudeLauncher.ask).toBe(null);
+    // The project file decides before a hidden user file does.
+    const { root: enabledRoot } = project(enabled);
+    expect(runEnv({ ...h.env, SANDBOX_RUNTIME: "1" }, enabledRoot).out.claudeLauncher.ask).toBe(true);
+  });
+});

@@ -75,6 +75,13 @@ procedure is written down. To edit the config visually, open the project in the 
      `! <userSettings.applyCommand>`, or ask me to offer it again."* If asked, re-run the dry run with
      `--ask-user-settings` and ask the question above. `userSettings.declineStale` `true` (a different
      file set) is asked as a fresh question.
+   - **Claude launcher opt-in: only when `.claude/maestro.json` has `"worker_runtime": "docker"`**, and
+     then only when `claudeLauncher.ask` is `true` (sandbox on, the `claude` on PATH under your home
+     folder, its entry missing, no earlier No). Ask **one `AskUserQuestion`**: *"Let sandboxed commands
+     read the claude launcher (`<claudeLauncher.launcher>`)? Without it the manager's `ready` cannot tell
+     whether the Docker worker image is current."* Options: `No (Recommended)`, `Yes, add the entry`. No
+     and decline are handled as for user settings, with `claudeLauncher.declineCommand`,
+     `--ask-claude-launcher` and `--claude-launcher` (record: `claude-launcher-decline.json`).
    - **Not `upToDate` (in the run you are using):** show each entry as `value` with its `why`, point to
      [`../maestro-install/references/sandbox.md`](../maestro-install/references/sandbox.md), and ask the
      user to run `! <applyCommand>` themselves, verbatim: the one `!` line this update needs.
