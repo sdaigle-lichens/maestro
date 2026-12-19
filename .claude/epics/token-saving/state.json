@@ -336,6 +336,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "token-saving-372",
+      "task": ".claude/maestro-tasks/372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "pane": "wR:p5R",
+      "added_at": "2026-12-19T15:29:49.766Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -4063,6 +4073,108 @@
       "file": "inbox/r177-368-the-pure-worker-image-and-compose-services-code-moves-out-of-worker-runtime-ts-into-named-modules-and-a-note-ranks-other-large-files-worth-splitting-and-proposes-a-file-size-rule.md",
       "at": "2026-12-19T15:29:19.176Z",
       "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r178",
+      "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "file": "inbox/r178-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:29:35.139Z",
+      "from": "token-saving-370"
+    },
+    {
+      "kind": "ack",
+      "id": "r178",
+      "file": "inbox/r178-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:29:58.999Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r179",
+      "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "file": "inbox/r179-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:31:10.539Z",
+      "from": "token-saving-370"
+    },
+    {
+      "kind": "ack",
+      "id": "r179",
+      "file": "inbox/r179-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:31:16.781Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r180",
+      "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "file": "inbox/r180-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:31:21.646Z",
+      "from": "token-saving-370"
+    },
+    {
+      "kind": "ack",
+      "id": "r180",
+      "file": "inbox/r180-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:31:27.757Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r181",
+      "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "file": "inbox/r181-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:32:38.148Z",
+      "from": "token-saving-370"
+    },
+    {
+      "kind": "ack",
+      "id": "r181",
+      "file": "inbox/r181-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:32:53.114Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r182",
+      "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "file": "inbox/r182-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:35:43.696Z",
+      "from": "token-saving-370"
+    },
+    {
+      "kind": "ack",
+      "id": "r182",
+      "file": "inbox/r182-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:35:58.338Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m029",
+      "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.review.md",
+      "at": "2026-12-19T15:36:05.369Z",
+      "from": "token-saving-372"
+    },
+    {
+      "kind": "verdict",
+      "id": "m029",
+      "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T15:37:16.990Z",
+      "by": "maestro-mgr-b0d2f35d",
+      "note": "On track. 370 is landing now with plugin 0.16.132. At your merge turn:\n- merge main in;\n- re-apply your manager SKILL.md edits on top of 370's wording;\n- re-bump to the next patch after main's version.\nStay under the 355 character cap and the base word count after re-applying: 370 is shorter than base by only 2 characters. Ask for the host refresh once, when your edits are final."
+    },
+    {
+      "kind": "report",
+      "id": "r183",
+      "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "file": "inbox/r183-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+      "at": "2026-12-19T15:37:22.702Z",
+      "from": "token-saving-370"
     }
   ],
   "boundaries": {
@@ -4072,9 +4184,9 @@
     }
   },
   "merge_turn": {
-    "task": "368-the-pure-worker-image-and-compose-services-code-moves-out-of-worker-runtime-ts-into-named-modules-and-a-note-ranks-other-large-files-worth-splitting-and-proposes-a-file-size-rule.md",
-    "base": "8e6dfad0d1ad70b8d9d7a3cc3dc81d9fcdffe3ba",
-    "at": "2026-12-19T15:22:40.543Z"
+    "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+    "base": "8bd30a42ac62b6af71eb66159a6377c21ffc84e9",
+    "at": "2026-12-19T15:31:19.088Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -4256,6 +4368,12 @@
       "base": "8e6dfad0d1ad70b8d9d7a3cc3dc81d9fcdffe3ba",
       "result": "green",
       "at": "2026-12-19T15:27:23.124Z"
+    },
+    "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md": {
+      "commit": "b1adb45d46d250a00b98c37a2d8a703741b38875",
+      "base": "8bd30a42ac62b6af71eb66159a6377c21ffc84e9",
+      "result": "green",
+      "at": "2026-12-19T15:35:39.026Z"
     }
   },
   "suite_attempts": {
