@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.87"
-  last-update: 827c9161551d7b3f2590551c55f75fda5f835d82
+  version: "3.88"
+  last-update: a72a738177d7729365c7cd9e9f607e6443b68d99
 ---
 
 # Core ↔ plugin parity
@@ -720,6 +720,13 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `maestro-task-status.cjs` destructures `isToleratedWorktreeStatusLine` with no guard for `merge`'s own
   dirty-worktree filter, so a stale session bundle fails every `merge`. No new imports; the grep stays `0` on
   both.
+- `371`: `maestro-epic` adds `showPostMortem`, `formatPostMortemShow`, `archivePostMortem` and
+  `POST_MORTEM_ARCHIVE_FILE` (`epics.ts`). `maestro-epic.cjs post-mortem-show` calls the first two with no
+  guard, so a stale epic bundle fails that command with a `TypeError`. `archivePostMortem` runs inside
+  `runEpicBoundary` (`epic-boundary.ts`, whose `formatBoundary` now prints the archive line), so no script
+  calls the export directly; a stale bundle simply never archives. `formatPostMortemReview` and
+  `recordPostMortemItem` keep their names and arity but answer differently (one short line per item; ids
+  count across the archive), so only a rebuild carries them. No new imports; the grep stays `0`.
 
 ## The orchestrator description list (`278`)
 
