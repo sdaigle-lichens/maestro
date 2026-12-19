@@ -560,7 +560,7 @@ it when a container refuses or the user asks about them.
    task-NNN` commit (taken back if the merge does not happen), and after a successful merge commits
    `status.json` as `chore: record landing of <task>`, never pushed. Any other dirty file refuses and the
    plan names what to do with it. The output shows the verification summary; the full log is in
-   the file it names.
+   the named file.
 
    A worker's branch that conflicts with the default branch (`merge-plan` prints `merges=conflicts`) is
    never rebased on the host, whatever its worker (`315`): that rewrites the approved
@@ -584,8 +584,8 @@ it when a container refuses or the user asks about them.
 
    A worker is never asked to bump a version in its container: the epic's merge plan says who bumps, and for a containerized
    worker that is whoever merges, on the host. `rebase` first checks it can write every file it would
-   rewrite; if not, it changes nothing and prints the user's `!` command. A rebase that fails for
-   another reason is aborted and the worktree put back.
+   rewrite; if not, it changes nothing and prints the user's `!` command. Any other rebase
+   failure is aborted and the worktree put back.
 4. **Report back.** Send the worker the `VERIFY` line (a `VERIFY SKIPPED` one included), or the refusal
    or conflict list, as printed (a file and a pointer line when long). A refusal or conflict is fixed in
    the worker's worktree and needs a new approval for the new commit. A refusal whose cause is on the
