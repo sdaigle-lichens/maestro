@@ -99,8 +99,9 @@ function SkillsPage() {
         toast(<>{res.value.unavailable ?? "The Claude CLI is not available."}</>, { variant: "error" });
         return;
       }
-      // Opens the pane if it's closed, and seeds it with the description/tags table — no
-      // confirmation dialog in between, per the button's own name and the plan it implements.
+      // Opens the pane if it's closed and sends `/maestro:update-skill-tags` with the description/tags
+      // table as its arguments (`377`) — no confirmation dialog in between, per the button's own name
+      // and the plan it implements.
       await session.handoff(res.value.token);
     } finally {
       setUpdating(false);

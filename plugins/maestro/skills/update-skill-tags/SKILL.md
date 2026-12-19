@@ -1,14 +1,17 @@
 ---
 name: update-skill-tags
+disable-model-invocation: true
 description: "Adds missing descriptions and project-tag / agent-type classifications to the project's own .claude/skills and re-validates existing ones, from each skill's description only. Use when the user clicks Update skill tags on the Maestro app's /skills page."
 ---
 
 # Update Skill Tags
 
-Reached only from **Update skill tags** on the Maestro app's `/skills` page, which handed this
-session pane a table of the project's own skills — id, current description, current project tags,
-current agent types. That table is the whole input. Never `Read` a skill's own `SKILL.md` body to
-"double check": working from the table keeps this session's context small.
+Started only by `/maestro:update-skill-tags`, which the **Update skill tags** button on the Maestro
+app's `/skills` page sends into this session pane, with a table of the project's own skills — id,
+current description, current project tags, current agent types — as its arguments. That table is
+the whole input. Run with no table (typed by hand), say the button is the way in and stop. Never
+`Read` a skill's own `SKILL.md` body to "double check": working from the table keeps this
+session's context small.
 
 ## Two independent dimensions
 

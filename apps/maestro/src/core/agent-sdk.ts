@@ -747,7 +747,10 @@ export const TEARDOWN_DENIAL = "The session ended before this could be answered,
  * chat — a declared session skill now, rather than a name pasted into a generated prompt.
  *
  * `update-skill-tags` is pane-only, unlike the four create-\* skills — this flow only ever runs
- * from the `/skills` page's button, handed off straight into the pane, and never headlessly.
+ * from the `/skills` page's button, handed off straight into the pane, and never headlessly. Since
+ * `377` the skill is `disable-model-invocation: true`: the button sends `/maestro:update-skill-tags`
+ * as a turn (`PaneSession.command`) rather than seeding a prompt that names the skill. It stays in
+ * this list, the options the hidden skill was measured to start under.
  */
 export const PANE_SKILLS = [...SESSION_SKILLS, "maestro-help", "update-skill-tags"] as const;
 
@@ -905,6 +908,20 @@ export interface PaneSession {
    */
   seed(text: string): boolean;
   /**
+   * Send an app-built SLASH COMMAND as a turn that queries (`377`).
+   *
+   * The one querying turn the app writes itself, and it is narrow on purpose: the text must start
+   * with `/`, so it can only invoke a command — today "Update skill tags" sending
+   * `/maestro:update-skill-tags` with the previewed table as its arguments, because that skill is
+   * hidden from the model and only a slash command loads it. Like `seed` it carries NO `origin`:
+   * it is the app's text, not a person's, and `origin: { kind: "human" }` stays `say`'s alone.
+   * Unlike `seed` it is a turn — counted in `awaitingTurns`, so its `result` ends the renderer's
+   * busy state and feeds the spend figure like any other turn.
+   *
+   * False when the session has ended or the text is not a slash command.
+   */
+  command(text: string): boolean;
+  /**
    * Add a directory (or a file) to what this session may WRITE, for as long as it lasts.
    *
    * THE ONLY WAY THE WRITE SCOPE EVER GROWS, and the caller is `session:handoff` answering a
@@ -1049,6 +1066,26 @@ function contextTurn(text: string): {
 }
 
 /**
+ * An app-built slash command, sent as a turn that DOES query (`377`).
+ *
+ * No `origin`, for the reason `contextTurn` has none: the app wrote it. No `shouldQuery: false`
+ * either — the point is that the command runs. Measured with the pane's options: the CLI expands a
+ * plugin skill's slash command from an unattributed SDK user message, `disable-model-invocation` or
+ * not, and passes the text after the command to the skill as `ARGUMENTS:`.
+ */
+function commandTurn(text: string): {
+  type: "user";
+  message: { role: "user"; content: string };
+  parent_tool_use_id: null;
+} {
+  return {
+    type: "user",
+    message: { role: "user", content: text },
+    parent_tool_use_id: null,
+  };
+}
+
+/**
  * Start a live session and drive it from a stream of user turns.
  *
  * Returns synchronously for the same reason `startAgentSession` does: the SDK import is dynamic, so
@@ -1142,7 +1179,8 @@ export function startPaneSession(request: PaneSessionRequest): PaneSession {
   // A queue and one waiting resolver. `say` pushes; the generator below yields. Closing resolves
   // the waiter with `null`, which ends the generator, which ends the query — that is the only
   // orderly way out of a stream the SDK is iterating.
-  const queue: Array<ReturnType<typeof humanTurn> | ReturnType<typeof contextTurn>> = [];
+  const queue: Array<ReturnType<typeof humanTurn> | ReturnType<typeof contextTurn> | ReturnType<typeof commandTurn>> =
+    [];
   let wake: ((value: null) => void) | null = null;
   let closed = false;
 
@@ -1865,6 +1903,15 @@ export function startPaneSession(request: PaneSessionRequest): PaneSession {
       const context = String(text ?? "").trim();
       if (closed || context === "") return false;
       queue.push(contextTurn(context));
+      wake?.(null);
+      wake = null;
+      return true;
+    },
+    command(text: string): boolean {
+      const turn = String(text ?? "").trim();
+      if (closed || !turn.startsWith("/")) return false;
+      awaitingTurns++;
+      queue.push(commandTurn(turn));
       wake?.(null);
       wake = null;
       return true;
