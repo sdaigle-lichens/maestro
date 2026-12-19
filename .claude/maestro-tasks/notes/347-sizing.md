@@ -324,3 +324,5 @@ The workflow hint is **no field**: a task file gains no workflow hint (the quest
 action line is computed from the plan, the log and the workflow graph alone (`next-action.ts`), and a
 step that a project script decides (the cold-review check) is read from its condition edge's label
 (`<label>, and \`<command>\` ...`), which already carries it. `to-maestro-tasks` is unchanged.
+
+See `354-turns-per-hand-back.md`: 350's run measured with the same method (1.6 turns per hand-back against 344's 2.1; the hook fired on all five hand-backs, from session.json).
