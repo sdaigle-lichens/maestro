@@ -1,0 +1,59 @@
+{
+  "session_name": "token-saving-350",
+  "session_name_role": "worker",
+  "session_name_applied": true,
+  "session_name_custom": true,
+  "worktree": {
+    "path": "/Users/samueldaigle/Documents/gits/maestro-task-350",
+    "branch": "task-350",
+    "main_root": "/Users/samueldaigle/Documents/gits/maestro"
+  },
+  "workflow": "default",
+  "generated_instances": [
+    "backend",
+    "frontend",
+    "test",
+    "reviewer",
+    "scribe"
+  ],
+  "active_task": "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
+  "plan": {
+    "steps": [
+      {
+        "label": "@backend",
+        "status": "done"
+      },
+      {
+        "label": "@frontend",
+        "status": "done"
+      },
+      {
+        "label": "manager review",
+        "status": "done"
+      },
+      {
+        "label": "@test",
+        "status": "done"
+      },
+      {
+        "label": "@reviewer",
+        "status": "done"
+      },
+      {
+        "label": "@scribe",
+        "status": "done"
+      }
+    ],
+    "created_at": "2026-12-18T23:33:50.749Z",
+    "updated_at": "2026-12-18T23:57:34.359Z",
+    "workflow": "default"
+  },
+  "run_id": "90a3f048-6688-4fca-8545-5077e5ae82db",
+  "settled_runs": {
+    "a7fd835dce9505b2e@1797636847323": "2026-12-18T23:43:17.785Z",
+    "aa97a5a7c4b6dc029@1797637401994": "2026-12-18T23:45:58.352Z",
+    "aa519a45cc4fdd602@1797637589305": "2026-12-18T23:52:01.884Z",
+    "af1cd7d6bfa1f7d6a@1797637926951": "2026-12-18T23:54:34.446Z",
+    "a5cbe39eeabb29a15@1797638079422": "2026-12-18T23:57:34.359Z"
+  }
+}
