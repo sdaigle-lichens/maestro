@@ -240,12 +240,12 @@
     {
       "name": "token-saving-359",
       "task": ".claude/maestro-tasks/359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
-      "pane": "wR:p5A",
       "added_at": "2026-12-19T00:10:16.377Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T00:56:43.203Z"
     }
   ],
   "log": [
@@ -3132,6 +3132,13 @@
       "file": "inbox/r137-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
       "at": "2026-12-19T00:56:29.304Z",
       "from": "token-saving-359"
+    },
+    {
+      "kind": "ack",
+      "id": "r137",
+      "file": "inbox/r137-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:56:42.156Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
