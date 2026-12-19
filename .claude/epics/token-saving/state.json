@@ -380,12 +380,12 @@
     {
       "name": "token-saving-378",
       "task": ".claude/maestro-tasks/378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
-      "pane": "wR:p5W",
       "added_at": "2026-12-19T18:52:13.220Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T21:56:19.091Z"
     },
     {
       "name": "token-saving-375",
@@ -5259,6 +5259,13 @@
       "file": "inbox/r233-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
       "at": "2026-12-19T21:56:04.998Z",
       "from": "token-saving-378"
+    },
+    {
+      "kind": "ack",
+      "id": "r233",
+      "file": "inbox/r233-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:56:14.493Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
