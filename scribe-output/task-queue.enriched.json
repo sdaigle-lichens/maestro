@@ -2152,6 +2152,23 @@
       "hash_seen": "b413241bf9ea6909532160eda288fa8afb1a3060bebca2ab5cc9eb378cc2c8b6"
     },
     {
+      "_key": "54c8adae47cf50a1d3aac72cf374024c",
+      "purpose": "Collects the loaded and referenced skills offered to an agent type across the given workflows, with the matching instance names; a skill both loaded and referenced counts as loaded only.",
+      "inputs": [
+        "searchList: workflows to search",
+        "instances: workflow_instances",
+        "agentType: the agent, prefixed or bare"
+      ],
+      "outputs": [
+        "AgentSkills { loaded, referenced, matchedInstances }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function collectAgentSkills(searchList: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined, agentType: string | null | undefined): AgentSkills",
+      "hash_seen": "18edda0c60a9f121f2dbfbf9c1ebfde269efe65c7dd5c624a632de6b0b5aba82"
+    },
+    {
       "_key": "54d7c9a8c536ca8752bc2788b6860fed",
       "purpose": "Props for the shared empty-state panel: an icon, a title and the explanatory content.",
       "inputs": [],
@@ -2282,6 +2299,22 @@
       ],
       "sig_seen": "function reviewPointerFile(e: EpicReviewEntry): string",
       "hash_seen": "50a45038782dc926d87ded7e2db87fc3255a6aa3ee2fe8c1726249ecfac49c27"
+    },
+    {
+      "_key": "5f4011c18019f6923da442751b619000",
+      "purpose": "Gives a workflow node's bare agent type through its instance, or null when the node resolves to no instance.",
+      "inputs": [
+        "node: a workflow node",
+        "instances: workflow_instances"
+      ],
+      "outputs": [
+        "bare agent name or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function nodeAgent(node: MaestroNodeV3 | null | undefined, instances: readonly MaestroInstanceV3[] | null | undefined): string | null",
+      "hash_seen": "ff357703e75428c917fe835009f2df094e71d954d3a729698986476dfd80544f"
     },
     {
       "_key": "5fb8d8fd1a57f18766fa0104774c92ea",
@@ -3795,16 +3828,16 @@
       "inputs": [
         "id: the node id",
         "wf: the workflow",
-        "instances: the workflow's agent instances, used to resolve agent names"
+        "instances: workflow_instances"
       ],
       "outputs": [
-        "the label string"
+        "the display label"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [],
       "sig_seen": "function nodeLabel(id: string, wf: MaestroWorkflowV3, instances: MaestroInstanceV3[] | null | undefined): string",
-      "hash_seen": "b10432526d8dd956d35a2113d669e0413c9a39770f9e149ea08a8a443bf044f0"
+      "hash_seen": "dfd8527de9c62118ff7bb3575dcd5e2b1bad3a78d673d37e9d11230c51824f41"
     },
     {
       "_key": "a3648ae3f96c3e4af85e92bd2ab53e4f",
@@ -3893,6 +3926,21 @@
       ],
       "sig_seen": "function recordedManagerApproval(projectRoot: string, task: string): boolean | null",
       "hash_seen": "949695c48377a9d5afe4fd95c9bbf19411ce0b94c18b0d27145b5e4f1f094a4e"
+    },
+    {
+      "_key": "a6c89c61459988769ef8916fa8639f06",
+      "purpose": "Strips any plugin namespace prefix (e.g. maestro:frontend) from an agent identifier so it compares equal to the bare name maestro.json stores; null or undefined gives an empty string.",
+      "inputs": [
+        "s: an agent identifier, possibly prefixed"
+      ],
+      "outputs": [
+        "the bare agent name"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function bareAgentName(s: string | null | undefined): string",
+      "hash_seen": "7b52fb9c4f9920d265a88cfedaacd50232ace546c64fdb135d26ec3af5403b8b"
     },
     {
       "_key": "a8862d12bb70cdc1fff99688ad5607b0",
@@ -4049,6 +4097,22 @@
       ],
       "sig_seen": "function mergeMissing(dst: Record<string, unknown>, src: Record<string, unknown>): boolean",
       "hash_seen": "abbb2518e4e17681e7509ad256f7ff0927422116220e2f767dc19d81655608e5"
+    },
+    {
+      "_key": "af486c3f2df785f9ddba5a5edcf38990",
+      "purpose": "Returns the workflow node with a given id, or undefined; the one node-by-id lookup shared since 364.",
+      "inputs": [
+        "wf: a workflow's nodes",
+        "id: the node id"
+      ],
+      "outputs": [
+        "MaestroNodeV3 or undefined"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function nodeById(wf: Pick<MaestroWorkflowV3, \"nodes\">, id: string): MaestroNodeV3 | undefined",
+      "hash_seen": "ddc83f7ce457de74840190757d3c962e6f9b393092481dc26d08ecacba2d33b1"
     },
     {
       "_key": "b0d14e2fd76f012de3ab2978e614009b",
@@ -5607,6 +5671,22 @@
       "hash_seen": "a69e0731b7d523b251d6008e24ec8d63ffd4e74ff65e9d15d370db652ee94b08"
     },
     {
+      "_key": "fa434c75ca83425aef7d3b295f73405f",
+      "purpose": "Resolves a workflow agent node to its workflow_instances entry; undefined for a missing node, a non-agent node, an agent node with no instance name, or a name no instance has. The one node-to-instance lookup every caller uses since 364.",
+      "inputs": [
+        "node: a workflow node",
+        "instances: workflow_instances"
+      ],
+      "outputs": [
+        "MaestroInstanceV3 or undefined"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function nodeInstance(node: MaestroNodeV3 | null | undefined, instances: readonly MaestroInstanceV3[] | null | undefined): MaestroInstanceV3 | undefined",
+      "hash_seen": "2f0bda875784018a026d6d106b4bf7f82ebd9f2a9f4c225b0e7838e84b86c2bb"
+    },
+    {
       "_key": "fa8ce2d79de1153a8c1272b61a9be273",
       "purpose": "221: writes a recorded review verdict as its own file .verdicts/<id>-<task>.json in the epic directory (folder git-ignored), so a container that cannot see the host's renamed state.json still sees the verdict.",
       "inputs": [
@@ -5805,6 +5885,10 @@
     {
       "_key": "04019b0c0dbeb1df6762d857ea5c260e",
       "reason": "The claims parameter is typed as a Map of TaskClaim records."
+    },
+    {
+      "_key": "041552c9d43b50b9550e400c869b6473",
+      "reason": "Strips the plugin prefix from the resolved instance's agent."
     },
     {
       "_key": "04ad86fecbe5820a9990ccbd2d66d18b",
@@ -6883,6 +6967,10 @@
       "reason": "unacknowledgedHandles turns each waiting entry into its handle through inboxHandle."
     },
     {
+      "_key": "6912082a495bc2de1d0069afd9107a2d",
+      "reason": "Normalises the asked agent type to its bare name."
+    },
+    {
       "_key": "6980f7f46a3eabccbbd1f4787fd5a27f",
       "reason": "rebuildAndList builds and returns a StatusMap, the tracker it persists."
     },
@@ -6917,6 +7005,10 @@
     {
       "_key": "6c21c32d1c86b39eba358b9c3da1eb49",
       "reason": "ackedEntries reads the EpicState's log as its input."
+    },
+    {
+      "_key": "6c275e4bd31ad2e61b85633a072cfbcd",
+      "reason": "Resolves an agent node to its instance to label it by the instance name."
     },
     {
       "_key": "6c50718ead1a7bda30626d9264125c7d",
@@ -7255,6 +7347,10 @@
       "reason": "writeQuestion builds the logged question as an EpicQuestionEntry."
     },
     {
+      "_key": "871bdfb3f0fe649bfc4c3bba6ac7813f",
+      "reason": "Resolves each workflow node to its instance to read its skills."
+    },
+    {
       "_key": "876d849aea4994d5425cbdf016d859af",
       "reason": "ClaimBadge calls ago to show the claim's age in the live badge."
     },
@@ -7411,6 +7507,10 @@
       "reason": "appendPostMortem calls tasksDirFor to find the folder that holds the task files."
     },
     {
+      "_key": "923e24b65c767ea19ef0d4215843b728",
+      "reason": "Compares each instance's bare agent with the asked agent type."
+    },
+    {
       "_key": "9252f434e943dd07d2bb2c3f1454e14d",
       "reason": "stampSharedFiles stamps the tracker and each existing epic state.json through stampExisting."
     },
@@ -7545,6 +7645,10 @@
     {
       "_key": "9f5a1f156fc171e240d0c27e3bab94f8",
       "reason": "removeLandedTaskModules deletes the task's container node_modules through the task worker module removal helper."
+    },
+    {
+      "_key": "9fbc1ed9254dec34f96dee3d65f96d95",
+      "reason": "Returns the collected skill sets as AgentSkills."
     },
     {
       "_key": "9fc0376979beeb3b2872f597f8f49d32",
@@ -7859,6 +7963,10 @@
       "reason": "tailTasks takes the task queue snapshot via listTasks on every poll."
     },
     {
+      "_key": "bd8ad2e88002da4e6813be7e8bc669e3",
+      "reason": "Looks up the node being labelled by its id."
+    },
+    {
       "_key": "bdb50aef6362a61593e1605f9ccfe6e4",
       "reason": "verdictFileEntries pushes each valid parsed file as an EpicVerdictEntry."
     },
@@ -8093,6 +8201,10 @@
     {
       "_key": "d4239863816c40ecf3c6c57aa4a21996",
       "reason": "The return type of readTaskTracker is a Record of TrackerEntry."
+    },
+    {
+      "_key": "d4511693cddea4bd8e5ee7b3716764f2",
+      "reason": "Resolves the node to its instance before reading the agent."
     },
     {
       "_key": "d46535e4d7000af36deabf32c0cb0056",
