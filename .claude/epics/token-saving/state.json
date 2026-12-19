@@ -390,12 +390,12 @@
     {
       "name": "token-saving-375",
       "task": ".claude/maestro-tasks/375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
-      "pane": "wR:p5X",
       "added_at": "2026-12-19T18:52:13.294Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T19:09:19.488Z"
     },
     {
       "name": "token-saving-379",
@@ -5012,6 +5012,13 @@
       "file": "inbox/r222-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
       "at": "2026-12-19T19:09:07.961Z",
       "from": "token-saving-375"
+    },
+    {
+      "kind": "ack",
+      "id": "r222",
+      "file": "inbox/r222-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "at": "2026-12-19T19:09:15.650Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
