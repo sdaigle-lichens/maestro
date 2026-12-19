@@ -416,6 +416,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-19T19:57:36.703Z"
+    },
+    {
+      "name": "token-saving-374",
+      "task": ".claude/maestro-tasks/374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "pane": "wR:p50",
+      "added_at": "2026-12-19T22:00:56.104Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -5266,6 +5276,110 @@
       "file": "inbox/r233-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
       "at": "2026-12-19T21:56:14.493Z",
       "by": "host merge"
+    },
+    {
+      "kind": "review",
+      "id": "m036",
+      "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.review.md",
+      "at": "2026-12-19T22:16:32.718Z",
+      "from": "token-saving-374"
+    },
+    {
+      "kind": "verdict",
+      "id": "m036",
+      "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T22:16:41.594Z",
+      "by": "maestro-mgr-b0d2f35d",
+      "note": "On track. Yes: a runtime subcommand of maestro-task-status.cjs is acceptable as the project-copy command; no new install asset is preferred. Make sure every moved passage keeps its rule (nothing dropped, only moved), and that a manager with mixed host and Docker workers still finds the Docker reference from show/reports. Ask for the host refresh:runtime as one question when your libs are final."
+    },
+    {
+      "kind": "question",
+      "id": "q042",
+      "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "file": "inbox/q042-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "source": "/tmp/claude-501/374-refresh-question.md",
+      "at": "2026-12-19T22:20:12.640Z",
+      "from": "token-saving-374"
+    },
+    {
+      "kind": "answer",
+      "id": "q042",
+      "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "text": "ran. The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-374 refresh:runtime. The mirrors (.claude/scripts/maestro-task-status.cjs, lib/maestro-epic.cjs, lib/maestro-stop-instructions.cjs), .claude/skills/maestro/SKILL.md and the .claude/maestro.json runtimeVersion stamp changed. The manager then ran parity, orchestrator-template-commands, refresh-runtime-script and worktree-merge in your worktree: 4 files, 108 tests passed. Continue to @reviewer.",
+      "at": "2026-12-19T22:37:52.489Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r234",
+      "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "file": "inbox/r234-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "at": "2026-12-19T22:45:18.006Z",
+      "from": "token-saving-374"
+    },
+    {
+      "kind": "ack",
+      "id": "r234",
+      "file": "inbox/r234-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "at": "2026-12-19T22:45:32.583Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r235",
+      "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "file": "inbox/r235-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "at": "2026-12-19T22:47:29.996Z",
+      "from": "token-saving-374"
+    },
+    {
+      "kind": "ack",
+      "id": "r235",
+      "file": "inbox/r235-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "at": "2026-12-19T22:47:36.602Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r236",
+      "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "file": "inbox/r236-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "at": "2026-12-19T22:47:39.644Z",
+      "from": "token-saving-374"
+    },
+    {
+      "kind": "ack",
+      "id": "r236",
+      "file": "inbox/r236-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "at": "2026-12-19T22:47:46.355Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r237",
+      "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "file": "inbox/r237-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "at": "2026-12-19T22:52:28.611Z",
+      "from": "token-saving-374"
+    },
+    {
+      "kind": "ack",
+      "id": "r237",
+      "file": "inbox/r237-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "at": "2026-12-19T22:52:37.577Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r238",
+      "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "file": "inbox/r238-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+      "at": "2026-12-19T22:52:54.492Z",
+      "from": "token-saving-374"
     }
   ],
   "boundaries": {
@@ -5275,9 +5389,9 @@
     }
   },
   "merge_turn": {
-    "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
-    "base": "8c617312c04da250d5db0fa8656dc9436a8084ba",
-    "at": "2026-12-19T21:47:13.209Z"
+    "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+    "base": "2453f86387ac32a6ad708bbc10d2340df9022a43",
+    "at": "2026-12-19T22:47:36.673Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -5519,6 +5633,12 @@
       "base": "8c617312c04da250d5db0fa8656dc9436a8084ba",
       "result": "green",
       "at": "2026-12-19T21:55:27.826Z"
+    },
+    "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md": {
+      "commit": "236f78f5c9c2c31c6b945f9478920b8b2d7dfd9b",
+      "base": "2453f86387ac32a6ad708bbc10d2340df9022a43",
+      "result": "green",
+      "at": "2026-12-19T22:52:23.043Z"
     }
   },
   "suite_attempts": {

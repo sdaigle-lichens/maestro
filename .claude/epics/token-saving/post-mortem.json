@@ -906,6 +906,33 @@
       "topic": "skill size budget headroom",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p067",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T22:37:52.687Z",
+      "description": "374 needed a host refresh:runtime hand-off for regenerated lib and script mirrors before its parity tests could pass",
+      "evidence": "q042",
+      "topic": "docker refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p068",
+      "source": {
+        "kind": "worker",
+        "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+        "session": "token-saving-374"
+      },
+      "at": "2026-12-19T22:44:59.131Z",
+      "description": "Moving Docker/host passages out of skill files left dangling cross-references (two refs to a removed section, a 'pinned form above' pointing at moved text) and dropped host-only merge-turn rules that the host file used to inherit from the Docker steps; @test's verbatim check flagged 30 non-matching paragraphs but did not catch them, and the reviewer FAILed round 1.",
+      "evidence": "reviewer round 1 FAIL: maestro-manager SKILL.md:212-213, :665, :805-806; land-the-task/references/host-merge-turn.md 'steps 2 to 4 become'",
+      "topic": "moved-text cross-references",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

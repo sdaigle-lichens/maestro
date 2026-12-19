@@ -2874,11 +2874,12 @@
     }
   },
   "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md": {
     "status": "done",
