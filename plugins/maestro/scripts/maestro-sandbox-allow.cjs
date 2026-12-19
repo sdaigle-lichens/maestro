@@ -8,6 +8,7 @@
 //   node maestro-sandbox-allow.cjs [projectDir] --remove --dry-run   # what --remove would take out
 //   add --herdr to any of these for the herdr opt-in (below); `--remove --herdr` takes out only that
 //   add --user-settings for the user-settings read opt-in (below); `--remove --user-settings` likewise
+//   add --claude-launcher for the claude launcher read opt-in (below); `--remove --claude-launcher` likewise
 //
 // Run by /maestro-install and /maestro-update (dry run) and /maestro-uninstall (--remove). --apply
 // and --remove write .claude/settings.local.json, which a sandboxed command can never write, so the
@@ -57,10 +58,24 @@
 //   --decline-user-settings / --ask-user-settings work like the herdr pair; the record is
 //   user-settings-decline.json beside herdr's. `--apply --user-settings` removes it.
 //
+// --claude-launcher (`369`, an explicit opt-in, never part of the default list) lets a sandboxed command spawn
+// `claude` (the Docker worker image check, `maestro-worker-runtime.cjs image --check`, runs `claude --version`):
+// sandbox.filesystem.allowRead gets the absolute path of the `claude` PATH resolves to, only when it is under
+// the home folder (e.g. ~/.local/bin/claude; the sandbox hides the home folder, so the spawn fails with EPERM).
+// The launcher only, never its folder. The launcher's symlink target (the version folder) gets no entry: on the
+// host it is readable through Claude Code's own read entry for the running version, so only the launcher was
+// refused there (`369`'s host check, macOS native install). That is verified for one layout only, so the dry run
+// reports `claudeLauncher.target` and `targetReadable` (judged by this process, sandboxed when the skill runs it)
+// rather than assuming it for every layout.
+//   --decline-claude-launcher / --ask-claude-launcher work like the herdr pair; the record is
+//   claude-launcher-decline.json beside herdr's. `--apply --claude-launcher` removes it. The dry run's
+//   claudeLauncher.ask is the verdict: sandbox known to be on, launcher under home, entry missing, no
+//   matching decline. Whether the project uses Docker workers is the skill's question, not this script's.
+//
 // Entries are recognised as ours by their exact text, the retired pre-`289` relative texts, and the shape
 // of an absolute entry any plugin version wrote, so --apply replaces stale ones and --remove takes out
-// both forms and never touches an entry the user wrote. A plain --apply leaves earlier herdr and
-// user-settings entries alone; a plain --remove takes them out along with the rest.
+// both forms and never touches an entry the user wrote. A plain --apply leaves earlier herdr,
+// user-settings and claude-launcher entries alone; a plain --remove takes them out along with the rest.
 //
 //   node maestro-sandbox-allow.cjs [projectDir] --print <id>   (`289`) the exact command for an exclusion id
 //   (render, worktree, worker-worktree, freeform-check, docker-merge, agent-forks-update, report-reconcile (`344`),
@@ -72,6 +87,7 @@
 //     herdr: { optIn, present, binary, socket, socketExists, herdrEnv, settingsEntries, inUse,
 //              allowAllUnixSockets, unparseableSettings },
 //     userSettings: { optIn, files, present, sandboxed, hidden, ask, declined, ... , offer },
+//     claudeLauncher: { optIn, launcher, hidden, underHome, target, targetReadable, present, ask, declined, ... },
 //     applyCommand, removeCommand }
 //   hiddenUserSettings: the user settings files the sandbox hides (empty outside it; null when the
 //   rule could not be run). While a file that could decide a setting is hidden, sandboxEnabled,
@@ -129,6 +145,9 @@ function parseArgs(argv) {
     userSettings: flags.has("--user-settings"),
     declineUserSettings: flags.has("--decline-user-settings"),
     askUserSettings: flags.has("--ask-user-settings"),
+    claudeLauncher: flags.has("--claude-launcher"),
+    declineClaudeLauncher: flags.has("--decline-claude-launcher"),
+    askClaudeLauncher: flags.has("--ask-claude-launcher"),
   };
 }
 
@@ -231,6 +250,50 @@ const underHome = (file) => {
   return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
 };
 
+// `369`: the `claude` PATH resolves to, as `{ launcher, hidden, target, targetReadable }` (launcher null when none).
+// Outside the sandbox this is `command -v claude`. Inside it, a PATH folder under the home folder can refuse the
+// lookup (EPERM/EACCES), so it cannot be told whether it holds `claude`: the first such candidate is reported with
+// `hidden: true` as where the spawn breaks, unless a later candidate is already listed in allowRead (the user's
+// `!` apply, run outside the sandbox, resolved PATH to that one, so the hidden folders before it hold none).
+// `target` is the launcher's real path (its symlink target) and `targetReadable` whether this process can read
+// it; both null when the launcher is hidden.
+function claudeLauncherInfo(settings, sandboxed) {
+  const parent = slot(settings, "allowRead", false);
+  const listed = (parent ? list(parent, "allowRead") : []).map(expandHome);
+  let hidden = null;
+  let found = null;
+  for (const dir of (process.env.PATH || "").split(path.delimiter)) {
+    if (!dir) continue;
+    const file = path.resolve(dir, "claude");
+    if (listed.includes(file) && underHome(file)) {
+      found = { launcher: file, listed: true };
+      break;
+    }
+    try {
+      fs.accessSync(file, fs.constants.X_OK);
+      if (fs.statSync(file).isFile()) {
+        found = { launcher: file, listed: false };
+        break;
+      }
+    } catch (err) {
+      const code = err && err.code;
+      if (sandboxed && !hidden && (code === "EPERM" || code === "EACCES") && underHome(file)) hidden = file;
+    }
+  }
+  if (hidden && !(found && found.listed)) return { launcher: hidden, hidden: true, target: null, targetReadable: null };
+  if (!found) return { launcher: null, hidden: false, target: null, targetReadable: null };
+  let target = null;
+  let targetReadable = null;
+  try {
+    target = fs.realpathSync(found.launcher);
+    fs.accessSync(target, fs.constants.R_OK);
+    targetReadable = true;
+  } catch {
+    targetReadable = target === null ? null : false;
+  }
+  return { launcher: found.launcher, hidden: false, target, targetReadable };
+}
+
 // The herdr entries already in the project's settings files (local, then shared), as
 // `{ file, kind, value }`. An entry is herdr's when it is the socket or a path ending in `/herdr`
 // (`~` forms included). A file that cannot be read or parsed contributes nothing.
@@ -295,7 +358,8 @@ function herdrInfo(projectDir, user) {
 //     directory, so a decline survives them; deleting the directory is the manual reset.
 // The record holds a fingerprint of the entries the opt-in would add, so a changed set (a herdr
 // binary that moved, another socket path) no longer matches and the question is asked again.
-// `309`: the user-settings opt-in keeps its own record, user-settings-decline.json, the same way.
+// `309`: the user-settings opt-in keeps its own record, user-settings-decline.json, the same way; `369`: the
+// claude-launcher opt-in, claude-launcher-decline.json.
 const DECLINE_DIR = (projectDir) => path.join(projectDir, ".claude", "maestro-sandbox");
 const DECLINE_FILE = (projectDir, name = "herdr") => path.join(DECLINE_DIR(projectDir), `${name}-decline.json`);
 
@@ -360,6 +424,21 @@ function userSettingsEntries() {
   };
 }
 
+// `369`: the claude-launcher opt-in's entry: the launcher, read only, when it is under the home folder.
+function claudeLauncherEntries(c) {
+  return {
+    allowRead:
+      c.launcher && underHome(c.launcher)
+        ? [
+            {
+              value: c.launcher,
+              why: "the claude launcher PATH resolves to, which the sandbox hides under your home directory; the Docker worker image check runs `claude --version`",
+            },
+          ]
+        : [],
+  };
+}
+
 // Entry sets by kind, concatenated (two opt-ins can both add allowRead entries).
 function mergeEntries(...sets) {
   const out = {};
@@ -401,20 +480,26 @@ function baseEntries(projectDir, excluded) {
 
 // `want`: the entries this run should leave present (empty for --remove). `known`: the entries this
 // run recognises as its own, so it may take them out.
-function decide(projectDir, mode, { herdr, userSettings }, h, excluded) {
+function decide(projectDir, mode, { herdr, userSettings, claudeLauncher }, h, c, excluded) {
   const base = baseEntries(projectDir, excluded);
   const empty = (o) => Object.fromEntries(Object.keys(o).map((k) => [k, []]));
   if (mode === "remove") {
     // An opt-in flag narrows --remove to that opt-in; none takes everything this script writes.
-    const only = herdr || userSettings;
+    const only = herdr || userSettings || claudeLauncher;
     const known = mergeEntries(
       only ? {} : base,
       !only || herdr ? herdrEntries(h, true) : {},
-      !only || userSettings ? userSettingsEntries() : {}
+      !only || userSettings ? userSettingsEntries() : {},
+      !only || claudeLauncher ? claudeLauncherEntries(c) : {}
     );
     return { want: empty(known), known };
   }
-  const want = mergeEntries(base, herdr ? herdrEntries(h, false) : {}, userSettings ? userSettingsEntries() : {});
+  const want = mergeEntries(
+    base,
+    herdr ? herdrEntries(h, false) : {},
+    userSettings ? userSettingsEntries() : {},
+    claudeLauncher ? claudeLauncherEntries(c) : {}
+  );
   return { want, known: want };
 }
 
@@ -576,6 +661,9 @@ function main() {
     userSettings,
     declineUserSettings,
     askUserSettings,
+    claudeLauncher,
+    declineClaudeLauncher,
+    askClaudeLauncher,
   } = parsed;
   const settingsPath = path.join(projectDir, ".claude", "settings.local.json");
   const read = readJson(settingsPath);
@@ -596,7 +684,8 @@ function main() {
   // protected copy they fall back to this file, and `commandsWhy` says why.
   const runner = sandboxLib().protectedScriptOr(projectDir, "maestro-sandbox-allow.cjs", SELF);
   const cmd = `node ${sandboxLib().shellWord(runner.file)} ${sandboxLib().shellWord(projectDir)}`;
-  const { want, known } = decide(projectDir, mode, { herdr, userSettings }, h, excluded);
+  const c = claudeLauncherInfo(settings, user.sandboxed);
+  const { want, known } = decide(projectDir, mode, { herdr, userSettings, claudeLauncher }, h, c, excluded);
   // `289`: our exclusions already present that this run replaces (retired relative, an older plugin's
   // absolute, the pre-`289` installer), judged before anything is written. A removal replaces nothing (it
   // takes entries out, or with an opt-in flag touches only that opt-in's kinds, so its `want` may not even
@@ -617,6 +706,8 @@ function main() {
   const herdrPresent = herdrMissing.length === 0;
   const userWant = userSettingsEntries();
   const userPresent = plan(settings, { want: userWant, known: userWant }).added.length === 0;
+  const launcherWant = claudeLauncherEntries(c);
+  const launcherPresent = plan(settings, { want: launcherWant, known: launcherWant }).added.length === 0;
 
   if (!dryRun && !upToDate) {
     applyPlan(settings, changes);
@@ -637,6 +728,12 @@ function main() {
     decline: declineUserSettings,
     optedIn: optingIn && userSettings,
     askAgain: askUserSettings,
+  });
+  const launcherFingerprint = fingerprintOf(launcherWant);
+  const launcherDecline = declineState(projectDir, "claude-launcher", launcherFingerprint, {
+    decline: declineClaudeLauncher,
+    optedIn: optingIn && claudeLauncher,
+    askAgain: askClaudeLauncher,
   });
 
   const sandbox = effectiveBool(projectDir, ["sandbox", "enabled"], null, user);
@@ -660,7 +757,18 @@ function main() {
   // and the entries are not all in place yet, unless the user declined exactly this set.
   const userAsk = user.sandboxed && (hidden === null || hidden.length > 0) && !userPresent && !userDecline.declined;
 
-  const flags = `${herdr ? " --herdr" : ""}${userSettings ? " --user-settings" : ""}`;
+  // `369`: the claude-launcher question is asked when the sandbox is known to be on, the launcher is under the
+  // home folder, its entry is missing and the user did not decline exactly this entry. null: a hidden user
+  // settings file could set sandbox.enabled.
+  const launcherUnderHome = c.launcher !== null && underHome(c.launcher);
+  let launcherAsk;
+  if (!launcherUnderHome || launcherPresent || launcherDecline.declined) launcherAsk = false;
+  else if (sandbox.unknown) launcherAsk = null;
+  else launcherAsk = sandbox.value === true;
+
+  const flags = `${herdr ? " --herdr" : ""}${userSettings ? " --user-settings" : ""}${
+    claudeLauncher ? " --claude-launcher" : ""
+  }`;
   const exclusions = (slot(settings, "excludedCommands", false) || {}).excludedCommands || [];
   process.stdout.write(
     JSON.stringify({
@@ -728,6 +836,23 @@ function main() {
         applyCommand: `${cmd} --apply --user-settings`,
         offer: USER_SETTINGS_OFFER,
         ...(user.error ? { error: user.error } : {}),
+      },
+      // `369`: the claude launcher read opt-in. `hidden`: the sandbox refused the lookup in that PATH folder,
+      // so `launcher` is where the spawn breaks, not a confirmed file. `target` / `targetReadable`: the
+      // launcher's symlink target and whether this process can read it (null when hidden); it gets no entry.
+      claudeLauncher: {
+        optIn: claudeLauncher,
+        launcher: c.launcher,
+        hidden: c.hidden,
+        underHome: launcherUnderHome,
+        target: c.target,
+        targetReadable: c.targetReadable,
+        present: launcherPresent,
+        ask: launcherAsk,
+        ...launcherDecline,
+        fingerprint: launcherFingerprint,
+        declineCommand: `${cmd} --dry-run --decline-claude-launcher`,
+        applyCommand: `${cmd} --apply --claude-launcher`,
       },
       applyCommand: `${cmd} --apply${flags}`,
       removeCommand: `${cmd} --remove${flags}`,
