@@ -12,17 +12,14 @@ import { addWorker, createEpic, finishWorker, formatEpic, readEpicState, showEpi
 import {
   PROJECT_LABEL,
   dockerfileFor,
-  formatPrune,
   isMarketplaceExcluded,
-  planPrune,
   projectLabelFor,
   workerRunArgs,
   writeBuildContext,
   imageTagInputs,
   type ImageSpec,
-  type PruneContainer,
-  type PruneImage,
 } from "../../src/core/worker-runtime.js";
+import { formatPrune, planPrune, type PruneContainer, type PruneImage } from "../../src/core/worker-prune-plan.js";
 
 const dirs: string[] = [];
 function tmp(): string {

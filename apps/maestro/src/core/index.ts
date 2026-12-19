@@ -675,7 +675,6 @@ export {
   resolveWorkerCodeMode,
   parseWorkerImage,
   parseWorkerSecrets,
-  parseWorkerServices,
   parseWorkerSkipPlugins,
   CONTAINER_CREDENTIALS_DIR,
   workerImageView,
@@ -683,6 +682,7 @@ export {
   workerRuntimeView,
   type WorkerRuntimeView,
 } from "./worker-runtime.js";
+export { parseWorkerServices } from "./worker-services-config.js";
 export { resolveManagerApproval, resolveApprovalsInManager } from "./manager-approval.js";
 export {
   installedMaestroMarketplace,

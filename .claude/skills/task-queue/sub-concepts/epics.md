@@ -262,7 +262,7 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
 - **`finish-worker <slug> <name>`** (`maestro-epic.cjs`, `finishWorker`) records a worker whose session the
   user confirmed stopped, or whose pane `close-worker` closed. It sets `EpicWorker.finished_at` and drops `pane`. `showEpic` moves it to
   `finishedWorkers`, so `show` no longer lists it as active; `readyTasks` stops counting its task as recorded.
-- **`prune [--dry-run]`** (`maestro-worker-runtime.cjs`, `planPrune`/`formatPrune`) removes stopped worker
+- **`prune [--dry-run]`** (`maestro-worker-runtime.cjs`, `planPrune`/`formatPrune` in `worker-prune-plan.ts`) removes stopped worker
   containers and this project's superseded worker images. An image is removed only when its `maestro.worker.project`
   label (`PROJECT_LABEL`, set by `image`'s build) matches; an unlabelled image is listed as `skipped` with its
   `docker rmi` line, never removed. Exit codes: 0 when Docker is absent (host workers) or unreachable (the

@@ -13,7 +13,8 @@ import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
-import { servicesNetworkName, servicesProjectName, workerTranscriptDir } from "../../src/core/worker-runtime.js";
+import { workerTranscriptDir } from "../../src/core/worker-runtime.js";
+import { servicesNetworkName, servicesProjectName } from "../../src/core/worker-services-config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { fromTemplate } from "../helpers/template.js";
 import { runScript } from "../helpers/run-script.js";

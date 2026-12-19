@@ -125,7 +125,7 @@ version, and a marketplace's content (only its `source` counts).
 
 ## Compose services (`287`)
 
-`worker-services.ts` runs a worker's `worker_services` as their own compose project, one per worker
+`worker-services.ts` (its pure config is `worker-services-config.ts`, `368`) runs a worker's `worker_services` as their own compose project, one per worker
 (`servicesProjectName`: `maestro-svc-` + project segment + worker name + a 6-hex hash of the raw name, so
 `W.1` and `w-1` differ). The compose file is read from the main checkout. Refused before anything starts:
 a name that is not a service, `container_name` on a started service (dependencies included), `network_mode`
@@ -166,14 +166,14 @@ A container's Maestro hooks are registered by the launcher, not read from the im
 
 ## The image check and record (`355`)
 
-- The image build writes `.image-record.json` (tag and tag inputs) in the project's workers cache folder (`imageRecordPath`, `writeImageRecord`). Written through a temp file and rename, never followed through a link.
+- The image build writes `.image-record.json` (tag and tag inputs) in the project's workers cache folder (`imageRecordPath`, `writeImageRecord` in `worker-image-record.ts`). Written through a temp file and rename, never followed through a link.
 - `image --check` is the read-only question `ready` asks before it prints `[spawn]` lines: it reads the record and computes the tag as `run` does, and never calls docker. No record means `unknown`, never `current`. A record naming another tag means `stale`, with the build command and the changed inputs.
 - `ready` prints the check's lines before the launch lines, and only when a `[spawn]` line launches a Docker worker. A host runtime leaves `ready` as it was.
 - Known limits: the first `ready` after this change says `unknown` until the next build writes a record; an image removed outside the plugin still reads as `current` here, and only the launch's refusal (a `launch-failed` inbox entry) catches it.
 
 ## Prune and the lock
 
-- `planPrune` removes nothing when the current tag is unknown. It removes only images with this project's
+- `planPrune` (`worker-prune-plan.ts`) removes nothing when the current tag is unknown. It removes only images with this project's
   label and the same repository name. An unlabelled image is skipped with a `docker rmi` command to run.
 - A failed docker query exits 1. No docker, or no daemon, exits 0 and says so.
 - A prune that removes the image the record names also removes `.image-record.json` (`pruneImageRecord`, `355`).
@@ -220,7 +220,7 @@ then:
   that check is the accepted `310` race.
 - **Prune without compose.** The pinned prune skips `pruneWorkerServices`, since the epic state it reads is
   session-writable, and says the plain prune removes those services. Its current tag comes from the committed
-  inputs; when they refuse, the tag is null and `planPrune` keeps every image.
+  inputs; when they refuse, the tag is null and `planPrune` (`worker-prune-plan.ts`) keeps every image.
 - **The run's messages name the pinned form** (`missingImageMessage`/`missingPluginMessage` take the build
   command) only when that exclusion is in effect; otherwise they keep the plain `node .claude/scripts/... image`
   line the user runs with `!`.

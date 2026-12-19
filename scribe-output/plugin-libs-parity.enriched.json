@@ -483,20 +483,18 @@
       "inputs": [
         "workflows",
         "instances",
-        "roleOf: maps a bare agent to the template it was forked from; defaults to identity (pre-350 behaviour)"
+        "roleOf: maps a bare agent to its template role"
       ],
       "outputs": [
-        "HandoffRoute[] with label success, one per sender/receiver pair, receiver being the node's own bare agent"
+        "HandoffRoute[] with label success"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
-      "tags": [
-        "handoff-routes",
-        "test-hint",
-        "fork-role"
-      ],
+      "tags": [],
       "sig_seen": "function testHintRoutes(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined, roleOf: (agent: string) => string = (agent) => agent): HandoffRoute[]",
-      "hash_seen": "b20a0a127352c1ab036d174bca5158a116ca5a4e2631391d6de802ff841cef9a"
+      "hash_seen": "a591a4106e6d3eee9a82527b200d083f559914bb5b43932db8dc16e0da7046af"
     },
     {
       "_key": "40b9db175dc08e5b411c54396df96906",
@@ -625,26 +623,21 @@
     },
     {
       "_key": "54bbea79eb5be170267fc62eca71c0f0",
-      "purpose": "Lists every route leaving every agent node across the workflows, first-wins per (sender, label), resolving success edges through non-agent nodes but never condition edges.",
+      "purpose": "Lists every route leaving every agent node across the workflows, first-wins per (sender, label), resolving success edges through non-agent nodes but never condition edges; senders and receivers come from the shared success-path nodeAgent and nodeById lookups.",
       "inputs": [
-        "workflows",
-        "instances"
+        "workflows: the workflows to walk",
+        "instances: workflow_instances resolving agent nodes"
       ],
       "outputs": [
-        "HandoffRoute[]"
+        "HandoffRoute[] of { sender, receiver, label }"
       ],
       "cross_concept_refs": [
-        "maestro-config-model",
-        "maestro-architecture"
+        "task-queue"
       ],
       "document_ref": null,
-      "tags": [
-        "maestro-session-bundle",
-        "route-walk",
-        "fs-free"
-      ],
+      "tags": [],
       "sig_seen": "function handoffRoutes(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined): HandoffRoute[]",
-      "hash_seen": "b0a4e321d4dc59550363d6ccee05d55e6318f71f6d440d0c755b254678d2805c"
+      "hash_seen": "476d2a6a023f7d8c87f56a717e394dfabe03297d6b3b98f930d848982d7df47b"
     },
     {
       "_key": "59a39fb7217c2765cfacb623887fc44f",
@@ -1238,26 +1231,22 @@
     },
     {
       "_key": "c1e811153eac03ecc796b62709067e43",
-      "purpose": "Lists, in order and deduplicated, the steps that run after a given agent on the success path of the workflows, so a checking agent can tell later-step work from a defect.",
+      "purpose": "Lists, in order and deduplicated, the steps that run after a given agent on the success path of the workflows, so a checking agent can tell later-step work from a defect; a dangling instance is labelled by its own name.",
       "inputs": [
         "workflows",
         "instances",
-        "agent"
+        "agent: the agent whose later steps are wanted"
       ],
       "outputs": [
-        "string[] of step labels (@agent, node type, skill:<id>)"
+        "string[] of @agent, skill:<id> or node-type labels"
       ],
       "cross_concept_refs": [
-        "maestro-architecture"
+        "task-queue"
       ],
       "document_ref": null,
-      "tags": [
-        "maestro-session-bundle",
-        "route-walk",
-        "fs-free"
-      ],
+      "tags": [],
       "sig_seen": "function laterSuccessSteps(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined, agent: string): string[]",
-      "hash_seen": "3f8110bba6932071191486069917bccf505bdda0654e7560b094389bebdce950"
+      "hash_seen": "deaf04f7aafd2ae675b447eeb8b3da1ceec0ac9f9fcbb1001276d596da775bf7"
     },
     {
       "_key": "c316b76251a4dfa73535f711b0fb48c6",
@@ -1595,6 +1584,10 @@
       "reason": "readDisableRules collects the plugins set to false with namesWhere."
     },
     {
+      "_key": "10c9652ee784b9115afcce1003bd2749",
+      "reason": "Resolves the target of the next success edge when following through a non-agent node."
+    },
+    {
       "_key": "10f9d790eb5056def5357136bf795645",
       "reason": "defaultV3Config seeds the infra-only default workflow."
     },
@@ -1699,6 +1692,10 @@
       "reason": "buildWorkflow lays out the happy-path column nodes with columnNodes."
     },
     {
+      "_key": "2f3af1d536c6a25365c8bea1ade3041d",
+      "reason": "Labels an agent node by its bare agent, falling back to the instance name when it resolves to none."
+    },
+    {
       "_key": "30eabf384de42d61a30a708884a9714b",
       "reason": "isInterimStop is the negation of scanRun's sawCall."
     },
@@ -1713,6 +1710,10 @@
     {
       "_key": "3510643628449e454999951c71861d59",
       "reason": "whyUnavailableRaw checks whether a bundled skill is switched off by an override."
+    },
+    {
+      "_key": "3556074ed6fddd37132aa5178bf3f744",
+      "reason": "Builds the set of direct success routes so a hint already covered by a normal route is skipped."
     },
     {
       "_key": "357bb7db004bbf0122a7ff6ffa822652",
@@ -1751,6 +1752,10 @@
       "reason": "scanRun asks startsRun whether each transcript entry opens a new run."
     },
     {
+      "_key": "3e2dadf02b1bcb5239517d3138a1a3c0",
+      "reason": "Resolves each later success-path node to its agent to find test-role receivers."
+    },
+    {
       "_key": "3e827cf3e316f806693c03b88fada2f8",
       "reason": "isHandbackCall reads the SendMessage text to look for the uppercase HANDOFF label."
     },
@@ -1765,6 +1770,10 @@
     {
       "_key": "40d38facedf4c7d0d78804383e22abfa",
       "reason": "The stored-shape view is built from the resolved lists."
+    },
+    {
+      "_key": "40e4f354caa5cb9e90e70a0bc32d759f",
+      "reason": "Resolves each node's agent to decide whether it is an implementer sender."
     },
     {
       "_key": "41abf86d9f13b0230ec7c286650d085c",
@@ -1857,6 +1866,10 @@
     {
       "_key": "595bf7491989ae4cf25aee80a2139825",
       "reason": "Builds the StaleRefsReport it returns."
+    },
+    {
+      "_key": "59af8cfbde826cef3e94aebb253b76ce",
+      "reason": "Resolves each edge's target node to find the route's receiver."
     },
     {
       "_key": "59f27dc5425f2939c4814642f489ab4f",
@@ -1959,6 +1972,10 @@
       "reason": "checkWorktreeWrite applies the channel-scope rule only when isChannelScope accepts the session's scope."
     },
     {
+      "_key": "7868f34546826cb5a49bdaf581925b7b",
+      "reason": "The hint routes are collected as HandoffRoute records."
+    },
+    {
       "_key": "79ae755fc2c510ee79735d4ddea365fb",
       "reason": "Builds the unconfirmed note from only the doubting files."
     },
@@ -1977,6 +1994,10 @@
     {
       "_key": "7e4c1d5ea33785ffd44ec663b8bf2de0",
       "reason": "Checks that a settings value is an object before reading it."
+    },
+    {
+      "_key": "7e77f86988a072567e7c52811407ba46",
+      "reason": "Looks up each success edge's target node while walking the chain forward."
     },
     {
       "_key": "802ab4326c2b3880ae7aeb3142fa993e",
@@ -2015,8 +2036,16 @@
       "reason": "whyUnavailableRaw checks whether a project or user skill is switched off."
     },
     {
+      "_key": "8a92b4e081ebd562c1599f1f0d28cc5e",
+      "reason": "The routes are collected as HandoffRoute records."
+    },
+    {
       "_key": "8bbdafbb60ddfd4a3fbe79e22c8e7b56",
       "reason": "testHintRoutes returns HandoffRoute[]."
+    },
+    {
+      "_key": "8c897999c6fc6afbfcd964a4239595ac",
+      "reason": "Each node's sender is its bare agent through nodeAgent; non-agent nodes are skipped."
     },
     {
       "_key": "8d6ee0e94e85d2d3eb77e5fc5692e10e",
@@ -2043,6 +2072,10 @@
       "reason": "Reads installed plugin skills and user-scope installs."
     },
     {
+      "_key": "92b632e991b053282c5f349143058588",
+      "reason": "Looks up each success edge's target node during the walk."
+    },
+    {
       "_key": "92bbd935661363176d5b229068216961",
       "reason": "handoffRoutes returns HandoffRoute[]."
     },
@@ -2053,6 +2086,10 @@
     {
       "_key": "9831896ffa7daa3311e5e33c7940f790",
       "reason": "landedHandback calls scanRun to read the current run's hand-back and sawCall."
+    },
+    {
+      "_key": "987f97e18f57615a7ce241a54fed8d06",
+      "reason": "Strips a plugin prefix from the asked agent so it matches the bare labels."
     },
     {
       "_key": "99ca1dd3e9c9da472c086e2e71c188ac",
@@ -2099,12 +2136,20 @@
       "reason": "readSkillSettings keys the merged enabledPlugins map by bare plugin name."
     },
     {
+      "_key": "adfceebe8335fee195f2a68550939028",
+      "reason": "An agent node reached while walking resolves to its bare agent as the receiver."
+    },
+    {
       "_key": "ae627bf6ae0f2ada29ed8be25ab4ce24",
       "reason": "readSkillSettings skips a settings file whose JSON is not an object."
     },
     {
       "_key": "b0eb13bce042f635a2e0e20a110a7953",
       "reason": "readSkillSettings skips a settings file whose JSON is not an object."
+    },
+    {
+      "_key": "b1dd00c99600859d789ec0c9911e1d3c",
+      "reason": "Returns the hint routes as HandoffRoute records."
     },
     {
       "_key": "b25346d32a99996281f9c42069ec9aba",

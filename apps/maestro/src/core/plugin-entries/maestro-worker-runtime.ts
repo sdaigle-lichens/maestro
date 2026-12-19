@@ -81,9 +81,6 @@ export {
   checkWorkerSecrets,
   parseWorkerSecrets,
   checkEnvFileText,
-  // `287`: the worker's compose services (the setting's reader and the project name; the docker side is below).
-  parseWorkerServices,
-  servicesProjectName,
   launcherEnvNames,
   reservedEnvReason,
   protectedPathReason,
@@ -113,15 +110,6 @@ export {
   parseTagInputsLabel,
   diffTagInputs,
   missingImageMessage,
-  // `355`: the image record the build writes, `image --check` reads and prune removes.
-  IMAGE_RECORD_FILE,
-  imageRecordPath,
-  writeImageRecord,
-  readImageRecord,
-  removeImageRecord,
-  pruneImageRecord,
-  checkImageRecord,
-  unknownImageCheck,
   claudeJsonFor,
   trustedPaths,
   isExcludedName,
@@ -153,10 +141,22 @@ export {
   WORKER_IMAGE_PREFIX,
   PROJECT_LABEL,
   projectLabelFor,
-  planPrune,
-  formatBytes,
-  formatPrune,
 } from "../worker-runtime.js";
+// `287`: the worker's compose services (the setting's reader and the project name; the docker side is below).
+export { parseWorkerServices, servicesProjectName } from "../worker-services-config.js";
+// `355`: the image record the build writes, `image --check` reads and prune removes.
+export {
+  IMAGE_RECORD_FILE,
+  imageRecordPath,
+  writeImageRecord,
+  readImageRecord,
+  removeImageRecord,
+  pruneImageRecord,
+  checkImageRecord,
+  unknownImageCheck,
+} from "../worker-image-record.js";
+// `180`: prune's pure planning and report text (the docker side is `runPrune`, below).
+export { planPrune, formatBytes, formatPrune } from "../worker-prune-plan.js";
 
 // `283`: the host user's status line for the launch-time settings. `fs`/`path` only.
 export { hostStatusLine } from "../worker-status-line.js";
