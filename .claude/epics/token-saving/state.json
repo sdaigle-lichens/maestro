@@ -230,12 +230,12 @@
     {
       "name": "token-saving-358",
       "task": ".claude/maestro-tasks/358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
-      "pane": "wR:p59",
       "added_at": "2026-12-19T00:10:16.313Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T00:42:26.710Z"
     },
     {
       "name": "token-saving-359",
@@ -3025,6 +3025,13 @@
       "file": "inbox/r131-358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
       "at": "2026-12-19T00:42:12.916Z",
       "from": "token-saving-358"
+    },
+    {
+      "kind": "ack",
+      "id": "r131",
+      "file": "inbox/r131-358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+      "at": "2026-12-19T00:42:19.550Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
