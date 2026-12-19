@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay (manager-approval.ts, worker-delivery.ts, epics.ts approval commands, recording and question-gate hooks), or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.26"
-  last-update: da2075b5fa1d1916b2d92cc929758c7602153b44
+  version: "2.27"
+  last-update: 38c33a1fac4b5ff6a055fc70d95460da47306e00
 ---
 
 # Guard design
@@ -33,6 +33,10 @@ it would run, with quoting removed. It is not a shell: variables and aliases sta
 ## A renamed fork of a confined agent (`346`)
 
 A project fork of `reviewer` or `refactor` (for example `reviewer-cold`) is channel-only too. `isChannelOnlyAgent` in `channel-write-guard.ts` reads the template's name from the fork's record in `.claude/agent-forks.json` (`forkTemplateOf`, `fork-template.ts`), never from the agent file's frontmatter, which a session can write. A fork with no record is judged by its own name. An unreadable record, for an agent that has a project agent file, counts as confined. A record only adds confinement: a name in `CHANNEL_ONLY_AGENTS` stays confined whatever a record says.
+
+## The Skill refusal names SKILL.md paths (`358`)
+
+`tools.Skill` stays refused to a channel-only agent in a Code Mode snippet (the 223 check). The refusal text (`skillRefusalNote` in `channel-write-guard.ts`, picked by `isSkillToolRefusal` in `repl-code.ts`) names each injected skill's `SKILL.md` as an absolute path to Read. `skillReadPaths` (`skill-resolve.ts`) tries the agent's worktree, then the project folder, then the main checkout, and takes the first root that holds the id with a readable file. A skill no root holds (a plugin skill in the plugin cache) is named as not readable there, with no path. The path text never changes a verdict: every other refusal of the 223 check is as before. Pinned by `skill-read-358.test.ts` and `skill-read-358-hooks.test.ts`.
 
 ## Bypasses the 228 review found
 

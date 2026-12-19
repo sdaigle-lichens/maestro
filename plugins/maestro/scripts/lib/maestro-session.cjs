@@ -188,6 +188,7 @@ __export(maestro_session_exports, {
   heartbeatVerdict: () => heartbeatVerdict,
   hookProjectDir: () => hookProjectDir,
   ignoredOnlyInWorktree: () => ignoredOnlyInWorktree,
+  injectedSkillIds: () => injectedSkillIds,
   installCommand: () => installCommand,
   interimSettleEntry: () => interimSettleEntry,
   isAutoCommitPath: () => isAutoCommitPath,
@@ -363,6 +364,8 @@ __export(maestro_session_exports, {
   setPlanStep: () => setPlanStep,
   settleHandback: () => settleHandback,
   settleInterimStops: () => settleInterimStops,
+  skillReadLines: () => skillReadLines,
+  skillReadPaths: () => skillReadPaths,
   snapshotCheckout: () => snapshotCheckout,
   snapshotForRebase: () => snapshotForRebase,
   snapshotUserFiles: () => snapshotUserFiles,
@@ -2527,6 +2530,57 @@ function isRootSkillPath(root, skillPath) {
   const rootSkillsDir = import_node_path10.default.join(root, ".claude", "skills");
   return import_node_path10.default.dirname(skillDir) === rootSkillsDir;
 }
+function readableFile(p) {
+  try {
+    if (!import_node_fs12.default.statSync(p).isFile()) return false;
+    import_node_fs12.default.accessSync(p, import_node_fs12.default.constants.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function skillReadPaths(roots, ids) {
+  const seen = /* @__PURE__ */ new Set();
+  const usable = [];
+  for (const r of roots) {
+    if (typeof r !== "string" || r === "") continue;
+    const abs = import_node_path10.default.resolve(r);
+    if (seen.has(abs)) continue;
+    seen.add(abs);
+    usable.push(abs);
+  }
+  const walks = /* @__PURE__ */ new Map();
+  const walkOf = (root) => {
+    let w = walks.get(root);
+    if (!w) {
+      w = walkProjectSkillIds(root);
+      walks.set(root, w);
+    }
+    return w;
+  };
+  return ids.map((id) => {
+    if (id && !id.includes(":")) {
+      for (const root of usable) {
+        const entry = walkOf(root).find((e) => e.id === id);
+        if (!entry) continue;
+        const file = import_node_path10.default.join(root, entry.dirs[0], "SKILL.md");
+        if (readableFile(file)) return { id, path: file };
+      }
+    }
+    return { id, path: null };
+  });
+}
+function skillReadLines(entries) {
+  return entries.map(
+    (e) => e.path ? `- \`${e.id}\`: Read \`${e.path}\`` : `- \`${e.id}\`: not readable where you run (not a project skill: a plugin skill in the user's plugin cache, outside this project); no path`
+  ).join("\n");
+}
+function injectedSkillIds(cfg, session, agentType) {
+  if (!cfg || cfg.version !== 3) return [];
+  const { searchList } = resolveSearchList(cfg, session ?? null);
+  const { loaded, referenced } = collectAgentSkills(searchList, cfg.workflow_instances, agentType);
+  return [...loaded, ...referenced];
+}
 
 // src/core/worktree-adoption.ts
 var import_node_fs14 = __toESM(require("node:fs"), 1);
@@ -3456,6 +3510,9 @@ function checkTokens(toks) {
   }
   return null;
 }
+function isSkillToolRefusal(why) {
+  return why === refuse("tools.Skill") || why === refuse("Skill");
+}
 function confinedReplRefusal(code) {
   try {
     return checkTokens(tokenize(code));
@@ -3565,6 +3622,20 @@ var WRITE_TOOL_PATH_KEYS = {
   NotebookEdit: "notebook_path"
 };
 var REPL_REFUSAL = "Blocked: this agent's file writes are confined (<WHY>). In a REPL snippet you may run read-only checks (test, lint, typecheck, read-only git) written out as a literal command, and call tools.Write for your own channel file. Anything that changes files stays refused.";
+function skillRefusalNote(injectedSkills) {
+  let entries = [];
+  try {
+    entries = injectedSkills ? injectedSkills() : [];
+  } catch {
+    entries = [];
+  }
+  const head = " The Skill tool stays refused to this agent in a snippet: read a skill's SKILL.md with tools.Read instead.";
+  if (entries.length === 0) {
+    return `${head} Use the SKILL.md path your injected skill list names; a skill it names as not readable here has no path to read.`;
+  }
+  return `${head} Your injected skills:
+${skillReadLines(entries)}`;
+}
 function isChannelOnlyAgent(agentType, projectRoots) {
   const bare2 = bareAgentName(agentType);
   if (CHANNEL_ONLY_AGENTS.includes(bare2)) return true;
@@ -3607,7 +3678,17 @@ function deny(target, scope) {
   };
 }
 function checkChannelWrite(input) {
-  const { cwd, agentType, toolName, toolInput, meetingDir, channelScope, worktreeMainRoot, projectDir } = input;
+  const {
+    cwd,
+    agentType,
+    toolName,
+    toolInput,
+    meetingDir,
+    channelScope,
+    worktreeMainRoot,
+    projectDir,
+    injectedSkills
+  } = input;
   const channelOnly = isChannelOnlyAgent(agentType, forkRecordRoots(cwd, projectDir, worktreeMainRoot));
   const key = toolName ? WRITE_TOOL_PATH_KEYS[toolName] : void 0;
   const code = toolInput?.code;
@@ -3622,7 +3703,7 @@ function checkChannelWrite(input) {
     if (why !== null) {
       return {
         allow: false,
-        reason: REPL_REFUSAL.replace("<WHY>", () => why)
+        reason: REPL_REFUSAL.replace("<WHY>", () => why) + (isSkillToolRefusal(why) ? skillRefusalNote(injectedSkills) : "")
       };
     }
   }
@@ -8513,6 +8594,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   heartbeatVerdict,
   hookProjectDir,
   ignoredOnlyInWorktree,
+  injectedSkillIds,
   installCommand,
   interimSettleEntry,
   isAutoCommitPath,
@@ -8688,6 +8770,8 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   setPlanStep,
   settleHandback,
   settleInterimStops,
+  skillReadLines,
+  skillReadPaths,
   snapshotCheckout,
   snapshotForRebase,
   snapshotUserFiles,

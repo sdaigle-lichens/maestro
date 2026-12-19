@@ -1017,6 +1017,14 @@ function checkTokens(toks: Tok[]): string | null {
 }
 
 /**
+ * `358`: is this refusal (from `confinedReplRefusal`) the one for a Skill tool call (`tools.Skill`, a bare
+ * `Skill`)? Only picks the refusal text's extra lines; it never changes what is refused.
+ */
+export function isSkillToolRefusal(why: string | null | undefined): boolean {
+  return why === refuse("tools.Skill") || why === refuse("Skill");
+}
+
+/**
  * 223: why a channel-only agent may NOT run this Code Mode snippet, or null when it may. A snippet is
  * admitted only when it is plain code on data plus calls to the allow-listed tools: Bash with a literal
  * read-only command, Write and Edit (the Write guard judges each path), and the read-only tools. Any other
