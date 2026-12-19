@@ -924,6 +924,12 @@ try {
         defaultRef: epics.isContainerWorker() ? process.env[epics.WORKER_BASE_ENV] : undefined,
       });
       if (!guard.ok) fail(guard.message);
+      // `365`: a merge request is refused while the task worktree holds uncommitted changes docker-merge
+      // would refuse over (the task's own review brief and notes included).
+      if (epics.isMergeRequestReport(body)) {
+        const clean = epics.checkTaskWorktreeCommitted(gitRunner, projectDir, { task, action: "report" });
+        if (!clean.ok) fail(clean.message);
+      }
       // The reporting session's stored name wins over --from (`113`).
       const r = epics.writeReport(projectDir, task, body, preferOwn(flags.from));
       process.stdout.write(
@@ -1276,6 +1282,12 @@ try {
         };
         const normalized = epics.normalizeStop(stop);
         if (!normalized) fail(`"${stop}" is not a stop (one of ${epics.APPROVAL_STOPS.join(", ")})`);
+        // `365`: a merge approval is never asked for over uncommitted changes docker-merge would refuse; the
+        // commit stop is not checked (it is asked for with the changes still uncommitted).
+        if (normalized === "merge") {
+          const clean = epics.checkTaskWorktreeCommitted(gitRunner, projectDir, { task, action: "approval-request" });
+          if (!clean.ok) fail(clean.message);
+        }
         if (!epic) {
           fallback("this task belongs to no epic, so there is no manager to ask through");
           break;

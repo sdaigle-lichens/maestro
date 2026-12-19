@@ -377,6 +377,7 @@ const {
   isBookkeepingPath,
   bookkeepingChanges,
   bookkeepingSubject,
+  isToleratedWorktreeStatusLine,
   checkRebaseWritable,
   snapshotForRebase,
   restoreAfterFailedRebase,
@@ -2762,7 +2763,8 @@ function mergePreconditions({ freeform, filename, status, branch, top, trackerRe
     // .claude/maestro.json is the copy `worktree` made; everything else gitignored never shows here.
     const dirty = gitTry(wtPath, ["status", "--porcelain"]);
     if (!dirty.ok) refuse(`could not read the worktree ${wtPath} (${dirty.err})`);
-    const dirtyLines = dirty.out.split("\n").filter((l) => l && l !== "?? .claude/maestro.json" && l !== "?? .claude/");
+    // `365`: the tolerated lines are `isToleratedWorktreeStatusLine`'s, the one definition the merge-request check shares.
+    const dirtyLines = dirty.out.split("\n").filter((l) => l && !isToleratedWorktreeStatusLine(l));
     if (dirtyLines.length) {
       const dirtyPaths = dirtyLines.map((l) => l.slice(3).trim());
       refuse(
@@ -3262,9 +3264,7 @@ function mergePlanCommand(arg) {
     blockers.push("branch " + branch + " is checked out in the main checkout itself");
   else if (wtPath) {
     const dirty = gitTry(wtPath, ["status", "--porcelain"]);
-    const lines = dirty.ok
-      ? dirty.out.split("\n").filter((l) => l && l !== "?? .claude/maestro.json" && l !== "?? .claude/")
-      : [];
+    const lines = dirty.ok ? dirty.out.split("\n").filter((l) => l && !isToleratedWorktreeStatusLine(l)) : [];
     if (lines.length)
       blockers.push(
         "worktree " +
