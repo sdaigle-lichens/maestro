@@ -350,12 +350,12 @@
     {
       "name": "token-saving-373",
       "task": ".claude/maestro-tasks/373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
-      "pane": "wR:p5S",
       "added_at": "2026-12-19T18:01:06.558Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T18:48:54.974Z"
     },
     {
       "name": "token-saving-377",
@@ -4782,6 +4782,13 @@
       "file": "inbox/r211-373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
       "at": "2026-12-19T18:48:28.479Z",
       "from": "token-saving-373"
+    },
+    {
+      "kind": "ack",
+      "id": "r211",
+      "file": "inbox/r211-373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
+      "at": "2026-12-19T18:48:38.102Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
