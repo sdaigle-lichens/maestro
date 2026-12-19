@@ -216,6 +216,36 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-19T00:08:24.555Z"
+    },
+    {
+      "name": "token-saving-354",
+      "task": ".claude/maestro-tasks/354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "pane": "wR:p58",
+      "added_at": "2026-12-19T00:10:16.249Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-358",
+      "task": ".claude/maestro-tasks/358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+      "pane": "wR:p59",
+      "added_at": "2026-12-19T00:10:16.313Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-359",
+      "task": ".claude/maestro-tasks/359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "pane": "wR:p5A",
+      "added_at": "2026-12-19T00:10:16.377Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -2692,15 +2722,179 @@
       "file": "inbox/r115-350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
       "at": "2026-12-19T00:08:19.279Z",
       "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r116",
+      "task": "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "file": "inbox/r116-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:14:30.392Z",
+      "from": "token-saving-354"
+    },
+    {
+      "kind": "ack",
+      "id": "r116",
+      "file": "inbox/r116-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:14:46.324Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r117",
+      "task": "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "file": "inbox/r117-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:14:58.074Z",
+      "from": "token-saving-354"
+    },
+    {
+      "kind": "ack",
+      "id": "r117",
+      "file": "inbox/r117-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:15:04.317Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r118",
+      "task": "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "file": "inbox/r118-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:15:12.022Z",
+      "from": "token-saving-354"
+    },
+    {
+      "kind": "ack",
+      "id": "r118",
+      "file": "inbox/r118-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:15:24.120Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m020",
+      "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.review.md",
+      "at": "2026-12-19T00:15:25.840Z",
+      "from": "token-saving-359"
+    },
+    {
+      "kind": "verdict",
+      "id": "m020",
+      "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T00:15:36.024Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m021",
+      "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.review.md",
+      "at": "2026-12-19T00:17:49.587Z",
+      "from": "token-saving-358"
+    },
+    {
+      "kind": "report",
+      "id": "r119",
+      "task": "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "file": "inbox/r119-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:17:57.413Z",
+      "from": "token-saving-354"
+    },
+    {
+      "kind": "verdict",
+      "id": "m021",
+      "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T00:18:00.745Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "ack",
+      "id": "r119",
+      "file": "inbox/r119-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:18:11.525Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r120",
+      "task": "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "file": "inbox/r120-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:18:20.798Z",
+      "from": "token-saving-354"
+    },
+    {
+      "kind": "ack",
+      "id": "r120",
+      "file": "inbox/r120-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:18:34.236Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r121",
+      "task": "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "file": "inbox/r121-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:18:42.719Z",
+      "from": "token-saving-354"
+    },
+    {
+      "kind": "ack",
+      "id": "r121",
+      "file": "inbox/r121-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:18:53.200Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r122",
+      "task": "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "file": "inbox/r122-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:18:58.393Z",
+      "from": "token-saving-354"
+    },
+    {
+      "kind": "ack",
+      "id": "r122",
+      "file": "inbox/r122-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:19:05.718Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r123",
+      "task": "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "file": "inbox/r123-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:21:28.780Z",
+      "from": "token-saving-354"
+    },
+    {
+      "kind": "ack",
+      "id": "r123",
+      "file": "inbox/r123-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:21:46.682Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r124",
+      "task": "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "file": "inbox/r124-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:21:51.064Z",
+      "from": "token-saving-354"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
-    "base": "37cb1d56aecea55ec2cbf971d4639e7da7b30d18",
-    "at": "2026-12-19T00:04:12.687Z"
+    "task": "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+    "base": "c517d1cdefd8d22e316e807402bb4a3241e3ac6d",
+    "at": "2026-12-19T00:19:01.765Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -2822,6 +3016,12 @@
       "base": "37cb1d56aecea55ec2cbf971d4639e7da7b30d18",
       "result": "green",
       "at": "2026-12-19T00:07:20.702Z"
+    },
+    "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md": {
+      "commit": "c246b0a06dd0391f0f228cc74df3b6058c17c3b7",
+      "base": "c517d1cdefd8d22e316e807402bb4a3241e3ac6d",
+      "result": "green",
+      "at": "2026-12-19T00:21:28.522Z"
     }
   },
   "suite_attempts": {

@@ -2665,11 +2665,17 @@
     }
   },
   "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "the default branch changed since the tested commit 38c33a1fac4b outside Maestro's bookkeeping: .claude/skills/guard-design/SKILL.md, apps/maestro/.claude/skills/agents-view/SKILL.md, apps/maestro/.claude/skills/plugin-libs-parity/SKILL.md, apps/maestro/.claude/skills/workflow-view/SKILL.md, scribe.c",
+      "at": "2026-12-19T00:18:53.039Z"
+    }
   },
   "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md": {
     "status": "done",

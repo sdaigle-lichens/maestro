@@ -556,6 +556,32 @@
       "topic": "refresh:runtime handed to user",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p042",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T00:18:03.598Z",
+      "description": "358 asked whether skill-resolve.ts (now feeding text into a guard refusal) belongs in guarded-files.txt; manager left it off for 358. User to decide.",
+      "evidence": "358 manager review brief m021, Questions",
+      "topic": "guard list coverage",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p043",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T00:18:38.962Z",
+      "description": "354's merge refused: worker left its approval and merge request side files uncommitted in the worktree (same cause as 360's review brief)",
+      "evidence": "docker-merge refusal for 354, r120",
+      "topic": "review brief left uncommitted before merge request",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
