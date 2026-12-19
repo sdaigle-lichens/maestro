@@ -346,6 +346,36 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-19T16:03:32.611Z"
+    },
+    {
+      "name": "token-saving-373",
+      "task": ".claude/maestro-tasks/373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
+      "pane": "wR:p5S",
+      "added_at": "2026-12-19T18:01:06.558Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-377",
+      "task": ".claude/maestro-tasks/377-update-skill-tags-is-hidden-from-the-model-and-started-by-its-slash-command-from-the-app-button-and-manage-marketplace-becomes-user-only.md",
+      "pane": "wR:p5T",
+      "added_at": "2026-12-19T18:01:06.632Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-376",
+      "task": ".claude/maestro-tasks/376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "pane": "wR:p5V",
+      "added_at": "2026-12-19T18:01:06.698Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -4429,6 +4459,89 @@
       "id": "r195",
       "file": "inbox/r195-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
       "at": "2026-12-19T17:20:13.635Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q037",
+      "task": "376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "file": "inbox/q037-376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "source": "/tmp/claude-501/376-q1.md",
+      "at": "2026-12-19T18:03:27.601Z",
+      "from": "token-saving-376"
+    },
+    {
+      "kind": "answer",
+      "id": "q037",
+      "task": "376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "text": "Option 1: switch to \"Backend - Simple\". Same case as 370 (post-mortem p051): a plugin skill-text change needs @backend, not the scribe. Keep the change to the markdown moves and the plugin.json patch bump; the test step only needs to run the affected wording/size pins.",
+      "at": "2026-12-19T18:03:38.032Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m030",
+      "task": "376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.review.md",
+      "at": "2026-12-19T18:05:33.474Z",
+      "from": "token-saving-376"
+    },
+    {
+      "kind": "verdict",
+      "id": "m030",
+      "task": "376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T18:05:40.078Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m031",
+      "task": "377-update-skill-tags-is-hidden-from-the-model-and-started-by-its-slash-command-from-the-app-button-and-manage-marketplace-becomes-user-only.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/377-update-skill-tags-is-hidden-from-the-model-and-started-by-its-slash-command-from-the-app-button-and-manage-marketplace-becomes-user-only.review.md",
+      "at": "2026-12-19T18:08:06.975Z",
+      "from": "token-saving-377"
+    },
+    {
+      "kind": "verdict",
+      "id": "m031",
+      "task": "377-update-skill-tags-is-hidden-from-the-model-and-started-by-its-slash-command-from-the-app-button-and-manage-marketplace-becomes-user-only.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T18:08:14.242Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r196",
+      "task": "376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "file": "inbox/r196-376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "at": "2026-12-19T18:08:22.238Z",
+      "from": "token-saving-376"
+    },
+    {
+      "kind": "ack",
+      "id": "r196",
+      "file": "inbox/r196-376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "at": "2026-12-19T18:08:32.305Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r197",
+      "task": "376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "file": "inbox/r197-376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "at": "2026-12-19T18:09:00.752Z",
+      "from": "token-saving-376"
+    },
+    {
+      "kind": "ack",
+      "id": "r197",
+      "file": "inbox/r197-376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+      "at": "2026-12-19T18:09:13.185Z",
       "by": "maestro-mgr-b0d2f35d"
     }
   ],
