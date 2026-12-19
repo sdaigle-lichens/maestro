@@ -97,6 +97,13 @@ The one exception is an approval escalation: the question `approval-escalate` pr
 only from a menu answer. Any other question, even about a commit or merge, is plain text. With the
 setting off or absent, ask as before.
 
+## Settled decisions
+
+When every task a decision line or merge-plan row names has merged, move it to
+`.claude/epics/<slug>/EPIC-decisions.md`, leaving a pointer in `EPIC.md` (`- 361 scribe lane:
+see EPIC-decisions.md`). Mixed lines stay. `EPIC.md` keeps the goal, scope, open decisions, standing
+rules (quality bar, Hold, Version, Shared files) and unmerged rows.
+
 ## Opening or resuming an epic
 
 1. Record yourself as the manager; the command fills in your name.
@@ -181,21 +188,17 @@ You start the epic's worker sessions yourself instead of the user opening one pe
 is a normal named `/maestro` session in its own herdr tab; you start it and record it. You end one
 yourself only as **Cleaning up after a finished worker** says: a Docker worker, after its verified merge.
 
-0. **Merge plan first.** Before any worker starts, `EPIC.md` must hold a **merge-plan table**, one row
-   per task: merge order, base branch (the default branch is what `origin/HEAD` points at, never a
-   guessed main or master; with origin/HEAD unset the landing steps refuse until the user runs
-   `git remote set-head origin --auto`, or `git remote set-head origin <branch>` for another integration
-   branch), who bumps shared version files (for example "workers never bump; whoever merges bumps"), and
-   the touched surfaces it shares with siblings (each task's `## Touched surfaces`; a version or
-   generated file always counts as shared). Where two unordered tasks overlap and no merge order is
-   recorded, add a `blockedBy` edge or a merge order with `to-maestro-tasks` first. Missing or stale
-   table: write it now and show it to the user. Then spawn only according to it: a task whose base is
-   another task's branch waits for that merge, and the table's order decides which `[spawn]` tasks you
-   offer.
+0. **Merge plan first.** `EPIC.md` must hold a **merge-plan table**, one row
+   per task not merged yet (merged rows: `EPIC-decisions.md`): merge order, base branch (the default
+   branch is what `origin/HEAD` points at, never a guessed main or master; with origin/HEAD unset,
+   landing refuses until the user runs `git remote set-head origin --auto`), who bumps shared version
+   files (e.g. "whoever merges bumps"), and the touched surfaces it shares
+   with siblings (each task's `## Touched surfaces`; a version or generated file always counts as shared).
+   Missing or stale: write it and show the user; a remaining row citing a moved task is not
+   stale.
 
-   Then run the start step of **Epic boundaries**, after the merge plan and before anything spawns. It
-   is due only just before the first workers; on a resume it prints not due or already ran, and you
-   carry on.
+   Order each overlap (`blockedBy` edge or merge order), run the **Epic boundaries** start step,
+   then spawn in the table's order.
 1. **List what can start:** `maestro-epic.cjs ready <slug>` (add `--cap <n>` only when the user asked
    for a different limit; without it the cap is the project's `max_parallel_workers` in
    `.claude/maestro.json`, default 5, which the command reads itself). It prints the ready tasks no
@@ -768,8 +771,8 @@ label, a `blocked` verdict, any "ask the user". Read the entry's question file (
 question the gate filed from the worker's `AskUserQuestion` lists its options with their trade-offs and
 what the worker would do unanswered: escalated, it goes to the user unchanged.
 
-1. **Answer from what you have:** `EPIC.md` decisions and goal, the ticket, the sibling tickets and their
-   reports. **Design and confidence decisions are yours:** choosing among the design options a worker
+1. **Answer from what you have:** `EPIC.md` decisions and goal (`EPIC-decisions.md` for moved
+   points), the ticket, the sibling tickets and their reports. **Design and confidence decisions are yours:** choosing among the design options a worker
    presents (a design-check question or a design-approval stop) and answering a confidence-check
    clarification. Decide them only from the worker's written proposal (its options, the alternatives
    it rejected and their trade-offs), `EPIC.md`, the ticket and the sibling tickets, never from code;
@@ -809,8 +812,8 @@ direction added to the task file.
 
 1. **Read the brief file**, never the diff or the code. It is short: goal, deviations, decisions,
    touches, sibling impact and questions. Check it against the ticket and `EPIC.md`'s goal, scope and
-   decisions, and against the sibling tickets (`show <slug>`, their task files). Also check the brief's
-   `## Touches` against (a) the paths covered by the project's `.claude/rules/*` (a new file or
+   decisions (`EPIC-decisions.md` for moved points), and against the sibling tickets (`show <slug>`,
+   their task files). Also check the brief's `## Touches` against (a) the paths covered by the project's `.claude/rules/*` (a new file or
    hook a rule forbids is a redirect) and (b) the sibling tickets' `## Touched surfaces` and the
    `EPIC.md` merge plan: an overlap with no recorded merge order, or a helper a sibling owns, is a
    redirect. The brief has no commit or suite result and needs none: this check is normally the whole
