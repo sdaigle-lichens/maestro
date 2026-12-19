@@ -15,22 +15,24 @@ import { blankConfig, mergeSlice } from "../../src/core/config.js";
 import { addWorker, createEpic, readEpicState } from "../../src/core/epics.js";
 import { findUpPluginRoot } from "../../src/core/install.js";
 import {
-  COMPOSE_PROJECT_LABEL,
   SERVICES_PROJECT_LABEL,
   WORKER_SERVICES_ENV,
+  launcherEnvNames,
+  workerRunArgs,
+} from "../../src/core/worker-runtime.js";
+import {
+  COMPOSE_PROJECT_LABEL,
   checkWorkerServices,
   composeFilesIn,
   composeUpArgs,
   composeVersionProblem,
-  launcherEnvNames,
   parseWorkerServices,
   servicesNetworkName,
   servicesOverrideYaml,
   servicesProjectName,
   servicesProjectPrefix,
-  workerRunArgs,
   type WorkerServicesPlan,
-} from "../../src/core/worker-runtime.js";
+} from "../../src/core/worker-services-config.js";
 import {
   pruneWorkerServices,
   removeWorkerServices,

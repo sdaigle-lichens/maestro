@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.86"
-  last-update: 6cd6e7aa191175b445cea57771ac48e809a59563
+  version: "3.87"
+  last-update: 827c9161551d7b3f2590551c55f75fda5f835d82
 ---
 
 # Core ↔ plugin parity
@@ -274,6 +274,8 @@ The owner-run marker (`startOwnerRuns`, `ownerRunFor`, `closeOwnerRuns`, ...) li
 alongside `src/core/tasks.ts`, kept in sync so a task close from the UI and one from the orchestrator
 cannot disagree about which tasks are ready. Editing `tasks.ts` alone is not enough.
 
+- `368`: the pure compose-services code (`worker-services-config.ts`), the image record (`worker-image-record.ts`) and prune planning (`worker-prune-plan.ts`) moved out of `worker-runtime.ts`. `maestro-worker-runtime` and `maestro-epic` re-export the same names from the new modules; no export was renamed.
+
 ## After rebuilding: refresh the `.claude/scripts/lib` mirrors and run the parity test (`082`)
 
 This repo's own `.claude/scripts/lib/*.cjs` are **tracked copies** of the plugin libs listed in
@@ -457,7 +459,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   (`prune --build-cache --json` prints the report as one `MAESTRO_PRUNE_REPORT <json>` line; the host
   free-space probe walks the candidate Docker data folders), so the `216` test covers them. The report
   types live in `types.ts` (re-exported from `contracts.ts`) so the renderer-safe `shared/ipc.ts` can name
-  them; `worker-prune.ts` imports them as types only and still reaches only `worker-runtime.ts`, so the grep
+  them; `worker-prune.ts` imports them as types only and reaches `worker-runtime.ts` and (`368`) `worker-prune-plan.ts`, so the grep
   stays `0`.
 - `264`: `maestro-worker-runtime` adds `CODE_MODE_FILE`, `saveConversationCodeMode`,
   `readConversationCodeMode` and `resolveResumeCodeMode` (`worker-runtime.ts`: a fresh launch writes the
@@ -596,8 +598,8 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   app-only `workerImageView`/`workerImageSave` are not exported from the entry. No new imports; the grep
   stays `0`.
 - `287`: the new `worker-services.ts` (a Docker worker's compose services; it imports only
-  `worker-runtime.ts` and a type from `worker-prune.ts`, and the docker runner is injected) rides two
-  bundles. `maestro-worker-runtime` adds `parseWorkerServices` and `servicesProjectName` (`worker-runtime.ts`)
+  `worker-services-config.ts` (`368`), `worker-runtime.ts` and a type from `worker-prune.ts`, and the docker runner is injected) rides two
+  bundles. `maestro-worker-runtime` adds `parseWorkerServices` and `servicesProjectName` (`worker-services-config.ts`, `368`)
   and `startWorkerServices`, `stopWorkerServices`, `pruneWorkerServices` and `runStepsHoldingServices`; the
   launcher calls all of them as `rt.<name>` (start on launch and resume, stop on a normal exit, prune), so the
   `216` test covers them. `maestro-epic` adds `parseWorkerServices`, `servicesProjectName`,
@@ -682,7 +684,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   built-ins; the grep stays `0`.
 - `355`: two bundles grow for the worker image record and the refused-launch inbox entry.
   `maestro-worker-runtime` adds `IMAGE_RECORD_FILE`, `imageRecordPath`, `writeImageRecord`, `readImageRecord`,
-  `removeImageRecord`, `pruneImageRecord`, `checkImageRecord` and `unknownImageCheck` (`worker-runtime.ts`).
+  `removeImageRecord`, `pruneImageRecord`, `checkImageRecord` and `unknownImageCheck` (`worker-image-record.ts`, `368`).
   The launcher calls `writeImageRecord`, `readImageRecord`, `checkImageRecord`, `pruneImageRecord` and
   `unknownImageCheck` as `rt.<name>` (`image`, `image --check`, `prune`), so the `216` test covers them.
   `maestro-epic` adds `writeLaunchFailed`, `launchFailedText` and `readyNeedsImageCheck` (`epics.ts`) and
@@ -706,6 +708,18 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   a `typeof … === "function"` check, so a stale bundle fails no test and silently keeps the pre-`361`
   behaviour (no round recorded, every current-run file delivered); only a rebuild carries the rounds. The grep
   stays `0`.
+- `364`: no new export. The new `write-tools.ts` (`WRITE_TOOLS`, `WRITE_TOOL_PATH_KEYS`; imports nothing) is
+  the one write-tool list, read by `handoff-label.ts`, `worktree-write-guard.ts` and `write-scope.ts`, so it
+  rides `maestro-session` and `maestro-epic`: an edit to it regenerates both. The new `descriptor-check.ts`
+  (`openCheckedFile`, `fs` only) rides `maestro-report-reconcile`. `success-path.ts` gains `nodeById`,
+  `nodeInstance` and `nodeAgent`, which `handoff-routes.ts` now calls; the route answers are unchanged.
+- `365`: `maestro-epic` adds `checkTaskWorktreeCommitted` and the `TaskWorktreeVerdict` type, and
+  `maestro-session` adds `isToleratedWorktreeStatusLine` (both `landing-guards.ts`). `maestro-epic.cjs` calls
+  `epics.checkTaskWorktreeCommitted` with no guard before a `Merge request:` report and before
+  `approval-request --stop merge`, so a stale epic bundle fails both with a `TypeError`.
+  `maestro-task-status.cjs` destructures `isToleratedWorktreeStatusLine` with no guard for `merge`'s own
+  dirty-worktree filter, so a stale session bundle fails every `merge`. No new imports; the grep stays `0` on
+  both.
 
 ## The orchestrator description list (`278`)
 

@@ -3,6 +3,8 @@
 An epic groups related tasks that several `/maestro` sessions run at once, coordinated by one
 resumable `maestro-manager` session. A task in no epic behaves exactly as before.
 
+**Epic files:** `EPIC.md` (goal, scope, open decisions, cross-task standing rules, unmerged merge-plan rows), `EPIC-decisions.md` (settled decisions and merged rows, moved there by the manager once every task they name has merged), `state.json`, `inbox/`.
+
 ## Design Brief (the decisions)
 
 **Module:** `apps/maestro/src/core/epics.ts`, shipped to projects as the generated lib
@@ -146,7 +148,7 @@ file overlap.
 
 ## Spawning workers: `ready` (`125`)
 
-Before the first spawn the manager makes sure `EPIC.md` holds a merge-plan table (`145`): one row per task with merge order, base branch, the version-file owner and the shared touched surfaces. Spawning follows that order. `ready <slug> [--cap <n>] [--json]` is the manager's spawn list (`readyTasks`, `formatReady`). The
+Before the first spawn the manager makes sure `EPIC.md` holds a merge-plan table (`145`): one row per task not merged yet, with merge order, base branch, the version-file owner and the shared touched surfaces. Spawning follows that order. `ready <slug> [--cap <n>] [--json]` is the manager's spawn list (`readyTasks`, `formatReady`). The
 `maestro-manager` skill runs it, then opens one herdr tab per `[spawn]` task (`herdr tab create`,
 `herdr pane run <launch command>`, then `add-worker --task`); without herdr, or outside a herdr pane
 (`HERDR_ENV` not `1`), or with `herdr status server` not printing `status: running`, it prints the
@@ -260,7 +262,7 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
 - **`finish-worker <slug> <name>`** (`maestro-epic.cjs`, `finishWorker`) records a worker whose session the
   user confirmed stopped, or whose pane `close-worker` closed. It sets `EpicWorker.finished_at` and drops `pane`. `showEpic` moves it to
   `finishedWorkers`, so `show` no longer lists it as active; `readyTasks` stops counting its task as recorded.
-- **`prune [--dry-run]`** (`maestro-worker-runtime.cjs`, `planPrune`/`formatPrune`) removes stopped worker
+- **`prune [--dry-run]`** (`maestro-worker-runtime.cjs`, `planPrune`/`formatPrune` in `worker-prune-plan.ts`) removes stopped worker
   containers and this project's superseded worker images. An image is removed only when its `maestro.worker.project`
   label (`PROJECT_LABEL`, set by `image`'s build) matches; an unlabelled image is listed as `skipped` with its
   `docker rmi` line, never removed. Exit codes: 0 when Docker is absent (host workers) or unreachable (the
@@ -356,7 +358,7 @@ enable the id. It does not show that Claude loads the plugin.
 - **Git identity** is not an image input. `run` passes `GIT_AUTHOR_*`/`GIT_COMMITTER_*` as environment
   at launch (`dockerLaunchCommandFor`), so no layer holds it.
 - **`claude` CLI** is installed in the image as before; the worker's own flow calls it.
-- **`pnpm refresh:runtime` in a container (`258`).** A containerized worker asks, once and before its commit stop, for `pnpm --dir <its task worktree> refresh:runtime` on the host (`.claude/scripts` and `.claude/settings.json` are read-only there), then re-runs the parity test and the affected tests, not the full verification (`298`). The instruction reaches the worker through the orchestrator template's containerized-worker paragraph and the land-the-task skill. `refreshRuntimeWords()` exists in `worker-runtime.ts` but has no caller, so it is not the instruction path. Host wording is unchanged.
+- **`pnpm refresh:runtime` in a container (`258`).** A containerized worker asks, once and before its commit stop, for `pnpm --dir <its task worktree> refresh:runtime` on the host (`.claude/scripts` and `.claude/settings.json` are read-only there), then re-runs the parity test and the affected tests, not the full verification (`298`). The full instruction is written only in land-the-task step 5; the orchestrator template keeps one pointer line to it. When several workers' requests wait at once, the manager asks the user once with one `!` line joining each worktree's command with `&&`, in merge-plan order (`372`). `refreshRuntimeWords()` exists in `worker-runtime.ts` but has no caller, so it is not the instruction path. Host wording is unchanged.
 - **Real-Docker check.** `apps/maestro/scripts/check-worker-verify.sh` (user-run, `! bash ...`) builds
   the image and runs `verify_command` in it. Not yet run for this change.
 

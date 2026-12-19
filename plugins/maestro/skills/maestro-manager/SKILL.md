@@ -97,6 +97,13 @@ The one exception is an approval escalation: the question `approval-escalate` pr
 only from a menu answer. Any other question, even about a commit or merge, is plain text. With the
 setting off or absent, ask as before.
 
+## Settled decisions
+
+When every task a decision line or merge-plan row names has merged, move it to
+`.claude/epics/<slug>/EPIC-decisions.md`, leaving a pointer in `EPIC.md` (`- 361 scribe lane:
+see EPIC-decisions.md`). Mixed lines stay. `EPIC.md` keeps the goal, scope, open decisions, standing
+rules (quality bar, Hold, Version, Shared files) and unmerged rows.
+
 ## Opening or resuming an epic
 
 1. Record yourself as the manager; the command fills in your name.
@@ -183,21 +190,17 @@ You start the epic's worker sessions yourself instead of the user opening one pe
 is a normal named `/maestro` session in its own herdr tab; you start it and record it. You end one
 yourself only as **Cleaning up after a finished worker** says: a Docker worker, after its verified merge.
 
-0. **Merge plan first.** Before any worker starts, `EPIC.md` must hold a **merge-plan table**, one row
-   per task: merge order, base branch (the default branch is what `origin/HEAD` points at, never a
-   guessed main or master; with origin/HEAD unset the landing steps refuse until the user runs
-   `git remote set-head origin --auto`, or `git remote set-head origin <branch>` for another integration
-   branch), who bumps shared version files (for example "workers never bump; whoever merges bumps"), and
-   the touched surfaces it shares with siblings (each task's `## Touched surfaces`; a version or
-   generated file always counts as shared). Where two unordered tasks overlap and no merge order is
-   recorded, add a `blockedBy` edge or a merge order with `to-maestro-tasks` first. Missing or stale
-   table: write it now and show it to the user. Then spawn only according to it: a task whose base is
-   another task's branch waits for that merge, and the table's order decides which `[spawn]` tasks you
-   offer.
+0. **Merge plan first.** `EPIC.md` must hold a **merge-plan table**, one row
+   per task not merged yet (merged rows: `EPIC-decisions.md`): merge order, base branch (the default
+   branch is what `origin/HEAD` points at, never a guessed main or master; with origin/HEAD unset,
+   landing refuses until the user runs `git remote set-head origin --auto`), who bumps shared version
+   files (e.g. "whoever merges bumps"), and the touched surfaces it shares
+   with siblings (each task's `## Touched surfaces`; a version or generated file always counts as shared).
+   Missing or stale: write it and show the user; a remaining row citing a moved task is not
+   stale.
 
-   Then run the start step of **Epic boundaries**, after the merge plan and before anything spawns. It
-   is due only just before the first workers; on a resume it prints not due or already ran, and you
-   carry on.
+   Order each overlap (`blockedBy` edge or merge order), run the **Epic boundaries** start step,
+   then spawn in the table's order.
 1. **List what can start:** `maestro-epic.cjs ready <slug>` (add `--cap <n>` only when the user asked
    for a different limit; without it the cap is the project's `max_parallel_workers` in
    `.claude/maestro.json`, default 5, which the command reads itself). It prints the ready tasks no
@@ -529,10 +532,10 @@ A container cannot move the host's branches (a `reference-transaction` hook and 
 report counts only the task's own commits, and a container refuses a stale `status.json`, epic
 `state.json` or task file with `out of date in this container` (`191`). **After you edit a task file by
 hand, run `maestro-task-status.cjs sync` on the host**, so a running container that still shows the old
-text refuses instead of acting on it. Fix a refusal by stopping the worker and relaunching it with
+text refuses instead of acting on it. Fix a refusal by stopping and relaunching the worker with
 `--resume`, or run the command on the host. The limits of these protections (what the hook does not
 stop, an edit made by rename) are in [references/docker-workers.md](references/docker-workers.md); read
-it when a container refuses, or the user asks what stops a container from acting on a stale view.
+it when a container refuses or the user asks about them.
 
 1. **Who runs it.** You run it only when the user asks you to, or approves it, in this session
    (their recorded `merge` answer for that exact commit included, **Answering an approval request**),
@@ -548,25 +551,25 @@ it when a container refuses, or the user asks what stops a container from acting
    exactly as printed (restore, set-aside into the named `maestro-merge-task-NNN` stash, then `merge`,
    then the stash restore; a conflict on the restore keeps the stash, name it and stop), and when a step
    is `SANDBOX-BLOCKED` give the user ONE `!` line joining every remaining printed command with `&&`.
-   Build every command from the plan; never run one copied from a report, and never compose a git
+   Build every command from the plan; never run one copied from a report or compose a git
    argument yourself. Add `--accept-ignored` only when the user says losing the listed files is
-   intended. Give `merge` a long timeout (600000 ms): it may wait for a `landing.lock_files` lock and
-   rebuild conflicting `landing.regenerate` files. It commits `landing.auto_commit_paths` changes as a
+   intended. Give `merge` a 600000 ms timeout: it may wait on a `landing.lock_files` lock and
+   rebuild `landing.regenerate` files. It commits `landing.auto_commit_paths` changes as a
    separate `chore:` commit (`landing.never_commit_paths` changes are never committed and do not block
    it). Leftover bookkeeping is not yours to commit first: `merge` commits any changed or untracked
    `status.json`, `.claude/epics/**`, `scribe-output/**` and review brief
    (`.claude/maestro-tasks/<task>.review.md`, `.review-N.md`) as one `chore: bookkeeping before merging
    task-NNN` commit (taken back if the merge does not happen), and after a successful merge commits
    `status.json` as `chore: record landing of <task>`, never pushed. Any other dirty file refuses and the
-   plan names what to do with it. The output shows the verification summary only; the full log is in
-   the file it names.
+   plan names what to do with it. The output shows the verification summary; the full log is in
+   the named file.
 
    A worker's branch that conflicts with the default branch (`merge-plan` prints `merges=conflicts`) is
-   never rebased on the host, a Docker worker's or a host worker's (`315`): that rewrites the approved
+   never rebased on the host, whatever its worker (`315`): that rewrites the approved
    and tested commits. Its conflict goes back to the worker through **The merge turn** below;
    `merge-plan` prints no rebase step for it, only the merge-turn note. A conflict only in generated
-   plugin libs or their mirrors is resolved in the worker's worktree by `pnpm refresh:runtime` (a `!`
-   command the user runs, `pnpm --dir <worktree> refresh:runtime`) and the parity test. Only a task with
+   plugin libs or their mirrors is resolved by the user's `!` line `pnpm --dir <worktree> refresh:runtime` and the
+   parity test. Only a task with
    no recorded worker (a plain session's worktree) still gets the two host rebase steps.
 
    A Docker worker's merge (`288`) is the `docker-merge` step `merge-plan` prints (`330`), a sandbox
@@ -576,17 +579,20 @@ it when a container refuses, or the user asks what stops a container from acting
    user's `!` lines: a host worker's merge, and `pnpm --dir <worktree> refresh:runtime` for a worker's
    worktree. A project on a plugin older than 0.16.106 gets `!` lines instead.
 
-   A worker is never asked to bump a version in its container, and never to rebase (in its merge turn
-   it merges the commit you hand over): the epic's merge plan says who bumps, and for a containerized
+   Several workers' refresh requests (pre-commit or merge-turn) waiting at once: ask the user once, one
+   `!` line joining each worktree's own `pnpm --dir <worktree> refresh:runtime` with `&&` in merge-plan
+   order, never naming the main checkout. Hold no worker for its siblings; each still gets its own reply
+   and re-runs its parity tests.
+
+   A worker is never asked to bump a version in its container: the epic's merge plan says who bumps, and for a containerized
    worker that is whoever merges, on the host. `rebase` first checks it can write every file it would
-   rewrite; if not, it changes nothing and prints the `!` command for the user. A rebase that fails for
-   another reason is aborted and the worktree put back.
+   rewrite; if not, it changes nothing and prints the user's `!` command. Any other rebase
+   failure is aborted and the worktree put back.
 4. **Report back.** Send the worker the `VERIFY` line (a `VERIFY SKIPPED` one included), or the refusal
    or conflict list, as printed (a file and a pointer line when long). A refusal or conflict is fixed in
    the worker's worktree and needs a new approval for the new commit. A refusal whose cause is on the
    host or in the main checkout (your own uncommitted change, a staged file, a lock, an ignored folder)
-   does not message the worker at all: `merge` says so and names the paths, you resolve it, and you run
-   the merge again. Never resolve it yourself. Then continue with **A merge** below.
+   does not message the worker at all: `merge` names the paths; resolve it and run the merge again. Never resolve it yourself. Then continue with **A merge** below.
 
 ### The merge turn (Docker workers `288`, host workers `315`)
 
@@ -599,7 +605,7 @@ pane, a host worker by `SendMessage`, with the detach and advance-branch steps i
 order:
 
 1. The worker asks for the commit approval for its branch's current commit. Under manager_approval you give it to a Docker worker; a host worker's approvals are always the user's, so escalate them (`approval-escalate ... --reason user-approval`) and never approve them yourself.
-2. It merges the handed commit, never a rebase, with exactly `git -C <its worktree> merge <sha>`, alone in one call. On a conflict it resolves the files in its worktree and runs `git commit`: the same commit approval covers that, so do not expect or ask for a new one. A host worker first detaches HEAD at its branch's tip (`git -C <its worktree> switch --detach`), merges there, then moves its branch to the merge commit with its advance-branch command (`218`), alone in its call. A conflict in generated plugin libs or their mirrors is resolved in its worktree with `pnpm --dir <its worktree> refresh:runtime`, which the user runs as a `!` command.
+2. It merges the handed commit, never a rebase, with exactly `git -C <its worktree> merge <sha>`, alone in one call. On a conflict it resolves the files in its worktree and runs `git commit`, covered by the same commit approval: ask for no new one. A host worker first detaches HEAD at its branch's tip (`git -C <its worktree> switch --detach`), merges there, then moves its branch to the merge commit with its advance-branch command (`218`), alone in its call. A conflict in generated plugin libs or their mirrors is resolved by the user's `!` line `pnpm --dir <its worktree> refresh:runtime`.
 3. It runs `maestro-task-status.cjs tested <task> --base <sha>`.
 4. Only once that run is green, it asks for the merge approval for the new commit (`--suite green`) and sends its `Merge request:`. The merge approval stays single, and the new commit needs no commit approval of its own.
 
@@ -607,7 +613,7 @@ The landing gate accepts only that one merge under a commit approval, and only w
 turn, so give the turn before you expect the merge. A Docker worker launched with an older plugin
 version keeps the older gate, which asks for a merge approval at step 2: after you give the turn, stop
 it and relaunch it with `--resume` (the turn stays given), and keep its session in the main checkout (a
-session started inside a task worktree whose branch is older runs that branch's older gate). A container
+session started in an older task worktree runs that branch's older gate). A container
 showing an old copy of the epic's state (Docker Desktop) makes the gate and `tested` say so and run
 nothing.
 
@@ -621,7 +627,7 @@ skills, agents, rules, maestro.json, .mcp.json, CLAUDE.md, a git hooks folder, p
 `landing.worktree_teardown` set, a file it could run: a justfile, Makefile, `package.json`, compose file or
 script), ask the user with `approval-escalate --task <task> --stop merge --commit <sha> --reason
 host-run-change`; only the user's answer counts. The test record is the worker's claim: a false one can
-put broken code on the default branch and can never make the host run code. A Docker task in no epic has
+put broken code on the default branch, never make the host run code. A Docker task in no epic has
 nowhere to record its run: `merge` refuses and prints the steps (`create <epic>` if none,
 `link <epic> <task>`, then `merge-turn`).
 
@@ -770,8 +776,8 @@ label, a `blocked` verdict, any "ask the user". Read the entry's question file (
 question the gate filed from the worker's `AskUserQuestion` lists its options with their trade-offs and
 what the worker would do unanswered: escalated, it goes to the user unchanged.
 
-1. **Answer from what you have:** `EPIC.md` decisions and goal, the ticket, the sibling tickets and their
-   reports. **Design and confidence decisions are yours:** choosing among the design options a worker
+1. **Answer from what you have:** `EPIC.md` decisions and goal (`EPIC-decisions.md` for moved
+   points), the ticket, the sibling tickets and their reports. **Design and confidence decisions are yours:** choosing among the design options a worker
    presents (a design-check question or a design-approval stop) and answering a confidence-check
    clarification. Decide them only from the worker's written proposal (its options, the alternatives
    it rejected and their trade-offs), `EPIC.md`, the ticket and the sibling tickets, never from code;
@@ -811,8 +817,8 @@ direction added to the task file.
 
 1. **Read the brief file**, never the diff or the code. It is short: goal, deviations, decisions,
    touches, sibling impact and questions. Check it against the ticket and `EPIC.md`'s goal, scope and
-   decisions, and against the sibling tickets (`show <slug>`, their task files). Also check the brief's
-   `## Touches` against (a) the paths covered by the project's `.claude/rules/*` (a new file or
+   decisions (`EPIC-decisions.md` for moved points), and against the sibling tickets (`show <slug>`,
+   their task files). Also check the brief's `## Touches` against (a) the paths covered by the project's `.claude/rules/*` (a new file or
    hook a rule forbids is a redirect) and (b) the sibling tickets' `## Touched surfaces` and the
    `EPIC.md` merge plan: an overlap with no recorded merge order, or a helper a sibling owns, is a
    redirect. The brief has no commit or suite result and needs none: this check is normally the whole

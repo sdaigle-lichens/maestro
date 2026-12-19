@@ -9,7 +9,7 @@
 // a built-in, so it stays external and the bundle still runs under bare node.
 
 // `355`: `ready`'s "image state unknown" line when the launcher's image check cannot answer.
-export { unknownImageCheck } from "../worker-runtime.js";
+export { unknownImageCheck } from "../worker-image-record.js";
 
 // `339`: the pinned finish-worker treats a task folder holding only these OS junk files like a missing one.
 export { OS_JUNK_FILES } from "../worktree-footprint.js";
@@ -171,7 +171,7 @@ export { resolveManagerPlainQuestions } from "../config.js";
 export { isContainerWorker, refreshRuntimeWords, WORKER_BASE_ENV } from "../worker-runtime.js";
 
 // `287`: `finish-worker` removes a Docker worker's compose services with their volumes (runner injected).
-export { parseWorkerServices, servicesProjectName } from "../worker-runtime.js";
+export { parseWorkerServices, servicesProjectName } from "../worker-services-config.js";
 export { removeWorkerServices, formatServicesRemoval } from "../worker-services.js";
 
 export { runEpicBoundary, formatBoundary, recordEpicBase } from "../epic-boundary.js";

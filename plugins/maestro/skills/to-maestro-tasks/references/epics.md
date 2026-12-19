@@ -50,7 +50,7 @@ When SKILL.md Step 2 finds an unclaimed, unspawned ready task covering the same 
 
 ## Expanding an epic
 
-Read the epic's `EPIC.md` as the source: `Covers` is the scope, `Decisions` constrains it, and `Depends on epics` becomes `blockedBy`. For each epic named there, `node "<scripts>/maestro-epic.cjs" show <dep>` lists its tasks: block on the ones this work needs, by filename. If a dependency epic has no tasks yet, stop and tell the user to expand it first. Then run SKILL.md Steps 2–5, writing with `--epic <slug>`. Gate 2 of [`plan-review.md`](plan-review.md) runs before Step 4: opt-in (one line in the Step 3 quiz), or automatic when the epic already has ready or running tasks, whose file paths the reviewer also gets (`epic show <slug>` lists them). The same one-line offer applies to a single epic planned on its own whose expansion holds more than three tasks.
+Read the epic's `EPIC.md` (and `EPIC-decisions.md`, for settled decisions) as the source: `Covers` is the scope, `Decisions` constrains it, and `Depends on epics` becomes `blockedBy`. For each epic named there, `node "<scripts>/maestro-epic.cjs" show <dep>` lists its tasks: block on the ones this work needs, by filename. If a dependency epic has no tasks yet, stop and tell the user to expand it first. Then run SKILL.md Steps 2–5, writing with `--epic <slug>`. Gate 2 of [`plan-review.md`](plan-review.md) runs before Step 4: opt-in (one line in the Step 3 quiz), or automatic when the epic already has ready or running tasks, whose file paths the reviewer also gets (`epic show <slug>` lists them). The same one-line offer applies to a single epic planned on its own whose expansion holds more than three tasks.
 
 ## Report
 

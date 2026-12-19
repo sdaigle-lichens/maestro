@@ -162,14 +162,13 @@ If the project documents a generation step for files this task touched (committe
 copies), run it from `<WT>`, then `git -C <WT> status --short` again. A path the sandbox blocks gets
 the `!` hand-off (step 0).
 
-In a containerized worker, `.claude/scripts` and `.claude/settings.json` are read-only by design: never
-run `pnpm refresh:runtime` there. Ask once, as soon as the plugin changes are complete and before the
-commit stop, for exactly `pnpm --dir <WT> refresh:runtime` on the host (`<WT>` from
-`git rev-parse --show-toplevel`; the user pastes it with `!`; plain `pnpm refresh:runtime` would
-refresh the main checkout instead). Under manager approval the request goes to the manager, who relays
-it; with no manager, ask in your own pane. Once it is said to have run, re-run the parity test and the
-affected tests, not the full verification, and only then send the commit request with the green
-result. A parity failure caused only by the missing refresh is never reported as a red suite.
+In a containerized worker never run `pnpm refresh:runtime` (its `.claude/scripts` are read-only). Once
+the plugin changes are complete, before the commit stop, ask once for exactly
+`pnpm --dir <WT> refresh:runtime` (`<WT>` from `git rev-parse --show-toplevel`), run on the host with
+`!`, never plain `pnpm refresh:runtime`, which would refresh the main checkout. Under manager approval
+ask the manager, who relays it; else ask in your own pane. Wait for the reply that it ran, then re-run
+the parity test and the affected tests (not the full verification) before the commit request. A parity failure caused only by the
+missing refresh is never a red suite.
 
 If steps 3 to 5 changed anything, commit it on `<BRANCH>` once approved (**Asking for an
 approval**, `commit`, with the new HEAD) and take the new SHA.

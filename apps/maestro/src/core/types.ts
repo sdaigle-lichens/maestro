@@ -238,7 +238,7 @@ export interface MaestroConfigV3 {
    * Before the worker's `docker run` the launcher starts them as a compose project of the worker's own, with
    * no published ports, on a maestro-owned network the worker joins, and waits until they are healthy; the
    * worker gets `MAESTRO_WORKER_SERVICES`. Read at every launch and resume. `parseWorkerServices` (shape) and
-   * `checkWorkerServices` (against `docker compose config`) in `worker-runtime.ts` are the one reader.
+   * `checkWorkerServices` (against `docker compose config`) in `worker-services-config.ts` are the one reader.
    */
   worker_services?: string[];
   /**
