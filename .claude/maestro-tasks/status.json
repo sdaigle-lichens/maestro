@@ -2709,7 +2709,11 @@
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "a6fffc3bad6c6d651bb8e2b0c1845f0c26ae9f96",
+      "at": "2026-12-19T00:42:19.264Z"
+    }
   },
   "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": {
     "status": "done",
