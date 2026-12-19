@@ -12,7 +12,8 @@ import { fileURLToPath } from "node:url";
 
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
-import { imageRecordPath, projectLabelFor } from "../../src/core/worker-runtime.js";
+import { projectLabelFor } from "../../src/core/worker-runtime.js";
+import { imageRecordPath } from "../../src/core/worker-image-record.js";
 import { defaultish } from "./fixtures/configs.js";
 import { fromTemplate } from "../helpers/template.js";
 import { runScript } from "../helpers/run-script.js";
