@@ -280,12 +280,12 @@
     {
       "name": "token-saving-366",
       "task": ".claude/maestro-tasks/366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
-      "pane": "wR:p5H",
       "added_at": "2026-12-19T14:20:09.869Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T14:36:52.658Z"
     }
   ],
   "log": [
@@ -3423,6 +3423,13 @@
       "file": "inbox/r150-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
       "at": "2026-12-19T14:36:26.262Z",
       "from": "token-saving-366"
+    },
+    {
+      "kind": "ack",
+      "id": "r150",
+      "file": "inbox/r150-366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md",
+      "at": "2026-12-19T14:36:46.528Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
