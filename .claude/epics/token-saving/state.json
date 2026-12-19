@@ -220,12 +220,12 @@
     {
       "name": "token-saving-354",
       "task": ".claude/maestro-tasks/354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
-      "pane": "wR:p58",
       "added_at": "2026-12-19T00:10:16.249Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T00:22:07.221Z"
     },
     {
       "name": "token-saving-358",
@@ -2886,6 +2886,13 @@
       "file": "inbox/r124-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
       "at": "2026-12-19T00:21:51.064Z",
       "from": "token-saving-354"
+    },
+    {
+      "kind": "ack",
+      "id": "r124",
+      "file": "inbox/r124-354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md",
+      "at": "2026-12-19T00:22:02.200Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
