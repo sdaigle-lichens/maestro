@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { listTasks } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { stopText } from "../helpers/stop-text.js";
 
 const step = (label: string, status = "pending") => ({ label, status });
 const plan = (steps: ReturnType<typeof step>[], loopbacks?: number) => ({ steps, ...(loopbacks ? { loopbacks } : {}) });
@@ -118,7 +119,12 @@ describe("checkHumanReview", () => {
     const template = fs.readFileSync(path.join(root, "templates", "maestro", "SKILL.md"), "utf8");
     const bullet = template.match(/^- `human review` — .*$/m)?.[0] ?? "";
     expect(bullet).not.toBe("");
-    const plain = bullet.replace(/`/g, "").replace("at most about 15", "at most 15");
+    // 373: the summary wording moved to the human-review stop's output; the bullet names its command.
+    expect(bullet).toContain("node .claude/scripts/maestro-task-status.cjs stop human-review");
+    const plain = stopText("human-review")
+      .replace(/\s+/g, " ")
+      .replace(/`/g, "")
+      .replace("at most about 15", "at most 15");
     const gate = SUMMARY_PLACEMENT("<FILE>").replace(" (<FILE>)", "");
     // Each clause of the gate's wording (split at the parenthesised list, whose order differs) must
     // appear word for word in the template, so editing one side alone fails here.

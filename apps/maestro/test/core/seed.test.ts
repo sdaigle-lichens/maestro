@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { defaultV3Config, seededAgentNames } from "../../src/core/seed.js";
 import { MANAGER_DIRECTION_CHANGE_LABEL } from "../../src/core/manager-review-label.js";
 import type { MaestroNodeV3 } from "../../src/core/types.js";
+import { withStops } from "../helpers/stop-text.js";
 
 describe("infra-only seeding profile", () => {
   it("seeds exactly the default/Documentation/Review workflow set and infra/reviewer/scribe instances", () => {
@@ -143,7 +144,8 @@ describe("manager-review loop-back label", () => {
       ),
       "utf8"
     );
-    expect(template).toContain(`\`${MANAGER_DIRECTION_CHANGE_LABEL}\``);
+    // 373: the redirect routing is in the manager-review stop's output.
+    expect(withStops(template)).toContain(`\`${MANAGER_DIRECTION_CHANGE_LABEL}\``);
   });
 
   it("the committed plugin bundle seeds the same loop-back labels as the TypeScript source", () => {

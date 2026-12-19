@@ -16,6 +16,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { fromTemplate } from "../helpers/template.js";
 import { runScript } from "../helpers/run-script.js";
+import { withStops } from "../helpers/stop-text.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -194,7 +195,8 @@ describe("SubagentStart worktree block (104)", () => {
 
 describe("orchestrator template Step 3 (104)", () => {
   it("tells the orchestrator not to resume for a retry in a worktree run, to write the file itself, and to name its path", () => {
-    const tpl = fs.readFileSync(path.join(PLUGIN_ROOT, "templates", "maestro", "SKILL.md"), "utf8");
+    // 373: the payload-write rule prints from `stop handoff-issues`.
+    const tpl = withStops(fs.readFileSync(path.join(PLUGIN_ROOT, "templates", "maestro", "SKILL.md"), "utf8"));
     expect(tpl).toContain("In a worktree run, don't resume it to retry the write");
     expect(tpl).toContain("`handoff-issues` then prints a worktree note");
     expect(tpl).toContain("You write the channel file yourself from the payload in the agent's final message");

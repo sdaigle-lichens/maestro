@@ -4651,6 +4651,8 @@ function rerecordPlan(prior, labels, nowIso, workflow) {
   const plan = { ...fresh2, steps };
   if (typeof prior?.loopbacks === "number") plan.loopbacks = prior.loopbacks;
   if (typeof prior?.round_base === "number") plan.round_base = prior.round_base;
+  if (prior?.stops_shown && typeof prior.stops_shown === "object") plan.stops_shown = { ...prior.stops_shown };
+  if (prior && prior.stops_task !== void 0) plan.stops_task = prior.stops_task;
   const kept = steps.filter((s) => isStepFinished(s)).map((s) => s.label);
   return { plan, kept, reopened };
 }
@@ -8222,6 +8224,11 @@ function handbackRoute(message, agentType, wf, cfg) {
   return { kind: "edge", edge: res.route.label, target: nodeLabel(res.route.to, wf, instances) || null };
 }
 
+// src/core/stop-instructions.ts
+function stopCommand(name, full = false) {
+  return `node .claude/scripts/maestro-task-status.cjs stop ${name}${full ? " --full" : ""}`;
+}
+
 // src/core/next-action.ts
 function runKey(agentId, runStartMs) {
   return `${agentId}@${runStartMs ?? "?"}`;
@@ -8387,7 +8394,7 @@ function nextAction(i) {
   if (issues.length) {
     const first = issues[0];
     return {
-      line: `ASK: ${issues.length} handoff problem(s), first @${bareAgentName(first.agent)} ${first.kind}: ${first.message} Route deliberately or ask the user, then run handoff-issues to clear them.`,
+      line: `ASK: ${issues.length} handoff problem(s), first @${bareAgentName(first.agent)} ${first.kind}: ${first.message} Route deliberately or ask the user, then run handoff-issues to clear them (how to handle each: ${stopCommand("handoff-issues")}).`,
       state
     };
   }
@@ -8410,7 +8417,7 @@ function nextAction(i) {
     const stop = currentReviewStop(plan);
     const round = stop && stop.label === step.label ? ` (round ${stop.round})` : "";
     return {
-      line: `STOP: ${step.label}${round} \u2014 run the review stop, then plan-step "${step.label}" done${suffix}`,
+      line: `STOP: ${step.label}${round} \u2014 run the review stop (${stopCommand(step.label === MANAGER_REVIEW_STEP ? "manager-review" : "human-review")}), then plan-step "${step.label}" done${suffix}`,
       state
     };
   }

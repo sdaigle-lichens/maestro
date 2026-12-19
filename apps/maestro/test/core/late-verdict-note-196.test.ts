@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { checkHumanReview, LATE_VERDICT_NOTE } from "../../src/core/human-review-gate.js";
 import { reviewDeliveryWords } from "../../src/core/epics.js";
 import { findUpPluginRoot } from "../../src/core/install.js";
+import { withStops } from "../helpers/stop-text.js";
 
 const PLUGIN_ROOT = findUpPluginRoot(path.dirname(fileURLToPath(import.meta.url)))!;
 const read = (...p: string[]) => fs.readFileSync(path.join(PLUGIN_ROOT, ...p), "utf8");
@@ -42,7 +43,7 @@ describe("late manager verdict over a fallback human review (196)", () => {
   });
 
   it("the orchestrator template and the manager skill say it", () => {
-    const template = read("templates", "maestro", "SKILL.md");
+    const template = withStops(read("templates", "maestro", "SKILL.md")); // 373: the manager-review stop's output
     expect(template).toContain("## Fallback to human review");
     expect(template).toContain("replaces the pending human review");
     expect(template).toContain("the manager's verdict id");

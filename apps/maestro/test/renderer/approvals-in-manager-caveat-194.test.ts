@@ -6,6 +6,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { stopText } from "../helpers/stop-text.js";
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 const flat = (text: string) => text.replace(/\s+/g, " ");
@@ -42,6 +43,8 @@ describe("the shipped manager skill and orchestrator template state the same hos
   });
 
   it("the orchestrator template names the host caveat", () => {
-    expect(flat(TEMPLATE)).toContain("On the host this is permission-level protection");
+    // 373: the caveat moved to the approval stop's output; the template names the command that prints it.
+    expect(flat(TEMPLATE)).toContain("node .claude/scripts/maestro-task-status.cjs stop approval");
+    expect(flat(stopText("approval"))).toContain("On the host this is permission-level protection");
   });
 });

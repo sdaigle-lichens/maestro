@@ -77,6 +77,7 @@ export const PLUGIN_LIB_ENTRIES = [
   { name: "maestro-epic", entry: "src/core/plugin-entries/maestro-epic.ts" },
   { name: "maestro-skill-lists", entry: "src/core/plugin-entries/maestro-skill-lists.ts" },
   { name: "maestro-worker-runtime", entry: "src/core/plugin-entries/maestro-worker-runtime.ts" },
+  { name: "maestro-stop-instructions", entry: "src/core/plugin-entries/maestro-stop-instructions.ts" },
 ];
 
 /**

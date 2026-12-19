@@ -684,6 +684,16 @@ export interface SessionPlan {
   round_base?: number;
   /** `348`: the step a condition edge routed to, while it is unfinished; the next action names it. */
   route_target?: number;
+  /**
+   * `373`: the orchestrator stops whose full instructions `maestro-task-status.cjs stop <name>` already
+   * printed in this run, valued with when. A later call prints one reminder line instead.
+   */
+  stops_shown?: Record<string, string>;
+  /**
+   * `373`: the `active_task` (or null) `stops_shown` was recorded for. A different active task is a new
+   * run: its stops print in full again (`stopShownAt`).
+   */
+  stops_task?: string | null;
 }
 
 export interface MaestroMeetingState {

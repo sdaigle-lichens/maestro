@@ -246,7 +246,7 @@ describe("357 Part 2: a forward edge over an unfinished review stop routes to th
     const r = notify(root, p035TaskNotification("b1", "PARTIAL: rerun the tests"));
     const line = actionLine(r);
     expect(line).toMatch(
-      /^STOP: manager review \(round 1\) — run the review stop, then plan-step "manager review" done/
+      /^STOP: manager review \(round 1\) — run the review stop \(node \.claude\/scripts\/maestro-task-status\.cjs stop manager-review\), then plan-step "manager review" done/
     );
     expect(line).not.toMatch(/skips:.*review/);
     expect(currentReviewStop(plan(root))?.label).toBe("manager review");

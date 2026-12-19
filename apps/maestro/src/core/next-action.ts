@@ -23,6 +23,7 @@ import {
   agentStepInstance,
   isReviewStep,
   isStepFinished,
+  MANAGER_REVIEW_STEP,
   nextStepIndex,
   planOf,
   skippedBefore,
@@ -33,6 +34,7 @@ import { appendHandoffIssue, resumeHandover } from "./resume-delivery.js";
 import { bareAgentName, nodeLabel, resolveSearchList, successPathSteps } from "./success-path.js";
 import type { HandoffIssueRecord, MaestroConfigV3, MaestroSession } from "./types.js";
 import { lastHandoffLabel } from "./handoff-label.js";
+import { stopCommand } from "./stop-instructions.js";
 
 /** The per-run settled key: an agent id plus its run's start (ms of its last dispatch at that time). */
 export function runKey(agentId: string, runStartMs: number | null): string {
@@ -279,7 +281,7 @@ export function nextAction(i: NextActionInput): { line: string; state: MaestroSe
   if (issues.length) {
     const first = issues[0];
     return {
-      line: `ASK: ${issues.length} handoff problem(s), first @${bareAgentName(first.agent)} ${first.kind}: ${first.message} Route deliberately or ask the user, then run handoff-issues to clear them.`,
+      line: `ASK: ${issues.length} handoff problem(s), first @${bareAgentName(first.agent)} ${first.kind}: ${first.message} Route deliberately or ask the user, then run handoff-issues to clear them (how to handle each: ${stopCommand("handoff-issues")}).`,
       state,
     };
   }
@@ -302,7 +304,7 @@ export function nextAction(i: NextActionInput): { line: string; state: MaestroSe
     const stop = currentReviewStop(plan);
     const round = stop && stop.label === step.label ? ` (round ${stop.round})` : "";
     return {
-      line: `STOP: ${step.label}${round} — run the review stop, then plan-step "${step.label}" done${suffix}`,
+      line: `STOP: ${step.label}${round} — run the review stop (${stopCommand(step.label === MANAGER_REVIEW_STEP ? "manager-review" : "human-review")}), then plan-step "${step.label}" done${suffix}`,
       state,
     };
   }

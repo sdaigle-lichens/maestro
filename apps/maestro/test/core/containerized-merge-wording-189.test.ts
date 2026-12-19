@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { findUpPluginRoot } from "../../src/core/install.js";
+import { stopText } from "../helpers/stop-text.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -156,7 +157,9 @@ describe("the manager describes one combined refresh request for workers waiting
 
 describe("the template recommends about 2 KB for briefs and enforces nothing (372)", () => {
   it("the direction brief and the human-review brief both say around 2 KB, a recommendation, detail in the task file", () => {
-    const text = fs.readFileSync(TEMPLATE, "utf8");
+    // 373: both briefs' wording moved to the manager-review and human-review stop outputs.
+    expect(fs.readFileSync(TEMPLATE, "utf8")).not.toContain("around 2 KB");
+    const text = `${stopText("manager-review")}\n${stopText("human-review")}`;
     const hits = text.split("\n").filter((l) => l.includes("around 2 KB"));
     expect(hits).toHaveLength(2);
     for (const l of hits) {
