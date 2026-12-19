@@ -2206,8 +2206,8 @@
       "filepath": "apps/maestro/src/core/epic-boundary.ts",
       "start_line": 38,
       "end_line": 38,
-      "signature": "export type PostMortemArchiveOutcome = { moved: number } | { error: string };",
-      "contentHash": "cb6fbb53e247d813e0009ca87d0fdc52f79a0536e02720b6e235b9591c2f867d",
+      "signature": "export type PostMortemArchiveOutcome = { moved: number } | { error: string; slug: string };",
+      "contentHash": "c06c52dea68a59ee5a04913cd699eb21bec51c39944a9fd5c94d88e5fc2c12bf",
       "status": "live",
       "ast": {},
       "agent": {
@@ -6923,7 +6923,7 @@
       "start_line": 203,
       "end_line": 209,
       "signature": "function archiveDecided(projectRoot: string, slug: string): PostMortemArchiveOutcome",
-      "contentHash": "f9c542ad5e9429bbebe195717b62bc2fb3b771734005c818156bde741764a55b",
+      "contentHash": "3fe5c2e8e9cc091da800596e53f6030451d9ea3c65e7c89abab751b6fc0eca7c",
       "status": "live",
       "ast": {},
       "agent": {
@@ -10685,7 +10685,7 @@
       "start_line": 338,
       "end_line": 345,
       "signature": "function formatArchiveLine(archive: PostMortemArchiveOutcome | undefined): string | null",
-      "contentHash": "73048bcbd5cd76fcf1a74c11461992bc7b6c780547f02ce2142b52b439998920",
+      "contentHash": "71617726e66befeaa1cf2b48ab0894775858960d375ca95dd7a3c1b4d84b3ac0",
       "status": "live",
       "ast": {},
       "agent": {
@@ -24950,9 +24950,9 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-19T16:23:20.718Z",
+    "extracted_at": "2026-12-19T17:20:48.261Z",
     "files": {
-      "apps/maestro/src/core/epic-boundary.ts": "sha256:dd5363cb12519a273b1dcf3587be04a75cba66b823d04297612cb3d38acd240e",
+      "apps/maestro/src/core/epic-boundary.ts": "sha256:3afb0799c27b80fd8980ba5051f9bcf9d536b65c277025dbdff53f09f207e36f",
       "apps/maestro/src/core/landing-guards.ts": "sha256:a925dc6281b4729d005b2152f33aae41861c3c3fa2fc7dfe929b2f044ffb95f6",
       "apps/maestro/src/core/landing-plan.ts": "sha256:440f6d7e30dd503e5b4ee0614708fce9f09709b7ae33c06911f48dc5e8e7cde2",
       "apps/maestro/src/core/landing-pr.ts": "sha256:03a80ea4b94dfa5e9be773e5c79fa90d3f0560c8626954d3f71ea77b74343b7e",
