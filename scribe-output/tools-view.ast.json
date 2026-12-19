@@ -423,9 +423,9 @@
       "name": "SkillsPage",
       "filepath": "apps/maestro/src/renderer/src/routes/skills.tsx",
       "start_line": 35,
-      "end_line": 154,
+      "end_line": 155,
       "signature": "function SkillsPage(): import(\"react/jsx-runtime\").JSX.Element",
-      "contentHash": "0d9aaf5aec2e2fc37bcb9ee6fd7af6563a49d39b3ffd5a99e165293645c667ee",
+      "contentHash": "b6f7f103b49e1ddd8cc0dbf5a0bff086ead0f532b8cc11658f1694325794e186",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1918,6 +1918,19 @@
       }
     },
     {
+      "_key": "38cbfad763c563ef09a9dc65f9923d89",
+      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
+      "_to": "vertices/aa21a35e28cf561d0a463b4236cf08f7",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 127,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3bb52dd73ce6ead9d232df8a93d2e39b",
       "_from": "vertices/709dc37134eb448f32e561351ed2d566",
       "_to": "vertices/b809bb24b2077044f24c48bb67275199",
@@ -2172,6 +2185,19 @@
       "concept": "tools-view",
       "crosses_concept": false,
       "line": 134,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5a3d2f7d8cf3f157b80499d1d99a8d56",
+      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
+      "_to": "vertices/21e8797c2cac9569d61bd7ad9c42ab3e",
+      "type": "mounts",
+      "concept": "tools-view",
+      "crosses_concept": false,
+      "line": 149,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2464,19 +2490,6 @@
       }
     },
     {
-      "_key": "878267561b1b83619c674319af1df80d",
-      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
-      "_to": "vertices/aa21a35e28cf561d0a463b4236cf08f7",
-      "type": "mounts",
-      "concept": "tools-view",
-      "crosses_concept": false,
-      "line": 126,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "8d85027c54eb15a4e766b393cdb4f9f9",
       "_from": "vertices/ddc7ccfacec35f222b4d1006765325ff",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -2529,13 +2542,13 @@
       }
     },
     {
-      "_key": "98699c9eaca91f339058fcc1588be43c",
+      "_key": "98033293ea8fc495f947078ad544d483",
       "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
       "_to": "vertices/a0339ebb6d189ed29b536ce538f6b77e",
       "type": "mounts",
       "concept": "tools-view",
       "crosses_concept": false,
-      "line": 142,
+      "line": 143,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3062,19 +3075,6 @@
       }
     },
     {
-      "_key": "e7fe03703cee5384188d711eeafcdb96",
-      "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
-      "_to": "vertices/21e8797c2cac9569d61bd7ad9c42ab3e",
-      "type": "mounts",
-      "concept": "tools-view",
-      "crosses_concept": false,
-      "line": 148,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "eb0a87e683898a18b042d667b234e86b",
       "_from": "vertices/50abe822a76e0fa23439f71cabaafe98",
       "_to": "vertices/f1ef897429a2c832d99043c93bf31839",
@@ -3220,12 +3220,12 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/tools-view/SKILL.md",
-    "body": "---\nname: tools-view\ndescription: \"The desktop app's machine and project read-outs: /tools (plugins, marketplaces, usage stats, curated tools, rules), /skills and /templates. Use when changing those routes, a components/tabs/*.tsx file, ccusage.ts, curated.ts or commands.ts, or a tab is empty, wrong or won't run.\"\nmetadata:\n  type: concept-skill\n  version: \"1.1\"\n  last-update: 443f90ed81f761fad952c630e0a5faf72a0355db\n---\n\n# Tools, Skills and Templates views\n\nThree routes that share the `components/tabs/` folder. `/tools` and `/skills` read the machine and one\nviewed project through a single IPC call, `data:tools`. `/templates` edits the global stores. Paths below\nare under `apps/maestro/src/`; `renderer/src/` is shortened to `r/`.\n\n## File map\n\n| File | What it holds |\n| --- | --- |\n| `r/routes/tools.tsx` | `ToolsPage`: five tabs (Plugins, Marketplace, Usage Stats, Curated Tools, Rules). |\n| `r/routes/skills.tsx` | `SkillsPage`: every discovered skill with inline tags, and \"Update skill tags\". |\n| `r/routes/templates.tsx` | `TemplatesPage`: Reports, Handoffs, Agent Types, Project Tags. |\n| `r/components/project-select.tsx` | `ProjectSelect`: which project this page is viewing. |\n| `r/components/tabs/command-center.tsx` | Plugins tab: installed plugins and the filterable command table. |\n| `r/components/tabs/marketplace.tsx` | Marketplace tab: this machine's marketplaces, with `project-marketplace.tsx` below. |\n| `r/components/tabs/project-marketplace.tsx` | What the viewed project publishes, and its `rules/` library. |\n| `r/components/tabs/curated-tools.tsx` | Curated plugins, filtered by text, source and installed state. |\n| `r/components/tabs/usage-stats.tsx` | Usage Stats: preview, Run, results. |\n| `r/components/tabs/rules-tab.tsx` | Read-only list of the rules under `.claude/rules/`. Editing is in `rule-view`. |\n| `r/components/tabs/discovered-definitions.tsx`, `skill-tag-editor.tsx` | The skill list grouped by source, and its two rows of tag pills. |\n| `r/components/tabs/global-reports-tab.tsx`, `global-handoffs-tab.tsx`, `agent-types-tab.tsx`, `project-tags-tab.tsx` | The four `/templates` tabs. |\n| `r/utils/tools.ts`, `r/utils/stats.ts` | Renderer wrappers over the `data:tools` and `stats:*` channels. |\n| `core/ccusage.ts` | `resolveCcusage`, `previewUsageStats`, `runUsageStats`, `reduceUsage`. |\n| `core/curated.ts` | `CURATED_MARKETPLACES`, `listCuratedPlugins`. |\n| `core/commands.ts` | `readClaudeCommands`: the command table parsed from the project's `docs/claude-code.md`. |\n\n## One read for both pages\n\n- The `data:tools` handler in `main/ipc.ts` reads everything once, so two tabs can't disagree on what is\n  installed. `/skills`, `/agents` and `/maestro` use the same call for the part they need.\n- **A missing folder is an empty section, not an error.** No `.claude-plugin/`, `rules/` or\n  `docs/claude-code.md` is a normal project. Each tab says which source is empty.\n- **The viewed project is not the open project.** The page keeps `viewedRoot` in local state and passes it\n  to the call. Main accepts only the open project or a recent one (`resolveProjectRoot`); any other path\n  falls back to the open project with a console warning.\n- `ProjectSelect` never switches the app's project, except through \"Open another project…\", which does.\n- The route loader reads the open project. An effect re-fetches when `viewedRoot` changes, and another\n  adopts `current` once it is known, because the project context starts as `null`.\n\n## Usage Stats runs a command\n\nThis is the one tab that isn't a read: with no local `ccusage`, running it downloads a package from npm.\n\n- Opening the tab or changing view only **previews** what would run. `stats:run` accepts only the\n  single-use token the preview issued. Its purpose is `usage-stats`, so a `claude:run` token doesn't work\n  here, nor the reverse. After a run, the tab previews again to get a new token.\n- `resolveCcusage` tries the app's own dependency, the project's `node_modules/.bin`, the usual binary\n  folders, then `npx` at `PINNED_CCUSAGE_VERSION`. Never `@latest`. The `npx` preview says it uses the network.\n- `reduceUsage` returns `null` for an output shape it doesn't know, and the tab shows an error rather than\n  zeroes. **Re-check `rowsFor` whenever the pinned version or the dependency moves.**\n- Results are cached per view in a module variable, with no project key: `ccusage` reads the whole\n  machine's `~/.claude`. A reload clears them.\n\n## Skills page\n\n- A tag click saves at once and shows what the store returned. A skill reaches an agent only when **both**\n  rows match (project tags and agent types); `global` matches everything on its row.\n- \"Update skill tags\" opens the Claude session pane with a token from `claude.preview`. There is no\n  confirmation step in between.\n\n## Templates page\n\nIt edits the per-machine stores that `global-stores` describes. No project is involved, except that the\nHandoffs create row reads a project's agent names through its own `ProjectSelect`.\n\n- **Reports** edits existing defaults; it can't create one.\n- **Handoffs** offers \"Reset to default\" on a shipped pair, never Delete. Main refuses that delete too,\n  since the store re-seeds only when it is empty and the pair would be gone for good.\n- **Project Tags** adds and removes tags, with no rename. A tag you invent gets no automatic detection.\n\n## Things that bite\n\n- **Curated Tools reads Claude Code's local marketplace cache**, with no network call. An empty list means\n  no curated marketplace was added on this machine.\n- **The Rule Library and the Rules tab are different sets**: `rules/` is what a project publishes,\n  `.claude/rules/` is what it uses.\n- **A new global store gets a tab in `/templates`**, not a new menu entry.\n- **`DiscoveredDefinitionsList` is used by `/skills` only.** `/agents` has its own list component.\n\n## Tests\n\n`test/core/ccusage.test.ts`, `test/core/help-surface.test.ts` and\n`test/renderer/global-handoffs-tab.test.ts`.\n\n## Related skills\n\n- `global-stores`: the stores behind `/templates` and the tags.\n- `rule-view`, `agents-view`, `docs-view`: the pages that grew out of this one or sit beside it.\n- `create-skills-architecture`: the \"Create\" links, and the plugin and marketplace readers.\n- `claude-session-bridge`: the preview-then-run tokens and the session pane.\n- `electron-shell-invariants`: the rules for any new IPC channel.\n",
-    "contentHash": "sha256:79f4bbc0efc2ab4e463c527ae89b5a57e96ae9a0918ab22ff579ddd073ecca27"
+    "body": "---\nname: tools-view\ndescription: \"The desktop app's machine and project read-outs: /tools (plugins, marketplaces, usage stats, curated tools, rules), /skills and /templates. Use when changing those routes, a components/tabs/*.tsx file, ccusage.ts, curated.ts or commands.ts, or a tab is empty, wrong or won't run.\"\nmetadata:\n  type: concept-skill\n  version: \"1.2\"\n  last-update: bbddc8cf564b6c00c25f75d00f78f4df7bc77f4e\n---\n\n# Tools, Skills and Templates views\n\nThree routes that share the `components/tabs/` folder. `/tools` and `/skills` read the machine and one\nviewed project through a single IPC call, `data:tools`. `/templates` edits the global stores. Paths below\nare under `apps/maestro/src/`; `renderer/src/` is shortened to `r/`.\n\n## File map\n\n| File | What it holds |\n| --- | --- |\n| `r/routes/tools.tsx` | `ToolsPage`: five tabs (Plugins, Marketplace, Usage Stats, Curated Tools, Rules). |\n| `r/routes/skills.tsx` | `SkillsPage`: every discovered skill with inline tags, and \"Update skill tags\". |\n| `r/routes/templates.tsx` | `TemplatesPage`: Reports, Handoffs, Agent Types, Project Tags. |\n| `r/components/project-select.tsx` | `ProjectSelect`: which project this page is viewing. |\n| `r/components/tabs/command-center.tsx` | Plugins tab: installed plugins and the filterable command table. |\n| `r/components/tabs/marketplace.tsx` | Marketplace tab: this machine's marketplaces, with `project-marketplace.tsx` below. |\n| `r/components/tabs/project-marketplace.tsx` | What the viewed project publishes, and its `rules/` library. |\n| `r/components/tabs/curated-tools.tsx` | Curated plugins, filtered by text, source and installed state. |\n| `r/components/tabs/usage-stats.tsx` | Usage Stats: preview, Run, results. |\n| `r/components/tabs/rules-tab.tsx` | Read-only list of the rules under `.claude/rules/`. Editing is in `rule-view`. |\n| `r/components/tabs/discovered-definitions.tsx`, `skill-tag-editor.tsx` | The skill list grouped by source, and its two rows of tag pills. |\n| `r/components/tabs/global-reports-tab.tsx`, `global-handoffs-tab.tsx`, `agent-types-tab.tsx`, `project-tags-tab.tsx` | The four `/templates` tabs. |\n| `r/utils/tools.ts`, `r/utils/stats.ts` | Renderer wrappers over the `data:tools` and `stats:*` channels. |\n| `core/ccusage.ts` | `resolveCcusage`, `previewUsageStats`, `runUsageStats`, `reduceUsage`. |\n| `core/curated.ts` | `CURATED_MARKETPLACES`, `listCuratedPlugins`. |\n| `core/commands.ts` | `readClaudeCommands`: the command table parsed from the project's `docs/claude-code.md`. |\n\n## One read for both pages\n\n- The `data:tools` handler in `main/ipc.ts` reads everything once, so two tabs can't disagree on what is\n  installed. `/skills`, `/agents` and `/maestro` use the same call for the part they need.\n- **A missing folder is an empty section, not an error.** No `.claude-plugin/`, `rules/` or\n  `docs/claude-code.md` is a normal project. Each tab says which source is empty.\n- **The viewed project is not the open project.** The page keeps `viewedRoot` in local state and passes it\n  to the call. Main accepts only the open project or a recent one (`resolveProjectRoot`); any other path\n  falls back to the open project with a console warning.\n- `ProjectSelect` never switches the app's project, except through \"Open another project…\", which does.\n- The route loader reads the open project. An effect re-fetches when `viewedRoot` changes, and another\n  adopts `current` once it is known, because the project context starts as `null`.\n\n## Usage Stats runs a command\n\nThis is the one tab that isn't a read: with no local `ccusage`, running it downloads a package from npm.\n\n- Opening the tab or changing view only **previews** what would run. `stats:run` accepts only the\n  single-use token the preview issued. Its purpose is `usage-stats`, so a `claude:run` token doesn't work\n  here, nor the reverse. After a run, the tab previews again to get a new token.\n- `resolveCcusage` tries the app's own dependency, the project's `node_modules/.bin`, the usual binary\n  folders, then `npx` at `PINNED_CCUSAGE_VERSION`. Never `@latest`. The `npx` preview says it uses the network.\n- `reduceUsage` returns `null` for an output shape it doesn't know, and the tab shows an error rather than\n  zeroes. **Re-check `rowsFor` whenever the pinned version or the dependency moves.**\n- Results are cached per view in a module variable, with no project key: `ccusage` reads the whole\n  machine's `~/.claude`. A reload clears them.\n\n## Skills page\n\n- A tag click saves at once and shows what the store returned. A skill reaches an agent only when **both**\n  rows match (project tags and agent types); `global` matches everything on its row.\n- \"Update skill tags\" gets a token from `claude.preview`, then `session.handoff` opens the Claude session\n  pane and **sends** `/maestro:update-skill-tags` with the description/tags table as its arguments\n  (`377`): a real turn, not a `shouldQuery: false` seed, so the pane goes busy at once. There is no\n  confirmation step in between. The prompt text lives in `buildUpdateSkillTags` (`core/claude-preview.ts`).\n\n## Templates page\n\nIt edits the per-machine stores that `global-stores` describes. No project is involved, except that the\nHandoffs create row reads a project's agent names through its own `ProjectSelect`.\n\n- **Reports** edits existing defaults; it can't create one.\n- **Handoffs** offers \"Reset to default\" on a shipped pair, never Delete. Main refuses that delete too,\n  since the store re-seeds only when it is empty and the pair would be gone for good.\n- **Project Tags** adds and removes tags, with no rename. A tag you invent gets no automatic detection.\n\n## Things that bite\n\n- **Curated Tools reads Claude Code's local marketplace cache**, with no network call. An empty list means\n  no curated marketplace was added on this machine.\n- **The Rule Library and the Rules tab are different sets**: `rules/` is what a project publishes,\n  `.claude/rules/` is what it uses.\n- **A new global store gets a tab in `/templates`**, not a new menu entry.\n- **`DiscoveredDefinitionsList` is used by `/skills` only.** `/agents` has its own list component.\n\n## Tests\n\n`test/core/ccusage.test.ts`, `test/core/help-surface.test.ts` and\n`test/renderer/global-handoffs-tab.test.ts`.\n\n## Related skills\n\n- `global-stores`: the stores behind `/templates` and the tags.\n- `rule-view`, `agents-view`, `docs-view`: the pages that grew out of this one or sit beside it.\n- `create-skills-architecture`: the \"Create\" links, and the plugin and marketplace readers.\n- `claude-session-bridge`: the preview-then-run tokens, the session pane, and the sent `context` entry.\n- `electron-shell-invariants`: the rules for any new IPC channel.\n",
+    "contentHash": "sha256:c19fff8803c42757691b141910af66694d1344a07852f439b8264f403bf6671c"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.74",
-    "extracted_at": "2026-12-15T01:29:07.078Z",
+    "extractor_version": "code-graph@0.3.75",
+    "extracted_at": "2026-12-19T18:28:31.987Z",
     "files": {
       "apps/maestro/src/core/ccusage.ts": "sha256:b74c6adf52db29395934395f104e0e0b4418b9340a9e8c5b41c0f8312d3c0308",
       "apps/maestro/src/core/commands.ts": "sha256:10e9307eb6a90993d0088574dcb52caf654816533a07f1a24839543a3eeb72aa",
@@ -3244,7 +3244,7 @@
       "apps/maestro/src/renderer/src/components/tabs/rules-tab.tsx": "sha256:e3a90b4e9c075902204fcf8c3a4e1ed24c43a6a28e95d652b72a5eab3c04c8c8",
       "apps/maestro/src/renderer/src/components/tabs/skill-tag-editor.tsx": "sha256:d2420c185f1ae7e7a0ee5d4e48104568b34576eb8dde3c957dd475faaf8a637b",
       "apps/maestro/src/renderer/src/components/tabs/usage-stats.tsx": "sha256:a19f2de1a4698415680cc1a105f0d1e7ebf0dde71050a08616928767160f5cef",
-      "apps/maestro/src/renderer/src/routes/skills.tsx": "sha256:f8cf18ad8935ce217a2def0d6f6ae0722d1ac1f0b79b6beebfc9a550cb6b2fdc",
+      "apps/maestro/src/renderer/src/routes/skills.tsx": "sha256:56d107430ab63ad35f3b7f923719b43a66451cdb8993bd2c15ef3a52b4fce423",
       "apps/maestro/src/renderer/src/routes/templates.tsx": "sha256:eab0535d71961c5231bef937d60da46582af91e11059a330a44ddf63077c9d51",
       "apps/maestro/src/renderer/src/routes/tools.tsx": "sha256:1e7f2d1047d64dfc5aedf3f4509ab1d1f0f78d2f3bb0335d233e65c68fe8bae8",
       "apps/maestro/src/renderer/src/utils/stats.ts": "sha256:3cfe46929e6c675e20e5d0dd52c2ed2f61af6e7c394462bb17707563364df407",

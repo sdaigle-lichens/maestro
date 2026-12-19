@@ -3,8 +3,8 @@ name: create-skills-architecture
 description: "How the four create-* flows (skill, subagent, plugin, marketplace) work: form routes, the src/core scaffold, the confirmation dialog and its Agent SDK run, the SKILL.md prompts. Use when adding a form field, a form change doesn't reach the prompt, or a dialog or write is refused."
 metadata:
   type: concept-skill
-  version: "2.4"
-  last-update: 651b0bf1edacbc0a9fa18ab19673e2dcd0da65ca
+  version: "2.5"
+  last-update: bbddc8cf564b6c00c25f75d00f78f4df7bc77f4e
 ---
 
 # Create-Skills Architecture
