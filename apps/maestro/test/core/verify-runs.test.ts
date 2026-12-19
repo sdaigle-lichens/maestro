@@ -388,6 +388,17 @@ describe("verify-runs.mjs: the summary", () => {
     expect(text).toContain("Left out: 1 failed, 5 unreadable lines.");
   });
 
+  it("reads the valid-runs cell, never a later RAM or cores cell holding a lone 3", () => {
+    const rows = [
+      "host          node a (in apps/maestro)  2           2s / 3s  3 MB  3.0",
+      "host          node a (in apps/maestro)  3           2s / 3s  3 MB  3.0",
+      "docker        node a (in apps/maestro)  1           4s / 4s  3 MB  3.0",
+    ].join("\n");
+    expect(validRunCount(rows, "host")).toBe("2");
+    expect(validRunCount(rows.split("\n")[1], "host")).toBe("3");
+    expect(validRunCount(rows.split("\n")[2], "host")).toBeNull();
+  });
+
   it("refuses a symbolic link at the rotated .old log", () => {
     const dir = path.join(tmp, "old-link-summary");
     fs.mkdirSync(dir);
@@ -852,7 +863,7 @@ describe.skipIf(!hasJust)("the just recipe and the summary command", { timeout: 
     expect(r.stdout).toMatch(/^host\s+.*\s2\s/m);
     expect(r.stdout).toMatch(/^docker\s+.*\s1\s/m);
     expect(r.stdout).toContain("Left out: 1 failed.");
-    expect(r.stdout).not.toMatch(/^host\s+.*\s3\s/m);
+    expect(validRunCount(r.stdout, "host")).toBe("2");
   });
 
   it("the summary command exits 1 with one line when the log is a symbolic link", () => {
@@ -870,6 +881,12 @@ describe.skipIf(!hasJust)("the just recipe and the summary command", { timeout: 
     expect(r.stderr).toContain("verify-stats:");
   });
 });
+
+/** The valid-runs cell (the third column) of the row for `env`, or null: cells are joined by two spaces. */
+function validRunCount(text: string, env: string): string | null {
+  const m = text.match(new RegExp(`^${env}\\s+.+?\\s{2,}(\\d+)\\s{2,}`, "m"));
+  return m ? m[1] : null;
+}
 
 // Keeps the helper names in use for the reader of this file: a worktree of the throwaway repository.
 function worktree(name = "linked"): string {
