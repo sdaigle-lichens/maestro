@@ -2915,9 +2915,10 @@
     }
   },
   "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md": {
     "status": "done",

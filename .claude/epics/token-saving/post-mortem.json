@@ -851,6 +851,61 @@
       "topic": "docker refresh:runtime hand-off",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p063",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T21:27:37.234Z",
+      "description": "378 needed the user to run a host-only transcript scan (read-only python over ~/.claude/projects) because a container cannot read the host's session logs",
+      "evidence": "q041",
+      "topic": "host-only evidence hand-off",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p064",
+      "source": {
+        "kind": "worker",
+        "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+        "session": "token-saving-378"
+      },
+      "at": "2026-12-19T21:43:28.861Z",
+      "description": "The builder reported that no test pinned the changed text and handed off; the cold review then failed on launch-failed-355's SKILL.md no-growth test (80229 > 79549), costing a second builder round of 14 SKILL.md edits that trimmed unrelated reasons/examples to fit. The no-growth rule was not in the builder's brief or a skill it loaded.",
+      "evidence": "reviewer-cold round 1: FAIL test/core/launch-failed-355.test.ts > the manager skill does not grow (355): expected 80229 to be less than or equal to 79549",
+      "topic": "skill size budget not surfaced to builders",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p065",
+      "source": {
+        "kind": "worker",
+        "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+        "session": "token-saving-378"
+      },
+      "at": "2026-12-19T21:43:28.975Z",
+      "description": "The worker's first transcript scanner over-matched (counted Write/Read of skill drafts that merely mention Skill and maestro-manager as loads, and counted each compaction twice), so the user's host run reported 96 loads of which ~35 were false positives; then a later smoke test of the fixed scanner overwrote the raw report from the host run (only the summary written from it survives).",
+      "evidence": "host report tally '61 no known phrase'; 11 sessions were non-manager false positives; .scratch-378/manager-loads-report.txt overwritten by the fake-HOME smoke run",
+      "topic": "scratch tooling: test with a separate output path",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p066",
+      "source": {
+        "kind": "worker",
+        "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+        "session": "token-saving-378"
+      },
+      "at": "2026-12-19T21:43:29.086Z",
+      "description": "After the trims, maestro-manager SKILL.md is 8 characters under the 355 no-growth limit; the sibling Docker/host runtime task also edits that file and will trip the test on any net addition.",
+      "evidence": "backend round 2: SKILL.md 79541 vs base 79549",
+      "topic": "skill size budget headroom",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

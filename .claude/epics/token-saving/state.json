@@ -5140,6 +5140,125 @@
       "file": "inbox/r227-356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
       "at": "2026-12-19T19:57:31.467Z",
       "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q041",
+      "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "file": "inbox/q041-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "source": "/Users/samueldaigle/Documents/gits/maestro-task-378/.scratch-378/question-1.md",
+      "at": "2026-12-19T20:01:47.297Z",
+      "from": "token-saving-378"
+    },
+    {
+      "kind": "answer",
+      "id": "q041",
+      "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "text": "ran. The user ran manager-loads.py on the host; the full report is at /Users/samueldaigle/Documents/gits/maestro-task-378/.scratch-378/manager-loads-report.txt (20 sessions with 2+ loads). Phrase tally before a load: 61 no known phrase, 23 compaction summary, 11 manager message line, 1 typed command. Read the per-load lines in the report to name the trigger for the 61, then continue.",
+      "at": "2026-12-19T21:27:34.099Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m035",
+      "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "round": 1,
+      "file": "/Users/samueldaigle/Documents/gits/maestro-task-378/.claude/maestro-tasks/378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.review.md",
+      "at": "2026-12-19T21:30:45.895Z",
+      "from": "token-saving-378"
+    },
+    {
+      "kind": "verdict",
+      "id": "m035",
+      "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T21:30:57.718Z",
+      "by": "maestro-mgr-b0d2f35d",
+      "note": "On track. Criterion 2 as a post-landing check is fine: say so in the done report with the exact rerun command. Note: main moved (375, 379, 356 merged; plugin now 0.16.139), so at your merge turn re-bump above main. Also keep the rule compatible with the harness notice that a skill's text was cut short after compaction: truncated text counts as not in context, so one reload there is expected."
+    },
+    {
+      "kind": "report",
+      "id": "r228",
+      "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "file": "inbox/r228-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:43:51.291Z",
+      "from": "token-saving-378"
+    },
+    {
+      "kind": "ack",
+      "id": "r228",
+      "file": "inbox/r228-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:44:02.115Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r229",
+      "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "file": "inbox/r229-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:47:02.337Z",
+      "from": "token-saving-378"
+    },
+    {
+      "kind": "ack",
+      "id": "r229",
+      "file": "inbox/r229-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:47:13.134Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r230",
+      "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "file": "inbox/r230-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:47:20.044Z",
+      "from": "token-saving-378"
+    },
+    {
+      "kind": "ack",
+      "id": "r230",
+      "file": "inbox/r230-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:47:27.374Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r231",
+      "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "file": "inbox/r231-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:53:16.030Z",
+      "from": "token-saving-378"
+    },
+    {
+      "kind": "ack",
+      "id": "r231",
+      "file": "inbox/r231-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:53:27.140Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r232",
+      "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "file": "inbox/r232-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:55:28.232Z",
+      "from": "token-saving-378"
+    },
+    {
+      "kind": "ack",
+      "id": "r232",
+      "file": "inbox/r232-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:55:40.139Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r233",
+      "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "file": "inbox/r233-378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "at": "2026-12-19T21:56:04.998Z",
+      "from": "token-saving-378"
     }
   ],
   "boundaries": {
@@ -5149,9 +5268,9 @@
     }
   },
   "merge_turn": {
-    "task": "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md",
-    "base": "da8f576a7a6c8c65a9af5569f37c36f7793159b6",
-    "at": "2026-12-19T19:52:26.368Z"
+    "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+    "base": "8c617312c04da250d5db0fa8656dc9436a8084ba",
+    "at": "2026-12-19T21:47:13.209Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -5387,6 +5506,12 @@
       "base": "da8f576a7a6c8c65a9af5569f37c36f7793159b6",
       "result": "green",
       "at": "2026-12-19T19:55:29.059Z"
+    },
+    "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md": {
+      "commit": "e3d365bdcc97c3c17de130062444fa331673cff5",
+      "base": "8c617312c04da250d5db0fa8656dc9436a8084ba",
+      "result": "green",
+      "at": "2026-12-19T21:55:27.826Z"
     }
   },
   "suite_attempts": {
