@@ -300,12 +300,12 @@
     {
       "name": "token-saving-369",
       "task": ".claude/maestro-tasks/369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
-      "pane": "wR:p5K",
       "added_at": "2026-12-19T14:43:37.501Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T15:11:56.923Z"
     },
     {
       "name": "token-saving-368",
@@ -3870,6 +3870,13 @@
       "file": "inbox/r172-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
       "at": "2026-12-19T15:10:44.291Z",
       "from": "token-saving-369"
+    },
+    {
+      "kind": "ack",
+      "id": "r172",
+      "file": "inbox/r172-369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "at": "2026-12-19T15:11:51.901Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
