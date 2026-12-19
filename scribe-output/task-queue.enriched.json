@@ -19,25 +19,23 @@
     },
     {
       "_key": "028b6a22d1b49e6e96c1e6e46203a18c",
-      "purpose": "Records a worker's question from a file the worker wrote: copies its text into a new qNNN inbox file for the task's epic and logs it. Returns null for a task in no epic; throws when the epic or the question file is missing or empty; re-sending a question that still waits returns it with already set; with a stale state view it writes the inbox file without logging.",
+      "purpose": "250: files a worker's question from a file it wrote, as a qNNN inbox entry via fileQuestion; null for a task in no epic, throws on a missing or empty file.",
       "inputs": [
-        "projectRoot: the project folder",
-        "task: the task file name or path",
-        "file: the question file, written beforehand",
-        "sender: the session name, optional"
+        "projectRoot",
+        "task",
+        "file",
+        "sender"
       ],
       "outputs": [
-        "a WrittenQuestion, or null when the task belongs to no epic"
+        "WrittenQuestion | null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-inbox",
-        "worker-delivery",
-        "epic-state"
+        "epic-inbox"
       ],
       "sig_seen": "function writeQuestion(projectRoot: string, task: string, file: string, sender?: string): WrittenQuestion | null",
-      "hash_seen": "65e9c06dfc17033864611b6bbd787d73466f3d07f2adb9c02be648c1ab3619cc"
+      "hash_seen": "5d2905cb6ea9406045f8e5e1d1a86f2eeb12b1908ebd5172899850a98a28cb6c"
     },
     {
       "_key": "02d1c1a83acf05d9a60f524d484d0a60",
@@ -526,18 +524,14 @@
     },
     {
       "_key": "16b6125d220ab89df9272d3d3be047d6",
-      "purpose": "One task row in the epic view: its filename and status, the live claim that runs it (null when none), a name mismatch when the recorded worker name differs from the claim name, its landing record, the open pull requests of its blockers while it is unfinished, and the resume command for an unfinished task whose containerized worker stopped.",
+      "purpose": "One task row in the epic view: filename, status, live claim, name mismatch, landing record, blockers' open pull requests, resume command, and (374) the worker runtime recorded at launch or 'unrecorded'.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "claims",
-        "merge",
-        "epic-state"
-      ],
+      "tags": [],
       "sig_seen": "export interface EpicTaskView {",
-      "hash_seen": "1c9669ef76552d1751034a76da2cf649b346fd517a4f33c9f2c40aa1dc44c7da"
+      "hash_seen": "313a9afee74cc0fef921f980235ad6ba22c85d74fa8d2a61c7734c2f4e3099d8"
     },
     {
       "_key": "17286f4fae9246548f0064e3003c6b8a",
@@ -619,17 +613,16 @@
     },
     {
       "_key": "1b06390ce27406909b03f2460e262e6c",
-      "purpose": "The union of every entry kind written to an epic's log: the inbox kinds plus acks, verdicts and answers.",
+      "purpose": "The union of every entry kind written to an epic's log: the inbox kinds (including launch failures) plus acks, verdicts and answers.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-state",
         "epic-inbox"
       ],
       "sig_seen": "export type EpicLogEntry =",
-      "hash_seen": "cd83fdd4d0add31cd96351858ae2ebd7c904d28fae492b71a51b639ec00afb56"
+      "hash_seen": "9b994b855fd6638c262d0fb59a56c0391e2b21a4247b79f09ab11f4d55b125b5"
     },
     {
       "_key": "1c6fd7e95e21f1bc0942dc9926272241",
@@ -651,21 +644,20 @@
     },
     {
       "_key": "1d511d81d19d4ae1fa1a5f931e2d4446",
-      "purpose": "Lists which reports and notes in an epic's state already have an acknowledgement, one per entry. An ack that names a file covers exactly that entry. An older ack that names only an id covers the latest earlier entry with that id, so a duplicate id still leaves the other entry listed.",
+      "purpose": "Lists which reports, notes and launch failures in an epic's state already have an acknowledgement; an ack naming a file covers exactly that entry, an older id-only ack covers the latest earlier entry with that id.",
       "inputs": [
-        "state: the epic state"
+        "state"
       ],
       "outputs": [
-        "the set of acknowledged entries"
+        "Set<EpicInboxEntry>"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "inbox",
-        "ids"
+        "epic-inbox"
       ],
       "sig_seen": "function ackedEntries(state: EpicState): Set<EpicInboxEntry>",
-      "hash_seen": "fd2c0e566e60a7e3066c71b483bd21120ae5c9fd65708b19d5841d6c2180b783"
+      "hash_seen": "ac976cb0dec9aef71d7b3d449ee09734d310483b7dfbb9b2c1f59feb76765195"
     },
     {
       "_key": "1dfcbd34fe80b0eb291258f3d46fea11",
@@ -1232,25 +1224,22 @@
     },
     {
       "_key": "39e16b1f603661de2b3e7159deec0315",
-      "purpose": "Renders an EpicReadyView as plain text (headed Epic or Task scope): what to spawn now, what waits for a slot, broken worktrees with recovery commands.",
+      "purpose": "Renders an EpicReadyView as text (Epic or Task scope): image-check lines, spawn or wait lines with prepare and launch commands, running and pending tasks with resume hints, broken worktrees, merge waits and landing results.",
       "inputs": [
-        "view: EpicReadyView"
+        "view"
       ],
       "outputs": [
-        "text"
+        "string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "spawn-list",
-        "task-scope"
-      ],
+      "tags": [],
       "sig_seen": "function formatReady(view: EpicReadyView): string",
-      "hash_seen": "ed49aa41692aa7c6e4085bc61eb5d94447086999d2eee44412b1cbd4ac27f1ec"
+      "hash_seen": "126099be9145a7ac764bd7e555ac0764e24ee6c1f6efa5d41f162f86e9f2488c"
     },
     {
       "_key": "39eaccc58f06270d5cc88ab682f9e539",
-      "purpose": "The union of entries that land in an epic's inbox and wait for an acknowledgement or, for a review, a verdict: reports, notes, reviews and questions.",
+      "purpose": "The union of entries that land in an epic's inbox and wait for an acknowledgement (a review, for a verdict): reports, notes, reviews, questions and (355) launch failures.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
@@ -1258,8 +1247,8 @@
       "tags": [
         "epic-inbox"
       ],
-      "sig_seen": "export type EpicInboxEntry = EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicQuestionEntry;",
-      "hash_seen": "cffce64e76b4d8fa29059f6f0fe22bbebcf7cf578c9d07365f454dbb50778a0d"
+      "sig_seen": "export type EpicInboxEntry =",
+      "hash_seen": "83fc7ae46d0473d44e8062386a9d368fd592716a06aef4e397431e51f4c0b6a7"
     },
     {
       "_key": "3a9ae570137f604ef13169c05473c550",
@@ -1510,16 +1499,14 @@
     },
     {
       "_key": "456a6a173e259f146e1f8263b0c8123a",
-      "purpose": "The manager's spawn view of an epic: slug, the main checkout (where host tasks are prepared and Docker workers launched; host workers launch from their own task worktree), the cap, claimed tasks and the ready, waiting and landing lists formatReady prints.",
+      "purpose": "The manager's spawn view of an epic: main checkout, cap, running and pending tasks, ready tasks, tasks waiting on merge, landings, broken worktrees, free slots and (355) the Docker image check.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "epics"
-      ],
+      "tags": [],
       "sig_seen": "export interface EpicReadyView {",
-      "hash_seen": "f8ef35048b307189fe87fea4ad40e73980a01b7e7b905876f9b4dc3f5ff5b6b3"
+      "hash_seen": "8b31d2d9d6670521769cb7805ecadc4c94097f97b2ee66edc2907323220d0d11"
     },
     {
       "_key": "462f5272515d01b15f59279e15cb7fbb",
@@ -1641,22 +1628,21 @@
     },
     {
       "_key": "47f5d848a2191a3c5832748cdd9ebbbf",
-      "purpose": "171/221: inbox files no log entry names (reports, notes and mNNN review pointers written from a stale container view), read back into entries from their header lines so the manager still sees them.",
+      "purpose": "171/221/355: rebuilds entries for inbox files no log entry names (reports, notes, questions, launch failures and mNNN review pointers) from their file names and header lines, oldest first, so the manager still lists and acks them.",
       "inputs": [
         "state",
         "epicDir"
       ],
       "outputs": [
-        "inbox entries missing from the log"
+        "EpicInboxEntry[]"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-inbox",
-        "stale-container-view"
+        "epic-inbox"
       ],
-      "sig_seen": "function orphanInboxEntries(state: EpicState, epicDir: string): (EpicReportEntry | EpicNoteEntry | EpicReviewEntry | EpicQuestionEntry)[]",
-      "hash_seen": "5470e46715b96d4fff04a0146598a67def5d1d179278657c46634c00595e2a1b"
+      "sig_seen": "function orphanInboxEntries(state: EpicState, epicDir: string): EpicInboxEntry[]",
+      "hash_seen": "0e53cfbd6dcdccf8f018e48bb2673376a9322ae6aba3b3a61e27ed1cf880afc3"
     },
     {
       "_key": "488f7a5df06d8f1b4feee0c64874bc48",
@@ -1936,21 +1922,20 @@
     },
     {
       "_key": "4d3712dd87136393d17e1a93f19511a5",
-      "purpose": "176: the one-line watch pointer for an inbox entry: its kind, task or sending epic, a needs-reply mark (245) and the instruction to run reports <slug> before replying.",
+      "purpose": "The one-line pointer to an inbox entry (review, question, launch failure, note with needs-reply mark, or report) in the words a worker's message uses, so watcher lines and messages go through one loop.",
       "inputs": [
-        "entry: the EpicInboxView"
+        "entry"
       ],
       "outputs": [
-        "the pointer line"
+        "string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "watch",
         "epic-inbox"
       ],
       "sig_seen": "function inboxPointer(entry: EpicInboxView): string",
-      "hash_seen": "5403842ecaf14006096afc968d0e27cb8e932e0aa09e8b04ad26942cfab66315"
+      "hash_seen": "b3219dc3ca02f250392149a00d1c734347c669096d13070a4a5834be20ae4b91"
     },
     {
       "_key": "4d93260c9867fbc7c628bd7746ab6137",
@@ -2233,22 +2218,21 @@
     },
     {
       "_key": "5812e68bafd32acbfcdc0b1dacc38604",
-      "purpose": "Gives a few words naming what an inbox entry is for the watcher line: a review request with its round, a note (noting whether it needs a reply), a worker question, a merge request report, a done report, or a plain report; for a report it reads the file to tell these apart.",
+      "purpose": "A few words naming an inbox entry for the watcher line: review request with round, note (needs a reply), worker question, refused launch with its reason, or for a report (read from its file) merge request, done or plain report.",
       "inputs": [
-        "view: the inbox entry",
-        "dir: the epic folder"
+        "view",
+        "dir"
       ],
       "outputs": [
-        "the kind label string"
+        "string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-inbox",
-        "watch"
+        "epic-inbox"
       ],
       "sig_seen": "function announcedKind(view: EpicInboxView, dir: string): string",
-      "hash_seen": "daacf5d168471296a19c5e366882c5c9054d7556f3859b51fbe3d38692e756c1"
+      "hash_seen": "4dbb6e62ac7ad9a34d62c7716ea7124a438e1700c204eb274e53122097edc98d"
     },
     {
       "_key": "5b7d6d1f42dfe05d592f925d6761615a",
@@ -2473,6 +2457,23 @@
       "hash_seen": "520136671f3ee41c583ca80d99d3263d07a0f6ed71befacab0d975e224e57fc6"
     },
     {
+      "_key": "67d79a9e8d7eaacafafeb8917eb102a3",
+      "purpose": "The entry's formatInboxEntry line followed by its file's text indented, or a one-line hint to read the file when it is unreadable or over the line or character cap.",
+      "inputs": [
+        "entry"
+      ],
+      "outputs": [
+        "string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-inbox"
+      ],
+      "sig_seen": "function inboxEntryBody(entry: EpicInboxEntry & { path: string; redirects?: number; handle?: string }): string",
+      "hash_seen": "68ae346d4905302635b0099ec9c7da87b5c22f444c9df6f01aca13b883b0fdc1"
+    },
+    {
       "_key": "68351a31dae328b045e771522c64e398",
       "purpose": "Props for the Tasks tab: whether the project has no tasks at all (as opposed to none matching the filters), the visible and active tasks, the open or closed status filter with its counts, the epic filter and its options, and the detail pane as children.",
       "inputs": [],
@@ -2524,17 +2525,16 @@
     },
     {
       "_key": "6a2a4257dadb36b4ce65b24d4fa1f64f",
-      "purpose": "An inbox entry as the epic view lists it: the entry itself plus its absolute path, a review request's redirect count, and the handle that ack takes for it (its id unless the id is shared).",
+      "purpose": "An inbox entry as the epic view lists it: the entry plus its absolute path, a review's redirect count, the ack handle, and (374) workerRuntime 'docker' when its task's recorded worker ran in Docker.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-inbox",
-        "inbox"
+        "epic-inbox"
       ],
-      "sig_seen": "export type EpicInboxView = EpicInboxEntry & { path: string; redirects?: number; handle?: string };",
-      "hash_seen": "7e8f5088aec8358168ae5dc44e05e78b95358ea82630a67fa3e24e374944d585"
+      "sig_seen": "export type EpicInboxView = EpicInboxEntry & {",
+      "hash_seen": "c04ebb5bd3768dc0f7a4317d9f5b2de54d372954543a544992eb0465776fc257"
     },
     {
       "_key": "6b0c1d9d5b32f6afbea929809467530a",
@@ -3366,21 +3366,20 @@
     },
     {
       "_key": "8dc681797a2b576708884a4f930325e6",
-      "purpose": "Formats one unacknowledged inbox entry as a single line: a review shows its round and redirect count against the cap (noting when the next redirect escalates to a human), a question, note or other report shows its handle, and every line ends with the entry's file path.",
+      "purpose": "Formats one unacknowledged inbox entry as one line: a review with round and redirects against the cap, a question, launch failure, note or report with its handle, each ending with the file path.",
       "inputs": [
-        "entry: an inbox entry with its path and optional redirect count and handle"
+        "entry"
       ],
       "outputs": [
-        "the one-line text for the entry"
+        "string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "inbox",
-        "review"
+        "epic-inbox"
       ],
       "sig_seen": "function formatInboxEntry(entry: EpicInboxEntry & { path: string; redirects?: number; handle?: string }): string",
-      "hash_seen": "99fc79136dd42f50b20c01688dd15f24fb01446cacb33b550dfc8e33293a3079"
+      "hash_seen": "1b69a8bcb3de4a6433d9903178c54329a4b25660a1d25d1eb0263e740bfd99a5"
     },
     {
       "_key": "8f824681b8bcfe0a392f8f0e66818911",
@@ -3581,23 +3580,22 @@
     },
     {
       "_key": "9aec6a7d81515e36d22ee27a1f34c4d3",
-      "purpose": "Lists the inbox entries still waiting for the manager, as the epic view shows them; a review request gets its review file path and redirect count, and any other entry gets its file path and ack handle.",
+      "purpose": "Lists the inbox entries still waiting for the manager as views: a review gets its review file path and redirect count, others their file path and ack handle, and each a Docker runtime mark when its task's recorded worker ran in Docker (374).",
       "inputs": [
-        "state: the epic state",
-        "dir: the epic folder",
-        "root: the project root"
+        "state",
+        "dir",
+        "root"
       ],
       "outputs": [
-        "a list of EpicInboxView entries"
+        "EpicInboxView[]"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-inbox",
-        "inbox"
+        "epic-inbox"
       ],
       "sig_seen": "function pendingInboxViews(state: EpicState, dir: string, root: string): EpicInboxView[]",
-      "hash_seen": "351bd012959ef5a0b40868c7e375018119c43993293e1b92e12a0d7306b73161"
+      "hash_seen": "dc6a138c4163a698b9b64b1481efb2917d64318b296d28351d02d249f7a9526f"
     },
     {
       "_key": "9b4dfb5e7ff755a611901e26e3109d06",
@@ -3738,21 +3736,20 @@
     },
     {
       "_key": "9f227024aefada6a231df819fb087b92",
-      "purpose": "Type guard: true for log entries of kind report, note, review or question, the kinds that appear in an epic's inbox.",
+      "purpose": "Type guard: true for log entries of kind report, note, review, question or launch-failed, the kinds listed in an epic's inbox.",
       "inputs": [
-        "e: a log entry"
+        "e"
       ],
       "outputs": [
-        "whether the entry is an inbox entry"
+        "boolean"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "inbox",
         "epic-inbox"
       ],
       "sig_seen": "function isInboxEntry(e: EpicLogEntry): boolean",
-      "hash_seen": "c68643662983c6b97bf8f1c4aeaca33a366e3fffbf326c3570200b9daa593e2b"
+      "hash_seen": "82b3eff46f07e3e3f8d8933a20c8943ab99db69dd0ed195eca14c963c12f8cc2"
     },
     {
       "_key": "9f7ad5575220f750d4dcbac88ddd5c6b",
@@ -4115,6 +4112,23 @@
       "hash_seen": "ddc83f7ce457de74840190757d3c962e6f9b393092481dc26d08ecacba2d33b1"
     },
     {
+      "_key": "b033ccc3050a977871ad60077334f565",
+      "purpose": "338/374: an inbox line as `reports` prints it: the entry line and its short file body, then for a Docker worker's entry the line naming the containerized-worker reference to read first.",
+      "inputs": [
+        "entry"
+      ],
+      "outputs": [
+        "string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic-inbox"
+      ],
+      "sig_seen": "function formatInboxEntryWithBody(entry: EpicInboxEntry & { path: string; redirects?: number; handle?: string; workerRuntime?: \"docker\" }): string",
+      "hash_seen": "48093ba83cf2f170f9d50a12dcbdfe42d2447ae5cff6800a5093f5709976950a"
+    },
+    {
       "_key": "b0d14e2fd76f012de3ab2978e614009b",
       "purpose": "Worker entry point for recording a post-mortem item: it finds the epic the task belongs to and records the item there, returning null when the task belongs to no epic.",
       "inputs": [
@@ -4453,25 +4467,23 @@
     },
     {
       "_key": "c1d425229745e5c66426684d723ebacf",
-      "purpose": "Writes a worker's report about its task into the epic inbox (084): claims an rNNN id with an exclusive inbox file and logs it under the epic lock; 221: from a stale container view only the inbox file is written and the manager picks it up as an orphan entry.",
+      "purpose": "Writes a worker's done-step report into its task's epic inbox as a new rNNN file and logs it under the epic lock; returns null for a task in no epic, refuses an empty body (342), and from a stale container view (221) writes only the inbox file, left for orphanInboxEntries.",
       "inputs": [
         "projectRoot",
         "task",
-        "body: the report text",
-        "sender: optional sending session name"
+        "body",
+        "sender"
       ],
       "outputs": [
-        "WrittenReport, or null"
+        "WrittenReport | null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-inbox",
-        "report",
-        "stale-container-view"
+        "epic-inbox"
       ],
       "sig_seen": "function writeReport(projectRoot: string, task: string, body: string, sender?: string): WrittenReport | null",
-      "hash_seen": "075c0364b7d4a34962cc7fe80082875ac549a791d27c11d7fd9033d72f619511"
+      "hash_seen": "13cc0423050dd0b92afcd67bdf782458918a20ccd4582a5eda51cb560074fceb"
     },
     {
       "_key": "c2c9902ece96999d78d112e7c02d8158",
@@ -4728,6 +4740,22 @@
       ],
       "sig_seen": "function TasksTab({\n  isEmpty,\n  visible,\n  active,\n  onSelect,\n  status,\n  onStatusChange,\n  counts,\n  epic,\n  epicSlugs,\n  onEpicChange,\n  children,\n}: TasksTabProps): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "7096c9b59190a78ed557bce352e5c946bee0e1a3336a5b1f95c7dbab93d5d68a"
+    },
+    {
+      "_key": "cbc3e7e6bb7ee86a964f53db97db4822",
+      "purpose": "374: whether the worker recorded for a task (the active one, else the latest) was launched in Docker, judged by the runtime recorded at launch, never the live worker_runtime.",
+      "inputs": [
+        "state",
+        "task"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function isDockerWorkerTask(state: EpicState, task: string): boolean",
+      "hash_seen": "521ced0a32d27e9e3df154ae8f4761c6bd7b28a2a627bd393d799bd610b197e2"
     },
     {
       "_key": "cc9da98319213443d10556f2890393d0",
@@ -5369,7 +5397,7 @@
     },
     {
       "_key": "eb9e4a907d42e74c60cd24be30db7b84",
-      "purpose": "Builds the EpicView for `show`: the scope's member tasks with claims, manager, live workers and goal file (empty for a task scope, whose goal is the task file).",
+      "purpose": "Builds the EpicView for `show`: the scope's member tasks with claims, resume commands, recorded worker runtime (374), manager, workers, pending inbox views and cross-epic edges.",
       "inputs": [
         "projectRoot",
         "slug",
@@ -5380,12 +5408,9 @@
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "epic-view",
-        "task-scope"
-      ],
+      "tags": [],
       "sig_seen": "function showEpic(projectRoot: string, slug: string, home: string = os.homedir()): EpicView",
-      "hash_seen": "5a6d3c03fbba16527e660e60db4c71c7395f62dfdd5d9727d05f16837f7f0689"
+      "hash_seen": "ac76ab10993bfeee41b6d1fd66644c60129dc812b30f14f39cf7ab78d7361626"
     },
     {
       "_key": "ebd89c565c3d1192e8fb7aa5cd9fd2e2",
@@ -5728,21 +5753,18 @@
     },
     {
       "_key": "fdcd71d5576eafd0aa689b4471560b91",
-      "purpose": "Renders showEpic's view as plain text for a person or model, headed Epic or Task scope and omitting the goal-file line when there is none.",
+      "purpose": "Renders showEpic's view as text: header, manager, workers, each task with name mismatch, recorded worker runtime (374), resume, landing and open-PR lines, then unacknowledged inbox entries and cross-epic dependencies.",
       "inputs": [
-        "view: EpicView"
+        "view"
       ],
       "outputs": [
-        "text"
+        "string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "epic-view",
-        "task-scope"
-      ],
+      "tags": [],
       "sig_seen": "function formatEpic(view: EpicView): string",
-      "hash_seen": "9c6548c88ab7d72c64b3246b9174814a79db5ad7b0ad1d33c3dbf583f26d09e1"
+      "hash_seen": "edb29029c8435a1b0d33190b52db0ef0eb2cd26adc41438f199be74b0b9d0cc1"
     },
     {
       "_key": "fdfb20defe7d7dc659c1947a1280a500",
@@ -5857,6 +5879,10 @@
     {
       "_key": "0268fdb409db42fd72006649c4f6a14f",
       "reason": "formatPostMortemReview prints the PostMortemGroup values it is handed, so the group shape is its input."
+    },
+    {
+      "_key": "02e04ffd19afa9abceca9929ce9c8461",
+      "reason": "Filters the tracker to the scope's member tasks."
     },
     {
       "_key": "030a6c25bd5e8aae00ee814bbdac2b5c",
@@ -5991,6 +6017,10 @@
       "reason": "questionStatus calls readEpicStateLoose, which reads the state loosely so a container with a stale state.json can still check."
     },
     {
+      "_key": "0def076a257b04c3ac55e4cd967cd77b",
+      "reason": "Renders the ready view."
+    },
+    {
       "_key": "0e467caaf2fe6ba9fb00385bb9cc9b51",
       "reason": "On the early-return path for an unknown filename, closeTask loads claims for the unchanged queue."
     },
@@ -6009,6 +6039,10 @@
     {
       "_key": "0f7daba6496c98398786deed252260ba",
       "reason": "EpicsTab mounts Unacknowledged to show the selected epic's inbox count in its header."
+    },
+    {
+      "_key": "0fb8c0cca0a183f31f8acc1800267664",
+      "reason": "Delegates the inbox write and log entry to the shared question filer."
     },
     {
       "_key": "0fc65262b797ecbf7d7db052a87c8b11",
@@ -6195,6 +6229,10 @@
       "reason": "isSessionLive resolves the session's directory and log paths through sessionPathsFor before checking them."
     },
     {
+      "_key": "224cf7f7c9f6f3c675f8dceb3b44ac31",
+      "reason": "Takes an inbox entry extended with its path."
+    },
+    {
       "_key": "2296d4b1d3910143625d59386d59ce26",
       "reason": "ackedEntries returns a set of EpicInboxEntry values."
     },
@@ -6311,6 +6349,10 @@
       "reason": "listTasks delegates building the final task list to tasksFromFiles."
     },
     {
+      "_key": "28a4105fb7e59420594cf2ac3089de1d",
+      "reason": "Returns the pending entries as inbox views."
+    },
+    {
       "_key": "293fedcca3d99a6e9400373dac85b6cf",
       "reason": "matchInboxEntries takes the epic log as an array of EpicLogEntry values."
     },
@@ -6367,12 +6409,20 @@
       "reason": "staleEpicStateMessage finds the epic folder through epicDirFor before it checks the view."
     },
     {
+      "_key": "2ff53a354edcc3cf3c3ff47309b943ee",
+      "reason": "Builds the entry line and body before the Docker runtime line is appended."
+    },
+    {
       "_key": "30538a0048080e1c03c218c551642d75",
       "reason": "readyTasks resolves the main checkout root before reading tracker and claims, so it sees the shared queue."
     },
     {
       "_key": "30e3053fffe7fbbdfbd77d19f0719ed3",
       "reason": "Words the open pull request line of a task."
+    },
+    {
+      "_key": "315ea7554b5d4ea358e769c552eda027",
+      "reason": "Reads the epic state to show."
     },
     {
       "_key": "31d1b933b153b7562d49dca3299e4a60",
@@ -6403,6 +6453,10 @@
       "reason": "showEpic calls freshTracker to read the current task statuses."
     },
     {
+      "_key": "328f9f3b6a86bcf606a4bc1cb7bce5b2",
+      "reason": "Reads the epic's log and workers."
+    },
+    {
       "_key": "32b0611492c95b567f48ba90437120c6",
       "reason": "rebuildAndList returns the task list built by tasksFromFiles from the rebuilt tracker."
     },
@@ -6429,6 +6483,10 @@
     {
       "_key": "35f4332d6e0ec3918c563b3cd04cca28",
       "reason": "epicOfTaskStrict reads the tracker through readTaskTrackerStrict to find the task's epic."
+    },
+    {
+      "_key": "3686e7b7e47130f98943e2c3665bfb87",
+      "reason": "Claims a never-reused rNNN id."
     },
     {
       "_key": "370721ed33b84653caaa211d628e4bd6",
@@ -6475,6 +6533,10 @@
       "reason": "Return type: running, pending, ready, waitingOnMerge and slots."
     },
     {
+      "_key": "3b7b6e860f297c5d8d1584c71cdaa2fd",
+      "reason": "Builds one task row per member task."
+    },
+    {
       "_key": "3b9263d5e27cc99853372dd6018485b8",
       "reason": "Each host-worker ready task gets its prepare command and prepareWhy from prepareStepFor."
     },
@@ -6485,6 +6547,10 @@
     {
       "_key": "3dd5c255798788650768927a0306e2d7",
       "reason": "inboxHandle reads each entry's stem through entryStem, to split it into handle parts."
+    },
+    {
+      "_key": "3e02c6b6969264a492bea207d4dd4e23",
+      "reason": "Names a logged review's inbox pointer so it is not treated as an orphan."
     },
     {
       "_key": "3e5293100340883747d681148be13da1",
@@ -6595,6 +6661,10 @@
       "reason": "Leaves review files out of the task listing."
     },
     {
+      "_key": "4778f904744f3dc9e0ec700c0c934fd5",
+      "reason": "Reads the epic's worker records and their launch runtime."
+    },
+    {
       "_key": "478f3ea1610d16f706e6f2c71132657d",
       "reason": "readyTasks resolves the worker model from the project config to build launch commands."
     },
@@ -6633,6 +6703,10 @@
     {
       "_key": "499eab49f043281f8a2222d9fe53f362",
       "reason": "Secret env files are never copied."
+    },
+    {
+      "_key": "4aaf08c2b230a6c4ba354f2e9620494b",
+      "reason": "Finds the epic the task belongs to; none means no report."
     },
     {
       "_key": "4b6beccbedc83fe213dee68b2071da93",
@@ -6677,6 +6751,10 @@
     {
       "_key": "4d91f90ccbca37559ff9b1fe8f0d481b",
       "reason": "symlinkNoFollow calls mkdirNoFollow at line 320 to create the link's parent folders without following links."
+    },
+    {
+      "_key": "4da0eec833f821510c3968b6f61a8384",
+      "reason": "Classifies an inbox view for the watcher line."
     },
     {
       "_key": "4dadc19fe51966eefe42c490ba97a9b0",
@@ -6823,6 +6901,10 @@
       "reason": "A symlink leaving the repository is not copied."
     },
     {
+      "_key": "57e6fd625b5d4e9fb006eae4c4d41c61",
+      "reason": "Uses the one-line entry format as the header above the body."
+    },
+    {
       "_key": "58206bef755e27c7bbd520b42b148ac5",
       "reason": "listEpicOverviews calls readGoal to attach each epic's goal text."
     },
@@ -6919,6 +7001,10 @@
       "reason": "writeQuestion calls viewIsStale to choose between the stale-view write and the normal path."
     },
     {
+      "_key": "5f499aafd99b4adf8caf4100101d3f8e",
+      "reason": "Writes the inbox file and logs the report under the state update."
+    },
+    {
       "_key": "5f63322606a90c0154c788896f374761",
       "reason": "pendingInboxViews calls reviewFilePath to get the file path of a review request."
     },
@@ -6941,6 +7027,14 @@
     {
       "_key": "645e532f61adab071eaaab1fde75eb69",
       "reason": "Builds the channel flag appended last to the command when a marketplace is known."
+    },
+    {
+      "_key": "64eaccf11adf3cb235113cc970be03ba",
+      "reason": "Marks an entry with workerRuntime docker when its task's recorded worker ran in Docker."
+    },
+    {
+      "_key": "6526fc011217d7f53ea648780ea529d1",
+      "reason": "Formats any inbox entry kind."
     },
     {
       "_key": "6534da3a121ff787e1366ec3c373cce6",
@@ -7175,6 +7269,10 @@
       "reason": "stampExisting uses stampsOf to find the older stamps to delete after it writes its own stamp."
     },
     {
+      "_key": "7a77e8188af8c117abe51001af7716ea",
+      "reason": "Prints each cross-epic dependency."
+    },
+    {
       "_key": "7ab36281cfd521b9941bbea1ac46d4a2",
       "reason": "updateState calls epicDirFor to find the directory it locks and writes to."
     },
@@ -7227,6 +7325,10 @@
       "reason": "MaestroTasksPage declares EpicFilter as the type of its epic filter state."
     },
     {
+      "_key": "7e2de7d3cdb8bb3026a240ccbd2e56e2",
+      "reason": "Gives a non-review entry the handle ack takes for it."
+    },
+    {
       "_key": "7e7f04053e45b107f43dd52c1dbfaebf",
       "reason": "withLock calls sleepSync to wait 15 ms between attempts while another writer holds the lock."
     },
@@ -7269,6 +7371,10 @@
     {
       "_key": "807e09df7382ef3a6516098ae2e5da6a",
       "reason": "acknowledgeReport stamps the ack with the current time from now."
+    },
+    {
+      "_key": "80aa27ed2432dd5242770a9c613f371f",
+      "reason": "Renders the view showEpic built."
     },
     {
       "_key": "8105638049d2f2f5b93291d7d5234baa",
@@ -7347,6 +7453,10 @@
       "reason": "writeQuestion builds the logged question as an EpicQuestionEntry."
     },
     {
+      "_key": "8719170e8022e2538f4e16f39f22e661",
+      "reason": "Reads claims to show which session runs each task."
+    },
+    {
       "_key": "871bdfb3f0fe649bfc4c3bba6ac7813f",
       "reason": "Resolves each workflow node to its instance to read its skills."
     },
@@ -7381,6 +7491,10 @@
     {
       "_key": "88d02fa773397e549d1a54bfc5f38182",
       "reason": "taskQuestions gets its question entries from the inbox log."
+    },
+    {
+      "_key": "899edac6c595338eeac65b14c784b858",
+      "reason": "Supplies the log plus orphan inbox files to compute a unique handle."
     },
     {
       "_key": "89c4b5140e406eb16a1f5828423f3c8c",
@@ -7463,6 +7577,10 @@
       "reason": "removeEntry calls errCode at line 345 to treat a missing entry as already removed."
     },
     {
+      "_key": "8fe8d32d2dedca4c59df7eb067cbc54a",
+      "reason": "Lists the open pull requests of an unfinished task's blockers."
+    },
+    {
       "_key": "90296a250a1cd03655f98ef29fc38d47",
       "reason": "Runs the removal inside the entry's confirmed parent folder so a link on the way is refused."
     },
@@ -7499,8 +7617,16 @@
       "reason": "TasksTab declares TasksTabProps as its props type."
     },
     {
+      "_key": "91c0133e55c6e87dcc867b7a745ed7df",
+      "reason": "Counts a review request's redirects for the view."
+    },
+    {
       "_key": "91c2cba1962124d58685cd5eb3749a5f",
       "reason": "listTasks lists the task filenames in the directory."
+    },
+    {
+      "_key": "91cf786a64bdf7e5df68d970d65a784e",
+      "reason": "Fills the view's unacknowledged inbox list."
     },
     {
       "_key": "91e0aec04b3beb0f2a497f91d4a04b14",
@@ -7555,6 +7681,10 @@
       "reason": "TaskRow mounts ClaimBadge when the task has a claim."
     },
     {
+      "_key": "964dac1eba4cffb1f32138d6907caf3d",
+      "reason": "Explains why a task waits on open pull requests."
+    },
+    {
       "_key": "966767c6cfcd94e1837a0c09fdb76580",
       "reason": "Writes the record under the epic lock."
     },
@@ -7607,12 +7737,20 @@
       "reason": "removeEntry calls removeContents at line 352 to empty a folder before removing it."
     },
     {
+      "_key": "9bf16922f1d673e09c9d07c8360df027",
+      "reason": "Heads the output Task scope or Epic."
+    },
+    {
       "_key": "9cb124b2715c42a493f21a7b71102770",
       "reason": "The cap, model and runtime come from the project config."
     },
     {
       "_key": "9cc6dbc9a59fe53031afdb0e12613966",
       "reason": "Locates the tasks directory holding status.json."
+    },
+    {
+      "_key": "9cd99d2ee9960ae45abb62ffb23b5264",
+      "reason": "Uses the given sender or the claim's session name."
     },
     {
       "_key": "9d38ea93f1f704cb2e6156d3c078beba",
@@ -7623,8 +7761,16 @@
       "reason": "Walks every epic in the project to find the one whose manager is this session."
     },
     {
+      "_key": "9d9287d2b5d0e137eb6aa3ab3cddbbca",
+      "reason": "Reads task statuses fresh from the tracker."
+    },
+    {
       "_key": "9da6e3dfe5c68d517025987f1af89569",
       "reason": "rebuildAndList rebuilds the tracker from the task files with buildStatusMap before saving it."
+    },
+    {
+      "_key": "9ec5e3fcef0b57139b93dfea50fb2a8b",
+      "reason": "Formats a pointer from an inbox view with its path."
     },
     {
       "_key": "9ed5bd97e3e01aa472f5b344b4d21032",
@@ -7771,6 +7917,10 @@
       "reason": "reviewHistory filters the log for EpicReviewEntry items, so the type is referenced."
     },
     {
+      "_key": "a7a108ec714a09941348a1dbd871b113",
+      "reason": "Lists blockedBy edges crossing into other epics."
+    },
+    {
       "_key": "a7c30fcb91ded3b83849607bbdc5761f",
       "reason": "When the filename is not a known task file, closeTask returns the unchanged queue via tasksFromFiles."
     },
@@ -7813,6 +7963,10 @@
     {
       "_key": "a9c29552618e8f49ea3462e098b2d686",
       "reason": "Chooses between the inode comparison (with /proc) and the plain descriptor check."
+    },
+    {
+      "_key": "a9f0bdefe8abc78febf4d9b0ad435613",
+      "reason": "Builds the resume command for an unfinished task whose worker stopped."
     },
     {
       "_key": "ac0112a810da03c0bd954a52611677e7",
@@ -7861,6 +8015,10 @@
     {
       "_key": "af573527107c43113e62bb7e05ca3772",
       "reason": "readTaskTracker reads the status map to project into tracker records."
+    },
+    {
+      "_key": "af6213fff3bfc23a5fee008c86e4ba4c",
+      "reason": "Detects a container view behind the host's state.json."
     },
     {
       "_key": "b001a482553aa94481fede1ef737f50a",
@@ -7957,6 +8115,10 @@
     {
       "_key": "bbff7821cc07fd9cecb06944f519c04f",
       "reason": "writeQuestion calls now to stamp when the question was written."
+    },
+    {
+      "_key": "bd7480b6403cc6f58c25f116d8a4d571",
+      "reason": "Omits the goal file for a task scope."
     },
     {
       "_key": "bd76bf7ce7e3c7e16d1a1941dfeb5993",
@@ -8071,6 +8233,10 @@
       "reason": "reviewHistory takes an EpicState parameter, so the type is referenced."
     },
     {
+      "_key": "c673f30159fa64803a28785565e984a3",
+      "reason": "Uses a read-only view of the state when it is stale, so the log is not rewritten."
+    },
+    {
       "_key": "c6783abbadc51d8c60319d8c96b9f5bd",
       "reason": "readClaims calls listClaimFiles to enumerate the claim files in the directory."
     },
@@ -8101,6 +8267,10 @@
     {
       "_key": "cae8a3a07449c08a729f12bbbb848849",
       "reason": "formatReady takes an EpicReadyView as its input, so it renders that snapshot."
+    },
+    {
+      "_key": "cb160c59e8083fb987c320af44ce2b3a",
+      "reason": "Returns null for a task in no epic."
     },
     {
       "_key": "cb57a955a2a49e077ca3e0820f2d52c5",
@@ -8315,6 +8485,10 @@
       "reason": "decidePostMortem wraps the read-modify-write in withLock so two decisions on one epic cannot interleave."
     },
     {
+      "_key": "dd2a014b0e452142096eb18f3bc66582",
+      "reason": "Prints each unacknowledged entry as one line."
+    },
+    {
       "_key": "dd4a0f2fc97ba744997b3c365a22ccee",
       "reason": "recordPostMortemItem builds a PostMortemSource to record whether the item came from a worker or the manager."
     },
@@ -8351,6 +8525,10 @@
       "reason": "updateState calls writeEpicState to persist the mutated state after fn returns."
     },
     {
+      "_key": "dfbf60f12099e06d8377bfe51d760760",
+      "reason": "Gets the entries still waiting for the manager."
+    },
+    {
       "_key": "e0a6301d1040ed8b13b3d3cabe4823bf",
       "reason": "listEpicSummaries calls listEpics to get the slugs it summarises."
     },
@@ -8377,6 +8555,10 @@
     {
       "_key": "e1b63c5ca28f48b28fa0e719d7d53813",
       "reason": "Reads each epic's state without a freshness refusal."
+    },
+    {
+      "_key": "e1d69fff84a2582f3437d0ddcd5e6de7",
+      "reason": "Resolves a review entry's review file to an absolute path."
     },
     {
       "_key": "e1df818b9cf8548e0097c75138dd625b",
@@ -8503,12 +8685,20 @@
       "reason": "readGoal calls parseEpicGoal to pull the goal text out of the file contents."
     },
     {
+      "_key": "eef2624afb187d43ed6236d9c7a0875d",
+      "reason": "Holds the epic lock while writing the inbox file from a stale view."
+    },
+    {
       "_key": "ef0d642f424cc496011419f024856c42",
       "reason": "Adds review requests filed as inbox pointers only."
     },
     {
       "_key": "ef9317a1e7b64ad4d1b73459a0116cd0",
       "reason": "unmergedSetFrom reads each task's unmerged flag from the tracker, so it takes the StatusMap."
+    },
+    {
+      "_key": "efbb59bbac1bee3b238d47a84171e2eb",
+      "reason": "Takes an inbox entry extended with path, handle and runtime."
     },
     {
       "_key": "efd02177ec872f2d29d8b534e0395e4d",
@@ -8579,6 +8769,10 @@
       "reason": "matchInboxEntries filters the log down to EpicInboxEntry values."
     },
     {
+      "_key": "f6e422e7af8c4782e8956bb170f96a53",
+      "reason": "Heads the output Task scope or Epic."
+    },
+    {
       "_key": "f7463a5933717c039aae6ec45ba58aeb",
       "reason": "updateState rereads the state under the lock before applying fn."
     },
@@ -8625,6 +8819,10 @@
     {
       "_key": "fb7319c007c23385cbf353db5c580868",
       "reason": "Renders the ready view built by readyTasks."
+    },
+    {
+      "_key": "fb9118cc63673cadd19bb62a8f518ecd",
+      "reason": "Prints why a task waits on its blockers' open pull requests."
     },
     {
       "_key": "fbcfb4f250d0ebd175cccb126bd2c1e6",
