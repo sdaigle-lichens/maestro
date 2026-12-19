@@ -3032,15 +3032,115 @@
       "file": "inbox/r131-358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
       "at": "2026-12-19T00:42:19.550Z",
       "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r132",
+      "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "file": "inbox/r132-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:42:41.695Z",
+      "from": "token-saving-359"
+    },
+    {
+      "kind": "ack",
+      "id": "r132",
+      "file": "inbox/r132-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:43:29.031Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q026",
+      "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "file": "inbox/q026-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "source": ".claude/maestro-tasks/notes/359-refresh-runtime-request-2.md",
+      "at": "2026-12-19T00:44:28.137Z",
+      "from": "token-saving-359"
+    },
+    {
+      "kind": "answer",
+      "id": "q026",
+      "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-359 refresh:runtime on the host. Rerun parity and the affected tests, then continue the merge turn.",
+      "at": "2026-12-19T00:46:36.613Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r133",
+      "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "file": "inbox/r133-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:46:50.647Z",
+      "from": "token-saving-359"
+    },
+    {
+      "kind": "ack",
+      "id": "r133",
+      "file": "inbox/r133-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:48:11.877Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r134",
+      "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "file": "inbox/r134-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:50:16.964Z",
+      "from": "token-saving-359"
+    },
+    {
+      "kind": "ack",
+      "id": "r134",
+      "file": "inbox/r134-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:50:30.721Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r135",
+      "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "file": "inbox/r135-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:51:37.348Z",
+      "from": "token-saving-359"
+    },
+    {
+      "kind": "ack",
+      "id": "r135",
+      "file": "inbox/r135-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:53:43.630Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r136",
+      "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "file": "inbox/r136-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:55:38.536Z",
+      "from": "token-saving-359"
+    },
+    {
+      "kind": "ack",
+      "id": "r136",
+      "file": "inbox/r136-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:56:19.771Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r137",
+      "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "file": "inbox/r137-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+      "at": "2026-12-19T00:56:29.304Z",
+      "from": "token-saving-359"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
-    "base": "57a54b014584f930a47dd53e5a6ce35f5992f0bf",
-    "at": "2026-12-19T00:33:22.301Z"
+    "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
+    "base": "8a1b8197856c4369676ae8e7d0c182ac5e306926",
+    "at": "2026-12-19T00:42:36.292Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -3174,14 +3274,22 @@
       "base": "57a54b014584f930a47dd53e5a6ce35f5992f0bf",
       "result": "green",
       "at": "2026-12-19T00:39:28.078Z"
+    },
+    "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": {
+      "commit": "d78237db70a37e120bf48f963696d802dce0918a",
+      "base": "8a1b8197856c4369676ae8e7d0c182ac5e306926",
+      "result": "green",
+      "at": "2026-12-19T00:55:32.464Z"
     }
   },
   "suite_attempts": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": 1,
-    "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": 1
+    "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": 1,
+    "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
-    "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": "user"
+    "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": "user",
+    "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": "worker"
   }
 }
