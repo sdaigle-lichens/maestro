@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.85"
-  last-update: 11173ab07626d97394cfe80beabc61fe2b77ef7b
+  version: "3.86"
+  last-update: 6cd6e7aa191175b445cea57771ac48e809a59563
 ---
 
 # Core ↔ plugin parity
@@ -694,6 +694,18 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   drops one or more well-formed closing tags at the very end of a label (`success</result>` reads as
   `success`). Like `183`, only a rebuild carries it to `lastHandoffLabel` and every hook that routes on a
   label. No new export or import; the grep stays `0`.
+- `361`: numbered channel files (`<sender>.<round>.md`), so a later round never overwrites an earlier one.
+  `maestro-session` adds `roundFileOf`, `roundFileName`, `matchesRoundFile`, `roundNameMatches`,
+  `newestRounds` and `highestLaneRound` (`handoff-channels.ts`), `givenRound`, `recordGivenRound`,
+  `resumeHandover` and the `ResumeHandover`/`ResumeHandoverInput` types (`resume-delivery.ts`: the session's
+  `payload_rounds`) and `channelRound` (`plan.ts`: continues above the plan's `round_base`). Callers:
+  `maestro-inject-agent-context.js` (`channelRound`, `givenRound`, `recordGivenRound`, `newestRounds`,
+  `roundFileOf`), `maestro-resume-target.cjs` (`resumeHandover`, `givenRound`),
+  `maestro-set-session-workflow.cjs` (`highestLaneRound`) and `maestro-task-status.cjs` (`highestLaneRound`,
+  `givenRound`). Every call sits behind
+  a `typeof … === "function"` check, so a stale bundle fails no test and silently keeps the pre-`361`
+  behaviour (no round recorded, every current-run file delivered); only a rebuild carries the rounds. The grep
+  stays `0`.
 
 ## The orchestrator description list (`278`)
 

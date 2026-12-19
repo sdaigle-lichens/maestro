@@ -629,6 +629,20 @@
       "hash_seen": "6b4b81b8e09983fc38826f8ab74300eb5051434f63708f16c67c5115c00a5fc3"
     },
     {
+      "_key": "711018e4af689f9022686f75ea760f97",
+      "purpose": "Result of the managers:completions IPC call (270): the project root and its completions, or `unknown` when the key names no epic of that project.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract",
+        "managers"
+      ],
+      "sig_seen": "export type ManagerCompletionsResult =",
+      "hash_seen": "75c9ba15695490b54b44ea88aebed340897e861992b8c127dfcd69935b732e4c"
+    },
+    {
       "_key": "72ea91b586fb967caa96e3fbe1fb1d5f",
       "purpose": "Stamps runtimeVersion into an existing maestro.json without touching any other field; a no-op returning false when the file is absent or already current.",
       "inputs": [
@@ -806,6 +820,20 @@
       "hash_seen": "44e117013146495c912499dcdb2b99d3ae24ef2daa657a4f240508cfd08019aa"
     },
     {
+      "_key": "8fc0b925d36c19b77ddea0133d00052c",
+      "purpose": "What the manager reply box completes for one project root (270): slash entries (skills then commands, a skill wins on a name clash), agents, and the git-tracked files, with a truncation flag.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract",
+        "managers"
+      ],
+      "sig_seen": "export interface ManagerCompletions {",
+      "hash_seen": "2f84637f724b764100d7a921809a17f5a59c35324c3feaddc29187ab72b4d28f"
+    },
+    {
       "_key": "992cfc5bf62d99282e37e1a875150f04",
       "purpose": "One refused hand-back recorded by the hand-back gate (275): agent, agent_id, run_since (the run's start, keeping the gate to one refusal per run), the refused call's tool_use_id, the label written and the refusal kind (missing, contradiction or unrouted).",
       "inputs": [],
@@ -947,7 +975,7 @@
     },
     {
       "_key": "b0b1a8cf1c309ff83de6eed7691b2dbe",
-      "purpose": "Per-session runtime state the hooks write (session-scoped, not maestro.json config): active workflow, plan, channel scope, run ids, interim stops, hand-back refusals, settled runs (348) and the session name.",
+      "purpose": "Per-session runtime state the hooks write (session-scoped, not maestro.json config): active workflow, plan, channel scope, run ids, path deliveries, the channel round each agent run was given (payload_rounds, 361), interim stops, hand-back refusals, settled runs (348) and the session name.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -958,7 +986,7 @@
         "session-state"
       ],
       "sig_seen": "export interface MaestroSession {",
-      "hash_seen": "b7cebbd5494410adb74cd326cfea391e692c6ea82ca3aea295502e48ed3f39ef"
+      "hash_seen": "10bc209cca7c88881a25692af7f1cdb1431fad088f8272d5f4f6ff98d0ec6dbd"
     },
     {
       "_key": "b273ecdf3506f191f7b1d4d7a756d1be",
@@ -1150,6 +1178,20 @@
       ],
       "sig_seen": "export interface ChannelDelivery {",
       "hash_seen": "7809b2ad4de02a8b3758192d03138d05790cc02ecdcd1e6224d483615fd8cca2"
+    },
+    {
+      "_key": "db563984c4956b85212e7872b13bb7d0",
+      "purpose": "One row of the manager reply box's completion list (270): a skill, command or agent name with its description and source tier.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract",
+        "managers"
+      ],
+      "sig_seen": "export interface CompletionEntry {",
+      "hash_seen": "bfb5c7bc2e2038cd79204bc5638abab6999ed6aaeb8af9ced9e2d4aea4b419fa"
     },
     {
       "_key": "dc8b2a5b5827f10716ba152db27344ff",
@@ -1356,7 +1398,7 @@
     },
     {
       "_key": "ff55ce2b1574ef29812991fb43c61d2d",
-      "purpose": "The session's success-path plan: steps with status, update and creation times, the workflow it was built from, loop-backs applied and the step a condition edge routed to.",
+      "purpose": "The session's success-path plan: steps with status, update and creation times, the workflow it was built from, loop-backs applied, the round base channel file names continue above (round_base, 361) and the step a condition edge routed to.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -1367,7 +1409,7 @@
         "session-state"
       ],
       "sig_seen": "export interface SessionPlan {",
-      "hash_seen": "f70df57e7153468a463cb7f7d50b69d9cdad5da5ea968326212c4a8fdf6c30d3"
+      "hash_seen": "24387f854801938fdbd985fd7acabe68726ec98bea66463d6e6282dfe0040fac"
     }
   ],
   "edges": [
