@@ -19,19 +19,31 @@ import path from "node:path";
 
 import { readClaims } from "./claims.js";
 import { readConfig } from "./config.js";
-import { epicDirFor, isTaskScope, readEpicState, unacknowledgedHandles, updateState, type EpicState } from "./epics.js";
+import {
+  archivePostMortem,
+  epicDirFor,
+  isTaskScope,
+  readEpicState,
+  unacknowledgedHandles,
+  updateState,
+  type EpicState,
+} from "./epics.js";
 import { resolveSkillLists } from "./skill-lists.js";
 import { readTaskTracker, sectionOf, tasksDirFor, type TrackerEntry } from "./tasks.js";
 import { mainCheckoutRoot } from "./worktree.js";
 
 export type EpicBoundaryPhase = "start" | "end";
 
+/** `371`: what the end boundary did with the decided post-mortem items. */
+export type PostMortemArchiveOutcome = { moved: number } | { error: string };
+
 export type EpicBoundaryResult =
-  | { outcome: "none"; reason?: string }
+  | { outcome: "none"; reason?: string; archive?: PostMortemArchiveOutcome }
   | { outcome: "not-due"; reason: string }
-  | { outcome: "already-ran"; at: string }
+  | { outcome: "already-ran"; at: string; archive?: PostMortemArchiveOutcome }
   | {
       outcome: "run";
+      archive?: PostMortemArchiveOutcome;
       skills: string[];
       /** Absolute path of this run's scope file. */
       scopeFile: string;
@@ -175,6 +187,27 @@ function endBlocker(state: EpicState, epicDir: string, tasks: string[], tracker:
   return waiting.length ? `not acknowledged: ${waiting.join(", ")}` : null;
 }
 
+/** The epic's tasks, sorted. */
+function epicTasks(tracker: Record<string, TrackerEntry>, slug: string): string[] {
+  return Object.keys(tracker)
+    .filter((t) => tracker[t].epic === slug)
+    .sort();
+}
+
+/**
+ * `371`: the end boundary moves the epic's decided post-mortem items to `post-mortem-archive.json`.
+ * Its own lock, after the boundary's state write; a failure is reported, never thrown, since the
+ * boundary is already claimed, and the next `boundary <slug> end` (it archives on `already-ran` too)
+ * retries it.
+ */
+function archiveDecided(projectRoot: string, slug: string): PostMortemArchiveOutcome {
+  try {
+    return { moved: archivePostMortem(projectRoot, slug) };
+  } catch (err) {
+    return { error: (err as Error).message };
+  }
+}
+
 /** `<epic dir>/boundary/<phase>-<n>`, one past the highest run on disk. Never reuses a folder. */
 function nextRunDir(epicDir: string, phase: EpicBoundaryPhase): string {
   const parent = path.join(epicDir, BOUNDARY_DIR);
@@ -257,16 +290,21 @@ export function runEpicBoundary(
   const root = mainCheckoutRoot(absoluteRoot);
   const { managerStart, managerEnd } = resolveSkillLists(readConfig(root));
   const skills = phase === "start" ? managerStart : managerEnd;
-  if (!skills.length && (phase === "end" || !managerEnd.length)) return { outcome: "none" };
+  if (!skills.length && (phase === "end" || !managerEnd.length)) {
+    // `371`: no end list still archives the decided post-mortem items once the epic is finished
+    if (phase !== "end") return { outcome: "none" };
+    const state = readEpicState(absoluteRoot, slug);
+    const tracker = readTaskTracker(root);
+    if (!state || endBlocker(state, dir, epicTasks(tracker, slug), tracker)) return { outcome: "none" };
+    return { outcome: "none", archive: archiveDecided(absoluteRoot, slug) };
+  }
 
-  return updateState<EpicBoundaryResult>(absoluteRoot, slug, (state) => {
+  const result = updateState<EpicBoundaryResult>(absoluteRoot, slug, (state) => {
     const claimed = skills.length ? state.boundaries?.[phase] : undefined;
     if (claimed && !options.force) return { outcome: "already-ran", at: claimed.at };
 
     const tracker = readTaskTracker(root);
-    const tasks = Object.keys(tracker)
-      .filter((t) => tracker[t].epic === slug)
-      .sort();
+    const tasks = epicTasks(tracker, slug);
     const boundaries = (state.boundaries ??= {});
 
     if (!claimed) {
@@ -288,10 +326,26 @@ export function runEpicBoundary(
     boundaries[phase] = { at: new Date().toISOString() };
     return { outcome: "run", skills, scopeFile, paths: entries.length };
   });
+  if (phase === "end" && (result.outcome === "run" || result.outcome === "already-ran"))
+    return { ...result, archive: archiveDecided(absoluteRoot, slug) };
+  return result;
 }
 
-/** The one line `maestro-epic.cjs boundary` prints. */
-export function formatBoundary(result: EpicBoundaryResult): string {
+/**
+ * `371`: the archive's own line, printed after the boundary line; nothing when nothing was decided.
+ * Separate so the boundary line reads exactly as before, `already ran` included.
+ */
+export function formatArchiveLine(archive: PostMortemArchiveOutcome | undefined): string | null {
+  if (!archive) return null;
+  if ("error" in archive)
+    return `Maestro epic: post-mortem archive NOT done: ${archive.error}; run boundary <slug> end again to retry`;
+  return archive.moved
+    ? `Maestro epic: ${archive.moved} decided post-mortem item(s) moved to post-mortem-archive.json`
+    : null;
+}
+
+/** The boundary line, unchanged by `371`. */
+function boundaryLine(result: EpicBoundaryResult): string {
   switch (result.outcome) {
     case "none":
       return `Maestro epic: boundary has nothing to run${result.reason ? ` (${result.reason})` : ""}`;
@@ -302,4 +356,13 @@ export function formatBoundary(result: EpicBoundaryResult): string {
     case "run":
       return `Maestro epic: boundary due: run ${result.skills.join(", ")} with scope file ${result.scopeFile} (${result.paths} paths)`;
   }
+}
+
+/**
+ * What `maestro-epic.cjs boundary` prints: the boundary line, then (`371`) the post-mortem archive line
+ * on its own line when the end boundary moved items or failed to.
+ */
+export function formatBoundary(result: EpicBoundaryResult): string {
+  const archive = result.outcome === "not-due" ? null : formatArchiveLine(result.archive);
+  return archive ? `${boundaryLine(result)}\n${archive}` : boundaryLine(result);
 }

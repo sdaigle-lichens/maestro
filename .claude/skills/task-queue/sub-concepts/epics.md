@@ -10,7 +10,7 @@ resumable `maestro-manager` session. A task in no epic behaves exactly as before
 CLI `plugins/maestro/scripts/maestro-epic.cjs`. One job: epic state, membership, the report inbox and the post-mortem items (`252`).
 
 **Interface:** `create | list [--json] | link | unlink | show [--json] | set-manager | add-worker |
-remove-worker | finish-worker | close-worker | of | ready | report --task | note | review-request | review-verdict | reports | watch | ack | post-mortem-add | post-mortem-review | post-mortem-decide` (`085` added `note` and `list`'s manager and
+remove-worker | finish-worker | close-worker | of | ready | report --task | note | review-request | review-verdict | reports | watch | ack | post-mortem-add | post-mortem-review | post-mortem-show | post-mortem-decide` (`085` added `note` and `list`'s manager and
 backlog columns; `100` added `of`; `125` added `ready`; `132` added `review-request`/`review-verdict`; `158` added `boundary`; `176` added `watch` and `add-worker --pane`; `180` added `finish-worker`; `280` added `close-worker`). Callers never see the lock, the file layout or the id
 scheme.
 
@@ -592,8 +592,10 @@ claims; one line per outcome; and that the command, manager skill and core modul
 
 - **Store.** `<project>/.claude/epics/<slug>/post-mortem.json`: `{items: [...]}`, written only by `epics.ts` under the epic lock by rename, never hand-edited. It is kept out of `state.json` so a containerized worker's stale view of that file cannot block a post-mortem.
 - **Item.** `id` (`pNNN`), `source` (`worker` with `task` and `session`, or `manager`), `at`, `description`, `evidence`, optional `topic`, `priority` (`high|normal|low`), `status` (`unreviewed`, or the decision `fix|explore|task|drop`), `decided_at`, `decision_note`.
-- **Commands.** `post-mortem-add` (a worker passes `--task`, a task in no epic is refused; the manager passes the slug), `post-mortem-review <slug>` (only unreviewed items, repeats grouped and counted, highest priority first), `post-mortem-decide <slug> <decision> <id>...` (all or nothing; a decided id is never listed again).
+- **Commands.** `post-mortem-add` (a worker passes `--task`, a task in no epic is refused; the manager passes the slug), `post-mortem-review <slug>` (only unreviewed items: one short line each, id, priority, topic and the first 100 characters of the description, no evidence; a repeated group gets one header with its count and sources), `post-mortem-show <slug> <id>...` (the full items, evidence included, from `post-mortem.json` or the archive; an id in neither file is refused), `post-mortem-decide <slug> <decision> <id>...` (all or nothing; a decided id is never listed again, and an archived one is refused as already decided and archived).
 - **Refusals.** A stale view in a container refuses through `assertFreshShared` (task 191's rule); an unreadable file is never read as empty, so the next write cannot erase it.
+- **Archive (`371`).** Decided items move to `<project>/.claude/epics/<slug>/post-mortem-archive.json` (same `{items: [...]}` shape) at the epic end boundary, by `archivePostMortem` under the epic lock; unreviewed items stay in `post-mortem.json`. Ids (`pNNN`) count across both files, so a new item never reuses an archived id.
+- **Archive at the end boundary (`371`).** `boundary <slug> end` archives the decided items after its claim. It also runs on an `already ran` re-run (a newly decided item is archived then) and on a finished epic with no end skill list. The boundary line is unchanged; the archive outcome is its own second line, `N decided post-mortem item(s) moved to post-mortem-archive.json`, printed only when something moved. A failure prints `post-mortem archive NOT done: <error>` and is retried by the next `boundary <slug> end`; it never rolls back the claim.
 
 ## Tests
 

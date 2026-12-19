@@ -124,7 +124,10 @@ describe("post-mortem items (252)", () => {
     const order = ["slow tests", "stray write (x2", "one-off"].map((s) => out.indexOf(s));
     expect(order.every((n) => n >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(out).toContain("(x2; 301-a.md, 302-b.md)");
+    expect(out).toContain("(x2; 301, 302)");
+    // `371`: one short line per item, no evidence; the full item is one named command away
+    expect(out).not.toContain("log line 4");
+    expect(out).toContain(`post-mortem-show ${EPIC} <id>`);
   });
 
   it("a recorded decision keeps the item out of the next review, and a decided id is refused", () => {

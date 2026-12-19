@@ -47,6 +47,7 @@ __export(maestro_epic_exports, {
   MANAGER_QUESTION_MARKER: () => MANAGER_QUESTION_MARKER,
   MANAGER_REDIRECT_CAP: () => MANAGER_REDIRECT_CAP,
   OS_JUNK_FILES: () => OS_JUNK_FILES,
+  POST_MORTEM_ARCHIVE_FILE: () => POST_MORTEM_ARCHIVE_FILE,
   POST_MORTEM_DECISIONS: () => POST_MORTEM_DECISIONS,
   POST_MORTEM_PRIORITIES: () => POST_MORTEM_PRIORITIES,
   REVIEW_VERDICTS: () => REVIEW_VERDICTS,
@@ -72,6 +73,7 @@ __export(maestro_epic_exports, {
   approvalsDir: () => approvalsDir,
   approvalsInManagerForTask: () => approvalsInManagerForTask,
   approveStop: () => approveStop,
+  archivePostMortem: () => archivePostMortem,
   canonicalScope: () => canonicalScope,
   checkApproval: () => checkApproval,
   checkManagerQuestion: () => checkManagerQuestion,
@@ -118,6 +120,7 @@ __export(maestro_epic_exports, {
   formatInboxEntryWithBody: () => formatInboxEntryWithBody,
   formatOpenManagerPlan: () => formatOpenManagerPlan,
   formatPostMortemReview: () => formatPostMortemReview,
+  formatPostMortemShow: () => formatPostMortemShow,
   formatReady: () => formatReady,
   formatServicesRemoval: () => formatServicesRemoval,
   gateManagerApproval: () => gateManagerApproval,
@@ -231,6 +234,7 @@ __export(maestro_epic_exports, {
   setManager: () => setManager,
   shaCandidates: () => shaCandidates,
   showEpic: () => showEpic,
+  showPostMortem: () => showPostMortem,
   staleEpicStateMessage: () => staleEpicStateMessage,
   stopCommitFor: () => stopCommitFor,
   suiteAttemptsOf: () => suiteAttemptsOf,
@@ -4578,6 +4582,7 @@ function openPolicyFor(projectRoot, slug) {
   return resolveOpenClosedManagerPolicy(readConfig(mainCheckoutRoot(projectRoot)), slug);
 }
 var POST_MORTEM_FILE = "post-mortem.json";
+var POST_MORTEM_ARCHIVE_FILE = "post-mortem-archive.json";
 var POST_MORTEM_DECISIONS = ["fix", "explore", "task", "drop"];
 var POST_MORTEM_PRIORITIES = ["high", "normal", "low"];
 function isPostMortemDecision(value) {
@@ -4586,12 +4591,13 @@ function isPostMortemDecision(value) {
 function isPostMortemPriority(value) {
   return typeof value === "string" && POST_MORTEM_PRIORITIES.includes(value);
 }
-function postMortemPath(dir) {
-  return import_node_path26.default.join(dir, POST_MORTEM_FILE);
+function postMortemPath(dir, name = POST_MORTEM_FILE) {
+  return import_node_path26.default.join(dir, name);
 }
-function readPostMortemItems(dir) {
-  const file = postMortemPath(dir);
-  assertFreshShared(file, "the epic's post-mortem items", isContainerWorker());
+function readPostMortemItems(dir, name = POST_MORTEM_FILE) {
+  const file = postMortemPath(dir, name);
+  const what = name === POST_MORTEM_FILE ? "the epic's post-mortem items" : "the epic's archived post-mortem items";
+  assertFreshShared(file, what, isContainerWorker());
   let text2;
   try {
     text2 = import_node_fs27.default.readFileSync(file, "utf8");
@@ -4602,16 +4608,18 @@ function readPostMortemItems(dir) {
   try {
     data = JSON.parse(text2);
   } catch {
-    throw new Error(`the epic's post-mortem items (${file}) are unreadable; nothing was written`);
+    throw new Error(`${what} (${file}) are unreadable; nothing was written`);
   }
   const items = data && typeof data === "object" ? data.items : null;
-  if (!Array.isArray(items))
-    throw new Error(`the epic's post-mortem items (${file}) are unreadable; nothing was written`);
+  if (!Array.isArray(items)) throw new Error(`${what} (${file}) are unreadable; nothing was written`);
   return items;
 }
-function writePostMortemItems(dir, items) {
-  writeStamped(postMortemPath(dir), `${JSON.stringify({ items }, null, 2)}
+function writePostMortemItems(dir, items, name = POST_MORTEM_FILE) {
+  writeStamped(postMortemPath(dir, name), `${JSON.stringify({ items }, null, 2)}
 `);
+}
+function postMortemNumber(id) {
+  return Number(/^p(\d+)$/.exec(id)?.[1] ?? 0);
 }
 function postMortemDir(projectRoot, slug) {
   const dir = epicDirFor(projectRoot, slug);
@@ -4631,7 +4639,8 @@ function recordPostMortemItem(projectRoot, slug, input) {
   const source = input.task ? { kind: "worker", task: import_node_path26.default.basename(input.task), ...session ? { session } : {} } : { kind: "manager", ...session ? { session } : {} };
   return withLock(dir, () => {
     const items = readPostMortemItems(dir);
-    const max = items.reduce((m, i) => Math.max(m, Number(/^p(\d+)$/.exec(i.id)?.[1] ?? 0)), 0);
+    const archived = readPostMortemItems(dir, POST_MORTEM_ARCHIVE_FILE);
+    const max = [...items, ...archived].reduce((m, i) => Math.max(m, postMortemNumber(i.id)), 0);
     const item = {
       id: `p${String(max + 1).padStart(3, "0")}`,
       source,
@@ -4679,6 +4688,14 @@ function reviewPostMortem(projectRoot, slug) {
     (a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || b.count - a.count || a.items[0].at.localeCompare(b.items[0].at)
   );
 }
+var POST_MORTEM_LINE_CHARS = 100;
+function shortText(text2, max = POST_MORTEM_LINE_CHARS) {
+  const flat = text2.replace(/\s+/g, " ").trim();
+  return flat.length <= max ? flat : `${flat.slice(0, max - 3).trimEnd()}...`;
+}
+function shortSource(source) {
+  return /^(\d+)-/.exec(source)?.[1] ?? source;
+}
 function formatPostMortemReview(slug, groups) {
   if (!groups.length) return `Maestro epic: no unreviewed post-mortem items for "${slug}"
 `;
@@ -4686,16 +4703,50 @@ function formatPostMortemReview(slug, groups) {
   const lines = [
     `Maestro epic: ${total} unreviewed post-mortem item(s) in ${groups.length} group(s) for "${slug}", highest priority first`
   ];
-  groups.forEach((g, n) => {
-    lines.push(`
-${n + 1}. [${g.priority}] ${g.label} (x${g.count}; ${g.sources.join(", ")})`);
-    for (const i of g.items) {
-      const who = i.source.kind === "manager" ? "manager" : `${i.source.task}${i.source.session ? ` / ${i.source.session}` : ""}`;
-      lines.push(`   ${i.id} ${i.at.slice(0, 10)} ${who}: ${i.description}`, `      evidence: ${i.evidence}`);
+  for (const g of groups) {
+    if (g.count === 1) {
+      const [i] = g.items;
+      lines.push(`${i.id} [${i.priority}] ${i.topic ? `${shortText(i.topic, 40)}: ` : ""}${shortText(i.description)}`);
+      continue;
     }
-    lines.push(`   decide: post-mortem-decide ${slug} <fix|explore|task|drop> ${g.items.map((i) => i.id).join(" ")}`);
-  });
+    lines.push(`[${g.priority}] ${shortText(g.label, 60)} (x${g.count}; ${g.sources.map(shortSource).join(", ")})`);
+    for (const i of g.items) lines.push(`   ${i.id} [${i.priority}] ${shortText(i.description)}`);
+  }
+  lines.push(
+    `Full item: post-mortem-show ${slug} <id>...  Decide: post-mortem-decide ${slug} <fix|explore|task|drop> <id>...`
+  );
   return `${lines.join("\n")}
+`;
+}
+function showPostMortem(projectRoot, slug, ids2) {
+  if (!ids2.length) throw new Error("name at least one item id");
+  const dir = postMortemDir(projectRoot, slug);
+  const items = readPostMortemItems(dir);
+  const archived = readPostMortemItems(dir, POST_MORTEM_ARCHIVE_FILE);
+  return ids2.map((id) => {
+    const live = items.find((i) => i.id === id);
+    if (live) return { item: live, archived: false };
+    const old = archived.find((i) => i.id === id);
+    if (old) return { item: old, archived: true };
+    throw new Error(`no post-mortem item "${id}" in epic "${slug}"`);
+  });
+}
+function formatPostMortemShow(shown) {
+  const blocks = shown.map(({ item: i, archived }) => {
+    const who = i.source.kind === "manager" ? `manager${i.source.session ? ` / ${i.source.session}` : ""}` : `${i.source.task}${i.source.session ? ` / ${i.source.session}` : ""}`;
+    const lines = [
+      `${i.id} [${i.priority}] ${i.status}${archived ? " (archived)" : ""}, recorded ${i.at} by ${who}`,
+      ...i.topic ? [`  topic: ${i.topic}`] : [],
+      `  description: ${i.description}`,
+      `  evidence: ${i.evidence}`
+    ];
+    if (i.status !== "unreviewed")
+      lines.push(
+        `  decided: ${i.status}${i.decided_at ? ` at ${i.decided_at}` : ""}${i.decision_note ? `: ${i.decision_note}` : ""}`
+      );
+    return lines.join("\n");
+  });
+  return `${blocks.join("\n\n")}
 `;
 }
 function decidePostMortem(projectRoot, slug, ids2, decision, note) {
@@ -4704,9 +4755,15 @@ function decidePostMortem(projectRoot, slug, ids2, decision, note) {
   const dir = postMortemDir(projectRoot, slug);
   return withLock(dir, () => {
     const items = readPostMortemItems(dir);
+    let archived = null;
     const picked = ids2.map((id) => {
       const item = items.find((i) => i.id === id);
-      if (!item) throw new Error(`no post-mortem item "${id}" in epic "${slug}"`);
+      if (!item) {
+        archived ??= readPostMortemItems(dir, POST_MORTEM_ARCHIVE_FILE);
+        const old = archived.find((i) => i.id === id);
+        if (old) throw new Error(`${id} is already decided (${old.status}) and archived`);
+        throw new Error(`no post-mortem item "${id}" in epic "${slug}"`);
+      }
       if (item.status !== "unreviewed") throw new Error(`${id} is already decided (${item.status})`);
       return item;
     });
@@ -4719,6 +4776,22 @@ function decidePostMortem(projectRoot, slug, ids2, decision, note) {
     }
     writePostMortemItems(dir, items);
     return picked;
+  });
+}
+function archivePostMortem(projectRoot, slug) {
+  const dir = postMortemDir(projectRoot, slug);
+  return withLock(dir, () => {
+    const items = readPostMortemItems(dir);
+    const decided = items.filter((i) => i.status !== "unreviewed");
+    if (!decided.length) return 0;
+    const archived = readPostMortemItems(dir, POST_MORTEM_ARCHIVE_FILE);
+    const known = new Set(archived.map((i) => i.id));
+    writePostMortemItems(dir, [...archived, ...decided.filter((i) => !known.has(i.id))], POST_MORTEM_ARCHIVE_FILE);
+    writePostMortemItems(
+      dir,
+      items.filter((i) => i.status === "unreviewed")
+    );
+    return decided.length;
   });
 }
 
@@ -5041,6 +5114,16 @@ function endBlocker(state, epicDir, tasks, tracker) {
   const waiting = unacknowledgedHandles(state, epicDir);
   return waiting.length ? `not acknowledged: ${waiting.join(", ")}` : null;
 }
+function epicTasks(tracker, slug) {
+  return Object.keys(tracker).filter((t) => tracker[t].epic === slug).sort();
+}
+function archiveDecided(projectRoot, slug) {
+  try {
+    return { moved: archivePostMortem(projectRoot, slug) };
+  } catch (err) {
+    return { error: err.message };
+  }
+}
 function nextRunDir(epicDir, phase) {
   const parent = import_node_path28.default.join(epicDir, BOUNDARY_DIR);
   const pattern = new RegExp(`^${phase}-(\\d+)$`);
@@ -5089,12 +5172,18 @@ function runEpicBoundary(projectRoot, slug, phase, options = {}) {
   const root = mainCheckoutRoot(absoluteRoot);
   const { managerStart, managerEnd } = resolveSkillLists(readConfig(root));
   const skills = phase === "start" ? managerStart : managerEnd;
-  if (!skills.length && (phase === "end" || !managerEnd.length)) return { outcome: "none" };
-  return updateState(absoluteRoot, slug, (state) => {
+  if (!skills.length && (phase === "end" || !managerEnd.length)) {
+    if (phase !== "end") return { outcome: "none" };
+    const state = readEpicState(absoluteRoot, slug);
+    const tracker = readTaskTracker(root);
+    if (!state || endBlocker(state, dir, epicTasks(tracker, slug), tracker)) return { outcome: "none" };
+    return { outcome: "none", archive: archiveDecided(absoluteRoot, slug) };
+  }
+  const result = updateState(absoluteRoot, slug, (state) => {
     const claimed = skills.length ? state.boundaries?.[phase] : void 0;
     if (claimed && !options.force) return { outcome: "already-ran", at: claimed.at };
     const tracker = readTaskTracker(root);
-    const tasks = Object.keys(tracker).filter((t) => tracker[t].epic === slug).sort();
+    const tasks = epicTasks(tracker, slug);
     const boundaries = state.boundaries ??= {};
     if (!claimed) {
       const reason = phase === "start" ? startBlocker(root, state, tasks, tracker) : endBlocker(state, dir, tasks, tracker);
@@ -5114,8 +5203,17 @@ function runEpicBoundary(projectRoot, slug, phase, options = {}) {
     boundaries[phase] = { at: (/* @__PURE__ */ new Date()).toISOString() };
     return { outcome: "run", skills, scopeFile, paths: entries.length };
   });
+  if (phase === "end" && (result.outcome === "run" || result.outcome === "already-ran"))
+    return { ...result, archive: archiveDecided(absoluteRoot, slug) };
+  return result;
 }
-function formatBoundary(result) {
+function formatArchiveLine(archive) {
+  if (!archive) return null;
+  if ("error" in archive)
+    return `Maestro epic: post-mortem archive NOT done: ${archive.error}; run boundary <slug> end again to retry`;
+  return archive.moved ? `Maestro epic: ${archive.moved} decided post-mortem item(s) moved to post-mortem-archive.json` : null;
+}
+function boundaryLine(result) {
   switch (result.outcome) {
     case "none":
       return `Maestro epic: boundary has nothing to run${result.reason ? ` (${result.reason})` : ""}`;
@@ -5126,6 +5224,11 @@ function formatBoundary(result) {
     case "run":
       return `Maestro epic: boundary due: run ${result.skills.join(", ")} with scope file ${result.scopeFile} (${result.paths} paths)`;
   }
+}
+function formatBoundary(result) {
+  const archive = result.outcome === "not-due" ? null : formatArchiveLine(result.archive);
+  return archive ? `${boundaryLine(result)}
+${archive}` : boundaryLine(result);
 }
 
 // src/core/landing.ts
@@ -7499,6 +7602,7 @@ function judgeHandedMerge(input) {
   MANAGER_QUESTION_MARKER,
   MANAGER_REDIRECT_CAP,
   OS_JUNK_FILES,
+  POST_MORTEM_ARCHIVE_FILE,
   POST_MORTEM_DECISIONS,
   POST_MORTEM_PRIORITIES,
   REVIEW_VERDICTS,
@@ -7524,6 +7628,7 @@ function judgeHandedMerge(input) {
   approvalsDir,
   approvalsInManagerForTask,
   approveStop,
+  archivePostMortem,
   canonicalScope,
   checkApproval,
   checkManagerQuestion,
@@ -7570,6 +7675,7 @@ function judgeHandedMerge(input) {
   formatInboxEntryWithBody,
   formatOpenManagerPlan,
   formatPostMortemReview,
+  formatPostMortemShow,
   formatReady,
   formatServicesRemoval,
   gateManagerApproval,
@@ -7683,6 +7789,7 @@ function judgeHandedMerge(input) {
   setManager,
   shaCandidates,
   showEpic,
+  showPostMortem,
   staleEpicStateMessage,
   stopCommitFor,
   suiteAttemptsOf,
