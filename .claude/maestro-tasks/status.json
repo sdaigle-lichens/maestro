@@ -2721,7 +2721,11 @@
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "7141380223269fcb69cf709742246e96ae922b3b",
+      "at": "2026-12-19T00:56:41.839Z"
+    }
   },
   "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md": {
     "status": "done",
@@ -2734,7 +2738,7 @@
     }
   },
   "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
       "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md"
