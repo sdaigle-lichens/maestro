@@ -196,6 +196,11 @@ export {
   resolveProjectSkillPath,
   isRootSkillPath,
   type ProjectSkillEntry,
+  // `358`: a confined agent's injected skills as SKILL.md paths it can Read where it runs.
+  skillReadPaths,
+  skillReadLines,
+  injectedSkillIds,
+  type SkillReadPath,
 } from "../skill-resolve.js";
 
 // Git-worktree isolation for concurrent sessions (`074`). `fs`/`path` only — creating the worktree

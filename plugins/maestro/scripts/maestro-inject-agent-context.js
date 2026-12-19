@@ -119,6 +119,9 @@ const {
   ownerRunNotice,
   resolveProjectSkillPath,
   isRootSkillPath,
+  skillReadPaths,
+  skillReadLines,
+  isChannelOnlyAgent,
   readLogLines,
   readGlobalHandoff,
   fitContext,
@@ -160,6 +163,19 @@ function nestedSkillPaths(projectDir, ids) {
   }
   return nested;
 }
+
+// `358`: a channel-only agent (reviewer, refactor, a recorded fork of one) has tools.Skill refused in a
+// Code Mode snippet (the 223 check), so its skill list gives each skill's SKILL.md as an absolute path
+// it can Read where it runs: its worktree first, then its project folder, then the main checkout. A skill
+// none of them holds (a plugin skill in the user's plugin cache) is named as not readable there, no path.
+// Null when the lib is older than `358` (no `skillReadPaths`): the block keeps its old wording.
+function confinedSkillLines(roots, ids) {
+  if (typeof skillReadPaths !== "function" || typeof skillReadLines !== "function") return null;
+  return skillReadLines(skillReadPaths(roots, ids));
+}
+
+const CONFINED_SKILL_NOTE =
+  "The Skill tool is refused to this agent in a Code Mode snippet: read each skill's SKILL.md with the Read tool (`tools.Read` in a snippet).";
 
 function nestedSkillNote(nested) {
   const lines = nested.map((n) => `- \`${n.id}\` — read \`${n.path}\` directly.`);
@@ -438,14 +454,47 @@ function collectReportContext(cfg, projectDir, agentType, roleOf) {
     if (result.warning) {
       add("warning", `⚠️ Maestro warning: ${result.warning}`, "required");
     }
-    if (!isResume && result.loadedSkills.length > 0) {
+    // `358`: a confined agent gets each skill as a SKILL.md path it can Read where it runs.
+    let confined = false;
+    try {
+      confined =
+        typeof isChannelOnlyAgent === "function" &&
+        isChannelOnlyAgent(agentType, [projectDir, worktreeRef ? worktreeRef.main_root : null]);
+    } catch {
+      confined = true;
+    }
+    const skillRoots = [
+      wt && typeof wt.path === "string" ? wt.path : null,
+      projectDir,
+      worktreeRef ? worktreeRef.main_root : null,
+    ];
+    const confinedLoaded = confined ? confinedSkillLines(skillRoots, result.loadedSkills) : null;
+    const confinedReferenced = confined ? confinedSkillLines(skillRoots, result.referencedSkills) : null;
+    if (!isResume && result.loadedSkills.length > 0 && confinedLoaded !== null) {
+      add(
+        "loaded-skills",
+        `Skills to load for the \`${agentType}\` agent instance before you start: ${result.loadedSkills.join(", ")}.\n` +
+          `${CONFINED_SKILL_NOTE}\n${confinedLoaded}`,
+        "inline-preferred",
+        { label: "The list of skills you must load before you work" }
+      );
+    } else if (!isResume && result.loadedSkills.length > 0) {
       let text = `Skills to load for the \`${agentType}\` agent instance, with the Skill tool, before you start: ${result.loadedSkills.join(", ")}.`;
       const nested = nestedSkillPaths(projectDir, result.loadedSkills);
       if (nested.length > 0) text += `\n\n${nestedSkillNote(nested)}`;
       add("loaded-skills", text, "inline-preferred", { label: "The list of skills you must load before you work" });
     }
 
-    if (!isResume && result.referencedSkills.length > 0) {
+    if (!isResume && result.referencedSkills.length > 0 && confinedReferenced !== null) {
+      add(
+        "referenced-skills",
+        `Skills available to the \`${agentType}\` agent instance: ${result.referencedSkills.join(", ")}.\n` +
+          `Do not bulk-load them. Before you open or edit a source file, read each one whose description covers that file or its logic, before the source. ` +
+          `${CONFINED_SKILL_NOTE}\n${confinedReferenced}`,
+        "inline-preferred",
+        { label: "The list of skills available to you" }
+      );
+    } else if (!isResume && result.referencedSkills.length > 0) {
       let text =
         `Skills available to the \`${agentType}\` agent instance: ${result.referencedSkills.join(", ")}.\n` +
         `Do not bulk-load them. Before you open or edit a source file, load (Skill tool) each one whose description covers ` +

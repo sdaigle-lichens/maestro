@@ -2665,11 +2665,16 @@
     }
   },
   "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "43b845405c213a48d5854d26504eef1e545cb9bf",
+      "at": "2026-12-19T00:22:01.749Z"
+    }
   },
   "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md": {
     "status": "done",
@@ -2699,18 +2704,24 @@
     }
   },
   "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "a6fffc3bad6c6d651bb8e2b0c1845f0c26ae9f96",
+      "at": "2026-12-19T00:42:19.264Z"
+    }
   },
   "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md": {
     "status": "done",
