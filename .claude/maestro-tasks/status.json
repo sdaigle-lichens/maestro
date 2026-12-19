@@ -2918,7 +2918,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "219918830cd3e63fb01e83f625da5c135e4addb6",
+      "at": "2026-12-19T21:56:14.128Z"
+    }
   },
   "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md": {
     "status": "done",
