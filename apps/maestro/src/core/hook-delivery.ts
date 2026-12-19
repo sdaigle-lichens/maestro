@@ -20,7 +20,7 @@ import path from "node:path";
 
 import { removeHooksWhere, scriptNameIn, type Settings } from "./hook-arbitration.js";
 import { HOOK_REGISTRATIONS, type HookRegistration } from "./hook-registrations.js";
-import { isProtectedCopy, protectedPluginCopy } from "./protected-plugin.js";
+import { installAppliesTo, isProtectedCopy, protectedPluginCopy } from "./protected-plugin.js";
 import { isSandboxed, readSkillSettings } from "./skill-availability.js";
 import { listWorktrees } from "./worktree-list.js";
 
@@ -102,8 +102,8 @@ export function hookDelivery(projectRoot: string, opts: HookDeliveryOptions = {}
   const copy = protectedPluginCopy(projectRoot, { env });
   if (!isProtectedCopy(copy)) return project(copy.why);
   const scope = copy.scope ?? null;
-  const forProject = copy.projectPath ? realPathOr(copy.projectPath) === realPathOr(projectRoot) : false;
-  if (scope !== null && scope !== "user" && !forProject)
+  // `356`: the one rule for which record applies here (`installAppliesTo`), shared with `recordedInstall`.
+  if (installAppliesTo({ scope, projectPath: copy.projectPath ?? null }, projectRoot) === null)
     return project(
       `the installed maestro plugin is a ${scope}-scope install for ${copy.projectPath ?? "another project"}, not this project`
     );
