@@ -2879,7 +2879,11 @@
       "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "3d66db2995fe73eb50d0eddce0a5ebb60a4ccbb0",
+      "at": "2026-12-19T22:53:03.445Z"
+    }
   },
   "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md": {
     "status": "done",
