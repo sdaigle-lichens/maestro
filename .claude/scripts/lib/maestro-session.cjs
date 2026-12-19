@@ -322,6 +322,7 @@ __export(maestro_session_exports, {
   renderMetricsDigest: () => renderMetricsDigest,
   renderPlan: () => renderPlan,
   reportVerdict: () => reportVerdict,
+  rerecordPlan: () => rerecordPlan,
   resetFrom: () => resetFrom,
   resolveCommit: () => resolveCommit,
   resolveHandoff: () => resolveHandoff,
@@ -7868,6 +7869,37 @@ function buildPlan(labels, nowIso, workflow) {
     ...workflow ? { workflow } : {}
   };
 }
+function rerecordPlan(prior, labels, nowIso, workflow) {
+  const fresh2 = buildPlan(labels, nowIso, workflow);
+  const old = prior && Array.isArray(prior.steps) ? prior.steps : [];
+  if (!old.length) return { plan: fresh2, kept: [], reopened: [] };
+  const count = (list, l) => list.filter((x) => x === l).length;
+  const oldLabels = old.map((s) => s.label);
+  const seen = /* @__PURE__ */ new Map();
+  const match = labels.map((label) => {
+    const k = seen.get(label) ?? 0;
+    seen.set(label, k + 1);
+    if (count(oldLabels, label) !== count(labels, label)) return -1;
+    let n = -1;
+    return old.findIndex((s) => s.label === label && ++n === k);
+  });
+  const steps = fresh2.steps.map((s, i) => {
+    const o = match[i] === -1 ? null : old[match[i]];
+    return o && isPlanStepStatus(o.status) ? { ...s, status: o.status } : s;
+  });
+  const reopened = [];
+  steps.forEach((s, j) => {
+    if (!isReviewStep(s.label) || !isStepFinished(s)) return;
+    const moved = steps.slice(0, j).some((p, i) => !isStepFinished(p) && (match[i] === -1 || match[i] > match[j]));
+    if (!moved) return;
+    steps[j] = { ...s, status: "pending" };
+    reopened.push(s.label);
+  });
+  const plan = { ...fresh2, steps };
+  if (typeof prior?.loopbacks === "number") plan.loopbacks = prior.loopbacks;
+  const kept = steps.filter((s) => isStepFinished(s)).map((s) => s.label);
+  return { plan, kept, reopened };
+}
 function planForWorkflow(wf, instances, nowIso) {
   return buildPlan(
     successPathSteps(wf, instances).filter((l) => !isMarkTaskDoneLabel(l)),
@@ -8728,6 +8760,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   renderMetricsDigest,
   renderPlan,
   reportVerdict,
+  rerecordPlan,
   resetFrom,
   resolveCommit,
   resolveHandoff,

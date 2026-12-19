@@ -48,6 +48,61 @@ export function buildPlan(labels: string[], nowIso: string, workflow?: string | 
   };
 }
 
+export type RerecordResult = {
+  plan: SessionPlan;
+  /** Labels whose finished status (done or skipped) was carried over from the old plan. */
+  kept: string[];
+  /** Finished review stops reopened because a new unfinished step now runs before them. */
+  reopened: string[];
+};
+
+/**
+ * `359`: `plan <labels...>` over an existing plan. Each new step takes the status of the matching old
+ * step: the k-th copy of a label maps to the old k-th copy, only when both plans hold that label the
+ * same number of times (otherwise every copy is ambiguous and stays pending); a new label is pending; a
+ * removed label is dropped. A finished review stop goes back to pending when an unfinished step runs
+ * before it that did not run before it in the old plan (a new or ambiguous step, or one moved ahead of
+ * it), so new work never lands past the review that gate forces. The loop-back count is kept; the routed
+ * target is dropped (its index no longer holds). No usable old plan: a fresh one (`buildPlan`).
+ */
+export function rerecordPlan(
+  prior: SessionPlan | null | undefined,
+  labels: string[],
+  nowIso: string,
+  workflow?: string | null
+): RerecordResult {
+  const fresh = buildPlan(labels, nowIso, workflow);
+  const old = prior && Array.isArray(prior.steps) ? prior.steps : [];
+  if (!old.length) return { plan: fresh, kept: [], reopened: [] };
+  const count = (list: readonly unknown[], l: string) => list.filter((x) => x === l).length;
+  const oldLabels = old.map((s) => s.label);
+  const seen = new Map<string, number>();
+  // For each new step: the index of its old match, or -1 (new or ambiguous).
+  const match = labels.map((label) => {
+    const k = seen.get(label) ?? 0;
+    seen.set(label, k + 1);
+    if (count(oldLabels, label) !== count(labels, label)) return -1;
+    let n = -1;
+    return old.findIndex((s) => s.label === label && ++n === k);
+  });
+  const steps = fresh.steps.map((s, i) => {
+    const o = match[i] === -1 ? null : old[match[i]];
+    return o && isPlanStepStatus(o.status) ? { ...s, status: o.status } : s;
+  });
+  const reopened: string[] = [];
+  steps.forEach((s, j) => {
+    if (!isReviewStep(s.label) || !isStepFinished(s)) return;
+    const moved = steps.slice(0, j).some((p, i) => !isStepFinished(p) && (match[i] === -1 || match[i] > match[j]));
+    if (!moved) return;
+    steps[j] = { ...s, status: "pending" };
+    reopened.push(s.label);
+  });
+  const plan: SessionPlan = { ...fresh, steps };
+  if (typeof prior?.loopbacks === "number") plan.loopbacks = prior.loopbacks;
+  const kept = steps.filter((s) => isStepFinished(s)).map((s) => s.label);
+  return { plan, kept, reopened };
+}
+
 /** The plan for a workflow: its success path's labels (`successPathSteps`, the sole source of order). */
 export function planForWorkflow(
   wf: MaestroWorkflowV3,

@@ -616,6 +616,7 @@ export {
   isPlanStepStatus,
   planOf,
   buildPlan,
+  rerecordPlan,
   planForWorkflow,
   setPlanStep,
   resetFrom,
