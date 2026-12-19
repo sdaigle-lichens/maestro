@@ -2885,9 +2885,10 @@
     "unmerged": true
   },
   "377-update-skill-tags-is-hidden-from-the-model-and-started-by-its-slash-command-from-the-app-button-and-manage-marketplace-becomes-user-only.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md": {
     "status": "ready",

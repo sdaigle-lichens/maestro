@@ -42,3 +42,9 @@ reference link and the read condition.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Merge plan (stop: merge)
+Branch task-376 at e3cdf2d92ef6a6231c2f2932690c24891b4768f8. This is 41f2c3cc merged with the handed base 1b979797; the merge was clean.
+`tested --base 1b979797`: `pnpm verify` exited 0 on e3cdf2d9, so the full verification is green on it (log: .claude/logs/verify-20261219T181358.log).
+plugin.json is 0.16.135 against 0.16.134 on the base, so the patch bump holds.
+The host merges with `--no-ff` via the docker-merge exclusion. No project command runs on the host.

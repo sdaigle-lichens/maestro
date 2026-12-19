@@ -25,3 +25,22 @@ None.
 
 ## Verified
 No commit yet (uncommitted in worktree task-377). Typecheck, lint, Prettier check and the affected tests (isolation, session-handoff, skill-disable, create-preview, claude) pass. full verification left to the landing.
+
+## Commit stop
+
+Proposed commit on task-377 (base 651b0bf1), staging exactly the 21 files of `git status` (task code, tests, concept-skill docs, scribe-output for those two concepts, plugin SKILL.md x2 and plugin.json):
+
+```
+feat(maestro): hide update-skill-tags and manage-marketplace from the model (377)
+
+update-skill-tags and manage-marketplace get disable-model-invocation: true.
+The app's "Update skill tags" button now sends /maestro:update-skill-tags as a
+real user turn with the seed as its arguments (handoffTurn + PaneSession.command),
+instead of a seed appended without a turn. create-* flows are unchanged.
+A throwaway-HOME probe under the pane's SDK options confirmed a hidden plugin
+skill still starts from its slash command. maestro plugin 0.16.134 -> 0.16.135.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
+
+@test: 2 new test files; 9 affected files 212 passed / 5 skipped; parity.test.ts 44 passed; typecheck, Prettier, ESLint clean. @reviewer: PASS (non-blocking: renderer busy-on-sent only source-checked). No .claude/scripts or lib change, so no refresh:runtime. full verification left to the landing (the merge turn's `tested` run).

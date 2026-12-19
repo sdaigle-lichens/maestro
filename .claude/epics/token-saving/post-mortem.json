@@ -738,7 +738,9 @@
       "evidence": "q037; 376 task file",
       "topic": "workflow routing for plugin skill text",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "fix",
+      "decided_at": "2026-12-19T18:10:16.579Z",
+      "decision_note": "Documentation workflow now routes a scribe PARTIAL to backend then test (1b979797); also resolves p051 (explored)."
     },
     {
       "id": "p055",
