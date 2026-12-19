@@ -2795,7 +2795,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "1b34ca0c9f66f99386e10e1d951f8ed7aeff653e",
+      "at": "2026-12-19T14:52:44.172Z"
+    }
   },
   "368-the-pure-worker-image-and-compose-services-code-moves-out-of-worker-runtime-ts-into-named-modules-and-a-note-ranks-other-large-files-worth-splitting-and-proposes-a-file-size-rule.md": {
     "status": "blocked",
