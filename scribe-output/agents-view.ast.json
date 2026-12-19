@@ -81,9 +81,9 @@
       "name": "AgentsPage",
       "filepath": "apps/maestro/src/renderer/src/routes/agents.tsx",
       "start_line": 132,
-      "end_line": 700,
+      "end_line": 703,
       "signature": "function AgentsPage(): import(\"react/jsx-runtime\").JSX.Element",
-      "contentHash": "acf56941a5d1b9d3d77a7265058e978c02335f1282cc197884732256db9128a0",
+      "contentHash": "7ddbe27ba72fafcdc4ebe9a1ebd66075158c20882933e6e417a1bac73ad87312",
       "status": "live",
       "ast": {},
       "agent": {
@@ -692,8 +692,8 @@
       "type": "component",
       "name": "SkillChip",
       "filepath": "apps/maestro/src/renderer/src/components/agents/agent-card.tsx",
-      "start_line": 33,
-      "end_line": 99,
+      "start_line": 34,
+      "end_line": 100,
       "signature": "function SkillChip({\n  skill,\n  editing,\n  onToggle,\n  onCycleMode,\n}: {\n  skill: AgentSkill;\n  editing: boolean;\n  onToggle: () => void;\n  onCycleMode: () => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "00018f6efb5c88cc8bc756420a46e4a4299fc1dedfae4b3c6d10dddfa879c1e5",
       "status": "live",
@@ -944,10 +944,10 @@
       "type": "component",
       "name": "AgentCard",
       "filepath": "apps/maestro/src/renderer/src/components/agents/agent-card.tsx",
-      "start_line": 101,
-      "end_line": 353,
-      "signature": "function AgentCard({\n  name,\n  source,\n  description,\n  type,\n  projectTag,\n  projectTagOptions,\n  layers,\n  skills,\n  editing,\n  saving,\n  forking,\n  activeCat,\n  descriptionEditable,\n  skillsEditable,\n  footerNote,\n  nextSkill,\n  onActiveCat,\n  onDescription,\n  onType,\n  onProjectTag,\n  onLayers,\n  onToggleSkill,\n  onCycleSkillMode,\n  onAddSkill,\n  onStartEdit,\n  onCancel,\n  onSave,\n  onFork,\n}: {\n  name: string;\n  /** The tier this agent resolved from — \"project\", \"user\", \"maestro\", or a plugin name. */\n  source: string;\n  description: string;\n  type: AgentType;\n  projectTag: string;\n  projectTagOptions: string[];\n  layers: AvatarLayers;\n  skills: AgentSkill[];\n  editing: boolean;\n  saving: boolean;\n  /** A fork is in flight — disables the fork control the same way `saving` disables Save. */\n  forking: boolean;\n  activeCat: AvatarCategory;\n  descriptionEditable: boolean;\n  skillsEditable: boolean;\n  /**\n   * The one line of edit-mode explanation, rendered in the FOOTER rather than in the card. Inside\n   * the card it would change the card's height with its own wrapping, and the card's height is\n   * what stops the page reflowing when the user presses Edit.\n   */\n  footerNote: string | null;\n  /** The next catalog skill the `+` would attach, or null when the catalog is exhausted/empty. */\n  nextSkill: string | null;\n  onActiveCat: (cat: AvatarCategory) => void;\n  onDescription: (value: string) => void;\n  onType: (value: AgentType) => void;\n  onProjectTag: (value: string) => void;\n  onLayers: (layers: AvatarLayers) => void;\n  onToggleSkill: (index: number) => void;\n  onCycleSkillMode: (index: number) => void;\n  onAddSkill: () => void;\n  onStartEdit: () => void;\n  onCancel: () => void;\n  onSave: () => void;\n  /** \"Copy into the project\" — the read-only card's escape hatch. Always shadows under the same name. */\n  onFork: (newName: string) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
-      "contentHash": "e2f33f0a153b164e5986882f2a4a51e67b99f1afc707f8a25a7a16e38be5bee0",
+      "start_line": 102,
+      "end_line": 395,
+      "signature": "function AgentCard({\n  name,\n  source,\n  description,\n  type,\n  projectTag,\n  projectTagOptions,\n  layers,\n  skills,\n  editing,\n  saving,\n  forking,\n  activeCat,\n  descriptionEditable,\n  skillsEditable,\n  footerNote,\n  nextSkill,\n  onActiveCat,\n  onDescription,\n  onType,\n  onProjectTag,\n  onLayers,\n  onToggleSkill,\n  onCycleSkillMode,\n  onAddSkill,\n  onStartEdit,\n  onCancel,\n  onSave,\n  onFork,\n  forkRecorded = false,\n}: {\n  name: string;\n  /** The tier this agent resolved from — \"project\", \"user\", \"maestro\", or a plugin name. */\n  source: string;\n  description: string;\n  type: AgentType;\n  projectTag: string;\n  projectTagOptions: string[];\n  layers: AvatarLayers;\n  skills: AgentSkill[];\n  editing: boolean;\n  saving: boolean;\n  /** A fork is in flight — disables the fork control the same way `saving` disables Save. */\n  forking: boolean;\n  activeCat: AvatarCategory;\n  descriptionEditable: boolean;\n  skillsEditable: boolean;\n  /**\n   * The one line of edit-mode explanation, rendered in the FOOTER rather than in the card. Inside\n   * the card it would change the card's height with its own wrapping, and the card's height is\n   * what stops the page reflowing when the user presses Edit.\n   */\n  footerNote: string | null;\n  /** The next catalog skill the `+` would attach, or null when the catalog is exhausted/empty. */\n  nextSkill: string | null;\n  onActiveCat: (cat: AvatarCategory) => void;\n  onDescription: (value: string) => void;\n  onType: (value: AgentType) => void;\n  onProjectTag: (value: string) => void;\n  onLayers: (layers: AvatarLayers) => void;\n  onToggleSkill: (index: number) => void;\n  onCycleSkillMode: (index: number) => void;\n  onAddSkill: () => void;\n  onStartEdit: () => void;\n  onCancel: () => void;\n  onSave: () => void;\n  /**\n   * \"Copy into the project\" — the read-only card's escape hatch, which shadows under the same name.\n   * On a project agent with a fork record (`forkRecorded`) it forks under the typed new name instead.\n   */\n  onFork: (newName: string) => void;\n  /**\n   * `350`: this project agent has its own fork record in `.claude/agent-forks.json` (test, scribe),\n   * so `forkAgent` accepts it under a new name. A project agent without one gets no fork control.\n   */\n  forkRecorded?: boolean;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "8a740622565597d868328ef7eaf4cf3aafa01a551f184892244d5d60cbd66e2e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -998,8 +998,8 @@
       "type": "function",
       "name": "activeCount",
       "filepath": "apps/maestro/src/renderer/src/components/agents/agent-card.tsx",
-      "start_line": 29,
-      "end_line": 31,
+      "start_line": 30,
+      "end_line": 32,
       "signature": "function activeCount(skills: AgentSkill[]): number",
       "contentHash": "f95702f822f7cf23e658b7c755b7b07374a7a6e46281151d6b4938f26c6a9863",
       "status": "live",
@@ -1218,6 +1218,19 @@
       }
     },
     {
+      "_key": "0630bd7b65f3034224db6e2692a390d8",
+      "_from": "vertices/11eda32789182f37be333cf12012a822",
+      "_to": "vertices/03563308e5b6320cadcb028f706e2f06",
+      "type": "mounts",
+      "concept": "agents-view",
+      "crosses_concept": false,
+      "line": 674,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "06450f7cfc06954e3919b2cfe7e9b15f",
       "_from": "vertices/11eda32789182f37be333cf12012a822",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -1257,19 +1270,6 @@
       }
     },
     {
-      "_key": "0b520875a9a2af6de630dae83442fa07",
-      "_from": "vertices/e37aa06396f0677670c1e5e70033de44",
-      "_to": "vertices/f90c62da396de80f98192e331da7d63e",
-      "type": "mounts",
-      "concept": "agents-view",
-      "crosses_concept": false,
-      "line": 211,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "0bfd6c1641fc4eb8b2298543f51fe228",
       "_from": "vertices/e7470b42f6a88344ddcd94e3ed6efe72",
       "_to": "vertices/9744ab452a8710f94e7a2ae5599850a2",
@@ -1277,6 +1277,19 @@
       "concept": "agents-view",
       "crosses_concept": false,
       "line": 52,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "0ca0af4baa9f45d1a8a7c9f604a82646",
+      "_from": "vertices/e37aa06396f0677670c1e5e70033de44",
+      "_to": "vertices/f90c62da396de80f98192e331da7d63e",
+      "type": "mounts",
+      "concept": "agents-view",
+      "crosses_concept": false,
+      "line": 223,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1413,13 +1426,26 @@
       }
     },
     {
-      "_key": "1c0d30550c6042ba6e47f4336d8d062f",
-      "_from": "vertices/11eda32789182f37be333cf12012a822",
-      "_to": "vertices/03563308e5b6320cadcb028f706e2f06",
-      "type": "mounts",
+      "_key": "1c517422d4e2b20fb583a18a956c6b69",
+      "_from": "vertices/e512e17b80b5dc045c14d66ddd3b0b82",
+      "_to": "vertices/fdb96562026e7fb39f4deec9f5e471c7",
+      "type": "has-type",
       "concept": "agents-view",
       "crosses_concept": false,
-      "line": 671,
+      "line": 30,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1c679bfdcb13d9d380ec413120a1fb2c",
+      "_from": "vertices/a9916ad9397a8c5440c29b399e3e222f",
+      "_to": "vertices/fdb96562026e7fb39f4deec9f5e471c7",
+      "type": "has-type",
+      "concept": "agents-view",
+      "crosses_concept": false,
+      "line": 40,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1478,13 +1504,13 @@
       }
     },
     {
-      "_key": "22acbe9cde6282a4acd7ebeea1705d84",
-      "_from": "vertices/a9916ad9397a8c5440c29b399e3e222f",
+      "_key": "230ea6afb0ea2df008ff189117aff717",
+      "_from": "vertices/e37aa06396f0677670c1e5e70033de44",
       "_to": "vertices/fdb96562026e7fb39f4deec9f5e471c7",
       "type": "has-type",
       "concept": "agents-view",
       "crosses_concept": false,
-      "line": 39,
+      "line": 141,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1764,6 +1790,19 @@
       }
     },
     {
+      "_key": "570f2dad122eb37ca63ffc27130a6462",
+      "_from": "vertices/e37aa06396f0677670c1e5e70033de44",
+      "_to": "vertices/a9916ad9397a8c5440c29b399e3e222f",
+      "type": "mounts",
+      "concept": "agents-view",
+      "crosses_concept": false,
+      "line": 257,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5847c814ef52b30b8991b1b6622cf08b",
       "_from": "vertices/e6f53332dea1af65af201bb3a97d051a",
       "_to": "vertices/aa957754f5518729f9206da7757c2f2a",
@@ -1797,19 +1836,6 @@
       "concept": "agents-view",
       "crosses_concept": true,
       "line": 178,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6072197c9fa6c9df4a5dd68b679202de",
-      "_from": "vertices/e37aa06396f0677670c1e5e70033de44",
-      "_to": "vertices/fdb96562026e7fb39f4deec9f5e471c7",
-      "type": "has-type",
-      "concept": "agents-view",
-      "crosses_concept": false,
-      "line": 139,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2037,6 +2063,19 @@
       }
     },
     {
+      "_key": "9558b47c696782c3a87f8e5fe21ada26",
+      "_from": "vertices/e37aa06396f0677670c1e5e70033de44",
+      "_to": "vertices/e512e17b80b5dc045c14d66ddd3b0b82",
+      "type": "calls",
+      "concept": "agents-view",
+      "crosses_concept": false,
+      "line": 252,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "990c5b3a073cfbe66827e2239ef7846e",
       "_from": "vertices/03563308e5b6320cadcb028f706e2f06",
       "_to": "vertices/85c838dcbd42c9009aaef61332f5bffb",
@@ -2109,19 +2148,6 @@
       "concept": "agents-view",
       "crosses_concept": false,
       "line": 31,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a278b0b0f7b371a0a102f01b833322dd",
-      "_from": "vertices/e512e17b80b5dc045c14d66ddd3b0b82",
-      "_to": "vertices/fdb96562026e7fb39f4deec9f5e471c7",
-      "type": "has-type",
-      "concept": "agents-view",
-      "crosses_concept": false,
-      "line": 29,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2271,19 +2297,6 @@
       }
     },
     {
-      "_key": "b4602295ae544730c97ebe8ee84ac417",
-      "_from": "vertices/11eda32789182f37be333cf12012a822",
-      "_to": "vertices/1bf5fa273bb1865a559acc34078d5213",
-      "type": "mounts",
-      "concept": "agents-view",
-      "crosses_concept": false,
-      "line": 675,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b4c94f943cde0143edcc1f97286de206",
       "_from": "vertices/11eda32789182f37be333cf12012a822",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -2408,6 +2421,19 @@
       "concept": "agents-view",
       "crosses_concept": false,
       "line": 231,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d34289cb536c811f3f634df52d68f4cd",
+      "_from": "vertices/11eda32789182f37be333cf12012a822",
+      "_to": "vertices/1bf5fa273bb1865a559acc34078d5213",
+      "type": "mounts",
+      "concept": "agents-view",
+      "crosses_concept": false,
+      "line": 678,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2635,19 +2661,6 @@
       }
     },
     {
-      "_key": "f52fa22dd44420984ecf6c8a5de2bd79",
-      "_from": "vertices/e37aa06396f0677670c1e5e70033de44",
-      "_to": "vertices/a9916ad9397a8c5440c29b399e3e222f",
-      "type": "mounts",
-      "concept": "agents-view",
-      "crosses_concept": false,
-      "line": 245,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "f97078982db7ae22e3d4fd38467ac538",
       "_from": "vertices/11eda32789182f37be333cf12012a822",
       "_to": "vertices/9b1549976d12544bfa16debe2f10c6d4",
@@ -2687,19 +2700,6 @@
       }
     },
     {
-      "_key": "fe2d12ea584dcf5bb7cffb00c2c8c99c",
-      "_from": "vertices/e37aa06396f0677670c1e5e70033de44",
-      "_to": "vertices/e512e17b80b5dc045c14d66ddd3b0b82",
-      "type": "calls",
-      "concept": "agents-view",
-      "crosses_concept": false,
-      "line": 240,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "ffe347d592c87ddc66e7baa675e95ff3",
       "_from": "vertices/e6f53332dea1af65af201bb3a97d051a",
       "_to": "vertices/aa957754f5518729f9206da7757c2f2a",
@@ -2719,13 +2719,13 @@
     "contentHash": "sha256:4c1aed1342ec97dfb2915efe103dd0fc06b2f5d06beb542b4525951b2ff81024"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.74",
-    "extracted_at": "2026-12-15T01:28:53.693Z",
+    "extractor_version": "code-graph@0.3.75",
+    "extracted_at": "2026-12-18T23:56:34.732Z",
     "files": {
       "apps/maestro/src/core/agent-descriptions.ts": "sha256:02f886605d001f2fde218bdbdb040a8b189701592e8ec337778e808d80ec4985",
       "apps/maestro/src/core/avatar-store.ts": "sha256:8d037cfc7aab0e180f6fcea32b652525f41597edfff181a55451e1d17468b58f",
       "apps/maestro/src/renderer/src/components/agents/agent-avatar-block.tsx": "sha256:53bafe0bbf8feb43e7ac6d1b6497cf6eef7b2f1da65af7aa0fd86fafd8ab7fba",
-      "apps/maestro/src/renderer/src/components/agents/agent-card.tsx": "sha256:638038d318889587bbc4e7252c273e34df0e43abb495dd37e7d67726f5588dc9",
+      "apps/maestro/src/renderer/src/components/agents/agent-card.tsx": "sha256:b03941fab527ceaf234fa85ec422147c11de6f6385ca102b7f57cbfdf0994492",
       "apps/maestro/src/renderer/src/components/agents/agent-fork-review.tsx": "sha256:a7078870e61a9d1a662291cfbef7e3f4a27066c2d234e30b01ac44051451a506",
       "apps/maestro/src/renderer/src/components/agents/agent-list.tsx": "sha256:c26c283656e31ff90430e9f627d656aff627ed0ffd9ff8948e7ddbc442195003",
       "apps/maestro/src/renderer/src/components/agents/agent-shared.ts": "sha256:7bc071101d9d98db610738371b4591aa5a3b9bb1f420d77c164f682878550479",
@@ -2733,7 +2733,7 @@
       "apps/maestro/src/renderer/src/components/avatar/avatar-canvas.tsx": "sha256:d9ba08860c63e4f0643510467e20fbcca0c93c22c069378359f4a46c2528bff9",
       "apps/maestro/src/renderer/src/components/avatar/avatar-picker.tsx": "sha256:36426c21caf9f0a1afcdda7335f7bfb61d4c6ea83816a86e8d35b95dce56b77f",
       "apps/maestro/src/renderer/src/components/chip-multi-select.tsx": "sha256:0bf25c9b7df926cedc6606aac18dba9a0c4a730ed27f05d6029bef863f175d63",
-      "apps/maestro/src/renderer/src/routes/agents.tsx": "sha256:415164fe03bf1d54828ad587d181bb627be60d8940da2c06772d72d1d4be77b7",
+      "apps/maestro/src/renderer/src/routes/agents.tsx": "sha256:f42b3c1bc0e13b67079dbb9890562bf3d60a4ae84b471c28d1c3818bc5c6b7eb",
       "apps/maestro/src/renderer/src/utils/avatar.ts": "sha256:b5227415c5ac4ba967d568d7248e86cbc750de51fd7de11f3334540a87978fab",
       "apps/maestro/src/renderer/src/utils/handoff-picker.ts": "sha256:76a13316adf48f6e36ea29da2cfeaf83eb92f760dade3f7a10e10a47b51fa209"
     }

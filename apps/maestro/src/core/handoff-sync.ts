@@ -27,6 +27,7 @@ import { readConfig, writeConfig } from "./config.js";
 import { sha256 } from "./shared-stamp.js";
 import { readHandoffDefault, DEFAULT_HANDOFF_DEFAULTS_DB_PATH } from "./handoff-defaults.js";
 import { handoffRoutes, handoffPairs, testHintRoutes } from "./handoff-routes.js";
+import { roleResolver, roleRoots } from "./fork-template.js";
 import { isValidHandoffId, PRIOR_SEEDS } from "./handoff-seeds.js";
 import { decideSync, knownTemplateHashes, trackingOf, writeAndRecord } from "./sync-decision.js";
 import type { MaestroHandoffsSlice } from "./types.js";
@@ -39,6 +40,12 @@ export function handoffFilePath(projectRoot: string, handoffId: string): string 
   if (!isValidHandoffId(handoffId)) throw new Error(`Invalid handoff id: ${String(handoffId)}`);
   const [sender, receiver] = handoffId.split("/");
   return path.join(projectRoot, ".claude", "handoffs", sender, `${receiver}.md`);
+}
+
+/** Does either end of `id` play a role other than its own name (a renamed fork, `350`)? */
+export function isForkPair(id: string, roleOf: (agent: string) => string): boolean {
+  const [sender, receiver] = id.split("/");
+  return (roleOf(sender) || sender) !== sender || (roleOf(receiver) || receiver) !== receiver;
 }
 
 /** No-op (returns all-empty) when the project has no `maestro.json` yet. */
@@ -59,10 +66,13 @@ export function syncProjectHandoffs(
   const handoffs: MaestroHandoffsSlice = { ...(cfg.handoffs ?? {}) };
   // `155`: a test-hint route (backend -> a later @test) is wired too: its payload is written on
   // every success, so its template gets a project file like any edge's.
+  // `350`: a pair with a renamed fork at either end gets no file of its own: the hooks resolve it
+  // through its template's pair (`handoffCandidates`), so a materialized copy would only freeze it.
+  const roleOf = roleResolver(roleRoots(projectRoot));
   const wired = handoffPairs([
     ...handoffRoutes(cfg.workflows, cfg.workflow_instances),
-    ...testHintRoutes(cfg.workflows, cfg.workflow_instances),
-  ]);
+    ...testHintRoutes(cfg.workflows, cfg.workflow_instances, roleOf),
+  ]).filter((id) => !isForkPair(id, roleOf));
   // An id already in the slice that the graph no longer wires stays a candidate: it may still be
   // tracking a global default, and dropping it from the walk would leave a file the user believes
   // is maintained silently frozen.

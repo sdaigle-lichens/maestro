@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.37"
-  last-update: c1f3417779743417ac565b4405f4388d35d7bc16
+  version: "2.38"
+  last-update: 37cb1d56aecea55ec2cbf971d4639e7da7b30d18
 ---
 
 # Maestro Runtime Architecture
@@ -207,6 +207,7 @@ verdict id (`mNNN`) or the user's answer decided the stop. Who may decide is unc
 
 | Question | Look at |
 | --- | --- |
+| Why does a renamed fork (a project copy such as `reviewer-cold`, or a forked `test`) get its template's handoffs, scribe lane or test hints? (`350`) | `roleOf` / `roleResolver(roleRoots(...))` in `fork-template.ts` reads the project's and the main checkout's `agent-forks.json`; the pair fallback is in `sub-concepts/handoff-contract.md` |
 | Why didn't a subagent get its skills? | active workflow in this session's `maestro_sessions/<id>/session.json` (was `maestro-set-session-workflow.cjs` run?); the instance's `agent` must equal the subagent's `name`; the skill must be a real project skill |
 | Why are the wrong skills injected? | likely no/mismatched active workflow → union across workflows (the injected `⚠️ warning` says so) |
 | How do I change the orchestrator's behavior? | edit `.claude/skills/maestro/SKILL.md` **outside** the `Maestro:*` markers — the `STEPS`/`PRINCIPLES` regions are re-synced from the plugin template on every install/update; to change those for good, edit `templates/maestro/SKILL.md` in the plugin |

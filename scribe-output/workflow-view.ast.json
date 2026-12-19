@@ -38,6 +38,24 @@
       }
     },
     {
+      "_key": "08b8a97d13ad92eb8887bbfde4681e89",
+      "displayKey": "workflow-view::effect::effect-85",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-85",
+      "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
+      "start_line": 85,
+      "end_line": 93,
+      "signature": "useEffect(() => {",
+      "contentHash": "9f69f2fc4a87ea8550c8f506254edf668751cb14194b5a434d16cf566737e7a2",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "0af234c70ff964d65cab8b0455557909",
       "displayKey": "workflow-view::function::makeSuccessEdge",
       "concept": "workflow-view",
@@ -98,10 +116,10 @@
       "type": "component",
       "name": "WorkflowsPage",
       "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
-      "start_line": 55,
-      "end_line": 510,
+      "start_line": 56,
+      "end_line": 523,
       "signature": "function WorkflowsPage(): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "ba9e607d6a8c41f07779cd1f4a72dfa423877526608511005ac55e8b705af84a",
+      "contentHash": "4d0e9f29b7e487176e9ee06a4e999e06e51ddbe5e4d261779173f4a6d5a06b9b",
       "status": "live",
       "ast": {},
       "agent": {
@@ -854,8 +872,8 @@
       "type": "type-def",
       "name": "Phase",
       "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
-      "start_line": 47,
-      "end_line": 47,
+      "start_line": 48,
+      "end_line": 48,
       "signature": "type Phase = \"idle\" | \"saving\";",
       "contentHash": "f5ebd442fd5cb3a57c86855f65d0cb54227696cf15fcefd5b8e294f13413a3da",
       "status": "live",
@@ -1100,6 +1118,24 @@
       }
     },
     {
+      "_key": "ab15d0293c452e7af5a15ca69c5c7fba",
+      "displayKey": "workflow-view::effect::effect-64",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-64",
+      "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
+      "start_line": 64,
+      "end_line": 66,
+      "signature": "useEffect(() => {",
+      "contentHash": "87888b296bed9029a59eec3230ed5b31e77869a8eeacf72c544a9969d06cf01b",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "ac1affae1c5204c0000eeff0c3f46ebb",
       "displayKey": "workflow-view::function::hasSavedPositions",
       "concept": "workflow-view",
@@ -1288,8 +1324,8 @@
       "filepath": "apps/maestro/src/renderer/src/components/instance-picker.tsx",
       "start_line": 48,
       "end_line": 251,
-      "signature": "function InstancePicker({\n  value,\n  onChange,\n  availableAgents,\n  unavailableAgents = [],\n  availableSkills,\n  reusableInstances,\n  existingInstanceNames = [],\n  onEnter,\n  onEscape,\n  onForked,\n  forkableAgents = [],\n}: {\n  value: InstancePickerValue;\n  onChange: (next: InstancePickerValue) => void;\n  availableAgents: string[];\n  // Subagents already placed in this workflow — listed but disabled, so the dropdown\n  // explains itself instead of appearing empty/broken.\n  unavailableAgents?: string[];\n  availableSkills: string[];\n  reusableInstances: MaestroInstanceV3[];\n  // All instance names already in the config — used to flag duplicate new names.\n  existingInstanceNames?: string[];\n  onEnter?: () => void;\n  onEscape?: () => void;\n  /**\n   * Called with the new agent's name after a successful fork from the all-placed dead end below —\n   * the caller's job is to add it to `config.agents_available` so it becomes selectable here\n   * (`workflows.tsx:407`). Omit to hide the fork affordance entirely (e.g. a picker with nowhere\n   * to route the result).\n   */\n  onForked?: (newAgentName: string) => void;\n  /**\n   * The agents `forkAgent` will actually accept — every discovered agent whose `source` is not\n   * `\"project\"`. It throws on a project-tier agent (\"already a project agent — there's nothing to\n   * fork\"), which is why `/agents` hides its own fork affordance for those (`agent-card.tsx`'s\n   * `isProjectTier`); this list is how the dead end below applies the same rule instead of\n   * offering a choice that can only fail. A fork's own output is project-tier, so it correctly\n   * drops out of this list once it exists. Defaults to none — a caller that doesn't pass it gets\n   * no fork affordance, the same way omitting `onForked` does.\n   */\n  forkableAgents?: string[];\n}): import(\"react/jsx-runtime\").JSX.Element",
-      "contentHash": "93b5f7c6ff273619c08cf5d537cdd9d7422897e3b739e270f4bb7126f71af1d9",
+      "signature": "function InstancePicker({\n  value,\n  onChange,\n  availableAgents,\n  unavailableAgents = [],\n  availableSkills,\n  reusableInstances,\n  existingInstanceNames = [],\n  onEnter,\n  onEscape,\n  onForked,\n  forkableAgents = [],\n}: {\n  value: InstancePickerValue;\n  onChange: (next: InstancePickerValue) => void;\n  availableAgents: string[];\n  // Subagents already placed in this workflow — listed but disabled, so the dropdown\n  // explains itself instead of appearing empty/broken.\n  unavailableAgents?: string[];\n  availableSkills: string[];\n  reusableInstances: MaestroInstanceV3[];\n  // All instance names already in the config — used to flag duplicate new names.\n  existingInstanceNames?: string[];\n  onEnter?: () => void;\n  onEscape?: () => void;\n  /**\n   * Called with the new agent's name after a successful fork from the all-placed dead end below —\n   * the caller's job is to add it to `config.agents_available` so it becomes selectable here\n   * (`workflows.tsx:407`). Omit to hide the fork affordance entirely (e.g. a picker with nowhere\n   * to route the result).\n   */\n  onForked?: (newAgentName: string) => void;\n  /**\n   * The agents `forkAgent` will actually accept (`utils/forkable-agents.ts`): every discovered\n   * agent whose `source` is not `\"project\"`, plus (`350`) a project agent that has its own fork\n   * record, such as test or scribe. This picker always forks under a new name, which is what a\n   * project agent needs. A project agent with no record is left out, as the core refuses it; any\n   * refusal the core still makes (a taken name, a bad name) shows as its message. Defaults to\n   * none — a caller that doesn't pass it gets no fork affordance, the same way omitting\n   * `onForked` does.\n   */\n  forkableAgents?: string[];\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "d50f080b0e93699f7738e8b3bcd4f122dc591884733027e236f722be5987de1a",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1434,24 +1470,6 @@
       "end_line": 142,
       "signature": "function workflowToRfEdges(workflow: MaestroWorkflowV3): Edge[]",
       "contentHash": "104e1630cb223c7cf3d30ad5b36e118d1f26529e1c880392ff2b24035caad7fa",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "e59b372339dc25f6836824adc2a2cac7",
-      "displayKey": "workflow-view::effect::effect-63",
-      "concept": "workflow-view",
-      "type": "effect",
-      "name": "effect-63",
-      "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
-      "start_line": 63,
-      "end_line": 65,
-      "signature": "useEffect(() => {",
-      "contentHash": "87888b296bed9029a59eec3230ed5b31e77869a8eeacf72c544a9969d06cf01b",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1607,6 +1625,19 @@
       }
     },
     {
+      "_key": "0dd79c658e5c18b1c75b744321d7fcf5",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 342,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "0df1094b7d34cab0cf9317c6dc0e4279",
       "_from": "vertices/8447d78379ebcae21c5fd613dad16993",
       "_to": "vertices/344152f976dc3bf1ab699aff5ac50878",
@@ -1653,19 +1684,6 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 840,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "14515344b15ab50b8edf2109be39b3d1",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/4890d35e3dd858670a52172e9c75e91f",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 364,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1750,13 +1768,13 @@
       }
     },
     {
-      "_key": "1ee43e022d5abb04a7cd9a9ca34024d4",
+      "_key": "1e6d45039518b971c0df70482a6b7547",
       "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/4890d35e3dd858670a52172e9c75e91f",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
       "type": "calls",
       "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 392,
+      "crosses_concept": true,
+      "line": 87,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1802,6 +1820,19 @@
       }
     },
     {
+      "_key": "25a493476e9b7b72cb0c277b3ea94043",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/844ea79ac8da3a736aba76c7c2fb9d2d",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 132,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "284fa68f21400565db1c9a583cebda93",
       "_from": "vertices/344152f976dc3bf1ab699aff5ac50878",
       "_to": "vertices/c79921dba160a0ea49bb66d6fefa9979",
@@ -1809,19 +1840,6 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 37,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "299db3276a9a7faede513796f7cfee32",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/0feccea1db06fb4de58ef153e3db62db",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 104,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1880,19 +1898,6 @@
       }
     },
     {
-      "_key": "303aaacd435cf63889308459c2d02542",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/d93002b3bb0067c07719b2ef23a32ebe",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 161,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "30f0d9df1670467ae687918f6b1650da",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/ce1b8d9b76fe1137c0d381e135c363c4",
@@ -1939,6 +1944,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 134,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "34c41a021d8b52e8f3b0c87868cfcd55",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/07d38ff1bc45224a4e5a982ac48e6901",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 137,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1997,6 +2015,19 @@
       }
     },
     {
+      "_key": "37d64c25521c2c627a0d2534a19ec586",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/4890d35e3dd858670a52172e9c75e91f",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 418,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3a6c1accbe0e8af2f20dc0afce05d63d",
       "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
       "_to": "vertices/6cd11e901387f50a9f256e5edb286aa6",
@@ -2004,6 +2035,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 221,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3b4891f863492181b614c254448df555",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/0feccea1db06fb4de58ef153e3db62db",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 117,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2049,19 +2093,6 @@
       }
     },
     {
-      "_key": "4750fca3b1c1a7b70abfa81c5d780dac",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "type": "mounts",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 483,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "48eb8ea94b6749d88417918360259aa4",
       "_from": "vertices/2b0631f66ca62cef7b7ed1446e479027",
       "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
@@ -2101,19 +2132,6 @@
       }
     },
     {
-      "_key": "4fb56b924685c16974be281d19d9f4ab",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/d32260e75918306050385f92363e3d13",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 489,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "52a6b9f76fb550072391b6c0e990124d",
       "_from": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
       "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
@@ -2147,6 +2165,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 974,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5c3c971fe8077e3e9553bab872aee849",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 322,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2257,19 +2288,6 @@
       }
     },
     {
-      "_key": "72148c28b4c4491875dc5578168090d0",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 210,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "73291992422080fa31d96b97bc6670f7",
       "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
       "_to": "vertices/39a331b7c7b5280a02f7be82bc23d182",
@@ -2290,6 +2308,32 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 21,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "73de26231c5b80fc49faf27dc7404031",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 153,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "74cd331414dbac02d841cd801971f18f",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "type": "mounts",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 496,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2426,19 +2470,6 @@
       }
     },
     {
-      "_key": "883560398271fa2b68df9c2a7e6927bf",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/8447d78379ebcae21c5fd613dad16993",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 64,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "8958553673b76bbfde00981a6a3f1d1b",
       "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
       "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
@@ -2478,19 +2509,6 @@
       }
     },
     {
-      "_key": "8fef23612a71181e47c5a08e940627fa",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/844ea79ac8da3a736aba76c7c2fb9d2d",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 119,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "904147eb689c36f76a65717118afdeb1",
       "_from": "vertices/6cd11e901387f50a9f256e5edb286aa6",
       "_to": "vertices/852adec0ae3530b2230f2c15322402e6",
@@ -2498,6 +2516,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 96,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9104012664b85afb48bbd87daabe2cbe",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 223,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2524,6 +2555,32 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 144,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "97ccdf9371ae27a42bb0153b30a05a2c",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/89fa6d1139ceaa5831cf84ce2fe6e8de",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 72,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "97d46f9524a7c62ba3cde5078c114c18",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 132,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2582,19 +2639,6 @@
       }
     },
     {
-      "_key": "a071199fecb0ed31630457da5aacded4",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/c9bdc3e682c20ef5a444782cce68d2c9",
-      "type": "mounts",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 254,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "a08ea1eb1705a2a513e70715055f8dc5",
       "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
       "_to": "vertices/7de7b564bb75be9a9886451e3844e596",
@@ -2602,19 +2646,6 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 236,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a0fb6821a9efca0ea0c2d1b0ebcfcd81",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/07d38ff1bc45224a4e5a982ac48e6901",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 124,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2712,19 +2743,6 @@
       }
     },
     {
-      "_key": "acf8894cceb47fd11c273d88fa370069",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/07a9b67f6726cdbd40868cde05a82dcc",
-      "type": "mounts",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 250,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "ae6da90f0dc26b6a1b81babcc63f46ef",
       "_from": "vertices/7ce2307b6a34b31ee9dc2b3fc2dffa6b",
       "_to": "vertices/d2168e45d12aa452dbae25336e9a5357",
@@ -2732,6 +2750,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 74,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b19f372b6059206e5f30779331225a21",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/8447d78379ebcae21c5fd613dad16993",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 65,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2758,6 +2789,19 @@
       "concept": "workflow-view",
       "crosses_concept": true,
       "line": 250,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b6a92b042630da03e35bfa2dd92d6f7e",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/c9bdc3e682c20ef5a444782cce68d2c9",
+      "type": "mounts",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 267,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2842,6 +2886,32 @@
       }
     },
     {
+      "_key": "c49ccf0da2f0c30fef0438eecc6903c8",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/07a9b67f6726cdbd40868cde05a82dcc",
+      "type": "mounts",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 263,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c5d577cf9afaba30636d385b1a9c80b0",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/4ed91bdb454c255b0b48086a5e9a926a",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 154,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c6740e445ccb7021d84a9609b858e3e8",
       "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -2849,6 +2919,45 @@
       "concept": "workflow-view",
       "crosses_concept": true,
       "line": 112,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c9c817b30346f6c97a8d29e2272d6225",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/d93002b3bb0067c07719b2ef23a32ebe",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 174,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cab5928715feb237ddac0efa06af1db5",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/d32260e75918306050385f92363e3d13",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 502,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "cc6d8a7cd67c0b5bb961a6574e31251e",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/344152f976dc3bf1ab699aff5ac50878",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 174,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2933,32 +3042,6 @@
       }
     },
     {
-      "_key": "d6129af29395b46c4a876e0e51076b2f",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 140,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d8153ae58571b75abcfb28ffd7579ecc",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/4ed91bdb454c255b0b48086a5e9a926a",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 141,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d9d48b08a2433ce43e51621b5584f3cc",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/3ffe546d409009b95c330bb74c46bbd3",
@@ -2972,13 +3055,13 @@
       }
     },
     {
-      "_key": "dcb2bccbc86b84d99e1be5af8cf45411",
+      "_key": "dcbdee12d2bd4bb695c4aa59115c8402",
       "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "_to": "vertices/4890d35e3dd858670a52172e9c75e91f",
       "type": "calls",
       "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 119,
+      "crosses_concept": false,
+      "line": 377,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3141,19 +3224,6 @@
       }
     },
     {
-      "_key": "f58520d13f480f843f155e5bc862c437",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 329,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "f64afbe24178361652dd16f4323d5243",
       "_from": "vertices/3046807feef3f7a6adbd33fd28b83341",
       "_to": "vertices/3bd8b55aa4dc3564c7b88bc33c7a9699",
@@ -3167,19 +3237,6 @@
       }
     },
     {
-      "_key": "f75ac78c1faa0612224f58918b634fb1",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/89fa6d1139ceaa5831cf84ce2fe6e8de",
-      "type": "has-type",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 71,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "f96d4c8201542d2800904afbeae9d6df",
       "_from": "vertices/7ce2307b6a34b31ee9dc2b3fc2dffa6b",
       "_to": "vertices/d2168e45d12aa452dbae25336e9a5357",
@@ -3187,19 +3244,6 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 78,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "fa05b9d3cadc44d5b0fa07e8feba9395",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 309,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3269,19 +3313,6 @@
       "agent": {
         "authored_by": null
       }
-    },
-    {
-      "_key": "ffb29e7b7017b97b87848f2d513cceee",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/344152f976dc3bf1ab699aff5ac50878",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 161,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
     }
   ],
   "skill": {
@@ -3291,15 +3322,15 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-17T23:56:54.536Z",
+    "extracted_at": "2026-12-18T23:56:38.036Z",
     "files": {
       "apps/maestro/src/core/canvas-layout.ts": "sha256:9512e546812cf1b7abf6ceba14af3a5195621af1181b1dc754281ccf078f9025",
       "apps/maestro/src/core/label-layout.ts": "sha256:334fd03134d04350e7fbeb267b520cb9fe23ffc1ca6438474a1a579e1532f187",
       "apps/maestro/src/core/workflow-spec.ts": "sha256:02c624c15780620bdd3039df76290452f21910369fb1eeee9ed0962b9b4e3745",
-      "apps/maestro/src/renderer/src/components/instance-picker.tsx": "sha256:532be605c795308e9d8da42a0ba10a8e2c0999480707d67b732c8163b53bfa3c",
+      "apps/maestro/src/renderer/src/components/instance-picker.tsx": "sha256:8ff472f7ad855677374adbfd4d0011b475c877eff56ec887662f0a3b32bf8f27",
       "apps/maestro/src/renderer/src/components/instance-skill-picker.tsx": "sha256:8ab03f7affd9d4e6710611cf8a1ece0a850a0bab7c896906e6db2dbbe0a621f9",
       "apps/maestro/src/renderer/src/components/workflow-canvas.tsx": "sha256:2569e94f94d85342606f01ef5a5fd258201e05822d18fe497edaa94792de7962",
-      "apps/maestro/src/renderer/src/routes/workflows.tsx": "sha256:d9bc83c9646479581327fa1552ac6f42b46d4656ce28fb420f180873b70c079f",
+      "apps/maestro/src/renderer/src/routes/workflows.tsx": "sha256:0814675130f2750d178414d0cdaf560c8736cc9fdd5a0678b5f8b39c901a06d1",
       "apps/maestro/src/renderer/src/store/workflow-store.ts": "sha256:328f09482a2518eaca7b988675826bd7bc8dd13a112b026bb157c6434095a201",
       "apps/maestro/src/renderer/src/utils/maestro-tree.ts": "sha256:90fce6504a8cd8c50e753b320a4af74cb70b806368dc44fcdfe7bb509c4622ac"
     }

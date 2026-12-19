@@ -1213,6 +1213,8 @@ function syncProjectHandoffs(configPath, projectDir, checkoutSeeds = false) {
     isValidHandoffId,
     PRIOR_HANDOFF_SEEDS,
     SEED_HANDOFFS,
+    roleResolver,
+    roleRoots,
   } = require("./lib/maestro-session.cjs");
   const { decideSync } = require("./lib/maestro-agent-sync.cjs");
 
@@ -1234,7 +1236,14 @@ function syncProjectHandoffs(configPath, projectDir, checkoutSeeds = false) {
   }
 
   const handoffs = { ...(cfg.handoffs || {}) };
-  const wired = handoffPairs(handoffRoutes(cfg.workflows, cfg.workflow_instances));
+  // `350`: a pair with a renamed fork at either end gets no file (mirrors handoff-sync.ts's
+  // `isForkPair`): the hooks resolve it through its template's pair.
+  const roleOf =
+    typeof roleResolver === "function" && typeof roleRoots === "function"
+      ? roleResolver(roleRoots(projectDir))
+      : (agent) => agent;
+  const isForkPair = (id) => id.split("/").some((end) => (roleOf(end) || end) !== end);
+  const wired = handoffPairs(handoffRoutes(cfg.workflows, cfg.workflow_instances)).filter((id) => !isForkPair(id));
   const candidates = [...new Set([...Object.keys(handoffs), ...wired])].filter(isValidHandoffId);
   let changed = false;
 

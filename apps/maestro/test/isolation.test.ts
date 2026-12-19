@@ -1469,7 +1469,11 @@ describe("the instance picker only offers forkable agents", () => {
   // render test here sees it, hence a source-level guard.
   it("workflows.tsx derives the list from a non-project source and passes it down", () => {
     const src = read("src/renderer/src/routes/workflows.tsx");
-    expect(src).toMatch(/source !== "project"/);
+    // `350`: the rule lives in one helper shared with `/agents` — any non-project agent, plus a
+    // project agent that has its own fork record.
+    const rule = read("src/renderer/src/utils/forkable-agents.ts");
+    expect(rule).toMatch(/source !== "project" \|\| recorded\.has\(/);
+    expect(src).toMatch(/computeForkableAgentIds\(bundledAgents, recordedForks\)/);
     expect(src).toMatch(/forkableAgents=\{forkableAgentIds\}/);
   });
 

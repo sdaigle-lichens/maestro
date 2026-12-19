@@ -73,6 +73,8 @@ const {
   channelRootRef,
   resolveSessionId,
   readGlobalHandoff,
+  roleResolver,
+  roleRoots,
 } = require("./lib/maestro-session.cjs");
 
 try {
@@ -131,7 +133,13 @@ try {
         if (latest) {
           const { searchList } = resolveSearchList(cfg, state);
           const allRoutes = routesFrom(handoffRoutes(searchList, cfg.workflow_instances || []), latest.agentType);
-          const senderRoutes = payloadRoutes(projectDir, scope, allRoutes, readGlobalHandoff);
+          // `350`: the same pair resolution as the inject and stop hooks: a renamed fork's pair falls back
+          // to its template's, read from this folder's and the main checkout's fork records.
+          const roleOf =
+            typeof roleResolver === "function" && typeof roleRoots === "function"
+              ? roleResolver(roleRoots(projectDir, state.worktree))
+              : undefined;
+          const senderRoutes = payloadRoutes(projectDir, scope, allRoutes, readGlobalHandoff, laneRoot, roleOf);
           // `198`: judged against the edge a near-miss label resolves to (exact labels are unchanged).
           const expected = expectedLoopbackPayloads(latest, senderRoutes, agentType, allRoutes);
           const issue = missingLoopbackPayload(latest, expected, deliveries);

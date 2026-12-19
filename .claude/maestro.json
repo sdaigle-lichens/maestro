@@ -1563,7 +1563,7 @@
     "backend",
     "frontend"
   ],
-  "runtimeVersion": "0.16.123",
+  "runtimeVersion": "0.16.124",
   "reports": {
     "backend": {
       "id": "backend",

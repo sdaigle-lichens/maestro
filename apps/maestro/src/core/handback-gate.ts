@@ -23,7 +23,8 @@ import type { HandbackRefusal } from "./types.js";
 export { HANDBACK_REFUSAL_MARKER };
 
 /**
- * Labels a documented rule leaves unrouted on purpose, per bare agent type. The scribe's agent file
+ * Labels a documented rule leaves unrouted on purpose, per ROLE (`350`: the bare agent type, or a
+ * renamed fork's template name). The scribe's agent file
  * says no workflow routes `partial` and that a workflow without the test-change route treats that label
  * as unrouted and asks the user: both are meant for the orchestrator's unrouted check, so refusing them
  * would push the scribe to a wrong label. A label that does fit an edge (task 239's
@@ -44,6 +45,11 @@ export interface HandbackGateInput {
   routes: RouteRef[];
   /** The active workflow's name. */
   workflow: string;
+  /**
+   * `350`: the agent's role (`roleOf`, fork-template.ts) when it is a renamed fork: a fork of scribe
+   * keeps scribe's `DELIBERATELY_UNROUTED` labels. Absent: the agent's own bare name.
+   */
+  role?: string;
 }
 
 export type HandbackGateVerdict =
@@ -149,15 +155,17 @@ export function judgeHandback(input: HandbackGateInput): HandbackGateVerdict {
   if (!isHandbackCall(toolName, input.toolInput)) return { refuse: false, why: "not_handback" };
   const text = reportText(input.toolInput);
   let issue = checkHandoff(text);
+  // `judgeRoute` reads the agent only for `DELIBERATELY_UNROUTED`, which is keyed by role.
+  const role = input.role || input.agentType;
   if (!issue) {
-    const v = judgeRoute(text, input.routes, input.workflow, input.agentType);
+    const v = judgeRoute(text, input.routes, input.workflow, role);
     if (!v.refuse) return v;
     issue = v.issue;
   }
   return {
     refuse: true,
     issue,
-    reason: handbackRefusalReason(issue, input.routes, input.workflow, toolName, input.agentType),
+    reason: handbackRefusalReason(issue, input.routes, input.workflow, toolName, role),
   };
 }
 

@@ -42,22 +42,38 @@ const CORE_AGENTS = new Set(["test", "reviewer", "refactor", "scribe"]);
  * lib without the helper (older runtime) falls back to the name alone.
  */
 function coreAgentTest(projectDir) {
-  let forkTemplateOf = null;
+  const roleOfAgent = agentRole(projectDir);
+  return (name) => typeof name === "string" && CORE_AGENTS.has(roleOfAgent(name));
+}
+
+/**
+ * `350`: the role an agent plays: its template's bare name for a renamed fork, read from the fork
+ * records of `projectDir` AND its main checkout (a worker worktree has no `agent-forks.json` of its
+ * own), else its own bare name. A lib without the helpers (older runtime) falls back to the name.
+ */
+function agentRole(projectDir) {
+  const bareOf = (name) => (name.includes(":") ? name.slice(name.lastIndexOf(":") + 1) : name);
+  let lib = null;
   try {
-    ({ forkTemplateOf } = require("./lib/maestro-session.cjs"));
+    lib = require("./lib/maestro-session.cjs");
   } catch {
-    forkTemplateOf = null;
+    lib = null;
+  }
+  if (!lib || typeof lib.roleResolver !== "function" || typeof lib.roleRoots !== "function") {
+    return (name) => (typeof name === "string" ? bareOf(name) : "");
+  }
+  let resolve;
+  try {
+    resolve = lib.roleResolver(lib.roleRoots(projectDir, null));
+  } catch {
+    return (name) => (typeof name === "string" ? bareOf(name) : "");
   }
   return (name) => {
-    if (typeof name !== "string") return false;
-    const bare = name.includes(":") ? name.slice(name.lastIndexOf(":") + 1) : name;
-    if (CORE_AGENTS.has(bare)) return true;
-    if (typeof forkTemplateOf !== "function" || name.includes(":")) return false;
+    if (typeof name !== "string") return "";
     try {
-      const found = forkTemplateOf(projectDir, bare);
-      return found.kind === "template" && CORE_AGENTS.has(found.name.slice(found.name.lastIndexOf(":") + 1));
+      return resolve(name) || bareOf(name);
     } catch {
-      return false;
+      return bareOf(name);
     }
   };
 }
@@ -280,7 +296,7 @@ function successPath(wf) {
  * workflow with a test, a reviewer and a scribe step and a builder ON its success path. That is the
  * default and tdd shape. The seeded Tests workflow keeps its builders off the path and is offered none.
  */
-function routeOffers(cfg, wf, isCore = (name) => CORE_AGENTS.has(name)) {
+function routeOffers(cfg, wf, isCore = (name) => CORE_AGENTS.has(name), roleOfAgent = (name) => name) {
   const agentOf = (n) => {
     const inst = arr(cfg.workflow_instances).find((i) => isObject(i) && i.name === (n.instance ?? n.id));
     return inst?.agent ?? n.instance ?? n.id;
@@ -288,7 +304,8 @@ function routeOffers(cfg, wf, isCore = (name) => CORE_AGENTS.has(name)) {
   const agentNodes = arr(wf.nodes).filter((n) => isObject(n) && n.type === "agent");
   const idsOf = (test) => agentNodes.filter(test).map((n) => n.id);
   const step = {};
-  for (const role of CORE_AGENTS) step[role] = idsOf((n) => agentOf(n) === role);
+  // `350`: a step is a role's when its agent PLAYS that role, so a renamed fork of scribe is a scribe step.
+  for (const role of CORE_AGENTS) step[role] = idsOf((n) => roleOfAgent(agentOf(n)) === role);
   const has = (from, to) =>
     arr(wf.edges).some((e) => isObject(e) && e.kind === "condition" && from.includes(e.from) && to.includes(e.to));
 
@@ -348,6 +365,7 @@ function analyze(projectDir) {
 
   const projectWfs = workflowList(cfg);
   const isCore = coreAgentTest(projectDir);
+  const roleOfAgent = agentRole(projectDir);
   const seed = buildSeed(projectDir, cfg, projectWfs, isCore);
   const seedWfs = workflowList(seed);
   const seedByName = new Map(seedWfs.map((w) => [norm(w.name), w]));
@@ -367,7 +385,7 @@ function analyze(projectDir) {
           edges: { added: [], removed: [], retargeted: [] },
           skills: [],
         };
-    entry.offers = routeOffers(cfg, pw, isCore);
+    entry.offers = routeOffers(cfg, pw, isCore, roleOfAgent);
     workflows.push(entry);
   }
   for (const sw of seedWfs) {

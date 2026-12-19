@@ -81,10 +81,11 @@ renders a "Fork an agent as new" block — pick a source, name the fork, call
 "Fork into this project" uses — see the `agents-view` / `agent-fork-sync` skills) — gated on an
 `onForked` prop, so a picker instantiation with nowhere to route the result simply omits it. The
 sources offered are `unavailableAgents` intersected with the `forkableAgents` prop (`workflows.tsx`
-derives it as the discovered agents whose `source` is not `"project"`), because `forkAgent` **throws**
-on a project-tier agent — there is nothing to copy from. That is the same rule `/agents` applies by
-hiding its own fork button on a project card, and it means a fork's own output drops out of the list
-once the loader reloads. With nothing forkable the whole block is hidden and the dead-end prose stops
+derives it with `forkableAgentIds` (`utils/forkable-agents.ts`): the discovered agents whose `source` is not
+`"project"`, plus each project agent with a fork record in `agents.sync()` (`350`). `forkAgent` **refuses** a
+project-tier agent without a record — there is nothing to copy from. That is the same rule `/agents` applies by
+showing its fork control on a project card only when that card has a record (`350`). Every fork writes a
+record, so a fork stays in the list once the loader reloads. With nothing forkable the whole block is hidden and the dead-end prose stops
 offering it, rather than presenting a dropdown whose every option fails.
 
 On success, `workflows.tsx`'s `handleAgentForked` adds the name to `config.agents_available`

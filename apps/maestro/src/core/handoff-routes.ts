@@ -110,11 +110,16 @@ export const TEST_HINT_SENDERS: readonly string[] = ["backend", "frontend", "mob
 export const TEST_HINT_RECEIVER = "test";
 
 /**
- * Test-hint routes (`155`): one `{ sender, receiver: "test", label: "success" }` per implementer in
- * `TEST_HINT_SENDERS` that reaches an `@test` agent node LATER on its success path (through any
- * node, agents included) without its own success edge already leading to `@test`, which is a normal
+ * Test-hint routes (`155`): one `{ sender, receiver, label: "success" }` per implementer in
+ * `TEST_HINT_SENDERS` and per `@test` agent node LATER on its success path (through any node, agents
+ * included), unless the sender's own success edge already leads to that receiver, which is a normal
  * route and carries the same payload. The default workflow is the case this exists for:
  * backend -> frontend -> manager_review -> test, where no backend edge ever reaches the test lane.
+ *
+ * `350`: by ROLE. `roleOf` (a `roleResolver` from fork-template.ts) maps a bare agent to the template
+ * it was forked from, so a renamed fork of backend sends hints and a renamed fork of test receives
+ * them in its OWN lane (the receiver is that node's own bare agent, never the role). Without `roleOf`
+ * every agent plays its own name, the pre-`350` behaviour.
  *
  * Not a route the orchestrator can take — never merge these into `handoffRoutes()`, whose output is
  * what a `HANDOFF:` label is checked against. They feed only the payload instruction (SubagentStart),
@@ -125,7 +130,8 @@ export const TEST_HINT_RECEIVER = "test";
  */
 export function testHintRoutes(
   workflows: MaestroWorkflowV3[] | null | undefined,
-  instances: MaestroInstanceV3[] | null | undefined
+  instances: MaestroInstanceV3[] | null | undefined,
+  roleOf: (agent: string) => string = (agent) => agent
 ): HandoffRoute[] {
   const instList = instances ?? [];
   const agentOf = (node: MaestroNodeV3 | undefined): string | null => {
@@ -138,8 +144,8 @@ export function testHintRoutes(
   const seen = new Set<string>();
   const direct = new Set(
     handoffRoutes(workflows, instances)
-      .filter((r) => r.label === "success" && r.receiver === TEST_HINT_RECEIVER)
-      .map((r) => r.sender)
+      .filter((r) => r.label === "success" && r.receiver)
+      .map((r) => `${r.sender}/${r.receiver}`)
   );
 
   for (const wf of workflows ?? []) {
@@ -147,23 +153,28 @@ export function testHintRoutes(
     const edges = wf.edges ?? [];
     const nodeById = (id: string): MaestroNodeV3 | undefined => nodes.find((n) => n.id === id);
 
-    // Bounded by `visited`: a user-authored success cycle must not recurse forever.
-    const testLater = (fromId: string, visited: Set<string>): boolean => {
+    // Every test-role agent after `fromId` on the success path, in walk order. Bounded by `visited`:
+    // a user-authored success cycle must not recurse forever.
+    const testsLater = (fromId: string, visited: Set<string>, found: string[]): string[] => {
       for (const edge of edges) {
         if (edge.from !== fromId || edge.kind !== "success" || visited.has(edge.to)) continue;
         visited.add(edge.to);
-        if (agentOf(nodeById(edge.to)) === TEST_HINT_RECEIVER) return true;
-        if (testLater(edge.to, visited)) return true;
+        const agent = agentOf(nodeById(edge.to));
+        if (agent && roleOf(agent) === TEST_HINT_RECEIVER && !found.includes(agent)) found.push(agent);
+        testsLater(edge.to, visited, found);
       }
-      return false;
+      return found;
     };
 
     for (const node of nodes) {
       const sender = agentOf(node);
-      if (!sender || !TEST_HINT_SENDERS.includes(sender) || direct.has(sender) || seen.has(sender)) continue;
-      if (!testLater(node.id, new Set([node.id]))) continue;
-      seen.add(sender);
-      out.push({ sender, receiver: TEST_HINT_RECEIVER, label: "success" });
+      if (!sender || !TEST_HINT_SENDERS.includes(roleOf(sender))) continue;
+      for (const receiver of testsLater(node.id, new Set([node.id]), [])) {
+        const key = `${sender}/${receiver}`;
+        if (direct.has(key) || seen.has(key)) continue;
+        seen.add(key);
+        out.push({ sender, receiver, label: "success" });
+      }
     }
   }
 

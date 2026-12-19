@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.45"
-  last-update: c01309b356390bce2301e75959760a08be075f38
+  version: "3.46"
+  last-update: 37cb1d56aecea55ec2cbf971d4639e7da7b30d18
 ---
 
 # Installing Maestro
@@ -281,6 +281,7 @@ HANDOFFS list), `seed.ts` (`defaultV3Config`), `detect.ts`, `report-sync.ts`, an
   `bash-validation.sh` (the old secrets-file read guard) is the first entry. The matching is now
   uniform: install and uninstall both go through `scriptNameIn` + `removeHooksWhere`, so a retired
   script is matched by whole basename under `.claude/scripts/`, exactly like a live one.
+- **No handoff file for a pair with a renamed fork at either end (`350`).** `isForkPair` (`handoff-sync.ts`) and its mirror in `maestro-install.js` leave such a pair out of the sync, because the hooks resolve it through its template's pair (`handoffCandidates`). Nothing is created or refreshed for that pair.
 - **Handoff templates are no longer copied assets at all (`033`).** `handoffAssets()` is gone;
   `.claude/templates/handoffs/` is dead. What an install produces is
   `.claude/handoffs/<sender>/<receiver>.md` via `syncProjectHandoffs()` — a sync, not a blind copy,

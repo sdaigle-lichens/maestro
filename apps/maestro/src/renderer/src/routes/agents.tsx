@@ -626,6 +626,8 @@ function AgentsPage() {
               )}
               {live ? (
                 <AgentCard
+                  // Keyed by agent so a half-typed fork name never carries over to the next agent.
+                  key={live.id}
                   name={live.id}
                   source={agent?.source ?? "project"}
                   description={live.description}
@@ -654,6 +656,7 @@ function AgentsPage() {
                   onCancel={() => setDraft(null)}
                   onSave={() => void handleSave()}
                   onFork={(newName) => void handleFork(newName)}
+                  forkRecorded={forkEntry !== null}
                 />
               ) : (
                 <div className="h-full flex flex-col items-center justify-center gap-2 text-center text-maestro-muted">

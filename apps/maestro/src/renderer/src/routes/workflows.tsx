@@ -14,6 +14,7 @@ import { useSkillRefs } from "../utils/skill-ref-context";
 import DetectedChain from "../components/detected-chain";
 import { groupBySource, sourceLabel, CollapsibleGroup } from "../components/source-group";
 import { callMain } from "../utils/call-main";
+import { forkableAgentIds as computeForkableAgentIds, recordedForkNames } from "../utils/forkable-agents";
 import {
   getMaestroConfig,
   reseedMaestroConfig,
@@ -78,13 +79,25 @@ function WorkflowsPage() {
   const allAgents = bundledAgents;
   const allSkills = projectSkills;
 
-  // What the instance picker's fork affordance (`041`) may offer as a source. `forkAgent` throws
-  // on a project-tier agent — there is nothing to copy from, it is already in `.claude/agents/` —
-  // which is why `/agents` hides its own fork button for those (`agent-card.tsx`'s
-  // `isProjectTier`). Deriving the list here applies the same rule rather than letting the picker
-  // offer a choice that can only fail; a fork's own output is project-tier, so it drops out of
-  // this list the moment the loader invalidation below reloads the discovered agents.
-  const forkableAgentIds = bundledAgents.filter((a) => a.source !== "project").map((a) => a.id);
+  // The project agents that have their own fork record (`350`): `agents.sync()` returns one entry
+  // per record. Refetched with the loader, so a fork made from the picker below is counted too.
+  const [recordedForks, setRecordedForks] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    let cancelled = false;
+    void callMain(() => window.maestro.agents.sync()).then((res) => {
+      if (!cancelled) setRecordedForks(recordedForkNames(res.ok ? res.value : null));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [loaderData]);
+
+  // What the instance picker's fork affordance (`041`) may offer as a source. `forkAgent` takes
+  // any user- or plugin-tier agent, and (`350`) a project agent only when it has a fork record
+  // (test, scribe), always under a new name — which the picker always asks for. Deriving the list
+  // here applies the core's rule (`utils/forkable-agents.ts`) rather than letting the picker offer a
+  // choice that can only fail; a project agent with no record stays out of it.
+  const forkableAgentIds = computeForkableAgentIds(bundledAgents, recordedForks);
 
   const openCreateWorkflow = () => {
     setNewWorkflowName("");

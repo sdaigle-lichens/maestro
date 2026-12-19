@@ -67,6 +67,8 @@ const {
   readGlobalHandoff,
   clearHandbackRefusal,
   refusedHandbackIds,
+  roleResolver,
+  roleRoots,
 } = require("./lib/maestro-session.cjs");
 
 // How long to wait for the agent's hand-back to be flushed to its transcript. MAESTRO_HANDBACK_WAIT_MS
@@ -374,7 +376,13 @@ function parseHandoff(msg) {
         // them on a `SKILL_GAPS_HANDLED:` line. Retire exactly those now (gap reports only — a
         // non-scribe agent's line, or a name that is not a gap, retires nothing), logged as a
         // `channel_delivery` with `via: "ack"`.
-        if (!inMeeting && !inOwnerRun && bareAgentName(agentType) === "scribe") {
+        // `350`: by role, so a renamed fork of scribe acknowledges the scribe lane's gap reports too
+        // (`acknowledgeGaps` only ever retires gap reports in the scribe lane).
+        const roleOf =
+          typeof roleResolver === "function" && typeof roleRoots === "function"
+            ? roleResolver(roleRoots(cwd, sessionState && sessionState.worktree))
+            : (name) => bareAgentName(name);
+        if (!inMeeting && !inOwnerRun && roleOf(agentType) === "scribe") {
           try {
             const names = parseGapsHandled(`${lastMsg || ""}\n${handoffMsg === lastMsg ? "" : handoffMsg || ""}`);
             const acked = names.length > 0 ? acknowledgeGaps(cwd, scope, names) : [];
