@@ -2861,17 +2861,21 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "1e89b14cff2ad67a1d049fa4bc142f427a6aa9a3",
+      "at": "2026-12-19T18:48:37.759Z"
+    }
   },
   "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md"
     ],
     "epic": "token-saving"
   },
   "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md"
     ],
