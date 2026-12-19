@@ -638,6 +638,34 @@
       "topic": "plan re-record resets finished steps",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p048",
+      "source": {
+        "kind": "worker",
+        "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+        "session": "token-saving-361"
+      },
+      "at": "2026-12-19T01:42:00.750Z",
+      "description": "@scribe ended with 'test change needed that scribe cannot make' asking for a template fallback-order test that already existed (orchestrator-template-commands.test.ts:526, worktree-channel-paths.test.ts:304) and called p018 'not established' though a test and note 360 line 73 settled it; the loop-back re-ran @test, @reviewer and @scribe for no code change",
+      "evidence": "scribe report: HANDOFF: test change needed that scribe cannot make; @test: 'already covered by two existing tests, so I added no new test'",
+      "topic": "scribe loop-back on settled work",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p049",
+      "source": {
+        "kind": "worker",
+        "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+        "session": "token-saving-361"
+      },
+      "at": "2026-12-19T01:42:00.867Z",
+      "description": "The reviewer's ordinary payload to @scribe landed as scribe/reviewer.2.md and next-action delivered reviewer.2.md, though F3 says the scribe lane keeps .1.md for ordinary payloads; it may be the kept-gap-report move. Worth checking after landing",
+      "evidence": "ls .claude/channels/task-361/scribe/ -> reviewer.2.md (01:40); .consumed/scribe/reviewer.2.md (01:37); NEXT: SendMessage ... deliver: .../scribe/reviewer.2.md",
+      "topic": "scribe lane naming",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

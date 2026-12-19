@@ -246,6 +246,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-19T00:56:43.203Z"
+    },
+    {
+      "name": "token-saving-361",
+      "task": ".claude/maestro-tasks/361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "pane": "wR:p5D",
+      "added_at": "2026-12-19T01:09:54.789Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -3139,15 +3149,132 @@
       "file": "inbox/r137-359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
       "at": "2026-12-19T00:56:42.156Z",
       "by": "host merge"
+    },
+    {
+      "kind": "review",
+      "id": "m022",
+      "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.review.md",
+      "at": "2026-12-19T01:26:09.296Z",
+      "from": "token-saving-361"
+    },
+    {
+      "kind": "verdict",
+      "id": "m022",
+      "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T01:26:26.208Z",
+      "by": "maestro-mgr-b0d2f35d",
+      "note": "On track. Q1: tighten it in this task. The goal is that no round overwrites another, and the template is already in scope (F6). Have the template's fallback raise the loop-back count (plan-step) before it runs resume-target, and add one test of that order. Keep the deviations as listed: write: and payload_rounds only with a plan; also mergeSettledWrite and handoff-issues. Confirm that the no-plan tests still use .1.md."
+    },
+    {
+      "kind": "report",
+      "id": "r138",
+      "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "file": "inbox/r138-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:42:17.982Z",
+      "from": "token-saving-361"
+    },
+    {
+      "kind": "ack",
+      "id": "r138",
+      "file": "inbox/r138-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:47:09.671Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r139",
+      "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "file": "inbox/r139-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:47:29.237Z",
+      "from": "token-saving-361"
+    },
+    {
+      "kind": "ack",
+      "id": "r139",
+      "file": "inbox/r139-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:47:37.392Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r140",
+      "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "file": "inbox/r140-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:47:39.501Z",
+      "from": "token-saving-361"
+    },
+    {
+      "kind": "ack",
+      "id": "r140",
+      "file": "inbox/r140-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:47:56.961Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r141",
+      "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "file": "inbox/r141-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:50:00.102Z",
+      "from": "token-saving-361"
+    },
+    {
+      "kind": "ack",
+      "id": "r141",
+      "file": "inbox/r141-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:50:14.495Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r142",
+      "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "file": "inbox/r142-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:51:15.401Z",
+      "from": "token-saving-361"
+    },
+    {
+      "kind": "ack",
+      "id": "r142",
+      "file": "inbox/r142-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:51:59.468Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r143",
+      "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "file": "inbox/r143-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:53:54.661Z",
+      "from": "token-saving-361"
+    },
+    {
+      "kind": "ack",
+      "id": "r143",
+      "file": "inbox/r143-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:58:05.132Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r144",
+      "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "file": "inbox/r144-361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+      "at": "2026-12-19T01:58:17.454Z",
+      "from": "token-saving-361"
     }
   ],
   "boundaries": {
     "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
   },
   "merge_turn": {
-    "task": "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md",
-    "base": "8a1b8197856c4369676ae8e7d0c182ac5e306926",
-    "at": "2026-12-19T00:42:36.292Z"
+    "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+    "base": "301b6c4291fabf601d5e5272c9a243fb3f20b5ff",
+    "at": "2026-12-19T01:47:37.461Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -3287,16 +3414,24 @@
       "base": "8a1b8197856c4369676ae8e7d0c182ac5e306926",
       "result": "green",
       "at": "2026-12-19T00:55:32.464Z"
+    },
+    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": {
+      "commit": "c375832289d6479750d7f6c877f740bab7157c5a",
+      "base": "301b6c4291fabf601d5e5272c9a243fb3f20b5ff",
+      "result": "green",
+      "at": "2026-12-19T01:53:49.653Z"
     }
   },
   "suite_attempts": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": 1,
     "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": 1,
-    "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": 1
+    "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": 1,
+    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
     "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md": "user",
-    "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": "worker"
+    "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md": "worker",
+    "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": "worker"
   }
 }

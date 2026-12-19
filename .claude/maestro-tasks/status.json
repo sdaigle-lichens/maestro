@@ -2738,11 +2738,26 @@
     }
   },
   "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md",
       "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
+  },
+  "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md"
+    ],
+    "epic": "manager-sidebar"
+  },
+  "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md"
+    ],
+    "epic": "manager-sidebar"
   }
 }

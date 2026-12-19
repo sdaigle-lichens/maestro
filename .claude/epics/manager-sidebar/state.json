@@ -2,9 +2,9 @@
   "slug": "manager-sidebar",
   "created_at": "2026-12-08T01:57:52.291Z",
   "manager": {
-    "name": "maestro-mgr-8299ce4c",
-    "set_at": "2026-12-18T02:50:51.625Z",
-    "session_id": "8299ce4c-51e7-4a62-954e-d89d787ac2be"
+    "name": "maestro-mgr-e50e937d",
+    "set_at": "2026-12-19T01:02:45.396Z",
+    "session_id": "e50e937d-9d91-47de-8267-221e49069524"
   },
   "workers": [
     {
@@ -610,6 +610,22 @@
       "file": "inbox/r021-270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md",
       "at": "2026-12-18T16:35:23.086Z",
       "by": "maestro-mgr-8299ce4c"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f001",
+      "task": "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "file": "inbox/f001-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "reason": "setup",
+      "worker": "manager-sidebar-362",
+      "at": "2026-12-19T01:07:58.640Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f001",
+      "file": "inbox/f001-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-19T01:10:37.837Z",
+      "by": "maestro-mgr-e50e937d"
     }
   ],
   "boundaries": {
