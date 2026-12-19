@@ -1,8 +1,24 @@
 # Docker workers: setup, settings and the container's view
 
-Read from the manager skill's **Docker runtime** paragraph: when the launcher prints a setup, image or
+Read from the manager skill's **Docker runtime** paragraph: before you run a launch line `ready` prints as
+`node .claude/scripts/maestro-worker-runtime.cjs run ...`, when the launcher prints a setup, image or
 `maestro worker:` message, when the user sets up or asks about the Docker runtime or one of the settings
-below, or when a container command refuses with `out of date in this container`.
+below, or when a container command refuses with `out of date in this container`. Replying to, merging,
+resuming and cleaning up after one Docker worker is [containerized-worker.md](containerized-worker.md).
+
+## Launching a Docker worker
+
+With `"worker_runtime": "docker"` (default `"host"`), `ready` prints
+`node .claude/scripts/maestro-worker-runtime.cjs run --name '<worker name>' ... '.claude/maestro-tasks/<task.md>'`
+instead. Run it the same way, unchanged: it starts the worker in a per-project container, the isolated
+runtime (the repo mounted read-only at its real path, except the task's worktree, the shared `.claude/`
+records and the parts of `.git` its commits need). A token setup message (no token file) is the user's
+step (`claude setup-token`, saved to `~/.config/maestro/worker-token`, `chmod 600`): relay it, record
+nothing for that task, and do not retry. A missing or stale image is your step (`339`): run exactly the
+line `node .claude/scripts/maestro-task-status.cjs excluded worker-image` prints, alone in its call (the
+sandbox exclusion matches only that form), with a 600000 ms timeout, then launch again; when the printed
+line starts with `! `, hand it to the user instead. Remote Control stays on you; workers never have it.
+The herdr pane is the only control channel to a worker: the container gets no herdr socket.
 
 ## One-time setup
 

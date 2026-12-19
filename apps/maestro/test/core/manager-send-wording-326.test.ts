@@ -14,6 +14,8 @@ import { findUpPluginRoot } from "../../src/core/install.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = findUpPluginRoot(here)!;
 const SKILL = path.join(PLUGIN, "skills", "maestro-manager", "SKILL.md");
+// 374: replying to and resuming a Docker worker moved to this reference.
+const CONTAINER = path.join(PLUGIN, "skills", "maestro-manager", "references", "containerized-worker.md");
 const EPIC_SCRIPT = path.join(PLUGIN, "scripts", "maestro-epic.cjs");
 const EPIC_LIB = path.join(PLUGIN, "scripts", "lib", "maestro-epic.cjs");
 
@@ -44,7 +46,7 @@ describe("no manager instruction runs herdr pane run with a manager message (326
   });
 
   it("the replying section teaches send, and no longer the old herdr pane run text", () => {
-    const skill = fs.readFileSync(SKILL, "utf8");
+    const skill = fs.readFileSync(CONTAINER, "utf8");
     const section = skill.slice(skill.indexOf("## Replying to a containerized worker"));
     const body = section.slice(0, section.indexOf("\n## ", 5));
     expect(body).toContain('maestro-epic.cjs" send --task <task.md> --file <message file>');
@@ -53,7 +55,7 @@ describe("no manager instruction runs herdr pane run with a manager message (326
   });
 
   it("the launch and resume steps keep their herdr pane run lines", () => {
-    const skill = fs.readFileSync(SKILL, "utf8");
+    const skill = fs.readFileSync(SKILL, "utf8") + fs.readFileSync(CONTAINER, "utf8");
     expect(skill).toContain('`herdr pane run <pane id> "<launch command>"`');
     expect(skill).toContain('`herdr pane run <pane id> "<resume command>"`');
   });

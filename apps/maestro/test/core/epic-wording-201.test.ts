@@ -8,11 +8,16 @@ import os from "node:os";
 import path from "node:path";
 
 import { reportCommandFor } from "../../src/core/epics.js";
+import { renderRuntime } from "../../src/core/runtime-instructions.js";
 
 const TASK = "201-foo.md";
 const EPIC = "e201";
 const MANAGER_SKILL = path.resolve(__dirname, "../../../../plugins/maestro/skills/maestro-manager/SKILL.md");
-const ORCHESTRATOR = path.resolve(__dirname, "../../../../plugins/maestro/templates/maestro/SKILL.md");
+// 374: the Docker worker passages moved to the manager's containerized-worker reference.
+const MANAGER_CONTAINER = path.resolve(
+  __dirname,
+  "../../../../plugins/maestro/skills/maestro-manager/references/containerized-worker.md"
+);
 
 let tmp: string;
 let root: string;
@@ -69,16 +74,17 @@ describe("reportCommandFor wording (201 gap)", () => {
 
 describe("worker-facing instructions for a containerized worker (201 gap)", () => {
   it("the manager skill tells the manager a Docker worker reports only through the inbox, never SendMessage", () => {
-    const skill = fs.readFileSync(MANAGER_SKILL, "utf8");
+    const skill = fs.readFileSync(MANAGER_SKILL, "utf8") + fs.readFileSync(MANAGER_CONTAINER, "utf8");
     expect(skill).toMatch(/\*\*What a containerized worker is told\.\*\*/);
     expect(skill).toMatch(/reports only through `maestro-epic\.cjs report` and\s+`approval-request`/);
     expect(skill).toMatch(/a `SendMessage` from it never arrives/);
     expect(skill).toMatch(/check the inbox/);
   });
 
-  it("the orchestrator template keeps the containerized report rule (send nothing, no SendMessage or ListAgents)", () => {
-    const tpl = fs.readFileSync(ORCHESTRATOR, "utf8");
-    expect(tpl).toMatch(/\*\*Containerized worker:\*\* the command's output says no message is needed/);
+  // 374: the rule prints from `maestro-task-status.cjs runtime worker` in a containerized worker only.
+  it("the containerized worker's runtime text keeps the report rule (send nothing, no SendMessage or ListAgents)", () => {
+    const tpl = renderRuntime("worker", true);
+    expect(tpl).toMatch(/\*\*Step 6, the epic report\.\*\* The `done` command's output says no message is needed/);
     expect(tpl).toMatch(/send nothing and call neither `SendMessage` nor `ListAgents`/);
   });
 });

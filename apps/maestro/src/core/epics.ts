@@ -2500,6 +2500,8 @@ export interface EpicTaskView {
   openPullRequests: OpenPullRequest[];
   /** `188`: on an unfinished task nobody runs, the command that resumes its stopped containerized worker. */
   resume?: string;
+  /** `374`: the runtime recorded at launch for the task's active worker; `unrecorded` for one launched before `181`. */
+  workerRuntime?: WorkerRuntime | "unrecorded";
 }
 
 /** `192`: a blocker that keeps its dependents waiting because its pull request is not merged. */
@@ -2536,7 +2538,13 @@ export interface CrossEpicEdge {
  * An inbox entry as `showEpic` lists it: its absolute path, for a review request the ticket's
  * redirect count, and (`171`) the handle `ack` takes for it, which is its id unless the id is shared.
  */
-export type EpicInboxView = EpicInboxEntry & { path: string; redirects?: number; handle?: string };
+export type EpicInboxView = EpicInboxEntry & {
+  path: string;
+  redirects?: number;
+  handle?: string;
+  /** `374`: set only when the entry's task has a worker recorded `docker` at launch. */
+  workerRuntime?: "docker";
+};
 
 export interface EpicView {
   slug: string;
@@ -2612,6 +2620,7 @@ export function showEpic(projectRoot: string, slug: string, home: string = os.ho
         landing: tracker[filename].landing,
         openPullRequests: tracker[filename].status === "done" ? [] : openPullRequestsOf(tracker, filename),
         ...(resume ? { resume } : {}),
+        ...(worker ? { workerRuntime: worker.runtime ?? "unrecorded" } : {}),
       };
     });
   return {
@@ -2631,12 +2640,34 @@ export function showEpic(projectRoot: string, slug: string, home: string = os.ho
 
 /** The inbox entries still waiting for the manager, as `showEpic` lists them. */
 function pendingInboxViews(state: EpicState, dir: string, root: string): EpicInboxView[] {
-  return unacknowledgedReports(state, dir).map((r) =>
-    r.kind === "review"
-      ? { ...r, path: reviewFilePath(root, r.file), redirects: reviewHistory(state, r.task).redirects }
-      : { ...r, path: path.join(dir, r.file), handle: inboxHandle(r, inboxLog(state, dir).filter(isInboxEntry)) }
-  );
+  return unacknowledgedReports(state, dir).map((r) => {
+    const docker =
+      "task" in r && r.task && isDockerWorkerTask(state, r.task) ? { workerRuntime: "docker" as const } : {};
+    return r.kind === "review"
+      ? { ...r, path: reviewFilePath(root, r.file), redirects: reviewHistory(state, r.task).redirects, ...docker }
+      : {
+          ...r,
+          path: path.join(dir, r.file),
+          handle: inboxHandle(r, inboxLog(state, dir).filter(isInboxEntry)),
+          ...docker,
+        };
+  });
 }
+
+/**
+ * `374`: whether the worker recorded for `task` (the active one, else the latest) was launched in the Docker
+ * runtime. The recorded runtime decides, never the live `worker_runtime`.
+ */
+function isDockerWorkerTask(state: EpicState, task: string): boolean {
+  const name = path.basename(task);
+  const mine = state.workers.filter((w) => w.task && path.basename(w.task) === name);
+  const worker = mine.find((w) => !w.finished_at) ?? mine.at(-1);
+  return worker?.runtime === "docker";
+}
+
+/** `374`: the line `show` and `reports` print under a task or entry of a worker recorded `docker`. */
+const DOCKER_RUNTIME_LINE =
+  "worker runtime: docker (recorded at launch): read the manager skill's references/containerized-worker.md before you reply, merge, resume, clean up or answer its question";
 
 /** What `inboxPointer` and the watcher key an entry by: stable across polls, distinct per entry. */
 function announceKey(e: EpicInboxEntry): string {
@@ -3176,8 +3207,15 @@ export const INBOX_BODY_MAX_LINES = 30;
  * unreadable file prints one line saying to read the path. The body is the file's text, never the event's.
  */
 export function formatInboxEntryWithBody(
-  entry: EpicInboxEntry & { path: string; redirects?: number; handle?: string }
+  entry: EpicInboxEntry & { path: string; redirects?: number; handle?: string; workerRuntime?: "docker" }
 ): string {
+  // `374`: a Docker worker's entry ends with the line naming the reference to read before handling it.
+  const runtime = entry.workerRuntime === "docker" ? `\n    ${DOCKER_RUNTIME_LINE}` : "";
+  return inboxEntryBody(entry) + runtime;
+}
+
+/** The entry's header and its file's body, or a count when the file is over a cap. */
+function inboxEntryBody(entry: EpicInboxEntry & { path: string; redirects?: number; handle?: string }): string {
   const head = formatInboxEntry(entry);
   let body: string;
   try {
@@ -3223,6 +3261,10 @@ export function formatEpic(view: EpicView): string {
       lines.push(
         `      name mismatch: the recorded worker is "${t.nameMismatch.recorded}" but the claim's session is "${t.nameMismatch.claim}"; its reports arrive under the claim's name, so a message addressed by the recorded name may miss it`
       );
+    if (t.workerRuntime === "docker") lines.push(`      ${DOCKER_RUNTIME_LINE}`);
+    else if (t.workerRuntime === "host") lines.push("      worker runtime: host (recorded at launch)");
+    else if (t.workerRuntime)
+      lines.push("      worker runtime: not recorded (launched before 181): ask the user which runtime it ran in");
     if (t.resume) lines.push(`      if its worker's session stopped, resume it with its conversation: ${t.resume}`);
     if (t.landing) lines.push(`      landing: ${formatLandingRecord(t.landing)}`);
     for (const why of openPullRequestWords(t.openPullRequests)) lines.push(`      ${why}`);

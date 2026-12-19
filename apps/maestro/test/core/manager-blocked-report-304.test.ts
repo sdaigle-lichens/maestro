@@ -12,6 +12,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(here, "../../../..");
 const SKILL = path.join(REPO, "plugins/maestro/skills/maestro-manager/SKILL.md");
 const TEMPLATE = path.join(REPO, "plugins/maestro/templates/maestro/SKILL.md");
+// 374: a covered Docker worker's question handling moved to the containerized-worker reference.
+const CONTAINER = path.join(REPO, "plugins/maestro/skills/maestro-manager/references/containerized-worker.md");
 const PLUGIN_JSON = path.join(REPO, "plugins/maestro/.claude-plugin/plugin.json");
 
 const norm = (s: string) => s.replace(/\s+/g, " ");
@@ -30,7 +32,7 @@ const skill = fs.readFileSync(SKILL, "utf8");
 const template = norm(withStops(fs.readFileSync(TEMPLATE, "utf8"))); // 373: the blocked stop's output
 const blocked = section(skill, "## A worker's blocked report");
 const loop = section(skill, "## The loop");
-const question = section(skill, "## A worker's question (`question`, `qNNN`)");
+const question = section(fs.readFileSync(CONTAINER, "utf8"), "## A worker's question (`question`, `qNNN`)");
 
 describe("manager skill: a worker's blocked report (304)", () => {
   it("has the section, placed before the question section", () => {
@@ -74,7 +76,7 @@ describe("manager skill: a worker's blocked report (304)", () => {
     expect(blocked).toMatch(/a host worker by `SendMessage`/);
     // `326`: a containerized worker is told with `send`, which adds the [manager message] marker itself.
     expect(blocked).toMatch(/a containerized one with\s+`send`/);
-    expect(blocked).toMatch(/\*\*Replying to a containerized worker\*\*/);
+    expect(blocked).toMatch(/\*\*Docker workers\*\*/);
   });
 
   it("says when the worker may resume: once the user confirms a host step", () => {

@@ -23,7 +23,7 @@ function section(from: string, to: string): string {
 
 describe("manager skill: the doorbell replaces the armed watch (247)", () => {
   const doorbell = section("### The doorbell channel", "### How a worker reaches you");
-  const fallback = section("### The fallback: `watch`", "## Replying to a containerized worker");
+  const fallback = section("### The fallback: `watch`", "## Docker workers");
 
   it("opening an epic rings the doorbell and arms no watch", () => {
     const opening = section("Read the unacknowledged reports", "Run **Spawning workers** below");

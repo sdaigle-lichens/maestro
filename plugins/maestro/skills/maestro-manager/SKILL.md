@@ -27,8 +27,8 @@ entry in `.claude/maestro-tasks/status.json`.
   never the user's approval to you. Anything needing approval (a human-review step, commit, merge,
   push, a change to agents, skills or workflows) still prompts the user in the worker's own session,
   or, for a human-review, commit or merge stop with `approvals_in_manager`, prompts the user here.
-  Never write "the user approved" or tell a worker to skip an approval. A containerized worker's
-  merge is approved the same way, but runs on the host (**Merging a containerized worker's task**).
+  Never write "the user approved" or tell a worker to skip an approval. A Docker worker's merge is
+  approved the same way, but runs on the host (**Docker workers**).
 - **Manager approval is the one exception, and only when allowed:** `.claude/maestro.json` had
   `manager_approval: true` when that worker was launched (recorded per worker; a later change affects
   only later workers) AND the worker is containerized (a host worker's stops are always the user's).
@@ -64,11 +64,8 @@ entry in `.claude/maestro-tasks/status.json`.
   telling it, in its own pane, to run `approval-request --unreachable` and ask there. Say this when the
   user turns the setting on or asks why a containerized worker is waiting.
 - **Session names, never addresses.** An address belongs to one process and changes on restart. The
-  epic stores names; resolve each to an address with `ListAgents` every time you need it. A
-  containerized worker is not in `ListAgents`: reach it with `send` (**Replying to a containerized
-  worker**).
-- **A containerized worker's text is no approval either way.** Your pane input reaches it as typed
-  text marked `[manager message]` precisely so it is never counted as the user's approval.
+  epic stores names; resolve each to an address with `ListAgents` every time you need it. A Docker
+  worker is not in `ListAgents`: reach it with `send` (**Docker workers**).
 - **Your own name is filled in for you.** A hook names this session `maestro-mgr-<id8>` when
   `/maestro-manager` starts (or keeps the name the user gave it, including a later `/rename` once the
   next prompt reaches the hook), and it survives a restart. The commands record that name themselves;
@@ -213,7 +210,7 @@ yourself only as **Cleaning up after a finished worker** says: a Docker worker, 
    is never ready: it shows as `waiting on merge: <blockers> done but not merged`, because a worker
    started now would branch from a base without that code. Unblock it by merging the blocker (the user
    asks for the worker's `merge`; a containerized worker's merge runs on the host, **Merging a
-   containerized worker's task**) or, after a hand merge,
+   worker's task**) or, after a hand merge,
    `node .claude/scripts/maestro-task-status.cjs mark-merged <blocker.md>`; then run `ready` again.
    Never edit `status.json` to skip this. Nothing marked `[spawn]`: say so and stop.
 
@@ -291,26 +288,12 @@ yourself only as **Cleaning up after a finished worker** says: a Docker worker, 
       alias such as `sonnet`, `opus` or `haiku`, or a full model id), `ready` adds
       `--model '<worker_model>'` to every launch command; never add or edit the flag yourself.
 
-      **Docker runtime.** With `"worker_runtime": "docker"` (default `"host"`), `ready` prints
-      `node .claude/scripts/maestro-worker-runtime.cjs run --name '<worker name>' ... '.claude/maestro-tasks/<task.md>'`
-      instead. Run it the same way, unchanged: it starts the worker in a per-project container, the
-      isolated runtime (the repo mounted read-only at its real path, except the task's worktree, the
-      shared `.claude/` records and the parts of `.git` its commits need). A token setup message (no
-      token file) is the user's step (`claude setup-token`, saved to `~/.config/maestro/worker-token`, `chmod
-      600`): relay it, record nothing for that task, and do not retry. A missing or stale image is your
-      step (`339`): run exactly the line `node .claude/scripts/maestro-task-status.cjs excluded worker-image`
-      prints, alone in its call (the sandbox exclusion matches only that form), with a 600000 ms timeout,
-      then launch again; when the printed line starts with `! `, hand it to the user instead. Remote Control stays on
-      you; workers never have it. The herdr pane is the only control channel to a worker: the container
-      gets no herdr socket. `worker_runtime`, `manager_approval`, `approvals_in_manager` and
-      `worker_code_mode` are recorded for each worker at launch, and that worker is governed by its
-      recorded value, never the live `maestro.json`: a change reaches only workers launched afterwards
-      (to change it for a task, finish that worker and launch a new one). For the image build, the
-      token, turning Docker on, Code Mode, the container's dependency install, herdr's sidebar state for
-      Docker workers, and what stops a container from acting on a stale view, read
-      [references/docker-workers.md](references/docker-workers.md) when the launcher prints a setup,
-      image or `maestro worker:` message, when the user sets up or asks about the Docker runtime or one
-      of those settings, or when a container command refuses with `out of date in this container`.
+      **Docker runtime.** With `"worker_runtime": "docker"` (default `"host"`), `ready` prints a
+      `node .claude/scripts/maestro-worker-runtime.cjs run ...` launch line instead: read
+      [references/docker-workers.md](references/docker-workers.md) before you run it, and when the launcher
+      prints a setup, image or `maestro worker:` message, when the user sets up or asks about the Docker
+      runtime or one of its settings, or when a container command refuses with `out of date in this
+      container`.
    3. `maestro-epic.cjs add-worker <slug> "<worker name>" --task <task.md> --pane <pane id>`, with the
       pane id from step 1. Recording it keeps a second worker from being spawned for the same task
       before the first one claims it, and the pane is where `send` types your replies to a containerized
@@ -336,20 +319,9 @@ outside the project. Record a worker with `add-worker` only once the user says t
 yet" and keeps its slot. If its name has no live `ListAgents` entry, ask the user whether it failed to
 start; on yes, `maestro-epic.cjs remove-worker <slug> "<worker name>"` frees the task for the next spawn.
 
-**A containerized worker whose session stopped** (a closed tab, a crash, a stop by mistake) is not
-started over: the launcher keeps its conversation on the host
-(`~/.cache/maestro/workers/<project>-<hash8>/<worker name>`, only the transcript: no token, login or
-settings), and its worktree and branch stay on disk. When `ready` or `show` prints a resume line under
-the task ("if its session stopped, resume it ..."), that is the command: the launch command with
-`--resume`, which starts `claude --resume <session id>` in a fresh container, keeping its conversation,
-session id (its claim and worktree match again) and worktree. First ask the user whether the session is
-really stopped (never resume a worker that still runs), then run it in a new herdr tab as in step 4
-(`herdr tab create`, then `herdr pane run <pane id> "<resume command>"`, then
-`add-worker ... --pane <new pane>`; the launcher also records the pane it runs in, from `--pane` else
-`HERDR_PANE_ID`; that herdr sets it is unverified, so pass `--pane` when in doubt). If the launcher says
-there is no kept conversation, or the user would rather start fresh, run the plain launch command: a new
-session adopts the task's existing worktree when no live session holds it (never while one does; wait a
-minute for a stopped session's heartbeat to lapse and run `worktree` again).
+**A Docker worker whose session stopped** is resumed, not started over: when `ready` or `show` prints a
+resume line under its task, read **Resuming a worker whose session stopped** in
+[references/containerized-worker.md](references/containerized-worker.md) first.
 
 ## Watching the inbox
 
@@ -409,14 +381,9 @@ working only once its test event has reached this session; until then, and whene
 
 ### How a worker reaches you
 
-- **A containerized worker** (`"worker_runtime": "docker"`) cannot be seen through `ListAgents` or
-  reached with `SendMessage`: its home is private and its token has no Remote Control.
-- **What a containerized worker is told.** It reports only through `maestro-epic.cjs report` and
-  `approval-request` (they write the inbox file) and hears back only through the `[manager message]`
-  lines typed into its pane (`send`, and the epic commands that deliver their own);
-  a `SendMessage` from it never arrives. When you write a worker brief, a redirect or a reply for a Docker worker, say so,
-  and never tell it to `SendMessage` you. When a Docker worker seems silent, check the inbox (`show`)
-  before assuming it stopped.
+- **A Docker worker** is not in `ListAgents`, never receives a `SendMessage` and reports only through
+  the inbox (**Docker workers**). When one seems silent, check the inbox (`show`) before assuming it
+  stopped.
 - **A host worker** writes the same inbox file and also sends you one `SendMessage` line, as a second
   path for a manager whose doorbell does not work. When both arrive for one entry, handle it once.
 
@@ -435,32 +402,17 @@ for a worker in a container nothing else wakes you.
   Nothing is lost across an expiry or a restart: everything unacknowledged is announced again,
   nothing acknowledged is. It moves and writes nothing.
 
-## Replying to a containerized worker
+## Docker workers
 
-Write the message to a file, then run one command:
-
-`node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" send --task <task.md> --file <message file>`
-
-It types the text into the pane `add-worker` recorded for that task's Docker worker as one line starting
-with `[manager message]`, so the worker knows a manager wrote it and never takes it for the user's
-approval. Never run `herdr pane run` with a message yourself: the approval guard refuses it every time.
-
-- **Write only the content.** The command adds the `[manager message]` marker (one the file already
-  starts with is dropped, never doubled) and folds the text to one line.
-- **Keep it short.** Put long content in a file (the task file, or one under the epic) and send a line
-  pointing at it: `direction for 087-...: read <path>`. A verdict note is never sent this way: see
-  **Verdict notes** in the review steps.
-- Your **ack reply and direction note** go this way. A **review verdict** (its note included), an
-  **answer**, an **approve** decision, a **merge outcome** and a **merge turn** do not: `review-verdict`,
-  `answer`, `approve`, `merge` and `merge-turn` type their own line into the worker's pane. The worker only confirms what is already recorded and acts on it.
-- **It is never silent.** `Delivered` (exit 0) is the only success. Anything else prints `NOT sent`, names
-  the worker and exits 1: a host worker (send it by `SendMessage` instead), no recorded pane, an invalid
-  pane, your own pane, a pane recorded for another worker, or herdr not reachable. Then hand the user
-  exactly the `!` line or the text it prints; never retry with `herdr pane run`. The same holds when
-  `review-verdict`, `answer`, `approve`, `merge` or `merge-turn` print NOT delivered (a finished
-  worker: nothing to hand over).
-- Never mount the herdr socket into a container, and never use a pane to answer an approval prompt for
-  the worker.
+`worker_runtime`, `manager_approval`, `approvals_in_manager` and `worker_code_mode` are recorded for
+each worker at launch, and that worker is governed by its recorded value, never the live
+`maestro.json`: a change reaches only workers launched afterwards (to change it for a task, finish
+that worker and launch a new one). `show` prints the recorded runtime under each task's worker
+(`worker runtime: docker` or `host`) and `reports` under each entry from a Docker worker. For a worker
+recorded `docker`, read [references/containerized-worker.md](references/containerized-worker.md) before
+you reply to it or tell it anything, resume it, give it its merge turn, merge its task, close or clean up
+after it, or answer its question (`qNNN`). A worker recorded `host` never needs it; one with no
+recorded runtime (launched before `181`): ask the user which runtime it ran in.
 
 ## A worker's `switch-back` stopped on a local file
 
@@ -520,22 +472,12 @@ the guard judges the text passed to it: a quoted program, a here-document, a pip
 tell a program from a note, so such a command is also refused when its text only mentions the hook (or
 `maestro-epic` together with `approve`). Put that text in a file instead.
 
-## Merging a containerized worker's task
+## Merging a worker's task
 
-A containerized worker never merges into the default branch: its view of the main checkout's git state can be stale, so
-`merge` and `switch-back` refuse in a container. It commits on its task branch, gets the merge
-approval, and sends a report starting `Merge request:` naming the task and the commit. The merge runs
-**on the host**, by you or the user: run the `excluded merge` command the report names (it only prints)
-and hand the user the printed `!` line, which runs the installed plugin's copy, never the project's.
-
-A container cannot move the host's branches (a `reference-transaction` hook and read-only ref mounts), a
-report counts only the task's own commits, and a container refuses a stale `status.json`, epic
-`state.json` or task file with `out of date in this container` (`191`). **After you edit a task file by
-hand, run `maestro-task-status.cjs sync` on the host**, so a running container that still shows the old
-text refuses instead of acting on it. Fix a refusal by stopping and relaunching the worker with
-`--resume`, or run the command on the host. The limits of these protections (what the hook does not
-stop, an edit made by rename) are in [references/docker-workers.md](references/docker-workers.md); read
-it when a container refuses or the user asks about them.
+The merge of a worker's task runs on the host, from the main checkout, by you or the user, with the
+steps below. A Docker worker never merges itself: it sends a report starting `Merge request:` naming
+the task and the commit; read **Merging its task** in
+[references/containerized-worker.md](references/containerized-worker.md) before you act on one.
 
 1. **Who runs it.** You run it only when the user asks you to, or approves it, in this session
    (their recorded `merge` answer for that exact commit included, **Answering an approval request**),
@@ -572,12 +514,8 @@ it when a container refuses or the user asks about them.
    parity test. Only a task with
    no recorded worker (a plain session's worktree) still gets the two host rebase steps.
 
-   A Docker worker's merge (`288`) is the `docker-merge` step `merge-plan` prints (`330`), a sandbox
-   exclusion that runs only git on the host. Run the command `merge-plan` prints for it, alone in its
-   call, once the user's merge answer for that exact commit is recorded; it prints no `!` line then. A
-   sandboxed host `merge` of a Docker task refuses and names `docker-merge`: do not retry it. Still the
-   user's `!` lines: a host worker's merge, and `pnpm --dir <worktree> refresh:runtime` for a worker's
-   worktree. A project on a plugin older than 0.16.106 gets `!` lines instead.
+   Still the user's `!` lines: a host worker's merge, and `pnpm --dir <worktree> refresh:runtime` for a
+   worker's worktree.
 
    Several workers' refresh requests (pre-commit or merge-turn) waiting at once: ask the user once, one
    `!` line joining each worktree's own `pnpm --dir <worktree> refresh:runtime` with `&&` in merge-plan
@@ -610,26 +548,11 @@ order:
 4. Only once that run is green, it asks for the merge approval for the new commit (`--suite green`) and sends its `Merge request:`. The merge approval stays single, and the new commit needs no commit approval of its own.
 
 The landing gate accepts only that one merge under a commit approval, and only while the task holds the
-turn, so give the turn before you expect the merge. A Docker worker launched with an older plugin
-version keeps the older gate, which asks for a merge approval at step 2: after you give the turn, stop
-it and relaunch it with `--resume` (the turn stays given), and keep its session in the main checkout (a
-session started in an older task worktree runs that branch's older gate). A container
-showing an old copy of the epic's state (Docker Desktop) makes the gate and `tested` say so and run
-nothing.
+turn, so give the turn before you expect the merge. For a worker recorded `docker`, read **Its merge
+turn** in [references/containerized-worker.md](references/containerized-worker.md) before you give it the turn.
 
 For a host worker's task the host's `merge` runs the project's verification on the merged result, and
-prints `VERIFY SKIPPED` instead when the worker's green `tested` run covers the same code. For a Docker
-worker's task it runs only git: no verify_command, no landing.regenerate, no project command except the
-default branch's own `landing.worktree_teardown` when one is set, hooks and fsmonitor off. It refuses and
-prints the next step when the record is missing, red, for another commit, or the default branch moved in
-anything but bookkeeping. When git shows the branch changes a host-run file (settings, scripts, hooks,
-skills, agents, rules, maestro.json, .mcp.json, CLAUDE.md, a git hooks folder, plugin source, and, with a
-`landing.worktree_teardown` set, a file it could run: a justfile, Makefile, `package.json`, compose file or
-script), ask the user with `approval-escalate --task <task> --stop merge --commit <sha> --reason
-host-run-change`; only the user's answer counts. The test record is the worker's claim: a false one can
-put broken code on the default branch, never make the host run code. A Docker task in no epic has
-nowhere to record its run: `merge` refuses and prints the steps (`create <epic>` if none,
-`link <epic> <task>`, then `merge-turn`).
+prints `VERIFY SKIPPED` instead when the worker's green `tested` run covers the same code.
 
 A red suite is routed with `maestro-epic.cjs suite-failed --task <task> --kind <kind>` (the count is per task, kept by the command, and does not reset on a new commit; a red suite is never approved, whatever the count):
 
@@ -701,8 +624,8 @@ For each worker message ("report r003 for 087-... is in <file>", or a doorbell e
    - **A merge.** A merge needs one green full run on the exact code merged; never run the suite again yourself. Docker worker: the green `tested` record of its merge turn is that run, so run nothing on the host after the merge. Host worker: accept the line `merge` printed, `VERIFY PASSED`, or `VERIFY SKIPPED` naming the commit recorded green. Do not acknowledge the merge, or offer the next merge in the plan, before you have that. Never approve a red suite "pending the test step".
    - **Nothing:** note the decision in `EPIC.md` if it affects later tickets.
 4. **Tell only the affected sessions**, by name, what changed and what you ask of them. Never edit a
-   task a worker is running without telling it. A containerized worker is told with `send` (**Replying
-   to a containerized worker**). If `SendMessage` or `ListAgents` is unavailable, tell the user which
+   task a worker is running without telling it. A Docker worker is told with `send` (**Docker
+   workers**). If `SendMessage` or `ListAgents` is unavailable, tell the user which
    sessions need which message.
 5. **Offer the next task.** A finished task frees its slot and may have unblocked others: run
    `maestro-epic.cjs ready <slug>` again and, when a task is marked `[spawn]`, start it through
@@ -733,18 +656,15 @@ follow its steps. Never change a skill, rule or setting for an item the user has
 A worker that merged leaves its session open, its pane on the epic, and (for a containerized worker) superseded images on disk. Clear them, in this order:
 
 1. **End the worker's session.** How depends on the runtime recorded for that worker at launch, not on the current setting. `close-worker` reads it and refuses a host worker.
-   - **Docker worker: close its pane yourself, without asking.** Wait until its merge is verified (**The loop**, step 3) and you have read and acknowledged its done report, with nothing else from that task waiting in `reports` (a report that names no post-mortem items is a clean session, not a missing post-mortem). Then run, alone in the call: `maestro-epic.cjs close-worker <slug> "<worker name>"`. It closes only the pane recorded for that worker, by its id (herdr pane ids are `w<id>:p<id>`, letters and digits, such as `wR:p3M`). Never run `herdr pane close` yourself, and never close a pane you found another way. On `Closed`, go to step 2 at once, then step 3, and tell the user in one line what was closed and cleaned.
-   - **When it prints `NOT closed`**, nothing was closed or recorded. Follow the line it prints and do not retry.
-     - The host launch record could not be read: the project's sandbox does not list `~/.config/maestro/launches` in its allowed reads yet. Do not read the folder another way; tell the user `/maestro-update` adds that read-only entry, and run `close-worker` again once they have run it (or follow the printed fallback if they decline).
-     - herdr could not be reached (usually the sandbox): hand the user the ONE `!` command it prints. It closes the pane, then runs `finish-worker` and the prune, so skip steps 2 and 3 once it succeeded. If the close in that command fails, its later parts do not run: ask the user as below.
-     - Any other reason (no pane recorded, herdr refused): tell the user why and ask them to stop the session as for a host worker. `pane_not_found` is not proof that the session stopped: a pane moved to another workspace gets a new id.
+   - **Docker worker: close its pane yourself, without asking**, once its merge is verified and its done
+     report acknowledged, as **Closing and cleaning up** in
+     [references/containerized-worker.md](references/containerized-worker.md) says (`close-worker`).
    - **Host worker: ask the user once to stop the session**, after its merge is verified, naming its herdr tab (the worker's name and its pane from `show`), for example "Task 177 is merged and verified. Please stop the session in herdr tab `<name>` (pane `<pane>`)." Ask once per worker, not on every resume. **Never close a host worker's session, kill its pane or type into it yourself**, not even `exit`; stopping it is the user's step.
-2. **After `close-worker` printed `Closed`, or the user confirmed the session is stopped**, record it: `maestro-epic.cjs finish-worker <slug> "<worker name>"`. Without either, record nothing; never run it before the close: it drops the pane id `close-worker` needs. `show` then no longer lists that worker or its pane as active. It also removes the worker's task worktree and `task-NNN` branch, which `merge` kept for the post-mortem (a worktree with changes, or a branch not merged, stays and is named). With `landing.worktree_teardown` set, it runs that command before removing a clean worktree; if it prints `the worktree teardown failed`, hand the user the `!` command below that line (the worktree is removed anyway and the resources may be left behind). For a containerized worker it also removes the kept conversation folder (`~/.cache/maestro/workers/<project>-<hash8>/<worker name>`), after which it can no longer be resumed.
+2. **After `close-worker` printed `Closed`, or the user confirmed the session is stopped**, record it: `maestro-epic.cjs finish-worker <slug> "<worker name>"`. Without either, record nothing; never run it before the close: it drops the pane id `close-worker` needs. `show` then no longer lists that worker or its pane as active. It also removes the worker's task worktree and `task-NNN` branch, which `merge` kept for the post-mortem (a worktree with changes, or a branch not merged, stays and is named). With `landing.worktree_teardown` set, it runs that command before removing a clean worktree; if it prints `the worktree teardown failed`, hand the user the `!` command below that line (the worktree is removed anyway and the resources may be left behind).
 
-   **A Docker worker's worktree and branch (`330`).** A sandboxed `finish-worker` that cannot write git's worktree entry never starts `git worktree remove` (`339`): the worktree stays intact and it names the exempt form. After the record step, run the form `node .claude/scripts/maestro-task-status.cjs excluded finish-worker` prints, with `<slug> "<worker name>"` appended, alone in its call (the sandbox exclusion matches only that form). It removes the merged task's worktree (no `--force`; a folder holding only OS junk such as `.DS_Store`, `Thumbs.db` or `desktop.ini` counts as gone) and deletes branch `task-NNN` with `-d`, and nothing else: no teardown, no compose call, no record change. It refuses and names the cause for a host worker, a task not recorded as merged, a branch not merged into the main checkout's HEAD, or a worktree that is not the task's own. Where both are already gone it says so and exits 0. Do not give the user a `git worktree remove` line for a Docker worker.
-
-   **A sandbox error is not retried.** A project installed or updated since `271` has this project's workers cache folder (`~/.cache/maestro/workers/<project>-<hash8>`, which also holds the worker-image lock in `.locks/`) and worker-modules folder (`~/.cache/maestro/worker-modules/<project>-<hash8>`) in its sandbox allowed reads and writes, so `finish-worker` and a real `prune` run in your session. When either fails with a sandbox error (`EPERM`, `Operation not permitted`, `read-only`), the project has not been updated since (an install from `248` has the write entry only): do not run it again and do not try another way round. Hand the user ONE `!` command that covers every finished worker, in one line joined with `&&`: a `finish-worker <slug> "<worker name>"` for each, then, for each host worker whose task worktree is still on disk, the `git -C <project> worktree remove ../maestro-task-NNN` that `finish-worker` prints when its removal fails (the sandbox keeps `.git/worktrees` read-only, so removing a worktree is never done from your session; a Docker worker's comes from the pinned form above, never a `!` line), then `node .claude/scripts/maestro-worker-runtime.cjs prune`. Tell the user `/maestro-update` lets you run these yourself next time.
-3. **Then prune:** you run it yourself (`339`): run the form `node .claude/scripts/maestro-task-status.cjs excluded worker-prune` prints, alone in its call with a long timeout (600000 ms); when it starts with `! ` the exclusion is not in effect, so run the plain `node .claude/scripts/maestro-worker-runtime.cjs prune` in your session instead. The pinned prune does not check finished workers' compose services (it says so and names the plain prune for them). It removes this project's worker images except the current tag and stopped worker containers, never an image a running container uses, another project's image or a non-worker image, and prints what it removed and the space freed. An older unlabelled image is listed as `skipped` with the exact `docker rmi <image>`: show that line to the user, who runs it if they want it gone; you never run a `docker rmi` yourself. A sandbox error from the prune is handled by the single `!` command of step 2, never by a retry. `prune --dry-run` only lists. Outcomes: `nothing needed removing` (exit 0); `nothing was checked or removed (docker could not be reached)` (exit 0); a refused removal or failed docker query names each one and exits 1: show the reason lines to the user and do not retry blindly.
+   **A sandbox error is not retried.** A project installed or updated since `271` has this project's workers cache folder (`~/.cache/maestro/workers/<project>-<hash8>`, which also holds the worker-image lock in `.locks/`) and worker-modules folder (`~/.cache/maestro/worker-modules/<project>-<hash8>`) in its sandbox allowed reads and writes, so `finish-worker` and a real `prune` run in your session. When either fails with a sandbox error (`EPERM`, `Operation not permitted`, `read-only`), the project has not been updated since (an install from `248` has the write entry only): do not run it again and do not try another way round. Hand the user ONE `!` command that covers every finished worker, in one line joined with `&&`: a `finish-worker <slug> "<worker name>"` for each, then, for each host worker whose task worktree is still on disk, the `git -C <project> worktree remove ../maestro-task-NNN` that `finish-worker` prints when its removal fails (the sandbox keeps `.git/worktrees` read-only, so removing a worktree is never done from your session; a Docker worker's is the `330` form in references/containerized-worker.md, never a `!` line), then `node .claude/scripts/maestro-worker-runtime.cjs prune`. Tell the user `/maestro-update` lets you run these yourself next time.
+3. **Then prune:** when any of the epic's workers was recorded `docker`, see **Closing and cleaning up** in
+   [references/containerized-worker.md](references/containerized-worker.md) (`worker-prune`).
 4. **Prune again at the epic's end boundary** (**The loop**, step 7), when the last worker is stopped, to catch images built since.
 
 ## A worker's blocked report
@@ -753,7 +673,7 @@ A worker whose agent stopped `blocked` (a setup or environment problem it cannot
 service that will not start, missing credentials) sends you an ordinary inbox report and waits for your
 answer. Recognise it by its content: it names the blocked agent, what it needs and why, and carries no
 commit or verification line. It has no prefix. Read the report file, never code. A covered containerized
-worker sends its `blocked` verdict as a `question` instead (**A worker's question** below).
+worker sends its `blocked` verdict as a `question` instead (**A worker's question**).
 
 1. **Answer it:** say whether the block is resolved by a rerun or a step on the host, or hand the user the
    exact step. Resolve an environment problem you can fix without doing task work yourself (for example the
@@ -762,42 +682,18 @@ worker sends its `blocked` verdict as a `question` instead (**A worker's questio
    approval of anything. A step you hand the user with `!` is recorded as **Post-mortem items** says
    (**Record your own as they happen**).
 2. **Tell the worker by name** what to do next: a host worker by `SendMessage`, a containerized one with
-   `send` (**Replying to a containerized worker**). Once the user confirms a host step, tell the worker it may
+   `send` (**Docker workers**). Once the user confirms a host step, tell the worker it may
    resume the agent.
 3. **Acknowledge it** (`ack`, **The loop** step 2) only once you have answered the worker or handed the
    user the step, never earlier, so the epic does not look clear while the worker waits.
 
 ## A worker's question (`question`, `qNNN`)
 
-A covered Docker worker (`manager_approval` recorded for it, containerized) sends every question that is
-not an approval stop here as an inbox entry `qNNN` (`reports` and `show` list it until it is answered; `ack`
-refuses it): a confidence-check clarification or stop, a design-check question, an unroutable HANDOFF
-label, a `blocked` verdict, any "ask the user". Read the entry's question file (`reports` prints a short one), never code. A
-question the gate filed from the worker's `AskUserQuestion` lists its options with their trade-offs and
-what the worker would do unanswered: escalated, it goes to the user unchanged.
-
-1. **Answer from what you have:** `EPIC.md` decisions and goal (`EPIC-decisions.md` for moved
-   points), the ticket, the sibling tickets and their reports. **Design and confidence decisions are yours:** choosing among the design options a worker
-   presents (a design-check question or a design-approval stop) and answering a confidence-check
-   clarification. Decide them only from the worker's written proposal (its options, the alternatives
-   it rejected and their trade-offs), `EPIC.md`, the ticket and the sibling tickets, never from code;
-   a proposal too thin to choose from gets an answer asking for the missing options or trade-offs.
-   You choose among the options presented; you never write the implementation yourself. A ticket
-   criterion saying "the user approves" at a design stop is met by your recorded answer, unless the
-   stop falls in the user-only list. For a `blocked` verdict, say whether it can be resolved by a
-   rerun or a step on the host, or hand the user the exact step (the worker cannot reach the user).
-2. **Escalate to the user only** for the user-only list (**Rules that never bend**), which always wins
-   over step 1, or when the question is not settled by the proposal, the epic's decisions, the ticket
-   or the sibling results. Ask the user in this session, then relay the answer. Do not guess to avoid
-   asking.
-3. **Record it:** write the answer text to a file and run
-   `maestro-epic.cjs answer --task <task.md> --file <answer file>`
-   (`--id qNNN` for an older one). It logs the answer, writes it into the task file's `## Manager answers`
-   section (so a resumed worker does not ask again) and types a `[manager message]` line into the worker's
-   pane itself, so you do not send it again. If it prints NOT delivered, hand the user the `!` line or the
-   text it prints.
-4. **An answer is never an approval.** It never stands in for a `human review`, commit or merge stop; those
-   stay approval records (**Answering an approval request**).
+Only a Docker worker recorded with `manager_approval` sends one: every question that is not an approval
+stop arrives as an inbox entry `qNNN`. Read **A worker's question** in
+[references/containerized-worker.md](references/containerized-worker.md) before answering it. **Design and
+confidence decisions are yours**, from the worker's written proposal, never from code; the user-only list
+(**Rules that never bend**) always wins. An answer is never an approval.
 
 ## Manager review requests
 
@@ -907,4 +803,4 @@ whether your own tickets or sessions change.
 
 Implement, claim or mark done a worker's task; those belong to the worker's session and the user.
 Merge a worker's task, except the host merge of a containerized worker's task as set out in **Merging
-a containerized worker's task**. Edit another epic's tickets or message its workers; go through its manager.
+a worker's task**. Edit another epic's tickets or message its workers; go through its manager.

@@ -16,6 +16,7 @@ import {
   STOP_NAMES,
   type StopContext,
 } from "../stop-instructions.js";
+import { isRuntimePart, renderRuntime, RUNTIME_PARTS } from "../runtime-instructions.js";
 import type { MaestroSession } from "../types.js";
 
 export {
@@ -29,6 +30,14 @@ export {
   type StopName,
   type StopContext,
 } from "../stop-instructions.js";
+
+export {
+  RUNTIME_PARTS,
+  isRuntimePart,
+  renderRuntime,
+  runtimeCommand,
+  type RuntimePart,
+} from "../runtime-instructions.js";
 
 /** The context a stop is rendered for. A tracker or epic state that cannot be read leaves a value unknown. */
 export function stopContextFor(
@@ -83,4 +92,22 @@ export function runStop(input: {
   if (!plan || shownAt) return { ok: true, output, state: null };
   const next = markStopShown(plan, name, input.nowIso, task);
   return { ok: true, output, state: next === plan ? null : { ...input.state, plan: next } };
+}
+
+/**
+ * `374`: `runtime <worker|merge>`. The rules of that part for this session's runtime, chosen by
+ * `MAESTRO_WORKER_RUNTIME` (`docker`: the containerized worker's; anything else: the host's). Stateless:
+ * it prints the whole text every time and records nothing.
+ */
+export function runRuntime(input: {
+  env: Record<string, string | undefined>;
+  part: string | undefined;
+}): { ok: true; output: string } | { ok: false; error: string } {
+  const { part } = input;
+  if (!isRuntimePart(part))
+    return {
+      ok: false,
+      error: `${part ? `"${part}" is not a runtime part` : "runtime needs a part"}: one of ${RUNTIME_PARTS.join(", ")}`,
+    };
+  return { ok: true, output: renderRuntime(part, input.env.MAESTRO_WORKER_RUNTIME === "docker") };
 }

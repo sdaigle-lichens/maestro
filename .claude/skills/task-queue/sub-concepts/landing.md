@@ -103,6 +103,10 @@ The worker's six steps, printed by `mergeTurnSteps(..., host = true)`:
 - **Live check (`315`).** Under the real Linux sandbox the helper fast-forwarded a branch to a two-parent merge made on a detached HEAD. Its reset back was refused by the sandbox (`293`), so a restore is a user `!` command.
 - **Approvals.** A host worker's approvals stay the user's, asked in its own session. The gate's judgement and limits: `guard-design`, "The one merge judged as a commit stop (`297`)".
 
+## Container and host landing text (`374`)
+
+The Docker-only landing text is `plugins/maestro/skills/land-the-task/references/containerized-worker.md`, and a host worker's merge turn is `references/host-merge-turn.md`. The orchestrator's Step 8 container text comes from `maestro-task-status.cjs runtime merge`. Each is read per worker's recorded runtime, not the live `worker_runtime`.
+
 ## Docker worker's merge (`288`)
 
 Code: `merge-trust.ts` (pure: `planTrust`, `classifyHostRun`, `decideFailure`, `resolveMergeRuntime`, launch records), `epics.ts` (`recordTestRecord`, `claimMergeTurn`, `recordSuiteFailure`, `mergeRuntimeOf`), `maestro-task-status.cjs` (`merge`, `tested`), `maestro-epic.cjs` (`merge-turn`, `suite-failed`).

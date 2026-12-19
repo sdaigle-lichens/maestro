@@ -16,3 +16,4 @@ A confined reviewer (channel-only: `reviewer`, or a fork of it) cannot load a sk
    - Prettier: the root `just check` covers `plugins/`; `pnpm --filter maestro check` does not.
    - One `plugin.json` version bump per change, not one per round.
    - After a `plugin-entries/*.ts` change: the libs rebuilt and the parity test green (`plugin-libs-parity`).
+   - After moving prose into `references/`: grep the always-loaded text for the moved section names and for "above"/"below" pointers to what moved, and check that each reference a runtime reads alone is self-contained.

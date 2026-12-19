@@ -7,6 +7,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { workerMounts, type MountInput } from "../../src/core/worker-runtime.js";
+import { renderRuntime } from "../../src/core/runtime-instructions.js";
 
 const repo = "/home/u/gits/proj";
 const root = path.resolve(__dirname, "../../../..");
@@ -49,7 +50,13 @@ describe("the Docker socket is never mounted (262)", () => {
 });
 
 describe("the orchestrator template hands a Docker step to the user (262)", () => {
-  const template = fs.readFileSync(path.join(root, "plugins/maestro/templates/maestro/SKILL.md"), "utf8");
+  // 374: the rule prints from `maestro-task-status.cjs runtime worker`, run by the template's Step 2.
+  const template = renderRuntime("worker", true);
+
+  it("the template runs the runtime command", () => {
+    const tpl = fs.readFileSync(path.join(root, "plugins/maestro/templates/maestro/SKILL.md"), "utf8");
+    expect(tpl).toContain("node .claude/scripts/maestro-task-status.cjs runtime worker");
+  });
 
   it("says Docker is never available in the container and that the socket is not mounted", () => {
     expect(template).toContain("**Docker is never available in the container**");

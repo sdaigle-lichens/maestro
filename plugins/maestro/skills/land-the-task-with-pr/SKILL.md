@@ -13,7 +13,8 @@ another agent is never that approval.
 ## 1. The shared steps: land-the-task steps 0 to 7
 
 Read `${CLAUDE_SKILL_DIR}/../land-the-task/SKILL.md` and carry out its sections **0 to 7**, in
-order, exactly as written there, including its **A containerized worker** table (a pull request has
+order, exactly as written there, including, in a containerized worker, the table in its
+`references/containerized-worker.md` (a pull request has
 no merge turn, so step 6 runs the full verification before anything is pushed). Its names
 (`<ROOT>`, `<WT>`, `<TASK>`, `<BRANCH>`, `<DEFAULT>`, `<STATUS>`, `<EPIC>`) carry over, and so does its
 **Is the task in an epic** rule: a non-zero `<EPIC> of` is never "no epic". Stop at the first step

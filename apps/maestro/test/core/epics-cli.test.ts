@@ -14,6 +14,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { readConfig, writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { runScript } from "../helpers/run-script.js";
+import { addWorker } from "../../src/core/epics.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -1555,5 +1556,113 @@ describe("containerized notes and reports reach the watcher (176)", () => {
     expect(w.stdout.split("\n").filter((l) => l && !l.includes("ended after"))).toEqual([
       expect.stringContaining("note n001 from epic billing is in"),
     ]);
+  });
+});
+
+// 374: a worker's recorded runtime in show and reports. The line follows the RECORD of the task's worker
+// (the active one, else the latest), never the live maestro.json worker_runtime, so a manager with a
+// Docker and a host worker sees each one's reference from the same epic.
+const DOCKER_LINE =
+  "worker runtime: docker (recorded at launch): read the manager skill's references/containerized-worker.md before you reply, merge, resume, clean up or answer its question";
+const HOST_LINE = "worker runtime: host (recorded at launch)";
+const UNRECORDED_LINE = "worker runtime: not recorded (launched before 181): ask the user which runtime it ran in";
+
+/** The lines of one task's block in `show`: from its row to the next task or section. */
+function showBlock(text: string, filename: string): string {
+  const lines = text.split("\n");
+  const start = lines.findIndex((l) => l.startsWith(`    ${filename}  [`));
+  expect(start).toBeGreaterThanOrEqual(0);
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => /^ {4}\S/.test(l) || /^ {2}\S/.test(l));
+  return rest.slice(0, end === -1 ? undefined : end).join("\n");
+}
+
+/** The lines of one entry's block in `reports`: from its handle's row to the next entry. */
+function reportBlock(text: string, handle: string): string {
+  const lines = text.split("\n");
+  const start = lines.findIndex((l) => l.startsWith(`${handle}  `));
+  expect(start).toBeGreaterThanOrEqual(0);
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => /^r\d{3} {2}/.test(l));
+  return rest.slice(0, end === -1 ? undefined : end).join("\n");
+}
+
+/** Epic e1 with 001 (a Docker worker), 002 (a host worker) and 003 (no worker), each with a report. */
+async function mixedEpic(): Promise<string> {
+  const root = await withTasks("001-a.md", "002-b.md", "003-c.md");
+  epic(root, ["create", "e1", "--manager", "boss"]);
+  epic(root, ["link", "e1", "001-a.md", "002-b.md", "003-c.md"]);
+  addWorker(root, "e1", "w-docker", "001-a.md", undefined, { runtime: "docker", manager_approval: false });
+  addWorker(root, "e1", "w-host", "002-b.md", undefined, { runtime: "host", manager_approval: false });
+  for (const f of ["001-a.md", "002-b.md", "003-c.md"]) {
+    expect(epic(root, ["report", "--task", f, "--from", "w"], `done ${f}\n`).code).toBe(0);
+  }
+  return root;
+}
+
+/** The live project setting a new launch would read (`maestro.json`'s worker_runtime). */
+function liveRuntime(root: string, runtime: "host" | "docker") {
+  const file = path.join(root, ".claude", "maestro.json");
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, "utf8")), worker_runtime: runtime }));
+}
+
+describe("374: show and reports print each worker's recorded runtime", () => {
+  it("show puts the reference line under a Docker task, the host line under a host task, and nothing under one with no worker", async () => {
+    const root = await mixedEpic();
+    const text = epic(root, ["show", "e1"]).stdout;
+    expect(showBlock(text, "001-a.md")).toContain(DOCKER_LINE);
+    expect(showBlock(text, "002-b.md")).toContain(HOST_LINE);
+    expect(showBlock(text, "002-b.md")).not.toContain(DOCKER_LINE);
+    expect(showBlock(text, "003-c.md")).not.toMatch(/worker runtime:/);
+    expect(text.match(/worker runtime: docker/g)).toHaveLength(1);
+  });
+
+  it("show follows the recorded runtime when maestro.json worker_runtime differs from it, both ways", async () => {
+    const root = await mixedEpic();
+    liveRuntime(root, "host");
+    let text = epic(root, ["show", "e1"]).stdout;
+    expect(showBlock(text, "001-a.md")).toContain(DOCKER_LINE);
+    expect(showBlock(text, "002-b.md")).toContain(HOST_LINE);
+
+    liveRuntime(root, "docker");
+    text = epic(root, ["show", "e1"]).stdout;
+    expect(showBlock(text, "001-a.md")).toContain(DOCKER_LINE);
+    expect(showBlock(text, "002-b.md")).toContain(HOST_LINE);
+    expect(showBlock(text, "002-b.md")).not.toContain(DOCKER_LINE);
+  });
+
+  it("show says so, and asks the user, for a worker recorded before the runtime was stored", async () => {
+    const root = await mixedEpic();
+    const statePath = path.join(root, ".claude", "epics", "e1", "state.json");
+    const state = JSON.parse(fs.readFileSync(statePath, "utf8"));
+    delete state.workers.find((w: { name: string }) => w.name === "w-host").runtime;
+    fs.writeFileSync(statePath, JSON.stringify(state));
+    const text = epic(root, ["show", "e1"]).stdout;
+    expect(showBlock(text, "002-b.md")).toContain(UNRECORDED_LINE);
+    expect(showBlock(text, "002-b.md")).not.toContain(HOST_LINE);
+  });
+
+  it("show --json carries the recorded runtime on each task, not the live setting", async () => {
+    const root = await mixedEpic();
+    liveRuntime(root, "docker");
+    const tasks = JSON.parse(epic(root, ["show", "e1", "--json"]).stdout).tasks as {
+      filename: string;
+      workerRuntime?: string;
+    }[];
+    expect(tasks.find((t) => t.filename === "001-a.md")?.workerRuntime).toBe("docker");
+    expect(tasks.find((t) => t.filename === "002-b.md")?.workerRuntime).toBe("host");
+    expect(tasks.find((t) => t.filename === "003-c.md")?.workerRuntime).toBeUndefined();
+  });
+
+  it("reports adds the reference line only under the Docker worker's entry, whatever maestro.json says", async () => {
+    const root = await mixedEpic();
+    for (const live of ["host", "docker"] as const) {
+      liveRuntime(root, live);
+      const text = epic(root, ["reports", "e1"]).stdout;
+      expect(reportBlock(text, "r001")).toContain(DOCKER_LINE);
+      expect(reportBlock(text, "r002")).not.toMatch(/worker runtime:/);
+      expect(reportBlock(text, "r003")).not.toMatch(/worker runtime:/);
+      expect(text.match(/worker runtime: docker/g)).toHaveLength(1);
+    }
   });
 });

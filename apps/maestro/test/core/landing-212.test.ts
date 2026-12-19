@@ -16,6 +16,7 @@ import { isBookkeepingPath } from "../../src/core/landing-guards.js";
 import { projectKeyFor } from "../../src/core/manager-approval.js";
 import { launchesDir, writeLaunchRecord } from "../../src/core/merge-trust.js";
 import { summarizeVerifyOutput } from "../../src/core/verify-command.js";
+import { renderRuntime } from "../../src/core/runtime-instructions.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import { defaultish } from "./fixtures/configs.js";
@@ -626,16 +627,16 @@ describe("merge prints the verification short and keeps the full log in a file (
 // `212`: the skill text and the container template agree on rebasing and the merge sequence (in-process reads).
 const LAND = "skills/land-the-task/SKILL.md";
 const MANAGER = "skills/maestro-manager/SKILL.md";
-const TEMPLATE = "templates/maestro/SKILL.md";
+// 374: the containerized landing passages moved to this reference.
+const LAND_CONTAINER = "skills/land-the-task/references/containerized-worker.md";
 const readPlugin = (rel: string) => fs.readFileSync(path.join(PLUGIN_ROOT, rel), "utf8");
 
 describe("container rebase wording agrees across template, land-the-task and maestro-manager (212)", () => {
   it("the orchestrator template and land-the-task both say a container is never asked to rebase (297)", () => {
-    const containerLines = readPlugin(TEMPLATE)
-      .split("\n")
-      .filter((l) => l.includes("MAESTRO_WORKER_RUNTIME") && l.includes("docker"));
-    expect(containerLines.some((l) => /a containerized worker is never asked to rebase/.test(l))).toBe(true);
-    expect(readPlugin(LAND)).toMatch(/A container never rebases\./);
+    // 374: the template's container rules print from `runtime worker` only when MAESTRO_WORKER_RUNTIME is docker.
+    expect(renderRuntime("worker", true)).toMatch(/a containerized worker is never asked to rebase/);
+    expect(renderRuntime("worker", false)).not.toMatch(/rebase/);
+    expect(readPlugin(LAND_CONTAINER)).toMatch(/A container never rebases\./);
   });
 
   it("land-the-task gives the host rebase as the path", () => {
@@ -644,13 +645,13 @@ describe("container rebase wording agrees across template, land-the-task and mae
 
   it("maestro-manager's containerized section follows the host merge sequence, not its own", () => {
     const mgr = readPlugin(MANAGER);
-    const section = mgr.slice(mgr.indexOf("## Merging a containerized worker's task"));
+    const section = mgr.slice(mgr.indexOf("## Merging a worker's task"));
     expect(section).toMatch(/merge-plan/);
     expect(section).toMatch(/land-the-task/);
   });
 
   it("no skill text asks a containerized worker to rebase", () => {
-    const offending = [LAND, MANAGER]
+    const offending = [LAND, LAND_CONTAINER, MANAGER]
       .flatMap((f) =>
         readPlugin(f)
           .split("\n")
