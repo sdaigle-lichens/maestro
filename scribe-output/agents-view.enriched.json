@@ -2,6 +2,22 @@
   "concept": "agents-view",
   "vertices": [
     {
+      "_key": "11eda32789182f37be333cf12012a822",
+      "purpose": "The /agents route page: lists agents, edits the selected agent's draft (description, type, tag, avatar, skills), saves or forks it, and mounts the fork review and interactions panes; each card is keyed by the agent id and told whether a fork record exists.",
+      "inputs": [],
+      "outputs": [
+        "JSX page"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "route",
+        "fork"
+      ],
+      "sig_seen": "function AgentsPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "7ddbe27ba72fafcdc4ebe9a1ebd66075158c20882933e6e417a1bac73ad87312"
+    },
+    {
       "_key": "1bf5fa273bb1865a559acc34078d5213",
       "purpose": "Renders the right-hand Interactions panel of the agents view, with an Interactions tab listing the agent's outgoing handoff routes and a Content tab for the agent's markdown body. It can be resized by dragging its left edge, and the drag writes the width to the DOM and only updates React state on mouse up. Editing uses the draft values passed in from the parent.",
       "inputs": [
@@ -274,6 +290,35 @@
       "hash_seen": "e0196cee110ad393c1adde0f18b5a78f5fe4fd9282892a01c052056e70236e86"
     },
     {
+      "_key": "e37aa06396f0677670c1e5e70033de44",
+      "purpose": "One agent's card: avatar, description, type, project tag and skill chips, read-only or in edit mode, with a fork control that copies a non-project agent into the project or, for a project agent with a fork record (forkRecorded), forks it under a typed new name.",
+      "inputs": [
+        "name",
+        "source",
+        "description",
+        "type",
+        "skills",
+        "editing",
+        "saving",
+        "forking",
+        "footerNote",
+        "onFork",
+        "forkRecorded",
+        "edit callbacks"
+      ],
+      "outputs": [
+        "JSX card"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-card",
+        "fork"
+      ],
+      "sig_seen": "function AgentCard({\n  name,\n  source,\n  description,\n  type,\n  projectTag,\n  projectTagOptions,\n  layers,\n  skills,\n  editing,\n  saving,\n  forking,\n  activeCat,\n  descriptionEditable,\n  skillsEditable,\n  footerNote,\n  nextSkill,\n  onActiveCat,\n  onDescription,\n  onType,\n  onProjectTag,\n  onLayers,\n  onToggleSkill,\n  onCycleSkillMode,\n  onAddSkill,\n  onStartEdit,\n  onCancel,\n  onSave,\n  onFork,\n  forkRecorded = false,\n}: {\n  name: string;\n  /** The tier this agent resolved from — \"project\", \"user\", \"maestro\", or a plugin name. */\n  source: string;\n  description: string;\n  type: AgentType;\n  projectTag: string;\n  projectTagOptions: string[];\n  layers: AvatarLayers;\n  skills: AgentSkill[];\n  editing: boolean;\n  saving: boolean;\n  /** A fork is in flight — disables the fork control the same way `saving` disables Save. */\n  forking: boolean;\n  activeCat: AvatarCategory;\n  descriptionEditable: boolean;\n  skillsEditable: boolean;\n  /**\n   * The one line of edit-mode explanation, rendered in the FOOTER rather than in the card. Inside\n   * the card it would change the card's height with its own wrapping, and the card's height is\n   * what stops the page reflowing when the user presses Edit.\n   */\n  footerNote: string | null;\n  /** The next catalog skill the `+` would attach, or null when the catalog is exhausted/empty. */\n  nextSkill: string | null;\n  onActiveCat: (cat: AvatarCategory) => void;\n  onDescription: (value: string) => void;\n  onType: (value: AgentType) => void;\n  onProjectTag: (value: string) => void;\n  onLayers: (layers: AvatarLayers) => void;\n  onToggleSkill: (index: number) => void;\n  onCycleSkillMode: (index: number) => void;\n  onAddSkill: () => void;\n  onStartEdit: () => void;\n  onCancel: () => void;\n  onSave: () => void;\n  /**\n   * \"Copy into the project\" — the read-only card's escape hatch, which shadows under the same name.\n   * On a project agent with a fork record (`forkRecorded`) it forks under the typed new name instead.\n   */\n  onFork: (newName: string) => void;\n  /**\n   * `350`: this project agent has its own fork record in `.claude/agent-forks.json` (test, scribe),\n   * so `forkAgent` accepts it under a new name. A project agent without one gets no fork control.\n   */\n  forkRecorded?: boolean;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "8a740622565597d868328ef7eaf4cf3aafa01a551f184892244d5d60cbd66e2e"
+    },
+    {
       "_key": "e501d29d90a9be57cf239bd6b544ecde",
       "purpose": "Deep-copies a draft's layers, skills and handoffs so edits to the copy leave the base untouched.",
       "inputs": [
@@ -428,6 +473,10 @@
     {
       "_key": "94a580406b4ff711469ee06f83f97879",
       "reason": "Strips the frontmatter so only the body is returned."
+    },
+    {
+      "_key": "9b72c4cb0cd8861b5434abb9dfdce13a",
+      "reason": "Renders the selected agent's card with its draft, edit callbacks and fork state."
     },
     {
       "_key": "9eeff48134035a2a3943b79be352089a",

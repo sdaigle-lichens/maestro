@@ -2665,11 +2665,16 @@
     }
   },
   "354-348-s-turns-per-hand-back-are-measured-on-350-s-backend-run-and-compared-with-344-s-18.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "43b845405c213a48d5854d26504eef1e545cb9bf",
+      "at": "2026-12-19T00:22:01.749Z"
+    }
   },
   "355-the-manager-learns-a-docker-worker-cannot-launch-before-the-launch-or-from-the-inbox-right-after-a-refused-one.md": {
     "status": "done",

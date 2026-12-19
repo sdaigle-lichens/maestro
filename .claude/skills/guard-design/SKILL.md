@@ -1,6 +1,6 @@
 ---
 name: guard-design
-description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay (manager-approval.ts, worker-delivery.ts, epics.ts approval commands, recording and question-gate hooks), or when a guard allows or refuses wrongly."
+description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
   version: "2.27"
@@ -11,7 +11,7 @@ metadata:
 
 Read this before changing a Maestro permission guard: the approval guard (`apps/maestro/src/core/approval-guard.ts`),
 its merge-turn exception (`apps/maestro/src/core/merge-turn-gate.ts`), the REPL judge (`apps/maestro/src/core/repl-code.ts`) and the channel-write guard (`apps/maestro/src/core/channel-write-guard.ts`,
-with `worktree-write-guard.ts`). The hooks that run them are in `.claude/skills/maestro-architecture/sub-concepts/hooks.md`.
+with `worktree-write-guard.ts`), or the approval relay (`manager-approval.ts`, `worker-delivery.ts`, the approval commands in `epics.ts`, and the recording and question-gate hooks). The hooks that run them are in `.claude/skills/maestro-architecture/sub-concepts/hooks.md`.
 
 **The guarded-file list (`346`).** `.claude/skills/guard-design/guarded-files.txt` lists the guard, approval-relay and gate-hook files, and the writers of the code-built session plan (`348`) that the review gates read. `scripts/guard-diff-check.mjs` matches a Backend run's diff against it and prints `cold-review` or `skip`, which decides whether the run takes the `@reviewer-cold` step after the manager review. A task that adds, renames or removes such a file updates the list in the same change; a file missing from it skips the cold review.
 
@@ -32,7 +32,7 @@ it would run, with quoting removed. It is not a shell: variables and aliases sta
 
 ## A renamed fork of a confined agent (`346`)
 
-A project fork of `reviewer` or `refactor` (for example `reviewer-cold`) is channel-only too. `isChannelOnlyAgent` in `channel-write-guard.ts` reads the template's name from the fork's record in `.claude/agent-forks.json` (`forkTemplateOf`, `fork-template.ts`), never from the agent file's frontmatter, which a session can write. A fork with no record is judged by its own name. An unreadable record, for an agent that has a project agent file, counts as confined. A record only adds confinement: a name in `CHANNEL_ONLY_AGENTS` stays confined whatever a record says.
+A project fork of `reviewer` or `refactor` (for example `reviewer-cold`) is channel-only too. `isChannelOnlyAgent` in `channel-write-guard.ts` reads the template's name from the fork's record in `.claude/agent-forks.json` (`forkTemplateOf`, `fork-template.ts`), never from the agent file's frontmatter, which a session can write. The records it reads are those of the project folder and the main checkout, from `forkRecordRoots` (`fork-template.ts` since `350`, shared with the role lookup `roleOf`). A fork with no record is judged by its own name. An unreadable record, for an agent that has a project agent file, counts as confined. A record only adds confinement: a name in `CHANNEL_ONLY_AGENTS` stays confined whatever a record says.
 
 ## The Skill refusal names SKILL.md paths (`358`)
 

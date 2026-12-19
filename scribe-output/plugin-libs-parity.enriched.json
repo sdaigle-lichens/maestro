@@ -479,25 +479,24 @@
     },
     {
       "_key": "3f569698ad78cb7ac4f1e7a5d7f98702",
-      "purpose": "Derives payload-only test-hint routes from backend/frontend/mobile to @test when test runs later on their success path but no direct success edge reaches it; never merged into handoffRoutes.",
+      "purpose": "Derives payload-only test-hint routes from each implementer (by role, through roleOf) to every test-role agent later on its success path when no direct success edge reaches it; never merged into handoffRoutes.",
       "inputs": [
         "workflows",
-        "instances"
+        "instances",
+        "roleOf: maps a bare agent to the template it was forked from; defaults to identity (pre-350 behaviour)"
       ],
       "outputs": [
-        "HandoffRoute[] with receiver test"
+        "HandoffRoute[] with label success, one per sender/receiver pair, receiver being the node's own bare agent"
       ],
-      "cross_concept_refs": [
-        "maestro-architecture"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "maestro-session-bundle",
-        "route-walk",
-        "fs-free"
+        "handoff-routes",
+        "test-hint",
+        "fork-role"
       ],
-      "sig_seen": "function testHintRoutes(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined): HandoffRoute[]",
-      "hash_seen": "a90e27e709eefa2f8aa9712a073c173eb5e5518ae2cfc331071e23fd48a70814"
+      "sig_seen": "function testHintRoutes(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined, roleOf: (agent: string) => string = (agent) => agent): HandoffRoute[]",
+      "hash_seen": "b20a0a127352c1ab036d174bca5158a116ca5a4e2631391d6de802ff841cef9a"
     },
     {
       "_key": "40b9db175dc08e5b411c54396df96906",
@@ -1826,6 +1825,10 @@
     {
       "_key": "5025f769efaa4b6cfd8ef1010b9d0c17",
       "reason": "checkWorktreeWrite resolves each candidate .claude/channels root through symlinks."
+    },
+    {
+      "_key": "50714edbd8f43c93ec4cd8826ea13229",
+      "reason": "Reads the direct success routes so a sender whose own success edge already reaches the test receiver gets no duplicate hint route."
     },
     {
       "_key": "50ae1fd6fc39cc904b59c50092adae25",
