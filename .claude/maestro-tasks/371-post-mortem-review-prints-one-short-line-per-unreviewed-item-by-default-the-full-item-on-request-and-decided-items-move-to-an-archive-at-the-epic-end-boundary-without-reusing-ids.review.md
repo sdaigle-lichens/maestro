@@ -31,3 +31,24 @@ None.
 
 ## Verified
 No commit yet (direction check only). Type check, lint, format check and the affected post-mortem and boundary tests pass. Parity is red pending the host refresh. Full verification left to the landing.
+
+## Proposed commit (commit stop)
+
+Base / current HEAD: bc84c00f965af68611864fc2f26c3592f69f1147. Files staged by path (17): .claude/maestro.json, .claude/scripts/lib/maestro-epic.cjs, .claude/scripts/maestro-epic.cjs, .claude/skills/task-queue/sub-concepts/delete-and-postmortems.md, .claude/skills/task-queue/sub-concepts/epics.md, .claude/skills/workers-and-landing/SKILL.md, apps/maestro/src/core/epic-boundary.ts, apps/maestro/src/core/epics.ts, apps/maestro/src/core/plugin-entries/maestro-epic.ts, apps/maestro/test/core/post-mortem-items-252.test.ts, apps/maestro/test/core/post-mortem-archive-371.test.ts, plugins/maestro/.claude-plugin/plugin.json, plugins/maestro/scripts/lib/maestro-epic.cjs, plugins/maestro/scripts/maestro-epic.cjs, plugins/maestro/skills/maestro-manager/SKILL.md, plugins/maestro/skills/maestro-manager/references/post-mortem-review.md, scribe-output/workers-and-landing.ast.json.
+
+Verified before commit: type check, lint and format check green; parity, post-mortem-archive-371, post-mortem-items-252 and epic-boundary-cli: 118/118 passed after the host refresh:runtime. Reviews: reviewer-cold SUCCESS, test SUCCESS (11 archive tests), reviewer SUCCESS. Full verification left to the landing (the merge turn's tested run). The .claude/maestro.json change is only runtimeVersion 0.16.129 → 0.16.131, written by refresh:runtime.
+
+```
+feat(epics): short post-mortem-review lines, post-mortem-show, archive decided items at the epic end (371)
+
+post-mortem-review prints one short line per unreviewed item (id, priority,
+topic, 100 chars of description, no evidence); post-mortem-show <slug> <id>...
+prints the full item from post-mortem.json or post-mortem-archive.json. The
+epic end boundary (also on an already-ran re-run) moves decided items to
+post-mortem-archive.json, the outcome on its own line; ids count across both
+files and deciding an archived item is refused. On token-saving's real file the
+review output drops from 29,294 to 7,193 bytes. Libs rebuilt, mirrors
+refreshed, plugin 0.16.131, manager reference and dev skills updated.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

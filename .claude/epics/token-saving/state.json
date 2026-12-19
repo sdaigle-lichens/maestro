@@ -4182,6 +4182,145 @@
       "file": "inbox/r183-370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
       "at": "2026-12-19T15:37:32.523Z",
       "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q033",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "file": "inbox/q033-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "source": "/tmp/claude-501/q-371-refresh.md",
+      "at": "2026-12-19T15:40:39.013Z",
+      "from": "token-saving-371"
+    },
+    {
+      "kind": "report",
+      "id": "r184",
+      "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "file": "inbox/r184-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "at": "2026-12-19T15:43:04.207Z",
+      "from": "token-saving-372"
+    },
+    {
+      "kind": "ack",
+      "id": "r184",
+      "file": "inbox/r184-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "at": "2026-12-19T15:43:11.138Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r185",
+      "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "file": "inbox/r185-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "at": "2026-12-19T15:45:35.813Z",
+      "from": "token-saving-372"
+    },
+    {
+      "kind": "ack",
+      "id": "r185",
+      "file": "inbox/r185-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "at": "2026-12-19T15:45:45.822Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r186",
+      "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "file": "inbox/r186-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "at": "2026-12-19T15:45:53.237Z",
+      "from": "token-saving-372"
+    },
+    {
+      "kind": "ack",
+      "id": "r186",
+      "file": "inbox/r186-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "at": "2026-12-19T15:45:59.947Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q034",
+      "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "file": "inbox/q034-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "source": "/tmp/claude-501/q-372-refresh.md",
+      "at": "2026-12-19T15:47:58.884Z",
+      "from": "token-saving-372"
+    },
+    {
+      "kind": "answer",
+      "id": "q034",
+      "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-372 refresh:runtime on the host. Re-run the parity and affected tests and continue.",
+      "at": "2026-12-19T15:57:11.113Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "answer",
+      "id": "q033",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "text": "The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-371 refresh:runtime on the host. Re-run the parity and affected tests and continue. 372 holds the merge turn now; yours comes after it merges.",
+      "at": "2026-12-19T15:57:11.319Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r187",
+      "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "file": "inbox/r187-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "at": "2026-12-19T15:57:35.470Z",
+      "from": "token-saving-372"
+    },
+    {
+      "kind": "ack",
+      "id": "r187",
+      "file": "inbox/r187-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "at": "2026-12-19T15:57:44.960Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r188",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "file": "inbox/r188-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T15:57:52.101Z",
+      "from": "token-saving-371"
+    },
+    {
+      "kind": "ack",
+      "id": "r188",
+      "file": "inbox/r188-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T15:58:38.883Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r189",
+      "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "file": "inbox/r189-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T15:59:25.847Z",
+      "from": "token-saving-371"
+    },
+    {
+      "kind": "ack",
+      "id": "r189",
+      "file": "inbox/r189-371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+      "at": "2026-12-19T15:59:33.555Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r190",
+      "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "file": "inbox/r190-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "at": "2026-12-19T16:01:19.971Z",
+      "from": "token-saving-372"
+    },
+    {
+      "kind": "ack",
+      "id": "r190",
+      "file": "inbox/r190-372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+      "at": "2026-12-19T16:01:33.605Z",
+      "by": "maestro-mgr-b0d2f35d"
     }
   ],
   "boundaries": {
@@ -4191,9 +4330,9 @@
     }
   },
   "merge_turn": {
-    "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
-    "base": "8bd30a42ac62b6af71eb66159a6377c21ffc84e9",
-    "at": "2026-12-19T15:31:19.088Z"
+    "task": "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md",
+    "base": "0ff3bc0aa9b3870040027baa8d2ed9f934f90f81",
+    "at": "2026-12-19T15:45:48.101Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -4381,6 +4520,12 @@
       "base": "8bd30a42ac62b6af71eb66159a6377c21ffc84e9",
       "result": "green",
       "at": "2026-12-19T15:35:39.026Z"
+    },
+    "372-the-refresh-hand-off-costs-less-one-shorter-instruction-to-the-worker-one-combined-request-when-several-are-waiting-and-briefs-are-encouraged-to-stay-around-2-kb.md": {
+      "commit": "215dabba26acc3218c433c164117b9f2f8e920ee",
+      "base": "0ff3bc0aa9b3870040027baa8d2ed9f934f90f81",
+      "result": "green",
+      "at": "2026-12-19T16:01:14.923Z"
     }
   },
   "suite_attempts": {
