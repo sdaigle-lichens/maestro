@@ -21,6 +21,23 @@
       "hash_seen": "e5720e0cf6ed86ca00200ba75a12c9e9d9ae77775dea7f849cfbece38eeb5e5d"
     },
     {
+      "_key": "0416bbd1f4dd34532879682506eb96dd",
+      "purpose": "Describes what the launcher starts for one worker: listed services, their dependencies, networks and the fixed names the override must reset.",
+      "inputs": [],
+      "outputs": [
+        "type shape: services, started, serviceNetworks, allServices, fixedNetworks, fixedVolumes"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "type"
+      ],
+      "sig_seen": "export interface WorkerServicesPlan {",
+      "hash_seen": "033c94c09ac4ed282e1d5dea9d7b33f2f05c13164a9824c6f74a5a6ebae3ffa0"
+    },
+    {
       "_key": "0484cf01b90081ac3c347bdde71e0224",
       "purpose": "The one checker for a worker_image.dockerfile fragment: joins lines the way buildkit does, accepts only RUN, ENV, ARG and COPY --from=<image>, refuses heredocs, reserved ENV names, a PATH that does more than prepend, odd whitespace and an open continuation, and re-reads the emitted instructions to prove Docker reads them the same way.",
       "inputs": [
@@ -76,26 +93,6 @@
       ],
       "sig_seen": "export interface PruneServicesRequest {",
       "hash_seen": "685c4d23953636f34b0beabb3acd735b0ab2e6dbf135589312f83e9e3a4151d9"
-    },
-    {
-      "_key": "066e9d093215eaf803ee46321133f8ab",
-      "purpose": "Judges the output of docker compose version and returns a reason when compose is missing or older than 2.24, or null when it is usable.",
-      "inputs": [
-        "status: exit status of docker compose version, or null",
-        "stdout: its output text"
-      ],
-      "outputs": [
-        "string explanation of the problem, or null when compose 2.24 or later is present"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose",
-        "version-check"
-      ],
-      "sig_seen": "function composeVersionProblem(status: number | null, stdout: string): string | null",
-      "hash_seen": "c9181f33952825d5fb5ec747b0901d2c181dba4c9f98ffce566c00ce99575624"
     },
     {
       "_key": "06c6533909f1525a9e7777fd38e58d43",
@@ -188,21 +185,23 @@
       "hash_seen": "04df200beb9ea80b6e601b3fc352a4cfc57568a040befb19dbcd895ed83605f1"
     },
     {
-      "_key": "0ac756bd57128923ec806b4aa4efae9e",
-      "purpose": "Type of the result of parsing worker_services: the ordered list of service names or a refusal message.",
-      "inputs": [],
+      "_key": "0ce35621cfc51edf7763ccbbaf33c52e",
+      "purpose": "Returns the name of the maestro-owned Docker network that a worker and its services share.",
+      "inputs": [
+        "project: compose project name"
+      ],
       "outputs": [
-        "WorkerServicesParse union: {ok:true,services} or {ok:false,message}"
+        "string network name of the form <project>-net"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worker",
-        "services",
-        "type"
+        "worker-services",
+        "compose",
+        "network"
       ],
-      "sig_seen": "export type WorkerServicesParse = { ok: true; services: string[] } | { ok: false; message: string };",
-      "hash_seen": "00a8195b7c0297b57064798a4831b3c9f3b38b7b12a48a8d266771edce653dea"
+      "sig_seen": "function servicesNetworkName(project: string): string",
+      "hash_seen": "1325838dca507afd2d89503c695e9a70a58cccc1741ed46962cbe47de897d018"
     },
     {
       "_key": "0cf6dcc0c3ce7de3e9e07b5cc8b82159",
@@ -339,6 +338,25 @@
       "hash_seen": "d1d51bfc9e9b5a2abf836569c5a39ecb6360460c8384d9812d54972d5bbd5e11"
     },
     {
+      "_key": "19b8cdc94f8684b72a71b74698cebe33",
+      "purpose": "Lowercases a string and replaces every character outside a-z, 0-9, _ and - with a hyphen, to form a compose project name part.",
+      "inputs": [
+        "value: raw string"
+      ],
+      "outputs": [
+        "compose-safe string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "compose",
+        "util"
+      ],
+      "sig_seen": "function composeSafe(value: string): string",
+      "hash_seen": "3c0e9465a85f4404b0bdb9c232387292e990f33055b627fad67f9c9041c1d4af"
+    },
+    {
       "_key": "1ae82ce9d74740ac70999ce350d737cb",
       "purpose": "Runs one docker query and turns its result into either a list of trimmed, non-empty output lines or a null list with the first line of the failure as the reason. A failed query is never mistaken for an empty result.",
       "inputs": [
@@ -422,23 +440,41 @@
       "hash_seen": "01525be2bb362eda652529c637d1de1e05852f7a1d2d6d7dc4642805a8a82c04"
     },
     {
-      "_key": "1cacad6cb0e6d37fc5e6cbfad437b3f3",
-      "purpose": "Produces the launcher line that tells the user the services come from the main checkout's compose file and so may test an older service setup until the branch lands.",
+      "_key": "1d394d26b116eaf234bacd7d2157efb9",
+      "purpose": "Type of the result of parsing worker_services: the ordered list of service names or a refusal message.",
+      "inputs": [],
+      "outputs": [
+        "WorkerServicesParse union: {ok:true,services} or {ok:false,message}"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "services",
+        "type"
+      ],
+      "sig_seen": "export type WorkerServicesParse = { ok: true; services: string[] } | { ok: false; message: string };",
+      "hash_seen": "00a8195b7c0297b57064798a4831b3c9f3b38b7b12a48a8d266771edce653dea"
+    },
+    {
+      "_key": "1d999a6edaca4f8a536c2d1091d940e3",
+      "purpose": "Judges the output of docker compose version and returns a reason when compose is missing or older than 2.24, or null when it is usable.",
       "inputs": [
-        "services: readonly string[]: the started services",
-        "files: readonly string[]: compose files used"
+        "status: exit status of docker compose version, or null",
+        "stdout: its output text"
       ],
       "outputs": [
-        "string: the origin note printed at each start"
+        "string explanation of the problem, or null when compose 2.24 or later is present"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "worker-services",
-        "compose"
+        "compose",
+        "version-check"
       ],
-      "sig_seen": "function servicesOriginNote(services: readonly string[], files: readonly string[]): string",
-      "hash_seen": "4791e35110dc57799c06f98a5a4cb45baaa21d67eb03e58205ce930ae0652e16"
+      "sig_seen": "function composeVersionProblem(status: number | null, stdout: string): string | null",
+      "hash_seen": "c9181f33952825d5fb5ec747b0901d2c181dba4c9f98ffce566c00ce99575624"
     },
     {
       "_key": "1e3280dbccb8adb8c8afa4aa3e083ade",
@@ -793,6 +829,23 @@
       "hash_seen": "c5a8ed02602a3b8bdd0b937e4ad395473a8f1ce44f69f26d9fa7375d5426ff3a"
     },
     {
+      "_key": "3063b5d932bca5a65e3b0033b7eb7b6b",
+      "purpose": "Plans what worker prune removes, without removing anything. With no current tag nothing is removed. Only this project's labelled images of the current tag's repository are candidates. Stopped worker containers of those images are removed. The current tag and images used by running containers are kept with a reason. Unlabelled images of the same repository are reported as skipped and never removed, and other projects' images are never touched. The plan also gives the bytes that removal would free.",
+      "inputs": [
+        "input: the PruneInput, which holds the image list, the container list, the current tag and the project label"
+      ],
+      "outputs": [
+        "PrunePlan: containers and images to remove, bytes freed, kept images with reasons, and skipped images with the docker rmi command"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune"
+      ],
+      "sig_seen": "function planPrune(input: PruneInput): PrunePlan",
+      "hash_seen": "4d6b995aec738934d22e383858a76807a195f06f119fe537f60e5f45fb75266c"
+    },
+    {
       "_key": "31ca87ced2de16b3a20f709fcb3ea2f1",
       "purpose": "The write behind the AskUserQuestion hook. It turns the user's answer to a marked escalation question into a signed user approval record. It writes nothing unless the answer is a clear Approve or Reject, an escalation is pending for that task and stop, and the question names the pending commit. The record keeps the escalation reason and the user's answer.",
       "inputs": [
@@ -848,25 +901,6 @@
       ],
       "sig_seen": "function addedUserFiles(before: UserFiles, after: UserFiles): string[]",
       "hash_seen": "adfeb42fc1ea63d1a2c23cc1327fcf06f5a1a4de08ca9b61a92b195391cf9cf8"
-    },
-    {
-      "_key": "36149b97b4ee6eddafa2ea3ed9a3fc0b",
-      "purpose": "Lowercases a string and replaces every character outside a-z, 0-9, _ and - with a hyphen, to form a compose project name part.",
-      "inputs": [
-        "value: raw string"
-      ],
-      "outputs": [
-        "compose-safe string"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker",
-        "compose",
-        "util"
-      ],
-      "sig_seen": "function composeSafe(value: string): string",
-      "hash_seen": "3c0e9465a85f4404b0bdb9c232387292e990f33055b627fad67f9c9041c1d4af"
     },
     {
       "_key": "36e2c0427e24ffae5172a148663ca930",
@@ -998,25 +1032,6 @@
       "hash_seen": "1a52cc323dbd7eb7bf394ec7008a29ac9e239d2a0e0d2e0de06f167482f7a047"
     },
     {
-      "_key": "3d08a2b7bceed60b98d2e481c82addd9",
-      "purpose": "Returns the name of the maestro-owned Docker network that a worker and its services share.",
-      "inputs": [
-        "project: compose project name"
-      ],
-      "outputs": [
-        "string network name of the form <project>-net"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose",
-        "network"
-      ],
-      "sig_seen": "function servicesNetworkName(project: string): string",
-      "hash_seen": "1325838dca507afd2d89503c695e9a70a58cccc1741ed46962cbe47de897d018"
-    },
-    {
       "_key": "3f62407630779183387c2f6236bbd6f9",
       "purpose": "Decides whether a merge outcome is sent to the worker. Merged and verify-failed outcomes always notify. A refusal notifies only when it is marked workerFixes, because a refusal caused by the host or the main checkout (the manager's own uncommitted change, a staged file, a lock) is not the worker's to fix.",
       "inputs": [
@@ -1033,26 +1048,6 @@
       ],
       "sig_seen": "function mergeOutcomeNotifiesWorker(outcome: MergeOutcome): boolean",
       "hash_seen": "9591126189a1787a9b25bba5216dac20333281da893ab1e1af9bd3a3d5d13bd0"
-    },
-    {
-      "_key": "40b835a0a2af9aab3ea1b47f28183ded",
-      "purpose": "Builds the shared leading docker compose arguments (project directory, project name, each -f file) for every project command.",
-      "inputs": [
-        "mainRoot: project directory for compose",
-        "project: compose project name",
-        "files: compose files in order"
-      ],
-      "outputs": [
-        "string[] compose arguments without the leading docker"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose"
-      ],
-      "sig_seen": "function composeBaseArgs(mainRoot: string, project: string, files: readonly string[]): string[]",
-      "hash_seen": "ca28c3e1a170a768ebcb74c40dff85d91690641b6f28d37cba44ea8632bbb967"
     },
     {
       "_key": "413744e8e979a72d54cec54836735e13",
@@ -1153,6 +1148,24 @@
       ],
       "sig_seen": "function checkWorkerQuestion(input: {\n  covered: boolean;\n  task: string;\n  toolInput: unknown;\n  plan: Parameters<typeof currentReviewStop>[0];\n}): WorkerQuestionVerdict",
       "hash_seen": "34f6706d176cfc13685d30ffab23ffb9a84cd1b8cd7ced98a3c973fed2f7c8ca"
+    },
+    {
+      "_key": "470e2f84f0aceb0f7171c81beca42275",
+      "purpose": "Renders a string as a YAML scalar by JSON-encoding it (valid YAML for double-quoted strings).",
+      "inputs": [
+        "s: string: the value to quote"
+      ],
+      "outputs": [
+        "string: the quoted YAML scalar"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose"
+      ],
+      "sig_seen": "yq(s: string): string",
+      "hash_seen": "b3f961132a014bda730ae4a165bd3269e60cbba7dd4f7d481e8c2451c06d263f"
     },
     {
       "_key": "4781b871b6a8b84bcf5df0e1ec0bc40d",
@@ -1371,6 +1384,28 @@
       ],
       "sig_seen": "function readWorkerToken(tokenPath: string): TokenResult",
       "hash_seen": "902a8397299126e5a56b63ba1541a36e54388c1678df899b048341b7ac54362d"
+    },
+    {
+      "_key": "5380d04d64dd42ba10718ea85f40d364",
+      "purpose": "Builds the per-worker compose override YAML that removes published ports, restores fixed names, attaches listed services to the maestro-owned network, and labels started services.",
+      "inputs": [
+        "plan: WorkerServicesPlan: the checked start plan",
+        "o.project: string: compose project name",
+        "o.projectLabel: string: project label value",
+        "o.workerName: string: worker name written as a label"
+      ],
+      "outputs": [
+        "string: override file contents, starting with a generated-by-maestro header"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "worker-container"
+      ],
+      "sig_seen": "function servicesOverrideYaml(plan: WorkerServicesPlan, o: { project: string; projectLabel: string; workerName: string }): string",
+      "hash_seen": "28a21c8ab98704ccde32f4d4efec2b52429186ffc217bd1803ba25ae054ee98a"
     },
     {
       "_key": "579448eacd2da2f45141eeeab109e5b7",
@@ -1801,6 +1836,25 @@
       "hash_seen": "efc850e6e499101bc83d433cd500c875790f53dcf3b26c456aa1b849046a1d93"
     },
     {
+      "_key": "6d16f79cd138401434778ff2b7e596c2",
+      "purpose": "Chooses the main checkout's compose file and its standard override file, as compose itself would, or none.",
+      "inputs": [
+        "mainRoot: main checkout path, always used instead of a worker's branch",
+        "exists: file-existence check, defaults to fs.existsSync"
+      ],
+      "outputs": [
+        "string[] of [base] or [base, override] paths, or [] when no compose file exists"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose"
+      ],
+      "sig_seen": "function composeFilesIn(mainRoot: string, exists: (p: string) => boolean = fs.existsSync): string[]",
+      "hash_seen": "ad14e1c2868886329af6c5061736072d129a79b8e698e1a990e8ab891cfb095f"
+    },
+    {
       "_key": "704cb45046bd98d24a2e4e6d36002526",
       "purpose": "Type of a function that closes a herdr pane and reports whether it succeeded.",
       "inputs": [],
@@ -1836,6 +1890,27 @@
       ],
       "sig_seen": "function runEpicBoundary(projectRoot: string, slug: string, phase: EpicBoundaryPhase, options: { force?: boolean } = {}): EpicBoundaryResult",
       "hash_seen": "a70cb0a4f591322a3484957b56213af93ec5f6447430081f482703eaceed84ea"
+    },
+    {
+      "_key": "72004b02491c0589090be6b298b44239",
+      "purpose": "Returns the compose project name for one worker's services, identical at start, stop, resume, finish and prune.",
+      "inputs": [
+        "projectRoot: main checkout path",
+        "workerName: worker name, hashed to 6 hex so names differing only by case or punctuation do not collide"
+      ],
+      "outputs": [
+        "string compose project name: prefix, composeSafe worker name cut to 40 chars, hash suffix"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "naming",
+        "prune"
+      ],
+      "sig_seen": "function servicesProjectName(projectRoot: string, workerName: string): string",
+      "hash_seen": "db2bffc62c3b6d32b3b732d353aa43c73b9471ff40aabc835beda8764e8c9a6b"
     },
     {
       "_key": "725230eeae65a78014daeef1b0df9004",
@@ -2241,6 +2316,28 @@
       "hash_seen": "7c45b83a09a150b33a4bf02e969b774bd686e7a890c2d25a39c281550bf0384d"
     },
     {
+      "_key": "842d2a3704bcd2a98f2df53e83cf43e1",
+      "purpose": "Checks a worker's requested compose services against the parsed `docker compose config` JSON and returns the start plan (started services, their networks, fixed networks and volumes) or a refusal message.",
+      "inputs": [
+        "services: readonly string[]: service names the worker asks for",
+        "configJson: string: output of docker compose config --format json",
+        "project: string: compose project name, used to detect fixed names",
+        "composeFile: string: path named in refusal messages"
+      ],
+      "outputs": [
+        "WorkerServicesCheck: { ok: false, message } on unknown service, container_name, or network_mode; otherwise { ok: true, plan } with started, serviceNetworks, allServices, fixedNetworks, fixedVolumes"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "validation"
+      ],
+      "sig_seen": "function checkWorkerServices(services: readonly string[], configJson: string, project: string, composeFile: string): WorkerServicesCheck",
+      "hash_seen": "14fab7509e77c0aeaa215b7c2b769b3fd43461ef0f8a058cd99eb64e5ec88237"
+    },
+    {
       "_key": "846c41d8c464c7bdac9e462244ff9ad4",
       "purpose": "The prune step for worker services: removes service projects whose worker is no longer recorded and whose worker container is not running; keeps the rest and reports each decision.",
       "inputs": [
@@ -2420,28 +2517,6 @@
       "hash_seen": "5ef9c8b41424552d0087f9c434b8c7b6fe836f010aa86c4c40f941f6fa911c61"
     },
     {
-      "_key": "8914481fededb302903b1595930fdd8a",
-      "purpose": "Checks a worker's requested compose services against the parsed `docker compose config` JSON and returns the start plan (started services, their networks, fixed networks and volumes) or a refusal message.",
-      "inputs": [
-        "services: readonly string[]: service names the worker asks for",
-        "configJson: string: output of docker compose config --format json",
-        "project: string: compose project name, used to detect fixed names",
-        "composeFile: string: path named in refusal messages"
-      ],
-      "outputs": [
-        "WorkerServicesCheck: { ok: false, message } on unknown service, container_name, or network_mode; otherwise { ok: true, plan } with started, serviceNetworks, allServices, fixedNetworks, fixedVolumes"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose",
-        "validation"
-      ],
-      "sig_seen": "function checkWorkerServices(services: readonly string[], configJson: string, project: string, composeFile: string): WorkerServicesCheck",
-      "hash_seen": "14fab7509e77c0aeaa215b7c2b769b3fd43461ef0f8a058cd99eb64e5ec88237"
-    },
-    {
       "_key": "8c48f1f345ea734e490ebec78845d961",
       "purpose": "Splits docker stdout into trimmed, non-empty lines.",
       "inputs": [
@@ -2457,25 +2532,6 @@
       ],
       "sig_seen": "function linesOf(stdout: string): string[]",
       "hash_seen": "69e9298f1425dacd6570070800ee01474c1b11e6a0ab7d56f77d851ae84a237c"
-    },
-    {
-      "_key": "8e68872b306cea08965260b15ee61812",
-      "purpose": "Chooses the main checkout's compose file and its standard override file, as compose itself would, or none.",
-      "inputs": [
-        "mainRoot: main checkout path, always used instead of a worker's branch",
-        "exists: file-existence check, defaults to fs.existsSync"
-      ],
-      "outputs": [
-        "string[] of [base] or [base, override] paths, or [] when no compose file exists"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose"
-      ],
-      "sig_seen": "function composeFilesIn(mainRoot: string, exists: (p: string) => boolean = fs.existsSync): string[]",
-      "hash_seen": "ad14e1c2868886329af6c5061736072d129a79b8e698e1a990e8ab891cfb095f"
     },
     {
       "_key": "8f250c853b6dbcf50c714f0ab84713f5",
@@ -2574,6 +2630,23 @@
       "hash_seen": "c08cd40e398b2881fd753f1a6dd64b2b07961d277364d99cb8901efd7ee32862"
     },
     {
+      "_key": "9268e7061ba5d755ff64cea94b84d75c",
+      "purpose": "Formats a byte count for display. Values under 1024 show as bytes. Larger values are scaled by 1024 through KB, MB, GB and TB, with one decimal place.",
+      "inputs": [
+        "n: a size in bytes"
+      ],
+      "outputs": [
+        "the size as text, e.g. 1.5 GB"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pure-helper"
+      ],
+      "sig_seen": "function formatBytes(n: number): string",
+      "hash_seen": "cf50d7434e5b1047e0c447234822b97b6bcc2111160b3386d676dbc1059491a0"
+    },
+    {
       "_key": "92b0f8b71c4a2c9cb43e32f45596d9f8",
       "purpose": "Lists the repo paths a checkout from one revision to another would rewrite, from a NUL-separated name-only diff closed by `--` so a revision that is also a tracked folder name is not ambiguous (task 314). Returns null when git fails, so a failed diff is never read as no changes.",
       "inputs": [
@@ -2665,6 +2738,26 @@
       "hash_seen": "dbc1808059030b337e56c5d84ff3623584ac456556dc32222ea128ef9105299b"
     },
     {
+      "_key": "9ba1c7615614001740295e2f7298cac6",
+      "purpose": "Builds the arguments that make docker compose print the resolved config as JSON, with no daemon.",
+      "inputs": [
+        "mainRoot: project directory for compose",
+        "project: compose project name",
+        "files: compose files in order"
+      ],
+      "outputs": [
+        "string[] compose arguments ending in config --format json"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose"
+      ],
+      "sig_seen": "function composeConfigArgs(mainRoot: string, project: string, files: readonly string[]): string[]",
+      "hash_seen": "2d3326901e31a3404cb104c0dda308593da3edffc2964c1fc33afe69f8c6ce07"
+    },
+    {
       "_key": "9f3d2c60c213542182ad6b3569dcb9fe",
       "purpose": "Gives the path of the approval record for a key: a JSON file named after the stop, inside the key's directory under the root.",
       "inputs": [
@@ -2702,27 +2795,6 @@
       "hash_seen": "de655468beed9afa2407ea7d0d3febce4f38b257dd80b7f53b307120189e7526"
     },
     {
-      "_key": "a197bc96e952bcd6c28a8606e5e73f14",
-      "purpose": "Returns the compose project name for one worker's services, identical at start, stop, resume, finish and prune.",
-      "inputs": [
-        "projectRoot: main checkout path",
-        "workerName: worker name, hashed to 6 hex so names differing only by case or punctuation do not collide"
-      ],
-      "outputs": [
-        "string compose project name: prefix, composeSafe worker name cut to 40 chars, hash suffix"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose",
-        "naming",
-        "prune"
-      ],
-      "sig_seen": "function servicesProjectName(projectRoot: string, workerName: string): string",
-      "hash_seen": "db2bffc62c3b6d32b3b732d353aa43c73b9471ff40aabc835beda8764e8c9a6b"
-    },
-    {
       "_key": "a23dcc5e11128df79e6b3c4161f8fc98",
       "purpose": "Picks the verification command a merge runs for a project. A verify_command set in .claude/maestro.json wins; a blank or non-string value gives none. Otherwise it uses a verify or test script from package.json that is not the npm placeholder, prefixed with the detected package manager (npm when none is detected). It gives none, with a reason, when package.json is unreadable, has no usable script, or has lockfiles from several package managers.",
       "inputs": [
@@ -2739,23 +2811,6 @@
       ],
       "sig_seen": "function resolveVerifyCommand(root: string): VerifyCommand",
       "hash_seen": "f5c1080cc7306db3477d1e048e26d2f68a1b644cc0af3b0004c578ee935047a6"
-    },
-    {
-      "_key": "a334e9c58c882dd9d76816ba3ece3967",
-      "purpose": "Plans what worker prune removes, without removing anything. With no current tag nothing is removed. Only this project's labelled images of the current tag's repository are candidates. Stopped worker containers of those images are removed. The current tag and images used by running containers are kept with a reason. Unlabelled images of the same repository are reported as skipped and never removed, and other projects' images are never touched. The plan also gives the bytes that removal would free.",
-      "inputs": [
-        "input: the PruneInput, which holds the image list, the container list, the current tag and the project label"
-      ],
-      "outputs": [
-        "PrunePlan: containers and images to remove, bytes freed, kept images with reasons, and skipped images with the docker rmi command"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "prune"
-      ],
-      "sig_seen": "function planPrune(input: PruneInput): PrunePlan",
-      "hash_seen": "4d6b995aec738934d22e383858a76807a195f06f119fe537f60e5f45fb75266c"
     },
     {
       "_key": "a3547d111cc52d89a2379f9f7a779c3e",
@@ -2775,6 +2830,23 @@
       ],
       "sig_seen": "function formatServicesRemoval(project: string, r: RemoveServicesOutcome): string",
       "hash_seen": "13080025c57b3478d2c05707c574487e55a93fd614fc6d0c2880467902b70fe7"
+    },
+    {
+      "_key": "a3ddc757ecca6d074d871f3cc1618f30",
+      "purpose": "Result type of checking a worker's services against the resolved compose config: either a plan or a refusal message.",
+      "inputs": [],
+      "outputs": [
+        "union: { ok: true, plan: WorkerServicesPlan } or { ok: false, message: string }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "type"
+      ],
+      "sig_seen": "export type WorkerServicesCheck = { ok: true; plan: WorkerServicesPlan } | { ok: false; message: string };",
+      "hash_seen": "9e43cd3270f45273c18756be957d4d14644748165a32326f80ee2c7d51e03c85"
     },
     {
       "_key": "a43dbeba37320a446e4eb27355f0946b",
@@ -2829,6 +2901,24 @@
       ],
       "sig_seen": "interface BuildkitLine {",
       "hash_seen": "3db84c1e25830d56c9da949ee340f7d4ec34aec50d521dc296aea81d2c57db6e"
+    },
+    {
+      "_key": "a55beafb4e0880cd3006eb7945295153",
+      "purpose": "Tells whether a container's image reference points at a given image. It matches an exact reference, or a hex id prefix of at least six characters that the image id starts with, after removing any sha256: prefix.",
+      "inputs": [
+        "ref: the image reference a container was created from",
+        "img: the image record from the Docker listing"
+      ],
+      "outputs": [
+        "true when the reference names that image"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prune"
+      ],
+      "sig_seen": "function sameImage(ref: string, img: PruneImage): boolean",
+      "hash_seen": "dbdd57da8cae92f8448225a9fc86afd57947966fd136e3f6f28f7551f27f8893"
     },
     {
       "_key": "a617755ad1740f95e5f9ad64dca61beb",
@@ -3153,6 +3243,26 @@
       "hash_seen": "c7fc496e29a3e82179deef502458263731c0f6c1791f62f587173492a5350095"
     },
     {
+      "_key": "bf0998f5971bd65a616df23188ad2e5a",
+      "purpose": "Returns the start of every compose project name for one checkout's worker services, so prune can find that project's service projects.",
+      "inputs": [
+        "projectRoot: main checkout path, its folder name and path hash form the segment"
+      ],
+      "outputs": [
+        "string prefix of the form maestro-svc-<project segment>-"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "naming",
+        "prune"
+      ],
+      "sig_seen": "function servicesProjectPrefix(projectRoot: string): string",
+      "hash_seen": "b7357a3e39dba09d23ffc8328b1a3b878ef5d75561d407f0e75ba466613f9a1f"
+    },
+    {
       "_key": "bf6a9a74f5bf6ddd600dd6f5192f5118",
       "purpose": "A menu the manager page recognised: an approval menu (task, stop, question, approve/reject keys) or a tool permission menu (tool, allow/deny keys).",
       "inputs": [],
@@ -3165,6 +3275,25 @@
       ],
       "sig_seen": "export type RecognisedMenu =",
       "hash_seen": "71f324d65a0de6bddb768f72542a346c7328d7916335336a4a625292764c4e2e"
+    },
+    {
+      "_key": "c1140a647451f4713e875d1d619d52a7",
+      "purpose": "Produces the launcher line that tells the user the services come from the main checkout's compose file and so may test an older service setup until the branch lands.",
+      "inputs": [
+        "services: readonly string[]: the started services",
+        "files: readonly string[]: compose files used"
+      ],
+      "outputs": [
+        "string: the origin note printed at each start"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose"
+      ],
+      "sig_seen": "function servicesOriginNote(services: readonly string[], files: readonly string[]): string",
+      "hash_seen": "4791e35110dc57799c06f98a5a4cb45baaa21d67eb03e58205ce930ae0652e16"
     },
     {
       "_key": "c45f4426e4f3d6e79d24916973e7b0db",
@@ -3201,23 +3330,6 @@
       ],
       "sig_seen": "function readDockerfileFragment(projectRoot: string, rel: string): DockerfileFragment",
       "hash_seen": "a079f0d9e58af122cb3fff681b4a03d6ddfb153cc858dae141201225908da95e"
-    },
-    {
-      "_key": "c5b2f9b5e109c71591458b79140fee88",
-      "purpose": "Result type of checking a worker's services against the resolved compose config: either a plan or a refusal message.",
-      "inputs": [],
-      "outputs": [
-        "union: { ok: true, plan: WorkerServicesPlan } or { ok: false, message: string }"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose",
-        "type"
-      ],
-      "sig_seen": "export type WorkerServicesCheck = { ok: true; plan: WorkerServicesPlan } | { ok: false; message: string };",
-      "hash_seen": "9e43cd3270f45273c18756be957d4d14644748165a32326f80ee2c7d51e03c85"
     },
     {
       "_key": "c624c425e375b3f20cd06c42227a7db9",
@@ -3260,23 +3372,6 @@
       ],
       "sig_seen": "function withSafeReviewFd(root: string, name: string, use: (fd: number, size: number) => T): T | null",
       "hash_seen": "2aee1df39d3eb16992eac4c873b9cf42599403a3477ad27b530e07da6135d8f3"
-    },
-    {
-      "_key": "c85f3546e7625e5a0115a10cd4ac046e",
-      "purpose": "Formats a byte count for display. Values under 1024 show as bytes. Larger values are scaled by 1024 through KB, MB, GB and TB, with one decimal place.",
-      "inputs": [
-        "n: a size in bytes"
-      ],
-      "outputs": [
-        "the size as text, e.g. 1.5 GB"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "pure-helper"
-      ],
-      "sig_seen": "function formatBytes(n: number): string",
-      "hash_seen": "cf50d7434e5b1047e0c447234822b97b6bcc2111160b3386d676dbc1059491a0"
     },
     {
       "_key": "ca0a5f08939fb50d289524966488f494",
@@ -3507,30 +3602,6 @@
       "hash_seen": "e158e065bfe39d8ad7d95734375617fe3bce1488266278e383ab32ee3e944b53"
     },
     {
-      "_key": "d7f5545e198db22b44b8a749ec23d555",
-      "purpose": "Builds the arguments that start, or start again, the listed services detached and wait until they are healthy or running.",
-      "inputs": [
-        "mainRoot: project directory for compose",
-        "project: compose project name",
-        "files: base compose files",
-        "overrideFile: generated override file added last",
-        "services: services to start",
-        "waitSeconds: wait timeout, defaults to SERVICES_WAIT_SECONDS"
-      ],
-      "outputs": [
-        "string[] compose arguments for up --detach --wait with the timeout and service names"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose",
-        "startup"
-      ],
-      "sig_seen": "function composeUpArgs(mainRoot: string, project: string, files: readonly string[], overrideFile: string, services: readonly string[], waitSeconds: number = SERVICES_WAIT_SECONDS): string[]",
-      "hash_seen": "ccd068aa3fb721a66670805e6a5d8a51d3928a380ccf074918c4044826ee1370"
-    },
-    {
       "_key": "d830529e776e0b228017c9d727ddace0",
       "purpose": "Records the untracked and ignored files of a checkout before a git step. Files within the size limits are copied in full; larger ones keep only a fingerprint, are marked partial and are also listed as unchecked, as are directories it cannot walk (node_modules, nested repos, too many ignored files) and files it cannot read, so they are not treated as verified. It skips lock files and Maestro's own state.",
       "inputs": [
@@ -3670,6 +3741,26 @@
       "hash_seen": "7634bee428e66d4b4e3dd71f956fb8cca9873096e5cb099244cf45b915843a36"
     },
     {
+      "_key": "ddfa3dad27f09f18e81a6245c7d6c468",
+      "purpose": "Validates the shape of worker_services as a list of compose service names, dropping duplicates while keeping order; absent or null means no services.",
+      "inputs": [
+        "value: the raw worker_services value from maestro.json"
+      ],
+      "outputs": [
+        "WorkerServicesParse: services list, or a message naming the setting and the bad entry"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker",
+        "services",
+        "parse",
+        "config"
+      ],
+      "sig_seen": "function parseWorkerServices(value: unknown): WorkerServicesParse",
+      "hash_seen": "09f2902df48c37d35caaef995e18cf73533d74012be5b41e830551eb865bbb87"
+    },
+    {
       "_key": "df0628e222d012fa6436e4306654e5af",
       "purpose": "Reports whether a repo path matches at least one of the given glob patterns, each compiled to a regular expression before the test.",
       "inputs": [
@@ -3689,15 +3780,15 @@
       "hash_seen": "c88533fae621cd3d081933bea26c60a92a7c128dd8f75c0bc3eb3ebde16968f5"
     },
     {
-      "_key": "e131ba812e5161165a15b344f2861a51",
-      "purpose": "Builds the arguments that make docker compose print the resolved config as JSON, with no daemon.",
+      "_key": "df32802260618c5ff34286105a48b4a9",
+      "purpose": "Builds the shared leading docker compose arguments (project directory, project name, each -f file) for every project command.",
       "inputs": [
         "mainRoot: project directory for compose",
         "project: compose project name",
         "files: compose files in order"
       ],
       "outputs": [
-        "string[] compose arguments ending in config --format json"
+        "string[] compose arguments without the leading docker"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -3705,8 +3796,8 @@
         "worker-services",
         "compose"
       ],
-      "sig_seen": "function composeConfigArgs(mainRoot: string, project: string, files: readonly string[]): string[]",
-      "hash_seen": "2d3326901e31a3404cb104c0dda308593da3edffc2964c1fc33afe69f8c6ce07"
+      "sig_seen": "function composeBaseArgs(mainRoot: string, project: string, files: readonly string[]): string[]",
+      "hash_seen": "ca28c3e1a170a768ebcb74c40dff85d91690641b6f28d37cba44ea8632bbb967"
     },
     {
       "_key": "e17695e69e25f3fa923041bbc24c8350",
@@ -3760,46 +3851,6 @@
       ],
       "sig_seen": "function regenerateConflicts(input: RegenerateInput): RegenerateResult",
       "hash_seen": "77ef3dbace622610ddec39d272c51b982b3a6d3f985234c5ad986f5214452e7e"
-    },
-    {
-      "_key": "e37680bd6a965518a0bb5c7c6467fa4b",
-      "purpose": "Renders a string as a YAML scalar by JSON-encoding it (valid YAML for double-quoted strings).",
-      "inputs": [
-        "s: string: the value to quote"
-      ],
-      "outputs": [
-        "string: the quoted YAML scalar"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose"
-      ],
-      "sig_seen": "yq(s: string): string",
-      "hash_seen": "b3f961132a014bda730ae4a165bd3269e60cbba7dd4f7d481e8c2451c06d263f"
-    },
-    {
-      "_key": "e4e2f39992a13cb73a8a20f02f818e50",
-      "purpose": "Builds the per-worker compose override YAML that removes published ports, restores fixed names, attaches listed services to the maestro-owned network, and labels started services.",
-      "inputs": [
-        "plan: WorkerServicesPlan: the checked start plan",
-        "o.project: string: compose project name",
-        "o.projectLabel: string: project label value",
-        "o.workerName: string: worker name written as a label"
-      ],
-      "outputs": [
-        "string: override file contents, starting with a generated-by-maestro header"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose",
-        "worker-container"
-      ],
-      "sig_seen": "function servicesOverrideYaml(plan: WorkerServicesPlan, o: { project: string; projectLabel: string; workerName: string }): string",
-      "hash_seen": "28a21c8ab98704ccde32f4d4efec2b52429186ffc217bd1803ba25ae054ee98a"
     },
     {
       "_key": "e5b7a72813b5d1c0f6182be42d0ff0e8",
@@ -4205,26 +4256,6 @@
       "hash_seen": "f2252c9dca91fb556f085aa3a4abd5fd1774380953230413b196cd581de8679b"
     },
     {
-      "_key": "f13b19e309b7db0d16e45d73622af422",
-      "purpose": "Validates the shape of worker_services as a list of compose service names, dropping duplicates while keeping order; absent or null means no services.",
-      "inputs": [
-        "value: the raw worker_services value from maestro.json"
-      ],
-      "outputs": [
-        "WorkerServicesParse: services list, or a message naming the setting and the bad entry"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker",
-        "services",
-        "parse",
-        "config"
-      ],
-      "sig_seen": "function parseWorkerServices(value: unknown): WorkerServicesParse",
-      "hash_seen": "09f2902df48c37d35caaef995e18cf73533d74012be5b41e830551eb865bbb87"
-    },
-    {
       "_key": "f2746e262a5973344a66ab4cc92e45b5",
       "purpose": "Routes a red suite to one place: the user for a failure already on the default branch, a fix that weakens a test or changes scope, a security finding, a push, or a second red suite on the task; a single rerun for a temporary failure; or one fix attempt by the worker for a break the worker caused. It only routes and never approves a merge, and any kind other than temporary or the listed ones is treated as a worker break.",
       "inputs": [
@@ -4342,24 +4373,6 @@
       "hash_seen": "848d4fa55869c15ad5c7fe7a5935c7663bea382a682ea10ae4ba1a70cce668e7"
     },
     {
-      "_key": "f5c35f05ceba29af0cbbd02101b2afa3",
-      "purpose": "Tells whether a container's image reference points at a given image. It matches an exact reference, or a hex id prefix of at least six characters that the image id starts with, after removing any sha256: prefix.",
-      "inputs": [
-        "ref: the image reference a container was created from",
-        "img: the image record from the Docker listing"
-      ],
-      "outputs": [
-        "true when the reference names that image"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "prune"
-      ],
-      "sig_seen": "function sameImage(ref: string, img: PruneImage): boolean",
-      "hash_seen": "dbdd57da8cae92f8448225a9fc86afd57947966fd136e3f6f28f7551f27f8893"
-    },
-    {
       "_key": "f6818cb6fde4925c9769de831074ddab",
       "purpose": "Tests whether a Dockerfile line is a comment, after trimming leading whitespace the way buildkit's parser does.",
       "inputs": [
@@ -4458,6 +4471,30 @@
       "hash_seen": "620b283090e67c82a8b7a8358b840461ef2a16f9109ebe867ff988f9475931db"
     },
     {
+      "_key": "fa2b1a9d8cca9d0e0a2201dcfaafc239",
+      "purpose": "Builds the arguments that start, or start again, the listed services detached and wait until they are healthy or running.",
+      "inputs": [
+        "mainRoot: project directory for compose",
+        "project: compose project name",
+        "files: base compose files",
+        "overrideFile: generated override file added last",
+        "services: services to start",
+        "waitSeconds: wait timeout, defaults to SERVICES_WAIT_SECONDS"
+      ],
+      "outputs": [
+        "string[] compose arguments for up --detach --wait with the timeout and service names"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-services",
+        "compose",
+        "startup"
+      ],
+      "sig_seen": "function composeUpArgs(mainRoot: string, project: string, files: readonly string[], overrideFile: string, services: readonly string[], waitSeconds: number = SERVICES_WAIT_SECONDS): string[]",
+      "hash_seen": "ccd068aa3fb721a66670805e6a5d8a51d3928a380ccf074918c4044826ee1370"
+    },
+    {
       "_key": "fa407bb375b255ebbf5f81ad53e083bf",
       "purpose": "Maps a repo path to a project-relative path by removing the project prefix. It returns the path unchanged when the prefix is empty, and null when the path lies outside the project.",
       "inputs": [
@@ -4475,43 +4512,6 @@
       ],
       "sig_seen": "function inProject(rel: string, prefix: string): string | null",
       "hash_seen": "fe331abcaa7a466c07a0b560214965281b9a53c16310f46857b5b604c3b64715"
-    },
-    {
-      "_key": "fb51625bbe72e09c9d437db2381230fe",
-      "purpose": "Describes what the launcher starts for one worker: listed services, their dependencies, networks and the fixed names the override must reset.",
-      "inputs": [],
-      "outputs": [
-        "type shape: services, started, serviceNetworks, allServices, fixedNetworks, fixedVolumes"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose",
-        "type"
-      ],
-      "sig_seen": "export interface WorkerServicesPlan {",
-      "hash_seen": "033c94c09ac4ed282e1d5dea9d7b33f2f05c13164a9824c6f74a5a6ebae3ffa0"
-    },
-    {
-      "_key": "fd27050598da256cf29794667f33d685",
-      "purpose": "Returns the start of every compose project name for one checkout's worker services, so prune can find that project's service projects.",
-      "inputs": [
-        "projectRoot: main checkout path, its folder name and path hash form the segment"
-      ],
-      "outputs": [
-        "string prefix of the form maestro-svc-<project segment>-"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worker-services",
-        "compose",
-        "naming",
-        "prune"
-      ],
-      "sig_seen": "function servicesProjectPrefix(projectRoot: string): string",
-      "hash_seen": "b7357a3e39dba09d23ffc8328b1a3b878ef5d75561d407f0e75ba466613f9a1f"
     },
     {
       "_key": "fd7d850d6d8c128c80b5101ec1028c41",
