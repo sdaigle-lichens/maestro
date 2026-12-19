@@ -260,12 +260,12 @@
     {
       "name": "token-saving-364",
       "task": ".claude/maestro-tasks/364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
-      "pane": "wR:p5F",
       "added_at": "2026-12-19T14:20:09.464Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T14:43:15.765Z"
     },
     {
       "name": "token-saving-365",
@@ -3555,6 +3555,22 @@
       "file": "inbox/r157-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
       "at": "2026-12-19T14:43:00.622Z",
       "from": "token-saving-364"
+    },
+    {
+      "kind": "ack",
+      "id": "r157",
+      "file": "inbox/r157-364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
+      "at": "2026-12-19T14:43:10.616Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q028",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/q028-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "source": "/tmp/claude-501/task-365-refresh-q.md",
+      "at": "2026-12-19T14:43:13.200Z",
+      "from": "token-saving-365"
     }
   ],
   "boundaries": {
