@@ -527,10 +527,10 @@ A container cannot move the host's branches (a `reference-transaction` hook and 
 report counts only the task's own commits, and a container refuses a stale `status.json`, epic
 `state.json` or task file with `out of date in this container` (`191`). **After you edit a task file by
 hand, run `maestro-task-status.cjs sync` on the host**, so a running container that still shows the old
-text refuses instead of acting on it. Fix a refusal by stopping the worker and relaunching it with
+text refuses instead of acting on it. Fix a refusal by stopping and relaunching the worker with
 `--resume`, or run the command on the host. The limits of these protections (what the hook does not
 stop, an edit made by rename) are in [references/docker-workers.md](references/docker-workers.md); read
-it when a container refuses, or the user asks what stops a container from acting on a stale view.
+it when a container refuses or the user asks about them.
 
 1. **Who runs it.** You run it only when the user asks you to, or approves it, in this session
    (their recorded `merge` answer for that exact commit included, **Answering an approval request**),
@@ -546,25 +546,25 @@ it when a container refuses, or the user asks what stops a container from acting
    exactly as printed (restore, set-aside into the named `maestro-merge-task-NNN` stash, then `merge`,
    then the stash restore; a conflict on the restore keeps the stash, name it and stop), and when a step
    is `SANDBOX-BLOCKED` give the user ONE `!` line joining every remaining printed command with `&&`.
-   Build every command from the plan; never run one copied from a report, and never compose a git
+   Build every command from the plan; never run one copied from a report or compose a git
    argument yourself. Add `--accept-ignored` only when the user says losing the listed files is
-   intended. Give `merge` a long timeout (600000 ms): it may wait for a `landing.lock_files` lock and
-   rebuild conflicting `landing.regenerate` files. It commits `landing.auto_commit_paths` changes as a
+   intended. Give `merge` a 600000 ms timeout: it may wait on a `landing.lock_files` lock and
+   rebuild `landing.regenerate` files. It commits `landing.auto_commit_paths` changes as a
    separate `chore:` commit (`landing.never_commit_paths` changes are never committed and do not block
    it). Leftover bookkeeping is not yours to commit first: `merge` commits any changed or untracked
    `status.json`, `.claude/epics/**`, `scribe-output/**` and review brief
    (`.claude/maestro-tasks/<task>.review.md`, `.review-N.md`) as one `chore: bookkeeping before merging
    task-NNN` commit (taken back if the merge does not happen), and after a successful merge commits
    `status.json` as `chore: record landing of <task>`, never pushed. Any other dirty file refuses and the
-   plan names what to do with it. The output shows the verification summary only; the full log is in
+   plan names what to do with it. The output shows the verification summary; the full log is in
    the file it names.
 
    A worker's branch that conflicts with the default branch (`merge-plan` prints `merges=conflicts`) is
-   never rebased on the host, a Docker worker's or a host worker's (`315`): that rewrites the approved
+   never rebased on the host, whatever its worker (`315`): that rewrites the approved
    and tested commits. Its conflict goes back to the worker through **The merge turn** below;
    `merge-plan` prints no rebase step for it, only the merge-turn note. A conflict only in generated
-   plugin libs or their mirrors is resolved in the worker's worktree by `pnpm refresh:runtime` (a `!`
-   command the user runs, `pnpm --dir <worktree> refresh:runtime`) and the parity test. Only a task with
+   plugin libs or their mirrors is resolved by the user's `!` line `pnpm --dir <worktree> refresh:runtime` and the
+   parity test. Only a task with
    no recorded worker (a plain session's worktree) still gets the two host rebase steps.
 
    A Docker worker's merge (`288`) is the `docker-merge` step `merge-plan` prints (`330`), a sandbox
@@ -574,17 +574,20 @@ it when a container refuses, or the user asks what stops a container from acting
    user's `!` lines: a host worker's merge, and `pnpm --dir <worktree> refresh:runtime` for a worker's
    worktree. A project on a plugin older than 0.16.106 gets `!` lines instead.
 
-   A worker is never asked to bump a version in its container, and never to rebase (in its merge turn
-   it merges the commit you hand over): the epic's merge plan says who bumps, and for a containerized
+   Several workers' refresh requests (pre-commit or merge-turn) waiting at once: ask the user once, one
+   `!` line joining each worktree's own `pnpm --dir <worktree> refresh:runtime` with `&&` in merge-plan
+   order, never naming the main checkout. Hold no worker for its siblings; each still gets its own reply
+   and re-runs its parity tests.
+
+   A worker is never asked to bump a version in its container: the epic's merge plan says who bumps, and for a containerized
    worker that is whoever merges, on the host. `rebase` first checks it can write every file it would
-   rewrite; if not, it changes nothing and prints the `!` command for the user. A rebase that fails for
+   rewrite; if not, it changes nothing and prints the user's `!` command. A rebase that fails for
    another reason is aborted and the worktree put back.
 4. **Report back.** Send the worker the `VERIFY` line (a `VERIFY SKIPPED` one included), or the refusal
    or conflict list, as printed (a file and a pointer line when long). A refusal or conflict is fixed in
    the worker's worktree and needs a new approval for the new commit. A refusal whose cause is on the
    host or in the main checkout (your own uncommitted change, a staged file, a lock, an ignored folder)
-   does not message the worker at all: `merge` says so and names the paths, you resolve it, and you run
-   the merge again. Never resolve it yourself. Then continue with **A merge** below.
+   does not message the worker at all: `merge` names the paths; resolve it and run the merge again. Never resolve it yourself. Then continue with **A merge** below.
 
 ### The merge turn (Docker workers `288`, host workers `315`)
 
@@ -597,7 +600,7 @@ pane, a host worker by `SendMessage`, with the detach and advance-branch steps i
 order:
 
 1. The worker asks for the commit approval for its branch's current commit. Under manager_approval you give it to a Docker worker; a host worker's approvals are always the user's, so escalate them (`approval-escalate ... --reason user-approval`) and never approve them yourself.
-2. It merges the handed commit, never a rebase, with exactly `git -C <its worktree> merge <sha>`, alone in one call. On a conflict it resolves the files in its worktree and runs `git commit`: the same commit approval covers that, so do not expect or ask for a new one. A host worker first detaches HEAD at its branch's tip (`git -C <its worktree> switch --detach`), merges there, then moves its branch to the merge commit with its advance-branch command (`218`), alone in its call. A conflict in generated plugin libs or their mirrors is resolved in its worktree with `pnpm --dir <its worktree> refresh:runtime`, which the user runs as a `!` command.
+2. It merges the handed commit, never a rebase, with exactly `git -C <its worktree> merge <sha>`, alone in one call. On a conflict it resolves the files in its worktree and runs `git commit`, covered by the same commit approval: ask for no new one. A host worker first detaches HEAD at its branch's tip (`git -C <its worktree> switch --detach`), merges there, then moves its branch to the merge commit with its advance-branch command (`218`), alone in its call. A conflict in generated plugin libs or their mirrors is resolved by the user's `!` line `pnpm --dir <its worktree> refresh:runtime`.
 3. It runs `maestro-task-status.cjs tested <task> --base <sha>`.
 4. Only once that run is green, it asks for the merge approval for the new commit (`--suite green`) and sends its `Merge request:`. The merge approval stays single, and the new commit needs no commit approval of its own.
 
@@ -605,7 +608,7 @@ The landing gate accepts only that one merge under a commit approval, and only w
 turn, so give the turn before you expect the merge. A Docker worker launched with an older plugin
 version keeps the older gate, which asks for a merge approval at step 2: after you give the turn, stop
 it and relaunch it with `--resume` (the turn stays given), and keep its session in the main checkout (a
-session started inside a task worktree whose branch is older runs that branch's older gate). A container
+session started in an older task worktree runs that branch's older gate). A container
 showing an old copy of the epic's state (Docker Desktop) makes the gate and `tested` say so and run
 nothing.
 
@@ -619,7 +622,7 @@ skills, agents, rules, maestro.json, .mcp.json, CLAUDE.md, a git hooks folder, p
 `landing.worktree_teardown` set, a file it could run: a justfile, Makefile, `package.json`, compose file or
 script), ask the user with `approval-escalate --task <task> --stop merge --commit <sha> --reason
 host-run-change`; only the user's answer counts. The test record is the worker's claim: a false one can
-put broken code on the default branch and can never make the host run code. A Docker task in no epic has
+put broken code on the default branch, never make the host run code. A Docker task in no epic has
 nowhere to record its run: `merge` refuses and prints the steps (`create <epic>` if none,
 `link <epic> <task>`, then `merge-turn`).
 

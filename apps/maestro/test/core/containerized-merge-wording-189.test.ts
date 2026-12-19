@@ -6,6 +6,7 @@
 
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +16,18 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
 const TEMPLATE = path.join(PLUGIN_ROOT, "templates", "maestro", "SKILL.md");
 const MANAGER = path.join(PLUGIN_ROOT, "skills", "maestro-manager", "SKILL.md");
+const LAND = path.join(PLUGIN_ROOT, "skills", "land-the-task", "SKILL.md");
+
+/** Every shipped markdown file under plugins/maestro, for the "appears in full only once" checks. */
+function shippedMarkdown(dir = PLUGIN_ROOT): string[] {
+  const out: string[] = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...shippedMarkdown(p));
+    else if (e.name.endsWith(".md")) out.push(p);
+  }
+  return out;
+}
 
 /** The text between the orchestrator template's STEPS markers, which is the region refresh delivers. */
 function stepsRegion(): string {
@@ -67,5 +80,88 @@ describe("the manager skill names who merges a containerized worker's task (189)
     expect(text).toContain(
       "A containerized worker's\n  merge is approved the same way, but runs on the host (**Merging a containerized worker's task**)."
     );
+  });
+});
+
+// `372`: the refresh hand-off wording. The full containerized refresh paragraph lives once, in land-the-task step 5;
+// the template keeps one pointer line; the manager describes one combined request for workers waiting together.
+// Wording tests only: they show the instruction exists where the agent reads it, not that the agent obeys it.
+describe("the containerized refresh instruction is written in full only in land-the-task step 5 (372)", () => {
+  const FULL_LEAD = "In a containerized worker never run `pnpm refresh:runtime`";
+
+  it("land-the-task step 5 keeps the exact --dir command, 'never plain', 'on the host', and the parity plus affected-tests re-run", () => {
+    const text = fs.readFileSync(LAND, "utf8");
+    const at = text.indexOf(FULL_LEAD);
+    expect(at).toBeGreaterThan(-1);
+    const step5 = text.indexOf("## 5. Rebuild generated files");
+    const step6 = text.indexOf("\n## ", step5 + 5);
+    expect(step5).toBeGreaterThan(-1);
+    expect(at).toBeGreaterThan(step5);
+    expect(at).toBeLessThan(step6);
+    const para = text.slice(at, text.indexOf("\n\n", at)).replace(/\s+/g, " ");
+    expect(para).toContain("`pnpm --dir <WT> refresh:runtime`");
+    expect(para).toContain("on the host with `!`");
+    expect(para).toContain("never plain `pnpm refresh:runtime`");
+    expect(para).toContain("Wait for the reply that it ran");
+    expect(para).toContain("re-run the parity test and the affected tests (not the full verification)");
+    expect(para).toContain("before the commit request");
+  });
+
+  it("the full paragraph is written once in the shipped plugin: no other file repeats it", () => {
+    const hits = shippedMarkdown().filter((f) => fs.readFileSync(f, "utf8").includes(FULL_LEAD));
+    expect(hits).toEqual([LAND]);
+    const plain = shippedMarkdown().filter((f) =>
+      fs.readFileSync(f, "utf8").includes("would refresh the main checkout")
+    );
+    expect(plain).toEqual([LAND]);
+  });
+
+  it("the template keeps exactly one refresh:runtime line, pointing at land-the-task step 5", () => {
+    const text = fs.readFileSync(TEMPLATE, "utf8");
+    const lines = text.split("\n").filter((l) => l.includes("refresh:runtime"));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("never run `pnpm refresh:runtime` in the container");
+    expect(lines[0]).toContain("land-the-task step 5 says how");
+    expect(text).not.toContain("pnpm --dir");
+  });
+});
+
+describe("the manager describes one combined refresh request for workers waiting together (372)", () => {
+  it("asks the user once, one '!' line joined with && in merge-plan order, never naming the main checkout", () => {
+    const text = fs.readFileSync(MANAGER, "utf8").replace(/\s+/g, " ");
+    expect(text).toContain(
+      "Several workers' refresh requests (pre-commit or merge-turn) waiting at once: ask the user once"
+    );
+    expect(text).toContain(
+      "one `!` line joining each worktree's own `pnpm --dir <worktree> refresh:runtime` with `&&` in merge-plan order, never naming the main checkout."
+    );
+  });
+
+  it("holds no worker for its siblings, and each worker still gets its own reply and re-runs its parity tests", () => {
+    const text = fs.readFileSync(MANAGER, "utf8");
+    expect(text).toContain("Hold no worker for its siblings; each still gets its own reply");
+    expect(text).toContain("and re-runs its parity tests.");
+  });
+
+  it("the manager SKILL.md word count does not go up from the base (wc -w of 8bd30a42)", () => {
+    const now = fs.readFileSync(MANAGER, "utf8");
+    const base = execFileSync("git", ["show", "8bd30a42:plugins/maestro/skills/maestro-manager/SKILL.md"], {
+      cwd: PLUGIN_ROOT,
+      encoding: "utf8",
+    });
+    const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+    expect(words(now)).toBeLessThanOrEqual(words(base));
+  });
+});
+
+describe("the template recommends about 2 KB for briefs and enforces nothing (372)", () => {
+  it("the direction brief and the human-review brief both say around 2 KB, a recommendation, detail in the task file", () => {
+    const text = fs.readFileSync(TEMPLATE, "utf8");
+    const hits = text.split("\n").filter((l) => l.includes("around 2 KB"));
+    expect(hits).toHaveLength(2);
+    for (const l of hits) {
+      expect(l).toContain("a recommendation, not enforced");
+      expect(l).toContain("detail left in the task file");
+    }
   });
 });
