@@ -2689,7 +2689,8 @@
   },
   "356-the-installed-maestro-plugin-record-chosen-for-a-project-or-its-worktree-is-the-one-that-applies-to-it-and-the-code-and-its-comment-agree.md": {
     "status": "ready",
-    "blockedBy": []
+    "blockedBy": [],
+    "epic": "token-saving"
   },
   "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md": {
     "status": "done",

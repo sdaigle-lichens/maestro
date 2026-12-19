@@ -44,3 +44,4 @@ Merged rows (orders 1 to 32, tasks 278 to 372): see EPIC-decisions.md.
 | 37 | 374 | main | orchestrator template + rendered copy, maestro-manager SKILL.md, land-the-task, libs and mirrors, plugin.json | blocked by 373; after 378 in merge order |
 | 38 | 375 | main | orchestrator template + rendered copy, plugin.json | blocked by 373; same template as 374: whichever merges second merges main in and reruns refresh:runtime |
 | 39 | 379 | main | none (one test file) | parallel OK with all; post-mortem p050 |
+| 40 | 356 | main | protected-plugin.ts (recordedInstall), libs and mirrors, plugin.json | linked late (user, after 375 merged); parallel OK with 378 and 374: whoever merges later merges main in, re-bumps the patch and reruns refresh:runtime |
