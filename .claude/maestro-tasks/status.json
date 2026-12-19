@@ -2744,17 +2744,21 @@
       "359-re-recording-a-plan-with-plan-keeps-the-steps-already-finished.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "f30ac731f4d44faac9b4c661f64b1fe3a959e374",
+      "at": "2026-12-19T01:58:32.079Z"
+    }
   },
   "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md"
     ],
     "epic": "manager-sidebar"
   },
   "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md"
     ],
