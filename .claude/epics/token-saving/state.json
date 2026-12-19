@@ -330,12 +330,12 @@
     {
       "name": "token-saving-371",
       "task": ".claude/maestro-tasks/371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
-      "pane": "wR:p5P",
       "added_at": "2026-12-19T15:12:12.665Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-19T17:20:46.194Z"
     },
     {
       "name": "token-saving-372",
