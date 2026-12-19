@@ -1371,7 +1371,23 @@ describe("container versus host wording (176)", () => {
   });
 });
 
+/** The worker names on `show`'s `workers:` line (`176`): `name` or `name (pane id)`, comma-separated, or none. */
+function workerNames(show: string): string[] {
+  const line = show.split("\n").find((l) => /^\s*workers:/.test(l)) ?? "";
+  return line
+    .replace(/^\s*workers:\s*/, "")
+    .split(", ")
+    .map((entry) => entry.replace(/ \(pane [^)]*\)$/, "").trim())
+    .filter((name) => name && name !== "(none recorded)");
+}
+
 describe("the worker's herdr pane id (176)", () => {
+  it("reads the worker names off the workers line only, so a w2 elsewhere (a temp path) is not a worker", () => {
+    expect(workerNames("  workers:   w1 (pane w1-2), w2\n")).toEqual(["w1", "w2"]);
+    expect(workerNames("  workers:   (none recorded)\n")).toEqual([]);
+    expect(workerNames("  root:      /tmp/w2-abc/maestro-w2-xyz\n  workers:   w1\n")).toEqual(["w1"]);
+  });
+
   it("round-trips through add-worker, show and show --json, and a bad id is refused", async () => {
     const root = await withTasks("001-a.md");
     epic(root, ["create", "e1"]);
@@ -1385,7 +1401,7 @@ describe("the worker's herdr pane id (176)", () => {
     const bad = epic(root, ["add-worker", "e1", "w2", "--pane", "bad pane;id"]);
     expect(bad.code).toBe(1);
     expect(bad.stderr).toContain("not a herdr pane id");
-    expect(epic(root, ["show", "e1"]).stdout).not.toContain("w2");
+    expect(workerNames(epic(root, ["show", "e1"]).stdout)).toEqual(["w1"]);
 
     // A host worker with no pane is unchanged.
     expect(epic(root, ["add-worker", "e1", "w3"]).stdout).not.toContain("pane");
