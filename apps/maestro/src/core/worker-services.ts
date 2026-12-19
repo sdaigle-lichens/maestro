@@ -1,7 +1,7 @@
 // `287`: the docker side of a Docker worker's compose services (`worker_services` in maestro.json), with the
 // docker runner injected like `worker-prune.ts`: the launcher passes a spawnSync-backed runner, the tests a
 // fake. The pure parts (the setting's shape, the check against `docker compose config`, the project name,
-// the override and the argument lists) are in worker-runtime.ts.
+// the override and the argument lists) are in worker-services-config.ts.
 //
 // Lifecycle, one compose project per worker (`servicesProjectName`):
 //   start   (launch and resume) compose version, config, check, override, `up --wait`; any failure stops
@@ -12,9 +12,9 @@
 // Stop and remove use plain `docker` filtered by compose's project label, so they need neither the compose
 // file nor the generated override (which lives only for one launch).
 
+import { SERVICES_PROJECT_LABEL } from "./worker-runtime.js";
 import {
   COMPOSE_PROJECT_LABEL,
-  SERVICES_PROJECT_LABEL,
   SERVICES_WAIT_SECONDS,
   WORKER_SERVICES_KEY,
   checkWorkerServices,
@@ -27,7 +27,7 @@ import {
   servicesOverrideYaml,
   servicesProjectName,
   servicesProjectPrefix,
-} from "./worker-runtime.js";
+} from "./worker-services-config.js";
 import type { DockerRun } from "./worker-prune.js";
 import { dockerFailureReason } from "./docker-reason.js";
 

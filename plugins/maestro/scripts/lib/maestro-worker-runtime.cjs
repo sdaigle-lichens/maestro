@@ -1477,197 +1477,8 @@ function checkWorkerSecrets(cfg, ctx) {
   }
   return { ok: true, envFile, credentials };
 }
-var WORKER_SERVICES_KEY = "worker_services";
 var WORKER_SERVICES_ENV = "MAESTRO_WORKER_SERVICES";
 var SERVICES_PROJECT_LABEL = "maestro.worker.compose-project";
-var SERVICES_WORKER_LABEL = "maestro.worker.name";
-var COMPOSE_PROJECT_LABEL = "com.docker.compose.project";
-var SERVICES_NETWORK_KEY = "maestro_worker_net";
-var SERVICES_WAIT_SECONDS = 180;
-var COMPOSE_MIN_VERSION = [2, 24];
-var COMPOSE_FILE_NAMES = ["compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml"];
-var COMPOSE_OVERRIDE_NAMES = [
-  "compose.override.yaml",
-  "compose.override.yml",
-  "docker-compose.override.yaml",
-  "docker-compose.override.yml"
-];
-var SERVICE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
-function parseWorkerServices(value) {
-  if (value === void 0 || value === null) return { ok: true, services: [] };
-  const fix = `Fix ${WORKER_SERVICES_KEY} in .claude/maestro.json, for example ["postgres"].`;
-  if (!Array.isArray(value))
-    return {
-      ok: false,
-      message: `${WORKER_SERVICES_KEY} must be a list of service names from the compose file. ${fix}`
-    };
-  const out = [];
-  for (const n of value) {
-    if (typeof n !== "string" || !SERVICE_NAME.test(n))
-      return {
-        ok: false,
-        message: `${WORKER_SERVICES_KEY} entry ${JSON.stringify(n)} is not a compose service name (letters, digits and _ . -, starting with a letter or digit). ${fix}`
-      };
-    if (!out.includes(n)) out.push(n);
-  }
-  return { ok: true, services: out };
-}
-function composeSafe(value) {
-  return value.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
-}
-function servicesProjectPrefix(projectRoot) {
-  return `maestro-svc-${composeSafe(workerProjectSegment(projectRoot))}-`;
-}
-function servicesProjectName(projectRoot, workerName) {
-  const hash = import_node_crypto.default.createHash("sha256").update(workerName).digest("hex").slice(0, 6);
-  return `${servicesProjectPrefix(projectRoot)}${composeSafe(workerName).slice(0, 40)}-${hash}`;
-}
-function servicesNetworkName(project) {
-  return `${project}-net`;
-}
-function composeFilesIn(mainRoot, exists = import_node_fs15.default.existsSync) {
-  const base = COMPOSE_FILE_NAMES.map((n) => import_node_path16.default.join(mainRoot, n)).find(exists);
-  if (!base) return [];
-  const over = COMPOSE_OVERRIDE_NAMES.map((n) => import_node_path16.default.join(mainRoot, n)).find(exists);
-  return over ? [base, over] : [base];
-}
-function composeBaseArgs(mainRoot, project, files) {
-  const args = ["compose", "--project-directory", mainRoot, "-p", project];
-  for (const f of files) args.push("-f", f);
-  return args;
-}
-function composeConfigArgs(mainRoot, project, files) {
-  return [...composeBaseArgs(mainRoot, project, files), "config", "--format", "json"];
-}
-function composeUpArgs(mainRoot, project, files, overrideFile, services, waitSeconds = SERVICES_WAIT_SECONDS) {
-  return [
-    ...composeBaseArgs(mainRoot, project, [...files, overrideFile]),
-    "up",
-    "--detach",
-    "--wait",
-    "--wait-timeout",
-    String(waitSeconds),
-    ...services
-  ];
-}
-function composeVersionProblem(status, stdout) {
-  const text = String(stdout).trim();
-  if (status !== 0 || !text)
-    return "docker compose v2 is missing (`docker compose version` did not answer): install the Docker Compose plugin";
-  const m = /^v?(\d+)\.(\d+)/.exec(text);
-  if (!m)
-    return `docker compose answered "${text.split("\n")[0]}", not a version: install the Docker Compose v2 plugin`;
-  const [major, minor] = [Number(m[1]), Number(m[2])];
-  const [needMajor, needMinor] = COMPOSE_MIN_VERSION;
-  if (major < needMajor || major === needMajor && minor < needMinor)
-    return `docker compose ${text} is too old: ${WORKER_SERVICES_KEY} needs ${needMajor}.${needMinor} or later (the override removes published ports with !reset)`;
-  return null;
-}
-function checkWorkerServices(services, configJson, project, composeFile) {
-  let config;
-  try {
-    config = JSON.parse(configJson);
-  } catch {
-    return { ok: false, message: `${WORKER_SERVICES_KEY}: docker compose config of ${composeFile} is not JSON` };
-  }
-  const svcRaw = isJsonObject(config) && isJsonObject(config.services) ? config.services : {};
-  const all = Object.keys(svcRaw);
-  const unknown = services.filter((s) => !all.includes(s));
-  if (unknown.length)
-    return {
-      ok: false,
-      message: `${WORKER_SERVICES_KEY}: ${unknown.map((s) => `"${s}"`).join(", ")} ${unknown.length > 1 ? "are not services" : "is not a service"} of ${composeFile} (its services: ${all.join(", ") || "none"})`
-    };
-  const svc = (name) => {
-    const s = svcRaw[name];
-    return isJsonObject(s) ? s : {};
-  };
-  const depsOf = (name) => {
-    const d = svc(name).depends_on;
-    if (Array.isArray(d)) return d.filter((x) => typeof x === "string");
-    return isJsonObject(d) ? Object.keys(d) : [];
-  };
-  const started = [];
-  const neededBy = /* @__PURE__ */ new Map();
-  const visit = (name, by) => {
-    if (started.includes(name)) return;
-    started.push(name);
-    if (by) neededBy.set(name, by);
-    for (const dep of depsOf(name)) visit(dep, by ?? name);
-  };
-  for (const s of services) visit(s, null);
-  for (const s of started) {
-    if (typeof svc(s).container_name === "string") {
-      const by = neededBy.get(s);
-      return {
-        ok: false,
-        message: `${WORKER_SERVICES_KEY}: service "${s}"${by ? ` (started because "${by}" depends on it)` : ""} sets container_name "${String(svc(s).container_name)}" in ${composeFile}, so it cannot run once per worker: remove container_name from it`
-      };
-    }
-  }
-  for (const s of services) {
-    if (typeof svc(s).network_mode === "string")
-      return {
-        ok: false,
-        message: `${WORKER_SERVICES_KEY}: service "${s}" sets network_mode "${String(svc(s).network_mode)}" in ${composeFile}, so the worker's network cannot reach it`
-      };
-  }
-  const serviceNetworks = {};
-  for (const s of services) {
-    const n = svc(s).networks;
-    serviceNetworks[s] = Array.isArray(n) ? n.filter((x) => typeof x === "string") : isJsonObject(n) ? Object.keys(n) : ["default"];
-  }
-  const fixedOf = (key) => {
-    const top = isJsonObject(config) && isJsonObject(config[key]) ? config[key] : {};
-    return Object.entries(top).filter(([k, v]) => {
-      if (!isJsonObject(v) || v.external === true) return false;
-      return typeof v.name === "string" && v.name !== `${project}_${k}`;
-    }).map(([k]) => k).filter((k) => k !== SERVICES_NETWORK_KEY);
-  };
-  return {
-    ok: true,
-    plan: {
-      services: [...services],
-      started,
-      serviceNetworks,
-      allServices: all,
-      fixedNetworks: fixedOf("networks"),
-      fixedVolumes: fixedOf("volumes")
-    }
-  };
-}
-var yq = (s) => JSON.stringify(s);
-function servicesOverrideYaml(plan, o) {
-  const lines = [
-    "# Generated by maestro (`287`) for one worker's services; never edited by hand.",
-    "services:"
-  ];
-  for (const s of plan.allServices) {
-    lines.push(`  ${yq(s)}:`, "    ports: !reset []");
-    if (plan.services.includes(s)) {
-      lines.push("    networks:");
-      for (const n of plan.serviceNetworks[s] ?? []) lines.push(`      ${yq(n)}: {}`);
-      lines.push(`      ${yq(SERVICES_NETWORK_KEY)}:`, `        aliases: [${yq(s)}]`);
-    }
-    if (plan.started.includes(s)) {
-      lines.push("    labels:");
-      lines.push(`      ${yq(PROJECT_LABEL)}: ${yq(o.projectLabel)}`);
-      lines.push(`      ${yq(SERVICES_WORKER_LABEL)}: ${yq(o.workerName)}`);
-    }
-  }
-  lines.push("networks:");
-  for (const n of plan.fixedNetworks) lines.push(`  ${yq(n)}:`, "    name: !reset null");
-  lines.push(`  ${yq(SERVICES_NETWORK_KEY)}:`, `    name: ${yq(servicesNetworkName(o.project))}`);
-  if (plan.fixedVolumes.length) {
-    lines.push("volumes:");
-    for (const v of plan.fixedVolumes) lines.push(`  ${yq(v)}:`, "    name: !reset null");
-  }
-  return `${lines.join("\n")}
-`;
-}
-function servicesOriginNote(services, files) {
-  return `maestro worker: services ${services.join(", ")} use the main checkout's compose file (${files.join(", ")}) and the files it mounts, so a branch that changes service setup is tested against the main checkout's version until it lands (or test it on the host)`;
-}
 function tokenSetupMessage(tokenPath) {
   return [
     `maestro worker: no worker token at ${tokenPath}.`,
@@ -2247,75 +2058,6 @@ function missingImageMessage(tag, older, current, buildCommand = "node .claude/s
   if (!older || !diffs.length) return base;
   return `${base}. This project's older image ${older.tag} was built from different inputs, so a rebuild is expected. Inputs that changed since then: ${diffs.join("; ")}`;
 }
-var IMAGE_RECORD_FILE = ".image-record.json";
-function imageRecordPath(home, projectRoot) {
-  return import_node_path16.default.join(home, WORKER_TRANSCRIPTS_REL, workerProjectSegment(projectRoot), IMAGE_RECORD_FILE);
-}
-function writeImageRecord(home, projectRoot, spec, at = (/* @__PURE__ */ new Date()).toISOString()) {
-  const file = imageRecordPath(home, projectRoot);
-  import_node_fs15.default.mkdirSync(import_node_path16.default.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
-  import_node_fs15.default.rmSync(tmp, { force: true });
-  const record = { tag: imageTag(spec), inputs: imageTagInputs(spec), at };
-  import_node_fs15.default.writeFileSync(tmp, `${JSON.stringify(record)}
-`, { flag: "wx" });
-  import_node_fs15.default.renameSync(tmp, file);
-}
-function readImageRecord(home, projectRoot) {
-  let parsed;
-  try {
-    parsed = JSON.parse(import_node_fs15.default.readFileSync(imageRecordPath(home, projectRoot), "utf8"));
-  } catch {
-    return null;
-  }
-  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-  const r = parsed;
-  const inputs = r.inputs;
-  if (typeof r.tag !== "string" || !r.tag || inputs === null || typeof inputs !== "object" || Array.isArray(inputs))
-    return null;
-  return { tag: r.tag, inputs, at: typeof r.at === "string" ? r.at : "" };
-}
-function removeImageRecord(home, projectRoot) {
-  const file = imageRecordPath(home, projectRoot);
-  if (!import_node_fs15.default.existsSync(file) && !isLink(file)) return false;
-  import_node_fs15.default.rmSync(file, { force: true });
-  return true;
-}
-function isLink(file) {
-  try {
-    return import_node_fs15.default.lstatSync(file).isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
-function pruneImageRecord(home, projectRoot, removedRefs) {
-  const record = readImageRecord(home, projectRoot);
-  if (!record || !removedRefs.includes(record.tag)) return false;
-  return removeImageRecord(home, projectRoot);
-}
-function unknownImageCheck(why) {
-  return {
-    state: "unknown",
-    tag: null,
-    lines: [
-      `worker image: state unknown (${why}); a launch that finds no image refuses and leaves a launch-failed entry in the inbox`
-    ]
-  };
-}
-function checkImageRecord(current, record, buildCommand) {
-  if (!record) return unknownImageCheck("no image build is recorded for this project yet; the next build records one");
-  if (record.tag === current.tag) return { state: "current", tag: current.tag, lines: [] };
-  const diffs = diffTagInputs(record.inputs, current.inputs);
-  return {
-    state: "stale",
-    tag: current.tag,
-    lines: [
-      `worker image: the launch needs ${current.tag}, but the last image built is ${record.tag}. Build it before launching:`,
-      `  ${buildCommand}`,
-      ...diffs.length ? [`  inputs that changed since then: ${diffs.join("; ")}`] : []
-    ]
-  };
-}
 function imageTag(spec) {
   const hash = import_node_crypto.default.createHash("sha256").update(JSON.stringify(imageTagInputs(spec))).digest("hex").slice(0, 12);
   const slug = import_node_path16.default.basename(spec.projectRoot).toLowerCase().replace(/[^a-z0-9_.-]/g, "-").replace(/^[-.]+/, "") || "project";
@@ -2629,6 +2371,275 @@ var PROJECT_LABEL = "maestro.worker.project";
 function projectLabelFor(projectRoot) {
   return import_node_crypto.default.createHash("sha256").update(projectRoot).digest("hex").slice(0, 12);
 }
+
+// src/core/worker-services-config.ts
+var import_node_crypto2 = __toESM(require("node:crypto"), 1);
+var import_node_fs16 = __toESM(require("node:fs"), 1);
+var import_node_path17 = __toESM(require("node:path"), 1);
+var WORKER_SERVICES_KEY = "worker_services";
+var SERVICES_WORKER_LABEL = "maestro.worker.name";
+var COMPOSE_PROJECT_LABEL = "com.docker.compose.project";
+var SERVICES_NETWORK_KEY = "maestro_worker_net";
+var SERVICES_WAIT_SECONDS = 180;
+var COMPOSE_MIN_VERSION = [2, 24];
+var COMPOSE_FILE_NAMES = ["compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml"];
+var COMPOSE_OVERRIDE_NAMES = [
+  "compose.override.yaml",
+  "compose.override.yml",
+  "docker-compose.override.yaml",
+  "docker-compose.override.yml"
+];
+var SERVICE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+function parseWorkerServices(value) {
+  if (value === void 0 || value === null) return { ok: true, services: [] };
+  const fix = `Fix ${WORKER_SERVICES_KEY} in .claude/maestro.json, for example ["postgres"].`;
+  if (!Array.isArray(value))
+    return {
+      ok: false,
+      message: `${WORKER_SERVICES_KEY} must be a list of service names from the compose file. ${fix}`
+    };
+  const out = [];
+  for (const n of value) {
+    if (typeof n !== "string" || !SERVICE_NAME.test(n))
+      return {
+        ok: false,
+        message: `${WORKER_SERVICES_KEY} entry ${JSON.stringify(n)} is not a compose service name (letters, digits and _ . -, starting with a letter or digit). ${fix}`
+      };
+    if (!out.includes(n)) out.push(n);
+  }
+  return { ok: true, services: out };
+}
+function composeSafe(value) {
+  return value.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+}
+function servicesProjectPrefix(projectRoot) {
+  return `maestro-svc-${composeSafe(workerProjectSegment(projectRoot))}-`;
+}
+function servicesProjectName(projectRoot, workerName) {
+  const hash = import_node_crypto2.default.createHash("sha256").update(workerName).digest("hex").slice(0, 6);
+  return `${servicesProjectPrefix(projectRoot)}${composeSafe(workerName).slice(0, 40)}-${hash}`;
+}
+function servicesNetworkName(project) {
+  return `${project}-net`;
+}
+function composeFilesIn(mainRoot, exists = import_node_fs16.default.existsSync) {
+  const base = COMPOSE_FILE_NAMES.map((n) => import_node_path17.default.join(mainRoot, n)).find(exists);
+  if (!base) return [];
+  const over = COMPOSE_OVERRIDE_NAMES.map((n) => import_node_path17.default.join(mainRoot, n)).find(exists);
+  return over ? [base, over] : [base];
+}
+function composeBaseArgs(mainRoot, project, files) {
+  const args = ["compose", "--project-directory", mainRoot, "-p", project];
+  for (const f of files) args.push("-f", f);
+  return args;
+}
+function composeConfigArgs(mainRoot, project, files) {
+  return [...composeBaseArgs(mainRoot, project, files), "config", "--format", "json"];
+}
+function composeUpArgs(mainRoot, project, files, overrideFile, services, waitSeconds = SERVICES_WAIT_SECONDS) {
+  return [
+    ...composeBaseArgs(mainRoot, project, [...files, overrideFile]),
+    "up",
+    "--detach",
+    "--wait",
+    "--wait-timeout",
+    String(waitSeconds),
+    ...services
+  ];
+}
+function composeVersionProblem(status, stdout) {
+  const text = String(stdout).trim();
+  if (status !== 0 || !text)
+    return "docker compose v2 is missing (`docker compose version` did not answer): install the Docker Compose plugin";
+  const m = /^v?(\d+)\.(\d+)/.exec(text);
+  if (!m)
+    return `docker compose answered "${text.split("\n")[0]}", not a version: install the Docker Compose v2 plugin`;
+  const [major, minor] = [Number(m[1]), Number(m[2])];
+  const [needMajor, needMinor] = COMPOSE_MIN_VERSION;
+  if (major < needMajor || major === needMajor && minor < needMinor)
+    return `docker compose ${text} is too old: ${WORKER_SERVICES_KEY} needs ${needMajor}.${needMinor} or later (the override removes published ports with !reset)`;
+  return null;
+}
+function checkWorkerServices(services, configJson, project, composeFile) {
+  let config;
+  try {
+    config = JSON.parse(configJson);
+  } catch {
+    return { ok: false, message: `${WORKER_SERVICES_KEY}: docker compose config of ${composeFile} is not JSON` };
+  }
+  const svcRaw = isJsonObject(config) && isJsonObject(config.services) ? config.services : {};
+  const all = Object.keys(svcRaw);
+  const unknown = services.filter((s) => !all.includes(s));
+  if (unknown.length)
+    return {
+      ok: false,
+      message: `${WORKER_SERVICES_KEY}: ${unknown.map((s) => `"${s}"`).join(", ")} ${unknown.length > 1 ? "are not services" : "is not a service"} of ${composeFile} (its services: ${all.join(", ") || "none"})`
+    };
+  const svc = (name) => {
+    const s = svcRaw[name];
+    return isJsonObject(s) ? s : {};
+  };
+  const depsOf = (name) => {
+    const d = svc(name).depends_on;
+    if (Array.isArray(d)) return d.filter((x) => typeof x === "string");
+    return isJsonObject(d) ? Object.keys(d) : [];
+  };
+  const started = [];
+  const neededBy = /* @__PURE__ */ new Map();
+  const visit = (name, by) => {
+    if (started.includes(name)) return;
+    started.push(name);
+    if (by) neededBy.set(name, by);
+    for (const dep of depsOf(name)) visit(dep, by ?? name);
+  };
+  for (const s of services) visit(s, null);
+  for (const s of started) {
+    if (typeof svc(s).container_name === "string") {
+      const by = neededBy.get(s);
+      return {
+        ok: false,
+        message: `${WORKER_SERVICES_KEY}: service "${s}"${by ? ` (started because "${by}" depends on it)` : ""} sets container_name "${String(svc(s).container_name)}" in ${composeFile}, so it cannot run once per worker: remove container_name from it`
+      };
+    }
+  }
+  for (const s of services) {
+    if (typeof svc(s).network_mode === "string")
+      return {
+        ok: false,
+        message: `${WORKER_SERVICES_KEY}: service "${s}" sets network_mode "${String(svc(s).network_mode)}" in ${composeFile}, so the worker's network cannot reach it`
+      };
+  }
+  const serviceNetworks = {};
+  for (const s of services) {
+    const n = svc(s).networks;
+    serviceNetworks[s] = Array.isArray(n) ? n.filter((x) => typeof x === "string") : isJsonObject(n) ? Object.keys(n) : ["default"];
+  }
+  const fixedOf = (key) => {
+    const top = isJsonObject(config) && isJsonObject(config[key]) ? config[key] : {};
+    return Object.entries(top).filter(([k, v]) => {
+      if (!isJsonObject(v) || v.external === true) return false;
+      return typeof v.name === "string" && v.name !== `${project}_${k}`;
+    }).map(([k]) => k).filter((k) => k !== SERVICES_NETWORK_KEY);
+  };
+  return {
+    ok: true,
+    plan: {
+      services: [...services],
+      started,
+      serviceNetworks,
+      allServices: all,
+      fixedNetworks: fixedOf("networks"),
+      fixedVolumes: fixedOf("volumes")
+    }
+  };
+}
+var yq = (s) => JSON.stringify(s);
+function servicesOverrideYaml(plan, o) {
+  const lines = [
+    "# Generated by maestro (`287`) for one worker's services; never edited by hand.",
+    "services:"
+  ];
+  for (const s of plan.allServices) {
+    lines.push(`  ${yq(s)}:`, "    ports: !reset []");
+    if (plan.services.includes(s)) {
+      lines.push("    networks:");
+      for (const n of plan.serviceNetworks[s] ?? []) lines.push(`      ${yq(n)}: {}`);
+      lines.push(`      ${yq(SERVICES_NETWORK_KEY)}:`, `        aliases: [${yq(s)}]`);
+    }
+    if (plan.started.includes(s)) {
+      lines.push("    labels:");
+      lines.push(`      ${yq(PROJECT_LABEL)}: ${yq(o.projectLabel)}`);
+      lines.push(`      ${yq(SERVICES_WORKER_LABEL)}: ${yq(o.workerName)}`);
+    }
+  }
+  lines.push("networks:");
+  for (const n of plan.fixedNetworks) lines.push(`  ${yq(n)}:`, "    name: !reset null");
+  lines.push(`  ${yq(SERVICES_NETWORK_KEY)}:`, `    name: ${yq(servicesNetworkName(o.project))}`);
+  if (plan.fixedVolumes.length) {
+    lines.push("volumes:");
+    for (const v of plan.fixedVolumes) lines.push(`  ${yq(v)}:`, "    name: !reset null");
+  }
+  return `${lines.join("\n")}
+`;
+}
+function servicesOriginNote(services, files) {
+  return `maestro worker: services ${services.join(", ")} use the main checkout's compose file (${files.join(", ")}) and the files it mounts, so a branch that changes service setup is tested against the main checkout's version until it lands (or test it on the host)`;
+}
+
+// src/core/worker-image-record.ts
+var import_node_fs17 = __toESM(require("node:fs"), 1);
+var import_node_path18 = __toESM(require("node:path"), 1);
+var IMAGE_RECORD_FILE = ".image-record.json";
+function imageRecordPath(home, projectRoot) {
+  return import_node_path18.default.join(home, WORKER_TRANSCRIPTS_REL, workerProjectSegment(projectRoot), IMAGE_RECORD_FILE);
+}
+function writeImageRecord(home, projectRoot, spec, at = (/* @__PURE__ */ new Date()).toISOString()) {
+  const file = imageRecordPath(home, projectRoot);
+  import_node_fs17.default.mkdirSync(import_node_path18.default.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  import_node_fs17.default.rmSync(tmp, { force: true });
+  const record = { tag: imageTag(spec), inputs: imageTagInputs(spec), at };
+  import_node_fs17.default.writeFileSync(tmp, `${JSON.stringify(record)}
+`, { flag: "wx" });
+  import_node_fs17.default.renameSync(tmp, file);
+}
+function readImageRecord(home, projectRoot) {
+  let parsed;
+  try {
+    parsed = JSON.parse(import_node_fs17.default.readFileSync(imageRecordPath(home, projectRoot), "utf8"));
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const r = parsed;
+  const inputs = r.inputs;
+  if (typeof r.tag !== "string" || !r.tag || inputs === null || typeof inputs !== "object" || Array.isArray(inputs))
+    return null;
+  return { tag: r.tag, inputs, at: typeof r.at === "string" ? r.at : "" };
+}
+function removeImageRecord(home, projectRoot) {
+  const file = imageRecordPath(home, projectRoot);
+  if (!import_node_fs17.default.existsSync(file) && !isLink(file)) return false;
+  import_node_fs17.default.rmSync(file, { force: true });
+  return true;
+}
+function isLink(file) {
+  try {
+    return import_node_fs17.default.lstatSync(file).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+function pruneImageRecord(home, projectRoot, removedRefs) {
+  const record = readImageRecord(home, projectRoot);
+  if (!record || !removedRefs.includes(record.tag)) return false;
+  return removeImageRecord(home, projectRoot);
+}
+function unknownImageCheck(why) {
+  return {
+    state: "unknown",
+    tag: null,
+    lines: [
+      `worker image: state unknown (${why}); a launch that finds no image refuses and leaves a launch-failed entry in the inbox`
+    ]
+  };
+}
+function checkImageRecord(current, record, buildCommand) {
+  if (!record) return unknownImageCheck("no image build is recorded for this project yet; the next build records one");
+  if (record.tag === current.tag) return { state: "current", tag: current.tag, lines: [] };
+  const diffs = diffTagInputs(record.inputs, current.inputs);
+  return {
+    state: "stale",
+    tag: current.tag,
+    lines: [
+      `worker image: the launch needs ${current.tag}, but the last image built is ${record.tag}. Build it before launching:`,
+      `  ${buildCommand}`,
+      ...diffs.length ? [`  inputs that changed since then: ${diffs.join("; ")}`] : []
+    ]
+  };
+}
+
+// src/core/worker-prune-plan.ts
 function repositoryOf(ref) {
   const slash = ref.lastIndexOf("/");
   const colon = ref.lastIndexOf(":");
@@ -2719,12 +2730,12 @@ function formatPrune(plan, dryRun, note) {
 }
 
 // src/core/worker-status-line.ts
-var import_node_fs16 = __toESM(require("node:fs"), 1);
-var import_node_path17 = __toESM(require("node:path"), 1);
+var import_node_fs18 = __toESM(require("node:fs"), 1);
+var import_node_path19 = __toESM(require("node:path"), 1);
 var PROJECT_SETTINGS = [".claude/settings.json", ".claude/settings.local.json"];
 function readSettings(file) {
   try {
-    const parsed = JSON.parse(import_node_fs16.default.readFileSync(file, "utf8"));
+    const parsed = JSON.parse(import_node_fs18.default.readFileSync(file, "utf8"));
     return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? { state: "read", settings: parsed } : { state: "unreadable" };
   } catch (err) {
     return { state: err.code === "ENOENT" ? "absent" : "unreadable" };
@@ -2736,11 +2747,11 @@ function isStatusLine(value) {
   return type === "command" && typeof command === "string" && command.trim() !== "";
 }
 function hostStatusLine(input) {
-  const user = readSettings(import_node_path17.default.join(input.home, ".claude", "settings.json"));
+  const user = readSettings(import_node_path19.default.join(input.home, ".claude", "settings.json"));
   const statusLine = user.state === "read" ? user.settings.statusLine : void 0;
   if (!isStatusLine(statusLine)) return { statusLine: null, notice: null };
   for (const rel of PROJECT_SETTINGS) {
-    const project = readSettings(import_node_path17.default.join(input.repoRoot, rel));
+    const project = readSettings(import_node_path19.default.join(input.repoRoot, rel));
     if (project.state === "unreadable")
       return { statusLine: null, notice: `your status line is not shown in the container: cannot read ${rel}` };
     if (project.state === "read" && "statusLine" in project.settings) return { statusLine: null, notice: null };
@@ -2775,7 +2786,7 @@ function hostHomePathsIn(command, home, mounted = []) {
     }
     named = named.replace(/"/g, "");
     if (root && named.startsWith(`${root}/`)) {
-      const real = import_node_path17.default.normalize(named.replace(/\\ /g, " "));
+      const real = import_node_path19.default.normalize(named.replace(/\\ /g, " "));
       if (mounted.some((dir) => real === dir || real.startsWith(`${dir}/`))) continue;
     }
     found.add(named);
@@ -2784,22 +2795,22 @@ function hostHomePathsIn(command, home, mounted = []) {
 }
 
 // src/core/worker-lock.ts
-var import_node_crypto2 = __toESM(require("node:crypto"), 1);
-var import_node_fs17 = __toESM(require("node:fs"), 1);
-var import_node_path18 = __toESM(require("node:path"), 1);
+var import_node_crypto3 = __toESM(require("node:crypto"), 1);
+var import_node_fs19 = __toESM(require("node:fs"), 1);
+var import_node_path20 = __toESM(require("node:path"), 1);
 var WORKER_LOCK_REL = ".locks";
 var WORKER_LOCK_TIMEOUT_MS = 45 * 60 * 1e3;
 var WORKER_LOCK_POLL_MS = 500;
 var WORKER_LOCK_OWNERLESS_GRACE_MS = 5e3;
 function workerLockDir(home, projectRoot) {
-  return import_node_path18.default.join(home, WORKER_TRANSCRIPTS_REL, workerProjectSegment(projectRoot), WORKER_LOCK_REL, "worker-image");
+  return import_node_path20.default.join(home, WORKER_TRANSCRIPTS_REL, workerProjectSegment(projectRoot), WORKER_LOCK_REL, "worker-image");
 }
 function ownerFile(dir) {
-  return import_node_path18.default.join(dir, "owner.json");
+  return import_node_path20.default.join(dir, "owner.json");
 }
 function readLockOwner(dir) {
   try {
-    const o = JSON.parse(import_node_fs17.default.readFileSync(ownerFile(dir), "utf8"));
+    const o = JSON.parse(import_node_fs19.default.readFileSync(ownerFile(dir), "utf8"));
     if (typeof o.pid !== "number" || typeof o.token !== "string") return null;
     return {
       pid: o.pid,
@@ -2816,15 +2827,15 @@ function describeLockHolder(owner) {
   return `a worker image ${owner.kind} of this project (pid ${owner.pid})`;
 }
 function tryCreate(dir, owner) {
-  import_node_fs17.default.mkdirSync(import_node_path18.default.dirname(dir), { recursive: true });
+  import_node_fs19.default.mkdirSync(import_node_path20.default.dirname(dir), { recursive: true });
   try {
-    import_node_fs17.default.mkdirSync(dir);
+    import_node_fs19.default.mkdirSync(dir);
   } catch (err) {
     if (err.code === "EEXIST") return false;
     throw err;
   }
   try {
-    import_node_fs17.default.writeFileSync(ownerFile(dir), JSON.stringify(owner));
+    import_node_fs19.default.writeFileSync(ownerFile(dir), JSON.stringify(owner));
   } catch (err) {
     if (err.code === "ENOENT") return false;
     throw err;
@@ -2832,9 +2843,9 @@ function tryCreate(dir, owner) {
   return true;
 }
 function breakStale(dir, seen, graceMs, nowMs) {
-  const moved = `${dir}.stale-${import_node_crypto2.default.randomBytes(4).toString("hex")}`;
+  const moved = `${dir}.stale-${import_node_crypto3.default.randomBytes(4).toString("hex")}`;
   try {
-    import_node_fs17.default.renameSync(dir, moved);
+    import_node_fs19.default.renameSync(dir, moved);
   } catch {
     return false;
   }
@@ -2843,19 +2854,19 @@ function breakStale(dir, seen, graceMs, nowMs) {
   if (seen) same = found !== null && found.token === seen.token;
   else {
     try {
-      same = found === null && nowMs - import_node_fs17.default.statSync(moved).mtimeMs >= graceMs;
+      same = found === null && nowMs - import_node_fs19.default.statSync(moved).mtimeMs >= graceMs;
     } catch {
       same = false;
     }
   }
   if (!same) {
     try {
-      import_node_fs17.default.renameSync(moved, dir);
+      import_node_fs19.default.renameSync(moved, dir);
       return false;
     } catch {
     }
   }
-  import_node_fs17.default.rmSync(moved, { recursive: true, force: true });
+  import_node_fs19.default.rmSync(moved, { recursive: true, force: true });
   return same;
 }
 function acquireWorkerLock(dir, opts) {
@@ -2868,7 +2879,7 @@ function acquireWorkerLock(dir, opts) {
   const me = {
     pid: opts.pid ?? process.pid,
     kind: opts.kind,
-    token: import_node_crypto2.default.randomBytes(8).toString("hex"),
+    token: import_node_crypto3.default.randomBytes(8).toString("hex"),
     started_at: new Date(now()).toISOString()
   };
   const started = now();
@@ -2876,7 +2887,7 @@ function acquireWorkerLock(dir, opts) {
   for (; ; ) {
     if (tryCreate(dir, me)) {
       const release = () => {
-        if (readLockOwner(dir)?.token === me.token) import_node_fs17.default.rmSync(dir, { recursive: true, force: true });
+        if (readLockOwner(dir)?.token === me.token) import_node_fs19.default.rmSync(dir, { recursive: true, force: true });
       };
       return { ok: true, waited, release };
     }
@@ -2885,7 +2896,7 @@ function acquireWorkerLock(dir, opts) {
     if (owner) stale = !alive(owner.pid);
     else {
       try {
-        stale = now() - import_node_fs17.default.statSync(dir).mtimeMs >= grace;
+        stale = now() - import_node_fs19.default.statSync(dir).mtimeMs >= grace;
       } catch {
         continue;
       }
@@ -2906,9 +2917,9 @@ function acquireWorkerLock(dir, opts) {
 }
 
 // src/core/shared-stamp.ts
-var import_node_crypto3 = __toESM(require("node:crypto"), 1);
-var import_node_fs18 = __toESM(require("node:fs"), 1);
-var import_node_path19 = __toESM(require("node:path"), 1);
+var import_node_crypto4 = __toESM(require("node:crypto"), 1);
+var import_node_fs20 = __toESM(require("node:fs"), 1);
+var import_node_path21 = __toESM(require("node:path"), 1);
 
 // src/core/human-review-gate.ts
 var REVIEW_FILE_PATTERN = /\.review(-\d+)?\.md$/;
@@ -2919,15 +2930,15 @@ function isReviewFile(filename) {
 // src/core/shared-stamp.ts
 var STAMP_DIR = ".stamps";
 function sha256(data) {
-  return import_node_crypto3.default.createHash("sha256").update(data).digest("hex");
+  return import_node_crypto4.default.createHash("sha256").update(data).digest("hex");
 }
 function stampName(file, text) {
-  return `${import_node_path19.default.basename(file)}.${sha256(text).slice(0, 20)}`;
+  return `${import_node_path21.default.basename(file)}.${sha256(text).slice(0, 20)}`;
 }
 function stampsOf(file) {
-  const prefix = `${import_node_path19.default.basename(file)}.`;
+  const prefix = `${import_node_path21.default.basename(file)}.`;
   try {
-    return import_node_fs18.default.readdirSync(import_node_path19.default.join(import_node_path19.default.dirname(file), STAMP_DIR)).filter((n) => n.startsWith(prefix));
+    return import_node_fs20.default.readdirSync(import_node_path21.default.join(import_node_path21.default.dirname(file), STAMP_DIR)).filter((n) => n.startsWith(prefix));
   } catch {
     return [];
   }
@@ -2935,34 +2946,34 @@ function stampsOf(file) {
 function stampExisting(file) {
   let text;
   try {
-    text = import_node_fs18.default.readFileSync(file, "utf8");
+    text = import_node_fs20.default.readFileSync(file, "utf8");
   } catch {
     return;
   }
-  const dir = import_node_path19.default.join(import_node_path19.default.dirname(file), STAMP_DIR);
+  const dir = import_node_path21.default.join(import_node_path21.default.dirname(file), STAMP_DIR);
   const mine = stampName(file, text);
   const have = stampsOf(file);
   if (have.length === 1 && have[0] === mine) return;
-  import_node_fs18.default.mkdirSync(dir, { recursive: true });
-  const ignore = import_node_path19.default.join(dir, ".gitignore");
-  if (!import_node_fs18.default.existsSync(ignore)) import_node_fs18.default.writeFileSync(ignore, "*\n");
-  import_node_fs18.default.writeFileSync(import_node_path19.default.join(dir, mine), "");
-  for (const n of stampsOf(file)) if (n !== mine) import_node_fs18.default.rmSync(import_node_path19.default.join(dir, n), { force: true });
+  import_node_fs20.default.mkdirSync(dir, { recursive: true });
+  const ignore = import_node_path21.default.join(dir, ".gitignore");
+  if (!import_node_fs20.default.existsSync(ignore)) import_node_fs20.default.writeFileSync(ignore, "*\n");
+  import_node_fs20.default.writeFileSync(import_node_path21.default.join(dir, mine), "");
+  for (const n of stampsOf(file)) if (n !== mine) import_node_fs20.default.rmSync(import_node_path21.default.join(dir, n), { force: true });
 }
 function taskBodyFiles(tasksDir) {
   let names;
   try {
-    names = import_node_fs18.default.readdirSync(tasksDir);
+    names = import_node_fs20.default.readdirSync(tasksDir);
   } catch {
     return [];
   }
   return names.filter((n) => /^\d+-.+\.md$/.test(n) && !isReviewFile(n)).sort((a, b) => a.localeCompare(b)).filter((n) => {
     try {
-      return hasAcceptanceCriteria(import_node_fs18.default.readFileSync(import_node_path19.default.join(tasksDir, n), "utf8"));
+      return hasAcceptanceCriteria(import_node_fs20.default.readFileSync(import_node_path21.default.join(tasksDir, n), "utf8"));
     } catch {
       return false;
     }
-  }).map((n) => import_node_path19.default.join(tasksDir, n));
+  }).map((n) => import_node_path21.default.join(tasksDir, n));
 }
 function stampTaskBodies(tasksDir) {
   const files = taskBodyFiles(tasksDir);
@@ -2970,21 +2981,21 @@ function stampTaskBodies(tasksDir) {
   return files;
 }
 function stampSharedFiles(repoRoot) {
-  const files = [import_node_path19.default.join(repoRoot, ".claude", "maestro-tasks", "status.json")];
+  const files = [import_node_path21.default.join(repoRoot, ".claude", "maestro-tasks", "status.json")];
   for (const folder of ["epics", "managed-tasks"]) {
-    const scopes = import_node_path19.default.join(repoRoot, ".claude", folder);
+    const scopes = import_node_path21.default.join(repoRoot, ".claude", folder);
     try {
-      for (const e of import_node_fs18.default.readdirSync(scopes)) files.push(import_node_path19.default.join(scopes, e, "state.json"));
+      for (const e of import_node_fs20.default.readdirSync(scopes)) files.push(import_node_path21.default.join(scopes, e, "state.json"));
     } catch {
     }
   }
   const done = [];
   for (const f of files) {
-    if (!import_node_fs18.default.existsSync(f)) continue;
+    if (!import_node_fs20.default.existsSync(f)) continue;
     stampExisting(f);
     done.push(f);
   }
-  done.push(...stampTaskBodies(import_node_path19.default.join(repoRoot, ".claude", "maestro-tasks")));
+  done.push(...stampTaskBodies(import_node_path21.default.join(repoRoot, ".claude", "maestro-tasks")));
   return done;
 }
 
@@ -3432,11 +3443,11 @@ function pruneWorkerServices(docker, req) {
 }
 
 // src/core/worktree-teardown.ts
-var import_node_path23 = __toESM(require("node:path"), 1);
+var import_node_path25 = __toESM(require("node:path"), 1);
 
 // src/core/landing-guards.ts
-var import_node_fs19 = __toESM(require("node:fs"), 1);
-var import_node_path20 = __toESM(require("node:path"), 1);
+var import_node_fs21 = __toESM(require("node:fs"), 1);
+var import_node_path22 = __toESM(require("node:path"), 1);
 function defaultBranch(git, root) {
   const remote = git(root, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
   if (remote.ok && remote.out.trim()) {
@@ -3447,12 +3458,12 @@ function defaultBranch(git, root) {
 }
 
 // src/core/landing.ts
-var import_node_fs21 = __toESM(require("node:fs"), 1);
-var import_node_path22 = __toESM(require("node:path"), 1);
+var import_node_fs23 = __toESM(require("node:fs"), 1);
+var import_node_path24 = __toESM(require("node:path"), 1);
 
 // src/core/landing-user-files.ts
-var import_node_fs20 = __toESM(require("node:fs"), 1);
-var import_node_path21 = __toESM(require("node:path"), 1);
+var import_node_fs22 = __toESM(require("node:fs"), 1);
+var import_node_path23 = __toESM(require("node:path"), 1);
 var COPY_LIMITS = {
   fileBytes: 10 * 1024 * 1024,
   totalBytes: 100 * 1024 * 1024,

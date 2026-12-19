@@ -1,10 +1,11 @@
 // `180`: the docker side of `maestro-worker-runtime.cjs prune`, with the docker runner injected. The
 // launcher passes a spawnSync-backed runner; the tests pass a fake, so every prune decision (which
 // image is removed, skipped, kept, or named as a failed query) runs in-process. The pure planning and
-// the report text stay in worker-runtime.ts (`planPrune`, `formatPrune`).
+// the report text are in worker-prune-plan.ts (`planPrune`, `formatPrune`).
 
 import type { HostFree, DockerUsage, PruneReport } from "./types.js";
-import { WORKER_IMAGE_PREFIX, PROJECT_LABEL, planPrune, formatPrune, formatBytes } from "./worker-runtime.js";
+import { WORKER_IMAGE_PREFIX, PROJECT_LABEL } from "./worker-runtime.js";
+import { planPrune, formatPrune, formatBytes } from "./worker-prune-plan.js";
 import { dockerFailureReason } from "./docker-reason.js";
 
 /** One `docker <args>` call: `status` null when it did not run, `error` the spawn error message. */
