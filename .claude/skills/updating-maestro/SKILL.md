@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.32"
-  last-update: c01309b356390bce2301e75959760a08be075f38
+  version: "2.33"
+  last-update: a12981de1da4d7a5bbb288745c56be7b4136146d
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -208,13 +208,15 @@ Its limits, which the warning cannot fix:
 ## Generated files that need a build, not just an edit
 
 Every `scripts/lib/*.cjs` except `maestro-tasks.cjs` (`maestro-session`, `maestro-seed`,
-`maestro-skill-regions`, `maestro-agent-sync`, `maestro-epic`, and so on — one per file under
-`apps/maestro/src/core/plugin-entries/`, eighteen) is **generated** from that directory by
+`maestro-skill-regions`, `maestro-agent-sync`, `maestro-epic`, `maestro-stop-instructions` (`373`), and so
+on — one per file under `apps/maestro/src/core/plugin-entries/`) is **generated** from that directory by
 `pnpm --filter maestro build:plugin-libs`. Editing the
 `.cjs` directly is overwritten on the next build; edit the TypeScript source and rebuild. They are
 committed because a project installs them by file copy, so they must exist in the repo. A rebuilt
 lib that is in `STATIC_ASSETS` must also be copied over this repo's own `.claude/scripts/lib/`
-mirror — a second place a change can go stale. `pnpm refresh:runtime` does the whole refresh in
+mirror — a second place a change can go stale. A new `plugin-entries` source whose lib a copied
+script `require`s (`373`: `maestro-task-status.cjs stop <name>` needs `maestro-stop-instructions.cjs`)
+also needs its row in `STATIC_ASSETS` of both installers. `pnpm refresh:runtime` does the whole refresh in
 order (rebuild libs, `maestro-install.js . --checkout-seeds` for the mirrors, the rendered orchestrator's
 STEPS and the settings hooks, then strips those Maestro hook registrations again (`353`, below), then the HANDOFFS render) and is idempotent. `--checkout-seeds` (`171`)
 syncs `.claude/handoffs/` and `.claude/reports/` from this checkout's own bundled seeds and never opens
