@@ -296,6 +296,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "token-saving-369",
+      "task": ".claude/maestro-tasks/369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "pane": "wR:p5K",
+      "added_at": "2026-12-19T14:43:37.501Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -3571,6 +3581,101 @@
       "source": "/tmp/claude-501/task-365-refresh-q.md",
       "at": "2026-12-19T14:43:13.200Z",
       "from": "token-saving-365"
+    },
+    {
+      "kind": "answer",
+      "id": "q028",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "text": "The host ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-365 refresh:runtime. Re-run parity and the affected tests, then send the commit approval request. Note: main is now at plugin 0.16.128 (364 merged), so your merge turn re-bumps to 0.16.129.",
+      "at": "2026-12-19T14:46:13.533Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r158",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/r158-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T14:46:36.708Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "ack",
+      "id": "r158",
+      "file": "inbox/r158-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T14:48:45.228Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "review",
+      "id": "m025",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.review.md",
+      "at": "2026-12-19T14:48:51.737Z",
+      "from": "token-saving-369"
+    },
+    {
+      "kind": "report",
+      "id": "r159",
+      "task": "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "file": "inbox/r159-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T14:49:06.067Z",
+      "from": "token-saving-365"
+    },
+    {
+      "kind": "verdict",
+      "id": "m025",
+      "task": "369-maestro-update-offers-the-sandbox-read-entry-for-the-claude-launcher-so-the-docker-worker-image-check-can-answer.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T14:49:07.541Z",
+      "by": "maestro-mgr-b0d2f35d",
+      "note": "On track. One point to settle before the commit stop: the launcher is usually a symlink into a version folder under the home folder. If the sandbox can read the link but not its target, `claude --version` still fails. Have the host check (ready after --apply --claude-launcher) confirm the image line no longer says \"did not answer\"; if it still does, add the target's versions parent folder (not one version) as part of the same opt-in, not a second one. Version: 365 merges next and takes 0.16.129, so expect to re-bump at your merge turn."
+    },
+    {
+      "kind": "ack",
+      "id": "r159",
+      "file": "inbox/r159-365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md",
+      "at": "2026-12-19T14:49:17.360Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r160",
+      "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "file": "inbox/r160-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:49:21.100Z",
+      "from": "token-saving-367"
+    },
+    {
+      "kind": "ack",
+      "id": "r160",
+      "file": "inbox/r160-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:49:36.681Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r161",
+      "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "file": "inbox/r161-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:51:54.537Z",
+      "from": "token-saving-367"
+    },
+    {
+      "kind": "ack",
+      "id": "r161",
+      "file": "inbox/r161-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:52:19.073Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r162",
+      "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "file": "inbox/r162-367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+      "at": "2026-12-19T14:52:28.799Z",
+      "from": "token-saving-367"
     }
   ],
   "boundaries": {
@@ -3580,9 +3685,9 @@
     }
   },
   "merge_turn": {
-    "task": "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
-    "base": "7630378909afa8b78bcaa48078fc523249979387",
-    "at": "2026-12-19T14:39:53.058Z"
+    "task": "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md",
+    "base": "7b9e700b1d11ab1fd09d36b6fa972fdf8525d71d",
+    "at": "2026-12-19T14:49:14.930Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -3740,6 +3845,12 @@
       "base": "7630378909afa8b78bcaa48078fc523249979387",
       "result": "green",
       "at": "2026-12-19T14:42:24.701Z"
+    },
+    "367-a-note-measures-what-epic-and-worker-files-cost-in-context-and-proposes-trims-cleanups-and-a-cheaper-refresh-hand-off.md": {
+      "commit": "87a386262ae34f2958126fa6ce0709c7c304bdbf",
+      "base": "7b9e700b1d11ab1fd09d36b6fa972fdf8525d71d",
+      "result": "green",
+      "at": "2026-12-19T14:51:45.669Z"
     }
   },
   "suite_attempts": {
