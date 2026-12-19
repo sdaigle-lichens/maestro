@@ -2769,7 +2769,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "e6e70fb2bc9b9eca892dc6b6be65816208c1fbe0",
+      "at": "2026-12-19T14:43:10.318Z"
+    }
   },
   "365-a-merge-request-or-merge-approval-request-is-refused-while-the-task-worktree-still-has-uncommitted-task-files-such-as-the-review-brief.md": {
     "status": "done",
