@@ -30,3 +30,25 @@ Post-mortem items p012 and p037 (token-saving): a channel-only agent (the review
 ## Blocked by
 
 - `350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q025 (2026-12-19T00:31:34.967Z)
+
+Question:
+
+> # 358 — refresh:runtime needed on the host
+>
+> Task 358's plugin changes are final and reviewed (reviewer SUCCESS; scribe is only updating docs). The .claude/scripts mirrors are read-only in this container, so please ask the user to run on the HOST, exactly:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-358 refresh:runtime
+>
+> What I need decided: confirmation that it ran (and its output if it failed).
+> If unanswered: I wait before the commit stop; parity.test.ts stays red only on the three stale mirrors (lib/maestro-session.cjs, maestro-inject-agent-context.cjs, maestro-channel-write-guard.cjs).
+> Once it has run I re-run the parity test and the affected tests, then send the commit request.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-358 refresh:runtime on the host. Rerun the parity test and affected tests, then send the commit request.

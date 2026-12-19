@@ -30,3 +30,39 @@ Post-mortem item p038 (token-saving): adding the cold-review step with `maestro-
 ## Blocked by
 
 - `350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q024 (2026-12-19T00:26:41.595Z)
+
+Question:
+
+> # 359: host refresh needed before the commit stop
+>
+> Plugin changes for 359 are complete (backend, cold review, test, reviewer, scribe all passed; plugin.json 0.16.125). The container cannot write .claude/scripts or the rendered orchestrator, so parity.test.ts fails 3 checks (mirrors and STEPS) until the host runs, exactly:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-359 refresh:runtime
+>
+> Need decided: please run (or relay to the user) that command and tell me when it has run. If unanswered I wait; I will not commit with parity red. After it runs I re-run the parity test and affected tests, then file the commit approval request.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-359 refresh:runtime on the host. Rerun the parity test and affected tests, then file the commit approval request.
+
+### q026 (2026-12-19T00:46:36.613Z)
+
+Question:
+
+> # 359 merge turn: host refresh needed after the re-bump
+>
+> Merged 8a1b8197 into task-359 (93252cf4; conflicts only in the maestro-architecture skill stamp, set to 2.41, and its regenerated AST). Re-bumped plugins/maestro/.claude-plugin/plugin.json 0.16.125 -> 0.16.126 (358 also took 0.16.125). The container cannot refresh the mirrors; please run (or relay to the user) exactly:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-359 refresh:runtime
+>
+> and tell me when it has run. Then I re-run parity and the affected tests, request the commit approval for the bump, run `tested` and ask for the merge approval.
+
+Answer:
+
+> The user ran pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-359 refresh:runtime on the host. Rerun parity and the affected tests, then continue the merge turn.
