@@ -38,3 +38,4 @@ Plugin code, app UI, templates and tests change; patch bump, libs rebuilt, mirro
 
 - `350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md`
 - `348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md`
+- `364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md` (added 2026-12-19 by the token-saving manager: 364 moves the workflow node to agent lookup this task extends into one shared function)

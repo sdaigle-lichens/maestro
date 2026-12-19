@@ -3276,7 +3276,10 @@
     }
   ],
   "boundaries": {
-    "base": "752334099f870f993815c0f6a3c5baf68ea1792a"
+    "base": "752334099f870f993815c0f6a3c5baf68ea1792a",
+    "end": {
+      "at": "2026-12-19T01:58:48.385Z"
+    }
   },
   "merge_turn": {
     "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
