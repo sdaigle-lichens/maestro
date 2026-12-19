@@ -4974,6 +4974,44 @@
       "file": "inbox/r219-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
       "at": "2026-12-19T19:05:36.237Z",
       "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r220",
+      "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "file": "inbox/r220-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "at": "2026-12-19T19:05:52.564Z",
+      "from": "token-saving-375"
+    },
+    {
+      "kind": "ack",
+      "id": "r220",
+      "file": "inbox/r220-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "at": "2026-12-19T19:05:59.253Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r221",
+      "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "file": "inbox/r221-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "at": "2026-12-19T19:08:28.332Z",
+      "from": "token-saving-375"
+    },
+    {
+      "kind": "ack",
+      "id": "r221",
+      "file": "inbox/r221-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "at": "2026-12-19T19:08:36.260Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r222",
+      "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "file": "inbox/r222-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "at": "2026-12-19T19:09:07.961Z",
+      "from": "token-saving-375"
     }
   ],
   "boundaries": {
@@ -4983,9 +5021,9 @@
     }
   },
   "merge_turn": {
-    "task": "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
-    "base": "28a1bfb19c3371e48dfdcda0594bf5f86dac0fa1",
-    "at": "2026-12-19T19:00:28.587Z"
+    "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+    "base": "8369a368a25d91a1993ebb99cea703e6df54fcc0",
+    "at": "2026-12-19T19:05:49.187Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -5209,6 +5247,12 @@
       "base": "28a1bfb19c3371e48dfdcda0594bf5f86dac0fa1",
       "result": "green",
       "at": "2026-12-19T19:04:33.657Z"
+    },
+    "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md": {
+      "commit": "9d28a115954848d09104f6d8f37862edae9d616e",
+      "base": "8369a368a25d91a1993ebb99cea703e6df54fcc0",
+      "result": "green",
+      "at": "2026-12-19T19:08:21.681Z"
     }
   },
   "suite_attempts": {
