@@ -376,6 +376,36 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-19T18:19:19.688Z"
+    },
+    {
+      "name": "token-saving-378",
+      "task": ".claude/maestro-tasks/378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+      "pane": "wR:p5W",
+      "added_at": "2026-12-19T18:52:13.220Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-375",
+      "task": ".claude/maestro-tasks/375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "pane": "wR:p5X",
+      "added_at": "2026-12-19T18:52:13.294Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-379",
+      "task": ".claude/maestro-tasks/379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "pane": "wR:p5Y",
+      "added_at": "2026-12-19T18:52:13.385Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -4789,6 +4819,154 @@
       "file": "inbox/r211-373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
       "at": "2026-12-19T18:48:38.102Z",
       "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r212",
+      "task": "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "file": "inbox/r212-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T18:57:51.893Z",
+      "from": "token-saving-379"
+    },
+    {
+      "kind": "ack",
+      "id": "r212",
+      "file": "inbox/r212-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T18:57:59.523Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r213",
+      "task": "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "file": "inbox/r213-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T18:58:05.233Z",
+      "from": "token-saving-379"
+    },
+    {
+      "kind": "review",
+      "id": "m033",
+      "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.review.md",
+      "at": "2026-12-19T18:58:09.715Z",
+      "from": "token-saving-375"
+    },
+    {
+      "kind": "verdict",
+      "id": "m033",
+      "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-19T18:58:24.465Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "ack",
+      "id": "r213",
+      "file": "inbox/r213-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T18:58:26.037Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r214",
+      "task": "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "file": "inbox/r214-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T19:00:22.846Z",
+      "from": "token-saving-379"
+    },
+    {
+      "kind": "ack",
+      "id": "r214",
+      "file": "inbox/r214-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T19:00:28.512Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r215",
+      "task": "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "file": "inbox/r215-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T19:00:34.751Z",
+      "from": "token-saving-379"
+    },
+    {
+      "kind": "ack",
+      "id": "r215",
+      "file": "inbox/r215-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T19:00:44.068Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q039",
+      "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "file": "inbox/q039-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "source": "/tmp/claude-501/task-375-refresh-question.md",
+      "at": "2026-12-19T19:02:23.176Z",
+      "from": "token-saving-375"
+    },
+    {
+      "kind": "answer",
+      "id": "q039",
+      "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "text": "ran. The user ran pnpm refresh:runtime in your worktree. The only file it changed beyond your own edits is .claude/maestro.json: runtimeVersion 0.16.136 -> 0.16.138 (the install stamp). No .claude/scripts or settings changes showed up. Re-run the parity and affected tests, then file the commit approval request. Keep or drop the maestro.json stamp as your landing rules say.",
+      "at": "2026-12-19T19:03:24.219Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r216",
+      "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "file": "inbox/r216-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "at": "2026-12-19T19:03:50.975Z",
+      "from": "token-saving-375"
+    },
+    {
+      "kind": "ack",
+      "id": "r216",
+      "file": "inbox/r216-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "at": "2026-12-19T19:03:59.598Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r217",
+      "task": "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "file": "inbox/r217-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T19:04:38.419Z",
+      "from": "token-saving-379"
+    },
+    {
+      "kind": "report",
+      "id": "r218",
+      "task": "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "file": "inbox/r218-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "at": "2026-12-19T19:04:41.702Z",
+      "from": "token-saving-375"
+    },
+    {
+      "kind": "ack",
+      "id": "r217",
+      "file": "inbox/r217-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T19:04:46.453Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "ack",
+      "id": "r218",
+      "file": "inbox/r218-375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md",
+      "at": "2026-12-19T19:05:20.528Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r219",
+      "task": "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "file": "inbox/r219-379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+      "at": "2026-12-19T19:05:24.093Z",
+      "from": "token-saving-379"
     }
   ],
   "boundaries": {
@@ -4798,9 +4976,9 @@
     }
   },
   "merge_turn": {
-    "task": "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
-    "base": "36901c09b3cfde2723017c236f5c285b62abe139",
-    "at": "2026-12-19T18:40:54.833Z"
+    "task": "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md",
+    "base": "28a1bfb19c3371e48dfdcda0594bf5f86dac0fa1",
+    "at": "2026-12-19T19:00:28.587Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -5018,6 +5196,12 @@
       "base": "36901c09b3cfde2723017c236f5c285b62abe139",
       "result": "green",
       "at": "2026-12-19T18:47:54.628Z"
+    },
+    "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md": {
+      "commit": "74b9867a58bf1b1de01015a181bef0f08d49497d",
+      "base": "28a1bfb19c3371e48dfdcda0594bf5f86dac0fa1",
+      "result": "green",
+      "at": "2026-12-19T19:04:33.657Z"
     }
   },
   "suite_attempts": {

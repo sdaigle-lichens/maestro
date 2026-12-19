@@ -2875,11 +2875,12 @@
     "epic": "token-saving"
   },
   "375-the-orchestrator-drops-its-fallback-for-runtimes-without-the-next-command.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md": {
     "status": "done",
@@ -2909,8 +2910,9 @@
     "epic": "token-saving"
   },
   "379-the-epics-cli-pane-id-test-no-longer-fails-when-the-random-temp-folder-name-contains-w2.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   }
 }
