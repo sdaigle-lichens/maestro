@@ -89,6 +89,11 @@ export {
   reviewPostMortem,
   formatPostMortemReview,
   decidePostMortem,
+  // `371`: the full item, and the end boundary's archive of decided items.
+  showPostMortem,
+  formatPostMortemShow,
+  archivePostMortem,
+  POST_MORTEM_ARCHIVE_FILE,
   isManagerSessionLive,
   acknowledgeReport,
   MANAGER_REDIRECT_CAP,

@@ -207,10 +207,16 @@
 //   node maestro-epic.cjs post-mortem-review <slug> [--json]
 //       The manager's list when the user asks to review the post-mortem items: ONLY the unreviewed ones,
 //       repeats grouped and counted, highest priority first, then most repeated, then oldest. The
-//       manager adds a recommendation (fix, explore the cause, create a task or drop) to each.
+//       manager adds a recommendation (fix, explore the cause, create a task or drop) to each. `371`: one
+//       short line per item (id, priority, topic, the first 100 characters of the description), never the
+//       evidence; a repeated group gets one header line with its count and sources. --json keeps the full groups.
+//   node maestro-epic.cjs post-mortem-show <slug> <id>... [--json]
+//       `371`: the full items named (source, date, topic, description, evidence, status, decision), from
+//       post-mortem.json or post-mortem-archive.json. An unknown id prints nothing and exits 1.
 //   node maestro-epic.cjs post-mortem-decide <slug> <fix|explore|task|drop> <id>... [--note "<text>"]
 //       Records the user's decision on the named items, which are then never listed again. All or
-//       nothing: an unknown or already decided id writes nothing.
+//       nothing: an unknown or already decided id writes nothing; an archived id is already decided.
+//       `371`: the end boundary moves decided items to post-mortem-archive.json; ids keep counting across both.
 //   node maestro-epic.cjs boundary <slug> start|end [--force]
 //       Decides whether the epic's start or end step is due, claims it and writes its scope, then
 //       prints one line: nothing configured, not due with the reason, already ran, or the skills to
@@ -218,7 +224,9 @@
 //       the scope file, whose lines are relative to the git root, and its path count. The run is
 //       claimed when the line is printed, so a boundary runs at most once; --force re-runs a claimed
 //       boundary (never one that was not due) and keeps the recorded base commit. Exit 1 on an
-//       unknown epic or a bad phase, otherwise 0.
+//       unknown epic or a bad phase, otherwise 0. `371`: at the end (run, already ran, or nothing to run on
+//       a finished epic) the decided post-mortem items move to post-mortem-archive.json, and a second line
+//       says how many moved, or "post-mortem archive NOT done: <why>"; no second line when none moved.
 //
 // Every write reads the file immediately before writing and changes only its own entries, so the
 // manager and the workers can write at the same time without losing each other's work.
@@ -1552,6 +1560,14 @@ try {
       process.stdout.write(flags.json ? `${JSON.stringify(groups)}\n` : epics.formatPostMortemReview(slug, groups));
       break;
     }
+    case "post-mortem-show": {
+      const usage = "post-mortem-show <slug> <id>... [--json]";
+      const slug = need(positional[0], usage);
+      if (positional.length < 2) fail(`name at least one item id. Usage: ${usage}`);
+      const shown = epics.showPostMortem(projectDir, slug, positional.slice(1));
+      process.stdout.write(flags.json ? `${JSON.stringify(shown)}\n` : epics.formatPostMortemShow(shown));
+      break;
+    }
     case "post-mortem-decide": {
       const usage = 'post-mortem-decide <slug> <fix|explore|task|drop> <id>... [--note "<text>"]';
       const slug = need(positional[0], usage);
@@ -1587,7 +1603,7 @@ try {
           "  approval-request --task <task.md> --stop <stop> [--commit <sha>] [--file <review or report file>] [--unreachable]\n" +
           "  approval-check --task <task.md> --stop <stop> [--commit <sha>]\n" +
           "  post-mortem-add (--task <task.md> | <slug>) --description <text> --evidence <text> [--topic <label>] [--priority <p>]\n" +
-          "  post-mortem-review <slug> [--json]\n  post-mortem-decide <slug> <fix|explore|task|drop> <id>... [--note <text>]\n" +
+          "  post-mortem-review <slug> [--json]\n  post-mortem-show <slug> <id>... [--json]\n  post-mortem-decide <slug> <fix|explore|task|drop> <id>... [--note <text>]\n" +
           "  boundary <slug> start|end [--force]"
       );
   }

@@ -156,6 +156,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **The epic's base is recorded at the first claim and never moves.** Without one, the end scope falls
   back to each task's landing commit, then to the touched surfaces.
 - **Unacknowledged inbox files hold the end boundary back.**
+- **The end boundary archives decided post-mortem items (`371`).** `boundary <slug> end` moves them to `post-mortem-archive.json`; the archive outcome prints as a second line (`moved N`, or `NOT done` with the error). It also runs on an `already ran` re-run. Details: `task-queue`'s `sub-concepts/epics.md`, "Post-mortem items (`252`)".
 - **The channel flag takes a list, so it must come last** on the manager's command line. When two
   marketplaces qualify, the manager starts without the flag.
 

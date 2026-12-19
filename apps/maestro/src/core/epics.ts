@@ -3340,6 +3340,8 @@ export function openPolicyFor(projectRoot: string, slug: string): OpenPolicy {
 // that file refuses writes, and a post-mortem must never wait on it.
 
 export const POST_MORTEM_FILE = "post-mortem.json";
+/** `371`: decided items move here at the epic end boundary, beside `post-mortem.json`, same shape. */
+export const POST_MORTEM_ARCHIVE_FILE = "post-mortem-archive.json";
 export const POST_MORTEM_DECISIONS = ["fix", "explore", "task", "drop"] as const;
 export type PostMortemDecision = (typeof POST_MORTEM_DECISIONS)[number];
 export type PostMortemStatus = "unreviewed" | PostMortemDecision;
@@ -3377,15 +3379,17 @@ export function isPostMortemPriority(value: unknown): value is PostMortemPriorit
   return typeof value === "string" && (POST_MORTEM_PRIORITIES as readonly string[]).includes(value);
 }
 
-function postMortemPath(dir: string): string {
-  return path.join(dir, POST_MORTEM_FILE);
+function postMortemPath(dir: string, name: string = POST_MORTEM_FILE): string {
+  return path.join(dir, name);
 }
 
-function readPostMortemItems(dir: string): PostMortemItem[] {
-  const file = postMortemPath(dir);
+/** `371`: the live items (`post-mortem.json`) or the archived ones (`post-mortem-archive.json`). */
+function readPostMortemItems(dir: string, name: string = POST_MORTEM_FILE): PostMortemItem[] {
+  const file = postMortemPath(dir, name);
+  const what = name === POST_MORTEM_FILE ? "the epic's post-mortem items" : "the epic's archived post-mortem items";
   // `252`: same refusal as the epic's state.json (`191`): a container whose view of the file is behind
   // the host's must not read it to write it back, so no recorded item is overwritten.
-  assertFreshShared(file, "the epic's post-mortem items", isContainerWorker());
+  assertFreshShared(file, what, isContainerWorker());
   let text: string;
   try {
     text = fs.readFileSync(file, "utf8");
@@ -3397,17 +3401,21 @@ function readPostMortemItems(dir: string): PostMortemItem[] {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error(`the epic's post-mortem items (${file}) are unreadable; nothing was written`);
+    throw new Error(`${what} (${file}) are unreadable; nothing was written`);
   }
   const items = data && typeof data === "object" ? (data as { items?: unknown }).items : null;
-  if (!Array.isArray(items))
-    throw new Error(`the epic's post-mortem items (${file}) are unreadable; nothing was written`);
+  if (!Array.isArray(items)) throw new Error(`${what} (${file}) are unreadable; nothing was written`);
   return items as PostMortemItem[];
 }
 
-function writePostMortemItems(dir: string, items: PostMortemItem[]): void {
+function writePostMortemItems(dir: string, items: PostMortemItem[], name: string = POST_MORTEM_FILE): void {
   // stamped and written by rename, like state.json: a reader never sees half a file
-  writeStamped(postMortemPath(dir), `${JSON.stringify({ items }, null, 2)}\n`);
+  writeStamped(postMortemPath(dir, name), `${JSON.stringify({ items }, null, 2)}\n`);
+}
+
+/** The number of a `pNNN` id, 0 for anything else. */
+function postMortemNumber(id: string): number {
+  return Number(/^p(\d+)$/.exec(id)?.[1] ?? 0);
 }
 
 export interface PostMortemInput {
@@ -3445,7 +3453,9 @@ export function recordPostMortemItem(projectRoot: string, slug: string, input: P
     : { kind: "manager", ...(session ? { session } : {}) };
   return withLock(dir, () => {
     const items = readPostMortemItems(dir);
-    const max = items.reduce((m, i) => Math.max(m, Number(/^p(\d+)$/.exec(i.id)?.[1] ?? 0)), 0);
+    // `371`: ids keep counting across the archive, so a new item never reuses an archived id
+    const archived = readPostMortemItems(dir, POST_MORTEM_ARCHIVE_FILE);
+    const max = [...items, ...archived].reduce((m, i) => Math.max(m, postMortemNumber(i.id)), 0);
     const item: PostMortemItem = {
       id: `p${String(max + 1).padStart(3, "0")}`,
       source,
@@ -3520,22 +3530,90 @@ export function reviewPostMortem(projectRoot: string, slug: string): PostMortemG
   );
 }
 
+/** `371`: how much of a description one review line keeps. */
+export const POST_MORTEM_LINE_CHARS = 100;
+
+/** One line, at most `max` characters: whitespace folded, an ellipsis where it was cut. */
+function shortText(text: string, max: number = POST_MORTEM_LINE_CHARS): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length <= max ? flat : `${flat.slice(0, max - 3).trimEnd()}...`;
+}
+
+/** A group's sources, short: a task file by its number, the manager as "manager". */
+function shortSource(source: string): string {
+  return /^(\d+)-/.exec(source)?.[1] ?? source;
+}
+
+/**
+ * `371`: one short line per unreviewed item (id, priority, topic, the first
+ * `POST_MORTEM_LINE_CHARS` of the description), never the evidence. A repeated group gets one header
+ * line with its count and sources, and its items' lines under it carry no topic (the header has it).
+ * The full item is `post-mortem-show`.
+ */
 export function formatPostMortemReview(slug: string, groups: PostMortemGroup[]): string {
   if (!groups.length) return `Maestro epic: no unreviewed post-mortem items for "${slug}"\n`;
   const total = groups.reduce((n, g) => n + g.count, 0);
   const lines = [
     `Maestro epic: ${total} unreviewed post-mortem item(s) in ${groups.length} group(s) for "${slug}", highest priority first`,
   ];
-  groups.forEach((g, n) => {
-    lines.push(`\n${n + 1}. [${g.priority}] ${g.label} (x${g.count}; ${g.sources.join(", ")})`);
-    for (const i of g.items) {
-      const who =
-        i.source.kind === "manager" ? "manager" : `${i.source.task}${i.source.session ? ` / ${i.source.session}` : ""}`;
-      lines.push(`   ${i.id} ${i.at.slice(0, 10)} ${who}: ${i.description}`, `      evidence: ${i.evidence}`);
+  for (const g of groups) {
+    if (g.count === 1) {
+      const [i] = g.items;
+      lines.push(`${i.id} [${i.priority}] ${i.topic ? `${shortText(i.topic, 40)}: ` : ""}${shortText(i.description)}`);
+      continue;
     }
-    lines.push(`   decide: post-mortem-decide ${slug} <fix|explore|task|drop> ${g.items.map((i) => i.id).join(" ")}`);
-  });
+    lines.push(`[${g.priority}] ${shortText(g.label, 60)} (x${g.count}; ${g.sources.map(shortSource).join(", ")})`);
+    for (const i of g.items) lines.push(`   ${i.id} [${i.priority}] ${shortText(i.description)}`);
+  }
+  lines.push(
+    `Full item: post-mortem-show ${slug} <id>...  Decide: post-mortem-decide ${slug} <fix|explore|task|drop> <id>...`
+  );
   return `${lines.join("\n")}\n`;
+}
+
+export interface PostMortemShown {
+  item: PostMortemItem;
+  /** True when the item was found in `post-mortem-archive.json`. */
+  archived: boolean;
+}
+
+/**
+ * `371`: the full items named, from `post-mortem.json` first, then the archive. All or nothing: an
+ * id in neither file throws.
+ */
+export function showPostMortem(projectRoot: string, slug: string, ids: string[]): PostMortemShown[] {
+  if (!ids.length) throw new Error("name at least one item id");
+  const dir = postMortemDir(projectRoot, slug);
+  const items = readPostMortemItems(dir);
+  const archived = readPostMortemItems(dir, POST_MORTEM_ARCHIVE_FILE);
+  return ids.map((id) => {
+    const live = items.find((i) => i.id === id);
+    if (live) return { item: live, archived: false };
+    const old = archived.find((i) => i.id === id);
+    if (old) return { item: old, archived: true };
+    throw new Error(`no post-mortem item "${id}" in epic "${slug}"`);
+  });
+}
+
+export function formatPostMortemShow(shown: PostMortemShown[]): string {
+  const blocks = shown.map(({ item: i, archived }) => {
+    const who =
+      i.source.kind === "manager"
+        ? `manager${i.source.session ? ` / ${i.source.session}` : ""}`
+        : `${i.source.task}${i.source.session ? ` / ${i.source.session}` : ""}`;
+    const lines = [
+      `${i.id} [${i.priority}] ${i.status}${archived ? " (archived)" : ""}, recorded ${i.at} by ${who}`,
+      ...(i.topic ? [`  topic: ${i.topic}`] : []),
+      `  description: ${i.description}`,
+      `  evidence: ${i.evidence}`,
+    ];
+    if (i.status !== "unreviewed")
+      lines.push(
+        `  decided: ${i.status}${i.decided_at ? ` at ${i.decided_at}` : ""}${i.decision_note ? `: ${i.decision_note}` : ""}`
+      );
+    return lines.join("\n");
+  });
+  return `${blocks.join("\n\n")}\n`;
 }
 
 /**
@@ -3554,9 +3632,16 @@ export function decidePostMortem(
   const dir = postMortemDir(projectRoot, slug);
   return withLock(dir, () => {
     const items = readPostMortemItems(dir);
+    let archived: PostMortemItem[] | null = null;
     const picked = ids.map((id) => {
       const item = items.find((i) => i.id === id);
-      if (!item) throw new Error(`no post-mortem item "${id}" in epic "${slug}"`);
+      if (!item) {
+        // `371`: an archived item was decided before the end boundary moved it
+        archived ??= readPostMortemItems(dir, POST_MORTEM_ARCHIVE_FILE);
+        const old = archived.find((i) => i.id === id);
+        if (old) throw new Error(`${id} is already decided (${old.status}) and archived`);
+        throw new Error(`no post-mortem item "${id}" in epic "${slug}"`);
+      }
       if (item.status !== "unreviewed") throw new Error(`${id} is already decided (${item.status})`);
       return item;
     });
@@ -3569,5 +3654,29 @@ export function decidePostMortem(
     }
     writePostMortemItems(dir, items);
     return picked;
+  });
+}
+
+/**
+ * `371`: move the decided items from `post-mortem.json` to `post-mortem-archive.json`, keeping the
+ * unreviewed ones. Called by the epic end boundary. Under the epic's lock; the archive is written
+ * before the live file, and an id already in the archive is not added twice, so a run cut short
+ * between the two writes is finished by the next one. Nothing decided writes nothing. Returns how
+ * many items moved.
+ */
+export function archivePostMortem(projectRoot: string, slug: string): number {
+  const dir = postMortemDir(projectRoot, slug);
+  return withLock(dir, () => {
+    const items = readPostMortemItems(dir);
+    const decided = items.filter((i) => i.status !== "unreviewed");
+    if (!decided.length) return 0;
+    const archived = readPostMortemItems(dir, POST_MORTEM_ARCHIVE_FILE);
+    const known = new Set(archived.map((i) => i.id));
+    writePostMortemItems(dir, [...archived, ...decided.filter((i) => !known.has(i.id))], POST_MORTEM_ARCHIVE_FILE);
+    writePostMortemItems(
+      dir,
+      items.filter((i) => i.status === "unreviewed")
+    );
+    return decided.length;
   });
 }

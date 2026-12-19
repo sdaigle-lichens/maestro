@@ -22,4 +22,4 @@ on the `Skill` tool, filtered to this one skill), resolves the session's `active
 before the skill's own prompt runs — so the skill's Step 1 is "read what's already in context," not
 three manual lookups it has to remember to run every time. See `maestro-architecture`'s hook reference.
 
-Epic post-mortem items (`252`) are a separate store: `<project>/.claude/epics/<slug>/post-mortem.json`. They are not in `postmortems.log`, are not removed with a task, and this hook does not read them. See [Epics](epics.md#post-mortem-items-252).
+Epic post-mortem items (`252`) are a separate store: `<project>/.claude/epics/<slug>/post-mortem.json`. They are not in `postmortems.log`, are not removed with a task, and this hook does not read them. Decided ones move to `post-mortem-archive.json` beside it at the end boundary (`371`); this hook does not read that file either. See [Epics](epics.md#post-mortem-items-252).
