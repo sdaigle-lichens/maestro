@@ -92,13 +92,15 @@ describe.each(Object.entries(SCRIPTS))("human review gate e2e (%s copy)", (_name
     expect(ask()).toBeNull();
   });
 
-  it("re-recording the plan resets the loop-back counter", () => {
+  // 359: a re-record keeps the loop-back count. Round = 1 + loopbacks + review stops done, so after one
+  // loop-back and a re-record (human review still pending, none done) the gate asks for round 2.
+  it("re-recording the plan keeps the loop-back counter (359)", () => {
     cli("plan", "human review");
     cli("plan-step", "human review", "pending");
     expect(planState().loopbacks).toBe(1);
     cli("plan", "human review");
-    expect(planState().loopbacks).toBeUndefined();
-    expect(ask()?.permissionDecisionReason).toContain(review(1));
+    expect(planState().loopbacks).toBe(1);
+    expect(ask()?.permissionDecisionReason).toContain(review(2));
   });
 
   it("a review file for another round does not satisfy the current one", () => {
