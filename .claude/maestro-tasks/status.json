@@ -2938,5 +2938,20 @@
       "sha": "7ad34160c1ac71ce1f7e26a9df6b9661088d3838",
       "at": "2026-12-19T19:05:35.878Z"
     }
+  },
+  "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }

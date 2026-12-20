@@ -11,7 +11,9 @@
       "evidence": "m003 brief, 333 review file",
       "topic": "host refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p002",
@@ -25,7 +27,9 @@
       "evidence": "@test round 1: HANDOFF: FAIL: backend code (a test exposes a defect); 2 new tests in protected-copy-floor-319.test.ts failed",
       "topic": "rewrite drops guarantee sentence",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p003",
@@ -39,7 +43,9 @@
       "evidence": "@reviewer round 1: HANDOFF: FAIL: backend code; findings in channels/task-334/backend/reviewer.1.md",
       "topic": "report not reconciled with final diff",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p004",
@@ -53,7 +59,9 @@
       "evidence": "@reviewer re-review warning: describe title still says 're-run and not-an-editor guarantees'",
       "topic": "stale test title",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p005",
@@ -66,7 +74,9 @@
       "evidence": "q002, notes/333-refresh-question-2.md",
       "topic": "host refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p006",
@@ -79,7 +89,9 @@
       "evidence": "q003, notes/278-refresh-request.md",
       "topic": "host refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p007",
@@ -93,7 +105,9 @@
       "evidence": "reviewer round 1: HANDOFF: FAIL: backend code ... ('follows the amending rules above' now imports 'add only'); fixed in backend resume, reviewer round 2 PASS",
       "topic": "lossy dedup when tightening skill text",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p008",
@@ -107,7 +121,9 @@
       "evidence": "digest: 5 general-purpose helpers (201 tool calls) dispatched by maestro:backend; the lossy edit came from the to-maestro-tasks helper",
       "topic": "builder delegating text edits to generic helpers",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p009",
@@ -121,7 +137,9 @@
       "evidence": "maestro-task-status.cjs done: REFUSED — the recorded plan still has 1 unfinished step(s) (\"mark-task-done\")",
       "topic": "plan CLI and the mark-task-done node",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p010",
@@ -134,7 +152,9 @@
       "evidence": "inbox r003 and r008",
       "topic": "empty worker report",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p011",
@@ -147,7 +167,9 @@
       "evidence": "q004, ! pnpm --dir maestro-task-336 refresh:runtime",
       "topic": "host refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p012",
@@ -161,7 +183,9 @@
       "evidence": "reviewer skillsTriage: loaded [], each skipped with 'tools.Skill is refused in this channel-only REPL'",
       "topic": "reviewer skill loading refused",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p013",
@@ -174,7 +198,9 @@
       "evidence": "maestro-epic.cjs review-verdict ... | head -2, m007 for 340",
       "topic": "manager output handling",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p014",
@@ -187,7 +213,9 @@
       "evidence": "q005, 235-refresh-runtime-request.md",
       "topic": "host refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p015",
@@ -200,7 +228,9 @@
       "evidence": "m010 brief, Sibling impact",
       "topic": "host refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p016",
@@ -214,7 +244,9 @@
       "evidence": "maestro:plan-reviewer returned 14 findings (F1, F5, F6, F9 blocking) on notes/338-candidates.md; @backend revised it (notes/338-plan-review.md)",
       "topic": "analysis-quality",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p017",
@@ -228,7 +260,9 @@
       "evidence": "test a8b81ccd28242e0e2 -> FAIL: backend code (a test exposes a defect), 3 of 50 relay-338 tests failing",
       "topic": "builder-edge-cases",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.379Z",
+      "decision_note": "exploration pass only after the user's go"
     },
     {
       "id": "p018",
@@ -242,7 +276,9 @@
       "evidence": "@backend round-3 final message: \"the defect file ... (backend/test.1.md) was gone by the time I went to read it again\"",
       "topic": "channel-retirement",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p019",
@@ -256,7 +292,9 @@
       "evidence": "maestro-task-status.cjs done: REFUSED — the recorded plan still has 1 unfinished step(s) (\"mark-task-done\")",
       "topic": "orchestrator-plan",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p020",
@@ -269,7 +307,9 @@
       "evidence": "inbox r044, r051",
       "topic": "empty inbox report",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p021",
@@ -282,7 +322,9 @@
       "evidence": "meeting decision.md rows refactor-2, reviewer-2; commit eb7eaef8",
       "topic": "owner run blocked",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p022",
@@ -295,7 +337,9 @@
       "evidence": "r065, apps/maestro/test/core/test-hints-155.test.ts:172, verify-20261218T121231.log",
       "topic": "meeting apply skipped seed",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p023",
@@ -309,7 +353,9 @@
       "evidence": "tested --base 8de54466: 1 failed (test-hints-155.test.ts:172), recorded RED for d28b9889",
       "topic": "setup change skipped its own verification",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p024",
@@ -323,7 +369,9 @@
       "evidence": "tested REFUSED — the worktree has uncommitted changes (...review.md)",
       "topic": "commit file list taken before the last write",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p025",
@@ -337,7 +385,9 @@
       "evidence": "reviewer HANDOFF: FAIL: backend code ... (round 1 and round 2, guarded-files.txt omissions); backend round 3 'went through every row of guard-design's bypass table'",
       "topic": "guarded-list-derivation",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p026",
@@ -351,7 +401,9 @@
       "evidence": "test HANDOFF: blocked (landing gate refused REPL script with fixture commits); q010 answer",
       "topic": "landing-gate-fixture-commits",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p027",
@@ -378,7 +430,9 @@
       "evidence": "manager review m013 brief, Questions",
       "topic": "host refresh:runtime hand-off",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p029",
@@ -392,7 +446,9 @@
       "evidence": "cold review rounds 1-2 FAIL then test FAIL 'quoted same-kind envelope cuts the outer report'",
       "topic": "parser of untrusted text fixed piecemeal",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p030",
@@ -406,7 +462,9 @@
       "evidence": "scribe HANDOFF: PARTIAL; the template at line 61 and lines 101-106 already had the change",
       "topic": "stale rendered copy read as the source",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p031",
@@ -420,7 +478,9 @@
       "evidence": "reviewer-cold round 2: 'could not read ... backend.1.md (the read was refused)'; reviewer: '... reviewer-cold.1.md doesn't exist any more'",
       "topic": "channel round numbering",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p032",
@@ -433,7 +493,9 @@
       "evidence": "q014 (348), .claude/maestro-tasks/notes/348-settings-question.md",
       "topic": "host refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p033",
@@ -446,7 +508,9 @@
       "evidence": "q013, q015 (348); m013 (343)",
       "topic": "host refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p034",
@@ -459,7 +523,9 @@
       "evidence": "herdr pane read wR:p52: worker image maestro-worker-maestro:4994e45b772f does not exist",
       "topic": "launch not verified",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p035",
@@ -473,7 +539,9 @@
       "evidence": "handoff-issues: 'NO ROUTE for HANDOFF: success</result> (verdict SUCCESS)' for test and scribe; 'routed PARTIAL: ...make</result> -> PARTIAL: ...' for maestro:backend",
       "topic": "handoff label parsing",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p036",
@@ -487,7 +555,9 @@
       "evidence": "handoff-issues: NO ROUTE for HANDOFF: success</result> (5 times this run)",
       "topic": "p035 trailing tag (fixed by this task)",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p037",
@@ -501,7 +571,9 @@
       "evidence": "reviewer-cold skillsTriage: 'the REPL hook refused tools.Skill'; reviewer warning: 'Skills could not be loaded with tools.Skill in Code Mode'",
       "topic": "subagent skill loading in REPL",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p038",
@@ -515,7 +587,9 @@
       "evidence": "maestro-task-status.cjs plan ... printed '1. [ ] @backend <- next' after @backend was done",
       "topic": "plan rewrite drops finished marks",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p039",
@@ -529,7 +603,9 @@
       "evidence": "scribe report, task 360 round 1: first REPL write refused by the approval guard hook; same content written with Write",
       "topic": "approval guard false positive on REPL write",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p040",
@@ -542,7 +618,9 @@
       "evidence": "merge-plan BLOCKER line; docker-merge REFUSED for task 360 at 76a63082",
       "topic": "review brief left uncommitted before merge request",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p041",
@@ -555,7 +633,9 @@
       "evidence": "350 manager review brief m019, Sibling impact",
       "topic": "refresh:runtime handed to user",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p042",
@@ -568,7 +648,9 @@
       "evidence": "358 manager review brief m021, Questions",
       "topic": "guard list coverage",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p043",
@@ -581,7 +663,9 @@
       "evidence": "docker-merge refusal for 354, r120",
       "topic": "review brief left uncommitted before merge request",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p044",
@@ -595,7 +679,9 @@
       "evidence": "reviewer report: 'just lint-file refused by the confinement'; test round 2 ran just lint-file on both plugin scripts",
       "topic": "confined reviewer cannot lint",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p045",
@@ -609,7 +695,9 @@
       "evidence": "scribe report: 'the reviewer.1.md payload the injected context named does not exist'",
       "topic": "injected payload name mismatch after reviewer resume",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p046",
@@ -623,7 +711,9 @@
       "evidence": "reviewer FAIL: a test — fork-role-350-hooks.test.ts:119 installs from plugins/maestro into a temp project, so a spawn test runs current code",
       "topic": "test skips hook spawn on a false premise",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.379Z",
+      "decision_note": "exploration pass only after the user's go"
     },
     {
       "id": "p047",
@@ -637,7 +727,9 @@
       "evidence": "plan-show after `plan @backend \"manager review\" @reviewer-cold ...` showed '1. [ ] @backend <- next'",
       "topic": "plan re-record resets finished steps",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p048",
@@ -651,7 +743,9 @@
       "evidence": "scribe report: HANDOFF: test change needed that scribe cannot make; @test: 'already covered by two existing tests, so I added no new test'",
       "topic": "scribe loop-back on settled work",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p049",
@@ -665,7 +759,9 @@
       "evidence": "ls .claude/channels/task-361/scribe/ -> reviewer.2.md (01:40); .consumed/scribe/reviewer.2.md (01:37); NEXT: SendMessage ... deliver: .../scribe/reviewer.2.md",
       "topic": "scribe lane naming",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
     },
     {
       "id": "p050",
@@ -710,7 +806,9 @@
       "evidence": "verify-20261219T165946.log: containerized-merge-wording-189 12686 > 12681 words; launch-failed-355 79793 > 79549 chars",
       "topic": "sibling size cap on manager SKILL.md",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-19T23:33:20.255Z",
+      "decision_note": "builders told the skill size budget; may split host/docker steps or edge cases into references"
     },
     {
       "id": "p053",
@@ -770,7 +868,9 @@
       "evidence": "@reviewer round 1: HANDOFF: FAIL: backend code — 'stops_shown carries over and only the reminder prints, pointing at another task's mode-dependent body'",
       "topic": "design brief left a key term undefined",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p057",
@@ -784,7 +884,9 @@
       "evidence": "@test round 1 report: 'same-workflow re-set and plan re-record keep the printed stop' pinned as current behaviour; 'that is a design call, not a test failure'",
       "topic": "test pins suspected defect instead of routing",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.379Z",
+      "decision_note": "exploration pass only after the user's go"
     },
     {
       "id": "p058",
@@ -811,7 +913,9 @@
       "evidence": "q038; ! pnpm --dir .../maestro-task-373 refresh:runtime",
       "topic": "docker refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p060",
@@ -824,7 +928,9 @@
       "evidence": "r209; .claude/logs/verify-20261219T184546.log",
       "topic": "flaky test assertion",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-19T23:33:20.318Z",
+      "decision_note": "fold the regex fix into the 353 hook-strip exploration task"
     },
     {
       "id": "p061",
@@ -837,7 +943,9 @@
       "evidence": "q039; git status in maestro-task-375 after the run",
       "topic": "docker refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p062",
@@ -850,7 +958,9 @@
       "evidence": "q040",
       "topic": "docker refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p063",
@@ -863,7 +973,9 @@
       "evidence": "q041",
       "topic": "host-only evidence hand-off",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p064",
@@ -877,7 +989,9 @@
       "evidence": "reviewer-cold round 1: FAIL test/core/launch-failed-355.test.ts > the manager skill does not grow (355): expected 80229 to be less than or equal to 79549",
       "topic": "skill size budget not surfaced to builders",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-19T23:33:20.255Z",
+      "decision_note": "builders told the skill size budget; may split host/docker steps or edge cases into references"
     },
     {
       "id": "p065",
@@ -891,7 +1005,9 @@
       "evidence": "host report tally '61 no known phrase'; 11 sessions were non-manager false positives; .scratch-378/manager-loads-report.txt overwritten by the fake-HOME smoke run",
       "topic": "scratch tooling: test with a separate output path",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
     },
     {
       "id": "p066",
@@ -905,7 +1021,9 @@
       "evidence": "backend round 2: SKILL.md 79541 vs base 79549",
       "topic": "skill size budget headroom",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-19T23:33:20.255Z",
+      "decision_note": "builders told the skill size budget; may split host/docker steps or edge cases into references"
     },
     {
       "id": "p067",
@@ -918,7 +1036,9 @@
       "evidence": "q042",
       "topic": "docker refresh:runtime hand-off",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
     },
     {
       "id": "p068",
@@ -932,7 +1052,9 @@
       "evidence": "reviewer round 1 FAIL: maestro-manager SKILL.md:212-213, :665, :805-806; land-the-task/references/host-merge-turn.md 'steps 2 to 4 become'",
       "topic": "moved-text cross-references",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.130Z",
+      "decision_note": "scribe added a moved-text item to maestro-review-checklist"
     }
   ]
 }
