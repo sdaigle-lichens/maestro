@@ -426,6 +426,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-19T22:53:09.025Z"
+    },
+    {
+      "name": "token-saving-382",
+      "task": ".claude/maestro-tasks/382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "pane": "wR:p61",
+      "added_at": "2026-12-20T22:20:03.590Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -5387,6 +5397,101 @@
       "file": "inbox/r238-374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
       "at": "2026-12-19T22:53:03.767Z",
       "by": "host merge"
+    },
+    {
+      "kind": "review",
+      "id": "m037",
+      "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.review.md",
+      "at": "2026-12-20T22:23:56.895Z",
+      "from": "token-saving-382"
+    },
+    {
+      "kind": "verdict",
+      "id": "m037",
+      "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-20T22:24:04.046Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q043",
+      "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "file": "inbox/q043-382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "source": ".claude/maestro-tasks/notes/382-question-1.md",
+      "at": "2026-12-20T22:24:14.950Z",
+      "from": "token-saving-382"
+    },
+    {
+      "kind": "answer",
+      "id": "q043",
+      "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "text": "The user answered both questions. Q1: (i) keep the strip in scripts/refresh-runtime.mjs and fix its comment so it names cause 1 only; no plugin change. Q2: keep hookDelivery's fail-closed branch as defence in depth, with a comment saying it is unreachable after 356 except by a filesystem race between the two checks; no test. This answer is not an approval of any commit or merge.",
+      "at": "2026-12-20T22:24:59.290Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r239",
+      "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "file": "inbox/r239-382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "at": "2026-12-20T22:30:47.057Z",
+      "from": "token-saving-382"
+    },
+    {
+      "kind": "ack",
+      "id": "r239",
+      "file": "inbox/r239-382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "at": "2026-12-20T22:30:55.149Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r240",
+      "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "file": "inbox/r240-382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "at": "2026-12-20T22:31:24.609Z",
+      "from": "token-saving-382"
+    },
+    {
+      "kind": "ack",
+      "id": "r240",
+      "file": "inbox/r240-382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "at": "2026-12-20T22:31:34.121Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r241",
+      "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "file": "inbox/r241-382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "at": "2026-12-20T22:31:38.399Z",
+      "from": "token-saving-382"
+    },
+    {
+      "kind": "ack",
+      "id": "r241",
+      "file": "inbox/r241-382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "at": "2026-12-20T22:31:48.466Z",
+      "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "report",
+      "id": "r242",
+      "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "file": "inbox/r242-382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "at": "2026-12-20T22:34:01.902Z",
+      "from": "token-saving-382"
+    },
+    {
+      "kind": "ack",
+      "id": "r242",
+      "file": "inbox/r242-382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+      "at": "2026-12-20T22:34:13.610Z",
+      "by": "maestro-mgr-b0d2f35d"
     }
   ],
   "boundaries": {
@@ -5396,9 +5501,9 @@
     }
   },
   "merge_turn": {
-    "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
-    "base": "2453f86387ac32a6ad708bbc10d2340df9022a43",
-    "at": "2026-12-19T22:47:36.673Z"
+    "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
+    "base": "ab745f057dbc53f19fdc6dcac0a5b104a5dbad3a",
+    "at": "2026-12-20T22:31:34.300Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -5646,6 +5751,12 @@
       "base": "2453f86387ac32a6ad708bbc10d2340df9022a43",
       "result": "green",
       "at": "2026-12-19T22:52:23.043Z"
+    },
+    "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md": {
+      "commit": "085c2dc0aec4a2af3f1c360deed643bb3fd90cc9",
+      "base": "ab745f057dbc53f19fdc6dcac0a5b104a5dbad3a",
+      "result": "green",
+      "at": "2026-12-20T22:33:57.404Z"
     }
   },
   "suite_attempts": {

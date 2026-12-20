@@ -46,3 +46,6 @@ Merged rows (orders 1 to 32, tasks 278 to 372): see EPIC-decisions.md.
 | 38 | 375 | main | orchestrator template + rendered copy, plugin.json | blocked by 373; same template as 374: whichever merges second merges main in and reruns refresh:runtime |
 | 39 | 379 | main | none (one test file) | parallel OK with all; post-mortem p050 |
 | 40 | 356 | main | protected-plugin.ts (recordedInstall), libs and mirrors, plugin.json | linked late (user, after 375 merged); parallel OK with 378 and 374: whoever merges later merges main in, re-bumps the patch and reruns refresh:runtime |
+| 41 | 382 | main | scripts/refresh-runtime.mjs + test, verify-runs.test.ts; only on the user's plugin pick: hook-delivery.ts (guarded), libs/mirrors, plugin.json | started first; its strip answer feeds 380's options |
+| 42 | 381 | main | maestro-manager SKILL.md + references (optional), size tests, .claude/rules, plugin.json | parallel OK; if 381 and 382 both change plugins/, whoever merges second merges main in, re-bumps and reruns refresh:runtime |
+| 43 | 380 | main | none (one new note) | parallel OK with all; no plugin change |
