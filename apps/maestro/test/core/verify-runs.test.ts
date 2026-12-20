@@ -860,10 +860,9 @@ describe.skipIf(!hasJust)("the just recipe and the summary command", { timeout: 
 
     const r = spawnSync("just", ["verify-stats"], { cwd: main, env: callerEnv(), encoding: "utf8" });
     expect(r.status).toBe(0);
-    expect(r.stdout).toMatch(/^host\s+.*\s2\s/m);
-    expect(r.stdout).toMatch(/^docker\s+.*\s1\s/m);
-    expect(r.stdout).toContain("Left out: 1 failed.");
     expect(validRunCount(r.stdout, "host")).toBe("2");
+    expect(validRunCount(r.stdout, "docker")).toBe("1");
+    expect(r.stdout).toContain("Left out: 1 failed.");
   });
 
   it("the summary command exits 1 with one line when the log is a symbolic link", () => {

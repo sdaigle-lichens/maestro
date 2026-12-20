@@ -103,6 +103,11 @@ export function hookDelivery(projectRoot: string, opts: HookDeliveryOptions = {}
   if (!isProtectedCopy(copy)) return project(copy.why);
   const scope = copy.scope ?? null;
   // `356`: the one rule for which record applies here (`installAppliesTo`), shared with `recordedInstall`.
+  // Unreachable after `356` except by a filesystem race: `protectedPluginCopy` only returns a record that
+  // `installAppliesTo` already accepted for this `projectRoot`, and this second check reads the same record.
+  // It can differ only when the disk changes between the two checks (a worktree pruned, its `gitdir` pointer
+  // rewritten, or a link on either path re-pointed). Kept as defence in depth: it fails closed (project form)
+  // in that race, and keeps hookDelivery correct if `protectedPluginCopy`'s record choice ever changes.
   if (installAppliesTo({ scope, projectPath: copy.projectPath ?? null }, projectRoot) === null)
     return project(
       `the installed maestro plugin is a ${scope}-scope install for ${copy.projectPath ?? "another project"}, not this project`

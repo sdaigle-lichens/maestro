@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.48"
-  last-update: a12981de1da4d7a5bbb288745c56be7b4136146d
+  version: "3.49"
+  last-update: ab745f057dbc53f19fdc6dcac0a5b104a5dbad3a
 ---
 
 # Installing Maestro
@@ -68,12 +68,11 @@ form is used only when **all** of these hold; any failure gives the project form
 `settings.json` until it runs the install, and that install writes the project form back into the tracked
 file. Hook changes in this repo reach its own sessions only after a plugin update: see `updating-maestro`.
 
-**`pnpm refresh:runtime` strips them again (`353`).** `scripts/refresh-runtime.mjs` runs the install and then removes every Maestro hook registration from the tracked `settings.json` (the plugin's `removeMaestroHooks`, `stripMaestroHooks`). Only those go; the install's permission rules, retired-hook removal and plugin-hook migration stay, and the strip prints the ids it removed and the install's reason. Two causes make the install write the project form:
+**`pnpm refresh:runtime` strips them again (`353`).** `scripts/refresh-runtime.mjs` runs the install and then removes every Maestro hook registration from the tracked `settings.json` (the plugin's `removeMaestroHooks`, `stripMaestroHooks`). Only those go; the install's permission rules, retired-hook removal and plugin-hook migration stay, and the strip prints the ids it removed and the install's reason. One live cause makes the install write the project form: an installed plugin older than the branch lacks one hook (all or nothing, above). The strip stays for it; a plugin change to that rule is not made.
 
-1. an installed plugin older than the branch lacks one hook (all or nothing, above);
-2. Fixed by `356`, no longer a cause: `recordedInstall` (`protected-plugin.ts`) used to keep the first non-scoped `installed_plugins.json` entry, so a project-scope entry for the main checkout listed first made `hookDelivery` refuse every task worktree ("project-scope install for <main>, not this project"). The rule now lives in `installAppliesTo`, shared with `hookDelivery`, and ranks records: (a) the record scoped to this project; (b) the main checkout's **project**-scope record when this folder is a verified linked worktree of it (the worktree's `gitdir` back-pointer; from Claude Code's worktrees docs, the user's choice; a main-checkout `local`-scope record does not count, not confirmed in the docs); (c) the first user-scope record; (d) none. A record scoped to another project never applies. A worktree therefore gets the plugin form and this repo's refresh has no hooks to strip for that reason. Plugin code is not changed by this repo's refresh.
+Fixed by `356`, no longer a cause: `recordedInstall` (`protected-plugin.ts`) used to keep the first non-scoped `installed_plugins.json` entry, so a project-scope entry for the main checkout listed first made `hookDelivery` refuse every task worktree ("project-scope install for <main>, not this project"). The rule now lives in `installAppliesTo`, shared with `hookDelivery`, and ranks records: (a) the record scoped to this project; (b) the main checkout's **project**-scope record when this folder is a verified linked worktree of it (the worktree's `gitdir` back-pointer; from Claude Code's worktrees docs, the user's choice; a main-checkout `local`-scope record does not count, not confirmed in the docs); (c) the first user-scope record; (d) none. A record scoped to another project never applies. A worktree therefore gets the plugin form and this repo's refresh has no hooks to strip for that reason. Plugin code is not changed by this repo's refresh.
 
-Reproducing either in a throwaway HOME: `/tmp/claude-<uid>` and the project's parent folder are always session-writable roots (`sessionWritableRoots`, `protected-plugin.ts`), so a fake plugin cache there is never protected unless the repo copy sits in a sibling folder and `process.getuid` is overridden. The `353` unit test stages its stale copy under the repo's `node_modules/.cache` for this reason.
+Reproducing the live cause (or the `356` case) in a throwaway HOME: `/tmp/claude-<uid>` and the project's parent folder are always session-writable roots (`sessionWritableRoots`, `protected-plugin.ts`), so a fake plugin cache there is never protected unless the repo copy sits in a sibling folder and `process.getuid` is overridden. The `353` unit test stages its stale copy under the repo's `node_modules/.cache` for this reason.
 
 **What stays unprotected (not Maestro's to fix):**
 

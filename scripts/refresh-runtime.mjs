@@ -15,10 +15,11 @@
 //      Then (`353`) the Maestro hook registrations are stripped from .claude/settings.json again: this
 //                             repo runs its hooks from the enabled maestro plugin, but the install's hook
 //                             delivery is all or nothing, so an installed plugin older than the branch (one
-//                             hook missing) or a project-scope install record for another path (a task
-//                             worktree) makes it write all of them as project-local commands into the
-//                             tracked file. Only those registrations go: the install's other edits (permission
-//                             rules, retired-hook removal, migration to plugin hooks) stay. Accepted cost: a
+//                             hook missing) makes it write all of them as project-local commands into the
+//                             tracked file. (A task worktree matched to another path's install record was a
+//                             second cause until `356`, which picks the record that applies to it.) Only
+//                             those registrations go: the install's other edits (permission rules,
+//                             retired-hook removal, migration to plugin hooks) stay. Accepted cost: a
 //                             hook new on a branch does not run here until the installed plugin is updated.
 //   3. maestro-render-orchestrator.cjs .   re-renders the HANDOFFS table from .claude/maestro.json
 //                             (the install keeps whatever table was there; this alone does NOT refresh
