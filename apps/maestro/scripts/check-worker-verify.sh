@@ -10,7 +10,10 @@
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
-runtime="$root/plugins/maestro/scripts/maestro-worker-runtime.cjs"
+# The installed plugin copy, never the repo one: this script runs unsandboxed (an excludedCommands
+# entry), and the sandbox can write the repo copy but not the plugin cache.
+runtime="$(ls -d "$HOME"/.claude/plugins/cache/maestro/maestro/*/scripts/maestro-worker-runtime.cjs 2>/dev/null | sort -V | tail -1)"
+[[ -n "$runtime" ]] || { echo "no installed maestro plugin under ~/.claude/plugins/cache" >&2; exit 2; }
 verify="$(node -e 'try{const v=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).verify_command;process.stdout.write(typeof v==="string"?v:"")}catch{}' "$root/.claude/maestro.json")"
 [[ -n "$verify" ]] || { echo "no verify_command in .claude/maestro.json" >&2; exit 2; }
 
