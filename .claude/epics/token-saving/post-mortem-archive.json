@@ -1,0 +1,1032 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:32:15.767Z",
+      "description": "Docker worker 333 needed a host pnpm refresh:runtime in its worktree, handed to the user as a ! command",
+      "evidence": "m003 brief, 333 review file",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+        "session": "token-saving-334"
+      },
+      "at": "2026-12-17T20:38:32.301Z",
+      "description": "Round 1 of the skill-tightening rewrite dropped guarantee sentences while claiming no path was lost: the not-an-editor guidance, the project-scoped instances note and the handoff-detail resolution order. Its self-check did not diff removed sentences against HEAD.",
+      "evidence": "@test round 1: HANDOFF: FAIL: backend code (a test exposes a defect); 2 new tests in protected-copy-floor-319.test.ts failed",
+      "topic": "rewrite drops guarantee sentence",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+        "session": "token-saving-334"
+      },
+      "at": "2026-12-17T20:38:32.434Z",
+      "description": "After round 2 the task report was still stale and incomplete. The tests section was out of date, removed items were missing, one row was wrong, and two update step 5 behaviour notes had been dropped without being listed. The report was only checked at the reviewer step.",
+      "evidence": "@reviewer round 1: HANDOFF: FAIL: backend code; findings in channels/task-334/backend/reviewer.1.md",
+      "topic": "report not reconciled with final diff",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "334-the-maestro-install-update-and-uninstall-skills-are-tightened-without-losing-any-path.md",
+        "session": "token-saving-334"
+      },
+      "at": "2026-12-17T20:38:32.580Z",
+      "description": "protected-copy-floor-319.test.ts kept a describe title naming the removed re-run (maestro.md) guarantee. The backend may not edit tests, and the edge from the reviewer's re-review skipped @test, so nothing fixed it.",
+      "evidence": "@reviewer re-review warning: describe title still says 're-run and not-an-editor guarantees'",
+      "topic": "stale test title",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:39:24.407Z",
+      "description": "Docker worker 333 needed a second host refresh:runtime after a one-clause template fix",
+      "evidence": "q002, notes/333-refresh-question-2.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:39:45.015Z",
+      "description": "Docker worker 278 needed a host refresh:runtime in its worktree before its commit stop",
+      "evidence": "q003, notes/278-refresh-request.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+        "session": "token-saving-278"
+      },
+      "at": "2026-12-17T20:41:14.968Z",
+      "description": "Tightening to-maestro-tasks Step 2 replaced an explicit rule list with 'follows the amending rules above', which silently pulled in 'add only' for cross-task proposals that edit, fold and unblock tasks. The backend report called the edit a lossless dedup; only the reviewer caught it, which cost a backend+reviewer loop.",
+      "evidence": "reviewer round 1: HANDOFF: FAIL: backend code ... ('follows the amending rules above' now imports 'add only'); fixed in backend resume, reviewer round 2 PASS",
+      "topic": "lossy dedup when tightening skill text",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "worker",
+        "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+        "session": "token-saving-278"
+      },
+      "at": "2026-12-17T20:41:15.088Z",
+      "description": "@backend fanned the body tightening out to 5 general-purpose helper subagents under a fixed brief. The helpers produced the lossy rule-list merge, and the backend's own review of their diffs did not catch it.",
+      "evidence": "digest: 5 general-purpose helpers (201 tool calls) dispatched by maestro:backend; the lossy edit came from the to-maestro-tasks helper",
+      "topic": "builder delegating text edits to generic helpers",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "worker",
+        "task": "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md",
+        "session": "token-saving-278"
+      },
+      "at": "2026-12-17T20:41:15.208Z",
+      "description": "The orchestrator recorded 'mark-task-done' as a step in the plan CLI, so the first `done` refused until that step was marked done by hand.",
+      "evidence": "maestro-task-status.cjs done: REFUSED — the recorded plan still has 1 unfinished step(s) (\"mark-task-done\")",
+      "topic": "plan CLI and the mark-task-done node",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T20:44:01.882Z",
+      "description": "Workers 278 and 333 each sent an empty inbox report (r003, r008) before their real one; the report script wrote a header with no body",
+      "evidence": "inbox r003 and r008",
+      "topic": "empty worker report",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-17T22:34:39.434Z",
+      "description": "Worker 336 needed the user to run the host refresh:runtime for its .claude/scripts mirrors before its parity test could pass",
+      "evidence": "q004, ! pnpm --dir maestro-task-336 refresh:runtime",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "worker",
+        "task": "336-maestro-hooks-inject-and-print-less-text-while-keeping-every-actionable-hint.md",
+        "session": "token-saving-336"
+      },
+      "at": "2026-12-17T22:54:15.714Z",
+      "description": "The @reviewer subagent could not load any injected skill: tools.Skill was refused in its REPL ('channel-only snippet may not reach'), so it reviewed guard text and lib regeneration without guard-design or plugin-libs-parity",
+      "evidence": "reviewer skillsTriage: loaded [], each skipped with 'tools.Skill is refused in this channel-only REPL'",
+      "topic": "reviewer skill loading refused",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T00:11:22.854Z",
+      "description": "review-verdict piped into head crashed with an unhandled EPIPE after recording, leaving it unclear whether the pane line was delivered; the manager resent the verdict with send",
+      "evidence": "maestro-epic.cjs review-verdict ... | head -2, m007 for 340",
+      "topic": "manager output handling",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T00:22:24.066Z",
+      "description": "235 needed the user to run refresh:runtime on the host before its commit stop",
+      "evidence": "q005, 235-refresh-runtime-request.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T02:17:45.840Z",
+      "description": "338 changed plugin-entries sources; the Docker worker cannot write the host .claude/scripts mirrors, so the user ran refresh:runtime for its worktree",
+      "evidence": "m010 brief, Sibling impact",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p016",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.451Z",
+      "description": "The first ranked candidate list had 4 blocking errors (O1 unsafe at merge stop, approval-request body without the review file, deliverToWorker missing pane checks, totals summing two exclusive routes) and inflated turn counts; only the user-requested plan-reviewer pass caught them, costing a full revision round.",
+      "evidence": "maestro:plan-reviewer returned 14 findings (F1, F5, F6, F9 blocking) on notes/338-candidates.md; @backend revised it (notes/338-plan-review.md)",
+      "topic": "analysis-quality",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p017",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.562Z",
+      "description": "@backend built the approved set without the edge cases the plan review had already named, so @test found two defects (refused pane still named in deliveryReport; approval-request printing no REJECTED) and the step looped back once.",
+      "evidence": "test a8b81ccd28242e0e2 -> FAIL: backend code (a test exposes a defect), 3 of 50 relay-338 tests failing",
+      "topic": "builder-edge-cases",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.379Z",
+      "decision_note": "exploration pass only after the user's go"
+    },
+    {
+      "id": "p018",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.670Z",
+      "description": "The loop-back defect payload channels/task-338/backend/test.1.md was retired before the resumed @backend re-read it; the agent reported the file gone (it had the content from the first read).",
+      "evidence": "@backend round-3 final message: \"the defect file ... (backend/test.1.md) was gone by the time I went to read it again\"",
+      "topic": "channel-retirement",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "worker",
+        "task": "338-maestro-workflows-drop-or-script-steps-the-model-does-not-need-to-take.md",
+        "session": "token-saving-338"
+      },
+      "at": "2026-12-18T02:44:12.776Z",
+      "description": "The orchestrator recorded \"mark-task-done\" as a plan step, so the first `done` refused with that step unfinished and needed an extra plan-step call.",
+      "evidence": "maestro-task-status.cjs done: REFUSED — the recorded plan still has 1 unfinished step(s) (\"mark-task-done\")",
+      "topic": "orchestrator-plan",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T02:45:33.728Z",
+      "description": "A Docker worker filed an inbox report with an empty body right after its commit approval (r044 from 332, r051 from 338)",
+      "evidence": "inbox r044, r051",
+      "topic": "empty inbox report",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T03:42:18.770Z",
+      "description": "The team meeting owner run for refactor (a channel-only role) was refused by the channel-write guard when applying its approved skill edit; the manager applied refactor-2 and reviewer-2 by hand after the user agreed. owner-runs should skip channel-only roles, or the guard should honour the owner_runs marker.",
+      "evidence": "meeting decision.md rows refactor-2, reviewer-2; commit eb7eaef8",
+      "topic": "owner run blocked",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-7336ded2"
+      },
+      "at": "2026-12-18T12:17:50.380Z",
+      "description": "Team meeting apply (eb7eaef8) edited the tracked .claude/handoffs/test/reviewer.md without updating SEED_HANDOFFS, so main failed test-hints-155 (164); found only at 342's merge-turn full run",
+      "evidence": "r065, apps/maestro/test/core/test-hints-155.test.ts:172, verify-20261218T121231.log",
+      "topic": "meeting apply skipped seed",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p023",
+      "source": {
+        "kind": "worker",
+        "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+        "session": "token-saving-342"
+      },
+      "at": "2026-12-18T12:33:00.575Z",
+      "description": "The default branch carried a red test into the merge turn: team-meeting commit eb7eaef8 edited tracked .claude/handoffs/{test,backend}/reviewer.md without updating SEED_HANDOFFS, so test-hints-155 (164) failed in 342's tested run and needed a scope addition and two extra approval rounds",
+      "evidence": "tested --base 8de54466: 1 failed (test-hints-155.test.ts:172), recorded RED for d28b9889",
+      "topic": "setup change skipped its own verification",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p024",
+      "source": {
+        "kind": "worker",
+        "task": "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md",
+        "session": "token-saving-342"
+      },
+      "at": "2026-12-18T12:33:00.693Z",
+      "description": "The worker appended the commit proposal to the review file after taking the file list, so the commit left it out and tested refused on a dirty worktree, costing one more commit approval round",
+      "evidence": "tested REFUSED — the worktree has uncommitted changes (...review.md)",
+      "topic": "commit file list taken before the last write",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p025",
+      "source": {
+        "kind": "worker",
+        "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+        "session": "token-saving-346"
+      },
+      "at": "2026-12-18T13:06:18.946Z",
+      "description": "guarded-files.txt was first built from the ticket's prose rather than from guard-design's bypass table, so the regular reviewer FAILed it twice (missing worker-question-gate.ts, maestro-step1-gates.cjs, then protected-plugin.ts, hook-arbitration.ts, worker-runtime.ts, ...) before a row-by-row sweep closed it.",
+      "evidence": "reviewer HANDOFF: FAIL: backend code ... (round 1 and round 2, guarded-files.txt omissions); backend round 3 'went through every row of guard-design's bypass table'",
+      "topic": "guarded-list-derivation",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p026",
+      "source": {
+        "kind": "worker",
+        "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
+        "session": "token-saving-346"
+      },
+      "at": "2026-12-18T13:06:19.057Z",
+      "description": "@test was blocked by the Maestro landing gate: a REPL script containing the git commit text for throwaway fixture repos was refused as a task commit; resolved by the manager (q010) by writing the test file with the Write tool, as existing tests do.",
+      "evidence": "test HANDOFF: blocked (landing gate refused REPL script with fixture commits); q010 answer",
+      "topic": "landing-gate-fixture-commits",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p028",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-89cbeb3f"
+      },
+      "at": "2026-12-18T17:26:27.199Z",
+      "description": "343's worker needs a host pnpm refresh:runtime in its worktree before commit (container cannot write the rendered STEPS or .claude/scripts mirror); handed to the user as a ! command",
+      "evidence": "manager review m013 brief, Questions",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "low",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p029",
+      "source": {
+        "kind": "worker",
+        "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+        "session": "token-saving-348"
+      },
+      "at": "2026-12-18T18:03:50.734Z",
+      "description": "The quoted report-envelope defect in parseReportEnvelopes took three review rounds (cold round 1, cold round 2, test) to close: the first fix handled only an envelope quoted at the top level, not a same-kind envelope inside an envelope's body",
+      "evidence": "cold review rounds 1-2 FAIL then test FAIL 'quoted same-kind envelope cuts the outer report'",
+      "topic": "parser of untrusted text fixed piecemeal",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p030",
+      "source": {
+        "kind": "worker",
+        "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+        "session": "token-saving-348"
+      },
+      "at": "2026-12-18T18:03:50.837Z",
+      "description": "The scribe raised a PARTIAL asking backend to rewrite the template, from the stale rendered .claude/skills/maestro/SKILL.md, not the edited plugins/maestro/templates copy",
+      "evidence": "scribe HANDOFF: PARTIAL; the template at line 61 and lines 101-106 already had the change",
+      "topic": "stale rendered copy read as the source",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p031",
+      "source": {
+        "kind": "worker",
+        "task": "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
+        "session": "token-saving-348"
+      },
+      "at": "2026-12-18T18:03:50.944Z",
+      "description": "Channel payload files were overwritten or not readable between rounds: the cold reviewer's round 2 wrote the same reviewer-cold.1.md name, and both reviewers reported the backend's payload read as refused or missing",
+      "evidence": "reviewer-cold round 2: 'could not read ... backend.1.md (the read was refused)'; reviewer: '... reviewer-cold.1.md doesn't exist any more'",
+      "topic": "channel round numbering",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p032",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-89cbeb3f"
+      },
+      "at": "2026-12-18T18:37:04.232Z",
+      "description": "pnpm refresh:runtime run in a task worktree wrote all 29 Maestro hooks as project-local commands into the tracked .claude/settings.json (211 lines), though this repo gets them from the plugin; committing would double-run every hook. User excluded it for 348; may be a refresh:runtime bug worth a ticket",
+      "evidence": "q014 (348), .claude/maestro-tasks/notes/348-settings-question.md",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p033",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-89cbeb3f"
+      },
+      "at": "2026-12-18T18:42:41.080Z",
+      "description": "A Docker worker's merge turn needed a second host refresh:runtime: the container cannot write .claude/scripts mirrors, so a conflicted mirror kept its conflict markers until the user ran it. Third hand-off of this kind in the session (343 once, 348 twice)",
+      "evidence": "q013, q015 (348); m013 (343)",
+      "topic": "host refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p034",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-18T19:24:09.464Z",
+      "description": "Manager launched worker 353 and reported it started without reading the pane; the launcher had refused on a stale worker image (plugin 0.16.119 -> 0.16.121). The user noticed. The skill has no step to confirm the launch took.",
+      "evidence": "herdr pane read wR:p52: worker image maestro-worker-maestro:4994e45b772f does not exist",
+      "topic": "launch not verified",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p035",
+      "source": {
+        "kind": "worker",
+        "task": "353-why-pnpm-refresh-runtime-writes-maestro-hooks-into-this-repo-s-tracked-claude-settings-json-is-found-and-the-user-picks-the-fix.md",
+        "session": "token-saving-353"
+      },
+      "at": "2026-12-18T19:42:25.039Z",
+      "description": "The hand-back parser read every async subagent's HANDOFF label with a trailing '</result>' from the task-notification wrapper, so @backend's PARTIAL became a near-miss and @test's and @scribe's 'success' became NO ROUTE, forcing manual routing three times",
+      "evidence": "handoff-issues: 'NO ROUTE for HANDOFF: success</result> (verdict SUCCESS)' for test and scribe; 'routed PARTIAL: ...make</result> -> PARTIAL: ...' for maestro:backend",
+      "topic": "handoff label parsing",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p036",
+      "source": {
+        "kind": "worker",
+        "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+        "session": "token-saving-357"
+      },
+      "at": "2026-12-18T21:39:17.699Z",
+      "description": "Every background agent's hand-back (backend, reviewer-cold, test, reviewer, scribe) was flagged NO ROUTE as 'success</result>' because the installed runtime predates this task's fix; routed by manager answer q018 each time",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: success</result> (5 times this run)",
+      "topic": "p035 trailing tag (fixed by this task)",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p037",
+      "source": {
+        "kind": "worker",
+        "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+        "session": "token-saving-357"
+      },
+      "at": "2026-12-18T21:39:17.814Z",
+      "description": "Subagents could not load skills with tools.Skill inside their REPL: reviewer-cold skipped guard-design (refused) and the reviewer read SKILL.md files by hand",
+      "evidence": "reviewer-cold skillsTriage: 'the REPL hook refused tools.Skill'; reviewer warning: 'Skills could not be loaded with tools.Skill in Code Mode'",
+      "topic": "subagent skill loading in REPL",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p038",
+      "source": {
+        "kind": "worker",
+        "task": "357-a-background-agent-s-hand-back-routes-on-its-own-handoff-label-not-on-the-label-with-the-notification-s-closing-tag-stuck-to-it.md",
+        "session": "token-saving-357"
+      },
+      "at": "2026-12-18T21:39:17.934Z",
+      "description": "Adding the cold-review step with `plan` reset the already-finished @backend step to pending, so it had to be re-marked done by hand",
+      "evidence": "maestro-task-status.cjs plan ... printed '1. [ ] @backend <- next' after @backend was done",
+      "topic": "plan rewrite drops finished marks",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p039",
+      "source": {
+        "kind": "worker",
+        "task": "360-a-note-says-why-agents-message-files-go-missing-or-get-overwritten-between-rounds-and-records-the-user-s-pick-of-fix.md",
+        "session": "token-saving-360"
+      },
+      "at": "2026-12-18T23:02:43.826Z",
+      "description": "The approval guard refused @scribe's REPL write of a plain investigation note under .claude/maestro-tasks/notes/ with 'the approval signing key is the recording hook's alone'; the note touched no key or approval path. The scribe retried with the Write tool, which passed. Likely a false positive in repl-code / approval-guard target detection, triggered by the note's text about approvals and settings.",
+      "evidence": "scribe report, task 360 round 1: first REPL write refused by the approval guard hook; same content written with Write",
+      "topic": "approval guard false positive on REPL write",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p040",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-18T23:07:02.384Z",
+      "description": "docker-merge of 360 refused: the worker's review brief (.review.md) was left uncommitted in its worktree after a green tested run and merge approval, so a new commit, test and approvals are needed",
+      "evidence": "merge-plan BLOCKER line; docker-merge REFUSED for task 360 at 76a63082",
+      "topic": "review brief left uncommitted before merge request",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p041",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-18T23:46:23.085Z",
+      "description": "350 needed the host refresh:runtime handed to the user as a ! command (Docker worker cannot write .claude/scripts)",
+      "evidence": "350 manager review brief m019, Sibling impact",
+      "topic": "refresh:runtime handed to user",
+      "priority": "low",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p042",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T00:18:03.598Z",
+      "description": "358 asked whether skill-resolve.ts (now feeding text into a guard refusal) belongs in guarded-files.txt; manager left it off for 358. User to decide.",
+      "evidence": "358 manager review brief m021, Questions",
+      "topic": "guard list coverage",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p043",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T00:18:38.962Z",
+      "description": "354's merge refused: worker left its approval and merge request side files uncommitted in the worktree (same cause as 360's review brief)",
+      "evidence": "docker-merge refusal for 354, r120",
+      "topic": "review brief left uncommitted before merge request",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p044",
+      "source": {
+        "kind": "worker",
+        "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+        "session": "token-saving-358"
+      },
+      "at": "2026-12-19T00:29:56.717Z",
+      "description": "A confined reviewer cannot run `just lint-file`, so hand-written plugin scripts went unlinted until the orchestrator asked @test to lint them",
+      "evidence": "reviewer report: 'just lint-file refused by the confinement'; test round 2 ran just lint-file on both plugin scripts",
+      "topic": "confined reviewer cannot lint",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p045",
+      "source": {
+        "kind": "worker",
+        "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+        "session": "token-saving-358"
+      },
+      "at": "2026-12-19T00:29:56.734Z",
+      "description": "The scribe's injected context named a reviewer.1.md payload that did not exist; the reviewer's scribe handoff was taken from reviewer.2.md alone",
+      "evidence": "scribe report: 'the reviewer.1.md payload the injected context named does not exist'",
+      "topic": "injected payload name mismatch after reviewer resume",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p046",
+      "source": {
+        "kind": "worker",
+        "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+        "session": "token-saving-358"
+      },
+      "at": "2026-12-19T00:29:56.739Z",
+      "description": "@test round 1 skipped the hook-spawn tests for the inject hook and channel-write guard, claiming they would only exercise the stale .claude/scripts mirror; the reviewer FAILed it and a second test round was needed",
+      "evidence": "reviewer FAIL: a test — fork-role-350-hooks.test.ts:119 installs from plugins/maestro into a temp project, so a spawn test runs current code",
+      "topic": "test skips hook spawn on a false premise",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.379Z",
+      "decision_note": "exploration pass only after the user's go"
+    },
+    {
+      "id": "p047",
+      "source": {
+        "kind": "worker",
+        "task": "358-a-confined-reviewer-reads-its-injected-skills-from-their-skill-md-path-instead-of-a-refused-skill-call.md",
+        "session": "token-saving-358"
+      },
+      "at": "2026-12-19T00:29:56.751Z",
+      "description": "Adding the cold-review step with `maestro-task-status.cjs plan ...` re-recorded the whole plan and reset the already-finished @backend step to pending; it had to be re-marked done by hand",
+      "evidence": "plan-show after `plan @backend \"manager review\" @reviewer-cold ...` showed '1. [ ] @backend <- next'",
+      "topic": "plan re-record resets finished steps",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p048",
+      "source": {
+        "kind": "worker",
+        "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+        "session": "token-saving-361"
+      },
+      "at": "2026-12-19T01:42:00.750Z",
+      "description": "@scribe ended with 'test change needed that scribe cannot make' asking for a template fallback-order test that already existed (orchestrator-template-commands.test.ts:526, worktree-channel-paths.test.ts:304) and called p018 'not established' though a test and note 360 line 73 settled it; the loop-back re-ran @test, @reviewer and @scribe for no code change",
+      "evidence": "scribe report: HANDOFF: test change needed that scribe cannot make; @test: 'already covered by two existing tests, so I added no new test'",
+      "topic": "scribe loop-back on settled work",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p049",
+      "source": {
+        "kind": "worker",
+        "task": "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md",
+        "session": "token-saving-361"
+      },
+      "at": "2026-12-19T01:42:00.867Z",
+      "description": "The reviewer's ordinary payload to @scribe landed as scribe/reviewer.2.md and next-action delivered reviewer.2.md, though F3 says the scribe lane keeps .1.md for ordinary payloads; it may be the kept-gap-report move. Worth checking after landing",
+      "evidence": "ls .claude/channels/task-361/scribe/ -> reviewer.2.md (01:40); .consumed/scribe/reviewer.2.md (01:37); NEXT: SendMessage ... deliver: .../scribe/reviewer.2.md",
+      "topic": "scribe lane naming",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.005Z",
+      "decision_note": "fixed by merged tasks 357, 359, 360/361, 365, 366, 358, 342, 355, 348"
+    },
+    {
+      "id": "p050",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T14:32:32.331Z",
+      "description": "Flaky test: epics-cli.test.ts (176 pane id) asserts show output does not contain the bare substring w2, but the output includes a random /tmp/maestro-* path that can contain w2; turned 366's merge-turn suite red once",
+      "evidence": "report r148; apps/maestro/test/core/epics-cli.test.ts:1388; .claude/logs/verify-20261219T143208.log",
+      "topic": "flaky test",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-19T17:58:09.465Z",
+      "decision_note": "Small fix: match the pane id exactly instead of any w2 substring (random tmp path)."
+    },
+    {
+      "id": "p051",
+      "source": {
+        "kind": "worker",
+        "task": "370-settled-epic-decisions-and-merged-merge-plan-rows-move-out-of-epic-md-into-epic-decisions-md-so-a-manager-reads-less-on-open.md",
+        "session": "token-saving-370"
+      },
+      "at": "2026-12-19T15:29:15.425Z",
+      "description": "Orchestrator routed a plugin skill-text task to the Documentation workflow (@scribe only); scribe may not edit plugins/ or plugin.json, ended HANDOFF: PARTIAL with no route, costing a manager question (q032) and a workflow switch to Backend - Simple.",
+      "evidence": "scribe HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make; handoff-issues: NO ROUTE in workflow Documentation",
+      "topic": "workflow routing for plugin skill text",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T17:58:09.525Z",
+      "decision_note": "Design note first: how a plugin skill-text task is routed; changing workflow selection is on the user-only list."
+    },
+    {
+      "id": "p052",
+      "source": {
+        "kind": "worker",
+        "task": "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md",
+        "session": "token-saving-371"
+      },
+      "at": "2026-12-19T17:00:08.629Z",
+      "description": "The merge turn's full suite went red: 372, merged meanwhile, caps the manager SKILL.md size, and 371 had added a sentence to that file in its second round.",
+      "evidence": "verify-20261219T165946.log: containerized-merge-wording-189 12686 > 12681 words; launch-failed-355 79793 > 79549 chars",
+      "topic": "sibling size cap on manager SKILL.md",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-19T23:33:20.255Z",
+      "decision_note": "builders told the skill size budget; may split host/docker steps or edge cases into references"
+    },
+    {
+      "id": "p053",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T17:02:36.276Z",
+      "description": "371's size-cap fix left a stray '.:' after 'it will not be offered again' in maestro-manager SKILL.md and dropped the sentence on the end-boundary archive line; the archive-failure line also prints a literal <slug>. Small follow-up.",
+      "evidence": "371 fix commit after 1f81854a; report r189 findings",
+      "topic": "371 follow-up",
+      "priority": "low",
+      "status": "fix",
+      "decided_at": "2026-12-19T17:22:34.953Z",
+      "decision_note": "Done in 371 (cb776e7d): stray '.:' removed, real slug in the archive-failure line; the archive sentence stays out of SKILL.md by the user's choice."
+    },
+    {
+      "id": "p054",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T18:03:38.242Z",
+      "description": "Second plugin skill-text task (376) routed to the Documentation workflow; scribe ended PARTIAL with no route, costing a question (q037) and a switch to Backend - Simple. Same cause as p051.",
+      "evidence": "q037; 376 task file",
+      "topic": "workflow routing for plugin skill text",
+      "priority": "normal",
+      "status": "fix",
+      "decided_at": "2026-12-19T18:10:16.579Z",
+      "decision_note": "Documentation workflow now routes a scribe PARTIAL to backend then test (1b979797); also resolves p051 (explored)."
+    },
+    {
+      "id": "p055",
+      "source": {
+        "kind": "worker",
+        "task": "376-the-maestro-post-mortem-skill-keeps-only-what-an-epic-worker-uses-and-the-user-run-retro-steps-move-to-a-reference.md",
+        "session": "token-saving-376"
+      },
+      "at": "2026-12-19T18:08:06.493Z",
+      "description": "The orchestrator routed a plugins/ skill-text change to the Documentation workflow (@scribe only). The scribe may not edit plugins/, so it ended HANDOFF: partial (unrouted), which cost a manager question round (q037) and a workflow switch to Backend - Simple. This repeats 370 / p051.",
+      "evidence": "@scribe report 'HANDOFF: partial' -> handoff-issues 'NO ROUTE for HANDOFF: partial' in workflow Documentation; q037 answer: switch to Backend - Simple",
+      "topic": "workflow pick for plugin skill text",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T18:09:13.245Z",
+      "decision_note": "Duplicate of p054 (manager recorded the same 376 misroute); fixed by the Documentation route added for p051."
+    },
+    {
+      "id": "p056",
+      "source": {
+        "kind": "worker",
+        "task": "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
+        "session": "token-saving-373"
+      },
+      "at": "2026-12-19T18:35:24.703Z",
+      "description": "The orchestrator's design brief said 'full body once per run' without defining what identifies a run; @backend keyed stops_shown by stop name only, so a new --task on the same workflow in the same session got only reminders pointing at another task's mode-dependent body. Caught by @reviewer, cost a FAIL loop-back to @backend.",
+      "evidence": "@reviewer round 1: HANDOFF: FAIL: backend code — 'stops_shown carries over and only the reminder prints, pointing at another task's mode-dependent body'",
+      "topic": "design brief left a key term undefined",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p057",
+      "source": {
+        "kind": "worker",
+        "task": "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
+        "session": "token-saving-373"
+      },
+      "at": "2026-12-19T18:35:24.812Z",
+      "description": "@test was told a same-workflow new-run case might fail and to route it as a defect, but it pinned the suspect behaviour (stops_shown kept across a same-workflow re-set) as current behaviour and returned success, leaving the judgment to the reviewer.",
+      "evidence": "@test round 1 report: 'same-workflow re-set and plan re-record keep the printed stop' pinned as current behaviour; 'that is a design call, not a test failure'",
+      "topic": "test pins suspected defect instead of routing",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.379Z",
+      "decision_note": "exploration pass only after the user's go"
+    },
+    {
+      "id": "p059",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T18:37:13.922Z",
+      "description": "373 (Docker worker) needed the user to run refresh:runtime in its worktree before its commit stop, because the container cannot refresh the .claude/scripts mirrors",
+      "evidence": "q038; ! pnpm --dir .../maestro-task-373 refresh:runtime",
+      "topic": "docker refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p060",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T18:46:09.403Z",
+      "description": "verify-runs.test.ts:855 regex /^host\\s+.*\\s3\\s/ also matches a measured peak RAM of 3 MB, so the full suite went red on 373 for a machine measurement",
+      "evidence": "r209; .claude/logs/verify-20261219T184546.log",
+      "topic": "flaky test assertion",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-19T23:33:20.318Z",
+      "decision_note": "fold the regex fix into the 353 hook-strip exploration task"
+    },
+    {
+      "id": "p061",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T19:03:26.963Z",
+      "description": "375 needed a host refresh:runtime hand-off to the user although the rendered copy was already hand-matched and parity passed; the refresh only bumped the maestro.json runtimeVersion stamp",
+      "evidence": "q039; git status in maestro-task-375 after the run",
+      "topic": "docker refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p062",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T19:50:51.850Z",
+      "description": "356 needed a host refresh:runtime hand-off for two regenerated lib mirrors before its parity test could pass",
+      "evidence": "q040",
+      "topic": "docker refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p063",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T21:27:37.234Z",
+      "description": "378 needed the user to run a host-only transcript scan (read-only python over ~/.claude/projects) because a container cannot read the host's session logs",
+      "evidence": "q041",
+      "topic": "host-only evidence hand-off",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p064",
+      "source": {
+        "kind": "worker",
+        "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+        "session": "token-saving-378"
+      },
+      "at": "2026-12-19T21:43:28.861Z",
+      "description": "The builder reported that no test pinned the changed text and handed off; the cold review then failed on launch-failed-355's SKILL.md no-growth test (80229 > 79549), costing a second builder round of 14 SKILL.md edits that trimmed unrelated reasons/examples to fit. The no-growth rule was not in the builder's brief or a skill it loaded.",
+      "evidence": "reviewer-cold round 1: FAIL test/core/launch-failed-355.test.ts > the manager skill does not grow (355): expected 80229 to be less than or equal to 79549",
+      "topic": "skill size budget not surfaced to builders",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-19T23:33:20.255Z",
+      "decision_note": "builders told the skill size budget; may split host/docker steps or edge cases into references"
+    },
+    {
+      "id": "p065",
+      "source": {
+        "kind": "worker",
+        "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+        "session": "token-saving-378"
+      },
+      "at": "2026-12-19T21:43:28.975Z",
+      "description": "The worker's first transcript scanner over-matched (counted Write/Read of skill drafts that merely mention Skill and maestro-manager as loads, and counted each compaction twice), so the user's host run reported 96 loads of which ~35 were false positives; then a later smoke test of the fixed scanner overwrote the raw report from the host run (only the summary written from it survives).",
+      "evidence": "host report tally '61 no known phrase'; 11 sessions were non-manager false positives; .scratch-378/manager-loads-report.txt overwritten by the fake-HOME smoke run",
+      "topic": "scratch tooling: test with a separate output path",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.067Z",
+      "decision_note": "one-off agent slips in a single run"
+    },
+    {
+      "id": "p066",
+      "source": {
+        "kind": "worker",
+        "task": "378-a-manager-session-handles-each-inbox-event-with-the-skill-already-in-context-instead-of-reloading-maestro-manager.md",
+        "session": "token-saving-378"
+      },
+      "at": "2026-12-19T21:43:29.086Z",
+      "description": "After the trims, maestro-manager SKILL.md is 8 characters under the 355 no-growth limit; the sibling Docker/host runtime task also edits that file and will trip the test on any net addition.",
+      "evidence": "backend round 2: SKILL.md 79541 vs base 79549",
+      "topic": "skill size budget headroom",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-19T23:33:20.255Z",
+      "decision_note": "builders told the skill size budget; may split host/docker steps or edge cases into references"
+    },
+    {
+      "id": "p067",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-b0d2f35d"
+      },
+      "at": "2026-12-19T22:37:52.687Z",
+      "description": "374 needed a host refresh:runtime hand-off for regenerated lib and script mirrors before its parity tests could pass",
+      "evidence": "q042",
+      "topic": "docker refresh:runtime hand-off",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-19T23:33:20.193Z",
+      "decision_note": "explore letting the host refresh run without a user hand-off, e.g. allowed once the manager's review passes"
+    },
+    {
+      "id": "p068",
+      "source": {
+        "kind": "worker",
+        "task": "374-docker-only-and-host-only-instructions-load-only-in-the-runtime-they-apply-to.md",
+        "session": "token-saving-374"
+      },
+      "at": "2026-12-19T22:44:59.131Z",
+      "description": "Moving Docker/host passages out of skill files left dangling cross-references (two refs to a removed section, a 'pinned form above' pointing at moved text) and dropped host-only merge-turn rules that the host file used to inherit from the Docker steps; @test's verbatim check flagged 30 non-matching paragraphs but did not catch them, and the reviewer FAILed round 1.",
+      "evidence": "reviewer round 1 FAIL: maestro-manager SKILL.md:212-213, :665, :805-806; land-the-task/references/host-merge-turn.md 'steps 2 to 4 become'",
+      "topic": "moved-text cross-references",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-19T23:33:20.130Z",
+      "decision_note": "scribe added a moved-text item to maestro-review-checklist"
+    }
+  ]
+}

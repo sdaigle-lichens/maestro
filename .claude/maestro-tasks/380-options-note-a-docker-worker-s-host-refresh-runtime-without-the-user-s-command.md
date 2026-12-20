@@ -20,6 +20,10 @@ Today every Docker worker that changes plugin libs, scripts or the orchestrator 
 - .claude/maestro-tasks/notes/ (one new note only)
 - No plugin change, no version bump; parallel OK with the other two tasks of this batch
 
+## Manager direction
+
+Task 382 (the 353 hook-strip sibling) has merged. The user picked (i): the refresh-runtime.mjs hook strip stays, with its comment naming cause 1 only; hookDelivery's fail-closed branch stays as defence in depth. So the "strip stays" assumption above holds. Cite .claude/maestro-tasks/notes/382-hook-strip-and-hookdelivery.md (on main) for p032 rather than restating it.
+
 ## Blocked by
 
 None — can start immediately
