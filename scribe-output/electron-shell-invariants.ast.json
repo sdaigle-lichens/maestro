@@ -1252,19 +1252,6 @@
       }
     },
     {
-      "_key": "028c6978a1b5374bffd9e63b72c9d6fe",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f13b19e309b7db0d16e45d73622af422",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 767,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "0351b4ea8140f0d5e72b22593ab24929",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/1b14fff59895f23704423d7b5b43042e",
@@ -2331,6 +2318,19 @@
       }
     },
     {
+      "_key": "3a409841f3321eb053026916515c73d0",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ddfa3dad27f09f18e81a6245c7d6c468",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 1001,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3b8e22065587e11cdbfe3e01f0969cc9",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/f91751e9b3f6a10228edd3369a5d951d",
@@ -2819,19 +2819,6 @@
       "concept": "electron-shell-invariants",
       "crosses_concept": false,
       "line": 72,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4e56481a28fb9fe399587d26857f3aac",
-      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
-      "_to": "vertices/f13b19e309b7db0d16e45d73622af422",
-      "type": "calls",
-      "concept": "electron-shell-invariants",
-      "crosses_concept": true,
-      "line": 1001,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5646,6 +5633,19 @@
       }
     },
     {
+      "_key": "d6354de21d511f2bda8741c65b96219e",
+      "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
+      "_to": "vertices/ddfa3dad27f09f18e81a6245c7d6c468",
+      "type": "calls",
+      "concept": "electron-shell-invariants",
+      "crosses_concept": true,
+      "line": 767,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "d636d9b545e2910f25b48a6a7d61f028",
       "_from": "vertices/c670afd5e2ad92c273898f575e8ce77b",
       "_to": "vertices/0475686894c2d7194d8cb5a08bc2894d",
@@ -6524,7 +6524,7 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-18T16:40:15.444Z",
+    "extracted_at": "2026-12-20T23:14:08.175Z",
     "files": {
       "apps/maestro/src/main/bundled-assets.ts": "sha256:234043854a058c17fe0ba5facdf2a595c6201744d489dd35a4a8ec3b7b645e3c",
       "apps/maestro/src/main/index.ts": "sha256:25543033bb58300f5f34d7410487eb525294e0ef5ac6c11885898666d4625033",

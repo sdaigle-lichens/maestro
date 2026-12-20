@@ -118,7 +118,7 @@
       "filepath": "apps/maestro/src/core/agent-types.ts",
       "start_line": 133,
       "end_line": 151,
-      "signature": "function setAgentType(agentName: string, tag: AgentType, dbPath: string = DEFAULT_AGENT_TYPES_DB_PATH, projectRoot?: string): \"reviewer\" | \"developer\" | \"planner\" | \"annotator\" | \"tester\"",
+      "signature": "function setAgentType(agentName: string, tag: AgentType, dbPath: string = DEFAULT_AGENT_TYPES_DB_PATH, projectRoot?: string): \"developer\" | \"planner\" | \"reviewer\" | \"annotator\" | \"tester\"",
       "contentHash": "9453df8bd847acb425ed38fe64cb67b11286fde5a0d9766a17169ab5a29da5b5",
       "status": "live",
       "ast": {},
@@ -478,7 +478,7 @@
       "filepath": "apps/maestro/src/core/agent-types.ts",
       "start_line": 103,
       "end_line": 124,
-      "signature": "function readAllAgentTypes(dbPath: string = DEFAULT_AGENT_TYPES_DB_PATH, projectRoot?: string): Record<string, \"reviewer\" | \"developer\" | \"planner\" | \"annotator\" | \"tester\">",
+      "signature": "function readAllAgentTypes(dbPath: string = DEFAULT_AGENT_TYPES_DB_PATH, projectRoot?: string): Record<string, \"developer\" | \"planner\" | \"reviewer\" | \"annotator\" | \"tester\">",
       "contentHash": "c5c514aa7b8aa15e92e8155fa56ba23ffda45247bb165adb46e37a9edab62107",
       "status": "live",
       "ast": {},
@@ -2752,7 +2752,7 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-18T12:53:20.906Z",
+    "extracted_at": "2026-12-20T23:14:17.239Z",
     "files": {
       "apps/maestro/src/core/agent-project-tags.ts": "sha256:f85eba64471a0c2cf29b7d2f0085bd70d8114700b46844497b80f0f8ad19db0c",
       "apps/maestro/src/core/agent-types.ts": "sha256:27a118dfadf30099855371796a61f5e1f47f9f12c24a37f84c4623c7d0f661c3",
