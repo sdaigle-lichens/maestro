@@ -92,6 +92,73 @@
       "topic": "container stale state.json",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p074",
+      "source": {
+        "kind": "worker",
+        "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+        "session": "token-saving-385"
+      },
+      "at": "2026-12-21T14:53:02.833Z",
+      "description": "@backend handed off with no new tests (its rules leave tests to @test), and @test's first round missed the finish-worker tombstone (F2) and readTestedFile's link refusals; @reviewer returned FAIL: a test, costing a second test round and a re-review",
+      "evidence": "reviewer round 1: HANDOFF: FAIL: a test (finishWorker tombstone marked untested in builder_consumers)",
+      "topic": "test coverage of manager-settled rules",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p075",
+      "source": {
+        "kind": "worker",
+        "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+        "session": "token-saving-385"
+      },
+      "at": "2026-12-21T14:53:03.522Z",
+      "description": "@test's round-2 report ended with no HANDOFF line; the orchestrator had to resume it to get HANDOFF: success",
+      "evidence": "handoff-issues: test: NO HANDOFF line",
+      "topic": "missing HANDOFF line",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p076",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T14:53:31.642Z",
+      "description": "385 found that host writes into the worker-writable epic side folders (.verdicts/, .merge-turns/, .tested/: mkdir, .gitignore write, create, prune unlink) act by path and follow links. Candidate follow-up: no-follow writes for all epic side folders.",
+      "evidence": "r250 Findings",
+      "topic": "epic side folders follow links",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p077",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T15:46:33.956Z",
+      "description": "385's merge turn needed a second restart: after the resume, the host recorded the red-suite routing and the fix-commit approval, which rewrote state.json, so the pre-385 tested refused as a stale view. Each host write during a Docker worker's merge turn costs one restart until 385 is installed.",
+      "evidence": "r252, r255",
+      "topic": "stale container view of epic state",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p078",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T16:00:04.879Z",
+      "description": "385's host docker-merge stopped before any git step: .git/config.lock was a leftover empty read-only file (dated 10:46, no git running), most likely a sandbox placeholder. Handed the user the rm as a ! line.",
+      "evidence": "docker-merge output for 385",
+      "topic": "sandbox placeholder blocks git",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
