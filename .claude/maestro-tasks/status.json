@@ -2943,7 +2943,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "64157d1bc78f11ad77e743b8b469c3a7b77bffdc",
+      "at": "2026-12-21T16:57:59.086Z"
+    }
   },
   "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md": {
     "status": "done",
