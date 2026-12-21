@@ -3,8 +3,8 @@ name: task-queue
 description: "The Maestro task queue: numbered prompt files in .claude/maestro-tasks/, the blockedBy cascade and status.json, the TaskCreate validation hook, and claims. Use when working on /to-maestro-tasks, /maestro-tasks or the hook, a task won't unblock, closes disagree, or two sessions may grab one task."
 metadata:
   type: concept-skill
-  version: "5.33"
-  last-update: 6dc027514604be20a53392e0736a11c05569d358
+  version: "5.34"
+  last-update: a82be53fa1861ddfe46e7795e4a00bfe8fdbf852
 ---
 
 # Task queue
@@ -118,8 +118,10 @@ files": a stale `state.json` no longer refuses a worker's `report`, `review-requ
 
 - **Loose reads.** `readEpicStateLoose` (no freshness check) backs read-only decisions that do not
   change while a worker runs: `epicOfTask` (plain `readTaskTracker`), `recordedWorker`,
-  `approvalRouteForTask`, and the existence checks in `writeReport`/`writeReviewRequest`.
+  `approvalRouteForTask`, `reportCommandFor`, and the existence checks in `writeReport`/`writeReviewRequest`.
   `readEpicState` still refuses a stale view for everything that writes `state.json`.
+  `clearManagerUnreachable` (`383`) reads loosely too: it writes only when an unreachable entry exists and the view is fresh;
+  a stale view with an entry returns `kept-stale` and leaves it for the host, so `approval-request` never refuses on it.
 - **Stale writes go to new files.** `viewIsStale` (container and `!isFreshShared`) routes `report` and
   `review-request` through `looseViewOf` under the epic lock: the inbox file is written, the log is not.
   The manager sees it as an orphan inbox entry (`orphanInboxEntries`, now also `mNNN` review pointers,
