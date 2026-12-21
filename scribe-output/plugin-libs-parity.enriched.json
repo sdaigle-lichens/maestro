@@ -79,6 +79,31 @@
       "hash_seen": "20e14e6d47f1c051c1e216de79b7229114b1d760560a46bbd9a2117bebea461e"
     },
     {
+      "_key": "0d4b3f2a6a36617375ac3b294984482f",
+      "purpose": "Backs `maestro-task-status.cjs stop <name> [--full]`: prints a stop's full instructions the first time this task's plan reaches it (or with --full or no plan), else a one-line reminder, and returns the plan marked as shown for the CLI to write.",
+      "inputs": [
+        "projectRoot",
+        "state: the session state",
+        "env",
+        "name: the stop name",
+        "full",
+        "nowIso"
+      ],
+      "outputs": [
+        "StopRun"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "bundle-entry",
+        "maestro-stop-instructions"
+      ],
+      "sig_seen": "function runStop(input: {\n  projectRoot: string;\n  state: MaestroSession;\n  env: Record<string, string | undefined>;\n  name: string | undefined;\n  full: boolean;\n  nowIso: string;\n}): StopRun",
+      "hash_seen": "66b5662704d512b38affed8707e9931ef741b911dcf52a6ba9805ea02c941888"
+    },
+    {
       "_key": "0e7e31fa975292e0628486b7a4a209e3",
       "purpose": "Type guard for a plain non-array, non-null object, so the skill-list reader tolerates any JSON.parse output.",
       "inputs": [
@@ -409,6 +434,27 @@
       "hash_seen": "9927fd7350de566617cae250ce63798183af6b29671575c7c92ea19c77b4cd4d"
     },
     {
+      "_key": "30a1bc3d9ffbe4861b2887ddd9496a51",
+      "purpose": "Backs `maestro-task-status.cjs runtime <worker|merge>` (374): renders that part's rules for a Docker worker when MAESTRO_WORKER_RUNTIME is docker, else the host's; stateless.",
+      "inputs": [
+        "env",
+        "part: worker or merge"
+      ],
+      "outputs": [
+        "{ ok, output } or { ok: false, error }"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "bundle-entry",
+        "maestro-stop-instructions"
+      ],
+      "sig_seen": "function runRuntime(input: {\n  env: Record<string, string | undefined>;\n  part: string | undefined;\n}): { ok: true; output: string; } | { ok: false; error: string; }",
+      "hash_seen": "381523d165edf1e2b707ca7e532ced08d3e37d328c16d66453c4538825eb9816"
+    },
+    {
       "_key": "37b1de21e728fe0e31a57c670a9482ca",
       "purpose": "Returns the first candidate skill id that strictly resolves (the raw verdict, so an unconfirmed plugin skill is never named by a seed), or null.",
       "inputs": [
@@ -425,6 +471,20 @@
       ],
       "sig_seen": "function firstAvailableSkill(sources: SkillSources, candidates: string[]): string | null",
       "hash_seen": "5553ce866668a36e1eae4f7e3c010a066164500afdba8de5aa7a7f24d98578a6"
+    },
+    {
+      "_key": "37c97a76742b89fb400037b5ead8425d",
+      "purpose": "Result of runStop: the text to print plus the session state to write back (null when unchanged), or an error naming the valid stops.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "bundle-entry",
+        "maestro-stop-instructions"
+      ],
+      "sig_seen": "export type StopRun = { ok: true; output: string; state: MaestroSession | null } | { ok: false; error: string };",
+      "hash_seen": "a8605e9e6174718e0fb988c7271d3b91224e3cebcda7aa53ee62e0654d678c84"
     },
     {
       "_key": "38d9198f7224b5f60068b37718b098ce",
@@ -1288,6 +1348,28 @@
       "hash_seen": "1d3a01655f9bb347155a8dbf966b355a69c4f55856986bf79306e46ca87888ce"
     },
     {
+      "_key": "c45fcfe57ea43a28b1028516f027b385",
+      "purpose": "Builds the StopContext a stop's instructions are rendered for: the task's epic, the manager-approval and approvals-in-manager settings recorded for its worker at launch, and whether MAESTRO_WORKER_RUNTIME is docker; an unreadable tracker or epic state leaves those values null.",
+      "inputs": [
+        "projectRoot",
+        "task: the session's active task or null",
+        "env: the process environment"
+      ],
+      "outputs": [
+        "StopContext { task, epic, container, managerApproval, approvalsInManager }"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "bundle-entry",
+        "maestro-stop-instructions"
+      ],
+      "sig_seen": "function stopContextFor(projectRoot: string, task: string | null, env: Record<string, string | undefined>): StopContext",
+      "hash_seen": "d21b327101c7c5cb95692de07118e4e657e4f96e7211a26c596ae9a4b8aa735a"
+    },
+    {
       "_key": "c4b290a379d75cdc6ae8f8c353e9e7ed",
       "purpose": "Returns the current run's hand-back message when one landed, else null, for settling a pending interim stop.",
       "inputs": [
@@ -1852,6 +1934,10 @@
       "reason": "buildWorkflow uses testFailLabel to label the per-impl test FAIL route in the multi-agent case."
     },
     {
+      "_key": "530dd7360c7ddd287cf603da000f61c2",
+      "reason": "runStop returns the StopRun union of output plus state, or an error."
+    },
+    {
       "_key": "53f82f6e80bc806b7ecffe125ddd0b2d",
       "reason": "hasHandbackCall reads the sawCall flag from scanHandbacks."
     },
@@ -1874,6 +1960,10 @@
     {
       "_key": "59f27dc5425f2939c4814642f489ab4f",
       "reason": "whyUnavailable decides from a SkillSources record."
+    },
+    {
+      "_key": "5a35e85a8a37249ee347f4601d9e54fb",
+      "reason": "Builds the context the requested stop is rendered for."
     },
     {
       "_key": "5a9de54888f4d0fdc41c63222bc32e94",
@@ -2320,6 +2410,10 @@
       "reason": "defaultSkillLists reads the project's design-check skill from SeedSkills to add it to the to-maestro-tasks start list."
     },
     {
+      "_key": "dc16e741c7d5b02a6c454b8c79c07552",
+      "reason": "Finds the epic the active task belongs to, to pick the epic's variant of the stop text."
+    },
+    {
       "_key": "dc17987d044192cbd509002660c6c0fc",
       "reason": "defaultV3Config seeds the full profile's Review workflow."
     },
@@ -2358,6 +2452,10 @@
     {
       "_key": "ecd2e3896f95e546a0ec5e7762f24698",
       "reason": "Reads the merged settings, passing the sandboxed flag through."
+    },
+    {
+      "_key": "ed3afd67670ba940b95d6f55eb7328f6",
+      "reason": "Reads the approval settings recorded for the task's worker at launch, never the live maestro.json."
     },
     {
       "_key": "ee69800924df6d5c0358593d90a42b20",

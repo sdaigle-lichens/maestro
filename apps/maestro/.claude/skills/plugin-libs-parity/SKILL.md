@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.89"
-  last-update: 2453f86387ac32a6ad708bbc10d2340df9022a43
+  version: "3.90"
+  last-update: 91946daf5e7089bb34e152880a4388f88d39a22c
 ---
 
 # Core ↔ plugin parity
@@ -277,6 +277,8 @@ cannot disagree about which tasks are ready. Editing `tasks.ts` alone is not eno
 - `368`: the pure compose-services code (`worker-services-config.ts`), the image record (`worker-image-record.ts`) and prune planning (`worker-prune-plan.ts`) moved out of `worker-runtime.ts`. `maestro-worker-runtime` and `maestro-epic` re-export the same names from the new modules; no export was renamed.
 
 - `374`: `maestro-stop-instructions` also carries `runtime-instructions.ts` (`RUNTIME_PARTS`, `isRuntimePart`, `renderRuntime`, `runtimeCommand`, behind `maestro-task-status.cjs runtime`). The entry re-exports them; the module imports nothing, so the grep stays `0`. `maestro-epic` regenerates too (`epics.ts`: the `worker runtime:` line in `show` and `reports`, the `workerRuntime` view fields).
+
+- `385`: the new `merge-turn-files.ts` (`fs`/`path`, `descriptor-check.ts` and `merge-trust.ts` only; never imports `epics.ts`) is imported by `epics.ts`, so it rides `maestro-epic`, `maestro-worker-runtime` and `maestro-stop-instructions` (which carries part of `epics.ts`), and `descriptor-check.ts` now rides those three too. `maestro-epic` adds `testRecordGoesToFile` (`epics.ts`): `maestro-task-status.cjs tested` calls `lib.testRecordGoesToFile` with no guard, so a stale epic bundle fails `tested` with a `TypeError`. `maestro-worker-runtime` adds `ensureScopeTurnDirs`, which the launcher calls as `rt.ensureScopeTurnDirs` with no guard right after `rt.stampSharedFiles`, so the `216` test covers it and a stale bundle fails the launch. `mergeTurnOf`, `recordTestRecord`, `readTestRecord`, `claimMergeTurn` and `releaseMergeTurn` keep their names and arity but now read or write the turn and `.tested/` files, so only a rebuild carries that. No new built-ins; the grep stays `0`.
 
 ## After rebuilding: refresh the `.claude/scripts/lib` mirrors and run the parity test (`082`)
 

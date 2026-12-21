@@ -185,6 +185,25 @@
       "hash_seen": "04df200beb9ea80b6e601b3fc352a4cfc57568a040befb19dbcd895ed83605f1"
     },
     {
+      "_key": "0a49857a1da93a931af86ae7ee8aed07",
+      "purpose": "Runs ensureTurnRecordDirs for every `.claude/epics/*` and `.claude/managed-tasks/*` scope holding a regular state.json; the Docker launcher calls it beside stampSharedFiles before a container starts, best effort per scope.",
+      "inputs": [
+        "repoRoot: the main checkout"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [
+        "plugin-libs-parity"
+      ],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "docker-worker",
+        "launcher"
+      ],
+      "sig_seen": "function ensureScopeTurnDirs(repoRoot: string): void",
+      "hash_seen": "0e0aef966bf3f9fb8ecfae2d3d212b5ebd018ad4c1d469a203c134b3c139b232"
+    },
+    {
       "_key": "0ce35621cfc51edf7763ccbbaf33c52e",
       "purpose": "Returns the name of the maestro-owned Docker network that a worker and its services share.",
       "inputs": [
@@ -1150,6 +1169,24 @@
       "hash_seen": "34f6706d176cfc13685d30ffab23ffb9a84cd1b8cd7ced98a3c973fed2f7c8ca"
     },
     {
+      "_key": "45aefdd7e97717fac2c416548175a579",
+      "purpose": "Whether a task name fits the turn and tested file grammar (alphanumeric start, at most 170 chars of [A-Za-z0-9._-], not . or ..), so `<seq>-<task>-<sha>` stays within 255 bytes and cannot escape the folder.",
+      "inputs": [
+        "task"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "fail-closed"
+      ],
+      "sig_seen": "function validTask(task: string): boolean",
+      "hash_seen": "f70d45443b746386f9c0a7a94d68594a1b1d53f0d4280697e1b71402a722c3c8"
+    },
+    {
       "_key": "470e2f84f0aceb0f7171c81beca42275",
       "purpose": "Renders a string as a YAML scalar by JSON-encoding it (valid YAML for double-quoted strings).",
       "inputs": [
@@ -1274,6 +1311,25 @@
       "hash_seen": "de7f83c52409de77706cd8030ce5e9363a320c888aa0a3c372a948137d627d38"
     },
     {
+      "_key": "4c0f77c9bc440d8483de3a91bc830503",
+      "purpose": "Writes an empty `<seq>-<task>-<tail>` file exclusively, with seq one above every numbered name present (zero-padded to 12), then deletes the older valid turn names.",
+      "inputs": [
+        "scopeDir",
+        "task",
+        "tail: a base sha or 'released'"
+      ],
+      "outputs": [
+        "a new file in .merge-turns/"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn"
+      ],
+      "sig_seen": "function writeTurnName(scopeDir: string, task: string, tail: string): void",
+      "hash_seen": "59e1960e9673c221829fb89ebbd3ce052665df30f0d5841d72ba0dcaced39855"
+    },
+    {
       "_key": "4dfe30c7b58c86e6ed60039186c4d103",
       "purpose": "Takes back the bookkeeping auto-commit after a merge that did not happen: soft-resets to the commit before it and restores each path's earlier index entry (or removes it from the index), only while HEAD is still that commit.",
       "inputs": [
@@ -1348,6 +1404,25 @@
       ],
       "sig_seen": "export interface GatherInput {",
       "hash_seen": "474f8f9ba804679eef86f343e08f41390386e73d8953688de316139a9046dcfb"
+    },
+    {
+      "_key": "51941850090b8cccb7d2f52995429268",
+      "purpose": "The merge turn the files say is held: the newest file's task and base with its mtime as `at`; null for no file, a tombstone, a tie or an unreadable file. Read by mergeTurnOf only on a stale container view; it never falls back to state.json.",
+      "inputs": [
+        "scopeDir"
+      ],
+      "outputs": [
+        "{ task, base, at } or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "stale-container-view",
+        "fail-closed"
+      ],
+      "sig_seen": "function newestTurnFromFiles(scopeDir: string): { task: string; base: string; at: string; } | null",
+      "hash_seen": "ded08b8dc83ada2f0281bb46843f6c6e4e9b829606fa2404889f0c78babdc84a"
     },
     {
       "_key": "52645403adc148c670f2bc50ab7346a3",
@@ -2517,6 +2592,22 @@
       "hash_seen": "5ef9c8b41424552d0087f9c434b8c7b6fe836f010aa86c4c40f941f6fa911c61"
     },
     {
+      "_key": "8af2c16eeb70ef69af17572e1dae6132",
+      "purpose": "Creates a scope's `.merge-turns/` and `.tested/` folders, each with a `.gitignore` of `*`, so the host makes them before a container starts.",
+      "inputs": [
+        "scopeDir: an epic or managed-task scope folder"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "stale-container-view"
+      ],
+      "sig_seen": "function ensureTurnRecordDirs(scopeDir: string): void",
+      "hash_seen": "4bf0d8fe28b55fa715ce9c0ee63eeaa83251589d096797d77db1fc60a95ac620"
+    },
+    {
       "_key": "8c48f1f345ea734e490ebec78845d961",
       "purpose": "Splits docker stdout into trimmed, non-empty lines.",
       "inputs": [
@@ -2550,6 +2641,26 @@
       ],
       "sig_seen": "function classifyApprovalPrompt(toolInput: unknown): \"commit\" | \"merge\" | null",
       "hash_seen": "8ae05a8d648bc6f11136ff5dfc9a895107239b36e25b89e75f6706c5233da57b"
+    },
+    {
+      "_key": "9018fcd8c9eedac7004fa4e1984289ff",
+      "purpose": "Writes a stale container's test record as `.tested/<task>.json` ({task, commit, base, result, at}) by temp file and rename, creating the folder and its `*` .gitignore; throws on an invalid task name.",
+      "inputs": [
+        "scopeDir",
+        "task",
+        "record: TestRecord"
+      ],
+      "outputs": [
+        ".tested/<task>.json"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "tested-record",
+        "stale-container-view"
+      ],
+      "sig_seen": "function writeTestedFile(scopeDir: string, task: string, record: TestRecord): void",
+      "hash_seen": "ddbcb67eb9369198eaef08a99695cc7f2a0f635ab707df2654bf9c2d22e4aad3"
     },
     {
       "_key": "917f2415257dedcdd88376fc71337c33",
@@ -2957,6 +3068,24 @@
       "hash_seen": "3722c2d41c42e5fbd15e0a9132cf6e032b5f5cf9e7a7538458503b4c2e05539c"
     },
     {
+      "_key": "a8bc2d89597ae05b571382ab35529b24",
+      "purpose": "Lists the valid turn file names in a scope's `.merge-turns/` (regular files matching `<seq>-<task>-<base|released>` with a valid task), newest sequence first; malformed names are ignored.",
+      "inputs": [
+        "scopeDir"
+      ],
+      "outputs": [
+        "TurnName[] sorted by seq descending"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "stale-container-view"
+      ],
+      "sig_seen": "function turnNames(scopeDir: string): TurnName[]",
+      "hash_seen": "3457b3c696970ded74f913f1cc182bea666220589f0c2726a69c75b08cafe4cc"
+    },
+    {
       "_key": "a9829f73401fa5eb0c283b6533be7a7d",
       "purpose": "Splits a Dockerfile instruction's arguments on unquoted whitespace, keeping both the unquoted text and the raw word as written so later checks can see whether Docker expands variables.",
       "inputs": [
@@ -3047,6 +3176,23 @@
       ],
       "sig_seen": "function approveStop(root: string, input: ApproveInput): ApproveResult",
       "hash_seen": "c94113079c1108307daa7adfcfb8df9cf62da5b91610972f4b047a471c2ed444"
+    },
+    {
+      "_key": "b0bd9163d532c7b96b7674953edf31a2",
+      "purpose": "Host only, under the state lock (releaseMergeTurn, finishWorker): writes a released tombstone, but only when the newest file is a live turn of this task.",
+      "inputs": [
+        "scopeDir",
+        "task"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "host-only"
+      ],
+      "sig_seen": "function writeTurnTombstone(scopeDir: string, task: string): void",
+      "hash_seen": "003c0a7528b1edebadfc84c6c2e853433854c75fef2f24a5c7ae477d0679b92c"
     },
     {
       "_key": "b2baabd843fbd08d0b112984cd1c355a",
@@ -3296,6 +3442,28 @@
       "hash_seen": "4791e35110dc57799c06f98a5a4cb45baaa21d67eb03e58205ce930ae0652e16"
     },
     {
+      "_key": "c1a2c57dae75ba76a8c07cb4bd00b55d",
+      "purpose": "Reads `.tested/<task>.json` for the host: the folder must not be a link, the file is opened no-follow as one regular single-link file under 64 KB, its task must match and the rest must parse as a TestRecord; anything else returns null, never throws.",
+      "inputs": [
+        "scopeDir",
+        "task"
+      ],
+      "outputs": [
+        "TestRecord or null"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "tested-record",
+        "fail-closed",
+        "no-follow"
+      ],
+      "sig_seen": "function readTestedFile(scopeDir: string, task: string): TestRecord | null",
+      "hash_seen": "0a1ad7b8611e30b0f9596f3a1cc7e3a0ef954ab3aa3953f70b460ec954e52736"
+    },
+    {
       "_key": "c45f4426e4f3d6e79d24916973e7b0db",
       "purpose": "Returns the keys a button sends on a recognised menu, or null when that button does not answer the menu's kind.",
       "inputs": [
@@ -3511,6 +3679,20 @@
       "hash_seen": "ec9a25bc76a09f18e268b80e6ef05cba35d55241e592f6426c333ba0394c99c6"
     },
     {
+      "_key": "d1493366d7596215cb794b42250ec92a",
+      "purpose": "One parsed `.merge-turns/` file name: its sequence number, task, handed base (null for a released tombstone) and the raw name.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "stale-container-view"
+      ],
+      "sig_seen": "interface TurnName {",
+      "hash_seen": "61a8f7199b250c0490b28f7eab15bfc51c38641f22dc8948bdd910b4807a0e7a"
+    },
+    {
       "_key": "d19f1487664d5888f231c56df7bca917",
       "purpose": "A fragment as read from the main checkout: its repo-relative path and its text.",
       "inputs": [],
@@ -3542,6 +3724,24 @@
       ],
       "sig_seen": "function pageMenu(menu: RecognisedMenu | null, projectRoot: string): ManagerMenu | null",
       "hash_seen": "8580ed78a5cf6ef67c0ffa58b5d36b90c8f0251530af45ba61415502361e8727"
+    },
+    {
+      "_key": "d6486cab6ddad68a2c9ceee332ceb589",
+      "purpose": "The newest valid turn name, or null when there is none or two names share the newest sequence (the host never allocates a tie, so a tie fails closed as no turn).",
+      "inputs": [
+        "scopeDir"
+      ],
+      "outputs": [
+        "TurnName or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "fail-closed"
+      ],
+      "sig_seen": "function newestTurnName(scopeDir: string): TurnName | null",
+      "hash_seen": "85c2be4b51eabfb07556d61b0e01688e62de0fb6f85ec06af6a543547a0ee6d1"
     },
     {
       "_key": "d746ade6d57db9530893159651751211",
@@ -3600,6 +3800,25 @@
       ],
       "sig_seen": "function judgeHandedMerge(input: {\n  toolName: unknown;\n  toolInput: unknown;\n  root: string;\n  task: string;\n  containerWorker: boolean;\n  /** `315`: the session is the task's recorded host worker. Absent (an older hook) counts as false. */\n  hostWorker?: boolean;\n  turn: { task: unknown; base: unknown } | null;\n  staleView: boolean;\n  git: GitRead;\n}): { stop: \"commit\" | \"merge\"; hint: string; relaunch: boolean; }",
       "hash_seen": "e158e065bfe39d8ad7d95734375617fe3bce1488266278e383ab32ee3e944b53"
+    },
+    {
+      "_key": "d81947feb07bf9b1e20d5a46b57bb5ec",
+      "purpose": "Host only, under the epic's state lock after claimMergeTurn succeeds: records the handed turn as a new file; a task or base outside the name grammar writes nothing, so a stale container sees no turn.",
+      "inputs": [
+        "scopeDir",
+        "task",
+        "base: the handed base commit"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "host-only",
+        "fail-closed"
+      ],
+      "sig_seen": "function writeTurnFile(scopeDir: string, task: string, base: string): void",
+      "hash_seen": "cc67f457d6915dcd6314cf2ec827037870efeac279f5e80e128fdaf37b5cbe0a"
     },
     {
       "_key": "d830529e776e0b228017c9d727ddace0",
@@ -4577,6 +4796,10 @@
   ],
   "edges": [
     {
+      "_key": "00bb6ace378412a4d9f1c77790ac5e99",
+      "reason": "Writes the released tombstone as the next numbered file."
+    },
+    {
       "_key": "00e54c7d90f9dbadf5393f8768ed82e2",
       "reason": "mergeTaskTrackers calls sameEntry first so that an entry both sides agree on, or one side left unchanged from the base, is taken without a field-level merge."
     },
@@ -4611,6 +4834,10 @@
     {
       "_key": "045c47585b4a2afdf5b621e8d2f8882f",
       "reason": "mergeTurnSteps includes the handed merge command as its step 2 or 3 text."
+    },
+    {
+      "_key": "0498db6a525b47bff61ed648906bc9ba",
+      "reason": "The record written is a merge-trust TestRecord."
     },
     {
       "_key": "049dc8c106269677598ac957626834b6",
@@ -4751,6 +4978,10 @@
     {
       "_key": "1101307c3f76ceb479851f2bb8b483fc",
       "reason": "gatherImageSpec reads the host's installed_plugins.json so the enabled plugins can be pinned to the versions actually installed."
+    },
+    {
+      "_key": "111108a586d2ce3bd918ede503b72d46",
+      "reason": "Only writes a tombstone when the newest file is this task's live turn."
     },
     {
       "_key": "1118866b01b29908ef35f7096d2d9d61",
@@ -5051,6 +5282,10 @@
     {
       "_key": "2eb69356f02bfcea36caef1504ecb9a1",
       "reason": "Quotes the stash name inside the restore-stash step, so the printed stash pop command, which finds the stash by its reflog message, is safe to paste."
+    },
+    {
+      "_key": "2f6ba76844ccf423889debe2c3372628",
+      "reason": "Drops a file whose task part is not a valid task name."
     },
     {
       "_key": "2f96b3e0c75a40ede4373e07e96cd609",
@@ -5565,6 +5800,10 @@
       "reason": "Points the herdr state-file env at the kept-conversation folder when it is mounted."
     },
     {
+      "_key": "59982f714ea1110c690e10defa995133",
+      "reason": "Lists the older valid names to prune after the write."
+    },
+    {
       "_key": "59cd1aaccd38fad61b2ea1b237059adc",
       "reason": "Types each entry as a FileCopy with a repo path and an index entry, so the saved copies carry what the restore needs."
     },
@@ -5703,6 +5942,10 @@
     {
       "_key": "637fc725d457e98dee7b734bc7ca6877",
       "reason": "Quotes the rewritten held paths as literal pathspecs so git restore resets only those never-commit files in the worktree."
+    },
+    {
+      "_key": "638d3c9011ad1c0be4f77d7707d6f56d",
+      "reason": "Returns the newest parsed turn name or null."
     },
     {
       "_key": "63bf6430eb9eded2704763ac7189fcc1",
@@ -5869,6 +6112,10 @@
       "reason": "Takes the bundled agents folder and home dir as options."
     },
     {
+      "_key": "728879877dab67e1fc87fd7acf99f3f5",
+      "reason": "Collects each parsed name as a TurnName."
+    },
+    {
       "_key": "72d4a5be2190ba3c8da760bd090f035d",
       "reason": "Snapshots the untracked and ignored user files a failed merge must preserve."
     },
@@ -5907,6 +6154,10 @@
     {
       "_key": "77be8ba5e5380468ecf9af2fc1ad9012",
       "reason": "Declares the return type, so every caller receives the launcher result with ok, exit code and output."
+    },
+    {
+      "_key": "77d67c8e39c9e112855eb4e2e640add1",
+      "reason": "Returns a merge-trust TestRecord."
     },
     {
       "_key": "77fd0ade467b19b2e18ba3914b9c0ffe",
@@ -5959,6 +6210,10 @@
     {
       "_key": "7b0ac2738ae309ae13f4f67afdaab6ab",
       "reason": "Declares the return type of the image rebuild as the launcher result."
+    },
+    {
+      "_key": "7b20d65b930215b91300dc6cebec471f",
+      "reason": "Validates the file's fields with the same parser state.json records use."
     },
     {
       "_key": "7b7b2d1751911e7159574e77b616ee1a",
@@ -6537,6 +6792,10 @@
       "reason": "imageTag hashes the result of imageTagInputs so that the tag changes whenever the image inputs change."
     },
     {
+      "_key": "b4a66fea66ae70c45f244badc74286ee",
+      "reason": "Writes the turn as the next numbered file."
+    },
+    {
       "_key": "b4e1e8d6c17ae3a011a127607acc3d3b",
       "reason": "runEpicBoundary calls git for rev-parse HEAD so that the start boundary records the current commit as the base, and only when no base is recorded yet."
     },
@@ -6885,6 +7144,10 @@
       "reason": "pruneWorkerServices calls linesOf to read the ids of running worker containers."
     },
     {
+      "_key": "d2500d09b9a306e294190a1271680880",
+      "reason": "Makes sure the folders exist before writing a name."
+    },
+    {
       "_key": "d257293bc372b5f5ec5b661213d6d2e5",
       "reason": "Records the set of already-changed files before any command runs, as the baseline that changedSince measures against."
     },
@@ -6913,6 +7176,10 @@
       "reason": "planMerge quotes a path for a printed shell command with shellQuote."
     },
     {
+      "_key": "d3e2196f4f313c2cf6bfbbd175686266",
+      "reason": "Refuses to write a turn for a task outside the name grammar."
+    },
+    {
       "_key": "d3f43aa58d7c0f3ca0777439dd4afa26",
       "reason": "Names the stash used to set the paths aside, so the stash push step and the restore-stash step refer to the same stash."
     },
@@ -6931,6 +7198,10 @@
     {
       "_key": "d5f89da2b1651ae418b5600f3ef6dd41",
       "reason": "Returns the behind count and whether the base merges cleanly."
+    },
+    {
+      "_key": "d65b45e0a9bd3de04640fa8c245aefa6",
+      "reason": "Makes the turn and tested folders for each scope that has a state.json."
     },
     {
       "_key": "d6605bf3615d0f164044977895bc916f",
@@ -6979,6 +7250,10 @@
     {
       "_key": "da2e1450198592c96a33d622e08bd3a8",
       "reason": "Computes the set of paths the rebase would rewrite; a null result means that set could not be read, so the check reports unreadable."
+    },
+    {
+      "_key": "dab325ea7a7ba8c99f685c096745f12c",
+      "reason": "Refuses a task name that could escape the tested folder."
     },
     {
       "_key": "dad811ae54f5396a03c079b6c2a6ab8d",
@@ -7079,6 +7354,10 @@
     {
       "_key": "e7b5ae651b699c7028c4b885a2d537be",
       "reason": "Turns the inspected images and listed containers into the removal plan; the plan is empty when the state is blind."
+    },
+    {
+      "_key": "e8016a2e993e979596b2ae3d2047aed1",
+      "reason": "Returns the parsed turn names."
     },
     {
       "_key": "e84d3bd596b5dccf242182d6f69af704",
@@ -7229,6 +7508,14 @@
       "reason": "detectToolchain calls pinnedVersion on the playwright devDependency or dependency to get the version the image should install."
     },
     {
+      "_key": "f9ed1fb9c733e2aad5aa3ef07e1b050b",
+      "reason": "Takes the sorted names to pick the newest and detect a tie."
+    },
+    {
+      "_key": "fb016336fbd24ccda944b5c19e14048b",
+      "reason": "Gets the newest turn name to turn into a held turn."
+    },
+    {
       "_key": "fb034028592e8e3fc9c521149e40c57a",
       "reason": "Declares the return type, the ok or refused PrLandingPlan that the caller branches on before pushing."
     },
@@ -7255,6 +7542,10 @@
     {
       "_key": "fdddecc284c740fd5a669395e344ca03",
       "reason": "Declares the record type that the check reads and validates."
+    },
+    {
+      "_key": "fe77ba03fb00f281d7ab6c704125b36a",
+      "reason": "Reads nothing for an invalid task name."
     },
     {
       "_key": "fe9340657456e83b268a27efd28246c1",

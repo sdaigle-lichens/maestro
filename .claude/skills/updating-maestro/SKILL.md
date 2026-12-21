@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.33"
-  last-update: a12981de1da4d7a5bbb288745c56be7b4136146d
+  version: "2.34"
+  last-update: 1743468b1b7dc7f561b28ff01d866e19ab25ff69
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -238,6 +238,16 @@ installer went on seeding a config with **no `gates` field** from the stale
 `lib/maestro-seed.cjs` — which resolves to "both gates off" and therefore looked correct. No test
 caught it; installing into a real fixture project did. Anything under `src/core/plugin-entries`'
 import graph needs the rebuild **and** a `git diff plugins/maestro/scripts/lib/` afterwards.
+
+## The maestro-manager SKILL.md size caps
+
+`plugins/maestro/skills/maestro-manager/SKILL.md` may not grow. `launch-failed-355.test.ts` caps its characters
+against `BASE_SKILL_COMMIT` in that file, and `containerized-merge-wording-189.test.ts` caps its words against
+`8bd30a42` (`381`). `.claude/rules/maestro-manager-size-caps.md`, which loads when a session or subagent reads
+the skill, has a one-line command that prints both headrooms before an edit and the command that runs the two
+tests by name after it; each failure names the cap, the current size and the headroom.
+Too little headroom: move an edge case or a host-only or Docker-only passage to the skill's `references/` with a
+pointer, keeping every rule (`374`). The base commits move only with the user's agreement.
 
 ## Diagnosing "my hook/script change isn't taking effect"
 

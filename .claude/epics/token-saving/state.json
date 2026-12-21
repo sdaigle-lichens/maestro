@@ -436,6 +436,46 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-20T22:35:10.939Z"
+    },
+    {
+      "name": "token-saving-380",
+      "task": ".claude/maestro-tasks/380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "pane": "w9:p5G",
+      "added_at": "2026-12-20T23:37:10.390Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-381",
+      "task": ".claude/maestro-tasks/381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "added_at": "2026-12-20T23:37:17.119Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-21T16:43:30.710Z"
+    },
+    {
+      "name": "token-saving-383",
+      "task": ".claude/maestro-tasks/383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "added_at": "2026-12-21T00:45:13.598Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-21T02:30:12.573Z"
+    },
+    {
+      "name": "token-saving-385",
+      "task": ".claude/maestro-tasks/385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "added_at": "2026-12-21T02:31:06.683Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-21T16:02:29.631Z"
     }
   ],
   "log": [
@@ -5492,6 +5532,492 @@
       "file": "inbox/r242-382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
       "at": "2026-12-20T22:34:13.610Z",
       "by": "maestro-mgr-b0d2f35d"
+    },
+    {
+      "kind": "question",
+      "id": "q044",
+      "task": "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "file": "inbox/q044-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "source": "/tmp/claude-1000/380-question.md",
+      "at": "2026-12-20T23:42:53.842Z",
+      "from": "token-saving-380"
+    },
+    {
+      "kind": "review",
+      "id": "m038",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.review.md",
+      "at": "2026-12-20T23:44:53.128Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "verdict",
+      "id": "m038",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-20T23:51:22.503Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "answer",
+      "id": "q044",
+      "task": "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "text": "The user picked option 2: a host script from the main checkout regenerates the mirrors from the worktree's sources without running any worktree code, under a narrow exclusion the user grants once. Record the pick in the note, then commit and land it as planned; the follow-up ticket is written by the manager. This answer is not an approval of any commit or merge.",
+      "at": "2026-12-20T23:55:44.430Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "review",
+      "id": "m039",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.review.md",
+      "at": "2026-12-21T00:54:43.340Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "verdict",
+      "id": "m039",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-21T00:56:56.155Z",
+      "by": "maestro-mgr-65892c89",
+      "note": "On track. Your question: yes, acceptable. Asking the user in your pane is the existing unreachable-manager fallback, the user still answers the stop, so no approval is weakened; refusing would just recreate p069-p071. Name it in the done report's live-check steps. The reportCommandFor fix is in scope (the report is part of the routine loop)."
+    },
+    {
+      "kind": "question",
+      "id": "q045",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/q045-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "source": "/tmp/claude-1000/383-refresh-question.md",
+      "at": "2026-12-21T01:07:25.456Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "answer",
+      "id": "q045",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "text": "The user ran `pnpm --dir /home/superadmin/gits/maestro-task-383 refresh:runtime` on the host. Re-run the parity test and the affected tests, then request the commit approval as planned. This answer is not an approval of any commit or merge.",
+      "at": "2026-12-21T01:08:19.814Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r243",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/r243-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:08:56.948Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "ack",
+      "id": "r243",
+      "file": "inbox/r243-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:36:44.378Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r244",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/r244-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:37:18.893Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "ack",
+      "id": "r244",
+      "file": "inbox/r244-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:37:31.142Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r245",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/r245-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:42:52.213Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "ack",
+      "id": "r245",
+      "file": "inbox/r245-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:46:37.423Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r246",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/r246-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T02:03:32.810Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "ack",
+      "id": "r246",
+      "file": "inbox/r246-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T02:29:02.582Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r247",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/r247-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T02:29:22.563Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "ack",
+      "id": "r247",
+      "file": "inbox/r247-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T02:29:51.009Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q047",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/q047-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "source": "/tmp/claude-1000/q385-shape.md",
+      "at": "2026-12-21T02:33:07.291Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "answer",
+      "id": "q047",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "text": "The user picked option A, amended by plan review F1-F6 (2026-12-21). Build exactly this:\n\n- F1: on a stale view, the turn comes only from the newest valid turn file, never from state.json; no valid file (none, a tombstone, another task, another commit) means turn = null and the refusal stays STALE_VIEW (fails closed with an older host). Use the same resolver in `tested` (its `given` comes from mergeTurnOf).\n- F2: tombstones only on `--release` (releaseMergeTurn) and in `finish-worker`; a newer turn file supersedes an older one. A leftover turn for a merged task is within the gate's existing Limit.\n- F3: write the turn file inside updateState's callback, after claimMergeTurn's claim is ok (a refused claim writes no file). Seq is allocated on the host only, under the state lock (max+1 of the listing or a counter); never order by `at`. Put the data in an empty file's name (`<seq>-<task>-<base>`, `<seq>-<task>-released`) as the 191 stamps do; reject a malformed name. Prune older turn files on each claim or release.\n- F4: move all three `tested` refusals (the up-front staleEpicStateMessage check becomes \"stale: use the files\", the turn read, and recordTestRecord's updateState). On a stale view the container writes one file per task, `.tested/<task>.json`, no seq. Change only readTestRecord: prefer the record whose commit equals the branch tip; only when both match take the later `at`. Validate the task name against the record and parse with parseTestRecord.\n- F5: readTestRecord honours `.tested` files only when the task's recorded worker runtime is docker; host-runtime paths (hostVerifySkip for a host worker) keep reading state.json only. The done report states what a container can forge before and after, including that a forged file is now quieter (it overwrites nothing).\n- F6: create `.merge-turns/` and `.tested/` (each with a `.gitignore` of `*`) on the host before a container starts (stampSharedFiles or epic create), so after launch only new files in existing folders appear.\n- Keep the restart wording (merge-turn-gate.ts STALE_VIEW, maestro-epic.cjs, containerized-worker.md, guard-design SKILL.md) until the manager has run the live check.\n- Option D (in-place files) and B were not chosen.",
+      "at": "2026-12-21T02:38:35.567Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "review",
+      "id": "m040",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.review.md",
+      "at": "2026-12-21T02:51:45.366Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "verdict",
+      "id": "m040",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-21T02:51:54.333Z",
+      "by": "maestro-mgr-65892c89",
+      "note": "On track with the user pick (q047, A + F1-F6). Question: yes, leave the 383 inbox report unedited (inbox entries are records); the correction in the task-queue skill is right. Mirrors: the host refresh:runtime is handed to the user now; rerun parity once told it ran."
+    },
+    {
+      "kind": "report",
+      "id": "r248",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r248-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T14:43:40.182Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r248",
+      "file": "inbox/r248-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T14:51:43.454Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q046",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/q046-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "source": "/tmp/claude-1000/383-merge-turn-resume.md",
+      "at": "2026-12-21T01:46:52.331Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "answer",
+      "id": "q046",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "text": "Handled: the worker was stopped and resumed with --resume, re-ran the merge and tested, and 383 merged as 7c948e3a. The landing-gate finding became task 385 (post-mortem p073). Nothing left to do.",
+      "at": "2026-12-21T14:51:49.610Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r249",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r249-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T14:52:20.479Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r249",
+      "file": "inbox/r249-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T14:52:44.455Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r250",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r250-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T14:53:22.895Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r250",
+      "file": "inbox/r250-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T14:53:31.506Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r251",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r251-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T14:55:11.519Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r251",
+      "file": "inbox/r251-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T14:55:46.834Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r252",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r252-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T14:56:10.722Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r252",
+      "file": "inbox/r252-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T14:56:21.459Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r253",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r253-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T15:10:41.805Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r253",
+      "file": "inbox/r253-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T15:10:57.621Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r254",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r254-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T15:11:43.419Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r254",
+      "file": "inbox/r254-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T15:46:08.498Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r255",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r255-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T15:46:23.938Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r255",
+      "file": "inbox/r255-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T15:46:33.870Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r256",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r256-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T15:57:42.447Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r256",
+      "file": "inbox/r256-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T15:59:34.627Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r257",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r257-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T15:59:41.484Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r257",
+      "file": "inbox/r257-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T16:02:07.614Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f001",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/f001-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "reason": "image",
+      "worker": "token-saving-381",
+      "at": "2026-12-21T16:08:40.023Z"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f002",
+      "task": "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "file": "inbox/f002-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "reason": "image",
+      "worker": "token-saving-380",
+      "at": "2026-12-21T16:08:40.376Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f001",
+      "file": "inbox/f001-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:10:20.924Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "ack",
+      "id": "f002",
+      "file": "inbox/f002-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:10:21.015Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r258",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/r258-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:13:12.023Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "report",
+      "id": "r259",
+      "task": "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "file": "inbox/r259-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:13:17.739Z",
+      "from": "token-saving-380"
+    },
+    {
+      "kind": "ack",
+      "id": "r258",
+      "file": "inbox/r258-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:17:33.660Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "ack",
+      "id": "r259",
+      "file": "inbox/r259-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:17:52.324Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r260",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/r260-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:17:52.168Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "ack",
+      "id": "r260",
+      "file": "inbox/r260-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:18:01.882Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r261",
+      "task": "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "file": "inbox/r261-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:18:05.906Z",
+      "from": "token-saving-380"
+    },
+    {
+      "kind": "ack",
+      "id": "r261",
+      "file": "inbox/r261-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:18:12.790Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r262",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/r262-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:28:05.317Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "ack",
+      "id": "r262",
+      "file": "inbox/r262-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:32:51.682Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r263",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/r263-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:33:06.680Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "ack",
+      "id": "r263",
+      "file": "inbox/r263-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:43:09.745Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r264",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/r264-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:40:08.927Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "ack",
+      "id": "r264",
+      "file": "inbox/r264-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:43:09.745Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
@@ -5499,11 +6025,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
-    "base": "ab745f057dbc53f19fdc6dcac0a5b104a5dbad3a",
-    "at": "2026-12-20T22:31:34.300Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -5757,6 +6278,18 @@
       "base": "ab745f057dbc53f19fdc6dcac0a5b104a5dbad3a",
       "result": "green",
       "at": "2026-12-20T22:33:57.404Z"
+    },
+    "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md": {
+      "commit": "fffb2388aa0feb228f1d480a103ec24323e9ddc4",
+      "base": "02235a248035dd519eb3e216dc22b92e9879e5d9",
+      "result": "green",
+      "at": "2026-12-21T02:03:22.812Z"
+    },
+    "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": {
+      "commit": "40f343e8ace175d0834b715757a3898d395d50b7",
+      "base": "1975395984c5d2bebbb573dcbcb81030a3a1f843",
+      "result": "green",
+      "at": "2026-12-21T15:57:33.366Z"
     }
   },
   "suite_attempts": {
@@ -5766,7 +6299,8 @@
     "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": 1,
     "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": 1,
     "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": 1,
-    "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": 1
+    "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": 1,
+    "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
@@ -5775,6 +6309,7 @@
     "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md": "worker",
     "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": "rerun",
     "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": "worker",
-    "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": "rerun"
+    "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": "rerun",
+    "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": "worker"
   }
 }
