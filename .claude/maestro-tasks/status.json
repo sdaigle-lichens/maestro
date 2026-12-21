@@ -2949,7 +2949,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "b36af2daab834ac9c6c65928b1f987f27c1b9cab",
+      "at": "2026-12-21T16:43:09.310Z"
+    }
   },
   "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md": {
     "status": "done",
