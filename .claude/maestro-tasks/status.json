@@ -3031,6 +3031,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "c1b77c7d5b5a5da1d4f45092b557140930aa81f7",
+      "at": "2026-12-21T19:07:05.515Z"
+    }
   }
 }
