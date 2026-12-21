@@ -243,6 +243,193 @@
       "status": "task",
       "decided_at": "2026-12-21T17:06:31.200Z",
       "decision_note": "one follow-up: approval-request after a merge-turn write, and approval records rewritten in place"
+    },
+    {
+      "id": "p083",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:15:57.856Z",
+      "description": "All three new Docker workers (386, 389, 390) asked the user to run maestro-sandbox-allow --apply for their worktree: the worktree's settings.local.json (copied from main) names the host plugin path 0.16.141, while the container's plugin is 0.16.143 under the container user's home, so the excluded-command entries do not match in the container. The file is mounted read-only in the container (intended), so the worker cannot apply it and a host run would write host paths. The launch should write container-path exclusions itself.",
+      "evidence": "worker messages relayed by the user 2026-12-21; maestro-task-389 settings.local.json: 14 entries at the host 0.16.141 path, 1 at the container 0.16.143 path",
+      "topic": "worker sandbox exclusions",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p084",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:30:11.723Z",
+      "description": "When herdr auto-restarted the manager session after the PC was reopened, it came back without --dangerously-load-development-channels, so the doorbell was off and the manager fell back to the 30-minute sandboxed inbox watch. On Ubuntu that long-running sandboxed command keeps the .git/config.lock placeholder on disk (288 finding), which blocked worker 389's worktree step and recreates the p081 merge problem. Yesterday, with the channel on, there was no lock problem. Either the restart should keep the flag, or the fallback watch should not hold a sandboxed command open in the main checkout.",
+      "evidence": "2026-12-21: watch_epic reported Channel flag OFF after the auto-restart; q049 (389 worktree stopped on config.lock dated 09:32 today); user reports no lock problem the day before on the same PC",
+      "topic": "manager restart drops channel flag",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p085",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:34:36.318Z",
+      "description": "Found by 386 (not fixed there, by decision): approval-request --unreachable finds the newest escalation, but markManagerUnreachable then does a strict state.json write that still refuses on a stale container view. Needs a follow-up task.",
+      "evidence": "386 manager review brief m042, Deviations and Questions",
+      "topic": "stale container view",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p086",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:41:09.649Z",
+      "description": "From 389 (its own post-mortem-add was refused: post-mortem.json out of date in the container): a containerized builder's just plugin-libs left the .claude/scripts/lib mirrors stale, so parity stayed red until the user ran pnpm refresh:runtime on the host in the task worktree.",
+      "evidence": "r266, q051: parity.test.ts 42 passed, 2 failed",
+      "topic": "container cannot refresh mirrors",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p087",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:41:09.792Z",
+      "description": "From 389: its worktree step was blocked by a leftover read-only main-checkout .git/config.lock (390 too); see p084 for the likely cause.",
+      "evidence": "r266, q049, q050",
+      "topic": "stale git config.lock",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p088",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:41:09.922Z",
+      "description": "389's post-mortem-add was refused in the container because post-mortem.json was out of date there, so a Docker worker cannot record its own items and the manager must copy them from the report.",
+      "evidence": "r266 Post-mortem notes header",
+      "topic": "container post-mortem-add refused",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p089",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:41:10.063Z",
+      "description": "389 added a builder_behaviors field to the test-to-reviewer handoff, but maestro-review-checklist item 2 (and the repo test.md wording) gives a reviewer FAIL rule only for builder_consumers rows. Suggested follow-up: extend item 2 to builder_behaviors. The checklist-wording test also checks only untested and FAIL wording.",
+      "evidence": "r266 Findings and Suggested ticket changes",
+      "topic": "review checklist builder_behaviors",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p090",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:44:32.669Z",
+      "description": "From 390: its worktree step was blocked by the same leftover read-only main-checkout .git/config.lock; it waited on q050 until the user removed it.",
+      "evidence": "r270; q050",
+      "topic": "stale git config.lock",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p091",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:44:32.741Z",
+      "description": "389 and 390 both saw git commit print 'Unable to create .git/packed-refs.lock: Read-only file system' in the container; the commit and branch ref were in place, but the warning is noise and may hide a real ref failure.",
+      "evidence": "r269, r270",
+      "topic": "container packed-refs.lock",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p092",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:27.325Z",
+      "description": "The pre-386 approval guard refused channel payload writes (backend, reviewer, orchestrator) and even the epic question command once the host changed the epic state.json, so the worker could not hand off or ask the manager until a --resume relaunch",
+      "evidence": "PreToolUse:REPL hook error: Maestro approval guard: the check failed (epic token-saving state ... is out of date in this container ...)",
+      "topic": "stale-view-guard",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p093",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:27.685Z",
+      "description": "The approval guard refused an orchestrator write of a channel payload (and later a post-mortem-add call) because the text named the approvals store's folder path; a match on content, not a write to that store",
+      "evidence": "PreToolUse:REPL hook error: Maestro approval guard: only the user's answer, or the epic's manager session, writes an approval record",
+      "topic": "guard-false-positive",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p094",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:28.047Z",
+      "description": "The readiness hook sent a Docker worker to /maestro-update, which cannot run there: the sandbox --apply failed with EROFS on the read-only settings.local.json, and the user first ran the container path on the host (MODULE_NOT_FOUND)",
+      "evidence": "Error: EROFS: read-only file system, open '.../maestro-task-386/.claude/settings.local.json'",
+      "topic": "docker-worker-update",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p095",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:28.392Z",
+      "description": "A leftover empty read-only .git/config.lock in the main checkout stopped the worktree step until the user removed it",
+      "evidence": "worktree stopped before any git step: /home/superadmin/gits/maestro/.git/config.lock is a leftover empty, read-only file",
+      "topic": "sandbox-placeholder",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p096",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:28.747Z",
+      "description": "load-concept-skills failed in the container: the code-graph script path it names does not exist (the scribe found it under marketplaces/code-graph/plugin/scripts instead)",
+      "evidence": "Cannot find module '/home/worker/.claude/plugins/marketplaces/code-graph/plugins/code-graph/scripts/code-graph.cjs'",
+      "topic": "code-graph-path",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

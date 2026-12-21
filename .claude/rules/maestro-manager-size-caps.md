@@ -7,15 +7,15 @@ paths:
 
 `plugins/maestro/skills/maestro-manager/SKILL.md` may not grow. Two tests cap it against fixed base commits:
 
-| Cap                      | Test                                                                                                | Base                             |
-| ------------------------ | --------------------------------------------------------------------------------------------------- | -------------------------------- |
-| characters (JS `length`) | `apps/maestro/test/core/launch-failed-355.test.ts`, "SKILL.md is no longer than at the base commit" | `BASE_SKILL_COMMIT` in that file |
-| words (`split(/\s+/)`)   | `apps/maestro/test/core/containerized-merge-wording-189.test.ts`, "word count does not go up"       | `8bd30a42`                       |
+| Cap                      | Test                                                                                                | Base                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| characters (JS `length`) | `apps/maestro/test/core/launch-failed-355.test.ts`, "SKILL.md is no longer than at the base commit" | `characters` in `apps/maestro/test/core/maestro-manager-size-bases.json` |
+| words (`split(/\s+/)`)   | `apps/maestro/test/core/containerized-merge-wording-189.test.ts`, "word count does not go up"       | `words` in `apps/maestro/test/core/maestro-manager-size-bases.json`      |
 
 Check the headroom before you edit. From the repository root, this prints both (characters, then words):
 
 ```
-node -e 'const fs=require("fs"),f="plugins/maestro/skills/maestro-manager/SKILL.md",t=fs.readFileSync("apps/maestro/test/core/launch-failed-355.test.ts","utf8"),b=t.match(/BASE_SKILL_COMMIT = "(\w+)"/)[1],g=c=>require("child_process").execSync("git show "+c+":"+f).toString(),w=s=>s.split(/\s+/).filter(Boolean).length,n=fs.readFileSync(f,"utf8");console.log("chars headroom",g(b).length-n.length,"words headroom",w(g("8bd30a42"))-w(n))'
+node -e 'const fs=require("fs"),f="plugins/maestro/skills/maestro-manager/SKILL.md",b=JSON.parse(fs.readFileSync("apps/maestro/test/core/maestro-manager-size-bases.json","utf8")),g=c=>require("child_process").execSync("git show "+c+":"+f).toString(),w=s=>s.split(/\s+/).filter(Boolean).length,n=fs.readFileSync(f,"utf8");console.log("chars headroom",g(b.characters).length-n.length,"words headroom",w(g(b.words))-w(n))'
 ```
 
 After the edit, run both tests by name (cheap: the filter skips the other tests' setup):

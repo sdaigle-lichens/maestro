@@ -17,6 +17,10 @@ import { renderRuntime } from "../../src/core/runtime-instructions.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
 const TEMPLATE = path.join(PLUGIN_ROOT, "templates", "maestro", "SKILL.md");
+// The words cap base is defined once, in maestro-manager-size-bases.json (beside this file).
+const WORDS_BASE: string = JSON.parse(
+  fs.readFileSync(path.join(here, "maestro-manager-size-bases.json"), "utf8")
+).words;
 const MANAGER = path.join(PLUGIN_ROOT, "skills", "maestro-manager", "SKILL.md");
 const LAND = path.join(PLUGIN_ROOT, "skills", "land-the-task", "SKILL.md");
 // 374: the containerized landing passages (step 5's host refresh included) moved to this reference.
@@ -162,14 +166,14 @@ describe("the manager describes one combined refresh request for workers waiting
 
   it("the manager SKILL.md word count does not go up from the base (wc -w of 8bd30a42)", () => {
     const now = fs.readFileSync(MANAGER, "utf8");
-    const base = execFileSync("git", ["show", "8bd30a42:plugins/maestro/skills/maestro-manager/SKILL.md"], {
+    const base = execFileSync("git", ["show", `${WORDS_BASE}:plugins/maestro/skills/maestro-manager/SKILL.md`], {
       cwd: PLUGIN_ROOT,
       encoding: "utf8",
     });
     const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
     expect(
       words(now),
-      `maestro-manager SKILL.md word cap: ${words(base)} (base 8bd30a42); now ${words(now)}; ` +
+      `maestro-manager SKILL.md word cap: ${words(base)} (base ${WORDS_BASE}); now ${words(now)}; ` +
         `headroom ${words(base) - words(now)}. See .claude/rules/maestro-manager-size-caps.md`
     ).toBeLessThanOrEqual(words(base));
   });

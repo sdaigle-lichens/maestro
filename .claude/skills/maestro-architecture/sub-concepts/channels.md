@@ -144,7 +144,7 @@ against HEAD, which nothing commits during a run. Both now go in the test report
 (`TEST_REPORT_V8`, `TEST_TO_REVIEWER_V3`). The test → reviewer body also requires the project's own
 format, lint and type checks and the reported tests to run after the tester's last edit, and
 `verified_tree` names the tree they ran on (`164`); its pre-`164` body is `TEST_TO_REVIEWER_V4`. An
-unedited project copy upgrades through these prior seeds.
+unedited project copy upgrades through these prior seeds. `389`: the body also asks for `builder_behaviors` and a test or `untested: <reason>` for every consumers row; its pre-`389` body is `TEST_TO_REVIEWER_V7`.
 
 To make "a later step owns it" checkable, SubagentStart appends the steps that still run after the
 agent to its handoff-routing block (`Still to run after you on this workflow's success path: @reviewer

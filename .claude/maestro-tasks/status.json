@@ -2998,9 +2998,10 @@
     }
   },
   "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md": {
     "status": "blocked",
@@ -3017,13 +3018,23 @@
     "epic": "token-saving"
   },
   "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "4437cbb90b4f6d9c6f38e767cbbdd33fd2e4dbba",
+      "at": "2026-12-21T18:54:21.776Z"
+    }
   },
   "390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "c1b77c7d5b5a5da1d4f45092b557140930aa81f7",
+      "at": "2026-12-21T19:07:05.515Z"
+    }
   }
 }

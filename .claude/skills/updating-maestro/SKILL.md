@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.34"
-  last-update: 1743468b1b7dc7f561b28ff01d866e19ab25ff69
+  version: "2.35"
+  last-update: 2f4a5ddf0841c875062ce2dbfc710c5bbf85a9a3
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -242,8 +242,8 @@ import graph needs the rebuild **and** a `git diff plugins/maestro/scripts/lib/`
 ## The maestro-manager SKILL.md size caps
 
 `plugins/maestro/skills/maestro-manager/SKILL.md` may not grow. `launch-failed-355.test.ts` caps its characters
-against `BASE_SKILL_COMMIT` in that file, and `containerized-merge-wording-189.test.ts` caps its words against
-`8bd30a42` (`381`). `.claude/rules/maestro-manager-size-caps.md`, which loads when a session or subagent reads
+against the `characters` base, and `containerized-merge-wording-189.test.ts` caps its words against the `words`
+base, both read from `apps/maestro/test/core/maestro-manager-size-bases.json` (`381`, `390`). `.claude/rules/maestro-manager-size-caps.md`, which loads when a session or subagent reads
 the skill, has a one-line command that prints both headrooms before an edit and the command that runs the two
 tests by name after it; each failure names the cap, the current size and the headroom.
 Too little headroom: move an edge case or a host-only or Docker-only passage to the skill's `references/` with a
