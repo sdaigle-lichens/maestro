@@ -476,6 +476,36 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-21T16:02:29.631Z"
+    },
+    {
+      "name": "token-saving-386",
+      "task": ".claude/maestro-tasks/386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "pane": "w9:p5P",
+      "added_at": "2026-12-21T18:07:54.923Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-389",
+      "task": ".claude/maestro-tasks/389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "pane": "w9:p5Q",
+      "added_at": "2026-12-21T18:08:00.113Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-390",
+      "task": ".claude/maestro-tasks/390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "pane": "w9:p5R",
+      "added_at": "2026-12-21T18:08:04.766Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -6033,6 +6063,202 @@
       "file": "inbox/r265-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
       "at": "2026-12-21T16:55:16.336Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q048",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "file": "inbox/q048-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "source": "/tmp/claude-1000/q386-shape.md",
+      "at": "2026-12-21T18:17:01.528Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "answer",
+      "id": "q048",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "text": "The user chose your proposed shape (numbered files), as written in q048: every write is a new file <stop>/<seq>-<commit>.json (escalations under <stop>.escalation/), seq numbered on the host only under a lock, never a clock, older files pruned; deletes write a tombstone; readers trust only the newest valid seq file and never fall back to an older one (malformed, unsigned where required, or tombstone = NOT APPROVED); signatures unchanged; the legacy <stop>.json is still written for older containers; a new container on an older host fails closed with advice naming that case. Build it.",
+      "at": "2026-12-21T18:17:59.295Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q049",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "file": "inbox/q049-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "source": "/tmp/claude-1000/q389-worktree.md",
+      "at": "2026-12-21T18:18:31.018Z",
+      "from": "token-saving-389"
+    },
+    {
+      "kind": "answer",
+      "id": "q049",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "text": "The user removed /home/superadmin/gits/maestro/.git/config.lock on the host (the manager's long-running watch, now stopped, was the likely cause). Re-run your worktree command now, alone, and continue. If it stops on the lock again, report it with the output; do not proceed without the worktree step.",
+      "at": "2026-12-21T18:20:28.243Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q050",
+      "task": "390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "file": "inbox/q050-390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "source": "/tmp/claude-1000/q390-worktree.md",
+      "at": "2026-12-21T18:18:41.844Z",
+      "from": "token-saving-390"
+    },
+    {
+      "kind": "answer",
+      "id": "q050",
+      "task": "390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "text": "The user removed the .git/config.lock leftover on the host and the manager's long-running watch is stopped. Option (a): re-run your worktree command now, alone, and continue. Do not proceed without the worktree step; if it stops on the lock again, report the output.",
+      "at": "2026-12-21T18:34:34.382Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "review",
+      "id": "m041",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.review.md",
+      "at": "2026-12-21T18:25:45.184Z",
+      "from": "token-saving-389"
+    },
+    {
+      "kind": "review",
+      "id": "m042",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.review.md",
+      "at": "2026-12-21T18:33:50.417Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "verdict",
+      "id": "m041",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-21T18:34:35.173Z",
+      "by": "maestro-mgr-65892c89",
+      "note": "On track. The builder_behaviors field stays inside the ticket's 'listed behaviour' scope; published test.md unchanged and the FAIL rule repo-only match the user's F9 decision. plugin.json 0.16.144 also bumped by 386: whoever merges second rebases the version."
+    },
+    {
+      "kind": "verdict",
+      "id": "m042",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-21T18:34:35.754Z",
+      "by": "maestro-mgr-65892c89",
+      "note": "On track. p080 non-repro with named source is what the ticket allows. Yes: keep 386 as is; I record the markManagerUnreachable stale-write refusal as a post-mortem item for a follow-up, do not widen 386. Note: guarded-files.txt and guard-design edits are a skill change, so your commit stop goes to the user."
+    },
+    {
+      "kind": "question",
+      "id": "q051",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "file": "inbox/q051-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "source": "/tmp/claude-1000/q389-parity.md",
+      "at": "2026-12-21T18:37:06.267Z",
+      "from": "token-saving-389"
+    },
+    {
+      "kind": "answer",
+      "id": "q051",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "text": "Option (a): the user ran pnpm refresh:runtime in /home/superadmin/gits/maestro-task-389 on the host. Re-run test/core/parity.test.ts; when it is green, dispatch @reviewer. If it is still red, report the output and hold.",
+      "at": "2026-12-21T18:37:40.355Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r268",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "file": "inbox/r268-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "at": "2026-12-21T18:41:06.260Z",
+      "from": "token-saving-389"
+    },
+    {
+      "kind": "ack",
+      "id": "r268",
+      "file": "inbox/r268-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "at": "2026-12-21T18:42:36.765Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r266",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "file": "inbox/r266-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "at": "2026-12-21T18:40:48.161Z",
+      "from": "token-saving-389"
+    },
+    {
+      "kind": "ack",
+      "id": "r266",
+      "file": "inbox/r266-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "at": "2026-12-21T18:42:36.926Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r267",
+      "task": "390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "file": "inbox/r267-390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "at": "2026-12-21T18:40:54.877Z",
+      "from": "token-saving-390"
+    },
+    {
+      "kind": "ack",
+      "id": "r267",
+      "file": "inbox/r267-390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "at": "2026-12-21T18:44:00.193Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r269",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "file": "inbox/r269-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "at": "2026-12-21T18:42:59.770Z",
+      "from": "token-saving-389"
+    },
+    {
+      "kind": "ack",
+      "id": "r269",
+      "file": "inbox/r269-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "at": "2026-12-21T18:44:03.097Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r270",
+      "task": "390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "file": "inbox/r270-390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "at": "2026-12-21T18:44:24.989Z",
+      "from": "token-saving-390"
+    },
+    {
+      "kind": "ack",
+      "id": "r270",
+      "file": "inbox/r270-390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "at": "2026-12-21T18:44:32.589Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r271",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "file": "inbox/r271-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "at": "2026-12-21T18:45:41.495Z",
+      "from": "token-saving-389"
+    },
+    {
+      "kind": "ack",
+      "id": "r271",
+      "file": "inbox/r271-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "at": "2026-12-21T18:46:00.708Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -6040,6 +6266,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+    "base": "cc973dad522a0309173c17b7f0a9a3ca63dfe11e",
+    "at": "2026-12-21T18:45:39.590Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
