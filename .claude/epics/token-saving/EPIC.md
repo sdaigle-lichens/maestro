@@ -21,10 +21,19 @@ Out: project rules. The plugin ships none of its own; the user dropped this item
 - Second batch (user, 2026-12-19): 373 (each stop prints its instructions when first reached; project-copy command, recorded launch mode, per-run token estimate), 374 (Docker-only and host-only text per runtime; manager reads per worker's recorded runtime; blocked by 373), 375 (drop the runtime-without-next fallback after a code check; blocked by 373), 376 (post-mortem step 5 to a reference; blocked by 371), 377 (update-skill-tags hidden and sent as a slash command from the app button, manage-marketplace user-only; create-plugin and create-marketplace kept per 026, user chose option a; probe precondition), 378 (manager stops reloading its skill per event; user runs the transcript checks). Plan-reviewed, F1–F7 withdrawn. No project has a worktree left. Any new `!` line is listed for the user to grant by hand.
 - 380 pick (user, 2026-12-20, q044): option 2. A main-checkout host script regenerates a Docker worker's mirrors from its worktree's sources without running worktree code, under a narrow exclusion the user grants once. Plan review (2026-12-20) found the shape (where esbuild runs) is the real decision; the user parked it as optional exploration task 384, outside this epic, started only if the user wants to drop the manual step. Options 1, 3 and 4 not built.
 - 385 shape (user, 2026-12-21, q047): option A amended by plan review F1-F6 (turn files and per-task test-result files beside .verdicts/; stale view reads the turn only from files; host numbers turn files; host reads .tested only for Docker workers; folders made before launch). B, C and the in-place option D not chosen. Live check (381's merge turn, 2026-12-21): passed for the merge turn and tested with no restart, so the restart wording can go (a follow-up); the approval-request after a merge-turn write still refused (p080), and a rewritten approval record was stale in 380's container (p082).
+- Post-mortem follow-ups (user, 2026-12-21): 386 (p080/p082 stale view, restart wording narrowed), 387 (p076 no-follow host writes, stamp helper fixed and guarded), 388 (p078/p081 config.lock: diagnose, one-call host merge, 282 stop narrowed, draft-config-lock folded in), 389 (p074 test step rule; FAIL wording repo-only), 390 (381 base commits in one plain file). Plan-reviewed, F1–F11 closed. Hold: no merge turn until the user says go.
 - Shared files: plugin.json version (the later merge re-bumps) and the generated libs and mirrors (the later merge rebases and reruns pnpm refresh:runtime, never hand-merges).
 
 ## Merge plan
 
 Base branch for every task: `main` (origin/HEAD). Version: each task bumps the plugin.json patch on its own branch; a task whose merge turn brings in a sibling's bump re-bumps above it. Generated libs and mirrors: resolved with `pnpm refresh:runtime` in the worker's worktree, never hand-merged.
 
-Merged rows (orders 1 to 45, tasks 278 to 385): see EPIC-decisions.md. No unmerged rows.
+Merged rows (orders 1 to 45, tasks 278 to 385): see EPIC-decisions.md.
+
+| Order | Task | Base | Shared surfaces | Notes |
+| --- | --- | --- | --- | --- |
+| 46 | 386 | main | epics.ts, manager-approval.ts, approval guard, merge-turn-gate.ts, maestro-epic.cjs (all guarded); manager references (size caps); guard-design; libs, mirrors, plugin.json | p080 + p082 + restart wording. Record shape goes to the user before building |
+| 47 | 387 | main | epics.ts, merge-turn-files.ts, shared-stamp.ts (becomes guarded), worktree-footprint.ts + new shared module, tasks.ts; guard-design; libs, mirrors, plugin.json | p076. Blocked by 386. guarded-files.txt lines are the user's |
+| 48 | 388 | main | maestro-task-status.cjs (guarded), land-the-task, manager SKILL.md (size caps), guard-design, draft-config-lock.md; libs, mirrors, plugin.json | p078/p081. Blocked by 387. Diagnosis first; live check needs /maestro-update |
+| 49 | 389 | main | handoff-seeds.ts, rendered test handoff, .claude/agents/test.md; plugin.json | p074. Parallel OK; later merge re-bumps |
+| 50 | 390 | main | two size tests, new base-commit file, size-caps rule | 381 follow-up. Parallel OK; no plugin change |

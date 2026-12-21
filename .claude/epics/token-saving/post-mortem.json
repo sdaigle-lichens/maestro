@@ -12,7 +12,9 @@
       "evidence": "plan-step '@test' done after backend round 3 routed by 'a fix asked for after the review ... re-review'",
       "topic": "re-review-skips-test",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-21T17:06:31.126Z",
+      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
     },
     {
       "id": "p058",
@@ -26,7 +28,9 @@
       "evidence": "Hook line after backend round 2: 'NEXT: SendMessage ... (resume @reviewer) ... skips: @reviewer-cold, @test'; @reviewer round 2: HANDOFF: FAIL: a test",
       "topic": "review-fix loop-back skips the test step",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-21T17:06:31.126Z",
+      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
     },
     {
       "id": "p069",
@@ -39,7 +43,9 @@
       "evidence": "user relay from token-saving-381's pane; review-verdict m038 and answer q044 run on the host after launch",
       "topic": "container stale state.json",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-21T17:06:31.126Z",
+      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
     },
     {
       "id": "p070",
@@ -52,7 +58,9 @@
       "evidence": "user correction in the manager session; resume in pane w9:p5G",
       "topic": "container stale state.json",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-21T17:06:31.126Z",
+      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
     },
     {
       "id": "p071",
@@ -65,7 +73,9 @@
       "evidence": "user relay; plan-review finding F1 on the 383 draft",
       "topic": "container stale state.json",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-21T17:06:31.126Z",
+      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
     },
     {
       "id": "p072",
@@ -78,7 +88,9 @@
       "evidence": "r244 Findings",
       "topic": "negative control not run",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-21T17:06:31.126Z",
+      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
     },
     {
       "id": "p073",
@@ -91,7 +103,9 @@
       "evidence": "q046 from token-saving-383",
       "topic": "container stale state.json",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-21T17:06:31.126Z",
+      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
     },
     {
       "id": "p074",
@@ -105,7 +119,9 @@
       "evidence": "reviewer round 1: HANDOFF: FAIL: a test (finishWorker tombstone marked untested in builder_consumers)",
       "topic": "test coverage of manager-settled rules",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-21T17:06:31.409Z",
+      "decision_note": "p076: first check whether it was already addressed, then explain with an example"
     },
     {
       "id": "p075",
@@ -119,7 +135,9 @@
       "evidence": "handoff-issues: test: NO HANDOFF line",
       "topic": "missing HANDOFF line",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-21T17:06:31.126Z",
+      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
     },
     {
       "id": "p076",
@@ -132,7 +150,9 @@
       "evidence": "r250 Findings",
       "topic": "epic side folders follow links",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-21T17:06:31.409Z",
+      "decision_note": "p076: first check whether it was already addressed, then explain with an example"
     },
     {
       "id": "p077",
@@ -145,7 +165,9 @@
       "evidence": "r252, r255",
       "topic": "stale container view of epic state",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-21T17:06:31.126Z",
+      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
     },
     {
       "id": "p078",
@@ -158,7 +180,9 @@
       "evidence": "docker-merge output for 385",
       "topic": "sandbox placeholder blocks git",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-21T17:06:31.343Z",
+      "decision_note": "check whether earlier config.lock fixes never worked or the problem came back another way"
     },
     {
       "id": "p079",
@@ -171,7 +195,9 @@
       "evidence": "381 commit escalation; excluded approval-check output",
       "topic": "sandbox exclusions pinned to plugin version",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "fix",
+      "decided_at": "2026-12-21T17:06:31.270Z",
+      "decision_note": "user runs /maestro-update to refresh the exclusions to 0.16.143"
     },
     {
       "id": "p080",
@@ -184,7 +210,9 @@
       "evidence": "381 pane message after merge-turn at f4fd9e0b; turn file 000000000001-381-...-f4fd9e0b",
       "topic": "stale container view of epic state",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-21T17:06:31.200Z",
+      "decision_note": "one follow-up: approval-request after a merge-turn write, and approval records rewritten in place"
     },
     {
       "id": "p081",
@@ -197,7 +225,9 @@
       "evidence": "docker-merge 381 output; ls -la .git/config.lock",
       "topic": "config.lock placeholder",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-21T17:06:31.343Z",
+      "decision_note": "check whether earlier config.lock fixes never worked or the problem came back another way"
     },
     {
       "id": "p082",
@@ -210,7 +240,9 @@
       "evidence": "380 approval-check output after the host approve at d4e5e73c",
       "topic": "stale container view of epic state",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-21T17:06:31.200Z",
+      "decision_note": "one follow-up: approval-request after a merge-turn write, and approval records rewritten in place"
     }
   ]
 }
