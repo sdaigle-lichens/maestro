@@ -3013,10 +3013,14 @@
       "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "a11d7b4f23b2e7d3f6950e77a85b3884b6ca12cf",
+      "at": "2026-12-21T20:55:06.784Z"
+    }
   },
   "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md"
     ],
