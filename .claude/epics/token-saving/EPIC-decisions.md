@@ -70,3 +70,4 @@ Moved from EPIC.md once every task they name had merged (rule from 370, 2026-12-
 | 39 | 379 | main | none (one test file) | parallel OK with all; post-mortem p050 |
 | 40 | 356 | main | protected-plugin.ts (recordedInstall), libs and mirrors, plugin.json | linked late (user, after 375 merged); parallel OK with 378 and 374: whoever merges later merges main in, re-bumps the patch and reruns refresh:runtime |
 | 41 | 382 | main | scripts/refresh-runtime.mjs + test, verify-runs.test.ts; only on the user's plugin pick: hook-delivery.ts (guarded), libs/mirrors, plugin.json | started first; its strip answer feeds 380's options |
+| 44 | 383 | main | epics.ts and maestro-epic CLI (guarded), new stale-view test, libs/mirrors, plugin.json, manager references (only if wording changes) | parallel OK with 380 and 381. Plan-reviewed (F1-F5 applied). Merged 2026-12-21 as 7c948e3a (0.16.142) |

@@ -29,3 +29,27 @@ Two Docker workers of the token-saving epic (380 and 381) were refused at their 
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q045 (2026-12-21T01:08:19.814Z)
+
+Question:
+
+> # 383: host refresh needed before the commit stop
+>
+> Task 383 changed a plugin-entries source (apps/maestro/src/core/epics.ts → plugins/maestro/scripts/lib/maestro-epic.cjs, rebuilt) and plugins/maestro/scripts/maestro-epic.cjs. The container's .claude/scripts mirrors are read-only, so per land-the-task step 5 the host must run, exactly:
+>
+> ! pnpm --dir /home/superadmin/gits/maestro-task-383 refresh:runtime
+>
+> (never plain `pnpm refresh:runtime`, which would refresh the main checkout).
+>
+> Until it runs, parity.test.ts shows 2 mirror-staleness failures (.claude/scripts/maestro-epic.cjs and .claude/scripts/lib/maestro-epic.cjs); nothing else is red.
+>
+> Please relay it to the user and reply once it has run. If unanswered I wait: I will not request the commit approval before the refresh, then I re-run the parity test and the affected tests.
+
+Answer:
+
+> The user ran `pnpm --dir /home/superadmin/gits/maestro-task-383 refresh:runtime` on the host. Re-run the parity test and the affected tests, then request the commit approval as planned. This answer is not an approval of any commit or merge.
