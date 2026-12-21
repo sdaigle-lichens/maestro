@@ -2965,7 +2965,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "7c948e3a28e611b5009a8539e6529aec774bc47a",
+      "at": "2026-12-21T02:29:50.054Z"
+    }
   },
   "384-exploration-a-trusted-host-refresh-of-a-docker-worker-s-runtime-mirrors-so-the-user-no-longer-types-refresh-runtime.md": {
     "status": "ready",
