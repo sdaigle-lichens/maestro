@@ -439,6 +439,10 @@ export {
   readFileNoFollow,
 } from "../worktree-footprint.js";
 
+// `387`: the stamped writes, no-follow; maestro-tasks.cjs (hand-written) delegates its writeStamped and
+// stampExisting here so the docker-merge's tracker writes and the app's share one implementation.
+export { writeStamped, stampExisting } from "../shared-stamp.js";
+
 // Landing guards (`170`): `merge` refuses unless the main checkout is on the default branch with a
 // clean tracked tree (Maestro's tracker and epic state excepted), `switch-back` checks the paths a
 // switch would rewrite are writable before it switches, and the merged result is verified with the

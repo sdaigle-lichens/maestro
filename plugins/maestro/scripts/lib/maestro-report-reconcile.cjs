@@ -45,8 +45,8 @@ __export(maestro_report_reconcile_exports, {
 module.exports = __toCommonJS(maestro_report_reconcile_exports);
 
 // src/core/report-reconcile.ts
-var import_node_fs7 = __toESM(require("node:fs"), 1);
-var import_node_path6 = __toESM(require("node:path"), 1);
+var import_node_fs8 = __toESM(require("node:fs"), 1);
+var import_node_path7 = __toESM(require("node:path"), 1);
 
 // src/core/config.ts
 var import_node_fs = __toESM(require("node:fs"), 1);
@@ -91,12 +91,16 @@ function writeConfig(projectRoot, cfg) {
 
 // src/core/shared-stamp.ts
 var import_node_crypto = __toESM(require("node:crypto"), 1);
-var import_node_fs3 = __toESM(require("node:fs"), 1);
-var import_node_path3 = __toESM(require("node:path"), 1);
+var import_node_fs4 = __toESM(require("node:fs"), 1);
+var import_node_path4 = __toESM(require("node:path"), 1);
 
-// src/core/runtime-helpers.ts
+// src/core/no-follow-fs.ts
 var import_node_fs2 = __toESM(require("node:fs"), 1);
 var import_node_path2 = __toESM(require("node:path"), 1);
+
+// src/core/runtime-helpers.ts
+var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_path3 = __toESM(require("node:path"), 1);
 
 // src/core/shared-stamp.ts
 function sha256(data) {
@@ -104,30 +108,30 @@ function sha256(data) {
 }
 
 // src/core/descriptor-check.ts
-var import_node_fs4 = __toESM(require("node:fs"), 1);
+var import_node_fs5 = __toESM(require("node:fs"), 1);
 function openCheckedFile(file) {
   let fd;
   try {
-    fd = import_node_fs4.default.openSync(file, import_node_fs4.default.constants.O_RDONLY | (import_node_fs4.default.constants.O_NOFOLLOW ?? 0));
+    fd = import_node_fs5.default.openSync(file, import_node_fs5.default.constants.O_RDONLY | (import_node_fs5.default.constants.O_NOFOLLOW ?? 0));
   } catch (error) {
     return { ok: false, refused: "open", error };
   }
   let keep = false;
   try {
-    const stat = import_node_fs4.default.fstatSync(fd);
+    const stat = import_node_fs5.default.fstatSync(fd);
     if (!stat.isFile()) return { ok: false, refused: "not-regular" };
     if (stat.nlink !== 1) return { ok: false, refused: "links" };
     keep = true;
     return { ok: true, fd, stat };
   } finally {
-    if (!keep) import_node_fs4.default.closeSync(fd);
+    if (!keep) import_node_fs5.default.closeSync(fd);
   }
 }
 
 // src/core/report-defaults.ts
-var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_fs6 = __toESM(require("node:fs"), 1);
 var import_node_os = __toESM(require("node:os"), 1);
-var import_node_path4 = __toESM(require("node:path"), 1);
+var import_node_path5 = __toESM(require("node:path"), 1);
 var import_node_sqlite = require("node:sqlite");
 
 // src/core/builder-followup-routes.ts
@@ -137,7 +141,7 @@ var SCRIBE_BUILDER_PARTIAL_LABEL = "PARTIAL: a code change or published plugin d
 var SCRIBE_TEST_FOLLOWUP_LABEL = "test change needed that scribe cannot make";
 
 // src/core/report-defaults.ts
-var DEFAULT_REPORT_DEFAULTS_DB_PATH = import_node_path4.default.join(import_node_os.default.homedir(), ".claude", "maestro-report-defaults.sqlite");
+var DEFAULT_REPORT_DEFAULTS_DB_PATH = import_node_path5.default.join(import_node_os.default.homedir(), ".claude", "maestro-report-defaults.sqlite");
 function skillGapsChannelNoteUnscoped(subagent) {
   return `If a skill you loaded was missing something you had to work out from the code yourself, write \`.claude/channels/scribe/${subagent}.1.md\` with a fenced \`json\` block: \`{ "skill_gaps": [{ "skill": "<skill-id>", "missing": "<what it did not tell you>" }] }\`. Leave it unwritten when nothing was missing \u2014 do not write a gap just to fill the file.`;
 }
@@ -268,7 +272,7 @@ var PRIOR_SEEDS = {
   test: [TEST_REPORT_V9, TEST_REPORT_V10]
 };
 function openDb(dbPath) {
-  import_node_fs5.default.mkdirSync(import_node_path4.default.dirname(dbPath), { recursive: true });
+  import_node_fs6.default.mkdirSync(import_node_path5.default.dirname(dbPath), { recursive: true });
   const db = new import_node_sqlite.DatabaseSync(dbPath);
   db.exec(`
     CREATE TABLE IF NOT EXISTS reports (
@@ -344,8 +348,8 @@ function readAgentReportDefault(agentName, dbPath = DEFAULT_REPORT_DEFAULTS_DB_P
 }
 
 // src/core/report-sync.ts
-var import_node_fs6 = __toESM(require("node:fs"), 1);
-var import_node_path5 = __toESM(require("node:path"), 1);
+var import_node_fs7 = __toESM(require("node:fs"), 1);
+var import_node_path6 = __toESM(require("node:path"), 1);
 
 // src/core/report-resolution.ts
 function isValidReportId(reportId) {
@@ -379,15 +383,15 @@ function knownTemplateHashes(template, priorBodies, hash) {
 
 // src/core/report-sync.ts
 function reportsDir(projectRoot) {
-  return import_node_path5.default.join(projectRoot, ".claude", "reports");
+  return import_node_path6.default.join(projectRoot, ".claude", "reports");
 }
 function reportFilePath(projectRoot, reportId) {
   if (!isValidReportId(reportId)) throw new Error(`Invalid report id: ${String(reportId)}`);
-  return import_node_path5.default.join(reportsDir(projectRoot), `${reportId}.md`);
+  return import_node_path6.default.join(reportsDir(projectRoot), `${reportId}.md`);
 }
 function writeReportFile(projectRoot, reportId, content) {
-  import_node_fs6.default.mkdirSync(reportsDir(projectRoot), { recursive: true });
-  import_node_fs6.default.writeFileSync(reportFilePath(projectRoot, reportId), content);
+  import_node_fs7.default.mkdirSync(reportsDir(projectRoot), { recursive: true });
+  import_node_fs7.default.writeFileSync(reportFilePath(projectRoot, reportId), content);
 }
 function reportCopyState(projectRoot, reports, agentName, dbPath = DEFAULT_REPORT_DEFAULTS_DB_PATH) {
   const entry = reports[agentName];
@@ -395,7 +399,7 @@ function reportCopyState(projectRoot, reports, agentName, dbPath = DEFAULT_REPOR
   if (!isValidReportId(agentName) || !isValidReportId(reportId)) return null;
   const global = readAgentReportDefault(agentName, dbPath);
   const filePath = reportFilePath(projectRoot, reportId);
-  const onDisk = import_node_fs6.default.existsSync(filePath) ? import_node_fs6.default.readFileSync(filePath, "utf8") : null;
+  const onDisk = import_node_fs7.default.existsSync(filePath) ? import_node_fs7.default.readFileSync(filePath, "utf8") : null;
   const localHash = onDisk === null ? null : sha256(onDisk);
   const tracking = trackingOf(entry);
   const knownHashes = knownTemplateHashes(global, global ? priorReportSeeds(agentName) : [], sha256);
@@ -509,11 +513,11 @@ function listReportReconciles(projectRoot, dbPath = DEFAULT_REPORT_DEFAULTS_DB_P
   return out;
 }
 function linkOnPath(projectRoot, file) {
-  let cur = import_node_path6.default.resolve(projectRoot);
-  for (const part of import_node_path6.default.relative(cur, file).split(import_node_path6.default.sep)) {
-    cur = import_node_path6.default.join(cur, part);
+  let cur = import_node_path7.default.resolve(projectRoot);
+  for (const part of import_node_path7.default.relative(cur, file).split(import_node_path7.default.sep)) {
+    cur = import_node_path7.default.join(cur, part);
     try {
-      if (import_node_fs7.default.lstatSync(cur).isSymbolicLink()) return cur;
+      if (import_node_fs8.default.lstatSync(cur).isSymbolicLink()) return cur;
     } catch {
       return null;
     }
@@ -525,7 +529,7 @@ function unsafeWriteTarget(projectRoot, file) {
   if (link) return `${link} is a link`;
   let st;
   try {
-    st = import_node_fs7.default.lstatSync(file);
+    st = import_node_fs8.default.lstatSync(file);
   } catch {
     return `${file} cannot be read`;
   }
@@ -546,7 +550,7 @@ function applyReportReconcile(projectRoot, agent, merged, expectHash, dbPath = D
   if (candidate.hash !== expectHash)
     return { ok: false, refused: `${candidate.path} changed since it was listed: run list again` };
   if (merged.trim() === "") return { ok: false, refused: "the merged text is empty" };
-  for (const target of [candidate.path, import_node_path6.default.join(projectRoot, ".claude", "maestro.json")]) {
+  for (const target of [candidate.path, import_node_path7.default.join(projectRoot, ".claude", "maestro.json")]) {
     const unsafe = unsafeWriteTarget(projectRoot, target);
     if (unsafe) return { ok: false, refused: unsafe };
   }
@@ -577,19 +581,19 @@ function reportReconcileDetail(c) {
 }
 var RECONCILE_FILE_MAX_BYTES = 1024 * 1024;
 function readProjectTextFile(projectRoot, file) {
-  const roots = [import_node_path6.default.resolve(projectRoot)];
+  const roots = [import_node_path7.default.resolve(projectRoot)];
   try {
-    const real = import_node_fs7.default.realpathSync(projectRoot);
+    const real = import_node_fs8.default.realpathSync(projectRoot);
     if (!roots.includes(real)) roots.push(real);
   } catch {
   }
-  const abs = import_node_path6.default.resolve(roots[0], file);
+  const abs = import_node_path7.default.resolve(roots[0], file);
   const root = roots.find((r) => {
-    const rel = import_node_path6.default.relative(r, abs);
-    return rel !== "" && !rel.startsWith("..") && !import_node_path6.default.isAbsolute(rel);
+    const rel = import_node_path7.default.relative(r, abs);
+    return rel !== "" && !rel.startsWith("..") && !import_node_path7.default.isAbsolute(rel);
   });
   if (!root) return { ok: false, refused: `${abs} is not inside the project folder ${roots[0]}` };
-  if (import_node_path6.default.relative(root, abs).split(import_node_path6.default.sep).includes(".git")) return { ok: false, refused: `${abs} is inside .git` };
+  if (import_node_path7.default.relative(root, abs).split(import_node_path7.default.sep).includes(".git")) return { ok: false, refused: `${abs} is inside .git` };
   const link = linkOnPath(root, abs);
   if (link) return { ok: false, refused: `${link} is a link` };
   const opened = openCheckedFile(abs);
@@ -607,9 +611,9 @@ function readProjectTextFile(projectRoot, file) {
   try {
     if (st.size > RECONCILE_FILE_MAX_BYTES)
       return { ok: false, refused: `${abs} is larger than ${RECONCILE_FILE_MAX_BYTES} bytes` };
-    return { ok: true, path: abs, text: import_node_fs7.default.readFileSync(fd, "utf8") };
+    return { ok: true, path: abs, text: import_node_fs8.default.readFileSync(fd, "utf8") };
   } finally {
-    import_node_fs7.default.closeSync(fd);
+    import_node_fs8.default.closeSync(fd);
   }
 }
 function readReconcileManifest(projectRoot, manifestFile) {
