@@ -480,12 +480,12 @@
     {
       "name": "token-saving-386",
       "task": ".claude/maestro-tasks/386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
-      "pane": "w9:p5P",
       "added_at": "2026-12-21T18:07:54.923Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-21T19:46:52.040Z"
     },
     {
       "name": "token-saving-389",
@@ -6460,11 +6460,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
-    "base": "747b2c3fdd965a3a5d3c959ccbb808e1e499f55a",
-    "at": "2026-12-21T19:24:36.915Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
