@@ -3001,10 +3001,14 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "9e449992895887ff7846a4eebb9f90ae75fd878b",
+      "at": "2026-12-21T19:46:33.455Z"
+    }
   },
   "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md"
     ],
