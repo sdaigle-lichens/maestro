@@ -460,12 +460,12 @@
     {
       "name": "token-saving-383",
       "task": ".claude/maestro-tasks/383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
-      "pane": "w9:p5K",
       "added_at": "2026-12-21T00:45:13.598Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-21T02:30:12.573Z"
     }
   ],
   "log": [
@@ -5653,6 +5653,21 @@
       "file": "inbox/r246-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
       "at": "2026-12-21T02:29:02.582Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r247",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/r247-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T02:29:22.563Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "ack",
+      "id": "r247",
+      "file": "inbox/r247-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T02:29:51.009Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
