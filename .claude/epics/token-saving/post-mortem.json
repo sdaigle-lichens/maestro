@@ -1,250 +1,6 @@
 {
   "items": [
     {
-      "id": "p027",
-      "source": {
-        "kind": "worker",
-        "task": "346-the-backend-workflow-runs-a-cold-review-of-guard-approval-and-hook-changes-before-tests-are-written.md",
-        "session": "token-saving-346"
-      },
-      "at": "2026-12-18T13:06:19.165Z",
-      "description": "The backend -> reviewer re-review edge skips @test, so the planned @test step was marked done after two code-fix rounds without a separate test run (backend and reviewer re-ran the affected tests each round).",
-      "evidence": "plan-step '@test' done after backend round 3 routed by 'a fix asked for after the review ... re-review'",
-      "topic": "re-review-skips-test",
-      "priority": "low",
-      "status": "drop",
-      "decided_at": "2026-12-21T17:06:31.126Z",
-      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
-    },
-    {
-      "id": "p058",
-      "source": {
-        "kind": "worker",
-        "task": "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md",
-        "session": "token-saving-373"
-      },
-      "at": "2026-12-19T18:35:24.925Z",
-      "description": "After @backend's review fix, the loop-back route went straight to @reviewer, skipping @reviewer-cold and @test, so the reviewer had to FAIL a second time only to get tests for the fix (round 3), then the route re-ran @reviewer-cold.",
-      "evidence": "Hook line after backend round 2: 'NEXT: SendMessage ... (resume @reviewer) ... skips: @reviewer-cold, @test'; @reviewer round 2: HANDOFF: FAIL: a test",
-      "topic": "review-fix loop-back skips the test step",
-      "priority": "low",
-      "status": "drop",
-      "decided_at": "2026-12-21T17:06:31.126Z",
-      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
-    },
-    {
-      "id": "p069",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T00:01:29.198Z",
-      "description": "Docker worker 381's commit approval request was refused with 'out of date in this container' for the epic state.json. The host had changed it after launch through the manager's own commands (review-verdict m038 and answer q044), which apparently do not re-stamp state.json for running containers. The worker must be stopped and resumed.",
-      "evidence": "user relay from token-saving-381's pane; review-verdict m038 and answer q044 run on the host after launch",
-      "topic": "container stale state.json",
-      "priority": "high",
-      "status": "drop",
-      "decided_at": "2026-12-21T17:06:31.126Z",
-      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
-    },
-    {
-      "id": "p070",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T00:27:06.546Z",
-      "description": "Correction to p069: the worker refused with a stale state.json was token-saving-380 (at its commit stop after answer q044), not 381. The user stopped it and the manager resumed it with --resume in pane w9:p5G.",
-      "evidence": "user correction in the manager session; resume in pane w9:p5G",
-      "topic": "container stale state.json",
-      "priority": "high",
-      "status": "drop",
-      "decided_at": "2026-12-21T17:06:31.126Z",
-      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
-    },
-    {
-      "id": "p071",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T00:33:51.149Z",
-      "description": "token-saving-381 was refused the same way as 380 (stale epic state.json at its commit-approval request), after the manager's review-verdict m038 on the host. The manager resumed it in pane w9:p5H. Plan review places the likely cause at clearManagerUnreachable's strict readEpicState in the approval-request path (epics.ts:945, maestro-epic.cjs:1328).",
-      "evidence": "user relay; plan-review finding F1 on the 383 draft",
-      "topic": "container stale state.json",
-      "priority": "high",
-      "status": "drop",
-      "decided_at": "2026-12-21T17:06:31.126Z",
-      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
-    },
-    {
-      "id": "p072",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T01:37:31.295Z",
-      "description": "383's new test was not run against the pre-fix code to show it fails: the builder reported 5 of 7 failing, and the confined reviewers confirmed only from the code because they cannot run a base-tree negative control. Possible gap in the review checklist.",
-      "evidence": "r244 Findings",
-      "topic": "negative control not run",
-      "priority": "normal",
-      "status": "drop",
-      "decided_at": "2026-12-21T17:06:31.126Z",
-      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
-    },
-    {
-      "id": "p073",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T01:47:01.106Z",
-      "description": "383's merge turn: the landing gate (PreToolUse) reads the merge turn with a strict epic-state read, so a turn given on the host cannot be read in a running container until it is resumed. 383's audit covered only the maestro-epic CLI paths, not this gate. A follow-up ticket candidate, the same class as 383.",
-      "evidence": "q046 from token-saving-383",
-      "topic": "container stale state.json",
-      "priority": "high",
-      "status": "drop",
-      "decided_at": "2026-12-21T17:06:31.126Z",
-      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
-    },
-    {
-      "id": "p074",
-      "source": {
-        "kind": "worker",
-        "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
-        "session": "token-saving-385"
-      },
-      "at": "2026-12-21T14:53:02.833Z",
-      "description": "@backend handed off with no new tests (its rules leave tests to @test), and @test's first round missed the finish-worker tombstone (F2) and readTestedFile's link refusals; @reviewer returned FAIL: a test, costing a second test round and a re-review",
-      "evidence": "reviewer round 1: HANDOFF: FAIL: a test (finishWorker tombstone marked untested in builder_consumers)",
-      "topic": "test coverage of manager-settled rules",
-      "priority": "normal",
-      "status": "explore",
-      "decided_at": "2026-12-21T17:06:31.409Z",
-      "decision_note": "p076: first check whether it was already addressed, then explain with an example"
-    },
-    {
-      "id": "p075",
-      "source": {
-        "kind": "worker",
-        "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
-        "session": "token-saving-385"
-      },
-      "at": "2026-12-21T14:53:03.522Z",
-      "description": "@test's round-2 report ended with no HANDOFF line; the orchestrator had to resume it to get HANDOFF: success",
-      "evidence": "handoff-issues: test: NO HANDOFF line",
-      "topic": "missing HANDOFF line",
-      "priority": "low",
-      "status": "drop",
-      "decided_at": "2026-12-21T17:06:31.126Z",
-      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
-    },
-    {
-      "id": "p076",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T14:53:31.642Z",
-      "description": "385 found that host writes into the worker-writable epic side folders (.verdicts/, .merge-turns/, .tested/: mkdir, .gitignore write, create, prune unlink) act by path and follow links. Candidate follow-up: no-follow writes for all epic side folders.",
-      "evidence": "r250 Findings",
-      "topic": "epic side folders follow links",
-      "priority": "normal",
-      "status": "explore",
-      "decided_at": "2026-12-21T17:06:31.409Z",
-      "decision_note": "p076: first check whether it was already addressed, then explain with an example"
-    },
-    {
-      "id": "p077",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T15:46:33.956Z",
-      "description": "385's merge turn needed a second restart: after the resume, the host recorded the red-suite routing and the fix-commit approval, which rewrote state.json, so the pre-385 tested refused as a stale view. Each host write during a Docker worker's merge turn costs one restart until 385 is installed.",
-      "evidence": "r252, r255",
-      "topic": "stale container view of epic state",
-      "priority": "normal",
-      "status": "drop",
-      "decided_at": "2026-12-21T17:06:31.126Z",
-      "decision_note": "user 2026-12-21: fixed by 383/385, one-offs, or loop-back accepted"
-    },
-    {
-      "id": "p078",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T16:00:04.879Z",
-      "description": "385's host docker-merge stopped before any git step: .git/config.lock was a leftover empty read-only file (dated 10:46, no git running), most likely a sandbox placeholder. Handed the user the rm as a ! line.",
-      "evidence": "docker-merge output for 385",
-      "topic": "sandbox placeholder blocks git",
-      "priority": "normal",
-      "status": "explore",
-      "decided_at": "2026-12-21T17:06:31.343Z",
-      "decision_note": "check whether earlier config.lock fixes never worked or the problem came back another way"
-    },
-    {
-      "id": "p079",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T16:17:33.779Z",
-      "description": "After the plugin update to 0.16.143 the manager's excluded commands still match only the 0.16.141 cache path: approval-escalate from the 0.16.143 path ran sandboxed, printed success, but wrote nothing, so the user's first answer to 381's commit was not recorded and was asked twice. excluded now prints ! forms for 0.16.143.",
-      "evidence": "381 commit escalation; excluded approval-check output",
-      "topic": "sandbox exclusions pinned to plugin version",
-      "priority": "high",
-      "status": "fix",
-      "decided_at": "2026-12-21T17:06:31.270Z",
-      "decision_note": "user runs /maestro-update to refresh the exclusions to 0.16.143"
-    },
-    {
-      "id": "p080",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T16:20:00.430Z",
-      "description": "Live check of 383/385 on plugin 0.16.143: right after merge-turn was given to 381 (host rewrote state.json), 381's approval-request at the commit stop (60cc4f52) refused as 'epic state.json out of date in this container'. 383 fixed this for a verdict or answer; a merge-turn write still hits a strict read on the approval-request path. The 381 commit request before the merge turn (16:13) went through.",
-      "evidence": "381 pane message after merge-turn at f4fd9e0b; turn file 000000000001-381-...-f4fd9e0b",
-      "topic": "stale container view of epic state",
-      "priority": "high",
-      "status": "task",
-      "decided_at": "2026-12-21T17:06:31.200Z",
-      "decision_note": "one follow-up: approval-request after a merge-turn write, and approval records rewritten in place"
-    },
-    {
-      "id": "p081",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T16:33:27.773Z",
-      "description": "The read-only empty .git/config.lock placeholder came back (dated 11:11) after the user removed it once; 381's docker-merge stopped before any git step again and needs the user's rm.",
-      "evidence": "docker-merge 381 output; ls -la .git/config.lock",
-      "topic": "config.lock placeholder",
-      "priority": "high",
-      "status": "explore",
-      "decided_at": "2026-12-21T17:06:31.343Z",
-      "decision_note": "check whether earlier config.lock fixes never worked or the problem came back another way"
-    },
-    {
-      "id": "p082",
-      "source": {
-        "kind": "manager",
-        "session": "maestro-mgr-65892c89"
-      },
-      "at": "2026-12-21T16:45:28.355Z",
-      "description": "380's merge turn: the host rewrote the same approvals file (380/commit.json) for the new commit d4e5e73c, but the running container still read the old record (1743468b) and approval-check said NOT APPROVED (wrong-commit). The stale-view problem also hits a second record for the same stop in the approvals folder, not only state.json.",
-      "evidence": "380 approval-check output after the host approve at d4e5e73c",
-      "topic": "stale container view of epic state",
-      "priority": "high",
-      "status": "task",
-      "decided_at": "2026-12-21T17:06:31.200Z",
-      "decision_note": "one follow-up: approval-request after a merge-turn write, and approval records rewritten in place"
-    },
-    {
       "id": "p083",
       "source": {
         "kind": "manager",
@@ -429,6 +185,32 @@
       "evidence": "Cannot find module '/home/worker/.claude/plugins/marketplaces/code-graph/plugins/code-graph/scripts/code-graph.cjs'",
       "topic": "code-graph-path",
       "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p097",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T19:19:05.626Z",
+      "description": "386's new fail-closed approval-check (older-host) refuses the user's recorded commit approval, because the host plugin writing records is older than the branch under test; the fix cannot reach the host plugin until it merges, so 386 cannot pass its own commit stop through the manager",
+      "evidence": "q053, approval-check NOT APPROVED (older-host) for 386 commit 2f4a5ddf",
+      "topic": "386 bootstrap",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p098",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T19:30:50.485Z",
+      "description": "A running Docker worker does not see host-made commits in its own worktree (HEAD and index stay stale while the branch ref updates); every host-side git step for 386 needed a --resume restart",
+      "evidence": "q055, q056, q058 for 386",
+      "topic": "stale git view",
+      "priority": "normal",
       "status": "unreviewed"
     }
   ]

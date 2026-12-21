@@ -6321,6 +6321,138 @@
       "text": "[manager message] The user ran refresh:runtime in maestro-task-386. Re-run the parity test and your affected tests, then ask for the commit approval.",
       "at": "2026-12-21T19:08:19.450Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r275",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "file": "inbox/r275-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "at": "2026-12-21T19:09:03.108Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "ack",
+      "id": "r275",
+      "file": "inbox/r275-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "at": "2026-12-21T19:18:37.535Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q053",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "file": "inbox/q053-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "source": "/tmp/claude-1000/q386-older-host.md",
+      "at": "2026-12-21T19:18:45.153Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "answer",
+      "id": "q053",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "text": "Do not wait for a host plugin update: main cannot carry 386's record format until 386 merges, so the host's records stay the older kind (recorded as p097). The user chose to approve this commit stop in your own pane: run approval-request --unreachable --task <your task> --stop \"commit\" --commit 2f4a5ddf0841c875062ce2dbfc710c5bbf85a9a3 and ask the user there. If it refuses (for example, the stop is already answered by the host, or no escalation is pending), do not work around it: report the exact refusal as a question.",
+      "at": "2026-12-21T19:19:45.820Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q054",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "file": "inbox/q054-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "source": "/tmp/claude-1000/q386-unreachable-refused.md",
+      "at": "2026-12-21T19:20:02.151Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "answer",
+      "id": "q054",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "text": "The user chose to run 386's gated git steps on the host by hand (p097), for this task only. Do not run git commit or git merge yourself. Order: (1) the user commits your 28 paths now with your proposed message; (2) I give you the merge turn on current main and the user runs the merge of main into task-386 on the host; it will stop on conflicts (plugin.json, libs, mirrors, maestro.json): you resolve the files in your worktree (re-bump plugin.json above main's 0.16.144, to 0.16.145), I relay refresh:runtime to the user, the user commits the merge; (3) you run tested on that commit and send your merge approval request as usual. Wait for my next message before step 2.",
+      "at": "2026-12-21T19:22:41.171Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q055",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "file": "inbox/q055-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "source": "/tmp/claude-1000/q386-merge-turn.md",
+      "at": "2026-12-21T19:24:48.971Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "answer",
+      "id": "q055",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "text": "Confirmed, that is the plan, and my follow-up message (skip steps 1 and 2) should have reached you after this question. Step 1 is already done on the host: task-386 is at 08aecf41 (your 28 paths, git status clean). If your container still shows 2f4a5ddf with the paths uncommitted, that is the stale-file view of git's own files: run git -C on your worktree log and status again; if it still shows 2f4a5ddf, say so and I will resume you with --resume. The user runs the merge of 747b2c3f next; wait for my message that it stopped on conflicts.",
+      "at": "2026-12-21T19:25:02.801Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q056",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "file": "inbox/q056-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "source": "/tmp/claude-1000/q386-stale-git.md",
+      "at": "2026-12-21T19:25:13.951Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "answer",
+      "id": "q056",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "text": "Agreed. The user runs the merge of 747b2c3f first, then stops your session, and I resume you with --resume so you see both the commit and the merge state at once. Until then do nothing.",
+      "at": "2026-12-21T19:25:25.817Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q057",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "file": "inbox/q057-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "source": "/tmp/claude-1000/q386-bump.md",
+      "at": "2026-12-21T19:28:56.607Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "answer",
+      "id": "q057",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "text": "The user committed the bump on the host: task-386 is at afc77b4d (over merge b798d3c2), worktree clean. Check that your container sees afc77b4d (git log -1). If yes, run tested --base 747b2c3fdd965a3a5d3c959ccbb808e1e499f55a and, when green, send your merge approval request for afc77b4d. If not, say so in one question and I will have you resumed.",
+      "at": "2026-12-21T19:30:30.575Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q058",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "file": "inbox/q058-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "source": "/tmp/claude-1000/q386-stale2.md",
+      "at": "2026-12-21T19:30:39.974Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "answer",
+      "id": "q058",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "text": "Agreed. The user stops your session, then I resume you with --resume. Do nothing until then.",
+      "at": "2026-12-21T19:30:50.359Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r276",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "file": "inbox/r276-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "at": "2026-12-21T19:44:23.040Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "ack",
+      "id": "r276",
+      "file": "inbox/r276-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "at": "2026-12-21T19:44:51.294Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -6328,6 +6460,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+    "base": "747b2c3fdd965a3a5d3c959ccbb808e1e499f55a",
+    "at": "2026-12-21T19:24:36.915Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -6605,6 +6742,12 @@
       "base": "49bc8115c5d9ed0fec87f9814cc9ce664a399781",
       "result": "green",
       "at": "2026-12-21T19:04:42.808Z"
+    },
+    "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md": {
+      "commit": "afc77b4dc5a3018210884dbd912a9d3719dd39ad",
+      "base": "747b2c3fdd965a3a5d3c959ccbb808e1e499f55a",
+      "result": "green",
+      "at": "2026-12-21T19:44:13.097Z"
     }
   },
   "suite_attempts": {
