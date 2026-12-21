@@ -75,8 +75,9 @@ A container cannot move the host's branches (a `reference-transaction` hook and 
 report counts only the task's own commits, and a container refuses a stale `status.json`, epic
 `state.json` or task file with `out of date in this container` (`191`). **After you edit a task file by
 hand, run `maestro-task-status.cjs sync` on the host**, so a running container that still shows the old
-text refuses instead of acting on it. Fix a refusal by stopping and relaunching the worker with
-`--resume`, or run the command on the host. The limits of these protections (what the hook does not
+text refuses instead of acting on it. Fix such a refusal by stopping and relaunching the worker with
+`--resume`, or run the command on the host. A merge turn you give and an approval you record need no restart
+(`386`): only a worker or host older than plugin 0.16.144 does (an `older-host` refusal names it). The limits of these protections (what the hook does not
 stop, an edit made by rename) are in [references/docker-workers.md](docker-workers.md); read
 it when a container refuses or the user asks about them.
 

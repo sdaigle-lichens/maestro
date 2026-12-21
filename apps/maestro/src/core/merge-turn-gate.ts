@@ -99,9 +99,13 @@ export interface HandedMergeVerdict {
 
 const NO_TURN = "the epic's state does not give this task the merge turn";
 
+// `386`: a stale view reads the turn from the turn files (`385`), which a restart does not change, so --resume is
+// named only for the one case it fixes: a host plugin older than the turn files.
 const STALE_VIEW =
-  "this container shows an old copy of the epic's state, so the merge turn cannot be read here. Do not ask for an approval: " +
-  "tell the manager that this worker must be stopped and started again with --resume now that the turn is given, then run the same command again";
+  "this container shows an old copy of the epic's state, and the host's merge-turn files give this task no turn for that commit. " +
+  "Do not ask for an approval: ask the manager for the merge turn and run the same command again once it is given. " +
+  "Only if the manager says the turn is already given (its host Maestro plugin is older than 0.16.143, which writes no turn files) " +
+  "must the host's plugin be updated and this worker stopped and started again with --resume";
 
 /** Settings that add options, another strategy or a default merge driver to a plain `git merge`. */
 function changesMerge(key: string, branch: string): boolean {

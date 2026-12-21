@@ -51,9 +51,9 @@ __export(maestro_stop_instructions_exports, {
 module.exports = __toCommonJS(maestro_stop_instructions_exports);
 
 // src/core/epics.ts
-var import_node_fs29 = __toESM(require("node:fs"), 1);
+var import_node_fs30 = __toESM(require("node:fs"), 1);
 var import_node_os5 = __toESM(require("node:os"), 1);
-var import_node_path27 = __toESM(require("node:path"), 1);
+var import_node_path28 = __toESM(require("node:path"), 1);
 
 // src/core/worktree.ts
 var import_node_fs2 = __toESM(require("node:fs"), 1);
@@ -92,12 +92,12 @@ var import_node_fs4 = __toESM(require("node:fs"), 1);
 var import_node_path4 = __toESM(require("node:path"), 1);
 
 // src/core/worker-runtime.ts
-var import_node_fs17 = __toESM(require("node:fs"), 1);
-var import_node_path18 = __toESM(require("node:path"), 1);
+var import_node_fs19 = __toESM(require("node:fs"), 1);
+var import_node_path19 = __toESM(require("node:path"), 1);
 
 // src/core/manager-approval.ts
-var import_node_fs12 = __toESM(require("node:fs"), 1);
-var import_node_path13 = __toESM(require("node:path"), 1);
+var import_node_fs14 = __toESM(require("node:fs"), 1);
+var import_node_path14 = __toESM(require("node:path"), 1);
 
 // src/core/config.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
@@ -160,25 +160,35 @@ var GIT_FIXED = [
   ["interactive.diffFilter", ""]
 ];
 
+// src/core/approval-record-files.ts
+var import_node_fs13 = __toESM(require("node:fs"), 1);
+var import_node_path13 = __toESM(require("node:path"), 1);
+
+// src/core/descriptor-check.ts
+var import_node_fs12 = __toESM(require("node:fs"), 1);
+
+// src/core/approval-record-files.ts
+var RECORD_MAX_BYTES = 64 * 1024;
+
 // src/core/manager-approval.ts
-var APPROVALS_REL = import_node_path13.default.join(".config", "maestro", "approvals");
-var KEYS_REL = import_node_path13.default.join(".config", "maestro", "keys");
+var APPROVALS_REL = import_node_path14.default.join(".config", "maestro", "approvals");
+var KEYS_REL = import_node_path14.default.join(".config", "maestro", "keys");
 
 // src/core/worker-herdr-relay.ts
-var import_node_fs13 = __toESM(require("node:fs"), 1);
-var import_node_path14 = __toESM(require("node:path"), 1);
+var import_node_fs15 = __toESM(require("node:fs"), 1);
+var import_node_path15 = __toESM(require("node:path"), 1);
 
 // src/core/hook-arbitration.ts
-var import_node_fs16 = __toESM(require("node:fs"), 1);
-var import_node_path17 = __toESM(require("node:path"), 1);
+var import_node_fs18 = __toESM(require("node:fs"), 1);
+var import_node_path18 = __toESM(require("node:path"), 1);
 
 // src/core/gate-project.ts
-var import_node_fs15 = __toESM(require("node:fs"), 1);
-var import_node_path16 = __toESM(require("node:path"), 1);
+var import_node_fs17 = __toESM(require("node:fs"), 1);
+var import_node_path17 = __toESM(require("node:path"), 1);
 
 // src/core/session-paths.ts
-var import_node_fs14 = __toESM(require("node:fs"), 1);
-var import_node_path15 = __toESM(require("node:path"), 1);
+var import_node_fs16 = __toESM(require("node:fs"), 1);
+var import_node_path16 = __toESM(require("node:path"), 1);
 
 // src/core/hook-registrations.ts
 var SCRIPTS_VAR = '$(git rev-parse --show-toplevel 2>/dev/null || echo "$CLAUDE_PROJECT_DIR")/.claude/scripts';
@@ -233,11 +243,11 @@ var HOOK_REGISTRATIONS = [
 ];
 
 // src/core/worker-runtime.ts
-var WORKER_TOKEN_REL = import_node_path18.default.join(".config", "maestro", "worker-token");
+var WORKER_TOKEN_REL = import_node_path19.default.join(".config", "maestro", "worker-token");
 var CONTAINER_HOME = "/home/worker";
-var CONTAINER_APPROVALS_DIR = `${CONTAINER_HOME}/${APPROVALS_REL.split(import_node_path18.default.sep).join("/")}`;
-var WORKER_TRANSCRIPTS_REL = import_node_path18.default.join(".cache", "maestro", "workers");
-var WORKER_MODULES_REL = import_node_path18.default.join(".cache", "maestro", "worker-modules");
+var CONTAINER_APPROVALS_DIR = `${CONTAINER_HOME}/${APPROVALS_REL.split(import_node_path19.default.sep).join("/")}`;
+var WORKER_TRANSCRIPTS_REL = import_node_path19.default.join(".cache", "maestro", "workers");
+var WORKER_MODULES_REL = import_node_path19.default.join(".cache", "maestro", "worker-modules");
 var MAESTRO_HOOK_SCRIPTS = new Set(HOOK_REGISTRATIONS.map((r) => r.script));
 var CONTAINER_CREDENTIALS_DIR = "/run/maestro-credentials";
 var ENV_FILE_MAX_BYTES = 1024 * 1024;
@@ -261,18 +271,13 @@ var CREDENTIALS_DIR_PATTERNS = [
 ];
 
 // src/core/merge-turn-files.ts
-var import_node_fs19 = __toESM(require("node:fs"), 1);
-var import_node_path19 = __toESM(require("node:path"), 1);
-
-// src/core/descriptor-check.ts
-var import_node_fs18 = __toESM(require("node:fs"), 1);
-
-// src/core/merge-turn-files.ts
+var import_node_fs20 = __toESM(require("node:fs"), 1);
+var import_node_path20 = __toESM(require("node:path"), 1);
 var TESTED_MAX_BYTES = 64 * 1024;
 
 // src/core/tasks.ts
-var import_node_fs25 = __toESM(require("node:fs"), 1);
-var import_node_path23 = __toESM(require("node:path"), 1);
+var import_node_fs26 = __toESM(require("node:fs"), 1);
+var import_node_path24 = __toESM(require("node:path"), 1);
 
 // src/core/landing-record.ts
 var text = (v) => typeof v === "string" && v.trim() !== "";
@@ -288,18 +293,18 @@ function parseLandingRecord(value) {
 }
 
 // src/core/claims.ts
-var import_node_fs24 = __toESM(require("node:fs"), 1);
-var import_node_path22 = __toESM(require("node:path"), 1);
+var import_node_fs25 = __toESM(require("node:fs"), 1);
+var import_node_path23 = __toESM(require("node:path"), 1);
 
 // src/core/handoff-channels.ts
-var import_node_fs22 = __toESM(require("node:fs"), 1);
-var import_node_path20 = __toESM(require("node:path"), 1);
+var import_node_fs23 = __toESM(require("node:fs"), 1);
+var import_node_path21 = __toESM(require("node:path"), 1);
 
 // src/core/session-runtime.ts
-var import_node_fs21 = __toESM(require("node:fs"), 1);
+var import_node_fs22 = __toESM(require("node:fs"), 1);
 
 // src/core/session-usage.ts
-var import_node_fs20 = __toESM(require("node:fs"), 1);
+var import_node_fs21 = __toESM(require("node:fs"), 1);
 var TAIL_CHUNK_BYTES = 64 * 1024;
 var MAX_TAIL_BYTES = 4 * 1024 * 1024;
 
@@ -311,18 +316,18 @@ var HEARTBEAT_STALE_MS = 3 * 60 * 1e3;
 var EMPTY_DIR_GRACE_MS = 60 * 60 * 1e3;
 
 // src/core/session-heartbeat.ts
-var import_node_fs23 = __toESM(require("node:fs"), 1);
-var import_node_path21 = __toESM(require("node:path"), 1);
+var import_node_fs24 = __toESM(require("node:fs"), 1);
+var import_node_path22 = __toESM(require("node:path"), 1);
 
 // src/core/tasks.ts
 var TASKS_SUBDIR = ".claude/maestro-tasks";
 var STATUS_FILE = "status.json";
 function tasksDirFor(projectRoot) {
-  return import_node_path23.default.join(mainCheckoutRoot(projectRoot), TASKS_SUBDIR);
+  return import_node_path24.default.join(mainCheckoutRoot(projectRoot), TASKS_SUBDIR);
 }
 function readStatusMap(dir) {
   try {
-    const data = JSON.parse(import_node_fs25.default.readFileSync(import_node_path23.default.join(dir, STATUS_FILE), "utf8"));
+    const data = JSON.parse(import_node_fs26.default.readFileSync(import_node_path24.default.join(dir, STATUS_FILE), "utf8"));
     return data && typeof data === "object" ? data : {};
   } catch {
     return {};
@@ -345,22 +350,22 @@ function trackerEntries(map) {
 }
 
 // src/core/landing-guards.ts
-var import_node_fs26 = __toESM(require("node:fs"), 1);
-var import_node_path24 = __toESM(require("node:path"), 1);
-
-// src/core/session-name.ts
 var import_node_fs27 = __toESM(require("node:fs"), 1);
 var import_node_path25 = __toESM(require("node:path"), 1);
 
-// src/core/manager-channels.ts
+// src/core/session-name.ts
 var import_node_fs28 = __toESM(require("node:fs"), 1);
-var import_node_os4 = __toESM(require("node:os"), 1);
 var import_node_path26 = __toESM(require("node:path"), 1);
-var CHANNELS_BLOCKED_FILE = import_node_path26.default.join(".claude", "maestro_channels_blocked.json");
+
+// src/core/manager-channels.ts
+var import_node_fs29 = __toESM(require("node:fs"), 1);
+var import_node_os4 = __toESM(require("node:os"), 1);
+var import_node_path27 = __toESM(require("node:path"), 1);
+var CHANNELS_BLOCKED_FILE = import_node_path27.default.join(".claude", "maestro_channels_blocked.json");
 
 // src/core/epics.ts
-var EPICS_DIR = import_node_path27.default.join(".claude", "epics");
-var MANAGED_TASKS_DIR = import_node_path27.default.join(".claude", "managed-tasks");
+var EPICS_DIR = import_node_path28.default.join(".claude", "epics");
+var MANAGED_TASKS_DIR = import_node_path28.default.join(".claude", "managed-tasks");
 var STATE_FILE = "state.json";
 var SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 function isValidEpicSlug(slug) {
@@ -374,16 +379,16 @@ function isTaskScope(scope) {
   return TASK_SCOPE.test(scope);
 }
 function taskScopeFor(filename) {
-  const num = /^(\d{1,6})-/.exec(import_node_path27.default.basename(filename))?.[1];
+  const num = /^(\d{1,6})-/.exec(import_node_path28.default.basename(filename))?.[1];
   return num ? `task:${num}` : null;
 }
 function canonicalScope(projectRoot, scope) {
   const num = taskScopeNumber(scope);
   if (!num) return scope;
-  const root = import_node_path27.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR);
-  if (import_node_fs29.default.existsSync(import_node_path27.default.join(root, num, STATE_FILE))) return scope;
+  const root = import_node_path28.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR);
+  if (import_node_fs30.default.existsSync(import_node_path28.default.join(root, num, STATE_FILE))) return scope;
   try {
-    const match = import_node_fs29.default.readdirSync(root).filter((d) => /^\d{1,6}$/.test(d) && Number(d) === Number(num) && import_node_fs29.default.existsSync(import_node_path27.default.join(root, d, STATE_FILE))).sort()[0];
+    const match = import_node_fs30.default.readdirSync(root).filter((d) => /^\d{1,6}$/.test(d) && Number(d) === Number(num) && import_node_fs30.default.existsSync(import_node_path28.default.join(root, d, STATE_FILE))).sort()[0];
     return match ? `task:${match}` : scope;
   } catch {
     return scope;
@@ -391,9 +396,9 @@ function canonicalScope(projectRoot, scope) {
 }
 function epicDirFor(projectRoot, slug) {
   const num = taskScopeNumber(canonicalScope(projectRoot, slug));
-  if (num) return import_node_path27.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR, num);
+  if (num) return import_node_path28.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR, num);
   if (!isValidEpicSlug(slug)) return null;
-  return import_node_path27.default.join(mainCheckoutRoot(projectRoot), EPICS_DIR, slug);
+  return import_node_path28.default.join(mainCheckoutRoot(projectRoot), EPICS_DIR, slug);
 }
 function readEpicStateLoose(projectRoot, slug) {
   const dir = epicDirFor(projectRoot, slug);
@@ -401,12 +406,12 @@ function readEpicStateLoose(projectRoot, slug) {
 }
 function parseEpicState(dir, slug) {
   try {
-    const data = JSON.parse(import_node_fs29.default.readFileSync(import_node_path27.default.join(dir, STATE_FILE), "utf8"));
+    const data = JSON.parse(import_node_fs30.default.readFileSync(import_node_path28.default.join(dir, STATE_FILE), "utf8"));
     if (!data || typeof data !== "object") return null;
     const s = data;
     return {
       // `235`: a task scope is named by its folder, whatever spelling of its number the caller used.
-      slug: isTaskScope(slug) ? `task:${import_node_path27.default.basename(dir)}` : slug,
+      slug: isTaskScope(slug) ? `task:${import_node_path28.default.basename(dir)}` : slug,
       created_at: typeof s.created_at === "string" ? s.created_at : "",
       manager: s.manager && typeof s.manager.name === "string" ? s.manager : null,
       workers: Array.isArray(s.workers) ? s.workers : [],
@@ -428,19 +433,19 @@ function recordedWorker(projectRoot, task) {
   if (!slug) return null;
   const state = readEpicStateLoose(projectRoot, slug);
   if (!state) return null;
-  const base = import_node_path27.default.basename(task);
-  const mine = state.workers.filter((w) => w.task && import_node_path27.default.basename(w.task) === base);
+  const base = import_node_path28.default.basename(task);
+  const mine = state.workers.filter((w) => w.task && import_node_path28.default.basename(w.task) === base);
   return [...mine].reverse().find((w) => !w.finished_at) ?? mine[mine.length - 1] ?? null;
 }
 function epicOfTask(projectRoot, filename) {
   return scopeOfTask(projectRoot, filename);
 }
 function scopeOfTask(projectRoot, filename) {
-  const name = import_node_path27.default.basename(filename);
+  const name = import_node_path28.default.basename(filename);
   return readTaskTracker(projectRoot)[name]?.epic ?? taskScopeOfTask(projectRoot, name);
 }
 function taskScopeOfTask(projectRoot, filename) {
-  const name = import_node_path27.default.basename(filename);
+  const name = import_node_path28.default.basename(filename);
   const scope = taskScopeFor(name);
   const dir = scope ? epicDirFor(projectRoot, scope) : null;
   if (!scope || !dir) return null;
@@ -635,7 +640,7 @@ var DOCKER_WORKER = `Containerized worker (\`MAESTRO_WORKER_RUNTIME\` is \`docke
 
 **The \`worktree\` and \`freeform-check\` lines.** The printed line has no \`! \`: run it yourself, alone in the call (it adopts your existing worktree).
 
-**Don't trust what you read from the main checkout about the host.** A file the host replaced by rename can still show its old content here. That covers the main checkout's git state (\`git status\`, \`log\`, \`HEAD\`, branch \`main\`) and \`.claude/maestro-tasks/\`, \`status.json\` and task files included. Run your own \`git\` only in your worktree, and wherever you would name \`main\` (a diff, a log, a comparison), even from the worktree, use the commit in \`MAESTRO_WORKER_BASE\` (the host's default-branch commit at launch, which never moves) (unset: ask). Never hand-edit \`status.json\`. When a task file or a status that may be outdated decides what you do next, confirm it with the manager or the user. \`maestro-task-status.cjs\` (\`sync\`, \`done\`, \`mark-merged\`, \`land-result\`) and \`maestro-epic.cjs\` (\`report\`, \`review-request\`, \`note\`, the approval and worker commands) refuse with \`out of date in this container\`, writing nothing, when \`status.json\` or an epic's \`state.json\` is older than the host's, or a task file's text differs from what the host last stamped (any section, \`## Manager direction\` included). Then stop and tell the user or the manager; never retry or work around it (the host's fix is to restart this worker with \`--resume\`). The container cannot move the host's branches: a \`git branch -f\`, \`update-ref\`, tag or push-style ref change on anything but your own \`task-NNN\` branch is rejected, and the default branch's ref file is read-only. Your own commits work as usual, and a containerized worker is never asked to rebase. In its merge turn the manager hands over a default-branch SHA: get the commit approval for your branch's current commit, merge that SHA with exactly \`git -C <your worktree> merge <sha>\`, run \`maestro-task-status.cjs tested <task> --base <sha>\` for the full suite (a red suite goes to the manager, never retried alone), then ask for the merge approval. A done report's commit must be your own work: a commit already on the default branch (including after you rebased onto, or merged, a newer one) is refused.
+**Don't trust what you read from the main checkout about the host.** A file the host replaced by rename can still show its old content here. That covers the main checkout's git state (\`git status\`, \`log\`, \`HEAD\`, branch \`main\`) and \`.claude/maestro-tasks/\`, \`status.json\` and task files included. Run your own \`git\` only in your worktree, and wherever you would name \`main\` (a diff, a log, a comparison), even from the worktree, use the commit in \`MAESTRO_WORKER_BASE\` (the host's default-branch commit at launch, which never moves) (unset: ask). Never hand-edit \`status.json\`. When a task file or a status that may be outdated decides what you do next, confirm it with the manager or the user. \`maestro-task-status.cjs\` (\`sync\`, \`done\`, \`mark-merged\`, \`land-result\`) and \`maestro-epic.cjs\` (\`report\`, \`review-request\`, \`note\`, the approval and worker commands) refuse with \`out of date in this container\`, writing nothing, when \`status.json\` or an epic's \`state.json\` is older than the host's, or a task file's text differs from what the host last stamped (any section, \`## Manager direction\` included). Then stop and tell the user or the manager; never retry or work around it (the host's fix for these commands is to restart this worker with \`--resume\`; a merge turn the manager gives and an approval it records reach you with no restart). The container cannot move the host's branches: a \`git branch -f\`, \`update-ref\`, tag or push-style ref change on anything but your own \`task-NNN\` branch is rejected, and the default branch's ref file is read-only. Your own commits work as usual, and a containerized worker is never asked to rebase. In its merge turn the manager hands over a default-branch SHA: get the commit approval for your branch's current commit, merge that SHA with exactly \`git -C <your worktree> merge <sha>\`, run \`maestro-task-status.cjs tested <task> --base <sha>\` for the full suite (a red suite goes to the manager, never retried alone), then ask for the merge approval. A done report's commit must be your own work: a commit already on the default branch (including after you rebased onto, or merged, a newer one) is refused.
 
 **Questions go to the manager too** when \`manager_approval\` was recorded for you at launch, \`MAESTRO_WORKER_RUNTIME\` is \`docker\` and the task is in an epic with a manager: every question that is not an approval stop (a confidence-check or design-check question, a design presented for approval, a HANDOFF label with no route, a \`blocked\` verdict, any other "ask the user") goes to the manager, never to the user in this pane. Before the first one, run \`node .claude/scripts/maestro-task-status.cjs stop question\`. The answer is a teammate's, never the user's approval.
 

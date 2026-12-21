@@ -5,6 +5,7 @@
 //       flag and findApproval with the userOnly flag the gate passes.
 //   (b) approve and escalate write nothing a worker can reach beyond the approval record, the pending
 //       escalation and the stale record they replace; in particular never the epic's state file.
+//       `386`: each of those is written twice, as the legacy file and as a numbered file in the stop's folder.
 // Real files under os.tmpdir(); nothing mocked.
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -15,11 +16,13 @@ import path from "node:path";
 
 import {
   approvalFile,
+  approvalRecordsFolder,
   approvalRoute,
   approveStop,
   classifyEscalation,
   ensureSigningKey,
   escalateStop,
+  escalationRecordsFolder,
   findApproval,
   managerApprovalApplies,
   readApproval,
@@ -160,7 +163,11 @@ describe("approve and escalate write nothing else a worker can reach (231)", () 
       facts: { suite: "green" },
     });
     expect(result.ok).toBe(true);
-    expect(filesUnder(root)).toEqual([path.relative(root, approvalFile(root, KEY))]);
+    const folder = path.relative(root, approvalRecordsFolder(root, KEY));
+    expect(filesUnder(root)).toEqual([
+      path.relative(root, approvalFile(root, KEY)),
+      path.join(folder, `000000000001-${COMMIT}.json`),
+    ]);
   });
 
   it("approveStop's record is unsigned, the manager's kind of record", () => {
@@ -178,14 +185,15 @@ describe("approve and escalate write nothing else a worker can reach (231)", () 
     const result = escalateStop(root, { ...KEY, commit: COMMIT, reason });
     expect(result.ok).toBe(true);
     expect(readApproval(root, KEY)).toBeNull();
-    const dir = path.dirname(approvalFile(root, KEY));
+    // The legacy escalation, its numbered file, and the tombstone that drops the approval for a stale view.
+    const escalations = path.relative(root, escalationRecordsFolder(root, KEY));
     expect(filesUnder(root)).toEqual(
-      fs
-        .readdirSync(dir)
-        .filter((name) => name.endsWith(".escalation.json"))
-        .map((name) => path.relative(root, path.join(dir, name)))
+      [
+        `${escalations}.json`,
+        path.join(escalations, `000000000001-${COMMIT}.json`),
+        path.join(path.relative(root, approvalRecordsFolder(root, KEY)), "000000000002-tombstone"),
+      ].sort()
     );
-    expect(filesUnder(root).length).toBe(1);
   });
 
   it("neither command writes an epic state file, even when the approvals folder sits in a project", () => {

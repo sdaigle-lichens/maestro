@@ -162,7 +162,9 @@ export function staleSharedMessage(file: string, what: string): string {
   return (
     `${what} (${file}) is out of date in this container: the host changed it after this container started, ` +
     `and the container still shows the old content. Nothing was written, so the host's version is safe. ` +
-    `Stop this worker and start it again with --resume (a new container sees the current file), ` +
+    // `386`: this refusal is for a command that writes the shared file; the merge turn and approvals are read from
+    // new files and never need it.
+    `To run this command, stop this worker and start it again with --resume (a new container sees the current file), ` +
     `or ask the epic manager to run the command on the host.`
   );
 }

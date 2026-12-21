@@ -234,6 +234,12 @@ export {
   escalateStop,
   recordUserAnswer,
   readPendingEscalation,
+  // `386`: the numbered record files, read newest-only (approval-record-files.ts).
+  readPendingEscalationState,
+  readApprovalState,
+  approvalRecordsFolder,
+  escalationRecordsFolder,
+  OLDER_HOST_REASON,
   classifyEscalation,
   AFFECTED_GREEN,
   classifyGitOperation,

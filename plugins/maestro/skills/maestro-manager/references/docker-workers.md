@@ -102,4 +102,8 @@ sidebar to see which Docker worker needs you.
   container (its text matches no stamp) and an edit made by rename is invisible to it. A container's own
   Maestro writes (`maestro-task-status.cjs post-mortem`, `maestro-write-tasks.cjs`) re-stamp the file
   they wrote and are never refused; any other edit made inside a container is. Fix a refusal by stopping
-  the worker and relaunching it with `--resume`, or run the command on the host.
+  the worker and relaunching it with `--resume`, or run the command on the host. A merge turn you give and an
+  approval you record (`approve`, or the user's answer) never need this: the container reads them from new
+  files the host writes (plugin 0.16.143 for the turn, 0.16.144 for approvals, on both sides). A container
+  newer than the host's plugin refuses an approval as `older-host`: update the host's plugin, record the stop
+  again, then relaunch the worker with `--resume`.
