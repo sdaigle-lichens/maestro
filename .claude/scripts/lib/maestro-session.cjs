@@ -2286,12 +2286,19 @@ var TEST_TO_REVIEWER_V6 = TEST_TO_REVIEWER_V5.replace(
   "never report an earlier run>",
   "never report an earlier run; unless the orchestrator asked for the full suite, add the line 'full suite: left to the landing'>"
 );
-var TEST_TO_REVIEWER = TEST_TO_REVIEWER_V6.replace(
+var TEST_TO_REVIEWER_V7 = TEST_TO_REVIEWER_V6.replace(
   "{\n",
   () => `{
   "review_inputs": ["<path of the task file, its direction brief (.review.md) and each notes/*plan-review*.md, or 'none'>"],
   "implementer_notes": ["<each notHandled entry, deviation and design decision from the builder's hints, copied word for word, or 'none'>"],
   "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'"],
+`
+);
+var TEST_TO_REVIEWER = TEST_TO_REVIEWER_V7.replace(
+  `  "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'"],
+`,
+  () => `  "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <the test covering each branch; every row needs one, or 'untested: <reason>'>, or 'none'"],
+  "builder_behaviors": ["<each \`behaviors\` entry from the builder's hints> => <the test covering it; every entry needs one, or 'untested: <reason>'>, or 'none'"],
 `
 );
 var SEED_HANDOFFS = {
@@ -2423,6 +2430,7 @@ var PRIOR_SEEDS = {
     '```json\n{\n  "handoff_details": {\n    "failing_tests": ["<test name \u2014 behavior it expects>"],\n    "test_files_added": ["<list, or \'none\'>"],\n    "implementation_targets": ["<component/page the frontend must implement>"],\n    "how_to_run": ["<command to run the failing tests, or \'none\'>"]\n  }\n}\n```'
   ],
   "test/reviewer": [
+    TEST_TO_REVIEWER_V7,
     TEST_TO_REVIEWER_V6,
     TEST_TO_REVIEWER_V5,
     TEST_TO_REVIEWER_V4,

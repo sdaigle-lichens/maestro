@@ -485,13 +485,23 @@ const TEST_TO_REVIEWER_V6 = TEST_TO_REVIEWER_V5.replace(
 );
 
 // `342`: the reviewer reads what the tester was given and what the builder flagged, from this payload alone.
-const TEST_TO_REVIEWER = TEST_TO_REVIEWER_V6.replace(
+// Before `389` a consumers row could be marked a bare 'untested'.
+const TEST_TO_REVIEWER_V7 = TEST_TO_REVIEWER_V6.replace(
   "{\n",
   () =>
     "{\n" +
     '  "review_inputs": ["<path of the task file, its direction brief (.review.md) and each notes/*plan-review*.md, or \'none\'>"],\n' +
     '  "implementer_notes": ["<each notHandled entry, deviation and design decision from the builder\'s hints, copied word for word, or \'none\'>"],\n' +
     "  \"builder_consumers\": [\"<each `consumers` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'\"],\n"
+);
+
+// `389`: every builder consumers row and listed behaviour gets a test, or a stated reason it has none.
+// The template is published, so it names no reviewer verdict: what an untested row costs is the project's rule.
+const TEST_TO_REVIEWER = TEST_TO_REVIEWER_V7.replace(
+  "  \"builder_consumers\": [\"<each `consumers` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'\"],\n",
+  () =>
+    "  \"builder_consumers\": [\"<each `consumers` row from the builder's hints, copied word for word> => <the test covering each branch; every row needs one, or 'untested: <reason>'>, or 'none'\"],\n" +
+    "  \"builder_behaviors\": [\"<each `behaviors` entry from the builder's hints> => <the test covering it; every entry needs one, or 'untested: <reason>'>, or 'none'\"],\n"
 );
 
 /**
@@ -820,6 +830,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "test/reviewer": [
+    TEST_TO_REVIEWER_V7,
     TEST_TO_REVIEWER_V6,
     TEST_TO_REVIEWER_V5,
     TEST_TO_REVIEWER_V4,
