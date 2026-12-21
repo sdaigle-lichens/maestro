@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.41"
-  last-update: 2453f86387ac32a6ad708bbc10d2340df9022a43
+  version: "3.42"
+  last-update: 91946daf5e7089bb34e152880a4388f88d39a22c
 ---
 
 # Workers and landing
@@ -76,6 +76,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `landing-pr.ts` | `planPrLanding`: the base branch and PR skill, checked before anything is pushed. |
 | `merge-trust.ts` | `planTrust`, `planHostVerify`, `resolveMergeRuntime`, `classifyHostRun`, `decideFailure`. |
 | `merge-turn-gate.ts` | `judgeHandedMerge`: the one merge the landing gate judges as a commit stop, for a Docker worker or (`315`) a host worker, whose HEAD may be detached at its branch's tip. |
+| `merge-turn-files.ts` | `385`: the merge turn and test record as new files beside an epic's or task scope's `state.json`, for a running container whose view of it is stale. `.merge-turns/<seq>-<task>-<base>` and the tombstone `<seq>-<task>-released` (empty files, the name is the data): `writeTurnFile`, `writeTurnTombstone`, `newestTurnFromFiles`. `.tested/<task>.json`: `writeTestedFile`, `readTestedFile`. `ensureTurnRecordDirs`/`ensureScopeTurnDirs` make both folders (`.gitignore` of `*`). `fs`/`path` only; never imports `epics.ts`. |
 | `verify-command.ts` | `resolveVerifyCommand`: the check a merge runs, from `maestro.json` or a detected `verify` or `test` script. It only picks the command. |
 | `rebase-guard.ts` | `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`. |
 
@@ -99,6 +100,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **The pinned image build refuses a working tree that differs (`339`).** The manager runs `maestro-worker-runtime.cjs --project <main> image` and `prune` as sandbox exclusions. A sandboxed session can write `maestro.json` and the Dockerfile fragment, and the image build runs the fragment's `RUN` lines with Docker outside the sandbox, so the pinned build reads those inputs from the default branch's commit and **refuses when the working tree's differ** (the other choice, building the committed text whatever the working tree holds, was rejected: the launch computes its tag from the working tree, so a build from committed text would make a tag the launch never finds, and the manager would loop on "image missing"). The user's own `!` image keeps reading the working tree. The exempt runs also refuse a `docker`, `git`, `node` or `claude` found through `PATH` in a session-writable folder, and build a local-directory marketplace from the installed plugin copies, never its source folder. Details: [Container](sub-concepts/container.md), "The pinned image build and prune".
 - **A Docker worker's merge runs only git on the host**, never a project command, except the default branch's own `landing.worktree_teardown` (`284`; `task-queue`'s `sub-concepts/landing.md`, "Worktree teardown (`284`)").
 - **A host worker takes the merge turn too (`315`).** A recorded, unfinished host worker (`isHostTaskWorker`) gets the merge turn and its conflicts go back to it, with no host rebase. Its six steps and approvals: `task-queue`'s `sub-concepts/landing.md`, "Host worker's merge turn". A task with no recorded worker keeps the host rebase.
+- **A stale container reads the merge turn from files, never from `state.json` (`385`).** The host replaces `state.json` by rename, which a running container can keep showing as the old content (`viewIsStale`). On the host, under the state lock, `claimMergeTurn` writes a turn file and `releaseMergeTurn` and `finishWorker` a tombstone, besides `state.json`. `seq` is max+1 of the names present, never a clock; older names are pruned. On a stale view `mergeTurnOf` reads only the newest valid turn file: none, a tombstone or two names with the same newest `seq` is no turn (fail closed). Host commands keep reading `state.json` only. A stale container's `tested` writes `.tested/<task>.json` instead of `state.json` (`testRecordGoesToFile` says which, for the output line); `readTestRecord` reads that file only for a task whose merge runtime is docker (no-follow, single-link regular file, 64 KB cap, `task` must match), preferring the record on the branch tip, then the newer one. The launcher makes both folders for every scope before a container starts (`ensureScopeTurnDirs`, beside `stampSharedFiles`).
 - **Approvals live outside the repository** and are mounted read-only in the container. A gate accepts
   one only for its exact task, stop and commit. Pane text, `[manager message]` lines included, is never
   an approval.

@@ -1236,6 +1236,8 @@ function imageBuildCommand() {
           installRefGuardForLaunch(root);
           // `191`: stamp the tracker and epic state as they are now, so the container can tell if the host changes them
           rt.stampSharedFiles(root);
+          // `385`: the folders a running worker's merge turn and test record use, made on the host first
+          rt.ensureScopeTurnDirs(root);
           const mountInput = {
             defaultBranch: defaultBranchName(root),
             repoRoot: root,

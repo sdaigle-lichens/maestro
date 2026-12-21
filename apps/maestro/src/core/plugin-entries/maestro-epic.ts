@@ -50,6 +50,7 @@ export {
   epicStateLoose,
   readTestRecord,
   recordTestRecord,
+  testRecordGoesToFile,
   mergeTurnOf,
   staleEpicStateMessage,
   claimMergeTurn,
