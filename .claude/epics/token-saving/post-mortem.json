@@ -159,6 +159,45 @@
       "topic": "sandbox placeholder blocks git",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p079",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T16:17:33.779Z",
+      "description": "After the plugin update to 0.16.143 the manager's excluded commands still match only the 0.16.141 cache path: approval-escalate from the 0.16.143 path ran sandboxed, printed success, but wrote nothing, so the user's first answer to 381's commit was not recorded and was asked twice. excluded now prints ! forms for 0.16.143.",
+      "evidence": "381 commit escalation; excluded approval-check output",
+      "topic": "sandbox exclusions pinned to plugin version",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p080",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T16:20:00.430Z",
+      "description": "Live check of 383/385 on plugin 0.16.143: right after merge-turn was given to 381 (host rewrote state.json), 381's approval-request at the commit stop (60cc4f52) refused as 'epic state.json out of date in this container'. 383 fixed this for a verdict or answer; a merge-turn write still hits a strict read on the approval-request path. The 381 commit request before the merge turn (16:13) went through.",
+      "evidence": "381 pane message after merge-turn at f4fd9e0b; turn file 000000000001-381-...-f4fd9e0b",
+      "topic": "stale container view of epic state",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p081",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T16:33:27.773Z",
+      "description": "The read-only empty .git/config.lock placeholder came back (dated 11:11) after the user removed it once; 381's docker-merge stopped before any git step again and needs the user's rm.",
+      "evidence": "docker-merge 381 output; ls -la .git/config.lock",
+      "topic": "config.lock placeholder",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }

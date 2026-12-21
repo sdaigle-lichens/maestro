@@ -49,3 +49,15 @@ are unchanged.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+
+## Merge-turn commit request (stop: commit, HEAD 60cc4f52)
+
+Merge turn: the branch's current commit is 60cc4f52 (the approved task commit). The merge-turn commit merges the handed default-branch commit f4fd9e0b into task-381, using exactly `git -C /home/superadmin/gits/maestro-task-381 merge f4fd9e0bc22317c4d571eaeb8fba5e1d4c2e3178`, with no rebase. If there is a conflict, it is resolved in the worktree and committed under the same approval. Then `tested --base f4fd9e0b` runs the full suite.
+
+
+## Merge request (stop: merge, task-381 at 03dcc6b3)
+
+task-381 at 03dcc6b30b90c9dd6df5d423f9aa41a0f0b37b01: the approved task commit 60cc4f52, plus a clean merge of the handed default-branch commit f4fd9e0b (no conflicts).
+Verified: `tested --base f4fd9e0b` ran `pnpm verify`, which exited 0 on 03dcc6b3. full verification green on it (log .claude/logs/verify-20261221T162758.log).
+Host-run change: .claude/rules/maestro-manager-size-caps.md and .claude/skills/updating-maestro/SKILL.md, so the merge needs the user's recorded answer. Nothing under plugins/ is changed by this task, so there is no version bump.

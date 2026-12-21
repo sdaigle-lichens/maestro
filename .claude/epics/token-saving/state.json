@@ -5881,6 +5881,113 @@
       "file": "inbox/r257-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
       "at": "2026-12-21T16:02:07.614Z",
       "by": "host merge"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f001",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/f001-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "reason": "image",
+      "worker": "token-saving-381",
+      "at": "2026-12-21T16:08:40.023Z"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f002",
+      "task": "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "file": "inbox/f002-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "reason": "image",
+      "worker": "token-saving-380",
+      "at": "2026-12-21T16:08:40.376Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f001",
+      "file": "inbox/f001-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:10:20.924Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "ack",
+      "id": "f002",
+      "file": "inbox/f002-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:10:21.015Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r258",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/r258-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:13:12.023Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "report",
+      "id": "r259",
+      "task": "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "file": "inbox/r259-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:13:17.739Z",
+      "from": "token-saving-380"
+    },
+    {
+      "kind": "ack",
+      "id": "r258",
+      "file": "inbox/r258-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:17:33.660Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "ack",
+      "id": "r259",
+      "file": "inbox/r259-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:17:52.324Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r260",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/r260-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:17:52.168Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "ack",
+      "id": "r260",
+      "file": "inbox/r260-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:18:01.882Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r261",
+      "task": "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "file": "inbox/r261-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:18:05.906Z",
+      "from": "token-saving-380"
+    },
+    {
+      "kind": "ack",
+      "id": "r261",
+      "file": "inbox/r261-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:18:12.790Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r262",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/r262-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:28:05.317Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "ack",
+      "id": "r262",
+      "file": "inbox/r262-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:32:51.682Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -5888,6 +5995,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+    "base": "f4fd9e0bc22317c4d571eaeb8fba5e1d4c2e3178",
+    "at": "2026-12-21T16:18:01.972Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
