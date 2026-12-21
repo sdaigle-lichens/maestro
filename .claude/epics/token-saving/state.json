@@ -470,12 +470,12 @@
     {
       "name": "token-saving-385",
       "task": ".claude/maestro-tasks/385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
-      "pane": "w9:p5N",
       "added_at": "2026-12-21T02:31:06.683Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-21T16:02:29.631Z"
     }
   ],
   "log": [
@@ -5866,6 +5866,21 @@
       "file": "inbox/r256-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
       "at": "2026-12-21T15:59:34.627Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r257",
+      "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "file": "inbox/r257-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T15:59:41.484Z",
+      "from": "token-saving-385"
+    },
+    {
+      "kind": "ack",
+      "id": "r257",
+      "file": "inbox/r257-385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
+      "at": "2026-12-21T16:02:07.614Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
@@ -5873,11 +5888,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md",
-    "base": "1975395984c5d2bebbb573dcbcb81030a3a1f843",
-    "at": "2026-12-21T14:54:59.899Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
