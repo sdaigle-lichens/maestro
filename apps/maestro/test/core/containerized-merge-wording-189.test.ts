@@ -167,7 +167,11 @@ describe("the manager describes one combined refresh request for workers waiting
       encoding: "utf8",
     });
     const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
-    expect(words(now)).toBeLessThanOrEqual(words(base));
+    expect(
+      words(now),
+      `maestro-manager SKILL.md word cap: ${words(base)} (base 8bd30a42); now ${words(now)}; ` +
+        `headroom ${words(base) - words(now)}. See .claude/rules/maestro-manager-size-caps.md`
+    ).toBeLessThanOrEqual(words(base));
   });
 });
 

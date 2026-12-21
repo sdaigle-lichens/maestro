@@ -220,7 +220,11 @@ describe("the manager skill does not grow (355)", () => {
       cwd: PLUGIN_ROOT,
       encoding: "utf8",
     });
-    expect(now.length).toBeLessThanOrEqual(base.length);
+    expect(
+      now.length,
+      `maestro-manager SKILL.md character cap: ${base.length} (BASE_SKILL_COMMIT ${BASE_SKILL_COMMIT.slice(0, 8)}); ` +
+        `now ${now.length}; headroom ${base.length - now.length}. See .claude/rules/maestro-manager-size-caps.md`
+    ).toBeLessThanOrEqual(base.length);
   });
 });
 
