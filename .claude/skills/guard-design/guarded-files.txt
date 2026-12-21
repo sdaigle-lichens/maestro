@@ -14,8 +14,7 @@
 #                               epic and landing flow; the landing refusals live in landing-guards.ts.
 #                               guard-design names epic-boundary.ts only in its state-folder table
 #                               (the BOOKKEEPING pattern), not as a guard
-#   shared-stamp.ts, session-name.ts
-#                               named in guard-design's state-folder table only (which folders are walked)
+#   session-name.ts             named in guard-design's state-folder table only (which folders are walked)
 #   plugin-entries/*.ts         re-export the core files listed here; a guard change lands in the core file
 #   plugins/maestro/scripts/lib/*.cjs
 #                               generated from the core files listed here; a change there comes with one here
@@ -52,6 +51,8 @@ apps/maestro/src/core/worker-image-record.ts
 apps/maestro/src/core/worker-prune-plan.ts
 apps/maestro/src/core/worker-image-inputs.ts
 apps/maestro/src/core/worktree-footprint.ts
+apps/maestro/src/core/no-follow-fs.ts
+apps/maestro/src/core/shared-stamp.ts
 plugins/maestro/scripts/maestro-worker-runtime.cjs
 
 # Landing and rebase refusals
