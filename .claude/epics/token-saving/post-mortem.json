@@ -212,6 +212,58 @@
       "topic": "stale git view",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p099",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T20:13:26.540Z",
+      "description": "The user removed the excludedCommands entry for check-worker-verify.sh (an excluded command running a sandbox-writable script). The script header and the task-queue epics sub-concept still say it runs as an excludedCommands entry; they should say it is run by the user with a bang line",
+      "evidence": "apps/maestro/scripts/check-worker-verify.sh header; .claude/skills/task-queue/sub-concepts/epics.md",
+      "topic": "sandbox exclusions",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p100",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T20:39:42.924Z",
+      "description": "387: the orchestrator missed the manager review edge 'on-track, and guard-diff-check prints cold-review' because it printed workflow edges cut at 2,000 characters; the cold review ran only after backend round 2",
+      "evidence": "r277 post-mortem note 1 (worker's post-mortem-add refused: post-mortem.json out of date in container)",
+      "topic": "orchestrator route check",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p101",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T20:39:43.018Z",
+      "description": "387: backend round 1 checked the stamp folder but not each stamp entry (stampsOf listed names only), so a link under the current stamp name counted as a stamp; caught by test, cost one loop",
+      "evidence": "r277 post-mortem note 2",
+      "topic": "name-only listing in a no-follow guard",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p102",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T20:39:43.093Z",
+      "description": "A Docker worker's post-mortem-add is refused because post-mortem.json is out of date in its container (stale host view, like p098)",
+      "evidence": "r277: post-mortem-add refused",
+      "topic": "stale container view",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

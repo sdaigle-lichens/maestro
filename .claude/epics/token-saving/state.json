@@ -506,6 +506,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-21T19:08:22.652Z"
+    },
+    {
+      "name": "token-saving-387",
+      "task": ".claude/maestro-tasks/387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "pane": "w9:p5T",
+      "added_at": "2026-12-21T20:05:12.069Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -6453,6 +6463,118 @@
       "file": "inbox/r276-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
       "at": "2026-12-21T19:44:51.294Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f003",
+      "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "file": "inbox/f003-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "reason": "image",
+      "worker": "token-saving-387",
+      "at": "2026-12-21T19:58:47.589Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f003",
+      "file": "inbox/f003-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "at": "2026-12-21T19:59:00.497Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "review",
+      "id": "m043",
+      "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.review.md",
+      "at": "2026-12-21T20:18:27.054Z",
+      "from": "token-saving-387"
+    },
+    {
+      "kind": "verdict",
+      "id": "m043",
+      "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-21T20:18:54.555Z",
+      "by": "maestro-mgr-65892c89",
+      "note": "On track. Reminder from the ticket (criterion on guard-design): Touches omits the guard-design catalogue row, and the done report must carry the exact guarded-files.txt lines for no-follow-fs.ts and shared-stamp.ts for the user to add. Also confirm host reads of .verdicts and .answers get the same link check, as the ticket asks."
+    },
+    {
+      "kind": "report",
+      "id": "r277",
+      "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "file": "inbox/r277-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "at": "2026-12-21T20:39:30.459Z",
+      "from": "token-saving-387"
+    },
+    {
+      "kind": "ack",
+      "id": "r277",
+      "file": "inbox/r277-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "at": "2026-12-21T20:39:42.844Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q059",
+      "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "file": "inbox/q059-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "source": "/tmp/claude-1000/387-refresh-q.md",
+      "at": "2026-12-21T20:39:47.311Z",
+      "from": "token-saving-387"
+    },
+    {
+      "kind": "answer",
+      "id": "q059",
+      "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "text": "The user ran pnpm --dir /home/superadmin/gits/maestro-task-387 refresh:runtime on the host and reported it done. Re-run the parity test and affected tests, then continue your merge turn: commit approval first. Your two post-mortem notes are recorded on the host as p100 and p101.",
+      "at": "2026-12-21T20:43:44.147Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r278",
+      "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "file": "inbox/r278-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "at": "2026-12-21T20:44:07.328Z",
+      "from": "token-saving-387"
+    },
+    {
+      "kind": "ack",
+      "id": "r278",
+      "file": "inbox/r278-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "at": "2026-12-21T20:44:43.326Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r279",
+      "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "file": "inbox/r279-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "at": "2026-12-21T20:45:08.524Z",
+      "from": "token-saving-387"
+    },
+    {
+      "kind": "ack",
+      "id": "r279",
+      "file": "inbox/r279-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "at": "2026-12-21T20:45:46.131Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r280",
+      "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "file": "inbox/r280-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "at": "2026-12-21T20:53:20.764Z",
+      "from": "token-saving-387"
+    },
+    {
+      "kind": "ack",
+      "id": "r280",
+      "file": "inbox/r280-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+      "at": "2026-12-21T20:53:46.895Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -6460,6 +6582,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
+    "base": "9b54c555efc218a842d7ecf5a593868721bd9a21",
+    "at": "2026-12-21T20:39:50.381Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
