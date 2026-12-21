@@ -510,12 +510,12 @@
     {
       "name": "token-saving-387",
       "task": ".claude/maestro-tasks/387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
-      "pane": "w9:p5T",
       "added_at": "2026-12-21T20:05:12.069Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-21T20:55:29.417Z"
     }
   ],
   "log": [
@@ -6582,11 +6582,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
-    "base": "9b54c555efc218a842d7ecf5a593868721bd9a21",
-    "at": "2026-12-21T20:39:50.381Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
