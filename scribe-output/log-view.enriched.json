@@ -2,6 +2,26 @@
   "concept": "log-view",
   "vertices": [
     {
+      "_key": "020fc6c6681edf6af31c87de1cf4c94a",
+      "purpose": "Confirms that an open file descriptor is the expected path inside the worktree and is reached through no link; uses /proc/self/fd where available, else a no-follow walk plus an inode comparison.",
+      "inputs": [
+        "root: string: the worktree folder",
+        "p: string: the expected path",
+        "fd: number: the open descriptor"
+      ],
+      "outputs": [
+        "void: throws WorktreeLinkRefusal if the descriptor does not match"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function confirmFd(root: string, p: string, fd: number): void",
+      "hash_seen": "6409916c9794339d17ce05ff8ced2d5d0363132b48ba25fbf71c5772f01d2207"
+    },
+    {
       "_key": "050a79d9ae4dd1049bc76ded5985b218",
       "purpose": "Polls the project's session log at each interval, emitting init with the existing entries and then only the newly appended ones; it emits reset when the file disappears (session end) and resyncs wholesale when the resolved file changes or shrinks. It polls rather than relying on fs.watch because the file is created, appended to and deleted at session boundaries, where fs.watch is inconsistent. Returns an unsubscribe function.",
       "inputs": [
@@ -22,6 +42,25 @@
       "hash_seen": "b3639ddf95fdad960573d66c0a16165750a51577323cb25c6400427e4190a9e2"
     },
     {
+      "_key": "06bacbd7c64aab2a45599a3d13ba7155",
+      "purpose": "Creates a directory and its missing parents below the worktree one folder at a time, each inside its confirmed parent, refusing any symlink.",
+      "inputs": [
+        "root: string: the worktree folder",
+        "dir: string: the directory to create below root"
+      ],
+      "outputs": [
+        "void: throws on a symlink, a non-folder, or an error"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function mkdirNoFollow(root: string, dir: string): void",
+      "hash_seen": "39ef11a3f635c1ee3060537f9f639b074c4848b784cec023bd115ed0faabab95"
+    },
+    {
       "_key": "078d5d876dcef22029b208dedb29a212",
       "purpose": "Reports whether a starting subagent is resuming an agent that already completed a run this session. It returns true only when the session log has a handoff entry for that agent id, since handoff entries are written only at SubagentStop. It returns false for an empty id or a missing or unreadable log, so a first run gets the full injection rather than the one-line reminder.",
       "inputs": [
@@ -39,6 +78,60 @@
       ],
       "sig_seen": "function hasCompletedRun(lines: unknown[], agentId: string): boolean",
       "hash_seen": "ff7c2e1ba2fb9f4abb48ff5f67f9d95e2b1c7493188b9831b87115d7ee675160"
+    },
+    {
+      "_key": "089fb7e53fcc58cbd08783caf136c1f9",
+      "purpose": "Confirms a file opened no-follow inside a pinned folder is still that folder's entry: on Linux it re-confirms the folder and compares the entry's lstat device and inode with the descriptor's instead of reading the file's own /proc/self/fd path, which Docker Desktop's virtiofs names by its backing path (329); without /proc it falls back to confirmFd.",
+      "inputs": [
+        "root: worktree root",
+        "file: path of the opened file",
+        "fd: its descriptor",
+        "open: fstat of the descriptor",
+        "at: entry path through the pinned folder",
+        "recheck: re-confirms the pinned folder"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal when the entry moved, is not a regular file or differs"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "worktree-footprint"
+      ],
+      "sig_seen": "function confirmEntryFd(root: string, file: string, fd: number, open: fs.Stats, at: (name: string) => string, recheck: () => void): void",
+      "hash_seen": "117c6f4b0c44d8cf94b75c69b6819e90680faebeb3835c440b7e848521b856ad"
+    },
+    {
+      "_key": "09fa3ec98775bb2ca3b6267417d18dba",
+      "purpose": "Creates a symbolic link at a path below the given root, inside a confirmed folder, after making its parent folders without following links.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "fs"
+      ],
+      "sig_seen": "function symlinkNoFollow(root: string, text: string, dest: string): void",
+      "hash_seen": "275597094dea259edfa29a8fdaf2a7dcc364c27d97667f62e0d30183185802e1"
+    },
+    {
+      "_key": "0a55c1548ae85378d7b7a37220331aac",
+      "purpose": "Opens a folder under root after checking no link is on the way, confirms the descriptor is still inside root, then runs the action with entry names resolved through /proc/self/fd (by path where there is no /proc) and a recheck callback that confirms the pinned folder again (329). A link swapped in after the check cannot redirect it (310); an open that fails because of a link becomes a WorktreeLinkRefusal.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "fs",
+        "guard"
+      ],
+      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string, recheck: () => void) => T): T",
+      "hash_seen": "783f5cb86e877f8304154703f8e39478267e7322797ad0e492ef467f9753c691"
     },
     {
       "_key": "0be72d7007762840719c7c2f4fc0a792",
@@ -130,6 +223,25 @@
       "hash_seen": "7c90968892ffb5263d0c164a0a7810dc27f0c8b8e8d1897c056f1d8af20b4b81"
     },
     {
+      "_key": "10f631aa9109762e105c2a59e4809244",
+      "purpose": "Throws a WorktreeLinkRefusal when a symlink sits on the path to the target inside the worktree.",
+      "inputs": [
+        "root: string: the worktree folder",
+        "target: string: the path about to be written"
+      ],
+      "outputs": [
+        "void: throws WorktreeLinkRefusal if a link is found"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function refuseLinkOnTheWay(root: string, target: string): void",
+      "hash_seen": "aa86d64ba07e25ec97cc22c0e5bf8514e1a7528db2b0edf5763dd656292b6738"
+    },
+    {
       "_key": "12bd89286f16f65cbdfed544169b4799",
       "purpose": "De-duplicates sessions by key and orders them by project order, then start time.",
       "inputs": [
@@ -146,24 +258,6 @@
       ],
       "sig_seen": "function orderSessions(sessions: SessionRecord[], roots: string[]): SessionRecord[]",
       "hash_seen": "1324afb21c2b3462d5beed6cb1fc5a60d0c0d841dcacb01fd1ceebf60569228c"
-    },
-    {
-      "_key": "1544a39492d2395c2f93f38738967f21",
-      "purpose": "Tells whether a caught error is a WorktreeLinkRefusal, matched by error name so it works across bundle copies.",
-      "inputs": [
-        "err: unknown: the caught error"
-      ],
-      "outputs": [
-        "boolean: true when err is a WorktreeLinkRefusal"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "filesystem-safety"
-      ],
-      "sig_seen": "function isLinkRefusal(err: unknown): boolean",
-      "hash_seen": "55322e9d51fc98547a85de78f304e2724bf745cc83042540284e2e5f0e8be808"
     },
     {
       "_key": "15f7d9268f239feaceaf7d82865bac26",
@@ -317,24 +411,6 @@
       "hash_seen": "865509dec33749e577f56c45d60613132cfe99640bccea147f6b3b75c2901800"
     },
     {
-      "_key": "1ec727f478b11713bcd27267d1440f08",
-      "purpose": "Computes the worktree's expected real path from its parent's real path plus its own name, without resolving the worktree folder itself.",
-      "inputs": [
-        "root: string: the worktree folder"
-      ],
-      "outputs": [
-        "string: expected real path of the worktree"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "filesystem-safety"
-      ],
-      "sig_seen": "function rootReal(root: string): string",
-      "hash_seen": "13829103eb7feb86ba097eb42da50b91f75a5df48ebade57b1878c35c442a537"
-    },
-    {
       "_key": "230d665796d3326c85f09bbe6cf60f59",
       "purpose": "Result of copying .worktreeinclude paths into a task worktree: the paths copied (settings.local.json marked merged or copied), each skipped path with its reason, and links refused for writing through.",
       "inputs": [],
@@ -377,24 +453,23 @@
       "hash_seen": "4dcf4d635abbd5daea6597c58dd28f557374b3d34bf8228c43d89b5d17bd2a8a"
     },
     {
-      "_key": "25707936656a8a3ef36907a9d1b98adc",
-      "purpose": "Confirms that an open file descriptor is the expected path inside the worktree and is reached through no link; uses /proc/self/fd where available, else a no-follow walk plus an inode comparison.",
+      "_key": "257176b440b5bb05ec506629ed240342",
+      "purpose": "Test seam that installs a callback run inside inFolder after the folder is confirmed and before the act.",
       "inputs": [
-        "root: string: the worktree folder",
-        "p: string: the expected path",
-        "fd: number: the open descriptor"
+        "hook: ((dir: string) => void) | null: callback, or null to clear"
       ],
       "outputs": [
-        "void: throws WorktreeLinkRefusal if the descriptor does not match"
+        "void"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "worktree",
-        "filesystem-safety"
+        "filesystem-safety",
+        "testing"
       ],
-      "sig_seen": "function confirmFd(root: string, p: string, fd: number): void",
-      "hash_seen": "6409916c9794339d17ce05ff8ced2d5d0363132b48ba25fbf71c5772f01d2207"
+      "sig_seen": "function setAfterFolderCheckForTests(hook: ((dir: string) => void) | null): void",
+      "hash_seen": "f1a6da39949549be8d1ec43451dd09d88acdcd8b8591cc58e2cd7e3bcd403b79"
     },
     {
       "_key": "25ec3d2c5b3eb1fb67dffab6d29398ad",
@@ -412,26 +487,6 @@
       ],
       "sig_seen": "function isLinkedWorktree(dir: string): boolean",
       "hash_seen": "7ef80c787e57c749a62fa5cd88c679671413e11547c6dad928749c446deca477"
-    },
-    {
-      "_key": "260cc989a42adaeb2a83e3b74dfa7390",
-      "purpose": "Recursively copies a source entry (link, folder or regular file) into the worktree without following links there, never overwriting existing content and skipping sockets, fifos and devices.",
-      "inputs": [
-        "root: worktree root the copy is confined to",
-        "src: source entry in the main checkout",
-        "dest: destination path below root"
-      ],
-      "outputs": [
-        "void"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow-fs"
-      ],
-      "sig_seen": "function copyTreeNoFollow(root: string, src: string, dest: string): void",
-      "hash_seen": "ec127b8b221f439fbe321bf0f0a4dd4b47b12f639565f0e4ee1e7da7a66a4a7a"
     },
     {
       "_key": "267d2ca9f3af08b523821541d2c8e214",
@@ -495,28 +550,6 @@
       "hash_seen": "af64dbbf8c79c841250e55dcc49ed1a5dedc564fc9cb4572f0b9ce4d040957c8"
     },
     {
-      "_key": "28899f447726455c16c3d042ecf444f2",
-      "purpose": "Opens a file below the worktree through its confirmed folder, accepting only a single-link regular file, confirms it is still the folder's entry with confirmEntryFd (329), and returns the descriptor.",
-      "inputs": [
-        "root",
-        "file",
-        "flags: open flags (O_NOFOLLOW added)"
-      ],
-      "outputs": [
-        "an open file descriptor"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "no-follow",
-        "worktree-footprint"
-      ],
-      "sig_seen": "function openConfirmed(root: string, file: string, flags: number): number",
-      "hash_seen": "6945f4f850bccea688568c7e22e5a27446723f2f2ea006c126634054d9018293"
-    },
-    {
       "_key": "29745a0bce24963ee9015bcb8aadf979",
       "purpose": "Describes one task worktree folder whose .git file points to a missing .git/worktrees admin directory: the folder, its task-NNN branch and the missing gitdir.",
       "inputs": [],
@@ -530,6 +563,25 @@
       ],
       "sig_seen": "export interface BrokenRegistration {",
       "hash_seen": "9303906e87abac08bd65ea23260ebbabd5a29842805fb4164a5e171c14f9ae52"
+    },
+    {
+      "_key": "297a46d0a7f205fd4496674598df10af",
+      "purpose": "Walks from the worktree root down to a target path and returns the first symlink on the way, or null if there is none.",
+      "inputs": [
+        "root: string: the worktree folder",
+        "target: string: the path about to be written"
+      ],
+      "outputs": [
+        "string | null: path of the first symlink strictly below root, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function linkOnTheWay(root: string, target: string): string | null",
+      "hash_seen": "095bf1ef0aa5f3adfccc573ff5f3fe131ccf5be4be6655a8a8326193c3575c73"
     },
     {
       "_key": "2b592091ad810283ea92aafd5e5763cd",
@@ -646,28 +698,6 @@
       "hash_seen": "63485e7f1445a37ab56a8679314f6d1b13f89f06a34bbef7688d155e224f4041"
     },
     {
-      "_key": "3546bc99ee8533a3ad0da0fb0e419c90",
-      "purpose": "Opens a folder without following links, confirms the descriptor, then runs an action whose entry paths go through that open folder plus a recheck callback that confirms the folder again (329), closing it afterwards. This closes the parent-folder race.",
-      "inputs": [
-        "root",
-        "dir: folder at or below root",
-        "act(at, recheck)"
-      ],
-      "outputs": [
-        "the action's result"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "no-follow",
-        "worktree-footprint"
-      ],
-      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string, recheck: () => void) => T): T",
-      "hash_seen": "4c483c67963383009d92f8ba84715130e0509b4360739eb4b58245e34eadcacf"
-    },
-    {
       "_key": "3831525914210b19611342601168d370",
       "purpose": "Renders the detail pane for the selected instance: a header with the context-usage line, then Input (with delivered channel payloads, labelled channel, resume or acknowledged gap), Process (log rows, including interim-settled rows), Skills Triage (loaded, unaccounted, and skipped with hollow reasons flagged) and Output. With no instance it shows a placeholder.",
       "inputs": [
@@ -688,14 +718,29 @@
       "hash_seen": "26914e3c76c432b6146f65d338bb1487ee84d47f49ab583fb4c3e56484186265"
     },
     {
-      "_key": "39321a791b0f78e09eed9fa84cc13014",
-      "purpose": "Throws a WorktreeLinkRefusal when a symlink sits on the path to the target inside the worktree.",
+      "_key": "39d59ed6bbb9629bf62bebe5322fe896",
+      "purpose": "Removes one entry below the worktree root inside its confirmed folder: a file or link is unlinked via unlinkEntry, a folder is emptied then rmdir'd, and a link swapped in mid-removal is unlinked rather than followed.",
       "inputs": [
-        "root: string: the worktree folder",
-        "target: string: the path about to be written"
+        "root: worktree root",
+        "p: entry to remove"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function removeEntry(root: string, p: string): void",
+      "hash_seen": "c76c5451dc0ca11429517adb2f667b4ebff83d33a36b2e478dab24aa04158660"
+    },
+    {
+      "_key": "3c44c480ae7c24c157809737bd1e7903",
+      "purpose": "Computes the worktree's expected real path from its parent's real path plus its own name, without resolving the worktree folder itself.",
+      "inputs": [
+        "root: string: the worktree folder"
       ],
       "outputs": [
-        "void: throws WorktreeLinkRefusal if a link is found"
+        "string: expected real path of the worktree"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -703,47 +748,8 @@
         "worktree",
         "filesystem-safety"
       ],
-      "sig_seen": "function refuseLinkOnTheWay(root: string, target: string): void",
-      "hash_seen": "aa86d64ba07e25ec97cc22c0e5bf8514e1a7528db2b0edf5763dd656292b6738"
-    },
-    {
-      "_key": "39f5c731d758cca179d43c4781811591",
-      "purpose": "Test seam that installs a callback run inside inFolder after the folder is confirmed and before the act.",
-      "inputs": [
-        "hook: ((dir: string) => void) | null: callback, or null to clear"
-      ],
-      "outputs": [
-        "void"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "filesystem-safety",
-        "testing"
-      ],
-      "sig_seen": "function setAfterFolderCheckForTests(hook: ((dir: string) => void) | null): void",
-      "hash_seen": "f1a6da39949549be8d1ec43451dd09d88acdcd8b8591cc58e2cd7e3bcd403b79"
-    },
-    {
-      "_key": "3a5f3c0b2f150b205c07bddb77350321",
-      "purpose": "Copies a regular file from outside the worktree into the worktree at dest, keeping its permission bits.",
-      "inputs": [
-        "root: worktree root the copy is confined to",
-        "src: source file (outside the worktree)",
-        "dest: destination path below root"
-      ],
-      "outputs": [
-        "void"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow-fs"
-      ],
-      "sig_seen": "function copyFileNoFollow(root: string, src: string, dest: string): void",
-      "hash_seen": "f1e4689a187abcc0f5dc9f99fad2cc8be65cc67a5adf6185f81d3ff264a8a396"
+      "sig_seen": "function rootReal(root: string): string",
+      "hash_seen": "13829103eb7feb86ba097eb42da50b91f75a5df48ebade57b1878c35c442a537"
     },
     {
       "_key": "3c875ee9a781d548a2429ccf0d521039",
@@ -1031,27 +1037,6 @@
       "hash_seen": "99f15001ac68654e4d52be0bf6dca6b794d627563708965a355a80e77cf964fb"
     },
     {
-      "_key": "4bc4a026f0fbb6e1957e733c3509275c",
-      "purpose": "Writes a file below the worktree root without following symlinks, by delegating to writeConfirmed with overwrite allowed.",
-      "inputs": [
-        "root: worktree root the write is confined to",
-        "file: target path below root",
-        "data: string or Buffer to write",
-        "mode: optional permission bits"
-      ],
-      "outputs": [
-        "void (throws on refusal or I/O error)"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow-fs"
-      ],
-      "sig_seen": "function writeFileNoFollow(root: string, file: string, data: string | Buffer, mode?: number): void",
-      "hash_seen": "eace8216047cb52705f490ba23525793439d9cd75ae892edea26d248646c1f7c"
-    },
-    {
       "_key": "4c5adabb380f2d7800925c03de3c9a22",
       "purpose": "Shortens a path list for a worktree notice: the first `limit` items, then how many were left out, either inline (', and K more') or one indented line each ('  ... and K more'); nothing is appended when the list fits.",
       "inputs": [
@@ -1087,26 +1072,6 @@
       ],
       "sig_seen": "function sessionKey(s: Pick<SessionRecord, \"projectRoot\" | \"sessionId\">): string",
       "hash_seen": "6de89e8c1d1f3d1cb2de4cfcd039a544b5500ba88c7496506cc2470c2e951502"
-    },
-    {
-      "_key": "4dc3c1b4800646e04f51cab5281c8139",
-      "purpose": "Creates a symlink at dest below root with the given link text, inside a confirmed folder.",
-      "inputs": [
-        "root: confinement root",
-        "text: link target text stored as-is",
-        "dest: link path below root"
-      ],
-      "outputs": [
-        "void"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow-fs"
-      ],
-      "sig_seen": "function symlinkNoFollow(root: string, text: string, dest: string): void",
-      "hash_seen": "bd64ce54ec8aeb2d865c8cd454ece6164d6b841aa8323f0f7419fd1fa978195e"
     },
     {
       "_key": "5253d68343f6883c42ef4a12a241f982",
@@ -1173,6 +1138,25 @@
       "hash_seen": "795389ad6294cf0797842aff051069d262920ee5343bf95375bf53aeba837aee"
     },
     {
+      "_key": "55e089f63043a8d316bb4c10b7d72a56",
+      "purpose": "Reads a UTF-8 file below root through a confirmed no-follow descriptor, returning null when the file or its folder is missing.",
+      "inputs": [
+        "root: confinement root",
+        "file: path below root to read"
+      ],
+      "outputs": [
+        "file contents as string, or null when absent"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function readFileNoFollow(root: string, file: string): string | null",
+      "hash_seen": "3f246accffaee2577d25b48a77021f55003eb1437c645f9db0e33f0fad2463a8"
+    },
+    {
       "_key": "5982c31647ca6370d3f1295b393d2d8c",
       "purpose": "Result of provisionExcludedDirs: the git-excluded directories copied into the worktree, the ones not copied with a warning, and the links refused for writing through.",
       "inputs": [],
@@ -1190,6 +1174,28 @@
       ],
       "sig_seen": "export interface ExcludedProvision {",
       "hash_seen": "ac1adb85fe51173d004aad006adf61f980e70d7ac1f8a0cd7cad274661e26ad0"
+    },
+    {
+      "_key": "59db0c17388bb7112d03500472865d24",
+      "purpose": "Core confined write: creates the parent folder without following links, opens the file through a confirmed descriptor, truncates and writes it, and optionally sets its mode; onlyNew makes it fail with EEXIST instead of overwriting.",
+      "inputs": [
+        "root: confinement root",
+        "file: target path below root",
+        "data: string or Buffer to write",
+        "mode: optional permission bits to apply via fchmod",
+        "onlyNew: when true, create-only (O_EXCL)"
+      ],
+      "outputs": [
+        "void (throws EEXIST when onlyNew and the file exists)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function writeConfirmed(root: string, file: string, data: string | Buffer, mode: number | undefined, onlyNew: boolean): void",
+      "hash_seen": "ca538e11f877abbe63a18cbde40310c54b7bc0bf14e2b94149b0d28d6bd5bd01"
     },
     {
       "_key": "5a56bd2f650480431596782e930edbb4",
@@ -1224,28 +1230,6 @@
       ],
       "sig_seen": "function parseWorktreeList(porcelain: string): WorktreeInfo[]",
       "hash_seen": "f92073c07aad85f193649c9e7bf36e61417d2042f9c4a4b21e32a24a4b24ffc7"
-    },
-    {
-      "_key": "5d8bb1ed440c016ad9b50867d52fa684",
-      "purpose": "Core confined write: creates the parent folder without following links, opens the file through a confirmed descriptor, truncates and writes it, and optionally sets its mode; onlyNew makes it fail with EEXIST instead of overwriting.",
-      "inputs": [
-        "root: confinement root",
-        "file: target path below root",
-        "data: string or Buffer to write",
-        "mode: optional permission bits to apply via fchmod",
-        "onlyNew: when true, create-only (O_EXCL)"
-      ],
-      "outputs": [
-        "void (throws EEXIST when onlyNew and the file exists)"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow-fs"
-      ],
-      "sig_seen": "function writeConfirmed(root: string, file: string, data: string | Buffer, mode: number | undefined, onlyNew: boolean): void",
-      "hash_seen": "ca538e11f877abbe63a18cbde40310c54b7bc0bf14e2b94149b0d28d6bd5bd01"
     },
     {
       "_key": "5df206de568c9da43b61f48b8d2f0a0b",
@@ -1302,24 +1286,6 @@
       ],
       "sig_seen": "function dependencyStatus(dir: string): DependencyStatus",
       "hash_seen": "c4edd9ac1521e507fefb514b9b543197a1fead22e282c4d35ca0bbd61a0d7ad6"
-    },
-    {
-      "_key": "603b91279c3d57e99cf3016e2ad72046",
-      "purpose": "Reads the Node error code (for example ELOOP or EEXIST) from an unknown caught error.",
-      "inputs": [
-        "err: unknown: the caught error"
-      ],
-      "outputs": [
-        "string | undefined: the errno-style code"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "filesystem-safety"
-      ],
-      "sig_seen": "errCode(err: unknown): string | undefined",
-      "hash_seen": "a7c27609a3e5cb31699152a4ce0296f9cd1fae1196ddd6b6acf057887e3f96de"
     },
     {
       "_key": "657df7efcf6b86e6cce77588e613a0cc",
@@ -1386,23 +1352,18 @@
       "hash_seen": "b4ba2946a03d7327f942ebeb278d87e92f7a12c07a7c3bac347bdd54cb52bb5e"
     },
     {
-      "_key": "6ddf06530164c1b57aa6119d08f3606b",
-      "purpose": "Removes a path below root without following links, treating an already-absent path as success.",
-      "inputs": [
-        "root: confinement root",
-        "p: path to remove below root"
-      ],
-      "outputs": [
-        "void (throws on errors other than ENOENT)"
-      ],
+      "_key": "6fb687023372a010bb691c639e1b4767",
+      "purpose": "Removes the file or symlink at a path itself with unlink, never following a link, treating an absent entry as no error (317: used instead of fs.rmSync, which macOS Node refused on a link to a folder).",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree",
-        "no-follow-fs"
+        "no-follow",
+        "fs"
       ],
-      "sig_seen": "function removeNoFollow(root: string, p: string): void",
-      "hash_seen": "ddc4b8934b7a8c8d737b4faf9c25d84bd2783c04749f6e608f81dbbb5f6012fb"
+      "sig_seen": "function unlinkEntry(p: string): void",
+      "hash_seen": "1b4465e21b85415d86367dc63758300d7beebc0a8439cffe23d712e1b7432fbe"
     },
     {
       "_key": "6fbe9b23422982cf99fdf3ae228d9b0a",
@@ -1482,6 +1443,25 @@
       ],
       "sig_seen": "function useSessionLog(): SessionLogContextValue",
       "hash_seen": "3094f139d6e07f4f0fab9c4bc587a8a5d08d85d5e8669d892e16e5fb77859680"
+    },
+    {
+      "_key": "801ef2df16e84a6ee49255bd24219f32",
+      "purpose": "Removes a path below root without following links, treating an already-absent path as success.",
+      "inputs": [
+        "root: confinement root",
+        "p: path to remove below root"
+      ],
+      "outputs": [
+        "void (throws on errors other than ENOENT)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function removeNoFollow(root: string, p: string): void",
+      "hash_seen": "ddc4b8934b7a8c8d737b4faf9c25d84bd2783c04749f6e608f81dbbb5f6012fb"
     },
     {
       "_key": "80b1ea37aa8deacb564efce71f05ac08",
@@ -1569,22 +1549,6 @@
       "hash_seen": "be8e6baf35e5af52b084c1b62541df75fc4b94889541194bd697d74703194f1a"
     },
     {
-      "_key": "8c23978ea56a8020b85a3fc2d0028926",
-      "purpose": "Removes one entry below the worktree root inside its confirmed folder: a file or link is unlinked via unlinkEntry, a folder is emptied then rmdir'd, and a link swapped in mid-removal is unlinked rather than followed.",
-      "inputs": [
-        "root: worktree root",
-        "p: entry to remove"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [
-        "task-queue"
-      ],
-      "document_ref": null,
-      "tags": [],
-      "sig_seen": "function removeEntry(root: string, p: string): void",
-      "hash_seen": "c76c5451dc0ca11429517adb2f667b4ebff83d33a36b2e478dab24aa04158660"
-    },
-    {
       "_key": "8ddeb9e44e21d6ed01c086dae38806ae",
       "purpose": "Pure fold of one worktree-tab event; a listing never removes a tracked tab, only a close or a failed open does.",
       "inputs": [
@@ -1621,44 +1585,6 @@
       "tags": [],
       "sig_seen": "function ignoredOnlyInWorktree(git: GitRunner, mainRoot: string, wtPath: string): string[]",
       "hash_seen": "d2f6281d8cb676c3178e0db5b0ffce83567e90697c30259d4cc0da00d784d421"
-    },
-    {
-      "_key": "934c0333b014ea501ea0c907c322839c",
-      "purpose": "Reads a UTF-8 file below root through a confirmed no-follow descriptor, returning null when the file or its folder is missing.",
-      "inputs": [
-        "root: confinement root",
-        "file: path below root to read"
-      ],
-      "outputs": [
-        "file contents as string, or null when absent"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow-fs"
-      ],
-      "sig_seen": "function readFileNoFollow(root: string, file: string): string | null",
-      "hash_seen": "3f246accffaee2577d25b48a77021f55003eb1437c645f9db0e33f0fad2463a8"
-    },
-    {
-      "_key": "9601ebdec255912f9661d8cfbd73d992",
-      "purpose": "Empties a directory's children through a confirmed descriptor on that directory, removing each child with removeNoFollow.",
-      "inputs": [
-        "root: confinement root",
-        "dir: directory whose contents are removed"
-      ],
-      "outputs": [
-        "void"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow-fs"
-      ],
-      "sig_seen": "function removeContents(root: string, dir: string): void",
-      "hash_seen": "9dbfa156a130a4af49ca97bc4ea133c685d4e28039a457867f5f192985b254c7"
     },
     {
       "_key": "96c77398f0775d8e2f7364103ad5d271",
@@ -1764,6 +1690,24 @@
       "hash_seen": "9ddb18627ff862f09b04f5a9cad02c34479db9480a869655549bb5c7f50c33b1"
     },
     {
+      "_key": "9db59407004520d78aabd6bc5303ae83",
+      "purpose": "Tells whether a caught error is a WorktreeLinkRefusal, matched by error name so it works across bundle copies.",
+      "inputs": [
+        "err: unknown: the caught error"
+      ],
+      "outputs": [
+        "boolean: true when err is a WorktreeLinkRefusal"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "function isLinkRefusal(err: unknown): boolean",
+      "hash_seen": "55322e9d51fc98547a85de78f304e2724bf745cc83042540284e2e5f0e8be808"
+    },
+    {
       "_key": "9e575613dc7779c423243e9b943607bf",
       "purpose": "Hook that returns the worktree log context (tabs and close) for components inside WorktreeLogProvider.",
       "inputs": [],
@@ -1860,29 +1804,45 @@
       "hash_seen": "3f7604c0bec99217dfbe32e5436b81fad0507652d1fad3778fc6091ac10afafc"
     },
     {
-      "_key": "a4306a9d0c2db1e8ee1103515b79b238",
-      "purpose": "Confirms a file opened no-follow inside a pinned folder is still that folder's entry: on Linux it re-confirms the folder and compares the entry's lstat device and inode with the descriptor's instead of reading the file's own /proc/self/fd path, which Docker Desktop's virtiofs names by its backing path (329); without /proc it falls back to confirmFd.",
+      "_key": "a3edb67fa8841b135149e7cf529a5d22",
+      "purpose": "Copies a regular file from outside the worktree into the worktree at dest, keeping its permission bits.",
       "inputs": [
-        "root: worktree root",
-        "file: path of the opened file",
-        "fd: its descriptor",
-        "open: fstat of the descriptor",
-        "at: entry path through the pinned folder",
-        "recheck: re-confirms the pinned folder"
+        "root: worktree root the copy is confined to",
+        "src: source file (outside the worktree)",
+        "dest: destination path below root"
       ],
       "outputs": [
-        "nothing; throws WorktreeLinkRefusal when the entry moved, is not a regular file or differs"
+        "void"
       ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "no-follow",
-        "worktree-footprint"
+        "worktree",
+        "no-follow-fs"
       ],
-      "sig_seen": "function confirmEntryFd(root: string, file: string, fd: number, open: fs.Stats, at: (name: string) => string, recheck: () => void): void",
-      "hash_seen": "117c6f4b0c44d8cf94b75c69b6819e90680faebeb3835c440b7e848521b856ad"
+      "sig_seen": "function copyFileNoFollow(root: string, src: string, dest: string): void",
+      "hash_seen": "f1e4689a187abcc0f5dc9f99fad2cc8be65cc67a5adf6185f81d3ff264a8a396"
+    },
+    {
+      "_key": "a43fa3e679c860d4f498fccf91d14ef4",
+      "purpose": "Writes a file below the worktree root without following symlinks, by delegating to writeConfirmed with overwrite allowed.",
+      "inputs": [
+        "root: worktree root the write is confined to",
+        "file: target path below root",
+        "data: string or Buffer to write",
+        "mode: optional permission bits"
+      ],
+      "outputs": [
+        "void (throws on refusal or I/O error)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function writeFileNoFollow(root: string, file: string, data: string | Buffer, mode?: number): void",
+      "hash_seen": "eace8216047cb52705f490ba23525793439d9cd75ae892edea26d248646c1f7c"
     },
     {
       "_key": "a4d54aaae9695d5f44bd25487267b292",
@@ -1943,6 +1903,24 @@
       ],
       "sig_seen": "function WorktreeView({\n  tab,\n  projectState,\n  connected,\n  onClose,\n}: {\n  tab: WorktreeTab;\n  projectState: ProjectState;\n  connected: boolean;\n  onClose: (path: string) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "ea13b0d9fdd530a57a05f508fa1af5ace36718d3e0b2d59ad0b6d74fd00749bb"
+    },
+    {
+      "_key": "a96584653b02043e5af2c9740beb6146",
+      "purpose": "Reads the Node error code (for example ELOOP or EEXIST) from an unknown caught error.",
+      "inputs": [
+        "err: unknown: the caught error"
+      ],
+      "outputs": [
+        "string | undefined: the errno-style code"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "filesystem-safety"
+      ],
+      "sig_seen": "errCode(err: unknown): string | undefined",
+      "hash_seen": "a7c27609a3e5cb31699152a4ce0296f9cd1fae1196ddd6b6acf057887e3f96de"
     },
     {
       "_key": "a979de64cadf26cbc36ec52aaacde22c",
@@ -2015,6 +1993,28 @@
       "hash_seen": "90f35a31479f640dd9be7dd08e8ef68ee3baf28c8171a86779500a9130fb787e"
     },
     {
+      "_key": "b7de17a269d808dba81777f6b812971d",
+      "purpose": "Opens a file below the worktree through its confirmed folder, accepting only a single-link regular file, confirms it is still the folder's entry with confirmEntryFd (329), and returns the descriptor.",
+      "inputs": [
+        "root",
+        "file",
+        "flags: open flags (O_NOFOLLOW added)"
+      ],
+      "outputs": [
+        "an open file descriptor"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "worktree-footprint"
+      ],
+      "sig_seen": "function openConfirmed(root: string, file: string, flags: number): number",
+      "hash_seen": "6945f4f850bccea688568c7e22e5a27446723f2f2ea006c126634054d9018293"
+    },
+    {
       "_key": "ba01506df7022e9957496f855998b7c7",
       "purpose": "Lists the linked worktrees of a project's repository, leaving out the main checkout and the project's own folder, which may itself be a linked worktree. The lister is injectable and defaults to listWorktrees.",
       "inputs": [
@@ -2052,38 +2052,43 @@
       "hash_seen": "f8c45a255f8d4fd12fcb922da8f178cba8a6f7c004ba94d8d0e8bd2258c1c56a"
     },
     {
-      "_key": "baf8a69b40c24fa876d3ad8cbd9fe44e",
-      "purpose": "Removes the file or symlink at a path itself with unlink, never following a link, treating an absent entry as no error (317: replaces fs.rmSync, which macOS Node refused on a link to a folder).",
+      "_key": "bd55d15e1f72a09673b18bd09fb7d859",
+      "purpose": "Empties a directory's children through a confirmed descriptor on that directory, removing each child with removeNoFollow.",
       "inputs": [
-        "p: path of the file or link to remove"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [
-        "task-queue"
-      ],
-      "document_ref": null,
-      "tags": [],
-      "sig_seen": "function unlinkEntry(p: string): void",
-      "hash_seen": "635c2f5346d9b309967fecd2578f4b1b3fc8c58ce52a6fcdd0dbe9b447c24342"
-    },
-    {
-      "_key": "bb9cd8e8701c57febe2e6efed93055f5",
-      "purpose": "Walks from the worktree root down to a target path and returns the first symlink on the way, or null if there is none.",
-      "inputs": [
-        "root: string: the worktree folder",
-        "target: string: the path about to be written"
+        "root: confinement root",
+        "dir: directory whose contents are removed"
       ],
       "outputs": [
-        "string | null: path of the first symlink strictly below root, or null"
+        "void"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "worktree",
-        "filesystem-safety"
+        "no-follow-fs"
       ],
-      "sig_seen": "function linkOnTheWay(root: string, target: string): string | null",
-      "hash_seen": "095bf1ef0aa5f3adfccc573ff5f3fe131ccf5be4be6655a8a8326193c3575c73"
+      "sig_seen": "function removeContents(root: string, dir: string): void",
+      "hash_seen": "9dbfa156a130a4af49ca97bc4ea133c685d4e28039a457867f5f192985b254c7"
+    },
+    {
+      "_key": "c027c051bbeab93bff5f20a7940ea298",
+      "purpose": "Recursively copies a source entry (link, folder or regular file) into the worktree without following links there, never overwriting existing content and skipping sockets, fifos and devices.",
+      "inputs": [
+        "root: worktree root the copy is confined to",
+        "src: source entry in the main checkout",
+        "dest: destination path below root"
+      ],
+      "outputs": [
+        "void"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow-fs"
+      ],
+      "sig_seen": "function copyTreeNoFollow(root: string, src: string, dest: string): void",
+      "hash_seen": "ec127b8b221f439fbe321bf0f0a4dd4b47b12f639565f0e4ee1e7da7a66a4a7a"
     },
     {
       "_key": "c321df49e230912e671f9f8fb8cfaa6c",
@@ -2120,14 +2125,11 @@
       "hash_seen": "fb7ef628f1fadcb4e138ac92ae691f5d09ba053fa3fdde031d0013e476bada3d"
     },
     {
-      "_key": "c825ae5e14a672d8f43ec9802a4cfd9f",
-      "purpose": "Creates a directory and its missing parents below the worktree one folder at a time, each inside its confirmed parent, refusing any symlink.",
-      "inputs": [
-        "root: string: the worktree folder",
-        "dir: string: the directory to create below root"
-      ],
+      "_key": "ce35ba50b82c4b6761a2484cf0404c1a",
+      "purpose": "Reports once, and caches, whether /proc/self/fd can be used to resolve paths through an open descriptor (Linux only).",
+      "inputs": [],
       "outputs": [
-        "void: throws on a symlink, a non-folder, or an error"
+        "boolean: true on Linux when /proc/self/fd is a directory"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -2135,8 +2137,8 @@
         "worktree",
         "filesystem-safety"
       ],
-      "sig_seen": "function mkdirNoFollow(root: string, dir: string): void",
-      "hash_seen": "39ef11a3f635c1ee3060537f9f639b074c4848b784cec023bd115ed0faabab95"
+      "sig_seen": "function procFd(): boolean",
+      "hash_seen": "0211b77d20b17b6b2d3e160e6112762cfa6ad73d5d18da61167a9abf9d29be03"
     },
     {
       "_key": "d07ea7da58709028139892d722d93405",
@@ -2555,22 +2557,6 @@
       "hash_seen": "7d4cd19af6d5b435d81d7e2748145f624c4d751ebc0065b16f2543d4750e17f5"
     },
     {
-      "_key": "f43f2624ea05610ab7eed09c0d5f2428",
-      "purpose": "Reports once, and caches, whether /proc/self/fd can be used to resolve paths through an open descriptor (Linux only).",
-      "inputs": [],
-      "outputs": [
-        "boolean: true on Linux when /proc/self/fd is a directory"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "filesystem-safety"
-      ],
-      "sig_seen": "function procFd(): boolean",
-      "hash_seen": "0211b77d20b17b6b2d3e160e6112762cfa6ad73d5d18da61167a9abf9d29be03"
-    },
-    {
       "_key": "f4fafbb210fb00701250984628424a1d",
       "purpose": "Tells a linked git worktree from the main checkout by whether its .git entry is a file rather than a directory; false when .git is missing or unreadable.",
       "inputs": [
@@ -2935,6 +2921,10 @@
       "reason": "Finds the selected session."
     },
     {
+      "_key": "2896410c8cfc878e537c7aa7e73c31eb",
+      "reason": "Confirms that the opened folder is still inside root."
+    },
+    {
       "_key": "28a1780af4774b5eaefabc6272606b81",
       "reason": "Returns a list of AgentRun."
     },
@@ -3059,6 +3049,14 @@
       "reason": "Filters the ignored paths to entries inside a nested .claude directory."
     },
     {
+      "_key": "3ae112145806a0ff35fc3f0366fb5783",
+      "reason": "Confirms the pinned folder again when the action calls recheck."
+    },
+    {
+      "_key": "3ae6507e293016479bb2efcc83fc5997",
+      "reason": "Creates the link through the confirmed parent folder."
+    },
+    {
       "_key": "3b60b183b6a35627e4d1f34971728172",
       "reason": "Fills the worktree path into the configured command."
     },
@@ -3069,6 +3067,10 @@
     {
       "_key": "3bb370e5bac832ed6b6782b3f3fb665b",
       "reason": "Orders sessions of one project by start time."
+    },
+    {
+      "_key": "3beb228d2b4fda747f376cccd08c4ff8",
+      "reason": "Makes the parent folders without following links."
     },
     {
       "_key": "3c2d8e7db68719e3c56b763a255876a2",
@@ -3205,6 +3207,10 @@
     {
       "_key": "554ee994b546274313e064f2f6e14968",
       "reason": "Parses each session's log file into entries."
+    },
+    {
+      "_key": "564f495d9715f7af4e64f59a667aca6f",
+      "reason": "Recognises an absent entry, which is not an error."
     },
     {
       "_key": "56d05aaf4bc84ff243bf8972ed519715",
@@ -4181,6 +4187,10 @@
     {
       "_key": "f7bbc5033984f92d55fd0d24f800b750",
       "reason": "Quotes a path in a recovery command so it survives the shell."
+    },
+    {
+      "_key": "f86248505df6c093e18d3518ee60d67d",
+      "reason": "Refuses a link on the way to the folder before opening it."
     },
     {
       "_key": "f86419f2ccf5606b3dd53e96876a55ca",
