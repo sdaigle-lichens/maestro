@@ -15,7 +15,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Version: nothing is pushed yet (origin/main publishes 0.16.99). Each task bumps the plugin.json patch on its branch; a merge turn that brings in a sibling's equal or higher bump re-bumps above it.
 - Shared files: generated libs and mirrors are resolved with `pnpm refresh:runtime` in the worker's worktree, never hand-merged.
 - Post-mortem follow-ups (user, 2026-12-21): 386 (p080/p082 stale view; record shape: numbered files, q048), 387 (p076 no-follow host writes; stamp helper fixed and guarded), 388 (p078/p081 config.lock: diagnose, one-call host merge, 282 stop narrowed, draft-config-lock folded in), 389 (p074 test step rule; FAIL wording repo-only), 390 (381 base commits in one plain file). Plan-reviewed, F1–F11 closed.
-- Settled decisions and merged rows (tasks 278 to 386, 389, 390): see EPIC-decisions.md.
+- Settled decisions and merged rows (tasks 278 to 387, 389, 390): see EPIC-decisions.md.
 
 ## Merge plan
 
@@ -23,5 +23,4 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 47 | 387 | epics.ts, merge-turn-files.ts, shared-stamp.ts, worktree-footprint.ts + new module, tasks.ts; guard-design; libs, mirrors, plugin.json | Blocked by 386. guarded-files.txt lines are the user's |
-| 48 | 388 | maestro-task-status.cjs (guarded), land-the-task, manager SKILL.md, guard-design, draft-config-lock.md; libs, mirrors, plugin.json | Blocked by 387. Live check needs /maestro-update |
+| 48 | 388 | maestro-task-status.cjs (guarded), land-the-task, manager SKILL.md, guard-design, draft-config-lock.md; libs, mirrors, plugin.json | 387 merged. Live check needs /maestro-update |
