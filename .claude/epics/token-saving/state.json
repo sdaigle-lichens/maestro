@@ -6274,6 +6274,36 @@
       "file": "inbox/r272-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
       "at": "2026-12-21T18:54:57.650Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r273",
+      "task": "390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "file": "inbox/r273-390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "at": "2026-12-21T18:55:25.388Z",
+      "from": "token-saving-390"
+    },
+    {
+      "kind": "ack",
+      "id": "r273",
+      "file": "inbox/r273-390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "at": "2026-12-21T18:55:45.221Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r274",
+      "task": "390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "file": "inbox/r274-390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "at": "2026-12-21T19:04:50.749Z",
+      "from": "token-saving-390"
+    },
+    {
+      "kind": "ack",
+      "id": "r274",
+      "file": "inbox/r274-390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+      "at": "2026-12-21T19:05:53.748Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -6281,6 +6311,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
+    "base": "49bc8115c5d9ed0fec87f9814cc9ce664a399781",
+    "at": "2026-12-21T18:55:17.576Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -6552,6 +6587,12 @@
       "base": "8b28c992c261debd37d7e9c8211463e9d9290fed",
       "result": "green",
       "at": "2026-12-21T16:54:48.168Z"
+    },
+    "390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md": {
+      "commit": "43bb9c990ee6c84adb538577e190d27655784c32",
+      "base": "49bc8115c5d9ed0fec87f9814cc9ce664a399781",
+      "result": "green",
+      "at": "2026-12-21T19:04:42.808Z"
     }
   },
   "suite_attempts": {

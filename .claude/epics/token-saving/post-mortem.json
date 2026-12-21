@@ -360,6 +360,76 @@
       "topic": "container packed-refs.lock",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p092",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:27.325Z",
+      "description": "The pre-386 approval guard refused channel payload writes (backend, reviewer, orchestrator) and even the epic question command once the host changed the epic state.json, so the worker could not hand off or ask the manager until a --resume relaunch",
+      "evidence": "PreToolUse:REPL hook error: Maestro approval guard: the check failed (epic token-saving state ... is out of date in this container ...)",
+      "topic": "stale-view-guard",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p093",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:27.685Z",
+      "description": "The approval guard refused an orchestrator write of a channel payload (and later a post-mortem-add call) because the text named the approvals store's folder path; a match on content, not a write to that store",
+      "evidence": "PreToolUse:REPL hook error: Maestro approval guard: only the user's answer, or the epic's manager session, writes an approval record",
+      "topic": "guard-false-positive",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p094",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:28.047Z",
+      "description": "The readiness hook sent a Docker worker to /maestro-update, which cannot run there: the sandbox --apply failed with EROFS on the read-only settings.local.json, and the user first ran the container path on the host (MODULE_NOT_FOUND)",
+      "evidence": "Error: EROFS: read-only file system, open '.../maestro-task-386/.claude/settings.local.json'",
+      "topic": "docker-worker-update",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p095",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:28.392Z",
+      "description": "A leftover empty read-only .git/config.lock in the main checkout stopped the worktree step until the user removed it",
+      "evidence": "worktree stopped before any git step: /home/superadmin/gits/maestro/.git/config.lock is a leftover empty, read-only file",
+      "topic": "sandbox-placeholder",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p096",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:28.747Z",
+      "description": "load-concept-skills failed in the container: the code-graph script path it names does not exist (the scribe found it under marketplaces/code-graph/plugin/scripts instead)",
+      "evidence": "Cannot find module '/home/worker/.claude/plugins/marketplaces/code-graph/plugins/code-graph/scripts/code-graph.cjs'",
+      "topic": "code-graph-path",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
