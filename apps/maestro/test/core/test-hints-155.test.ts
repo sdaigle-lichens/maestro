@@ -109,7 +109,7 @@ describe("hints-only seeds", () => {
     for (const k of ['"test_origin"', '"acceptance_coverage"', '"hints_skipped"'])
       expect(SEED_HANDOFFS["test/reviewer"]).toContain(k);
     // The pre-`155` body is still a prior seed (newest first, so behind the pre-known_gaps one).
-    const pre155 = PRIOR_SEEDS["test/reviewer"][4];
+    const pre155 = PRIOR_SEEDS["test/reviewer"][5];
     expect(pre155).toContain('"commands_run"');
     expect(pre155).not.toContain('"test_origin"');
   });
@@ -120,7 +120,7 @@ describe("hints-only seeds", () => {
     expect(body).toMatch(/format, lint and type checks/);
     expect(body).toMatch(/AFTER your last edit/);
     expect(body).not.toMatch(/\b(pnpm|npm|yarn|bun|vitest|eslint|prettier|tsc|jest|make|cargo)\b/);
-    expect(PRIOR_SEEDS["test/reviewer"][2]).not.toContain("verified_tree");
+    expect(PRIOR_SEEDS["test/reviewer"][3]).not.toContain("verified_tree");
   });
 
   // `164`: the template may not name a tool, command or package manager, in any spelling the

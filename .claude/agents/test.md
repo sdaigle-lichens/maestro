@@ -35,6 +35,11 @@ The project's testing conventions, fixtures, and test commands are provided thro
 4. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Report it as `full suite: left to the landing`.
 5. Run lint before handing off.
 
+### The builder's consumers and behaviours
+
+- Before you hand off, every row of the builder's `consumers` table and every entry of its `behaviors` needs a test that covers each of its branches. Map each one in `builder_consumers` and `builder_behaviors`.
+- A row you leave untested gets `untested: <reason>`, and it is not a pass: in this repository the reviewer's checklist (`maestro-review-checklist`, the builder's consumers table) makes a row marked untested a FAIL to test unless the reviewer runs that branch itself, which costs a second test round. Mark a row untested only when no test you can write reaches it.
+
 ### Edge sweep and defect class
 
 - When the backend -> test payload carries a `grammar` (accepted forms, rejected forms, one example of each), derive your edge sweep from it: test each accepted and rejected form and the boundary between them.
