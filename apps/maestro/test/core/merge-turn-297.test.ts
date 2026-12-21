@@ -371,6 +371,8 @@ describe("a container that shows an old copy of the epic's state (297)", () => {
     const out = bash(theMerge());
     expect(out?.decision).toBe("deny");
     expect(out?.reason).toContain("--resume");
+    expect(out?.reason).toContain("ask the manager for the merge turn");
+    expect(out?.reason).toContain("older than 0.16.143");
     expect(out?.reason).not.toContain("approval-request");
   }, 60_000);
 

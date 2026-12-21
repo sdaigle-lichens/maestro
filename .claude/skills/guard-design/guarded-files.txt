@@ -63,6 +63,7 @@ apps/maestro/src/core/session-permission.ts
 apps/maestro/src/core/permission-registry.ts
 
 # Approval relay and question gates
+apps/maestro/src/core/approval-record-files.ts
 apps/maestro/src/core/manager-approval.ts
 apps/maestro/src/core/worker-delivery.ts
 apps/maestro/src/core/worker-question-filing.ts

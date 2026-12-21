@@ -31,6 +31,13 @@ import { classifyHostRun } from "./merge-trust.js";
 import { taskStem, writeAtomic } from "./runtime-helpers.js";
 import { excludedCommandHint } from "./protected-plugin.js";
 import { mainCheckoutRoot, worktreeBranchFor, worktreePathFor } from "./worktree.js";
+import {
+  commitSlot,
+  isContainerView,
+  newestRecordFile,
+  writeRecordFile,
+  writeRecordTombstone,
+} from "./approval-record-files.js";
 
 export const APPROVAL_STOPS = ["human review", "commit", "merge"] as const;
 export type ApprovalStop = (typeof APPROVAL_STOPS)[number];
@@ -150,6 +157,16 @@ function escalationFile(root: string, key: ApprovalKey): string {
   return path.join(keyDir(root, key), `${stopSlug(key.stop)}.escalation.json`);
 }
 
+/** `386`: the stop's numbered approval records, `<keyDir>/<stop>/<seq>-<commit>.json` (approval-record-files.ts). */
+export function approvalRecordsFolder(root: string, key: ApprovalKey): string {
+  return path.join(keyDir(root, key), stopSlug(key.stop));
+}
+
+/** `386`: the stop's numbered pending escalations, `<keyDir>/<stop>.escalation/<seq>-<commit>.json`. */
+export function escalationRecordsFolder(root: string, key: ApprovalKey): string {
+  return path.join(keyDir(root, key), `${stopSlug(key.stop)}.escalation`);
+}
+
 // ------------------------------------------------------------------------------------ records
 
 export type ApprovalDecision = "approved" | "rejected";
@@ -192,9 +209,70 @@ export interface PendingEscalation {
   ts: string;
 }
 
-function writeJson(file: string, value: unknown): void {
-  writeAtomic(file, `${JSON.stringify(value, null, 2)}\n`);
+function jsonText(value: unknown): string {
+  return `${JSON.stringify(value, null, 2)}\n`;
 }
+
+/**
+ * `386`: one record write: the legacy file an older container reads, then the next numbered file every newer
+ * reader trusts. Both hold the same text.
+ */
+function writeBoth(legacy: string, folder: string, value: { commit: string }): void {
+  const text = jsonText(value);
+  writeAtomic(legacy, text);
+  writeRecordFile(folder, text, value.commit);
+}
+
+/**
+ * `386`: what the numbered files say for one stop. `ok` carries the newest record's parsed value and text; `none`
+ * is no record (none written, or a tombstone); `bad` is a newest file that is not a valid record; `older-host` is
+ * a container that finds only the legacy file, which an older host plugin wrote (its content can be stale there).
+ * On the host, a stop with no numbered file at all is read from the legacy file (records written before `386`).
+ */
+export type RecordRead =
+  | { state: "ok"; value: Record<string, unknown>; text: string; numbered: boolean }
+  | { state: "none"; numbered: boolean }
+  | { state: "bad"; reason: string }
+  | { state: "older-host" };
+
+function readRecord(folder: string, legacy: string, container: boolean): RecordRead {
+  const newest = newestRecordFile(folder);
+  if (newest.kind === "bad") return { state: "bad", reason: newest.why };
+  if (newest.kind === "tombstone") return { state: "none", numbered: true };
+  if (newest.kind === "record") {
+    let value: unknown;
+    try {
+      value = JSON.parse(newest.text);
+    } catch {
+      return { state: "bad", reason: "the newest record file is not JSON" };
+    }
+    if (!value || typeof value !== "object" || Array.isArray(value))
+      return { state: "bad", reason: "the newest record file is not a record" };
+    const v = value as Record<string, unknown>;
+    if (commitSlot(v.commit) !== newest.slot)
+      return { state: "bad", reason: "the newest record file's name and its commit disagree" };
+    return { state: "ok", value: v, text: newest.text, numbered: true };
+  }
+  if (!fs.existsSync(legacy)) return { state: "none", numbered: false };
+  if (container) return { state: "older-host" };
+  const raw = readJsonSafe(legacy);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { state: "bad", reason: "the record is malformed" };
+  return { state: "ok", value: raw as Record<string, unknown>, text: "", numbered: false };
+}
+
+/** `386`: the stop's approval record as the numbered files say (see `RecordRead`). */
+export function readApprovalState(root: string, key: ApprovalKey, container = isContainerView()): RecordRead {
+  return readRecord(approvalRecordsFolder(root, key), approvalFile(root, key), container);
+}
+
+/** `386`: the stop's pending escalation as the numbered files say (see `RecordRead`). */
+export function readPendingEscalationState(root: string, key: ApprovalKey, container = isContainerView()): RecordRead {
+  return readRecord(escalationRecordsFolder(root, key), escalationFile(root, key), container);
+}
+
+/** `386`: the words for a container whose host is on a plugin older than the numbered records. */
+export const OLDER_HOST_REASON =
+  "the host wrote this stop's record with a Maestro plugin older than 386 (no numbered record file), and this container cannot trust that file's content";
 
 // ------------------------------------------------------------------------------- signing
 
@@ -288,14 +366,21 @@ export function writeApproval(root: string, input: RecordInput): { file: string;
   };
   if (input.signWith) record.signature = crypto.sign(null, signingPayload(record), input.signWith).toString("base64");
   const file = approvalFile(root, input);
-  writeJson(file, record);
-  if (input.source === "user") fs.rmSync(escalationFile(root, input), { force: true });
+  writeBoth(file, approvalRecordsFolder(root, input), record);
+  if (input.source === "user") clearPendingEscalation(root, input);
   return { file, record };
 }
 
+/** `386`: removes the stop's pending escalation: the legacy file, and a tombstone among the numbered ones. */
+function clearPendingEscalation(root: string, key: ApprovalKey): void {
+  fs.rmSync(escalationFile(root, key), { force: true });
+  writeRecordTombstone(escalationRecordsFolder(root, key));
+}
+
+/** The stop's newest record (`386`: the newest numbered file only), or null for none or a bad one. */
 export function readApproval(root: string, key: ApprovalKey): ApprovalRecord | null {
-  const raw = readJsonSafe(approvalFile(root, key));
-  return raw && typeof raw === "object" ? (raw as ApprovalRecord) : null;
+  const read = readApprovalState(root, key);
+  return read.state === "ok" ? (read.value as unknown as ApprovalRecord) : null;
 }
 
 export function writePendingEscalation(
@@ -315,13 +400,14 @@ export function writePendingEscalation(
     ts: new Date().toISOString(),
   };
   const file = escalationFile(root, key);
-  writeJson(file, pending);
+  writeBoth(file, escalationRecordsFolder(root, key), pending);
   return { file };
 }
 
+/** The stop's pending escalation (`386`: the newest numbered file only), or null for none or a bad one. */
 export function readPendingEscalation(root: string, key: ApprovalKey): PendingEscalation | null {
-  const raw = readJsonSafe(escalationFile(root, key));
-  return raw && typeof raw === "object" ? (raw as PendingEscalation) : null;
+  const read = readPendingEscalationState(root, key);
+  return read.state === "ok" ? (read.value as unknown as PendingEscalation) : null;
 }
 
 // ------------------------------------------------------------------------------------ matching
@@ -331,7 +417,16 @@ export type ApprovalCheck =
   | {
       ok: false;
       code:
-        "missing" | "wrong-task" | "wrong-stop" | "wrong-commit" | "no-commit" | "rejected" | "malformed" | "unsigned";
+        | "missing"
+        | "wrong-task"
+        | "wrong-stop"
+        | "wrong-commit"
+        | "no-commit"
+        | "rejected"
+        | "malformed"
+        | "unsigned"
+        // `386`: a container whose host wrote only the legacy file (a plugin older than the numbered records).
+        | "older-host";
       reason: string;
     };
 
@@ -398,7 +493,48 @@ export function findApproval(
   commit: string | null | undefined,
   options: { userOnly?: boolean; noCommitBecause?: string } = {}
 ): ApprovalCheck {
-  const record = readApproval(root, key);
+  const read = readApprovalState(root, key);
+  if (read.state === "older-host") return { ok: false, code: "older-host", reason: OLDER_HOST_REASON };
+  if (read.state === "bad")
+    return { ok: false, code: "malformed", reason: `the approval record is malformed: ${read.reason}` };
+  const judged = judgeRecord(
+    root,
+    key,
+    read.state === "ok" ? (read.value as unknown as ApprovalRecord) : null,
+    commit,
+    options
+  );
+  // `386`: on the host (fresh view) the legacy file an older container reads must not say less than the
+  // numbered one: when its text differs, it is judged too, and a refusal from either refuses. Never the other way
+  // round: a legacy file never approves what the newest numbered file does not.
+  if (!judged.ok || read.state !== "ok" || !read.numbered || isContainerView()) return judged;
+  const legacy = approvalFile(root, key);
+  let legacyText: string | null = null;
+  try {
+    legacyText = fs.readFileSync(legacy, "utf8");
+  } catch {
+    legacyText = null;
+  }
+  if (legacyText === read.text) return judged;
+  const raw = legacyText === null ? null : readJsonSafe(legacy);
+  const legacyCheck = judgeRecord(
+    root,
+    key,
+    raw && typeof raw === "object" ? (raw as ApprovalRecord) : null,
+    commit,
+    options
+  );
+  return legacyCheck.ok ? judged : legacyCheck;
+}
+
+/** One record judged for `commit`: the user-only rule, the signature, then `checkApproval`. */
+function judgeRecord(
+  root: string,
+  key: ApprovalKey,
+  record: ApprovalRecord | null,
+  commit: string | null | undefined,
+  options: { userOnly?: boolean; noCommitBecause?: string }
+): ApprovalCheck {
   if (record && options.userOnly && record.source !== "user")
     return {
       ok: false,
@@ -816,6 +952,12 @@ export function approvalGuidance(
         : `Run \`${excludedCommandHint("approval-check")}\` for the exact command and run it with \`--task "${base}" --stop "${stop}" --commit <sha>\` appended, using the commit the work is on, `) +
       `and tell the user the cause if you cannot name that commit.`
     );
+  // `386`: the one case left where a restart is the answer: the host's plugin predates the numbered records.
+  if (check.code === "older-host")
+    return (
+      `Cannot trust the approval record for the "${stop}" stop: ${check.reason}. Do not ask in this session and do not send a new request. ` +
+      "Tell the manager: update the host's Maestro plugin (/plugin, then /reload-plugins), record this stop again, then stop this worker and relaunch it with --resume."
+    );
   if (check.code === "rejected")
     return (
       `${check.reason}. Treat it as requested changes: follow the stop's correction path with that reason.` +
@@ -950,8 +1092,10 @@ export function escalateStop(
   // work may not be committed yet). Only the user can answer the new question.
   if (answered && !(answered.decision === "rejected" && input.reason === "user-approval"))
     return { ok: false, message: "the user already answered this stop at this commit; only a new commit reopens it" };
-  // The user's answer is the only thing that settles it: drop a stale record from an earlier round.
+  // The user's answer is the only thing that settles it: drop a stale record from an earlier round (`386`: and a
+  // tombstone, so a container never reads the dropped record from the numbered files).
   fs.rmSync(approvalFile(root, key), { force: true });
+  writeRecordTombstone(approvalRecordsFolder(root, key));
   const { file } = writePendingEscalation(root, key, commit, input.reason);
   const question =
     `[${escalationMarker(input.task, stop)}] Approve the "${stop}" stop of ${path.basename(input.task)} at commit ${commit}? ` +

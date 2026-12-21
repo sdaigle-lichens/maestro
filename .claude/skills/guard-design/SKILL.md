@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.29"
-  last-update: ada2d831ce68c67c63a2b58607893370d56c1496
+  version: "2.30"
+  last-update: 2f4a5ddf0841c875062ce2dbfc710c5bbf85a9a3
 ---
 
 # Guard design
@@ -129,7 +129,7 @@ commit record for the branch's current commit. The rule is `apps/maestro/src/cor
   output redirections. `-C` is required, so the folder is judged from the text and not from a reported working directory.
 - `decideHandedMerge` compares facts: container, the turn's task and commit, the folder against the task's own worktree (never the main checkout, by real path and by git directory), the branch HEAD is on,
   that git resolves the id to itself, no `refs/replace/` ref, and no git setting that changes a plain merge (`branch.<task>.mergeOptions`, `pull.twohead`, `merge.default`). A fact that cannot be read is null and never passes.
-- A container can show an old `state.json` (`221`), and the turn changes while a worker runs. With a stale view a missing turn is not taken as final: the merge stays refused, and the refusal says to relaunch with `--resume` instead of asking for an approval.
+- A container can show an old `state.json` (`221`), and the turn changes while a worker runs. With a stale view the turn is read from the turn files (`385`): none there keeps the merge refused, and the refusal asks the manager for the turn, naming `--resume` only for a host plugin older than those files (`386`). Approval records are read the same way, newest numbered file only (`386`, `approval-record-files.ts`): a tie, a name outside the grammar, a link or an oversize file is malformed (never an older name), and a container that finds only the legacy `<stop>.json` answers `older-host` (not approved). The record grammar is in `workers-and-landing`'s `approval-records.md`.
 - **Stale view, turn from files (`385`).** On a stale view `mergeTurnOf` never reads `state.json`: the turn is the newest valid `.merge-turns/<seq>-<task>-<base>` name the host wrote (`merge-turn-files.ts`), and the gate compares it as before. No file, a `released` tombstone (`--release`, `finish-worker`), a tie, another task or another commit gives no turn, which is the refusal above, so a host on an older plugin (no files) still fails closed. `seq` is max+1 under the state lock, never a clock; the data is the name of an empty file and a malformed name is ignored. Host commands keep reading `state.json`.
 - **Host worker (`315`).** The same exception, for a host worker's task (`isHostTaskWorker`: recorded, unfinished, merge runtime host). The Linux sandbox cannot set `refs/heads/task-NNN`, so the worker may be on the branch OR on a HEAD detached exactly at its branch's tip (`headCommit === branchTip`, both read by git in the task's own worktree). The branch then moves by the `218` advance-branch helper, a fast-forward. A host worker's approvals stay the user's: `approvalRoute` is `manager-judges` only for a container.
 

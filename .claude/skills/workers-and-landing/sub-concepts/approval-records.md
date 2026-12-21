@@ -21,6 +21,26 @@ A record is for one project, epic, task, stop (`human review`, `commit` or `merg
 `stopCommitFor` decides. A merge uses the branch's tip, not the worktree's HEAD. A container never falls
 back to the main checkout's commit; it gets `noStopCommitReason` instead.
 
+## Numbered record files (`386`)
+
+Approval records and pending escalations are also written as new numbered files, so a running container that
+keeps showing a replaced file's old content still reads the newest record. `approval-record-files.ts` owns the
+grammar; `manager-approval.ts` reads and writes through it.
+
+| Item | Rule |
+| --- | --- |
+| Record | `<keyDir>/<stop>/<seq>-<commit>.json` (`<seq>-nocommit.json` when the commit is not a SHA) |
+| Pending escalation | `<keyDir>/<stop>.escalation/<seq>-<commit>.json` |
+| Delete | `<seq>-tombstone` (empty); a clear writes one only when the newest file is not one already |
+| `seq` | max+1 of the numbered names present, under `<folder>.lock` on the host; never a clock; older names pruned on each write |
+| Reader | trusts only the newest numbered name. A tie, a name outside the grammar, a link, more than one link or over 64 KB is `bad`: malformed, never an older file |
+| Legacy file | `<stop>.json` and `<stop>.escalation.json` are still written beside each numbered file, for older containers |
+| Container, no numbered file, legacy file only | `older-host`: not approved (the host plugin predates `386`) |
+| Host, legacy file only | read as before (records from before `386`) |
+| Host, both present and texts differ | both are judged; a refusal from either refuses. A legacy file never approves what the newest numbered file does not |
+
+Do not add a reader that falls back to an older numbered name or to the legacy file in a container.
+
 ## Reopening a stop
 
 `escalateStop` deletes the stop's old record. At the same commit, only a rejection by the user can be

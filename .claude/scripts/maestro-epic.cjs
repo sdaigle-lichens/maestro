@@ -1310,7 +1310,18 @@ try {
             // `219`: under manager_approval the user answers in this pane only for a stop the manager
             // already escalated to the user, whose answer could not be recorded.
             const commit = flags.commit || stopCommit(task, normalized);
-            const pending = commit && epics.readPendingEscalation(root, { project, epic, task, stop: normalized });
+            const escKey = { project, epic, task, stop: normalized };
+            // `386`: the newest numbered escalation file only; a container whose host wrote only the legacy
+            // file (an older plugin) cannot trust it, and is told so.
+            const read =
+              commit && typeof epics.readPendingEscalationState === "function"
+                ? epics.readPendingEscalationState(root, escKey)
+                : null;
+            if (read && read.state === "older-host")
+              fail(
+                `${epics.OLDER_HOST_REASON}. Tell the manager: update the host's Maestro plugin (/plugin, then /reload-plugins), escalate this stop again, then stop this worker and relaunch it with --resume`
+              );
+            const pending = commit && epics.readPendingEscalation(root, escKey);
             if (!pending || !epics.sameCommit(pending.commit, commit))
               fail(
                 "manager_approval covers this worker: only the manager's record settles the stop, and the manager has not escalated this stop at this commit to the user. Send the request again"
@@ -1514,7 +1525,7 @@ try {
             ? `Tell its host worker (by SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base, true)}"\n` +
               "Its commit and merge approvals stay the user's: escalate them, never approve them yourself.\n"
             : dockerTurn +
-              "If the worker answers that its container shows an old copy of the epic's state, stop it and relaunch it with --resume: the turn stays given.\n") +
+              "The worker reads this turn and its approvals with no restart. Only a worker running older Maestro scripts (before 0.16.143 for the turn, 0.16.144 for an approval recorded again) needs stopping and relaunching with --resume when it answers that its container shows an old copy of the epic's state: the turn stays given.\n") +
           `When the merge is done, or the worker is sent back, release the turn: merge-turn ${path.basename(task)} --release (a merged or finished task's turn is also free for the next one).\n`
       );
       break;
