@@ -27,9 +27,8 @@ Out: project rules. The plugin ships none of its own; the user dropped this item
 
 Base branch for every task: `main` (origin/HEAD). Version: each task bumps the plugin.json patch on its own branch; a task whose merge turn brings in a sibling's bump re-bumps above it. Generated libs and mirrors: resolved with `pnpm refresh:runtime` in the worker's worktree, never hand-merged.
 
-Merged rows (orders 1 to 41, 44 and 45, tasks 278 to 385): see EPIC-decisions.md.
+Merged rows (orders 1 to 42, 44 and 45, tasks 278 to 385): see EPIC-decisions.md.
 
 | Order | Task | Base | Shared surfaces with siblings | Notes |
 | --- | --- | --- | --- | --- |
-| 42 | 381 | main | maestro-manager SKILL.md + references (optional), size tests, .claude/rules, plugin.json | parallel OK; if 381 and 382 both change plugins/, whoever merges second merges main in, re-bumps and reruns refresh:runtime |
 | 43 | 380 | main | none (one new note) | parallel OK with all; no plugin change |

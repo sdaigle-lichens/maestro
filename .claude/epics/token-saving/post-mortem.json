@@ -198,6 +198,19 @@
       "topic": "config.lock placeholder",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p082",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T16:45:28.355Z",
+      "description": "380's merge turn: the host rewrote the same approvals file (380/commit.json) for the new commit d4e5e73c, but the running container still read the old record (1743468b) and approval-check said NOT APPROVED (wrong-commit). The stale-view problem also hits a second record for the same stop in the approvals folder, not only state.json.",
+      "evidence": "380 approval-check output after the host approve at d4e5e73c",
+      "topic": "stale container view of epic state",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }

@@ -6018,6 +6018,21 @@
       "file": "inbox/r264-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
       "at": "2026-12-21T16:43:09.745Z",
       "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r265",
+      "task": "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "file": "inbox/r265-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:54:56.334Z",
+      "from": "token-saving-380"
+    },
+    {
+      "kind": "ack",
+      "id": "r265",
+      "file": "inbox/r265-380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+      "at": "2026-12-21T16:55:16.336Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -6025,6 +6040,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md",
+    "base": "8b28c992c261debd37d7e9c8211463e9d9290fed",
+    "at": "2026-12-21T16:43:36.148Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -6290,6 +6310,12 @@
       "base": "1975395984c5d2bebbb573dcbcb81030a3a1f843",
       "result": "green",
       "at": "2026-12-21T15:57:33.366Z"
+    },
+    "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md": {
+      "commit": "82fac9af9282c0078644c323aa7cb48ecbc3b082",
+      "base": "8b28c992c261debd37d7e9c8211463e9d9290fed",
+      "result": "green",
+      "at": "2026-12-21T16:54:48.168Z"
     }
   },
   "suite_attempts": {
