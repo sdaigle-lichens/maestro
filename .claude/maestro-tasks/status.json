@@ -2972,5 +2972,12 @@
     "blockedBy": [
       "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md"
     ]
+  },
+  "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": {
+    "status": "ready",
+    "blockedBy": [
+      "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md"
+    ],
+    "epic": "token-saving"
   }
 }

@@ -66,6 +66,32 @@
       "topic": "container stale state.json",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p072",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T01:37:31.295Z",
+      "description": "383's new test was not run against the pre-fix code to show it fails: the builder reported 5 of 7 failing, and the confined reviewers confirmed only from the code because they cannot run a base-tree negative control. Possible gap in the review checklist.",
+      "evidence": "r244 Findings",
+      "topic": "negative control not run",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p073",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T01:47:01.106Z",
+      "description": "383's merge turn: the landing gate (PreToolUse) reads the merge turn with a strict epic-state read, so a turn given on the host cannot be read in a running container until it is resumed. 383's audit covered only the maestro-epic CLI paths, not this gate. A follow-up ticket candidate, the same class as 383.",
+      "evidence": "q046 from token-saving-383",
+      "topic": "container stale state.json",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }

@@ -456,6 +456,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "token-saving-383",
+      "task": ".claude/maestro-tasks/383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "pane": "w9:p5K",
+      "added_at": "2026-12-21T00:45:13.598Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -5547,6 +5557,102 @@
       "text": "The user picked option 2: a host script from the main checkout regenerates the mirrors from the worktree's sources without running any worktree code, under a narrow exclusion the user grants once. Record the pick in the note, then commit and land it as planned; the follow-up ticket is written by the manager. This answer is not an approval of any commit or merge.",
       "at": "2026-12-20T23:55:44.430Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "review",
+      "id": "m039",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.review.md",
+      "at": "2026-12-21T00:54:43.340Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "verdict",
+      "id": "m039",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-21T00:56:56.155Z",
+      "by": "maestro-mgr-65892c89",
+      "note": "On track. Your question: yes, acceptable. Asking the user in your pane is the existing unreachable-manager fallback, the user still answers the stop, so no approval is weakened; refusing would just recreate p069-p071. Name it in the done report's live-check steps. The reportCommandFor fix is in scope (the report is part of the routine loop)."
+    },
+    {
+      "kind": "question",
+      "id": "q045",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/q045-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "source": "/tmp/claude-1000/383-refresh-question.md",
+      "at": "2026-12-21T01:07:25.456Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "answer",
+      "id": "q045",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "text": "The user ran `pnpm --dir /home/superadmin/gits/maestro-task-383 refresh:runtime` on the host. Re-run the parity test and the affected tests, then request the commit approval as planned. This answer is not an approval of any commit or merge.",
+      "at": "2026-12-21T01:08:19.814Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r243",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/r243-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:08:56.948Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "ack",
+      "id": "r243",
+      "file": "inbox/r243-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:36:44.378Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r244",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/r244-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:37:18.893Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "ack",
+      "id": "r244",
+      "file": "inbox/r244-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:37:31.142Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r245",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/r245-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:42:52.213Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "ack",
+      "id": "r245",
+      "file": "inbox/r245-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T01:46:37.423Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r246",
+      "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "file": "inbox/r246-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T02:03:32.810Z",
+      "from": "token-saving-383"
+    },
+    {
+      "kind": "ack",
+      "id": "r246",
+      "file": "inbox/r246-383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+      "at": "2026-12-21T02:29:02.582Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -5556,9 +5662,9 @@
     }
   },
   "merge_turn": {
-    "task": "382-settle-353-s-refresh-runtime-hook-strip-and-356-s-unreachable-hookdelivery-branch-and-tighten-the-verify-runs-assertions.md",
-    "base": "ab745f057dbc53f19fdc6dcac0a5b104a5dbad3a",
-    "at": "2026-12-20T22:31:34.300Z"
+    "task": "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md",
+    "base": "02235a248035dd519eb3e216dc22b92e9879e5d9",
+    "at": "2026-12-21T01:42:46.410Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -5812,6 +5918,12 @@
       "base": "ab745f057dbc53f19fdc6dcac0a5b104a5dbad3a",
       "result": "green",
       "at": "2026-12-20T22:33:57.404Z"
+    },
+    "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md": {
+      "commit": "fffb2388aa0feb228f1d480a103ec24323e9ddc4",
+      "base": "02235a248035dd519eb3e216dc22b92e9879e5d9",
+      "result": "green",
+      "at": "2026-12-21T02:03:22.812Z"
     }
   },
   "suite_attempts": {
