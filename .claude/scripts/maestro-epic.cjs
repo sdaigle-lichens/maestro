@@ -1325,13 +1325,16 @@ try {
           fallback("the failed send is recorded, and the manager is treated as unreachable for this task");
           break;
         }
-        epics.clearManagerUnreachable(projectDir, epic, task);
+        // `383`: never refuses on a stale view; an unreachable entry seen there is kept, not cleared.
+        const unreachable = epics.clearManagerUnreachable(projectDir, epic, task);
         const { route, manager, managerLive } = routeNow();
         if (route === "ask-here" || !manager) {
           const why =
             managerLive === false
               ? `the manager session "${manager}" is not open on this machine`
-              : "approvals_in_manager is off for this worker";
+              : unreachable === "kept-stale"
+                ? "this container's view of the epic state is older than the host's and still records the manager as unreachable for this task, so the user answers in this pane; a worker started again with --resume sees the current file"
+                : "approvals_in_manager is off for this worker";
           fallback(manager ? why : `no manager session is recorded for "${epic}"`);
           break;
         }

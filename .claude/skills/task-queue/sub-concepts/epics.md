@@ -515,7 +515,9 @@ claims; one line per outcome; and that the command, manager skill and core modul
 - **Stale shared files.** `status.json`, an epic's `state.json` and every task body are checked by stamp
   (`200`; see [Task files](task-files.md), "Stamping"). A container refuses a stale one with
   `out of date in this container` and writes nothing, so a manager direction added by hand is refused until
-  the host runs `sync`. The launcher stamps the current files before each container starts.
+  the host runs `sync`. The launcher stamps the current files before each container starts. `approval-request` (`383`)
+  is the exception among the commands a worker runs in the manager loop: it reads `state.json` loosely, so a stale view
+  never refuses it (see SKILL.md's "Loose reads").
 - **Done reports.** The commit range excludes what the launch base, the default branch, each rebase target
   and (`200`) each `merge <default>` tip in the branch's reflog already hold (see the landing-guards row in
   `task-queue/SKILL.md`), so only the task's own commits count. A merge of another branch is not excluded.

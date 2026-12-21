@@ -3237,10 +3237,14 @@ function markManagerUnreachable(projectRoot, slug, task, escalated = false) {
   });
 }
 function clearManagerUnreachable(projectRoot, slug, task) {
-  if (!readEpicState(projectRoot, slug)?.unreachable?.[import_node_path27.default.basename(task)]) return;
+  const base = import_node_path27.default.basename(task);
+  if (!readEpicStateLoose(projectRoot, slug)?.unreachable?.[base]) return "none";
+  const dir = epicDirFor(projectRoot, slug);
+  if (dir && viewIsStale(dir)) return "kept-stale";
   updateState(projectRoot, slug, (s) => {
-    delete s.unreachable?.[import_node_path27.default.basename(task)];
+    delete s.unreachable?.[base];
   });
+  return "cleared";
 }
 function managerApprovalForTask(projectRoot, task, cfg, containerWorker) {
   return gateManagerApproval({
@@ -3508,7 +3512,7 @@ function reportCommandFor(projectRoot, task, sessionName) {
   const base = import_node_path27.default.basename(task);
   const slug = epicOfTask(projectRoot, base);
   if (!slug) return null;
-  const manager = readEpicState(projectRoot, slug)?.manager?.name;
+  const manager = readEpicStateLoose(projectRoot, slug)?.manager?.name;
   const from = sessionName?.trim() ? ` --from "${sessionName.trim()}"` : "";
   const then = isContainerWorker() ? "then wait: you run in a container, so the manager reads only the inbox file this command writes, and your SendMessage never reaches it (send none, and call no ListAgents); its replies arrive as typed input in this pane" : "then message the manager if one is recorded";
   return `Maestro epic: "${base}" belongs to epic "${slug}" (manager: ${manager ? `"${manager}"` : "no manager recorded"}). Your NEXT step is to report to the epic, ${then}: pipe the report body to

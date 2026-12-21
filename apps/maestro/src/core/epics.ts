@@ -941,12 +941,27 @@ export function markManagerUnreachable(projectRoot: string, slug: string, task: 
   });
 }
 
-/** `194`: forget a failed send, because the worker is asking the manager again. */
-export function clearManagerUnreachable(projectRoot: string, slug: string, task: string): void {
-  if (!readEpicState(projectRoot, slug)?.unreachable?.[path.basename(task)]) return;
+/**
+ * `194`: forget a failed send, because the worker is asking the manager again. `383`: the check is a
+ * loose read, so a container whose view of state.json is older than the host's (the manager recorded a
+ * verdict or an answer since it started) is not refused here; with no entry nothing is written. An entry
+ * seen on a stale view is left alone (`"kept-stale"`): the 221 rule never rewrites the host's newer file
+ * from an old view, and the entry may already be gone there. The route then follows that view, and the
+ * next request from a container with a fresh view clears it.
+ */
+export function clearManagerUnreachable(
+  projectRoot: string,
+  slug: string,
+  task: string
+): "none" | "cleared" | "kept-stale" {
+  const base = path.basename(task);
+  if (!readEpicStateLoose(projectRoot, slug)?.unreachable?.[base]) return "none";
+  const dir = epicDirFor(projectRoot, slug);
+  if (dir && viewIsStale(dir)) return "kept-stale";
   updateState(projectRoot, slug, (s) => {
-    delete s.unreachable?.[path.basename(task)];
+    delete s.unreachable?.[base];
   });
+  return "cleared";
 }
 
 /**
@@ -1425,7 +1440,8 @@ export function reportCommandFor(projectRoot: string, task: string, sessionName?
   const base = path.basename(task);
   const slug = epicOfTask(projectRoot, base);
   if (!slug) return null;
-  const manager = readEpicState(projectRoot, slug)?.manager?.name;
+  // `383`: loose, so a container's stale view still names the manager instead of losing the line.
+  const manager = readEpicStateLoose(projectRoot, slug)?.manager?.name;
   const from = sessionName?.trim() ? ` --from "${sessionName.trim()}"` : "";
   // `201`: a containerized worker's SendMessage never arrives; only the inbox file does.
   const then = isContainerWorker()
