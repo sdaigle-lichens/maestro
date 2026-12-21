@@ -23,7 +23,10 @@ const SCRIPTS = path.join(PLUGIN_ROOT, "scripts");
 const LAUNCHER = ".claude/scripts/maestro-worker-runtime.cjs";
 const EPIC = ".claude/scripts/maestro-epic.cjs";
 const STATUS = ".claude/scripts/maestro-task-status.cjs";
-const BASE_SKILL_COMMIT = "da2075b5fa1d1916b2d92cc929758c7602153b44";
+// The characters cap base is defined once, in maestro-manager-size-bases.json (beside this file).
+const BASE_SKILL_COMMIT: string = JSON.parse(
+  fs.readFileSync(path.join(here, "maestro-manager-size-bases.json"), "utf8")
+).characters;
 
 let tmp: string;
 let home: string;
