@@ -33,6 +33,19 @@ import {
   type BrokenRegistration,
 } from "./worktree.js";
 import { isIgnoredFile, type GitRunner } from "./worktree-footprint.js";
+import {
+  createFileNoFollow,
+  ensureIgnoredFolderNoFollow,
+  errCode,
+  inFolder,
+  isLinkRefusal,
+  mkdirNoFollow,
+  readDirNoFollow,
+  readFileNoFollow,
+  removeNoFollow,
+  withLinkAdvice,
+  writeFileNoFollow,
+} from "./no-follow-fs.js";
 import { assertFreshShared, isFreshShared, staleSharedMessage, writeStamped } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
 import {
@@ -460,15 +473,26 @@ function withLock<T>(dir: string, fn: () => T): T {
   const owner = path.join(lock, "owner");
   const token = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const start = Date.now();
+  // `387`: a container can write the epic folder, so the lock folder is made, its owner file created
+  // (exclusive), read and removed only through no-follow acts with the epic folder as the root: a link
+  // planted as the lock folder or the owner file is never written, read or emptied through. A planted link as
+  // the lock folder reads as a held lock until it is stale, then is unlinked (never followed).
+  fs.mkdirSync(dir, { recursive: true });
   for (;;) {
+    let made = false;
     try {
-      fs.mkdirSync(lock);
-      fs.writeFileSync(owner, token);
+      mkdirExclusiveNoFollow(dir, lock);
+      made = true;
+      withLinkAdvice(() => createFileNoFollow(dir, owner, token));
       break;
     } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+      if (made) {
+        removeNoFollow(dir, lock); // never leave a lock folder this writer made without its owner
+        throw err;
+      }
+      if (errCode(err) !== "EEXIST") throw err;
       try {
-        if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) fs.rmSync(lock, { recursive: true, force: true });
+        if (Date.now() - fs.lstatSync(lock).mtimeMs > LOCK_STALE_MS) removeNoFollow(dir, lock);
       } catch {
         // released between our mkdir and this stat: retry
       }
@@ -481,12 +505,17 @@ function withLock<T>(dir: string, fn: () => T): T {
   } finally {
     let mine = false;
     try {
-      mine = fs.readFileSync(owner, "utf8") === token;
+      mine = readFileNoFollow(dir, owner) === token;
     } catch {
-      // the lock is gone (broken as stale and released by its next holder): nothing of ours to remove
+      // the lock is gone (broken as stale and released by its next holder), or not ours: nothing to remove
     }
-    if (mine) fs.rmSync(lock, { recursive: true, force: true });
+    if (mine) removeNoFollow(dir, lock);
   }
+}
+
+/** `387`: `mkdir` of the folder `dir` below `root`, failing `EEXIST` when anything (a link included) is there. */
+function mkdirExclusiveNoFollow(root: string, dir: string): void {
+  withLinkAdvice(() => inFolder(root, path.dirname(dir), (at) => fs.mkdirSync(at(path.basename(dir)))));
 }
 
 export function readEpicState(projectRoot: string, slug: string): EpicState | null {
@@ -558,6 +587,22 @@ export function updateState<T>(projectRoot: string, slug: string, fn: (state: Ep
   });
 }
 
+/** `387`: a new epic's or task scope's folder, its inbox and its turn record folders, all no-follow below it. */
+function makeScopeFolders(dir: string): void {
+  fs.mkdirSync(dir, { recursive: true });
+  withLinkAdvice(() => mkdirNoFollow(dir, path.join(dir, INBOX_DIR)));
+  ensureTurnRecordDirs(dir);
+}
+
+/**
+ * `387`: a new inbox entry `rel` (relative to the scope folder `dir`), created exclusively (as the `wx` flag
+ * did) through the confirmed inbox folder, so a link planted as the inbox folder or as the entry is refused
+ * and nothing is written outside the scope folder.
+ */
+function createInboxFile(dir: string, rel: string, text: string): void {
+  withLinkAdvice(() => createFileNoFollow(dir, path.join(dir, rel), text));
+}
+
 export interface CreateEpicOptions {
   goal?: string;
   manager?: string;
@@ -575,15 +620,20 @@ export function createEpic(projectRoot: string, slug: string, options: CreateEpi
       `"${slug}" is not a valid epic name (lowercase letters, digits and dashes, starting with a letter or digit)`
     );
   if (fs.existsSync(path.join(dir, STATE_FILE))) throw new Error(`epic "${slug}" already exists`);
-  fs.mkdirSync(path.join(dir, INBOX_DIR), { recursive: true });
-  ensureTurnRecordDirs(dir);
+  makeScopeFolders(dir);
   const goal = options.goal?.trim() || "_State the goal of this epic._";
   const epicMd = path.join(dir, EPIC_FILE);
-  if (!fs.existsSync(epicMd)) {
-    fs.writeFileSync(
-      epicMd,
-      `# Epic: ${slug}\n\n## Goal\n\n${goal}\n\n## Scope\n\n_What is in and out of this epic._\n\n## Decisions\n\n_Record decisions here as the manager makes them._\n`
+  try {
+    // `387`: created new, no-follow: an EPIC.md already there (or a link planted as it) is left as is.
+    withLinkAdvice(() =>
+      createFileNoFollow(
+        dir,
+        epicMd,
+        `# Epic: ${slug}\n\n## Goal\n\n${goal}\n\n## Scope\n\n_What is in and out of this epic._\n\n## Decisions\n\n_Record decisions here as the manager makes them._\n`
+      )
     );
+  } catch (err) {
+    if (errCode(err) !== "EEXIST") throw err;
   }
   const state: EpicState = {
     slug,
@@ -749,8 +799,7 @@ export function openTaskScope(
     setManager(projectRoot, scope, options.manager, options.sessionId);
     return { scope, dir, task, created: false };
   }
-  fs.mkdirSync(path.join(dir, INBOX_DIR), { recursive: true });
-  ensureTurnRecordDirs(dir);
+  makeScopeFolders(dir);
   const state: EpicState = {
     slug: scope,
     created_at: now(),
@@ -1481,9 +1530,8 @@ export function writeReport(projectRoot: string, task: string, body: string, sen
     const rel = path.posix.join(INBOX_DIR, `${id}-${base.replace(/\.md$/, "")}.md`);
     const at = now();
     const header = `# Report ${id}: ${base}\n\n- Task: ${base}\n- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}\n`;
-    fs.mkdirSync(path.join(dir, INBOX_DIR), { recursive: true });
-    // `wx`: a fresh id names a file that cannot exist yet; never overwrite one that somehow does.
-    fs.writeFileSync(path.join(dir, rel), `${header}${body.trim()}\n`, { flag: "wx" });
+    // Exclusive: a fresh id names a file that cannot exist yet; never overwrite one that somehow does.
+    createInboxFile(dir, rel, `${header}${body.trim()}\n`);
     if (logIt) s.log.push({ kind: "report", id, task: base, file: rel, at, ...(from ? { from } : {}) });
     return { epic: slug, id, file: path.join(dir, rel), manager: s.manager?.name ?? null };
   };
@@ -1564,8 +1612,7 @@ export function writeNote(projectRoot: string, toSlug: string, body: string, opt
     const header =
       `# Note ${id} from epic ${fromEpic}\n\n- From epic: ${fromEpic}\n` +
       `${from ? `- From session: ${from}\n` : ""}${subject ? `- Subject: ${subject}\n` : ""}${options.needsReply ? "- Needs reply: yes\n" : ""}- Written: ${at}\n\n`;
-    fs.mkdirSync(path.join(dir, INBOX_DIR), { recursive: true });
-    fs.writeFileSync(path.join(dir, rel), `${header}${body.trim()}\n`, { flag: "wx" });
+    createInboxFile(dir, rel, `${header}${body.trim()}\n`);
     s.log.push({
       kind: "note",
       id,
@@ -1594,37 +1641,62 @@ function reviewPointerFile(e: EpicReviewEntry): string {
  * rewriting state.json. Written in place and never committed; the log in state.json stays the record.
  */
 function persistVerdict(dir: string, entry: EpicVerdictEntry): void {
-  const folder = path.join(dir, VERDICTS_DIR);
-  fs.mkdirSync(folder, { recursive: true });
-  const ignore = path.join(folder, ".gitignore");
-  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
-  const name = `${entry.id}-${entry.task.replace(/\.md$/, "")}.json`;
-  fs.writeFileSync(path.join(folder, name), `${JSON.stringify(entry, null, 2)}\n`);
+  persistScopeRecord(dir, VERDICTS_DIR, entry);
 }
 
-/** `221`: the verdicts recorded as files (see `persistVerdict`); unreadable or malformed ones are skipped. */
-function verdictFileEntries(dir: string): EpicVerdictEntry[] {
-  let names: string[];
-  try {
-    names = fs.readdirSync(path.join(dir, VERDICTS_DIR)).filter((n) => n.endsWith(".json"));
-  } catch {
-    return [];
-  }
-  const out: EpicVerdictEntry[] = [];
-  for (const name of names.sort()) {
-    try {
-      const data = JSON.parse(fs.readFileSync(path.join(dir, VERDICTS_DIR, name), "utf8")) as Partial<EpicVerdictEntry>;
-      if (
-        data.kind === "verdict" &&
-        typeof data.id === "string" &&
-        typeof data.task === "string" &&
-        isReviewVerdict(data.verdict) &&
-        isReviewVerdict(data.effective)
-      )
-        out.push(data as EpicVerdictEntry);
-    } catch {
-      // a file being written, or not ours: skip it
+/**
+ * `387`: a verdict or answer record, `<folder>/<id>-<task>.json` in the scope folder `dir`, written in place
+ * through the confirmed folder: a link planted as the folder, its `.gitignore` or the file, or a hard-linked
+ * file, is refused and nothing is written outside the scope folder.
+ */
+function persistScopeRecord(dir: string, sub: string, entry: { id: string; task: string }): void {
+  const folder = path.join(dir, sub);
+  const file = path.join(folder, `${entry.id}-${entry.task.replace(/\.md$/, "")}.json`);
+  withLinkAdvice(() => {
+    ensureIgnoredFolderNoFollow(dir, folder);
+    writeFileNoFollow(dir, file, `${JSON.stringify(entry, null, 2)}\n`);
+  });
+}
+
+/**
+ * `387`: the parsed `.json` records of `<dir>/<sub>`, oldest name first, listed and read through the confirmed
+ * folder. No folder is none. A link planted as the folder or as a record, or a hard-linked record, is refused
+ * (the refusal names it and what to do); a file being written, or not JSON, is skipped.
+ */
+function readScopeRecords(dir: string, sub: string): unknown[] {
+  const folder = path.join(dir, sub);
+  return withLinkAdvice(() => {
+    const names = (readDirNoFollow(dir, folder) ?? [])
+      .map((e) => e.name)
+      .filter((n) => n.endsWith(".json"))
+      .sort();
+    const out: unknown[] = [];
+    for (const name of names) {
+      try {
+        const text = readFileNoFollow(dir, path.join(folder, name));
+        if (text !== null) out.push(JSON.parse(text));
+      } catch (err) {
+        if (isLinkRefusal(err)) throw err;
+        // a file being written, or not ours: skip it
+      }
     }
+    return out;
+  }, "read");
+}
+
+/** `221`: the verdicts recorded as files (see `persistVerdict`); malformed ones are skipped. */
+function verdictFileEntries(dir: string): EpicVerdictEntry[] {
+  const out: EpicVerdictEntry[] = [];
+  for (const record of readScopeRecords(dir, VERDICTS_DIR)) {
+    const data = (record ?? {}) as Partial<EpicVerdictEntry>;
+    if (
+      data.kind === "verdict" &&
+      typeof data.id === "string" &&
+      typeof data.task === "string" &&
+      isReviewVerdict(data.verdict) &&
+      isReviewVerdict(data.effective)
+    )
+      out.push(data as EpicVerdictEntry);
   }
   return out;
 }
@@ -2023,12 +2095,11 @@ export function writeReviewRequest(
     const id = nextInboxId(s, "review", inbox);
     const round = history.requests.length + 1;
     const at = now();
-    fs.mkdirSync(inbox, { recursive: true });
-    fs.writeFileSync(
-      path.join(inbox, `${id}-${base.replace(/\.md$/, "")}.md`),
+    createInboxFile(
+      epicDir,
+      path.join(INBOX_DIR, `${id}-${base.replace(/\.md$/, "")}.md`),
       `# Manager review request ${id}: ${base}\n\n- Task: ${base}\n- Round: ${round}\n- Review file: ${stored}\n` +
-        `- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}`,
-      { flag: "wx" }
+        `- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}`
     );
     if (logIt) s.log.push({ kind: "review", id, task: base, round, file: stored, at, ...(from ? { from } : {}) });
     return { ...common, id, round, file: abs, already: false };
@@ -2175,38 +2246,21 @@ const ANSWERS_DIR = ".answers";
  * state.json. Written in place and never committed; the log in state.json stays the record.
  */
 function persistAnswer(dir: string, entry: EpicAnswerEntry): void {
-  const folder = path.join(dir, ANSWERS_DIR);
-  fs.mkdirSync(folder, { recursive: true });
-  const ignore = path.join(folder, ".gitignore");
-  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
-  fs.writeFileSync(
-    path.join(folder, `${entry.id}-${entry.task.replace(/\.md$/, "")}.json`),
-    `${JSON.stringify(entry, null, 2)}\n`
-  );
+  persistScopeRecord(dir, ANSWERS_DIR, entry);
 }
 
-/** `250`: the answers recorded as files (see `persistAnswer`); unreadable or malformed ones are skipped. */
+/** `250`: the answers recorded as files (see `persistAnswer`, `readScopeRecords`); malformed ones are skipped. */
 function answerFileEntries(dir: string): EpicAnswerEntry[] {
-  let names: string[];
-  try {
-    names = fs.readdirSync(path.join(dir, ANSWERS_DIR)).filter((n) => n.endsWith(".json"));
-  } catch {
-    return [];
-  }
   const out: EpicAnswerEntry[] = [];
-  for (const name of names.sort()) {
-    try {
-      const data = JSON.parse(fs.readFileSync(path.join(dir, ANSWERS_DIR, name), "utf8")) as Partial<EpicAnswerEntry>;
-      if (
-        data.kind === "answer" &&
-        typeof data.id === "string" &&
-        typeof data.task === "string" &&
-        typeof data.text === "string"
-      )
-        out.push(data as EpicAnswerEntry);
-    } catch {
-      // a file being written, or not ours: skip it
-    }
+  for (const record of readScopeRecords(dir, ANSWERS_DIR)) {
+    const data = (record ?? {}) as Partial<EpicAnswerEntry>;
+    if (
+      data.kind === "answer" &&
+      typeof data.id === "string" &&
+      typeof data.task === "string" &&
+      typeof data.text === "string"
+    )
+      out.push(data as EpicAnswerEntry);
   }
   return out;
 }
@@ -2339,11 +2393,10 @@ function fileQuestion(
     const id = nextInboxId(s, "question", inbox);
     const pointer = path.posix.join(INBOX_DIR, `${id}-${base.replace(/\.md$/, "")}.md`);
     const at = now();
-    fs.mkdirSync(inbox, { recursive: true });
-    fs.writeFileSync(
-      path.join(dir, pointer),
-      `# Question ${id}: ${base}\n\n- Task: ${base}\n- ${label}: ${source}\n- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}\n${text}\n`,
-      { flag: "wx" }
+    createInboxFile(
+      dir,
+      pointer,
+      `# Question ${id}: ${base}\n\n- Task: ${base}\n- ${label}: ${source}\n- Written: ${at}\n${from ? `- From session: ${from}\n` : ""}\n${text}\n`
     );
     if (logIt) s.log.push({ kind: "question", id, task: base, file: pointer, source, at, ...(from ? { from } : {}) });
     return { epic: slug, id, task: base, file: path.join(dir, pointer), manager, already: false };
@@ -2415,8 +2468,7 @@ export function writeLaunchFailed(
     const id = nextInboxId(s, "launch-failed", inbox);
     const rel = path.posix.join(INBOX_DIR, `${id}-${base.replace(/\.md$/, "")}.md`);
     const at = now();
-    fs.mkdirSync(inbox, { recursive: true });
-    fs.writeFileSync(path.join(dir, rel), launchFailedText(id, base, slug, failure, at), { flag: "wx" });
+    createInboxFile(dir, rel, launchFailedText(id, base, slug, failure, at));
     if (logIt)
       s.log.push({
         kind: "launch-failed",

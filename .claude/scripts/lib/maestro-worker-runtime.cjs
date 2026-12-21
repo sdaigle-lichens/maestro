@@ -2929,13 +2929,236 @@ function acquireWorkerLock(dir, opts) {
 
 // src/core/shared-stamp.ts
 var import_node_crypto4 = __toESM(require("node:crypto"), 1);
-var import_node_fs22 = __toESM(require("node:fs"), 1);
-var import_node_path22 = __toESM(require("node:path"), 1);
+var import_node_fs23 = __toESM(require("node:fs"), 1);
+var import_node_path23 = __toESM(require("node:path"), 1);
 
 // src/core/human-review-gate.ts
 var REVIEW_FILE_PATTERN = /\.review(-\d+)?\.md$/;
 function isReviewFile(filename) {
   return REVIEW_FILE_PATTERN.test(filename);
+}
+
+// src/core/no-follow-fs.ts
+var import_node_fs22 = __toESM(require("node:fs"), 1);
+var import_node_path22 = __toESM(require("node:path"), 1);
+var WorktreeLinkRefusal = class extends Error {
+  link;
+  /** What sits at `link` ("a symlink", "a hard link", "not a regular file"). */
+  what;
+  constructor(link, what = "a symlink") {
+    super(`${link} is ${what}, so nothing was written through it`);
+    this.name = "WorktreeLinkRefusal";
+    this.link = link;
+    this.what = what;
+  }
+};
+function isLinkRefusal(err) {
+  return !!err && typeof err === "object" && err.name === "WorktreeLinkRefusal";
+}
+function linkOnTheWay(root, target) {
+  const rel = import_node_path22.default.relative(root, target);
+  if (rel === "") return null;
+  if (rel === ".." || rel.startsWith(`..${import_node_path22.default.sep}`) || import_node_path22.default.isAbsolute(rel)) return target;
+  let cur = root;
+  for (const part of rel.split(import_node_path22.default.sep)) {
+    cur = import_node_path22.default.join(cur, part);
+    let st;
+    try {
+      st = import_node_fs22.default.lstatSync(cur);
+    } catch {
+      return null;
+    }
+    if (st.isSymbolicLink()) return cur;
+  }
+  return null;
+}
+function refuseLinkOnTheWay(root, target) {
+  const link = linkOnTheWay(root, target);
+  if (link) throw new WorktreeLinkRefusal(link);
+}
+var procFdCache;
+function procFd() {
+  if (procFdCache === void 0) {
+    try {
+      procFdCache = process.platform === "linux" && import_node_fs22.default.statSync("/proc/self/fd").isDirectory();
+    } catch {
+      procFdCache = false;
+    }
+  }
+  return procFdCache;
+}
+function rootReal(root) {
+  return import_node_path22.default.join(import_node_fs22.default.realpathSync(import_node_path22.default.dirname(root)), import_node_path22.default.basename(root));
+}
+var afterFolderCheck = null;
+var errCode = (err) => err?.code;
+function unlinkEntry(p) {
+  try {
+    import_node_fs22.default.unlinkSync(p);
+  } catch (err) {
+    if (errCode(err) !== "ENOENT") throw err;
+  }
+}
+function confirmFd(root, p, fd) {
+  if (procFd()) {
+    let actual = null;
+    try {
+      actual = import_node_fs22.default.readlinkSync(`/proc/self/fd/${fd}`);
+    } catch {
+    }
+    if (actual !== import_node_path22.default.join(rootReal(root), import_node_path22.default.relative(root, p))) throw new WorktreeLinkRefusal(p);
+    return;
+  }
+  refuseLinkOnTheWay(root, p);
+  const open = import_node_fs22.default.fstatSync(fd);
+  const now = import_node_fs22.default.lstatSync(p);
+  if (open.dev !== now.dev || open.ino !== now.ino) throw new WorktreeLinkRefusal(p);
+}
+function confirmEntryFd(root, file, fd, open, at, recheck) {
+  if (!procFd()) return confirmFd(root, file, fd);
+  recheck();
+  const now = import_node_fs22.default.lstatSync(at(import_node_path22.default.basename(file)), { throwIfNoEntry: false });
+  if (!now || !now.isFile() || now.dev !== open.dev || now.ino !== open.ino) throw new WorktreeLinkRefusal(file);
+}
+function inFolder(root, dir, act) {
+  refuseLinkOnTheWay(root, dir);
+  let fd;
+  try {
+    fd = import_node_fs22.default.openSync(dir, import_node_fs22.default.constants.O_RDONLY | (import_node_fs22.default.constants.O_DIRECTORY ?? 0) | (import_node_fs22.default.constants.O_NOFOLLOW ?? 0));
+  } catch (err) {
+    const isLink2 = () => linkOnTheWay(root, dir) !== null || import_node_fs22.default.lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink();
+    if (errCode(err) === "ELOOP" || errCode(err) === "ENOTDIR" && isLink2()) throw new WorktreeLinkRefusal(dir);
+    throw err;
+  }
+  try {
+    confirmFd(root, dir, fd);
+    if (afterFolderCheck) afterFolderCheck(dir);
+    const pinned = fd;
+    return act(
+      procFd() ? (name) => `/proc/self/fd/${pinned}/${name}` : (name) => import_node_path22.default.join(dir, name),
+      () => confirmFd(root, dir, pinned)
+    );
+  } finally {
+    import_node_fs22.default.closeSync(fd);
+  }
+}
+function openConfirmed(root, file, flags) {
+  return inFolder(root, import_node_path22.default.dirname(file), (at, recheck) => {
+    let fd;
+    try {
+      fd = import_node_fs22.default.openSync(at(import_node_path22.default.basename(file)), flags | (import_node_fs22.default.constants.O_NOFOLLOW ?? 0), 420);
+    } catch (err) {
+      if (errCode(err) === "ELOOP") throw new WorktreeLinkRefusal(file);
+      throw err;
+    }
+    try {
+      const st = import_node_fs22.default.fstatSync(fd);
+      if (!st.isFile()) throw new WorktreeLinkRefusal(file, "not a regular file");
+      if (st.nlink > 1) throw new WorktreeLinkRefusal(file, "a hard link");
+      confirmEntryFd(root, file, fd, st, at, recheck);
+      return fd;
+    } catch (err) {
+      import_node_fs22.default.closeSync(fd);
+      throw err;
+    }
+  });
+}
+function mkdirNoFollow(root, dir) {
+  refuseLinkOnTheWay(root, dir);
+  const rel = import_node_path22.default.relative(root, dir);
+  if (rel === "") return;
+  let cur = root;
+  for (const part of rel.split(import_node_path22.default.sep)) {
+    inFolder(root, cur, (at) => {
+      try {
+        import_node_fs22.default.mkdirSync(at(part));
+      } catch (err) {
+        if (errCode(err) !== "EEXIST") throw err;
+      }
+    });
+    cur = import_node_path22.default.join(cur, part);
+    const st = import_node_fs22.default.lstatSync(cur);
+    if (st.isSymbolicLink()) throw new WorktreeLinkRefusal(cur);
+    if (!st.isDirectory()) throw new Error(`${cur} is not a folder`);
+  }
+}
+function writeFileNoFollow(root, file, data, mode) {
+  writeConfirmed(root, file, data, mode, false);
+}
+function writeConfirmed(root, file, data, mode, onlyNew) {
+  mkdirNoFollow(root, import_node_path22.default.dirname(file));
+  const fd = openConfirmed(
+    root,
+    file,
+    import_node_fs22.default.constants.O_WRONLY | import_node_fs22.default.constants.O_CREAT | (onlyNew ? import_node_fs22.default.constants.O_EXCL : 0)
+  );
+  try {
+    import_node_fs22.default.ftruncateSync(fd, 0);
+    import_node_fs22.default.writeFileSync(fd, data);
+    if (mode !== void 0) import_node_fs22.default.fchmodSync(fd, mode);
+  } finally {
+    import_node_fs22.default.closeSync(fd);
+  }
+}
+function removeNoFollow(root, p) {
+  try {
+    removeEntry(root, p);
+  } catch (err) {
+    if (errCode(err) !== "ENOENT") throw err;
+  }
+}
+function removeEntry(root, p) {
+  const name = import_node_path22.default.basename(p);
+  inFolder(root, import_node_path22.default.dirname(p), (at) => {
+    let st;
+    try {
+      st = import_node_fs22.default.lstatSync(at(name));
+    } catch (err) {
+      if (errCode(err) === "ENOENT") return;
+      throw err;
+    }
+    if (!st.isDirectory()) {
+      unlinkEntry(at(name));
+      return;
+    }
+    removeContents(root, p);
+    try {
+      import_node_fs22.default.rmdirSync(at(name));
+    } catch (err) {
+      if (errCode(err) === "ENOTDIR") import_node_fs22.default.unlinkSync(at(name));
+      else if (errCode(err) !== "ENOENT") throw err;
+    }
+  });
+}
+function removeContents(root, dir) {
+  inFolder(root, dir, (at) => {
+    for (const child of import_node_fs22.default.readdirSync(at("."))) removeNoFollow(root, import_node_path22.default.join(dir, child));
+  });
+}
+function readDirNoFollow(root, dir) {
+  try {
+    return inFolder(root, dir, (at) => import_node_fs22.default.readdirSync(at("."), { withFileTypes: true }));
+  } catch (err) {
+    if (errCode(err) === "ENOENT") return null;
+    throw err;
+  }
+}
+function ensureIgnoredFolderNoFollow(root, dir) {
+  mkdirNoFollow(root, dir);
+  const present = inFolder(root, dir, (at) => import_node_fs22.default.lstatSync(at(".gitignore"), { throwIfNoEntry: false }));
+  if (present?.isFile() && present.nlink === 1) return;
+  writeFileNoFollow(root, import_node_path22.default.join(dir, ".gitignore"), "*\n");
+}
+function withLinkAdvice(act, verb = "written") {
+  try {
+    return act();
+  } catch (err) {
+    if (isLinkRefusal(err)) {
+      const what = err.what ?? "a symlink";
+      err.message = `${err.link} is ${what}, so nothing was ${verb} through it. A worker may have planted it: remove ${err.link} (it is not Maestro's), then run the command again`;
+    }
+    throw err;
+  }
 }
 
 // src/core/shared-stamp.ts
@@ -2944,47 +3167,71 @@ function sha256(data) {
   return import_node_crypto4.default.createHash("sha256").update(data).digest("hex");
 }
 function stampName(file, text) {
-  return `${import_node_path22.default.basename(file)}.${sha256(text).slice(0, 20)}`;
+  return `${import_node_path23.default.basename(file)}.${sha256(text).slice(0, 20)}`;
 }
 function stampsOf(file) {
-  const prefix = `${import_node_path22.default.basename(file)}.`;
+  const root = import_node_path23.default.dirname(file);
+  const dir = import_node_path23.default.join(root, STAMP_DIR);
+  const prefix = `${import_node_path23.default.basename(file)}.`;
   try {
-    return import_node_fs22.default.readdirSync(import_node_path22.default.join(import_node_path22.default.dirname(file), STAMP_DIR)).filter((n) => n.startsWith(prefix));
-  } catch {
+    return withLinkAdvice(
+      () => inFolder(root, dir, (at) => {
+        const names = import_node_fs23.default.readdirSync(at(".")).filter((n) => n.startsWith(prefix));
+        for (const name of names) {
+          const st = import_node_fs23.default.lstatSync(at(name));
+          const where = import_node_path23.default.join(dir, name);
+          if (st.isSymbolicLink()) throw new WorktreeLinkRefusal(where);
+          if (!st.isFile()) throw new WorktreeLinkRefusal(where, "not a regular file");
+          if (st.nlink > 1) throw new WorktreeLinkRefusal(where, "a hard link");
+        }
+        return names;
+      }),
+      "read"
+    );
+  } catch (err) {
+    if (isLinkRefusal(err)) throw err;
     return [];
   }
+}
+function putStamp(file, mine, before = () => {
+}) {
+  const root = import_node_path23.default.dirname(file);
+  const dir = import_node_path23.default.join(root, STAMP_DIR);
+  withLinkAdvice(() => {
+    ensureIgnoredFolderNoFollow(root, dir);
+    writeFileNoFollow(root, import_node_path23.default.join(dir, mine), "");
+    before();
+    const prefix = `${import_node_path23.default.basename(file)}.`;
+    for (const e of readDirNoFollow(root, dir) ?? [])
+      if (e.name.startsWith(prefix) && e.name !== mine) removeNoFollow(root, import_node_path23.default.join(dir, e.name));
+  });
 }
 function stampExisting(file) {
   let text;
   try {
-    text = import_node_fs22.default.readFileSync(file, "utf8");
+    text = import_node_fs23.default.readFileSync(file, "utf8");
   } catch {
     return;
   }
-  const dir = import_node_path22.default.join(import_node_path22.default.dirname(file), STAMP_DIR);
   const mine = stampName(file, text);
   const have = stampsOf(file);
   if (have.length === 1 && have[0] === mine) return;
-  import_node_fs22.default.mkdirSync(dir, { recursive: true });
-  const ignore = import_node_path22.default.join(dir, ".gitignore");
-  if (!import_node_fs22.default.existsSync(ignore)) import_node_fs22.default.writeFileSync(ignore, "*\n");
-  import_node_fs22.default.writeFileSync(import_node_path22.default.join(dir, mine), "");
-  for (const n of stampsOf(file)) if (n !== mine) import_node_fs22.default.rmSync(import_node_path22.default.join(dir, n), { force: true });
+  putStamp(file, mine);
 }
 function taskBodyFiles(tasksDir) {
   let names;
   try {
-    names = import_node_fs22.default.readdirSync(tasksDir);
+    names = import_node_fs23.default.readdirSync(tasksDir);
   } catch {
     return [];
   }
   return names.filter((n) => /^\d+-.+\.md$/.test(n) && !isReviewFile(n)).sort((a, b) => a.localeCompare(b)).filter((n) => {
     try {
-      return hasAcceptanceCriteria(import_node_fs22.default.readFileSync(import_node_path22.default.join(tasksDir, n), "utf8"));
+      return hasAcceptanceCriteria(import_node_fs23.default.readFileSync(import_node_path23.default.join(tasksDir, n), "utf8"));
     } catch {
       return false;
     }
-  }).map((n) => import_node_path22.default.join(tasksDir, n));
+  }).map((n) => import_node_path23.default.join(tasksDir, n));
 }
 function stampTaskBodies(tasksDir) {
   const files = taskBodyFiles(tasksDir);
@@ -2992,51 +3239,49 @@ function stampTaskBodies(tasksDir) {
   return files;
 }
 function stampSharedFiles(repoRoot) {
-  const files = [import_node_path22.default.join(repoRoot, ".claude", "maestro-tasks", "status.json")];
+  const files = [import_node_path23.default.join(repoRoot, ".claude", "maestro-tasks", "status.json")];
   for (const folder of ["epics", "managed-tasks"]) {
-    const scopes = import_node_path22.default.join(repoRoot, ".claude", folder);
+    const scopes = import_node_path23.default.join(repoRoot, ".claude", folder);
     try {
-      for (const e of import_node_fs22.default.readdirSync(scopes)) files.push(import_node_path22.default.join(scopes, e, "state.json"));
+      for (const e of import_node_fs23.default.readdirSync(scopes)) files.push(import_node_path23.default.join(scopes, e, "state.json"));
     } catch {
     }
   }
   const done = [];
   for (const f of files) {
-    if (!import_node_fs22.default.existsSync(f)) continue;
+    if (!import_node_fs23.default.existsSync(f)) continue;
     stampExisting(f);
     done.push(f);
   }
-  done.push(...stampTaskBodies(import_node_path22.default.join(repoRoot, ".claude", "maestro-tasks")));
+  done.push(...stampTaskBodies(import_node_path23.default.join(repoRoot, ".claude", "maestro-tasks")));
   return done;
 }
 
 // src/core/merge-turn-files.ts
-var import_node_fs23 = __toESM(require("node:fs"), 1);
-var import_node_path23 = __toESM(require("node:path"), 1);
+var import_node_fs24 = __toESM(require("node:fs"), 1);
+var import_node_path24 = __toESM(require("node:path"), 1);
 var MERGE_TURNS_DIR = ".merge-turns";
 var TESTED_DIR = ".tested";
 var TESTED_MAX_BYTES = 64 * 1024;
 function ensureTurnRecordDirs(scopeDir) {
-  for (const sub of [MERGE_TURNS_DIR, TESTED_DIR]) {
-    const folder = import_node_path23.default.join(scopeDir, sub);
-    import_node_fs23.default.mkdirSync(folder, { recursive: true });
-    const ignore = import_node_path23.default.join(folder, ".gitignore");
-    if (!import_node_fs23.default.existsSync(ignore)) import_node_fs23.default.writeFileSync(ignore, "*\n");
-  }
+  import_node_fs24.default.mkdirSync(scopeDir, { recursive: true });
+  withLinkAdvice(() => {
+    for (const sub of [MERGE_TURNS_DIR, TESTED_DIR]) ensureIgnoredFolderNoFollow(scopeDir, import_node_path24.default.join(scopeDir, sub));
+  });
 }
 function ensureScopeTurnDirs(repoRoot) {
   for (const folder of ["epics", "managed-tasks"]) {
-    const scopes = import_node_path23.default.join(repoRoot, ".claude", folder);
+    const scopes = import_node_path24.default.join(repoRoot, ".claude", folder);
     let names;
     try {
-      names = import_node_fs23.default.readdirSync(scopes);
+      names = import_node_fs24.default.readdirSync(scopes);
     } catch {
       continue;
     }
     for (const name of names) {
-      const dir = import_node_path23.default.join(scopes, name);
+      const dir = import_node_path24.default.join(scopes, name);
       try {
-        if (import_node_fs23.default.lstatSync(import_node_path23.default.join(dir, "state.json")).isFile()) ensureTurnRecordDirs(dir);
+        if (import_node_fs24.default.lstatSync(import_node_path24.default.join(dir, "state.json")).isFile()) ensureTurnRecordDirs(dir);
       } catch {
       }
     }
@@ -3487,11 +3732,11 @@ function pruneWorkerServices(docker, req) {
 }
 
 // src/core/worktree-teardown.ts
-var import_node_path27 = __toESM(require("node:path"), 1);
+var import_node_path28 = __toESM(require("node:path"), 1);
 
 // src/core/landing-guards.ts
-var import_node_fs24 = __toESM(require("node:fs"), 1);
-var import_node_path24 = __toESM(require("node:path"), 1);
+var import_node_fs25 = __toESM(require("node:fs"), 1);
+var import_node_path25 = __toESM(require("node:path"), 1);
 function defaultBranch(git, root) {
   const remote = git(root, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
   if (remote.ok && remote.out.trim()) {
@@ -3502,12 +3747,12 @@ function defaultBranch(git, root) {
 }
 
 // src/core/landing.ts
-var import_node_fs26 = __toESM(require("node:fs"), 1);
-var import_node_path26 = __toESM(require("node:path"), 1);
+var import_node_fs27 = __toESM(require("node:fs"), 1);
+var import_node_path27 = __toESM(require("node:path"), 1);
 
 // src/core/landing-user-files.ts
-var import_node_fs25 = __toESM(require("node:fs"), 1);
-var import_node_path25 = __toESM(require("node:path"), 1);
+var import_node_fs26 = __toESM(require("node:fs"), 1);
+var import_node_path26 = __toESM(require("node:path"), 1);
 var COPY_LIMITS = {
   fileBytes: 10 * 1024 * 1024,
   totalBytes: 100 * 1024 * 1024,

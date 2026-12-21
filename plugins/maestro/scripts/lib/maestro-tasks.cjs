@@ -172,37 +172,21 @@ function isFreshShared(file) {
   return stamps.includes(stampName(file, text));
 }
 
-function stampDirFor(file) {
-  const dir = path.join(path.dirname(file), STAMP_DIR);
-  fs.mkdirSync(dir, { recursive: true });
-  const ignore = path.join(dir, ".gitignore");
-  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
-  return dir;
+// `387`: the writes themselves are not twinned. A container can write the tracker's and an epic's folder, so
+// the stamp folder, its `.gitignore`, each stamp and the file's rename go through the no-follow acts of
+// shared-stamp.ts (bundled in maestro-session.cjs, which installs beside this file): one implementation, so the
+// sandbox-excluded docker-merge's tracker writes refuse a planted link exactly as the app's do. A missing or
+// broken bundle throws, never falls back to a write by path.
+function sharedStamp() {
+  return require("./maestro-session.cjs");
 }
 
 function writeStamped(file, text) {
-  const dir = stampDirFor(file);
-  const mine = stampName(file, text);
-  fs.writeFileSync(path.join(dir, mine), "");
-  const tmp = `${file}.${process.pid}.tmp`; // per process: two writers never share a temp file
-  fs.writeFileSync(tmp, text);
-  fs.renameSync(tmp, file);
-  for (const n of stampsOf(file)) if (n !== mine) fs.rmSync(path.join(dir, n), { force: true });
+  sharedStamp().writeStamped(file, text);
 }
 
 function stampExisting(file) {
-  let text;
-  try {
-    text = fs.readFileSync(file, "utf8");
-  } catch {
-    return;
-  }
-  const mine = stampName(file, text);
-  const have = stampsOf(file);
-  if (have.length === 1 && have[0] === mine) return; // already current: no write
-  const dir = stampDirFor(file);
-  fs.writeFileSync(path.join(dir, mine), "");
-  for (const n of stampsOf(file)) if (n !== mine) fs.rmSync(path.join(dir, n), { force: true });
+  sharedStamp().stampExisting(file);
 }
 
 // `200`: the task files (`NNN-*.md` with an `## Acceptance criteria` section; review files and a

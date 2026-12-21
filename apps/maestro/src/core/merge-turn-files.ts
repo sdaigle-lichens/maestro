@@ -16,6 +16,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { openCheckedFile } from "./descriptor-check.js";
+import {
+  createFileNoFollow,
+  ensureIgnoredFolderNoFollow,
+  readDirNoFollow,
+  unlinkNoFollow,
+  withLinkAdvice,
+} from "./no-follow-fs.js";
 import { parseTestRecord, type TestRecord } from "./merge-trust.js";
 
 export const MERGE_TURNS_DIR = ".merge-turns";
@@ -41,14 +48,16 @@ function validTask(task: string): boolean {
   return TASK_NAME.test(task) && task !== "." && task !== "..";
 }
 
-/** `.merge-turns/` and `.tested/`, each with a `.gitignore` of `*`. Made on the host before a container starts. */
+/**
+ * `.merge-turns/` and `.tested/`, each with a `.gitignore` of `*`. Made on the host before a container starts.
+ * `387`: no-follow, with the scope folder as the root: a link planted as either folder or its `.gitignore` is
+ * refused, never written through.
+ */
 export function ensureTurnRecordDirs(scopeDir: string): void {
-  for (const sub of [MERGE_TURNS_DIR, TESTED_DIR]) {
-    const folder = path.join(scopeDir, sub);
-    fs.mkdirSync(folder, { recursive: true });
-    const ignore = path.join(folder, ".gitignore");
-    if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
-  }
+  fs.mkdirSync(scopeDir, { recursive: true });
+  withLinkAdvice(() => {
+    for (const sub of [MERGE_TURNS_DIR, TESTED_DIR]) ensureIgnoredFolderNoFollow(scopeDir, path.join(scopeDir, sub));
+  });
 }
 
 /**
@@ -79,7 +88,8 @@ export function ensureScopeTurnDirs(repoRoot: string): void {
 function turnNames(scopeDir: string): TurnName[] {
   let entries: fs.Dirent[];
   try {
-    entries = fs.readdirSync(path.join(scopeDir, MERGE_TURNS_DIR), { withFileTypes: true });
+    // `387`: listed through a confirmed descriptor; a linked folder is refused, read here as no turn (fail closed).
+    entries = readDirNoFollow(scopeDir, path.join(scopeDir, MERGE_TURNS_DIR)) ?? [];
   } catch {
     return [];
   }
@@ -121,26 +131,31 @@ export function newestTurnFromFiles(scopeDir: string): { task: string; base: str
   return { task: newest.task, base: newest.base, at };
 }
 
-/** Writes `<seq>-<task>-<tail>` with seq = max+1 of every numbered name present, then prunes the older ones. */
+/**
+ * Writes `<seq>-<task>-<tail>` with seq = max+1 of every numbered name present, then prunes the older ones.
+ * `387`: the list, the create (exclusive) and each prune unlink go through the confirmed `.merge-turns` folder.
+ */
 function writeTurnName(scopeDir: string, task: string, tail: string): void {
   ensureTurnRecordDirs(scopeDir);
   const folder = path.join(scopeDir, MERGE_TURNS_DIR);
-  let max = 0;
-  for (const n of fs.readdirSync(folder)) {
-    const m = /^(\d{1,15})-/.exec(n);
-    if (m) max = Math.max(max, Number(m[1]));
-  }
-  const seq = max + 1;
-  const name = `${String(seq).padStart(SEQ_WIDTH, "0")}-${task}-${tail}`;
-  fs.writeFileSync(path.join(folder, name), "", { flag: "wx" });
-  for (const old of turnNames(scopeDir)) {
-    if (old.seq >= seq) continue;
-    try {
-      fs.unlinkSync(path.join(folder, old.name));
-    } catch {
-      // already gone: nothing to prune
+  withLinkAdvice(() => {
+    let max = 0;
+    for (const e of readDirNoFollow(scopeDir, folder) ?? []) {
+      const m = /^(\d{1,15})-/.exec(e.name);
+      if (m) max = Math.max(max, Number(m[1]));
     }
-  }
+    const seq = max + 1;
+    const name = `${String(seq).padStart(SEQ_WIDTH, "0")}-${task}-${tail}`;
+    createFileNoFollow(scopeDir, path.join(folder, name), "");
+    for (const old of turnNames(scopeDir)) {
+      if (old.seq >= seq) continue;
+      try {
+        unlinkNoFollow(scopeDir, path.join(folder, old.name));
+      } catch {
+        // gone, or not removable: an older name is never read while a newer one exists
+      }
+    }
+  });
 }
 
 /**

@@ -18,7 +18,18 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { isReviewFile } from "./human-review-gate.js";
-import { hasAcceptanceCriteria, writeAtomic } from "./runtime-helpers.js";
+import {
+  ensureIgnoredFolderNoFollow,
+  inFolder,
+  isLinkRefusal,
+  readDirNoFollow,
+  removeNoFollow,
+  withLinkAdvice,
+  writeAtomicNoFollow,
+  writeFileNoFollow,
+  WorktreeLinkRefusal,
+} from "./no-follow-fs.js";
+import { hasAcceptanceCriteria } from "./runtime-helpers.js";
 
 export const STAMP_DIR = ".stamps";
 
@@ -32,12 +43,36 @@ export function stampName(file: string, text: string): string {
   return `${path.basename(file)}.${sha256(text).slice(0, 20)}`;
 }
 
+/**
+ * `file`'s stamp names. `387`: listed through the confirmed stamp folder, and each name with `file`'s prefix is
+ * checked by `lstat` there: a stamp is an empty regular file with one link, so a symlink, a hard link or anything
+ * else under a stamp name is refused (the refusal names it and what to do), never counted as a stamp. A planted
+ * link at the current stamp's name would otherwise make a stale file read as fresh, or stop `stampExisting`.
+ * No stamp folder is no stamps; any other error reads as none, as before.
+ */
 function stampsOf(file: string): string[] {
+  const root = path.dirname(file);
+  const dir = path.join(root, STAMP_DIR);
   const prefix = `${path.basename(file)}.`;
   try {
-    return fs.readdirSync(path.join(path.dirname(file), STAMP_DIR)).filter((n) => n.startsWith(prefix));
-  } catch {
-    return [];
+    return withLinkAdvice(
+      () =>
+        inFolder(root, dir, (at) => {
+          const names = fs.readdirSync(at(".")).filter((n) => n.startsWith(prefix));
+          for (const name of names) {
+            const st = fs.lstatSync(at(name));
+            const where = path.join(dir, name);
+            if (st.isSymbolicLink()) throw new WorktreeLinkRefusal(where);
+            if (!st.isFile()) throw new WorktreeLinkRefusal(where, "not a regular file");
+            if (st.nlink > 1) throw new WorktreeLinkRefusal(where, "a hard link");
+          }
+          return names;
+        }),
+      "read"
+    );
+  } catch (err) {
+    if (isLinkRefusal(err)) throw err;
+    return []; // no stamp folder, or unreadable: none, as before
   }
 }
 
@@ -57,16 +92,30 @@ export function isFreshShared(file: string): boolean {
   return stamps.includes(stampName(file, text));
 }
 
+// `387`: a container can write the folder of a stamped file (the tracker's, an epic's) through its bind mount,
+// and the stamp folder's name is predictable, so every write below goes through the no-follow acts of
+// no-follow-fs.ts with the file's own folder as the root: a link (or a hard link) planted as the stamp folder,
+// its `.gitignore` or a stamp is refused, never written through, and the file itself is renamed over, never
+// written through. Only the folders above the file's folder are trusted.
+
+/** Leaves `file`'s stamp `mine` in its stamp folder, then removes its other stamps. All no-follow. */
+function putStamp(file: string, mine: string, before: () => void = () => {}): void {
+  const root = path.dirname(file);
+  const dir = path.join(root, STAMP_DIR);
+  withLinkAdvice(() => {
+    ensureIgnoredFolderNoFollow(root, dir);
+    writeFileNoFollow(root, path.join(dir, mine), "");
+    before();
+    const prefix = `${path.basename(file)}.`;
+    for (const e of readDirNoFollow(root, dir) ?? [])
+      if (e.name.startsWith(prefix) && e.name !== mine) removeNoFollow(root, path.join(dir, e.name));
+  });
+}
+
 /** Writes `text` to `file` by rename and leaves its stamp: stamp first, rename, then prune the old ones. */
 export function writeStamped(file: string, text: string): void {
-  const dir = path.join(path.dirname(file), STAMP_DIR);
-  fs.mkdirSync(dir, { recursive: true });
-  const ignore = path.join(dir, ".gitignore");
-  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
-  const mine = stampName(file, text);
-  fs.writeFileSync(path.join(dir, mine), "");
-  writeAtomic(file, text);
-  for (const n of stampsOf(file)) if (n !== mine) fs.rmSync(path.join(dir, n), { force: true });
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  putStamp(file, stampName(file, text), () => writeAtomicNoFollow(path.dirname(file), file, text));
 }
 
 /** Stamps a file some other code just wrote (a merge's tracker write), without rewriting it. */
@@ -77,15 +126,10 @@ export function stampExisting(file: string): void {
   } catch {
     return;
   }
-  const dir = path.join(path.dirname(file), STAMP_DIR);
   const mine = stampName(file, text);
   const have = stampsOf(file);
   if (have.length === 1 && have[0] === mine) return; // already current: no write
-  fs.mkdirSync(dir, { recursive: true });
-  const ignore = path.join(dir, ".gitignore");
-  if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "*\n");
-  fs.writeFileSync(path.join(dir, mine), "");
-  for (const n of stampsOf(file)) if (n !== mine) fs.rmSync(path.join(dir, n), { force: true });
+  putStamp(file, mine);
 }
 
 /**
