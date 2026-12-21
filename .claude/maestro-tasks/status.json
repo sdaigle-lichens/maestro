@@ -2962,8 +2962,15 @@
     }
   },
   "383-a-docker-worker-s-approval-request-no-longer-refuses-as-out-of-date-after-the-manager-records-a-verdict-or-answer-on-the-host.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
+  },
+  "384-exploration-a-trusted-host-refresh-of-a-docker-worker-s-runtime-mirrors-so-the-user-no-longer-types-refresh-runtime.md": {
+    "status": "ready",
+    "blockedBy": [
+      "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md"
+    ]
   }
 }
