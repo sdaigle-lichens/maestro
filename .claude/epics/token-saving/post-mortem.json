@@ -27,6 +27,45 @@
       "topic": "review-fix loop-back skips the test step",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p069",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T00:01:29.198Z",
+      "description": "Docker worker 381's commit approval request was refused with 'out of date in this container' for the epic state.json. The host had changed it after launch through the manager's own commands (review-verdict m038 and answer q044), which apparently do not re-stamp state.json for running containers. The worker must be stopped and resumed.",
+      "evidence": "user relay from token-saving-381's pane; review-verdict m038 and answer q044 run on the host after launch",
+      "topic": "container stale state.json",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p070",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T00:27:06.546Z",
+      "description": "Correction to p069: the worker refused with a stale state.json was token-saving-380 (at its commit stop after answer q044), not 381. The user stopped it and the manager resumed it with --resume in pane w9:p5G.",
+      "evidence": "user correction in the manager session; resume in pane w9:p5G",
+      "topic": "container stale state.json",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p071",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T00:33:51.149Z",
+      "description": "token-saving-381 was refused the same way as 380 (stale epic state.json at its commit-approval request), after the manager's review-verdict m038 on the host. The manager resumed it in pane w9:p5H. Plan review places the likely cause at clearManagerUnreachable's strict readEpicState in the approval-request path (epics.ts:945, maestro-epic.cjs:1328).",
+      "evidence": "user relay; plan-review finding F1 on the 383 draft",
+      "topic": "container stale state.json",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }
