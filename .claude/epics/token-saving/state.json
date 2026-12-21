@@ -500,12 +500,12 @@
     {
       "name": "token-saving-390",
       "task": ".claude/maestro-tasks/390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
-      "pane": "w9:p5R",
       "added_at": "2026-12-21T18:08:04.766Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-21T19:08:22.652Z"
     }
   ],
   "log": [
@@ -6304,6 +6304,23 @@
       "file": "inbox/r274-390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
       "at": "2026-12-21T19:05:53.748Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q052",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "file": "inbox/q052-386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "source": "/tmp/claude-1000/q386-refresh.md",
+      "at": "2026-12-21T19:05:58.081Z",
+      "from": "token-saving-386"
+    },
+    {
+      "kind": "answer",
+      "id": "q052",
+      "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+      "text": "[manager message] The user ran refresh:runtime in maestro-task-386. Re-run the parity test and your affected tests, then ask for the commit approval.",
+      "at": "2026-12-21T19:08:19.450Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -6311,11 +6328,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md",
-    "base": "49bc8115c5d9ed0fec87f9814cc9ce664a399781",
-    "at": "2026-12-21T18:55:17.576Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
