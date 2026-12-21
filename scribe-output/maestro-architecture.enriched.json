@@ -69,21 +69,22 @@
       "_key": "04d5f37f27ae6c992991ac1c31bfe144",
       "purpose": "Removes each pending missing_payload issue whose files are all now present as current-run files, so a sender that already wrote them is not sent back to fix them. When a writtenAt lookup is given, a file counts only if it was written at or after the issue's time less one second of slack, and a file with an unknown time never resolves it. Other issues are kept.",
       "inputs": [
-        "issues: pending handoff issues, possibly undefined",
+        "issues: pending handoff issues",
         "present: current-run deliveries",
-        "writtenAt: optional lookup of a file's write time in ms"
+        "writtenAt: optional mtime lookup per file",
+        "minRoundOf: optional given-round lookup per agent"
       ],
       "outputs": [
-        "the issue list with resolved missing_payload issues removed"
+        "the pending issues with resolved missing_payload entries removed"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "payload-check",
-        "freshness"
+        "missing-payload",
+        "resume"
       ],
-      "sig_seen": "function dropResolvedMissingPayloads(issues: HandoffIssueRecord[] | undefined, present: ResumeDelivery[], writtenAt?: (file: string) => number | null): HandoffIssueRecord[]",
-      "hash_seen": "19a77de0a8764c967eef42d6548287de7befd6df36df3614c2aa9e84973895ab"
+      "sig_seen": "function dropResolvedMissingPayloads(issues: HandoffIssueRecord[] | undefined, present: ResumeDelivery[], writtenAt?: (file: string) => number | null, minRoundOf?: (agentId: string) => number | null): HandoffIssueRecord[]",
+      "hash_seen": "ad0ec15f41916439bf02efe574e787648c7817fa9704d3cac789ba730834694b"
     },
     {
       "_key": "05e22510b581346013311d0ff3f2137d",
@@ -295,25 +296,22 @@
     },
     {
       "_key": "0c3b74f7adbccfa69b6100b81cb85e43",
-      "purpose": "Syncs each wired or tracked handoff file in a project with its global template through the shared sync-decision helpers (trackingOf, knownTemplateHashes, decideSync, writeAndRecord): it materializes, refreshes or adopts the file and records its syncedFrom, only reports a customized file as stale, clears the tracking of a pair whose template was deleted, and does nothing without a maestro.json.",
+      "purpose": "Syncs each wired or tracked handoff file in a project with its global template: it materializes, refreshes or adopts the file and records its syncedFrom, reports a customized file only as stale, clears the tracking of a pair whose template was deleted, and does nothing without a maestro.json.",
       "inputs": [
-        "projectRoot",
-        "dbPath: global handoff defaults store"
+        "projectRoot: project folder",
+        "dbPath: global handoff defaults database path"
       ],
       "outputs": [
-        "HandoffSyncSummary: materialized, refreshed, adopted, staleCustomized, unchanged"
+        "HandoffSyncSummary with materialized, refreshed, adopted, staleCustomized and unchanged lists"
       ],
-      "cross_concept_refs": [
-        "global-stores",
-        "maestro-config-model"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "handoff-sync",
-        "syncedFrom"
+        "template"
       ],
       "sig_seen": "function syncProjectHandoffs(projectRoot: string, dbPath: string = DEFAULT_HANDOFF_DEFAULTS_DB_PATH): HandoffSyncSummary",
-      "hash_seen": "71ba2ecfe3f85044984ce78b45a2b290ffad8fa244ed97fbf141230544392ac9"
+      "hash_seen": "fe4da2cfb513961be1c9b3f5691540f304008a707d581d1143f81133c9ebff88"
     },
     {
       "_key": "0e1ad35f1356ecc5084fea0ed9a72034",
@@ -356,21 +354,20 @@
     },
     {
       "_key": "1022a74a2e4fd890a46e60ea44601ad0",
-      "purpose": "Strips surrounding straight/curly quotes and trailing . , ; : ! from a HANDOFF label so \"success\", success. and success\" all route as success; the label's inner text is untouched (183).",
+      "purpose": "Strips surrounding quotes and trailing punctuation, and a closing result tag, from a raw HANDOFF label so every route match sees the intended label; the label's inner text is left unchanged.",
       "inputs": [
-        "raw: the label text captured after HANDOFF:"
+        "raw: the label text as read from a HANDOFF line"
       ],
       "outputs": [
-        "the label with only its edges trimmed"
+        "the normalized label string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff-contract",
-        "label-normalisation"
+        "handoff-label"
       ],
       "sig_seen": "function normalizeHandoffLabel(raw: string): string",
-      "hash_seen": "90ccb46f9d8cab85de5003f337d8583163078f6f9ccdc3613ca0dbdc3eb5a4cc"
+      "hash_seen": "4f199b7aaf1f7807e70341610f42ee51055220a1a82370709655c3772ea0bedc"
     },
     {
       "_key": "109f622e3504a4cb1a6d2d8c0b3a7047",
@@ -1172,6 +1169,24 @@
       "hash_seen": "992cb0dfe2e9435cf287edcffaab022bb05f3d8331f1594a215de4820fedea12"
     },
     {
+      "_key": "3a9c96cd710737d31f9103604c7ebf3d",
+      "purpose": "Builds the handoff id for a route from its sender and receiver as sender/receiver.",
+      "inputs": [
+        "sender: bare sender name",
+        "receiver: bare receiver name"
+      ],
+      "outputs": [
+        "the handoff id string sender/receiver"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-id"
+      ],
+      "sig_seen": "function handoffId(sender: string, receiver: string): string",
+      "hash_seen": "4f7d50b4816d68a3a61522aaab826495ba6f62de91ab6738b0c1e17869f510dd"
+    },
+    {
       "_key": "3aa7eac64619b60952737ea06baaf4e4",
       "purpose": "Lists every stale-customized report copy in the project without writing anything; empty when there is no maestro.json.",
       "inputs": [
@@ -1191,25 +1206,27 @@
     },
     {
       "_key": "3b2bba301484030df455f837d3a0416e",
-      "purpose": "Turns the routes of one sender into payload routes: each route with a receiver whose protocol resolves (project file first, then the global tier through readGlobal) gets its exact channel file in the calling session's scope, plus a presented path in a worktree session. Routes with no receiver or no protocol are dropped.",
+      "purpose": "Turns one sender's routes into payload routes: keeps only routes with a receiver and a resolvable protocol (project file first, then the global tier), and gives each one its channel file in the session scope plus a presented path inside a worktree session.",
       "inputs": [
-        "projectDir: the project folder",
-        "scope: the calling session's channel scope",
-        "routes: the sender's handoff routes",
-        "readGlobal: reader for the global tier, may throw",
-        "worktree: optional main checkout root"
+        "projectDir: project root",
+        "scope: session lane scope",
+        "routes: the sender's HandoffRoute list",
+        "readGlobal: global handoff reader",
+        "worktree: optional main-checkout pointer",
+        "roleOf: optional fork-role resolver",
+        "round: optional loop-back round"
       ],
       "outputs": [
-        "the list of PayloadRoute records to write"
+        "PayloadRoute[] with label, sender, receiver, scope, channelFile, optional presentedFile and protocol"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "payload",
-        "channel-scope"
+        "payload-route",
+        "channel"
       ],
-      "sig_seen": "function payloadRoutes(projectDir: string, scope: string, routes: HandoffRoute[], readGlobal: (handoffId: string) => GlobalHandoffInput | null, worktree?: { main_root?: string | null } | null): PayloadRoute[]",
-      "hash_seen": "b766064ca275d87bc5ecf195ab0ebc6e0427bde2c51198195cabbaea6a67c99e"
+      "sig_seen": "function payloadRoutes(projectDir: string, scope: string, routes: HandoffRoute[], readGlobal: (handoffId: string) => GlobalHandoffInput | null, worktree?: { main_root?: string | null } | null, roleOf?: (agent: string) => string, round?: number | null): PayloadRoute[]",
+      "hash_seen": "858475c483690d45c6ad3c580171a9129310a4e9e947b2c7b2ed23f8c62ee678"
     },
     {
       "_key": "3c2043dd2271e4b089d3b6cd601e104c",
@@ -1359,6 +1376,24 @@
       "hash_seen": "5477cf35d1e3567a03d27154f1d33b46239355a6c8693f225cdf4ac93e58e67b"
     },
     {
+      "_key": "40cc80d9181e3fcf9865aa9763a741d5",
+      "purpose": "Parses a lane file named <sender>.<n>.md into its sender and round number, returning null for any other file name or a round that is not a positive safe integer.",
+      "inputs": [
+        "fileName: a lane file name"
+      ],
+      "outputs": [
+        "{ sender, round } or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "round-file",
+        "channel-lane"
+      ],
+      "sig_seen": "function roundFileOf(fileName: string): { sender: string; round: number; } | null",
+      "hash_seen": "104468a786a3d5e18bbaa3d6b4136e931acc0b209d60d2dffd552e5838660ee5"
+    },
+    {
       "_key": "416ae0719dfa3d54726508b99d986420",
       "purpose": "Derives the project folder from a session.json path shaped as project/.claude/maestro_sessions/id/session.json. It is a pure path operation.",
       "inputs": [
@@ -1465,22 +1500,23 @@
     },
     {
       "_key": "488b70e2cce4d8c344a04de8c13888de",
-      "purpose": "Lists the steps that run after an agent on its success path, in order and without duplicates, named as @agent, a skill, or a node type. It lets a checking agent such as @test tell work a later step owns from a defect it must fail on. Condition edges are not followed.",
+      "purpose": "Lists the steps that run after an agent on its success path, in order and without duplicates, each named as @agent, skill:<name> or a node type, so a checking agent can tell work a later step owns from a defect it must fail on; condition edges are not followed.",
       "inputs": [
-        "workflows: the workflow graphs",
+        "workflows: the project's workflow graphs",
         "instances: the workflow instances",
-        "agent: the agent name"
+        "agent: the agent type to start from"
       ],
       "outputs": [
-        "the list of later step names, empty when the agent is absent or last"
+        "string[] of later step names"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff-contract"
+        "success-path",
+        "handoff-route"
       ],
       "sig_seen": "function laterSuccessSteps(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined, agent: string): string[]",
-      "hash_seen": "3f8110bba6932071191486069917bccf505bdda0654e7560b094389bebdce950"
+      "hash_seen": "deaf04f7aafd2ae675b447eeb8b3da1ceec0ac9f9fcbb1001276d596da775bf7"
     },
     {
       "_key": "4970841467aaca2eb43dae36252b8755",
@@ -1573,20 +1609,21 @@
     },
     {
       "_key": "4debc4157d196f8bafd32066fe2b59a7",
-      "purpose": "Finds the review stop the session is at and its round, or null when the next unfinished step is not a review stop. The round is 1 plus recorded loop-backs plus review stops already done, so a second review in one plan and a re-review after corrections each get their own file.",
+      "purpose": "Finds the review stop the session is at and its round (1 + recorded loop-backs + review stops already done), or returns null when the next unfinished step is not a review stop; a forward route target never passes over an unfinished review stop.",
       "inputs": [
-        "plan: the parsed plan with its steps and optional loopbacks count"
+        "plan: the session's plan, or null"
       ],
       "outputs": [
-        "{label, round} for the review stop, or null"
+        "{ label, round } for the current review stop, or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "human-review"
+        "review-gate",
+        "review-round"
       ],
       "sig_seen": "function currentReviewStop(plan: PlanLike | null | undefined): { label: ReviewStopLabel; round: number; } | null",
-      "hash_seen": "7c35863d1a998bc3a0651df3f4429c9b8ce95f6422d2e374e524d6083a09bd87"
+      "hash_seen": "29218abeaaf4b5e781eee41d53b81a5cd82ec30637528eeda9576d7aaae2ade7"
     },
     {
       "_key": "4e301673bc15f4e2d6cac4124d7c02de",
@@ -2239,6 +2276,25 @@
       "hash_seen": "9581544f606ca1c237905d96baaad1de2507c1bc18b48b26fe3d8d6ec1dd26e1"
     },
     {
+      "_key": "6f24f8f8e3c1af6cdff89dd3a7fb05a8",
+      "purpose": "Renders the runtime rules part (worker or merge) for this session, choosing the Docker worker text when MAESTRO_WORKER_RUNTIME is docker and the host text otherwise; returns an error for a missing or unknown part.",
+      "inputs": [
+        "env: environment variables",
+        "part: the runtime part requested"
+      ],
+      "outputs": [
+        "{ ok: true, output } with the rendered text, or { ok: false, error }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "runtime-instructions",
+        "docker-worker"
+      ],
+      "sig_seen": "function runRuntime(input: {\n  env: Record<string, string | undefined>;\n  part: string | undefined;\n}): { ok: true; output: string; } | { ok: false; error: string; }",
+      "hash_seen": "381523d165edf1e2b707ca7e532ced08d3e37d328c16d66453c4538825eb9816"
+    },
+    {
       "_key": "6f64700597d9f56c5d0ae203f835a2bb",
       "purpose": "Context the tally needs: each agent's tier, and the rule ids listed in maestro.json's rules slice (those are owned by the app's /rules view).",
       "inputs": [],
@@ -2250,6 +2306,24 @@
       ],
       "sig_seen": "export interface TallyContext {",
       "hash_seen": "59d5ac6e8acd77f942d4e5538f55cff649291c264279e90dc25870ff41d1cf63"
+    },
+    {
+      "_key": "706bb408ec6fef59e21869617e0871ec",
+      "purpose": "Returns the handoff routes whose sender is the given agent, after reducing the agent name to its bare form.",
+      "inputs": [
+        "routes: handoff routes to filter",
+        "agent: agent type, bare or qualified"
+      ],
+      "outputs": [
+        "the HandoffRoute entries sent by that agent"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff-route"
+      ],
+      "sig_seen": "function routesFrom(routes: HandoffRoute[], agent: string): HandoffRoute[]",
+      "hash_seen": "7b7d1628b42e7257aff382ee2f2ddcb9afe2fb51d452aff83ac0c2eb22ec6ea2"
     },
     {
       "_key": "70b1c4c1dfb6b8253a36edefaa2b1b0c",
@@ -2331,25 +2405,24 @@
     },
     {
       "_key": "7767864fdfa65ab49f8f0979fd41fed7",
-      "purpose": "Tells whether the sender wrote the receiver's channel file at or after the run start (within mtime slack), looking only at the route's own scope (144). Its own gap reports and next-numbered files (<sender>.<n>.md, 153) in that lane count too. With no known start, mere existence counts.",
+      "purpose": "Tells whether the sender wrote the receiver's channel file at or after the run start, looking only in the route's own scope; gap reports and next-numbered round files in that lane count too, and with no known start mere existence counts.",
       "inputs": [
-        "projectDir",
-        "PayloadRoute (scope, sender, receiver)",
-        "run start ms or null"
+        "projectDir: project root",
+        "route: the PayloadRoute to check",
+        "sinceMs: run start time or null",
+        "minRound: optional minimum round number"
       ],
       "outputs": [
-        "boolean"
+        "boolean: whether a qualifying channel file was written since the start"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff",
-        "payload",
-        "channels",
-        "freshness"
+        "payload-route",
+        "channel"
       ],
-      "sig_seen": "function payloadWrittenSince(projectDir: string, route: PayloadRoute, sinceMs: number | null): boolean",
-      "hash_seen": "2ecd7469e916f0a4168521227a8149a04d1de902d2e35f57cb87d55ac3c2b5ed"
+      "sig_seen": "function payloadWrittenSince(projectDir: string, route: PayloadRoute, sinceMs: number | null, minRound?: number | null): boolean",
+      "hash_seen": "f166e2f9f0f112eaf0aa39c00f9e83a272f0c7be78db25420d9967ebfa6c9be7"
     },
     {
       "_key": "78600971a86568a0f199044efd998eb4",
@@ -2660,6 +2733,24 @@
       "hash_seen": "927dfb7249ed763cf78c6174cf0c51ea1b944fcab4622677186857c8698266be"
     },
     {
+      "_key": "85c0de8fe75bf641c36997a33e7985ba",
+      "purpose": "Lists every project skill id under the root's skill directories, reading each id from its SKILL.md frontmatter name (falling back to the directory name), and returns all directories that claim the same id.",
+      "inputs": [
+        "root: repository root"
+      ],
+      "outputs": [
+        "ProjectSkillEntry list: each id with the relative directories that claim it, in walk order"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-resolve",
+        "skill-id"
+      ],
+      "sig_seen": "function walkProjectSkillIds(root: string): ProjectSkillEntry[]",
+      "hash_seen": "d6ca98dc4c21a6d3830e4919a81fec5aeaadc9123e167815debdb915a2495d23"
+    },
+    {
       "_key": "863a789fea013a060867670258d9eabb",
       "purpose": "Retires the named gap reports in the scribe lane of a scope to that scope's consumed folder. Names that are path-shaped, gone, not gap reports, or in another scope are skipped silently; a failed move leaves the report for the next scribe.",
       "inputs": [
@@ -2764,6 +2855,25 @@
       ],
       "sig_seen": "function readJsonObject(p: string): Record<string, unknown>",
       "hash_seen": "f471a449cb490d96f2cb07c34a54d493e4e507245d6ea8b3fad63aba07c36af0"
+    },
+    {
+      "_key": "8c5e7edba7e66ad72bd69d979d1b6ec2",
+      "purpose": "Builds the one hand-over of a resume: splits the target's current-run lane files per sender into the newest round to deliver and superseded rounds to list by path, lists the payload files the target must write at the current round, and records the deliveries and round in the session state.",
+      "inputs": [
+        "i: ResumeHandoverInput with project dir, scope, target agent type and id, run id, session state, optional config and global handoff reader"
+      ],
+      "outputs": [
+        "ResumeHandover: deliver paths, superseded paths with the round that replaced them, write paths, round, and updated state"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "resume",
+        "handoff",
+        "channel-delivery"
+      ],
+      "sig_seen": "function resumeHandover(i: ResumeHandoverInput): ResumeHandover",
+      "hash_seen": "da8678fefbf62f83bea63efd91a6c4f66fd4b7e99ea5e4d050e78ecd86b91572"
     },
     {
       "_key": "8cb7eebbb1fda309a8efc37eb55e8588",
@@ -2954,16 +3064,17 @@
     },
     {
       "_key": "90eac15f6c7e2bba7a5c5d76d8a634ed",
-      "purpose": "Loose shape of the plan recorded in session.json: its steps, and loopbacks, which plan-step pending records and which each start a new review round.",
+      "purpose": "Loose shape of the plan recorded in session.json: its steps, the loopbacks count that plan-step pending increments (each starts a new review round), and route_target, the step index of a forward condition edge.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "session-state"
+        "review-gate",
+        "plan"
       ],
       "sig_seen": "export interface PlanLike {",
-      "hash_seen": "f1597c086ff26a31a3ae46af257d666c92767e5d4679a62cbedccca752d7f50c"
+      "hash_seen": "d1b47954aef96a78b0b55e9bbf1a377b5c0d9dfa4fa05c98f5a2cfca6ecafa3c"
     },
     {
       "_key": "91422571c8556ed112fa1341bbdf8fbe",
@@ -3325,22 +3436,24 @@
       "_key": "9df5c494cedf278cc7aa1426396b3039",
       "purpose": "Builds a missing_payload issue when an expected loop-back payload is not among the target's current-run deliveries, naming the missing files and receivers and telling the orchestrator to resume the sender to write them; returns null when every expected file is present.",
       "inputs": [
-        "latest: the latest handoff",
-        "expected: payload routes expected from the run",
-        "deliveries: current-run deliveries in the lane",
-        "now: time stamped on the issue, defaults to the current time"
+        "latest: the latest workflow handoff",
+        "expected: the payload routes the handoff should have produced",
+        "deliveries: the target's current-run lane deliveries",
+        "now: timestamp for the issue",
+        "minRound: the sender's given round, or null for any"
       ],
       "outputs": [
-        "HandoffIssueRecord of kind missing_payload, or null when nothing is missing"
+        "HandoffIssueRecord with kind missing_payload, or null when nothing is missing"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "payload-check",
-        "handoff-contract"
+        "missing-payload",
+        "loop-back",
+        "resume"
       ],
-      "sig_seen": "function missingLoopbackPayload(latest: LatestHandoff, expected: PayloadRoute[], deliveries: ResumeDelivery[], now: Date = new Date()): HandoffIssueRecord | null",
-      "hash_seen": "b4be1f5d19f0044443f3dc0e296992219098a15727f22937d1617fa8ae6ebd47"
+      "sig_seen": "function missingLoopbackPayload(latest: LatestHandoff, expected: PayloadRoute[], deliveries: ResumeDelivery[], now: Date = new Date(), minRound?: number | null): HandoffIssueRecord | null",
+      "hash_seen": "2360b94da4a38a0a289a6f4c1bf40600a37ccd6a9cfacb7e57b936629e5e8470"
     },
     {
       "_key": "9e2e41218b31fd8f4bd90cc40d9b4bc6",
@@ -3513,23 +3626,22 @@
     },
     {
       "_key": "a9deb6590247f4e37ed73d34bb5a0cfe",
-      "purpose": "Reads a text file only if it lies inside the project checkout and passes the link, .git, regular-file, single-link and size checks.",
+      "purpose": "Reads a text file only when it lies inside the project checkout and passes the checks: not under .git, no link on its path, a regular file with a single link, and within the reconcile size limit.",
       "inputs": [
-        "projectRoot",
-        "file"
+        "projectRoot: project checkout",
+        "file: path relative to the project or absolute"
       ],
       "outputs": [
-        "ok: path and text, or refused reason"
+        "{ ok: true, path, text } on success, or { ok: false, refused } with the reason"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "reports",
-        "maestro-update",
-        "sandbox"
+        "file-read",
+        "project-boundary"
       ],
       "sig_seen": "function readProjectTextFile(projectRoot: string, file: string): { ok: true; path: string; text: string; } | { ok: false; refused: string; }",
-      "hash_seen": "4c91c8aee5f6f4ec4d01e3adfaf74833f191e6701c6735283cf3309e62e9a7fa"
+      "hash_seen": "b30d725ec8d819d7770e6f069d429d3a0eb7cdad68e28aa770a69bae8e7ceb65"
     },
     {
       "_key": "aa18d3377f6d9db200d31c2e41425fda",
@@ -3937,6 +4049,25 @@
       "hash_seen": "02ed10d01d7a0b54c5ae9c88894c607597771e35e9ed78d2f021b17bd3b7c531"
     },
     {
+      "_key": "b7ea00ca01edcef9dd1907124ab920e1",
+      "purpose": "For each skill id, finds the absolute SKILL.md path under the first root that holds it as a readable project skill, or returns path null when no root does (plugin skills and unknown ids).",
+      "inputs": [
+        "roots: ordered list of roots to search",
+        "ids: skill ids to resolve"
+      ],
+      "outputs": [
+        "SkillReadPath list: each id with its absolute readable SKILL.md path or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-resolve",
+        "skill-read-path"
+      ],
+      "sig_seen": "function skillReadPaths(roots: readonly (string | null | undefined)[], ids: readonly string[]): SkillReadPath[]",
+      "hash_seen": "2910f5348dba53ae6c6b626b0f0fca83a6cac1b7ddf68310c035524c8b433edd"
+    },
+    {
       "_key": "b80a1a3fb10b5ab8350cc9985528c47b",
       "purpose": "Tells whether a target path, resolved against cwd, runs through a .claude/channels folder by looking for the two CHANNEL_SEGMENTS side by side in its parts.",
       "inputs": [
@@ -4230,21 +4361,22 @@
       "_key": "c5eb774115a3a723da1f829aa6fbe30b",
       "purpose": "Reports whether every given project-relative channel file was written at or after a time, whether it is still in the lane or already moved to consumed; returns false for an unparseable time, no files, a path not in channel form, or any file that is not found.",
       "inputs": [
-        "projectDir: project folder",
-        "files: project-relative channel paths",
-        "sinceIso: ISO time, may be undefined"
+        "projectDir: project root",
+        "files: project-relative channel file paths",
+        "sinceIso: the time to test against"
       ],
       "outputs": [
-        "boolean"
+        "boolean: true when every file was delivered at or after sinceIso"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "payload-check",
-        "channel-scope"
+        "channel-lane",
+        "consumed",
+        "post-mortem"
       ],
       "sig_seen": "function payloadDeliveredAfter(projectDir: string, files: string[], sinceIso: string | undefined): boolean",
-      "hash_seen": "f52119cea3142e9cbe86e00392e20fd94b3fd3612d27ca64a134b8a9abf84f27"
+      "hash_seen": "4472ecd3453f30cea5f78cccad693a5cc1c9b909425b6d67e1746e527d521846"
     },
     {
       "_key": "c75ca50f99e01165f9638636ee63090c",
@@ -5093,22 +5225,22 @@
     },
     {
       "_key": "f42c6ec785267f1f7ae2e01ff46767f8",
-      "purpose": "Lists every route leaving an agent node in the workflows, first one winning per sender and label. A success edge resolves through non-agent nodes (review, skill) by following their success edge, while a condition edge does not; unlabeled condition edges are skipped, and success cycles are bounded.",
+      "purpose": "Lists every labelled route that leaves an agent node across the workflows, one per sender and label with the first winning; a success edge passes through non-agent nodes to the next agent, a condition edge does not, and unlabelled condition edges are skipped.",
       "inputs": [
-        "workflows: the workflow graphs",
-        "instances: the workflow instances"
+        "workflows: the project's workflow graphs",
+        "instances: the workflow instances that name each agent"
       ],
       "outputs": [
-        "the list of HandoffRoute records"
+        "HandoffRoute[] with sender, receiver (or null) and label"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff-contract",
-        "handoff"
+        "handoff-route",
+        "success-path"
       ],
       "sig_seen": "function handoffRoutes(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined): HandoffRoute[]",
-      "hash_seen": "b0a4e321d4dc59550363d6ccee05d55e6318f71f6d440d0c755b254678d2805c"
+      "hash_seen": "476d2a6a023f7d8c87f56a717e394dfabe03297d6b3b98f930d848982d7df47b"
     },
     {
       "_key": "f443a208815b115880f6d2217483bf97",
@@ -5168,22 +5300,23 @@
     },
     {
       "_key": "f7ca59fa801880bc790bda38adb1df0f",
-      "purpose": "Lists the test-hint routes: one success route per implementer that reaches a later @test agent on its success path and is not already wired to @test directly. It is kept apart from handoffRoutes so it never becomes a route the orchestrator can take, and it feeds only the payload instruction, the stop check and the install sync.",
+      "purpose": "Lists the implicit test-hint routes: one success route from each implementer to a later test agent on its success path, skipping pairs already wired directly. It feeds only the payload instruction, the stop check and the install sync, never the orchestrator's own routes.",
       "inputs": [
-        "workflows: the workflow graphs",
-        "instances: the workflow instances"
+        "workflows: the project's workflow graphs",
+        "instances: the workflow instances",
+        "roleOf: fork-role resolver, defaults to identity"
       ],
       "outputs": [
-        "the list of test-hint HandoffRoute records"
+        "HandoffRoute[] with label success"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "payload",
-        "handoff-contract"
+        "handoff-route",
+        "test-hint"
       ],
-      "sig_seen": "function testHintRoutes(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined): HandoffRoute[]",
-      "hash_seen": "a90e27e709eefa2f8aa9712a073c173eb5e5518ae2cfc331071e23fd48a70814"
+      "sig_seen": "function testHintRoutes(workflows: MaestroWorkflowV3[] | null | undefined, instances: MaestroInstanceV3[] | null | undefined, roleOf: (agent: string) => string = (agent) => agent): HandoffRoute[]",
+      "hash_seen": "a591a4106e6d3eee9a82527b200d083f559914bb5b43932db8dc16e0da7046af"
     },
     {
       "_key": "f7ddc47567fdd43beb4b51a921a7065e",
@@ -5404,6 +5537,10 @@
       "reason": "Enumerates the receiver lanes under the scope."
     },
     {
+      "_key": "04a5b236a86da63c8a2334087e81906d",
+      "reason": "payloadWrittenSince calls writtenSince at line 285 to compare each candidate file's time with the run start."
+    },
+    {
       "_key": "04a96d22dbcba30cf7d8b5d7a102585b",
       "reason": "It declares the retired list it returns as channel entries."
     },
@@ -5418,6 +5555,10 @@
     {
       "_key": "05e4817ce5b583b83b5719c3066d9cfe",
       "reason": "Treats only an object scribe.config.json as a code-graph project."
+    },
+    {
+      "_key": "0638337085c669700ea862dc521b71bc",
+      "reason": "missingLoopbackPayload's expected parameter is typed as PayloadRoute."
     },
     {
       "_key": "06c61277f25de069e09292d26c9f5aa1",
@@ -5468,8 +5609,16 @@
       "reason": "It reads the marker out of the session so the agent list can be checked."
     },
     {
+      "_key": "0ba45632dd46c49969035adb74482d25",
+      "reason": "missingLoopbackPayload's latest parameter is typed as LatestHandoff."
+    },
+    {
       "_key": "0ccbff8b4a2bebc0b8835fff8a0e6f60",
       "reason": "tally calls sameChange to merge a proposal into an existing row when the change is identical."
+    },
+    {
+      "_key": "0d1f86630dcef7f474eb6d021d9638d3",
+      "reason": "handoffRoutes declares its result list typed as HandoffRoute at line 54."
     },
     {
       "_key": "0d87eb2570ce1e3911a62ff5da7bf2c6",
@@ -5524,12 +5673,20 @@
       "reason": "Confines the stamp to the stopping session's own scope."
     },
     {
+      "_key": "13a7a518538b7ec1242a4d0ad425d7c7",
+      "reason": "resumeHandover reduces the agent type to its bare name before resolving its deliveries."
+    },
+    {
       "_key": "13b51356bdb23c41370bdb524098ac50",
       "reason": "recordActiveTask calls readJsonObject to load the existing session.json before changing it."
     },
     {
       "_key": "13d83cb02e4723968c2a8d517ceb9e2a",
       "reason": "logChannelWriteAttempt calls channelWriteLogPath to get the file it appends to."
+    },
+    {
+      "_key": "14719e909785ee67496323b87cccc9a4",
+      "reason": "payloadWrittenSince calls isGapReport at line 283 so a scribe gap report in the lane counts as a written payload."
     },
     {
       "_key": "14a8279462bee953048f8f27b8130ceb",
@@ -5542,6 +5699,10 @@
     {
       "_key": "14f1e9d811994852d54e5c7042ce6bd8",
       "reason": "isUnconfirmed takes SkillSources because it checks unreadable settings and the layer that set each plugin."
+    },
+    {
+      "_key": "15b3af9b54894d34986d2120c9449928",
+      "reason": "skillReadPaths declares its per-root walk results as ProjectSkillEntry."
     },
     {
       "_key": "15b494295138cd9f9873997c7ec42771",
@@ -5596,6 +5757,10 @@
       "reason": "projectRootCandidates calls realOf so the symlink-resolved form of each starting folder is also searched."
     },
     {
+      "_key": "19dfbea199c67cfa3b8cfe0ea4af15f2",
+      "reason": "routesFrom's parameter list uses the HandoffRoute type."
+    },
+    {
       "_key": "1a0af9400374facad0fb37e91d0f79c4",
       "reason": "handoffRoutes returns a list of HandoffRoute records."
     },
@@ -5636,6 +5801,10 @@
       "reason": "Adds suggestions for skill lists the config lacks."
     },
     {
+      "_key": "1e1f248978c71dd61ee9a713d9998df5",
+      "reason": "currentReviewStop types each plan step as PlanStepLike at line 109 for the open-step check."
+    },
+    {
       "_key": "1eba11b2616e3cfc105c3c37ba20655d",
       "reason": "testHintRequirement's routes parameter is typed as PayloadRoute."
     },
@@ -5654,6 +5823,10 @@
     {
       "_key": "202bc9aa806977075065c99beb747276",
       "reason": "isInMaestroRun reads the workflow, active_task and plan fields of a ReviewGateState to decide whether a run has started."
+    },
+    {
+      "_key": "203bbadd6956a2167c6eb95fec4b7ba9",
+      "reason": "currentReviewStop returns a ReviewStopLabel at line 105 for the stop it finds."
     },
     {
       "_key": "2051214dba0890f10a548bfbef3162d3",
@@ -5690,6 +5863,10 @@
     {
       "_key": "234be48577057ece9a022fa7fd2a612c",
       "reason": "sweep lists the channel scope folders under the channels root with listDirs."
+    },
+    {
+      "_key": "2386391853f7f6be5c96abd5c33db46e",
+      "reason": "syncProjectHandoffs calls decideSync at line 103 to choose the sync action for each handoff file."
     },
     {
       "_key": "247d069e147f5dffe3dce4107b063de8",
@@ -5768,6 +5945,10 @@
       "reason": "It casts the plan's steps to PlanStepLike so the step scan can read each label and status."
     },
     {
+      "_key": "2c9b9f9adcce252b8d9c1736115c6b55",
+      "reason": "payloadRoutes calls channelPathFor at line 135 to get the path presented to a worktree session."
+    },
+    {
       "_key": "2cc12f126eebd7958d5ec7305b15e136",
       "reason": "Hashes the on-disk report file for the sync decision."
     },
@@ -5794,6 +5975,10 @@
     {
       "_key": "2ea8598197f64d15baa14c399caf9865",
       "reason": "scanRun casts each parsed JSONL line to Entry before reading its fields."
+    },
+    {
+      "_key": "2f0b42c1d678bb8fb2caffc1501ab4a2",
+      "reason": "currentReviewStop calls isReviewStop at line 124 to check whether the next unfinished step is a review stop."
     },
     {
       "_key": "2f5a0592a41d07d86cc6aec623eea7e6",
@@ -5928,6 +6113,10 @@
       "reason": "It reduces the target to its bare type to match the route receiver."
     },
     {
+      "_key": "3c95f4e96d6e6b9f10d1cf86a38c0c95",
+      "reason": "resumeHandover reads each pending delivery's file name with fileNameOf to pick the newest round per sender."
+    },
+    {
       "_key": "3cc6f430790a83fc5f9d87839170cf2e",
       "reason": "applyAutoTier returns a PlacementResult, which is its declared result shape."
     },
@@ -5962,6 +6151,10 @@
     {
       "_key": "3f50155b9199402f8beec7e92f3782ee",
       "reason": "buildCommonBrief calls clipTail to keep the end of postmortems.log within the evidence limit."
+    },
+    {
+      "_key": "3f611d659d8378e20963e035af0dbf23",
+      "reason": "payloadRoutes calls resolvePairProtocol at line 132 to drop any route whose pair has no protocol."
     },
     {
       "_key": "3f70dc5953c678a666140223722ca1ba",
@@ -6008,8 +6201,20 @@
       "reason": "readSkillSources calls readInstalledPluginSkills to list the skills each installed plugin ships, which availability checks need."
     },
     {
+      "_key": "4205a4e04a0e68d8c07a3b8dc6c0d5b6",
+      "reason": "currentReviewStop casts the plan's steps to PlanStepLike at line 107."
+    },
+    {
       "_key": "421e06bd72449005bd04b553a1c44831",
       "reason": "It declares the retired list it accumulates as channel entries."
+    },
+    {
+      "_key": "425db9db5a4df2856bfe274a00bad892",
+      "reason": "syncProjectHandoffs calls handoffRoutes at line 73 to get the routes that wire project handoff files."
+    },
+    {
+      "_key": "428b191ce3cb6aebfdd9d095fa8c2a36",
+      "reason": "resumeHandover builds the workflow's handoff routes with handoffRoutes for the payload lookup."
     },
     {
       "_key": "42f7cb2aaa096c377f33f4aa07375dd2",
@@ -6026,6 +6231,14 @@
     {
       "_key": "43baae797278b25bc372e3885b39de5d",
       "reason": "listReportReconciles' return type is an array of ReportReconcileCandidate."
+    },
+    {
+      "_key": "444fd53acb42d1b33ffeef0d1154a1fb",
+      "reason": "payloadWrittenSince calls laneFor at line 278 to get the sender's default channel file."
+    },
+    {
+      "_key": "4463dbc7e6b8e7de151179d306b7b2e1",
+      "reason": "resumeHandover lists the target's pending current-run deliveries with pendingResumeDeliveries."
     },
     {
       "_key": "447cb4b85e0be21aeb239c464c25ec16",
@@ -6046,6 +6259,10 @@
     {
       "_key": "45423311c21b152bda0ea62276d95301",
       "reason": "candidateOf takes a ReportCopyState parameter, the sync state type from report-sync."
+    },
+    {
+      "_key": "4573ae126c20365ae02f03c308293a56",
+      "reason": "payloadDeliveredAfter matches the expected round file name against each lane or consumed entry with roundNameMatches."
     },
     {
       "_key": "45938fdc2bacf0286154c03336f668b7",
@@ -6084,8 +6301,16 @@
       "reason": "readSkillSettings declares its SkillSettings return type again at the return site, matching the merged result it builds."
     },
     {
+      "_key": "4998231076d3c79a9016459d76a5ad0a",
+      "reason": "resumeHandover keeps the handoff routes the target sends with routesFrom, for the payload files it must write."
+    },
+    {
       "_key": "499d7de67f07ea99c3179c4af3704a8a",
       "reason": "renderDecision passes a ProposalTier to each section to pick the rows it shows."
+    },
+    {
+      "_key": "4a0e0a31edeac31212de44aee53404e2",
+      "reason": "resumeHandover adds the test-hint routes the target sends with testHintRoutes, since those also need payload files."
     },
     {
       "_key": "4aac876fce1a96405497d4933a3f3620",
@@ -6144,6 +6369,10 @@
       "reason": "syncProjectHandoffs calls handoffRoutes to get the workflow routes it must wire project files for."
     },
     {
+      "_key": "4efb15b7ba608b5b66635df350e88525",
+      "reason": "readProjectTextFile calls linkOnPath at line 246 to refuse a file whose path contains a link."
+    },
+    {
       "_key": "503e5a0b8245f358e8f263873a9594b5",
       "reason": "Maps a linked worktree to the main checkout, where the shared lanes live."
     },
@@ -6166,6 +6395,10 @@
     {
       "_key": "51d786ae73d8aca11e9918d6556256eb",
       "reason": "acknowledgeGaps calls readLane to find the scribe-lane entries in the scope that the scribe may acknowledge."
+    },
+    {
+      "_key": "51f3117992248c9b445ddf6622c89ed0",
+      "reason": "skillReadPaths walks each usable root once through walkProjectSkillIds to find each id."
     },
     {
       "_key": "51f977e387504dcd911659e013f9d822",
@@ -6204,12 +6437,20 @@
       "reason": "retireScope maps each owning session's state to its scope through channelScopeFromState."
     },
     {
+      "_key": "558058b854392d2c6c7f59466a7c5f40",
+      "reason": "resumeHandover's return value is typed as ResumeHandover."
+    },
+    {
       "_key": "55ab925242eebd634875b8fd30869a5c",
       "reason": "testHintRequirement calls shown to name the file in the inline-shapes block."
     },
     {
       "_key": "55ad32838e89d52e741a81b1aa116615",
       "reason": "Declares the SeedSkills result shape."
+    },
+    {
+      "_key": "55ba82402f79daed8c9f79e60b15e59d",
+      "reason": "skillReadPaths checks the resolved SKILL.md is a readable file with readableFile before using it."
     },
     {
       "_key": "55bdf300e3acf14c3c537949238561a9",
@@ -6274,6 +6515,10 @@
     {
       "_key": "5afe99048e65d2590d33c59ec3b52a1e",
       "reason": "Reads the root's .git to tell a main folder from a worktree file."
+    },
+    {
+      "_key": "5b4cad0524c3f24a3ecb7d4cd115a567",
+      "reason": "missingLoopbackPayload checks each expected file against the deliveries with matchesRoundFile."
     },
     {
       "_key": "5b89617b33d3aa528c9862a1ae8137df",
@@ -6352,12 +6597,24 @@
       "reason": "hookProjectDir calls maestroProjectDirs and takes its first entry, so the hook gets one project to act on."
     },
     {
+      "_key": "5ee92200715a7d7b10feb5dde028ee13",
+      "reason": "testHintRoutes calls nodeAgent at line 152 to find the sending agent of each workflow node."
+    },
+    {
       "_key": "5f0fc03e3888d890d2010ddd0856634c",
       "reason": "syncProjectHandoffs calls handoffFilePath to get each id's project file path."
     },
     {
       "_key": "5f94dc427acfa6fe7b31730b2cc19be6",
       "reason": "acknowledgeGaps works on ChannelEntry values read from the lane, so it takes that type for its entries."
+    },
+    {
+      "_key": "600a0537d947eabf7d9b17ad68aeb350",
+      "reason": "syncProjectHandoffs calls isForkPair at line 75 to drop pairs with a renamed fork at either end."
+    },
+    {
+      "_key": "60125ba94b923ab88d1ea415b9613753",
+      "reason": "payloadRoutes calls roundFileName at line 134 to name the channel file for this round."
     },
     {
       "_key": "6020fd32f53ef45461a553918505b556",
@@ -6376,6 +6633,10 @@
       "reason": "It loads the raw session file contents before closing the marker."
     },
     {
+      "_key": "61bd9ca8c81270219ebbc38077de4f3f",
+      "reason": "payloadWrittenSince takes its route parameter typed as PayloadRoute at line 273."
+    },
+    {
       "_key": "6283e0546b8fd28a090984e33e8ac41f",
       "reason": "syncProjectHandoffs calls testHintRoutes so test-hint pairs get project files too."
     },
@@ -6384,8 +6645,16 @@
       "reason": "It checks each entry's size field against ChannelFileMark, so malformed entries are dropped."
     },
     {
+      "_key": "6330af54a173e1bc59697f6c6663a79b",
+      "reason": "payloadWrittenSince calls roundFileOf at line 282 to read the round number from a lane file name."
+    },
+    {
       "_key": "644f542005f2982e536e855ea30cb6fe",
       "reason": "acknowledgeGaps calls isChannelScope first so an invalid scope returns nothing before any file is touched."
+    },
+    {
+      "_key": "64662f7a53543cdf459e58d32f596e92",
+      "reason": "handoffRoutes calls nodeById at line 88 to resolve the node an edge leads to."
     },
     {
       "_key": "64d020e25b0a70d3d3ff982589b63d66",
@@ -6492,6 +6761,10 @@
       "reason": "Takes StaleRefsOptions for the sandbox flag and the re-check command."
     },
     {
+      "_key": "6a19ccd19fe54e28732de6a230dbcce6",
+      "reason": "laterSuccessSteps calls nodeAgent at line 181 to name an agent node by the agent it resolves to."
+    },
+    {
       "_key": "6a210fecaad6e8f7a6b0d3966391e5cd",
       "reason": "readSkillSettings checks isObject on skillOverrides so a malformed value is skipped rather than merged."
     },
@@ -6506,6 +6779,10 @@
     {
       "_key": "6b04066daf6de71f015f1dcfb9567ca6",
       "reason": "readReconcileManifest reads the manifest file through readProjectTextFile."
+    },
+    {
+      "_key": "6b52365377aa479d1647de2788bb08ba",
+      "reason": "resumeHandover resolves the workflow instance's search list with resolveSearchList before route lookup."
     },
     {
       "_key": "6c6c396b1755bf40014dc6b27dc97aeb",
@@ -6576,6 +6853,10 @@
       "reason": "It resolves the relative channel path to the absolute file whose time is read."
     },
     {
+      "_key": "713a3046a78a38b485fe147bc9d4402b",
+      "reason": "resumeHandover splits deliveries into the newest round per sender and the superseded ones with newestRounds."
+    },
+    {
       "_key": "716c9d39960dd05e7105d7db7fc3d197",
       "reason": "scanRun casts each parsed transcript line to Entry."
     },
@@ -6588,8 +6869,16 @@
       "reason": "Hashes the on-disk handoff file to compare with the tracked and known template hashes."
     },
     {
+      "_key": "731e80025b9af1c3e07b99f46287aee0",
+      "reason": "payloadRoutes takes its routes parameter typed as HandoffRoute at line 123."
+    },
+    {
       "_key": "73ac9791d0d72911e995666fa30ca5bf",
       "reason": "Uses isChannelScope to validate the scope string."
+    },
+    {
+      "_key": "73c8914a184e2a55c52eb1b29a837aea",
+      "reason": "syncProjectHandoffs calls testHintRoutes at line 74 to add the test-hint pairs to the wired set."
     },
     {
       "_key": "73e32e7933878baf57c6e435456be261",
@@ -6654,6 +6943,10 @@
     {
       "_key": "788249c9e3ecb28bd25d63bc8678b399",
       "reason": "projectRootCandidates calls ancestorsOf to walk each starting folder up to the filesystem root."
+    },
+    {
+      "_key": "79181c83536210864e49022e10b0c01d",
+      "reason": "skillReadPaths types its per-root walk cache as ProjectSkillEntry lists."
     },
     {
       "_key": "7944a40e5eb4618950a264b6c2fd5f37",
@@ -6736,6 +7029,10 @@
       "reason": "locateSessions calls readWorktreePointer to check whether a worktree pointer leads to a real location."
     },
     {
+      "_key": "7d9860a997779fc842118939fc1c6b33",
+      "reason": "testHintRoutes calls nodeById at line 144 to resolve the node a success edge leads to."
+    },
+    {
       "_key": "7dba84a134aa29a6ce261f27b341b621",
       "reason": "Reads the project's maestro.json; without one nothing is synced."
     },
@@ -6762,6 +7059,10 @@
     {
       "_key": "7e926bebfdad0701eb9856e175f7a15f",
       "reason": "Treats only an object concept-skills.json as a legacy concept-skill list."
+    },
+    {
+      "_key": "7ecba5b74be7845dd98a9abc20423bf9",
+      "reason": "resumeHandover records superseded rounds as path-only deliveries with recordPathDeliveries."
     },
     {
       "_key": "7efca257f1bc6f586f6a4bc3325d083f",
@@ -6924,6 +7225,10 @@
       "reason": "Reads the pair's current global handoff template from the defaults store."
     },
     {
+      "_key": "896fa09562c4d54ec4af8ab6e114c5a6",
+      "reason": "syncProjectHandoffs calls writeAndRecord at line 132 to write the default content and record its tracking for materialize, refresh and adopt."
+    },
+    {
       "_key": "8995b29732ba670ddb15f67bc9144063",
       "reason": "Keys installed plugins by name without the @marketplace suffix."
     },
@@ -6934,6 +7239,10 @@
     {
       "_key": "89bbbff173fe6286981adab797f19005",
       "reason": "handoffRoutes builds each of its results as a HandoffRoute."
+    },
+    {
+      "_key": "8a5791fd90d1a7a029ba0ede9958dbca",
+      "reason": "routesFrom reduces the agent name to its bare form by calling bareAgentName before matching senders."
     },
     {
       "_key": "8c2c907c63c8ac7d5d60efa65ec0a551",
@@ -6956,8 +7265,20 @@
       "reason": "Writes the updated reports slice back to maestro.json when any tracking changed."
     },
     {
+      "_key": "8eca0d24f6543ceb09cd8e9dc325beee",
+      "reason": "skillReadPaths returns SkillReadPath entries, one per id."
+    },
+    {
       "_key": "8ede2e219d165a641b2212a5425284f4",
       "reason": "applyReportReconcile calls sha256 on the newest default text to decide whether the merged text equals the default."
+    },
+    {
+      "_key": "8f50115f78a47f3691a3a6d2d6979d66",
+      "reason": "payloadRoutes calls channelRelPath at line 134 to build the channel file path inside the session scope."
+    },
+    {
+      "_key": "8fa58633f380155b63da63b8016c1b5b",
+      "reason": "currentReviewStop calls isReviewStop at line 125 to count the review stops already done for the round."
     },
     {
       "_key": "8fcbc1405f54b8c7e50c7c5af995ca61",
@@ -6976,12 +7297,20 @@
       "reason": "Reads installed_plugins.json without throwing on a missing or broken file."
     },
     {
+      "_key": "912cfe8a39d8bb6985f3fd9f4173b7b7",
+      "reason": "resumeHandover records the newest rounds as the agent's resume deliveries with recordResumeDeliveries."
+    },
+    {
       "_key": "915861f3b1e5a8f91d10f342143d4a07",
       "reason": "Skips skill-gap reports, which stay in their lane by design."
     },
     {
       "_key": "9158c0b5f8cb21794c26f7eca79b846d",
       "reason": "It declares the return type as channel entries."
+    },
+    {
+      "_key": "917e7f81232218990da573b0b529eb04",
+      "reason": "currentReviewStop takes its plan parameter typed as PlanLike at line 105."
     },
     {
       "_key": "91941752495dc79f76e23b4455e7931e",
@@ -7040,12 +7369,20 @@
       "reason": "Returns early when the given name is not a scope."
     },
     {
+      "_key": "952fa94810e58a59d8dfb6bb25a5a5aa",
+      "reason": "dropResolvedMissingPayloads matches each pending file to a present delivery with matchesRoundFile."
+    },
+    {
       "_key": "95441fde84ed47653896c62aba63b277",
       "reason": "Reads the current session.json so every other key is kept."
     },
     {
       "_key": "95fd68d761e850dba0fb70f34918fbcc",
       "reason": "collectSkillRefs calls isObject to check the start_skills field."
+    },
+    {
+      "_key": "961b28ca6dc8702fce5934eb028db98c",
+      "reason": "testHintRoutes declares its result list typed as HandoffRoute at line 126."
     },
     {
       "_key": "961d21e9e68ffb56a3cb7a85b1720ccb",
@@ -7150,6 +7487,10 @@
     {
       "_key": "a06a3f08e0e3901cccd9d69fdffbfb0e",
       "reason": "retireResumeDeliveries takes its field parameter typed as DeliveryRecord."
+    },
+    {
+      "_key": "a16fb363b27bcaf563e939b16dbb6657",
+      "reason": "currentReviewStop calls isReviewStop at line 117 to find a review stop between the next step and the forward route target."
     },
     {
       "_key": "a230fae8a5e299ef02f6cdb51cb1c783",
@@ -7284,12 +7625,20 @@
       "reason": "readLane calls isChannelScope to return an empty list for an invalid scope."
     },
     {
+      "_key": "ae8638632ced6a1f11a6a18f11a2cf30",
+      "reason": "syncProjectHandoffs calls handoffPairs at line 72 to turn the routes into handoff pair ids."
+    },
+    {
       "_key": "af9b3422df2b6b2316e715a66d456258",
       "reason": "testHintRequirement shows each route's file path through shown in the file-names-only form."
     },
     {
       "_key": "afa2170b94cb55a38fc8e98c53f87334",
       "reason": "payloadRoutes calls readProjectHandoff to read the project-tier file first, before the global tier."
+    },
+    {
+      "_key": "b009114f7bf5e70fe82ba5c1a59cb072",
+      "reason": "handoffRoutes calls nodeAgent at line 71 to read the agent of a node reached through agentOfNode."
     },
     {
       "_key": "b0212abc271a61c52346b87011ada6cf",
@@ -7304,12 +7653,20 @@
       "reason": "sweepConsumed calls sweepFiles to age out or clear the files in each receiver's consumed folder."
     },
     {
+      "_key": "b17ca6901a51c942b8a8c27be7e5e92c",
+      "reason": "syncProjectHandoffs calls sha256 at line 88 to hash the on-disk file for comparison with known template versions."
+    },
+    {
       "_key": "b185b4aacbe2477808458a19ec295eed",
       "reason": "scanHandbacks calls scanRun, which does the transcript scan and returns the text and call flag it passes on."
     },
     {
       "_key": "b1bae5b4a4532c0f16ab652616b907f7",
       "reason": "Checks that skillOverrides is an object before merging it."
+    },
+    {
+      "_key": "b1ee9cf116168499e392ef59fdb49ad2",
+      "reason": "payloadRoutes declares its result as PayloadRoute at line 128."
     },
     {
       "_key": "b1ff7c1b8b0cb37cf3579e2abec5a24d",
@@ -7348,12 +7705,20 @@
       "reason": "maestroProjectDirs calls mainCheckoutRoot to offer the main checkout as a candidate when the enclosing folder is a linked worktree."
     },
     {
+      "_key": "b29ec80c0ce36804a67dab0e2c48227d",
+      "reason": "resumeHandover turns each superseded file into its channel-relative path with channelPathFor."
+    },
+    {
       "_key": "b2cc616dd5275a0fc7b3ef0cfac3f8ca",
       "reason": "openDb calls seedIfEmpty so a new or empty store is filled with the seed reports on open."
     },
     {
       "_key": "b31de49bad61b707fe7d501f464ec80f",
       "reason": "It builds each file's scoped project-relative path for the delivery record."
+    },
+    {
+      "_key": "b33ca615c1b7abffd0e1f9e7193673c4",
+      "reason": "resumeHandover filters the handoff routes down to those the target sends with routesFrom."
     },
     {
       "_key": "b3cce919401f6eeeb3b3eea9eddb28d4",
@@ -7366,6 +7731,10 @@
     {
       "_key": "b45c7bb79afc6a1097c277f5cde16f73",
       "reason": "A confirmed worktree reads main's file at the same relative path instead of its own copy."
+    },
+    {
+      "_key": "b4f698b7f6a0c2fe74ba07fc556b0b4b",
+      "reason": "testHintRoutes types its direct-wiring set from HandoffRoute at line 125."
     },
     {
       "_key": "b52f58c98330feff5ff20c13b360b0d7",
@@ -7396,12 +7765,20 @@
       "reason": "recordResumeDeliveries takes its field parameter typed as DeliveryRecord."
     },
     {
+      "_key": "b6bfc584f02464b93922eb2c49e691e6",
+      "reason": "resumeHandover turns each newest delivery file into its channel-relative path with channelPathFor."
+    },
+    {
       "_key": "b6c4e61ef638d419271aad52598b000f",
       "reason": "Gets every session whose run could own a lane file."
     },
     {
       "_key": "b7183eab44882f0c3282dd23a8849b37",
       "reason": "backendLikeV4 calls backendLikeBody to build the shared body for the subagent."
+    },
+    {
+      "_key": "b72ced7663d439c26619228e6c3114e6",
+      "reason": "testHintRoutes calls handoffRoutes at line 129 to collect the directly wired pairs it must skip."
     },
     {
       "_key": "b7f167f5461cca364ecfaf5b12f86e6b",
@@ -7444,6 +7821,10 @@
       "reason": "It checks each entry's mtimeMs field against ChannelFileMark, so malformed entries are dropped."
     },
     {
+      "_key": "baf2353e2dd0a231215f6a7a89fd24ec",
+      "reason": "payloadRoutes types the readGlobal callback's result as GlobalHandoffInput at line 124."
+    },
+    {
       "_key": "baf3a0347c38ce68fea9d87b9d9a21e7",
       "reason": "It gets the session's channel scope through scopeOfState so closeMeeting can record only this session's leftovers."
     },
@@ -7458,6 +7839,10 @@
     {
       "_key": "bb698b656453c5e151effb4f01b3883b",
       "reason": "planOwnerRuns keeps its runs in a map of OwnerPlan run entries, one per agent."
+    },
+    {
+      "_key": "bb6b3deaa753b5348f4abe8f7540ac95",
+      "reason": "payloadWrittenSince calls readLane at line 279 to list the receiver's lane entries."
     },
     {
       "_key": "bb7d8e04aefc84e466d5da1cf61e5611",
@@ -7524,6 +7909,10 @@
       "reason": "It finds the newest matching handoff entry time."
     },
     {
+      "_key": "c013dbd6b5987eb9ad7f18970850e15b",
+      "reason": "resumeHandover finds the channel root for the project's worktree with channelRootRef, for path output."
+    },
+    {
       "_key": "c017a9fa869ab85d9de3c9e3a791aa65",
       "reason": "Gets the merged settings, unreadable files and plugin layers for the snapshot."
     },
@@ -7552,6 +7941,10 @@
       "reason": "It declares the return type, which is the handoff the function finds."
     },
     {
+      "_key": "c4127639ec5e47cd5d252b094e376e06",
+      "reason": "payloadRoutes builds its out list typed as PayloadRoute at line 129."
+    },
+    {
       "_key": "c4157e7bd64ab32f6bced154def8a76e",
       "reason": "syncOrchestratorDescription reads the installed description through frontmatterDescription."
     },
@@ -7578,6 +7971,10 @@
     {
       "_key": "c567ef9a4e38476e2c59689fdef6e69f",
       "reason": "pendingLanes builds its counts from ChannelEntry values, so its per-lane data comes from that type."
+    },
+    {
+      "_key": "c61d396c8da69cd8381ac8c8fbf9e472",
+      "reason": "handoffRoutes calls nodeById at line 74 to follow a success edge through a non-agent node."
     },
     {
       "_key": "c68aa2c2be1634796a33c070e70ee44f",
@@ -7616,6 +8013,10 @@
       "reason": "It saves the new meeting into session.json through writeRawState."
     },
     {
+      "_key": "c947a5ea368181d1f15d2e0bf3697b9f",
+      "reason": "syncProjectHandoffs calls knownTemplateHashes at line 101 to list the hashes of this pair's known template versions."
+    },
+    {
       "_key": "c96a84efdacc0d0cf684251638102483",
       "reason": "parseProposalFile constructs each accepted proposal as a Proposal value."
     },
@@ -7634,6 +8035,10 @@
     {
       "_key": "cc49c91deaa975b945116bf1e886e1d4",
       "reason": "recordActiveTask calls retireScope to retire the old scope when the scope has changed."
+    },
+    {
+      "_key": "cc6fd75ab26faad311d3d8045520e616",
+      "reason": "payloadDeliveredAfter reads the receiver's current lane entries with readLane."
     },
     {
       "_key": "ccd47833c620c1198ee10cdbd67c1210",
@@ -7662,6 +8067,10 @@
     {
       "_key": "ce32373f1157b3bb29e637ee3e6add57",
       "reason": "reportCopyState reads the prior superseded seed bodies through priorReportSeeds."
+    },
+    {
+      "_key": "ced8e38593e272a4cb17396049bc720a",
+      "reason": "walkProjectSkillIds lists the skill search directories under the root to walk."
     },
     {
       "_key": "cf1a8e4d16b9d1a102f81919fed35ed9",
@@ -7704,6 +8113,10 @@
       "reason": "Reads scribe.config.json without throwing."
     },
     {
+      "_key": "d28c1a62fbf5b016f567f26f1bea5443",
+      "reason": "laterSuccessSteps calls bareAgentName at line 178 to reduce the agent name to the form it matches on."
+    },
+    {
       "_key": "d3470f4d3fbde36d3032e8a3be5513a4",
       "reason": "replaceRegion calls startMarker to write the opening marker."
     },
@@ -7720,12 +8133,20 @@
       "reason": "checkPayload calls reportVerdict so the missing_payload issue carries the message verdict."
     },
     {
+      "_key": "d44ce5598e862fdaab19da97eeeb7e98",
+      "reason": "syncProjectHandoffs calls handoffFilePath at line 86 to get the project file path for this handoff id."
+    },
+    {
       "_key": "d45ccdb2752da52a0aa86434d719cf51",
       "reason": "Its settled list holds InterimSettlement entries, one per marker settled in this call."
     },
     {
       "_key": "d4903d01e730af192bda0267d0ca64c9",
       "reason": "locateSessions fills its sessions list with LocatedSession entries, one per session file it reads."
+    },
+    {
+      "_key": "d5476df7b67721d55f4996be8b4dcb0d",
+      "reason": "testHintRoutes calls nodeAgent at line 144 to read the agent reached by a success edge."
     },
     {
       "_key": "d6e988edc91e8d8fb1be022e677e397e",
@@ -7812,6 +8233,10 @@
       "reason": "It reduces each agent type to its bare name before storing it in the marker."
     },
     {
+      "_key": "dcbec816b47e594f6192e861d104ff39",
+      "reason": "syncProjectHandoffs calls readConfig at line 63 to read maestro.json, so a project without one is a no-op."
+    },
+    {
       "_key": "dd070344cb7f44137cc907880065e7fc",
       "reason": "readLane returns ChannelEntry values, as the lane's entries."
     },
@@ -7892,6 +8317,10 @@
       "reason": "Parameter type of reportReconcileDetail names the candidate type it strips."
     },
     {
+      "_key": "e356fbac3127b4be29da1a6690fecccb",
+      "reason": "syncProjectHandoffs calls readHandoffDefault at line 84 to read the current global template for the handoff id."
+    },
+    {
       "_key": "e3bc96597837f12750908f395bbd221f",
       "reason": "Checks the file and its plugins key are objects before walking them."
     },
@@ -7912,12 +8341,20 @@
       "reason": "Its return type is ChannelFileMark[], the list of well-formed file marks it returns."
     },
     {
+      "_key": "e53bfe910a9c4aaede15b59622f5c181",
+      "reason": "syncProjectHandoffs calls trackingOf at line 95 to read the syncedFrom tracking of the existing entry."
+    },
+    {
       "_key": "e561b0087ee6427e7ce49dd7fb307aff",
       "reason": "Stores each enabledPlugins switch under the plugin name without the @marketplace suffix."
     },
     {
       "_key": "e5731404cde20b6d829af406d05115a8",
       "reason": "retireResumeDeliveries moves each matched lane file into .consumed through retire."
+    },
+    {
+      "_key": "e57e2b96878bc4a92587284f44f075b9",
+      "reason": "payloadDeliveredAfter also reads the receiver's consumed entries with readConsumed, since a delivered file may have moved there."
     },
     {
       "_key": "e5b3601dfd6bda601a987193ecf040e8",
@@ -8000,6 +8437,10 @@
       "reason": "It reads the participant names through readMeeting, so the leftovers are taken from the people in this meeting."
     },
     {
+      "_key": "eb6a8ccc88636d3b683fde77d3b9de87",
+      "reason": "syncProjectHandoffs calls writeConfig at line 156 to save the updated handoffs slice when anything changed."
+    },
+    {
       "_key": "ebaa59aefcb54d6f1d485e52a9a172eb",
       "reason": "Takes the skill sources to know whether code-graph is enabled."
     },
@@ -8022,6 +8463,10 @@
     {
       "_key": "edbc159defd094ba671358a105d90902",
       "reason": "collectSkillRefs calls strings to read the workflow skill lists."
+    },
+    {
+      "_key": "ee7e369f7168ea3012ab5cc7538ee77c",
+      "reason": "resumeHandover records the round the target was given with recordGivenRound, so older files stop counting."
     },
     {
       "_key": "eeec922b82444b15706713718b186467",
@@ -8120,6 +8565,10 @@
       "reason": "backendLikeV6 is a thin wrapper that returns the backend report, so it reuses that builder rather than repeating its text."
     },
     {
+      "_key": "f677f3cd93c762be1fffd0680966639a",
+      "reason": "laterSuccessSteps calls nodeById at line 201 to resolve the node a success edge reaches."
+    },
+    {
       "_key": "f67b9c291c66a3592c77dd99e7af5f3b",
       "reason": "logChannelWriteAttempt takes a ChannelWriteAttempt as its input, which is the record it writes out."
     },
@@ -8134,6 +8583,10 @@
     {
       "_key": "f76199035f32a7f1bdf84e9540fe77e0",
       "reason": "Turns the session state into a scope name."
+    },
+    {
+      "_key": "f78c5a72fe86e6586692185b4ab8a468",
+      "reason": "resumeHandover lists the payload files the target must write at the current round with payloadRoutes."
     },
     {
       "_key": "f8b989214187b9c2d68242a336e14e7f",
@@ -8180,6 +8633,10 @@
       "reason": "hasHandbackCall reads its sawCall flag from scanHandbacks."
     },
     {
+      "_key": "fc8d31db7711fb7a313b8e100c8cb1e6",
+      "reason": "walkProjectSkillIds returns a list typed as ProjectSkillEntry."
+    },
+    {
       "_key": "fcfcc07b129af57838673dd7eae96e70",
       "reason": "checkRoute calls lastHandoffLabel to read the HANDOFF label from the message."
     },
@@ -8198,6 +8655,10 @@
     {
       "_key": "ff337594687de04cad87cd9167bd9003",
       "reason": "unretire takes a ChannelEntry, the consumed entry it moves back."
+    },
+    {
+      "_key": "ff383a65905c32b5a75489d224124e92",
+      "reason": "resumeHandover's input parameter is typed as ResumeHandoverInput."
     },
     {
       "_key": "ff60e191186cea6a1982f6f5855815fc",

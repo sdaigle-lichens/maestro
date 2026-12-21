@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.49"
-  last-update: ada2d831ce68c67c63a2b58607893370d56c1496
+  version: "2.50"
+  last-update: 14a6d3253566b0456978887a8e15f01050cfe336
 ---
 
 # Maestro Runtime Architecture
