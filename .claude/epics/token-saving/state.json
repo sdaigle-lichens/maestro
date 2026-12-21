@@ -490,12 +490,12 @@
     {
       "name": "token-saving-389",
       "task": ".claude/maestro-tasks/389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
-      "pane": "w9:p5Q",
       "added_at": "2026-12-21T18:08:00.113Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-21T18:55:02.437Z"
     },
     {
       "name": "token-saving-390",
@@ -6259,6 +6259,21 @@
       "file": "inbox/r271-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
       "at": "2026-12-21T18:46:00.708Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r272",
+      "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "file": "inbox/r272-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "at": "2026-12-21T18:53:46.720Z",
+      "from": "token-saving-389"
+    },
+    {
+      "kind": "ack",
+      "id": "r272",
+      "file": "inbox/r272-389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
+      "at": "2026-12-21T18:54:57.650Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -6266,11 +6281,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "389-the-test-step-tests-every-change-the-builder-lists-or-says-why-a-row-is-untested.md",
-    "base": "cc973dad522a0309173c17b7f0a9a3ca63dfe11e",
-    "at": "2026-12-21T18:45:39.590Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
