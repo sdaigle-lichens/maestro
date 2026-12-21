@@ -450,12 +450,12 @@
     {
       "name": "token-saving-381",
       "task": ".claude/maestro-tasks/381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
-      "pane": "w9:p5H",
       "added_at": "2026-12-20T23:37:17.119Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-21T16:43:30.710Z"
     },
     {
       "name": "token-saving-383",
@@ -5988,6 +5988,36 @@
       "file": "inbox/r262-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
       "at": "2026-12-21T16:32:51.682Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r263",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/r263-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:33:06.680Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "ack",
+      "id": "r263",
+      "file": "inbox/r263-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:43:09.745Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r264",
+      "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "file": "inbox/r264-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:40:08.927Z",
+      "from": "token-saving-381"
+    },
+    {
+      "kind": "ack",
+      "id": "r264",
+      "file": "inbox/r264-381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
+      "at": "2026-12-21T16:43:09.745Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
@@ -5995,11 +6025,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "381-builders-learn-the-maestro-manager-skill-md-size-caps-before-they-edit-it.md",
-    "base": "f4fd9e0bc22317c4d571eaeb8fba5e1d4c2e3178",
-    "at": "2026-12-21T16:18:01.972Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
