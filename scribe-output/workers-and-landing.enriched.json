@@ -1563,9 +1563,9 @@
     },
     {
       "_key": "5a0c5c543eaca8115eeb57dfda2a1051",
-      "purpose": "Turns a stop that needs the user into a pending escalation. It refuses an invalid stop, an unknown escalation reason, a missing commit, or a stop the user already answered at this commit. The one exception is a user-approval escalation when the earlier answer was a rejection, so a worker that made the requested changes may ask again at the same commit. It then deletes any stale approval from an earlier round, writes the pending escalation, and builds the marked question the manager must ask.",
+      "purpose": "Turns a stop that needs the user into a pending escalation. It refuses an invalid stop, an unknown escalation reason, a missing commit, or a stop the user already answered at this commit. The one exception is a user-approval escalation when the earlier answer was a rejection, so a worker that made the requested changes may ask again at the same commit. It then deletes any stale approval from an earlier round and writes a tombstone in the numbered record files (386), so a container never reads the dropped record, writes the pending escalation, and builds the marked question the manager must ask.",
       "inputs": [
-        "root: the project folder",
+        "root: the approvals folder",
         "input: project, epic, task, stop, commit and the escalation reason"
       ],
       "outputs": [
@@ -1579,7 +1579,7 @@
         "approval-record"
       ],
       "sig_seen": "function escalateStop(root: string, input: {\n    project: string;\n    epic: string;\n    task: string;\n    stop: unknown;\n    commit: string | null | undefined;\n    reason: unknown;\n  }): { ok: true; file: string; question: string; } | { ok: false; message: string; }",
-      "hash_seen": "cb1940bfd66c9ac372d3d7def14ee2ee4537aa922b6530ba3501bfbcfe05c20d"
+      "hash_seen": "9bc320df77828ee96a8d3c7b589676259d921ad84297393caaeb2c928d9a5c6d"
     },
     {
       "_key": "5ed3d235b1d98102bcbbd6761ee4966a",
@@ -2686,7 +2686,7 @@
     },
     {
       "_key": "91a8caf8e3908c2c659a78a574853d32",
-      "purpose": "Finds which marketplace the maestro plugin was installed from for this project. It reads the installed plugins file in the user's home and counts user-scope installs plus project or local installs for this exact project path. It returns null when the file cannot be read, when none qualifies, or when two different marketplaces qualify, so it never guesses.",
+      "purpose": "Finds which marketplace the maestro plugin was installed from for this project, using the shared installed-plugins parser (331). It counts user-scope installs, installs with no recorded scope, and project or local installs for this exact project path, and skips names that are not plain marketplace names. It returns null when none qualifies or when two different marketplaces qualify, so it never guesses.",
       "inputs": [
         "projectRoot: the project folder",
         "home: the user's home folder, defaulting to the OS home"
@@ -2700,7 +2700,7 @@
         "launch"
       ],
       "sig_seen": "function installedMaestroMarketplace(projectRoot: string, home: string = os.homedir()): string | null",
-      "hash_seen": "0e0f366786695bd0ce84a6f5d4dbbe4bc5862f434a4742777337749093327f26"
+      "hash_seen": "d77a60b75377b7b0adaf4cbef0436f757535c5b74d10f976d23650563a83e7bb"
     },
     {
       "_key": "91aee64c12243bb0857615c310f760b7",
@@ -4920,6 +4920,10 @@
       "reason": "pruneWorkerServices returns the PruneServicesOutcome type."
     },
     {
+      "_key": "0be3382c5c9e9b524aabc4ed02a354bc",
+      "reason": "Types the project, epic, task and stop that locate the records."
+    },
+    {
       "_key": "0c6308b2dc2873aba1ba45ad0ab46bf7",
       "reason": "Declares the return type: the list of escalation reasons."
     },
@@ -4986,6 +4990,10 @@
     {
       "_key": "1118866b01b29908ef35f7096d2d9d61",
       "reason": "Types the changes list, the per-path explanations the report prints as BOOKKEEPING, RESTORE, SET-ASIDE, COMMIT and similar lines."
+    },
+    {
+      "_key": "127b524c8f66ad9f7be1e7ad5320d1ac",
+      "reason": "Refuses an escalation reason outside the known ones."
     },
     {
       "_key": "130b271a1d0d64c12be957d19aa68cc4",
@@ -5686,6 +5694,10 @@
     {
       "_key": "500a6c6e1ed96b7e60f379ba6c8e51a3",
       "reason": "Requires the AskUserQuestion to carry exactly one question."
+    },
+    {
+      "_key": "507b34f7ea385edf03ac887401557f55",
+      "reason": "Validates the stop name before anything is written."
     },
     {
       "_key": "519a8aa8391431007bcb96b0deaf1a29",
@@ -6956,6 +6968,10 @@
       "reason": "Passes the gathered facts (directories, git dirs, head ref, commit id) into the decision that sets the stop and the reason."
     },
     {
+      "_key": "c3951b77d88febc9d8f6f16eb2e37aed",
+      "reason": "Checks whether the user already answered this stop at this commit."
+    },
+    {
       "_key": "c39b98de638fa6ee62f97e2cfdb0d7db",
       "reason": "Declares the input type, so callers pass the files, timeout and injected functions that the wait loop needs."
     },
@@ -7082,6 +7098,10 @@
     {
       "_key": "ccaa7912a86c923c84ffb218c001fc25",
       "reason": "runEpicBoundary calls mainCheckoutRoot so that the config and task tracker are read from the main checkout, not from a worktree."
+    },
+    {
+      "_key": "cd85e1ea1d0cb8a868cd55f8c3b9ed23",
+      "reason": "Records that the stop now waits for the user."
     },
     {
       "_key": "cdfccd9dadb2609b6f2685dadfef469c",
@@ -7260,6 +7280,10 @@
       "reason": "For a full entry, reads the current copy to compare with the saved one, so a change in content, kind or mode is detected."
     },
     {
+      "_key": "db6eff2aaddb5b5caa6d541c8c256f4b",
+      "reason": "Puts the marker in the question that ties the user's answer to this stop."
+    },
+    {
       "_key": "dbc7358654478c0f54a42c4d0bf1ed11",
       "reason": "Reads the state file on each poll to get the worker's current state, which is then relayed if it changed."
     },
@@ -7298,6 +7322,10 @@
     {
       "_key": "e1594805f58227908ccc439d9dfaedd7",
       "reason": "Copies a file in full, with content, mode or link target, while it fits within the per-file and total byte limits."
+    },
+    {
+      "_key": "e1db396a8e84113f2c4dfdf806398f3b",
+      "reason": "Finds the numbered record folder that gets the tombstone."
     },
     {
       "_key": "e2c841da9b989ee342e8b0079f0e8f88",
@@ -7540,6 +7568,10 @@
       "reason": "Derives approve and reject digits from the asked options."
     },
     {
+      "_key": "fd91097813554ddaf5e41dd3a7da2235",
+      "reason": "Finds the approval file of an earlier round to delete."
+    },
+    {
       "_key": "fdddecc284c740fd5a669395e344ca03",
       "reason": "Declares the record type that the check reads and validates."
     },
@@ -7550,6 +7582,10 @@
     {
       "_key": "fe9340657456e83b268a27efd28246c1",
       "reason": "The parameter type tells the reader that imageTag takes the project's ImageSpec."
+    },
+    {
+      "_key": "fec0af0e728be95f9fde1cdb71994f0f",
+      "reason": "Ends the numbered record so a container does not read the dropped approval."
     },
     {
       "_key": "fef41c964d35431f3f6a6e959f2ac58c",

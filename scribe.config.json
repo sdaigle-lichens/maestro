@@ -26,6 +26,7 @@
         "apps/maestro/src/core/merge-*.ts",
         "apps/maestro/src/core/rebase-guard.ts",
         "apps/maestro/src/core/manager-*.ts",
+        "apps/maestro/src/core/approval-record-files.ts",
         "apps/maestro/src/core/epic-boundary.ts",
         "apps/maestro/src/core/verify-command.ts"
       ],
@@ -271,8 +272,8 @@
     }
   },
   "skills": {
-    "version": "1.133",
-    "last_update": "14a6d3253566b0456978887a8e15f01050cfe336",
+    "version": "1.134",
+    "last_update": "e4fa1a47f07a4c5e529d950747fb83170d3b91f6",
     "agents": [
       "backend",
       "frontend",
