@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.28"
-  last-update: 640912b47a72bfdf3226f2f4861eebdd88e2dbd6
+  version: "2.29"
+  last-update: ada2d831ce68c67c63a2b58607893370d56c1496
 ---
 
 # Guard design
@@ -130,12 +130,13 @@ commit record for the branch's current commit. The rule is `apps/maestro/src/cor
 - `decideHandedMerge` compares facts: container, the turn's task and commit, the folder against the task's own worktree (never the main checkout, by real path and by git directory), the branch HEAD is on,
   that git resolves the id to itself, no `refs/replace/` ref, and no git setting that changes a plain merge (`branch.<task>.mergeOptions`, `pull.twohead`, `merge.default`). A fact that cannot be read is null and never passes.
 - A container can show an old `state.json` (`221`), and the turn changes while a worker runs. With a stale view a missing turn is not taken as final: the merge stays refused, and the refusal says to relaunch with `--resume` instead of asking for an approval.
+- **Stale view, turn from files (`385`).** On a stale view `mergeTurnOf` never reads `state.json`: the turn is the newest valid `.merge-turns/<seq>-<task>-<base>` name the host wrote (`merge-turn-files.ts`), and the gate compares it as before. No file, a `released` tombstone (`--release`, `finish-worker`), a tie, another task or another commit gives no turn, which is the refusal above, so a host on an older plugin (no files) still fails closed. `seq` is max+1 under the state lock, never a clock; the data is the name of an empty file and a malformed name is ignored. Host commands keep reading `state.json`.
 - **Host worker (`315`).** The same exception, for a host worker's task (`isHostTaskWorker`: recorded, unfinished, merge runtime host). The Linux sandbox cannot set `refs/heads/task-NNN`, so the worker may be on the branch OR on a HEAD detached exactly at its branch's tip (`headCommit === branchTip`, both read by git in the task's own worktree). The branch then moves by the `218` advance-branch helper, a fast-forward. A host worker's approvals stay the user's: `approvalRoute` is `manager-judges` only for a container.
 
 The hook (`landingVerdict`) only supplies the git runner, the epic's turn and the session's task, and only for a call whose single
 landing stop is a merge. It replaces the stop it looks up, so a commit record is never read for a merge stop. A refused merge in the turn names the one accepted command.
 
-**Limit.** A worker can write the epic's `state.json`, so it can forge the turn. A forged turn can at most let it merge some commit into its
+**Limit.** A worker can write the epic's `state.json`, so it can forge the turn. It can as well create a `.merge-turns/` name (`385`), read only on its own stale view, with the same reach. A turn file left for a task merged with no later claim is the same case. A forged turn can at most let it merge some commit into its
 own task branch, which its commit approval already lets it fill with anything. It never reaches the merge stop: landing still needs the merge record for the new commit.
 A conflict is finished with `git commit` (HEAD has not moved, so the same record covers it); `git merge --continue` stays a merge stop.
 A custom merge driver named in `.gitattributes` and a `pre-merge-commit` hook still take part in that merge: projects use both (lockfiles), and their effect stays on the worker's own branch.

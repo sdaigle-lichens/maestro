@@ -93,6 +93,7 @@ __export(maestro_worker_runtime_exports, {
   dockerfileFor: () => dockerfileFor,
   dockerignoreText: () => dockerignoreText,
   enabledPluginIds: () => enabledPluginIds,
+  ensureScopeTurnDirs: () => ensureScopeTurnDirs,
   filterSettingsLocal: () => filterSettingsLocal,
   formatBytes: () => formatBytes,
   formatPrune: () => formatPrune,
@@ -2999,6 +3000,44 @@ function stampSharedFiles(repoRoot) {
   return done;
 }
 
+// src/core/merge-turn-files.ts
+var import_node_fs22 = __toESM(require("node:fs"), 1);
+var import_node_path22 = __toESM(require("node:path"), 1);
+
+// src/core/descriptor-check.ts
+var import_node_fs21 = __toESM(require("node:fs"), 1);
+
+// src/core/merge-turn-files.ts
+var MERGE_TURNS_DIR = ".merge-turns";
+var TESTED_DIR = ".tested";
+var TESTED_MAX_BYTES = 64 * 1024;
+function ensureTurnRecordDirs(scopeDir) {
+  for (const sub of [MERGE_TURNS_DIR, TESTED_DIR]) {
+    const folder = import_node_path22.default.join(scopeDir, sub);
+    import_node_fs22.default.mkdirSync(folder, { recursive: true });
+    const ignore = import_node_path22.default.join(folder, ".gitignore");
+    if (!import_node_fs22.default.existsSync(ignore)) import_node_fs22.default.writeFileSync(ignore, "*\n");
+  }
+}
+function ensureScopeTurnDirs(repoRoot) {
+  for (const folder of ["epics", "managed-tasks"]) {
+    const scopes = import_node_path22.default.join(repoRoot, ".claude", folder);
+    let names;
+    try {
+      names = import_node_fs22.default.readdirSync(scopes);
+    } catch {
+      continue;
+    }
+    for (const name of names) {
+      const dir = import_node_path22.default.join(scopes, name);
+      try {
+        if (import_node_fs22.default.lstatSync(import_node_path22.default.join(dir, "state.json")).isFile()) ensureTurnRecordDirs(dir);
+      } catch {
+      }
+    }
+  }
+}
+
 // src/core/docker-reason.ts
 var NAMES_ERROR = /\berror\b/i;
 var USAGE_HINT = /^See '[^']*--help'\.?$/;
@@ -3443,11 +3482,11 @@ function pruneWorkerServices(docker, req) {
 }
 
 // src/core/worktree-teardown.ts
-var import_node_path25 = __toESM(require("node:path"), 1);
+var import_node_path26 = __toESM(require("node:path"), 1);
 
 // src/core/landing-guards.ts
-var import_node_fs21 = __toESM(require("node:fs"), 1);
-var import_node_path22 = __toESM(require("node:path"), 1);
+var import_node_fs23 = __toESM(require("node:fs"), 1);
+var import_node_path23 = __toESM(require("node:path"), 1);
 function defaultBranch(git, root) {
   const remote = git(root, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
   if (remote.ok && remote.out.trim()) {
@@ -3458,12 +3497,12 @@ function defaultBranch(git, root) {
 }
 
 // src/core/landing.ts
-var import_node_fs23 = __toESM(require("node:fs"), 1);
-var import_node_path24 = __toESM(require("node:path"), 1);
+var import_node_fs25 = __toESM(require("node:fs"), 1);
+var import_node_path25 = __toESM(require("node:path"), 1);
 
 // src/core/landing-user-files.ts
-var import_node_fs22 = __toESM(require("node:fs"), 1);
-var import_node_path23 = __toESM(require("node:path"), 1);
+var import_node_fs24 = __toESM(require("node:fs"), 1);
+var import_node_path24 = __toESM(require("node:path"), 1);
 var COPY_LIMITS = {
   fileBytes: 10 * 1024 * 1024,
   totalBytes: 100 * 1024 * 1024,
@@ -3617,6 +3656,7 @@ function committedImageInputs(git, projectDir, readWorking) {
   dockerfileFor,
   dockerignoreText,
   enabledPluginIds,
+  ensureScopeTurnDirs,
   filterSettingsLocal,
   formatBytes,
   formatPrune,

@@ -36,6 +36,14 @@ import { isIgnoredFile, type GitRunner } from "./worktree-footprint.js";
 import { assertFreshShared, isFreshShared, staleSharedMessage, writeStamped } from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
 import {
+  ensureTurnRecordDirs,
+  newestTurnFromFiles,
+  readTestedFile,
+  writeTestedFile,
+  writeTurnFile,
+  writeTurnTombstone,
+} from "./merge-turn-files.js";
+import {
   decideFailure,
   launchesDir,
   parseTestRecord,
@@ -568,6 +576,7 @@ export function createEpic(projectRoot: string, slug: string, options: CreateEpi
     );
   if (fs.existsSync(path.join(dir, STATE_FILE))) throw new Error(`epic "${slug}" already exists`);
   fs.mkdirSync(path.join(dir, INBOX_DIR), { recursive: true });
+  ensureTurnRecordDirs(dir);
   const goal = options.goal?.trim() || "_State the goal of this epic._";
   const epicMd = path.join(dir, EPIC_FILE);
   if (!fs.existsSync(epicMd)) {
@@ -741,6 +750,7 @@ export function openTaskScope(
     return { scope, dir, task, created: false };
   }
   fs.mkdirSync(path.join(dir, INBOX_DIR), { recursive: true });
+  ensureTurnRecordDirs(dir);
   const state: EpicState = {
     slug: scope,
     created_at: now(),
@@ -1003,6 +1013,9 @@ export function finishWorker(
     if (!w) return;
     delete w.pane;
     w.finished_at ??= now();
+    // `385`: a finished worker's turn is over: tombstone its turn file, if it is the newest.
+    const dir = w.task ? epicDirFor(projectRoot, slug) : null;
+    if (dir && w.task) writeTurnTombstone(dir, path.basename(w.task));
   });
   // `188`: a finished containerized worker's kept conversation is not resumable any more; remove it.
   // A host worker has no such directory.
@@ -1242,22 +1255,66 @@ export function epicStateLoose(projectRoot: string, slug: string): EpicState | n
   return readEpicStateLoose(projectRoot, slug);
 }
 
-/** `288`: the task's test record from its epic's state, or null. */
-export function readTestRecord(projectRoot: string, task: string): TestRecord | null {
+/**
+ * `288`: the task's test record from its epic's state, or null. `385`: for a task whose merge runtime is
+ * docker (`mergeRuntimeOf`: the host launch record, else the recorded worker), a record a stale container
+ * wrote as `.tested/<task>.json` is read too. Of the two, the one whose commit is `branchTip` wins; when
+ * both or neither are, the later `at`. A host worker's task reads state.json only.
+ */
+export function readTestRecord(
+  projectRoot: string,
+  task: string,
+  branchTip?: string | null,
+  env: Record<string, string | undefined> = process.env
+): TestRecord | null {
   const slug = epicSlugForTask(projectRoot, task);
   if (!slug) return null;
-  return parseTestRecord(readEpicStateLoose(projectRoot, slug)?.tested?.[path.basename(task)]);
+  const name = path.basename(task);
+  const fromState = parseTestRecord(readEpicStateLoose(projectRoot, slug)?.tested?.[name]);
+  const dir = epicDirFor(projectRoot, slug);
+  const fromFile =
+    dir && mergeRuntimeOf(projectRoot, name, env).runtime === "docker" ? readTestedFile(dir, name) : null;
+  if (!fromFile) return fromState;
+  if (!fromState) return fromFile;
+  const tip = branchTip?.toLowerCase();
+  const onTip = (r: TestRecord) => !!tip && r.commit.toLowerCase() === tip;
+  if (onTip(fromFile) !== onTip(fromState)) return onTip(fromFile) ? fromFile : fromState;
+  const time = (r: TestRecord) => {
+    const t = Date.parse(r.at);
+    return Number.isNaN(t) ? -Infinity : t;
+  };
+  return time(fromFile) > time(fromState) ? fromFile : fromState;
 }
 
-/** `288`: write the task's test record (the worker's `tested` command). */
+/**
+ * `288`: write the task's test record (the worker's `tested` command). `385`: a container whose view of
+ * state.json is stale writes `.tested/<task>.json` instead and never rewrites state.json.
+ */
 export function recordTestRecord(projectRoot: string, slug: string, task: string, record: TestRecord): void {
+  const dir = epicDirFor(projectRoot, slug);
+  if (dir && viewIsStale(dir)) {
+    writeTestedFile(dir, path.basename(task), record);
+    return;
+  }
   updateState(projectRoot, slug, (s) => {
     s.tested = { ...s.tested, [path.basename(task)]: record };
   });
 }
 
-/** `288`: the merge turn now held, or null. */
+/** `385`: whether `recordTestRecord` would write the stale-view file rather than state.json. */
+export function testRecordGoesToFile(projectRoot: string, slug: string): boolean {
+  const dir = epicDirFor(projectRoot, slug);
+  return !!dir && viewIsStale(dir);
+}
+
+/**
+ * `288`: the merge turn now held, or null. `385`: in a container whose view of state.json is stale, the
+ * turn comes only from the newest valid `.merge-turns/` file the host wrote (`newestTurnFromFiles`), never
+ * from the stale state.json: none, a tombstone or a tie is null. Host commands read state.json as before.
+ */
 export function mergeTurnOf(projectRoot: string, slug: string): MergeTurn | null {
+  const dir = epicDirFor(projectRoot, slug);
+  if (dir && viewIsStale(dir)) return newestTurnFromFiles(dir);
   return readEpicStateLoose(projectRoot, slug)?.merge_turn ?? null;
 }
 
@@ -1282,6 +1339,7 @@ export function claimMergeTurn(
 ): { ok: true; turn: MergeTurn } | { ok: false; message: string } {
   const name = path.basename(task);
   if (!/^[0-9a-f]{7,64}$/i.test(base)) return { ok: false, message: `"${base}" is not a commit SHA` };
+  const dir = epicDirFor(projectRoot, slug);
   return updateState(projectRoot, slug, (s) => {
     const held = s.merge_turn;
     if (held && held.task !== name && !turnIsOver(projectRoot, s, held))
@@ -1290,6 +1348,8 @@ export function claimMergeTurn(
         message: `${held.task} holds the merge turn (given ${held.at}); the other finished workers wait. Run merge-turn --release ${held.task} when it is over`,
       };
     s.merge_turn = { task: name, base, at: now() };
+    // `385`: the same turn as a new file, which a running container sees even when its state.json is stale.
+    if (dir) writeTurnFile(dir, name, base);
     return { ok: true as const, turn: s.merge_turn };
   });
 }
@@ -1297,9 +1357,12 @@ export function claimMergeTurn(
 /** `288`: end `task`'s merge turn (a no-op when it does not hold it). */
 export function releaseMergeTurn(projectRoot: string, slug: string, task: string): boolean {
   const name = path.basename(task);
+  const dir = epicDirFor(projectRoot, slug);
   return updateState(projectRoot, slug, (s) => {
     if (s.merge_turn?.task !== name) return false;
     delete s.merge_turn;
+    // `385`: a tombstone, so a stale container no longer reads this task's turn file as held.
+    if (dir) writeTurnTombstone(dir, name);
     return true;
   });
 }

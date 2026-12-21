@@ -26,6 +26,7 @@ apps/maestro/src/core/repl-code.ts
 apps/maestro/src/core/shell-commands.ts
 apps/maestro/src/core/installed-plugins.ts
 apps/maestro/src/core/merge-turn-gate.ts
+apps/maestro/src/core/merge-turn-files.ts
 
 # Channel and worktree write guards
 apps/maestro/src/core/channel-write-guard.ts

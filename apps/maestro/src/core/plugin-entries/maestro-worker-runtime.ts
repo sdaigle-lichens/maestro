@@ -174,6 +174,7 @@ export {
 
 // `191`: the launcher stamps the tracker and epic state before a container starts. `fs`/`path`/`crypto` only.
 export { stampSharedFiles } from "../shared-stamp.js";
+export { ensureScopeTurnDirs } from "../merge-turn-files.js";
 // `180`: the prune's docker side, with the runner injected (the launcher passes spawnSync; tests pass a fake).
 export { runPrune, PRUNE_INSPECT_FORMAT, PRUNE_REPORT_MARKER, dockerDataDirCandidates } from "../worker-prune.js";
 export type { DockerRun, DockerResult, PruneRequest, PruneOutcome, PruneReport, HostFree } from "../worker-prune.js";

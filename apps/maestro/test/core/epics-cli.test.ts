@@ -783,8 +783,11 @@ describe("cross-epic notes", () => {
     for (const slug of ["billing", "search"]) {
       expect(fs.readdirSync(path.join(root, ".claude", "epics", slug, "inbox"))).toEqual([]);
       // `191`: `.stamps` is the shared-file stamp folder (shared-stamp.ts); no stray tmp or lock file
+      // `385`: `.merge-turns` and `.tested` are created with the epic (merge-turn-files.ts)
       expect(fs.readdirSync(path.join(root, ".claude", "epics", slug)).sort()).toEqual([
+        ".merge-turns",
         ".stamps",
+        ".tested",
         "EPIC.md",
         "inbox",
         "state.json",
