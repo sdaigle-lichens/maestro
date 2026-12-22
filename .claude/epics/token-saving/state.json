@@ -7561,11 +7561,6 @@
       "at": "2026-12-19T01:58:48.385Z"
     }
   },
-  "merge_turn": {
-    "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
-    "base": "0375fbbf7ad545f327f1d72f9aafc194ee2077f5",
-    "at": "2026-12-22T20:24:18.856Z"
-  },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
       "commit": "f104fa1d3dd97a1287dd218a707884794699b399",

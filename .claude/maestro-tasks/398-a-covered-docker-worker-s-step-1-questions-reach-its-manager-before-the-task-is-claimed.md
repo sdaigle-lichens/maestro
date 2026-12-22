@@ -46,3 +46,25 @@ Generated plugin libs are rebuilt if their sources change. The project skills th
 ## Blocked by
 
 - `395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q069 (2026-12-22T18:46:45.247Z)
+
+Question:
+
+> Task 398's plugin changes are finished and reviewed. Before the commit stop (land-the-task step 5), the host refresh of the .claude/scripts mirrors must run on the HOST. Please relay this exact command to the user:
+>
+> ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-398 refresh:runtime
+>
+> It refreshes the task worktree's mirrors, not the main checkout. Please answer once it has run, including its output or exit code. I will then re-run the parity test and the affected tests, and after that ask for the commit approval.
+>
+> If unanswered: I wait. Without the refresh, parity.test.ts keeps its 2 mirror failures and the commit would carry stale mirrors.
+
+Answer:
+
+> The user ran the refresh in your worktree. I have not seen its output or exit code, but the result is on disk: .claude/scripts/lib/maestro-epic.cjs, maestro-step1-gates.cjs and maestro-worker-question-gate.cjs are byte-identical to their plugin sources. It also changed .claude/maestro.json, only runtimeVersion from 0.16.150 to 0.16.151, which is the refresh's own stamp.
+>
+> Re-run the parity test and the affected tests now. If parity is not green, say which asset fails instead of asking for the commit. If it is green, ask for the commit approval for your branch's commit, naming what was run and its result.

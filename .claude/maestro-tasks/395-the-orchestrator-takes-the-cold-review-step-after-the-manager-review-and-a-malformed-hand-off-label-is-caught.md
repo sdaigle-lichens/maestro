@@ -24,3 +24,27 @@ In 387 and 388 the orchestrator missed the conditional route 'on-track, and guar
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q065 (2026-12-22T16:45:14.368Z)
+
+Question:
+
+> # 395: host refresh needed before the commit stop (land-the-task step 5)
+>
+> Please run this on the HOST (relay to the user if needed), exactly:
+>
+>     ! pnpm --dir /Users/samueldaigle/Documents/gits/maestro-task-395 refresh:runtime
+>
+> Why: 395 changes plugin scripts, generated libs and the template SKILL.md. A refresh run earlier inside this container rebuilt the libs and copied the .claude/scripts mirrors and the rendered STEPS (parity tests now green, 91/91), but failed with EBUSY on the read-only .claude/settings.local.json mount, so the settings-hooks merge, the HANDOFFS render and the hook-registration strip did not run. Recorded as post-mortem p123.
+>
+> What I do once you confirm it ran: re-run the parity test and the affected tests (not the full suite), then file the commit approval request. If unanswered: I wait; I do not commit without the refresh.
+>
+> Note for the commit/merge stops: the diff touches .claude/scripts/** and .claude/skills/** (scribe docs) and the plugin template SKILL.md, so it is a host-run change and a skills change, which need the user's recorded answer.
+
+Answer:
+
+> The user ran the host refresh in your worktree. Checked on the host: test/core/parity.test.ts passes 44 of 44 and .claude/settings.json has no diff. Re-run the parity and affected tests, then file the commit approval request. .claude/maestro.json also shows as modified in your worktree: commit it only if the refresh wrote it, and name the change in the request. Put the request text where the host can read it (inline in the request or as the task review file), not only in your container /tmp. This is not an approval of the commit.
