@@ -6984,6 +6984,23 @@
       "file": "inbox/r295-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
       "at": "2026-12-22T13:48:59.851Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q064",
+      "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "file": "inbox/q064-392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "source": "/tmp/claude-1000/q-392-refresh.md",
+      "at": "2026-12-22T14:01:38.818Z",
+      "from": "token-saving-392"
+    },
+    {
+      "kind": "answer",
+      "id": "q064",
+      "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "text": "The user ran pnpm --dir /home/superadmin/gits/maestro-task-392 refresh:runtime. The user is pausing the epic to move to another machine: stop here. Do not commit, do not ask for an approval, run nothing more. On the user's request the manager commits your worktree as-is as a work-in-progress commit on task-392 and pushes it. The guarded-files question (keep or drop the two lines) stays open for the user; the lines stay in the WIP commit for now.",
+      "at": "2026-12-22T14:03:03.755Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {

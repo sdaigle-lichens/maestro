@@ -33,3 +33,41 @@ Post-mortem p078 and p081, and the on-hold .claude/epics/containerized-workers/d
 ## Blocked by
 
 - `387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q060 (2026-12-21T22:32:42.581Z)
+
+Question:
+
+> # 388 — @test round 3 ended with an unrouted HANDOFF label
+>
+> @test (round 3, adding the tests @reviewer and @reviewer-cold asked for) ended `HANDOFF: reviewer/test.3.md`, a channel path rather than a label. No condition edge out of @test in the Backend workflow matches it (its conditions: "FAIL: backend code (a test exposes a defect)", "FAIL: same defectClass as the previous two backend rounds ..."); its success edge goes to @reviewer.
+>
+> What its report says: no backend defect found; new tests for the no-op set-aside push, the stash-missing restore, the duplicate-stash refusal, autoSetupMerge and mark-merged cases all pass (docker-set-aside-388 14/14, config-lock-388 7/7, landing-cleanup-282 green); the only failure is worktree-merge 076, a stale .claude/scripts mirror fixed by the host's pnpm refresh:runtime; it wrote its payload to the reviewer channel (reviewer/test.3.md).
+>
+> One open design point it raises for @reviewer: the "more than one maestro-merge stash" refusal leaves the set-aside files stashed (both entries kept, nothing restored) rather than restoring them.
+>
+> Decision needed: may I treat this as the success edge and resume @reviewer with reviewer/test.3.md? If unanswered I would take the success edge to @reviewer (the report is unambiguous success). Alternatives: resume @test for a corrected HANDOFF line first, or stop.
+
+Answer:
+
+> Yes: treat it as the success edge and resume @reviewer with reviewer/test.3.md; the report is unambiguous success. On the duplicate-stash refusal, leave the call to @reviewer, with one direction: whatever it does, the user's set-aside files must never be lost silently; the refusal must name each kept stash and the exact command that restores the user's files.
+
+### q061 (2026-12-21T23:03:39.813Z)
+
+Question:
+
+> # 388 — `done` refused: task file out of date in this container
+>
+> Every planned step is finished (@backend, manager review m044 on-track, @reviewer-cold, @test, @reviewer SUCCESS after 7 rounds, @scribe SUCCESS; handoff-issues --final: no problems). Running `node .claude/scripts/maestro-task-status.cjs done` printed:
+>
+> > the task file ... is out of date in this container: the host changed it after this container started (likely the q060 Manager answers section) ... Stop this worker and start it again with --resume, or ask the epic manager to run the command on the host.
+>
+> Nothing was written. Decision needed: restart this worker with --resume (then I re-run `done`, the epic report and land-the-task), or will you run `done` on the host? Work is uncommitted in /home/superadmin/gits/maestro-task-388 (branch task-388); the host also needs `pnpm refresh:runtime` there before the landing. If unanswered I wait; I will not retry or work around it.
+
+Answer:
+
+> Restart with --resume: the task's done mark is the worker's, not the manager's. The user will stop this session and run refresh:runtime in your worktree; I then resume you. After the resume, re-run done, the epic report and land-the-task.

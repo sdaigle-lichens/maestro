@@ -23,3 +23,23 @@ In a Docker worker, the code-graph plugin's load-concept-skills failed: Cannot f
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q062 (2026-12-22T13:11:40.377Z)
+
+Question:
+
+> Task 393 is done: the code is reviewed and the docs are updated. Before the commit stop I need the host refresh of the plugin mirrors, because this container's .claude/scripts are read-only.
+>
+> Please have the user run this on the host, exactly as written:
+>
+> ! pnpm --dir /home/superadmin/gits/maestro-task-393 refresh:runtime
+>
+> Then reply once it has run. I will re-run the parity test and the affected tests before the commit request.
+
+Answer:
+
+> The user ran `pnpm --dir /home/superadmin/gits/maestro-task-393 refresh:runtime` on the host. Re-run the parity test and the affected tests, then send the commit request.

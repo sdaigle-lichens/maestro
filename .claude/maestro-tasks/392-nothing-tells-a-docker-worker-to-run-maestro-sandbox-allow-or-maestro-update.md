@@ -23,3 +23,25 @@ Every new Docker worker (386, 389, 390) asked the user to run maestro-sandbox-al
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q064 (2026-12-22T14:03:03.755Z)
+
+Question:
+
+> Task 392 is ready to commit (worktree /home/superadmin/gits/maestro-task-392, branch task-392). It changes plugin scripts that have .claude/scripts mirrors. Before the commit stop, the land-the-task container step 5 needs the host to run, exactly:
+>
+> ! pnpm --dir /home/superadmin/gits/maestro-task-392 refresh:runtime
+>
+> Please run it on the host, or ask the user to, and tell me when it has run. I'll then re-run the parity test and the affected tests, and file the commit approval request.
+>
+> If it isn't run, I'll wait. I won't commit with stale mirrors (parity.test.ts stays red).
+>
+> Heads-up for the commit approval: the commit also changes .claude/skills (workers-and-landing, guard-design, installing-maestro, test-maestro reference). The scribe also added maestro-approval-guard.js and maestro-human-review-gate.js to .claude/skills/guard-design/guarded-files.txt on its own initiative. That widens which future runs take the cold review (post-mortem p119), so that commit needs the user's answer. Keep or drop those two lines?
+
+Answer:
+
+> The user ran pnpm --dir /home/superadmin/gits/maestro-task-392 refresh:runtime. The user is pausing the epic to move to another machine: stop here. Do not commit, do not ask for an approval, run nothing more. On the user's request the manager commits your worktree as-is as a work-in-progress commit on task-392 and pushes it. The guarded-files question (keep or drop the two lines) stays open for the user; the lines stay in the WIP commit for now.

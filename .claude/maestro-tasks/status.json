@@ -3063,9 +3063,10 @@
     }
   },
   "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md": {
     "status": "done",

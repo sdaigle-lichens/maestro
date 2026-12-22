@@ -33,3 +33,27 @@ Post-mortem p076. A Docker worker can write the epic folder through its bind mou
 ## Blocked by
 
 - `386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q059 (2026-12-21T20:43:44.147Z)
+
+Question:
+
+> # 387: host refresh needed before the commit stop
+>
+> Task 387 changed plugin libs (it is a containerized worker, and its .claude/scripts mirrors are read-only), so the landing's step 5 needs the host refresh. Please have this run on the HOST, exactly as written:
+>
+> ! pnpm --dir /home/superadmin/gits/maestro-task-387 refresh:runtime
+>
+> Then reply that it ran, with its output or exit status. I will then re-run the parity test and the affected tests, and request the commit approval.
+>
+> If unanswered: I wait. Nothing is committed until the refresh has run.
+>
+> Separately (not a question): my post-mortem-add calls were refused because post-mortem.json is out of date in this container. The two items are written into done report r277 under "Post-mortem notes" for you to record on the host.
+
+Answer:
+
+> The user ran pnpm --dir /home/superadmin/gits/maestro-task-387 refresh:runtime on the host and reported it done. Re-run the parity test and affected tests, then continue your merge turn: commit approval first. Your two post-mortem notes are recorded on the host as p100 and p101.
