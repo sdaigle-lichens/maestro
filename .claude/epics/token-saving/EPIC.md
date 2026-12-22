@@ -25,9 +25,9 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 391 stale container writes (A) | maestro-tasks.cjs + tasks.ts, epics.ts, shared-stamp.ts, libs, mirrors, plugin.json | Guarded files: cold review. Done report carries the stale-container rule text for 396 (r292). Done 2026-12-22 at 4b1b9fda; merge turn after 393. Owed on the host after merge: the task-queue concept skill's code-graph stamp (task-files.md edited in a container without code-graph). |
+| 1 | 391 stale container writes (A) | maestro-tasks.cjs + tasks.ts, epics.ts, shared-stamp.ts, libs, mirrors, plugin.json | Guarded files: cold review. Done report carries the stale-container rule text for 396 (r292). Done 2026-12-22 at 4b1b9fda; merge turn given 2026-12-22, base 31c87c62. Owed on the host after merge: the task-queue concept skill's code-graph stamp (task-files.md edited in a container without code-graph). |
 | 2 | 392 no sandbox-allow / maestro-update advice in a container (B) | advice hook, protected-plugin.ts, libs, mirrors, plugin.json | Rebases on 391. |
-| 3 | 393 code-graph path in containers (G) | worker-runtime.ts, libs, mirrors, plugin.json | Finished first: lands first (merge turn 2026-12-22, base ae6920dc); 391 and 392 merge it in at their turns. |
+| 3 | 393 code-graph path in containers (G) | worker-runtime.ts, libs, mirrors, plugin.json | Merged 2026-12-22 as a80b6110; plugin bumped to 0.16.148 (8771e5b0). 391 and 392 merge it in at their turns. |
 | 4 | 394 herdr resume command (F) | epics.ts (launch), libs, mirrors, plugin.json | Rebases on 391. Probe first (throwaway HOME); may end in a note with no code. |
 | 5 | 395 cold-review route and malformed HANDOFF (C) | next-action.ts, plan.ts, handback-gate.ts, libs, mirrors, plugin.json | Guarded files: cold review. Rebases on 391. Must merge before 351 (351 blocked by it). |
 | 6 | 396 workers-and-landing rules (D) | workers-and-landing SKILL.md, scribe-output JSON | Blocked by 391. Only task editing that skill; re-extracts. No version bump. |
