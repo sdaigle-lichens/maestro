@@ -25,6 +25,25 @@ export function workerQuestionRefusal(task: string): string {
   );
 }
 
+/**
+ * `398`: the sentences the orchestrator's Step 1 line adds for a worker whose questions go to its manager
+ * (`workerCoverage` in worker-coverage.ts): start skills run before the claim, so the rule is stated there too.
+ * One line, no newline: the Step 1 script's output is exactly one line.
+ */
+export function step1ManagerQuestionNote(task: string): string {
+  return (
+    "This worker's questions go to its epic manager, not to the user (manager_approval covers it), from Step 1 on: " +
+    "a question, a stop or a design choice from any start skill is filed for the manager and never left as text in this pane. " +
+    "Write it to a file (for example .claude/maestro-tasks/notes/" +
+    `${task.replace(/\.md$/, "")}.question.md` +
+    "; say what you need decided and what you would otherwise assume), run " +
+    `\`node .claude/scripts/maestro-epic.cjs question --task ${task} --file <question file>\` ` +
+    "and wait for the manager's reply, a line starting with [manager message]. Then run " +
+    `\`node .claude/scripts/maestro-epic.cjs answer-check --task ${task}\` ` +
+    "and continue on the recorded answer. A menu question (AskUserQuestion) is filed for the manager the same way."
+  );
+}
+
 /** `338`: one question of an `AskUserQuestion` call, as the gate files it. */
 export interface AskedQuestion {
   question: string;
