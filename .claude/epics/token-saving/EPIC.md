@@ -12,7 +12,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 
 - Quality bar: every task reports each instruction it removes, with where it still lives or why it is safe to drop. No edge case is lost. A test pinning wording changes only when the rule it guards survives.
 - 393 skill edit (user approved, 2026-12-22): 393 also edits workers-and-landing (SKILL.md, sub-concepts/container.md); 396 rebases on it.
-- Spawn stop (user, 2026-12-22): start no new worker after 391, 392 and 393; 394, 395 and 396 wait until the user says otherwise, even with auto_spawn_workers on.
+- Spawn stop: lifted by the user (2026-12-22). 394, 395 and 396 may start; auto_spawn_workers applies again.
 - Hold: dropped by the user (2026-12-21). Merge turns and merges follow the merge plan without waiting for the user's go; every approval rule still applies.
 - Version: origin/main publishes 0.16.149 (pushed 2026-12-22 for the move to another machine); later merges are local until the user pushes. Each task bumps the plugin.json patch on its branch; a merge turn that brings in a sibling's equal or higher bump re-bumps above it.
 - Shared files: generated libs and mirrors are resolved with `pnpm refresh:runtime` in the worker's worktree, never hand-merged.
