@@ -3098,7 +3098,11 @@
       "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "988d5a7e8dbf21ba1450957ee7943a66679162bd",
+      "at": "2026-12-22T16:38:09.338Z"
+    }
   },
   "397-the-manager-makes-small-fixes-itself-instead-of-writing-a-ticket.md": {
     "status": "ready",
