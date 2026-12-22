@@ -264,25 +264,23 @@
     },
     {
       "_key": "132d3a0a0b10e2cca8aaf0e00d63957d",
-      "purpose": "Finds another unfinished worker, in any epic, recorded on the same pane so the caller can refuse to close a shared pane.",
+      "purpose": "Finds another unfinished worker recorded on the same pane, in any epic or task scope, and returns its name or null, so a shared pane is never typed into or closed.",
       "inputs": [
-        "projectRoot: project root path",
-        "slug: current epic slug",
-        "name: current worker name",
-        "pane: pane id to look up"
+        "projectRoot",
+        "slug and name: the worker to leave out",
+        "pane"
       ],
       "outputs": [
-        "name of the other unfinished worker, or null"
+        "worker name or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worker",
-        "pane",
-        "epic"
+        "worker-delivery",
+        "herdr-pane"
       ],
       "sig_seen": "function otherWorkerOnPane(projectRoot: string, slug: string, name: string, pane: string): string | null",
-      "hash_seen": "f593401796156fe4c4c35b91b4fe4ea60d487db9c3d00738d5b2f7755aa5507b"
+      "hash_seen": "82ba011ca86603e48752dc23d1918051cd136f9a6c86b341319435ba53b21cfd"
     },
     {
       "_key": "160f51c27ed7f92271b9cfcb9ba52f5c",
@@ -430,33 +428,16 @@
     },
     {
       "_key": "1c7782c008403a156cc623c79703d60b",
-      "purpose": "Input bundle for planMerge: the git runners, the task branch and worktree, the collisions, blockers and worker flags that describe one landing.",
-      "inputs": [
-        "git: GitRunner: runs git in the checkout",
-        "scratch: GitRunner: optional runner whose object directory is scratch, used for merge-tree",
-        "top: string: main checkout root",
-        "branch: string: task branch",
-        "task: string: task name",
-        "trackerRel: string: tracker path relative to the checkout",
-        "prefix: string: bookkeeping path prefix",
-        "handled: function: says whether a path needs no step",
-        "collisions: array: untracked files the branch also has, with identical flag",
-        "worktree: string or null: the task's worktree",
-        "command: function: builds the maestro sub-command line",
-        "blockers: string array: refusals no step fixes",
-        "docker: boolean: Docker worker task",
-        "hostWorker: boolean: recorded host worker task"
-      ],
+      "purpose": "Input of planMerge: the git runner and an optional scratch runner for merge-tree, the checkout, branch, task and tracker paths, the paths the merge handles itself, untracked collisions, the task worktree, blockers, and the worker facts (docker, hostWorker, and dockerMerge with its command and whether its sandbox exclusion is in effect).",
+      "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "landing",
-        "merge",
-        "plan"
+        "merge-plan"
       ],
       "sig_seen": "export interface PlanInput {",
-      "hash_seen": "01525be2bb362eda652529c637d1de1e05852f7a1d2d6d7dc4642805a8a82c04"
+      "hash_seen": "ef840166ed66f4b7c0d2dc7ceae39d611201352d9d549004a0a3c31f8e31be28"
     },
     {
       "_key": "1d394d26b116eaf234bacd7d2157efb9",
@@ -626,25 +607,25 @@
     },
     {
       "_key": "2727827f29b8706a4e7814af820e9bf8",
-      "purpose": "Checks before a rebase whether this process can write every path the rebase would rewrite, including the directories git would unlink files from or create them in. When some cannot be written, it returns the blocked paths and the command the user should run themselves with the bang prefix. When the set of rewritten paths cannot be read, it reports unreadable. Nothing is changed by the check itself.",
+      "purpose": "Checks before a rebase, changing nothing, whether this process can write every path the rebase would rewrite, including the folders git unlinks from or creates in. Blocked paths come back with the command the user runs with !; when the rewritten paths cannot be worked out it reports unreadable.",
       "inputs": [
-        "git: the git runner",
-        "checkout: the checkout path",
-        "top: the git top level",
-        "branch: the branch being rebased",
-        "onto: the ref to rebase onto"
+        "git",
+        "checkout",
+        "top: its git top level",
+        "branch",
+        "onto"
       ],
       "outputs": [
-        "RebaseWriteCheck: ok, or blocked paths with the user command, or unreadable"
+        "RebaseWriteCheck"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "rebase",
-        "user-files"
+        "rebase-guard",
+        "sandbox"
       ],
       "sig_seen": "function checkRebaseWritable(git: GitRunner, checkout: string, top: string, branch: string, onto: string): RebaseWriteCheck",
-      "hash_seen": "bee88b63b0bd335416d58916199edcb4bbe6b0d92926b356b80af12cb0b7f64b"
+      "hash_seen": "2e70f239a2eecef0a81fb20229e7c83b3f43dbabbe8d5fa75eb0650d4674037a"
     },
     {
       "_key": "279fde55f51fa63da89763c3f60ba6c9",
@@ -701,21 +682,22 @@
     },
     {
       "_key": "28493562ed01da1327e79959655d5c3a",
-      "purpose": "Tells whether a repo path is inside one of Maestro's state directories. It normalises slashes and a leading ./, and it adds the project's prefix when the project sits below the git top level, because git reports paths from the top level.",
+      "purpose": "Tells whether a repo path is, or is under, one of Maestro's state directories (.claude/maestro-tasks/, .claude/epics/, .claude/managed-tasks/). It normalises the path and adds the project's prefix when the project sits below the git top level, because git names paths from there.",
       "inputs": [
-        "rel: a repo path relative to the git top level",
-        "projectPrefix: the project's folder below the top level, empty when it is the top level"
+        "rel: path relative to the git top level",
+        "projectPrefix: empty when the project is the top level"
       ],
       "outputs": [
-        "true when the path is under a Maestro state directory of that project, otherwise false"
+        "boolean"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
+        "landing-guard",
         "path-base"
       ],
       "sig_seen": "function isMaestroStatePath(rel: string, projectPrefix = \"\"): boolean",
-      "hash_seen": "e6728e0e18ed80286aa152fbbec9d115eb218026b04295f12b747d73b1f24d9c"
+      "hash_seen": "3ea46931b84578ab0cdbf57166cb02e2b8df4fd865c3f2fda242f22435fa4abf"
     },
     {
       "_key": "287d069ff6b02821f0b715ea47e23fe6",
@@ -886,21 +868,21 @@
     },
     {
       "_key": "3551b703638a434f3dfc039a02bf293c",
-      "purpose": "Reads the `landing` block of the config into LandingSettings. It is tolerant: a lock timeout that is not a finite non-negative number falls back to the default, and a regenerate rule without both usable paths and a command is skipped instead of raising an error.",
+      "purpose": "The one reader of the config's landing block. It is tolerant: absolute or parent-escaping paths are dropped, a lock timeout that is not a finite non-negative number falls back to the default, a regenerate rule without usable paths and a command is skipped, and a blank worktree_teardown becomes null.",
       "inputs": [
-        "cfg: the parsed project config, possibly malformed"
+        "cfg: the parsed config, any value"
       ],
       "outputs": [
-        "LandingSettings: auto-commit, never-commit and lock paths, lock timeout, and regenerate rules"
+        "LandingSettings"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "landing",
-        "path-base"
+        "landing-config",
+        "tolerant-reader"
       ],
       "sig_seen": "function resolveLandingSettings(cfg: unknown): LandingSettings",
-      "hash_seen": "37c2541157fd71338d50bcc8e81842dbd3ff6c2b85f2f266fc5e008fa47c679b"
+      "hash_seen": "52ca7c9e6b461b7dbdd7794c26be41cbaebe249f5c075ad70f10bbde7b99318f"
     },
     {
       "_key": "35c879860e69f26cd32d0ffcd6612b2c",
@@ -1067,6 +1049,30 @@
       ],
       "sig_seen": "function mergeOutcomeNotifiesWorker(outcome: MergeOutcome): boolean",
       "hash_seen": "9591126189a1787a9b25bba5216dac20333281da893ab1e1af9bd3a3d5d13bd0"
+    },
+    {
+      "_key": "40c6ce2e2d8085989e133631c6fd5887",
+      "purpose": "Builds the text telling a worker the manager's recorded review verdict: the task, id, round and effective verdict, the review-verdict command that confirms it, and the next step. On-track marks the manager review step done with plan-step and acts on the action line it prints; redirect follows the direction-change route; anything else runs a human review. It always says the line is never the user's approval.",
+      "inputs": [
+        "task",
+        "id",
+        "round",
+        "verdict: passed to the confirming command",
+        "effective: the verdict after the redirect cap",
+        "capped: a second redirect recorded as escalate",
+        "note: optional manager's note"
+      ],
+      "outputs": [
+        "message text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-delivery",
+        "manager-review"
+      ],
+      "sig_seen": "function verdictMessage(task: string, id: string, round: number, verdict: string, effective: string, capped: boolean, note?: string): string",
+      "hash_seen": "bdc8cc1bebcedebb84b814592fc8e16bd965de58b0d3aec6103fe30a284669bb"
     },
     {
       "_key": "413744e8e979a72d54cec54836735e13",
@@ -1943,24 +1949,24 @@
     },
     {
       "_key": "7173b553f30899d4fbe894b6a313ad27",
-      "purpose": "Decides, claims and scopes one epic boundary (start or end). It refuses an unknown epic or a bad phase, returns already-ran for a boundary claimed before unless forced, returns not-due with the blocker reason when the boundary is not yet due, and otherwise writes the scope file for a new run and records the claim. The start phase also records the HEAD commit as the base so the end scope can be computed later.",
+      "purpose": "Decides, claims and scopes one epic boundary (start or end) under the epic state lock. It throws on an unknown epic or bad phase, returns none for a task scope or empty skill lists, already-ran unless forced, and not-due with the blocker; otherwise it writes the scope file and records the claim. The start moment records HEAD as the base when none exists, and a finished end boundary also archives decided post-mortem items.",
       "inputs": [
-        "projectRoot: the project folder",
-        "slug: the epic's slug",
+        "projectRoot",
+        "slug",
         "phase: start or end",
-        "options.force: re-run a boundary already claimed"
+        "options.force: re-run an already claimed boundary"
       ],
       "outputs": [
-        "EpicBoundaryResult: none, already-ran with the claim time, not-due with a reason, or run with the skill list, the scope file path and the path count"
+        "EpicBoundaryResult"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "epic-boundary",
-        "landing"
+        "claim-once"
       ],
       "sig_seen": "function runEpicBoundary(projectRoot: string, slug: string, phase: EpicBoundaryPhase, options: { force?: boolean } = {}): EpicBoundaryResult",
-      "hash_seen": "a70cb0a4f591322a3484957b56213af93ec5f6447430081f482703eaceed84ea"
+      "hash_seen": "3df3e2823f87850efb46c5c5e2d2335a704fec7b7fb2315ddadfe5ed174ffb4f"
     },
     {
       "_key": "72004b02491c0589090be6b298b44239",
@@ -2365,26 +2371,22 @@
     },
     {
       "_key": "832b87fb2c29749c6b99488d7506be38",
-      "purpose": "Plans how a task branch will land in the default branch as a read-only report, sorting dirty and colliding files into change kinds and marking steps the sandbox blocks; the verdict is READY only when every step is a plain merge and nothing blocks.",
+      "purpose": "Plans landing a task branch without changing any file, index or ref. It classifies each local change, reports how far behind the branch is and whether it merges cleanly, and lists exact quoted steps marked blocked or separate. Conflicts of a Docker or recorded host worker go back to it in a merge turn, not a host rebase; an exempt docker-merge also folds in the set-aside and restore. READY needs no blocker, no conflict and only merge steps.",
       "inputs": [
-        "input: PlanInput: the landing facts (git runners, branch, task, collisions, worktree, blockers, worker flags)"
+        "input: PlanInput"
       ],
       "outputs": [
-        "MergePlan: verdict READY or NEEDS, changes, behind report, blockers, notes, stash name and steps"
+        "MergePlan"
       ],
-      "cross_concept_refs": [
-        "task-queue"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "landing",
-        "merge",
-        "plan",
-        "git",
-        "worker"
+        "merge-plan",
+        "read-only",
+        "docker-merge"
       ],
       "sig_seen": "function planMerge(input: PlanInput): MergePlan",
-      "hash_seen": "7c45b83a09a150b33a4bf02e969b774bd686e7a890c2d25a39c281550bf0384d"
+      "hash_seen": "1597219b3a4ab33886052437a3058e43f0a4dda9a70eb78332d877e093e5be6f"
     },
     {
       "_key": "842d2a3704bcd2a98f2df53e83cf43e1",
@@ -2589,19 +2591,19 @@
     },
     {
       "_key": "8af2c16eeb70ef69af17572e1dae6132",
-      "purpose": "Creates a scope's `.merge-turns/` and `.tested/` folders, each with a `.gitignore` of `*`, so the host makes them before a container starts.",
+      "purpose": "Creates a scope's .merge-turns/ and .tested/ folders, each with a .gitignore of *, on the host before a container starts. A link planted as either folder or its .gitignore is refused, never written through.",
       "inputs": [
-        "scopeDir: an epic or managed-task scope folder"
+        "scopeDir: the epic or task scope folder"
       ],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "merge-turn",
-        "stale-container-view"
+        "no-follow"
       ],
       "sig_seen": "function ensureTurnRecordDirs(scopeDir: string): void",
-      "hash_seen": "4bf0d8fe28b55fa715ce9c0ee63eeaa83251589d096797d77db1fc60a95ac620"
+      "hash_seen": "3f2d9f71597b3089cddc33b7523c0996e6617e6dcfdb80b29cbe3a2b4ffc3242"
     },
     {
       "_key": "8c48f1f345ea734e490ebec78845d961",
@@ -2660,25 +2662,24 @@
     },
     {
       "_key": "917f2415257dedcdd88376fc71337c33",
-      "purpose": "Collects every changed bookkeeping path (tracker, .claude/epics/, scribe-output/, review briefs) in the checkout, tracked or untracked-not-ignored, sorted, so a merge can commit them separately first.",
+      "purpose": "Lists every changed bookkeeping path in the checkout, tracked or untracked and not ignored, sorted: the tracker, .claude/epics/, .claude/managed-tasks/, scribe-output/ and task review briefs. A merge commits these itself in a separate commit.",
       "inputs": [
         "git",
         "top: git top level",
-        "projectPrefix: project folder below the top",
-        "trackerRel: tracker repo path"
+        "projectPrefix",
+        "trackerRel: the tracker's repo path"
       ],
       "outputs": [
-        "sorted repo paths of changed bookkeeping files"
+        "sorted repo paths"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "git-call",
-        "bookkeeping",
-        "path-base"
+        "landing-guard",
+        "bookkeeping"
       ],
       "sig_seen": "function bookkeepingChanges(git: GitRunner, top: string, projectPrefix: string, trackerRel: string): string[]",
-      "hash_seen": "e0efe113d92bb305179917d5e2819413a69139f344e645e7e904fb216a966593"
+      "hash_seen": "dec6cec227ab01e7ba796c6651ad7d0cd0ec6a46a16d059c13bf83be816af097"
     },
     {
       "_key": "91a8caf8e3908c2c659a78a574853d32",
@@ -3065,21 +3066,22 @@
     },
     {
       "_key": "a8bc2d89597ae05b571382ab35529b24",
-      "purpose": "Lists the valid turn file names in a scope's `.merge-turns/` (regular files matching `<seq>-<task>-<base|released>` with a valid task), newest sequence first; malformed names are ignored.",
+      "purpose": "Lists the valid turn names in a scope's .merge-turns/, newest sequence first: regular files named <seq>-<task>-<base or released>, where released gives a null base. Malformed names are ignored, and a linked or unreadable folder reads as no turn.",
       "inputs": [
         "scopeDir"
       ],
       "outputs": [
-        "TurnName[] sorted by seq descending"
+        "TurnName list"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "merge-turn",
-        "stale-container-view"
+        "no-follow",
+        "fail-closed"
       ],
       "sig_seen": "function turnNames(scopeDir: string): TurnName[]",
-      "hash_seen": "3457b3c696970ded74f913f1cc182bea666220589f0c2726a69c75b08cafe4cc"
+      "hash_seen": "dcc1ce624b4b186752af28aeb68fc77e8de9e5655eccc0c9b27362f8781c0e5a"
     },
     {
       "_key": "a9829f73401fa5eb0c283b6533be7a7d",
@@ -3102,21 +3104,21 @@
     },
     {
       "_key": "a98a39b241cd809c194e77f9326491b8",
-      "purpose": "Builds the command a user runs to start an epic's manager by hand. The command starts the manager skill for the epic slug and appends the channel flag for the marketplace last, so the doorbell channel is enabled.",
+      "purpose": "Builds the command that starts an epic's manager by hand with the doorbell channel: claude, the shell-quoted /maestro-manager prompt for the slug, then the channel flag last, because that flag takes a list and would swallow anything after it.",
       "inputs": [
-        "slug: the epic's slug",
-        "marketplace: the marketplace the maestro plugin came from"
+        "slug",
+        "marketplace: where the maestro plugin is installed from"
       ],
       "outputs": [
-        "the shell command string"
+        "shell command"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "launch"
+        "manager-channels"
       ],
       "sig_seen": "function managerStartCommand(slug: string, marketplace: string): string",
-      "hash_seen": "e5d1337f5b6f526360d85ce97c3241326a7bdf0823b496427ee7fa672f28b9fc"
+      "hash_seen": "47bab1f407f687f9ba1bf10a87d4959ee225911f0d009ea90aa6a8186e4e194c"
     },
     {
       "_key": "aa68395dc8395afbe5120c61bf5b281e",
@@ -3516,26 +3518,23 @@
     },
     {
       "_key": "c6f7196bc3b6c6cde8369da1a39fe031",
-      "purpose": "Opens a review file in <root>/.claude/maestro-tasks/ through one checked descriptor (single-link regular file, O_NOFOLLOW, matching inode, real parent folders, unchanged real path) and runs a callback on it; null on any failed check.",
+      "purpose": "Opens a file directly in .claude/maestro-tasks/ through the shared no-follow descriptor check and runs a callback on that descriptor, closing it afterwards. It returns null when any check fails: not a single-link regular file, an inode that changed, a linked parent folder, or a real path that moved. A callback that throws also gives null.",
       "inputs": [
-        "root: worktree or project root",
-        "name: review file base name",
-        "use: callback given the fd and size"
+        "root",
+        "name: a bare file name",
+        "use: callback given the descriptor and size"
       ],
       "outputs": [
         "the callback's result or null"
       ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "fd-pinned",
         "fail-closed",
-        "no-symlink"
+        "no-follow"
       ],
       "sig_seen": "function withSafeReviewFd(root: string, name: string, use: (fd: number, size: number) => T): T | null",
-      "hash_seen": "2aee1df39d3eb16992eac4c873b9cf42599403a3477ad27b530e07da6135d8f3"
+      "hash_seen": "c54f985bee6f0efef53b93e0b98200971773e2bed8f3b27c3f80685b62715a7b"
     },
     {
       "_key": "ca0a5f08939fb50d289524966488f494",
@@ -3741,21 +3740,21 @@
     },
     {
       "_key": "d746ade6d57db9530893159651751211",
-      "purpose": "Records the checkout as it is before a rebase: the HEAD commit, the branch ref (null when HEAD is detached), the untracked files, and whether the tracked files are clean. It returns null when git cannot name HEAD, so the caller skips the guard.",
+      "purpose": "Records a checkout before a rebase: the HEAD commit, its branch ref (null when detached), the untracked files, and whether tracked files are clean. It returns null when git cannot name HEAD.",
       "inputs": [
-        "git: the git runner",
-        "top: the git top level"
+        "git",
+        "top"
       ],
       "outputs": [
-        "RebaseSnapshot with headRef, head, untracked and clean; or null when HEAD cannot be named"
+        "RebaseSnapshot or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "rebase"
+        "rebase-guard"
       ],
       "sig_seen": "function snapshotForRebase(git: GitRunner, top: string): RebaseSnapshot | null",
-      "hash_seen": "70f4a5719676da46cb82b9f3658de7d19eea0db435e9e9c54cee9d000d2856b4"
+      "hash_seen": "b28dcde614a1fe7c51ea5322901a39204d62361bf68bd6f296ac5572f6a439af"
     },
     {
       "_key": "d7acbda9174f8c60bb132aa0f00af7ef",
@@ -3818,25 +3817,24 @@
     },
     {
       "_key": "d830529e776e0b228017c9d727ddace0",
-      "purpose": "Records the untracked and ignored files of a checkout before a git step. Files within the size limits are copied in full; larger ones keep only a fingerprint, are marked partial and are also listed as unchecked, as are directories it cannot walk (node_modules, nested repos, too many ignored files) and files it cannot read, so they are not treated as verified. It skips lock files and Maestro's own state.",
+      "purpose": "Records a checkout's untracked and ignored files before a git step or regenerate command. Files within the size limits are copied; larger ones keep only a size-and-time fingerprint, are marked partial and are listed as unchecked, as are unreadable files, node_modules, nested repositories and ignored folders over the file limit. Lock files and Maestro's own state are skipped.",
       "inputs": [
-        "git: the git runner",
-        "top: the checkout root",
-        "prefix: the project path prefix",
+        "git",
+        "top: git top level",
+        "prefix: project prefix",
         "lockFiles: project paths to leave out"
       ],
       "outputs": [
-        "UserFiles: a map of recorded files and the list of unchecked paths"
+        "UserFiles: files by repo path, and unchecked paths"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "user-files",
-        "landing",
-        "fail-closed"
+        "landing-guard"
       ],
       "sig_seen": "function snapshotUserFiles(git: GitRunner, top: string, prefix: string, lockFiles: string[]): UserFiles",
-      "hash_seen": "f6326bca5125b107914026709c1b5cb3926243e2e801e4315237e97a83774ee4"
+      "hash_seen": "b230502241250bf858f04546d7e3f0da951ed1ce22e736df4d094ac0fd48c611"
     },
     {
       "_key": "d883de52e98896c236250e32f56d8c36",
@@ -4241,53 +4239,45 @@
     },
     {
       "_key": "ebe90b04976bc35ed0b288d9870f31a5",
-      "purpose": "Formats the close-worker command's output: the next step after a close, or why the pane was not closed and what the user or manager should do instead.",
+      "purpose": "Formats close-worker's output. After a close it prints finish-worker then prune; otherwise it says why nothing was closed and what to do: prune only, finish the merge first, one command for the user when herdr was unreachable, the fix for an unreadable launch record, or asking the user to stop the session and confirm.",
       "inputs": [
-        "result: CloseResult from closeWorkerPane",
-        "slug: epic slug",
-        "name: worker name"
+        "result: CloseResult",
+        "slug",
+        "name"
       ],
       "outputs": [
-        "text message with next commands (finish-worker, prune) or the instruction to give the user"
+        "report text"
       ],
-      "cross_concept_refs": [
-        "task-queue"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worker",
-        "pane",
-        "close-worker"
+        "worker-delivery"
       ],
       "sig_seen": "function closeReport(result: CloseResult, slug: string, name: string): string",
-      "hash_seen": "226defa544331833f3f22d2550e27d52a87fb43f765774b5a96d5f6be7fefc0d"
+      "hash_seen": "c5f773ef278a40db3b541f70922decacd376130c1a7cbb60892acbc6050a5e55"
     },
     {
       "_key": "ebfeda8f7f840e7f87d3624123a7d53c",
-      "purpose": "Closes the recorded herdr pane of a merged Docker worker after a series of refusal checks (merged, not shared, not own pane, inside herdr), changing no records.",
+      "purpose": "Closes the herdr pane recorded for a Docker worker whose task is merged, and changes no record. It refuses a finished or host worker, an unreadable launch record, an unmerged task, a missing or non-explicit pane id, a session outside herdr, and a pane that is this session's own or another unfinished worker's. It tells a herdr refusal from herdr not being reached, and throws for an unknown epic or worker.",
       "inputs": [
-        "projectRoot: project root path",
-        "slug: epic slug",
-        "name: worker name",
-        "closer: PaneCloser, injected, defaults to herdrPaneCloser",
-        "env: environment, defaults to process.env"
+        "projectRoot",
+        "slug",
+        "name",
+        "closer: closes the pane, injectable",
+        "env"
       ],
       "outputs": [
-        "CloseResult: closed with the pane, or not-closed with the refusal reason"
+        "CloseResult"
       ],
-      "cross_concept_refs": [
-        "task-queue"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worker",
-        "pane",
-        "close-worker",
-        "merge",
-        "docker"
+        "worker-delivery",
+        "herdr-pane",
+        "fail-closed"
       ],
       "sig_seen": "function closeWorkerPane(projectRoot: string, slug: string, name: string, closer: PaneCloser = herdrPaneCloser, env: Record<string, string | undefined> = process.env): CloseResult",
-      "hash_seen": "f8f423060f775a3324410f3f2b0f9779b2a887f200ffdea19ceb43c47aba7535"
+      "hash_seen": "9b0f088a55edcb55c2e17354fb71c9b9279f5b8e145652542f287d47886464a1"
     },
     {
       "_key": "ecd9b188e3050cd7fecbd30cb54fd626",
@@ -4382,24 +4372,24 @@
     },
     {
       "_key": "ee0a2d457e082f2cdb66e2a1de240499",
-      "purpose": "Decides whether the main checkout can receive a merge. It refuses a detached HEAD, a merge already in progress, a missing default branch, a checkout on another branch, an unreadable status, and tracked changes other than the ones the caller tolerates or treats as bookkeeping. Untracked files do not refuse; they are returned so the caller can report them.",
+      "purpose": "Decides whether the main checkout can receive a merge. It refuses a detached HEAD, a merge in progress, an unset origin/HEAD, a checkout off the default branch, an unreadable status, and tracked changes that are neither tolerated, bookkeeping nor Maestro's own state. Untracked files never refuse; they are returned with the tolerated paths for the caller to report.",
       "inputs": [
-        "git: the git runner",
+        "git",
         "root: the main checkout",
-        "options.tolerate: tests a tracked path the project auto-commits",
-        "options.bookkeeping: tests a path the merge commits itself"
+        "options.tolerate: auto-commit paths",
+        "options.bookkeeping: paths the merge commits itself"
       ],
       "outputs": [
-        "TargetCheckoutVerdict: ok with branch, default branch, untracked and tolerated paths, or a refusal kind with its message and the dirty paths"
+        "TargetCheckoutVerdict"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "landing",
-        "fail-closed"
+        "landing-guard",
+        "merge"
       ],
       "sig_seen": "function checkTargetCheckout(git: GitRunner, root: string, options: { tolerate?: (rel: string) => boolean; bookkeeping?: (rel: string) => boolean } = {}): TargetCheckoutVerdict",
-      "hash_seen": "d041d5b8f8dff450f4ad5be1dc6b22b8e76c2ccda10de8ff2df5dbb9b4a055e6"
+      "hash_seen": "4886e10edd5c444a398e9b8e7a3be4a1526b78ab3d14606f9acee662a9c06a03"
     },
     {
       "_key": "efd7745d8f1376381528b366dfd004ab",
@@ -4770,27 +4760,32 @@
     },
     {
       "_key": "ffc569f6f1e6fc6e0b75938a1c943e42",
-      "purpose": "Types a manager message into the herdr pane recorded for a containerized worker on the task. It skips a task with no recorded worker or with a host worker. For a missing, malformed or unreachable pane, it reports failed with the reason and detail, so the caller can say so plainly instead of assuming the worker heard.",
+      "purpose": "Types a manager message into the herdr pane recorded for a task's Docker worker, after the shared checkWorkerPane check. It skips a task with no recorded worker or a host worker. A finished worker, a missing, invalid, own or shared pane, or a herdr failure is returned as failed with the reason and the undelivered line; an own or shared pane is never named.",
       "inputs": [
-        "projectRoot: the project root, used to look up the recorded worker",
-        "task: the task name",
-        "text: the manager message to send",
-        "runner: the pane runner that types the line (defaults to the herdr runner)"
+        "projectRoot",
+        "task",
+        "text",
+        "runner: types the line, injectable",
+        "env"
       ],
       "outputs": [
-        "DeliveryResult: skipped, or failed with reason and detail, or delivered with the pane and the typed line"
+        "DeliveryResult"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "worker-delivery",
-        "herdr-relay"
+        "herdr-pane"
       ],
-      "sig_seen": "function deliverToWorker(projectRoot: string, task: string, text: string, runner: PaneRunner = herdrPaneRunner): DeliveryResult",
-      "hash_seen": "3376a9ff296b6e3431f302e9f124fdf2ca946aa9cb34b196c1813316ec9d25cd"
+      "sig_seen": "function deliverToWorker(projectRoot: string, task: string, text: string, runner: PaneRunner = herdrPaneRunner, env: Record<string, string | undefined> = process.env): DeliveryResult",
+      "hash_seen": "6a89cd4959df63ddeb1e4192ea8550726e5a00acf4d7af48c6ddca23249f09d3"
     }
   ],
   "edges": [
+    {
+      "_key": "000b923a7c36e439a3871159b36609a2",
+      "reason": "Cleans the auto-commit globs."
+    },
     {
       "_key": "00bb6ace378412a4d9f1c77790ac5e99",
       "reason": "Writes the released tombstone as the next numbered file."
@@ -4806,6 +4801,10 @@
     {
       "_key": "0137aab36ba015f11ea0a4211ceb235b",
       "reason": "Names the worker's own worktree for the env var that redirects refused writes."
+    },
+    {
+      "_key": "01cc17a6b4424eef20d33f893fb34cb1",
+      "reason": "Lists the epic's tasks to test whether it is finished when no end skill is configured."
     },
     {
       "_key": "01d65511ad88f28ed3b8be0e9a5906dd",
@@ -4892,6 +4891,10 @@
       "reason": "judgeHandedMerge finds the main checkout root from the session root via mainCheckoutRoot."
     },
     {
+      "_key": "097ea8f99f4dccc792988e7e8df88876",
+      "reason": "Finds the changes the merge will commit itself."
+    },
+    {
       "_key": "0a4c783449bc74df4b50b8622ad77fcd",
       "reason": "Quotes the checkout path and the onto ref inside the suggested user command, so the git rebase line can be pasted safely."
     },
@@ -4920,6 +4923,10 @@
       "reason": "Types the project, epic, task and stop that locate the records."
     },
     {
+      "_key": "0c312e5230d206d9dd1a3880a3d07357",
+      "reason": "Reads each scope's recorded workers and their panes."
+    },
+    {
       "_key": "0c6308b2dc2873aba1ba45ad0ab46bf7",
       "reason": "Declares the return type: the list of escalation reasons."
     },
@@ -4936,8 +4943,16 @@
       "reason": "Turns each mount into a -v argument."
     },
     {
+      "_key": "0ec09fd28396a03d015b804a2c42ec0e",
+      "reason": "Lists the tracked changes that could make the checkout dirty."
+    },
+    {
       "_key": "0ed29b22cef48552ce145ff90907349d",
       "reason": "checkTargetCheckout calls defaultBranch to get the branch the merge must land on, which it compares with the current branch and returns in every verdict."
+    },
+    {
+      "_key": "0f002cf07c61e25c8a6bff4b52ed3dba",
+      "reason": "Runs the decision, scope write and claim in one locked state update, so a throw records nothing."
     },
     {
       "_key": "0f279e1867a53a839abe4f11e9d2c5fc",
@@ -5048,6 +5063,14 @@
       "reason": "Runs the launcher's prune subcommand with build-cache and JSON flags, and waits for its result before the output is split."
     },
     {
+      "_key": "177a635eda7478d7ee491fe07c59a00e",
+      "reason": "Lists the untracked files, and the ignored ones with extra flags."
+    },
+    {
+      "_key": "178e8b17400b5a078f3439e64ee7844d",
+      "reason": "Asks why the start boundary is not due."
+    },
+    {
       "_key": "1928ea68c23d3091b72e799ba7691bb4",
       "reason": "Finds the kept-conversation folder so the herdr state file env points inside it when it is mounted."
     },
@@ -5106,6 +5129,10 @@
     {
       "_key": "1f7a7fb36d88f75099a5ca50e8ec1584",
       "reason": "removeWorkerServices calls firstLine to record the reason when a volume or network listing fails."
+    },
+    {
+      "_key": "1f973cb9f1f492c66d412c057448cead",
+      "reason": "Lists the paths the merge writes, to test whether the sandbox blocks them."
     },
     {
       "_key": "1fcef9aed323819efa89423f9b30378d",
@@ -5176,6 +5203,10 @@
       "reason": "Declares the return type as the readiness record carrying both the docker line and the token line."
     },
     {
+      "_key": "232108db731828ab4192871e41734536",
+      "reason": "Records the untracked files present before the rebase."
+    },
+    {
       "_key": "235a83f38188e356303716cfff708382",
       "reason": "Types the return value as a verdict that either allows or refuses the worker's question."
     },
@@ -5194,6 +5225,10 @@
     {
       "_key": "257075ad12c5033a8a03e7543b8a44f0",
       "reason": "reservedEnvReason uses launcherEnvNames as its default list of names the launcher sets."
+    },
+    {
+      "_key": "25bf26235213b4772d274eda65399471",
+      "reason": "Archives decided post-mortem items for a finished epic that has no end skills."
     },
     {
       "_key": "26053c9e350a6f8226a982af0c29df74",
@@ -5244,8 +5279,16 @@
       "reason": "mountArg takes a Mount, the record whose source, target and readonly flag it turns into the docker volume spec."
     },
     {
+      "_key": "2c7bb19c216619cfdeadd60f429628f3",
+      "reason": "Builds the marked one-line message that is typed."
+    },
+    {
       "_key": "2ce162cba19765cba45bb3ffc9e26b3d",
       "reason": "Resolves the key to an existing epic's project the same way the page does."
+    },
+    {
+      "_key": "2cfc5a96e9a51f5b04a57695320c5e14",
+      "reason": "Lets the host's launch record overrule the epic state, which a container can write."
     },
     {
       "_key": "2d0ee380a89080af092c362c7594797a",
@@ -5312,8 +5355,16 @@
       "reason": "Declares fingerprint's return type as a FileCopy, so a fingerprint can be stored and compared with a full copy."
     },
     {
+      "_key": "30dabd1dc2d5ad924ccb35cd9f948201",
+      "reason": "Leaves bookkeeping out of the changes that need a step, unless the branch also changes it."
+    },
+    {
       "_key": "31257602f5d8c9e2ef53a7e67c762406",
       "reason": "Lists all containers, running or stopped, so the plan can tell which images are in use before anything is removed."
+    },
+    {
+      "_key": "31c1d5a401cfd4212d3bc4b2a073001a",
+      "reason": "Copies the content of a file that fits the limits."
     },
     {
       "_key": "31d87ff0f1e88f5e2c5f0913067578a9",
@@ -5364,6 +5415,10 @@
       "reason": "workerProjectSegment passes the project basename through safeSegment so that the folder part of the name is safe to use as a directory."
     },
     {
+      "_key": "3434d0430175855793632b942ef2a4df",
+      "reason": "Picks a new run folder so a rerun never overwrites an earlier one."
+    },
+    {
       "_key": "3436571a5308762e847bcd4b98a23c54",
       "reason": "closeWorkerPane takes a PaneCloser as its injected closer parameter."
     },
@@ -5392,12 +5447,24 @@
       "reason": "Turns each mount into its -v argument."
     },
     {
+      "_key": "367f3167ec7556f1db69ef77cbba2830",
+      "reason": "Creates each folder and its .gitignore without following a link."
+    },
+    {
+      "_key": "36805ca13f31eb9d1351adc3c13d6fb1",
+      "reason": "Measures how far behind the branch is and whether it merges cleanly."
+    },
+    {
       "_key": "36b4226bec7bab366e45394f37849f20",
       "reason": "readWorkerToken returns a TokenResult, the ok-with-token or failed-with-message shape that its callers branch on."
     },
     {
       "_key": "3719dcddd978944f01436377a7e8abe3",
       "reason": "planMerge asks defaultBranch which branch the task lands into."
+    },
+    {
+      "_key": "372d282d938867e732406442cb65d0ad",
+      "reason": "Works out which paths the rebase would rewrite."
     },
     {
       "_key": "37626ef17c32b517d560fef5fd45c16d",
@@ -5436,6 +5503,10 @@
       "reason": "Declares workingCopy's return type as a FileCopy, the snapshot form that the snapshot and restore code compare and write back."
     },
     {
+      "_key": "3abbdd822124e6ff67788af54b810639",
+      "reason": "Reads the default branch the checkout must be on."
+    },
+    {
       "_key": "3ac9db9b3dc6dd8754d730eb7da7e652",
       "reason": "pruneWorkerServices calls formatServicesRemoval to produce the report line for each removed project."
     },
@@ -5450,6 +5521,10 @@
     {
       "_key": "3c053271e75bd2da18b709fe3d41c01b",
       "reason": "Formats the text as the manager message line that is typed into the pane; that line is returned in the failed and delivered results (not when skipped)."
+    },
+    {
+      "_key": "3c6e1743d36b24137e9bd37595bacfb0",
+      "reason": "Checks that the worker's task is recorded as merged."
     },
     {
       "_key": "3ca7f1f06e8bb6a1180d58cb5fd0ef96",
@@ -5480,6 +5555,10 @@
       "reason": "workerMounts takes a MountInput, the record carrying the repo root, existence check, filtered settings, worktree and approval paths that the function reads to decide each mount."
     },
     {
+      "_key": "3f4c5749fe5d1ac74c9aad7a196f6925",
+      "reason": "Makes the restore step pop only the stash with exactly this merge's name."
+    },
+    {
       "_key": "3f52fefebc56baab734fee24b19fee69",
       "reason": "Declares the parsed owner record as a partial type, since any field in the file may be absent before validation."
     },
@@ -5494,6 +5573,10 @@
     {
       "_key": "40bb61b0dfb7bc2b2200ff0dc0393bb4",
       "reason": "Supplies the explanation for a missing origin HEAD, so the failure tells the user what is unset."
+    },
+    {
+      "_key": "415d5d8420c96603a82511e2b78f7c23",
+      "reason": "Runs the pane check shared with sendToWorker before typing anything."
     },
     {
       "_key": "41d1b2586e75f5220e664b195e73dac2",
@@ -5516,6 +5599,10 @@
       "reason": "Types the injected probe the function awaits; a throw from it is caught and turned into a not-reachable result."
     },
     {
+      "_key": "42eb6b6982cf508f21cbea6682a519e3",
+      "reason": "Builds the line returned with a failure so it can be handed over."
+    },
+    {
       "_key": "433f2fbc2419b1f8c1123584041d826f",
       "reason": "Attaches the approval's latest review file for display."
     },
@@ -5530,6 +5617,10 @@
     {
       "_key": "43d477224d82fce99f2936b0f3f0904c",
       "reason": "planMerge calls gitDirWritable to see whether the git directory is writable, which blocks steps that need it."
+    },
+    {
+      "_key": "4429e669a5397e0a40eebc34105edecb",
+      "reason": "Reads the checked-out branch, null when HEAD is detached."
     },
     {
       "_key": "4440feb81f0928f50c9ccdb88bef78b7",
@@ -5644,6 +5735,10 @@
       "reason": "Computes the task worktree path for the env var that redirects refused writes to the read-only checkout."
     },
     {
+      "_key": "4ca95206fccd254f4ccbf40520aaa4a6",
+      "reason": "Covers every epic and task scope, since any of them may record the pane."
+    },
+    {
       "_key": "4cde3b03f1bb02290d28a9605e7e6f12",
       "reason": "Types the combined entries array, the paths the plan will restore, set aside, commit or leave alone."
     },
@@ -5682,6 +5777,10 @@
     {
       "_key": "4fb7bf3832a020cae014159d1f186fdd",
       "reason": "A @builtin plugin is never carried by the image."
+    },
+    {
+      "_key": "4fc4fec630ea96ea125e4ad29167304d",
+      "reason": "Marks a step blocked when this process cannot write its paths."
     },
     {
       "_key": "4fc566749e32dd66f8a58836ae9f6e5d",
@@ -5744,6 +5843,10 @@
       "reason": "Accepts the key only when its slug names an existing epic of that project."
     },
     {
+      "_key": "5446398bb4944e1f93e6d76f52d62b8f",
+      "reason": "Reads the tracker for the finished check when no end skill is configured."
+    },
+    {
       "_key": "547048a2a8a052b581a6e92bb579db91",
       "reason": "pruneWorkerServices calls firstLine to report why a worker-container query failed."
     },
@@ -5804,6 +5907,10 @@
       "reason": "closeWorkerPane reads the epic state to find the named worker."
     },
     {
+      "_key": "595a6ed2840010d9b6411818c65acf89",
+      "reason": "Tells whether each dirty file matches the branch's copy, which decides restore or set-aside."
+    },
+    {
       "_key": "598bccd23f11926c2f434b97b06d5d1b",
       "reason": "Points the herdr state-file env at the kept-conversation folder when it is mounted."
     },
@@ -5846,6 +5953,10 @@
     {
       "_key": "5b1bb2bdebc84aa4ed082fa2605cbf7a",
       "reason": "Reads the landing settings for the lock files the user-file snapshot skips."
+    },
+    {
+      "_key": "5b82bd610e3ed6f08e54f86448ac8cab",
+      "reason": "Lists the folder without following a link."
     },
     {
       "_key": "5bd62b19fe2f347c2b2d534228a48854",
@@ -5924,6 +6035,10 @@
       "reason": "Compares the screen's option labels with the asked ones."
     },
     {
+      "_key": "6115ffe31bdd12a9a624751e212454c5",
+      "reason": "Returns the untracked files so the caller can report them."
+    },
+    {
       "_key": "619e33b20cb0993a938d676090ec6196",
       "reason": "workerRuntimeView reads the code mode flag through resolveWorkerCodeMode."
     },
@@ -5968,6 +6083,10 @@
       "reason": "Passes the path to ls-files as a literal pathspec."
     },
     {
+      "_key": "6550b384d1c02e916944d77bb0c6f731",
+      "reason": "Names the stash that holds the set-aside changes."
+    },
+    {
       "_key": "657ce48834d0f15ea59831810d8528c8",
       "reason": "Records the current working copy of each user-edited held file in the snapshot, so the user's version can be restored after the commands run."
     },
@@ -5990,6 +6109,10 @@
     {
       "_key": "669b059235f747ffbeff04ae1cb088c9",
       "reason": "Builds the pathspec for the `git add` of untracked files, so only those present, untracked paths are added before the commit."
+    },
+    {
+      "_key": "66ba1393360bf22240ee2aa27d046f67",
+      "reason": "Keeps only the changed paths that count as bookkeeping."
     },
     {
       "_key": "66d5dbeb4c10b1845e8a01c30e8347f0",
@@ -6066,6 +6189,10 @@
     {
       "_key": "6d14e9debb3049f3c88c7af1fc7dadb7",
       "reason": "Slices the run from the single '1.' option."
+    },
+    {
+      "_key": "6d5b5cc0a4167844b9be956f67cf4eb4",
+      "reason": "Cleans the lock file paths."
     },
     {
       "_key": "6d9ca008dbce7cede29033cb2de1627d",
@@ -6148,6 +6275,10 @@
       "reason": "serviceProjects takes the injected DockerRun runner as its docker parameter type."
     },
     {
+      "_key": "75f0c24b266c8656697e4afcf9312879",
+      "reason": "Reads HEAD to record the epic's base at the start moment."
+    },
+    {
       "_key": "769003975f861acf9234bd787ea82f53",
       "reason": "The prefix embeds the project segment computed from the main checkout path by workerProjectSegment."
     },
@@ -6192,6 +6323,10 @@
       "reason": "Lists the tracked files with uncommitted changes, which are the candidates the plan restores or sets aside before merging."
     },
     {
+      "_key": "78f8920777df725c151a1a1fb5dc4c47",
+      "reason": "Explains the refusal when origin/HEAD is unset and how to fix it."
+    },
+    {
       "_key": "79202da8dc06081379cd4b05baadc66c",
       "reason": "otherWorkerOnPane lists the epics to scan for a worker recorded on the pane."
     },
@@ -6230,6 +6365,10 @@
     {
       "_key": "7b7e86e504d61c4af9784a5f6d51f5cf",
       "reason": "Declares the record this acquisition writes as its owner, with its pid, kind, random token and start time."
+    },
+    {
+      "_key": "7bc8f6681c89acb2c6c8996952fe00f1",
+      "reason": "Records only size and time for a file too large to copy."
     },
     {
       "_key": "7c0989f7a3ce65288febb615fc7f5b43",
@@ -6300,12 +6439,20 @@
       "reason": "parseWorkerSecrets is declared to return the WorkerSecretsParse result type."
     },
     {
+      "_key": "80a6286736526bb2242a69c51b17a186",
+      "reason": "Finds which of those paths this process cannot write."
+    },
+    {
       "_key": "815fe1c6ac052ecd2f3cf7193c8358c5",
       "reason": "Uses the approval hook's own marker reader to confirm the question is an approval escalation."
     },
     {
       "_key": "81f2af24ddb6ec3dc09b12cbebf22a29",
       "reason": "Reads the locally modified tracked paths to intersect with the branch's changes."
+    },
+    {
+      "_key": "823bdb72d5b58383051a4d68ea8e900c",
+      "reason": "Finds local changes the merge would overwrite."
     },
     {
       "_key": "82558ec9fee43e2d59e26811bf5350e3",
@@ -6452,6 +6599,10 @@
       "reason": "Reads the completion lists for the resolved project root."
     },
     {
+      "_key": "8fb71d07a0f7da3194c67181c6a5f964",
+      "reason": "Drops a turn name whose task part is not a valid task file name."
+    },
+    {
       "_key": "906ca57231f78df9c4ad424f2906d758",
       "reason": "servicesOverrideYaml calls yq to quote the worker name written as the started-service label value."
     },
@@ -6478,6 +6629,14 @@
     {
       "_key": "9356f063e326423507852a756eca2aab",
       "reason": "launcherEnvNames calls workerInstallArgs to include the install step's docker argument variable names."
+    },
+    {
+      "_key": "935cfe250a34e0ae0e2607b0ef3f037a",
+      "reason": "Archives without end skills only once nothing blocks the epic's end."
+    },
+    {
+      "_key": "9413e1cc48e9c652d81c5b7999f22dab",
+      "reason": "Asks why the end boundary is not due."
     },
     {
       "_key": "9432c77406afb51f1850e0533436d61f",
@@ -6712,6 +6871,10 @@
       "reason": "Passes the completion options through to readCompletions."
     },
     {
+      "_key": "ab5ef641782f5819471e3b9f9fa4b5ef",
+      "reason": "Reads the epic state for the finished check when no end skill is configured."
+    },
+    {
       "_key": "abed2415b2125d65f9744786d4af63b6",
       "reason": "Reads and checks the project's Dockerfile fragment when worker_image names one."
     },
@@ -6784,6 +6947,10 @@
       "reason": "startWorkerServices derives the maestro-owned network name it returns in the outcome."
     },
     {
+      "_key": "b26800f0ff35f18e3e27fad9d19184fb",
+      "reason": "Cleans the never-commit globs."
+    },
+    {
       "_key": "b29ed208965b05eead9231e45fcc84ad",
       "reason": "Keeps the sha on a merged record only when it is a non-blank string, so a blank sha is dropped rather than stored."
     },
@@ -6826,6 +6993,10 @@
     {
       "_key": "b71239dd6a801fcb2968651ba3df8aff",
       "reason": "Types the `before` parameter as UserFiles, so the restore reads each saved copy from the snapshot taken before the operation."
+    },
+    {
+      "_key": "b75196e15a3d24a4f163179bf4a5978d",
+      "reason": "Finds the epic's folder, whose absence means an unknown epic."
     },
     {
       "_key": "b785c031a2024cac8b1080f13f9fb492",
@@ -6882,6 +7053,14 @@
     {
       "_key": "bb6db8d07c9b6a7e1a54d417cef9d0d2",
       "reason": "Passes the task worktree to the settings override as an additional working directory."
+    },
+    {
+      "_key": "bbca81d252e214b8032aaa360e7f52f4",
+      "reason": "Cleans a regenerate rule's paths."
+    },
+    {
+      "_key": "bc16902943b1d43898583a90455b39b4",
+      "reason": "Computes the paths written to this run's scope file."
     },
     {
       "_key": "bc1fc767a0b9efd2616d1d51dd6b8720",
@@ -6960,6 +7139,10 @@
       "reason": "Types the optional stop argument that the suite check uses to decide approvability."
     },
     {
+      "_key": "c2ec39acf7ec3c4cdf56827dbc090537",
+      "reason": "Refuses an epic whose state cannot be read."
+    },
+    {
       "_key": "c32712965cf8d082e6e3f3448993bf75",
       "reason": "Passes the gathered facts (directories, git dirs, head ref, commit id) into the decision that sets the stop and the reason."
     },
@@ -6982,6 +7165,10 @@
     {
       "_key": "c4fab06c0877b51139a0517a5e7daef3",
       "reason": "Lists the questions to scan for an approval prompt, one at a time."
+    },
+    {
+      "_key": "c5267070db0dd2556fa8416af4b8a8bf",
+      "reason": "Appends the channel flag as the last argument."
     },
     {
       "_key": "c5c7dce84464f64cce1659562a895775",
@@ -7060,6 +7247,10 @@
       "reason": "runEpicBoundary names EpicBoundaryResult as its declared return type, so every return path must produce one of its outcomes."
     },
     {
+      "_key": "cab2fb22abe74c93c15a0dc14a8b620c",
+      "reason": "Reads the epic state that records the worker and its pane."
+    },
+    {
       "_key": "caf8e6965a8b8e17a14250f11055aa1e",
       "reason": "planMerge builds its steps as PlanStep entries."
     },
@@ -7096,8 +7287,16 @@
       "reason": "runEpicBoundary calls mainCheckoutRoot so that the config and task tracker are read from the main checkout, not from a worktree."
     },
     {
+      "_key": "ccaf68af02ab4caca99a4bbfac8d2eed",
+      "reason": "Returns early for a task scope, which has no boundaries."
+    },
+    {
       "_key": "cd85e1ea1d0cb8a868cd55f8c3b9ed23",
       "reason": "Records that the stop now waits for the user."
+    },
+    {
+      "_key": "cd9119da670604b268a63c001baff05c",
+      "reason": "Accepts only an explicit herdr pane id, because closing ends a session."
     },
     {
       "_key": "cdfccd9dadb2609b6f2685dadfef469c",
@@ -7142,6 +7341,10 @@
     {
       "_key": "d0510458f752d896d6a53a7ab53c7abb",
       "reason": "Normalises the `lock_files` value into the lockFiles field of the returned settings."
+    },
+    {
+      "_key": "d0dd02e1740cf99d1ec4771af03e455e",
+      "reason": "Reads the tracker to list the epic's tasks and judge whether the boundary is due."
     },
     {
       "_key": "d1869f51b7eaa37b89623009ed218a1d",
@@ -7308,6 +7511,14 @@
       "reason": "launcherEnvNames calls envNamesOf on the prepare step's argument list."
     },
     {
+      "_key": "df77b094138c1b15901ef7e9c9dc6b07",
+      "reason": "Marks every git step blocked when the git folder is read-only."
+    },
+    {
+      "_key": "dfaaed71264c6303a9207226a8b19343",
+      "reason": "Records whether tracked files had no changes before the rebase."
+    },
+    {
       "_key": "e0110cc0b50797f8b3848893e42310fb",
       "reason": "planMerge quotes a path for a printed shell command with shellQuote."
     },
@@ -7364,6 +7575,10 @@
       "reason": "Turns a failed commit result into the short reason string returned to the caller."
     },
     {
+      "_key": "e5380c3f625fe4dca73cc49f10c1485e",
+      "reason": "Normalises the path to the form git uses before matching."
+    },
+    {
       "_key": "e55c0b08d320081170bc1fb05088f4ef",
       "reason": "Declares the injected docker runner type for the first parameter, so queries can be tested without a real daemon."
     },
@@ -7388,6 +7603,10 @@
       "reason": "Types the key used to write the pending escalation, tying it to the same project, epic, task and stop."
     },
     {
+      "_key": "e8804a95ede3180d14e492f42de76895",
+      "reason": "Resolves the main checkout, where the config, tracker and git HEAD are read."
+    },
+    {
       "_key": "e8ef73df1b23d27d569655ca0c5ff79b",
       "reason": "Declares the input type: git runner, repository top, prefix, settings and the conflicted paths that the function resolves."
     },
@@ -7400,6 +7619,14 @@
       "reason": "Declares the key type for the escalation file path."
     },
     {
+      "_key": "e9d1d620a79f92cdb51d71e261d9f5bb",
+      "reason": "Archives decided post-mortem items after an end run, or retries it when the end already ran."
+    },
+    {
+      "_key": "ea09fb36e6baf83297b581b474e9580a",
+      "reason": "Lists the epic's tasks for the due check and the scope."
+    },
+    {
       "_key": "ea10be7f2cd4a5a589152c63e9b6f5e3",
       "reason": "Declares the input that planTrust reads: runtime, test record, branch tip and the approval state."
     },
@@ -7410,6 +7637,14 @@
     {
       "_key": "eb6a910ea85f082e77d473d3e0760b5e",
       "reason": "stopWorkerServices calls projectContainers to list the running containers of the project before stopping them."
+    },
+    {
+      "_key": "eba90c26c7baae3f740eb65d657d1287",
+      "reason": "Adds untracked files, which git diff does not list."
+    },
+    {
+      "_key": "ebf55ad43a70b4194a28360f5e3ce03a",
+      "reason": "Refuses this session's own pane or one another unfinished worker uses."
     },
     {
       "_key": "ec2f5a8096fff109d3fc4949dac32163",
@@ -7438,6 +7673,10 @@
     {
       "_key": "edf82bd42691644d0733b93e499a96aa",
       "reason": "The annotation types removeImages as the list of images planPrune will remove."
+    },
+    {
+      "_key": "ee1cb41b9b8eb0066785a82b69aab68e",
+      "reason": "Fingerprints an ignored file past the file-count limit, so a change is still seen."
     },
     {
       "_key": "eead59ee9b178b3ab638a82f2d36259a",
@@ -7480,8 +7719,16 @@
       "reason": "decideHandedMerge calls changesMerge to refuse a merge when a git setting changes what a plain merge does."
     },
     {
+      "_key": "f1c05fa7108ea658357d8457ef927668",
+      "reason": "Reads the branch the task lands in."
+    },
+    {
       "_key": "f1e97babdcbdcd3c26995240d28fa3be",
       "reason": "gatherImageSpec reads the project's settings.json to collect its enabled plugin ids."
+    },
+    {
+      "_key": "f23cfb11fe64a4385b6a9fc68e6c2a1a",
+      "reason": "Wraps the folder creation so a refused link is reported with advice."
     },
     {
       "_key": "f2bdafb088e17f688c92d16e98e1e7d9",
@@ -7520,12 +7767,20 @@
       "reason": "Returns the empty report with a missing docker state when docker is not available, so the run exits 0 with nothing removed."
     },
     {
+      "_key": "f731a4712ab4d49950e1742ef5264066",
+      "reason": "Turns the project prefix into the start of a repo path."
+    },
+    {
       "_key": "f778beb8ce776f38b91114eb2a46726f",
       "reason": "Lets an escalation question through, so a covered worker can still raise a problem rather than being refused."
     },
     {
       "_key": "f82df8493a891c3516ae382c5fc93b5a",
       "reason": "Quotes each file path in the remove-copy rm command, so the printed line removes exactly the identical untracked copies."
+    },
+    {
+      "_key": "f889b76fba102fcb37064c8256ec410c",
+      "reason": "Lists the other tracked local changes to classify."
     },
     {
       "_key": "f95b715677bd4dfff22ff9ac670b0292",
