@@ -3083,9 +3083,10 @@
     }
   },
   "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md": {
     "status": "done",

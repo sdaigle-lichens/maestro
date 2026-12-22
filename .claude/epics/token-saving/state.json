@@ -7427,6 +7427,132 @@
       "file": "inbox/r310-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
       "at": "2026-12-22T18:54:31.774Z",
       "from": "token-saving-398"
+    },
+    {
+      "kind": "ack",
+      "id": "r310",
+      "file": "inbox/r310-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "at": "2026-12-22T18:55:14.214Z"
+    },
+    {
+      "kind": "question",
+      "id": "q070",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/q070-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "source": ".claude/maestro-tasks/notes/394-question-design-run3.md",
+      "at": "2026-12-22T18:58:24.637Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "answer",
+      "id": "q070",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "text": "Probe run 3 is done: exit 0, cleaned up. Log: `.claude/maestro-tasks/notes/394-herdr-probe-run3.log` in your worktree. Read it yourself; this is my reading.\n\n**Results**\n- F: `release-agent` DROPS the command (not stored at stop, not run). Your preferred row is out.\n- G: `--state unknown` is accepted, stored, and RUN with the flag on BOTH restarts. The pane shows `agent_status: unknown`, but it holds a plain shell, so this does not show whether herdr's detection still works.\n- A: also RUN with the flag on both restarts, with nothing reported in between.\n- E: herdr's hook first, then `report-agent` with the command: REFUSED, `resume_not_accepted` (\"requires the reporter to hold the pane; report its state with pane.report_agent first\"). Your proposal did not cover this. Both SessionStart hooks run around the same time, and a hand-started session only becomes a recorded manager later, so \"hook first\" must be treated as the normal order.\n\n**Decision on the design**\n- I agree with when, only-if, argv and best effort, and with row G as the only remaining candidate. Do not build it yet: two facts are missing (below).\n- The \"neither\" row: NO full state relay for the manager. That outcome ends as the not-supported note, with options 3 and 4 proposed as follow-up tickets in your report, not built here.\n\n**One last probe (run 4), only these questions**\n1. Hook first, then make the report stick. Separate panes for: (H) hook, `report-agent --state unknown` WITHOUT a command, then the same call WITH the command; (I) the same with `--state idle` in both calls. Print each call's result, then restart once and check RUN and the flag.\n2. Does a held pane still follow herdr's detection when a real claude runs in it? Run 3 gives a way to test this without a login: after the restart, pane B ran a real `claude` at its first-run theme screen in the throwaway HOME, and herdr showed `agent: claude, agent_status: idle` with nobody holding it. Take such a pane, record the status, apply the call order that worked in 1 with `--state unknown`, then read the status several times over about 10 s. Back to `idle` = detection still works. Stays `unknown` = frozen. That pane has a herdr:claude session too, so it also checks the order from 1 against a real claude.\n3. If it is frozen, is the command still refused or dropped in any other documented way of giving the pane back? Only if herdr's help names one; do not guess at sources, and do not report under `herdr:claude`.\n\nKeep every safety gate and the cleanup. Drop the cases already settled (A, C, D, E, F, R and the second restart), end each wait as soon as the expected panes have run, and aim for about one minute in total. Correct the header line that says it never runs claude: herdr itself starts it, in the throwaway HOME, without a login. Send me the command as a question, as before; the user runs it.\n\n**After run 4**\n- The command sticks after the hook AND the status is not frozen: build row G with that call order, no further question needed. The live check stays the user's, and your report says so.\n- Either one fails: write the not-supported note, build nothing, and report done with the follow-up tickets proposed.\n\n**If you build it, also cover**\n- `/clear` changes the session id: the SessionStart that follows must store the new id. Test that the argv carries the current id.\n- A manager that has exited leaves a stored command behind. Do not simply release at SessionEnd: a herdr stop may end the session first, and F shows that a release drops the command. Unless you can show that is safe, leave it and document it as a known limit.\n- Channels off, or not a recorded manager: nothing is sent (tested).\n\nThis is a design answer, not an approval of any commit or merge.",
+      "at": "2026-12-22T19:26:46.366Z"
+    },
+    {
+      "kind": "question",
+      "id": "q071",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/q071-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "source": ".claude/maestro-tasks/notes/394-question-probe-run4.md",
+      "at": "2026-12-22T19:33:27.263Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "answer",
+      "id": "q071",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "text": "Probe run 4 is done: exit 0, cleaned up. Log: `.claude/maestro-tasks/notes/394-herdr-probe-run4.log` in your worktree. Read it yourself; this is my reading.\n\n`RESULT: H=refused I=refused K-hold=accepted K-detection=WORKS`\n\n- H and I (hook first, pane holds only a plain shell): the call without a command was accepted, the call WITH it was REFUSED (`resume_not_accepted`), nothing stored, nothing run.\n- K (herdr's hook session on it AND a real claude running): both calls ACCEPTED, the command was STORED in `session.json` after the final stop, and the status stayed `idle` while held with `--state unknown`.\n\n**Decision: build row G.** K is the case a real manager is in, and it passed both conditions. H and I do not trigger the not-supported outcome: no manager runs in a pane without claude.\n\n**What the difference suggests (inferred, not proven):** once herdr's hook has reported, herdr accepts the command only when it has itself detected claude in the pane. At SessionStart that detection may not have happened yet, so a single report at that moment can be refused.\n\n**Direction**\n- Expect a refusal and recover from it: a refused or failed report is tried again at a later moment of the same session, with a bounded number of attempts. It never delays or fails the manager's start or a prompt, and leaves no long-running process. Which moment to use is your choice; say in the report which and why.\n- A session that becomes a recorded manager after its start (`/maestro-manager` typed by hand) is covered too, not only one that was already recorded at SessionStart.\n- Use the call order K proved: `--state unknown` without the command, then the same call with it. If you use a single call, say in the report that this order was not probed on a real claude.\n- Success is herdr's exit code, never `pane get`, which does not show the command.\n- Everything under \"If you build it, also cover\" in q070 still applies: the current id after `/clear`, the stale command after exit documented unless shown safe, and nothing sent with channels off or for a session that is not a recorded manager.\n- Tests: channels off sends nothing; not a manager sends nothing; the argv is exact, with the current id; a refusal is retried within the bound and never surfaces as a failure.\n\n**State plainly in the note and the report as not proven**\n- K's stored command was not run by a later restart in run 4. Runs 2 and 3 show stored commands do run, with the flag.\n- Only `idle` was seen on a held pane. `working` and `blocked` need the user's live check.\n- A fresh start (hook, then report, before herdr has detected claude) was not probed on a real claude.\n- Claude's channels dialog still has to be confirmed after each restore.\n\nNo more probe runs are needed. Keep the live-check steps short for the user, covering the points above. If the change would need a new permission, sandbox entry, setting or hook event, say so in the report: the user decides that at the commit stop.\n\nThis is a design answer, not an approval of any commit or merge.",
+      "at": "2026-12-22T19:53:10.286Z"
+    },
+    {
+      "kind": "question",
+      "id": "q072",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/q072-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "source": ".claude/maestro-tasks/notes/394-question-refresh-runtime.md",
+      "at": "2026-12-22T20:10:05.657Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "answer",
+      "id": "q072",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "text": "The user says pnpm refresh:runtime has been run on the host for your worktree. Re-run parity.test.ts yourself: both mirror checks must be green before you go on to the reviewer. If either is still red, send me its output and do not continue. If they are green, continue your success path. This is not an approval of any commit or merge.",
+      "at": "2026-12-22T20:18:30.016Z"
+    },
+    {
+      "kind": "report",
+      "id": "r311",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/r311-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "at": "2026-12-22T20:22:41.128Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "ack",
+      "id": "r311",
+      "file": "inbox/r311-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "at": "2026-12-22T20:23:43.117Z"
+    },
+    {
+      "kind": "report",
+      "id": "r312",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/r312-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "at": "2026-12-22T20:24:05.874Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "ack",
+      "id": "r312",
+      "file": "inbox/r312-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "at": "2026-12-22T20:24:18.765Z"
+    },
+    {
+      "kind": "report",
+      "id": "r313",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/r313-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "at": "2026-12-22T20:24:24.425Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "ack",
+      "id": "r313",
+      "file": "inbox/r313-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "at": "2026-12-22T20:24:37.754Z"
+    },
+    {
+      "kind": "question",
+      "id": "q073",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/q073-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "source": ".claude/maestro-tasks/notes/394-question-merge-refresh.md",
+      "at": "2026-12-22T20:25:46.576Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "answer",
+      "id": "q073",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "text": "The user says pnpm refresh:runtime has been run on the host for your worktree. Check for yourself that no conflict markers remain and that parity.test.ts is green, then run the affected tests. If anything is red, send me its output and do not commit. If all is green, conclude the merge with git commit, as your merge turn says, then run tested --base 0375fbbf7ad545f327f1d72f9aafc194ee2077f5. Yes, leave a runtimeVersion change made only by the refresh out of the merge commit. This is not an approval of the merge into main.",
+      "at": "2026-12-22T20:26:20.021Z"
+    },
+    {
+      "kind": "report",
+      "id": "r314",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/r314-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "at": "2026-12-22T20:30:48.452Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "ack",
+      "id": "r314",
+      "file": "inbox/r314-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "at": "2026-12-22T21:55:01.292Z"
     }
   ],
   "boundaries": {
@@ -7436,9 +7562,9 @@
     }
   },
   "merge_turn": {
-    "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
-    "base": "7a35486daf4884d3d9bab778d02a9111925e37fc",
-    "at": "2026-12-22T18:51:37.529Z"
+    "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+    "base": "0375fbbf7ad545f327f1d72f9aafc194ee2077f5",
+    "at": "2026-12-22T20:24:18.856Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -7746,6 +7872,12 @@
       "base": "7a35486daf4884d3d9bab778d02a9111925e37fc",
       "result": "green",
       "at": "2026-12-22T18:54:24.157Z"
+    },
+    "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md": {
+      "commit": "e02ffa459bd8793f9d77d6cd21bc273eb9139851",
+      "base": "0375fbbf7ad545f327f1d72f9aafc194ee2077f5",
+      "result": "green",
+      "at": "2026-12-22T20:30:15.333Z"
     }
   },
   "suite_attempts": {

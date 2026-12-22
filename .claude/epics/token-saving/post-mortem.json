@@ -391,6 +391,62 @@
       "topic": "before-fix proof unverified",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p126",
+      "source": {
+        "kind": "worker",
+        "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+        "session": "token-saving-394"
+      },
+      "at": "2026-12-22T20:22:16.749Z",
+      "description": "The herdr probe needed four host runs and three manager-found fix rounds before it answered anything. The first versions were written against a guessed herdr (help-line pattern, a /bin/sh resume command, the hook called as a CLI, no Claude config folder), with a stub built from assumptions instead of herdr's real help and messages.",
+      "evidence": "q066 (run 1 exit 2 at server start), q067 (hook install refused, JSON socket method missed), q070 and q071 needed runs 3 and 4; the digest shows backend edited 394-herdr-resume-probe.sh 17 times",
+      "topic": "probe built on guessed CLI",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p127",
+      "source": {
+        "kind": "worker",
+        "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+        "session": "token-saving-394"
+      },
+      "at": "2026-12-22T20:22:16.831Z",
+      "description": "The Maestro hooks did not see the async @test, @reviewer and @scribe dispatches, nor @backend's resumed reports, so no action line arrived and the orchestrator marked @backend, @test, @reviewer and @scribe done by hand with plan-step.",
+      "evidence": "the digest lists 'Subagents dispatched: 1 (handoffs returned: 4)' against 5 real dispatches; each next printed a stale RUN guard-diff-check or a NEXT resume @backend line after the agent had already returned",
+      "topic": "hooks miss async/REPL agent dispatches",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p128",
+      "source": {
+        "kind": "worker",
+        "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+        "session": "token-saving-394"
+      },
+      "at": "2026-12-22T20:22:16.915Z",
+      "description": "@test round 1 wrote its channel payload and defect ledger inside the worktree's .claude/channels instead of the main checkout's, and so could not find @backend's payload (builder_consumers and builder_behaviors unmapped).",
+      "evidence": "test.1.md at /Users/samueldaigle/Documents/gits/maestro-task-394/.claude/channels/task-394/backend/test.1.md; round-1 report: 'the builder's payload was not found under .claude/channels'",
+      "topic": "channel path in a worktree",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p129",
+      "source": {
+        "kind": "worker",
+        "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+        "session": "token-saving-394"
+      },
+      "at": "2026-12-22T20:22:16.998Z",
+      "description": "@test round 1's HANDOFF named '@backend (round 1, ...)' instead of the workflow's exact condition label, so the route was taken by hand.",
+      "evidence": "HANDOFF: @backend (round 1, defectClass ...); handoff-issues recorded nothing",
+      "topic": "reworded handoff label",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
