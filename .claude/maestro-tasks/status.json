@@ -3067,7 +3067,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "a80b6110053da09e22367130e3b0eb0d99c7a326",
+      "at": "2026-12-22T13:30:21.406Z"
+    }
   },
   "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md": {
     "status": "ready",
