@@ -50,7 +50,9 @@
       "evidence": "r266, q051: parity.test.ts 42 passed, 2 failed",
       "topic": "container cannot refresh mirrors",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-22T02:03:03.343Z",
+      "decision_note": "folded into task 384 (trusted host refresh exploration)"
     },
     {
       "id": "p087",
