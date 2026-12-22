@@ -6954,6 +6954,36 @@
       "file": "inbox/r293-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
       "at": "2026-12-22T13:30:11.758Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r294",
+      "task": "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "file": "inbox/r294-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "at": "2026-12-22T13:31:02.461Z",
+      "from": "token-saving-391"
+    },
+    {
+      "kind": "ack",
+      "id": "r294",
+      "file": "inbox/r294-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "at": "2026-12-22T13:33:10.898Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r295",
+      "task": "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "file": "inbox/r295-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "at": "2026-12-22T13:42:06.338Z",
+      "from": "token-saving-391"
+    },
+    {
+      "kind": "ack",
+      "id": "r295",
+      "file": "inbox/r295-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "at": "2026-12-22T13:48:59.851Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -6961,6 +6991,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+    "base": "31c87c629bcc2f613c3e0647efe4de744317bf28",
+    "at": "2026-12-22T13:30:56.141Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
