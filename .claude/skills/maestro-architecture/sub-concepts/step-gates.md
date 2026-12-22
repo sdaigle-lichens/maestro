@@ -50,6 +50,10 @@ to** — its own output never arrived — so it is the one thing the template mu
 itself: a missing, empty or policy-replaced line means this project has no Step 1, go to Step 2.
 Keep that sentence in the template however much else moves into the script.
 
+## A covered Docker worker's Step 1 line (`398`)
+
+For a containerized worker whose launch is covered (the `questionsGoToManager` rule of the question gate), the injected Step 1 line gets one extra clause before ` Then continue to Step 2.`: the manager-question rule, from `step1ManagerQuestionNote` in `worker-question-gate.ts`, inserted by `maestro-step1-gates.cjs`. Every other worker keeps the plain line byte for byte, and any failed lookup keeps the plain line. The task is found only from `MAESTRO_WORKER_BRANCH=task-NNN`, resolved to exactly one regular non-review `NNN-*.md` in the main checkout's tasks folder (`workerCoverage`, `worker-coverage.ts`); zero or several matches mean the task is not established. Questions a worker leaves as plain text in its pane are still NOT enforced.
+
 ## Step 1's start skills are a configured list (`032`, reworked by `089`)
 
 `maestro.json`'s `start_skills.maestro` — an ordered list of skill ids — is resolved at invocation

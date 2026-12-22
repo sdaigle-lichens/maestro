@@ -160,7 +160,11 @@ export {
   workerQuestionRefusal,
   filedQuestionsReason,
   partlyFiledQuestionsReason,
+  step1ManagerQuestionNote,
 } from "../worker-question-gate.js";
+// `398`: the worker's task (from MAESTRO_WORKER_BRANCH) and coverage before its claim, shared by the Step 1
+// line and the worker-question hook.
+export { workerTaskFromBranch, workerCoverage } from "../worker-coverage.js";
 export { fileWorkerQuestions, questionGateDenial } from "../worker-question-filing.js";
 
 // `266`: the manager question gate hook's rule, the session lookup and the setting's reader.
