@@ -1886,6 +1886,20 @@ function packageManagerInstall(pm) {
     ];
   return [`RUN npm install -g ${name}@${version} && npm cache clean --force`];
 }
+function declaredMarketplaceSources(...settings) {
+  const out = {};
+  for (const s of settings) {
+    const ekm = s && typeof s === "object" ? s.extraKnownMarketplaces : null;
+    if (!ekm || typeof ekm !== "object" || Array.isArray(ekm)) continue;
+    for (const [name, value] of Object.entries(ekm)) {
+      const source = value && typeof value === "object" ? value.source : null;
+      if (!source || typeof source !== "object" || Array.isArray(source)) continue;
+      if (source.source === "directory") delete out[name];
+      else out[name] = source;
+    }
+  }
+  return out;
+}
 function enabledPluginIds(settings) {
   if (!settings || typeof settings !== "object") return [];
   const ep = settings.enabledPlugins;
@@ -2006,7 +2020,7 @@ function imageTagInputs(spec) {
     base: spec.baseImage ?? BASE_IMAGE,
     claude: spec.claudeVersion,
     trusted: trustedPaths(spec.projectRoot),
-    marketplaces: (spec.marketplaces ?? []).map((m) => `${m.name}=${JSON.stringify(m.entry.source ?? null)}`).sort(),
+    marketplaces: (spec.marketplaces ?? []).map((m) => `${m.name}=${JSON.stringify(m.declaredSource ?? m.entry.source ?? null)}`).sort(),
     uid: spec.uid,
     gid: spec.gid,
     projectRoot: spec.projectRoot,
@@ -2097,9 +2111,13 @@ function claudeJsonFor(projectRoot) {
 function knownMarketplacesJsonFor(marketplaces) {
   const out = {};
   for (const m of marketplaces) {
-    if (/:\/\/[^/@\s]+@/.test(JSON.stringify(m.entry.source ?? null)))
+    if (/:\/\/[^/@\s]+@/.test(JSON.stringify([m.entry.source ?? null, m.declaredSource ?? null])))
       throw new Error(`marketplace "${m.name}" has credentials in its source URL; refusing to bake it into an image`);
     const location = `${CONTAINER_HOME}/.claude/plugins/marketplaces/${m.name}`;
+    if (m.declaredSource) {
+      out[m.name] = { ...m.entry, source: m.declaredSource, installLocation: location };
+      continue;
+    }
     const source = m.entry.source;
     const local = source && typeof source === "object" && source.source === "directory" && (m.dir || m.fromCache);
     out[m.name] = {
@@ -2175,11 +2193,14 @@ function gatherImageSpec(projectRoot, g) {
   const userPlugins = [
     ...new Set(carried(enabledPluginIds(readJsonSafe(import_node_path17.default.join(g.home, ".claude", "settings.json")))))
   ].sort();
+  const projectSettings = readJsonSafe(import_node_path17.default.join(projectRoot, ".claude", "settings.json"));
+  const projectLocalSettings = readJsonSafe(import_node_path17.default.join(projectRoot, ".claude", "settings.local.json"));
   const ids = [
-    ...carried(enabledPluginIds(readJsonSafe(import_node_path17.default.join(projectRoot, ".claude", "settings.json")))),
-    ...carried(enabledPluginIds(readJsonSafe(import_node_path17.default.join(projectRoot, ".claude", "settings.local.json")))),
+    ...carried(enabledPluginIds(projectSettings)),
+    ...carried(enabledPluginIds(projectLocalSettings)),
     ...userPlugins
   ];
+  const declared = declaredMarketplaceSources(projectSettings, projectLocalSettings);
   const installed = readJsonSafe(import_node_path17.default.join(g.home, ".claude", "plugins", "installed_plugins.json"));
   const pinned = pinPlugins(ids, installed);
   const pins = pinned.pins.filter((p) => import_node_fs17.default.existsSync(p.installPath));
@@ -2193,7 +2214,8 @@ function gatherImageSpec(projectRoot, g) {
     marketplaces.push({
       name,
       entry,
-      dir: typeof loc === "string" && import_node_fs17.default.existsSync(loc) && import_node_fs17.default.statSync(loc).isDirectory() ? loc : null
+      dir: typeof loc === "string" && import_node_fs17.default.existsSync(loc) && import_node_fs17.default.statSync(loc).isDirectory() ? loc : null,
+      ...Object.hasOwn(declared, name) ? { declaredSource: declared[name] } : {}
     });
   }
   return {
