@@ -516,6 +516,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-21T20:55:29.417Z"
+    },
+    {
+      "name": "token-saving-388",
+      "task": ".claude/maestro-tasks/388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "pane": "w9:p5V",
+      "added_at": "2026-12-21T20:55:57.669Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -6575,6 +6585,134 @@
       "file": "inbox/r280-387-the-host-s-writes-into-an-epic-s-worker-writable-folders-refuse-symbolic-links-instead-of-following-them.md",
       "at": "2026-12-21T20:53:46.895Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "review",
+      "id": "m044",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.review.md",
+      "at": "2026-12-21T21:12:05.013Z",
+      "from": "token-saving-388"
+    },
+    {
+      "kind": "verdict",
+      "id": "m044",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-21T21:12:15.595Z",
+      "by": "maestro-mgr-65892c89",
+      "note": "On track. Q1: yes, (b) means stop only a run that would write .git/config; your narrowing (upstream recorded, branch with a config section deleted) is the intended reading, provided tests cover both stopping cases and a non-writing run passing. Q2: yes, update the 330 bullet in workers-and-landing and say in the done report that guard-design has no such row. Keep --set-aside paths checked against the re-derived plan, as you propose."
+    },
+    {
+      "kind": "question",
+      "id": "q060",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "file": "inbox/q060-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "source": ".claude/maestro-tasks/notes/388-question-test-handoff.md",
+      "at": "2026-12-21T22:32:31.855Z",
+      "from": "token-saving-388"
+    },
+    {
+      "kind": "answer",
+      "id": "q060",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "text": "Yes: treat it as the success edge and resume @reviewer with reviewer/test.3.md; the report is unambiguous success. On the duplicate-stash refusal, leave the call to @reviewer, with one direction: whatever it does, the user's set-aside files must never be lost silently; the refusal must name each kept stash and the exact command that restores the user's files.",
+      "at": "2026-12-21T22:32:42.581Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q061",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "file": "inbox/q061-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "source": ".claude/maestro-tasks/notes/388-question-done-out-of-date.md",
+      "at": "2026-12-21T23:03:27.956Z",
+      "from": "token-saving-388"
+    },
+    {
+      "kind": "answer",
+      "id": "q061",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "text": "Restart with --resume: the task's done mark is the worker's, not the manager's. The user will stop this session and run refresh:runtime in your worktree; I then resume you. After the resume, re-run done, the epic report and land-the-task.",
+      "at": "2026-12-21T23:03:39.813Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r281",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "file": "inbox/r281-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "at": "2026-12-22T01:14:03.725Z",
+      "from": "token-saving-388"
+    },
+    {
+      "kind": "ack",
+      "id": "r281",
+      "file": "inbox/r281-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "at": "2026-12-22T01:15:37.996Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r282",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "file": "inbox/r282-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "at": "2026-12-22T01:16:08.145Z",
+      "from": "token-saving-388"
+    },
+    {
+      "kind": "ack",
+      "id": "r282",
+      "file": "inbox/r282-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "at": "2026-12-22T01:16:17.693Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r283",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "file": "inbox/r283-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "at": "2026-12-22T01:16:21.714Z",
+      "from": "token-saving-388"
+    },
+    {
+      "kind": "ack",
+      "id": "r283",
+      "file": "inbox/r283-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "at": "2026-12-22T01:17:31.811Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r284",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "file": "inbox/r284-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "at": "2026-12-22T01:28:26.909Z",
+      "from": "token-saving-388"
+    },
+    {
+      "kind": "ack",
+      "id": "r284",
+      "file": "inbox/r284-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "at": "2026-12-22T01:29:09.769Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r285",
+      "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "file": "inbox/r285-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "at": "2026-12-22T01:29:35.590Z",
+      "from": "token-saving-388"
+    },
+    {
+      "kind": "ack",
+      "id": "r285",
+      "file": "inbox/r285-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+      "at": "2026-12-22T01:29:42.390Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -6582,6 +6720,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+    "base": "db85fca287934dfafa189066f23019e7a000a0c5",
+    "at": "2026-12-22T01:16:17.881Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {

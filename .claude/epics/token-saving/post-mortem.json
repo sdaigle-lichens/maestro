@@ -264,6 +264,88 @@
       "topic": "stale container view",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p103",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T22:32:42.856Z",
+      "description": "388: @test round 3 ended with HANDOFF: reviewer/test.3.md (a channel path, not a label), matching no workflow edge; the worker had to ask the manager to route it",
+      "evidence": "q060",
+      "topic": "orchestrator route check",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p104",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T23:03:40.054Z",
+      "description": "388: the manager's answer to q060 is appended to the task file, which makes the container's copy out of date, so the worker's done is refused and needs a --resume",
+      "evidence": "q061",
+      "topic": "stale container view",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p105",
+      "source": {
+        "kind": "worker",
+        "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+        "session": "token-saving-388"
+      },
+      "at": "2026-12-22T01:12:55.117Z",
+      "description": "The orchestrator missed the workflow's 'on-track, and guard-diff-check prints cold-review' edge at the manager review and dispatched @test directly; @reviewer-cold ran only when the hook printed the RUN line on the round-3 loop-back, after @reviewer had already failed the change twice.",
+      "evidence": "RUN: node scripts/guard-diff-check.mjs <base>..HEAD printed 'guarded: plugins/maestro/scripts/maestro-task-status.cjs / cold-review' only at the round-3 loop-back; plan re-recorded by hand to insert @reviewer-cold",
+      "topic": "orchestrator skipped conditional edge",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p106",
+      "source": {
+        "kind": "worker",
+        "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+        "session": "token-saving-388"
+      },
+      "at": "2026-12-22T01:12:55.837Z",
+      "description": "The stash lifecycle of docker-merge --set-aside took seven review rounds: each round surfaced one more failure mode (foreign refs/stash pop after a no-op push, not-found restore exiting 0, refusals without a restore command in three separate places, substring --grep-reflog match). Round 1 did not enumerate the failure modes of a stash shared across worktrees.",
+      "evidence": "loop-backs to @backend in rounds 2, 4, 6, 7; defect-classes.md: round 5 refusal-omits-kept-stash-restore, round 6 grep-reflog-substring-match",
+      "topic": "builder failure-mode enumeration",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p107",
+      "source": {
+        "kind": "worker",
+        "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+        "session": "token-saving-388"
+      },
+      "at": "2026-12-22T01:12:56.514Z",
+      "description": "@test ended a round with 'HANDOFF: reviewer/test.3.md' (a channel path, not a label), which no edge routes; the run stopped for a manager question (q060) to take the obvious success edge.",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: reviewer/test.3.md",
+      "topic": "malformed HANDOFF label",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p108",
+      "source": {
+        "kind": "worker",
+        "task": "388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
+        "session": "token-saving-388"
+      },
+      "at": "2026-12-22T01:12:57.213Z",
+      "description": "In the containerized worker, 'done' refused as out of date because the manager's answers (q060) were written into the task file on the host after launch; the worker had to be stopped and resumed, costing a round trip with the user.",
+      "evidence": "maestro-task-status done: 'the task file ... is out of date in this container: the host changed it after this container started'; q061 answer: restart with --resume",
+      "topic": "container staleness from manager answers",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
