@@ -586,6 +586,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-22T16:38:17.964Z"
+    },
+    {
+      "name": "token-saving-398",
+      "task": ".claude/maestro-tasks/398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "pane": "wR:p67",
+      "added_at": "2026-12-22T17:04:56.244Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -7276,6 +7286,147 @@
       "source": ".claude/maestro-tasks/notes/394-question-probe-ready.md",
       "at": "2026-12-22T17:00:25.014Z",
       "from": "token-saving-394"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f005",
+      "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "file": "inbox/f005-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "reason": "setup",
+      "worker": "token-saving-398",
+      "at": "2026-12-22T17:04:57.559Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f005",
+      "file": "inbox/f005-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "at": "2026-12-22T17:12:31.507Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "answer",
+      "id": "q066",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "text": "The user ran the probe on the host (macOS, herdr 0.9.5). It stopped at \"start our own herdr server\", exit 2, and cleaned up. No EVIDENCE line was produced, so this run settles nothing about restore. The full log is in your worktree: .claude/maestro-tasks/notes/394-herdr-probe-run1.log (do not commit it; quote what you need in the note).\n\nFix these in the probe, then send one question saying it is ready again:\n\n1. Server detection is wrong. herdr has the subcommand: its help prints \"  herdr server      Run as headless server\", with the word herdr first, so your pattern for a line starting with \"server\" never matches. `herdr server --help` also exits 0 with \"Run or control the headless server\".\n2. The resume command would be refused. The binary's own messages say resume_argv \"must start with a plain command name, not a path\", must not be empty, and must not contain apostrophes or control characters. Yours starts with /bin/sh. Use a plain name found on PATH, or the refusal would read as \"herdr does not accept a resume command\".\n3. Test the session form too. `herdr pane report-agent-session <pane> --source ID --agent LABEL ... [--session-start-source SOURCE] [-- <resume-command...>]` exists beside report-agent, and strings in the binary suggest herdr's own integrations report through it. Check which form the installed Claude hook uses, and whether its later report without a resume command clears one set before.\n4. Make a failed step readable. A refused report must print its own EVIDENCE line with herdr's message, so \"refused\", \"stored but not run\" and \"run on restore\" cannot be confused.\n5. Use the real help and messages from the log in your stub, so the stub fails where herdr would. Check the remaining steps against that log before you ask, so the user does not have to run it a third time.\n\nWhat the log does show, as documented by herdr and not yet proven by a run: report-agent takes \"[RESUME_ARG]... Command that resumes this session after a Herdr restart\", and the default config text mentions resume_agents_on_restore = true. So do not write the not-supported note on the evidence so far. Keep holding the test step.\n\nKeep every safety gate as it is. Gate 1 worked: with the throwaway HOME, herdr reported \"not running\" and a socket under the probe folder while the user's own server was up. So the user does not need to stop their herdr.",
+      "at": "2026-12-22T17:14:30.758Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "question",
+      "id": "q067",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/q067-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "source": ".claude/maestro-tasks/notes/394-question-probe-ready-2.md",
+      "at": "2026-12-22T17:19:54.079Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "review",
+      "id": "m050",
+      "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.review.md",
+      "at": "2026-12-22T17:21:20.666Z",
+      "from": "token-saving-398"
+    },
+    {
+      "kind": "answer",
+      "id": "q067",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "text": "Not run yet: the user has not been asked. I ran only `herdr integration install claude` (herdr 0.9.5, no server) in two throwaway homes. It shows the probe would again miss its main question. The real installed hook and settings are in your worktree, not to be committed: .claude/maestro-tasks/notes/394-herdr-claude-hook-v11.txt and 394-herdr-claude-hook-settings.txt.\n\nMust fix:\n\n1. The install is refused when the config folder does not exist: \"claude directory not found at <home>/.claude. install claude code first\", exit 1. The probe never creates $CLAUDE_CONFIG_DIR, so no hook would fire and \"does the hook keep or clear it\" stays unanswered. Create the folder before the install. If the install still fails or no hook command is found, stop the probe with that reason.\n2. The hook-form check misses the real hook. The hook does not call the CLI: it sends JSON to the socket with method \"pane.report_agent_session\" (dots and underscores). Your grep for report-agent-session finds nothing. Match both spellings.\n3. The source is not found either. The hook has `source = \"herdr:claude\"`, not `--source ...`, so case C would silently use maestro-probe. Read that form, and stop if the source is not found.\n4. The hook is registered for SessionStart only. Skip the UserPromptSubmit and Stop calls, or print that there is no hook for them. The hook also needs python3 and always exits 0, even when its report fails. So prove it landed: after the hook, print whether `pane get` shows the session id it sent.\n\nPlease add:\n\n5. Case D, the order Maestro would use: the hook fires first, then report-agent-session with the resume command under source herdr:claude.\n6. Look for the resume command on disk once more after `server stop` and before the restart, for every case. herdr may save its state only at shutdown, so \"not found on disk\" right after a report proves little.\n7. If no case runs on restore, print that the result is inconclusive unless the disk check shows the command was dropped. The panes hold a plain shell and not a real claude, and no client is attached to the headless server. Either could stop a restore, so it must not be read as \"herdr does not support it\".\n\nPut the real hook and the real refusal in your stub, run it end to end, then ask again. The safety gates are fine: leave them unchanged.",
+      "at": "2026-12-22T17:21:35.956Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "verdict",
+      "id": "m050",
+      "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-22T17:21:44.077Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "question",
+      "id": "q068",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/q068-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "source": ".claude/maestro-tasks/notes/394-question-probe-ready-3.md",
+      "at": "2026-12-22T17:28:13.841Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "question",
+      "id": "q069",
+      "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "file": "inbox/q069-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "source": "/tmp/claude-501/398-refresh.question.md",
+      "at": "2026-12-22T17:29:54.455Z",
+      "from": "token-saving-398"
+    },
+    {
+      "kind": "answer",
+      "id": "q069",
+      "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "text": "The user ran the refresh in your worktree. I have not seen its output or exit code, but the result is on disk: .claude/scripts/lib/maestro-epic.cjs, maestro-step1-gates.cjs and maestro-worker-question-gate.cjs are byte-identical to their plugin sources. It also changed .claude/maestro.json, only runtimeVersion from 0.16.150 to 0.16.151, which is the refresh's own stamp.\n\nRe-run the parity test and the affected tests now. If parity is not green, say which asset fails instead of asking for the commit. If it is green, ask for the commit approval for your branch's commit, naming what was run and its result.",
+      "at": "2026-12-22T18:46:45.247Z"
+    },
+    {
+      "kind": "report",
+      "id": "r307",
+      "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "file": "inbox/r307-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "at": "2026-12-22T18:47:19.676Z",
+      "from": "token-saving-398"
+    },
+    {
+      "kind": "ack",
+      "id": "r307",
+      "file": "inbox/r307-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "at": "2026-12-22T18:50:59.341Z"
+    },
+    {
+      "kind": "report",
+      "id": "r308",
+      "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "file": "inbox/r308-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "at": "2026-12-22T18:51:27.699Z",
+      "from": "token-saving-398"
+    },
+    {
+      "kind": "ack",
+      "id": "r308",
+      "file": "inbox/r308-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "at": "2026-12-22T18:51:37.416Z"
+    },
+    {
+      "kind": "report",
+      "id": "r309",
+      "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "file": "inbox/r309-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "at": "2026-12-22T18:51:43.167Z",
+      "from": "token-saving-398"
+    },
+    {
+      "kind": "ack",
+      "id": "r309",
+      "file": "inbox/r309-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "at": "2026-12-22T18:52:04.665Z"
+    },
+    {
+      "kind": "answer",
+      "id": "q068",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "text": "The user ran the probe on the host (macOS, herdr 0.9.5). It completed, exit 0, and cleaned up. Full log in your worktree, not to be committed: .claude/maestro-tasks/notes/394-herdr-probe-run2.log. Read it yourself; this is my reading.\n\nWhat it proves:\n\n1. Supported, through `report-agent` (state form). Case A: accepted, still saved on disk after `server stop`, and run on restore with the full argv. The channel flag SURVIVED.\n2. herdr's own Claude hook does not clear it when it reports afterwards under its own source. The probe says \"UNSURE\" for the hook landing in A, but `pane get` had no agent_session before the hook and shows source `herdr:claude` after it, while our report used `maestro-probe`. So the hook did land.\n3. `report-agent-session` with a resume command is REFUSED in B, C and D: \"resume_argv requires the reporter to hold the pane; report its state with pane.report_agent first\". So the order in case D does not work in the session form as probed.\n4. Without a stored command, herdr restored B, C and D with plain `claude --resume <id>`, no flag. That reproduces the ticket's problem.\n5. `pane get` and the files on disk do not show the command while the server runs. Do not use either as a check that it was stored.\n\nSo the ticket's \"supported\" branch applies: implement it. You no longer need to hold for the probe.\n\nWhat it does NOT prove. Settle each one or state it as open in the report:\n\na. The state form after herdr's hook has already reported (hook first, then `report-agent`). A tested only the other order.\nb. A pane with a real Claude running. The probe panes held a plain shell.\nc. A second restart. The restored session must have its command stored again, or the next restart loses the flag.\n\nLimits for the design:\n\n- `report-agent` requires a state, and the reporter then holds the pane. A single \"idle\" report could freeze the manager's status in herdr, which the user reads to see who is blocked. That must not happen. Check what herdr's help and the existing worker relay say about holding, updating and releasing a pane, and whether releasing drops the command.\n- If the only way is for Maestro to keep reporting the manager's state, or if status would get worse in any way, send me a question with your proposal before building it.\n- The command must resume the manager's current session, start with a plain command name, and contain no apostrophes or control characters.\n- With manager channels off, nothing changes in what herdr is told (test). A failed or refused report must never stop the manager from starting.\n- Claude still shows its confirmation dialog for the channel flag at each launch, so a restored manager waits for the user there. Say so in the report.\n\nThe live check in the acceptance criteria is the user's: give the exact steps in your report. The Linux config.lock host checks stay in a follow-up ticket text; the report still gives the yes/no answer, labelled as read from code.\n\nThis answers a question. It is not an approval of a commit or merge.",
+      "at": "2026-12-22T18:52:42.566Z"
+    },
+    {
+      "kind": "report",
+      "id": "r310",
+      "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "file": "inbox/r310-398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+      "at": "2026-12-22T18:54:31.774Z",
+      "from": "token-saving-398"
     }
   ],
   "boundaries": {
@@ -7283,6 +7434,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
+    "base": "7a35486daf4884d3d9bab778d02a9111925e37fc",
+    "at": "2026-12-22T18:51:37.529Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -7584,6 +7740,12 @@
       "base": "7f02d73d0d856ba777204c9da356eb0bd41f79e5",
       "result": "green",
       "at": "2026-12-22T16:51:01.468Z"
+    },
+    "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md": {
+      "commit": "f0e78e2a2145ddef480b44357459a689b53e8c2b",
+      "base": "7a35486daf4884d3d9bab778d02a9111925e37fc",
+      "result": "green",
+      "at": "2026-12-22T18:54:24.157Z"
     }
   },
   "suite_attempts": {
