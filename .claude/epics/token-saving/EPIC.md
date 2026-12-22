@@ -23,3 +23,11 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
+| 1 | 391 stale container writes (A) | maestro-tasks.cjs + tasks.ts, epics.ts, shared-stamp.ts, libs, mirrors, plugin.json | Guarded files: cold review. Done report carries the stale-container rule text for 396. |
+| 2 | 392 no sandbox-allow / maestro-update advice in a container (B) | advice hook, protected-plugin.ts, libs, mirrors, plugin.json | Rebases on 391. |
+| 3 | 393 code-graph path in containers (G) | worker-runtime.ts, libs, mirrors, plugin.json | Rebases on 392. Starts by finding the cause. |
+| 4 | 394 herdr resume command (F) | epics.ts (launch), libs, mirrors, plugin.json | Rebases on 391. Probe first (throwaway HOME); may end in a note with no code. |
+| 5 | 395 cold-review route and malformed HANDOFF (C) | next-action.ts, plan.ts, handback-gate.ts, libs, mirrors, plugin.json | Guarded files: cold review. Rebases on 391. Must merge before 351 (351 blocked by it). |
+| 6 | 396 workers-and-landing rules (D) | workers-and-landing SKILL.md, scribe-output JSON | Blocked by 391. Only task editing that skill; re-extracts. No version bump. |
+
+Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

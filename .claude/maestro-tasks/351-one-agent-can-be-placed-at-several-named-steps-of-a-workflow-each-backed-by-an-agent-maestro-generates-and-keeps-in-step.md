@@ -23,6 +23,7 @@ Plugin code, app UI, templates and tests change; patch bump, libs rebuilt, mirro
 - [ ] The probe results are recorded, and dispatching a generated step whose file is missing is refused with the regenerate, commit and new-session instruction
 - [ ] reviewer-cold is converted and the Backend workflow's cold review runs as reviewer--cold-review with the same confinement and payload
 - [ ] plugin.json gets a patch bump; libs rebuilt; parity test passes after pnpm refresh:runtime
+- [ ] After the conversion, the cold-review route is still taken at the manager review: task 395's reproduction test still passes with the node renamed to reviewer--cold-review (added 2026-12-21 by the token-saving manager)
 
 ## Touched surfaces
 
@@ -39,3 +40,4 @@ Plugin code, app UI, templates and tests change; patch bump, libs rebuilt, mirro
 - `350-a-renamed-fork-keeps-its-template-s-role-handoff-templates-and-report-format-and-a-project-agent-such-as-test-or-scribe-can-be-forked.md`
 - `348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md`
 - `364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md` (added 2026-12-19 by the token-saving manager: 364 moves the workflow node to agent lookup this task extends into one shared function)
+- `395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md` (added 2026-12-21 by the token-saving manager: 395 fixes the cold-review route this task renames)

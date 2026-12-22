@@ -24,7 +24,9 @@
       "evidence": "2026-12-21: watch_epic reported Channel flag OFF after the auto-restart; q049 (389 worktree stopped on config.lock dated 09:32 today); user reports no lock problem the day before on the same PC",
       "topic": "manager restart drops channel flag",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-22T02:07:31.648Z",
+      "decision_note": "user chose explore 2026-12-21"
     },
     {
       "id": "p085",
@@ -201,7 +203,9 @@
       "evidence": "Cannot find module '/home/worker/.claude/plugins/marketplaces/code-graph/plugins/code-graph/scripts/code-graph.cjs'",
       "topic": "code-graph-path",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "explore",
+      "decided_at": "2026-12-22T02:07:31.790Z",
+      "decision_note": "user chose explore 2026-12-21"
     },
     {
       "id": "p097",
