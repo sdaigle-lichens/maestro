@@ -3056,7 +3056,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "3a53c8ca3a774c239f702465b85f8d14535506a6",
+      "at": "2026-12-22T13:49:04.486Z"
+    }
   },
   "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md": {
     "status": "ready",
@@ -3084,7 +3088,7 @@
     "epic": "token-saving"
   },
   "396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md"
     ],
