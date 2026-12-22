@@ -63,7 +63,9 @@
       "evidence": "r266, q049, q050",
       "topic": "stale git config.lock",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
     },
     {
       "id": "p088",
@@ -89,7 +91,9 @@
       "evidence": "r266 Findings and Suggested ticket changes",
       "topic": "review checklist builder_behaviors",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "fix",
+      "decided_at": "2026-12-22T02:00:11.075Z",
+      "decision_note": "user chose fix now 2026-12-21"
     },
     {
       "id": "p090",
@@ -102,7 +106,9 @@
       "evidence": "r270; q050",
       "topic": "stale git config.lock",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
     },
     {
       "id": "p091",
@@ -115,7 +121,9 @@
       "evidence": "r269, r270",
       "topic": "container packed-refs.lock",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.922Z",
+      "decision_note": "noise only; commits landed"
     },
     {
       "id": "p092",
@@ -129,7 +137,9 @@
       "evidence": "PreToolUse:REPL hook error: Maestro approval guard: the check failed (epic token-saving state ... is out of date in this container ...)",
       "topic": "stale-view-guard",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
     },
     {
       "id": "p093",
@@ -143,7 +153,9 @@
       "evidence": "PreToolUse:REPL hook error: Maestro approval guard: only the user's answer, or the epic's manager session, writes an approval record",
       "topic": "guard-false-positive",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.783Z",
+      "decision_note": "documented as deliberate in the manager skill: put such text in a file"
     },
     {
       "id": "p094",
@@ -171,7 +183,9 @@
       "evidence": "worktree stopped before any git step: /home/superadmin/gits/maestro/.git/config.lock is a leftover empty, read-only file",
       "topic": "sandbox-placeholder",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
     },
     {
       "id": "p096",
@@ -198,7 +212,9 @@
       "evidence": "q053, approval-check NOT APPROVED (older-host) for 386 commit 2f4a5ddf",
       "topic": "386 bootstrap",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
     },
     {
       "id": "p098",
@@ -224,7 +240,9 @@
       "evidence": "apps/maestro/scripts/check-worker-verify.sh header; .claude/skills/task-queue/sub-concepts/epics.md",
       "topic": "sandbox exclusions",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "fix",
+      "decided_at": "2026-12-22T02:00:11.075Z",
+      "decision_note": "user chose fix now 2026-12-21"
     },
     {
       "id": "p100",
@@ -250,7 +268,9 @@
       "evidence": "r277 post-mortem note 2",
       "topic": "name-only listing in a no-follow guard",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
     },
     {
       "id": "p102",
@@ -346,6 +366,21 @@
       "topic": "container staleness from manager answers",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p109",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-22T01:37:07.073Z",
+      "description": "388's host merge as one long ! line did nothing (main unchanged, no stash, no output relayed); the same steps in a script file ran fine",
+      "evidence": "main stayed at db85fca2 after the user's 'done'; /tmp/claude-1000/merge-388.sh merged e392e3c0",
+      "topic": "host merge hand-off",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.643Z",
+      "decision_note": "388's one-call docker-merge replaces the one-line merge; its live check is the next Docker merge"
     }
   ]
 }
