@@ -537,6 +537,19 @@
       "topic": "reviewer cannot run scripts",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p121",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-f0ce203e"
+      },
+      "at": "2026-12-22T15:32:43.120Z",
+      "description": "A Docker worker cannot be relaunched on another machine from a pushed task branch: the launcher refuses when branch task-NNN exists without a worktree, and does not name the git worktree add command that fixes it",
+      "evidence": "launch-failed f004 for 392, 2026-12-22",
+      "topic": "resume on another machine",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

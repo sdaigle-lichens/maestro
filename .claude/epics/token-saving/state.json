@@ -2,9 +2,9 @@
   "slug": "token-saving",
   "created_at": "2026-12-17T18:19:06.009Z",
   "manager": {
-    "name": "maestro-mgr-65892c89",
-    "set_at": "2026-12-20T23:36:23.017Z",
-    "session_id": "65892c89-a799-4e7d-a0a4-7ea62c12940f"
+    "name": "maestro-mgr-f0ce203e",
+    "set_at": "2026-12-22T15:30:23.038Z",
+    "session_id": "f0ce203e-d776-4648-b450-f9134b6a86fd"
   },
   "workers": [
     {
@@ -540,7 +540,7 @@
     {
       "name": "token-saving-392",
       "task": ".claude/maestro-tasks/392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
-      "pane": "w9:p5Y",
+      "pane": "wR:p63",
       "added_at": "2026-12-22T02:55:35.488Z",
       "runtime": "docker",
       "manager_approval": true,
@@ -7001,6 +7001,60 @@
       "text": "The user ran pnpm --dir /home/superadmin/gits/maestro-task-392 refresh:runtime. The user is pausing the epic to move to another machine: stop here. Do not commit, do not ask for an approval, run nothing more. On the user's request the manager commits your worktree as-is as a work-in-progress commit on task-392 and pushes it. The guarded-files question (keep or drop the two lines) stays open for the user; the lines stay in the WIP commit for now.",
       "at": "2026-12-22T14:03:03.755Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f004",
+      "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "file": "inbox/f004-392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "reason": "setup",
+      "worker": "token-saving-392",
+      "at": "2026-12-22T15:31:21.847Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f004",
+      "file": "inbox/f004-392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "at": "2026-12-22T15:32:43.059Z",
+      "by": "maestro-mgr-f0ce203e"
+    },
+    {
+      "kind": "report",
+      "id": "r296",
+      "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "file": "inbox/r296-392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "at": "2026-12-22T15:36:03.266Z",
+      "from": "token-saving-392"
+    },
+    {
+      "kind": "ack",
+      "id": "r296",
+      "file": "inbox/r296-392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "at": "2026-12-22T15:43:57.720Z",
+      "by": "maestro-mgr-f0ce203e"
+    },
+    {
+      "kind": "report",
+      "id": "r297",
+      "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "file": "inbox/r297-392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "at": "2026-12-22T15:44:12.071Z",
+      "from": "token-saving-392"
+    },
+    {
+      "kind": "ack",
+      "id": "r297",
+      "file": "inbox/r297-392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "at": "2026-12-22T15:44:23.448Z",
+      "by": "maestro-mgr-f0ce203e"
+    },
+    {
+      "kind": "report",
+      "id": "r298",
+      "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "file": "inbox/r298-392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "at": "2026-12-22T15:47:07.095Z",
+      "from": "token-saving-392"
     }
   ],
   "boundaries": {
@@ -7008,6 +7062,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+    "base": "1e615ed9a6ba6300dd66ebb448c7a28bbd68ce18",
+    "at": "2026-12-22T15:44:23.669Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -7291,6 +7350,12 @@
       "base": "747b2c3fdd965a3a5d3c959ccbb808e1e499f55a",
       "result": "green",
       "at": "2026-12-21T19:44:13.097Z"
+    },
+    "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md": {
+      "commit": "3653d3516cacd7b96a6353678514c5124004f10d",
+      "base": "1e615ed9a6ba6300dd66ebb448c7a28bbd68ce18",
+      "result": "green",
+      "at": "2026-12-22T15:46:59.833Z"
     }
   },
   "suite_attempts": {
