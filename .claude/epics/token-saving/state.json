@@ -570,12 +570,12 @@
     {
       "name": "token-saving-395",
       "task": ".claude/maestro-tasks/395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
-      "pane": "wR:p65",
       "added_at": "2026-12-22T16:10:22.695Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-22T17:04:19.671Z"
     },
     {
       "name": "token-saving-396",
@@ -7260,6 +7260,22 @@
       "file": "inbox/r306-395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
       "at": "2026-12-22T16:51:10.546Z",
       "from": "token-saving-395"
+    },
+    {
+      "kind": "ack",
+      "id": "r306",
+      "file": "inbox/r306-395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "at": "2026-12-22T16:51:55.195Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "question",
+      "id": "q066",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "file": "inbox/q066-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "source": ".claude/maestro-tasks/notes/394-question-probe-ready.md",
+      "at": "2026-12-22T17:00:25.014Z",
+      "from": "token-saving-394"
     }
   ],
   "boundaries": {
@@ -7267,11 +7283,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
-    "base": "7f02d73d0d856ba777204c9da356eb0bd41f79e5",
-    "at": "2026-12-22T16:47:50.019Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
