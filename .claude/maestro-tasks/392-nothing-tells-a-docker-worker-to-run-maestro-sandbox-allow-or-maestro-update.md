@@ -45,3 +45,13 @@ Question:
 Answer:
 
 > The user ran pnpm --dir /home/superadmin/gits/maestro-task-392 refresh:runtime. The user is pausing the epic to move to another machine: stop here. Do not commit, do not ask for an approval, run nothing more. On the user's request the manager commits your worktree as-is as a work-in-progress commit on task-392 and pushes it. The guarded-files question (keep or drop the two lines) stays open for the user; the lines stay in the WIP commit for now.
+
+## Manager direction (2026-12-22, resumed on another machine)
+
+This replaces the "stop here" of q064's answer: the pause is over, continue. You are a fresh session; the earlier worker's conversation is not available.
+
+- The implementation, the tests, the scribe's skill edits and the refreshed mirrors are already on branch `task-392`, in the pushed work-in-progress commit 17fef735. Do not redo or restart them. The tracker already says `done`; the task is not merged.
+- Continue at the landing's commit stop: check that the worktree is on `task-392` at 17fef735, run `parity.test.ts`, `container-advice-392.test.ts`, `container-hooks-392.test.ts` and the other affected tests, fix only what they show, then ask for the commit approval. Full verification is left to the merge turn.
+- The worktree path in q064 belongs to the old machine. Use this machine's paths.
+- Main has since merged 391 and 393 (plugin 0.16.149). Do not merge main in before you get the merge turn.
+- The two lines added to `.claude/skills/guard-design/guarded-files.txt` stay in place, but keeping them is still the user's open decision: name it in the commit approval request.

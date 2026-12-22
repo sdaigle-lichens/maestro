@@ -1271,6 +1271,220 @@
       "status": "task",
       "decided_at": "2026-12-21T17:06:31.200Z",
       "decision_note": "one follow-up: approval-request after a merge-turn write, and approval records rewritten in place"
+    },
+    {
+      "id": "p084",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:30:11.723Z",
+      "description": "When herdr auto-restarted the manager session after the PC was reopened, it came back without --dangerously-load-development-channels, so the doorbell was off and the manager fell back to the 30-minute sandboxed inbox watch. On Ubuntu that long-running sandboxed command keeps the .git/config.lock placeholder on disk (288 finding), which blocked worker 389's worktree step and recreates the p081 merge problem. Yesterday, with the channel on, there was no lock problem. Either the restart should keep the flag, or the fallback watch should not hold a sandboxed command open in the main checkout.",
+      "evidence": "2026-12-21: watch_epic reported Channel flag OFF after the auto-restart; q049 (389 worktree stopped on config.lock dated 09:32 today); user reports no lock problem the day before on the same PC",
+      "topic": "manager restart drops channel flag",
+      "priority": "normal",
+      "status": "explore",
+      "decided_at": "2026-12-22T02:07:31.648Z",
+      "decision_note": "user chose explore 2026-12-21"
+    },
+    {
+      "id": "p086",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:41:09.649Z",
+      "description": "From 389 (its own post-mortem-add was refused: post-mortem.json out of date in the container): a containerized builder's just plugin-libs left the .claude/scripts/lib mirrors stale, so parity stayed red until the user ran pnpm refresh:runtime on the host in the task worktree.",
+      "evidence": "r266, q051: parity.test.ts 42 passed, 2 failed",
+      "topic": "container cannot refresh mirrors",
+      "priority": "normal",
+      "status": "task",
+      "decided_at": "2026-12-22T02:03:03.343Z",
+      "decision_note": "folded into task 384 (trusted host refresh exploration)"
+    },
+    {
+      "id": "p087",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:41:09.792Z",
+      "description": "From 389: its worktree step was blocked by a leftover read-only main-checkout .git/config.lock (390 too); see p084 for the likely cause.",
+      "evidence": "r266, q049, q050",
+      "topic": "stale git config.lock",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
+    },
+    {
+      "id": "p089",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:41:10.063Z",
+      "description": "389 added a builder_behaviors field to the test-to-reviewer handoff, but maestro-review-checklist item 2 (and the repo test.md wording) gives a reviewer FAIL rule only for builder_consumers rows. Suggested follow-up: extend item 2 to builder_behaviors. The checklist-wording test also checks only untested and FAIL wording.",
+      "evidence": "r266 Findings and Suggested ticket changes",
+      "topic": "review checklist builder_behaviors",
+      "priority": "low",
+      "status": "fix",
+      "decided_at": "2026-12-22T02:00:11.075Z",
+      "decision_note": "user chose fix now 2026-12-21"
+    },
+    {
+      "id": "p090",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:44:32.669Z",
+      "description": "From 390: its worktree step was blocked by the same leftover read-only main-checkout .git/config.lock; it waited on q050 until the user removed it.",
+      "evidence": "r270; q050",
+      "topic": "stale git config.lock",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
+    },
+    {
+      "id": "p091",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T18:44:32.741Z",
+      "description": "389 and 390 both saw git commit print 'Unable to create .git/packed-refs.lock: Read-only file system' in the container; the commit and branch ref were in place, but the warning is noise and may hide a real ref failure.",
+      "evidence": "r269, r270",
+      "topic": "container packed-refs.lock",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.922Z",
+      "decision_note": "noise only; commits landed"
+    },
+    {
+      "id": "p092",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:27.325Z",
+      "description": "The pre-386 approval guard refused channel payload writes (backend, reviewer, orchestrator) and even the epic question command once the host changed the epic state.json, so the worker could not hand off or ask the manager until a --resume relaunch",
+      "evidence": "PreToolUse:REPL hook error: Maestro approval guard: the check failed (epic token-saving state ... is out of date in this container ...)",
+      "topic": "stale-view-guard",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
+    },
+    {
+      "id": "p093",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:27.685Z",
+      "description": "The approval guard refused an orchestrator write of a channel payload (and later a post-mortem-add call) because the text named the approvals store's folder path; a match on content, not a write to that store",
+      "evidence": "PreToolUse:REPL hook error: Maestro approval guard: only the user's answer, or the epic's manager session, writes an approval record",
+      "topic": "guard-false-positive",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.783Z",
+      "decision_note": "documented as deliberate in the manager skill: put such text in a file"
+    },
+    {
+      "id": "p095",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:28.392Z",
+      "description": "A leftover empty read-only .git/config.lock in the main checkout stopped the worktree step until the user removed it",
+      "evidence": "worktree stopped before any git step: /home/superadmin/gits/maestro/.git/config.lock is a leftover empty, read-only file",
+      "topic": "sandbox-placeholder",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
+    },
+    {
+      "id": "p096",
+      "source": {
+        "kind": "worker",
+        "task": "386-a-docker-worker-s-approval-request-and-approval-check-see-the-host-s-latest-state-right-after-a-merge-turn-is-given-or-an-approval-is-recorded-again-and-the-restart-advice-names-only-the-cases-that-still-need-it.md",
+        "session": "token-saving-386"
+      },
+      "at": "2026-12-21T19:05:28.747Z",
+      "description": "load-concept-skills failed in the container: the code-graph script path it names does not exist (the scribe found it under marketplaces/code-graph/plugin/scripts instead)",
+      "evidence": "Cannot find module '/home/worker/.claude/plugins/marketplaces/code-graph/plugins/code-graph/scripts/code-graph.cjs'",
+      "topic": "code-graph-path",
+      "priority": "low",
+      "status": "explore",
+      "decided_at": "2026-12-22T02:07:31.790Z",
+      "decision_note": "user chose explore 2026-12-21"
+    },
+    {
+      "id": "p097",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T19:19:05.626Z",
+      "description": "386's new fail-closed approval-check (older-host) refuses the user's recorded commit approval, because the host plugin writing records is older than the branch under test; the fix cannot reach the host plugin until it merges, so 386 cannot pass its own commit stop through the manager",
+      "evidence": "q053, approval-check NOT APPROVED (older-host) for 386 commit 2f4a5ddf",
+      "topic": "386 bootstrap",
+      "priority": "high",
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
+    },
+    {
+      "id": "p099",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T20:13:26.540Z",
+      "description": "The user removed the excludedCommands entry for check-worker-verify.sh (an excluded command running a sandbox-writable script). The script header and the task-queue epics sub-concept still say it runs as an excludedCommands entry; they should say it is run by the user with a bang line",
+      "evidence": "apps/maestro/scripts/check-worker-verify.sh header; .claude/skills/task-queue/sub-concepts/epics.md",
+      "topic": "sandbox exclusions",
+      "priority": "low",
+      "status": "fix",
+      "decided_at": "2026-12-22T02:00:11.075Z",
+      "decision_note": "user chose fix now 2026-12-21"
+    },
+    {
+      "id": "p101",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-21T20:39:43.018Z",
+      "description": "387: backend round 1 checked the stamp folder but not each stamp entry (stampsOf listed names only), so a link under the current stamp name counted as a stamp; caught by test, cost one loop",
+      "evidence": "r277 post-mortem note 2",
+      "topic": "name-only listing in a no-follow guard",
+      "priority": "low",
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.488Z",
+      "decision_note": "fixed by 386, 387 and 388"
+    },
+    {
+      "id": "p109",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-22T01:37:07.073Z",
+      "description": "388's host merge as one long ! line did nothing (main unchanged, no stash, no output relayed); the same steps in a script file ran fine",
+      "evidence": "main stayed at db85fca2 after the user's 'done'; /tmp/claude-1000/merge-388.sh merged e392e3c0",
+      "topic": "host merge hand-off",
+      "priority": "normal",
+      "status": "drop",
+      "decided_at": "2026-12-22T02:00:10.643Z",
+      "decision_note": "388's one-call docker-merge replaces the one-line merge; its live check is the next Docker merge"
     }
   ]
 }
