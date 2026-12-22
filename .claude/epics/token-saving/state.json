@@ -2,9 +2,9 @@
   "slug": "token-saving",
   "created_at": "2026-12-17T18:19:06.009Z",
   "manager": {
-    "name": "maestro-mgr-f0ce203e",
-    "set_at": "2026-12-22T15:30:23.038Z",
-    "session_id": "f0ce203e-d776-4648-b450-f9134b6a86fd"
+    "name": "maestro-mgr-61a1f678",
+    "set_at": "2026-12-22T16:04:43.271Z",
+    "session_id": "61a1f678-9823-4919-85c7-4fb0ca2b2152"
   },
   "workers": [
     {
@@ -556,6 +556,36 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-22T13:30:40.027Z"
+    },
+    {
+      "name": "token-saving-394",
+      "task": ".claude/maestro-tasks/394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "pane": "wR:p64",
+      "added_at": "2026-12-22T16:10:22.419Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-395",
+      "task": ".claude/maestro-tasks/395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "pane": "wR:p65",
+      "added_at": "2026-12-22T16:10:22.695Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-396",
+      "task": ".claude/maestro-tasks/396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "pane": "wR:p66",
+      "added_at": "2026-12-22T16:10:22.898Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -7062,6 +7092,78 @@
       "file": "inbox/r298-392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
       "at": "2026-12-22T15:48:16.584Z",
       "by": "maestro-mgr-f0ce203e"
+    },
+    {
+      "kind": "report",
+      "id": "r299",
+      "task": "396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "file": "inbox/r299-396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "at": "2026-12-22T16:12:59.774Z",
+      "from": "token-saving-396"
+    },
+    {
+      "kind": "ack",
+      "id": "r299",
+      "file": "inbox/r299-396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "at": "2026-12-22T16:15:49.385Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "report",
+      "id": "r300",
+      "task": "396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "file": "inbox/r300-396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "at": "2026-12-22T16:16:03.473Z",
+      "from": "token-saving-396"
+    },
+    {
+      "kind": "ack",
+      "id": "r300",
+      "file": "inbox/r300-396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "at": "2026-12-22T16:16:14.374Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "report",
+      "id": "r301",
+      "task": "396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "file": "inbox/r301-396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "at": "2026-12-22T16:16:18.666Z",
+      "from": "token-saving-396"
+    },
+    {
+      "kind": "review",
+      "id": "m048",
+      "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.review.md",
+      "at": "2026-12-22T16:20:28.651Z",
+      "from": "token-saving-395"
+    },
+    {
+      "kind": "ack",
+      "id": "r301",
+      "file": "inbox/r301-396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "at": "2026-12-22T16:34:06.780Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "verdict",
+      "id": "m048",
+      "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-22T16:34:15.133Z",
+      "by": "maestro-mgr-61a1f678",
+      "note": "Your question: yes, the cap of 3 refusals a run and letting the same wrong non-path label through the second time are fine: stricter than the old once-per-run rule, and it cannot loop. Keep refusing channel paths each time up to the cap. State the cap and the plain-text HANDOFF gap in your done report."
+    },
+    {
+      "kind": "report",
+      "id": "r302",
+      "task": "396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "file": "inbox/r302-396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "at": "2026-12-22T16:36:56.307Z",
+      "from": "token-saving-396"
     }
   ],
   "boundaries": {
@@ -7071,9 +7173,9 @@
     }
   },
   "merge_turn": {
-    "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
-    "base": "1e615ed9a6ba6300dd66ebb448c7a28bbd68ce18",
-    "at": "2026-12-22T15:44:23.669Z"
+    "task": "396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+    "base": "75ff9c1aa0f6fdb9513f6d18c3076245ea0c698b",
+    "at": "2026-12-22T16:16:14.449Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -7363,6 +7465,12 @@
       "base": "1e615ed9a6ba6300dd66ebb448c7a28bbd68ce18",
       "result": "green",
       "at": "2026-12-22T15:46:59.833Z"
+    },
+    "396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md": {
+      "commit": "09ceff2d3d914d9c8ce789798067045908f29934",
+      "base": "75ff9c1aa0f6fdb9513f6d18c3076245ea0c698b",
+      "result": "green",
+      "at": "2026-12-22T16:36:44.886Z"
     }
   },
   "suite_attempts": {

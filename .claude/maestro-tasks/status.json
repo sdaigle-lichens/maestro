@@ -3093,10 +3093,15 @@
     "epic": "token-saving"
   },
   "396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
+  },
+  "397-the-manager-makes-small-fixes-itself-instead-of-writing-a-ticket.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }
