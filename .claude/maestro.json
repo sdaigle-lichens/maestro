@@ -1807,6 +1807,5 @@
   "auto_spawn_workers": true,
   "worker_runtime": "docker",
   "manager_approval": true,
-  "worker_code_mode": true,
-  "manager_channels": true
+  "worker_code_mode": true
 }
