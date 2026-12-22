@@ -580,12 +580,12 @@
     {
       "name": "token-saving-396",
       "task": ".claude/maestro-tasks/396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
-      "pane": "wR:p66",
       "added_at": "2026-12-22T16:10:22.898Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-22T16:38:17.964Z"
     }
   ],
   "log": [
@@ -7164,6 +7164,13 @@
       "file": "inbox/r302-396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
       "at": "2026-12-22T16:36:56.307Z",
       "from": "token-saving-396"
+    },
+    {
+      "kind": "ack",
+      "id": "r302",
+      "file": "inbox/r302-396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
+      "at": "2026-12-22T16:38:13.064Z",
+      "by": "maestro-mgr-61a1f678"
     }
   ],
   "boundaries": {
@@ -7171,11 +7178,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
-    "base": "75ff9c1aa0f6fdb9513f6d18c3076245ea0c698b",
-    "at": "2026-12-22T16:16:14.449Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
