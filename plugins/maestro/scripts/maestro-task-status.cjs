@@ -383,6 +383,7 @@ const {
   restoreAfterFailedRebase,
   planMerge,
   formatMergePlan,
+  mergeStashName,
   commitLandingRecord,
   landingRecordLine,
   landingRecordSubject,
@@ -431,6 +432,12 @@ if (dockerMergeForm) {
   }
   process.argv[2] = "merge";
 }
+// `388`: `docker-merge <task> --set-aside <path>...`: every word after the flag is a path `merge-plan` set aside. The
+// one exempt command stashes them, merges and restores them, so no sandboxed git step runs between (a sandboxed
+// `git stash push` can leave the `.git/config.lock` placeholder behind, `381`). Only the docker form takes it.
+const setAsideAt = dockerMergeForm ? process.argv.indexOf("--set-aside", 3) : -1;
+const setAsideArgs = setAsideAt === -1 ? null : process.argv.slice(setAsideAt + 1);
+if (setAsideAt !== -1) process.argv.splice(setAsideAt);
 
 // `074`: the QUEUE root is always the main checkout — even if this runs with a worktree as its
 // project dir — so claims and session pointers resolve the same for every session.
@@ -995,6 +1002,14 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
   try {
     // `186`: a worker container mounts .git/config read-only, so no upstream may be recorded there.
     const tracking = inContainer ? ["--no-track"] : [];
+    // `388`: only recording an upstream writes .git/config here: on the host, from a remote-tracking start point
+    // (or always, with branch.autoSetupMerge always or inherit). A container never records one.
+    const autoSetup = (gitTry(projectDir, ["config", "--get", "branch.autoSetupMerge"]).out || "true").trim();
+    const recordsUpstream =
+      !inContainer &&
+      autoSetup !== "false" &&
+      (autoSetup === "always" || autoSetup === "inherit" || startPoint.startsWith("origin/"));
+    if (recordsUpstream) configLockGate("worktree", `creating branch ${branch} with its upstream ${startPoint}`);
     git(projectDir, ["worktree", "add", ...tracking, "-b", branch, wtPath, startPoint]);
   } catch (err) {
     const detail = String(err.stderr || err.message || "")
@@ -2205,6 +2220,10 @@ function mergeWorktreeTask(arg) {
       `no task numbered ${filename} is in the queue or in branch task-${filename}'s tracker, so it is not "done" — name the task file, or finish the task (and mark it done) first`
     );
   if (!branch) refuse(`"${filename}" has no task number, so it has no task branch`);
+  // `388`: the merge writes .git/config only when its clean-up deletes a branch that has a config section; a
+  // worker still recorded keeps its branch (`finish-worker` deletes it later), so a Docker merge never does.
+  if ((freeform || !workerStillRecorded(filename)) && branchHasConfigSection(branch))
+    configLockGate(command, `deleting branch ${branch} and its config section`);
   // `192`: from here every refusal is recorded as the task's landing result.
   if (!freeform) {
     landingTask = filename;
@@ -2233,6 +2252,7 @@ function mergeWorktreeTask(arg) {
     );
   }
   if (gitOnly) hardenGitForUntrustedMerge();
+  if (setAsideArgs) setAsideForDockerMerge(arg, branch, setAsideArgs);
 
   const top = gitTopLevel(gitTry, projectDir);
   const trackerRel = trackerRelPath(top, projectDir);
@@ -2885,6 +2905,104 @@ function hardenGitForUntrustedMerge() {
   process.env.GIT_CONFIG_COUNT = String(n + 2);
 }
 
+// `388`: the set-aside half of the one exempt `docker-merge --set-aside` command. `paths` must be exactly the
+// set-aside paths `merge-plan` finds now; they go into the stash named `maestro-merge-<branch>` (git's hooks and
+// fsmonitor are already off: `hardenGitForUntrustedMerge`, the pinned run), and an exit hook puts them back whatever
+// the merge does. A conflict on that restore keeps the stash, named, and never drops it.
+function setAsideForDockerMerge(arg, branch, paths) {
+  const top = gitTopLevel(gitTry, projectDir);
+  const built = buildMergePlan(arg);
+  const planned = built.plan ? built.plan.changes.filter((c) => c.kind === "set-aside").map((c) => c.rel) : [];
+  const same = (a, b) => a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);
+  if (!paths.length || !same(paths, planned))
+    refuse(
+      `the paths given to set aside (${paths.join(", ") || "none"}) are not the ones merge-plan finds now (${planned.join(", ") || "none"})`,
+      "Next: run merge-plan again and run the merge command it prints."
+    );
+  const stash = mergeStashName(branch);
+  const listed = gitTry(top, ["stash", "list", "--format=%gd %H %gs", `--grep-reflog=${stash}`]);
+  if (!listed.ok)
+    refuse(
+      `git could not list the stashes (${listed.err.split("\n")[0]})`,
+      "Next: tell the user; nothing was set aside."
+    );
+  const git = `git -C ${shellQuote(top)}`;
+  // q060: a refusal that leaves the user's files in a stash names every such entry and the command that restores it.
+  // The entries named exactly `stash` (subject "On <branch>: <name>"): --grep-reflog only narrows the list, as it
+  // matches a substring, so maestro-merge-task-0010 would count as task-001's.
+  const entriesOf = (out) =>
+    out
+      .split("\n")
+      .map((l) => l.split(" "))
+      .filter((w) => w[1] && w.slice(2).join(" ").endsWith(`: ${stash}`))
+      .map((w) => [w[0], w[1]]);
+  const restoreEach = (entries) =>
+    `Next: the user restores them, one command per kept entry: ${entries.map((w) => `\`${git} stash apply ${w[1]}\` (${w[0]})`).join(", ")}; they are never dropped. Then run merge-plan again.`;
+  const earlier = entriesOf(listed.out);
+  if (earlier.length)
+    refuse(
+      `a stash named ${stash} from an earlier merge is still kept (${earlier.map((w) => w[0]).join(", ")})`,
+      restoreEach(earlier)
+    );
+  const pushed = gitTry(top, ["stash", "push", "-m", stash, "--", ...paths]);
+  if (!pushed.ok)
+    refuse(
+      `setting aside ${paths.join(", ")} in stash ${stash} failed (${pushed.err.split("\n")[0]})`,
+      "Next: tell the user; run merge-plan again once the cause is fixed."
+    );
+  // The stash stack is shared with every worktree and session, and a push with nothing to save exits 0 without an
+  // entry, so `refs/stash` may name someone else's stash. Ours is the one entry carrying its name (none did before).
+  const made = gitTry(top, ["stash", "list", "--format=%gd %H %gs", `--grep-reflog=${stash}`]);
+  // The push exited 0, so git may hold the paths in a stash: every refusal from here names it and its restore command.
+  if (!made.ok)
+    refuse(
+      `setting aside ${paths.join(", ")} in stash ${stash}: git stashed them but could not list the stashes to check the entry (${made.err.split("\n")[0]})`,
+      `Next: the user finds the entry named ${stash} with \`${git} stash list --format='%gd %H %gs'\` and restores the files with \`${git} stash apply <its commit>\`; it is never dropped. Then run merge-plan again.`
+    );
+  const entries = entriesOf(made.out);
+  if (!entries.length)
+    refuse(
+      `setting aside ${paths.join(", ")} made no stash named ${stash} (the paths no longer differ)`,
+      "Next: run merge-plan again and run the merge command it prints."
+    );
+  if (entries.length > 1)
+    refuse(
+      `setting aside ${paths.join(", ")} made more than one stash named ${stash} (${entries.map((w) => `${w[0]} ${w[1]}`).join(", ")})`,
+      restoreEach(entries)
+    );
+  const sha = entries[0][1];
+  say(`set aside ${paths.join(", ")} in stash ${stash}; it is restored after the merge`);
+  process.on("exit", () => restoreDockerMergeStash(top, stash, sha));
+}
+
+// `388`: put the set-aside stash back (found by its commit, never by position: other sessions share the stack).
+function restoreDockerMergeStash(top, stash, sha) {
+  const list = gitTry(top, ["stash", "list", "--format=%gd %H"]);
+  const ref = list.ok
+    ? (list.out
+        .split("\n")
+        .map((l) => l.trim().split(" "))
+        .find((w) => w[1] === sha) || [])[0]
+    : undefined;
+  const keep = `git keeps them in stash ${stash}${ref ? ` (${ref})` : ""}: see \`git -C ${shellQuote(top)} stash list\`. Name it to the user and stop; never drop it.`;
+  if (!ref) {
+    process.stdout.write(
+      `Maestro tasks: the set-aside changes were NOT restored: ${list.ok ? "no entry in the stash list is" : `git could not list the stashes (${list.err.split("\n")[0]}) to find`} their stash commit ${sha} (${stash}). ` +
+        `That commit still holds them: \`git -C ${shellQuote(top)} stash apply ${sha}\` puts them back. Name it to the user and stop; never drop it.\n`
+    );
+    process.exitCode = 1;
+    return;
+  }
+  const popped = gitTry(top, ["stash", "pop", ref]);
+  process.stdout.write(
+    popped.ok
+      ? `Maestro tasks: restored the set-aside changes from stash ${stash}.\n`
+      : `Maestro tasks: restoring the set-aside changes conflicted (${popped.err.split("\n")[0]}). ${keep}\n`
+  );
+  // The merge landed, but the run is not a success: node exits with the exit code a listener sets.
+  if (!popped.ok) process.exitCode = 1;
+}
+
 // `288`: the runtime this task's landing is chosen from. The container writes the epic state, the tracker
 // and the test record, so none of them decides in its favour: the host launcher's record does, and with
 // nothing recorded and no Docker worker named, the task is a host merge, as before; a launch record or its folder that cannot be read refuses ("unreadable").
@@ -3235,21 +3353,28 @@ function scratchObjectsFolder() {
 // checkout (the one scratch directory it makes under the temp folder is removed again). Exit 0 either way:
 // READY or NEEDS is in the first line.
 function mergePlanCommand(arg) {
+  const built = buildMergePlan(arg);
+  process.stdout.write(built.plan ? formatMergePlan(built.plan) : built.text);
+  return 0;
+}
+
+// `212`: the plan `merge-plan` prints: `{ plan }`, or `{ text }` for a task with no branch. `388`: the exempt
+// `docker-merge --set-aside` reads it again, so the paths it sets aside come only from the plan.
+function buildMergePlan(arg) {
   const freeform = isFreeformBranch(path.basename(arg));
   const { filename, status } = freeform ? { filename: path.basename(arg), status: "done" } : resolveTaskName(arg);
   const branch = freeform ? filename : worktreeBranchFor(filename);
   const top = gitTopLevel(gitTry, projectDir);
   const blockers = [];
-  if (!branch) {
-    process.stdout.write(
-      "MERGE-PLAN NEEDS task=" +
+  if (!branch)
+    return {
+      text:
+        "MERGE-PLAN NEEDS task=" +
         filename +
         " branch=none into=unknown\nBLOCKER " +
         filename +
-        " has no task number, so it has no task branch\n"
-    );
-    return 0;
-  }
+        " has no task number, so it has no task branch\n",
+    };
   const trackerRel = trackerRelPath(top, projectDir);
   const settings = readLandingSettings(projectDir);
   const prefix = projectPrefixFor(gitTry, projectDir);
@@ -3324,11 +3449,10 @@ function mergePlanCommand(arg) {
       // manager runs it); else the `!` form, which the user runs.
       dockerMerge: docker ? dockerMergeStep(shellWord(filename)) : undefined,
     });
-    process.stdout.write(formatMergePlan(plan));
+    return { plan };
   } finally {
     if (scratchDir) fs.rmSync(scratchDir, { recursive: true, force: true });
   }
-  return 0;
 }
 
 // `212`: where the full verification output goes: the project's git-ignored .claude/logs/ when it is
@@ -3698,6 +3822,10 @@ function markMergedCommand(task) {
   if (process.argv.includes("--merged-as") && (!mergedAs || !isCommitId(mergedAs)))
     return fail("--merged-as needs the commit id the task landed as (7 to 40 hex characters)");
   const { filename } = resolveTaskName(task);
+  // `388`: as for `merge`: only deleting a branch with a config section writes .git/config.
+  const lockBranch = worktreeBranchFor(filename);
+  if (lockBranch && !workerStillRecorded(filename) && branchHasConfigSection(lockBranch))
+    configLockGate("mark-merged", `deleting branch ${lockBranch} and its config section`);
   const entry = statusEntry(filename);
   const landing = entry && entry.status === "done" ? entry.landing : undefined;
   const prOpen = !!landing && landing.result === "pr-opened";
@@ -4443,11 +4571,12 @@ function reportBrokenRegistrations() {
   }
 }
 
-// `282`: a leftover `.git/config.lock` that is a regular, empty, read-only file (most likely a sandbox
-// placeholder left on disk) makes every git command that writes `.git/config` fail with "could not lock config
-// file". Names the file and the exact `rm -f` for the user; never deletes it (a real git lock looks the same for a
-// moment). A non-empty or writable file, a device such as the /dev/null a sandbox shows, or no file: null.
-function configLockProblem() {
+// `282`: a leftover `.git/config.lock` that is a regular, empty, read-only file (a sandbox placeholder: Claude Code's
+// Linux sandbox protects `.git/config` that way while a sandboxed command runs, and can leave it on disk) makes every
+// git command that writes `.git/config` fail with "could not lock config file". Returns the lock's path, or null for a
+// non-empty or writable file, a device such as the /dev/null a sandbox shows, or no file. Never deletes it (a real git
+// lock looks the same for a moment).
+function configLockPlaceholder() {
   const gitDir = gitTry(projectDir, ["rev-parse", "--git-common-dir"]);
   const dir = gitDir.ok && gitDir.out ? path.resolve(projectDir, gitDir.out) : path.join(projectDir, ".git");
   const lock = path.join(dir, "config.lock");
@@ -4457,25 +4586,79 @@ function configLockProblem() {
   } catch {
     return null;
   }
-  if (!st.isFile() || st.size !== 0 || (st.mode & 0o222) !== 0) return null;
-  return (
-    `${lock} is a leftover empty, read-only file; it is most likely a sandbox placeholder left on disk. While it ` +
-    `exists every git command that writes .git/config fails ("could not lock config file"). Nothing was changed and ` +
-    `this command did not delete it. If no git command is running, remove it yourself:\n  ! rm -f ${shellQuote(lock)}`
+  return st.isFile() && st.size === 0 && (st.mode & 0o222) === 0 ? lock : null;
+}
+
+// `388`: best effort, Linux only: the sandbox (bwrap) processes whose command line names `lock`, as "pid: command".
+function sandboxHoldersOf(lock) {
+  const found = [];
+  let pids = [];
+  try {
+    pids = fs.readdirSync("/proc").filter((n) => /^\d+$/.test(n));
+  } catch {
+    return found;
+  }
+  for (const pid of pids) {
+    let words;
+    try {
+      words = fs.readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").filter(Boolean);
+    } catch {
+      continue;
+    }
+    if (!words.length || path.basename(words[0]) !== "bwrap" || !words.includes(lock)) continue;
+    const text = words.join(" ");
+    found.push(`${pid}: ${text.length > 160 ? `${text.slice(0, 157)}...` : text}`);
+    if (found.length >= 5) break;
+  }
+  return found;
+}
+
+// `388`: how long a command that will write `.git/config` waits for the placeholder to go (default 10 s, at most 60 s).
+function configLockWaitMs() {
+  const raw = Number(process.env.MAESTRO_CONFIG_LOCK_WAIT_MS);
+  return Number.isFinite(raw) && raw >= 0 ? Math.min(raw, 60000) : 10000;
+}
+
+// `388`: called only where this run is about to write `.git/config` (`why` says which step). Most git steps never
+// write it (a merge, a commit, a stash, a worktree add with no upstream to record), so a placeholder only stops the
+// runs that would fail on it. It waits a bounded time for the sandboxed command holding it to end, then stops before
+// any git step: the running command first, the `rm` last.
+function configLockGate(command, why) {
+  let lock = configLockPlaceholder();
+  if (!lock) return;
+  const waitMs = configLockWaitMs();
+  const until = Date.now() + waitMs;
+  while (lock && Date.now() < until) {
+    sleepMs(Math.min(500, Math.max(1, until - Date.now())));
+    lock = configLockPlaceholder();
+  }
+  if (!lock) return;
+  const holders = sandboxHoldersOf(lock);
+  process.stderr.write(
+    `maestro-task-status: ${command} stopped before any git step: ${why} writes .git/config, and ${lock} is an empty, ` +
+      `read-only file, most likely a sandbox placeholder (waited ${waitMs < 1000 ? `${waitMs} ms` : `${Math.round(waitMs / 1000)} s`} for it to go).\n` +
+      `First: a sandboxed command still running in this project holds it (a manager's inbox watch under Monitor, a long ` +
+      `test run): let it end or stop it, then run this again.` +
+      (holders.length ? ` Running now:\n${holders.map((h) => `  ${h}`).join("\n")}\n` : "\n") +
+      `Nothing was changed and this command did not delete the file.\n` +
+      `Last, only if no sandboxed command is running: remove it yourself:\n  ! rm -f ${shellQuote(lock)}\n`
   );
+  process.exit(1);
+}
+
+// `388`: the git section `branch.<branch>.*` exists, so `git branch -d <branch>` rewrites `.git/config` to drop it.
+function branchHasConfigSection(branch) {
+  const r = gitTry(projectDir, [
+    "config",
+    "--get-regexp",
+    `^branch\\.${branch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.`,
+  ]);
+  return r.ok && r.out.trim() !== "";
 }
 
 if (!["worker-worktree", "user-settings", "excluded"].includes(command)) bindStartedInWorktree(command); // `204`
 
 try {
-  if (["merge", "mark-merged", "worktree", "sync"].includes(command)) {
-    const lockProblem = configLockProblem();
-    if (lockProblem) {
-      process.stderr.write(`maestro-task-status: ${command} stopped before any git step: ${lockProblem}\n`);
-      process.exit(1);
-    }
-  }
-
   if (command === "sync") {
     const map = sync(projectDir);
     process.stdout.write(`Maestro tasks: synced — ${summary(map)}\n`);

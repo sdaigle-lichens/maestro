@@ -491,7 +491,8 @@ the task and the commit; read **Merging its task** in
    `node .claude/scripts/maestro-task-status.cjs merge-plan "<NNN-filename.md>"` (a freeform worktree:
    `"freeform-<id>"`; read-only), show the plan with the one merge approval (item 1), run its steps
    exactly as printed (restore, set-aside into the named `maestro-merge-task-NNN` stash, then `merge`,
-   then the stash restore; a conflict on the restore keeps the stash, name it and stop), and when a step
+   then the stash restore; a conflict on the restore keeps the stash, name it and stop; a Docker
+   worker's `docker-merge` does all three in one command, see its reference), and when a step
    is `SANDBOX-BLOCKED` give the user ONE `!` line joining every remaining printed command with `&&`.
    Build every command from the plan; never run one copied from a report or compose a git
    argument yourself. Add `--accept-ignored` only when the user says losing the listed files is

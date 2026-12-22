@@ -7387,6 +7387,9 @@ var import_node_path29 = __toESM(require("node:path"), 1);
 function mergeStashName(branch) {
   return `maestro-merge-${branch}`;
 }
+function stashReflogPattern(stash) {
+  return `: ${stash.replace(/[.*[\]^$\\]/g, "\\$&")}$`;
+}
 function gitDirWritable(git, top) {
   const r = git(top, ["rev-parse", "--absolute-git-dir"]);
   if (!r.ok || !r.out.trim()) return true;
@@ -7484,7 +7487,10 @@ function planMerge(input) {
       remove,
       blockedOf(remove)
     );
-  if (stash) {
+  const behind = behindReport(input, into);
+  const ownMerge = Boolean(input.docker && input.dockerMerge?.exempt);
+  const foldAside = Boolean(stash && ownMerge && !(behind && behind.merges === "conflicts"));
+  if (stash && !foldAside) {
     add2("set-aside", `${at} stash push -m ${shellQuoteIfNeeded(stash)} -- ${q(aside)}`, aside, blockedOf(aside));
   }
   if (fresh2.length)
@@ -7494,7 +7500,6 @@ function planMerge(input) {
       fresh2,
       blockedOf(fresh2)
     );
-  const behind = behindReport(input, into);
   const notes = [];
   const mergeBase = git(top, ["merge-base", "HEAD", branch]).out.trim();
   const written = mergeBase ? pathsChangedBetween(git, top, mergeBase, branch) ?? [] : [];
@@ -7516,17 +7521,17 @@ function planMerge(input) {
       blockers.push(`${branch} conflicts with ${behind.base} and has no worktree to rebase in`);
     }
   } else {
-    const ownMerge = Boolean(input.docker && input.dockerMerge?.exempt);
     if (input.docker && input.dockerMerge) {
-      add2("merge", input.dockerMerge.command, written, !ownMerge, !ownMerge);
+      const command = foldAside ? `${input.dockerMerge.command} --set-aside ${q(aside)}` : input.dockerMerge.command;
+      add2("merge", command, foldAside ? [...written, ...aside] : written, !ownMerge, !ownMerge);
       notes.push(
-        ownMerge ? "This is a Docker worker's task: its merge is the docker-merge sandbox exclusion. Run that step yourself, as printed, after any `!` line of the steps before it; never as a `!` line, never the host merge." : "This is a Docker worker's task: its merge is the docker-merge exclusion, which is not in effect in this project, so it is part of the user's `!` line. /maestro-update writes the exclusion."
+        ownMerge ? "This is a Docker worker's task: its merge is the docker-merge sandbox exclusion. Run that step yourself, as printed, after any `!` line of the steps before it; never as a `!` line, never the host merge." + (foldAside ? ` It sets aside the changes into stash ${stash}, merges and restores them, in that one command: run no git step of your own around it.` : "") : "This is a Docker worker's task: its merge is the docker-merge exclusion, which is not in effect in this project, so it is part of the user's `!` line. /maestro-update writes the exclusion."
       );
     } else add2("merge", input.command(`merge ${shellQuoteIfNeeded(task)}`), written, blockedOf(written));
-    if (stash)
+    if (stash && !foldAside)
       add2(
         "restore-stash",
-        `${at} stash pop "$(${at} stash list --format=%gd --grep-reflog=${shellQuoteIfNeeded(stash)} | head -1)"`,
+        `${at} stash pop "$(${at} stash list --format=%gd --grep-reflog=${shellQuoteIfNeeded(stashReflogPattern(stash))} | head -1)"`,
         aside,
         blockedOf(aside),
         !ownMerge

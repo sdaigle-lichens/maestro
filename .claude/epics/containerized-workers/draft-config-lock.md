@@ -1,6 +1,6 @@
-# DRAFT, on hold: a live sandbox placeholder at .git/config.lock is not reported as a leftover to delete
+# DONE by task 388: a live sandbox placeholder at .git/config.lock is not reported as a leftover to delete
 
-Not in the queue, so nothing can start it. The user asked for the draft on 2026-12-11 and does NOT want it
+**Closed: done by task 388** (the up-front stop now runs only for a command that writes `.git/config`, after a bounded wait, with the running sandboxed command named first and the `rm -f` last; a Docker worker's merge sets aside, merges and restores in one exempt command). Kept as the record of the request. Originally: not in the queue, so nothing can start it. The user asked for the draft on 2026-12-11 and does NOT want it
 run after 288: they are first checking whether channels (no background watch) make the problem stop.
 Before it is written as a ticket: the plan review (the epic has ready and running tasks), then the user's yes.
 Drop it if the problem stops once managers run without a watch.

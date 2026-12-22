@@ -244,7 +244,10 @@ compose one.
    - `merge`: the printed command (the installed plugin's copy, pinned to this project; never a
      sandbox exclusion, since it runs the verify command). Long timeout (600000 ms); relay its output
      verbatim: the verification summary, the full log's path, then the `VERIFY` line. It commits the
-     landing record itself.
+     landing record itself. A Docker worker's `docker-merge` exclusion (`388`) is the one exception:
+     with changes to set aside it ends in `--set-aside <path>...` and sets them aside, merges and
+     restores them in that one command, so the plan prints no `set-aside` or `restore-stash` step for
+     it. Run no git step around it; on a restore conflict it keeps the stash and names it, as below.
    - `restore-stash`: puts the set-aside changes back. On a conflict git keeps the stash: name it
      (`git -C <ROOT> stash list`) to the user and stop. Never drop it.
 4. **A step the sandbox blocks** (printed as `SANDBOX-BLOCKED`): join the commands of every
