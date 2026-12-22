@@ -3086,7 +3086,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "7cc1f409a1f07096aa726a67be60273765485a24",
+      "at": "2026-12-22T21:55:06.544Z"
+    }
   },
   "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md": {
     "status": "done",
