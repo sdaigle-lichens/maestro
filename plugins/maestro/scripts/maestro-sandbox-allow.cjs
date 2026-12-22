@@ -643,8 +643,48 @@ function printCommand(id, projectDir) {
     process.stderr.write(`maestro-sandbox-allow: --print needs one of: ${ids.join(", ")}\n`);
     process.exit(1);
   }
+  if (process.env.MAESTRO_WORKER_RUNTIME === "docker") printContainerCommand(lib, id, projectDir);
   const r = lib.excludedCommandText(projectDir, id);
   process.stdout.write(`${r.text !== null ? r.text : lib.unprotectedCommandText(id, projectDir)}\n`);
+  process.exit(0);
+}
+
+// `392`: in a Docker worker the worktree and the installed plugin are container paths the host does not have.
+// `worktree` and `freeform-check` are run by the worker itself (`324`): their plain line, from the skill lib's
+// `protectedCommandFor`, names the worker's own checkout. Every other id is built for the main checkout, and a
+// `!` line (a host step) names the main checkout's own copy of its script. Fails closed: when the main checkout
+// cannot be resolved, or its copy is missing or writable from this container (`trustedHostScript`), the step is
+// refused on stderr and nothing is printed to stdout, never a line with a container path.
+function printContainerCommand(lib, id, projectDir) {
+  if (id === "worktree" || id === "freeform-check") {
+    process.stdout.write(`${lib.protectedCommandFor(projectDir, id)}\n`);
+    process.exit(0);
+  }
+  const refuse = (why) => {
+    process.stderr.write(
+      `maestro-sandbox-allow: ${id} is a host step and cannot be printed here: ${why}; run it from a host session in the project's main checkout.\n`
+    );
+    process.exit(1);
+  };
+  let cr;
+  try {
+    cr = require("./maestro-check-runtime.cjs");
+  } catch (err) {
+    return refuse(`maestro-check-runtime.cjs did not load (${err && err.message})`);
+  }
+  const r = cr.resolveMainCheckout(projectDir);
+  if (!r.main) return refuse(r.why);
+  const found = lib.excludedCommandText(r.main, id);
+  const text = found.text !== null ? found.text : lib.unprotectedCommandText(id, r.main);
+  const m = /^! node ('(?:[^']|'\\'')*'|\S+)(.*)$/s.exec(text);
+  if (m) {
+    const base = path.basename(m[1].replace(/^'|'$/g, "")).replace(/\.js$/, ".cjs");
+    const s = cr.trustedHostScript(r.main, base, process.env);
+    if (!s.script) return refuse(s.why);
+    process.stdout.write(`! node ${lib.shellWord(s.script)}${m[2]}\n`);
+    process.exit(0);
+  }
+  process.stdout.write(`${text}\n`);
   process.exit(0);
 }
 
@@ -666,6 +706,30 @@ function main() {
     askClaudeLauncher,
   } = parsed;
   const settingsPath = path.join(projectDir, ".claude", "settings.local.json");
+  // `392`: a Docker worker (the launcher's `MAESTRO_WORKER_RUNTIME` marker) runs Claude Code with its sandbox
+  // off, and its settings file is read-only there, so no entry changes anything inside it: report the sandbox
+  // off and up to date, write nothing, and print no command (any command here would name the container's
+  // plugin path, which the host does not have). The marker can only make this run do less, never write more.
+  if (process.env.MAESTRO_WORKER_RUNTIME === "docker") {
+    process.stdout.write(
+      JSON.stringify({
+        ok: true,
+        mode,
+        dryRun: true,
+        settingsPath,
+        containerWorker: true,
+        sandboxEnabled: false,
+        upToDate: true,
+        added: [],
+        removed: [],
+        entries: [],
+        needBang: [],
+        reason:
+          "Docker worker: Claude Code runs with its sandbox off in this container, so no sandbox entry applies here.",
+      }) + "\n"
+    );
+    process.exit(0);
+  }
   const read = readJson(settingsPath);
   if (!read.ok) {
     process.stdout.write(

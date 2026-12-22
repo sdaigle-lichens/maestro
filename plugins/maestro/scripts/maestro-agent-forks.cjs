@@ -106,8 +106,24 @@ function describe(entry) {
   return `${entry.agentName}: in step with ${where}`;
 }
 
+// `392`: in a Docker worker, the host's refresh step in place of /maestro-update, which cannot run there;
+// null on the host, which keeps its own text.
+function containerRefreshAdvice(dir) {
+  if (process.env.MAESTRO_WORKER_RUNTIME !== "docker") return null;
+  try {
+    return require("./maestro-check-runtime.cjs").containerRefreshAdvice(
+      dir || process.env.CLAUDE_PROJECT_DIR || process.cwd()
+    );
+  } catch {
+    return "This is a Docker worker: the project's runtime is refreshed on the host, never in this container.";
+  }
+}
+
 async function main() {
-  if (!lib) fail(`Could not load lib/maestro-agent-sync.cjs (${loadError}). Run /maestro-update.`);
+  if (!lib)
+    fail(
+      `Could not load lib/maestro-agent-sync.cjs (${loadError}). ${containerRefreshAdvice() || "Run /maestro-update."}`
+    );
 
   const [command = "list", ...rest] = process.argv.slice(2);
 

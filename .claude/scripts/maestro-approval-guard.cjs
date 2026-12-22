@@ -36,6 +36,19 @@ const DECODED_WORD = /\$['"]/;
 
 // `321`: in a Docker worker, does the read-only managed (`.cjs`) copy run this guard for this call? Only a
 // positive answer stands this copy down; an unset variable, a lib that fails to load or any doubt runs it.
+// `392`: in a Docker worker, the host's refresh step in place of /maestro-update, which cannot run there;
+// null on the host, which keeps its own text.
+function containerRefreshAdvice(dir) {
+  if (process.env.MAESTRO_WORKER_RUNTIME !== "docker") return null;
+  try {
+    return require("./maestro-check-runtime.cjs").containerRefreshAdvice(
+      dir || process.env.CLAUDE_PROJECT_DIR || process.cwd()
+    );
+  } catch {
+    return "This is a Docker worker: the project's runtime is refreshed on the host, never in this container.";
+  }
+}
+
 function managedCopyRuns(p) {
   if (process.env.MAESTRO_WORKER_HOOKS !== "project") return false;
   try {
@@ -235,7 +248,9 @@ function renamedHint(p, epics) {
   } catch (err) {
     // Fail closed only for a call that visibly names the records or the key.
     if (/\.config[\\/]+maestro[\\/]+(approvals|keys)/.test(JSON.stringify(p.tool_input ?? {})))
-      reason = `Maestro approval guard: the check failed (${err && err.message}). /maestro-update refreshes the scripts.`;
+      reason = `Maestro approval guard: the check failed (${err && err.message}). ${
+        containerRefreshAdvice(p.cwd) || "/maestro-update refreshes the scripts."
+      }`;
   }
 
   // `200`: the epic bundle did not load (a stale or partial copy), so the landing gate cannot run. A
@@ -248,7 +263,7 @@ function renamedHint(p, epics) {
   ) {
     askReason =
       "Maestro landing gate: the approval library could not be loaded, so this landing stop was not checked. " +
-      "Confirm only if the user approved it. /maestro-update refreshes the scripts.";
+      `Confirm only if the user approved it. ${containerRefreshAdvice(p.cwd) || "/maestro-update refreshes the scripts."}`;
   }
 
   if (!reason && epics) {

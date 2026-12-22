@@ -28,7 +28,7 @@ it would run, with quoting removed. It is not a shell: variables and aliases sta
 2. **Judge by effect and target path.** A Write, Edit or MultiEdit is judged by its target path only; its text is never scanned.
    A Bash or REPL call is judged by what it runs. Words inside a file are not the threat.
 3. **Trust nothing by name or location outside the guard's own folder.** A file a session can write is never trusted because
-   of what it is called or where it sits. Trust needs byte equality with a reference the session cannot write.
+   of what it is called or where it sits. Trust needs byte equality with a reference the session cannot write. A host script a container is told to run is trusted only when it and every folder up to the main checkout sit on a read-only mount (EROFS), never on EACCES (`trustedHostScript`, `392`).
 
 ## A renamed fork of a confined agent (`346`)
 
