@@ -52,6 +52,20 @@ is the one the task record gives.
   same pane fails with `pane_not_found`, exit 1. A closed pane id is not reused.
 - Not confirmed: what the running container does when its pane closes. It is watched on the first real use.
 
+## The manager's resume command (`394`)
+
+`manager-herdr-resume.ts` (in `maestro-epic`) gives herdr a recorded manager's resume command with the channel flag, so a
+herdr restore after a reboot keeps `--dangerously-load-development-channels`. `maestro-session-name.js` plans an attempt at
+SessionStart and each UserPromptSubmit and runs the two calls in a detached child of itself (`--herdr-resume`):
+`pane report-agent <pane> --source maestro-manager --agent claude --state unknown --agent-session-id <id>`, then the same
+with `-- claude --resume <id> <flag> plugin:maestro@<mp>`. herdr accepts the command only from a reporter holding the pane,
+and refuses it before it has detected claude (`resume_not_accepted`), so a refusal is retried at later prompts, at most
+`HERDR_RESUME_MAX_ATTEMPTS` per start (record: `maestro_sessions/<id>/herdr-resume.json`). Success is exit 0 of the second
+call; `pane get` never shows the command. Nothing is sent with `manager_channels` off or for a session that is not a
+recorded manager. Nothing is released on exit (a release drops the command), so a stored command can outlive its manager.
+Caveat: Claude Code's channels confirmation dialog still shows after each restore; the user must confirm it in the restored pane.
+Not run: a live herdr restore (the user's check, `notes/394-herdr-restart-channel-flag.md`).
+
 ## Seams
 
 | Seam | Why |
