@@ -13,7 +13,13 @@ export type { MaestroTask, TaskStatus };
 import { mainCheckoutRoot } from "./worktree.js";
 import { parseLandingRecord, type LandingRecord } from "./landing-record.js";
 import { readClaims, deleteClaimIfAny, type TaskClaim } from "./claims.js";
-import { assertFreshShared, assertFreshTaskBodies, stampTaskBodies, writeStamped } from "./shared-stamp.js";
+import {
+  assertFreshShared,
+  assertFreshTaskBodies,
+  readCurrentShared,
+  stampTaskBodies,
+  writeStamped,
+} from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
 import { isReviewFile } from "./human-review-gate.js";
 import { hasAcceptanceCriteria } from "./runtime-helpers.js";
@@ -85,7 +91,17 @@ export function extractPostMortemSection(content: string): string | null {
 
 function readStatusMap(dir: string): StatusMap {
   try {
-    const data: unknown = JSON.parse(fs.readFileSync(path.join(dir, STATUS_FILE), "utf8"));
+    return statusMapOf(fs.readFileSync(path.join(dir, STATUS_FILE), "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+/** The tracker's text as a status map; anything unparseable is an empty tracker, as `readStatusMap` reads it. */
+function statusMapOf(text: string | null): StatusMap {
+  if (text === null) return {};
+  try {
+    const data: unknown = JSON.parse(text);
     return data && typeof data === "object" ? (data as StatusMap) : {};
   } catch {
     return {};
@@ -383,6 +399,16 @@ export interface TrackerEntry {
 /** The tracker as the epic module needs it (status, epic and blockers per task filename), read fresh. */
 export function readTaskTracker(projectRoot: string): Record<string, TrackerEntry> {
   return trackerEntries(readStatusMap(tasksDirFor(projectRoot)));
+}
+
+/**
+ * `391`: `readTaskTracker` as the host last wrote status.json. In a container whose view of it is stale, the
+ * copy its stamp carries (`readCurrentShared`); with no valid copy, the stale refusal. The epic commands' one
+ * tracker read (`freshTracker`). Twin of the tracker half of `currentTaskView` in maestro-tasks.cjs.
+ */
+export function readTaskTrackerCurrent(projectRoot: string): Record<string, TrackerEntry> {
+  const file = path.join(tasksDirFor(projectRoot), STATUS_FILE);
+  return trackerEntries(statusMapOf(readCurrentShared(file, "the task tracker (status.json)", isContainerWorker())));
 }
 
 /** `303`: a tracker read that says why it failed instead of answering with an empty tracker. */

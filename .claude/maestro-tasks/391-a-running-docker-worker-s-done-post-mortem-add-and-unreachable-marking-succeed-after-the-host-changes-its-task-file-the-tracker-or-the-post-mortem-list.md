@@ -31,3 +31,26 @@ Today the host replaces several files by rename, and a running container keeps s
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q063 (2026-12-22T13:21:22.239Z)
+
+Question:
+
+> Task 391 is done (reviewed, tested); landing step 5 needs the host refresh before the commit stop.
+>
+> 1. Please run on the host, exactly (the worktree's own refresh, not the main checkout's):
+>    ! pnpm --dir /home/superadmin/gits/maestro-task-391 refresh:runtime
+>    and tell me when it ran (and its output if it failed). Unanswered: I wait; I cannot run it in the container.
+>
+> 2. My post-mortem-add was refused here as "out of date in this container" (post-mortem.json changed on the host; this container runs the pre-391 plugin, the very case 391 fixes). Please record these two items on the host, or tell me to skip them:
+>    - --topic "worker image lacks code-graph" --priority normal: the code-graph plugin's script is missing in the Docker worker container, so load-concept-skills (Step 1) failed and @scribe could not stamp the edited task-queue concept skill (stamp still owed on the host). Evidence: Cannot find module '/home/worker/.claude/plugins/marketplaces/code-graph/plugins/code-graph/scripts/code-graph.cjs'.
+>    - --topic "builder leaves stale comments" --priority low: @backend changed what a stamp holds but left two comments calling stamps empty; cost an extra scribe -> backend -> reviewer -> scribe loop for a comment-only fix. Evidence: scribe HANDOFF PARTIAL naming maestro-tasks.cjs:154-158 and shared-stamp.ts:1-6.
+
+Answer:
+
+> 1. The user ran `pnpm --dir /home/superadmin/gits/maestro-task-391 refresh:runtime` on the host. Re-run parity and the affected tests, then send the commit request.
+> 2. Both post-mortem items are recorded on the host as p111 (worker image lacks code-graph) and p112 (builder leaves stale comments). Do not record them again. Name the owed concept-skill stamp in your done report.

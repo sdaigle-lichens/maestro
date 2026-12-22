@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 
+import { STAMP_DIR } from "../../src/core/shared-stamp.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { runScript } from "../helpers/run-script.js";
 
@@ -175,23 +176,41 @@ describe("post-mortem items (252)", () => {
     expect(items.find((i) => i.id === "p001")?.status).toBe("drop");
   });
 
-  it("a container whose view of the file is behind the host's refuses and writes nothing", () => {
+  it("a container add after the host's add keeps the host's newer item and appends its own (391)", () => {
     add(T1, "first");
     const file = path.join(root, ".claude", "epics", EPIC, "post-mortem.json");
-    // the host replaced the file after this container's last stamp: its content matches no stamp
-    const replaced = JSON.parse(fs.readFileSync(file, "utf8")) as { items: Record<string, unknown>[] };
-    replaced.items.push({ ...replaced.items[0], id: "p002", description: "host's newer item" });
-    fs.writeFileSync(file, JSON.stringify(replaced));
+    const seen = fs.readFileSync(file, "utf8");
+    expect(add(T1, "host-later").status).toBe(0); // the host's write, stamped by rename
+    fs.writeFileSync(file, seen); // the container still shows the older content
+    const docker = { MAESTRO_WORKER_RUNTIME: "docker" };
+
+    const r = cli(["post-mortem-add", "--task", T1, "--description", "mine", "--evidence", "e"], docker);
+
+    expect(r.status, r.stderr).toBe(0);
+    expect(stored().map((i) => i.description)).toEqual(expect.arrayContaining(["first", "host-later", "mine"]));
+  });
+
+  it("a container whose post-mortem stamp is forged is refused and writes nothing, and review refuses too (391)", () => {
+    add(T1, "first");
+    const file = path.join(root, ".claude", "epics", EPIC, "post-mortem.json");
+    const seen = fs.readFileSync(file, "utf8");
+    expect(add(T1, "host-later").status).toBe(0); // the host's write, stamped by rename
+    fs.writeFileSync(file, seen); // the container's view is now stale
+    const stampDir = path.join(path.dirname(file), STAMP_DIR);
+    const stamp = fs.readdirSync(stampDir).find((n) => n.startsWith("post-mortem.json."))!;
+    fs.writeFileSync(path.join(stampDir, stamp), "forged\n");
     const before = fs.readFileSync(file, "utf8");
     const docker = { MAESTRO_WORKER_RUNTIME: "docker" };
+
     const r = cli(["post-mortem-add", "--task", T1, "--description", "mine", "--evidence", "e"], docker);
+
     expect(r.status).not.toBe(0);
     expect(r.stderr).toContain("out of date in this container");
     expect(cli(["post-mortem-decide", EPIC, "drop", "p001"], docker).status).not.toBe(0);
     expect(cli(["post-mortem-review", EPIC], docker).stderr).toContain("out of date in this container");
     expect(fs.readFileSync(file, "utf8")).toBe(before);
-    // the host is not a container: it writes on, and its write is stamped for the next container
-    expect(cli(["post-mortem-add", EPIC, "--description", "host", "--evidence", "e"]).status).toBe(0);
+    // the host writes on and stamps: the container's view is current again
+    expect(add(T1, "host").status).toBe(0);
     expect(cli(["post-mortem-review", EPIC], docker).status).toBe(0);
   });
 

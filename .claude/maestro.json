@@ -1681,8 +1681,8 @@
     "test/reviewer": {
       "id": "test/reviewer",
       "syncedFrom": {
-        "version": 6,
-        "hash": "4370543a73a4e07f2192ae2af18969626bd14e8ad89de0d2cae19ee2ce3ab4bd"
+        "version": 8,
+        "hash": "7ac306d5f503b39a012d7ae16fddfb9292af1a267845db2def2085be43d8f611"
       }
     },
     "reviewer/scribe": {
@@ -1779,8 +1779,8 @@
     "backend/reviewer": {
       "id": "backend/reviewer",
       "syncedFrom": {
-        "version": 3,
-        "hash": "0f8f2a8b403d99139d688bff3577e0d9499edcbe5671b4ce94b1a21f1082e213"
+        "version": 4,
+        "hash": "bb07857c79ed2b7d0118c03fe1e88a2cd88c426179ed52422f4ba6d03908833e"
       }
     },
     "scribe/test": {
@@ -1807,5 +1807,6 @@
   "auto_spawn_workers": true,
   "worker_runtime": "docker",
   "manager_approval": true,
-  "worker_code_mode": true
+  "worker_code_mode": true,
+  "manager_channels": true
 }

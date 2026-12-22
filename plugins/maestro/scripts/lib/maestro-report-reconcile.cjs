@@ -91,41 +91,42 @@ function writeConfig(projectRoot, cfg) {
 
 // src/core/shared-stamp.ts
 var import_node_crypto = __toESM(require("node:crypto"), 1);
-var import_node_fs4 = __toESM(require("node:fs"), 1);
+var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_path4 = __toESM(require("node:path"), 1);
 
-// src/core/no-follow-fs.ts
-var import_node_fs2 = __toESM(require("node:fs"), 1);
-var import_node_path2 = __toESM(require("node:path"), 1);
-
-// src/core/runtime-helpers.ts
-var import_node_fs3 = __toESM(require("node:fs"), 1);
-var import_node_path3 = __toESM(require("node:path"), 1);
-
-// src/core/shared-stamp.ts
-function sha256(data) {
-  return import_node_crypto.default.createHash("sha256").update(data).digest("hex");
-}
-
 // src/core/descriptor-check.ts
-var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_fs2 = __toESM(require("node:fs"), 1);
 function openCheckedFile(file) {
   let fd;
   try {
-    fd = import_node_fs5.default.openSync(file, import_node_fs5.default.constants.O_RDONLY | (import_node_fs5.default.constants.O_NOFOLLOW ?? 0));
+    fd = import_node_fs2.default.openSync(file, import_node_fs2.default.constants.O_RDONLY | (import_node_fs2.default.constants.O_NOFOLLOW ?? 0));
   } catch (error) {
     return { ok: false, refused: "open", error };
   }
   let keep = false;
   try {
-    const stat = import_node_fs5.default.fstatSync(fd);
+    const stat = import_node_fs2.default.fstatSync(fd);
     if (!stat.isFile()) return { ok: false, refused: "not-regular" };
     if (stat.nlink !== 1) return { ok: false, refused: "links" };
     keep = true;
     return { ok: true, fd, stat };
   } finally {
-    if (!keep) import_node_fs5.default.closeSync(fd);
+    if (!keep) import_node_fs2.default.closeSync(fd);
   }
+}
+
+// src/core/no-follow-fs.ts
+var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_path2 = __toESM(require("node:path"), 1);
+
+// src/core/runtime-helpers.ts
+var import_node_fs4 = __toESM(require("node:fs"), 1);
+var import_node_path3 = __toESM(require("node:path"), 1);
+
+// src/core/shared-stamp.ts
+var STAMP_COPY_MAX_BYTES = 16 * 1024 * 1024;
+function sha256(data) {
+  return import_node_crypto.default.createHash("sha256").update(data).digest("hex");
 }
 
 // src/core/report-defaults.ts

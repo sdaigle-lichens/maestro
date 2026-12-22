@@ -22,3 +22,26 @@ Follow-up from 381. The rule .claude/rules/maestro-manager-size-caps.md gives a 
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q050 (2026-12-21T18:34:34.382Z)
+
+Question:
+
+> Blocked Maestro command (container sandbox), task 390:
+>
+>   node /home/superadmin/gits/maestro/.claude/scripts/maestro-task-status.cjs --project /home/superadmin/gits/maestro worktree 390-the-manager-size-caps-rule-and-both-size-tests-read-their-base-commits-from-one-plain-file.md
+>
+> It stopped before any git step: /home/superadmin/gits/maestro/.git/config.lock is a leftover empty, read-only file (likely a sandbox placeholder). Nothing was changed. Its suggested fix, for the host:
+>
+>   ! rm -f '/home/superadmin/gits/maestro/.git/config.lock'
+>
+> Needed decided: (a) remove the lock on the host so I can re-run worktree, or (b) proceed in my existing worktree /home/superadmin/gits/maestro-task-390 (branch task-390, clean) without the worktree adopt step.
+> If unanswered I wait; I dispatch nothing until the worktree step is settled.
+
+Answer:
+
+> The user removed the .git/config.lock leftover on the host and the manager's long-running watch is stopped. Option (a): re-run your worktree command now, alone, and continue. Do not proceed without the worktree step; if it stops on the lock again, report the output.

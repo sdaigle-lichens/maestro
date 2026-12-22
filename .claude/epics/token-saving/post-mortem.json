@@ -387,6 +387,156 @@
       "status": "drop",
       "decided_at": "2026-12-22T02:00:10.643Z",
       "decision_note": "388's one-call docker-merge replaces the one-line merge; its live check is the next Docker merge"
+    },
+    {
+      "id": "p110",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-22T13:12:59.001Z",
+      "description": "A Docker worker's approval request named its judge-on file under the container's /tmp/claude-1000, which the host cannot read, so the manager could not judge the commit stop",
+      "evidence": "r286 (393, commit stop) pointed at /tmp/claude-1000/393-commit-request.md; missing on the host",
+      "topic": "container path in report",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p111",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-22T13:20:17.458Z",
+      "description": "From worker token-saving-391 (its own post-mortem-add was refused as out of date): the code-graph plugin script is missing in the Docker worker container, so load-concept-skills failed and the scribe could not stamp the edited task-queue concept skill (stamp still owed on the host). Same cause as p096, fixed by 393.",
+      "evidence": "q063: Cannot find module code-graph.cjs under the container marketplaces folder",
+      "topic": "worker image lacks code-graph",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p112",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-22T13:20:17.669Z",
+      "description": "From worker token-saving-391: the backend changed what a stamp holds but left two comments calling stamps empty; a comment-only fix cost an extra scribe, backend, reviewer, scribe loop.",
+      "evidence": "q063: scribe HANDOFF PARTIAL naming maestro-tasks.cjs:154-158 and shared-stamp.ts:1-6",
+      "topic": "builder leaves stale comments",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p113",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-65892c89"
+      },
+      "at": "2026-12-22T13:23:12.282Z",
+      "description": "Second case: a Docker worker's approval request again named its judge-on file under the container's /tmp",
+      "evidence": "r290 (391, commit stop) pointed at /tmp/claude-1000/commit-391.md",
+      "topic": "container path in report",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p114",
+      "source": {
+        "kind": "worker",
+        "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+        "session": "token-saving-392"
+      },
+      "at": "2026-12-22T14:01:07.226Z",
+      "description": "A host '!' line in a container got its path from worker-writable .git/commondir files. It took three cold-review rounds to reach a trustworthy check: worktree fallback (round 3), then chmod a-w bypass (round 4), then the EROFS-only rule (round 5). The launcher passes no host path the worker can't write, so each fix was a heuristic.",
+      "evidence": "reviewer-cold round 3 FAIL (worker can choose the script) and round 4 FAIL (chmod bypass); backend round 4: launcher sets no host-path variable",
+      "topic": "trusted host path in container",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p115",
+      "source": {
+        "kind": "worker",
+        "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+        "session": "token-saving-392"
+      },
+      "at": "2026-12-22T14:01:08.036Z",
+      "description": "The builder first scoped the fix to the p083/p094 sources only, though the ticket criterion reads 'no output'. The manager's m046 note had to widen it to every other mention.",
+      "evidence": "m046 on-track note: 'Partly. The criterion reads no output, so p083/p094 alone is not enough'",
+      "topic": "ticket criterion scoping",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p116",
+      "source": {
+        "kind": "worker",
+        "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+        "session": "token-saving-392"
+      },
+      "at": "2026-12-22T14:01:08.830Z",
+      "description": "After round-5 backend changes, the route went to @reviewer, skipping @test, although code and the test file had changed. @reviewer then failed it twice on test gaps (fork notice, the --print success line).",
+      "evidence": "hook line 'NEXT: Task @reviewer; skips: @reviewer-cold, @test'; reviewer rounds 5 and 6: HANDOFF FAIL: a test",
+      "topic": "routing skips test after fix",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p117",
+      "source": {
+        "kind": "worker",
+        "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+        "session": "token-saving-392"
+      },
+      "at": "2026-12-22T14:01:09.662Z",
+      "description": "After the reviewer's test FAIL, the route asked to resume @reviewer-cold for a third cold round although the cap is two and no code had changed. The orchestrator marked it skipped by hand.",
+      "evidence": "hook: 'loop-back to @test (round 6). NEXT: SendMessage ... (resume @reviewer-cold)'; plan-show put @reviewer-cold before @test",
+      "topic": "cold review cap not enforced by router",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p118",
+      "source": {
+        "kind": "worker",
+        "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+        "session": "token-saving-392"
+      },
+      "at": "2026-12-22T14:01:10.387Z",
+      "description": "@test's round-7 affected-test run left out run-script.test.ts, so a new direct spawnSync of a listed script broke a suite rule unseen. @reviewer caught it and that cost a round.",
+      "evidence": "reviewer round 7: run-script.test.ts flags core/container-hooks-392.test.ts:539",
+      "topic": "affected-test selection",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p119",
+      "source": {
+        "kind": "worker",
+        "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+        "session": "token-saving-392"
+      },
+      "at": "2026-12-22T14:01:11.354Z",
+      "description": "Without being asked, the scribe added maestro-approval-guard.js and maestro-human-review-gate.js to guarded-files.txt. That changes which future runs take a cold review, a policy change no reviewer or manager approved.",
+      "evidence": "scribe report: added two gate files under a new heading in guarded-files.txt",
+      "topic": "scribe policy edits",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p120",
+      "source": {
+        "kind": "worker",
+        "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+        "session": "token-saving-392"
+      },
+      "at": "2026-12-22T14:01:12.091Z",
+      "description": "reviewer-cold and @reviewer could not run node on the changed scripts (a hook refused them), so guard findings came from reading code only, and live checks fell to the builder.",
+      "evidence": "reviewer-cold: 'The hook refuses node runs for me'; reviewer round 6: 'my own run of the script was refused here'",
+      "topic": "reviewer cannot run scripts",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

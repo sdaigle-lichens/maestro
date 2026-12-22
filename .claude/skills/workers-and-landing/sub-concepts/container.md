@@ -109,7 +109,7 @@ main's `maestro.json` for a confirmed worktree (`gateProjectConfig`, `289`).
 The tag is a hash of exactly what `imageTagInputs` returns. **A change to the Dockerfile or a baked file
 that is not one of those inputs must bump `layout`**, or existing images are reused and the change never
 arrives. Not inputs: the herdr state script, the content of the baked `claude.json`, the just package
-version, and a marketplace's content (only its `source` counts).
+version, and a marketplace's content (only its `source` counts: the project's declared source when `extraKnownMarketplaces` names one, else the host's).
 
 - `detectHookPackages` finds only `KNOWN_HOOK_PACKAGES`. Anything else needs `--with-package`.
 - Plugins enabled in the user's settings count too. One that is enabled but missing on the host is
@@ -211,6 +211,7 @@ then:
   never read. Checked with `claude plugin validate` and `marketplace add` + `install` in a throwaway HOME
   (Claude Code 2.1.352); not checked in a real container build. The tag is unchanged (a marketplace's content
   is not a tag input), so a plain build of the same tag carries the full source folder instead.
+- **A declared marketplace source is baked into `known_marketplaces.json` (`393`).** `declaredMarketplaceSources` reads `extraKnownMarketplaces` from the project's `settings.json` then `settings.local.json` (a later file wins; a `directory` declaration clears an earlier one). `knownMarketplacesJsonFor` writes that declared source with the container install location, so Claude Code in the container finds nothing to reinstall at start. A differing source makes it reinstall over the baked folder, which replaces the files a `directory` plugin loads from. Not covered: a project that declares a marketplace as `directory`; the host's source is still written there.
 - **Refuses a program in a writable folder.** `pinnedToolCheck` (`protected-plugin.ts`) runs before anything
   is spawned (`applyExcludedRun` itself runs git): `docker`, `git`, `node` and `claude` are looked up along
   `PATH` as the system would, plus the running node, and refused, naming the program and its path, when the

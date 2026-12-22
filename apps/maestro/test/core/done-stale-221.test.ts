@@ -62,6 +62,13 @@ function makeStale(name: string) {
   fs.writeFileSync(taskFile(name), seen); // the container still shows the older one
 }
 
+/** Leaves the stamp of \`name\` empty, as a stamp written before 391 is. */
+function emptyStampOf(name: string) {
+  const dir = path.join(root, ".claude", "maestro-tasks", ".stamps");
+  const stamp = fs.readdirSync(dir).find((n) => n.startsWith(name + "."));
+  fs.writeFileSync(path.join(dir, stamp!), "");
+}
+
 describe("done in a container (221)", () => {
   it("is not blocked by a stale copy of an unrelated task's file", () => {
     expect(run(["sync"], false).code).toBe(0);
@@ -75,9 +82,21 @@ describe("done in a container (221)", () => {
     expect(JSON.parse(fs.readFileSync(statusFile(), "utf8"))[FINISHING].status).toBe("done");
   });
 
-  it("is still refused, naming the file, when the finishing task's own file is stale", () => {
+  it("done succeeds from the stamp's copy when the finishing task's own file is stale (391)", () => {
     expect(run(["sync"], false).code).toBe(0);
     makeStale(FINISHING);
+
+    const r = run(["done", FINISHING], true);
+
+    expect(r.out).not.toContain(STALE);
+    expect(r.code, r.out).toBe(0);
+    expect(JSON.parse(fs.readFileSync(statusFile(), "utf8"))[FINISHING].status).toBe("done");
+  });
+
+  it("is still refused, naming the file, when the stamp carries no copy (legacy empty stamp)", () => {
+    expect(run(["sync"], false).code).toBe(0);
+    makeStale(FINISHING);
+    emptyStampOf(FINISHING);
     const status = fs.readFileSync(statusFile(), "utf8");
 
     const r = run(["done", FINISHING], true);
@@ -88,9 +107,10 @@ describe("done in a container (221)", () => {
     expect(fs.readFileSync(statusFile(), "utf8")).toBe(status);
   });
 
-  it("the refusal says what the worker does instead", () => {
+  it("the refusal for a copy-less stale file says what the worker does instead", () => {
     expect(run(["sync"], false).code).toBe(0);
     makeStale(FINISHING);
+    emptyStampOf(FINISHING);
 
     const r = run(["done", FINISHING], true);
 

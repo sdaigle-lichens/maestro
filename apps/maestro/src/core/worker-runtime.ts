@@ -1695,6 +1695,15 @@ export interface MarketplacePin {
    * instead (`cacheMarketplaceJson`), never from the source folder. `dir` is then null.
    */
   fromCache?: boolean;
+  /**
+   * `393`: the source the project's own settings declare for this marketplace (`extraKnownMarketplaces`, never a
+   * `directory` one), when they declare one. The container's `known_marketplaces.json` carries it instead of the
+   * host's source: Claude Code in the container reconciles its known entry with that declaration at start, and a
+   * differing entry is replaced by a fresh install over the image's marketplace folder (a host `directory` source
+   * there loads the plugin from that folder, so its files vanish under the running session). With the declared
+   * source the plugin loads from its installed copy (`installed_plugins.json`), which no reinstall moves.
+   */
+  declaredSource?: Record<string, unknown>;
 }
 
 /**
@@ -2369,6 +2378,26 @@ export interface ImageSpec {
   dockerfileFragment?: DockerfileFragment;
 }
 
+/**
+ * `393`: the marketplace sources settings files declare in `extraKnownMarketplaces`, by marketplace name; a later
+ * file wins. A `directory` source names a host path, so it declares nothing the container can use and clears an
+ * earlier file's entry. Anything not an object source is ignored.
+ */
+export function declaredMarketplaceSources(...settings: unknown[]): Record<string, Record<string, unknown>> {
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const s of settings) {
+    const ekm = s && typeof s === "object" ? (s as { extraKnownMarketplaces?: unknown }).extraKnownMarketplaces : null;
+    if (!ekm || typeof ekm !== "object" || Array.isArray(ekm)) continue;
+    for (const [name, value] of Object.entries(ekm as Record<string, unknown>)) {
+      const source = value && typeof value === "object" ? (value as { source?: unknown }).source : null;
+      if (!source || typeof source !== "object" || Array.isArray(source)) continue;
+      if ((source as { source?: unknown }).source === "directory") delete out[name];
+      else out[name] = source as Record<string, unknown>;
+    }
+  }
+  return out;
+}
+
 /** Plugin ids a settings file enables. */
 export function enabledPluginIds(settings: unknown): string[] {
   if (!settings || typeof settings !== "object") return [];
@@ -2537,7 +2566,9 @@ export function imageTagInputs(spec: ImageSpec): Record<string, unknown> {
     base: spec.baseImage ?? BASE_IMAGE,
     claude: spec.claudeVersion,
     trusted: trustedPaths(spec.projectRoot),
-    marketplaces: (spec.marketplaces ?? []).map((m) => `${m.name}=${JSON.stringify(m.entry.source ?? null)}`).sort(),
+    marketplaces: (spec.marketplaces ?? [])
+      .map((m) => `${m.name}=${JSON.stringify(m.declaredSource ?? m.entry.source ?? null)}`)
+      .sort(),
     uid: spec.uid,
     gid: spec.gid,
     projectRoot: spec.projectRoot,
@@ -2696,9 +2727,14 @@ export function claudeJsonFor(projectRoot: string): string {
 export function knownMarketplacesJsonFor(marketplaces: MarketplacePin[]): string {
   const out: Record<string, unknown> = {};
   for (const m of marketplaces) {
-    if (/:\/\/[^/@\s]+@/.test(JSON.stringify(m.entry.source ?? null)))
+    if (/:\/\/[^/@\s]+@/.test(JSON.stringify([m.entry.source ?? null, m.declaredSource ?? null])))
       throw new Error(`marketplace "${m.name}" has credentials in its source URL; refusing to bake it into an image`);
     const location = `${CONTAINER_HOME}/.claude/plugins/marketplaces/${m.name}`;
+    // `393`: the project's declared source wins over the host's, so the container's claude finds nothing to reinstall.
+    if (m.declaredSource) {
+      out[m.name] = { ...m.entry, source: m.declaredSource, installLocation: location };
+      continue;
+    }
     const source = m.entry.source;
     // `176`: a local-directory marketplace names a HOST path, which does not exist in the container
     // (only this repo is mounted there). Point it at the copy baked into the image.
@@ -2849,11 +2885,16 @@ export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: Im
   const userPlugins = [
     ...new Set(carried(enabledPluginIds(readJsonSafe(path.join(g.home, ".claude", "settings.json"))))),
   ].sort();
+  const projectSettings = readJsonSafe(path.join(projectRoot, ".claude", "settings.json"));
+  const projectLocalSettings = readJsonSafe(path.join(projectRoot, ".claude", "settings.local.json"));
   const ids = [
-    ...carried(enabledPluginIds(readJsonSafe(path.join(projectRoot, ".claude", "settings.json")))),
-    ...carried(enabledPluginIds(readJsonSafe(path.join(projectRoot, ".claude", "settings.local.json")))),
+    ...carried(enabledPluginIds(projectSettings)),
+    ...carried(enabledPluginIds(projectLocalSettings)),
     ...userPlugins,
   ];
+  // `393`: what the container's claude will reconcile each marketplace with at start (the project's settings only:
+  // the image's user settings declare none).
+  const declared = declaredMarketplaceSources(projectSettings, projectLocalSettings);
   const installed = readJsonSafe(path.join(g.home, ".claude", "plugins", "installed_plugins.json"));
   const pinned = pinPlugins(ids, installed);
   // An install whose files are gone cannot be copied into the image: refuse it like an absent one.
@@ -2869,6 +2910,7 @@ export function gatherImageSpec(projectRoot: string, g: GatherInput): { spec: Im
       name,
       entry: entry as Record<string, unknown>,
       dir: typeof loc === "string" && fs.existsSync(loc) && fs.statSync(loc).isDirectory() ? loc : null,
+      ...(Object.hasOwn(declared, name) ? { declaredSource: declared[name] } : {}),
     });
   }
   return {
