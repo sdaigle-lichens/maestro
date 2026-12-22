@@ -59,7 +59,7 @@ export function verdictMessage(
 ): string {
   const next =
     effective === "on-track"
-      ? 'mark "manager review" done and continue the success path'
+      ? 'mark "manager review" done with plan-step and act on the action line it prints (a RUN: line first, else the success path)'
       : effective === "redirect"
         ? 'follow "manager requested direction change" to the producing agent with the direction added to the task file'
         : "run a human review at this stop, the manager's note added to the summary";

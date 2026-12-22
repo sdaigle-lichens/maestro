@@ -59,6 +59,7 @@ __export(maestro_session_exports, {
   MAESTRO_STATE_DIRS: () => MAESTRO_STATE_DIRS,
   MAIN_CHECKOUT_SHARED_DIRS: () => MAIN_CHECKOUT_SHARED_DIRS,
   MANAGER_REVIEW_LABEL: () => MANAGER_REVIEW_LABEL,
+  MAX_HANDBACK_REFUSALS: () => MAX_HANDBACK_REFUSALS,
   MEETING_DIR_NAME: () => MEETING_DIR_NAME,
   MEETING_LEFTOVERS_KEY: () => MEETING_LEFTOVERS_KEY,
   METRICS_DIR_NAME: () => METRICS_DIR_NAME,
@@ -81,6 +82,7 @@ __export(maestro_session_exports, {
   SESSION_WORKTREE_NAME: () => SESSION_WORKTREE_NAME,
   acceptedLabels: () => acceptedLabels,
   acknowledgeGaps: () => acknowledgeGaps,
+  addHandbackRefusal: () => addHandbackRefusal,
   adoptionVerdict: () => adoptionVerdict,
   advancePlan: () => advancePlan,
   afterFailedRemoval: () => afterFailedRemoval,
@@ -197,6 +199,7 @@ __export(maestro_session_exports, {
   isAutoCommitPath: () => isAutoCommitPath,
   isBookkeepingPath: () => isBookkeepingPath,
   isChannelOnlyAgent: () => isChannelOnlyAgent,
+  isChannelPathLabel: () => isChannelPathLabel,
   isChannelScope: () => isChannelScope,
   isCommitId: () => isCommitId,
   isFreeformBranch: () => isFreeformBranch,
@@ -243,6 +246,7 @@ __export(maestro_session_exports, {
   mainCheckoutRoot: () => mainCheckoutRoot,
   managedCopyOwnsGuard: () => managedCopyOwnsGuard,
   matchesRoundFile: () => matchesRoundFile,
+  mayRefuseAgain: () => mayRefuseAgain,
   meetingDirFor: () => meetingDirFor,
   meetingFor: () => meetingFor,
   meetingLeftovers: () => meetingLeftovers,
@@ -4314,11 +4318,11 @@ function handbackRefusalReason(issue, routes, workflow, toolName, agentType = ""
   const labels = acceptedLabels(routes, workflow, agentType).map(
     (l) => l === BLOCKED_LABEL ? `- \`HANDOFF: ${l}\` (only when you cannot go on without the user: a setup or environment problem)` : l.toLowerCase() === "success" ? `- \`HANDOFF: ${l}\` (the work is done${ends ? "; this step ends the workflow's path" : ""})` : `- \`HANDOFF: ${l}\``
   );
-  const fix = issue.kind === "contradiction" ? " A FAIL verdict ends with the condition label for that defect; if the verdict itself is wrong, correct the verdict instead." : "";
+  const fix = issue.kind === "contradiction" ? " A FAIL verdict ends with the condition label for that defect; if the verdict itself is wrong, correct the verdict instead." : issue.kind === "unrouted" && isChannelPathLabel(issue.label) ? ` \`${issue.label}\` is a channel file path, not a label: your payload file stays where you wrote it, and the HANDOFF line names a route.` : "";
   return `${HANDBACK_REFUSAL_MARKER} Your hand-back was NOT delivered: ${what}.${fix}
 This step accepts exactly these labels:
 ${labels.join("\n")}
-Call ${toolName} again with your whole report, its last line changed to one of these labels, copied exactly (including any text in parentheses). Change nothing else about your work. This check refuses a hand-back only once per run.`;
+Call ${toolName} again with your whole report, its last line changed to one of these labels, copied exactly (including any text in parentheses). Change nothing else about your work.`;
 }
 function judgeHandback(input) {
   const toolName = typeof input.toolName === "string" ? input.toolName : "";
@@ -4337,6 +4341,39 @@ function judgeHandback(input) {
     reason: handbackRefusalReason(issue, input.routes, input.workflow, toolName, role)
   };
 }
+var MAX_HANDBACK_REFUSALS = 3;
+function isChannelPathLabel(label) {
+  const l = (label ?? "").trim();
+  if (!l) return false;
+  return /^\S*\/\S*$/.test(l) || /^\S+\.(md|json|txt)$/i.test(l);
+}
+function labelKey(label) {
+  return (label ?? "").trim().toLowerCase();
+}
+function refusedLabels(mark) {
+  return mark.labels ?? [labelKey(mark.label)];
+}
+function mayRefuseAgain(refusals, agentId, runSince, label) {
+  if (!refusedThisRun(refusals, agentId, runSince)) return true;
+  const mark = refusals[agentId];
+  if ((mark.count ?? 1) >= MAX_HANDBACK_REFUSALS) return false;
+  if (isChannelPathLabel(label)) return true;
+  return !refusedLabels(mark).includes(labelKey(label));
+}
+function addHandbackRefusal(refusals, mark) {
+  const prev = refusals?.[mark.agent_id];
+  const sameRun = !!prev && (prev.run_since ?? null) === (mark.run_since ?? null);
+  const ids = (m) => m ? m.tool_use_ids ?? (m.tool_use_id ? [m.tool_use_id] : []) : [];
+  const callIds = [...sameRun ? ids(prev) : [], ...mark.tool_use_id ? [mark.tool_use_id] : []];
+  const next = {
+    ...mark,
+    ...sameRun && prev.tool_use_id ? { tool_use_id: prev.tool_use_id } : {},
+    count: (sameRun ? prev.count ?? 1 : 0) + 1,
+    labels: [...sameRun ? refusedLabels(prev) : [], labelKey(mark.label)],
+    ...callIds.length ? { tool_use_ids: [...new Set(callIds)] } : {}
+  };
+  return recordHandbackRefusal(refusals, next);
+}
 function refusedThisRun(refusals, agentId, runSince) {
   const mark = refusals?.[agentId];
   if (!mark) return false;
@@ -4352,8 +4389,10 @@ function clearHandbackRefusal(refusals, agentId) {
   return Object.keys(rest).length ? rest : void 0;
 }
 function refusedHandbackIds(refusals, agentId) {
-  const id = refusals?.[agentId]?.tool_use_id;
-  return typeof id === "string" && id ? [id] : [];
+  const mark = refusals?.[agentId];
+  if (!mark) return [];
+  const ids = Array.isArray(mark.tool_use_ids) ? mark.tool_use_ids : [mark.tool_use_id];
+  return ids.filter((id) => typeof id === "string" && !!id);
 }
 
 // src/core/handoff-payload.ts
@@ -8854,6 +8893,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   MAESTRO_STATE_DIRS,
   MAIN_CHECKOUT_SHARED_DIRS,
   MANAGER_REVIEW_LABEL,
+  MAX_HANDBACK_REFUSALS,
   MEETING_DIR_NAME,
   MEETING_LEFTOVERS_KEY,
   METRICS_DIR_NAME,
@@ -8876,6 +8916,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   SESSION_WORKTREE_NAME,
   acceptedLabels,
   acknowledgeGaps,
+  addHandbackRefusal,
   adoptionVerdict,
   advancePlan,
   afterFailedRemoval,
@@ -8992,6 +9033,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   isAutoCommitPath,
   isBookkeepingPath,
   isChannelOnlyAgent,
+  isChannelPathLabel,
   isChannelScope,
   isCommitId,
   isFreeformBranch,
@@ -9038,6 +9080,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   mainCheckoutRoot,
   managedCopyOwnsGuard,
   matchesRoundFile,
+  mayRefuseAgain,
   meetingDirFor,
   meetingFor,
   meetingLeftovers,

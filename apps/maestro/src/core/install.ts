@@ -188,7 +188,7 @@ const HOOK_SCRIPTS = [
   "maestro-worker-question-gate",
   // `266`: with manager_plain_questions on, refuses the epic manager's question menu.
   "maestro-manager-question-gate",
-  // `275`: refuses a workflow subagent's unroutable hand-back once per run, naming the accepted labels.
+  // `275`: refuses a workflow subagent's unroutable hand-back once per wrong label and run, naming the accepted labels.
   "maestro-handback-gate",
   // SessionStart: spawns the detached heartbeat that keeps an open session's claim live while it
   // waits on the user, and frees it within about a minute of the session ending (`141`).
