@@ -71,22 +71,18 @@
     },
     {
       "_key": "044d2ab9645ab32e835740af68d1663a",
-      "purpose": "Runs fn while holding the epic's lock directory. It creates the lock with an owner token and retries while another writer holds it, up to a wait limit, breaking a lock that is older than the stale limit. On exit it removes the lock only if the token is still its own, so a writer whose lock was broken never removes the next writer's lock. It throws when the wait runs out.",
-      "inputs": [
-        "dir: the epic folder that holds the lock",
-        "fn: the work to run under the lock"
-      ],
-      "outputs": [
-        "whatever fn returns"
-      ],
+      "purpose": "Runs fn while holding the epic's lock directory. The lock folder is made exclusively and its owner token created, read and removed without following links (387). It retries while another writer holds the lock, breaks one older than the stale limit, and throws when the wait runs out. On exit it removes the lock only if the token is still its own, so it never removes the next writer's lock.",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-state",
-        "locks"
+        "epic",
+        "lock",
+        "no-follow"
       ],
       "sig_seen": "function withLock(dir: string, fn: () => T): T",
-      "hash_seen": "2855a4a33db96faf383c814fb8b9a470a3889f31a12e448d83065216cb704799"
+      "hash_seen": "11dab2d0ec0cd274c235ffd746ba1aae8cdb05bd0411805e4568f9df64bc4108"
     },
     {
       "_key": "04cac215fc631bc6218d6cf48fbab579",
@@ -125,28 +121,6 @@
       ],
       "sig_seen": "function writeStatusMap(dir: string, statusMap: StatusMap): void",
       "hash_seen": "255827de71e0974ab0bb08bfdd9fe40db1d4d229b70c08cacf4aab2f595abd38"
-    },
-    {
-      "_key": "05cb9aa94275b78acb53361bbfb3a036",
-      "purpose": "Opens a folder under root after checking no link is on the way, confirms the descriptor is still inside root, then runs the action with entry names resolved through /proc/self/fd and a recheck callback that confirms the pinned folder again (329), so a link swapped in after the check cannot redirect it (310).",
-      "inputs": [
-        "root",
-        "dir: folder at or below root",
-        "act(at, recheck)"
-      ],
-      "outputs": [
-        "the action's result"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "no-follow",
-        "worktree-footprint"
-      ],
-      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string, recheck: () => void) => T): T",
-      "hash_seen": "4c483c67963383009d92f8ba84715130e0509b4360739eb4b58245e34eadcacf"
     },
     {
       "_key": "068c9c841bb64b924fd6e49f4f0e6e46",
@@ -262,6 +236,29 @@
       "hash_seen": "cae094b49a19337dd0c7e886fd9edb8a0c6e98b6ebf4a6e8169fbbba06544272"
     },
     {
+      "_key": "09cf3c91cc19e60f189727cd2fb91a21",
+      "purpose": "Walks each path component between a root and a target and returns the first one that is a symlink (or null), so a write into a worktree never follows a link planted on the way out of the worktree (310).",
+      "inputs": [
+        "root: the folder the target must stay inside",
+        "target: path below root"
+      ],
+      "outputs": [
+        "the first symlinked component, or null when the way is clear"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "link-refusal",
+        "310"
+      ],
+      "sig_seen": "function linkOnTheWay(root: string, target: string): string | null",
+      "hash_seen": "095bf1ef0aa5f3adfccc573ff5f3fe131ccf5be4be6655a8a8326193c3575c73"
+    },
+    {
       "_key": "0c030394bf7b0d306056206f01085c16",
       "purpose": "The lenient task-to-scope lookup every report, approval, review and merge uses: delegates to scopeOfTask (the tracker's epic, else the task's own task scope, else null).",
       "inputs": [
@@ -282,25 +279,18 @@
     },
     {
       "_key": "0cfdfbc6c93b100e6f1d2e98b4d18e20",
-      "purpose": "132: writes a manager review request for a task: allocates an mNNN id from the log plus the inbox (173), claims it with an exclusive inbox pointer file, and logs the round; 221: a stale container writes only the pointer file, adopted later by the host.",
-      "inputs": [
-        "projectRoot",
-        "task",
-        "file: the review file",
-        "sender: optional sending session name"
-      ],
-      "outputs": [
-        "WrittenReviewRequest, or null"
-      ],
+      "purpose": "132: records a worker's manager review request for a task's existing review file. It allocates an mNNN id from the log plus the inbox (173), claims it by creating an inbox pointer file exclusively, and logs the next round; the same file while its request is open is a re-send (already). Returns null for a task in no epic. 221: a stale container writes only the pointer file, adopted later by the host.",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager-review",
-        "epic-inbox",
-        "stale-container-view"
+        "epic",
+        "review",
+        "inbox"
       ],
       "sig_seen": "function writeReviewRequest(projectRoot: string, task: string, file: string, sender?: string): WrittenReviewRequest | null",
-      "hash_seen": "bc1da0285d312cd6d5de4c06762b499321fa9086139ed33f4cc481e1a1876923"
+      "hash_seen": "1bd1ddfd888f9f8e2812004ea1c38fb1b7bf9ff30848729b348b6b654e5c10ac"
     },
     {
       "_key": "0d6946fa8bd3f7dcbcce58891f595ba2",
@@ -433,6 +423,29 @@
       "hash_seen": "ce501b8f39352e70c38e59e82324748c502d4e8736cfc123055ffccfe98c81a0"
     },
     {
+      "_key": "12c0b498452f6798b113186ce8935ca1",
+      "purpose": "Throws a WorktreeLinkRefusal when linkOnTheWay finds a symlinked component between root and target; the guard every no-follow helper calls before touching the file system (310).",
+      "inputs": [
+        "root",
+        "target"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal on a link"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "link-refusal",
+        "310"
+      ],
+      "sig_seen": "function refuseLinkOnTheWay(root: string, target: string): void",
+      "hash_seen": "aa86d64ba07e25ec97cc22c0e5bf8514e1a7528db2b0edf5763dd656292b6738"
+    },
+    {
       "_key": "12c918c1b2fbc39fc150657cb874cc4a",
       "purpose": "A set of unreviewed post-mortem items that share a topic or description, with the count, highest priority, the tasks or manager they came from, and the items themselves.",
       "inputs": [],
@@ -464,21 +477,17 @@
     },
     {
       "_key": "14077c2d4b0caba927dd7b74f2b1d49f",
-      "purpose": "Stamps a file that some other code already wrote, such as a merge's tracker write, without rewriting its content. It does nothing when the file is missing or when its only stamp is already the current one.",
-      "inputs": [
-        "file: path of a file that was just written"
-      ],
-      "outputs": [
-        "nothing; a stamp for the current content is created and older stamps are removed"
-      ],
+      "purpose": "Stamps a file that some other code already wrote, such as a merge's tracker write, without rewriting its content. It does nothing when the file cannot be read or when its only stamp is already the current one.",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "stamp",
-        "merge"
+        "shared-file"
       ],
       "sig_seen": "function stampExisting(file: string): void",
-      "hash_seen": "56d4f754196452dc920f2934a0f8059a8f1e5cae8782484449669ccd8e877ca2"
+      "hash_seen": "38f8ee64317fd3b1c70ec2d5a95f96629e61e79e6517d3202e33fab8ccd5ac66"
     },
     {
       "_key": "1423b7a6547d5b971a223886e626ee49",
@@ -555,21 +564,43 @@
     },
     {
       "_key": "17abdb7738720f75ce0753c64023376a",
-      "purpose": "Reads the verdicts recorded as files in an epic's verdicts folder. Unreadable or malformed files, and files still being written, are skipped.",
-      "inputs": [
-        "dir: the epic folder"
-      ],
-      "outputs": [
-        "the valid verdict entries, sorted by file name"
-      ],
+      "purpose": "Reads the verdicts recorded as files in an epic's .verdicts folder, through readScopeRecords, and keeps only the well-formed ones. Malformed records are skipped.",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager-review",
-        "verdict"
+        "epic",
+        "verdict",
+        "stale-view"
       ],
       "sig_seen": "function verdictFileEntries(dir: string): EpicVerdictEntry[]",
-      "hash_seen": "4a36c7433c806ab83c24b155290c8e21401070b5e2187aa636ec40b8be166252"
+      "hash_seen": "5364b70cb0a4be1a2ef159bcd6860371413aa64a6c37b31b803e4e442f3b351f"
+    },
+    {
+      "_key": "17c7f9c263a95bed4faeb50f6c73980b",
+      "purpose": "Confirms a file opened no-follow inside a pinned folder is still that folder's entry: on Linux it re-confirms the folder and compares the entry's lstat device and inode with the descriptor's instead of reading the file's own /proc/self/fd path, which Docker Desktop's virtiofs names by its backing path (329); without /proc it falls back to confirmFd.",
+      "inputs": [
+        "root: worktree root",
+        "file: path of the opened file",
+        "fd: its descriptor",
+        "open: fstat of the descriptor",
+        "at: entry path through the pinned folder",
+        "recheck: re-confirms the pinned folder"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal when the entry moved, is not a regular file or differs"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "worktree-footprint"
+      ],
+      "sig_seen": "function confirmEntryFd(root: string, file: string, fd: number, open: fs.Stats, at: (name: string) => string, recheck: () => void): void",
+      "hash_seen": "117c6f4b0c44d8cf94b75c69b6819e90680faebeb3835c440b7e848521b856ad"
     },
     {
       "_key": "18078d1d49fb196e6b096de30ba562cb",
@@ -586,6 +617,28 @@
       ],
       "sig_seen": "export interface EpicState {",
       "hash_seen": "cb088147ccae029b91b6e35eea43d6c2629fac2ddeed918612677227e628cb3e"
+    },
+    {
+      "_key": "190f2f304c59b00f46d69972c5318ee2",
+      "purpose": "Creates a folder and its missing parents under root one component at a time through inFolder, refusing when a component is a symlink; an existing real folder is fine (310).",
+      "inputs": [
+        "root",
+        "dir: folder to create under root"
+      ],
+      "outputs": [
+        "nothing; throws WorktreeLinkRefusal on a link"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "310"
+      ],
+      "sig_seen": "function mkdirNoFollow(root: string, dir: string): void",
+      "hash_seen": "39ef11a3f635c1ee3060537f9f639b074c4848b784cec023bd115ed0faabab95"
     },
     {
       "_key": "1929c2d449f7d09599914516bcdc33a6",
@@ -700,20 +753,18 @@
     },
     {
       "_key": "1eef5bca3de178d26409fe1cc2add657",
-      "purpose": "Saves one recorded manager answer as its own JSON file in the epic's .answers folder, so a container sees a new file rather than a replaced state.json; it creates the folder and a .gitignore that ignores its contents on first use.",
-      "inputs": [
-        "dir: the epic folder",
-        "entry: the EpicAnswerEntry to save"
-      ],
+      "purpose": "250: saves one recorded manager answer as its own file .answers/<id>-<task>.json in the epic directory, through persistScopeRecord, so a container sees a new file rather than a replaced state.json. The log in state.json stays the record.",
+      "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-state",
-        "epic-inbox"
+        "epic",
+        "answer",
+        "stale-view"
       ],
       "sig_seen": "function persistAnswer(dir: string, entry: EpicAnswerEntry): void",
-      "hash_seen": "ec398c0e7e1e9160c1676e78b20ae2a23db5f75ffa33e151a4ec6d18611b3106"
+      "hash_seen": "0dc9b0d50ba6ece57148fe8f96d1facf27ff611e81241bd26c7bd4c755eee24e"
     },
     {
       "_key": "1f93851cb54f8e6998d50a62da2b556c",
@@ -861,51 +912,6 @@
       "hash_seen": "dc63fc755cd5d0377bd1fdf4aecfbaf267c9b6a9b2c19213414dc7c06de3c173"
     },
     {
-      "_key": "26e298efd5e279dad3d11b8db507b1b4",
-      "purpose": "Copies a regular file from outside the worktree (the main checkout) into the worktree without following links, preserving its permission bits.",
-      "inputs": [
-        "root: worktree root that bounds the destination",
-        "src: source file outside the worktree (main checkout)",
-        "dest: destination path below root"
-      ],
-      "outputs": [
-        "none; writes dest with src's mode (masked to 0o7777)"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow",
-        "symlink-guard"
-      ],
-      "sig_seen": "function copyFileNoFollow(root: string, src: string, dest: string): void",
-      "hash_seen": "f1e4689a187abcc0f5dc9f99fad2cc8be65cc67a5adf6185f81d3ff264a8a396"
-    },
-    {
-      "_key": "271822741825466c2ebf8c546b34449f",
-      "purpose": "Empties a folder below the worktree root by removing each child through the no-follow removal path, using a confirmed descriptor on the folder.",
-      "inputs": [
-        "root: worktree root that bounds the removal",
-        "dir: folder whose contents are removed (folder itself kept)"
-      ],
-      "outputs": [
-        "none; children removed as a side effect"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow",
-        "symlink-guard"
-      ],
-      "sig_seen": "function removeContents(root: string, dir: string): void",
-      "hash_seen": "9dbfa156a130a4af49ca97bc4ea133c685d4e28039a457867f5f192985b254c7"
-    },
-    {
       "_key": "27a0aa2d73e50ec5dc4012ff3945c19c",
       "purpose": "Tallies tasks into done, ready and blocked counts for an epic view.",
       "inputs": [
@@ -921,52 +927,6 @@
       ],
       "sig_seen": "function countByStatus(tasks: MaestroTask[]): Record<import(\"../../../core\").TaskStatus, number>",
       "hash_seen": "49bbb11c6b3ab1e96b698f86e05aa4350ebcedf801a30412ab528422f65435d8"
-    },
-    {
-      "_key": "28023e2539dbb5efc1fe9a4e609eb1cc",
-      "purpose": "Refuses unless an open file descriptor is the expected file inside the worktree reached through no symlink, so a swapped link cannot receive a write.",
-      "inputs": [
-        "root: worktree folder path",
-        "p: target file path",
-        "fd: open file descriptor to confirm"
-      ],
-      "outputs": [
-        "void; throws WorktreeLinkRefusal when the descriptor does not match"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "safety",
-        "symlink"
-      ],
-      "sig_seen": "function confirmFd(root: string, p: string, fd: number): void",
-      "hash_seen": "6409916c9794339d17ce05ff8ced2d5d0363132b48ba25fbf71c5772f01d2207"
-    },
-    {
-      "_key": "2808dd630b65cf1611202271ce32c577",
-      "purpose": "Throws a WorktreeLinkRefusal when linkOnTheWay finds a symlinked component between root and target; the guard every no-follow helper calls before touching the file system (310).",
-      "inputs": [
-        "root",
-        "target"
-      ],
-      "outputs": [
-        "nothing; throws WorktreeLinkRefusal on a link"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree-footprint",
-        "no-follow",
-        "link-refusal",
-        "310"
-      ],
-      "sig_seen": "function refuseLinkOnTheWay(root: string, target: string): void",
-      "hash_seen": "aa86d64ba07e25ec97cc22c0e5bf8514e1a7528db2b0edf5763dd656292b6738"
     },
     {
       "_key": "2849b389dfbcaefec96e43ed789900ed",
@@ -1002,23 +962,37 @@
       "hash_seen": "5e5f9e549304e167955e7dc8e9e3ec9bd59999a197e0dfd5f1c09365d52f43c4"
     },
     {
-      "_key": "2d17634c416ccaca728c6f8d8a1863d2",
-      "purpose": "Writes text to a shared file and leaves its stamp: the new stamp first, then the content through writeAtomic (temp file and rename), then the older stamps are deleted. Creates the stamp folder and its .gitignore when they are missing.",
-      "inputs": [
-        "file: path of the shared file",
-        "text: the new content"
-      ],
+      "_key": "2c56899a30734c011858ea2b040000a2",
+      "purpose": "Reports whether /proc/self/fd can confirm an open descriptor on this platform (Linux only); result is computed once and cached.",
+      "inputs": [],
       "outputs": [
-        "nothing; the file and its stamp are written"
+        "true when /proc/self/fd is a readable directory on Linux, else false"
       ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "safety"
+      ],
+      "sig_seen": "function procFd(): boolean",
+      "hash_seen": "0211b77d20b17b6b2d3e160e6112762cfa6ad73d5d18da61167a9abf9d29be03"
+    },
+    {
+      "_key": "2d17634c416ccaca728c6f8d8a1863d2",
+      "purpose": "Writes text to a shared file and leaves its stamp: the new stamp first, then the content through writeAtomicNoFollow (temp file and rename), then the older stamps are deleted. Makes the shared file's folder first; planted links are refused, not followed (387).",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "stamp",
-        "status-json"
+        "shared-file",
+        "no-follow"
       ],
       "sig_seen": "function writeStamped(file: string, text: string): void",
-      "hash_seen": "621253270bfb1f2764df5420c49948781d329f2ed55acb352140afb8026ca957"
+      "hash_seen": "71904b323eca1762d736b45b892807bec00509c549b4764cc09349dd542f2c80"
     },
     {
       "_key": "2f65d9ab9d67e1d4b0dbf976488da5f7",
@@ -1324,6 +1298,29 @@
       "hash_seen": "6391818f33d0d5349afa92cc1de89ca94a96e4c6e66ba279f836c79a5bd5285f"
     },
     {
+      "_key": "3d2c6e4e8197a9754f7ddcf2042ccb48",
+      "purpose": "Recursively copies a main-checkout file, folder or symlink into the worktree without following links, leaving anything already present untouched.",
+      "inputs": [
+        "root: worktree root that bounds the copy",
+        "src: source path in the main checkout (file, folder or link)",
+        "dest: destination path below root"
+      ],
+      "outputs": [
+        "none; creates copies; existing entries are left as they are; sockets, fifos and devices are skipped"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow",
+        "symlink-guard"
+      ],
+      "sig_seen": "function copyTreeNoFollow(root: string, src: string, dest: string): void",
+      "hash_seen": "ec127b8b221f439fbe321bf0f0a4dd4b47b12f639565f0e4ee1e7da7a66a4a7a"
+    },
+    {
       "_key": "3d3914dd5ca22841650963cd0c727d72",
       "purpose": "Resolves a task worker's approval route (manager-judges, ask-manager or ask-here) from the epic's recorded manager and settings, read loosely (221) so a container with an older state.json still routes; only a host worker checks manager liveness.",
       "inputs": [
@@ -1343,48 +1340,6 @@
       ],
       "sig_seen": "function approvalRouteForTask(projectRoot: string, task: string, cfg: Parameters<typeof resolveManagerApproval>[0], containerWorker: boolean): TaskApprovalRoute",
       "hash_seen": "5cc79285811209e17896851e3042fd5e8ca8861f316d3dff0dcaf849e321eec2"
-    },
-    {
-      "_key": "3d8e4fe43cba017612f41227d1bedf30",
-      "purpose": "Test seam that installs a callback run inside the folder check, after a folder is confirmed and before the act.",
-      "inputs": [
-        "hook: callback receiving the folder path, or null to clear it"
-      ],
-      "outputs": [
-        "none"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "test-seam"
-      ],
-      "sig_seen": "function setAfterFolderCheckForTests(hook: ((dir: string) => void) | null): void",
-      "hash_seen": "f1a6da39949549be8d1ec43451dd09d88acdcd8b8591cc58e2cd7e3bcd403b79"
-    },
-    {
-      "_key": "404d4a3f6ef7bae31ad8dc97ede9a448",
-      "purpose": "Tells whether a caught error is the WorktreeLinkRefusal the no-follow helpers throw when a symlink sits on the way to a target (310), so a provisioner can record the path as refused instead of failing the whole step.",
-      "inputs": [
-        "err: any caught value"
-      ],
-      "outputs": [
-        "true when err is a WorktreeLinkRefusal"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree-footprint",
-        "no-follow",
-        "link-refusal",
-        "310"
-      ],
-      "sig_seen": "function isLinkRefusal(err: unknown): boolean",
-      "hash_seen": "55322e9d51fc98547a85de78f304e2724bf745cc83042540284e2e5f0e8be808"
     },
     {
       "_key": "4193aa7fc48c6db25342608e750e4138",
@@ -1462,6 +1417,68 @@
       "hash_seen": "9f1c782d5792ed43670388285d8f87108dcb057b4c9a6bff3e79124bf32cc997"
     },
     {
+      "_key": "43335941ee374b37024361344e5d5940",
+      "purpose": "Extracts the Node error code from an unknown thrown value, or undefined when there is none.",
+      "inputs": [
+        "err: caught unknown error"
+      ],
+      "outputs": [
+        "error code string or undefined"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "errors"
+      ],
+      "sig_seen": "errCode(err: unknown): string | undefined",
+      "hash_seen": "a7c27609a3e5cb31699152a4ce0296f9cd1fae1196ddd6b6acf057887e3f96de"
+    },
+    {
+      "_key": "43913581ffc063c590e10e208eacc592",
+      "purpose": "Reads a file below the worktree root through the same confirmed descriptor, returning null when it or its folder is absent.",
+      "inputs": [
+        "root: worktree root that bounds the read",
+        "file: absolute path of the file to read below root"
+      ],
+      "outputs": [
+        "file contents as utf8 string, or null when the file does not exist"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow",
+        "symlink-guard"
+      ],
+      "sig_seen": "function readFileNoFollow(root: string, file: string): string | null",
+      "hash_seen": "3f246accffaee2577d25b48a77021f55003eb1437c645f9db0e33f0fad2463a8"
+    },
+    {
+      "_key": "448be8a1f8bd23c178d06bec66b57fa6",
+      "purpose": "Tells whether a caught error is the WorktreeLinkRefusal the no-follow helpers throw when a symlink sits on the way to a target (310), so a provisioner can record the path as refused instead of failing the whole step.",
+      "inputs": [
+        "err: any caught value"
+      ],
+      "outputs": [
+        "true when err is a WorktreeLinkRefusal"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "link-refusal",
+        "310"
+      ],
+      "sig_seen": "function isLinkRefusal(err: unknown): boolean",
+      "hash_seen": "55322e9d51fc98547a85de78f304e2724bf745cc83042540284e2e5f0e8be808"
+    },
+    {
       "_key": "44d95d132b5ef00faf781afdc44d6bd6",
       "purpose": "Collects the ids of tasks whose landing result is an open pull request ('pr-opened', 192), so the blocker check can refuse them.",
       "inputs": [
@@ -1511,23 +1528,18 @@
     },
     {
       "_key": "462f5272515d01b15f59279e15cb7fbb",
-      "purpose": "Creates an epic folder with its inbox, turn-record folders, EPIC.md (kept if it already exists) and state.json; refuses an existing epic, a bad slug, and (235) a task:<NNN> scope, which is opened with manage-task instead.",
-      "inputs": [
-        "projectRoot",
-        "slug",
-        "options: goal, manager name and the creating session's id"
-      ],
-      "outputs": [
-        "{ dir }"
-      ],
+      "purpose": "Creates an epic folder with its inbox, turn-record folders, EPIC.md (kept if it already exists) and state.json; the folders and EPIC.md are created without following links (387). Refuses an existing epic, a bad slug, and (235) a task:<NNN> scope, which is opened with manage-task instead.",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-state",
-        "task-scope"
+        "epic",
+        "state",
+        "no-follow"
       ],
       "sig_seen": "function createEpic(projectRoot: string, slug: string, options: CreateEpicOptions = {}): { dir: string; }",
-      "hash_seen": "7150808a19c308454ab07338f960bcad23c27bec6a22e27f9de3efb4b73a6dc5"
+      "hash_seen": "5e4a8e11e7332a037edf033c61a5537f199e40f466e95fb93e1621300940416a"
     },
     {
       "_key": "46f720971d288a791829c5e9df1f0405",
@@ -1771,6 +1783,28 @@
       "hash_seen": "8848e0c5d0eff23ccb003316447fc528a798744c58fdc83a47abfecffeee098b"
     },
     {
+      "_key": "4b2b0951841a8727d19826e6169e2ebb",
+      "purpose": "Opens a file below the worktree root through its confirmed folder, refusing a symlink at the path or a hard-linked or non-regular file, and confirms the open file is still the folder's entry with confirmEntryFd (329).",
+      "inputs": [
+        "root",
+        "file",
+        "flags: open flags (O_NOFOLLOW added)"
+      ],
+      "outputs": [
+        "an open file descriptor"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "worktree-footprint"
+      ],
+      "sig_seen": "function openConfirmed(root: string, file: string, flags: number): number",
+      "hash_seen": "6945f4f850bccea688568c7e22e5a27446723f2f2ea006c126634054d9018293"
+    },
+    {
       "_key": "4b629a8a00080ec3b4c38a021932bf46",
       "purpose": "Counts one red suite on a task and records where the failure goes; the count only routes and never makes a red suite approvable.",
       "inputs": [
@@ -1939,26 +1973,6 @@
       "hash_seen": "b3219dc3ca02f250392149a00d1c734347c669096d13070a4a5834be20ae4b91"
     },
     {
-      "_key": "4d93260c9867fbc7c628bd7746ab6137",
-      "purpose": "Gives the expected real path of a worktree folder: the real path of its parent plus its own name, without resolving the worktree folder itself.",
-      "inputs": [
-        "root: worktree folder path"
-      ],
-      "outputs": [
-        "expected real path string"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "safety"
-      ],
-      "sig_seen": "function rootReal(root: string): string",
-      "hash_seen": "13829103eb7feb86ba097eb42da50b91f75a5df48ebade57b1878c35c442a537"
-    },
-    {
       "_key": "4e735a1964d429efa4a2d04cf64679e0",
       "purpose": "Lists the epic inbox entries still waiting for the manager, oldest first: reports and notes with no ack, review requests with no verdict that no newer request for the same task supersedes (221: a .verdicts/ file counts as a verdict), and questions with no answer; given the epic directory, orphan inbox files no log entry names are included too.",
       "inputs": [
@@ -1997,27 +2011,21 @@
       "hash_seen": "5b1e546cb3d122bf6a0c8d1e7c5eb3fbcb2f7702953533eca7a0e46ed786d9a0"
     },
     {
-      "_key": "508d3c7222404626a7fb300d24bc8c5e",
-      "purpose": "Recursively copies a main-checkout file, folder or symlink into the worktree without following links, leaving anything already present untouched.",
+      "_key": "4fcc0858dce90d548d263a293472ac36",
+      "purpose": "Removes one entry below the worktree root inside its confirmed folder: a file or link is unlinked via unlinkEntry, a folder is emptied then rmdir'd, and a link swapped in mid-removal is unlinked rather than followed.",
       "inputs": [
-        "root: worktree root that bounds the copy",
-        "src: source path in the main checkout (file, folder or link)",
-        "dest: destination path below root"
+        "root: worktree root",
+        "p: entry to remove"
       ],
-      "outputs": [
-        "none; creates copies; existing entries are left as they are; sockets, fifos and devices are skipped"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
+      "outputs": [],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree",
         "no-follow",
-        "symlink-guard"
+        "worktree-footprint"
       ],
-      "sig_seen": "function copyTreeNoFollow(root: string, src: string, dest: string): void",
-      "hash_seen": "ec127b8b221f439fbe321bf0f0a4dd4b47b12f639565f0e4ee1e7da7a66a4a7a"
+      "sig_seen": "function removeEntry(root: string, p: string): void",
+      "hash_seen": "c76c5451dc0ca11429517adb2f667b4ebff83d33a36b2e478dab24aa04158660"
     },
     {
       "_key": "51408c0433ef600f70c901f97395d174",
@@ -2032,29 +2040,6 @@
       ],
       "sig_seen": "export interface EpicBoundaries {",
       "hash_seen": "f80e8e42eb8fc390aad72765a0e3b0e0e27b16cc0e237100d877340e9d7c2b94"
-    },
-    {
-      "_key": "51cfaa0212ae60839cc2d5aa6d7c95f6",
-      "purpose": "Walks each path component between a root and a target and returns the first one that is a symlink (or null), so a write into a worktree never follows a link planted on the way out of the worktree (310).",
-      "inputs": [
-        "root: the folder the target must stay inside",
-        "target: path below root"
-      ],
-      "outputs": [
-        "the first symlinked component, or null when the way is clear"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree-footprint",
-        "no-follow",
-        "link-refusal",
-        "310"
-      ],
-      "sig_seen": "function linkOnTheWay(root: string, target: string): string | null",
-      "hash_seen": "095bf1ef0aa5f3adfccc573ff5f3fe131ccf5be4be6655a8a8326193c3575c73"
     },
     {
       "_key": "52a2417d50612a27c30c0f3d6019a99d",
@@ -2166,22 +2151,6 @@
       ],
       "sig_seen": "interface TabEmptyStateProps {",
       "hash_seen": "c4e2fdf51fa9738a1f7b1074847d6edde9e2451f61b6dfe07731a85b18d8eeb8"
-    },
-    {
-      "_key": "5680d802943d957f5546eef2444f64a1",
-      "purpose": "Removes the file or symlink at a path itself with unlink, never following a link, treating an absent entry as no error (317: replaces fs.rmSync, which macOS Node refused on a link to a folder).",
-      "inputs": [
-        "p: path of the file or link to remove"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "no-follow",
-        "worktree-footprint"
-      ],
-      "sig_seen": "function unlinkEntry(p: string): void",
-      "hash_seen": "635c2f5346d9b309967fecd2578f4b1b3fc8c58ce52a6fcdd0dbe9b447c24342"
     },
     {
       "_key": "570b3261d345d2e6ba9b618adfb6a352",
@@ -2746,6 +2715,28 @@
       "hash_seen": "b1e1402308744729a6db97d72fcccdf493127f5af44c2c5d47cb13e7057c82cc"
     },
     {
+      "_key": "77583f7f60470310c95fa3a192f6398e",
+      "purpose": "Empties a folder below the worktree root by removing each child through the no-follow removal path, using a confirmed descriptor on the folder.",
+      "inputs": [
+        "root: worktree root that bounds the removal",
+        "dir: folder whose contents are removed (folder itself kept)"
+      ],
+      "outputs": [
+        "none; children removed as a side effect"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow",
+        "symlink-guard"
+      ],
+      "sig_seen": "function removeContents(root: string, dir: string): void",
+      "hash_seen": "9dbfa156a130a4af49ca97bc4ea133c685d4e28039a457867f5f192985b254c7"
+    },
+    {
       "_key": "77cb22333b4b2f151862b2cc65bc70ed",
       "purpose": "Projects the tasks folder's status.json into a per-file tracker record (status, epic, unmerged, blockedBy, parsed landing record) for the epic module; it does no freshness or strictness check itself (readTaskTrackerStrict is the checked variant).",
       "inputs": [
@@ -3032,28 +3023,6 @@
       "hash_seen": "ec390d940a6e2c2b25fd26eab9001dfe695347ac28c5f81e6af3452372261cd2"
     },
     {
-      "_key": "831f285c8307fda6629d3131913d8beb",
-      "purpose": "Creates a folder and its missing parents under root one component at a time through inFolder, refusing when a component is a symlink; an existing real folder is fine (310).",
-      "inputs": [
-        "root",
-        "dir: folder to create under root"
-      ],
-      "outputs": [
-        "nothing; throws WorktreeLinkRefusal on a link"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree-footprint",
-        "no-follow",
-        "310"
-      ],
-      "sig_seen": "function mkdirNoFollow(root: string, dir: string): void",
-      "hash_seen": "39ef11a3f635c1ee3060537f9f639b074c4848b784cec023bd115ed0faabab95"
-    },
-    {
       "_key": "8424f44df8ea4aabff32006fefef7f1d",
       "purpose": "Type guard that tells whether an unknown value is one of the allowed post-mortem priority strings.",
       "inputs": [
@@ -3127,6 +3096,29 @@
       ],
       "sig_seen": "function listEpicSummaries(projectRoot: string): EpicSummary[]",
       "hash_seen": "07dd750584451dfd2934b9ea3d52ce4d2aa107399253591a157ac5b088ce7e73"
+    },
+    {
+      "_key": "857d6546350c0f6977281642f7ad0cb5",
+      "purpose": "Copies a regular file from outside the worktree (the main checkout) into the worktree without following links, preserving its permission bits.",
+      "inputs": [
+        "root: worktree root that bounds the destination",
+        "src: source file outside the worktree (main checkout)",
+        "dest: destination path below root"
+      ],
+      "outputs": [
+        "none; writes dest with src's mode (masked to 0o7777)"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow",
+        "symlink-guard"
+      ],
+      "sig_seen": "function copyFileNoFollow(root: string, src: string, dest: string): void",
+      "hash_seen": "f1e4689a187abcc0f5dc9f99fad2cc8be65cc67a5adf6185f81d3ff264a8a396"
     },
     {
       "_key": "86e8200e3c068cf87a326a17750d6f9c",
@@ -3233,42 +3225,19 @@
       "hash_seen": "dd3275a700e9b4674bef5071d1f98fc819b3361d0533c9c93ff37b77f7840cd7"
     },
     {
-      "_key": "895dd44db385a127fb44ddd5ff65be5d",
-      "purpose": "Extracts the Node error code from an unknown thrown value, or undefined when there is none.",
-      "inputs": [
-        "err: caught unknown error"
-      ],
-      "outputs": [
-        "error code string or undefined"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "errors"
-      ],
-      "sig_seen": "errCode(err: unknown): string | undefined",
-      "hash_seen": "a7c27609a3e5cb31699152a4ce0296f9cd1fae1196ddd6b6acf057887e3f96de"
-    },
-    {
       "_key": "89b93550f67910a5fb11155282ef513f",
-      "purpose": "Opens or resumes the task:<NNN> scope of a task in no epic and records its manager, creating the inbox, turn-record folders and state under .claude/managed-tasks/<NNN>/ without touching the tracker; refuses a task that belongs to an epic or a scope already open for another task.",
-      "inputs": [
-        "projectRoot",
-        "taskArg: task:<NNN>, a number or the task file name",
-        "options: manager name and optional sessionId"
-      ],
-      "outputs": [
-        "OpenTaskScopeResult; created is false when an open scope was resumed"
-      ],
+      "purpose": "Opens or resumes the task:<NNN> scope of a task in no epic and records its manager. A new scope gets its folders (makeScopeFolders) and state.json under .claude/managed-tasks/<NNN>/; an open one only gets its manager updated. The tracker is never touched. Refuses a task that belongs to an epic, one with no task number, or a scope already open for another task.",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-state",
-        "task-scope"
+        "task-scope",
+        "manager",
+        "state"
       ],
       "sig_seen": "function openTaskScope(projectRoot: string, taskArg: string, options: { manager: string; sessionId?: string | null }): OpenTaskScopeResult",
-      "hash_seen": "d8d79a604ae8a6dc632ca796239bfcdc46adc38f88192f8aa19d96000a7179c8"
+      "hash_seen": "dcc43dbe2322689fc6f8fed065bcdd47226515e2d717300c7dbc5566859edccb"
     },
     {
       "_key": "89c22cf64a50cca9c87191fae623114b",
@@ -3387,6 +3356,26 @@
       ],
       "sig_seen": "function formatInboxEntry(entry: EpicInboxEntry & { path: string; redirects?: number; handle?: string }): string",
       "hash_seen": "1b69a8bcb3de4a6433d9903178c54329a4b25660a1d25d1eb0263e740bfd99a5"
+    },
+    {
+      "_key": "8e95f78e666b545991aa2ecfd6557d6e",
+      "purpose": "Gives the expected real path of a worktree folder: the real path of its parent plus its own name, without resolving the worktree folder itself.",
+      "inputs": [
+        "root: worktree folder path"
+      ],
+      "outputs": [
+        "expected real path string"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "safety"
+      ],
+      "sig_seen": "function rootReal(root: string): string",
+      "hash_seen": "13829103eb7feb86ba097eb42da50b91f75a5df48ebade57b1878c35c442a537"
     },
     {
       "_key": "8f824681b8bcfe0a392f8f0e66818911",
@@ -3623,26 +3612,19 @@
       "hash_seen": "f91bfaa850613e3282c41f15fa655ccda1f681b9f970e3da86847fda84aeb3fb"
     },
     {
-      "_key": "9c236c4f4479c1f33cfaff02c39a4ef3",
-      "purpose": "Reads a file below the worktree root through the same confirmed descriptor, returning null when it or its folder is absent.",
-      "inputs": [
-        "root: worktree root that bounds the read",
-        "file: absolute path of the file to read below root"
-      ],
-      "outputs": [
-        "file contents as utf8 string, or null when the file does not exist"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
+      "_key": "9b855fb414102f2a217cdeaa25e4a03d",
+      "purpose": "Opens a folder under root after checking no link is on the way, confirms the descriptor is still inside root, then runs the action with entry names resolved through /proc/self/fd (by path where there is no /proc) and a recheck callback that confirms the pinned folder again (329). A link swapped in after the check cannot redirect it (310); an open that fails because of a link becomes a WorktreeLinkRefusal.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "worktree",
         "no-follow",
-        "symlink-guard"
+        "fs",
+        "guard"
       ],
-      "sig_seen": "function readFileNoFollow(root: string, file: string): string | null",
-      "hash_seen": "3f246accffaee2577d25b48a77021f55003eb1437c645f9db0e33f0fad2463a8"
+      "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string, recheck: () => void) => T): T",
+      "hash_seen": "783f5cb86e877f8304154703f8e39478267e7322797ad0e492ef467f9753c691"
     },
     {
       "_key": "9cb273b8be3b4d3c8ffbd22abad98943",
@@ -3668,26 +3650,7 @@
       "hash_seen": "08e26624bdcf0a8242829bd48bca6d49c366c7de05c1b18380d142000ea96269"
     },
     {
-      "_key": "9d95a562e24915129d62cbbb06be306a",
-      "purpose": "Returns the session name recorded on a task's claim, or null when the task has no claim or an unnamed one. add-worker --task prefers this name over the one the manager typed.",
-      "inputs": [
-        "projectRoot: the project folder",
-        "task: the task file"
-      ],
-      "outputs": [
-        "the claim's session name, or null"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "claims",
-        "worker-delivery"
-      ],
-      "sig_seen": "function taskClaimName(projectRoot: string, task: string): string | null",
-      "hash_seen": "9a229d2b2c0a782da6e1b11af2155d21df6b3ffe19be46be0e16648877a00bb1"
-    },
-    {
-      "_key": "9dceb383928f95be38ffb2a9d5c211ce",
+      "_key": "9d706844d9fcdc39cd9d031b3c441660",
       "purpose": "Writes a file under root without following a symlink at the file or on the way to it, through the fd-pinned writeConfirmed (310).",
       "inputs": [
         "root",
@@ -3709,6 +3672,25 @@
       ],
       "sig_seen": "function writeFileNoFollow(root: string, file: string, data: string | Buffer, mode?: number): void",
       "hash_seen": "eace8216047cb52705f490ba23525793439d9cd75ae892edea26d248646c1f7c"
+    },
+    {
+      "_key": "9d95a562e24915129d62cbbb06be306a",
+      "purpose": "Returns the session name recorded on a task's claim, or null when the task has no claim or an unnamed one. add-worker --task prefers this name over the one the manager typed.",
+      "inputs": [
+        "projectRoot: the project folder",
+        "task: the task file"
+      ],
+      "outputs": [
+        "the claim's session name, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "claims",
+        "worker-delivery"
+      ],
+      "sig_seen": "function taskClaimName(projectRoot: string, task: string): string | null",
+      "hash_seen": "9a229d2b2c0a782da6e1b11af2155d21df6b3ffe19be46be0e16648877a00bb1"
     },
     {
       "_key": "9e6e4b1ea529e46c261224d3e26259f6",
@@ -3827,6 +3809,26 @@
       "hash_seen": "a08635cb730fde25eb78da4c5f6619b087710cfb3db3b5ccc2b16c7d6e21aa78"
     },
     {
+      "_key": "a257c8aae851b357fae9d86408728663",
+      "purpose": "Test seam that installs a callback run inside the folder check, after a folder is confirmed and before the act.",
+      "inputs": [
+        "hook: callback receiving the folder path, or null to clear it"
+      ],
+      "outputs": [
+        "none"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "test-seam"
+      ],
+      "sig_seen": "function setAfterFolderCheckForTests(hook: ((dir: string) => void) | null): void",
+      "hash_seen": "f1a6da39949549be8d1ec43451dd09d88acdcd8b8591cc58e2cd7e3bcd403b79"
+    },
+    {
       "_key": "a2ed4d9588c15b04803562c485a6c8af",
       "purpose": "Gives the label shown for one workflow node: an empty string for the main session, the @instance name for an agent node, a slash skill name for a skill node, and fixed labels for manager and human review nodes; an unknown id is returned unchanged.",
       "inputs": [
@@ -3858,24 +3860,18 @@
     },
     {
       "_key": "a5832a0ef641a31ab2188b162eeb3a43",
-      "purpose": "Writes a note from one epic into another epic's inbox as a new file with the next note id, and logs it in the receiving epic's state. Refuses an empty body and an unknown receiver, and checks the route first.",
-      "inputs": [
-        "projectRoot: the project folder",
-        "toSlug: the receiving epic slug",
-        "body: the note text",
-        "options: the sending epic, sender name, subject and needs-reply flag"
-      ],
-      "outputs": [
-        "the written note: epic, id, file path, and the manager name or null"
-      ],
+      "purpose": "Writes a note from one epic into another epic's inbox as a new file with the next note id, through createInboxFile, and logs it in the receiving epic's state. Refuses an empty body and an unknown receiver, and checks the route first.",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-inbox",
-        "inbox"
+        "epic",
+        "inbox",
+        "note"
       ],
       "sig_seen": "function writeNote(projectRoot: string, toSlug: string, body: string, options: NoteOptions): WrittenReport",
-      "hash_seen": "06b297e1e4ecf15a4c5fd0f68e6738111370eceb4175765fbad45bfe00b5203f"
+      "hash_seen": "ed7ee274c9b60e4bebb3c8a1a4697b6dd7bba4f0b83cb8c2065cd10a9aec25eb"
     },
     {
       "_key": "a5aef4b7da2e73f483289850f6caa6d3",
@@ -4018,28 +4014,6 @@
       ],
       "sig_seen": "function channelWords(plan: OpenManagerPlan): string",
       "hash_seen": "aba1fe13bb3af8a370a0150aa6ea63360792fdeacd39510eb00d9358cd74b9c0"
-    },
-    {
-      "_key": "adb2b32f981203e6e2630e97ad8a74ae",
-      "purpose": "Removes a path under root without following links (a link itself is unlinked, never its target); a missing path is not an error (310).",
-      "inputs": [
-        "root",
-        "p: path to remove"
-      ],
-      "outputs": [
-        "nothing"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree-footprint",
-        "no-follow",
-        "310"
-      ],
-      "sig_seen": "function removeNoFollow(root: string, p: string): void",
-      "hash_seen": "ddc4b8934b7a8c8d737b4faf9c25d84bd2783c04749f6e608f81dbbb5f6012fb"
     },
     {
       "_key": "ade5b61a38a3561c4db92da4c2f0e516",
@@ -4474,23 +4448,18 @@
     },
     {
       "_key": "c1d425229745e5c66426684d723ebacf",
-      "purpose": "Writes a worker's done-step report into its task's epic inbox as a new rNNN file and logs it under the epic lock; returns null for a task in no epic, refuses an empty body (342), and from a stale container view (221) writes only the inbox file, left for orphanInboxEntries.",
-      "inputs": [
-        "projectRoot",
-        "task",
-        "body",
-        "sender"
-      ],
-      "outputs": [
-        "WrittenReport | null"
-      ],
+      "purpose": "Writes a worker's done-step report into its task's epic inbox as a new rNNN file, created exclusively by createInboxFile, and logs it under the epic lock. Returns null for a task in no epic, refuses an empty body (342), and from a stale container view (221) writes only the inbox file, left for orphanInboxEntries.",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "epic-inbox"
+        "epic",
+        "inbox",
+        "report"
       ],
       "sig_seen": "function writeReport(projectRoot: string, task: string, body: string, sender?: string): WrittenReport | null",
-      "hash_seen": "13cc0423050dd0b92afcd67bdf782458918a20ccd4582a5eda51cb560074fceb"
+      "hash_seen": "c095ae9fda121a5e3777c95405ac4e2a9b66078cc769202515691379c7d039ff"
     },
     {
       "_key": "c2c9902ece96999d78d112e7c02d8158",
@@ -4586,57 +4555,33 @@
       "hash_seen": "f2a4b8f57756236705821496525b8582f3fec3e9b239d91e9dd0c0d55413ae93"
     },
     {
-      "_key": "c5d710e1aa8a44335e278a6b9b09fbe8",
-      "purpose": "Removes one entry below the worktree root inside its confirmed folder: a file or link is unlinked via unlinkEntry, a folder is emptied then rmdir'd, and a link swapped in mid-removal is unlinked rather than followed.",
-      "inputs": [
-        "root: worktree root",
-        "p: entry to remove"
+      "_key": "c77cd671cad2b53923324ea654055085",
+      "purpose": "Reads the answers recorded as files in the epic's .answers folder, through readScopeRecords, and keeps only those that look like answers (kind answer with string id, task and text). Malformed records are skipped.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epic",
+        "answer",
+        "stale-view"
       ],
+      "sig_seen": "function answerFileEntries(dir: string): EpicAnswerEntry[]",
+      "hash_seen": "7fd3ab699c62896ed046e52bdc309655b3d6f9d9daf3f1d4192dadd9eb099236"
+    },
+    {
+      "_key": "c7bfc29d06c52b9274937c7ab8b984cb",
+      "purpose": "Creates a symbolic link at a path below the given root, inside a confirmed folder, after making its parent folders without following links.",
+      "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "no-follow",
-        "worktree-footprint"
+        "fs"
       ],
-      "sig_seen": "function removeEntry(root: string, p: string): void",
-      "hash_seen": "c76c5451dc0ca11429517adb2f667b4ebff83d33a36b2e478dab24aa04158660"
-    },
-    {
-      "_key": "c6c94dde204e5be4e375a5e6601e7ecc",
-      "purpose": "Reports whether /proc/self/fd can confirm an open descriptor on this platform (Linux only); result is computed once and cached.",
-      "inputs": [],
-      "outputs": [
-        "true when /proc/self/fd is a readable directory on Linux, else false"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "safety"
-      ],
-      "sig_seen": "function procFd(): boolean",
-      "hash_seen": "0211b77d20b17b6b2d3e160e6112762cfa6ad73d5d18da61167a9abf9d29be03"
-    },
-    {
-      "_key": "c77cd671cad2b53923324ea654055085",
-      "purpose": "Reads every answer file in the epic's .answers folder and keeps only those that look like answers (kind answer with string id, task and text); unreadable or malformed files are skipped, and a missing folder gives an empty list.",
-      "inputs": [
-        "dir: the epic folder"
-      ],
-      "outputs": [
-        "the answer entries read from the files, in filename order, or an empty list"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "epic-state",
-        "epic-inbox"
-      ],
-      "sig_seen": "function answerFileEntries(dir: string): EpicAnswerEntry[]",
-      "hash_seen": "110837a0e1ed8562e205971a47c780d9c26370eaeb8bd9895c7546a4b588611d"
+      "sig_seen": "function symlinkNoFollow(root: string, text: string, dest: string): void",
+      "hash_seen": "275597094dea259edfa29a8fdaf2a7dcc364c27d97667f62e0d30183185802e1"
     },
     {
       "_key": "c7d2b45af968a864cb034fa7c352f78a",
@@ -4707,6 +4652,29 @@
       ],
       "sig_seen": "export interface EpicReviewEntry {",
       "hash_seen": "f5976e1b4449d6f660ccd47020db6c847bc1b2f927eef51cfa25b586e8d8e123"
+    },
+    {
+      "_key": "c8efbc175ae0e46bb04eb7eef0e62140",
+      "purpose": "Refuses unless an open file descriptor is the expected file inside the worktree reached through no symlink, so a swapped link cannot receive a write.",
+      "inputs": [
+        "root: worktree folder path",
+        "p: target file path",
+        "fd: open file descriptor to confirm"
+      ],
+      "outputs": [
+        "void; throws WorktreeLinkRefusal when the descriptor does not match"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "safety",
+        "symlink"
+      ],
+      "sig_seen": "function confirmFd(root: string, p: string, fd: number): void",
+      "hash_seen": "6409916c9794339d17ce05ff8ced2d5d0363132b48ba25fbf71c5772f01d2207"
     },
     {
       "_key": "c9fdf89e49bcbde19934027535c77055",
@@ -4868,6 +4836,31 @@
       "hash_seen": "1bbff5c3a8e5fddfe97e92c37c789649a445a5f3ca1ce52c617779ed5af75538"
     },
     {
+      "_key": "d066f3a448dbbd05350f58b5a8e1917f",
+      "purpose": "Writes data to a file below the worktree root through a confirmed descriptor, optionally creating it exclusively so it never overwrites.",
+      "inputs": [
+        "root: worktree root that bounds the write",
+        "file: absolute path of the target file below root",
+        "data: string or Buffer to write",
+        "mode: optional file mode to set after writing",
+        "onlyNew: when true, fail with EEXIST instead of overwriting"
+      ],
+      "outputs": [
+        "none; throws WorktreeLinkRefusal or an fs error on refusal"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree",
+        "no-follow",
+        "symlink-guard"
+      ],
+      "sig_seen": "function writeConfirmed(root: string, file: string, data: string | Buffer, mode: number | undefined, onlyNew: boolean): void",
+      "hash_seen": "ca538e11f877abbe63a18cbde40310c54b7bc0bf14e2b94149b0d28d6bd5bd01"
+    },
+    {
       "_key": "d0942921d194a58acbbcd7aebb8a9139",
       "purpose": "Builds the key that identifies an inbox entry as kind, id and file joined together; the key stays the same across polls and differs between entries, so the watcher can tell which entries it has already announced.",
       "inputs": [
@@ -4887,21 +4880,17 @@
     },
     {
       "_key": "d12b6541d5c22f4fc8aeb566d6a69895",
-      "purpose": "Lists the stamp files already on disk for a shared file: the names in the git-ignored stamp folder beside it that start with the file's base name and a dot. Returns an empty list when that folder is missing or cannot be read.",
-      "inputs": [
-        "file: path of the shared file"
-      ],
-      "outputs": [
-        "the matching stamp file names, or an empty list"
-      ],
+      "purpose": "Lists the stamp files on disk for a shared file: the names in the stamp folder beside it that start with the file's base name and a dot, read through the confirmed folder. Refuses a symlink, non-regular file or hard link under a stamp name (387); any other error, such as a missing folder, reads as no stamps.",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "stamp",
-        "status-json"
+        "no-follow"
       ],
       "sig_seen": "function stampsOf(file: string): string[]",
-      "hash_seen": "3c29fd7caf2892623dabba9da5ffe81b572a5b4e90991942026843d99618da1a"
+      "hash_seen": "3f98db73c9f1ca3f5e469463df4b2b75600d935d263acc74696fbdd17dc2f177"
     },
     {
       "_key": "d35854ae40fa52d09decbb1b4c9fb688",
@@ -5320,28 +5309,6 @@
       "hash_seen": "ee7c97b1e3806a6515e635a209542a1a4920876b493c3fe15dc78742181f2e46"
     },
     {
-      "_key": "e9a97a75a09e4613a57beb70e3f41570",
-      "purpose": "Opens a file below the worktree root through its confirmed folder, refusing a symlink at the path or a hard-linked or non-regular file, and confirms the open file is still the folder's entry with confirmEntryFd (329).",
-      "inputs": [
-        "root",
-        "file",
-        "flags: open flags (O_NOFOLLOW added)"
-      ],
-      "outputs": [
-        "an open file descriptor"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "no-follow",
-        "worktree-footprint"
-      ],
-      "sig_seen": "function openConfirmed(root: string, file: string, flags: number): number",
-      "hash_seen": "6945f4f850bccea688568c7e22e5a27446723f2f2ea006c126634054d9018293"
-    },
-    {
       "_key": "ea08ee09e122c99ff2057f8e5ac94475",
       "purpose": "Merges main's settings.local.json into the worktree's copy, creating it when absent and adding only keys the worktree lacks; leaves alone a file that is not a JSON object and returns a skip reason, 'merged' or 'copied', or {refused} when a link is on the way to either file (310).",
       "inputs": [
@@ -5621,31 +5588,6 @@
       "hash_seen": "072119796dbf1f4c2c3faec32ee27e098980b8cba935c2b48d6687ca8d7bf40c"
     },
     {
-      "_key": "f36b9df2876631c69c73e6ffd6b13649",
-      "purpose": "Confirms a file opened no-follow inside a pinned folder is still that folder's entry: on Linux it re-confirms the folder and compares the entry's lstat device and inode with the descriptor's instead of reading the file's own /proc/self/fd path, which Docker Desktop's virtiofs names by its backing path (329); without /proc it falls back to confirmFd.",
-      "inputs": [
-        "root: worktree root",
-        "file: path of the opened file",
-        "fd: its descriptor",
-        "open: fstat of the descriptor",
-        "at: entry path through the pinned folder",
-        "recheck: re-confirms the pinned folder"
-      ],
-      "outputs": [
-        "nothing; throws WorktreeLinkRefusal when the entry moved, is not a regular file or differs"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "no-follow",
-        "worktree-footprint"
-      ],
-      "sig_seen": "function confirmEntryFd(root: string, file: string, fd: number, open: fs.Stats, at: (name: string) => string, recheck: () => void): void",
-      "hash_seen": "117c6f4b0c44d8cf94b75c69b6819e90680faebeb3835c440b7e848521b856ad"
-    },
-    {
       "_key": "f3a535c99aa239538211b6bf0854524b",
       "purpose": "Describes the result of a worker's question being written to the epic inbox: the epic, question id, task, absolute inbox file path, the manager's name or null, and whether the question was already waiting (already true means nothing new was logged).",
       "inputs": [],
@@ -5658,29 +5600,6 @@
       ],
       "sig_seen": "export interface WrittenQuestion {",
       "hash_seen": "b8e22262e77b7a2f16f721f96b02d3a2395453fc9055c269b9c3f634708003e5"
-    },
-    {
-      "_key": "f47abd13b617b2076ce04dfa2198e051",
-      "purpose": "Creates a symbolic link at a path below the worktree root, inside a confirmed folder, after making its parent folders without following links.",
-      "inputs": [
-        "root: worktree root that bounds the link",
-        "text: link target text to store in the symlink",
-        "dest: path of the link to create below root"
-      ],
-      "outputs": [
-        "none; creates the symlink (throws EEXIST if already present)"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow",
-        "symlink-guard"
-      ],
-      "sig_seen": "function symlinkNoFollow(root: string, text: string, dest: string): void",
-      "hash_seen": "bd64ce54ec8aeb2d865c8cd454ece6164d6b841aa8323f0f7419fd1fa978195e"
     },
     {
       "_key": "f60a7bd4e8a4df59b85bc4405c2e5c6d",
@@ -5704,6 +5623,28 @@
       "hash_seen": "a69e0731b7d523b251d6008e24ec8d63ffd4e74ff65e9d15d370db652ee94b08"
     },
     {
+      "_key": "fa0c5207cee8f83cf4d0a3ba935197fc",
+      "purpose": "Removes a path under root without following links (a link itself is unlinked, never its target); a missing path is not an error (310).",
+      "inputs": [
+        "root",
+        "p: path to remove"
+      ],
+      "outputs": [
+        "nothing"
+      ],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
+      "document_ref": null,
+      "tags": [
+        "worktree-footprint",
+        "no-follow",
+        "310"
+      ],
+      "sig_seen": "function removeNoFollow(root: string, p: string): void",
+      "hash_seen": "ddc4b8934b7a8c8d737b4faf9c25d84bd2783c04749f6e608f81dbbb5f6012fb"
+    },
+    {
       "_key": "fa434c75ca83425aef7d3b295f73405f",
       "purpose": "Resolves a workflow agent node to its workflow_instances entry; undefined for a missing node, a non-agent node, an agent node with no instance name, or a name no instance has. The one node-to-instance lookup every caller uses since 364.",
       "inputs": [
@@ -5721,20 +5662,18 @@
     },
     {
       "_key": "fa8ce2d79de1153a8c1272b61a9be273",
-      "purpose": "221: writes a recorded review verdict as its own file .verdicts/<id>-<task>.json in the epic directory (folder git-ignored), so a container that cannot see the host's renamed state.json still sees the verdict.",
-      "inputs": [
-        "dir",
-        "entry"
-      ],
+      "purpose": "221: writes a recorded review verdict as its own file .verdicts/<id>-<task>.json in the epic directory, through persistScopeRecord, so a container that cannot see the host's renamed state.json still sees the verdict.",
+      "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "stale-container-view",
-        "manager-review"
+        "epic",
+        "verdict",
+        "stale-view"
       ],
       "sig_seen": "function persistVerdict(dir: string, entry: EpicVerdictEntry): void",
-      "hash_seen": "555c71e7009da4928f6cc6462b4748f95dab5bacb0db855e03be5a80fa803d78"
+      "hash_seen": "fe36b628d01c9c8e8f4f2e1d8b5da5b5de23413d98ca58437e4d4bc4e274cb7c"
     },
     {
       "_key": "fb2037a5d997c9ed278cf7fa6aa66053",
@@ -5760,6 +5699,20 @@
       "hash_seen": "028dd11453961ec54d49728921858e483ba8a29c60d151806f6b218cc9510e19"
     },
     {
+      "_key": "fd3a773a68bac3df90c63259508191aa",
+      "purpose": "Removes the file or symlink at a path itself with unlink, never following a link, treating an absent entry as no error (317: used instead of fs.rmSync, which macOS Node refused on a link to a folder).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-follow",
+        "fs"
+      ],
+      "sig_seen": "function unlinkEntry(p: string): void",
+      "hash_seen": "1b4465e21b85415d86367dc63758300d7beebc0a8439cffe23d712e1b7432fbe"
+    },
+    {
       "_key": "fdcd71d5576eafd0aa689b4471560b91",
       "purpose": "Renders showEpic's view as text: header, manager, workers, each task with name mismatch, recorded worker runtime (374), resume, landing and open-PR lines, then unacknowledged inbox entries and cross-epic dependencies.",
       "inputs": [
@@ -5773,31 +5726,6 @@
       "tags": [],
       "sig_seen": "function formatEpic(view: EpicView): string",
       "hash_seen": "edb29029c8435a1b0d33190b52db0ef0eb2cd26adc41438f199be74b0b9d0cc1"
-    },
-    {
-      "_key": "fdfb20defe7d7dc659c1947a1280a500",
-      "purpose": "Writes data to a file below the worktree root through a confirmed descriptor, optionally creating it exclusively so it never overwrites.",
-      "inputs": [
-        "root: worktree root that bounds the write",
-        "file: absolute path of the target file below root",
-        "data: string or Buffer to write",
-        "mode: optional file mode to set after writing",
-        "onlyNew: when true, fail with EEXIST instead of overwriting"
-      ],
-      "outputs": [
-        "none; throws WorktreeLinkRefusal or an fs error on refusal"
-      ],
-      "cross_concept_refs": [
-        "guard-design"
-      ],
-      "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow",
-        "symlink-guard"
-      ],
-      "sig_seen": "function writeConfirmed(root: string, file: string, data: string | Buffer, mode: number | undefined, onlyNew: boolean): void",
-      "hash_seen": "ca538e11f877abbe63a18cbde40310c54b7bc0bf14e2b94149b0d28d6bd5bd01"
     },
     {
       "_key": "fe236dc4d6e2e40fe62826c37db416a5",
@@ -5923,6 +5851,10 @@
     {
       "_key": "041552c9d43b50b9550e400c869b6473",
       "reason": "Strips the plugin prefix from the resolved instance's agent."
+    },
+    {
+      "_key": "0429ce1834aed30f1643c8b7dcd6c6d9",
+      "reason": "Creates EPIC.md only when it does not exist, without following a link."
     },
     {
       "_key": "04588eb8d670bca63097f7319e12d6a0",
@@ -6133,6 +6065,10 @@
       "reason": "Turns a link refusal into the 'refused' result."
     },
     {
+      "_key": "1253d40822e4ffa3602435b933581e9b",
+      "reason": "Tells a link refusal, which is thrown, from other errors, which read as no stamps."
+    },
+    {
       "_key": "12dfd1d44237ab6e2d4614c5fa584c93",
       "reason": "Applies the staleness check only inside a container worker."
     },
@@ -6269,6 +6205,10 @@
       "reason": "recordPostMortemItem calls postMortemDir to resolve the epic folder it writes to."
     },
     {
+      "_key": "1cf8e0fdef42d228100309addbde7d0b",
+      "reason": "Writes the new task scope's first state.json."
+    },
+    {
       "_key": "1d2dbc8baa532c6c3e0300e887af9c3f",
       "reason": "listEpicOverviews calls listEpicSummaries to get the slug, manager and inbox count each overview extends."
     },
@@ -6303,6 +6243,10 @@
     {
       "_key": "2021743e43724d336d560e17b9b3ef8f",
       "reason": "waitingInboxCount calls unacknowledgedReports to count the entries still waiting."
+    },
+    {
+      "_key": "2029f26917e80fe63206fb8183139a80",
+      "reason": "Lists the stamp folder through a confirmed descriptor."
     },
     {
       "_key": "20b9f666c9766fbb4983ebab3601f66c",
@@ -6421,6 +6365,10 @@
       "reason": "Looks up the task's recorded worker to get its runtime."
     },
     {
+      "_key": "2844d5cf97c5df144e89fac74cf48549",
+      "reason": "Confirms the pinned folder again when the action calls recheck."
+    },
+    {
       "_key": "284e304d9645512da175d2e098c15a75",
       "reason": "ackedEntries keeps the seen reports and notes as EpicInboxEntry values to match acks against."
     },
@@ -6451,6 +6399,10 @@
     {
       "_key": "2977b8be7a72965246ce2b1bb69d244d",
       "reason": "TabEmptyState declares TabEmptyStateProps as its props type."
+    },
+    {
+      "_key": "2a13e85a1fbf44c267d0aa3432d1428b",
+      "reason": "Reads the owner token on exit to check that the lock is still its own."
     },
     {
       "_key": "2a39d4040b842625367702ff7ac05fcf",
@@ -6603,6 +6555,10 @@
     {
       "_key": "3819b1d83dfbd802ec6f00532df21402",
       "reason": "nameOf takes a ClaimFile as its parameter type."
+    },
+    {
+      "_key": "385cadfd9be22deba4d5435e3d5cc12c",
+      "reason": "Writes the new epic's first state.json."
     },
     {
       "_key": "38e58e6edca0b778b6da9c246e86824d",
@@ -6769,6 +6725,10 @@
       "reason": "Writes the unreachable record under the epic's state lock."
     },
     {
+      "_key": "4535a6988d1ed9b67d66283795f325d3",
+      "reason": "Creates the request's inbox pointer file exclusively, which claims its id."
+    },
+    {
       "_key": "45b4f60495e1b92396a4836e81c9dff0",
       "reason": "Lets an ENOENT (already absent) pass silently and rethrows any other unlink failure."
     },
@@ -6825,6 +6785,10 @@
       "reason": "EpicsTab mounts TabEmptyState to show the read error."
     },
     {
+      "_key": "49709cf843ee958ed0c9307a5c5f26ad",
+      "reason": "Reads the raw records of the .answers folder."
+    },
+    {
       "_key": "4996e610383f1bdd43ff814e97d5f7d9",
       "reason": "currentLaunchSettings uses WorkerLaunchSettings as the type of its result."
     },
@@ -6851,6 +6815,10 @@
     {
       "_key": "4beb40f1ad444f10031678d3ee753a74",
       "reason": "Checks and writes the decision without another writer in between."
+    },
+    {
+      "_key": "4c351a6647d0e36ff1e99e7213e80eb2",
+      "reason": "Creates the owner token file inside the lock folder."
     },
     {
       "_key": "4c40f28ad7f262a36f688eceaf4e8ffa",
@@ -6919,6 +6887,10 @@
     {
       "_key": "4fb71816484e97390696399e8c3cdb9f",
       "reason": "MaestroTasksPage calls epicFilterSlugs to build the options of the epic filter."
+    },
+    {
+      "_key": "4fd9d877f7e8f3efc1b38b2ecb34fd0c",
+      "reason": "Leaves the new stamp before the content write and prunes the old ones after it."
     },
     {
       "_key": "4fdf062f4b57762dd897f09bcb6c4128",
@@ -7229,6 +7201,10 @@
       "reason": "Decides between state.json and the separate .tested file."
     },
     {
+      "_key": "673df3c656f479751b1b7c4f077fa11c",
+      "reason": "Renames the new content into place without following a link."
+    },
+    {
       "_key": "6767ac1807b4a30a3fa866de8139a165",
       "reason": "waitingInboxCount calls readEpicState to load the state it counts from."
     },
@@ -7481,6 +7457,10 @@
       "reason": "rebuildAndList saves the rebuilt tracker with writeStatusMap so the next reader sees it."
     },
     {
+      "_key": "7b4f1262549a06df29e61f53d042a7d0",
+      "reason": "Reads the raw records of the .verdicts folder."
+    },
+    {
       "_key": "7b5cf3f8e2de07107b414a596b0b3216",
       "reason": "recordAnswer calls epicOfTask to find the epic, and throws when the task has none."
     },
@@ -7655,6 +7635,10 @@
     {
       "_key": "86f635311e2bf1a02d44f80979d6f710",
       "reason": "ignoredOnlyInWorktree calls isBookkeeping to skip Maestro's own bookkeeping paths."
+    },
+    {
+      "_key": "870031bf2feba90c3e056cab54b53c0a",
+      "reason": "Writes the missing stamp and prunes the old ones."
     },
     {
       "_key": "8708ebad6f0c27cff0ce66b3c2a9d0ba",
@@ -7905,6 +7889,10 @@
       "reason": "setTaskEpic resolves the tasks directory from the project root."
     },
     {
+      "_key": "955d88f8192563e97109c9ec9b5ccd2c",
+      "reason": "Creates the report's inbox file exclusively, which claims its id."
+    },
+    {
       "_key": "9586e5f64a7ae7d469fd769e582adf1e",
       "reason": "The return type of buildStatusMap is StatusMap."
     },
@@ -7955,6 +7943,10 @@
     {
       "_key": "993a59230a366afdfd6dafde8f087ef8",
       "reason": "Lists broken task worktrees for the epic."
+    },
+    {
+      "_key": "995296973aa0df3a3365ea895e404817",
+      "reason": "Writes the answer as its own record file in .answers."
     },
     {
       "_key": "99ab68bdb2eea01840539f8ff741c33a",
@@ -8177,6 +8169,10 @@
       "reason": "Refuses a decision outside the allowed ones."
     },
     {
+      "_key": "a74adfdbec07b2c973124c1bb7e4af67",
+      "reason": "Creates the epic's inbox and turn-record folders."
+    },
+    {
       "_key": "a78d511927220193748dde85e9e79eee",
       "reason": "Renders an EpicReadyView."
     },
@@ -8243,6 +8239,10 @@
     {
       "_key": "aa2e2df28af4e9c79728bf30a773b278",
       "reason": "Reads the live items the new one is added to."
+    },
+    {
+      "_key": "abe8cab1ef5625dfa84c28d50d46db8d",
+      "reason": "Refuses a link on the way to the folder before opening it."
     },
     {
       "_key": "ac0112a810da03c0bd954a52611677e7",
@@ -8405,6 +8405,10 @@
       "reason": "Looks for the mark without refusing a stale container view."
     },
     {
+      "_key": "bb976ca113ec7c703d6102adcffe42ed",
+      "reason": "Creates the link through the confirmed parent folder."
+    },
+    {
       "_key": "bbebf43f18e838f44e2575cc8dd7f813",
       "reason": "Detects ENOTDIR from rmdir, meaning a link was swapped in, so it is unlinked instead."
     },
@@ -8413,12 +8417,20 @@
       "reason": "writeQuestion calls now to stamp when the question was written."
     },
     {
+      "_key": "bd7446d62e6573e22ea264f639acef02",
+      "reason": "Records the manager on a scope that is already open."
+    },
+    {
       "_key": "bd7480b6403cc6f58c25f116d8a4d571",
       "reason": "Omits the goal file for a task scope."
     },
     {
       "_key": "bd76bf7ce7e3c7e16d1a1941dfeb5993",
       "reason": "tailTasks takes the task queue snapshot via listTasks on every poll."
+    },
+    {
+      "_key": "bd84163cbc5e3ded1717ac7c0f977758",
+      "reason": "Checks whether the current stamp is already the only one."
     },
     {
       "_key": "bd8ad2e88002da4e6813be7e8bc669e3",
@@ -8597,6 +8609,10 @@
       "reason": "Returns null for a task in no epic."
     },
     {
+      "_key": "cb34f442558fee03c132d25efe984c66",
+      "reason": "Confirms that the opened folder is still inside root."
+    },
+    {
       "_key": "cb57a955a2a49e077ca3e0820f2d52c5",
       "reason": "plantedLinksUnder calls plantedLinkAt at line 628 to test each symlink it finds under the destination."
     },
@@ -8607,6 +8623,10 @@
     {
       "_key": "cb966912e76fb79b91fa67efc5d99ac9",
       "reason": "The manager is always launched from the main checkout."
+    },
+    {
+      "_key": "cc3b3955897b5f1d88fc887846ce7293",
+      "reason": "Makes the lock folder exclusively, so only one writer holds it."
     },
     {
       "_key": "cc7355ebc5cb0afa83e8eb9931c96a04",
@@ -8665,12 +8685,20 @@
       "reason": "Each task file's content is loaded from dir before parsing."
     },
     {
+      "_key": "d084af34a38b7ba47725b04eb917ba95",
+      "reason": "Recognises an absent entry, which is not an error."
+    },
+    {
       "_key": "d0d78832acec1b35568d056752b29a9e",
       "reason": "Types the recorded item returned."
     },
     {
       "_key": "d2237b6f5b635772c10cdd9b714f2096",
       "reason": "setTaskEpic reads the current status map so it can update epic fields in place."
+    },
+    {
+      "_key": "d2c11f05f14cc625ff8552ad8105820c",
+      "reason": "Creates the new scope's inbox and turn-record folders."
     },
     {
       "_key": "d2e7c71569c7e0e015711b7d22fea1a0",
@@ -8751,6 +8779,10 @@
     {
       "_key": "d68c6b1aba3e6d3a01117a71e48d07bd",
       "reason": "unacknowledgedHandles takes its list of waiting entries from unacknowledgedReports."
+    },
+    {
+      "_key": "d6d1961b203de5f0c0c48538c1cc9691",
+      "reason": "Makes the parent folders without following links."
     },
     {
       "_key": "d6ea9373e4f6a49925a2f53d809d6111",
@@ -8937,6 +8969,10 @@
       "reason": "reviewPostMortem calls postMortemDir to resolve the epic folder it reads from."
     },
     {
+      "_key": "e40c24881369e48f211450773be7a304",
+      "reason": "On the host, logs pointer files that stale containers left before adding this request."
+    },
+    {
       "_key": "e47f2077f69e112b41a9eeee91aac627",
       "reason": "taskQuestions filters the inbox log down to EpicQuestionEntry values for the task."
     },
@@ -8983,6 +9019,10 @@
     {
       "_key": "e8b48dc0d556d38c83ad6add4e78708b",
       "reason": "reportCommandFor reads the epic state to get the manager's name for the printed command."
+    },
+    {
+      "_key": "e8eb782bdb1ddf791dfe7b4e869c1b37",
+      "reason": "Creates the note's file in the receiving epic's inbox."
     },
     {
       "_key": "e9294b0176883c94dc813fa08817fdda",
@@ -9073,12 +9113,20 @@
       "reason": "unmergedSetFrom reads each task's unmerged flag from the tracker, so it takes the StatusMap."
     },
     {
+      "_key": "ef9d8f806e045677293966885e670ba0",
+      "reason": "Chooses the inbox-file-only path for a stale container view."
+    },
+    {
       "_key": "efbb59bbac1bee3b238d47a84171e2eb",
       "reason": "Takes an inbox entry extended with path, handle and runtime."
     },
     {
       "_key": "efd02177ec872f2d29d8b534e0395e4d",
       "reason": "closeTask reads the existing status.json entries before applying the close."
+    },
+    {
+      "_key": "f0337c9eca46c6f0fcab6215d4e8cd06",
+      "reason": "Writes the verdict as its own record file in .verdicts."
     },
     {
       "_key": "f05a480f46290946fd83eb88774512b2",

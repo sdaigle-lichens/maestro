@@ -10,6 +10,7 @@
         "apps/maestro/src/core/epic-overview.ts",
         "apps/maestro/src/core/success-path.ts",
         "apps/maestro/src/core/worktree-footprint.ts",
+        "apps/maestro/src/core/no-follow-fs.ts",
         "apps/maestro/src/core/shared-stamp.ts",
         "apps/maestro/src/renderer/src/routes/maestro-tasks.tsx",
         "apps/maestro/src/renderer/src/components/maestro-tasks/*.tsx",
@@ -193,6 +194,7 @@
       "globs": [
         "apps/maestro/src/core/session-log.ts",
         "apps/maestro/src/core/worktree*.ts",
+        "apps/maestro/src/core/no-follow-fs.ts",
         "apps/maestro/src/core/agent-runs.ts",
         "apps/maestro/src/renderer/src/routes/session-log.tsx",
         "apps/maestro/src/renderer/src/components/session-log-*.tsx",
@@ -272,8 +274,8 @@
     }
   },
   "skills": {
-    "version": "1.134",
-    "last_update": "e4fa1a47f07a4c5e529d950747fb83170d3b91f6",
+    "version": "1.135",
+    "last_update": "523542743cbf2010b5be3a3325e7ffcd04c698c6",
     "agents": [
       "backend",
       "frontend",

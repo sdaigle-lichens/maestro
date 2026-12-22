@@ -1312,22 +1312,18 @@
     },
     {
       "_key": "4c0f77c9bc440d8483de3a91bc830503",
-      "purpose": "Writes an empty `<seq>-<task>-<tail>` file exclusively, with seq one above every numbered name present (zero-padded to 12), then deletes the older valid turn names.",
-      "inputs": [
-        "scopeDir",
-        "task",
-        "tail: a base sha or 'released'"
-      ],
-      "outputs": [
-        "a new file in .merge-turns/"
-      ],
+      "purpose": "Writes an empty turn file named <seq>-<task>-<tail>, with seq one above every numbered name present, then prunes the older turn files. The list, the exclusive create and each unlink go through the confirmed .merge-turns folder (387), so a planted link is refused. A prune that fails is ignored: an older name is never read while a newer one exists.",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "merge-turn"
+        "merge-turn",
+        "stale-view",
+        "no-follow"
       ],
       "sig_seen": "function writeTurnName(scopeDir: string, task: string, tail: string): void",
-      "hash_seen": "59e1960e9673c221829fb89ebbd3ce052665df30f0d5841d72ba0dcaced39855"
+      "hash_seen": "ac0cf525cef4aa9e707f7d91240c45ad0d92c0abb8553a34eedbf7a9b28a1f42"
     },
     {
       "_key": "4dfe30c7b58c86e6ed60039186c4d103",

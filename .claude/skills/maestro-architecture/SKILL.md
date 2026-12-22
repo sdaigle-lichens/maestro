@@ -4,7 +4,7 @@ description: "How the Maestro runtime works: maestro.json to live orchestrator, 
 metadata:
   type: concept-skill
   version: "2.52"
-  last-update: 2f20152a43dc963d5aa05d0b3a9b94cb17b8961e
+  last-update: 523542743cbf2010b5be3a3325e7ffcd04c698c6
 ---
 
 # Maestro Runtime Architecture
