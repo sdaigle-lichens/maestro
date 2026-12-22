@@ -632,6 +632,12 @@ export interface HandbackRefusal {
   label: string | null;
   /** Why it was refused: `missing`, `contradiction` or `unrouted`. */
   kind: string;
+  /** `395`: refusals made in this run (absent on an older mark: one). */
+  count?: number;
+  /** `395`: every label refused in this run, lower-cased, `""` for no HANDOFF line. */
+  labels?: string[];
+  /** `395`: every refused call's id in this run; `tool_use_id` stays the first. */
+  tool_use_ids?: string[];
 }
 
 export interface HandoffIssueRecord {

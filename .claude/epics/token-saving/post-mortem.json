@@ -336,6 +336,61 @@
       "topic": "resume on another machine",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p122",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-61a1f678"
+      },
+      "at": "2026-12-22T16:38:45.996Z",
+      "description": "Docker worker 394 asked its confidence-check question only in its own pane, not as an inbox question, so it sat idle for over 25 minutes and the manager was never woken; ready showed it as spawned, not claimed yet.",
+      "evidence": "herdr pane wR:p64: question asked 4:11 PM on 2026-12-22, no qNNN entry in the token-saving inbox; found by reading the pane after ready listed 394 as unclaimed",
+      "topic": "worker question not filed",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p123",
+      "source": {
+        "kind": "worker",
+        "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+        "session": "token-saving-395"
+      },
+      "at": "2026-12-22T16:41:45.790Z",
+      "description": "I gave the user '! pnpm refresh:runtime' to run while working in a Docker worker. A '!' command runs inside this container, where the refresh is forbidden. It rebuilt the libs and copied the mirrors and STEPS, then failed with EBUSY on the read-only .claude/settings.local.json mount and skipped the HANDOFFS render. The host still has to finish the settings merge.",
+      "evidence": "maestro-install: EBUSY: resource busy or locked, rename '.claude/settings.local.json.56705.tmp'; mount shows settings.local.json as fakeowner (ro). Rule: 'never run pnpm refresh:runtime in the container'",
+      "topic": "worker handed a container-forbidden command",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p124",
+      "source": {
+        "kind": "worker",
+        "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+        "session": "token-saving-395"
+      },
+      "at": "2026-12-22T16:41:45.935Z",
+      "description": "The stale .claude/scripts mirror (runtime 0.16.147) reproduced the 387/388 bug in this run. 'plan-step \"manager review\" done' printed no RUN line, and the cold-review edge was found only because the orchestrator also ran 'next'. Until a project refreshes its runtime, the fix does not reach it.",
+      "evidence": "plan-step output ended at 'Not finished: 3 step(s) pending'; 'next' printed 'RUN: node scripts/guard-diff-check.mjs <base>..HEAD ... -> @reviewer-cold'",
+      "topic": "stale runtime mirror hides fix",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p125",
+      "source": {
+        "kind": "worker",
+        "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+        "session": "token-saving-395"
+      },
+      "at": "2026-12-22T16:41:46.076Z",
+      "description": "Only the builder showed the before-fix failures that acceptance criteria 1 and 3 ask for (tests reverted against HEAD). The test step did not re-run them against the old source, and the reviewer flagged it as unverified.",
+      "evidence": "reviewer warning: 'No test shows the before-fix behaviour; only the builder's report says the tests fail with the source reverted'",
+      "topic": "before-fix proof unverified",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

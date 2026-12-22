@@ -4190,7 +4190,51 @@ function planStepCommand(label, status) {
   }
   state.plan = res.plan;
   writeSessionState(file, state);
-  process.stdout.write(`Maestro plan: "${label}" -> ${status}.\n${renderPlan(res.plan)}\n`);
+  // `395`: a step the orchestrator finishes itself (a review stop, a skill step) brings no subagent report,
+  // so the UserPromptSubmit hook prints nothing after it. Print the next action here, so a `RUN:` line
+  // (the cold-review check after the manager review, `346`) reaches the orchestrator. A loop-back
+  // (`pending`) is routed by the report that asked for it: nothing printed.
+  const next = status === "pending" ? null : printNextAction(file, state).line;
+  process.stdout.write(`Maestro plan: "${label}" -> ${status}.\n${renderPlan(res.plan)}\n${next ? `${next}\n` : ""}`);
+}
+
+// `348`/`395`: the one next-action computation `next` and `plan-step` share: `nextAction` over the
+// project's config, this session's log and channel scope, its state (with any resume deliveries) written
+// back. Returns `{ line, state }`.
+function printNextAction(file, state, cfgIn, linesIn, offPlan = null) {
+  const claudeDir = path.join(projectDir, ".claude");
+  let cfg = cfgIn;
+  if (cfgIn === undefined) {
+    const raw = readJsonFile(path.join(claudeDir, "maestro.json"));
+    cfg = raw && raw.version === 3 ? raw : null;
+  }
+  let lines = linesIn;
+  if (lines === undefined) {
+    const sess = resolveSessionPaths(claudeDir);
+    try {
+      lines = sess ? readLogLines(sess.log) : [];
+    } catch {
+      lines = [];
+    }
+  }
+  let scope = null;
+  try {
+    scope = channelScopeOf(projectDir, resolveSessionId());
+  } catch {
+    scope = null;
+  }
+  const act = nextAction({
+    projectDir,
+    cfg,
+    state,
+    lines,
+    scope,
+    runId: typeof state.run_id === "string" ? state.run_id : null,
+    offPlan,
+    readGlobal: readGlobalHandoff,
+  });
+  writeSessionState(file, act.state);
+  return act;
 }
 
 function planShowCommand() {
@@ -4267,24 +4311,8 @@ function nextCommand() {
       }
     }
   }
-  let scope = null;
-  try {
-    scope = channelScopeOf(projectDir, resolveSessionId());
-  } catch {
-    scope = null;
-  }
-  const act = nextAction({
-    projectDir,
-    cfg,
-    state,
-    lines,
-    scope,
-    runId: typeof state.run_id === "string" ? state.run_id : null,
-    offPlan,
-    readGlobal: readGlobalHandoff,
-  });
+  const act = printNextAction(file, state, cfg, lines, offPlan);
   state = act.state;
-  writeSessionState(file, state);
   const shown = planOf(state);
   // The open hand-back issues, listed (not cleared: `handoff-issues` clears them once handled).
   const openIssues = Array.isArray(state.handoff_issues) ? state.handoff_issues : [];

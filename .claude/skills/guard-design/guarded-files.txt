@@ -73,6 +73,7 @@ apps/maestro/src/core/manager-approval.ts
 apps/maestro/src/core/worker-delivery.ts
 apps/maestro/src/core/worker-question-filing.ts
 apps/maestro/src/core/worker-question-gate.ts
+apps/maestro/src/core/worker-coverage.ts
 apps/maestro/src/core/manager-question-gate.ts
 apps/maestro/src/core/epics.ts
 apps/maestro/src/core/human-review-gate.ts

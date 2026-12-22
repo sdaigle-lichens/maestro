@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.46"
-  last-update: 00b1711d63de9429d90b80f662a04dbd932edaf5
+  version: "3.48"
+  last-update: c332caed48cf4436b53ede36ee87d16e40bc9f8e
 ---
 
 # Workers and landing
@@ -46,7 +46,8 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `worker-delivery.ts` | `deliverToWorker`: types a `[manager message]` line into a Docker worker's pane. `326`: `sendToWorker`, the manager-only `send --task --file` free-form message, shares the same delivery and pane checks (`338`: both refuse a finished worker, the caller's own pane and a pane recorded for another unfinished worker; `342`: one function, `checkWorkerPane`, makes those checks for both). `280`: `closeWorkerPane` and `closeReport` (the `close-worker` gate: closes a merged Docker worker's recorded `w<id>:p<id>` pane (letters and digits, `wR:p3M`) through `herdrPaneCloser`, `herdr pane close`). `330`: `exemptFinishCheck`, the gate of the pinned sandbox-exempt `finish-worker`. `338`: `approve` types `approvalDecisionMessage` and `review-verdict` its verdict line through `deliverToWorker`; the decision line never counts as an approval. |
 | `worker-services.ts` | `287`: a Docker worker's compose services (`worker_services`). `startWorkerServices` (compose version, config, name check, override, `up --wait`; a failure stops what started), `stopWorkerServices` (a normal exit), `removeWorkerServices` (`finish-worker`), `pruneWorkerServices` (`prune`), `runStepsHoldingServices` (a launcher step that throws after the start stops them). The docker runner is injected. The pure half is `worker-services-config.ts` (`368`). |
 | `docker-reason.ts` | `331`: `dockerFailureReason`, the one rule for which line of a failed docker call a message shows: drop the `See 'docker … --help'.` hint, take the last line naming `error`, else the last line, else `exit <status>`. `worker-prune.ts` and `worker-services.ts` share it. |
-| `worker-question-gate.ts` | `checkWorkerQuestion`: which questions a worker may ask the user. `338`: `workerQuestionRefusal` (the refusal text a filing failure keeps), `filedQuestionsReason` (the deny after a filing), `askedQuestions`, `questionFileText`. |
+| `worker-coverage.ts` | `398`: `workerCoverage`, the one answer to whether a container worker is covered: `host`, `unknown` (task not established), `refused` (config refused) or `known` (`{task, covered}`). `workerTaskFromBranch` reads `MAESTRO_WORKER_BRANCH`. Used by the Step 1 line and the pre-claim hook. |
+| `worker-question-gate.ts` | `checkWorkerQuestion`, and `step1ManagerQuestionNote` (`398`, the covered worker's Step 1 clause): which questions a worker may ask the user. `338`: `workerQuestionRefusal` (the refusal text a filing failure keeps), `filedQuestionsReason` (the deny after a filing), `askedQuestions`, `questionFileText`. |
 | `worker-question-filing.ts` | `338`: `fileWorkerQuestions`. `342`: `questionGateDenial`, called by `maestro-worker-question-gate.js` on a refused `AskUserQuestion` from a covered worker, files each question with `writeQuestionText` (`epics.ts`) straight into the inbox under `workerQuestionKey` (task plus folded question text, hashed), with no file in the worktree, and words the whole deny; it never throws. Nothing filed keeps the refusal text; some filed names the unfiled questions. |
 
 ## Manager and epic files
@@ -102,6 +103,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **A Docker worker's merge runs only git on the host**, never a project command, except the default branch's own `landing.worktree_teardown` (`284`; `task-queue`'s `sub-concepts/landing.md`, "Worktree teardown (`284`)").
 - **A host worker takes the merge turn too (`315`).** A recorded, unfinished host worker (`isHostTaskWorker`) gets the merge turn and its conflicts go back to it, with no host rebase. Its six steps and approvals: `task-queue`'s `sub-concepts/landing.md`, "Host worker's merge turn". A task with no recorded worker keeps the host rebase.
 - **A stale container reads the merge turn from files, never from `state.json` (`385`).** The host replaces `state.json` by rename, which a running container can keep showing as the old content (`viewIsStale`). On the host, under the state lock, `claimMergeTurn` writes a turn file and `releaseMergeTurn` and `finishWorker` a tombstone, besides `state.json`. `seq` is max+1 of the names present, never a clock; older names are pruned. On a stale view `mergeTurnOf` reads only the newest valid turn file: none, a tombstone or two names with the same newest `seq` is no turn (fail closed). Host commands keep reading `state.json` only. A stale container's `tested` writes `.tested/<task>.json` instead of `state.json` (`testRecordGoesToFile` says which, for the output line); `readTestRecord` reads that file only for a task whose merge runtime is docker (no-follow, single-link regular file, 64 KB cap, `task` must match), preferring the record on the branch tip, then the newer one. The launcher makes both folders for every scope before a container starts (`ensureScopeTurnDirs`, beside `stampSharedFiles`).
+- **A stale container reads a stamp's copy (`391`).** Every stamp in `.stamps/` carries the text it names. In a container whose view is stale, `readCurrentShared` reads the one stamp's copy, only when its sha256 gives the stamp's name. So `done` (the tracker and its own task file), `report`'s tracker read, `post-mortem-add` and `approval-request --unreachable` (under the epic lock) work from the host's latest text with no restart. No stamp copy, several stamps, an empty older stamp, or a mismatched or oversized copy refuses with `out of date in this container` and writes nothing. The other writers still refuse. `--resume` is now needed only for `sync`, `mark-merged`, `land-result`, the task-file `post-mortem`, other epic state writes, a task file edited by hand and not yet synced, or a host plugin from before 391.
 - **Approvals live outside the repository** and are mounted read-only in the container. A gate accepts
   one only for its exact task, stop and commit. Pane text, `[manager message]` lines included, is never
   an approval.
@@ -145,6 +147,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   container's own spawns belong to `plugins/maestro/scripts/maestro-worker-runtime.cjs`.
 - **The app never builds or prunes an image itself.** It runs the same launcher command a user would, so
   the lock, the tag and the prune rules exist once.
+- **Shared state is listed in round one (`388`).** A change that creates, reads or removes state shared between worktrees (a stash, a ref, a lock, a shared file) lists each way it can already exist, be missing or belong to another task, and what the code does in each; `388`'s stash took seven review rounds, one case each.
 
 ## Task scopes (`235`)
 

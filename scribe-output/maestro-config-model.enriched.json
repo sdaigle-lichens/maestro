@@ -834,18 +834,17 @@
     },
     {
       "_key": "992cfc5bf62d99282e37e1a875150f04",
-      "purpose": "One refused hand-back recorded by the hand-back gate (275): agent, agent_id, run_since (the run's start, keeping the gate to one refusal per run), the refused call's tool_use_id, the label written and the refusal kind (missing, contradiction or unrouted).",
+      "purpose": "The hand-back gate's mark for one agent run (275, 395), kept in the session state: agent, agent_id, run_since (the run's start), the first refused call's tool_use_id, the label written, the refusal kind (missing, contradiction or unrouted), plus count, labels and tool_use_ids covering every refusal made in that run. An older mark without count means one refusal.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [
-        "maestro-architecture"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "session-state"
+        "session-state",
+        "handback-gate"
       ],
       "sig_seen": "export interface HandbackRefusal {",
-      "hash_seen": "47a5305e1ed3ced0d85b5f94f2abd0706a2184937eca69bd9c95a3a4ddcd8a77"
+      "hash_seen": "1604d9830f78c8bb0ed9d927812276e8bfcc37281585b6b22702f540ac60acb5"
     },
     {
       "_key": "9df5bacfb7a94b2e2b65108eefc088fc",

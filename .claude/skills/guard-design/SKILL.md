@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.31"
-  last-update: e4fa1a47f07a4c5e529d950747fb83170d3b91f6
+  version: "2.32"
+  last-update: 75ff9c1aa0f6fdb9513f6d18c3076245ea0c698b
 ---
 
 # Guard design
@@ -15,7 +15,7 @@ with `worktree-write-guard.ts`), or the approval relay (`manager-approval.ts`, `
 
 **The guarded-file list (`346`).** `.claude/skills/guard-design/guarded-files.txt` lists the guard, approval-relay and gate-hook files, and the writers of the code-built session plan (`348`) that the review gates read. `scripts/guard-diff-check.mjs` matches a Backend run's diff against it and prints `cold-review` or `skip`, which decides whether the run takes the `@reviewer-cold` step after the manager review. A task that adds, renames or removes such a file updates the list in the same change; a file missing from it skips the cold review.
 
-Out of scope: the hand-back gate (`apps/maestro/src/core/handback-gate.ts`, `275`). It refuses a workflow subagent's bad hand-back, not a permission, and it fails open on purpose: an unreadable input or a missing route never refuses. Rule 1 (fail closed) does not apply to it.
+Out of scope: the hand-back gate (`apps/maestro/src/core/handback-gate.ts`, `275`). It refuses a workflow subagent's bad hand-back, not a permission, and it fails open on purpose: an unreadable input or a missing route never refuses. Its refusals are capped at 3 a run (`395`): a different wrong label is refused again, a channel-file path every time, the same wrong label once (`mayRefuseAgain`); the rule is in `maestro-architecture`'s hooks sub-concept ("Refusals per run"). Rule 1 (fail closed) does not apply to it.
 
 The approval guard reads Bash text through `apps/maestro/src/core/shell-commands.ts`, which splits it into the simple commands
 it would run, with quoting removed. It is not a shell: variables and aliases stay as written (script and program words with globs are expanded by the real shell in the approval guard, see `316` below). Its `inlineProgramText`

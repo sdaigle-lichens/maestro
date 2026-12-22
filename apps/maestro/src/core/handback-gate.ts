@@ -8,8 +8,11 @@
 // Bad hand-back: no `HANDOFF:` line, a FAIL verdict ending `HANDOFF: success`, or a label the step has no
 // route for (`checkHandoff` and `checkRoute`, the same judgement as the stop hook). Never refused: a near
 // miss (`198`, already routed), `blocked`, and a label a documented rule leaves unrouted on purpose
-// (`DELIBERATELY_UNROUTED`). Refused at most once per run of one agent id: the mark is kept in
-// session.json (`handback_refusals`), keyed by agent id and the run's start, and a resume clears it.
+// (`DELIBERATELY_UNROUTED`). Refused once per run of one agent id for each different wrong label, and
+// for a channel file path (`395`) every time, at most `MAX_HANDBACK_REFUSALS` times a run
+// (`mayRefuseAgain`): the mark is kept in session.json (`handback_refusals`), keyed by agent id and the
+// run's start, and a resume clears it. The same wrong label written again goes through, and the stop
+// hook flags it.
 //
 // Pure and `fs`-free: it rides in the maestro-session bundle (no `node:sqlite`). The hook reads the
 // files and passes the pieces in.
@@ -137,12 +140,14 @@ export function handbackRefusalReason(
   const fix =
     issue.kind === "contradiction"
       ? " A FAIL verdict ends with the condition label for that defect; if the verdict itself is wrong, correct the verdict instead."
-      : "";
+      : issue.kind === "unrouted" && isChannelPathLabel(issue.label)
+        ? ` \`${issue.label}\` is a channel file path, not a label: your payload file stays where you wrote it, and the HANDOFF line names a route.`
+        : "";
   return (
     `${HANDBACK_REFUSAL_MARKER} Your hand-back was NOT delivered: ${what}.${fix}\n` +
     `This step accepts exactly these labels:\n${labels.join("\n")}\n` +
     `Call ${toolName} again with your whole report, its last line changed to one of these labels, copied exactly ` +
-    "(including any text in parentheses). Change nothing else about your work. This check refuses a hand-back only once per run."
+    "(including any text in parentheses). Change nothing else about your work."
   );
 }
 
@@ -171,6 +176,69 @@ export function judgeHandback(input: HandbackGateInput): HandbackGateVerdict {
 
 type Refusals = Record<string, HandbackRefusal> | undefined;
 
+/** The most refusals one run of one agent id gets (`395`), so a gate refusal can never loop a run. */
+export const MAX_HANDBACK_REFUSALS = 3;
+
+/**
+ * `395`: a label that is a file path, not a route (`reviewer/test.3.md`): one word holding a `/`, or a
+ * name ending in a payload file's extension. A workflow label is words; none is one slashed token.
+ */
+export function isChannelPathLabel(label: string | null | undefined): boolean {
+  const l = (label ?? "").trim();
+  if (!l) return false;
+  return /^\S*\/\S*$/.test(l) || /^\S+\.(md|json|txt)$/i.test(l);
+}
+
+/** The key a refused label is remembered by: lower-cased and trimmed, `""` for no HANDOFF line. */
+function labelKey(label: string | null | undefined): string {
+  return (label ?? "").trim().toLowerCase();
+}
+
+/** Every label refused in the mark's run (older marks carry only `label`). */
+function refusedLabels(mark: HandbackRefusal): string[] {
+  return mark.labels ?? [labelKey(mark.label)];
+}
+
+/**
+ * `395`: may the gate refuse this hand-back, given the refusals already made in this run? Yes when none
+ * was made; when the label differs from every label refused in this run (a FIRST wrong label was
+ * corrected into another wrong one, the 388 case: `HANDOFF: reviewer/test.3.md` after an earlier refusal
+ * went through); and for a channel file path, even repeated. Never past `MAX_HANDBACK_REFUSALS`. The same
+ * wrong label written again is let through, and the stop hook flags it (the agent may insist).
+ */
+export function mayRefuseAgain(
+  refusals: Refusals,
+  agentId: string,
+  runSince: number | null,
+  label: string | null | undefined
+): boolean {
+  if (!refusedThisRun(refusals, agentId, runSince)) return true;
+  const mark = refusals![agentId]!;
+  if ((mark.count ?? 1) >= MAX_HANDBACK_REFUSALS) return false;
+  if (isChannelPathLabel(label)) return true;
+  return !refusedLabels(mark).includes(labelKey(label));
+}
+
+/**
+ * A copy of `refusals` with one more refusal of `mark.agent_id`: added to the mark of the same run
+ * (count, labels and call ids kept, `tool_use_id` still the first refused call), or replacing an earlier
+ * run's mark.
+ */
+export function addHandbackRefusal(refusals: Refusals, mark: HandbackRefusal): Record<string, HandbackRefusal> {
+  const prev = refusals?.[mark.agent_id];
+  const sameRun = !!prev && (prev.run_since ?? null) === (mark.run_since ?? null);
+  const ids = (m: HandbackRefusal | undefined) => (m ? (m.tool_use_ids ?? (m.tool_use_id ? [m.tool_use_id] : [])) : []);
+  const callIds = [...(sameRun ? ids(prev) : []), ...(mark.tool_use_id ? [mark.tool_use_id] : [])];
+  const next: HandbackRefusal = {
+    ...mark,
+    ...(sameRun && prev!.tool_use_id ? { tool_use_id: prev!.tool_use_id } : {}),
+    count: (sameRun ? (prev!.count ?? 1) : 0) + 1,
+    labels: [...(sameRun ? refusedLabels(prev!) : []), labelKey(mark.label)],
+    ...(callIds.length ? { tool_use_ids: [...new Set(callIds)] } : {}),
+  };
+  return recordHandbackRefusal(refusals, next);
+}
+
 /** Was `agentId` already refused in the run that started at `runSince` (`runStartedAt`, null when unknown)? */
 export function refusedThisRun(refusals: Refusals, agentId: string, runSince: number | null): boolean {
   const mark = refusals?.[agentId];
@@ -191,8 +259,10 @@ export function clearHandbackRefusal(refusals: Refusals, agentId: string): Recor
   return Object.keys(rest).length ? rest : undefined;
 }
 
-/** The refused call ids recorded for `agentId`, for the stop hook's transcript read. */
+/** The refused call ids recorded for `agentId` (`395`: every refusal of the run), for the stop hook's transcript read. */
 export function refusedHandbackIds(refusals: Refusals, agentId: string): string[] {
-  const id = refusals?.[agentId]?.tool_use_id;
-  return typeof id === "string" && id ? [id] : [];
+  const mark = refusals?.[agentId];
+  if (!mark) return [];
+  const ids = Array.isArray(mark.tool_use_ids) ? mark.tool_use_ids : [mark.tool_use_id];
+  return ids.filter((id): id is string => typeof id === "string" && !!id);
 }
