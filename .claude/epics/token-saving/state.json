@@ -550,12 +550,12 @@
     {
       "name": "token-saving-393",
       "task": ".claude/maestro-tasks/393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
-      "pane": "w9:p5Z",
       "added_at": "2026-12-22T02:55:35.660Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-22T13:30:40.027Z"
     }
   ],
   "log": [
@@ -6961,11 +6961,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
-    "base": "ae6920dceb43b840488dcdd6085d0467fbe032b2",
-    "at": "2026-12-22T13:15:16.310Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
