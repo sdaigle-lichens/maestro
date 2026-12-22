@@ -2239,7 +2239,7 @@ var HOOK_REGISTRATIONS = [
   nodeHook("PreToolUse", "AskUserQuestion", "maestro-worker-question-gate.cjs"),
   // `266`: with manager_plain_questions on, the epic manager asks in plain marked text, not the menu.
   nodeHook("PreToolUse", "AskUserQuestion", "maestro-manager-question-gate.cjs"),
-  // `275`: refuses a workflow subagent's unroutable hand-back once per run, naming the accepted labels.
+  // `275`: refuses a workflow subagent's unroutable hand-back once per wrong label and run, naming the accepted labels.
   nodeHook("PreToolUse", "SubagentHandback|SendMessage", "maestro-handback-gate.cjs"),
   nodeHook("SessionEnd", "", "maestro-session-cleanup.cjs")
 ];
@@ -6184,7 +6184,7 @@ var herdrPaneRunner = (pane, line) => {
   return { ok: true };
 };
 function verdictMessage(task, id, round, verdict, effective, capped, note) {
-  const next = effective === "on-track" ? 'mark "manager review" done and continue the success path' : effective === "redirect" ? 'follow "manager requested direction change" to the producing agent with the direction added to the task file' : "run a human review at this stop, the manager's note added to the summary";
+  const next = effective === "on-track" ? 'mark "manager review" done with plan-step and act on the action line it prints (a RUN: line first, else the success path)' : effective === "redirect" ? 'follow "manager requested direction change" to the producing agent with the direction added to the task file' : "run a human review at this stop, the manager's note added to the summary";
   const cap = capped ? " (a second redirect, recorded as escalate)" : "";
   return `Manager review verdict for ${task} (${id}, round ${round}): ${effective}${cap}. Confirm it with: node .claude/scripts/maestro-epic.cjs review-verdict --task ${task} ${verdict}. Then ${next}. ` + (note ? `Manager's note (review-verdict prints it too): ${note} ` : "") + "This line is the manager's verdict, never the user's approval.";
 }

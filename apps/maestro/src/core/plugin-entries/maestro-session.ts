@@ -304,13 +304,18 @@ export {
   isHandbackCall,
 } from "../handoff-label.js";
 
-// The hand-back gate (`275`): refuse a bad hand-back once per run, at the PreToolUse of the call. Pure.
+// The hand-back gate (`275`): refuse a bad hand-back at the PreToolUse of the call, once per wrong label and
+// run (`395`: a channel path every time, capped). Pure.
 export {
   judgeHandback,
   acceptedLabels,
   handbackRefusalReason,
   refusedThisRun,
   recordHandbackRefusal,
+  mayRefuseAgain,
+  addHandbackRefusal,
+  isChannelPathLabel,
+  MAX_HANDBACK_REFUSALS,
   clearHandbackRefusal,
   refusedHandbackIds,
   DELIBERATELY_UNROUTED,
