@@ -3066,7 +3066,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "7fbbf59076c14dfebffedf763c1fa2dc411b2b58",
+      "at": "2026-12-22T15:48:08.350Z"
+    }
   },
   "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md": {
     "status": "done",
