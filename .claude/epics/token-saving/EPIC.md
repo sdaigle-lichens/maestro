@@ -25,7 +25,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 4 | 394 herdr resume command (F) | epics.ts (launch), libs, mirrors, plugin.json | Starts from main (391 merged). Probe first (throwaway HOME); may end in a note with no code. |
-| 5 | 398 Step 1 questions reach the manager before the claim | maestro-step1-gates.cjs, worker-question-gate (script, .ts), epics.ts only if needed, four concept skills, libs, mirrors, plugin.json | Starts from main (395 merged). Guarded files: cold review. Any order with 394, unless it changes epics.ts: then after 394. Plan-reviewed, F1–F8 closed. |
+| 4 | 394 herdr resume command (F) | epics.ts (launch), libs, mirrors, plugin.json | Host probe done 2026-12-22 (herdr 0.9.5): the state form keeps the resume command and flag across a restart, so code follows. Branch predates 398: brings main in at its merge turn. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
