@@ -250,19 +250,18 @@ describe("other containerized commands and writers (200)", () => {
     setTaskEpic(root, [TASK], "e1");
   });
 
-  it("done in a container refuses a body the host changed, with ## Blocked by unchanged", () => {
+  it("done in a container takes a body the host changed (a manager direction) from the stamp's copy (391)", () => {
     expect(run("maestro-task-status.cjs", ["sync"], false).code).toBe(0);
     const seen = fs.readFileSync(taskFile(), "utf8");
     fs.writeFileSync(taskFile(), seen + DIRECTION);
     expect(run("maestro-task-status.cjs", ["sync"], false).code).toBe(0); // host stamps the direction
     fs.writeFileSync(taskFile(), seen); // the container still shows the older content
-    const status = fs.readFileSync(tasksLib.statusPath(root), "utf8");
 
     const r = run("maestro-task-status.cjs", ["done", TASK], true);
 
-    expect(r.code).toBe(1);
-    expect(r.out).toContain(STALE);
-    expect(fs.readFileSync(tasksLib.statusPath(root), "utf8")).toBe(status);
+    expect(r.out).not.toContain(STALE);
+    expect(r.code, r.out).toBe(0);
+    expect(JSON.parse(fs.readFileSync(tasksLib.statusPath(root), "utf8"))[TASK].status).toBe("done");
   });
 
   const slices = () => {

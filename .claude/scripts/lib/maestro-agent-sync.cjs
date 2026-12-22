@@ -50,7 +50,7 @@ __export(maestro_agent_sync_exports, {
 module.exports = __toCommonJS(maestro_agent_sync_exports);
 
 // src/core/agent-sync.ts
-var import_node_fs8 = __toESM(require("node:fs"), 1);
+var import_node_fs9 = __toESM(require("node:fs"), 1);
 var import_node_path12 = __toESM(require("node:path"), 1);
 
 // ../../packages/claude-fs/src/config/directories.ts
@@ -249,7 +249,7 @@ function decideSync({
 }
 
 // src/core/agent-fork-record.ts
-var import_node_fs7 = __toESM(require("node:fs"), 1);
+var import_node_fs8 = __toESM(require("node:fs"), 1);
 var import_node_path11 = __toESM(require("node:path"), 1);
 
 // src/core/agent-descriptions.ts
@@ -371,14 +371,18 @@ var FRONTMATTER = /^---\s*\n([\s\S]*?)\n---/;
 
 // src/core/shared-stamp.ts
 var import_node_crypto = __toESM(require("node:crypto"), 1);
-var import_node_fs6 = __toESM(require("node:fs"), 1);
+var import_node_fs7 = __toESM(require("node:fs"), 1);
 var import_node_path10 = __toESM(require("node:path"), 1);
 
-// src/core/no-follow-fs.ts
+// src/core/descriptor-check.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
+
+// src/core/no-follow-fs.ts
+var import_node_fs6 = __toESM(require("node:fs"), 1);
 var import_node_path9 = __toESM(require("node:path"), 1);
 
 // src/core/shared-stamp.ts
+var STAMP_COPY_MAX_BYTES = 16 * 1024 * 1024;
 function sha256(data) {
   return import_node_crypto.default.createHash("sha256").update(data).digest("hex");
 }
@@ -396,7 +400,7 @@ function isUsableRecord(value) {
 function readAgentForks(projectRoot) {
   let parsed;
   try {
-    parsed = JSON.parse(import_node_fs7.default.readFileSync(agentForksPath(projectRoot), "utf8"));
+    parsed = JSON.parse(import_node_fs8.default.readFileSync(agentForksPath(projectRoot), "utf8"));
   } catch {
     return {};
   }
@@ -409,8 +413,8 @@ function readAgentForks(projectRoot) {
 }
 function writeAllForks(projectRoot, all) {
   const file = agentForksPath(projectRoot);
-  import_node_fs7.default.mkdirSync(import_node_path11.default.dirname(file), { recursive: true });
-  import_node_fs7.default.writeFileSync(file, JSON.stringify(all, null, 2) + "\n", "utf8");
+  import_node_fs8.default.mkdirSync(import_node_path11.default.dirname(file), { recursive: true });
+  import_node_fs8.default.writeFileSync(file, JSON.stringify(all, null, 2) + "\n", "utf8");
 }
 function writeAgentForkRecord(projectRoot, record) {
   const all = readAgentForks(projectRoot);
@@ -516,21 +520,21 @@ async function resolveTemplate(projectRoot, record, options) {
   if (record.sourceTier === "user") {
     const dir = options.userAgentsDir ?? import_node_path12.default.join(CLAUDE_DIR, "agents");
     const hit2 = await readAgentFrom(dir, name);
-    return hit2 ? { ...hit2, contents: import_node_fs8.default.readFileSync(hit2.file, "utf8"), version: null } : null;
+    return hit2 ? { ...hit2, contents: import_node_fs9.default.readFileSync(hit2.file, "utf8"), version: null } : null;
   }
   const plugin = record.sourcePlugin;
   if (!plugin) return null;
   if (plugin === "maestro" && options.bundled?.agentsDir) {
     const hit2 = await readAgentFrom(options.bundled.agentsDir, name);
     if (hit2) {
-      return { ...hit2, contents: import_node_fs8.default.readFileSync(hit2.file, "utf8"), version: options.bundled.version ?? null };
+      return { ...hit2, contents: import_node_fs9.default.readFileSync(hit2.file, "utf8"), version: options.bundled.version ?? null };
     }
   }
   const sources = options.pluginSources ?? pluginSourcesFor(await getInstalledPlugins(), projectRoot);
   const source = sources[plugin];
   if (!source) return null;
   const hit = await readAgentFrom(source.agentsDir, name);
-  return hit ? { ...hit, contents: import_node_fs8.default.readFileSync(hit.file, "utf8"), version: source.version } : null;
+  return hit ? { ...hit, contents: import_node_fs9.default.readFileSync(hit.file, "utf8"), version: source.version } : null;
 }
 function trackedState(record) {
   return record.acknowledgedFrom ?? { pluginVersion: record.pluginVersion, templateBodyHash: record.templateBodyHash };
@@ -544,7 +548,7 @@ function hasTemplateAdvanced(record, template) {
 }
 async function buildEntry(projectRoot, record, options) {
   const local = await readAgentFrom(projectAgentsDir(projectRoot), record.agentName);
-  const localContents = local ? import_node_fs8.default.readFileSync(local.file, "utf8") : null;
+  const localContents = local ? import_node_fs9.default.readFileSync(local.file, "utf8") : null;
   const template = await resolveTemplate(projectRoot, record, options);
   const templateAdvanced = hasTemplateAdvanced(record, template);
   const verdict = decideSync({
@@ -631,15 +635,15 @@ async function applyAgentSync(projectRoot, agentName, action, options = {}) {
     return { agentName, action, fileWritten: null, record: next2 };
   }
   const local = await readAgentFrom(projectAgentsDir(projectRoot), agentName);
-  const forkSide = local ? import_node_fs8.default.readFileSync(local.file, "utf8") : record.templateBody;
+  const forkSide = local ? import_node_fs9.default.readFileSync(local.file, "utf8") : record.templateBody;
   let merged = mergeForkBody(template.contents, forkSide);
   try {
     merged = renameAgentInFrontmatter(merged, agentName);
   } catch {
   }
   const file = local?.file ?? import_node_path12.default.join(projectAgentsDir(projectRoot), `${agentName}.md`);
-  import_node_fs8.default.mkdirSync(import_node_path12.default.dirname(file), { recursive: true });
-  import_node_fs8.default.writeFileSync(file, merged, "utf8");
+  import_node_fs9.default.mkdirSync(import_node_path12.default.dirname(file), { recursive: true });
+  import_node_fs9.default.writeFileSync(file, merged, "utf8");
   const next = {
     ...record,
     pluginVersion: record.sourceTier === "plugin" ? template.version : null,

@@ -3163,6 +3163,7 @@ function withLinkAdvice(act, verb = "written") {
 
 // src/core/shared-stamp.ts
 var STAMP_DIR = ".stamps";
+var STAMP_COPY_MAX_BYTES = 16 * 1024 * 1024;
 function sha256(data) {
   return import_node_crypto4.default.createHash("sha256").update(data).digest("hex");
 }
@@ -3193,13 +3194,22 @@ function stampsOf(file) {
     return [];
   }
 }
-function putStamp(file, mine, before = () => {
+function stampHolds(file, name, bytes) {
+  const root = import_node_path23.default.dirname(file);
+  try {
+    const st = inFolder(root, import_node_path23.default.join(root, STAMP_DIR), (at) => import_node_fs23.default.lstatSync(at(name), { throwIfNoEntry: false }));
+    return !!st && st.isFile() && st.nlink === 1 && st.size === bytes;
+  } catch {
+    return false;
+  }
+}
+function putStamp(file, mine, text, before = () => {
 }) {
   const root = import_node_path23.default.dirname(file);
   const dir = import_node_path23.default.join(root, STAMP_DIR);
   withLinkAdvice(() => {
     ensureIgnoredFolderNoFollow(root, dir);
-    writeFileNoFollow(root, import_node_path23.default.join(dir, mine), "");
+    if (!stampHolds(file, mine, Buffer.byteLength(text))) writeFileNoFollow(root, import_node_path23.default.join(dir, mine), text);
     before();
     const prefix = `${import_node_path23.default.basename(file)}.`;
     for (const e of readDirNoFollow(root, dir) ?? [])
@@ -3215,8 +3225,8 @@ function stampExisting(file) {
   }
   const mine = stampName(file, text);
   const have = stampsOf(file);
-  if (have.length === 1 && have[0] === mine) return;
-  putStamp(file, mine);
+  if (have.length === 1 && have[0] === mine && stampHolds(file, mine, Buffer.byteLength(text))) return;
+  putStamp(file, mine, text);
 }
 function taskBodyFiles(tasksDir) {
   let names;

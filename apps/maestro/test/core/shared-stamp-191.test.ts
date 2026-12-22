@@ -143,7 +143,7 @@ describe("maestro-task-status.cjs in a container with a stale tracker (191)", ()
     hostText = goStale(statusFile(), () => tasksLib.markDone(root, TASK, { unmerged: true }));
   });
 
-  for (const args of [["sync"], ["done", TASK], ["mark-merged", TASK]]) {
+  for (const args of [["sync"], ["mark-merged", TASK]]) {
     it(`${args[0]} refuses, names the way out, and leaves the file alone`, () => {
       const staleText = fs.readFileSync(statusFile(), "utf8");
 
@@ -156,6 +156,14 @@ describe("maestro-task-status.cjs in a container with a stale tracker (191)", ()
       expect(staleText).not.toBe(hostText);
     });
   }
+
+  it("done succeeds from the stamp's copy and keeps the host's tracker (391)", () => {
+    const r = run("maestro-task-status.cjs", ["done", TASK], true);
+
+    expect(r.out).not.toContain(STALE);
+    expect(r.code, r.out).toBe(0);
+    expect(JSON.parse(fs.readFileSync(statusFile(), "utf8"))[TASK].status).toBe("done");
+  });
 
   it("land-result refuses too", () => {
     const git = (...a: string[]) =>
@@ -302,12 +310,12 @@ describe("maestro-epic.cjs reads of a stale tracker in a container (191)", () =>
     expect(r.out).not.toContain(STALE);
   });
 
-  it("the epic and status lookups refuse in a container and answer on the host", () => {
+  it("the epic and status lookups read the stamp's copy in a container (391)", () => {
     process.env.MAESTRO_WORKER_RUNTIME = "docker";
     try {
       expect(epicOfTask(root, TASK)).toBe("e1"); // 221: a routing read is loose
-      expect(() => taskStatusOf(root, TASK)).toThrow(STALE);
-      expect(() => showEpic(root, "e1", home)).toThrow(STALE);
+      expect(taskStatusOf(root, TASK)).toBe("done"); // 391: the host's copy, not a refusal
+      expect(() => showEpic(root, "e1", home)).not.toThrow();
     } finally {
       delete process.env.MAESTRO_WORKER_RUNTIME;
     }

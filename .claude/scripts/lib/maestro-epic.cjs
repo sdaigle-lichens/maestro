@@ -2707,6 +2707,7 @@ var LATE_VERDICT_NOTE = "A manager verdict recorded for this stop after the fall
 
 // src/core/shared-stamp.ts
 var STAMP_DIR = ".stamps";
+var STAMP_COPY_MAX_BYTES = 16 * 1024 * 1024;
 function sha256(data) {
   return import_node_crypto3.default.createHash("sha256").update(data).digest("hex");
 }
@@ -2748,13 +2749,22 @@ function isFreshShared(file) {
   }
   return stamps.includes(stampName(file, text2));
 }
-function putStamp(file, mine, before = () => {
+function stampHolds(file, name, bytes) {
+  const root = import_node_path21.default.dirname(file);
+  try {
+    const st = inFolder(root, import_node_path21.default.join(root, STAMP_DIR), (at) => import_node_fs21.default.lstatSync(at(name), { throwIfNoEntry: false }));
+    return !!st && st.isFile() && st.nlink === 1 && st.size === bytes;
+  } catch {
+    return false;
+  }
+}
+function putStamp(file, mine, text2, before = () => {
 }) {
   const root = import_node_path21.default.dirname(file);
   const dir = import_node_path21.default.join(root, STAMP_DIR);
   withLinkAdvice(() => {
     ensureIgnoredFolderNoFollow(root, dir);
-    writeFileNoFollow(root, import_node_path21.default.join(dir, mine), "");
+    if (!stampHolds(file, mine, Buffer.byteLength(text2))) writeFileNoFollow(root, import_node_path21.default.join(dir, mine), text2);
     before();
     const prefix = `${import_node_path21.default.basename(file)}.`;
     for (const e of readDirNoFollow(root, dir) ?? [])
@@ -2763,7 +2773,7 @@ function putStamp(file, mine, before = () => {
 }
 function writeStamped(file, text2) {
   import_node_fs21.default.mkdirSync(import_node_path21.default.dirname(file), { recursive: true });
-  putStamp(file, stampName(file, text2), () => writeAtomicNoFollow(import_node_path21.default.dirname(file), file, text2));
+  putStamp(file, stampName(file, text2), text2, () => writeAtomicNoFollow(import_node_path21.default.dirname(file), file, text2));
 }
 function stampExisting(file) {
   let text2;
@@ -2774,8 +2784,8 @@ function stampExisting(file) {
   }
   const mine = stampName(file, text2);
   const have = stampsOf(file);
-  if (have.length === 1 && have[0] === mine) return;
-  putStamp(file, mine);
+  if (have.length === 1 && have[0] === mine && stampHolds(file, mine, Buffer.byteLength(text2))) return;
+  putStamp(file, mine, text2);
 }
 function taskBodyFiles(tasksDir) {
   let names2;
@@ -2805,6 +2815,34 @@ function assertFreshTaskBodies(tasksDir, inContainer) {
 }
 function staleSharedMessage(file, what) {
   return `${what} (${file}) is out of date in this container: the host changed it after this container started, and the container still shows the old content. Nothing was written, so the host's version is safe. To run this command, stop this worker and start it again with --resume (a new container sees the current file), or ask the epic manager to run the command on the host.`;
+}
+function stampCopy(file) {
+  const names2 = stampsOf(file);
+  if (names2.length !== 1) return null;
+  const name = names2[0];
+  const opened = openCheckedFile(import_node_path21.default.join(import_node_path21.default.dirname(file), STAMP_DIR, name));
+  if (!opened.ok) return null;
+  try {
+    if (opened.stat.size > STAMP_COPY_MAX_BYTES) return null;
+    const text2 = import_node_fs21.default.readFileSync(opened.fd, "utf8");
+    return stampName(file, text2) === name ? text2 : null;
+  } catch {
+    return null;
+  } finally {
+    import_node_fs21.default.closeSync(opened.fd);
+  }
+}
+function readCurrentShared(file, what, inContainer) {
+  if (inContainer && !isFreshShared(file)) {
+    const copy = stampCopy(file);
+    if (copy === null) throw new Error(staleSharedMessage(file, what));
+    return copy;
+  }
+  try {
+    return import_node_fs21.default.readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
 }
 function assertFreshShared(file, what, inContainer) {
   if (inContainer && !isFreshShared(file)) throw new Error(staleSharedMessage(file, what));
@@ -3085,7 +3123,15 @@ function parseBlockedBy(content) {
 }
 function readStatusMap(dir) {
   try {
-    const data = JSON.parse(import_node_fs28.default.readFileSync(import_node_path26.default.join(dir, STATUS_FILE), "utf8"));
+    return statusMapOf(import_node_fs28.default.readFileSync(import_node_path26.default.join(dir, STATUS_FILE), "utf8"));
+  } catch {
+    return {};
+  }
+}
+function statusMapOf(text2) {
+  if (text2 === null) return {};
+  try {
+    const data = JSON.parse(text2);
     return data && typeof data === "object" ? data : {};
   } catch {
     return {};
@@ -3189,6 +3235,10 @@ function setTaskEpic(projectRoot, filenames, epic) {
 }
 function readTaskTracker(projectRoot) {
   return trackerEntries(readStatusMap(tasksDirFor(projectRoot)));
+}
+function readTaskTrackerCurrent(projectRoot) {
+  const file = import_node_path26.default.join(tasksDirFor(projectRoot), STATUS_FILE);
+  return trackerEntries(statusMapOf(readCurrentShared(file, "the task tracker (status.json)", isContainerWorker())));
 }
 function readTaskTrackerStrict(projectRoot) {
   const file = import_node_path26.default.join(tasksDirFor(projectRoot), STATUS_FILE);
@@ -3609,8 +3659,17 @@ function readEpicStateLoose(projectRoot, slug) {
   return dir ? parseEpicState(dir, slug) : null;
 }
 function parseEpicState(dir, slug) {
+  let text2;
   try {
-    const data = JSON.parse(import_node_fs32.default.readFileSync(import_node_path30.default.join(dir, STATE_FILE), "utf8"));
+    text2 = import_node_fs32.default.readFileSync(import_node_path30.default.join(dir, STATE_FILE), "utf8");
+  } catch {
+    return null;
+  }
+  return parseEpicStateText(dir, slug, text2);
+}
+function parseEpicStateText(dir, slug, text2) {
+  try {
+    const data = JSON.parse(text2);
     if (!data || typeof data !== "object") return null;
     const s = data;
     return {
@@ -3637,12 +3696,19 @@ function writeEpicState(dir, state) {
   writeStamped(target, `${JSON.stringify(state, null, 2)}
 `);
 }
-function updateState(projectRoot, slug, fn) {
+function updateState(projectRoot, slug, fn, opts = {}) {
   const dir = epicDirFor(projectRoot, slug);
   if (!dir || !import_node_fs32.default.existsSync(import_node_path30.default.join(dir, STATE_FILE))) throw new Error(`no epic "${slug}"`);
   return withLock(dir, () => {
-    assertFreshShared(import_node_path30.default.join(dir, STATE_FILE), `epic "${slug}" state`, isContainerWorker());
-    const state = readEpicState(projectRoot, slug);
+    const file = import_node_path30.default.join(dir, STATE_FILE);
+    let state;
+    if (opts.currentView) {
+      const text2 = readCurrentShared(file, `epic "${slug}" state`, isContainerWorker());
+      state = text2 === null ? null : parseEpicStateText(dir, slug, text2);
+    } else {
+      assertFreshShared(file, `epic "${slug}" state`, isContainerWorker());
+      state = readEpicState(projectRoot, slug);
+    }
     if (!state) throw new Error(`epic "${slug}" has an unreadable ${STATE_FILE}`);
     const result = fn(state);
     writeEpicState(dir, state);
@@ -3900,13 +3966,18 @@ function approvalRouteForTask(projectRoot, task, cfg, containerWorker) {
   return { route, epic, manager, approvalsInManager, managerLive };
 }
 function markManagerUnreachable(projectRoot, slug, task, escalated = false) {
-  updateState(projectRoot, slug, (s) => {
-    if (!s.manager) return;
-    s.unreachable = {
-      ...s.unreachable,
-      [import_node_path30.default.basename(task)]: { manager: s.manager.name, at: now(), ...escalated ? { escalated: true } : {} }
-    };
-  });
+  updateState(
+    projectRoot,
+    slug,
+    (s) => {
+      if (!s.manager) return;
+      s.unreachable = {
+        ...s.unreachable,
+        [import_node_path30.default.basename(task)]: { manager: s.manager.name, at: now(), ...escalated ? { escalated: true } : {} }
+      };
+    },
+    { currentView: true }
+  );
 }
 function clearManagerUnreachable(projectRoot, slug, task) {
   const base = import_node_path30.default.basename(task);
@@ -3985,12 +4056,7 @@ function taskClaimName(projectRoot, task) {
   return claimSessionName(tasksDirFor(mainCheckoutRoot(projectRoot)), import_node_path30.default.basename(task));
 }
 function freshTracker(projectRoot) {
-  assertFreshShared(
-    import_node_path30.default.join(tasksDirFor(projectRoot), "status.json"),
-    "the task tracker (status.json)",
-    isContainerWorker()
-  );
-  return readTaskTracker(projectRoot);
+  return readTaskTrackerCurrent(projectRoot);
 }
 function epicOfTask(projectRoot, filename) {
   return scopeOfTask(projectRoot, filename);
@@ -5369,13 +5435,8 @@ function postMortemPath(dir, name = POST_MORTEM_FILE) {
 function readPostMortemItems(dir, name = POST_MORTEM_FILE) {
   const file = postMortemPath(dir, name);
   const what = name === POST_MORTEM_FILE ? "the epic's post-mortem items" : "the epic's archived post-mortem items";
-  assertFreshShared(file, what, isContainerWorker());
-  let text2;
-  try {
-    text2 = import_node_fs32.default.readFileSync(file, "utf8");
-  } catch {
-    return [];
-  }
+  const text2 = readCurrentShared(file, what, isContainerWorker());
+  if (text2 === null) return [];
   let data;
   try {
     data = JSON.parse(text2);
