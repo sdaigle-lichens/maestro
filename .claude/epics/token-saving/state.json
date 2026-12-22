@@ -526,6 +526,36 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-22T01:36:47.291Z"
+    },
+    {
+      "name": "token-saving-391",
+      "task": ".claude/maestro-tasks/391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "pane": "w9:p5X",
+      "added_at": "2026-12-22T02:55:35.319Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-392",
+      "task": ".claude/maestro-tasks/392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "pane": "w9:p5Y",
+      "added_at": "2026-12-22T02:55:35.488Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-393",
+      "task": ".claude/maestro-tasks/393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "pane": "w9:p5Z",
+      "added_at": "2026-12-22T02:55:35.660Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -6713,6 +6743,217 @@
       "file": "inbox/r285-388-a-docker-worker-s-host-merge-runs-as-one-sandbox-exempt-command-and-the-git-config-lock-stop-only-blocks-commands-that-write-git-config.md",
       "at": "2026-12-22T01:29:42.390Z",
       "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "review",
+      "id": "m045",
+      "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.review.md",
+      "at": "2026-12-22T03:07:33.514Z",
+      "from": "token-saving-393"
+    },
+    {
+      "kind": "verdict",
+      "id": "m045",
+      "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-22T03:07:59.471Z",
+      "by": "maestro-mgr-65892c89",
+      "note": "Yes, the reframe is accepted: the ticket asked to fix only the real cause. Criterion 2 is met by a test that fails before and passes after, showing the image's known_marketplaces.json carries the project-declared source so no re-clone happens. Name the uncovered `directory` declaration in the done report as a known gap."
+    },
+    {
+      "kind": "review",
+      "id": "m046",
+      "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.review.md",
+      "at": "2026-12-22T03:10:49.297Z",
+      "from": "token-saving-392"
+    },
+    {
+      "kind": "verdict",
+      "id": "m046",
+      "task": "392-nothing-tells-a-docker-worker-to-run-maestro-sandbox-allow-or-maestro-update.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-22T03:11:05.301Z",
+      "by": "maestro-mgr-65892c89",
+      "note": "Partly. The criterion reads \"no output\", so p083/p094 alone is not enough. Check each other mention (agent-forks, gates, team-meeting, worker-runtime, task-status): if it can print to a worker inside a container, give it the same container branch and a test; if it cannot, name it with the reason in the done report. No new behaviour beyond that."
+    },
+    {
+      "kind": "review",
+      "id": "m047",
+      "task": "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.review.md",
+      "at": "2026-12-22T03:16:18.638Z",
+      "from": "token-saving-391"
+    },
+    {
+      "kind": "verdict",
+      "id": "m047",
+      "task": "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-22T03:16:32.726Z",
+      "by": "maestro-mgr-65892c89",
+      "note": "Copy-in-stamp is an accepted variant (the ticket allowed a narrower fix). Two points: (1) the --resume list names sync, mark-merged, land-result: a worker's own done must still succeed after the HOST ran any of these or a sibling merge; test each, or say in the brief why one cannot. (2) find every reader of .stamps/ and show it tolerates non-empty stamps."
+    },
+    {
+      "kind": "question",
+      "id": "q062",
+      "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "file": "inbox/q062-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "source": "/tmp/claude-1000/393-refresh-question.md",
+      "at": "2026-12-22T03:18:56.642Z",
+      "from": "token-saving-393"
+    },
+    {
+      "kind": "answer",
+      "id": "q062",
+      "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "text": "The user ran `pnpm --dir /home/superadmin/gits/maestro-task-393 refresh:runtime` on the host. Re-run the parity test and the affected tests, then send the commit request.",
+      "at": "2026-12-22T13:11:40.377Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r286",
+      "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "file": "inbox/r286-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "at": "2026-12-22T13:12:31.407Z",
+      "from": "token-saving-393"
+    },
+    {
+      "kind": "ack",
+      "id": "r286",
+      "file": "inbox/r286-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "at": "2026-12-22T13:12:59.248Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r287",
+      "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "file": "inbox/r287-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "at": "2026-12-22T13:13:05.292Z",
+      "from": "token-saving-393"
+    },
+    {
+      "kind": "ack",
+      "id": "r287",
+      "file": "inbox/r287-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "at": "2026-12-22T13:14:31.253Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r288",
+      "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "file": "inbox/r288-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "at": "2026-12-22T13:14:58.740Z",
+      "from": "token-saving-393"
+    },
+    {
+      "kind": "ack",
+      "id": "r288",
+      "file": "inbox/r288-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "at": "2026-12-22T13:15:07.956Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r289",
+      "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "file": "inbox/r289-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "at": "2026-12-22T13:15:24.535Z",
+      "from": "token-saving-393"
+    },
+    {
+      "kind": "ack",
+      "id": "r289",
+      "file": "inbox/r289-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "at": "2026-12-22T13:17:47.236Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "question",
+      "id": "q063",
+      "task": "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "file": "inbox/q063-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "source": "/tmp/claude-1000/q391-refresh.md",
+      "at": "2026-12-22T13:19:56.179Z",
+      "from": "token-saving-391"
+    },
+    {
+      "kind": "answer",
+      "id": "q063",
+      "task": "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "text": "1. The user ran `pnpm --dir /home/superadmin/gits/maestro-task-391 refresh:runtime` on the host. Re-run parity and the affected tests, then send the commit request.\n2. Both post-mortem items are recorded on the host as p111 (worker image lacks code-graph) and p112 (builder leaves stale comments). Do not record them again. Name the owed concept-skill stamp in your done report.",
+      "at": "2026-12-22T13:21:22.239Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r290",
+      "task": "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "file": "inbox/r290-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "at": "2026-12-22T13:22:59.555Z",
+      "from": "token-saving-391"
+    },
+    {
+      "kind": "ack",
+      "id": "r290",
+      "file": "inbox/r290-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "at": "2026-12-22T13:23:12.035Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r291",
+      "task": "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "file": "inbox/r291-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "at": "2026-12-22T13:23:19.745Z",
+      "from": "token-saving-391"
+    },
+    {
+      "kind": "ack",
+      "id": "r291",
+      "file": "inbox/r291-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "at": "2026-12-22T13:24:37.067Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r292",
+      "task": "391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "file": "inbox/r292-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "at": "2026-12-22T13:25:28.710Z",
+      "from": "token-saving-391"
+    },
+    {
+      "kind": "ack",
+      "id": "r292",
+      "file": "inbox/r292-391-a-running-docker-worker-s-done-post-mortem-add-and-unreachable-marking-succeed-after-the-host-changes-its-task-file-the-tracker-or-the-post-mortem-list.md",
+      "at": "2026-12-22T13:25:40.031Z",
+      "by": "maestro-mgr-65892c89"
+    },
+    {
+      "kind": "report",
+      "id": "r293",
+      "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "file": "inbox/r293-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "at": "2026-12-22T13:28:26.421Z",
+      "from": "token-saving-393"
+    },
+    {
+      "kind": "ack",
+      "id": "r293",
+      "file": "inbox/r293-393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+      "at": "2026-12-22T13:30:11.758Z",
+      "by": "maestro-mgr-65892c89"
     }
   ],
   "boundaries": {
@@ -6720,6 +6961,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "393-the-code-graph-plugin-s-scripts-load-in-a-docker-worker.md",
+    "base": "ae6920dceb43b840488dcdd6085d0467fbe032b2",
+    "at": "2026-12-22T13:15:16.310Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
