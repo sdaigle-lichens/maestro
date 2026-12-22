@@ -57,6 +57,8 @@ so another process's launch command cannot be read. Detect it from the child (`s
 `ctx.skip(<reason that names the sandbox>)`. `run-script.test.ts` (`PRINTS_EXEC_PATH`) and
 `epic-doorbell-246-qa.test.ts` (`launchCommandReadable`) do this; outside the sandbox nothing is skipped.
 
+**A listed script is never spawned directly with a Node flag (`392`).** `run-script.test.ts` rejects `spawnSync(process.execPath | "node", [<listed script>, …])` even when `NODE_OPTIONS` carries the flag. A Node flag leads argv of a real spawn, as in `["--require", preload, script, …]`.
+
 ## Full runs take turns on one machine (`195`, `295`)
 
 `just verify` and `just test` (root and `apps/maestro`), and the root's `pnpm verify` and `pnpm test`, run their

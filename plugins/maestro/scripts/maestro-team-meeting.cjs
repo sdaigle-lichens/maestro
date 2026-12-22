@@ -60,6 +60,19 @@ const command = argv[0];
 const rest = argv.slice(1);
 const FLAGS_WITH_VALUE = new Set(["mode", "participants", "skip", "approved"]);
 
+// `392`: in a Docker worker, the host's refresh step in place of /maestro-update, which cannot run there;
+// null on the host, which keeps its own text.
+function containerRefreshAdvice(dir) {
+  if (process.env.MAESTRO_WORKER_RUNTIME !== "docker") return null;
+  try {
+    return require("./maestro-check-runtime.cjs").containerRefreshAdvice(
+      dir || process.env.CLAUDE_PROJECT_DIR || process.cwd()
+    );
+  } catch {
+    return "This is a Docker worker: the project's runtime is refreshed on the host, never in this container.";
+  }
+}
+
 function flag(name) {
   const i = rest.indexOf(`--${name}`);
   return i === -1 ? null : (rest[i + 1] ?? null);
@@ -141,7 +154,7 @@ function runtimeProblem() {
   for (const name of MEETING_AWARE_COPIES) {
     const text = readText(path.join(claudeDir, "scripts", name));
     if (text !== null && !text.includes("meetingFor")) {
-      return `the project's copy of ${name} predates team meetings — run /maestro-update first.`;
+      return `the project's copy of ${name} predates team meetings — ${containerRefreshAdvice() || "run /maestro-update first."}`;
     }
   }
   return null;
@@ -500,7 +513,9 @@ function runOwnerRuns() {
     for (const name of OWNER_RUN_AWARE_COPIES) {
       const text = readText(path.join(claudeDir, "scripts", name));
       if (text !== null && !text.includes("ownerRunFor")) {
-        refuse(`the project's copy of ${name} predates owner-run marking — run /maestro-update first.`);
+        refuse(
+          `the project's copy of ${name} predates owner-run marking — ${containerRefreshAdvice() || "run /maestro-update first."}`
+        );
       }
     }
     startOwnerRuns(sess.state, { meetingId: record.meetingId, agents: planned.plan.runs.map((r) => r.agent) });

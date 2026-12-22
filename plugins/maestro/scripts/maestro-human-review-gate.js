@@ -38,6 +38,19 @@ const { execFileSync } = require("child_process");
 let lib;
 
 // The epic bundle is optional (an older install lacks it): every use below tolerates null.
+// `392`: in a Docker worker, the host's refresh step in place of /maestro-update, which cannot run there;
+// null on the host, which keeps its own text.
+function containerRefreshAdvice(dir) {
+  if (process.env.MAESTRO_WORKER_RUNTIME !== "docker") return null;
+  try {
+    return require("./maestro-check-runtime.cjs").containerRefreshAdvice(
+      dir || process.env.CLAUDE_PROJECT_DIR || process.cwd()
+    );
+  } catch {
+    return "This is a Docker worker: the project's runtime is refreshed on the host, never in this container.";
+  }
+}
+
 function epicsLib() {
   try {
     return require("./lib/maestro-epic.cjs");
@@ -359,13 +372,20 @@ function readStdin() {
     // `219`: the recording path failed before it could run (a stale or missing bundle): say so.
     if (p.hook_event_name === "PostToolUse" && JSON.stringify(p.tool_input ?? "").includes("approval-escalation:"))
       emitRecording([
-        { ok: false, text: `the hook failed (${err && err.message}); /maestro-update refreshes the scripts` },
+        {
+          ok: false,
+          text: containerRefreshAdvice(p.cwd)
+            ? `the hook failed (${err && err.message}). ${containerRefreshAdvice(p.cwd)}`
+            : `the hook failed (${err && err.message}); /maestro-update refreshes the scripts`,
+        },
       ]);
     if (p.hook_event_name !== "PostToolUse" && inMaestroProject([p.cwd, process.env.CLAUDE_PROJECT_DIR]))
       emit(
         "ask",
         `Maestro review gate: the check failed (${err && err.message}), so it cannot tell whether a review stop ` +
-          "applies. Approve only if this does not skip a human or manager review; /maestro-update refreshes the scripts."
+          (containerRefreshAdvice(p.cwd)
+            ? `applies. Approve only if this does not skip a human or manager review. ${containerRefreshAdvice(p.cwd)}`
+            : "applies. Approve only if this does not skip a human or manager review; /maestro-update refreshes the scripts.")
       );
   }
   process.exit(0);

@@ -63,6 +63,10 @@ apps/maestro/src/core/landing-guards.ts
 apps/maestro/src/core/session-permission.ts
 apps/maestro/src/core/permission-registry.ts
 
+# Gate and guard hook scripts (392: listed when in doubt; their message text changed)
+plugins/maestro/scripts/maestro-approval-guard.js
+plugins/maestro/scripts/maestro-human-review-gate.js
+
 # Approval relay and question gates
 apps/maestro/src/core/approval-record-files.ts
 apps/maestro/src/core/manager-approval.ts

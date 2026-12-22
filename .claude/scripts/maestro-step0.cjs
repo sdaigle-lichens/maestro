@@ -41,7 +41,7 @@
 const fs = require("fs");
 const path = require("path");
 const { readStdin, projectOwnsHook, enclosingProjectRoot } = require("./lib/maestro-session.cjs");
-const { checkRuntime, INSTRUCTIONS } = require("./maestro-check-runtime.cjs");
+const { checkRuntime, inContainer, mainCheckoutOf } = require("./maestro-check-runtime.cjs");
 
 /** The orchestrator skill's own command/skill id. A project skill, so never plugin-namespaced. */
 const ORCHESTRATOR = "maestro";
@@ -86,7 +86,9 @@ async function forkNotice(projectDir) {
     return (
       `Forked agents behind their template: ${summary.diverged.join(", ")}. ` +
       "Say so in one line and carry on; do not stop to fix it. Only if the user asks: " +
-      "`maestro-agent-forks.cjs diff <agent>`, then update/keep/detach (or /maestro-update)."
+      "`maestro-agent-forks.cjs diff <agent>`, then update/keep/detach" +
+      // `392`: a Docker worker is never sent to /maestro-update, which cannot run in its container.
+      (inContainer(process.env) ? "." : " (or /maestro-update).")
     );
   } catch {
     return null;
@@ -150,15 +152,20 @@ function inject(event, text) {
     // Exit 2 blocks on both events. This sentence is read by a PERSON, not obeyed by an agent —
     // hence its own wording rather than INSTRUCTIONS.install, which addresses the model.
     process.stderr.write(
-      `Maestro is not ready for this project: ${result.reason}. Run /maestro-install ` +
-        `(or, if this project is already set up, /maestro-update) and try again.\n`
+      inContainer(process.env)
+        ? // `392`: a Docker worker's container cannot set up or refresh the project; the host does.
+          `Maestro is not ready for this project: ${result.reason}. It is set up from a host session in ` +
+            `${mainCheckoutOf(projectDir) || "the project's main checkout"}, never in this Docker worker's container; then try again.\n`
+        : `Maestro is not ready for this project: ${result.reason}. Run /maestro-install ` +
+            `(or, if this project is already set up, /maestro-update) and try again.\n`
     );
     process.exit(2);
   }
 
   const lines = [];
   if (result.action === "update") {
-    lines.push(`Maestro readiness check: ${result.reason}. ${INSTRUCTIONS.update}`);
+    // `392`: `instruction` is the host's INSTRUCTIONS.update, or a Docker worker's own text.
+    lines.push(`Maestro readiness check: ${result.reason}. ${result.instruction}`);
   } else if (result.notice) {
     // `087`: `continue`, but the installed plugin is OLDER than the project's runtime. Never an
     // instruction to run /maestro-update (that would downgrade); one line for the user instead.

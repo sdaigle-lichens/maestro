@@ -170,6 +170,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   container; a plugin script runs docker, from a bundled copy.
 - **A project folder below the git top** breaks any check that mixes the two path bases. See
   [Landing code](sub-concepts/landing-code.md).
+- **Docker-worker advice (`392`).** Under `MAESTRO_WORKER_RUNTIME=docker` no printed text names `maestro-sandbox-allow` or `/maestro-update`. A host step is a `! node <main>/.claude/scripts/…` line only when `trustedHostScript` finds the script on a read-only mount up to the main checkout; otherwise it is prose naming the main checkout. `--print worktree` and `freeform-check` print the plain line (`324`). `install` and `uninstall` refuse in a container. Host-only text a container cannot print stays: the `docker-merge` line (`sandboxedSession()`), `advanceHelperFor`'s `--user-settings` opt-in, `UNREADABLE_LAUNCH_FIX`, the launcher's `--user-settings` advice.
 - **Skill wording is an input.** `classifyApprovalPrompt` recognises commit and merge prompts by their
   text, so rewording a landing skill can stop the gate seeing them. The same holds for the manager page
   (`269`): an approval question's option labels must start `Approve` and `Reject` (exactly one each), or
