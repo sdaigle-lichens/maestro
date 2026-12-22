@@ -172,6 +172,24 @@ export { checkManagerQuestion, managerQuestionRefusal, MANAGER_QUESTION_MARKER }
 export { epicOfManagerSession } from "../epics.js";
 export { resolveManagerPlainQuestions } from "../config.js";
 
+// `394`: the manager's herdr resume command (the session-name hook runs the calls in a detached child).
+export {
+  HERDR_RESUME_SOURCE,
+  HERDR_RESUME_MAX_ATTEMPTS,
+  HERDR_RESUME_CALL_TIMEOUT_MS,
+  HERDR_RESUME_RECORD,
+  herdrResumeCalls,
+  herdrResumeRecordPath,
+  readHerdrResumeRecord,
+  planManagerHerdrResume,
+  claimHerdrResumeAttempt,
+  runHerdrResumeCalls,
+  finishHerdrResumeAttempt,
+  type HerdrResumeRecord,
+  type HerdrResumePlan,
+  type HerdrResumeInput,
+} from "../manager-herdr-resume.js";
+
 // `176`: the CLI words its output for a containerized worker (see `deliveryWords`).
 export { isContainerWorker, refreshRuntimeWords, WORKER_BASE_ENV } from "../worker-runtime.js";
 

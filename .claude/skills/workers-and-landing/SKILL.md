@@ -56,6 +56,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | --- | --- |
 | `manager-approval.ts` | Approval records: `approveStop`, `escalateStop`, `recordUserAnswer`, `checkApproval`, `classifyEscalation`, `approvalRoute`, `parseEscalationAnswers` (also the manager page's marker reader). |
 | `manager-channels.ts` | The `manager_channels` launch flag: `installedMaestroMarketplace`, `managerStartCommand`. |
+| `manager-herdr-resume.ts` | `394`: herdr's stored resume command for a recorded manager, flag included (`planManagerHerdrResume`, `runHerdrResumeCalls`). Behaviour: [Herdr relay](../maestro-architecture/sub-concepts/herdr-relay.md). |
 | `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |
 | `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |
 | `manager-page.ts` | `268`: the desktop app's manager page, not part of the worker or landing flow: `loadManagerPage` (`269`: its `menu` field, from `pageMenu`), `conversationEntries`, `replyRefusal`, `replyToManager`, `focusManager`, `resolveManagerKey` (exported, `270`; the one key-to-project resolver, the epic must exist). `269`: `answerManagerMenu` (presses a button's keys), `managerReviewFile`, `openManagerReview` (with an injected `ReviewOpener`). Herdr is injected as `HerdrPort`. It types the user's reply into the manager's pane only while it waits; that text is never an approval. Behaviour: `managers-rail` (in `apps/maestro/.claude/skills`). |
