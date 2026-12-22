@@ -7171,6 +7171,95 @@
       "file": "inbox/r302-396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md",
       "at": "2026-12-22T16:38:13.064Z",
       "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "question",
+      "id": "q065",
+      "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "file": "inbox/q065-395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "source": "/tmp/claude-501/395-refresh-question.md",
+      "at": "2026-12-22T16:42:01.451Z",
+      "from": "token-saving-395"
+    },
+    {
+      "kind": "review",
+      "id": "m049",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.review.md",
+      "at": "2026-12-22T16:44:33.441Z",
+      "from": "token-saving-394"
+    },
+    {
+      "kind": "answer",
+      "id": "q065",
+      "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "text": "The user ran the host refresh in your worktree. Checked on the host: test/core/parity.test.ts passes 44 of 44 and .claude/settings.json has no diff. Re-run the parity and affected tests, then file the commit approval request. .claude/maestro.json also shows as modified in your worktree: commit it only if the refresh wrote it, and name the change in the request. Put the request text where the host can read it (inline in the request or as the task review file), not only in your container /tmp. This is not an approval of the commit.",
+      "at": "2026-12-22T16:45:14.368Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "report",
+      "id": "r303",
+      "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "file": "inbox/r303-395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "at": "2026-12-22T16:45:37.340Z",
+      "from": "token-saving-395"
+    },
+    {
+      "kind": "verdict",
+      "id": "m049",
+      "task": "394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-22T16:46:16.344Z",
+      "by": "maestro-mgr-61a1f678",
+      "note": "Direction is right: probe first, no code until it passes. Fix one thing before the user runs it: on macOS /tmp is /private/tmp, so gate 2 can take our own panes for foreign ones and stop. Resolve ROOT with pwd -P before building PROBE; check the case patterns and pkill still match. Then send a question saying it is fixed; I hand it to the user and send you the log. Linux config.lock host checks go in the follow-up ticket text; report the answer from code, marked as such."
+    },
+    {
+      "kind": "ack",
+      "id": "r303",
+      "file": "inbox/r303-395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "at": "2026-12-22T16:46:49.523Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "report",
+      "id": "r304",
+      "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "file": "inbox/r304-395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "at": "2026-12-22T16:47:20.425Z",
+      "from": "token-saving-395"
+    },
+    {
+      "kind": "ack",
+      "id": "r304",
+      "file": "inbox/r304-395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "at": "2026-12-22T16:47:49.926Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "report",
+      "id": "r305",
+      "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "file": "inbox/r305-395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "at": "2026-12-22T16:47:55.356Z",
+      "from": "token-saving-395"
+    },
+    {
+      "kind": "ack",
+      "id": "r305",
+      "file": "inbox/r305-395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "at": "2026-12-22T16:48:19.298Z",
+      "by": "maestro-mgr-61a1f678"
+    },
+    {
+      "kind": "report",
+      "id": "r306",
+      "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "file": "inbox/r306-395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+      "at": "2026-12-22T16:51:10.546Z",
+      "from": "token-saving-395"
     }
   ],
   "boundaries": {
@@ -7178,6 +7267,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md",
+    "base": "7f02d73d0d856ba777204c9da356eb0bd41f79e5",
+    "at": "2026-12-22T16:47:50.019Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -7473,6 +7567,12 @@
       "base": "75ff9c1aa0f6fdb9513f6d18c3076245ea0c698b",
       "result": "green",
       "at": "2026-12-22T16:36:44.886Z"
+    },
+    "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md": {
+      "commit": "8a8c39b0368c14d3179ef1ce6f080dc7d628aeef",
+      "base": "7f02d73d0d856ba777204c9da356eb0bd41f79e5",
+      "result": "green",
+      "at": "2026-12-22T16:51:01.468Z"
     }
   },
   "suite_attempts": {
