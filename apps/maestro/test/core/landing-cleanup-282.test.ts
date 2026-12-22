@@ -2,7 +2,7 @@
 // `.git/config.lock` placeholder is named, never deleted. Real git repos and worktrees under os.tmpdir(), the REAL
 // installed `maestro-task-status.cjs`, HOME pinned. Nothing is mocked.
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -245,33 +245,93 @@ describe("a landed task's worker node_modules does not stay behind (282)", () =>
   });
 });
 
-describe("a leftover .git/config.lock (282)", () => {
+describe("a leftover .git/config.lock stops only a command that writes .git/config (282, 388)", () => {
   const lockOf = (root: string) => path.join(root, ".git", "config.lock");
+  let savedWait: string | undefined;
+  beforeAll(() => {
+    savedWait = process.env.MAESTRO_CONFIG_LOCK_WAIT_MS;
+    process.env.MAESTRO_CONFIG_LOCK_WAIT_MS = "700";
+  });
+  afterAll(() => {
+    if (savedWait === undefined) delete process.env.MAESTRO_CONFIG_LOCK_WAIT_MS;
+    else process.env.MAESTRO_CONFIG_LOCK_WAIT_MS = savedWait;
+  });
   function placeholder(root: string, content = "", mode = 0o444) {
     fs.writeFileSync(lockOf(root), content);
     fs.chmodSync(lockOf(root), mode);
   }
+  /** Task 002 claimed by session B, the state the worktree and merge steps start from. */
+  function claimed(root: string) {
+    makeLiveSession(root, SESSION_A);
+    makeLiveSession(root, SESSION_B);
+    expect(cli(root, ["claim", "001-a.md"], SESSION_A).stdout).toContain("claimed");
+    expect(cli(root, ["claim", "002-b.md"], SESSION_B).stdout).toContain("claimed");
+  }
+  /** The stop names the running sandboxed command first and the rm last, and deletes nothing. */
+  function expectStopText(stderr: string, root: string, why: string) {
+    const first = stderr.indexOf("First: a sandboxed command still running");
+    const rm = stderr.lastIndexOf(`  ! rm -f ${q(lockOf(root))}`);
+    expect(stderr).toContain(why);
+    expect(stderr).toContain("sandbox placeholder");
+    expect(first).toBeGreaterThan(-1);
+    expect(rm).toBeGreaterThan(first);
+    expect(stderr).toContain("Nothing was changed and this command did not delete the file.");
+    expect(stderr.trimEnd().endsWith(`! rm -f ${q(lockOf(root))}`)).toBe(true);
+  }
 
   it.each([
     ["sync", ["sync"]],
-    ["worktree", ["worktree", "002-b.md"]],
-    ["merge", ["merge", "002-b.md"]],
-    ["mark-merged", ["mark-merged", "002-b.md"]],
-  ])("%s names the empty read-only file, prints the exact rm -f, and does not delete it", async (_name, args) => {
+    ["worktree from a local start point", ["worktree", "002-b.md"]],
+  ])("%s writes no .git/config, so the placeholder does not stop it (388)", async (_name, args) => {
     const root = await installed();
-    makeLiveSession(root, SESSION_B);
+    claimed(root);
     placeholder(root);
     const r = cli(root, args, SESSION_B);
-    expect(r.code).toBe(1);
-    expect(r.stderr).toContain(lockOf(root));
-    expect(r.stderr).toContain("sandbox placeholder");
-    expect(r.stderr).toContain(`rm -f ${q(lockOf(root))}`);
+    expect(r.code, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain("stopped before any git step");
     expect(fs.existsSync(lockOf(root))).toBe(true);
-    // no git step ran: no worktree was made
-    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+    if (args[0] === "worktree") expect(fs.statSync(wtPathFor(root, "002")).isDirectory()).toBe(true);
   });
 
-  it("a non-empty lock, a writable empty lock, a /dev/null link and no lock are not reported", async () => {
+  it("a worktree that records an upstream is stopped: the running command first, the rm last, nothing deleted", async () => {
+    const root = await installed();
+    claimed(root);
+    git(root, "update-ref", "refs/remotes/origin/task-002", "HEAD"); // pushed: the start point is its upstream
+    placeholder(root);
+    const started = Date.now();
+    const r = cli(root, ["worktree", "002-b.md"], SESSION_B);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(650);
+    expect(r.code).toBe(1);
+    expectStopText(
+      r.stderr,
+      root,
+      "worktree stopped before any git step: creating branch task-002 with its upstream origin/task-002 writes .git/config"
+    );
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+    expect(fs.existsSync(lockOf(root))).toBe(true);
+  });
+
+  it("a merge that deletes a branch with a config section is stopped the same way, and merges nothing", async () => {
+    const { root, wt } = await withWorktree();
+    fs.writeFileSync(path.join(wt, "work.txt"), "w\n");
+    git(wt, "add", "-A");
+    git(wt, "commit", "-q", "-m", "work");
+    expect(cli(root, ["done", "002-b.md"], SESSION_B).code).toBe(0);
+    git(root, "config", "branch.task-002.remote", "origin");
+    const before = git(root, "rev-parse", "main");
+    placeholder(root);
+    const r = cli(root, ["merge", "002-b.md"], SESSION_B);
+    expect(r.code).toBe(1);
+    expectStopText(
+      r.stderr,
+      root,
+      "merge stopped before any git step: deleting branch task-002 and its config section writes .git/config"
+    );
+    expect(git(root, "rev-parse", "main")).toBe(before);
+    expect(fs.existsSync(lockOf(root))).toBe(true);
+  });
+
+  it("a non-empty lock, a writable empty lock, a /dev/null link and no lock are never reported (282)", async () => {
     const root = await installed();
     placeholder(root, "pid 123\n", 0o444);
     expect(cli(root, ["sync"], null).stderr).not.toContain("config.lock");

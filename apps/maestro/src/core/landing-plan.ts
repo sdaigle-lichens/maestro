@@ -98,7 +98,8 @@ export interface PlanInput {
    * `merge`, so the manager's sandboxed session never runs the merge itself (it cannot read the user's recorded
    * answers under the home folder). `exempt`: the exclusion is in effect, so the manager runs `command` as it
    * is, on its own (`SEPARATE`); otherwise `command` is for the user's `!` line (`SANDBOX-BLOCKED`). Used only
-   * when `docker` is set.
+   * when `docker` is set. `388`: when exempt, the set-aside paths are appended as `--set-aside <path>...` and the
+   * plan prints no separate set-aside or restore-stash step: that one command stashes, merges and restores.
    */
   dockerMerge?: { command: string; exempt: boolean };
 }
@@ -106,6 +107,11 @@ export interface PlanInput {
 /** The name of the stash a merge's set-aside changes go in, so the skill can find it and report it. */
 export function mergeStashName(branch: string): string {
   return `maestro-merge-${branch}`;
+}
+
+/** `388`: a `--grep-reflog` pattern matching only the stash named exactly `stash` (subject "On <branch>: <name>"), not a longer name it is the start of. */
+function stashReflogPattern(stash: string): string {
+  return `: ${stash.replace(/[.*[\]^$\\]/g, "\\$&")}$`;
 }
 
 function gitDirWritable(git: GitRunner, top: string): boolean {
@@ -221,7 +227,13 @@ export function planMerge(input: PlanInput): MergePlan {
       remove,
       blockedOf(remove)
     );
-  if (stash) {
+  const behind = behindReport(input, into);
+  // `330`: an exempt Docker merge is the manager's own command, run after the `!` line of the steps before it.
+  const ownMerge = Boolean(input.docker && input.dockerMerge?.exempt);
+  // `388`: it also sets aside and restores, in the same exempt command (`--set-aside <path>...`), so no sandboxed git
+  // step runs between them: a sandboxed `git stash push` can leave the `.git/config.lock` placeholder behind.
+  const foldAside = Boolean(stash && ownMerge && !(behind && behind.merges === "conflicts"));
+  if (stash && !foldAside) {
     add("set-aside", `${at} stash push -m ${shellQuoteIfNeeded(stash)} -- ${q(aside)}`, aside, blockedOf(aside));
   }
   if (fresh.length)
@@ -232,7 +244,6 @@ export function planMerge(input: PlanInput): MergePlan {
       blockedOf(fresh)
     );
 
-  const behind = behindReport(input, into);
   const notes: string[] = [];
   const mergeBase = git(top, ["merge-base", "HEAD", branch]).out.trim();
   const written = mergeBase ? (pathsChangedBetween(git, top, mergeBase, branch) ?? []) : [];
@@ -261,21 +272,23 @@ export function planMerge(input: PlanInput): MergePlan {
       blockers.push(`${branch} conflicts with ${behind.base} and has no worktree to rebase in`);
     }
   } else {
-    // `330`: an exempt Docker merge is the manager's own command, run after the `!` line of the steps before it,
-    // so the stash restore that must follow it is separate too.
-    const ownMerge = Boolean(input.docker && input.dockerMerge?.exempt);
     if (input.docker && input.dockerMerge) {
-      add("merge", input.dockerMerge.command, written, !ownMerge, !ownMerge);
+      const command = foldAside ? `${input.dockerMerge.command} --set-aside ${q(aside)}` : input.dockerMerge.command;
+      add("merge", command, foldAside ? [...written, ...aside] : written, !ownMerge, !ownMerge);
       notes.push(
         ownMerge
-          ? "This is a Docker worker's task: its merge is the docker-merge sandbox exclusion. Run that step yourself, as printed, after any `!` line of the steps before it; never as a `!` line, never the host merge."
+          ? "This is a Docker worker's task: its merge is the docker-merge sandbox exclusion. Run that step yourself, as printed, after any `!` line of the steps before it; never as a `!` line, never the host merge." +
+              (foldAside
+                ? ` It sets aside the changes into stash ${stash}, merges and restores them, in that one command: run no git step of your own around it.`
+                : "")
           : "This is a Docker worker's task: its merge is the docker-merge exclusion, which is not in effect in this project, so it is part of the user's `!` line. /maestro-update writes the exclusion."
       );
     } else add("merge", input.command(`merge ${shellQuoteIfNeeded(task)}`), written, blockedOf(written));
-    if (stash)
+    // `330`: after an exempt Docker merge (the manager's own command) the stash restore is separate too.
+    if (stash && !foldAside)
       add(
         "restore-stash",
-        `${at} stash pop "$(${at} stash list --format=%gd --grep-reflog=${shellQuoteIfNeeded(stash)} | head -1)"`,
+        `${at} stash pop "$(${at} stash list --format=%gd --grep-reflog=${shellQuoteIfNeeded(stashReflogPattern(stash))} | head -1)"`,
         aside,
         blockedOf(aside),
         !ownMerge
