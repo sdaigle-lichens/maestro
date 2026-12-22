@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.35"
-  last-update: 2f4a5ddf0841c875062ce2dbfc710c5bbf85a9a3
+  version: "2.36"
+  last-update: c332caed48cf4436b53ede36ee87d16e40bc9f8e
 ---
 
 # Getting a Maestro runtime change to actually land
