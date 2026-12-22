@@ -37,7 +37,9 @@ writes it: `merge` writes `merged` or `refused`, `land-result <task> pr-opened <
 
 **Stamping (`191`, task bodies `200`).** Shared files a container reads (`status.json`, each epic's
 `state.json`, and every task body: `NNN-*.md` with `## Acceptance criteria`, review files excluded) carry
-a stamp, an empty `<name>.<sha256-20>` in a git-ignored `.stamps/` folder. The host stamps task bodies
+a stamp, `<name>.<sha256-20>` in a git-ignored `.stamps/` folder, holding a copy of the text it names (`391`).
+A stale container reads that copy, accepted only when its hash gives the stamp's name; no copy, several stamps or a
+mismatch still refuses. The `done`, `post-mortem-add` and `approval-request --unreachable` commands read it. The host stamps task bodies
 whenever it writes the tracker (`sync` included), and the exit hook of `maestro-task-status.cjs` runs
 `stampSharedFiles` (tracker, epic states, task bodies) after `merge`, `switch-back`, `rebase`,
 `mark-merged` and `land-result`; the launcher does the same before each container starts. A container

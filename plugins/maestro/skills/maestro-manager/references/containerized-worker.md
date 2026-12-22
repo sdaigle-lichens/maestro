@@ -77,7 +77,11 @@ report counts only the task's own commits, and a container refuses a stale `stat
 hand, run `maestro-task-status.cjs sync` on the host**, so a running container that still shows the old
 text refuses instead of acting on it. Fix such a refusal by stopping and relaunching the worker with
 `--resume`, or run the command on the host. A merge turn you give and an approval you record need no restart
-(`386`): only a worker or host older than plugin 0.16.144 does (an `older-host` refusal names it). The limits of these protections (what the hook does not
+(`386`): only a worker or host older than plugin 0.16.144 does (an `older-host` refusal names it). Nor do
+`done` after you answered its question or the host rewrote `status.json` for another task, `post-mortem-add`
+and `approval-request --unreachable` (`391`: they read the copy of the host's latest text that its stamp
+carries). `--resume` is left for `sync`, `mark-merged`, `land-result`, the task-file `post-mortem`, the other
+epic writes, a hand edit not yet synced, and a host plugin from before `391` (its stamps carry no copy). The limits of these protections (what the hook does not
 stop, an edit made by rename) are in [references/docker-workers.md](docker-workers.md); read
 it when a container refuses or the user asks about them.
 

@@ -46,7 +46,13 @@ import {
   withLinkAdvice,
   writeFileNoFollow,
 } from "./no-follow-fs.js";
-import { assertFreshShared, isFreshShared, staleSharedMessage, writeStamped } from "./shared-stamp.js";
+import {
+  assertFreshShared,
+  isFreshShared,
+  readCurrentShared,
+  staleSharedMessage,
+  writeStamped,
+} from "./shared-stamp.js";
 import { isContainerWorker } from "./worker-runtime.js";
 import {
   ensureTurnRecordDirs,
@@ -80,6 +86,7 @@ import {
 import type { ChannelsBlockedReport } from "./types.js";
 import {
   readTaskTracker,
+  readTaskTrackerCurrent,
   readTaskTrackerStrict,
   setTaskEpic,
   tasksDirFor,
@@ -539,8 +546,19 @@ function readEpicStateLoose(projectRoot: string, slug: string): EpicState | null
 }
 
 function parseEpicState(dir: string, slug: string): EpicState | null {
+  let text: string;
   try {
-    const data: unknown = JSON.parse(fs.readFileSync(path.join(dir, STATE_FILE), "utf8"));
+    text = fs.readFileSync(path.join(dir, STATE_FILE), "utf8");
+  } catch {
+    return null;
+  }
+  return parseEpicStateText(dir, slug, text);
+}
+
+/** An epic's state.json text as the state, or null when it does not parse as one. */
+function parseEpicStateText(dir: string, slug: string, text: string): EpicState | null {
+  try {
+    const data: unknown = JSON.parse(text);
     if (!data || typeof data !== "object") return null;
     const s = data as Partial<EpicState>;
     return {
@@ -572,14 +590,28 @@ function writeEpicState(dir: string, state: EpicState): void {
 /**
  * Read-modify-write under the lock: `fn` receives the state as it is on disk right now, and a throw
  * from `fn` writes nothing. Exported for epic-boundary.ts only; not part of the plugin lib.
+ * `391`: `currentView` reads the state as the host last wrote it (`readCurrentShared`: in a stale container, the
+ * copy its stamp carries, read under the same lock the host writes under) instead of refusing a stale view.
  */
-export function updateState<T>(projectRoot: string, slug: string, fn: (state: EpicState) => T): T {
+export function updateState<T>(
+  projectRoot: string,
+  slug: string,
+  fn: (state: EpicState) => T,
+  opts: { currentView?: boolean } = {}
+): T {
   const dir = epicDirFor(projectRoot, slug);
   if (!dir || !fs.existsSync(path.join(dir, STATE_FILE))) throw new Error(`no epic "${slug}"`);
   return withLock(dir, () => {
-    // `191`: a container whose view of state.json is stale refuses instead of overwriting the host's
-    assertFreshShared(path.join(dir, STATE_FILE), `epic "${slug}" state`, isContainerWorker());
-    const state = readEpicState(projectRoot, slug);
+    const file = path.join(dir, STATE_FILE);
+    let state: EpicState | null;
+    if (opts.currentView) {
+      const text = readCurrentShared(file, `epic "${slug}" state`, isContainerWorker());
+      state = text === null ? null : parseEpicStateText(dir, slug, text);
+    } else {
+      // `191`: a container whose view of state.json is stale refuses instead of overwriting the host's
+      assertFreshShared(file, `epic "${slug}" state`, isContainerWorker());
+      state = readEpicState(projectRoot, slug);
+    }
     if (!state) throw new Error(`epic "${slug}" has an unreadable ${STATE_FILE}`);
     const result = fn(state);
     writeEpicState(dir, state);
@@ -988,16 +1020,24 @@ export function approvalRouteForTask(
   return { route, epic, manager, approvalsInManager, managerLive };
 }
 
-/** `194`: record that the worker on `task` could not message the epic's manager. */
+/**
+ * `194`: record that the worker on `task` could not message the epic's manager. `391`: from the state as the host
+ * last wrote it (`currentView`), so a running container whose view of state.json is stale records it too.
+ */
 export function markManagerUnreachable(projectRoot: string, slug: string, task: string, escalated = false): void {
-  updateState(projectRoot, slug, (s) => {
-    if (!s.manager) return;
-    // `219`: `escalated` is set only by the CLI, after it found the manager's pending escalation.
-    s.unreachable = {
-      ...s.unreachable,
-      [path.basename(task)]: { manager: s.manager.name, at: now(), ...(escalated ? { escalated: true } : {}) },
-    };
-  });
+  updateState(
+    projectRoot,
+    slug,
+    (s) => {
+      if (!s.manager) return;
+      // `219`: `escalated` is set only by the CLI, after it found the manager's pending escalation.
+      s.unreachable = {
+        ...s.unreachable,
+        [path.basename(task)]: { manager: s.manager.name, at: now(), ...(escalated ? { escalated: true } : {}) },
+      };
+    },
+    { currentView: true }
+  );
 }
 
 /**
@@ -1157,15 +1197,11 @@ export function taskClaimName(projectRoot: string, task: string): string | null 
 
 /**
  * `191`: the tracker as the epic commands read it. In a container a stale view would make `report`
- * judge a done task as not done (or the reverse), so it refuses instead (shared-stamp.ts).
+ * judge a done task as not done (or the reverse), so it is never read. `391`: the copy the tracker's stamp
+ * carries is read instead, and with no valid copy the stale refusal stands (shared-stamp.ts).
  */
 function freshTracker(projectRoot: string): ReturnType<typeof readTaskTracker> {
-  assertFreshShared(
-    path.join(tasksDirFor(projectRoot), "status.json"),
-    "the task tracker (status.json)",
-    isContainerWorker()
-  );
-  return readTaskTracker(projectRoot);
+  return readTaskTrackerCurrent(projectRoot);
 }
 
 /**
@@ -3560,15 +3596,11 @@ function postMortemPath(dir: string, name: string = POST_MORTEM_FILE): string {
 function readPostMortemItems(dir: string, name: string = POST_MORTEM_FILE): PostMortemItem[] {
   const file = postMortemPath(dir, name);
   const what = name === POST_MORTEM_FILE ? "the epic's post-mortem items" : "the epic's archived post-mortem items";
-  // `252`: same refusal as the epic's state.json (`191`): a container whose view of the file is behind
-  // the host's must not read it to write it back, so no recorded item is overwritten.
-  assertFreshShared(file, what, isContainerWorker());
-  let text: string;
-  try {
-    text = fs.readFileSync(file, "utf8");
-  } catch {
-    return []; // no item recorded yet
-  }
+  // `252`: a container whose view of the file is behind the host's must not read it to write it back, so no
+  // recorded item is overwritten. `391`: it reads the copy the file's stamp carries instead (every writer holds
+  // the epic's lock); with no valid copy it still refuses, as for the epic's state.json (`191`).
+  const text = readCurrentShared(file, what, isContainerWorker());
+  if (text === null) return []; // no item recorded yet
   // A file that exists but does not parse is never read as empty: the next write would erase it.
   let data: unknown;
   try {
