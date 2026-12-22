@@ -3091,7 +3091,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "95b0732b5309d8f88488351320adb07a67f2edd1",
+      "at": "2026-12-22T16:51:48.712Z"
+    }
   },
   "396-the-workers-and-landing-skill-tells-builders-to-list-failure-modes-of-state-shared-between-worktrees-and-states-the-stale-container-rule-after-the-container-fixes.md": {
     "status": "done",
