@@ -12,12 +12,11 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 
 - Quality bar: every task reports each instruction it removes, with where it still lives or why it is safe to drop. No edge case is lost. A test pinning wording changes only when the rule it guards survives.
 - 393 skill edit (user approved, 2026-12-22): 393 also edits workers-and-landing (SKILL.md, sub-concepts/container.md); 396 rebases on it.
-- Spawn stop: lifted by the user (2026-12-22). 394, 395 and 396 may start; auto_spawn_workers applies again.
 - Hold: dropped by the user (2026-12-21). Merge turns and merges follow the merge plan without waiting for the user's go; every approval rule still applies.
 - Version: origin/main publishes 0.16.149 (pushed 2026-12-22 for the move to another machine); later merges are local until the user pushes. Each task bumps the plugin.json patch on its branch; a merge turn that brings in a sibling's equal or higher bump re-bumps above it.
 - Shared files: generated libs and mirrors are resolved with `pnpm refresh:runtime` in the worker's worktree, never hand-merged.
 - Post-mortem follow-ups (user, 2026-12-21): 386 (p080/p082 stale view; record shape: numbered files, q048), 387 (p076 no-follow host writes; stamp helper fixed and guarded), 388 (p078/p081 config.lock: diagnose, one-call host merge, 282 stop narrowed, draft-config-lock folded in), 389 (p074 test step rule; FAIL wording repo-only), 390 (381 base commits in one plain file). Plan-reviewed, F1–F11 closed.
-- Settled decisions and merged rows (tasks 278 to 393, 395 and 396): see EPIC-decisions.md.
+- Settled decisions and merged rows (tasks 278 to 396, and 398): see EPIC-decisions.md.
 
 ## Merge plan
 
@@ -25,6 +24,5 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 4 | 394 herdr resume command (F) | epics.ts (launch), libs, mirrors, plugin.json | Host probe done 2026-12-22 (herdr 0.9.5): the state form keeps the resume command and flag across a restart, so code follows. Branch predates 398: brings main in at its merge turn. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
