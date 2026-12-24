@@ -227,7 +227,7 @@ async function buildEntry(
     entry: {
       agentName: record.agentName,
       verdict,
-      sourceTier: record.sourceTier,
+      sourceTier: record.sourceTier === "user" ? "user" : "plugin",
       sourcePlugin: record.sourcePlugin,
       trackedVersion: trackedState(record).pluginVersion,
       templateVersion: template?.version ?? null,
@@ -239,6 +239,16 @@ async function buildEntry(
       diff: merged !== null && localContents !== null ? diffLines(localContents, merged) : [],
     },
   };
+}
+
+/**
+ * `351`: a record this review covers. A `generated` record (a named step's agent, written by
+ * `generated-agents.ts` on every save) is never reviewed, and neither is a `"project"`-tier record,
+ * which only a generated agent carries. Checked inline rather than through `generated-agents.ts`,
+ * which imports this module.
+ */
+function isReviewedFork(record: AgentForkRecord): boolean {
+  return !record.generated && record.sourceTier !== "project";
 }
 
 const EMPTY: AgentSyncSummary = {
@@ -261,7 +271,9 @@ const EMPTY: AgentSyncSummary = {
  */
 export async function computeAgentSync(projectRoot: string, options: AgentSyncOptions = {}): Promise<AgentSyncSummary> {
   if (!projectRoot) return EMPTY;
-  const records = Object.values(readAgentForks(projectRoot)).sort((a, b) => a.agentName.localeCompare(b.agentName));
+  const records = Object.values(readAgentForks(projectRoot))
+    .filter(isReviewedFork)
+    .sort((a, b) => a.agentName.localeCompare(b.agentName));
   if (records.length === 0) return EMPTY;
 
   const summary: AgentSyncSummary = {
@@ -309,6 +321,11 @@ export async function applyAgentSync(
   if (!projectRoot) throw new Error("No project is open.");
   const record = readAgentForks(projectRoot)[agentName];
   if (!record) throw new Error(`"${agentName}" has no fork record — there is nothing to sync.`);
+  if (!isReviewedFork(record)) {
+    throw new Error(
+      `"${agentName}" is generated for a named workflow step: Maestro rewrites it from its base on every save, so it has nothing to review.`
+    );
+  }
 
   if (action === "detach") {
     removeAgentFork(projectRoot, agentName);

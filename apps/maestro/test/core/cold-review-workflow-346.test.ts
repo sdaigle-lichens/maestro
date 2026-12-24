@@ -35,7 +35,7 @@ describe("the Backend workflow's cold review step (346)", () => {
   });
 
   it("the manager review reaches the cold review on a condition edge that names the script, first pass only", () => {
-    const e = edge("manager_review-1", "reviewer-cold", "condition")!;
+    const e = edge("manager_review-1", "reviewer--cold-review", "condition")!;
     expect(e).toBeDefined();
     expect(e.label).toContain("scripts/guard-diff-check.mjs");
     expect(e.label).toContain("cold-review");
@@ -44,12 +44,12 @@ describe("the Backend workflow's cold review step (346)", () => {
   });
 
   it("a pass from the cold review goes to test, and its FAIL goes back to backend", () => {
-    expect(edge("reviewer-cold", "test", "success")).toBeDefined();
-    expect(edge("reviewer-cold", "backend", "condition")?.label).toContain("FAIL");
+    expect(edge("reviewer--cold-review", "test", "success")).toBeDefined();
+    expect(edge("reviewer--cold-review", "backend", "condition")?.label).toContain("FAIL");
   });
 
   it("backend's fix of a cold FAIL goes straight back to the cold review, with a round cap, and no manager review round", () => {
-    const e = edge("backend", "reviewer-cold", "condition")!;
+    const e = edge("backend", "reviewer--cold-review", "condition")!;
     expect(e).toBeDefined();
     expect(e.label).toContain("no manager review round");
     expect(e.label).toContain("at most two cold rounds");
@@ -61,27 +61,27 @@ describe("the Backend workflow's cold review step (346)", () => {
     ).toBe(false);
   });
 
-  it("the cold review is never a resume of the regular reviewer: no edge runs from reviewer to reviewer-cold", () => {
-    expect(backend.edges.some((x) => x.from === "reviewer" && x.to === "reviewer-cold")).toBe(false);
-    expect(backend.edges.some((x) => x.from === "reviewer-cold" && x.to === "reviewer")).toBe(false);
+  it("the cold review is never a resume of the regular reviewer: no edge runs from reviewer to reviewer--cold-review", () => {
+    expect(backend.edges.some((x) => x.from === "reviewer" && x.to === "reviewer--cold-review")).toBe(false);
+    expect(backend.edges.some((x) => x.from === "reviewer--cold-review" && x.to === "reviewer")).toBe(false);
   });
 
-  it("the cold review step is a node whose instance is named reviewer-cold", () => {
-    const node = backend.nodes.find((n) => n.id === "reviewer-cold")!;
+  it("the cold review step is a node whose instance is named reviewer--cold-review", () => {
+    const node = backend.nodes.find((n) => n.id === "reviewer--cold-review")!;
     expect(node.type).toBe("agent");
-    expect(node.instance).toBe("reviewer-cold");
+    expect(node.instance).toBe("reviewer--cold-review");
   });
 
-  it("the reviewer-cold instance loads the review checklist and references guard-design and workers-and-landing", () => {
-    const inst = cfg.workflow_instances.find((i) => i.name === "reviewer-cold")!;
-    expect(inst.agent).toBe("reviewer-cold");
+  it("the reviewer--cold-review instance loads the review checklist and references guard-design and workers-and-landing", () => {
+    const inst = cfg.workflow_instances.find((i) => i.name === "reviewer--cold-review")!;
+    expect(inst.agent).toBe("reviewer--cold-review");
     expect(inst.loaded_skills).toContain("maestro-review-checklist");
     expect(inst.referenced_skills).toEqual(expect.arrayContaining(["guard-design", "workers-and-landing"]));
   });
 
-  it("the reviewer-cold agent is a recorded fork of reviewer, and its agent file exists", () => {
-    expect(forkTemplateOf(REPO, "reviewer-cold")).toEqual({ kind: "template", name: "reviewer" });
-    expect(fs.existsSync(path.join(REPO, ".claude", "agents", "reviewer-cold.md"))).toBe(true);
+  it("the reviewer--cold-review agent is a recorded fork of reviewer, and its agent file exists", () => {
+    expect(forkTemplateOf(REPO, "reviewer--cold-review")).toEqual({ kind: "template", name: "reviewer" });
+    expect(fs.existsSync(path.join(REPO, ".claude", "agents", "reviewer--cold-review.md"))).toBe(true);
   });
 
   it("the config validator reports no duplicate agent type", () => {
@@ -89,7 +89,7 @@ describe("the Backend workflow's cold review step (346)", () => {
   });
 
   it("the cold review's hand-off asks only for the four paths, and its findings hand-off has its own file", () => {
-    const toBackend = read(".claude/handoffs/backend/reviewer-cold.md");
+    const toBackend = read(".claude/handoffs/backend/reviewer--cold-review.md");
     const json = /```json\n([\s\S]*?)\n```/.exec(toBackend)![1];
     expect(Object.keys(JSON.parse(json)).sort()).toEqual([
       "diff_range",
@@ -97,7 +97,7 @@ describe("the Backend workflow's cold review step (346)", () => {
       "plan_review_notes",
       "task_file",
     ]);
-    const toCold = read(".claude/handoffs/reviewer-cold/backend.md");
+    const toCold = read(".claude/handoffs/reviewer--cold-review/backend.md");
     expect(toCold).toContain("issues");
     expect(toCold).not.toBe(toBackend);
   });

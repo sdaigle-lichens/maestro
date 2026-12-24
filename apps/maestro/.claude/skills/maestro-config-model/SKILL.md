@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "MaestroConfigV3 in .claude/maestro.json: the slice-merge rule that keeps one page's save from clobbering another's, read-before-write, machine-owned fields, and state kept elsewhere. Use when adding a config field, when a saved change vanished, or to ask which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.40"
-  last-update: c332caed48cf4436b53ede36ee87d16e40bc9f8e
+  version: "2.41"
+  last-update: bba9edfcd6599fa439ef1dd648de921c4481b404
 ---
 
 # Maestro config model (v3)
@@ -51,6 +51,8 @@ entry point the IPC layer calls.
 | `manager_channels?` | `true` only (`249`). **Absent or any other value means off.** On: every manager launch Maestro makes (`open-manager`) appends `--dangerously-load-development-channels plugin:maestro@<marketplace>` as its last argument, the marketplace read from the install and never guessed, and the Epics tab offers the terminal start command with that flag (`236`: `EpicOverview.channelCommand`, or `channelWarning` when the marketplace is unknown; `epic-overview.ts` reads the main checkout's setting). Sole reader `resolveManagerChannels` (`config.ts`). Written only by the `manager-channels` slice; `false` removes the key. |
 | `manager_plain_questions?` | `true` only (`266`). **Absent or any other value means off**. On: the epic manager asks the user every question as plain marked text (first line `MANAGER_QUESTION_MARKER`, then the question, numbered options, an invitation to answer with a number or in its own words) instead of the question menu, and the PreToolUse hook `maestro-manager-question-gate` refuses its AskUserQuestion, in any skill it runs, matched on the session id equal to an epic's `manager.session_id` (`epicOfManagerSession`, so a rename is covered). Only a question carrying the approval-escalation marker (`isEscalationQuestion`, the human-review gate's own recognition) stays a menu; an unmarked commit or merge question is refused like any other; the hook fails open. Sole reader `resolveManagerPlainQuestions` (`config.ts`). Written only by the `manager-plain-questions` slice (IPC `data:manager-plain-questions` / `project:manager-plain-questions:set`, a card on `/maestro`); `false` removes the key. |
 | `use_maestro_tasks?`                    | A SIBLING of the skill lists, not nested in them (`046`) — the orchestrator's optional Step 4 nudge toward `/to-maestro-tasks`. **Absent means off**.                               |
+
+Named steps (`351`) add three optional fields to a `workflow_instances` entry: `step` (the step text), `step_description` and `payload` (`full`, `paths only` or `none`, checked against `STEP_PAYLOADS`). A named step's `name` and `agent` are both `<base>--<stepSlug(step)>`. The generated agent's own record lives in `.claude/agent-forks.json` as `generated: { instance, step }`, not in `maestro.json`. `generatedStepIssues` (`config-validate.ts`) reports a placed step whose name is wrong, whose agent file is missing, or whose slug collides with another step's.
 
 ## Slice merges are the load-bearing rule
 

@@ -201,6 +201,7 @@ var SESSION_NAME_EXPANSION_MATCHER = "^(maestro|(maestro:)?maestro-manager)$";
 var CHANNEL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|REPL";
 var APPROVAL_GUARD_MATCHER = "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor|REPL";
 var SECRET_GUARD_MATCHER = "Read|Edit|MultiEdit|Write|NotebookEdit|Bash|Monitor|REPL";
+var AGENT_STEP_GUARD_MATCHER = "Agent|Task";
 function nodeHook(event, matcher, script) {
   return { event, matcher, script, command: `node "${SCRIPTS_VAR}/${script}"`, id: `${event}:${script}` };
 }
@@ -234,6 +235,8 @@ var HOOK_REGISTRATIONS = [
   nodeHook("PreToolUse", APPROVAL_GUARD_MATCHER, "maestro-approval-guard.cjs"),
   // `233`: refuses file tools and commands that name a secret file; acts only in a Docker worker.
   nodeHook("PreToolUse", SECRET_GUARD_MATCHER, "maestro-secret-guard.cjs"),
+  // `351`: refuses dispatching a named step whose generated agent file this checkout lacks.
+  nodeHook("PreToolUse", AGENT_STEP_GUARD_MATCHER, "maestro-agent-step-guard.cjs"),
   // `132`: also SendMessage, so a manager review request waits for that round's review file.
   nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
   // `177`: the same script records the user's answer to a manager's escalation question.

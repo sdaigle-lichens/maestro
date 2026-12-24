@@ -3,8 +3,8 @@ name: agents-view
 description: "How the desktop app's /agents view works: three-pane shell, Project/Global split, one edit session saving to eight paths, forking global agents, skill chips, avatar editor, Interactions and Content tabs. Use when changing the agents page, or a save, lock, fork or handoff editor misbehaves."
 metadata:
   type: concept-skill
-  version: "1.21"
-  last-update: 4b146110a6475e3b682d554e35d1213f76c4eb8f
+  version: "1.22"
+  last-update: bba9edfcd6599fa439ef1dd648de921c4481b404
 ---
 
 # Agents View
@@ -241,6 +241,10 @@ fork-review block that renders below the card (`031`) are
   `setState` per `mousemove` re-renders the card, the list and every canvas on it, once per pixel.
 - **`components/tabs/discovered-definitions.tsx` is still shared with `/skills`.** This page grew its
   own list (a skill has no avatar and no per-row pencil); do not widen the shared table to serve both.
+
+## Generated step agents (`351`)
+
+A named step's generated agent (`<base>--<step>`) is not listed as its own row, in the list or the picker (`generatedNames` in `agents.tsx`). The base's row shows `also at: <step>` (`agent-list.tsx`), and `generatedBases` resolves the base's avatar, type and tag onto the step. Edit the base, not the generated copy: the copy is rewritten on the next save.
 
 ## Files
 

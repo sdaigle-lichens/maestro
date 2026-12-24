@@ -173,7 +173,7 @@
       "start_line": 201,
       "end_line": 242,
       "signature": "function buildEntry(projectRoot: string, record: AgentForkRecord, options: AgentSyncOptions): Promise<{ entry: AgentSyncEntry; verdict: SyncVerdict; }>",
-      "contentHash": "89b0f9076cf3564a66d53c549b49c8f131f36248f7ff0ed3b89d47500c0b4aff",
+      "contentHash": "ccc4606143cbbe4b4d509f6d7add3d8ed026be06325e202b14711631f3703edc",
       "status": "live",
       "ast": {},
       "agent": {
@@ -281,7 +281,7 @@
       "start_line": 32,
       "end_line": 41,
       "signature": "function isUsableRecord(value: unknown): boolean",
-      "contentHash": "963fce239f3c6999a69cdef9f746ebb52b84576d4b2db207b664ca99e6a1c4d9",
+      "contentHash": "1d9b2f77d5a79c961aeabdaa79f7d79963ccd05016f662ce172c32d4012dc18c",
       "status": "live",
       "ast": {},
       "agent": {
@@ -548,10 +548,10 @@
       "type": "function",
       "name": "computeAgentSync",
       "filepath": "apps/maestro/src/core/agent-sync.ts",
-      "start_line": 262,
-      "end_line": 291,
+      "start_line": 272,
+      "end_line": 303,
       "signature": "function computeAgentSync(projectRoot: string, options: AgentSyncOptions = {}): Promise<AgentSyncSummary>",
-      "contentHash": "f76d88c9156ca3661afeb0c27c10d0a5e3c29754657aa4499aae75ff41602f8c",
+      "contentHash": "ee46edb8a4a72876ae351993d89bbbaf41dfb53ddf97f1183cdfa92b0575f683",
       "status": "live",
       "ast": {},
       "agent": {
@@ -722,6 +722,24 @@
       }
     },
     {
+      "_key": "b76b6f6dda1e10423b9c1ee22228733b",
+      "displayKey": "agent-fork-sync::function::isReviewedFork",
+      "concept": "agent-fork-sync",
+      "type": "function",
+      "name": "isReviewedFork",
+      "filepath": "apps/maestro/src/core/agent-sync.ts",
+      "start_line": 250,
+      "end_line": 252,
+      "signature": "function isReviewedFork(record: AgentForkRecord): boolean",
+      "contentHash": "f692d576855d36fc2088b6250f5116f687f2e22503dc2f9526cfad18925377d0",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "c4523bcf9863894cdd9782b00e121da0",
       "displayKey": "agent-fork-sync::function::handoffFilePath",
       "concept": "agent-fork-sync",
@@ -782,10 +800,10 @@
       "type": "function",
       "name": "applyAgentSync",
       "filepath": "apps/maestro/src/core/agent-sync.ts",
-      "start_line": 303,
-      "end_line": 361,
+      "start_line": 315,
+      "end_line": 378,
       "signature": "function applyAgentSync(projectRoot: string, agentName: string, action: AgentSyncAction, options: AgentSyncOptions = {}): Promise<AgentSyncApplyResult>",
-      "contentHash": "e65fde6518e88dea7b6592f89dbb8d435aee5879f0f8061202addf755364aaa5",
+      "contentHash": "f4363ba03a475484861a94fa50797a956bc520f89d41d793287043fc53bbb1a2",
       "status": "live",
       "ast": {},
       "agent": {
@@ -984,19 +1002,6 @@
       }
     },
     {
-      "_key": "02beea9bf17dd58a30f65434647fcee3",
-      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/459229df587eaddc1681dd0f4b22bcef",
-      "type": "calls",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 359,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "030fc51fd5fa6622fc0389c7d33a4221",
       "_from": "vertices/ebeb9a43366240c62b989351d17f73af",
       "_to": "vertices/aec951e76187a953d08b1b0531b6178e",
@@ -1023,13 +1028,13 @@
       }
     },
     {
-      "_key": "0a98823cea19cce62e1a01b22c539e61",
+      "_key": "0c9308e7f20646189d56db75934a7176",
       "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/5d667bc8bfa2b4a1363563ef8dc9bd73",
+      "_to": "vertices/5490cdbc11ca566a6d3b33562e77d45a",
       "type": "calls",
       "concept": "agent-fork-sync",
       "crosses_concept": false,
-      "line": 318,
+      "line": 346,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1049,19 +1054,6 @@
       }
     },
     {
-      "_key": "0d6df6617ef330ff5e921cf32b064acc",
-      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/ec11150436bcd98fdfe3045bb8e47355",
-      "type": "calls",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 335,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "0dc71b1518a25edba82d201ed107831c",
       "_from": "vertices/a2b65b7031ef64d729ee033063b98d07",
       "_to": "vertices/aec951e76187a953d08b1b0531b6178e",
@@ -1075,13 +1067,13 @@
       }
     },
     {
-      "_key": "17b64ca9512c9c0c59fb2611ed499e87",
-      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/5490cdbc11ca566a6d3b33562e77d45a",
+      "_key": "0e86e6cc6688d921aa294f6a48f2c794",
+      "_from": "vertices/7712785f27095cc288f426bf045b4cba",
+      "_to": "vertices/298063798f19da9f455de2bd7e9f76a3",
       "type": "calls",
       "concept": "agent-fork-sync",
       "crosses_concept": false,
-      "line": 355,
+      "line": 288,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1095,19 +1087,6 @@
       "concept": "agent-fork-sync",
       "crosses_concept": true,
       "line": 50,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "199bc56eb0d8d30d97325794d5398b60",
-      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/ca45bb7825ee37699fbd59193c896948",
-      "type": "calls",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 314,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1153,19 +1132,6 @@
       }
     },
     {
-      "_key": "1fed94941dcdfc2bacb914cd0f8cae10",
-      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/53c79848057a2de94d9904dfe604e70b",
-      "type": "calls",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 342,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "211d6540081331c3df83c277e4750d39",
       "_from": "vertices/37ce458d0a98d165e18fa63896949301",
       "_to": "vertices/7580424d53b346363a42aa32bbd6d6dc",
@@ -1199,19 +1165,6 @@
       "concept": "agent-fork-sync",
       "crosses_concept": false,
       "line": 164,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2431ad097cbdf051ccff6498a412e6d1",
-      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/b18825cf13315ef87a3dfee33dc78825",
-      "type": "calls",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 310,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1296,6 +1249,19 @@
       }
     },
     {
+      "_key": "3156dc39beb6a21c8cdfb55e76d8d145",
+      "_from": "vertices/7712785f27095cc288f426bf045b4cba",
+      "_to": "vertices/836a243c84c3d31b6c1d0dff4319962e",
+      "type": "has-type",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 272,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "31b9e2e197358384c472944654e16528",
       "_from": "vertices/298063798f19da9f455de2bd7e9f76a3",
       "_to": "vertices/37ce458d0a98d165e18fa63896949301",
@@ -1348,6 +1314,32 @@
       }
     },
     {
+      "_key": "3a11028c8de997e449aa469d64213fcd",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/37ce458d0a98d165e18fa63896949301",
+      "type": "calls",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 357,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3a7765b8f2cf661fe62d5fd362149286",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/459229df587eaddc1681dd0f4b22bcef",
+      "type": "calls",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 376,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3b0988cf13fc3c47425e1462d54e6c5b",
       "_from": "vertices/62035e896fe860e8060e62d4c011a745",
       "_to": "vertices/5b4d085440f083d0831f97f8a64a4f4d",
@@ -1355,6 +1347,19 @@
       "concept": "agent-fork-sync",
       "crosses_concept": true,
       "line": 49,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3df0d93d49385f44ff333f3c7f7eb83d",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/ec11150436bcd98fdfe3045bb8e47355",
+      "type": "calls",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 352,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1465,19 +1470,6 @@
       }
     },
     {
-      "_key": "49c0c1ef80ce747d59bfe760bad7eb6d",
-      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/836a243c84c3d31b6c1d0dff4319962e",
-      "type": "has-type",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 307,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "4b4c0d98b78570fec1d97a106be10820",
       "_from": "vertices/ea3b7dac54ef052866cfb48884871a29",
       "_to": "vertices/93d54dec160a610dca328c471c127cd9",
@@ -1556,6 +1548,19 @@
       }
     },
     {
+      "_key": "52b283b8890a4862afae57ee00d69480",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/002803e706bc1a8654582f67eafea008",
+      "type": "calls",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 352,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "56f65827321e1c78fe0bef5e0cf187a7",
       "_from": "vertices/ea3b7dac54ef052866cfb48884871a29",
       "_to": "vertices/ceea7fb6a18f18c935cb3476ce62f62f",
@@ -1615,19 +1620,6 @@
       "concept": "agent-fork-sync",
       "crosses_concept": false,
       "line": 134,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5d86b49ebbe448022b8deee03af20a0d",
-      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/002803e706bc1a8654582f67eafea008",
-      "type": "calls",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 348,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1764,13 +1756,13 @@
       }
     },
     {
-      "_key": "6ca7173a68b07b9c6a76e286160a4cbc",
+      "_key": "6cbaa6fa6f168b77264af38a37639859",
       "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/459229df587eaddc1681dd0f4b22bcef",
+      "_to": "vertices/5d667bc8bfa2b4a1363563ef8dc9bd73",
       "type": "calls",
       "concept": "agent-fork-sync",
       "crosses_concept": false,
-      "line": 331,
+      "line": 335,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1842,19 +1834,6 @@
       }
     },
     {
-      "_key": "7f181683dd6a0223bc050a457949767b",
-      "_from": "vertices/7712785f27095cc288f426bf045b4cba",
-      "_to": "vertices/b18825cf13315ef87a3dfee33dc78825",
-      "type": "calls",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 264,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "80b3403845d0124ad5804641900b34d2",
       "_from": "vertices/f78776a12dff2253241e704586e76809",
       "_to": "vertices/4c7f9e337ce1ff2b56404b92de2e678d",
@@ -1894,6 +1873,19 @@
       }
     },
     {
+      "_key": "85cc4871a3b33f4f91ed15db26ea97b7",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/002803e706bc1a8654582f67eafea008",
+      "type": "calls",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 365,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "8668a8849db531cf21e041426c680270",
       "_from": "vertices/1eb68970e872a662792e56aff596b776",
       "_to": "vertices/459229df587eaddc1681dd0f4b22bcef",
@@ -1901,6 +1893,19 @@
       "concept": "agent-fork-sync",
       "crosses_concept": false,
       "line": 194,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "893d22be99f9b6499d91d3d7e90002e6",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/b18825cf13315ef87a3dfee33dc78825",
+      "type": "calls",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 322,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1985,13 +1990,13 @@
       }
     },
     {
-      "_key": "9475b7da157a9855745ca6abfb40dd2e",
-      "_from": "vertices/7712785f27095cc288f426bf045b4cba",
-      "_to": "vertices/298063798f19da9f455de2bd7e9f76a3",
+      "_key": "977ec47680331810cc4a562ee492e59f",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/53c79848057a2de94d9904dfe604e70b",
       "type": "calls",
       "concept": "agent-fork-sync",
       "crosses_concept": false,
-      "line": 276,
+      "line": 359,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2063,19 +2068,6 @@
       }
     },
     {
-      "_key": "a07a451ecd2020ba39c743d01606d759",
-      "_from": "vertices/7712785f27095cc288f426bf045b4cba",
-      "_to": "vertices/836a243c84c3d31b6c1d0dff4319962e",
-      "type": "has-type",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 262,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "a1c129abef914a2698c5866778350039",
       "_from": "vertices/5b7f61936cc5046eb0947937d6797f81",
       "_to": "vertices/53c79848057a2de94d9904dfe604e70b",
@@ -2083,6 +2075,19 @@
       "concept": "agent-fork-sync",
       "crosses_concept": false,
       "line": 129,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a34e73b754387cf6de3d09e0d72fd7f1",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/836a243c84c3d31b6c1d0dff4319962e",
+      "type": "has-type",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 319,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2154,13 +2159,26 @@
       }
     },
     {
-      "_key": "b956f4cd06f6f8b6bb2f3d38ceb9fe45",
+      "_key": "b0e6353c0ff511a90dbc9ee350d8e8eb",
       "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/37ce458d0a98d165e18fa63896949301",
+      "_to": "vertices/b76b6f6dda1e10423b9c1ee22228733b",
       "type": "calls",
       "concept": "agent-fork-sync",
       "crosses_concept": false,
-      "line": 340,
+      "line": 324,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bc323544b4ba5c2eddab30fdf8c4674e",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/ca45bb7825ee37699fbd59193c896948",
+      "type": "calls",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 331,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2362,6 +2380,32 @@
       }
     },
     {
+      "_key": "d166977fe2cb27330a44ccbce8345621",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/459229df587eaddc1681dd0f4b22bcef",
+      "type": "calls",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 348,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d1ab6b0a216ba933b76e6f7fb32c54b4",
+      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
+      "_to": "vertices/5490cdbc11ca566a6d3b33562e77d45a",
+      "type": "calls",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 372,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "d301e7c737085ecd9adf1119620d7417",
       "_from": "vertices/1d9c7edcab3d1dee473e0332fc27c607",
       "_to": "vertices/0718d586c3b6e9518babd390bd159e6d",
@@ -2375,19 +2419,6 @@
       }
     },
     {
-      "_key": "d31f43444d0661d7f62e11d0841336f4",
-      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/002803e706bc1a8654582f67eafea008",
-      "type": "calls",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 335,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d642df97a08fa0814e66ef23309aa09d",
       "_from": "vertices/1eb68970e872a662792e56aff596b776",
       "_to": "vertices/6a0bac3128df2cc68c29369791c5c0d1",
@@ -2395,6 +2426,19 @@
       "concept": "agent-fork-sync",
       "crosses_concept": false,
       "line": 189,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d75a6fe6126808768e4c7c57518a7386",
+      "_from": "vertices/7712785f27095cc288f426bf045b4cba",
+      "_to": "vertices/b18825cf13315ef87a3dfee33dc78825",
+      "type": "calls",
+      "concept": "agent-fork-sync",
+      "crosses_concept": false,
+      "line": 274,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2570,19 +2614,6 @@
       }
     },
     {
-      "_key": "fc6478b5e1f6f3a06949c5fe33c934e2",
-      "_from": "vertices/d145fd28bb17c44af2cce6723d04a21c",
-      "_to": "vertices/5490cdbc11ca566a6d3b33562e77d45a",
-      "type": "calls",
-      "concept": "agent-fork-sync",
-      "crosses_concept": false,
-      "line": 329,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "fda259e800eed9677c4c2eec34e2e7b8",
       "_from": "vertices/298063798f19da9f455de2bd7e9f76a3",
       "_to": "vertices/2a2fdeeb767a7a0758a8a97eb48c41a2",
@@ -2598,16 +2629,16 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/agent-fork-sync/SKILL.md",
-    "body": "---\nname: agent-fork-sync\ndescription: \"How a project-local fork of a global template is kept in step: decideSync in sync-decision.ts, shared by the report, agent and handoff syncs; version vs hash checks; agent-forks.json. Use when changing a *-sync.ts file, a fork is wrongly reported behind, or the app and terminal disagree.\"\nmetadata:\n  type: concept-skill\n  version: \"2.9\"\n  last-update: 37cb1d56aecea55ec2cbf971d4639e7da7b30d18\n---\n\n# Keeping a copy in step with the thing it was copied from\n\nTwo things in this repo are a **project-local copy of a moving global template**:\n\n- a **report** — `.claude/reports/<agent>.md`, copied from the global report-defaults store;\n- a **forked agent** — `.claude/agents/<name>.md`, copied from a `user`- or plugin-tier agent by\n  `/agents`' \"Fork into this project\" (`029`), with its provenance recorded in a sidecar.\n\nThey look nothing alike and they age identically. Both can be untouched-and-behind, both can be\nedited-by-the-user, both can have had their template deleted out from under them, and in every one\nof those states the right answer is the same. That answer is written down **once**, in\n`src/core/sync-decision.ts`, and this skill exists to keep it that way.\n\n```\n              ┌──────────────────────────────────────────────┐\n              │  sync-decision.ts  ·  decideSync()           │   pure. no fs. knows nothing\n              │  detached / no-template / materialize /      │   about reports, handoffs\n              │  adopt / stale-customized / refresh /        │   or agents.\n              │  unchanged                                   │\n              └──┬───────────────────┬─────────────────────┬─┘\n                 │                   │                     │\n        ┌────────┴────────┐ ┌────────┴────────┐ ┌──────────┴───────────────────┐\n        │ report-sync.ts  │ │ handoff-sync.ts │ │ agent-sync.ts                │\n        │ per AGENT       │ │ per ROUTE PAIR  │ │ per FORKED AGENT             │\n        │ WRITES on inst. │ │ WRITES on inst. │ │ WRITES NOTHING (read-only)   │\n        └─────────────────┘ └─────────────────┘ └───┬──────────────────────┬───┘\n                                                    │                      │\n                                            /agents review card    maestro-step0.js (hook)\n                                            (+ /maestro count)     maestro-agent-forks.cjs\n                                                                   (maestro-update)\n```\n\n**Why one function and not two implementations that agree today.** The failure mode is not a wrong\nanswer, it is *two* answers, each correct for the surface that produced it, diverging silently over a\nyear — the same argument `resolveReport` makes for the hook and the app. `031` lifted these branches\nout of `report-sync.ts` rather than paraphrasing them, preserving the order exactly: the report\nsync's tests passed unmodified, which is the evidence that nothing moved.\n\n## The seven verdicts\n\n`decideSync` answers with one of `detached` / `no-template` / `materialize` / `adopt` /\n`stale-customized` / `refresh` / `unchanged`, and **the branch order is the contract**: `detached` is\nchecked first, so \"the user owns this\" outranks everything, and `stale-customized` is decided\n**before** `templateAdvanced` is consulted, so the user's edit outranks whether an update exists.\nBoth orderings are asserted directly in `test/core/sync-decision.test.ts`, because a reordering would\nstill pass every other test in the repo.\n\nThe two things that genuinely differ between callers arrive **already answered**, as `localHash` and\n`templateAdvanced`. Adding a caller means answering those two questions for it — not adding a branch\nhere. `033` proved the cost: `handoff-sync.ts` became the **third** caller and reused both of\n`report-sync.ts`'s answers verbatim, so it added no branch and no test to `sync-decision.test.ts`.\nOnly its candidate set is new.\n\nSee [the shared decision](sub-concepts/the-shared-decision.md) for the branches in order, the three\n`SyncTracking` states, what each caller passes, and the rule for adding a fourth.\n\n## The two triggers, and why they are not the same question\n\nThis is the part that looks like an inconsistency and is not.\n\n**Plugin tier → the `version` STRING must differ AND the body hash must differ.** Both halves, each\nruling out the opposite mistake, and both directions pinned by a test:\n\n- The **version** half makes the check *necessary*. A plugin's files come from a per-VERSION\n  marketplace cache that `autoUpdate` re-pulls only when `plugin.json`'s `version` changes (see\n  `updating-maestro`, at the repo root `.claude/skills`), so a plugin agent's content *cannot* reach\n  a machine without a bump. An edit shipped without one has reached nobody: *no update available* is\n  the correct answer, and reporting otherwise would promise a refresh no delivery path can deliver.\n- The **body** half makes it *sufficient*. A bump says the PLUGIN moved, not that this agent did —\n  and this repo bumps `plugin.json` for every change under `plugins/`, almost none of which touch\n  `agents/`. On the version alone, every release lit the `/maestro` banner for every fork on the\n  machine and sent the user to a review card that then told them the body was identical to the\n  template's.\n\n**`user` tier → compare template content hashes alone.** `~/.claude/agents/*.md` are hand-edited\nfiles with no version anywhere; nothing but the bytes can notice.\n\n`report-sync.ts` is a third answer to the same question: the global store's integer `version`, with\n`>` rather than `!==`, because that number only ever goes up. `handoff-sync.ts` uses that same answer\nagainst `maestro-handoff-defaults.sqlite`, so there are three definitions of \"the template moved\",\nnot four.\n\n## The description does not track — and neither does the name\n\n**A fork's `description:` never counts as a change, and neither does its `name:`.** `hashAgentBody`\n(in `agent-fork-record.ts`) hashes the file with both frontmatter lines — and any continuation lines\nunder them — normalised out, because both are *expected* to diverge: the description is the one field\n`/agents` lets you edit after forking (`029`), and the name is rewritten by `forkAgent` itself on a\nrenamed fork. Hashing either puts a fork permanently in `stale-customized`, so the refresh branch\nnever fires for it — `029` shipped exactly that bug for renamed forks and `031` fixed it.\n`mergeForkBody` is the exact inverse: the two fields that hash out are the two that carry over on an\nupdate, giving the tested property `hashAgentBody(mergeForkBody(t, f)) === hashAgentBody(t)`.\n\nSee [the fork record](sub-concepts/the-fork-record.md) for the normalisation, the tests that pin both\nhalves, and `mergeForkBody`'s verbatim carry-over.\n\n## Computing writes nothing. Applying writes one agent.\n\n`computeAgentSync` runs on **project selection** (`InstallProvider`), from the `maestro-step0` hook,\nand from `/maestro-update`. It stats and reads and writes nothing at all — no file, no sidecar, no directory. Those\n`.claude/agents/*.md` are usually committed, and a diff nobody asked for is hard to explain. A test\nasserts it on mtimes *and* bytes across two consecutive calls.\n\n`applyAgentSync(projectRoot, agentName, action)` is the only writer, one agent per explicit answer:\n**`update`** runs `mergeForkBody`, renames back to the fork's own name, re-stamps `pluginVersion` /\n`templateBodyHash` / `templateBody` and clears `acknowledgedFrom`; **`keep`** writes only\n`acknowledgedFrom`; **`detach`** deletes the provenance record and touches no file, leaving the agent\non `decideSync`'s `detached` verdict. What the last two write, and why `keep` is a real choice rather\nthan a no-op, is in [the fork record](sub-concepts/the-fork-record.md).\n\n## Forking has two entry points now, one mechanism (`041`)\n\n`forkAgent` and this skill's decision function are unchanged; what's new is a **second UI call\nsite**, `/workflows`' `InstancePicker`, reached from the all-placed dead end (a workflow can't place\ntwo instances on one bare agent), alongside `/agents`' \"Fork into this project\". Both go through the\nidentical `forkAgent(...)` → `agent-forks.json` path — a renamed fork writes the same provenance\nrecord and hashes the same way regardless of caller. See `agents-view` and `workflow-view` for what\neach does with the result.\n\n**A third entry point, the terminal (`081`).** `plugins/maestro/scripts/maestro-agent-fork.cjs` calls\nthe same `forkAgent` (bundled as `lib/maestro-agent-fork.cjs`), passing the plugin's own `agents/`\ndirectory and `plugin.json` version where the app's main process passes its bundled ones. So a CLI\nfork of a `maestro`-tier agent records the same `sourceTier`, `sourcePlugin` and `pluginVersion` as an\napp fork and reaches the same `computeAgentSync` verdict. The `maestro-team-meeting` skill uses it to\napply an approved `agent.fork` proposal. It is plugin-only and never added to the copied\n`maestro-agent-forks.cjs`.\n\n## Traps\n\n- **`summary.diverged` is not `refreshed + staleCustomized`.** Because `stale-customized` is decided\n  before `templateAdvanced`, counting every customized fork would leave `/maestro`'s count lit\n  forever for any fork anyone ever edited. `diverged` is `refresh` ∪ (`stale-customized` **and**\n  `templateAdvanced`) — an update exists that cannot be applied automatically.\n- **`materialized` means something else on the agent side.** Nothing is ever materialized there; the\n  bucket holds forks whose own `.md` has gone missing while the record remains. The whole summary's\n  past tense is aspirational for agents: `refreshed` means \"would refresh if asked\".\n- **Template resolution must not go through `findAgentFile`.** It resolves in `discoverAgents`' tier\n  order and hands back the fork itself — a same-name fork shadows its own template by design.\n  `agent-sync.ts` consults only the tier the record names, and recovers the *template's* name from\n  `record.templateBody`'s frontmatter, since a renamed fork is keyed by its own name. The channel write guard uses the same recovery (`forkTemplateOf` in `fork-template.ts`, `346`).\n- **A plugin template comes from the install that applies to THIS project, never \"the\" install.**\n  `installed_plugins.json` keeps a project-scope record for every project that ever installed the\n  plugin, deleted task worktrees at old versions included. Keyed by plugin name alone the last record\n  wins, and forks were compared against another project's stale template (0.15.33 instead of\n  0.16.85). `pluginSourcesFor(plugins, projectRoot)` takes the record whose `projectPath` is this\n  project, else the `user`-scope one, and never another project's; with neither the plugin is absent\n  (→ `no-template`). Tests pass `options.pluginSources` and bypass it; `pluginSourcesFor` has its own\n  cases in `agent-sync.test.ts`.\n- **An agent with no record is invisible here, and that is the feature.** Hand-authored project\n  agents and detached forks are the project's own answer. There is no scan that could recover what\n  an unrecorded fork came from, which is why `forkAgent` writes the sidecar unconditionally.\n- **`agent-fork.ts` and `agent-fork-record.ts` are split for a reason that is not tidiness.**\n  `copyAgentAttributeRows` writes three sqlite stores, so `agent-fork.ts` transitively imports\n  `node:sqlite`; the generated bundle the skills call must run under a bare `node` that may predate\n  it. `grep -c \"node:sqlite\"` on `plugins/maestro/scripts/lib/maestro-agent-sync.cjs` must stay `0`.\n- **A project agent can be a fork base (`350`).** `forkAgent` refuses a project agent unless it has its own record. `forkProjectAgent` copies that record field for field, changing only `agentName` and `forkedAt`, so the copy keeps the same template, plugin version and hash as its base.\n- **The two surfaces reaching different verdicts is a bug in one of them, never a difference of\n  opinion.** They run the same compiled code over the same files. See\n  [the two surfaces](sub-concepts/the-two-surfaces.md).\n\n## Files\n\n| File | Role |\n| --- | --- |\n| `apps/maestro/src/core/sync-decision.ts` | `decideSync` — the one rule. Pure, no `fs`. `331`: also `trackingOf`, `knownTemplateHashes` and `writeAndRecord` (its write is injected), shared by the report and handoff syncs. |\n| `apps/maestro/src/core/report-sync.ts` | Caller 1: reports, on install/update. Writes. |\n| `apps/maestro/src/core/agent-sync.ts` | Caller 2: forked agents. `computeAgentSync` reads, `applyAgentSync` writes; `pluginSourcesFor` picks the plugin install that applies to the project. |\n| `apps/maestro/src/core/handoff-sync.ts` | Caller 3 (`033`): handoff protocols, on install/update. Writes. Candidates come from the workflow graph, not from a list of agents. |\n| `apps/maestro/src/core/fork-template.ts` | `templateNameOf` and `forkTemplateOf`: a fork's template name from its `agent-forks.json` record, for the channel write guard and the drift report. fs/path only, so the plugin bundle can import it. `roleOf` / `roleResolver(roleRoots(...))` (`350`): the role a fork plays (its template's bare name), read from the project's and the main checkout's records; the handoff, test-hint and scribe-lane lookups go through it. |\n| `apps/maestro/src/core/agent-fork-record.ts` | The `agent-forks.json` sidecar, `hashAgentBody` (full hex SHA-256 from `shared-stamp.ts`'s `sha256`, `308`), `mergeForkBody`, `renameAgentInFrontmatter`. No sqlite. |\n| `apps/maestro/src/core/agent-fork.ts` | `forkAgent` + `copyAgentAttributeRows`; re-exports the above. |\n| `apps/maestro/src/renderer/src/components/agents/agent-fork-review.tsx` | The `/agents` review card (diff, Update / Keep as fork / Detach). |\n| `apps/maestro/src/core/diff.ts` | The line diff both surfaces render. Pure. |\n| `apps/maestro/src/core/plugin-entries/maestro-agent-sync.ts` | Bundle entry → `plugins/maestro/scripts/lib/maestro-agent-sync.cjs`. |\n| `plugins/maestro/scripts/maestro-agent-forks.cjs` | The CLI: `list` / `diff` / `update` / `keep` / `detach`. Driven by `/maestro-update`. |\n| `plugins/maestro/scripts/maestro-step0.js` | The readiness hook. Calls `computeAgentSync` from the bundle directly — no CLI spawn; read-only, never blocks, speaks only when something diverged. |\n| `apps/maestro/test/core/sync-decision.test.ts` | The branch table, incl. the two ordering guarantees. |\n| `apps/maestro/test/core/agent-sync.test.ts` | One case per `031` acceptance criterion, plus `pluginSourcesFor`'s scope selection. |\n| `apps/maestro/test/core/diff.test.ts` | The diff and its elision. |\n\n## Relationships\n\n- `/maestro-update`'s report reconcile (`340`) — the report-side answer to `stale-customized`: `report-reconcile.ts` lists the edited copies and writes one merged copy per yes. See [the shared decision](sub-concepts/the-shared-decision.md).\n- [`agents-view`](../agents-view/SKILL.md) — the review card, the diverged banner, and why the block\n  renders below the card rather than inside it.\n- [`global-stores`](../global-stores/SKILL.md) — `copyAgentAttributeRows`, the fourth writer of three\n  of those stores, and the sqlite dependency this concept's bundle must avoid.\n- [`plugin-libs-parity`](../plugin-libs-parity/SKILL.md) — how `agent-sync.ts` reaches the CLI.\n- `updating-maestro` (repo root) — why a version-string comparison is the correct trigger for a\n  plugin-tier fork, and why the fork check itself reaches installed projects only on a re-pull.\n- `installing-maestro` (repo root) — the two runtime assets `031` added to the copied manifest.\n\n## Sub-concepts\n\n- [The shared decision](sub-concepts/the-shared-decision.md) — the verdicts in branch order, what each\n  caller passes, and the rule for adding a fourth.\n- [The fork record](sub-concepts/the-fork-record.md) — `agent-forks.json`, the hashing\n  normalisation, and what `keep` and `detach` actually write.\n- [The two surfaces](sub-concepts/the-two-surfaces.md) — the app and the CLI, and why neither may\n  grow its own copy of the rule.\n",
-    "contentHash": "sha256:fd198bb748627fce47032adb61b6ee7fab2ecce2809c3c811ec911a188283ab0"
+    "body": "---\nname: agent-fork-sync\ndescription: \"How a project-local fork of a global template is kept in step: decideSync in sync-decision.ts, shared by the report, agent and handoff syncs; version vs hash checks; agent-forks.json. Use when changing a *-sync.ts file, a fork is wrongly reported behind, or the app and terminal disagree.\"\nmetadata:\n  type: concept-skill\n  version: \"2.10\"\n  last-update: bba9edfcd6599fa439ef1dd648de921c4481b404\n---\n\n# Keeping a copy in step with the thing it was copied from\n\nTwo things in this repo are a **project-local copy of a moving global template**:\n\n- a **report** — `.claude/reports/<agent>.md`, copied from the global report-defaults store;\n- a **forked agent** — `.claude/agents/<name>.md`, copied from a `user`- or plugin-tier agent by\n  `/agents`' \"Fork into this project\" (`029`), with its provenance recorded in a sidecar.\n\nThey look nothing alike and they age identically. Both can be untouched-and-behind, both can be\nedited-by-the-user, both can have had their template deleted out from under them, and in every one\nof those states the right answer is the same. That answer is written down **once**, in\n`src/core/sync-decision.ts`, and this skill exists to keep it that way.\n\n```\n              ┌──────────────────────────────────────────────┐\n              │  sync-decision.ts  ·  decideSync()           │   pure. no fs. knows nothing\n              │  detached / no-template / materialize /      │   about reports, handoffs\n              │  adopt / stale-customized / refresh /        │   or agents.\n              │  unchanged                                   │\n              └──┬───────────────────┬─────────────────────┬─┘\n                 │                   │                     │\n        ┌────────┴────────┐ ┌────────┴────────┐ ┌──────────┴───────────────────┐\n        │ report-sync.ts  │ │ handoff-sync.ts │ │ agent-sync.ts                │\n        │ per AGENT       │ │ per ROUTE PAIR  │ │ per FORKED AGENT             │\n        │ WRITES on inst. │ │ WRITES on inst. │ │ WRITES NOTHING (read-only)   │\n        └─────────────────┘ └─────────────────┘ └───┬──────────────────────┬───┘\n                                                    │                      │\n                                            /agents review card    maestro-step0.js (hook)\n                                            (+ /maestro count)     maestro-agent-forks.cjs\n                                                                   (maestro-update)\n```\n\n**Why one function and not two implementations that agree today.** The failure mode is not a wrong\nanswer, it is *two* answers, each correct for the surface that produced it, diverging silently over a\nyear — the same argument `resolveReport` makes for the hook and the app. `031` lifted these branches\nout of `report-sync.ts` rather than paraphrasing them, preserving the order exactly: the report\nsync's tests passed unmodified, which is the evidence that nothing moved.\n\n## The seven verdicts\n\n`decideSync` answers with one of `detached` / `no-template` / `materialize` / `adopt` /\n`stale-customized` / `refresh` / `unchanged`, and **the branch order is the contract**: `detached` is\nchecked first, so \"the user owns this\" outranks everything, and `stale-customized` is decided\n**before** `templateAdvanced` is consulted, so the user's edit outranks whether an update exists.\nBoth orderings are asserted directly in `test/core/sync-decision.test.ts`, because a reordering would\nstill pass every other test in the repo.\n\nThe two things that genuinely differ between callers arrive **already answered**, as `localHash` and\n`templateAdvanced`. Adding a caller means answering those two questions for it — not adding a branch\nhere. `033` proved the cost: `handoff-sync.ts` became the **third** caller and reused both of\n`report-sync.ts`'s answers verbatim, so it added no branch and no test to `sync-decision.test.ts`.\nOnly its candidate set is new.\n\nSee [the shared decision](sub-concepts/the-shared-decision.md) for the branches in order, the three\n`SyncTracking` states, what each caller passes, and the rule for adding a fourth.\n\n## The two triggers, and why they are not the same question\n\nThis is the part that looks like an inconsistency and is not.\n\n**Plugin tier → the `version` STRING must differ AND the body hash must differ.** Both halves, each\nruling out the opposite mistake, and both directions pinned by a test:\n\n- The **version** half makes the check *necessary*. A plugin's files come from a per-VERSION\n  marketplace cache that `autoUpdate` re-pulls only when `plugin.json`'s `version` changes (see\n  `updating-maestro`, at the repo root `.claude/skills`), so a plugin agent's content *cannot* reach\n  a machine without a bump. An edit shipped without one has reached nobody: *no update available* is\n  the correct answer, and reporting otherwise would promise a refresh no delivery path can deliver.\n- The **body** half makes it *sufficient*. A bump says the PLUGIN moved, not that this agent did —\n  and this repo bumps `plugin.json` for every change under `plugins/`, almost none of which touch\n  `agents/`. On the version alone, every release lit the `/maestro` banner for every fork on the\n  machine and sent the user to a review card that then told them the body was identical to the\n  template's.\n\n**`user` tier → compare template content hashes alone.** `~/.claude/agents/*.md` are hand-edited\nfiles with no version anywhere; nothing but the bytes can notice.\n\n`report-sync.ts` is a third answer to the same question: the global store's integer `version`, with\n`>` rather than `!==`, because that number only ever goes up. `handoff-sync.ts` uses that same answer\nagainst `maestro-handoff-defaults.sqlite`, so there are three definitions of \"the template moved\",\nnot four.\n\n## The description does not track — and neither does the name\n\n**A fork's `description:` never counts as a change, and neither does its `name:`.** `hashAgentBody`\n(in `agent-fork-record.ts`) hashes the file with both frontmatter lines — and any continuation lines\nunder them — normalised out, because both are *expected* to diverge: the description is the one field\n`/agents` lets you edit after forking (`029`), and the name is rewritten by `forkAgent` itself on a\nrenamed fork. Hashing either puts a fork permanently in `stale-customized`, so the refresh branch\nnever fires for it — `029` shipped exactly that bug for renamed forks and `031` fixed it.\n`mergeForkBody` is the exact inverse: the two fields that hash out are the two that carry over on an\nupdate, giving the tested property `hashAgentBody(mergeForkBody(t, f)) === hashAgentBody(t)`.\n\nSee [the fork record](sub-concepts/the-fork-record.md) for the normalisation, the tests that pin both\nhalves, and `mergeForkBody`'s verbatim carry-over.\n\n## Computing writes nothing. Applying writes one agent.\n\n`computeAgentSync` runs on **project selection** (`InstallProvider`), from the `maestro-step0` hook,\nand from `/maestro-update`. It stats and reads and writes nothing at all — no file, no sidecar, no directory. Those\n`.claude/agents/*.md` are usually committed, and a diff nobody asked for is hard to explain. A test\nasserts it on mtimes *and* bytes across two consecutive calls.\n\n`applyAgentSync(projectRoot, agentName, action)` is the only writer, one agent per explicit answer:\n**`update`** runs `mergeForkBody`, renames back to the fork's own name, re-stamps `pluginVersion` /\n`templateBodyHash` / `templateBody` and clears `acknowledgedFrom`; **`keep`** writes only\n`acknowledgedFrom`; **`detach`** deletes the provenance record and touches no file, leaving the agent\non `decideSync`'s `detached` verdict. What the last two write, and why `keep` is a real choice rather\nthan a no-op, is in [the fork record](sub-concepts/the-fork-record.md).\n\n## Forking has two entry points now, one mechanism (`041`)\n\n`forkAgent` and this skill's decision function are unchanged; what's new is a **second UI call\nsite**, `/workflows`' `InstancePicker`, reached from the all-placed dead end (a workflow can't place\ntwo instances on one bare agent), alongside `/agents`' \"Fork into this project\". Both go through the\nidentical `forkAgent(...)` → `agent-forks.json` path — a renamed fork writes the same provenance\nrecord and hashes the same way regardless of caller. See `agents-view` and `workflow-view` for what\neach does with the result.\n\n**A third entry point, the terminal (`081`).** `plugins/maestro/scripts/maestro-agent-fork.cjs` calls\nthe same `forkAgent` (bundled as `lib/maestro-agent-fork.cjs`), passing the plugin's own `agents/`\ndirectory and `plugin.json` version where the app's main process passes its bundled ones. So a CLI\nfork of a `maestro`-tier agent records the same `sourceTier`, `sourcePlugin` and `pluginVersion` as an\napp fork and reaches the same `computeAgentSync` verdict. The `maestro-team-meeting` skill uses it to\napply an approved `agent.fork` proposal. It is plugin-only and never added to the copied\n`maestro-agent-forks.cjs`.\n\n## Traps\n\n- **`summary.diverged` is not `refreshed + staleCustomized`.** Because `stale-customized` is decided\n  before `templateAdvanced`, counting every customized fork would leave `/maestro`'s count lit\n  forever for any fork anyone ever edited. `diverged` is `refresh` ∪ (`stale-customized` **and**\n  `templateAdvanced`) — an update exists that cannot be applied automatically.\n- **`materialized` means something else on the agent side.** Nothing is ever materialized there; the\n  bucket holds forks whose own `.md` has gone missing while the record remains. The whole summary's\n  past tense is aspirational for agents: `refreshed` means \"would refresh if asked\".\n- **Template resolution must not go through `findAgentFile`.** It resolves in `discoverAgents`' tier\n  order and hands back the fork itself — a same-name fork shadows its own template by design.\n  `agent-sync.ts` consults only the tier the record names, and recovers the *template's* name from\n  `record.templateBody`'s frontmatter, since a renamed fork is keyed by its own name. The channel write guard uses the same recovery (`forkTemplateOf` in `fork-template.ts`, `346`).\n- **A plugin template comes from the install that applies to THIS project, never \"the\" install.**\n  `installed_plugins.json` keeps a project-scope record for every project that ever installed the\n  plugin, deleted task worktrees at old versions included. Keyed by plugin name alone the last record\n  wins, and forks were compared against another project's stale template (0.15.33 instead of\n  0.16.85). `pluginSourcesFor(plugins, projectRoot)` takes the record whose `projectPath` is this\n  project, else the `user`-scope one, and never another project's; with neither the plugin is absent\n  (→ `no-template`). Tests pass `options.pluginSources` and bypass it; `pluginSourcesFor` has its own\n  cases in `agent-sync.test.ts`.\n- **An agent with no record is invisible here, and that is the feature.** Hand-authored project\n  agents and detached forks are the project's own answer. There is no scan that could recover what\n  an unrecorded fork came from, which is why `forkAgent` writes the sidecar unconditionally.\n- **`agent-fork.ts` and `agent-fork-record.ts` are split for a reason that is not tidiness.**\n  `copyAgentAttributeRows` writes three sqlite stores, so `agent-fork.ts` transitively imports\n  `node:sqlite`; the generated bundle the skills call must run under a bare `node` that may predate\n  it. `grep -c \"node:sqlite\"` on `plugins/maestro/scripts/lib/maestro-agent-sync.cjs` must stay `0`.\n- **A project agent can be a fork base (`350`).** `forkAgent` refuses a project agent unless it has its own record. `forkProjectAgent` copies that record field for field, changing only `agentName` and `forkedAt`, so the copy keeps the same template, plugin version and hash as its base.\n- **A generated step agent is never reviewed (`351`).** `agent-sync.ts`'s `isReviewedFork` skips a record with `generated: { instance, step }` and one with `sourceTier: \"project\"`. The generated agent is rewritten from its base on every save and `acknowledgedFrom` is stamped each time, so an older app reads it as in step. See `generated-agents.ts`.\n- **The two surfaces reaching different verdicts is a bug in one of them, never a difference of\n  opinion.** They run the same compiled code over the same files. See\n  [the two surfaces](sub-concepts/the-two-surfaces.md).\n\n## Files\n\n| File | Role |\n| --- | --- |\n| `apps/maestro/src/core/sync-decision.ts` | `decideSync` — the one rule. Pure, no `fs`. `331`: also `trackingOf`, `knownTemplateHashes` and `writeAndRecord` (its write is injected), shared by the report and handoff syncs. |\n| `apps/maestro/src/core/report-sync.ts` | Caller 1: reports, on install/update. Writes. |\n| `apps/maestro/src/core/agent-sync.ts` | Caller 2: forked agents. `computeAgentSync` reads, `applyAgentSync` writes; `pluginSourcesFor` picks the plugin install that applies to the project. |\n| `apps/maestro/src/core/handoff-sync.ts` | Caller 3 (`033`): handoff protocols, on install/update. Writes. Candidates come from the workflow graph, not from a list of agents. |\n| `apps/maestro/src/core/fork-template.ts` | `templateNameOf` and `forkTemplateOf`: a fork's template name from its `agent-forks.json` record, for the channel write guard and the drift report. fs/path only, so the plugin bundle can import it. `roleOf` / `roleResolver(roleRoots(...))` (`350`): the role a fork plays (its template's bare name), read from the project's and the main checkout's records; the handoff, test-hint and scribe-lane lookups go through it. |\n| `apps/maestro/src/core/generated-agents.ts` | `351`: writes each named step's generated agent (`<base>--<step>`) and its `generated` record on every save; `agentStepDenial` answers the step guard. |\n| `apps/maestro/src/core/step-names.ts` | `351`: pure naming (`stepSlug`, `generatedAgentName`, `baseOfGenerated`, `isGeneratedRecord`). |\n| `apps/maestro/src/core/agent-fork-record.ts` | The `agent-forks.json` sidecar, `hashAgentBody` (full hex SHA-256 from `shared-stamp.ts`'s `sha256`, `308`), `mergeForkBody`, `renameAgentInFrontmatter`. No sqlite. |\n| `apps/maestro/src/core/agent-fork.ts` | `forkAgent` + `copyAgentAttributeRows`; re-exports the above. |\n| `apps/maestro/src/renderer/src/components/agents/agent-fork-review.tsx` | The `/agents` review card (diff, Update / Keep as fork / Detach). |\n| `apps/maestro/src/core/diff.ts` | The line diff both surfaces render. Pure. |\n| `apps/maestro/src/core/plugin-entries/maestro-agent-sync.ts` | Bundle entry → `plugins/maestro/scripts/lib/maestro-agent-sync.cjs`. |\n| `plugins/maestro/scripts/maestro-agent-forks.cjs` | The CLI: `list` / `diff` / `update` / `keep` / `detach`. Driven by `/maestro-update`. |\n| `plugins/maestro/scripts/maestro-step0.js` | The readiness hook. Calls `computeAgentSync` from the bundle directly — no CLI spawn; read-only, never blocks, speaks only when something diverged. |\n| `apps/maestro/test/core/sync-decision.test.ts` | The branch table, incl. the two ordering guarantees. |\n| `apps/maestro/test/core/agent-sync.test.ts` | One case per `031` acceptance criterion, plus `pluginSourcesFor`'s scope selection. |\n| `apps/maestro/test/core/diff.test.ts` | The diff and its elision. |\n\n## Relationships\n\n- `/maestro-update`'s report reconcile (`340`) — the report-side answer to `stale-customized`: `report-reconcile.ts` lists the edited copies and writes one merged copy per yes. See [the shared decision](sub-concepts/the-shared-decision.md).\n- [`agents-view`](../agents-view/SKILL.md) — the review card, the diverged banner, and why the block\n  renders below the card rather than inside it.\n- [`global-stores`](../global-stores/SKILL.md) — `copyAgentAttributeRows`, the fourth writer of three\n  of those stores, and the sqlite dependency this concept's bundle must avoid.\n- [`plugin-libs-parity`](../plugin-libs-parity/SKILL.md) — how `agent-sync.ts` reaches the CLI.\n- `updating-maestro` (repo root) — why a version-string comparison is the correct trigger for a\n  plugin-tier fork, and why the fork check itself reaches installed projects only on a re-pull.\n- `installing-maestro` (repo root) — the two runtime assets `031` added to the copied manifest.\n\n## Sub-concepts\n\n- [The shared decision](sub-concepts/the-shared-decision.md) — the verdicts in branch order, what each\n  caller passes, and the rule for adding a fourth.\n- [The fork record](sub-concepts/the-fork-record.md) — `agent-forks.json`, the hashing\n  normalisation, and what `keep` and `detach` actually write.\n- [The two surfaces](sub-concepts/the-two-surfaces.md) — the app and the CLI, and why neither may\n  grow its own copy of the rule.\n",
+    "contentHash": "sha256:9b7a730f5c7217556082d02e203c8232cff0953983ca74174e305a7494cdc8ae"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-19T00:08:49.312Z",
+    "extracted_at": "2026-12-24T17:21:16.206Z",
     "files": {
-      "apps/maestro/src/core/agent-fork-record.ts": "sha256:50468b9a50f939328ddf1ac5fa378d1241268cbfc765a94c1b67ba82e72558cb",
+      "apps/maestro/src/core/agent-fork-record.ts": "sha256:eb5095a3da98dd1c592c9cefca6d41d30ce2eadf6da6f68a10a6a788bfb910c4",
       "apps/maestro/src/core/agent-fork.ts": "sha256:18100f59e4738be694ef98340161fee9b1e708d08b9ad70bbe08596a4e5158f8",
-      "apps/maestro/src/core/agent-sync.ts": "sha256:cb276232f74385696be832808d3f065c2726a5b1c5c142a74743ad1800aef3f0",
+      "apps/maestro/src/core/agent-sync.ts": "sha256:b9eff8d037659b8ed928fa798c8656e58ea2423438c2eb269007f9cbf88540f4",
       "apps/maestro/src/core/handoff-sync.ts": "sha256:f5c3bba2100ee8aad7b5b7da29f92a1407e30c0d4eca2b51ba86d1684073e332",
       "apps/maestro/src/core/report-sync.ts": "sha256:2667a3a0ccd4e3038e0faf458c1fac55f2ac3e1d2cfa323dc743e74e84c3ecb0",
       "apps/maestro/src/core/sync-decision.ts": "sha256:75d0ff10d820562d0274e089d361040e06f8f8aff8e165dfe0e78e67bffbfe52",

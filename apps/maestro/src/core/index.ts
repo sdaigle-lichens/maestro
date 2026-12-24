@@ -276,7 +276,29 @@ export {
 } from "./handoff-seeds.js";
 
 export { handoffRoutes, routesFrom, handoffPairs, testHintRoutes, type HandoffRoute } from "./handoff-routes.js";
-export { duplicateAgentTypes, validateConfig } from "./config-validate.js";
+export { duplicateAgentTypes, generatedStepIssues, validateConfig } from "./config-validate.js";
+export {
+  agentFileExistsIn,
+  agentStepDenial,
+  listGeneratedAgents,
+  namedStepInstance,
+  planGeneratedAgents,
+  syncGeneratedAgents,
+  type GeneratedAgentsOptions,
+  type GeneratedPlan,
+  type GeneratedSources,
+} from "./generated-agents.js";
+export {
+  baseOfGenerated,
+  defaultStepPayload,
+  generatedAgentName,
+  isGeneratedRecord,
+  isStepInstance,
+  stepPayloadOf,
+  stepSlug,
+  GENERATED_SEPARATOR,
+  PATHS_ONLY_PAYLOAD,
+} from "./step-names.js";
 
 export {
   resolveHandoff,

@@ -42,7 +42,8 @@ import { syncProjectReports } from "./report-sync.js";
 import { syncProjectHandoffs } from "./handoff-sync.js";
 import { WORKER_MODULES_REL, WORKER_TRANSCRIPTS_REL, workerProjectSegment } from "./worker-runtime.js";
 import { LAUNCHES_DIR_ENV, LAUNCHES_REL } from "./merge-trust.js";
-import { duplicateAgentTypes } from "./config-validate.js";
+import { validateConfig } from "./config-validate.js";
+import { agentFileExistsIn } from "./generated-agents.js";
 import { detectImplAgents } from "./detect.js";
 import { discoverSkills, discoverProjectSkillsTree, type SkillIdCollision } from "./discovery.js";
 import { readAllSkillTags, skillMapFromTags, type AgentAttrs } from "./skill-tags.js";
@@ -182,6 +183,8 @@ const HOOK_SCRIPTS = [
   "maestro-approval-guard",
   // `233`: refuses file tools and commands naming .env and other secret files, in a Docker worker only.
   "maestro-secret-guard",
+  // `351`: refuses an Agent call for a named step whose generated agent file this checkout lacks.
+  "maestro-agent-step-guard",
   // Denies AskUserQuestion at a human review until that round's review file exists (`130`).
   "maestro-human-review-gate",
   // `250`: refuses a non-approval AskUserQuestion in a Docker worker covered by manager_approval.
@@ -293,6 +296,9 @@ const STATIC_ASSETS: RuntimeAsset[] = [
   // Backs `maestro-task-status.cjs stop <name>` (`373`): each orchestrator stop's full instructions,
   // printed when a run reaches it, generated from stop-instructions.ts.
   { src: "scripts/lib/maestro-stop-instructions.cjs", dest: ".claude/scripts/lib/maestro-stop-instructions.cjs" },
+  // Backs maestro-render-orchestrator.cjs's generation of named-step agents and the
+  // maestro-agent-step-guard hook (`351`), generated from generated-agents.ts.
+  { src: "scripts/lib/maestro-generated-agents.cjs", dest: ".claude/scripts/lib/maestro-generated-agents.cjs" },
   // The two global sqlite tiers maestro-inject-agent-context requires (`035`). Reports have no
   // seed tier at all, so without this file a project-local hook resolves NO output format for an
   // agent whose report is only global — the failure that motivated the slice. Handoffs do have a
@@ -1219,7 +1225,7 @@ export async function installRuntime(
   // the duplicate-agent-type collision the canvas itself refuses to create — see
   // config-validate.ts / task 041. Read fresh rather than reusing `seeded` above, since this must
   // also catch the collision in an EXISTING config this run didn't touch.
-  const configIssues: ConfigIssue[] = duplicateAgentTypes(readConfig(projectRoot));
+  const configIssues: ConfigIssue[] = validateConfig(readConfig(projectRoot), agentFileExistsIn(projectRoot));
 
   const status = await installStatus(projectRoot, root);
 

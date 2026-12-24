@@ -395,7 +395,7 @@ function agentForksPath(projectRoot) {
 function isUsableRecord(value) {
   if (!value || typeof value !== "object") return false;
   const r = value;
-  return typeof r.agentName === "string" && (r.sourceTier === "user" || r.sourceTier === "plugin") && typeof r.templateBody === "string" && typeof r.templateBodyHash === "string";
+  return typeof r.agentName === "string" && (r.sourceTier === "user" || r.sourceTier === "plugin" || r.sourceTier === "project") && typeof r.templateBody === "string" && typeof r.templateBodyHash === "string";
 }
 function readAgentForks(projectRoot) {
   let parsed;
@@ -566,7 +566,7 @@ async function buildEntry(projectRoot, record, options) {
     entry: {
       agentName: record.agentName,
       verdict,
-      sourceTier: record.sourceTier,
+      sourceTier: record.sourceTier === "user" ? "user" : "plugin",
       sourcePlugin: record.sourcePlugin,
       trackedVersion: trackedState(record).pluginVersion,
       templateVersion: template?.version ?? null,
@@ -579,6 +579,9 @@ async function buildEntry(projectRoot, record, options) {
     }
   };
 }
+function isReviewedFork(record) {
+  return !record.generated && record.sourceTier !== "project";
+}
 var EMPTY = {
   materialized: [],
   refreshed: [],
@@ -589,7 +592,7 @@ var EMPTY = {
 };
 async function computeAgentSync(projectRoot, options = {}) {
   if (!projectRoot) return EMPTY;
-  const records = Object.values(readAgentForks(projectRoot)).sort((a, b) => a.agentName.localeCompare(b.agentName));
+  const records = Object.values(readAgentForks(projectRoot)).filter(isReviewedFork).sort((a, b) => a.agentName.localeCompare(b.agentName));
   if (records.length === 0) return EMPTY;
   const summary = {
     materialized: [],
@@ -616,6 +619,11 @@ async function applyAgentSync(projectRoot, agentName, action, options = {}) {
   if (!projectRoot) throw new Error("No project is open.");
   const record = readAgentForks(projectRoot)[agentName];
   if (!record) throw new Error(`"${agentName}" has no fork record \u2014 there is nothing to sync.`);
+  if (!isReviewedFork(record)) {
+    throw new Error(
+      `"${agentName}" is generated for a named workflow step: Maestro rewrites it from its base on every save, so it has nothing to review.`
+    );
+  }
   if (action === "detach") {
     removeAgentFork(projectRoot, agentName);
     return { agentName, action, fileWritten: null, record: null };

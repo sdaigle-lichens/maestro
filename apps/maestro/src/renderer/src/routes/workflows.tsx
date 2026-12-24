@@ -14,7 +14,8 @@ import { useSkillRefs } from "../utils/skill-ref-context";
 import DetectedChain from "../components/detected-chain";
 import { groupBySource, sourceLabel, CollapsibleGroup } from "../components/source-group";
 import { callMain } from "../utils/call-main";
-import { forkableAgentIds as computeForkableAgentIds, recordedForkNames } from "../utils/forkable-agents";
+import { generatedAgentNames } from "../utils/named-steps";
+import type { GeneratedAgentInfo } from "../../../shared/ipc";
 import {
   getMaestroConfig,
   reseedMaestroConfig,
@@ -76,28 +77,23 @@ function WorkflowsPage() {
   const [newWorkflowSource, setNewWorkflowSource] = useState<number | null>(null);
   const createInputRef = useRef<HTMLInputElement>(null);
 
-  const allAgents = bundledAgents;
   const allSkills = projectSkills;
 
-  // The project agents that have their own fork record (`350`): `agents.sync()` returns one entry
-  // per record. Refetched with the loader, so a fork made from the picker below is counted too.
-  const [recordedForks, setRecordedForks] = useState<Set<string>>(() => new Set());
+  // `351`: the agents Maestro generates for named steps. They are never offered or ticked by hand:
+  // the checklist and the canvas offer leave them out, and a step is placed from its base instead.
+  // Refetched with the loader, so a save that wrote new ones is reflected.
+  const [generatedInfo, setGeneratedInfo] = useState<GeneratedAgentInfo[]>([]);
   useEffect(() => {
     let cancelled = false;
-    void callMain(() => window.maestro.agents.sync()).then((res) => {
-      if (!cancelled) setRecordedForks(recordedForkNames(res.ok ? res.value : null));
+    void callMain(() => window.maestro.data.generatedAgents()).then((res) => {
+      if (!cancelled) setGeneratedInfo(res.ok ? res.value : []);
     });
     return () => {
       cancelled = true;
     };
   }, [loaderData]);
-
-  // What the instance picker's fork affordance (`041`) may offer as a source. `forkAgent` takes
-  // any user- or plugin-tier agent, and (`350`) a project agent only when it has a fork record
-  // (test, scribe), always under a new name — which the picker always asks for. Deriving the list
-  // here applies the core's rule (`utils/forkable-agents.ts`) rather than letting the picker offer a
-  // choice that can only fail; a project agent with no record stays out of it.
-  const forkableAgentIds = computeForkableAgentIds(bundledAgents, recordedForks);
+  const generatedNames = generatedAgentNames(config?.workflow_instances ?? [], generatedInfo);
+  const allAgents = bundledAgents.filter((a) => !generatedNames.has(a.id));
 
   const openCreateWorkflow = () => {
     setNewWorkflowName("");
@@ -206,23 +202,6 @@ function WorkflowsPage() {
     } finally {
       setPhase("idle");
     }
-  };
-
-  /**
-   * The instance picker's fork-into-a-second-agent affordance (`041`) just wrote
-   * `.claude/agents/<newAgentName>.md` and its provenance record. Two things make it selectable
-   * immediately, without a restart: add it to `config.agents_available` (the store update is what
-   * `availableAgentsForNew` below is reactively derived from), and invalidate the loader so
-   * `bundledAgents` — the discovered-agents list `/workflows`' left panel renders — picks up the
-   * new file too. Safe to call mid-edit: `seedWorkflowStore` keeps the in-memory config when
-   * `projectRoot` is unchanged, so this cannot discard unsaved canvas edits.
-   */
-  const handleAgentForked = (newAgentName: string) => {
-    if (!config) return;
-    if (!config.agents_available.includes(newAgentName)) {
-      storeSetAgentsAvailable([...config.agents_available, newAgentName]);
-    }
-    void router.invalidate();
   };
 
   // Guard: store not yet seeded
@@ -496,13 +475,11 @@ function WorkflowsPage() {
             <WorkflowCanvas
               workflow={activeWorkflow}
               workflowKey={activeWorkflowIdx}
-              availableAgents={config.agents_available}
+              availableAgents={config.agents_available.filter((a) => !generatedNames.has(a))}
               availableSkills={availableSkillIds}
               instances={config.workflow_instances}
               onChange={(wf) => storeUpdateWorkflow(activeWorkflowIdx, wf)}
               onInstancesChange={storeSetInstances}
-              onAgentForked={handleAgentForked}
-              forkableAgents={forkableAgentIds}
             />
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center gap-3">

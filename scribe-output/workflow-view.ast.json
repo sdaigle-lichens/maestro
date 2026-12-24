@@ -8,10 +8,28 @@
       "type": "function",
       "name": "resolveInstanceFromPicker",
       "filepath": "apps/maestro/src/renderer/src/components/instance-picker.tsx",
-      "start_line": 20,
-      "end_line": 44,
+      "start_line": 79,
+      "end_line": 114,
       "signature": "function resolveInstanceFromPicker(v: InstancePickerValue, opts: { instances: MaestroInstanceV3[]; placedNames: Set<string>; availableAgents: string[] }): { instance: MaestroInstanceV3; isNew: boolean; } | null",
-      "contentHash": "2295a11829e146b15d69857902e65855a223598877ee5e577cd8e70f1edb8fb6",
+      "contentHash": "3788cce2d2ac574e24c1629b5caa6962b1b70a61c4e69f381d8936cde17d511d",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "0722df62657130be358f32760360363c",
+      "displayKey": "workflow-view::effect::effect-794",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-794",
+      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
+      "start_line": 794,
+      "end_line": 802,
+      "signature": "useEffect(() => {",
+      "contentHash": "43f133956598bb3afeacb5777ab5ff5ccff17d8bfa2fb743d3c88b2dbd696427",
       "status": "live",
       "ast": {},
       "agent": {
@@ -38,16 +56,16 @@
       }
     },
     {
-      "_key": "08b8a97d13ad92eb8887bbfde4681e89",
-      "displayKey": "workflow-view::effect::effect-85",
+      "_key": "081370d09da77e43379e106478034458",
+      "displayKey": "workflow-view::effect::effect-509",
       "concept": "workflow-view",
       "type": "effect",
-      "name": "effect-85",
-      "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
-      "start_line": 85,
-      "end_line": 93,
+      "name": "effect-509",
+      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
+      "start_line": 509,
+      "end_line": 516,
       "signature": "useEffect(() => {",
-      "contentHash": "9f69f2fc4a87ea8550c8f506254edf668751cb14194b5a434d16cf566737e7a2",
+      "contentHash": "57bc573c37c7aeda5b926db240eb23b405816431ec49c04ccc3205c3e21514cb",
       "status": "live",
       "ast": {},
       "agent": {
@@ -62,8 +80,8 @@
       "type": "function",
       "name": "makeSuccessEdge",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 201,
-      "end_line": 219,
+      "start_line": 190,
+      "end_line": 208,
       "signature": "function makeSuccessEdge(from: string, to: string): Edge",
       "contentHash": "47354f3c4097dd478bc6d734b855da854fbd572a75c3840083a0da33975a7fb0",
       "status": "live",
@@ -98,10 +116,28 @@
       "type": "function",
       "name": "workflowToRfNodes",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 106,
-      "end_line": 127,
+      "start_line": 95,
+      "end_line": 116,
       "signature": "function workflowToRfNodes(workflow: MaestroWorkflowV3, instances: MaestroInstanceV3[]): Node[]",
       "contentHash": "0a6f9a2cdcc04ef960f47bc72a699f24d2d1c482e69ad0a0a0f7f5e71234a16a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "17d891b37bdeb269bc70f864ab9b40db",
+      "displayKey": "workflow-view::effect::effect-168",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-168",
+      "filepath": "apps/maestro/src/renderer/src/components/instance-picker.tsx",
+      "start_line": 168,
+      "end_line": 191,
+      "signature": "useEffect(() => {",
+      "contentHash": "951c52adf27ef11083a766c572e284ea99cac759c03da1a1e670e87db8acb64a",
       "status": "live",
       "ast": {},
       "agent": {
@@ -116,10 +152,10 @@
       "type": "component",
       "name": "WorkflowsPage",
       "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
-      "start_line": 56,
-      "end_line": 523,
+      "start_line": 57,
+      "end_line": 500,
       "signature": "function WorkflowsPage(): import(\"react/jsx-runtime\").JSX.Element | null",
-      "contentHash": "4d0e9f29b7e487176e9ee06a4e999e06e51ddbe5e4d261779173f4a6d5a06b9b",
+      "contentHash": "6358bb0881750f0ee99bf764b47ac549b1f208c84194d46a71effce7975a6e71",
       "status": "live",
       "ast": {},
       "agent": {
@@ -134,8 +170,8 @@
       "type": "function",
       "name": "workflowToSpec",
       "filepath": "apps/maestro/src/core/workflow-spec.ts",
-      "start_line": 283,
-      "end_line": 313,
+      "start_line": 347,
+      "end_line": 377,
       "signature": "function workflowToSpec(wf: MaestroWorkflowV3, _instances: MaestroInstanceV3[]): WorkflowSpec",
       "contentHash": "f8d816cecdade414f7a1b13fdcee33c69273a2cc1e8d77fe0713fecb56f44f64",
       "status": "live",
@@ -152,10 +188,28 @@
       "type": "component",
       "name": "SuccessEdge",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 598,
-      "end_line": 601,
+      "start_line": 587,
+      "end_line": 590,
       "signature": "function SuccessEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, markerEnd }: EdgeProps): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "81bececda87248b2aee0366336f1086580eb4d35b448f361da04d71fc0cf7d95",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "204f29a52f66cceebcc5a0ad7802934a",
+      "displayKey": "workflow-view::effect::effect-863",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-863",
+      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
+      "start_line": 863,
+      "end_line": 882,
+      "signature": "useEffect(() => {",
+      "contentHash": "4a8a2110b67342e032194e45a4790ae754b542faf73bc75c21afd1c400f09c15",
       "status": "live",
       "ast": {},
       "agent": {
@@ -170,46 +224,10 @@
       "type": "function",
       "name": "applyWorkflowSpec",
       "filepath": "apps/maestro/src/core/workflow-spec.ts",
-      "start_line": 87,
-      "end_line": 274,
+      "start_line": 103,
+      "end_line": 338,
       "signature": "function applyWorkflowSpec(cfg: MaestroConfigV3, spec: WorkflowSpec, mode: \"create\" | \"update\"): ApplyWorkflowSpecResult",
-      "contentHash": "7565f3370cf49e6de9f1e1903ee34968cee3bed2a590e7587583120b35999872",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "238a00754a29744ae8dbd2bf42602ba9",
-      "displayKey": "workflow-view::effect::effect-654",
-      "concept": "workflow-view",
-      "type": "effect",
-      "name": "effect-654",
-      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 654,
-      "end_line": 658,
-      "signature": "useEffect(() => {",
-      "contentHash": "629bfeb8582a3691f53404161ac63736a6b57222ec29fa6f6491e4aad96b5adc",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "240fe1ba6e6ae25487e1488d9ed04b51",
-      "displayKey": "workflow-view::effect::effect-814",
-      "concept": "workflow-view",
-      "type": "effect",
-      "name": "effect-814",
-      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 814,
-      "end_line": 814,
-      "signature": "useEffect(() => () => clearTimeout(timerRef.current), [])",
-      "contentHash": "c201bcb5dbe63ffdc39585732cf4113ab9a99c94380faaa9b4d07362a6d9c715",
+      "contentHash": "f3bef8ceba9ccc268e11b2970a231bdba516f0c685ab8d7062439a7563a303de",
       "status": "live",
       "ast": {},
       "agent": {
@@ -242,10 +260,28 @@
       "type": "component",
       "name": "ConditionEdge",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 603,
-      "end_line": 771,
+      "start_line": 592,
+      "end_line": 760,
       "signature": "function ConditionEdge({\n  id,\n  sourceX,\n  sourceY,\n  targetX,\n  targetY,\n  sourcePosition,\n  targetPosition,\n  label,\n  markerEnd,\n  data,\n}: EdgeProps): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "2940d5ad2c6e99bd18f936e0c4dcb09fa96b51e480c1565481f4c94db93b2bac",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "280729101ff45957ad3e15c89b81157f",
+      "displayKey": "workflow-view::effect::effect-390",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-390",
+      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
+      "start_line": 390,
+      "end_line": 397,
+      "signature": "useEffect(() => {",
+      "contentHash": "57bc573c37c7aeda5b926db240eb23b405816431ec49c04ccc3205c3e21514cb",
       "status": "live",
       "ast": {},
       "agent": {
@@ -260,8 +296,8 @@
       "type": "function",
       "name": "rfNodesToMaestroNodes",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 144,
-      "end_line": 157,
+      "start_line": 133,
+      "end_line": 146,
       "signature": "function rfNodesToMaestroNodes(nodes: Node[]): MaestroNodeV3[]",
       "contentHash": "7d8865a7cd5d80cfb685f64a391af833e8cf248ddfca63ef6bb3047149412b58",
       "status": "live",
@@ -296,8 +332,8 @@
       "type": "component",
       "name": "SkillNodeComponent",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 505,
-      "end_line": 596,
+      "start_line": 494,
+      "end_line": 585,
       "signature": "function SkillNodeComponent({\n  data,\n  selected,\n}: NodeProps & {\n  data: {\n    maestroNode: MaestroNodeV3;\n    onDelete?: (id: string) => void;\n    onChangeSkill?: (id: string) => void;\n    onAddNext?: (id: string) => void;\n  };\n}): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "5e490aff9cf3b9609a767d6a7db7143b9a6d6730f9a37b7c7f27cc9f6d168188",
       "status": "live",
@@ -350,10 +386,10 @@
       "type": "function",
       "name": "parseStep",
       "filepath": "apps/maestro/src/core/workflow-spec.ts",
-      "start_line": 48,
-      "end_line": 56,
+      "start_line": 58,
+      "end_line": 72,
       "signature": "function parseStep(step: string): ParsedStep",
-      "contentHash": "9487a2f31053ee9c0dae8c0e7f50e3358273bb89db87bc1bfdb61254685af152",
+      "contentHash": "ae9bfb2e4f551aaa44b8fc633cc92f51f992dca31f9026e3545280735a74a507",
       "status": "live",
       "ast": {},
       "agent": {
@@ -368,8 +404,8 @@
       "type": "function",
       "name": "replaceSuccessEdgeFrom",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 196,
-      "end_line": 198,
+      "start_line": 185,
+      "end_line": 187,
       "signature": "function replaceSuccessEdgeFrom(edges: Edge[], sourceId: string): Edge[]",
       "contentHash": "a379f5c136d90fec8cf65356802a45e9d1041785ffa4ef677c90acf0ac736f8c",
       "status": "live",
@@ -422,8 +458,8 @@
       "type": "component",
       "name": "MainSessionNode",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 230,
-      "end_line": 264,
+      "start_line": 219,
+      "end_line": 253,
       "signature": "function MainSessionNode({\n  data,\n}: NodeProps & {\n  data: { onAddNext?: (id: string) => void };\n}): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "43f57aab78fbae461efc9097e6ef6eff1fca37229788b8baf2bf2f6bab1aeade",
       "status": "live",
@@ -488,24 +524,6 @@
       }
     },
     {
-      "_key": "3b114378235e828109cd8757b1fba34e",
-      "displayKey": "workflow-view::effect::effect-1441",
-      "concept": "workflow-view",
-      "type": "effect",
-      "name": "effect-1441",
-      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 1441,
-      "end_line": 1443,
-      "signature": "useEffect(() => {",
-      "contentHash": "95cd72b2d86c0ba395a31982279edc973c8f2f7263598310a2f9cb5ac80c4670",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "3bd8b55aa4dc3564c7b88bc33c7a9699",
       "displayKey": "workflow-view::type-def::Point",
       "concept": "workflow-view",
@@ -530,8 +548,8 @@
       "type": "hook",
       "name": "useColorMode",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 786,
-      "end_line": 798,
+      "start_line": 775,
+      "end_line": 787,
       "signature": "function useColorMode(): \"light\" | \"dark\"",
       "contentHash": "8a1556240c5550866b1c53e87135e069087366d997d3b31811d48e0b67430b0f",
       "status": "live",
@@ -548,8 +566,8 @@
       "type": "function",
       "name": "isSuccessEdge",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 174,
-      "end_line": 179,
+      "start_line": 163,
+      "end_line": 168,
       "signature": "function isSuccessEdge(e: Edge): boolean",
       "contentHash": "d5864d9f3c754bf60f54032369edb9116c7a4550bfafe28c5c049dd57dddc98b",
       "status": "live",
@@ -584,8 +602,8 @@
       "type": "function",
       "name": "deleteWorkflow",
       "filepath": "apps/maestro/src/core/workflow-spec.ts",
-      "start_line": 328,
-      "end_line": 351,
+      "start_line": 392,
+      "end_line": 415,
       "signature": "function deleteWorkflow(cfg: MaestroConfigV3, name: string): DeleteWorkflowResult",
       "contentHash": "52fb06856197e3ddddef641f0572f5d1921a0c2aacfd957741db663829b313b7",
       "status": "live",
@@ -632,6 +650,60 @@
       }
     },
     {
+      "_key": "4dbeb072dc8bc55449b94e29ec559dea",
+      "displayKey": "workflow-view::function::namedStepProblem",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "namedStepProblem",
+      "filepath": "apps/maestro/src/renderer/src/components/instance-picker.tsx",
+      "start_line": 64,
+      "end_line": 75,
+      "signature": "function namedStepProblem(v: InstancePickerValue, opts: { instances: MaestroInstanceV3[]; placedNames: Set<string> }): string | null",
+      "contentHash": "62301f59309268ccc5467c245402877c018fa53eff0d5ae60a642cac8ce6c3fa",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "4f8633c64b89c8441db0cd82a16941e2",
+      "displayKey": "workflow-view::effect::effect-86",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-86",
+      "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
+      "start_line": 86,
+      "end_line": 94,
+      "signature": "useEffect(() => {",
+      "contentHash": "58ac7aaf395912787a8ad1b56f474a17b5bae670344b17c08b794c18a1de292f",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "53ce5b1cc742aa2939caf13d8cee393d",
+      "displayKey": "workflow-view::function::currentStepInstance",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "currentStepInstance",
+      "filepath": "apps/maestro/src/renderer/src/components/instance-picker.tsx",
+      "start_line": 51,
+      "end_line": 58,
+      "signature": "function currentStepInstance(v: InstancePickerValue): MaestroInstanceV3 | null",
+      "contentHash": "074cd93ef510ceb5a5d40476331adf53d712df5bf125b7e98fa99121a37336e2",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "5464b10831efb241420802a71b378bf4",
       "displayKey": "workflow-view::function::overlaps",
       "concept": "workflow-view",
@@ -656,8 +728,8 @@
       "type": "function",
       "name": "applyDagreLayout",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 91,
-      "end_line": 102,
+      "start_line": 80,
+      "end_line": 91,
       "signature": "function applyDagreLayout(nodes: Node[], edges: Edge[]): Node[]",
       "contentHash": "566bd63dbf8afc297d535f0887f6960ad2069f3926e12fd92b54f2c40d932a9b",
       "status": "live",
@@ -692,10 +764,10 @@
       "type": "type-def",
       "name": "WorkflowCanvasProps",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 53,
-      "end_line": 74,
+      "start_line": 54,
+      "end_line": 63,
       "signature": "interface WorkflowCanvasProps {",
-      "contentHash": "2c43abef446445d846358bec5df5a307e116265cc76a6ba343e587f720b0b08a",
+      "contentHash": "e7d84115e4e6ec22669c551c0b9916ce3d4bf19109886e58c32f6fa66626ca3f",
       "status": "live",
       "ast": {},
       "agent": {
@@ -710,10 +782,28 @@
       "type": "function",
       "name": "blankInstancePicker",
       "filepath": "apps/maestro/src/renderer/src/components/instance-picker.tsx",
-      "start_line": 14,
-      "end_line": 16,
+      "start_line": 26,
+      "end_line": 39,
       "signature": "function blankInstancePicker(defaultAgent = \"\"): InstancePickerValue",
-      "contentHash": "4728c4c3ba4247657f5115d3e5d67492e124043958b4fe46dd357e7d8a8d679f",
+      "contentHash": "91e2005ce0ac2eb81ff4070c95d3aeb49eb4de836803bde71642b66fbdb8b0a9",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "69e00dac89d28d38ed38c91ad44a364b",
+      "displayKey": "workflow-view::effect::effect-1428",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-1428",
+      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
+      "start_line": 1428,
+      "end_line": 1430,
+      "signature": "useEffect(() => {",
+      "contentHash": "95cd72b2d86c0ba395a31982279edc973c8f2f7263598310a2f9cb5ac80c4670",
       "status": "live",
       "ast": {},
       "agent": {
@@ -728,8 +818,8 @@
       "type": "function",
       "name": "succ",
       "filepath": "apps/maestro/src/core/workflow-spec.ts",
-      "start_line": 58,
-      "end_line": 64,
+      "start_line": 74,
+      "end_line": 80,
       "signature": "succ(from: string, to: string): MaestroEdgeV3",
       "contentHash": "3e8865b0c91c5db59f6c3e5b66d7342bb94433374907809587a7c3eaec29d766",
       "status": "live",
@@ -764,28 +854,10 @@
       "type": "component",
       "name": "WorkflowCanvas",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 830,
-      "end_line": 1932,
-      "signature": "function WorkflowCanvas({\n  workflow,\n  workflowKey,\n  availableAgents,\n  availableSkills,\n  instances,\n  onChange,\n  onInstancesChange,\n  onAgentForked,\n  forkableAgents,\n}: WorkflowCanvasProps): import(\"react/jsx-runtime\").JSX.Element",
-      "contentHash": "4224cdbee0d9f483a548e24f99282ce240d627d9f9625b54e2de257b90e473cf",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "7cbcf4a0189c1f2c8dbc8afbeb26c377",
-      "displayKey": "workflow-view::effect::effect-805",
-      "concept": "workflow-view",
-      "type": "effect",
-      "name": "effect-805",
-      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 805,
-      "end_line": 813,
-      "signature": "useEffect(() => {",
-      "contentHash": "43f133956598bb3afeacb5777ab5ff5ccff17d8bfa2fb743d3c88b2dbd696427",
+      "start_line": 819,
+      "end_line": 1937,
+      "signature": "function WorkflowCanvas({\n  workflow,\n  workflowKey,\n  availableAgents,\n  availableSkills,\n  instances,\n  onChange,\n  onInstancesChange,\n}: WorkflowCanvasProps): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "60015afba2b523d079225e246b5786d5ab73ced8fc72679ea3a6e4c409375a5b",
       "status": "live",
       "ast": {},
       "agent": {
@@ -822,6 +894,24 @@
       "end_line": 154,
       "signature": "function bezierLabelAnchor(source: Box, target: Box, sourceHandle?: string, targetHandle?: string): Point",
       "contentHash": "fb823234f5676dcf7758cea7d8f3d73c6dd993980c263815735479525dbff1bf",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "7eed9a0c6ca2ea0fd9e4a0214d527265",
+      "displayKey": "workflow-view::effect::effect-643",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-643",
+      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
+      "start_line": 643,
+      "end_line": 647,
+      "signature": "useEffect(() => {",
+      "contentHash": "629bfeb8582a3691f53404161ac63736a6b57222ec29fa6f6491e4aad96b5adc",
       "status": "live",
       "ast": {},
       "agent": {
@@ -872,8 +962,8 @@
       "type": "type-def",
       "name": "Phase",
       "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
-      "start_line": 48,
-      "end_line": 48,
+      "start_line": 49,
+      "end_line": 49,
       "signature": "type Phase = \"idle\" | \"saving\";",
       "contentHash": "f5ebd442fd5cb3a57c86855f65d0cb54227696cf15fcefd5b8e294f13413a3da",
       "status": "live",
@@ -920,16 +1010,16 @@
       }
     },
     {
-      "_key": "8c7f87955e83c97c208dc9860b2e9e05",
-      "displayKey": "workflow-view::type-def::InstancePickerValue",
+      "_key": "8b7f3edc771151ff563adc7fb5aec7d3",
+      "displayKey": "workflow-view::effect::effect-778",
       "concept": "workflow-view",
-      "type": "type-def",
-      "name": "InstancePickerValue",
-      "filepath": "apps/maestro/src/renderer/src/components/instance-picker.tsx",
-      "start_line": 6,
-      "end_line": 12,
-      "signature": "export interface InstancePickerValue {",
-      "contentHash": "c07cd837ab01ffecf96bf075b5c24f32ff8cfbb22580eec1045d7498460975b1",
+      "type": "effect",
+      "name": "effect-778",
+      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
+      "start_line": 778,
+      "end_line": 785,
+      "signature": "useEffect(() => {",
+      "contentHash": "6b72d090d0ba6a7479e18ac3c80a1395cb3596cc27d70c8405a011ec526d08e4",
       "status": "live",
       "ast": {},
       "agent": {
@@ -938,16 +1028,16 @@
       }
     },
     {
-      "_key": "8e57ef2375ef9f985b12aedaf76d5cf5",
-      "displayKey": "workflow-view::effect::effect-401",
+      "_key": "8c7f87955e83c97c208dc9860b2e9e05",
+      "displayKey": "workflow-view::type-def::InstancePickerValue",
       "concept": "workflow-view",
-      "type": "effect",
-      "name": "effect-401",
-      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 401,
-      "end_line": 408,
-      "signature": "useEffect(() => {",
-      "contentHash": "57bc573c37c7aeda5b926db240eb23b405816431ec49c04ccc3205c3e21514cb",
+      "type": "type-def",
+      "name": "InstancePickerValue",
+      "filepath": "apps/maestro/src/renderer/src/components/instance-picker.tsx",
+      "start_line": 8,
+      "end_line": 24,
+      "signature": "export interface InstancePickerValue {",
+      "contentHash": "9d48b2cad0f609d20faed99c59478b809b5258d44d93bfede456032d36b03a39",
       "status": "live",
       "ast": {},
       "agent": {
@@ -962,8 +1052,8 @@
       "type": "function",
       "name": "rfEdgesToMaestroEdges",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 159,
-      "end_line": 172,
+      "start_line": 148,
+      "end_line": 161,
       "signature": "function rfEdgesToMaestroEdges(edges: Edge[]): MaestroEdgeV3[]",
       "contentHash": "e419b26e71b00543d7f56be2c2dfab7cf4c94ceb509211b793f7514d99450afa",
       "status": "live",
@@ -984,24 +1074,6 @@
       "end_line": 117,
       "signature": "function keepMine(): void",
       "contentHash": "bab401441df3abae836cb0a71d6327d2bbb1497396e63dbc646d6cabd0efc246",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "995aba205773ac5923b4fa5aefcf19b1",
-      "displayKey": "workflow-view::effect::effect-520",
-      "concept": "workflow-view",
-      "type": "effect",
-      "name": "effect-520",
-      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 520,
-      "end_line": 527,
-      "signature": "useEffect(() => {",
-      "contentHash": "57bc573c37c7aeda5b926db240eb23b405816431ec49c04ccc3205c3e21514cb",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1034,8 +1106,8 @@
       "type": "function",
       "name": "FitViewEffect",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 801,
-      "end_line": 816,
+      "start_line": 790,
+      "end_line": 805,
       "signature": "function FitViewEffect({ workflowName }: { workflowName: string | undefined }): null",
       "contentHash": "103afd85e9da32939f444323d0a25ae333d8431f64094dffe4015a5ed087469a",
       "status": "live",
@@ -1064,24 +1136,6 @@
       }
     },
     {
-      "_key": "a2b814a79aa417e2cfdb5693035ae0b6",
-      "displayKey": "workflow-view::effect::effect-876",
-      "concept": "workflow-view",
-      "type": "effect",
-      "name": "effect-876",
-      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 876,
-      "end_line": 895,
-      "signature": "useEffect(() => {",
-      "contentHash": "4a8a2110b67342e032194e45a4790ae754b542faf73bc75c21afd1c400f09c15",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "a79fde1713f26a2f5e4a16a4ec52f9f4",
       "displayKey": "workflow-view::type-def::EntryEdge",
       "concept": "workflow-view",
@@ -1092,42 +1146,6 @@
       "end_line": 32,
       "signature": "interface EntryEdge {",
       "contentHash": "390c30d7ba29245cf20ca444a167f4d27f65349264947816acdc77017ccbebe7",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "aaa6204c437c006ca10dfd6b980c7242",
-      "displayKey": "workflow-view::effect::effect-789",
-      "concept": "workflow-view",
-      "type": "effect",
-      "name": "effect-789",
-      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 789,
-      "end_line": 796,
-      "signature": "useEffect(() => {",
-      "contentHash": "6b72d090d0ba6a7479e18ac3c80a1395cb3596cc27d70c8405a011ec526d08e4",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "ab15d0293c452e7af5a15ca69c5c7fba",
-      "displayKey": "workflow-view::effect::effect-64",
-      "concept": "workflow-view",
-      "type": "effect",
-      "name": "effect-64",
-      "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
-      "start_line": 64,
-      "end_line": 66,
-      "signature": "useEffect(() => {",
-      "contentHash": "87888b296bed9029a59eec3230ed5b31e77869a8eeacf72c544a9969d06cf01b",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1196,10 +1214,10 @@
       "type": "type-def",
       "name": "ParsedStep",
       "filepath": "apps/maestro/src/core/workflow-spec.ts",
-      "start_line": 30,
-      "end_line": 38,
+      "start_line": 31,
+      "end_line": 43,
       "signature": "interface ParsedStep {",
-      "contentHash": "c01e736bdcd1a134e6cb29a6722f7ce8097f6722d6ab195c7a00c6113e1774d7",
+      "contentHash": "27fdf548a132f1e30a740a18ab73ca43d29721aec92bb11072eaea6ab09484fc",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1214,10 +1232,10 @@
       "type": "component",
       "name": "AgentNodeComponent",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 266,
-      "end_line": 382,
+      "start_line": 255,
+      "end_line": 371,
       "signature": "function AgentNodeComponent({\n  data,\n}: NodeProps & {\n  data: {\n    maestroNode: MaestroNodeV3;\n    instanceData?: MaestroInstanceV3;\n    onAddConditionEdge?: (id: string) => void;\n    onAddNext?: (id: string) => void;\n    isPickingConditionSource?: boolean;\n    isTerminal?: boolean;\n    isSelectedInstance?: boolean;\n  };\n}): import(\"react/jsx-runtime\").JSX.Element",
-      "contentHash": "7c98fe32665571c247b6848ce9374026b7f5eaf9efb6633d111075dd47373651",
+      "contentHash": "4409679bdee1aa5eaa1879d3f20ecc3c48729a00f7d4e25a09dfc3fc1136efae",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1250,8 +1268,8 @@
       "type": "function",
       "name": "nextSkillId",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 222,
-      "end_line": 226,
+      "start_line": 211,
+      "end_line": 215,
       "signature": "function nextSkillId(nodes: Node[]): string",
       "contentHash": "47960371ad52ba64c9cac426e55db38f81cc244935240cfcbfffe9e4c58009e0",
       "status": "live",
@@ -1268,8 +1286,8 @@
       "type": "type-def",
       "name": "DeleteWorkflowResult",
       "filepath": "apps/maestro/src/core/workflow-spec.ts",
-      "start_line": 315,
-      "end_line": 320,
+      "start_line": 379,
+      "end_line": 384,
       "signature": "export interface DeleteWorkflowResult {",
       "contentHash": "a4beff4ccbf17a433c15dbeb56fd841b084f129bee995442aff0051df8568cba",
       "status": "live",
@@ -1286,8 +1304,8 @@
       "type": "function",
       "name": "findSuccessTerminalId",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 182,
-      "end_line": 192,
+      "start_line": 171,
+      "end_line": 181,
       "signature": "function findSuccessTerminalId(edges: Edge[]): string",
       "contentHash": "0ee0990c0ce463bbe547ce4d42fd773455f5b7910a550728ad8c066c7256f895",
       "status": "live",
@@ -1322,10 +1340,10 @@
       "type": "component",
       "name": "InstancePicker",
       "filepath": "apps/maestro/src/renderer/src/components/instance-picker.tsx",
-      "start_line": 48,
-      "end_line": 251,
-      "signature": "function InstancePicker({\n  value,\n  onChange,\n  availableAgents,\n  unavailableAgents = [],\n  availableSkills,\n  reusableInstances,\n  existingInstanceNames = [],\n  onEnter,\n  onEscape,\n  onForked,\n  forkableAgents = [],\n}: {\n  value: InstancePickerValue;\n  onChange: (next: InstancePickerValue) => void;\n  availableAgents: string[];\n  // Subagents already placed in this workflow — listed but disabled, so the dropdown\n  // explains itself instead of appearing empty/broken.\n  unavailableAgents?: string[];\n  availableSkills: string[];\n  reusableInstances: MaestroInstanceV3[];\n  // All instance names already in the config — used to flag duplicate new names.\n  existingInstanceNames?: string[];\n  onEnter?: () => void;\n  onEscape?: () => void;\n  /**\n   * Called with the new agent's name after a successful fork from the all-placed dead end below —\n   * the caller's job is to add it to `config.agents_available` so it becomes selectable here\n   * (`workflows.tsx:407`). Omit to hide the fork affordance entirely (e.g. a picker with nowhere\n   * to route the result).\n   */\n  onForked?: (newAgentName: string) => void;\n  /**\n   * The agents `forkAgent` will actually accept (`utils/forkable-agents.ts`): every discovered\n   * agent whose `source` is not `\"project\"`, plus (`350`) a project agent that has its own fork\n   * record, such as test or scribe. This picker always forks under a new name, which is what a\n   * project agent needs. A project agent with no record is left out, as the core refuses it; any\n   * refusal the core still makes (a taken name, a bad name) shows as its message. Defaults to\n   * none — a caller that doesn't pass it gets no fork affordance, the same way omitting\n   * `onForked` does.\n   */\n  forkableAgents?: string[];\n}): import(\"react/jsx-runtime\").JSX.Element",
-      "contentHash": "d50f080b0e93699f7738e8b3bcd4f122dc591884733027e236f722be5987de1a",
+      "start_line": 127,
+      "end_line": 378,
+      "signature": "function InstancePicker({\n  value,\n  onChange,\n  availableAgents,\n  unavailableAgents = [],\n  availableSkills,\n  reusableInstances,\n  existingInstanceNames = [],\n  instances = [],\n  placedInstanceNames = [],\n  onEnter,\n  onEscape,\n}: {\n  value: InstancePickerValue;\n  onChange: (next: InstancePickerValue) => void;\n  availableAgents: string[];\n  // Subagents already placed in this workflow. A new instance of one is a named step, so they are\n  // listed with that offer instead of being hidden.\n  unavailableAgents?: string[];\n  availableSkills: string[];\n  reusableInstances: MaestroInstanceV3[];\n  // All instance names already in the config — used to flag duplicate new names.\n  existingInstanceNames?: string[];\n  /** Every instance in the config, to tell a reused step from a clash. */\n  instances?: MaestroInstanceV3[];\n  /** The instance names placed in this workflow, to refuse a second step of the same name. */\n  placedInstanceNames?: string[];\n  onEnter?: () => void;\n  onEscape?: () => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "contentHash": "ac231f212a478ecfcd7f3be00c2a2b2e2519176eb78ce7833a2bbc357e1ff4fd",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1344,6 +1362,24 @@
       "end_line": 13,
       "signature": "export interface WorkflowSlice {",
       "contentHash": "aebfb83ad07d1434e4098063e7ffb46f05572a0623232e13e1cfbdee35d7b23b",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "c7fd3b96dc715999e6e472d56b06f41b",
+      "displayKey": "workflow-view::function::namedStepPicker",
+      "concept": "workflow-view",
+      "type": "function",
+      "name": "namedStepPicker",
+      "filepath": "apps/maestro/src/renderer/src/components/instance-picker.tsx",
+      "start_line": 42,
+      "end_line": 44,
+      "signature": "function namedStepPicker(base: string): InstancePickerValue",
+      "contentHash": "8baa99bb3b288fceb5770ec8ddf3d2c2da40e6aa042e87f3dc7b7da4172bd207",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1424,14 +1460,32 @@
       }
     },
     {
-      "_key": "dee9ac6e83b5b6855a263a4a66250af5",
-      "displayKey": "workflow-view::effect::effect-1447",
+      "_key": "d931b9b51d639b557620fa6f4bba6177",
+      "displayKey": "workflow-view::effect::effect-65",
       "concept": "workflow-view",
       "type": "effect",
-      "name": "effect-1447",
+      "name": "effect-65",
+      "filepath": "apps/maestro/src/renderer/src/routes/workflows.tsx",
+      "start_line": 65,
+      "end_line": 67,
+      "signature": "useEffect(() => {",
+      "contentHash": "87888b296bed9029a59eec3230ed5b31e77869a8eeacf72c544a9969d06cf01b",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "de3d68ad985531548f0cbad9e78da201",
+      "displayKey": "workflow-view::effect::effect-1434",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-1434",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 1447,
-      "end_line": 1453,
+      "start_line": 1434,
+      "end_line": 1440,
       "signature": "useEffect(() => {",
       "contentHash": "66d6d9576732732ff23a69700c28bb672ff2bc0fe9da651ea34459b2b160decc",
       "status": "live",
@@ -1448,8 +1502,8 @@
       "type": "function",
       "name": "dagreNodeHeight",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 85,
-      "end_line": 89,
+      "start_line": 74,
+      "end_line": 78,
       "signature": "function dagreNodeHeight(n: Node): number",
       "contentHash": "1fe0a419b0e9f0d9410229b72f1b582e2b889eab783ed22c8af591c6372996c6",
       "status": "live",
@@ -1466,8 +1520,8 @@
       "type": "function",
       "name": "workflowToRfEdges",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 129,
-      "end_line": 142,
+      "start_line": 118,
+      "end_line": 131,
       "signature": "function workflowToRfEdges(workflow: MaestroWorkflowV3): Edge[]",
       "contentHash": "104e1630cb223c7cf3d30ad5b36e118d1f26529e1c880392ff2b24035caad7fa",
       "status": "live",
@@ -1488,6 +1542,24 @@
       "end_line": 26,
       "signature": "export interface WorkflowEditState {",
       "contentHash": "150fd372795249cb5426fb8695dc05aa01d3b7d0490183edea7b601d13ecc38c",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "ea6c800479687d95c9c5166a116c115b",
+      "displayKey": "workflow-view::effect::effect-803",
+      "concept": "workflow-view",
+      "type": "effect",
+      "name": "effect-803",
+      "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
+      "start_line": 803,
+      "end_line": 803,
+      "signature": "useEffect(() => () => clearTimeout(timerRef.current), [])",
+      "contentHash": "c201bcb5dbe63ffdc39585732cf4113ab9a99c94380faaa9b4d07362a6d9c715",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1520,8 +1592,8 @@
       "type": "component",
       "name": "HumanStepNode",
       "filepath": "apps/maestro/src/renderer/src/components/workflow-canvas.tsx",
-      "start_line": 384,
-      "end_line": 503,
+      "start_line": 373,
+      "end_line": 492,
       "signature": "function HumanStepNode({\n  data,\n  selected,\n}: NodeProps & {\n  data: {\n    maestroNode: MaestroNodeV3;\n    onDelete?: (id: string) => void;\n    onAddNext?: (id: string) => void;\n    onAddConditionEdge?: (id: string) => void;\n    isPickingConditionSource?: boolean;\n  };\n}): import(\"react/jsx-runtime\").JSX.Element",
       "contentHash": "f296ae9fef11117eff785caa11fc6ba0ed8da77d33e5b968500828087e44f9f6",
       "status": "live",
@@ -1534,26 +1606,26 @@
   ],
   "edges": [
     {
-      "_key": "03613108a6684155155af1c55ec55b5d",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/bc6a1dd4bec2ca163d00f1508790917b",
-      "type": "calls",
+      "_key": "03e6f9a50ffc425c9363224660cede1d",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/89fa6d1139ceaa5831cf84ce2fe6e8de",
+      "type": "has-type",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 1312,
+      "line": 73,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "09435a4306a02b2253b05473c54ebfa9",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/c0bee619cd38f522bfc42fa60ede34cf",
-      "type": "calls",
+      "_key": "0560722ef51439ddac778b122427bf39",
+      "_from": "vertices/c7fd3b96dc715999e6e472d56b06f41b",
+      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
+      "type": "has-type",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 1376,
+      "line": 42,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1573,26 +1645,26 @@
       }
     },
     {
-      "_key": "0ab9657703c15079770a866f6ea96b3f",
-      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
-      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
-      "type": "has-type",
+      "_key": "0c808932fbe6b89b19f82548c1abd772",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 91,
+      "line": 323,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "0cf7247a11f3bf139b00776f7bdc3377",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
-      "type": "has-type",
+      "_key": "0cdcbaffd2e5c9a06405a84221eaf93c",
+      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
+      "_to": "vertices/ce1b8d9b76fe1137c0d381e135c363c4",
+      "type": "mounts",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 855,
+      "line": 368,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1612,32 +1684,6 @@
       }
     },
     {
-      "_key": "0dc9a3494543e7d91ae1274acb414abd",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/287ada06eb67d7da556732e51fb9512e",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 902,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0dd79c658e5c18b1c75b744321d7fcf5",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 342,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "0df1094b7d34cab0cf9317c6dc0e4279",
       "_from": "vertices/8447d78379ebcae21c5fd613dad16993",
       "_to": "vertices/344152f976dc3bf1ab699aff5ac50878",
@@ -1651,78 +1697,26 @@
       }
     },
     {
-      "_key": "11c9c3f333ac08cb313792fa077060a1",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/32904f01c553750e576b33a659d0a257",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 958,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "13f0d867f78f86a3ba6cf1ca7ed85fce",
-      "_from": "vertices/59a396c08e3ab23ece6b5c2aa6a23ed6",
-      "_to": "vertices/df61f7d6def3001b9ef3bbe5a24f8897",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 100,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "140f1757536744fe64d7e95618daaddd",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/649c7158400ff5b1bd73db65408ca9f2",
-      "type": "has-type",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 840,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "14aa1e916b8742098b83a23e25a6defa",
-      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
-      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
-      "type": "has-type",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 61,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "15701dd49c5f0e78b540429c2e5fe0a5",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_key": "0e04df34fb46412da4cdeac1aa468636",
+      "_from": "vertices/c0bee619cd38f522bfc42fa60ede34cf",
       "_to": "vertices/3ffe546d409009b95c330bb74c46bbd3",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 1327,
+      "line": 176,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "17f6e408c79ead743e3a4dd0f3f02324",
+      "_key": "16b1640f38973733f08f5afb1b01f6db",
       "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
       "_to": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 227,
+      "line": 192,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1742,52 +1736,78 @@
       }
     },
     {
-      "_key": "198ac6b5f814e8944959bb4c9db0291c",
+      "_key": "19260e8fac759505ef4f44bec7645b3c",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/8447d78379ebcae21c5fd613dad16993",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 66,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "19700426f7ec779c129663b473eae951",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/9810cac22aa82f7eb78c4379a7cd4787",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 903,
+      "line": 890,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "1a7f22edf3eb39a5573f29bf67f57fc7",
-      "_from": "vertices/4650e9276eaa24697f293b5ed8f4b6b7",
-      "_to": "vertices/bd3c7678d60b95e649ad8a3f53b38ea4",
-      "type": "has-type",
+      "_key": "1a1a4f851508fd592bbf75976a5f6874",
+      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
+      "_to": "vertices/53ce5b1cc742aa2939caf13d8cee393d",
+      "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 328,
+      "line": 193,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "1e6d45039518b971c0df70482a6b7547",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "_key": "1a4dfad0dc0b8c88b968eea786df34ea",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": true,
-      "line": 87,
+      "line": 169,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "20f1c7216797c612bd793733b8fed85c",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/3e4ccad1b38023f1a072c890023e792a",
-      "type": "uses-hook",
+      "_key": "1edf703b63ff9e69c6506782bbb17965",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
+      "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 870,
+      "line": 321,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2059f90ebf3e13d201cdb8a5ba04095d",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 842,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1820,13 +1840,13 @@
       }
     },
     {
-      "_key": "25a493476e9b7b72cb0c277b3ea94043",
+      "_key": "2823ed751ffcdc45ad7b8c38cc2a0965",
       "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
       "_to": "vertices/844ea79ac8da3a736aba76c7c2fb9d2d",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": true,
-      "line": 132,
+      "line": 128,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1846,65 +1866,26 @@
       }
     },
     {
-      "_key": "29e08cd1d9fb876354dfc80c05861afa",
-      "_from": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
-      "_to": "vertices/b919c9478e04ede535924b9ac2ce256e",
-      "type": "has-type",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 48,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2b3117ef93f63444bf03c29cfe437032",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/065fed41ca2666d434d1ba531a20fa81",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1190,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2dadafee3abec8e91225c1569b92dcf1",
+      "_key": "2914fbb53fa116eb4b5decd1ab332248",
       "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
-      "_to": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
+      "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 157,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2ca164d7aaa2715000cdcfbcc44929e0",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 210,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3010d9f021815ef7e74cb0bfca5e38dc",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/9c516b533801d5178c37752cf6d7cf80",
-      "type": "mounts",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1510,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "30f0d9df1670467ae687918f6b1650da",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/ce1b8d9b76fe1137c0d381e135c363c4",
-      "type": "mounts",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1771,
+      "line": 1250,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1924,19 +1905,6 @@
       }
     },
     {
-      "_key": "3207066a293bdf15a5def27f2560be9a",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/15f1489406f54fe5151a038f9a434a5b",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 888,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "33cc288757cda046d6be211953674d5b",
       "_from": "vertices/3046807feef3f7a6adbd33fd28b83341",
       "_to": "vertices/60a0bbe16a1fdf4579d35849ebe27d17",
@@ -1950,13 +1918,26 @@
       }
     },
     {
-      "_key": "34c41a021d8b52e8f3b0c87868cfcd55",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/07d38ff1bc45224a4e5a982ac48e6901",
+      "_key": "33f25840f5805ae6e4f9cebc1165f7cd",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/c0bee619cd38f522bfc42fa60ede34cf",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 137,
+      "line": 1357,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3446e591886a534c2fff9f3020efff97",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/0feccea1db06fb4de58ef153e3db62db",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 113,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1976,6 +1957,19 @@
       }
     },
     {
+      "_key": "35fc3e7f4286f84753e3753b7cda982b",
+      "_from": "vertices/065fed41ca2666d434d1ba531a20fa81",
+      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 80,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3690102350eb6903ef5960e48775d2df",
       "_from": "vertices/7ce2307b6a34b31ee9dc2b3fc2dffa6b",
       "_to": "vertices/d2168e45d12aa452dbae25336e9a5357",
@@ -1989,13 +1983,13 @@
       }
     },
     {
-      "_key": "370aa31e9253bc2a5687efd0ca562065",
-      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
-      "_to": "vertices/ce1b8d9b76fe1137c0d381e135c363c4",
-      "type": "mounts",
+      "_key": "3719a7b50e1e752b50d5f201fefe036a",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/59a396c08e3ab23ece6b5c2aa6a23ed6",
+      "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 242,
+      "line": 878,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2015,13 +2009,13 @@
       }
     },
     {
-      "_key": "37d64c25521c2c627a0d2534a19ec586",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/4890d35e3dd858670a52172e9c75e91f",
+      "_key": "37c94a8a2ac07b45ca46a70afcd20f12",
+      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
+      "_to": "vertices/4dbeb072dc8bc55449b94e29ec559dea",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 418,
+      "line": 195,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2041,39 +2035,39 @@
       }
     },
     {
-      "_key": "3b4891f863492181b614c254448df555",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/0feccea1db06fb4de58ef153e3db62db",
-      "type": "calls",
+      "_key": "3d5585c7af1438992e3afd01fe96838b",
+      "_from": "vertices/4650e9276eaa24697f293b5ed8f4b6b7",
+      "_to": "vertices/bd3c7678d60b95e649ad8a3f53b38ea4",
+      "type": "has-type",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 117,
+      "line": 392,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "3bb03a6be6782c93733fae37b9ca1552",
-      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
-      "_to": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 252,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3c996e791388a1bb479e79c82a022704",
+      "_key": "3de0d62d2b5a2e4add333b3cd5e25ce1",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/e0e9322f6858c7472af458221a391a4a",
-      "type": "calls",
+      "_to": "vertices/9c516b533801d5178c37752cf6d7cf80",
+      "type": "mounts",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 889,
+      "line": 1503,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3eb35186229322a4957438670937bacc",
+      "_from": "vertices/4dbeb072dc8bc55449b94e29ec559dea",
+      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 65,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2093,6 +2087,45 @@
       }
     },
     {
+      "_key": "41c4ecbbd1b1cb58ceceaaaea403c13e",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/bc6a1dd4bec2ca163d00f1508790917b",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 1299,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "426a29cbe43f1b363edb05a495f3b6d0",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/332971128762ca7b1c4d06c00e106ed5",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 879,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "436d6585d9f362683e374994b9ad7ebb",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "type": "mounts",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 475,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "48eb8ea94b6749d88417918360259aa4",
       "_from": "vertices/2b0631f66ca62cef7b7ed1446e479027",
       "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
@@ -2106,13 +2139,52 @@
       }
     },
     {
-      "_key": "4c9713a6f612220c7a2a73256a837f06",
+      "_key": "4cb3e0ba884026615e781cd3586ae0e7",
+      "_from": "vertices/53ce5b1cc742aa2939caf13d8cee393d",
+      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 51,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4d5b8960c2e923fbc06a8a690c730d2b",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/0af234c70ff964d65cab8b0455557909",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 1331,
+      "line": 966,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4e50a9aa5f460a7b825796fa828b2762",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/065fed41ca2666d434d1ba531a20fa81",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 1177,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4e9a0ec4384bc3270905a61eab35728a",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/c50ac026bdc36fe55360d145dc350b6f",
+      "type": "mounts",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 1603,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2132,13 +2204,13 @@
       }
     },
     {
-      "_key": "52a6b9f76fb550072391b6c0e990124d",
-      "_from": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
-      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
-      "type": "has-type",
+      "_key": "5185495f5cd49b494f7d2fcb9e7147a4",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/c50ac026bdc36fe55360d145dc350b6f",
+      "type": "mounts",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 14,
+      "line": 1652,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2158,26 +2230,39 @@
       }
     },
     {
-      "_key": "57ba825c74c3e93833f568aabe7628f8",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/3ffe546d409009b95c330bb74c46bbd3",
-      "type": "calls",
+      "_key": "5781e92b9ac679efb543d243cea9e702",
+      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
+      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
+      "type": "has-type",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 974,
+      "line": 157,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "5c3c971fe8077e3e9553bab872aee849",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
-      "type": "calls",
+      "_key": "5bf7c19416ec056c9bdd02e71df2507d",
+      "_from": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
+      "_to": "vertices/b919c9478e04ede535924b9ac2ce256e",
+      "type": "has-type",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 322,
+      "line": 58,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5d148ca62df7541324e9ad9825f401b2",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/f65eef14ef01202500fd43ed1d5f97dd",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 335,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2197,13 +2282,13 @@
       }
     },
     {
-      "_key": "5e18d29c178894f12daed75652725e3e",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
+      "_key": "5e001c9cafa9d7d20e0c4677f4213901",
+      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
       "type": "calls",
       "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1270,
+      "crosses_concept": true,
+      "line": 175,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2223,6 +2308,19 @@
       }
     },
     {
+      "_key": "5ec55bfc3d9d74fe0017e5d9a813eae1",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 128,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "60cc1d0c3ce3531711475d85f5c65704",
       "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
       "_to": "vertices/b151afa36c6916db87c48a0447024029",
@@ -2236,13 +2334,13 @@
       }
     },
     {
-      "_key": "67db2d63ddeb08ae6953b917afbc747f",
-      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
-      "_to": "vertices/6b0d038f9af0642950b32c4005d17435",
+      "_key": "62bef6cffd590dc1f22e4be0013bb9c3",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/ac1affae1c5204c0000eeff0c3f46ebb",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 229,
+      "line": 877,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2275,6 +2373,71 @@
       }
     },
     {
+      "_key": "68f2599654e069d7e488aa6984652593",
+      "_from": "vertices/59a396c08e3ab23ece6b5c2aa6a23ed6",
+      "_to": "vertices/df61f7d6def3001b9ef3bbe5a24f8897",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 84,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6ae71ea8d434f1be8ad62eac79d8123f",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/c0bee619cd38f522bfc42fa60ede34cf",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 1363,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6aeadab6afa3528ff9f0f36ce203afbb",
+      "_from": "vertices/32904f01c553750e576b33a659d0a257",
+      "_to": "vertices/3ffe546d409009b95c330bb74c46bbd3",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 186,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6b1c3a04e551785396ba2331fb8c4dfb",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/32904f01c553750e576b33a659d0a257",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 945,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6dda7dc2e46873edb9a45928a64e676b",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/07d38ff1bc45224a4e5a982ac48e6901",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 133,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6feafe43f1ab8ca04f6eaf94bd35d862",
       "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
       "_to": "vertices/42690bd05c619e01dc4811b712cb7ca7",
@@ -2288,52 +2451,13 @@
       }
     },
     {
-      "_key": "73291992422080fa31d96b97bc6670f7",
-      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
-      "_to": "vertices/39a331b7c7b5280a02f7be82bc23d182",
+      "_key": "729ad87c23beb5cdb2b29bc8f9e72859",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/4890d35e3dd858670a52172e9c75e91f",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 259,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7395b91c8d6af14355eab091023d9864",
-      "_from": "vertices/065fed41ca2666d434d1ba531a20fa81",
-      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
-      "type": "has-type",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 21,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "73de26231c5b80fc49faf27dc7404031",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 153,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "74cd331414dbac02d841cd801971f18f",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "type": "mounts",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 496,
+      "line": 356,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2347,6 +2471,45 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 147,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "75b5909e969d90e51eac7d05e00ed32f",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/3e4ccad1b38023f1a072c890023e792a",
+      "type": "uses-hook",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 857,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "75bb9dc651efe777f985d2c45e01cc8a",
+      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
+      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 141,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7a6f107cc749b9ee3e74f656ab0ddb32",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 317,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2379,104 +2542,65 @@
       }
     },
     {
-      "_key": "7bef4abaf48c44bfdb88deba00ebf079",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/32904f01c553750e576b33a659d0a257",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 978,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7c28798e2b1c07a5d27f2c9e02980d19",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/4890d35e3dd858670a52172e9c75e91f",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 405,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7ce2b298cd1a34a3ad39b75f566eaa2c",
-      "_from": "vertices/32904f01c553750e576b33a659d0a257",
-      "_to": "vertices/3ffe546d409009b95c330bb74c46bbd3",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 197,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7da3dffbba7cab4003bec3b1d489a0f4",
-      "_from": "vertices/59a396c08e3ab23ece6b5c2aa6a23ed6",
-      "_to": "vertices/df61f7d6def3001b9ef3bbe5a24f8897",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 95,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8111c150c56813d0b8da57d0d1fb4cda",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1280,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "856317b99f7fba3d2fa46fe3cde6b4cc",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/c50ac026bdc36fe55360d145dc350b6f",
-      "type": "mounts",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1610,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "864b848b2121635b8047ed28084b1c4b",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/c0bee619cd38f522bfc42fa60ede34cf",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1370,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8958553673b76bbfde00981a6a3f1d1b",
+      "_key": "7d65ed5b0a39e2c999296d0e89806906",
       "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
       "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": true,
-      "line": 124,
+      "line": 239,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7fcbe2401b97aa803728ef1779f25f16",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/32904f01c553750e576b33a659d0a257",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 1317,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "81470c756c12a0341f04c1cb1f8fa60c",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 291,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "864601b7936732ec176574b778e2ae0c",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 152,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8cc57725a7d816f68dd9223a258d4c2b",
+      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
+      "_to": "vertices/ce1b8d9b76fe1137c0d381e135c363c4",
+      "type": "mounts",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 291,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2496,19 +2620,6 @@
       }
     },
     {
-      "_key": "8f6606875272b141e014b5a58a8c2c56",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/065fed41ca2666d434d1ba531a20fa81",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1299,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "904147eb689c36f76a65717118afdeb1",
       "_from": "vertices/6cd11e901387f50a9f256e5edb286aa6",
       "_to": "vertices/852adec0ae3530b2230f2c15322402e6",
@@ -2522,26 +2633,26 @@
       }
     },
     {
-      "_key": "9104012664b85afb48bbd87daabe2cbe",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
-      "type": "calls",
+      "_key": "9081b9a54ffd4cd4841142ae14fc2f53",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/649c7158400ff5b1bd73db65408ca9f2",
+      "type": "has-type",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 223,
+      "line": 827,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "935183d5642a77d79e5f7812fb0d601f",
-      "_from": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
-      "_to": "vertices/245d785c121becfc72c2f06ad7994307",
+      "_key": "922b5a03970f0b10cdc48ad66880051b",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 15,
+      "line": 316,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2561,26 +2672,26 @@
       }
     },
     {
-      "_key": "97ccdf9371ae27a42bb0153b30a05a2c",
+      "_key": "94184c6c326a80ad7d4f82f2c2764673",
       "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/89fa6d1139ceaa5831cf84ce2fe6e8de",
-      "type": "has-type",
+      "_to": "vertices/07a9b67f6726cdbd40868cde05a82dcc",
+      "type": "mounts",
       "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 72,
+      "crosses_concept": true,
+      "line": 242,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "97d46f9524a7c62ba3cde5078c114c18",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
+      "_key": "96182e757e91968a5ec29a4bb32298b6",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/e0e9322f6858c7472af458221a391a4a",
       "type": "calls",
       "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 132,
+      "crosses_concept": false,
+      "line": 876,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2600,26 +2711,78 @@
       }
     },
     {
-      "_key": "98dc0b149f1e099eb98bad485bfdca33",
+      "_key": "982b034d6cc3b8387ca9cee3ee26cce0",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
-      "type": "has-type",
+      "_to": "vertices/0af234c70ff964d65cab8b0455557909",
+      "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 1263,
+      "line": 1318,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "9ba1234b3adb77d95c4e080d06a10c41",
+      "_key": "99aed827c10fb5e2b3e1feb19221d230",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 1250,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9bd086d25e3e8218e161e3f2223df418",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 855,
+      "line": 1267,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9c746fc804404b613811aa498ca4adaa",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 156,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9eb55979aed1ea56423e160199b82fb6",
+      "_from": "vertices/4dbeb072dc8bc55449b94e29ec559dea",
+      "_to": "vertices/53ce5b1cc742aa2939caf13d8cee393d",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 68,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9ef6c9d952e58655edfc00b237e5ed22",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/287ada06eb67d7da556732e51fb9512e",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 889,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2633,6 +2796,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 226,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9f8751aaad9c9fa4c61ece01318000bf",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 274,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2691,32 +2867,6 @@
       }
     },
     {
-      "_key": "a3a874c63546dfd961506f69b78ee0e7",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/0af234c70ff964d65cab8b0455557909",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1330,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a51fcc70d341b401c796021ea7efe83b",
-      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
-      "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 125,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "a7807c4a65829405eb41c8ca510cfa83",
       "_from": "vertices/39a331b7c7b5280a02f7be82bc23d182",
       "_to": "vertices/5464b10831efb241420802a71b378bf4",
@@ -2730,13 +2880,26 @@
       }
     },
     {
-      "_key": "a82c61b58963541af7e3035dbefe589a",
-      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
-      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
-      "type": "has-type",
+      "_key": "a892ae1ccab5931feb8f4a971960d33a",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/3ffe546d409009b95c330bb74c46bbd3",
+      "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 62,
+      "line": 962,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "aafb69a794b47ba22771cc9639adf94b",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/c9bdc3e682c20ef5a444782cce68d2c9",
+      "type": "mounts",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 246,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2756,52 +2919,65 @@
       }
     },
     {
-      "_key": "b19f372b6059206e5f30779331225a21",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/8447d78379ebcae21c5fd613dad16993",
+      "_key": "aed69036e98208f5b1250c65c3669169",
+      "_from": "vertices/065fed41ca2666d434d1ba531a20fa81",
+      "_to": "vertices/4dbeb072dc8bc55449b94e29ec559dea",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 65,
+      "line": 91,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "b5314f9b54f9906cb066e1e96f4b8cdb",
+      "_key": "b0446fa329b79b58468871c8b20f4416",
+      "_from": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
+      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 26,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b2c45d42e27100b9f54d9bb628462e26",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/59a396c08e3ab23ece6b5c2aa6a23ed6",
+      "_to": "vertices/15f1489406f54fe5151a038f9a434a5b",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 891,
+      "line": 875,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "b5ce57a0d440549ddcaa678d79fcf579",
+      "_key": "b52f6ea981b44a49e94d0125b8ba3be2",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/4ed91bdb454c255b0b48086a5e9a926a",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 150,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b615c592dd6b2666f29ac74148418312",
       "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
       "_to": "vertices/9dc1dc9912ba659049d2b5e406a12a73",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": true,
-      "line": 250,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b6a92b042630da03e35bfa2dd92d6f7e",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/c9bdc3e682c20ef5a444782cce68d2c9",
-      "type": "mounts",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 267,
+      "line": 314,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2821,13 +2997,26 @@
       }
     },
     {
-      "_key": "b96e8d724e847a34caf8193cb656c47e",
-      "_from": "vertices/c0bee619cd38f522bfc42fa60ede34cf",
+      "_key": "b8181f79f2fc5b0165c1903886fbb20d",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/d32260e75918306050385f92363e3d13",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 481,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bbb5302a7c6e91d7dc6a78688564ed17",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
       "_to": "vertices/3ffe546d409009b95c330bb74c46bbd3",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 187,
+      "line": 1314,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2860,6 +3049,32 @@
       }
     },
     {
+      "_key": "c1bc319dbb2c844f0930edf90a3cd1ad",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 1257,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c26c6997ee71d619d63b1024dcb1ff53",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/065fed41ca2666d434d1ba531a20fa81",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 1286,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c32a5d41b80a7363a072a1b8126d5e61",
       "_from": "vertices/8447d78379ebcae21c5fd613dad16993",
       "_to": "vertices/7ce2307b6a34b31ee9dc2b3fc2dffa6b",
@@ -2873,91 +3088,78 @@
       }
     },
     {
-      "_key": "c417891d724d02f248962acef209a01a",
+      "_key": "c3afc4e9f8bc7ddcb1eaa22e7a8b9772",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": true,
+      "line": 168,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c741c6721877b1c7ae3a8de048fb9430",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/b746946fac5a3833930d2190b2f24e70",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 301,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c7a158849fde3f39a39b75a060302107",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/332971128762ca7b1c4d06c00e106ed5",
+      "_to": "vertices/32904f01c553750e576b33a659d0a257",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 892,
+      "line": 965,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "c49ccf0da2f0c30fef0438eecc6903c8",
+      "_key": "c8e82a39285ab39fc502b2fbb930ac62",
       "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/07a9b67f6726cdbd40868cde05a82dcc",
-      "type": "mounts",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 263,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c5d577cf9afaba30636d385b1a9c80b0",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/4ed91bdb454c255b0b48086a5e9a926a",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 154,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c6740e445ccb7021d84a9609b858e3e8",
-      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
-      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 112,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c9c817b30346f6c97a8d29e2272d6225",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/d93002b3bb0067c07719b2ef23a32ebe",
+      "_to": "vertices/4890d35e3dd858670a52172e9c75e91f",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 174,
+      "line": 384,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "cab5928715feb237ddac0efa06af1db5",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/d32260e75918306050385f92363e3d13",
+      "_key": "c9f9ffda65d62054ca2fbf8e756f8c1f",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/0af234c70ff964d65cab8b0455557909",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 502,
+      "line": 1317,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "cc6d8a7cd67c0b5bb961a6574e31251e",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/344152f976dc3bf1ab699aff5ac50878",
+      "_key": "cdc0dde7e146443a940165559b46d9d7",
+      "_from": "vertices/065fed41ca2666d434d1ba531a20fa81",
+      "_to": "vertices/53ce5b1cc742aa2939caf13d8cee393d",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 174,
+      "line": 90,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2977,26 +3179,26 @@
       }
     },
     {
-      "_key": "ced6b79af9e09671903aec4648f7fb6c",
-      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
-      "_to": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
+      "_key": "d12800905988f773d2e08a47a93b2d71",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/d93002b3bb0067c07719b2ef23a32ebe",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 253,
+      "line": 170,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "cee5c2ccc817800f9e5d6c409ebd3b89",
+      "_key": "d407a508f38ade03f319c2608f8bd7c7",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/c50ac026bdc36fe55360d145dc350b6f",
-      "type": "mounts",
+      "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
+      "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 1659,
+      "line": 1105,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3042,26 +3244,39 @@
       }
     },
     {
-      "_key": "d9d48b08a2433ce43e51621b5584f3cc",
+      "_key": "d8e6ed95e8920cac33ef83ca096e37df",
       "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/3ffe546d409009b95c330bb74c46bbd3",
-      "type": "calls",
+      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
+      "type": "has-type",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 975,
+      "line": 842,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "dcbdee12d2bd4bb695c4aa59115c8402",
-      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
-      "_to": "vertices/4890d35e3dd858670a52172e9c75e91f",
+      "_key": "dccc3e39cb7029c45f783ea5ec4e5597",
+      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
+      "_to": "vertices/6b0d038f9af0642950b32c4005d17435",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 377,
+      "line": 293,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "dd190a6302d79654db9b84acc4035838",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/ce1b8d9b76fe1137c0d381e135c363c4",
+      "type": "mounts",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 1776,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3081,13 +3296,13 @@
       }
     },
     {
-      "_key": "e3ee01bb01637cd0189a000af80296ba",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/0af234c70ff964d65cab8b0455557909",
+      "_key": "e0070db796b13e9ecb22cfd7be96a608",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
       "type": "calls",
       "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 979,
+      "crosses_concept": true,
+      "line": 149,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3101,32 +3316,6 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 44,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e48705a00b67a9e5a44732a1b7268558",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1131,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e56378eccb4429742528753d2cc49737",
-      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
-      "_to": "vertices/30a0ec962ae2dd0584774a6c9a1c9572",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 148,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3172,26 +3361,13 @@
       }
     },
     {
-      "_key": "ed5f452defb2b5654996f9cdcc08b7c8",
-      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
-      "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
+      "_key": "ed38165e4c863d4ded74666bc77036a1",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": true,
-      "line": 175,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ee40b9658889507575943e7ccd1792a1",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": false,
-      "line": 1263,
+      "line": 88,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3205,6 +3381,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 268,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f42fd40eb209a361218e01ef9283c21a",
+      "_from": "vertices/c50ac026bdc36fe55360d145dc350b6f",
+      "_to": "vertices/8c7f87955e83c97c208dc9860b2e9e05",
+      "type": "has-type",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 140,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3237,6 +3426,45 @@
       }
     },
     {
+      "_key": "f8f50d665a346dc7bb04f02b57cb39f2",
+      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
+      "_to": "vertices/3ffe546d409009b95c330bb74c46bbd3",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 961,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f953b71130fd5f7aa000c0d6a75622aa",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/4890d35e3dd858670a52172e9c75e91f",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 397,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f96bd8322770997f2a9106a511732959",
+      "_from": "vertices/1a59ec845b7212a2fd789a9db8fb2a10",
+      "_to": "vertices/344152f976dc3bf1ab699aff5ac50878",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 170,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "f96d4c8201542d2800904afbeae9d6df",
       "_from": "vertices/7ce2307b6a34b31ee9dc2b3fc2dffa6b",
       "_to": "vertices/d2168e45d12aa452dbae25336e9a5357",
@@ -3244,6 +3472,19 @@
       "concept": "workflow-view",
       "crosses_concept": false,
       "line": 78,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "fa2f59e3659d08a727013a3f0960fe5f",
+      "_from": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
+      "_to": "vertices/245d785c121becfc72c2f06ad7994307",
+      "type": "calls",
+      "concept": "workflow-view",
+      "crosses_concept": false,
+      "line": 32,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3263,13 +3504,13 @@
       }
     },
     {
-      "_key": "fad02e1579ea0304b3bfca21aaca3c2f",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/ac1affae1c5204c0000eeff0c3f46ebb",
+      "_key": "fb47fe7d687473cfc03ef1e96dcfa405",
+      "_from": "vertices/c7fd3b96dc715999e6e472d56b06f41b",
+      "_to": "vertices/671ac9e2ed15982e82bf91d1ac9abb4c",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 890,
+      "line": 43,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3289,26 +3530,13 @@
       }
     },
     {
-      "_key": "fe01970c84f9526528ff6be34f3f5507",
-      "_from": "vertices/6e0b21968a292285466d1906e4a8aed6",
-      "_to": "vertices/32904f01c553750e576b33a659d0a257",
+      "_key": "fbc9f28920c3da44f74e23b67504dee1",
+      "_from": "vertices/59a396c08e3ab23ece6b5c2aa6a23ed6",
+      "_to": "vertices/df61f7d6def3001b9ef3bbe5a24f8897",
       "type": "calls",
       "concept": "workflow-view",
       "crosses_concept": false,
-      "line": 1330,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ff7fb2cc168b615d3d5200903d5adf06",
-      "_from": "vertices/2074e2a62d458c406e71dba4724c0c71",
-      "_to": "vertices/f65eef14ef01202500fd43ed1d5f97dd",
-      "type": "calls",
-      "concept": "workflow-view",
-      "crosses_concept": true,
-      "line": 271,
+      "line": 89,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3317,20 +3545,20 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/workflow-view/SKILL.md",
-    "body": "---\nname: workflow-view\ndescription: \"How the desktop app's /workflows view works: the React Flow canvas, agents and skills pane, workflow selector, and how nodes, edges, success and condition paths and instances map to maestro.json. Use when changing the canvas, a duplicate-agent banner shows, or a change doesn't reach the config.\"\nmetadata:\n  type: concept-skill\n  version: \"2.8\"\n  last-update: 38c33a1fac4b5ff6a055fc70d95460da47306e00\n---\n\n# Workflow View\n\nThe `/workflows` route (`src/renderer/src/routes/workflows.tsx`) is a visual editor for a project's agent workflows. The user picks which bundled subagents and project skills to make available (left pane), then wires reusable **workflow instances** (agent + skills) into an editable graph (center canvas). On save it persists the workflow slice of `.claude/maestro.json` (v3).\n\nIt is the workflow half of the desktop app's config editor — the `/rules` route owns the other half, and the two share one `maestro.json`. Saving is a single IPC call with **no Claude session in the loop**: `config:save` → `saveConfig()` in `src/core` merges the slice, writes the file, re-renders the orchestrator's HANDOFFS list, and applies rule placements. See the `maestro-architecture` skill for what then reads that config at runtime.\n\n## Layout\n\n```\n┌──────────────────────────── TopNav (top-nav.tsx) ───────────────────────────┐\n│ Workflows | Rules        ◀ workflow selector (name + ✎ + ＋ + ✕) ▶         ☀│\n├───────────────┬─────────────────────────────────────────────────────────────┤\n│ Left pane     │ Center — WorkflowCanvas                                     │\n│ (workflows    │ (workflow-canvas.tsx, @xyflow/react)                        │\n│  .tsx)        │   ● Claude Main Session  (synthetic)                        │\n│  Agents ☑     │        │ success (bottom→top)                              │\n│   backend     │   ▭ agent node  + skill chips + ⋮                          │\n│   test …      │        ◇ human step (Review)                                │\n│  ＋ Agent     │        ⋯ condition edges (orange dashed)                    │\n│  Skills ☑     │                                                             │\n│  ＋ Skill     │   [ ＋ Add Agent | ＋ Add condition ] panel                 │\n│  [Save]       │                                                             │\n└───────────────┴─────────────────────────────────────────────────────────────┘\n   280px                          1fr\n```\n\nThe grid is a fixed `280px 1fr` (left pane + center; `workflows.tsx`, `gridTemplateColumns`).\n\n## Data flow\n\n```\nRoute loader: getMaestroConfig()             (src/renderer/src/utils/maestro.ts)\n  → window.maestro.data.workflows()  = IPC `data:workflows`, handled in src/main/ipc.ts\n      main reads <projectRoot>/.claude/maestro.json → MaestroConfigV3\n      no file yet: detectImplAgents() → defaultV3Config(chain, skillMap, seedSkills), seeded:true + RepoDetection\n      corrupt / wrong version: blankConfig()   (also what no open project returns)\n      on-disk config: configIssues = duplicateAgentTypes(config)   (see 041 below)\n  • returns { config, projectRoot, seeded, detection, agents, skills, configIssues } in one round trip\n        │\n        ▼\nWorkflowsPage seeds the workflow store, KEYED ON projectRoot (see Things that bite)\n        │   passes slices down as props (incl. workflow_instances)\n        ▼\nWorkflowCanvas mirrors the active workflow into React Flow state (rfNodes/rfEdges)\n  • workflowToRfNodes / workflowToRfEdges  on the way in\n  • rfNodesToMaestroNodes / rfEdgesToMaestroEdges  on the way out → onChange(workflow)\n        │   every edit calls onChange → updateWorkflow → store\n        │   instance edits go via onInstancesChange\n        ▼ (Save workflows)\nsubmitMaestroConfig({ data: { sliceType: \"workflows\", slice } })\n  → window.maestro.config.save(...)  = IPC `config:save` → saveConfig() in src/core\n      1. merge the workflow slice into maestro.json (preserves `rules`) and write it\n         (2-space indent, NO trailing newline — preserved so existing repos show no diff)\n      2. re-render the orchestrator's Maestro:HANDOFFS list from it\n      3. apply the rule assignments\n  ← SaveResult { success paths, rule summary } → the toast reports what changed on disk\n        │\n        ▼ router.invalidate()   (a save is neither a navigation nor a project switch)\n```\n\n**Outside changes to `maestro.json`** (a hand edit, `/maestro-update`) take a second path in:\n\n```\nmain: watchConfigFile(projectRoot)  (src/core/config-watch.ts, ~1s poll of the raw text)\n  → broadcasts `config:changed` to every window     (preload: config.onChanged(cb))\n  → ConfigWatchProvider (utils/config-watch-context.tsx, mounted in __root.tsx) → router.invalidate()\n  → /workflows loader re-runs → the seed effect calls seedWorkflowStore(config, projectRoot)\n  → same project: reconcileWorkflowSlice(state, diskSlice)   (store/workflow-store.ts)\n```\n\nThe store keeps `baseline` (the workflow slice as last known to be on disk), `externalChange` and the\nflagged `externalSlice`. Only the workflow slice is compared, so a `rules` or `runtimeVersion` change\nalone never touches the canvas. Reconcile, in order: disk == baseline → no-op; disk == canvas (our own\nsave echoing back) → adopt as baseline, clear the flag; canvas clean → take the disk slice; canvas dirty\n→ keep the edits and set `externalChange`. A successful Save calls `markSaved(slice, projectRoot)` so its\nown echo is recognised. `external-change-banner.tsx` (keyed by `projectRoot`, dismissible) then offers\n**Reload from disk** (`reloadFromDisk`, discards edits) or **Keep mine** (`keepMine`, adopts the flagged\nslice as baseline; Save then overwrites only the workflow slice). `/agents` refetches because its\n`refresh()` effect depends on the loader result; `/rules` adopts new rules only while its editor is clean.\n\nSteps 2 and 3 are pure node, no model: there is no result file, no `aiToolsAction`, and no session between the canvas and the disk.\n\n**First install seeds rather than opening empty** — `defaultV3Config(detectImplAgents())`, two seed profiles, the `DetectedChain` correction chips and the exclusive `infra` category: see `sub-concepts/first-install-seed.md`.\n\n## File-by-file map\n\nPaths are relative to `apps/maestro/`.\n\n| Concern                                                                | File                                                                                                          |\n| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |\n| Route, left pane, save, workflow CRUD                                  | `src/renderer/src/routes/workflows.tsx`                                                                       |\n| Canvas state kept across re-renders, keyed by project                  | `src/renderer/src/store/workflow-store.ts`                                                                    |\n| The canvas (React Flow nodes/edges, all interactions)                  | `src/renderer/src/components/workflow-canvas.tsx`                                                             |\n| Reuse/create instance picker + skill pickers (shared by canvas modals) | `src/renderer/src/components/instance-picker.tsx`, `.../instance-skill-picker.tsx` (loaded/referenced toggle) |\n| Detected-chain banner + correction chips                               | `src/renderer/src/components/detected-chain.tsx`, `.../seeded-banner.tsx`                                     |\n| Dangling skill-ref marks + notice (`091`)                              | `src/core/skill-ref-report.ts`, `.../components/skill-ref-mark.tsx`, `.../utils/skill-ref-context.tsx`, `.../utils/group-dangling.ts` |\n| Duplicate-agent-type banner (`041`)                                    | `src/renderer/src/components/config-issue-banner.tsx`, validator in `src/core/config-validate.ts`             |\n| Top bar — hamburger menu, direct links, workflow selector              | `src/renderer/src/components/top-nav.tsx`, `.../hamburger-menu.tsx`                                            |\n| Renderer-side loader + save wrappers over the IPC bridge               | `src/renderer/src/utils/maestro.ts`                                                                           |\n| The typed channel contract                                             | `src/shared/ipc.ts` (`data:workflows`, `data:reseed`, `config:save`)                                          |\n| Main-process handlers (the only side that touches `fs`)                | `src/main/ipc.ts`                                                                                             |\n| Read/merge/write, render, apply — all of it                            | `saveConfig()`, `seed.ts`, `render.ts`, `rules.ts` in `apps/maestro/src/core/`                                |\n| Where a seeded condition label sits                                    | `src/core/label-layout.ts`: `placeConditionLabels` gives an edge a `label_offset` only when its default spot would cover a node. Its sizes are measured from the rendered canvas: re-measure after restyling a node or label. Dragging a label overwrites the offset. |\n| Agents list sources (`discoverAgents`)                                 | project `.claude/agents`, `~/.claude/agents`, bundled `plugins/maestro/agents/*.md`, every installed plugin's agents |\n| Skills list sources (`discoverSkills`)                                 | every `.claude/skills` in the project tree, `~/.claude/skills`, every installed plugin's skills (non-maestro ids are `plugin:skill`) |\n\n## The data model (MaestroConfigV3)\n\nThe whole view edits one object. The **schema itself is owned by the `maestro-config-model` skill** — go there for field-by-field meaning and the slice-merge discipline. The types are re-exported by `src/renderer/src/utils/maestro.ts` from `src/core/contracts.ts` — that **module**, never the `src/core/index.ts` barrel, which re-exports `fs` and `child_process`.\n\nThe three shapes the canvas maps onto directly:\n\n```ts\nMaestroInstanceV3 { name, agent, loaded_skills: string[], referenced_skills: string[] }  // referenced by name from agent nodes\nMaestroWorkflowV3 { name, nodes: MaestroNodeV3[], edges: MaestroEdgeV3[] }               // one per entry in the top selector; success_path is DERIVED, never stored\nMaestroNodeV3     { id, type: \"agent\"|\"human_review\"|\"manager_review\"|\"skill\", instance?, skill?, position? }\nMaestroEdgeV3     { from, to, kind: \"success\"|\"condition\", label?, sourceHandle?, targetHandle? }\n```\n\n`agents_available` / `skills_available` are the left pane's checkbox lists; `rules` is in the same\nfile but **not edited here** — it is `/rules`' slice.\n\nWhat the canvas adds on top of that schema:\n\n- **Instances carry the agent + skills, nodes just reference them.** An agent node's `instance` field (and its `id`, which equals the instance name) points at a `workflow_instances` entry. Skills are stored once per instance, not per node — the same instance reused across workflows shares one skill list, and editing an instance updates every placement. Each instance keeps two skill lists: `loaded_skills` (auto-loaded by the `SubagentStart` hook before the agent works) and `referenced_skills` (surfaced as available; the agent loads one only if the task needs it). The canvas chips render loaded skills solid and referenced skills dashed/muted.\n- **`main-session` is synthetic.** `workflowToRfNodes` always prepends a non-deletable `main-session` node, and `rfNodesToMaestroNodes` filters it back out — so it never appears in `nodes[]`. But `rfEdgesToMaestroEdges` does **not** filter edges, so edges _from_ it persist with `from: \"main-session\"`. It is the implicit entry point every workflow starts from; the success path that reaches the terminal node marks the task complete.\n- **`success_path` is derived, never stored.** It is computed by the plugin renderer (`successPath` in `maestro-render-orchestrator.cjs`) from the success edges and rendered into the orchestrator's `Maestro:HANDOFFS` list, but it is absent from `maestro.json`.\n\n## Left pane (workflows.tsx)\n\n- **Agents** checkboxes come from `bundledAgents` (a legacy loader-field name: the list is everything `discoverAgents()` in `src/core` finds in the main process — project, user, the bundled Maestro agents and every installed plugin's, each with a `source`). Toggling edits `config.agents_available`. `＋ Agent` `window.prompt`s for a manual id (for agents not discovered).\n- **Skills** checkboxes come from `projectSkills` (likewise a legacy name) — `discoverSkills()` in main: project skills from EVERY `.claude/skills` in the tree (`discoverProjectSkillsTree`/`skillSearchDirs` in `src/core`), not just the root's, plus user and installed-plugin skills (maestro's own stay bare, other plugins' are `plugin:skill`). Toggling edits `config.skills_available` (a plain `string[]` of skill ids). `＋ Skill` prompts for a manual id.\n- `skills_available` is the menu of skills the canvas can attach to instances — only a skill checked here can be attached.\n- **Save workflows** → `handleSubmit` → `submitMaestroConfig` → `router.invalidate()`. On success the page fires a `toast` (`@repo/ui/toast`) naming what changed on disk and **stays on the canvas** — the window is long-lived and the user saves repeatedly, so there is no terminal success view.\n\n## Center canvas (workflow-canvas.tsx)\n\nBuilt on `@xyflow/react`. The node and edge types, dagre layout, `FitViewEffect` and the\n`pushChange` state-sync rules are in `sub-concepts/canvas-nodes-and-edges.md`; adding steps and\nconditions, editing labels and instances, the mid-chain relink and the `041` fork affordance are in\n`sub-concepts/canvas-interactions.md`.\n\n## Top selector (top-nav.tsx)\n\nThe centered control drives `config.workflows` through a custom dropdown (hand-rolled with an outside-click handler, not a native `<select>`):\n\n- The trigger shows the active workflow name; clicking opens the menu.\n- Each menu row switches the active workflow (`onSelect` → `activeWorkflowIdx`) and carries a trailing 🗑 button. Delete does **not** fire immediately — it opens a confirmation modal; only its **Delete** button calls `onRemove(i)` (dismissable via Cancel, backdrop, or Escape).\n- **+ Add workflow** is pinned at the bottom of the menu (`onAdd` → `confirmCreateWorkflow` pushes a blank `{ name, nodes: [], edges: [] }`).\n- The `✎` pencil beside the trigger renames the active workflow (`renameWorkflow`).\n\n`WorkflowSelectorProps` is unchanged — `onRemove(i)` deletes the clicked row (not necessarily the active one). One workflow is edited at a time.\n\n## Persistence (submitMaestroConfig)\n\nSaving sends only the **workflow slice** (`agents_available`, `skills_available`, `workflow_instances`, `workflows`) with `sliceType: \"workflows\"`, over `config:save` — so `/rules`' `rules` survive the merge.\n\nThe route then calls `router.invalidate()` on the success path, after the `!res.ok` bail-out. A save is neither a navigation nor a project switch, so without it the loader data stays pinned at its load-time value and the `seeded` banner keeps telling the user their config is unsaved while it sits on disk. This is safe only because `seedWorkflowStore` bails on an unchanged `projectRoot` — re-running the loader cannot discard in-flight edits.\n\nAt runtime the `SubagentStart` hook (`maestro-inject-agent-context.js`) reads that same `.claude/maestro.json` (v3) at each subagent start to inject the instance's skills + condition-edge handoff rules. It reads the file directly, so a save is visible to the next dispatched subagent with nothing in between.\n\n## Duplicate-agent-type banner (`041`)\n\nOn load, `workflows.tsx` renders a dismissible `config-issue-banner.tsx` (own component, not an extension of `seeded-banner.tsx` — that banner has no dismiss affordance and covers an unrelated, independently-occurring condition) when `loaderData.configIssues` is non-empty — a hand-edited config with two placed instances on one bare agent, computed in main by `config-validate.ts`'s `duplicateAgentTypes` (see `maestro-config-model`). `key={projectRoot}` so a project switch remounts it with fresh dismissal state. It never blocks editing.\n\n## Dangling skill references (`091`)\n\nA config can name a skill that no longer resolves (plugin not installed / not enabled / skill not in plugin / not found). The report is advisory: it never blocks a save and never removes a reference.\n\n- **Core:** `src/core/skill-ref-report.ts` `skillRefReport(projectRoot)` reads the on-disk `maestro.json` and calls `findStaleSkillRefs` (`skill-availability.ts`, shared with `maestro-stale-refs.cjs`). Never throws: no project or a missing/corrupt config is an empty report. Not in the plugin-entries graph. `UnavailableReason` / `DanglingSkillRef` / `SkillRefReport` live in `core/contracts.ts` (re-exported by `skill-availability.ts` and `shared/ipc.ts`).\n- **Disabled skills (`142`):** one decision, `skill-availability.ts` `skillDisabledReason` / `isSkillListed` / `readDisableRules` (fs/os/path only; exported from `core/index.ts`). `discoverSkills(projectRoot, homeDir?)` and `claude-preview.ts` `projectSkillsForTagging` filter every list through `isSkillListed`, and `whyUnavailable` asks the same `skillDisabledReason`, so a list and the dangling report cannot disagree. Settings merge per key, **user < project `settings.json` < project `settings.local.json`** (`readSkillSettings`); a later file wins. Rules: `skillOverrides[<plugin:name> then <name>] === \"off\"` (first key present decides, so an explicit \"on\" beats \"off\" on the other spelling), `enabledPlugins[plugin] === false` (absent is not disabled), `disableBundledSkills`. New reasons: `skill-disabled`, `bundled-skills-disabled` (labels in `SKILL_REF_REASON_LABEL`). The app lists **no built-ins**, so `disableBundledSkills` only affects the dangling report (a reference to a name in `CLAUDE_CODE_BUNDLED_SKILLS`; a real project/user/plugin skill of that name wins); the list is documented-only, with collision protection. A malformed/unreadable settings file or wrong-typed value is skipped, i.e. the skill stays listed. For the dangling report (`226`), an unreadable file (EPERM, not missing or unparseable) makes a plugin id that would read as \"not enabled\" or \"not installed\" **unconfirmed**: it goes to `unconfirmed` plus `unconfirmedNote`, not `dangling`, and `whyUnavailable` returns `null` for it. The app shows it as a muted line, not a mark: `SkillRefUnconfirmedNote` in `skill-ref-mark.tsx` (`data-testid=\"skill-ref-unconfirmed\"`, its own dismiss) renders `unconfirmedNote` verbatim, with or without suggestions, on `/workflows` and `/maestro`. A disabled skill still referenced in `maestro.json` is flagged (the report reads the config, not the list) and shows as a flagged checkbox in the referencing instance's own list. Settings edits show on the next navigation (the list loader re-runs); the report needs \"Recheck skills\".\n- **IPC:** `IPC.skillRefReport` = `data:skill-refs`, `window.maestro.data.skillRefs()`, wrapped by `getSkillRefReport()` in `utils/maestro.ts`.\n- **Provider:** `SkillRefProvider` (`utils/skill-ref-context.tsx`, in `__root.tsx` **above** `InstallProvider`, inside `ConfigWatchProvider`) exposes `{ report, find(id), refresh(), checking, recheck() }` via `useSkillRefs()`. Refresh triggers: project switch (clears marks first), every `config:changed`, a debounced (300ms) window `focus`/`visibilitychange` (enable a plugin elsewhere, return to the app), and `refresh()` (the always-visible `SkillRefRecheck` \"Recheck skills\" control on `/workflows` and `/maestro`, plus the notice's button; `workflows.tsx` and `maestro.tsx` call it after their own save rather than wait for the ~1s poll). A late answer for a project since left is dropped.\n- **Marks:** `components/skill-ref-mark.tsx` `SkillRefMark id` (amber reason label, matched **by id**, so one entry marks every occurrence) and `SkillRefNotice` (the suggestions notice with Recheck, then the unconfirmed note; each line dismisses on its own; render it `key={projectRoot}`). Marks sit on: instance chips in `workflow-canvas.tsx` (loaded and referenced), the skill-node label there, `instance-skill-picker.tsx` rows, the shared skills list and instance rows in `workflows.tsx`, the start/end skill pickers in `maestro.tsx`, and `agents/agent-card.tsx`. The notice renders in `workflows.tsx` and `maestro.tsx`. `checking`/`recheck()` (a refresh with `checking` held true until it settles) live in the provider, so every Recheck button reads them from `useSkillRefs()` and disables together; never keep local checking state. `SkillRefRecheck` is always visible because the notice disappears when the report is clean, which made a notice-only Recheck unreachable.\n- **Collapsed groups:** `CollapsibleGroup` (`source-group.tsx`) takes an optional `closedIndicator`, shown in the header only while closed. `workflows.tsx` passes `GroupDanglingIndicator` (`skill-ref-mark.tsx`), which uses `summarizeGroupDangling(ids, find)` (`utils/group-dangling.ts`: distinct dangling count plus the shared reason, undefined if reasons differ) and renders `data-testid=\"skill-group-dangling\"`.\n\n## Things that bite\n\n- **The skill-ref report reflects the saved file, not the canvas.** Unsaved edits are not in it; a mark clears only after a save (or an outside fix) and the next refresh.\n- **Renderer component tests are `.ts`, not `.tsx`.** vitest only includes `test/**/*.test.ts`, so `test/renderer/skill-ref-mark.test.ts` builds elements with `createElement`.\n- **The running-window check for `091` is verified:** a CDP probe against the launched app passed 11/11 checks. It needs the Electron sandbox set up (an AppArmor profile or the `chrome-sandbox` setuid bit; see `test-maestro`'s electron-sandbox-setup reference).\n- **`main-session` lives in edges but not nodes.** Code that consumes `workflows[].edges` must treat `\"main-session\"` as a valid `from` that has no matching entry in `nodes[]`. Filtering edges by \"node exists\" will silently drop the entry edge.\n- **Skills live on the instance, not the node.** A node only stores `instance` (+ id + position); the agent and skills come from the `workflow_instances` entry. Editing an instance updates every node that references it across all workflows.\n- **`success_path` is derived — never write it to `maestro.json`.** Persisting it would duplicate state that can drift from the edges.\n- **Save only touches the workflow slice.** Don't widen `submitMaestroConfig`'s workflow branch to write `rules` — that's the `/rules` route's slice, and a stray write will clobber it.\n- **This route is no longer the only writer of the workflow slice.** `/agents` also saves it, to change one instance's `loaded_skills` / `referenced_skills` — it re-reads via `data:workflows` immediately before calling `config:save`, precisely because the merge replaces the whole block. If you change the shape of `workflow_instances`, `routes/agents.tsx` (`saveSkills`) has to move with it. Its chips default a newly ticked skill to **referenced**, matching `instance-skill-picker.tsx`, and it refuses to save skills at all while the config is `seeded` — writing would materialize a starter `maestro.json` as a side effect of visiting `/agents`.\n- **An instance can only hold skills that are checked in the left pane.** The `InstanceSkillPicker` lists `availableSkills` (= `skills_available` ids). Unchecking a skill in the left pane after attaching it leaves a dangling id on the instance.\n- **Reconcile only runs while `/workflows` is mounted.** The seed effect is the only caller, so on any other\n  route the store goes stale; the next visit reconciles against fresh loader data, which is why the banner\n  can appear on arrival rather than at the moment of the edit.\n- **The watcher also fires for this window's own saves.** Never raise `externalChange` from the event\n  itself — only from `reconcileWorkflowSlice`, which recognises the echo (disk == canvas). Any new workflow\n  write path must call `markSaved`, or its own save looks like an outside edit once the canvas diverges.\n- **Slice comparison is structural (`deepEqual`, key-order and `undefined` insensitive).** Disk-parsed and\n  canvas-built objects differ in key order; a `JSON.stringify` compare would raise false banners.\n- The React Flow traps (module-level type maps, edge-type registration, handle placement, mid-drag pushes, the base CSS import) live with the mechanism they belong to, in `sub-concepts/canvas-nodes-and-edges.md`.\n",
-    "contentHash": "sha256:b00a13b665f7a96c74600bef92be504d5ad226a9a7f8dbf48ea86e74c6d5a23a"
+    "body": "---\nname: workflow-view\ndescription: \"How the desktop app's /workflows view works: the React Flow canvas, agents and skills pane, workflow selector, and how nodes, edges, success and condition paths and instances map to maestro.json. Use when changing the canvas, a duplicate-agent banner shows, or a change doesn't reach the config.\"\nmetadata:\n  type: concept-skill\n  version: \"2.9\"\n  last-update: bba9edfcd6599fa439ef1dd648de921c4481b404\n---\n\n# Workflow View\n\nThe `/workflows` route (`src/renderer/src/routes/workflows.tsx`) is a visual editor for a project's agent workflows. The user picks which bundled subagents and project skills to make available (left pane), then wires reusable **workflow instances** (agent + skills) into an editable graph (center canvas). On save it persists the workflow slice of `.claude/maestro.json` (v3).\n\nIt is the workflow half of the desktop app's config editor — the `/rules` route owns the other half, and the two share one `maestro.json`. Saving is a single IPC call with **no Claude session in the loop**: `config:save` → `saveConfig()` in `src/core` merges the slice, writes the file, re-renders the orchestrator's HANDOFFS list, and applies rule placements. See the `maestro-architecture` skill for what then reads that config at runtime.\n\n## Layout\n\n```\n┌──────────────────────────── TopNav (top-nav.tsx) ───────────────────────────┐\n│ Workflows | Rules        ◀ workflow selector (name + ✎ + ＋ + ✕) ▶         ☀│\n├───────────────┬─────────────────────────────────────────────────────────────┤\n│ Left pane     │ Center — WorkflowCanvas                                     │\n│ (workflows    │ (workflow-canvas.tsx, @xyflow/react)                        │\n│  .tsx)        │   ● Claude Main Session  (synthetic)                        │\n│  Agents ☑     │        │ success (bottom→top)                              │\n│   backend     │   ▭ agent node  + skill chips + ⋮                          │\n│   test …      │        ◇ human step (Review)                                │\n│  ＋ Agent     │        ⋯ condition edges (orange dashed)                    │\n│  Skills ☑     │                                                             │\n│  ＋ Skill     │   [ ＋ Add Agent | ＋ Add condition ] panel                 │\n│  [Save]       │                                                             │\n└───────────────┴─────────────────────────────────────────────────────────────┘\n   280px                          1fr\n```\n\nThe grid is a fixed `280px 1fr` (left pane + center; `workflows.tsx`, `gridTemplateColumns`).\n\n## Data flow\n\n```\nRoute loader: getMaestroConfig()             (src/renderer/src/utils/maestro.ts)\n  → window.maestro.data.workflows()  = IPC `data:workflows`, handled in src/main/ipc.ts\n      main reads <projectRoot>/.claude/maestro.json → MaestroConfigV3\n      no file yet: detectImplAgents() → defaultV3Config(chain, skillMap, seedSkills), seeded:true + RepoDetection\n      corrupt / wrong version: blankConfig()   (also what no open project returns)\n      on-disk config: configIssues = duplicateAgentTypes(config)   (see 041 below)\n  • returns { config, projectRoot, seeded, detection, agents, skills, configIssues } in one round trip\n        │\n        ▼\nWorkflowsPage seeds the workflow store, KEYED ON projectRoot (see Things that bite)\n        │   passes slices down as props (incl. workflow_instances)\n        ▼\nWorkflowCanvas mirrors the active workflow into React Flow state (rfNodes/rfEdges)\n  • workflowToRfNodes / workflowToRfEdges  on the way in\n  • rfNodesToMaestroNodes / rfEdgesToMaestroEdges  on the way out → onChange(workflow)\n        │   every edit calls onChange → updateWorkflow → store\n        │   instance edits go via onInstancesChange\n        ▼ (Save workflows)\nsubmitMaestroConfig({ data: { sliceType: \"workflows\", slice } })\n  → window.maestro.config.save(...)  = IPC `config:save` → saveConfig() in src/core\n      1. merge the workflow slice into maestro.json (preserves `rules`) and write it\n         (2-space indent, NO trailing newline — preserved so existing repos show no diff)\n      2. re-render the orchestrator's Maestro:HANDOFFS list from it\n      3. apply the rule assignments\n  ← SaveResult { success paths, rule summary } → the toast reports what changed on disk\n        │\n        ▼ router.invalidate()   (a save is neither a navigation nor a project switch)\n```\n\n**Outside changes to `maestro.json`** (a hand edit, `/maestro-update`) take a second path in:\n\n```\nmain: watchConfigFile(projectRoot)  (src/core/config-watch.ts, ~1s poll of the raw text)\n  → broadcasts `config:changed` to every window     (preload: config.onChanged(cb))\n  → ConfigWatchProvider (utils/config-watch-context.tsx, mounted in __root.tsx) → router.invalidate()\n  → /workflows loader re-runs → the seed effect calls seedWorkflowStore(config, projectRoot)\n  → same project: reconcileWorkflowSlice(state, diskSlice)   (store/workflow-store.ts)\n```\n\nThe store keeps `baseline` (the workflow slice as last known to be on disk), `externalChange` and the\nflagged `externalSlice`. Only the workflow slice is compared, so a `rules` or `runtimeVersion` change\nalone never touches the canvas. Reconcile, in order: disk == baseline → no-op; disk == canvas (our own\nsave echoing back) → adopt as baseline, clear the flag; canvas clean → take the disk slice; canvas dirty\n→ keep the edits and set `externalChange`. A successful Save calls `markSaved(slice, projectRoot)` so its\nown echo is recognised. `external-change-banner.tsx` (keyed by `projectRoot`, dismissible) then offers\n**Reload from disk** (`reloadFromDisk`, discards edits) or **Keep mine** (`keepMine`, adopts the flagged\nslice as baseline; Save then overwrites only the workflow slice). `/agents` refetches because its\n`refresh()` effect depends on the loader result; `/rules` adopts new rules only while its editor is clean.\n\nSteps 2 and 3 are pure node, no model: there is no result file, no `aiToolsAction`, and no session between the canvas and the disk.\n\n**First install seeds rather than opening empty** — `defaultV3Config(detectImplAgents())`, two seed profiles, the `DetectedChain` correction chips and the exclusive `infra` category: see `sub-concepts/first-install-seed.md`.\n\n## File-by-file map\n\nPaths are relative to `apps/maestro/`.\n\n| Concern                                                                | File                                                                                                          |\n| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |\n| Route, left pane, save, workflow CRUD                                  | `src/renderer/src/routes/workflows.tsx`                                                                       |\n| Canvas state kept across re-renders, keyed by project                  | `src/renderer/src/store/workflow-store.ts`                                                                    |\n| The canvas (React Flow nodes/edges, all interactions)                  | `src/renderer/src/components/workflow-canvas.tsx`                                                             |\n| Reuse/create instance picker + skill pickers (shared by canvas modals) | `src/renderer/src/components/instance-picker.tsx`, `.../instance-skill-picker.tsx` (loaded/referenced toggle) |\n| Detected-chain banner + correction chips                               | `src/renderer/src/components/detected-chain.tsx`, `.../seeded-banner.tsx`                                     |\n| Dangling skill-ref marks + notice (`091`)                              | `src/core/skill-ref-report.ts`, `.../components/skill-ref-mark.tsx`, `.../utils/skill-ref-context.tsx`, `.../utils/group-dangling.ts` |\n| Duplicate-agent-type banner (`041`)                                    | `src/renderer/src/components/config-issue-banner.tsx`, validator in `src/core/config-validate.ts`             |\n| Named steps (`351`): `<base> · <step>` labels, the name-this-step picker | `src/renderer/src/utils/named-steps.ts`, `src/core/step-names.ts`, `src/core/workflow-spec.ts` (`parseStep`), `src/renderer/src/components/instance-picker.tsx` |\n| Top bar — hamburger menu, direct links, workflow selector              | `src/renderer/src/components/top-nav.tsx`, `.../hamburger-menu.tsx`                                            |\n| Renderer-side loader + save wrappers over the IPC bridge               | `src/renderer/src/utils/maestro.ts`                                                                           |\n| The typed channel contract                                             | `src/shared/ipc.ts` (`data:workflows`, `data:reseed`, `config:save`)                                          |\n| Main-process handlers (the only side that touches `fs`)                | `src/main/ipc.ts`                                                                                             |\n| Read/merge/write, render, apply — all of it                            | `saveConfig()`, `seed.ts`, `render.ts`, `rules.ts` in `apps/maestro/src/core/`                                |\n| Where a seeded condition label sits                                    | `src/core/label-layout.ts`: `placeConditionLabels` gives an edge a `label_offset` only when its default spot would cover a node. Its sizes are measured from the rendered canvas: re-measure after restyling a node or label. Dragging a label overwrites the offset. |\n| Agents list sources (`discoverAgents`)                                 | project `.claude/agents`, `~/.claude/agents`, bundled `plugins/maestro/agents/*.md`, every installed plugin's agents |\n| Skills list sources (`discoverSkills`)                                 | every `.claude/skills` in the project tree, `~/.claude/skills`, every installed plugin's skills (non-maestro ids are `plugin:skill`) |\n\n## The data model (MaestroConfigV3)\n\nThe whole view edits one object. The **schema itself is owned by the `maestro-config-model` skill** — go there for field-by-field meaning and the slice-merge discipline. The types are re-exported by `src/renderer/src/utils/maestro.ts` from `src/core/contracts.ts` — that **module**, never the `src/core/index.ts` barrel, which re-exports `fs` and `child_process`.\n\nThe three shapes the canvas maps onto directly:\n\n```ts\nMaestroInstanceV3 { name, agent, loaded_skills: string[], referenced_skills: string[] }  // referenced by name from agent nodes\nMaestroWorkflowV3 { name, nodes: MaestroNodeV3[], edges: MaestroEdgeV3[] }               // one per entry in the top selector; success_path is DERIVED, never stored\nMaestroNodeV3     { id, type: \"agent\"|\"human_review\"|\"manager_review\"|\"skill\", instance?, skill?, position? }\nMaestroEdgeV3     { from, to, kind: \"success\"|\"condition\", label?, sourceHandle?, targetHandle? }\n```\n\n`agents_available` / `skills_available` are the left pane's checkbox lists; `rules` is in the same\nfile but **not edited here** — it is `/rules`' slice.\n\nWhat the canvas adds on top of that schema:\n\n- **Instances carry the agent + skills, nodes just reference them.** An agent node's `instance` field (and its `id`, which equals the instance name) points at a `workflow_instances` entry. Skills are stored once per instance, not per node — the same instance reused across workflows shares one skill list, and editing an instance updates every placement. Each instance keeps two skill lists: `loaded_skills` (auto-loaded by the `SubagentStart` hook before the agent works) and `referenced_skills` (surfaced as available; the agent loads one only if the task needs it). The canvas chips render loaded skills solid and referenced skills dashed/muted.\n- **`main-session` is synthetic.** `workflowToRfNodes` always prepends a non-deletable `main-session` node, and `rfNodesToMaestroNodes` filters it back out — so it never appears in `nodes[]`. But `rfEdgesToMaestroEdges` does **not** filter edges, so edges _from_ it persist with `from: \"main-session\"`. It is the implicit entry point every workflow starts from; the success path that reaches the terminal node marks the task complete.\n- **`success_path` is derived, never stored.** It is computed by the plugin renderer (`successPath` in `maestro-render-orchestrator.cjs`) from the success edges and rendered into the orchestrator's `Maestro:HANDOFFS` list, but it is absent from `maestro.json`.\n\n## Left pane (workflows.tsx)\n\n- **Agents** checkboxes come from `bundledAgents` (a legacy loader-field name: the list is everything `discoverAgents()` in `src/core` finds in the main process — project, user, the bundled Maestro agents and every installed plugin's, each with a `source`). Toggling edits `config.agents_available`. `＋ Agent` `window.prompt`s for a manual id (for agents not discovered).\n- **Skills** checkboxes come from `projectSkills` (likewise a legacy name) — `discoverSkills()` in main: project skills from EVERY `.claude/skills` in the tree (`discoverProjectSkillsTree`/`skillSearchDirs` in `src/core`), not just the root's, plus user and installed-plugin skills (maestro's own stay bare, other plugins' are `plugin:skill`). Toggling edits `config.skills_available` (a plain `string[]` of skill ids). `＋ Skill` prompts for a manual id.\n- `skills_available` is the menu of skills the canvas can attach to instances — only a skill checked here can be attached.\n- **Save workflows** → `handleSubmit` → `submitMaestroConfig` → `router.invalidate()`. On success the page fires a `toast` (`@repo/ui/toast`) naming what changed on disk and **stays on the canvas** — the window is long-lived and the user saves repeatedly, so there is no terminal success view.\n\n## Center canvas (workflow-canvas.tsx)\n\nBuilt on `@xyflow/react`. The node and edge types, dagre layout, `FitViewEffect` and the\n`pushChange` state-sync rules are in `sub-concepts/canvas-nodes-and-edges.md`; adding steps and\nconditions, editing labels and instances, the mid-chain relink and the `041` fork affordance are in\n`sub-concepts/canvas-interactions.md`.\n\n## Top selector (top-nav.tsx)\n\nThe centered control drives `config.workflows` through a custom dropdown (hand-rolled with an outside-click handler, not a native `<select>`):\n\n- The trigger shows the active workflow name; clicking opens the menu.\n- Each menu row switches the active workflow (`onSelect` → `activeWorkflowIdx`) and carries a trailing 🗑 button. Delete does **not** fire immediately — it opens a confirmation modal; only its **Delete** button calls `onRemove(i)` (dismissable via Cancel, backdrop, or Escape).\n- **+ Add workflow** is pinned at the bottom of the menu (`onAdd` → `confirmCreateWorkflow` pushes a blank `{ name, nodes: [], edges: [] }`).\n- The `✎` pencil beside the trigger renames the active workflow (`renameWorkflow`).\n\n`WorkflowSelectorProps` is unchanged — `onRemove(i)` deletes the clicked row (not necessarily the active one). One workflow is edited at a time.\n\n## Persistence (submitMaestroConfig)\n\nSaving sends only the **workflow slice** (`agents_available`, `skills_available`, `workflow_instances`, `workflows`) with `sliceType: \"workflows\"`, over `config:save` — so `/rules`' `rules` survive the merge.\n\nThe route then calls `router.invalidate()` on the success path, after the `!res.ok` bail-out. A save is neither a navigation nor a project switch, so without it the loader data stays pinned at its load-time value and the `seeded` banner keeps telling the user their config is unsaved while it sits on disk. This is safe only because `seedWorkflowStore` bails on an unchanged `projectRoot` — re-running the loader cannot discard in-flight edits.\n\nAt runtime the `SubagentStart` hook (`maestro-inject-agent-context.js`) reads that same `.claude/maestro.json` (v3) at each subagent start to inject the instance's skills + condition-edge handoff rules. It reads the file directly, so a save is visible to the next dispatched subagent with nothing in between.\n\n## Duplicate-agent-type banner (`041`)\n\nOn load, `workflows.tsx` renders a dismissible `config-issue-banner.tsx` (own component, not an extension of `seeded-banner.tsx` — that banner has no dismiss affordance and covers an unrelated, independently-occurring condition) when `loaderData.configIssues` is non-empty — a hand-edited config with two placed instances on one bare agent, computed in main by `config-validate.ts`'s `duplicateAgentTypes` (see `maestro-config-model`). `key={projectRoot}` so a project switch remounts it with fresh dismissal state. It never blocks editing.\n\n## Named steps (`351`)\n\nOne agent can sit at several named steps. A step is an instance with `step` set; its `name` and `agent` are both `<base>--<stepSlug>`, a project agent Maestro generates from the base's current body (see `agent-fork-sync`). The canvas labels it `<base> · <step>`. The picker's name-this-step choice places the base again: it reuses a step already in the config, and refuses a name the workflow already uses on that base. The spec form is `<agent> as \"<step name>\"` (`parseStep`); a step with no usable slug is refused by `applyWorkflowSpec`. The duplicate-agent banner tells the user to name the second step, and `generatedStepIssues` (`config-validate.ts`) flags a placed step whose agent file is missing.\n\n## Dangling skill references (`091`)\n\nA config can name a skill that no longer resolves (plugin not installed / not enabled / skill not in plugin / not found). The report is advisory: it never blocks a save and never removes a reference.\n\n- **Core:** `src/core/skill-ref-report.ts` `skillRefReport(projectRoot)` reads the on-disk `maestro.json` and calls `findStaleSkillRefs` (`skill-availability.ts`, shared with `maestro-stale-refs.cjs`). Never throws: no project or a missing/corrupt config is an empty report. Not in the plugin-entries graph. `UnavailableReason` / `DanglingSkillRef` / `SkillRefReport` live in `core/contracts.ts` (re-exported by `skill-availability.ts` and `shared/ipc.ts`).\n- **Disabled skills (`142`):** one decision, `skill-availability.ts` `skillDisabledReason` / `isSkillListed` / `readDisableRules` (fs/os/path only; exported from `core/index.ts`). `discoverSkills(projectRoot, homeDir?)` and `claude-preview.ts` `projectSkillsForTagging` filter every list through `isSkillListed`, and `whyUnavailable` asks the same `skillDisabledReason`, so a list and the dangling report cannot disagree. Settings merge per key, **user < project `settings.json` < project `settings.local.json`** (`readSkillSettings`); a later file wins. Rules: `skillOverrides[<plugin:name> then <name>] === \"off\"` (first key present decides, so an explicit \"on\" beats \"off\" on the other spelling), `enabledPlugins[plugin] === false` (absent is not disabled), `disableBundledSkills`. New reasons: `skill-disabled`, `bundled-skills-disabled` (labels in `SKILL_REF_REASON_LABEL`). The app lists **no built-ins**, so `disableBundledSkills` only affects the dangling report (a reference to a name in `CLAUDE_CODE_BUNDLED_SKILLS`; a real project/user/plugin skill of that name wins); the list is documented-only, with collision protection. A malformed/unreadable settings file or wrong-typed value is skipped, i.e. the skill stays listed. For the dangling report (`226`), an unreadable file (EPERM, not missing or unparseable) makes a plugin id that would read as \"not enabled\" or \"not installed\" **unconfirmed**: it goes to `unconfirmed` plus `unconfirmedNote`, not `dangling`, and `whyUnavailable` returns `null` for it. The app shows it as a muted line, not a mark: `SkillRefUnconfirmedNote` in `skill-ref-mark.tsx` (`data-testid=\"skill-ref-unconfirmed\"`, its own dismiss) renders `unconfirmedNote` verbatim, with or without suggestions, on `/workflows` and `/maestro`. A disabled skill still referenced in `maestro.json` is flagged (the report reads the config, not the list) and shows as a flagged checkbox in the referencing instance's own list. Settings edits show on the next navigation (the list loader re-runs); the report needs \"Recheck skills\".\n- **IPC:** `IPC.skillRefReport` = `data:skill-refs`, `window.maestro.data.skillRefs()`, wrapped by `getSkillRefReport()` in `utils/maestro.ts`.\n- **Provider:** `SkillRefProvider` (`utils/skill-ref-context.tsx`, in `__root.tsx` **above** `InstallProvider`, inside `ConfigWatchProvider`) exposes `{ report, find(id), refresh(), checking, recheck() }` via `useSkillRefs()`. Refresh triggers: project switch (clears marks first), every `config:changed`, a debounced (300ms) window `focus`/`visibilitychange` (enable a plugin elsewhere, return to the app), and `refresh()` (the always-visible `SkillRefRecheck` \"Recheck skills\" control on `/workflows` and `/maestro`, plus the notice's button; `workflows.tsx` and `maestro.tsx` call it after their own save rather than wait for the ~1s poll). A late answer for a project since left is dropped.\n- **Marks:** `components/skill-ref-mark.tsx` `SkillRefMark id` (amber reason label, matched **by id**, so one entry marks every occurrence) and `SkillRefNotice` (the suggestions notice with Recheck, then the unconfirmed note; each line dismisses on its own; render it `key={projectRoot}`). Marks sit on: instance chips in `workflow-canvas.tsx` (loaded and referenced), the skill-node label there, `instance-skill-picker.tsx` rows, the shared skills list and instance rows in `workflows.tsx`, the start/end skill pickers in `maestro.tsx`, and `agents/agent-card.tsx`. The notice renders in `workflows.tsx` and `maestro.tsx`. `checking`/`recheck()` (a refresh with `checking` held true until it settles) live in the provider, so every Recheck button reads them from `useSkillRefs()` and disables together; never keep local checking state. `SkillRefRecheck` is always visible because the notice disappears when the report is clean, which made a notice-only Recheck unreachable.\n- **Collapsed groups:** `CollapsibleGroup` (`source-group.tsx`) takes an optional `closedIndicator`, shown in the header only while closed. `workflows.tsx` passes `GroupDanglingIndicator` (`skill-ref-mark.tsx`), which uses `summarizeGroupDangling(ids, find)` (`utils/group-dangling.ts`: distinct dangling count plus the shared reason, undefined if reasons differ) and renders `data-testid=\"skill-group-dangling\"`.\n\n## Things that bite\n\n- **The skill-ref report reflects the saved file, not the canvas.** Unsaved edits are not in it; a mark clears only after a save (or an outside fix) and the next refresh.\n- **Renderer component tests are `.ts`, not `.tsx`.** vitest only includes `test/**/*.test.ts`, so `test/renderer/skill-ref-mark.test.ts` builds elements with `createElement`.\n- **The running-window check for `091` is verified:** a CDP probe against the launched app passed 11/11 checks. It needs the Electron sandbox set up (an AppArmor profile or the `chrome-sandbox` setuid bit; see `test-maestro`'s electron-sandbox-setup reference).\n- **`main-session` lives in edges but not nodes.** Code that consumes `workflows[].edges` must treat `\"main-session\"` as a valid `from` that has no matching entry in `nodes[]`. Filtering edges by \"node exists\" will silently drop the entry edge.\n- **Skills live on the instance, not the node.** A node only stores `instance` (+ id + position); the agent and skills come from the `workflow_instances` entry. Editing an instance updates every node that references it across all workflows.\n- **`success_path` is derived — never write it to `maestro.json`.** Persisting it would duplicate state that can drift from the edges.\n- **Save only touches the workflow slice.** Don't widen `submitMaestroConfig`'s workflow branch to write `rules` — that's the `/rules` route's slice, and a stray write will clobber it.\n- **This route is no longer the only writer of the workflow slice.** `/agents` also saves it, to change one instance's `loaded_skills` / `referenced_skills` — it re-reads via `data:workflows` immediately before calling `config:save`, precisely because the merge replaces the whole block. If you change the shape of `workflow_instances`, `routes/agents.tsx` (`saveSkills`) has to move with it. Its chips default a newly ticked skill to **referenced**, matching `instance-skill-picker.tsx`, and it refuses to save skills at all while the config is `seeded` — writing would materialize a starter `maestro.json` as a side effect of visiting `/agents`.\n- **An instance can only hold skills that are checked in the left pane.** The `InstanceSkillPicker` lists `availableSkills` (= `skills_available` ids). Unchecking a skill in the left pane after attaching it leaves a dangling id on the instance.\n- **Reconcile only runs while `/workflows` is mounted.** The seed effect is the only caller, so on any other\n  route the store goes stale; the next visit reconciles against fresh loader data, which is why the banner\n  can appear on arrival rather than at the moment of the edit.\n- **The watcher also fires for this window's own saves.** Never raise `externalChange` from the event\n  itself — only from `reconcileWorkflowSlice`, which recognises the echo (disk == canvas). Any new workflow\n  write path must call `markSaved`, or its own save looks like an outside edit once the canvas diverges.\n- **Slice comparison is structural (`deepEqual`, key-order and `undefined` insensitive).** Disk-parsed and\n  canvas-built objects differ in key order; a `JSON.stringify` compare would raise false banners.\n- The React Flow traps (module-level type maps, edge-type registration, handle placement, mid-drag pushes, the base CSS import) live with the mechanism they belong to, in `sub-concepts/canvas-nodes-and-edges.md`.\n",
+    "contentHash": "sha256:1f2b247ec320e02f18006fbf0c8978c75bdbfbf848bac56c37f45d0f812dc893"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-19T00:18:03.208Z",
+    "extracted_at": "2026-12-24T17:21:19.420Z",
     "files": {
       "apps/maestro/src/core/canvas-layout.ts": "sha256:9512e546812cf1b7abf6ceba14af3a5195621af1181b1dc754281ccf078f9025",
       "apps/maestro/src/core/label-layout.ts": "sha256:334fd03134d04350e7fbeb267b520cb9fe23ffc1ca6438474a1a579e1532f187",
-      "apps/maestro/src/core/workflow-spec.ts": "sha256:02c624c15780620bdd3039df76290452f21910369fb1eeee9ed0962b9b4e3745",
-      "apps/maestro/src/renderer/src/components/instance-picker.tsx": "sha256:8ff472f7ad855677374adbfd4d0011b475c877eff56ec887662f0a3b32bf8f27",
+      "apps/maestro/src/core/workflow-spec.ts": "sha256:71534051db8dc2437d12a11f60cff792547b421268121e0e5055ff3f8c4a23fd",
+      "apps/maestro/src/renderer/src/components/instance-picker.tsx": "sha256:f7b725167936b3ce1e635943fde89d938721b6c6f7ffde69ae7741df739fed34",
       "apps/maestro/src/renderer/src/components/instance-skill-picker.tsx": "sha256:8ab03f7affd9d4e6710611cf8a1ece0a850a0bab7c896906e6db2dbbe0a621f9",
-      "apps/maestro/src/renderer/src/components/workflow-canvas.tsx": "sha256:2569e94f94d85342606f01ef5a5fd258201e05822d18fe497edaa94792de7962",
-      "apps/maestro/src/renderer/src/routes/workflows.tsx": "sha256:0814675130f2750d178414d0cdaf560c8736cc9fdd5a0678b5f8b39c901a06d1",
+      "apps/maestro/src/renderer/src/components/workflow-canvas.tsx": "sha256:aed3b44f7f45deb7e5cbdfdd09d84d71dfaffe1f616d3ef5a5c48b4b26dbe357",
+      "apps/maestro/src/renderer/src/routes/workflows.tsx": "sha256:5ee7fc706e691c5e1ad5147b54bae64c76d75c7f0c6e1d49336ebe3855332430",
       "apps/maestro/src/renderer/src/store/workflow-store.ts": "sha256:328f09482a2518eaca7b988675826bd7bc8dd13a112b026bb157c6434095a201",
       "apps/maestro/src/renderer/src/utils/maestro-tree.ts": "sha256:90fce6504a8cd8c50e753b320a4af74cb70b806368dc44fcdfe7bb509c4622ac"
     }

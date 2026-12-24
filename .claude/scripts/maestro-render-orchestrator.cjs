@@ -7,6 +7,10 @@
 //
 // Invoked by the /maestro-install and /maestro-update skills. The desktop app does the same job
 // in-process via render.ts in apps/maestro/src/core, so a save there needs no shell-out.
+//
+// `351`: run as a CLI, it first writes, refreshes and prunes the generated agents of named workflow
+// steps (`<base>--<step slug>`) through lib/maestro-generated-agents.cjs, as the app's save does, so the
+// HANDOFFS list it renders names agents that exist. A project copy older than that lib skips this.
 
 const fs = require("fs");
 const path = require("path");
@@ -70,8 +74,58 @@ function render(projectDir) {
   return { ok: true, issues };
 }
 
+// The plugin's own agents/ and version, when this runs from the plugin (not from a project copy, whose
+// parent directory is the project's .claude/ and has no plugin.json).
+function bundledAgents() {
+  try {
+    const root = path.join(__dirname, "..");
+    const version = JSON.parse(fs.readFileSync(path.join(root, ".claude-plugin", "plugin.json"), "utf8")).version;
+    const agentsDir = path.join(root, "agents");
+    return typeof version === "string" && fs.existsSync(agentsDir) ? { agentsDir, version } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// `351`: the named-step agents, written before HANDOFFS is rendered. Problems and the config's step
+// issues are printed; none of them stops the render.
+async function syncGenerated(dir) {
+  let lib;
+  try {
+    lib = require("./lib/maestro-generated-agents.cjs");
+  } catch {
+    return [];
+  }
+  const out = [];
+  try {
+    const plan = await lib.syncGeneratedAgents(dir, { bundled: bundledAgents() });
+    out.push(...plan.problems);
+    const cfg = readJson(path.join(dir, ".claude", "maestro.json"));
+    if (cfg) out.push(...lib.generatedStepIssues(cfg, lib.agentFileExistsIn(dir)).map((i) => i.detail));
+  } catch (e) {
+    out.push(`named-step agents not generated: ${e && e.message ? e.message : e}`);
+  }
+  return out;
+}
+
+// Whether the project has a named step or a generated agent's record, read synchronously: a project with
+// neither renders without waiting on anything, so this script stays synchronous for it.
+function hasGeneratedWork(dir) {
+  const cfg = readJson(path.join(dir, ".claude", "maestro.json"));
+  const steps = Array.isArray(cfg && cfg.workflow_instances) ? cfg.workflow_instances : [];
+  if (steps.some((i) => i && typeof i.step === "string" && i.step.trim() !== "")) return true;
+  const forks = readJson(path.join(dir, ".claude", "agent-forks.json"));
+  return !!forks && typeof forks === "object" && Object.values(forks).some((r) => r && r.generated);
+}
+
 if (require.main === module) {
   const dir = process.argv[2] || process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  if (hasGeneratedWork(dir)) syncGenerated(dir).then((lines) => main(dir, lines));
+  else main(dir, []);
+}
+
+function main(dir, lines) {
+  for (const line of lines) process.stderr.write(`maestro-render-orchestrator: ${line}\n`);
   const r = render(dir);
   if (!r.ok) {
     process.stderr.write(`maestro-render-orchestrator: ${r.reason}\n`);

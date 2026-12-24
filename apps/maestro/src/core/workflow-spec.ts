@@ -18,6 +18,7 @@ import { placeConditionLabels } from "./label-layout.js";
 import { BASE_STEP, PER_SKILL_STEP, sideTracker } from "./seed.js";
 import { bareAgentName } from "./success-path.js";
 import { duplicateAgentTypes } from "./config-validate.js";
+import { baseOfGenerated, generatedAgentName } from "./step-names.js";
 import type { ApplyWorkflowSpecResult, WorkflowSpec } from "./contracts.js";
 import type { MaestroConfigV3, MaestroEdgeV3, MaestroInstanceV3, MaestroNodeV3, MaestroWorkflowV3 } from "./types.js";
 
@@ -35,7 +36,14 @@ interface ParsedStep {
   instance?: string;
   /** skill steps only: the bare skill id. */
   skill?: string;
+  /** `351`, named agent steps only (`reviewer as "cold review"`): the base agent and the step text. */
+  named?: { base: string; step: string };
+  /** `351`: a `<agent> as "<step name>"` token whose step name has no letters or digits (no slug). */
+  unusableStep?: string;
 }
+
+/** `351`: `<agent> as "<step name>"`, a named step of `<agent>` backed by its own generated agent. */
+const NAMED_STEP = /^(\S+)\s+as\s+"(.+)"$/;
 
 /**
  * Parse one `WorkflowSpec.steps`/condition-endpoint token into what kind of node it names.
@@ -43,9 +51,17 @@ interface ParsedStep {
  * The exact vocabulary `seed.ts`'s `linearWorkflow` already uses (see its lines ~181-189):
  * `"human_review-1"` is the one representable human-review node; `"skill:<id>"` is a skill node run
  * inline by the orchestrator, keyed by the bare id (not the `skill:`-prefixed token); anything else
- * is the literal name of a `workflow_instances` entry.
+ * is the literal name of a `workflow_instances` entry. `<agent> as "<step name>"` (`351`) is a named
+ * step: its node and instance are `generatedAgentName(agent, step)` (`reviewer--cold-review`); a token
+ * whose step has no letters or digits carries `unusableStep` and is refused by `applyWorkflowSpec`.
  */
 function parseStep(step: string): ParsedStep {
+  const named = NAMED_STEP.exec(step.trim());
+  if (named) {
+    const name = generatedAgentName(named[1], named[2]);
+    if (name) return { id: name, type: "agent", instance: name, named: { base: named[1], step: named[2].trim() } };
+    return { id: step, type: "agent", instance: step, unusableStep: named[2] };
+  }
   if (step === "human_review-1") return { id: step, type: "human_review" };
   if (MANAGER_REVIEW_ID.test(step)) return { id: step, type: "manager_review" };
   if (step.startsWith("skill:")) {
@@ -118,6 +134,34 @@ export function applyWorkflowSpec(
   const createdInstances: string[] = [];
   const newInstances: MaestroInstanceV3[] = [];
 
+  // `351`: the step text each named step's generated name was first reached with, per name. Checked in
+  // `buildNode` BEFORE a node already built for that name is reused, so two different step texts with
+  // one slug ("cold review", "Cold  Review", "cold-review") are refused instead of merged.
+  const namedStepText = new Map<string, string>();
+
+  /** A named step's instance; `"refused"` when an error was already pushed, null when the base is not offered. */
+  function resolveNamedStep(
+    token: string,
+    name: string,
+    base: string,
+    step: string
+  ): MaestroInstanceV3 | "refused" | null {
+    namedStepText.set(name, step);
+    const found = instancesByName.get(name);
+    if (found) return found;
+    if (baseOfGenerated(bareAgentName(base))) {
+      errors.push(`Step "${token}": "${base}" is itself a named step's agent; name a step of its base agent instead.`);
+      return "refused";
+    }
+    const bareBase = bareAgentName(base);
+    if (!cfg.agents_available.some((a) => bareAgentName(a) === bareBase)) return null;
+    const inst: MaestroInstanceV3 = { name, agent: name, step, loaded_skills: [], referenced_skills: [] };
+    instancesByName.set(name, inst);
+    newInstances.push(inst);
+    createdInstances.push(name);
+    return inst;
+  }
+
   function resolveAgentInstance(name: string): MaestroInstanceV3 | null {
     const found = instancesByName.get(name);
     if (found) return found;
@@ -146,6 +190,22 @@ export function applyWorkflowSpec(
 
   function buildNode(token: string, x: number, y: number): MaestroNodeV3 | null {
     const parsed = parseStep(token);
+    if (parsed.unusableStep !== undefined) {
+      errors.push(
+        `Step "${token}": the step name "${parsed.unusableStep}" has no letters or digits, so it cannot name an agent.`
+      );
+      return null;
+    }
+    if (parsed.named) {
+      const prior = namedStepText.get(parsed.id);
+      if (prior !== undefined && prior !== parsed.named.step) {
+        errors.push(
+          `The steps "${prior}" and "${parsed.named.step}" of "${parsed.named.base}" both make agent "${parsed.id}" ` +
+            `(step "${token}"): name the second step differently.`
+        );
+        return null;
+      }
+    }
     const already = nodeById.get(parsed.id);
     if (already) return already;
 
@@ -164,7 +224,11 @@ export function applyWorkflowSpec(
       return node;
     }
 
-    const inst = resolveAgentInstance(parsed.instance as string);
+    const resolved = parsed.named
+      ? resolveNamedStep(token, parsed.instance as string, parsed.named.base, parsed.named.step)
+      : resolveAgentInstance(parsed.instance as string);
+    if (resolved === "refused") return null;
+    const inst = resolved;
     if (!inst) {
       const available = cfg.agents_available.length > 0 ? cfg.agents_available.join(", ") : "(none)";
       errors.push(

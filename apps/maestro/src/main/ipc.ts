@@ -46,10 +46,14 @@ import {
   skillRefReport,
   seededAgentNames,
   detectImplAgents,
-  saveConfig,
+  saveConfig as saveConfigIn,
   discoverAgents,
   discoverSkills,
-  duplicateAgentTypes,
+  validateConfig,
+  agentFileExistsIn,
+  listGeneratedAgents,
+  namedStepInstance,
+  defaultStepPayload,
   readAllSkillTags,
   setSkillProjectTags,
   setSkillAgentTypes,
@@ -194,8 +198,23 @@ import type {
   UsageStatsView,
   WorkflowsData,
   SkillRefReport,
+  GeneratedAgentInfo,
+  NamedStepRequest,
+  MaestroInstanceV3,
 } from "../shared/ipc.js";
 import { bundledAgentsDir, bundledPluginDir, bundledPluginVersion, maestroAppDocsDirs } from "./bundled-assets.js";
+
+/**
+ * Every save from the app (`351`): `saveConfigIn` plus this build's own maestro agents, so a named
+ * step of `reviewer` is generated from the same body on every save, whichever slice is saved.
+ */
+function saveConfig(projectRoot: string, input: SaveInput): ReturnType<typeof saveConfigIn> {
+  // Lazy: resolved only when a named step has a base to look up, so a save without one never asks
+  // Electron for the app path.
+  return saveConfigIn(projectRoot, input, {
+    bundled: () => ({ agentsDir: bundledAgentsDir(), version: bundledPluginVersion() }),
+  });
+}
 import {
   answerPermission,
   answerQuestion,
@@ -635,7 +654,7 @@ export function registerIpc(): void {
         detection: null,
         agents,
         skills,
-        configIssues: duplicateAgentTypes(onDisk),
+        configIssues: validateConfig(onDisk, agentFileExistsIn(projectRoot)),
       };
     }
 
@@ -662,6 +681,20 @@ export function registerIpc(): void {
 
   // Dangling skill references in the open project's config (`091`). Detection lives in core.
   ipcMain.handle(IPC.skillRefReport, async (): Promise<SkillRefReport> => skillRefReport(currentRoot()));
+  // `351`: the named steps of the open project's saved config and their generated agents.
+  ipcMain.handle(IPC.generatedAgents, (): GeneratedAgentInfo[] => {
+    const projectRoot = currentRoot();
+    return projectRoot ? listGeneratedAgents(readConfig(projectRoot), projectRoot) : [];
+  });
+  // `351`: the instance a named step is placed with. Pure: the canvas adds it to its instances and
+  // a workflows save writes it, which generates the agent. Null for an empty base or step.
+  ipcMain.handle(IPC.namedStep, (_e, req: NamedStepRequest): MaestroInstanceV3 | null =>
+    namedStepInstance(String(req?.base ?? ""), String(req?.step ?? ""), {
+      // The default for the base (paths only for a channel-only base) is main's, so the picker shows it.
+      payload: req?.payload ?? defaultStepPayload(String(req?.base ?? "")),
+      stepDescription: req?.stepDescription,
+    })
+  );
 
   // The user amending the detection. Pure — nothing is written, so the chain can be corrected as
   // many times as it takes and the project stays unconfigured until Save.

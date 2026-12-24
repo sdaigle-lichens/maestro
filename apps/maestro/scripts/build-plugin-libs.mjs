@@ -78,6 +78,7 @@ export const PLUGIN_LIB_ENTRIES = [
   { name: "maestro-skill-lists", entry: "src/core/plugin-entries/maestro-skill-lists.ts" },
   { name: "maestro-worker-runtime", entry: "src/core/plugin-entries/maestro-worker-runtime.ts" },
   { name: "maestro-stop-instructions", entry: "src/core/plugin-entries/maestro-stop-instructions.ts" },
+  { name: "maestro-generated-agents", entry: "src/core/plugin-entries/maestro-generated-agents.ts" },
 ];
 
 /**

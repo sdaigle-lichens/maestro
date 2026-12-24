@@ -210,7 +210,7 @@ verdict id (`mNNN`) or the user's answer decided the stop. Who may decide is unc
 
 | Question | Look at |
 | --- | --- |
-| Why does a renamed fork (a project copy such as `reviewer-cold`, or a forked `test`) get its template's handoffs, scribe lane or test hints? (`350`) | `roleOf` / `roleResolver(roleRoots(...))` in `fork-template.ts` reads the project's and the main checkout's `agent-forks.json`; the pair fallback is in `sub-concepts/handoff-contract.md` |
+| Why does a renamed fork (a project copy such as `reviewer--cold-review`, or a forked `test`) get its template's handoffs, scribe lane or test hints? (`350`) | `roleOf` / `roleResolver(roleRoots(...))` in `fork-template.ts` reads the project's and the main checkout's `agent-forks.json`; the pair fallback is in `sub-concepts/handoff-contract.md` |
 | Why does a confined agent (reviewer, refactor) get SKILL.md paths instead of skill names to load? (`358`) | `skillReadPaths` in `skill-resolve.ts` (the injected skill list and the refused `tools.Skill` text in `channel-write-guard.ts`); `tools.Skill` stays refused, see `guard-design`'s "The Skill refusal names SKILL.md paths" |
 | Where does a workflow node's agent type come from? (`364`) | `nodeAgent` in `success-path.ts` (with `nodeById` and `nodeInstance`), the one lookup `handoff-routes.ts` and `handback-judge.ts` use. A dangling instance falls back to `node.instance`; `laterSuccessSteps` keeps its own fallback and `plan.ts` its own label lookup |
 | Why didn't a subagent get its skills? | active workflow in this session's `maestro_sessions/<id>/session.json` (was `maestro-set-session-workflow.cjs` run?); the instance's `agent` must equal the subagent's `name`; the skill must be a real project skill |

@@ -147,6 +147,16 @@
         ]
       },
       {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/maestro-agent-step-guard.js"]
+          }
+        ]
+      },
+      {
         "matcher": "AskUserQuestion|SendMessage",
         "hooks": [
           {

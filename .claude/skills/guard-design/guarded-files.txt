@@ -32,6 +32,9 @@ apps/maestro/src/core/channel-write-guard.ts
 apps/maestro/src/core/worktree-write-guard.ts
 apps/maestro/src/core/fork-template.ts
 
+# Generated agents of named steps (row 42): the unsandboxed render writes and deletes files here
+apps/maestro/src/core/generated-agents.ts
+
 # Sandbox-excluded helpers and their hardening (rows 6, 7, 19-26, 37)
 apps/maestro/src/core/protected-plugin.ts
 apps/maestro/src/core/user-settings-files.ts

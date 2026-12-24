@@ -3,8 +3,8 @@ name: agent-fork-sync
 description: "How a project-local fork of a global template is kept in step: decideSync in sync-decision.ts, shared by the report, agent and handoff syncs; version vs hash checks; agent-forks.json. Use when changing a *-sync.ts file, a fork is wrongly reported behind, or the app and terminal disagree."
 metadata:
   type: concept-skill
-  version: "2.9"
-  last-update: 37cb1d56aecea55ec2cbf971d4639e7da7b30d18
+  version: "2.10"
+  last-update: bba9edfcd6599fa439ef1dd648de921c4481b404
 ---
 
 # Keeping a copy in step with the thing it was copied from
@@ -163,6 +163,7 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
   `node:sqlite`; the generated bundle the skills call must run under a bare `node` that may predate
   it. `grep -c "node:sqlite"` on `plugins/maestro/scripts/lib/maestro-agent-sync.cjs` must stay `0`.
 - **A project agent can be a fork base (`350`).** `forkAgent` refuses a project agent unless it has its own record. `forkProjectAgent` copies that record field for field, changing only `agentName` and `forkedAt`, so the copy keeps the same template, plugin version and hash as its base.
+- **A generated step agent is never reviewed (`351`).** `agent-sync.ts`'s `isReviewedFork` skips a record with `generated: { instance, step }` and one with `sourceTier: "project"`. The generated agent is rewritten from its base on every save and `acknowledgedFrom` is stamped each time, so an older app reads it as in step. See `generated-agents.ts`.
 - **The two surfaces reaching different verdicts is a bug in one of them, never a difference of
   opinion.** They run the same compiled code over the same files. See
   [the two surfaces](sub-concepts/the-two-surfaces.md).
@@ -176,6 +177,8 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 | `apps/maestro/src/core/agent-sync.ts` | Caller 2: forked agents. `computeAgentSync` reads, `applyAgentSync` writes; `pluginSourcesFor` picks the plugin install that applies to the project. |
 | `apps/maestro/src/core/handoff-sync.ts` | Caller 3 (`033`): handoff protocols, on install/update. Writes. Candidates come from the workflow graph, not from a list of agents. |
 | `apps/maestro/src/core/fork-template.ts` | `templateNameOf` and `forkTemplateOf`: a fork's template name from its `agent-forks.json` record, for the channel write guard and the drift report. fs/path only, so the plugin bundle can import it. `roleOf` / `roleResolver(roleRoots(...))` (`350`): the role a fork plays (its template's bare name), read from the project's and the main checkout's records; the handoff, test-hint and scribe-lane lookups go through it. |
+| `apps/maestro/src/core/generated-agents.ts` | `351`: writes each named step's generated agent (`<base>--<step>`) and its `generated` record on every save; `agentStepDenial` answers the step guard. |
+| `apps/maestro/src/core/step-names.ts` | `351`: pure naming (`stepSlug`, `generatedAgentName`, `baseOfGenerated`, `isGeneratedRecord`). |
 | `apps/maestro/src/core/agent-fork-record.ts` | The `agent-forks.json` sidecar, `hashAgentBody` (full hex SHA-256 from `shared-stamp.ts`'s `sha256`, `308`), `mergeForkBody`, `renameAgentInFrontmatter`. No sqlite. |
 | `apps/maestro/src/core/agent-fork.ts` | `forkAgent` + `copyAgentAttributeRows`; re-exports the above. |
 | `apps/maestro/src/renderer/src/components/agents/agent-fork-review.tsx` | The `/agents` review card (diff, Update / Keep as fork / Detach). |

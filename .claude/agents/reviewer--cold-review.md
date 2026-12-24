@@ -1,6 +1,6 @@
 ---
-name: reviewer-cold
-description: Cold reviewer of guard, approval and hook changes. Reviews the diff from the task file, direction brief and plan-review notes alone, before tests are written; never sees the builder's account of the change.
+name: reviewer--cold-review
+description: "Cold reviewer of guard, approval and hook changes. Reviews the diff from the task file, direction brief and plan-review notes alone, before tests are written; never sees the builder's account of the change."
 ---
 
 # Review Agent (The Senior Critic)

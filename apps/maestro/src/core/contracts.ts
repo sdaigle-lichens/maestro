@@ -14,6 +14,7 @@
 export type {
   MaestroConfigV3,
   MaestroInstanceV3,
+  StepPayload,
   MaestroNodeV3,
   MaestroEdgeV3,
   MaestroWorkflowV3,
@@ -387,12 +388,19 @@ export interface AgentForkResult {
  */
 export interface AgentForkRecord {
   agentName: string;
-  sourceTier: "user" | "plugin";
+  /** `351`: `"project"` only on a generated record whose base is a project agent with no record. */
+  sourceTier: "user" | "plugin" | "project";
   sourcePlugin: string | null;
   pluginVersion: string | null;
   templateBodyHash: string;
   templateBody: string;
   forkedAt: string;
+  /**
+   * `351`: set on a record `generated-agents.ts` wrote for a named step: which instance and step it
+   * backs. Such an agent is regenerated on every save, never reviewed by `agent-sync.ts`, and removed
+   * when its instance goes.
+   */
+  generated?: { instance: string; step: string } | null;
   /**
    * "Keep as fork" (`031`): the template state the user has already looked at and declined. Absent
    * until they decline one. `agent-sync.ts` compares the template against this when it is set and
@@ -699,6 +707,38 @@ export interface RepoDetection {
  * the canvas itself refuses to create one, so this is the check for everyone else who can write
  * `maestro.json`. Reported only, never auto-repaired: see that module's header for why.
  */
+/**
+ * `351`: the builder-notes choices of a named step, in the order the canvas offers them. A value here
+ * (not only the type) because the canvas renders one option per entry; `step-names.ts` re-exports it.
+ */
+export const STEP_PAYLOADS: readonly import("./types.js").StepPayload[] = ["full", "paths only", "none"];
+
+/** `351`: one named step's generated agent, as `data:generated-agents` lists it. */
+export interface GeneratedAgentInfo {
+  /** The agent (and instance) name, `<base>--<step-slug>`. */
+  name: string;
+  /** The agent it is generated from. */
+  base: string;
+  /** The step's text as the user wrote it. */
+  step: string;
+  /** The stored payload choice, or the base's default when none is stored. */
+  payload: import("./types.js").StepPayload;
+  /** Whether `.claude/agents/<name>.md` exists right now. */
+  fileExists: boolean;
+}
+
+/** `351`: what `config:named-step` builds an instance from. */
+export interface NamedStepRequest {
+  /** The base agent (bare or namespaced). */
+  base: string;
+  /** The step's text (`"cold review"`). */
+  step: string;
+  /** The builder-notes choice; absent means the base's default. */
+  payload?: import("./types.js").StepPayload;
+  /** The generated agent's description; absent means the base's plus `Step: <step>.` */
+  stepDescription?: string;
+}
+
 export interface ConfigIssue {
   kind: string;
   workflow: string;

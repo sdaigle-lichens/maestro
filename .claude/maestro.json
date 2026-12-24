@@ -8,7 +8,7 @@
     "reviewer",
     "scribe",
     "test",
-    "reviewer-cold"
+    "reviewer--cold-review"
   ],
   "skills_available": [
     "code-graph:use-code-architecture-design-check",
@@ -85,8 +85,11 @@
       ]
     },
     {
-      "name": "reviewer-cold",
-      "agent": "reviewer-cold",
+      "name": "reviewer--cold-review",
+      "agent": "reviewer--cold-review",
+      "step": "cold review",
+      "step_description": "Cold reviewer of guard, approval and hook changes. Reviews the diff from the task file, direction brief and plan-review notes alone, before tests are written; never sees the builder's account of the change.",
+      "payload": "paths only",
       "loaded_skills": [
         "maestro-review-checklist"
       ],
@@ -843,9 +846,9 @@
           }
         },
         {
-          "id": "reviewer-cold",
+          "id": "reviewer--cold-review",
           "type": "agent",
-          "instance": "reviewer-cold",
+          "instance": "reviewer--cold-review",
           "position": {
             "x": -360,
             "y": 650
@@ -1042,7 +1045,7 @@
         },
         {
           "from": "manager_review-1",
-          "to": "reviewer-cold",
+          "to": "reviewer--cold-review",
           "kind": "condition",
           "label": "on-track, and `node scripts/guard-diff-check.mjs <base>..HEAD` prints cold-review (first pass only; prints skip: take the success edge)",
           "sourceHandle": "left",
@@ -1053,14 +1056,14 @@
           }
         },
         {
-          "from": "reviewer-cold",
+          "from": "reviewer--cold-review",
           "to": "test",
           "kind": "success",
           "sourceHandle": "bottom",
           "targetHandle": "top"
         },
         {
-          "from": "reviewer-cold",
+          "from": "reviewer--cold-review",
           "to": "backend",
           "kind": "condition",
           "label": "FAIL: blocking finding in guard, approval or hook code (cold review)",
@@ -1073,7 +1076,7 @@
         },
         {
           "from": "backend",
-          "to": "reviewer-cold",
+          "to": "reviewer--cold-review",
           "kind": "condition",
           "label": "a fix of a cold review FAIL is done: cold re-review, no manager review round (at most two cold rounds; findings left after the second go to @reviewer)",
           "sourceHandle": "left",
@@ -1629,7 +1632,7 @@
     "backend",
     "frontend"
   ],
-  "runtimeVersion": "0.16.153",
+  "runtimeVersion": "0.16.154",
   "reports": {
     "backend": {
       "id": "backend",
