@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.55"
-  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
+  version: "2.56"
+  last-update: 47bc42d7e61560b601c26ea8f1b30188db8260c0
 ---
 
 # Maestro Runtime Architecture
@@ -186,7 +186,7 @@ records a verdict for that stop afterwards, the verdict replaces the pending rev
 path continues on it. The brief's `## Fallback to human review` section says whether the manager's
 verdict id (`mNNN`) or the user's answer decided the stop. Who may decide is unchanged.
 
-**The 1-redirect cap counts per ticket, not `plan.loopbacks`** (which counts every loop-back, a test one too). `MANAGER_REDIRECT_CAP = 1` in `epics.ts` (`150`, was 2); `reviewHistory` counts the ticket's `verdict` entries whose `effective` is `redirect`. With 1 recorded, the next redirect is logged `effective: "escalate"`, `capped: true`. The manager manages (`150`): it never reads the diff or code and never writes or corrects the implementation (design and confidence questions are answered from the worker's proposal, see `workers-and-landing`), redirects only for work contradicting the ticket, an epic decision or a sibling ticket (never style, tests, lint, commits or correctness), and records any direction in the task file. There is no `for @reviewer:` note. **A loop-back from a test or reviewer step does not reopen the check:** `plan-step <label> pending` (`planStepCommand` in `maestro-task-status.cjs`) resets every later step except a `manager review` already done and after the target; a stop named as the target still resets, and a redirect leaves the stop unfinished so it re-runs by itself. `plan.loopbacks` still increments, so review files keep distinct rounds. Code: `writeReviewRequest`, `recordReviewVerdict`, `reviewHistory` in `src/core/epics.ts`, exported through the `maestro-epic` bundle.
+**The 1-redirect cap counts per ticket, not `plan.loopbacks`** (which counts every loop-back, a test one too). `MANAGER_REDIRECT_CAP = 1` in `epics.ts` (`150`, was 2); `reviewHistory` counts the ticket's `verdict` entries whose `effective` is `redirect`. With 1 recorded, the next redirect is logged `effective: "escalate"`, `capped: true`. The manager manages (`150`): it never reads the diff or code and never writes or corrects the implementation, except a small fix it makes itself in the main checkout (`plugins/maestro/skills/maestro-manager/references/small-fixes.md`) (design and confidence questions are answered from the worker's proposal, see `workers-and-landing`), redirects only for work contradicting the ticket, an epic decision or a sibling ticket (never style, tests, lint, commits or correctness), and records any direction in the task file. There is no `for @reviewer:` note. **A loop-back from a test or reviewer step does not reopen the check:** `plan-step <label> pending` (`planStepCommand` in `maestro-task-status.cjs`) resets every later step except a `manager review` already done and after the target; a stop named as the target still resets, and a redirect leaves the stop unfinished so it re-runs by itself. `plan.loopbacks` still increments, so review files keep distinct rounds. Code: `writeReviewRequest`, `recordReviewVerdict`, `reviewHistory` in `src/core/epics.ts`, exported through the `maestro-epic` bundle.
 
 **Parallel tasks and the red-suite rule (`145`).** A task file may carry a `## Touched surfaces` section, written by `maestro-write-tasks.cjs` from the optional `touchedSurfaces` slice and placed before `## Blocked by`. An epic's `EPIC.md` holds a merge-plan table that `maestro-manager` records before it spawns workers. Neither is read by a hook. **No human review or reviewer round approves work with a known failing test** (the manager review is exempt since `150`: it checks direction only).
 
@@ -258,7 +258,7 @@ inside a worker session, and only for a task that has an epic:
   epic that may record an older name. A renamed manager refused by `approve` or `approval-escalate` is told both names and to ask the user before `set-manager` (`241`); workers get no such hint.
 - **A manager's message is never the user's approval.** The orchestrator template's PRINCIPLES and
   the `maestro-manager` skill both say so: human review, commits, merges and pushes still prompt the
-  user in the worker's own session. **Approval scope (`132`):** both also say a manager's on-track
+  user in the worker's own session. The manager's own small-fix commit is the exception (`small-fixes.md`). **Approval scope (`132`):** both also say a manager's on-track
   verdict continues the success path only; it is never the user's approval for commit, merge, push,
   or agent/skill/workflow changes.
 - **The epic records its manager's session id (`245`).** `create` and `set-manager` store `manager.session_id`

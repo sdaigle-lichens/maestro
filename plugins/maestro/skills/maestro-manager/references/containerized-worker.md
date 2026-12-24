@@ -128,7 +128,7 @@ what the worker would do unanswered: escalated, it goes to the user unchanged.
    clarification. Decide them only from the worker's written proposal (its options, the alternatives
    it rejected and their trade-offs), `EPIC.md`, the ticket and the sibling tickets, never from code;
    a proposal too thin to choose from gets an answer asking for the missing options or trade-offs.
-   You choose among the options presented; you never write the implementation yourself. A ticket
+   You choose among the options presented; you never write the worker's implementation yourself. A ticket
    criterion saying "the user approves" at a design stop is met by your recorded answer, unless the
    stop falls in the user-only list. For a `blocked` verdict, say whether it can be resolved by a
    rerun or a step on the host, or hand the user the exact step (the worker cannot reach the user).
