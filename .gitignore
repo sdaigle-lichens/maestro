@@ -97,3 +97,6 @@ scribe-output/graph.db*
 design/requests/
 **/.claude/settings.local.json
 **/.claude/settings.copy.local.json
+
+# Personal install notes for this machine
+/INSTALLATION-LOCAL.md

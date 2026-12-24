@@ -2644,7 +2644,8 @@
       "348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md",
       "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md",
       "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md"
-    ]
+    ],
+    "epic": "token-saving"
   },
   "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md": {
     "status": "done",
