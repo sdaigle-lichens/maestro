@@ -3122,7 +3122,12 @@
   },
   "397-the-manager-makes-small-fixes-itself-instead-of-writing-a-ticket.md": {
     "status": "done",
-    "blockedBy": []
+    "blockedBy": [],
+    "landing": {
+      "result": "merged",
+      "sha": "06c05bff2150527bd0309125400ba7fb4f2c812e",
+      "at": "2026-12-24T22:34:11.016Z"
+    }
   },
   "398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md": {
     "status": "done",
