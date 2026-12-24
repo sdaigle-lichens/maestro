@@ -600,12 +600,12 @@
     {
       "name": "token-saving-351",
       "task": ".claude/maestro-tasks/351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
-      "pane": "w1:p4",
       "added_at": "2026-12-24T15:23:30.694Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-24T18:07:03.264Z"
     }
   ],
   "log": [
@@ -7694,6 +7694,13 @@
       "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
       "file": "inbox/r319-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
       "at": "2026-12-24T18:06:51.610Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r319",
+      "file": "inbox/r319-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T18:06:54.493Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
