@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.36"
-  last-update: c332caed48cf4436b53ede36ee87d16e40bc9f8e
+  version: "2.37"
+  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
 ---
 
 # Getting a Maestro runtime change to actually land
@@ -36,7 +36,8 @@ session record can sit outside the payload's `cwd` checkout. The three guards,
 Docker worker only (`321`), each stands down through `managedCopyOwnsGuard` when the fixed read-only
 managed settings positively show its `.cjs` twin registered for the event and tool; any error or
 doubt leaves the guard running. A host session with both an old project-local copy and the plugin
-therefore still double-fires the three guards: a known, accepted limit. A new guard script calls
+therefore still double-fires the three guards: a known, accepted limit. `maestro-agent-step-guard.js`
+(`351`) calls neither helper and always runs in both copies. A new guard script calls
 `managedCopyOwnsGuard` (or neither helper), never `projectOwnsHook`, and is added to `HOOK_SCRIPTS`
 in both installers like any other hook. So the left column wins per hook, the
 right column covers any hook the project did not register, and neither the app nor this repo touches

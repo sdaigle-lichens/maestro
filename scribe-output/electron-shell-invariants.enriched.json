@@ -196,19 +196,17 @@
     },
     {
       "_key": "504798e63994fa669878f05bc6918ffb",
-      "purpose": "The typed shape of window.maestro, the single namespace the preload exposes to the renderer; every renderer-to-main call (including the cross-project managers rail and manager page) is a named method here, with no generic invoke.",
+      "purpose": "The typed shape of window.maestro, the preload-exposed namespace; every renderer-to-main call is a named method here with no generic invoke, including the cross-project managers rail and manager page.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [
-        "managers-rail"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "process-boundary",
-        "ipc-contract"
+        "ipc",
+        "isolation"
       ],
       "sig_seen": "export interface MaestroApi {",
-      "hash_seen": "e1149a9ce74ea5c005acb3df535165d83d4a30ac2198f29ee2aa9fec156acd40"
+      "hash_seen": "4f2a38ce70242a8687a69128fa23f3b6b72acabf0a1a1ae923b418b5e43c1648"
     },
     {
       "_key": "53e8de802fe1e44c53828c10cb6c4854",
@@ -340,6 +338,22 @@
       "hash_seen": "7cfef0d69a31342ccc9c804cb96baf677a6683f509c27e2d9f463e1610b00834"
     },
     {
+      "_key": "6f6cdb10670ed23cc30c50a68f8eaf6d",
+      "purpose": "Returns the bundled maestro plugin's version by reading its plugin.json straight off disk, or null when there is no bundled dir or the manifest is unreadable or has no version.",
+      "inputs": [],
+      "outputs": [
+        "string | null: the version from the bundled .claude-plugin/plugin.json"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "packaging",
+        "asar"
+      ],
+      "sig_seen": "function bundledPluginVersion(): string | null",
+      "hash_seen": "bdcda6de0d71319e3c33ce5f7aa0de95656a4f65664e673122599f19a5e0c0de"
+    },
+    {
       "_key": "704b6d93a1a573b7c7859c2213de0926",
       "purpose": "Builds the /maestro page's manager-channels view for one project from the resolved setting, the installed marketplace and the blocked-channels record read from the main checkout, so a worktree's page shows the same warning.",
       "inputs": [
@@ -407,6 +421,25 @@
       "hash_seen": "5b1bfc34e0d6a214958899d2ef8147781cf9bf0a17d8a6ed40efe6aced6741d1"
     },
     {
+      "_key": "98c730b9221bfc667287028e685d47f5",
+      "purpose": "The app's save entry point: delegates to saveConfigIn and supplies the bundled agents dir and plugin version lazily, so Electron's app path is only asked when a named step needs it.",
+      "inputs": [
+        "projectRoot: string: the project whose maestro.json is saved",
+        "input: SaveInput: the slice being saved"
+      ],
+      "outputs": [
+        "Promise<SaveResult>: the result of saveConfigIn"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc",
+        "packaging"
+      ],
+      "sig_seen": "function saveConfig(projectRoot: string, input: SaveInput): Promise<import(\"../core/contracts.js\").SaveResult>",
+      "hash_seen": "084676648b969e4162156d5a80005c3c96d628e33e6f61c6d95b96d8d92eca54"
+    },
+    {
       "_key": "a4ba1f7f8dbc26f4dc75ac892b3aea96",
       "purpose": "The IPC result of the real worker prune: the launcher run plus its PruneReport as data, or a null report (with output saying why) when the launcher never ran or printed none.",
       "inputs": [],
@@ -439,23 +472,19 @@
     },
     {
       "_key": "c670afd5e2ad92c273898f575e8ce77b",
-      "purpose": "Registers every ipcMain handler of the app as thin adapters over src/core, starts the config watch and the app-wide managers-rail herdr poller, and wires project, data, session, epic, managers and create channels.",
+      "purpose": "Runs the app-start stale-session sweep, starts the config watch and the app-wide managers-rail herdr poller, then registers every ipcMain handler as a thin adapter over src/core, covering project, data loaders, saves, tools, docs, workers, install, Claude bridge, session pane, epics, managers and create channels.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
-        "maestro-config-model",
-        "claude-session-bridge",
-        "task-queue",
-        "managers-rail",
-        "log-view"
+        "claude-session-bridge"
       ],
       "document_ref": null,
       "tags": [
-        "ipc-handlers",
-        "process-boundary"
+        "project-switch-keying",
+        "managers-rail"
       ],
       "sig_seen": "function registerIpc(): void",
-      "hash_seen": "52ea3add2bb0edc771098e49f12281391f1909b01e68840706967b16d2ecdc49"
+      "hash_seen": "a0d7a44839480e2be943a5bf9550ba5cce8993f28e43d5165fd958bddbc8057a"
     },
     {
       "_key": "d329b518dd3a7c2c427f2acb0dc0e4d8",
@@ -563,16 +592,52 @@
   ],
   "edges": [
     {
+      "_key": "00ba736eca20429d46ef60d1164938ce",
+      "reason": "Refuses the worker image save when no project is open, before writing."
+    },
+    {
+      "_key": "00dfbdb9d5bba50959f027404c0421f1",
+      "reason": "Reads the machine-wide project tag catalog for the project tags data response."
+    },
+    {
+      "_key": "00e3e721f603c6ddf5d763fe9b89519f",
+      "reason": "Reads the requested doc by slug from the open project."
+    },
+    {
       "_key": "00ebd11393363bef35fc7984ab74f57a",
       "reason": "registerIpc handler at line 1229 reads bundledAgentsDir to locate the bundled agents for its channel."
+    },
+    {
+      "_key": "017198ca27b9327b8341870afd81df24",
+      "reason": "Persists the validated skill-list slice to maestro.json, which is the write the handler exists for."
+    },
+    {
+      "_key": "0235af79f4ffe027ce1d0cf869e6272f",
+      "reason": "Runs the app-start sweep of stale sessions before any window subscribes."
+    },
+    {
+      "_key": "02aeaa28522e49dc4ed45dbab06c7104",
+      "reason": "Lists curated plugins for the tools dashboard's data response."
     },
     {
       "_key": "02cc5828bcd520e7271f54293c8b4e8a",
       "reason": "registerIpc handler at line 1224 calls currentRoot() to read the open project for its channel."
     },
     {
+      "_key": "02dd6da2f68548718fe06870cee31583",
+      "reason": "Types the worker secrets setter's payload and response as WorkerSecretsData."
+    },
+    {
       "_key": "03c144589097c33c4c545a4c4b7d6f91",
       "reason": "registerIpc handler at line 1270 reads allowedProjectRoots to validate a project root it is about to act on."
+    },
+    {
+      "_key": "0417ebd29499afb7de415a5da4fa3823",
+      "reason": "Starts the task-queue tail for a subscribing window, so it receives live updates."
+    },
+    {
+      "_key": "048b853aea73f708c5f5b066d5ce4fc9",
+      "reason": "Passes the validated worker image value through workerImageSave to produce the slice to store."
     },
     {
       "_key": "049625eb754f63c718b0b7c4dac6a290",
@@ -583,24 +648,100 @@
       "reason": "registerIpc handler at line 1235 reads bundledAgentsDir to locate bundled agents for its channel."
     },
     {
+      "_key": "04e6acfb326d5c31a256003d64dbadf8",
+      "reason": "Resolves the closed-managers mode from config for the data response."
+    },
+    {
+      "_key": "05884b79651097ef52d2d7750e7e563d",
+      "reason": "Reads the current root so the worker secrets view is empty when no project is open."
+    },
+    {
+      "_key": "05ed5d7804769870a72c3072ae5d5e12",
+      "reason": "Reads the project's marketplace for the tools dashboard."
+    },
+    {
+      "_key": "06b79c145f1107373556bda10f5bc2bb",
+      "reason": "Reads config so the closed-managers data resolves against the open project."
+    },
+    {
+      "_key": "0742cabaef84fd312a2788f1b6a05960",
+      "reason": "Reads the current project root to decide between an empty result and a loaded one."
+    },
+    {
+      "_key": "089c4ea29d46322d5622fa77ac9533cc",
+      "reason": "Lists installed plugins for the tools dashboard's data response."
+    },
+    {
       "_key": "08c2963ce27dee99b6558a577f2f765a",
       "reason": "registerIpc handler at line 1256 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "09c8ab3871ee39b89a3534b8f24b3e6e",
+      "reason": "Reads the current root so the worker services read answers with no project open."
     },
     {
       "_key": "0a140163fc6ac2e45e201d960c1a218e",
       "reason": "registerIpc handler at line 1267 calls currentRoot() to read the open project for its channel."
     },
     {
+      "_key": "0a519c76a43320b734100caf1f1d9ec4",
+      "reason": "Types the docs data response as DocsData."
+    },
+    {
+      "_key": "0a945a51843d016627c7733d1a478220",
+      "reason": "Requires an open project before saving the config from the save handler."
+    },
+    {
       "_key": "0bafb0dcca0a2df8a774c197ef60b6df",
       "reason": "registerIpc handler at line 743 is typed by WorkerServicesData in its worker-services channel."
+    },
+    {
+      "_key": "0c0a2d14b5e0205cd2459480f11e3242",
+      "reason": "Opens the project chosen in the folder dialog and announces the new state to windows."
+    },
+    {
+      "_key": "0c29585e37df369dc0a0d7e2d4dd29b0",
+      "reason": "Reads the saved config to keep the landing and PR skills when the payload omits them."
+    },
+    {
+      "_key": "0c7ec7cf84f57b15d8584860536fa186",
+      "reason": "Reads the current root for the worker runtime setter's guard."
+    },
+    {
+      "_key": "0ca5af3b80e13702f32d9eaebe2cc6c6",
+      "reason": "Saves the agent description through setAgentDescription, which throws with a reason on refusal."
     },
     {
       "_key": "0eee0a5327a7be3caf2e52ec65b9f8ba",
       "reason": "registerIpc handler at line 1056 calls requireProjectRoot so it throws when no project is open."
     },
     {
+      "_key": "113d8217c940504caebe50a08b94132f",
+      "reason": "Discovers the open project's skills alongside its agents."
+    },
+    {
       "_key": "11cc5282a2a88e0a512c9bd2e14bdfbf",
       "reason": "registerIpc handler at line 1229 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "14146cc38d38276371135f1cc7ccfb69",
+      "reason": "Discovers the rule library for the tools dashboard."
+    },
+    {
+      "_key": "1457caa5c22200ec3b08b002266e6f25",
+      "reason": "Reads config to resolve the auto-spawn and parallel-worker settings."
+    },
+    {
+      "_key": "1487cdb2946d4d74dabbdd539c2222b0",
+      "reason": "Returns the session info for the window's current session."
+    },
+    {
+      "_key": "1576a1b015fa23a77f15a2a878056c37",
+      "reason": "Starts the window's session pane, scoped to the open project."
+    },
+    {
+      "_key": "1585b8877a88d658d54e365c3bd4d890",
+      "reason": "Builds the seed config for a reseed so the user's chain can be corrected before Save."
     },
     {
       "_key": "175e7bdfd15f4ce8c2b7061cbcdebdc2",
@@ -631,8 +772,40 @@
       "reason": "registerIpc handler at line 716 is typed by WorkerRuntimeData in its worker-runtime channel."
     },
     {
+      "_key": "1a0d3f3a38419b33eb7a88c200fa0c00",
+      "reason": "Types the open-closed managers data response as OpenClosedManagersData."
+    },
+    {
+      "_key": "1af23d6a783ef464f8f8e84a31ea28bf",
+      "reason": "Requires an open project before the project tags write."
+    },
+    {
+      "_key": "1b71d9c459d18f81c0811aef928869c6",
+      "reason": "Reads the saved config after the write so the reply reflects what is on disk."
+    },
+    {
+      "_key": "1c07a077a34afc303ca337d21331c11c",
+      "reason": "Computes the agent sync summary for the open project against the bundled plugin."
+    },
+    {
+      "_key": "1c2f1c456ba1aba7d6c9d16a77bdf4c5",
+      "reason": "Reads the current root to pass the open project to the create scaffold."
+    },
+    {
       "_key": "1c3c963ac6cfd354ce45c902ba201682",
       "reason": "registerIpc handler at line 800 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "1c63a82da98f98e5979bc197741977f2",
+      "reason": "Reads the project's Claude commands for the tools dashboard."
+    },
+    {
+      "_key": "1d76354938ce4579dee2927c73ad8c70",
+      "reason": "Reads config to resolve the closed-managers always-list."
+    },
+    {
+      "_key": "1d822caf93c19d92dac7743cccdab4a4",
+      "reason": "Reads the saved config so the skill-list reply reflects what was written."
     },
     {
       "_key": "1dcd80b1392ec74eddbef7a3b9cf7a8a",
@@ -641,6 +814,10 @@
     {
       "_key": "1e320f8426ccb6aa6ac169e0a68c8b5a",
       "reason": "registerIpc handler at line 1170 calls scopedRoot to resolve its projectScoped flag."
+    },
+    {
+      "_key": "1e7af0cfeff2846cfe1e3bf835b32e57",
+      "reason": "Builds the Claude run preview for the renderer's request, with the open project as root."
     },
     {
       "_key": "1eab5db911b14caff504f4cebb020db5",
@@ -655,20 +832,80 @@
       "reason": "registerIpc handler at line 1165 calls scopedRoot to resolve its projectScoped flag."
     },
     {
+      "_key": "1fdd151592780e90daa48ce22bbfdb3e",
+      "reason": "Persists the validated worker image slice to maestro.json."
+    },
+    {
+      "_key": "200cb93f55ce47c426028de9f3c6bba8",
+      "reason": "Continues a session that ended at its spend ceiling, using the allowance main computes."
+    },
+    {
+      "_key": "2070f2b0b3bd6110d1afe35d71cef512",
+      "reason": "Returns the current project state for the project get channel."
+    },
+    {
+      "_key": "207dd9eff85b359caa40f52fe611af07",
+      "reason": "Reads config to derive the worker image view."
+    },
+    {
+      "_key": "2095b219931301012ee3fa47d31e61d0",
+      "reason": "Reads the current root so project tags come from the open project only."
+    },
+    {
+      "_key": "219c09c7f21c508d80edbee19a03a74c",
+      "reason": "Stops the task-queue tail for a window that unsubscribes."
+    },
+    {
       "_key": "219d21648e744e16020c43ff41ca298b",
       "reason": "The data:worker-skip-plugins handler answers with this shape and never rejects."
+    },
+    {
+      "_key": "21d0166ce7285bb65d7021951289c39a",
+      "reason": "Reads the current root so the worker image prune dry-run targets the open project."
+    },
+    {
+      "_key": "2259c475fad4efa295bf05e1d8da310c",
+      "reason": "Reads all avatars for the avatar list, scoped to project or global."
     },
     {
       "_key": "228dc4d3c17755659cfff3c2adf42b0b",
       "reason": "registerIpc handler at line 1049 calls channelsViewFor to build the channels view for its channel."
     },
     {
+      "_key": "22ad23d0993a6ff45393359870444975",
+      "reason": "Lists epic overviews for the open project."
+    },
+    {
+      "_key": "22b991d33d673ddab34b103dd1e6ce10",
+      "reason": "Resolves the tools view's project root, validated against current and recent projects."
+    },
+    {
       "_key": "231de2a99368ae8b7a91845872ecaee5",
       "reason": "registerIpc handler at line 1566 starts the log tail for its channel."
     },
     {
+      "_key": "239e5f0053c40a0064480ea5984d009f",
+      "reason": "Lists marketplaces for the create options."
+    },
+    {
+      "_key": "2409eca857f77a49c205ab6f72d5a8e7",
+      "reason": "Reads config to build the tag set that includes the newly accepted category."
+    },
+    {
       "_key": "2458ba9e9c99592020fd908d39091667",
       "reason": "registerIpc handler at line 1405 reads bundledPluginDir to locate the bundled plugin for its channel."
+    },
+    {
+      "_key": "2468eb63a7e3427ee5a0774c0c96b3e8",
+      "reason": "Chooses project or global scope for the agent project tags list."
+    },
+    {
+      "_key": "2471f62853ed7780aa3e047c8222b164",
+      "reason": "Resolves session titles for the given refs among the allowed project roots."
+    },
+    {
+      "_key": "2549e8bd07502ee64c9bcbda2519a119",
+      "reason": "Types the worker prune result as WorkerPruneResult."
     },
     {
       "_key": "25bd8f20cda4baeddd96ba87fb541e1c",
@@ -679,16 +916,52 @@
       "reason": "registerIpc handler at line 976 is typed by WorkerRuntimeData in its worker-runtime channel."
     },
     {
+      "_key": "26c0c9c7d64bb86c734142c68cf32d37",
+      "reason": "Reads the current root to decide whether the managers poller has a project to follow."
+    },
+    {
       "_key": "27c5542d51e7840238cd04b564cfbd0d",
       "reason": "registerIpc handler at line 1573 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "27eabfb66c87eb4f253d8fd803954530",
+      "reason": "Reads config to build the worker runtime view after its write."
+    },
+    {
+      "_key": "2869172fd8db5ddce151f10e226452db",
+      "reason": "Requires an open project before the manager spawn write."
+    },
+    {
+      "_key": "288b4d64fb5fcfdde6847eb47bd30d23",
+      "reason": "Answers a parked permission request in the session pane."
+    },
+    {
+      "_key": "289460125208d70d1f90a09e56d53f30",
+      "reason": "Sweeps stale sessions on the sessions clean channel and refreshes tails."
     },
     {
       "_key": "28d6a5ace89c5f4a5f76cd3d3c9619e1",
       "reason": "registerIpc handler at line 791 is typed by WorkerLauncherResult in its launcher reply."
     },
     {
+      "_key": "295f07ac0fa246a946fe19a0288dcc14",
+      "reason": "Writes the config that the save handler received, the sole path to maestro.json from the editors."
+    },
+    {
+      "_key": "2ab1f1012ce234d34186887b2c085378",
+      "reason": "The input parameter is typed as SaveInput."
+    },
+    {
       "_key": "2b5d8c0584f3f289988a4a58f410b1df",
       "reason": "registerIpc handler at line 1352 calls requireProjectRoot so it throws when no project is open."
+    },
+    {
+      "_key": "2c6eea2295a708b62890b450b22d2360",
+      "reason": "Reads config and parses the stored worker secrets for the data response."
+    },
+    {
+      "_key": "2cb5233242455dcf248d807f88880ce1",
+      "reason": "Discovers project rules for the rules data response."
     },
     {
       "_key": "2d346a047c031c048a59737d82a1cfcb",
@@ -697,6 +970,10 @@
     {
       "_key": "2fb0892a0f4c51269221770fac06784b",
       "reason": "registerIpc handler at line 1492 calls currentRoot() to read the open project for its channel."
+    },
+    {
+      "_key": "31e7dddd52233e1699afa9af7b998288",
+      "reason": "Passes the bundled plugin version into the save as a lazy option."
     },
     {
       "_key": "335506eb18c7a327632516aa4c6b4df2",
@@ -759,6 +1036,10 @@
       "reason": "registerIpc handler at line 708 is typed by WorkerModelData in its worker-model channel."
     },
     {
+      "_key": "5061ba625773261100d321c6e5bec0b0",
+      "reason": "Delegates the whole save to saveConfigIn with the bundled options."
+    },
+    {
       "_key": "51acd274e163899e24493e1ccfeca63a",
       "reason": "registerIpc handler at line 935 calls requireProjectRoot so it throws when no project is open."
     },
@@ -775,6 +1056,10 @@
       "reason": "registerIpc handler at line 731 is typed by WorkerSecretsData in its worker-secrets channel."
     },
     {
+      "_key": "579548ce60ff485c195eefeb7ca32a5b",
+      "reason": "Needs the bundled plugin directory to locate the manifest it reads."
+    },
+    {
       "_key": "596576d538121316803b87b3b3b2ae47",
       "reason": "registerIpc handler at line 1084 is typed by ProjectTagsData in its project-tags channel."
     },
@@ -789,6 +1074,10 @@
     {
       "_key": "60eecff2a2051e1a1d512caddf18a6ef",
       "reason": "registerIpc handler at line 1091 calls applyProjectTagsSet to save the project-tags slice."
+    },
+    {
+      "_key": "6193687d7ca56d5a8b24a528162eabba",
+      "reason": "Passes the bundled agents directory into the save as a lazy option."
     },
     {
       "_key": "62be002c13646d83c67ede127ca5b2b6",

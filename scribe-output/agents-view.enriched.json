@@ -2,46 +2,90 @@
   "concept": "agents-view",
   "vertices": [
     {
-      "_key": "11eda32789182f37be333cf12012a822",
-      "purpose": "The /agents route page: lists agents, edits the selected agent's draft (description, type, tag, avatar, skills), saves or forks it, and mounts the fork review and interactions panes; each card is keyed by the agent id and told whether a fork record exists.",
+      "_key": "0ca12f797f3de75b593f2b3a400fa6fa",
+      "purpose": "Effect that re-runs refresh() whenever the refresh callback, the open project root or the loader result changes, reloading tools, workflows, agent types and tags, avatars, the tag catalog, fork sync and generated agents.",
       "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "project-scope"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "f9a94b41456b3804f07357363aadcb2999bbca6476dd02184fc8cb953ac6b3c2"
+    },
+    {
+      "_key": "11eda32789182f37be333cf12012a822",
+      "purpose": "The /agents route page: loads tools, workflows, classification and avatar data for the open project, holds one draft per edit session, saves each changed field to its own store or file with per-field failure collection, forks a global agent, applies fork-sync actions, and mounts the agent list, card, fork review and interactions panes.",
+      "inputs": [
+        "route loader result",
+        "project context: the open project root"
+      ],
       "outputs": [
-        "JSX page"
+        "page JSX",
+        "IPC writes on Save, fork and sync actions"
+      ],
+      "cross_concept_refs": [
+        "agent-fork-sync",
+        "global-stores",
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "edit-session",
+        "fork",
+        "draft",
+        "project-scope"
+      ],
+      "sig_seen": "function AgentsPage(): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "7d20e218e798d4d7587e9dde6707ea2e4d0836e8c39ef9ed2d527606ee36f0e4"
+    },
+    {
+      "_key": "13f9bac317d0ad1e78aa8c2c70dfc1a2",
+      "purpose": "One header and body pair in the Interactions pane: while editing and editable it shows a textarea that grows to its full content so the pane scrolls rather than the box; otherwise a read-only pre capped at 320px with a faded tail, plus the tier note and, when a lanePath is given, the channel lane path and round-1 naming hint.",
+      "inputs": [
+        "header: the entry's label node",
+        "value: the draft text shown",
+        "editable, editing: whether the pencil and textarea apply",
+        "lanePath: where the route's file lands at runtime, null for the report"
+      ],
+      "outputs": [
+        "onChange with the edited text",
+        "onStartEdit when the entry's pencil is pressed"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "route",
-        "fork"
+        "interactions-pane",
+        "handoffs",
+        "edit-session"
       ],
-      "sig_seen": "function AgentsPage(): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "7ddbe27ba72fafcdc4ebe9a1ebd66075158c20882933e6e417a1bac73ad87312"
+      "sig_seen": "function Entry({\n  header,\n  testId,\n  value,\n  editable,\n  editing,\n  placeholder,\n  emptyText,\n  note,\n  lanePath,\n  onChange,\n  onStartEdit,\n}: {\n  header: React.ReactNode;\n  testId?: string;\n  value: string;\n  editable: boolean;\n  editing: boolean;\n  placeholder: string;\n  emptyText: string;\n  note: string | null;\n  /** Where this route's template lands at runtime (`036`) — null for the report entry. */\n  lanePath?: string | null;\n  onChange: (value: string) => void;\n  onStartEdit: () => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "0fcab6c6f64499491466cd1ed5cfa5e0d79e4968612debeac107af299adbd2bd"
     },
     {
       "_key": "1bf5fa273bb1865a559acc34078d5213",
-      "purpose": "Renders the right-hand Interactions panel of the agents view, with an Interactions tab listing the agent's outgoing handoff routes and a Content tab for the agent's markdown body. It can be resized by dragging its left edge, and the drag writes the width to the DOM and only updates React state on mouse up. Editing uses the draft values passed in from the parent.",
+      "purpose": "Renders the right-hand Interactions panel with an Interactions tab (the report entry plus one entry per outgoing handoff route) and a Content tab for the agent's markdown body; it is resized by dragging its left edge, writing the width to the DOM during the drag and to React state only on mouse up, and editing uses the draft values passed in from the parent.",
       "inputs": [
-        "report: the report text",
-        "routes: outgoing handoff routes",
-        "content: the agent's markdown body",
-        "contentEditable: whether the body may be edited",
-        "handoffs: draft handoff bodies by id",
-        "editing: whether the view is in edit mode",
-        "open: whether the panel is expanded",
-        "width: current panel width"
+        "report, reportNote: the main-session report draft and its tier note",
+        "routes: outgoing handoff routes in graph-walk order",
+        "content, contentEditable, contentNote: the Content tab body and its lock state",
+        "handoffs: draft handoff bodies keyed by handoff id",
+        "editing, open, width: pane state from the page"
       ],
       "outputs": [
-        "none; reports changes through onReport, onContent, onHandoff, onWidth and onToggleOpen"
+        "onReport, onContent, onHandoff: draft edits to the parent",
+        "onStartEdit, onToggleOpen, onWidth: pane and edit-session actions"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "tabs-and-arrows",
+        "interactions-pane",
         "handoffs",
         "edit-session"
       ],
       "sig_seen": "function InteractionsPane({\n  report,\n  reportNote,\n  routes,\n  content,\n  contentEditable,\n  contentNote,\n  handoffs,\n  editing,\n  open,\n  width,\n  onToggleOpen,\n  onStartEdit,\n  onReport,\n  onContent,\n  onHandoff,\n  onWidth,\n}: {\n  report: string;\n  reportNote: string | null;\n  /** The routes leaving the selected agent, in the graph walk's own order. */\n  routes: ResolvedHandoffRoute[];\n  /**\n   * The selected agent's markdown body — everything after the closing frontmatter `---` — for the\n   * Content tab. The DRAFT value while editing (`045`), same as `report`/`handoffs` below.\n   */\n  content: string;\n  /** Whether the Content tab's body may be edited — project-tier only, same gate as the description. */\n  contentEditable: boolean;\n  /** Why the Content tab is locked, when it is. Null when `contentEditable`. */\n  contentNote: string | null;\n  /** The DRAFT bodies, keyed by handoff id — what the editors show and what Save compares. */\n  handoffs: Record<string, string>;\n  editing: boolean;\n  open: boolean;\n  width: number;\n  onToggleOpen: () => void;\n  onStartEdit: () => void;\n  onReport: (value: string) => void;\n  onContent: (value: string) => void;\n  onHandoff: (handoffId: string, value: string) => void;\n  onWidth: (width: number) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "5bb06525be580cc81a2c1657ebce68e8dd52a0a2df3d1fc4f9077535fe38aac1"
+      "hash_seen": "80dbece53bfb543a16dcb724cb31403d2ed044c5acb6ae7c767963ed67b0c43b"
     },
     {
       "_key": "1d14ccf264a35431ae321dd126372bf2",
@@ -135,6 +179,20 @@
       "hash_seen": "741c360ac38d926c624bdfb0697729666e245474dfa279e7795b3a1376c6147f"
     },
     {
+      "_key": "6966ba6a652a52c088baf4e48e7c09ed",
+      "purpose": "Per-selection effect: with no selection it clears the report, routes and content; otherwise it fetches the selected agent's report, handoff routes and content in parallel, toasts each failed read separately, and falls back to the empty value for that read only.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "interactions-pane",
+        "project-scope"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "87b71e9fedba2a1ba89025edd39b8577c07baff8410dbcadc041c79655dd5ad1"
+    },
+    {
       "_key": "70fbd25e40e4ed6eb3aa63f82f941942",
       "purpose": "Returns the next or previous option in a category, wrapping at both ends and including null only for optional categories.",
       "inputs": [
@@ -176,6 +234,55 @@
       ],
       "sig_seen": "function setAgentContent(projectRoot: string, bundledDir: string | null, agentName: string, body: string): Promise<AgentContentResult>",
       "hash_seen": "90a398ba1664577e139cf8bf4488a7cd2455b378aeaa7620f3a9f05a8a6b4715"
+    },
+    {
+      "_key": "7865619737d5223dccd5e434708728bf",
+      "purpose": "Shape of one agents-list row: id, description, avatar layers, the tier it resolved from, and the named steps it is also placed at.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-list",
+        "project-global-split"
+      ],
+      "sig_seen": "export interface AgentListItem {",
+      "hash_seen": "252f52117f3fd754c809b7bf61c11b28dc856521b192d2650c4df680e9753ced"
+    },
+    {
+      "_key": "8fc07ed8b139b76342b88dba83461133",
+      "purpose": "Renders one agent row: an id chip, a pencil that opens edit without also selecting the row (stopPropagation), an avatar thumbnail, the clamped description, and an 'also at' line when the agent has steps; the selected row gets a -1px overlay ring that does not catch clicks.",
+      "inputs": [
+        "agent: the list item to draw",
+        "selected: id of the selected agent, or null",
+        "onSelect: called with the agent id on row click",
+        "onEdit: called with the agent id from the pencil"
+      ],
+      "outputs": [
+        "JSX row element"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-list",
+        "edit-session"
+      ],
+      "sig_seen": "function AgentRow({\n  agent,\n  selected,\n  onSelect,\n  onEdit,\n}: {\n  agent: AgentListItem;\n  selected: string | null;\n  onSelect: (id: string) => void;\n  onEdit: (id: string) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "5090bc939dd148e9c1d13c16761102ee211d0755d2570dea4a266a5c487a3a5d"
+    },
+    {
+      "_key": "983c58cfe1caa6c439be1014c8f25d44",
+      "purpose": "Completes a pencil press on an unselected row: once the newly selected agent's base draft exists, it clones it into the draft and clears the pending-edit flag.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "edit-session",
+        "draft"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "58c7b0506e03fd89d3cd88f978c95a6256112ed2fe2d779fb6d93375a2505d02"
     },
     {
       "_key": "9b1549976d12544bfa16debe2f10c6d4",
@@ -431,6 +538,14 @@
   ],
   "edges": [
     {
+      "_key": "0059a8eb29221086c3dfb74da299595a",
+      "reason": "Runs a read or write through callMain so failures come back as results."
+    },
+    {
+      "_key": "040587bf0317f53edcd912b397ad4229",
+      "reason": "Re-reads the workflow config before saving skills so a concurrent edit is not reverted."
+    },
+    {
       "_key": "08ce3c720093d6bb74b01f344022bbce",
       "reason": "Loads each layer image before compositing it onto the canvas."
     },
@@ -439,20 +554,80 @@
       "reason": "Types the layer entries as a URL with an optional recolour."
     },
     {
+      "_key": "0f720f653cec1510942bda5f83ac9dc8",
+      "reason": "Compares draft and base avatar layers to decide whether to write the avatar."
+    },
+    {
+      "_key": "1113695d8b9d41e0e0e70b17ec5162ac",
+      "reason": "Each interaction entry, the report and every route, uses the same editor component."
+    },
+    {
+      "_key": "1367732c0cf0c1b087ac4236a4853b5d",
+      "reason": "Forks the selected global agent into this project through the fork channel."
+    },
+    {
+      "_key": "1817ea679f0e1cfca96126cbc175b3f4",
+      "reason": "Reads the open project from context so every read targets the same project."
+    },
+    {
       "_key": "2285e9c6de177c3351afe0bb9bdfeb9b",
       "reason": "Falls through to the plugin-shipped agents after the three file tiers miss."
+    },
+    {
+      "_key": "2390649380bbc9899902bb7b47e6a00a",
+      "reason": "The list items built for the left pane are typed as the list item shape."
     },
     {
       "_key": "26e222141e8430c7d56153dfd2e46ec5",
       "reason": "Declares the return type carrying the agent's name, file and source tier."
     },
     {
+      "_key": "2fc8bdd7b6d30b99d021ccc57b02f96f",
+      "reason": "Re-reads the agent's routes after a handoff write, since saving changes their source."
+    },
+    {
+      "_key": "304b541534bf450a654be810f0bb6081",
+      "reason": "Loads the tools payload that supplies the agent list and skills."
+    },
+    {
+      "_key": "30d7c996c8fb3bf6449224bdfe2e6ac4",
+      "reason": "Decides whether the description is editable from the agent's source tier."
+    },
+    {
+      "_key": "349608f2e8b2fa4dc7efa9d163e5e4a3",
+      "reason": "Builds the base draft's handoff bodies from the resolved routes."
+    },
+    {
+      "_key": "3c784a6aa1f811c03c7f1b47847db1ac",
+      "reason": "Mounts the Interactions pane beside the card."
+    },
+    {
+      "_key": "3d7c7eb96c7072c902a584a742bd27e5",
+      "reason": "The attributes state holds types, tags and avatars under this shape."
+    },
+    {
       "_key": "3ebbaeb9445d7f5992d430ed63a7dda1",
       "reason": "Takes and returns the draft type the edit session copies."
     },
     {
+      "_key": "40b6ec6f103b0932fd0acd7fe5599731",
+      "reason": "Mounts the card for the selected agent, keyed by its id."
+    },
+    {
+      "_key": "43438da934f5d44d606aa234c5d44690",
+      "reason": "Writes an edited description to the agent's own file."
+    },
+    {
+      "_key": "43f0ae70ccd57485e67329745e2e6a4c",
+      "reason": "Applies a fork-sync action (update, keep or detach) chosen by the user."
+    },
+    {
       "_key": "4412bd73a334ded0f848532a78fe3754",
       "reason": "InteractionsPane mounts one Entry per outgoing handoff route, to show and edit that route's template."
+    },
+    {
+      "_key": "4869323e2f663a51dc1ff769d32ebaec",
+      "reason": "Loads the project tag catalog for the tag dropdown."
     },
     {
       "_key": "4a3d3d586f167ba5f1f144dc9f790194",
@@ -467,36 +642,164 @@
       "reason": "Builds the new file contents, keeping the frontmatter intact, before the write."
     },
     {
+      "_key": "76d001a14fe9e75fcf4dad8cf4ab8ec5",
+      "reason": "Decides whether the skill list changed and needs saving."
+    },
+    {
       "_key": "797574ff9f4815424b6af2e07ec4e3cd",
       "reason": "InteractionsPane uses PaneTab as the type of its tab state."
+    },
+    {
+      "_key": "79d1d244aeeeb6dd2c703105837917c7",
+      "reason": "Builds the skill chips from the selected agent's workflow instance."
+    },
+    {
+      "_key": "7cb28a8a4d35cf5131d8f36997a3a7f1",
+      "reason": "Loads generated step agents so they can be hidden from the list."
+    },
+    {
+      "_key": "7d5858ce933920046945617bfa456fe8",
+      "reason": "Loads the fork-sync summary that marks forks behind their template."
+    },
+    {
+      "_key": "80ab7f10a1b0f491bc2fae9d11508ed0",
+      "reason": "Saves an edited report to the project's override file."
+    },
+    {
+      "_key": "8616caca6760dabdc3af51a6e5d752ae",
+      "reason": "The row's agent prop is typed as the list item shape."
+    },
+    {
+      "_key": "884f3ea534d3edcea7164bdb0d99b69f",
+      "reason": "The draft handed to the page's draft-building path is typed as the draft shape."
+    },
+    {
+      "_key": "88aa7a3fed1e37fbbcbb6052c4fdf024",
+      "reason": "Fetches the selected agent's handoff routes when selection changes."
+    },
+    {
+      "_key": "91673082653fbc7535cac5b9a10bd3b2",
+      "reason": "Falls back to the neutral placeholder avatar when none is saved."
+    },
+    {
+      "_key": "93ce39654f6bdfc1c0056ebae613efe9",
+      "reason": "Loads the tools payload through callMain so a failure becomes a result."
     },
     {
       "_key": "94a580406b4ff711469ee06f83f97879",
       "reason": "Strips the frontmatter so only the body is returned."
     },
     {
+      "_key": "94fc8c193efde23cf70477c4dbb26a0a",
+      "reason": "Falls back to the neutral placeholder avatar for the selected row's draft."
+    },
+    {
+      "_key": "9793bd404cb20c2acb0f4a7c8df20144",
+      "reason": "Loads agent types, merged across global and open project."
+    },
+    {
+      "_key": "98eea6e1c3e1d67ef5b18f00498daa5b",
+      "reason": "Loads agent project tags, merged across global and open project."
+    },
+    {
+      "_key": "9afbfc99850813431c952ae9abde8663",
+      "reason": "Shortens the description so the card keeps a fixed layout."
+    },
+    {
       "_key": "9b72c4cb0cd8861b5434abb9dfdce13a",
       "reason": "Renders the selected agent's card with its draft, edit callbacks and fork state."
+    },
+    {
+      "_key": "9e57405af54e3111ab9db99affd93389",
+      "reason": "Mounts the left agent list with the filtered rows."
     },
     {
       "_key": "9eeff48134035a2a3943b79be352089a",
       "reason": "Drops a legacy avatar table before the current table is created."
     },
     {
+      "_key": "a56b420b4fe7868b774f2aef7b9f2b59",
+      "reason": "Mounts the fork review block for a forked agent behind its template."
+    },
+    {
+      "_key": "b1d390c60b2700407a991150a4654ec4",
+      "reason": "Saves a changed agent type to the global or project type store."
+    },
+    {
+      "_key": "b23ebcfa80d8c5a73e075a4ade4b8e05",
+      "reason": "Saves changed avatar layers, scoped to the project when the agent is project-tier."
+    },
+    {
+      "_key": "b5709c7959337b032e9c609cf52fbaa9",
+      "reason": "Writes the workflows slice so the agent's skill chips are saved."
+    },
+    {
+      "_key": "b69085d276fcdc9c05204abc18c0b6d1",
+      "reason": "The base draft built from the agent is typed as the draft shape."
+    },
+    {
       "_key": "b83932f12d0ae5636a324cdc9e67c803",
       "reason": "Refuses non-project tiers with the tier-specific message."
+    },
+    {
+      "_key": "b9d3378be251b2546e733ac94018a066",
+      "reason": "Fetches the selected agent's report when selection changes."
+    },
+    {
+      "_key": "c92c15511a165b8cd6bda41820aeca97",
+      "reason": "Loads the workflows config that supplies instances and available skills."
+    },
+    {
+      "_key": "cf79833d711f75530ee4583d53e4f5e5",
+      "reason": "The draft state holds the agent draft shape."
+    },
+    {
+      "_key": "cfb42be8b6516fb0b8a964b14dffe63d",
+      "reason": "Saves an edited body to the agent's own file, past the frontmatter."
+    },
+    {
+      "_key": "dcb3e1476119f6b03789aeec16e25b7b",
+      "reason": "Fetches the selected agent's content body when selection changes."
+    },
+    {
+      "_key": "e10f1b1a74f77eefda5b48e0e84a720b",
+      "reason": "The patch helper takes a partial agent draft, typed to the draft shape."
+    },
+    {
+      "_key": "e1aecb1f82389fcfbe6ea30ad81b592f",
+      "reason": "Draws the agent's avatar thumbnail from its layers."
     },
     {
       "_key": "e552d58dfe18bfc2150e210749c40e0d",
       "reason": "Validates the two recolour fields with the same colour check used for the rest."
     },
     {
+      "_key": "e6f7b063e2846bf5c02b5c0fd5e14568",
+      "reason": "Saves a changed project tag, scoped to the project when the agent is project-tier."
+    },
+    {
+      "_key": "ee658c9222bbf44485dd63aa7b5689b0",
+      "reason": "Labels where the report comes from in the Main Session note."
+    },
+    {
       "_key": "f2a3ca29eb05eb1e0341d55da006262f",
       "reason": "Resolves which file the body write targets."
     },
     {
+      "_key": "f3e64da43d39e3274a979f323710d3a8",
+      "reason": "Deep-copies the base draft so Cancel leaves the base untouched."
+    },
+    {
       "_key": "f9bea4931e916e211b4151065e4e6eae",
       "reason": "InteractionsPane mounts an Entry for the Main Session report, above the handoff routes."
+    },
+    {
+      "_key": "fb5e2f04293a4690984770e83adc017f",
+      "reason": "Deep-copies the base draft when entering edit from the card."
+    },
+    {
+      "_key": "fd598e8693cdece08375e57284c41fdf",
+      "reason": "Saves each handoff body that changed as its own project override."
     }
   ]
 }

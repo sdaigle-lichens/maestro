@@ -11,29 +11,20 @@ saves normally. The escape hatch is an icon-only Copy button in the view-mode fo
 (`src/core/agent-fork.ts`) over the `agent:fork` channel with the agent's own name — this card
 always shadows, never renames; there is no free-text field here. The one exception is a recorded project agent (test, scribe; see the bullet below).
 
-**This page is no longer the only caller of `forkAgent` (`041`).** `/workflows`' `InstancePicker`
-offers a *renamed*-fork path from its all-placed dead end, with its own free-text field — a
-workflow can't place two instances on one bare agent (`placedAgentTypes`), so forking under a new
-name is the supported way to get a second, genuinely distinct instance. Same channel, same
-provenance record, same `renameAgentInFrontmatter`/`copyAgentAttributeRows` machinery described
-below; the differences are the caller, the fact that a name can be typed at all, and what happens
-on success (there it selects the fork into the picker's own field and adds it to
-`config.agents_available`, not this page's edit session). The `isProjectTier` gate travels with it:
-the picker is handed a `forkableAgents` list (`utils/forkable-agents.ts`): every discovered agent whose
-`source` is not `"project"`, plus each project agent that has a fork record (`350`), because `forkAgent`
-refuses a project agent without one — so neither surface can offer a fork that cannot happen. See `workflow-view`'s picker/fork note.
+**This page is the renderer's only caller of `forkAgent` (`351`).** `/workflows`' picker no longer forks: a
+second placement of an agent is a named step with a generated agent (see `workflow-view`).
 
 - A **same-name fork** — the only kind this card's Copy button performs — copies the template file
   byte-for-byte, including its `description:` line — shadowing is the mechanism: a project
   `.claude/agents/<name>.md` wins `dedupeById`'s resolution, so the list shows one row, now sourced
   from the project.
-- A **renamed fork**, reachable only from `/workflows`' `InstancePicker`, rewrites only the
+- A **renamed fork**, offered in the UI only for a recorded project agent (next bullet), rewrites only the
   frontmatter `name:` line and calls `copyAgentAttributeRows(fromName, toName, projectRoot)` to copy
   the avatar/type/project-tag rows to the new name — see `global-stores`. The read side stays
   global/name-only (the template is always a global-tier agent); the write side scopes to the fork's
   own project (`030`), since the copy always lands on a project-tier agent. A same-name fork needs no
   copy: the shadowing row *is* the template's own global row.
-- **A project agent with a fork record (`350`)** — `test` or `scribe`, a same-name fork of the plugin's agent — forks under a new name only, from `/agents`' card (`forkRecorded`: a new-name field in place of Copy) or the picker. `forkProjectAgent` (`agent-fork.ts`) writes the new file from the project file's body, renamed, and copies the base's record field for field, changing only `agentName` and `forkedAt`, so the copy tracks the same template. A same-name fork is refused (that file is the base); a project agent with no record is refused with the reason. A project agent without a record gets no fork control.
+- **A project agent with a fork record (`350`)** — `test` or `scribe`, a same-name fork of the plugin's agent — forks under a new name only, from `/agents`' card (`forkRecorded`: a new-name field in place of Copy). `forkProjectAgent` (`agent-fork.ts`) writes the new file from the project file's body, renamed, and copies the base's record field for field, changing only `agentName` and `forkedAt`, so the copy tracks the same template. A same-name fork is refused (that file is the base); a project agent with no record is refused with the reason. A project agent without a record gets no fork control.
 
 Every fork — same-name or renamed — writes a provenance record to
 `<projectRoot>/.claude/agent-forks.json` (`AgentForkRecord`: `sourceTier: "user" | "plugin"`,

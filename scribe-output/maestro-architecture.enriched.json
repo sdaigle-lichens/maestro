@@ -110,20 +110,21 @@
     },
     {
       "_key": "0605c4ed2680e8bbbab3b0d0d244e0b6",
-      "purpose": "Lists the bare names of agents placed on at least one workflow node. Instances not placed on any node are ignored.",
+      "purpose": "Lists the bare names of the agents placed on at least one workflow node, each once and without empty names. A named step counts as its base agent, and instances not placed on any node are ignored.",
       "inputs": [
-        "cfg: the maestro config"
+        "cfg: maestro config"
       ],
       "outputs": [
-        "unique non-empty bare agent names"
+        "deduplicated bare agent names"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "meeting"
+        "meeting",
+        "workflow"
       ],
       "sig_seen": "function placedAgents(cfg: MaestroConfigV3): string[]",
-      "hash_seen": "5c98b0c6daa1171d45b743e941530e867bd0744a05ca9152759448e861a54033"
+      "hash_seen": "e8739e675a00cc3d363b6c0778606838d13f8477abb7edb3ac488d881363dfc9"
     },
     {
       "_key": "06c08609ffff58adec63580da1dbbeda",
@@ -144,6 +145,23 @@
       ],
       "sig_seen": "function pendingLanes(projectDir: string, now: number = Date.now(), opts: { scope?: string | null } = {}): PendingLane[]",
       "hash_seen": "10ae61d51ad27d491bd57805f8964eceadbe34967a881ca593dd8633e1ad489d"
+    },
+    {
+      "_key": "07325e6bf0d0ffd0ed3468dd35644400",
+      "purpose": "Returns the bare file name of a channel path: the text after its last slash, or the whole string when it has no slash.",
+      "inputs": [
+        "file: channel path, project-relative or absolute"
+      ],
+      "outputs": [
+        "file name without its folder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels"
+      ],
+      "sig_seen": "function fileNameOf(file: string): string",
+      "hash_seen": "f3ad7592a287bdb141fd0dd1b07f2c6d6e95d2a030567943debab8a0b4180fb7"
     },
     {
       "_key": "079fd4d1a4bad9897f6166064db7434a",
@@ -179,22 +197,23 @@
     },
     {
       "_key": "07c1c3793b7c7c33a84fc172cedacdad",
-      "purpose": "Applies a workflow spec to a config in create or update mode. It refuses a name clash on create or a missing name on update, and refuses a step whose agent is not offered in agents_available. It builds the workflow's nodes and edges, keeps stored positions on update, and reports duplicate agent types as issues without refusing the write.",
+      "purpose": "Applies a workflow spec to a config in create or update mode. Create refuses an existing name and update refuses a missing one; both refuse a step with no existing instance and no offered agent, a named step whose base is not offered, and two steps that resolve to one agent in the same workflow. It builds the success path in column 0 and the condition-only endpoints in column 360, keeps stored positions and condition exit handles on update, and reports duplicate agent types as issues without refusing the write.",
       "inputs": [
-        "cfg: the MaestroConfigV3 to change",
-        "spec: the WorkflowSpec with name, steps and conditions",
-        "mode: create or update"
+        "cfg: maestro config to change",
+        "spec: parsed workflow spec",
+        "mode: \"create\" or \"update\""
       ],
       "outputs": [
-        "ApplyWorkflowSpecResult: the new config, the workflow, created instance names, issues, and errors"
+        "ApplyWorkflowSpecResult: config, workflow, createdInstances, issues, errors"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff-contract"
+        "workflow",
+        "skills"
       ],
       "sig_seen": "function applyWorkflowSpec(cfg: MaestroConfigV3, spec: WorkflowSpec, mode: \"create\" | \"update\"): ApplyWorkflowSpecResult",
-      "hash_seen": "7565f3370cf49e6de9f1e1903ee34968cee3bed2a590e7587583120b35999872"
+      "hash_seen": "f3bef8ceba9ccc268e11b2970a231bdba516f0c685ab8d7062439a7563a303de"
     },
     {
       "_key": "08a355a8c9c746e0100642c0cccb6944",
@@ -229,6 +248,26 @@
       ],
       "sig_seen": "function isNonEmptyArray(value: unknown): boolean",
       "hash_seen": "6b79548eb86d0cffca73d6ba34bf8585a88689a247ad409fa695c05d91b96f8d"
+    },
+    {
+      "_key": "0ae722e94e259d189fe9d2e581910df3",
+      "purpose": "Builds the context a stop is rendered for: the task, its epic, whether the run is in a docker worker container, and the recorded manager-approval flags; epic and flags stay null when the task or its recorded worker cannot be read, so every variant is printed.",
+      "inputs": [
+        "projectRoot: project root",
+        "task: active task id or null",
+        "env: reads MAESTRO_WORKER_RUNTIME"
+      ],
+      "outputs": [
+        "StopContext: task, epic, container, managerApproval, approvalsInManager"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "stop",
+        "worker"
+      ],
+      "sig_seen": "function stopContextFor(projectRoot: string, task: string | null, env: Record<string, string | undefined>): StopContext",
+      "hash_seen": "d21b327101c7c5cb95692de07118e4e657e4f96e7211a26c596ae9a4b8aa735a"
     },
     {
       "_key": "0b0ed609417506d67d38c1ae960f5cd6",
@@ -884,6 +923,24 @@
       "hash_seen": "158490c90a8d1980c4b60a7420e84c50eb1b0b18b9db209c5ad7ea7a84a62154"
     },
     {
+      "_key": "294bac8b0078f17eb4889036f9e482ee",
+      "purpose": "The agent name an instance counts as in a team meeting. A named step's generated agent is rewritten from its base on every save, so the instance counts as its base agent; otherwise the bare name is used.",
+      "inputs": [
+        "inst: workflow instance"
+      ],
+      "outputs": [
+        "bare agent name used for meetings"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "meeting",
+        "workflow"
+      ],
+      "sig_seen": "function meetingAgentOf(inst: MaestroInstanceV3): string",
+      "hash_seen": "a288d81d7d91a93d507c7d388924de5a36ebcb6dd287255c0a9ae2f35b290666"
+    },
+    {
       "_key": "2abf01470e1946ac3d8c7d4670c2120c",
       "purpose": "Keeps only the last n characters of a text, with a marker saying earlier entries were clipped, so long logs fit the brief.",
       "inputs": [
@@ -939,6 +996,24 @@
       ],
       "sig_seen": "function lastFinishedRunAt(lines: unknown[], receiver: string): number | null",
       "hash_seen": "7073c8bbb4a7b96bcb753e4b528325f74ecc461f5d66851956eb6b3b2831190b"
+    },
+    {
+      "_key": "2edc7360f928ab8ceaee137f21a5265a",
+      "purpose": "Renders one line per injected skill for the agent's context: a Read instruction with the path, or a note that the skill is not readable where the agent runs and has no path; the lines are joined with newlines.",
+      "inputs": [
+        "entries: skill id with its readable path, or null"
+      ],
+      "outputs": [
+        "multi-line text, one backtick-quoted bullet per skill"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skills",
+        "injection"
+      ],
+      "sig_seen": "function skillReadLines(entries: readonly SkillReadPath[]): string",
+      "hash_seen": "6ea00a91e448114f562b961151b5d107b6a318d115fe8d4b3ef1bfa2416cb6c9"
     },
     {
       "_key": "302fbd85178b03228dd0d89e7d084c13",
@@ -1106,6 +1181,24 @@
       "hash_seen": "4d465a49ee91cf7e1b3297176020cce1fe99460b4772ed5d7e2f6b42dc775bea"
     },
     {
+      "_key": "3896516a2e4a7cac0e520f5438745b1f",
+      "purpose": "Renders `stop <name>`: a name that is not a stop is an error; the full text prints when no plan is recorded, when full is set, or when this task's run has not shown that stop yet, otherwise the one-line reminder; it returns the session with the shown-stop record updated, or null state when nothing changed.",
+      "inputs": [
+        "input: projectRoot, state, env, name, full, nowIso"
+      ],
+      "outputs": [
+        "StopRun: rendered output and the state to write, or an error"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "stop",
+        "session-state"
+      ],
+      "sig_seen": "function runStop(input: {\n  projectRoot: string;\n  state: MaestroSession;\n  env: Record<string, string | undefined>;\n  name: string | undefined;\n  full: boolean;\n  nowIso: string;\n}): StopRun",
+      "hash_seen": "66b5662704d512b38affed8707e9931ef741b911dcf52a6ba9805ea02c941888"
+    },
+    {
       "_key": "38ac876b225f94ccad6e49e955c83c23",
       "purpose": "Reads main's .claude/maestro.json at the worktree's relative path for a confirmed worktree; refuses when it is missing, unreadable, not JSON, not a version-3 object, or holds a non-boolean approvals_in_manager/manager_approval.",
       "inputs": [
@@ -1206,27 +1299,28 @@
     },
     {
       "_key": "3b2bba301484030df455f837d3a0416e",
-      "purpose": "Turns one sender's routes into payload routes: keeps only routes with a receiver and a resolvable protocol (project file first, then the global tier), and gives each one its channel file in the session scope plus a presented path inside a worktree session.",
+      "purpose": "Turns one sender's routes into payload routes: drops a route with no receiver, no resolvable protocol, or a protocol that is only the no-payload marker (so no lane file is written); each kept route gets its channel file in the session scope and a presented path when it runs in a worktree.",
       "inputs": [
         "projectDir: project root",
-        "scope: session lane scope",
-        "routes: the sender's HandoffRoute list",
-        "readGlobal: global handoff reader",
-        "worktree: optional main-checkout pointer",
-        "roleOf: optional fork-role resolver",
-        "round: optional loop-back round"
+        "scope: session channel scope",
+        "routes: the sender's handoff routes",
+        "readGlobal: reads a global handoff by id, may throw",
+        "worktree: main_root for presenting paths, optional",
+        "roleOf: maps an agent to its template role, optional",
+        "round: loop-back round used in the file name, optional"
       ],
       "outputs": [
-        "PayloadRoute[] with label, sender, receiver, scope, channelFile, optional presentedFile and protocol"
+        "PayloadRoute list: label, sender, receiver, scope, channelFile, optional presentedFile, protocol"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "payload-route",
-        "channel"
+        "payload",
+        "channels",
+        "handoff"
       ],
       "sig_seen": "function payloadRoutes(projectDir: string, scope: string, routes: HandoffRoute[], readGlobal: (handoffId: string) => GlobalHandoffInput | null, worktree?: { main_root?: string | null } | null, roleOf?: (agent: string) => string, round?: number | null): PayloadRoute[]",
-      "hash_seen": "858475c483690d45c6ad3c580171a9129310a4e9e947b2c7b2ed23f8c62ee678"
+      "hash_seen": "876a06add6a676a0e7ba2474d0dbc29cbe1bc09c00cf54627decf78ad67d1df8"
     },
     {
       "_key": "3c2043dd2271e4b089d3b6cd601e104c",
@@ -1240,6 +1334,26 @@
       ],
       "sig_seen": "export type ProposalTier = \"auto\" | \"approval\" | \"blocked\";",
       "hash_seen": "b337defb22685d80c40d0a7813e6b07c738d19c5931662979f8aee1c3712c915"
+    },
+    {
+      "_key": "3c2f88bd05120aa92372f5511a72b56f",
+      "purpose": "Builds the channel file name `<sender>.<n>.md` for one payload round; the scribe lane, a missing or non-numeric round and any round below 1 all map to `.1.md`, and fractional rounds are floored.",
+      "inputs": [
+        "sender: agent id that writes the file",
+        "receiver: agent id that reads it; the scribe lane is always round 1",
+        "round: loop-back round number, optional"
+      ],
+      "outputs": [
+        "bare file name, for example `dev.2.md`"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels",
+        "round"
+      ],
+      "sig_seen": "function roundFileName(sender: string, receiver: string, round?: number | null): string",
+      "hash_seen": "e7bb154a068c41e3d3bcf69f50a23f20e6e064fe8ac5adc22d5e9d7bd11d94a2"
     },
     {
       "_key": "3c5a7e5180faffbe5e2156aeb36b3a52",
@@ -1449,6 +1563,28 @@
       "hash_seen": "c31dd1b96bc2ac59d6d95b2ef0b224fb933cd7466415bd0bd70619043feb7773"
     },
     {
+      "_key": "43b37bcb1b5e9cc3c686db9bc98061c7",
+      "purpose": "Returns the first protocol text found across the candidate ids; for each id it checks the project's handoff file and then the global tier, a global read that throws counts as absent, and the result is null when no candidate has content.",
+      "inputs": [
+        "projectDir: project root",
+        "sender: sending agent id",
+        "receiver: receiving agent id",
+        "readGlobal: reads a global handoff by id, may throw",
+        "roleOf: maps an agent to its template role, optional"
+      ],
+      "outputs": [
+        "protocol text, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff",
+        "payload"
+      ],
+      "sig_seen": "function resolvePairProtocol(projectDir: string, sender: string, receiver: string, readGlobal: (handoffId: string) => GlobalHandoffInput | null, roleOf?: (agent: string) => string): string | null",
+      "hash_seen": "871fdb38942229278ddf0b2d042af4d687aa28b6195a2dd8178beef7cf4c0e72"
+    },
+    {
       "_key": "44f4dffd2db815923eb967db698ca15e",
       "purpose": "The map of pending interim-stop markers, keyed by agent id, or undefined when no marker is pending.",
       "inputs": [],
@@ -1624,6 +1760,26 @@
       ],
       "sig_seen": "function currentReviewStop(plan: PlanLike | null | undefined): { label: ReviewStopLabel; round: number; } | null",
       "hash_seen": "29218abeaaf4b5e781eee41d53b81a5cd82ec30637528eeda9576d7aaae2ade7"
+    },
+    {
+      "_key": "4e1a09b6d5728647a7dfca6edf739ebe",
+      "purpose": "Returns the skill ids the agent-context hook injects for an agent type, loaded skills first and then referenced ones, from the same search walk the hook uses; returns an empty list when the config is not version 3.",
+      "inputs": [
+        "cfg: maestro config, may be null",
+        "session: session record used to resolve the search list",
+        "agentType: agent type, bare or namespaced"
+      ],
+      "outputs": [
+        "ordered skill ids: loaded, then referenced"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skills",
+        "injection"
+      ],
+      "sig_seen": "function injectedSkillIds(cfg: Partial<MaestroConfigV3> | null | undefined, session: Partial<MaestroSession> | null | undefined, agentType: string | null | undefined): string[]",
+      "hash_seen": "fe92954b9e9c45e2da2e55e557432a7e5de73777ddd1194bc588ba31bd0fc00e"
     },
     {
       "_key": "4e301673bc15f4e2d6cac4124d7c02de",
@@ -1874,20 +2030,41 @@
     },
     {
       "_key": "595dd723719a2bc559c13391b717158f",
-      "purpose": "Turns one step or condition-endpoint token into the kind of node it names: the literal human_review-1 is the human review node, a manager-review token is a manager review, a skill: prefix is a skill node keyed by its bare id, and any other token is the name of a workflow instance (an agent).",
+      "purpose": "Turns one step or condition-endpoint token into the node it names: `human_review-1` is the human review node, a manager-review id is a manager review, `skill:<id>` is a skill node keyed by its bare id, `<agent> as \"<step>\"` is a named agent step whose instance is the generated agent name (flagged unusable when the step has no letters or digits), and any other token is a workflow instance name for an agent.",
       "inputs": [
-        "step: one step token from a workflow spec"
+        "step: step or condition-endpoint token"
       ],
       "outputs": [
-        "ParsedStep: id, type, and the instance or skill name"
+        "ParsedStep"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff-contract"
+        "workflow",
+        "skills"
       ],
       "sig_seen": "function parseStep(step: string): ParsedStep",
-      "hash_seen": "9487a2f31053ee9c0dae8c0e7f50e3358273bb89db87bc1bfdb61254685af152"
+      "hash_seen": "ae9bfb2e4f551aaa44b8fc633cc92f51f992dca31f9026e3545280735a74a507"
+    },
+    {
+      "_key": "5a6fbcc744784248753838fc6db1c8c7",
+      "purpose": "Decides whether a channel file path stands for an expected file: same directory and same sender name, in any round unless minRound is set; the scribe lane ignores minRound, and a path in another directory never matches.",
+      "inputs": [
+        "expected: expected channel path, project-relative or absolute",
+        "candidate: path of an existing file",
+        "minRound: lowest acceptable round, null for any round"
+      ],
+      "outputs": [
+        "true when the candidate stands for the expected file"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels",
+        "round"
+      ],
+      "sig_seen": "function matchesRoundFile(expected: string, candidate: string, minRound?: number | null): boolean",
+      "hash_seen": "7d0bac38ce594141292f2571b631ceaa61c2e7b6de76af82faf4539faede38a8"
     },
     {
       "_key": "5af5bd08409572c735e22e9f28c5137f",
@@ -1976,6 +2153,25 @@
       ],
       "sig_seen": "function senderOf(fileName: string): string",
       "hash_seen": "a47bf0ca7c67f7829fd01655a944bc7d5daf5d71ddbf9dd8eafd9e0132e35466"
+    },
+    {
+      "_key": "5ea59ef956d3642847f826e81f654baa",
+      "purpose": "Returns the highest round any non-scribe sender used in a scope's lanes and their .consumed copies, or 0 for a non-channel scope or no files; it is read once when a fresh plan is built so the next round numbers above it.",
+      "inputs": [
+        "projectDir: project root",
+        "scope: channel scope name, checked by isChannelScope"
+      ],
+      "outputs": [
+        "highest round number, 0 when none"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels",
+        "round"
+      ],
+      "sig_seen": "function highestLaneRound(projectDir: string, scope: string): number",
+      "hash_seen": "33176e0fe78d7617eb0ed9078134c13825afd0368d598a33244b7cd5f9322732"
     },
     {
       "_key": "5fa5c5073794da612df6878af2a9b0f8",
@@ -2119,6 +2315,23 @@
       "hash_seen": "c88c7a72dc4a448feead90b992111c71cce6e939ce7efb113ce7589b89c8b07c"
     },
     {
+      "_key": "65a03f662f8ccea697e489b503ecbe01",
+      "purpose": "Returns true when the path is an existing regular file the process can read; any stat or access error counts as not readable.",
+      "inputs": [
+        "p: absolute file path"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skills"
+      ],
+      "sig_seen": "function readableFile(p: string): boolean",
+      "hash_seen": "e2744bc801441876d74079bcdcd59e3daecc7efa94a8c95a6e1f3d299bd9593b"
+    },
+    {
       "_key": "65c28076c9393deb78dd548b4bf0526d",
       "purpose": "Reads a session state file as a JSON object. It returns an empty object when the file is missing, unparseable, or not an object.",
       "inputs": [
@@ -2165,6 +2378,21 @@
       ],
       "sig_seen": "function reportReconcileDetail(c: ReportReconcileCandidate): ReportReconcileDetail",
       "hash_seen": "3715258e4a2d199cca9159808653bae70756125ba2ff8a2c3d0a94f8c59afa14"
+    },
+    {
+      "_key": "6af9e7754c6897d203526bf46f6012e5",
+      "purpose": "Result type of runStop: ok true with the rendered stop text and the session state to write back (null when nothing changed), or ok false with an error when the name is not a stop.",
+      "inputs": [],
+      "outputs": [
+        "{ ok: true, output, state } or { ok: false, error }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "stop"
+      ],
+      "sig_seen": "export type StopRun = { ok: true; output: string; state: MaestroSession | null } | { ok: false; error: string };",
+      "hash_seen": "a8605e9e6174718e0fb988c7271d3b91224e3cebcda7aa53ee62e0654d678c84"
     },
     {
       "_key": "6b8b006a33a3e829b672c23fa66b0309",
@@ -2240,6 +2468,26 @@
       ],
       "sig_seen": "function startOwnerRuns(statePath: string, opts: { meetingId: string; agents: string[]; now?: Date }): MaestroOwnerRunsState",
       "hash_seen": "8be797d265963f8181ea4ed02e05f685d143eefbed0ab5fea218336f88b6aadc"
+    },
+    {
+      "_key": "6cbeb06e1b003aa6e7db3431d7691d16",
+      "purpose": "Returns the session with the agent's given round recorded in payload_rounds; it returns the input unchanged when the agent id is empty, the round is below 1, or that round is already recorded, and otherwise a new session object.",
+      "inputs": [
+        "session: MaestroSession to update",
+        "agentId: agent id",
+        "round: round the stretch was given"
+      ],
+      "outputs": [
+        "updated MaestroSession, or the same object"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "round",
+        "session-state"
+      ],
+      "sig_seen": "function recordGivenRound(session: MaestroSession, agentId: string, round: number): MaestroSession",
+      "hash_seen": "f1c92f2345bb9cbc8c748d371404fb19d35d248c912a1054d2fc90bffb1fa897"
     },
     {
       "_key": "6dc2556159701c6c25793211e58aed39",
@@ -2504,16 +2752,17 @@
     },
     {
       "_key": "7ae25cd60cb7bde13173b21b44abc877",
-      "purpose": "The parsed form of one workflow step token: its node id, its node type (agent, human review, manager review, or skill), and the workflow instance name for agents or the bare skill id for skill steps.",
+      "purpose": "Parsed form of one workflow step token: the node id, the node type (agent, human_review, manager_review or skill), the instance name for agent steps, the bare skill id for skill steps, the base agent and step text for a named agent step, and the unusable step text when a named step has no letters or digits.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handoff-contract"
+        "workflow",
+        "skills"
       ],
       "sig_seen": "interface ParsedStep {",
-      "hash_seen": "c01e736bdcd1a134e6cb29a6722f7ce8097f6722d6ab195c7a00c6113e1774d7"
+      "hash_seen": "27fdf548a132f1e30a740a18ab73ca43d29721aec92bb11072eaea6ab09484fc"
     },
     {
       "_key": "7b570cae8f0b265ae11ee9b32d3d123c",
@@ -2550,21 +2799,22 @@
     },
     {
       "_key": "7d9032aa96f0c147a24def5456edda99",
-      "purpose": "Lists the workflow instances of one agent, each with the workflows it is placed in.",
+      "purpose": "Lists the workflow instances that count as one agent in a meeting, each with the names of the workflows whose nodes place it. A named step's instance is listed under its base agent.",
       "inputs": [
-        "cfg: the maestro config",
+        "cfg: maestro config",
         "agent: bare agent name"
       ],
       "outputs": [
-        "the agent's instances, each with its workflow names"
+        "instances, each with a workflows name list"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "meeting"
+        "meeting",
+        "workflow"
       ],
       "sig_seen": "function instancesOf(cfg: MaestroConfigV3, agent: string): (MaestroInstanceV3 & { workflows: string[]; })[]",
-      "hash_seen": "7f006f6d10c0c9ad2cf83099a7e7d056b4e4b76ed20042e18eed6749cf7c3a9f"
+      "hash_seen": "6eba190106dd8fba1aac6ce38ea7a655e9ca772a9e9ebc32c77ab4914408b8ac"
     },
     {
       "_key": "7dbd3c55fe8120199edf3ee65e53605b",
@@ -2656,6 +2906,26 @@
       "hash_seen": "c52c4d79f87b65c35e437e7e6c0fa66ee9571eba65153bf4b2ddb16ef5951bf2"
     },
     {
+      "_key": "7f654426791635b3958980e323c4762f",
+      "purpose": "Compares two bare file names: both must parse as `<sender>.<n>.md` with the same sender and a candidate round at least minRound; a name that does not parse matches only an identical name.",
+      "inputs": [
+        "expectedName: bare expected file name",
+        "candidateName: bare file name to test",
+        "minRound: lowest acceptable round, null for any"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels",
+        "round"
+      ],
+      "sig_seen": "function roundNameMatches(expectedName: string, candidateName: string, minRound?: number | null): boolean",
+      "hash_seen": "92bbcec297563c033e297da0ad8c0c70a03a35567697bebed2153a368e031a03"
+    },
+    {
       "_key": "7f6b071a0a5579070aec46a6b58bcce2",
       "purpose": "Removes a folder with rmdir only when it is empty and has been untouched for the empty-folder grace period; it is never recursive and leaves the folder alone on any error.",
       "inputs": [
@@ -2693,6 +2963,26 @@
       ],
       "sig_seen": "function applyReportReconcile(projectRoot: string, agent: string, merged: string, expectHash: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportReconcileResult",
       "hash_seen": "f584cf17a0f1d558cf46191627a79d8179ab26fccefabb0cb4c4d1430e758083"
+    },
+    {
+      "_key": "82c00d362d9a2faaa2612353077e774a",
+      "purpose": "Lists, in order, the handoff ids a sender-receiver pair resolves through: the pair itself, then each renamed-fork end swapped for its template role (sender side first), then both; without roleOf only the pair itself is returned.",
+      "inputs": [
+        "sender: sending agent id",
+        "receiver: receiving agent id",
+        "roleOf: maps an agent to its template role, optional"
+      ],
+      "outputs": [
+        "de-duplicated `sender/receiver` ids in try order"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff",
+        "fork"
+      ],
+      "sig_seen": "function handoffCandidates(sender: string, receiver: string, roleOf?: (agent: string) => string): string[]",
+      "hash_seen": "95e0808f50bf549ffc0f553f52fd4374a9b9fca7f68f22ebeb57c2d765f5a3a2"
     },
     {
       "_key": "82ccf9169f7f4c4550d2df977aff4d3c",
@@ -3179,6 +3469,19 @@
       "hash_seen": "7a9b5a8b1e23c70187ea56464a9c80a239c4602ebd8e40e372e49e03ff638ce1"
     },
     {
+      "_key": "96beb5a3d43db9f6143979b89db76ae4",
+      "purpose": "One injected skill and where the agent can read its SKILL.md: the skill id and an absolute path, or null when no search root holds a readable copy (such as a plugin skill outside the project).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skills"
+      ],
+      "sig_seen": "export interface SkillReadPath {",
+      "hash_seen": "d401678f906ce86d41d105374c4f9eb3f57035712052abad3a2ca468e907880e"
+    },
+    {
       "_key": "96c95cf0989b23817389173c1420615a",
       "purpose": "Computes the sync verdict for one agent's project report copy against the global default and its known versions.",
       "inputs": [
@@ -3493,6 +3796,27 @@
       "hash_seen": "1fad7dbd640e0ab5c4adaf69bc0bc3df13cdc8ef8266e16a5adaacca37986043"
     },
     {
+      "_key": "9f54b201756303a07e533ce741f6eb77",
+      "purpose": "Splits a receiver's lane items into each sender's newest round, compared as a number, plus the older rounds with the round that superseded them; the scribe lane is never split and a name that does not parse is kept as newest.",
+      "inputs": [
+        "items: lane entries for the receiver",
+        "nameOf: returns an item's file name",
+        "receiver: lane owner; the scribe lane short-circuits"
+      ],
+      "outputs": [
+        "newest: items to deliver",
+        "superseded: older items, each with the round `by` that replaced it"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels",
+        "round"
+      ],
+      "sig_seen": "function newestRounds(items: readonly T[], nameOf: (item: T) => string, receiver: string): { newest: T[]; superseded: { item: T; by: number; }[]; }",
+      "hash_seen": "620ac7dccc3b2d7f3cdf2d2a6fbd3eb38acf5e26157f5cbe6a8796832ed11779"
+    },
+    {
       "_key": "9f9bf598e8924ae97bd44b2f807977e8",
       "purpose": "Returns the first candidate skill id, in preference order, that resolves to an installed skill; returns null if none does. It is strict: a plugin skill that cannot be confirmed is never returned, so a seed never names a dangling skill.",
       "inputs": [
@@ -3759,6 +4083,25 @@
       ],
       "sig_seen": "export interface ReportReconcileSummary {",
       "hash_seen": "30233da5c8b21df35872c18ac952de4dcaef8d8c6b83d8528a6c2a30c63754ac"
+    },
+    {
+      "_key": "adda5bbf8c714442ddec0c5317958823",
+      "purpose": "Reports whether either end of a `sender/receiver` id plays a role other than its own name, which means one end is a renamed fork; an empty role lookup falls back to the name.",
+      "inputs": [
+        "id: `sender/receiver` handoff id",
+        "roleOf: maps an agent to its template role"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "fork",
+        "handoff"
+      ],
+      "sig_seen": "function isForkPair(id: string, roleOf: (agent: string) => string): boolean",
+      "hash_seen": "d36079f6935fc0f1a704dc7ec63b25d8a93acf16e152cd107f664172faf8a45d"
     },
     {
       "_key": "ae35b7483fb8e50a963f363c86a1e928",
@@ -5045,6 +5388,26 @@
       "hash_seen": "688f0a52fd162e035e6508bfa1f8350f9a583aee0f047b3f148b9d501c60d165"
     },
     {
+      "_key": "e632e971b86dcbd2f2d6655fc70797e4",
+      "purpose": "Result of a resumed agent's handover: the newest round of each sender's files to deliver, the older rounds with the round that superseded them (by path only), the files the agent writes to in its given round, the round, and the session state with those deliveries and the round recorded.",
+      "inputs": [],
+      "outputs": [
+        "deliver: string[]",
+        "superseded: { file, by }[]",
+        "write: string[]",
+        "round: number",
+        "state: MaestroSession"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "resume",
+        "round"
+      ],
+      "sig_seen": "export interface ResumeHandover {",
+      "hash_seen": "a0ea0759de4f34a00fbc43affda5b3566a41dc4ab697a6dd62153af4adcd276d"
+    },
+    {
       "_key": "e6621a4cc3a24b52f6489e0ea38d5b05",
       "purpose": "Builds brief/<agent>.md, the slice of the setup that belongs to one agent: its definition, tools, report override, its workflow instances with their loaded and referenced skills, and its handoff files.",
       "inputs": [
@@ -5299,6 +5662,25 @@
       "hash_seen": "fecf7273b49495eb55d6fd78843b982bfe3e1cc31ec495fd53a63b15cc0e015a"
     },
     {
+      "_key": "f72730f1ef5a6b493d8e34fe577014cb",
+      "purpose": "Returns the round the agent's current stretch was given, read from payload_rounds, or null when none is recorded or the value is not a positive safe integer; checkers then fall back to accepting any round.",
+      "inputs": [
+        "session: session record, may be null or partial",
+        "agentId: agent id, may be empty"
+      ],
+      "outputs": [
+        "round number, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "round",
+        "payload"
+      ],
+      "sig_seen": "function givenRound(session: Partial<MaestroSession> | null | undefined, agentId: string | null | undefined): number | null",
+      "hash_seen": "99fa6fda20f1c243bab07b672a6a517b06477c1927d04ecb74f2f57214eac64d"
+    },
+    {
       "_key": "f7ca59fa801880bc790bda38adb1df0f",
       "purpose": "Lists the implicit test-hint routes: one success route from each implementer to a later test agent on its success path, skipping pairs already wired directly. It feeds only the payload instruction, the stop check and the install sync, never the orchestrator's own routes.",
       "inputs": [
@@ -5351,6 +5733,20 @@
       ],
       "sig_seen": "function assertScope(scope: string): void",
       "hash_seen": "4f260d4dfb583f2793c8f6a56644a3d8944976f827dcc9f57963e4af4ade4c07"
+    },
+    {
+      "_key": "f87c00fce157e611c90fa6ec63d2fc13",
+      "purpose": "Input for building a resumed agent's handover: the project, scope, config and session, the agent's type and id, its run id, an optional global handoff reader (when absent no write files are resolved and no round is recorded), and an optional role lookup for renamed forks.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "resume",
+        "fork"
+      ],
+      "sig_seen": "export interface ResumeHandoverInput {",
+      "hash_seen": "6c2e99713525944179f6e96e93883e01c9927d71bb3503c3db3c8f143588fcdb"
     },
     {
       "_key": "faa62810753e9585f748b9928a285b6c",
@@ -5509,6 +5905,10 @@
       "reason": "testHintRoutes returns a list of HandoffRoute records."
     },
     {
+      "_key": "01426806e04285113064da20a03b93d8",
+      "reason": "Places the condition labels on the finished workflow using each node's skill count."
+    },
+    {
       "_key": "014d88aa945cbf381d6d5096ee60ebf2",
       "reason": "Works out each other session's scope to see whether one still owns the scope being retired."
     },
@@ -5535,6 +5935,10 @@
     {
       "_key": "03d027efed52964c4052a9bc3e054d51",
       "reason": "Enumerates the receiver lanes under the scope."
+    },
+    {
+      "_key": "043b622792cd102bb406e5fd4d432aa3",
+      "reason": "Looks up the epic the task belongs to, so the stop text can name it."
     },
     {
       "_key": "04a5b236a86da63c8a2334087e81906d",
@@ -5589,6 +5993,10 @@
       "reason": "Builds the hashes of the current report default and its prior seeds for adoption by content."
     },
     {
+      "_key": "0a7534389b98d47907dfda562157d1ee",
+      "reason": "Types the readGlobal parameter that supplies global handoffs."
+    },
+    {
       "_key": "0a8fb76b3986ad88aa10419831637184",
       "reason": "readDirEntries returns ChannelEntry values, one per readable file in the folder."
     },
@@ -5619,6 +6027,10 @@
     {
       "_key": "0d1f86630dcef7f474eb6d021d9638d3",
       "reason": "handoffRoutes declares its result list typed as HandoffRoute at line 54."
+    },
+    {
+      "_key": "0d5d6f03d60bb55bfcb0014d2aa21758",
+      "reason": "Picks the protocol from the project file and global content for one id."
     },
     {
       "_key": "0d87eb2570ce1e3911a62ff5da7bf2c6",
@@ -5765,6 +6177,14 @@
       "reason": "handoffRoutes returns a list of HandoffRoute records."
     },
     {
+      "_key": "1ae88e07884c8d61d9764367df20c3e5",
+      "reason": "Compares bare agent names to decide whether a named step's base is offered."
+    },
+    {
+      "_key": "1af32069865f89da6a84cb8ed572043e",
+      "reason": "Types the payload route list the function builds."
+    },
+    {
       "_key": "1b1321bac9b3127d2786a35a56ea0575",
       "reason": "readSkillSettings calls pluginName to strip the @marketplace suffix from enabledPlugins keys before storing them by plugin name."
     },
@@ -5889,12 +6309,20 @@
       "reason": "laneFor takes its directory from channelDir, so the lane path is built in the one place that defines the layout."
     },
     {
+      "_key": "259f6b8ded627d92edcc0e4005b5a2e5",
+      "reason": "Resolves the scope's root folder, from which the receiver lanes are listed."
+    },
+    {
       "_key": "25dca0bda41f95c4d63a4fb28d3388cf",
       "reason": "logChannelWriteAttempt calls worthLogging first, so ordinary writes outside channel folders are never recorded."
     },
     {
       "_key": "25e7ed872e12d4841cb04f5111e0e38c",
       "reason": "It removes the meeting key by calling withoutMeeting, so every other key is kept."
+    },
+    {
+      "_key": "2611861bbdd1e2cba435b7c64426b07f",
+      "reason": "Reduces the named step's base agent to its bare name."
     },
     {
       "_key": "26fd860797d6474a820f5eb9d9181210",
@@ -5941,12 +6369,24 @@
       "reason": "sweep calls an unnamed helper to read the sweep age and timing for the run."
     },
     {
+      "_key": "2b933383b514b5126a810bca9c2bd58f",
+      "reason": "Keeps only the instances whose meeting agent, after the base rule, is this agent."
+    },
+    {
       "_key": "2bc0c4b3decfd06d08e3b11ed985a65a",
       "reason": "It casts the plan's steps to PlanStepLike so the step scan can read each label and status."
     },
     {
+      "_key": "2c25346169fa39ce7d03524bbeb234ff",
+      "reason": "Builds the stop context for the active task before rendering the text."
+    },
+    {
       "_key": "2c9b9f9adcce252b8d9c1736115c6b55",
       "reason": "payloadRoutes calls channelPathFor at line 135 to get the path presented to a worktree session."
+    },
+    {
+      "_key": "2ca8d947a231ee68b47f1b48aad77643",
+      "reason": "Gives each receiver's .consumed folder, whose delivered files also count."
     },
     {
       "_key": "2cc12f126eebd7958d5ec7305b15e136",
@@ -5971,6 +6411,10 @@
     {
       "_key": "2e4118bc6236a5b0c0e71feec922cec1",
       "reason": "payloadRoutes returns a list of PayloadRoute records."
+    },
+    {
+      "_key": "2e68a2a6144ad7ddb58a4478cd49d108",
+      "reason": "Walks the skill search list for the session, the same walk the hook uses."
     },
     {
       "_key": "2ea8598197f64d15baa14c399caf9865",
@@ -6129,6 +6573,10 @@
       "reason": "checkPayload calls lastHandoffLabel to read the HANDOFF label the agent took."
     },
     {
+      "_key": "3df914571c8792891112be9b6bc1b62c",
+      "reason": "Gives each receiver's live lane folder, read for its round numbers."
+    },
+    {
       "_key": "3e242eea3380476465e9b7d09b3df9c8",
       "reason": "Reads the receiver lane for the sender's other files."
     },
@@ -6181,6 +6629,10 @@
       "reason": "It reduces the receiver to its bare name for the lane path and the finished-run lookup."
     },
     {
+      "_key": "40abce33327330fd0468ce7baf4e5691",
+      "reason": "Parses each step token into its node kind before building its node."
+    },
+    {
       "_key": "40de413dd8614e374c1ca44637b78349",
       "reason": "Lists the receiver lanes inside the scope folder."
     },
@@ -6191,6 +6643,10 @@
     {
       "_key": "41541d38328596d21aa93514451cc94d",
       "reason": "It finds the newest delivery from the same sender to this receiver, to skip files already redelivered."
+    },
+    {
+      "_key": "415863b38bdb99879b1cd3efef80c529",
+      "reason": "Reduces an agent name to its bare form to check it is offered."
     },
     {
       "_key": "41f0b2d73d539f16847f4e34562b467c",
@@ -6277,6 +6733,10 @@
       "reason": "tally takes the list of ProposalFile records as its input."
     },
     {
+      "_key": "466c9551b205ba12e53de7168eade6fc",
+      "reason": "Takes the bare agent name to check it is not placed twice in this workflow."
+    },
+    {
       "_key": "46a27685414ccc875d3000b673120e44",
       "reason": "parseProposalFile normalises the expected agent in the mismatch error message, so the message names the bare agent."
     },
@@ -6321,6 +6781,10 @@
       "reason": "whyUnavailable calls isUnconfirmed to decide whether a plugin-not-enabled reason is trustworthy given unreadable settings files."
     },
     {
+      "_key": "4b3ac31021763a6f37812b2254edd976",
+      "reason": "Gets the ordered candidate ids the pair resolves through."
+    },
+    {
       "_key": "4bd528b4a1362660dd3b95c587cede70",
       "reason": "testHintRequirement takes a list of PayloadRoute records."
     },
@@ -6335,6 +6799,10 @@
     {
       "_key": "4c41713fb0d7a3332b8ebbd1e0262446",
       "reason": "Anchors the stored relative path in the main checkout instead of the worktree."
+    },
+    {
+      "_key": "4cce71a4229f34a1592ad637ee4ab2d0",
+      "reason": "Lists each lane folder's files to find their round numbers."
     },
     {
       "_key": "4d5bfc5ce23ebf5887fe3660a423bc24",
@@ -6541,6 +7009,10 @@
       "reason": "worthLogging takes a Pick of the ChannelWriteAttempt path and cwd fields, so it needs only those two values to decide."
     },
     {
+      "_key": "5c283a7e19ce170271a46b9b0bc18da7",
+      "reason": "Parses the condition's target token to get its node id."
+    },
+    {
       "_key": "5c3d5c4434746a163e46392ccba5dfd1",
       "reason": "It reads the consumed files so a payload already moved out of the lane still counts as delivered."
     },
@@ -6589,6 +7061,10 @@
       "reason": "It is the handoff whose agent and label the issue records."
     },
     {
+      "_key": "5e4581abd53ed69c4c0a5384a1916b6d",
+      "reason": "Second pass reads each item's round to decide whether it was superseded."
+    },
+    {
       "_key": "5ea8592dee9d7a43a793231f5b820534",
       "reason": "Skips a settings file whose parsed JSON is not an object."
     },
@@ -6629,6 +7105,10 @@
       "reason": "whyUnavailableRaw takes SkillSources because the reason depends on the installed, enabled and disabled state of plugins."
     },
     {
+      "_key": "610973e85fd212c07c47ec201d511073",
+      "reason": "Returns 0 before any lane is read when the scope is not a channel scope."
+    },
+    {
       "_key": "61273bdc6edcfc546aabb322dac658b3",
       "reason": "It loads the raw session file contents before closing the marker."
     },
@@ -6647,6 +7127,10 @@
     {
       "_key": "6330af54a173e1bc59697f6c6663a79b",
       "reason": "payloadWrittenSince calls roundFileOf at line 282 to read the round number from a lane file name."
+    },
+    {
+      "_key": "643d225ff6ebcb41c981777abd8ff501",
+      "reason": "Builds each role-swapped id that the candidate list adds."
     },
     {
       "_key": "644f542005f2982e536e855ea30cb6fe",
@@ -6711,6 +7195,10 @@
     {
       "_key": "6807a5cc53629e4c8bfe557b72b656ba",
       "reason": "checkPayload calls routedEdgeLabel so the payload check is judged against the resolved edge's label."
+    },
+    {
+      "_key": "680bcb578d8e7f4f2c01894a9327ac6d",
+      "reason": "First pass reads each item's round to find the newest round per sender."
     },
     {
       "_key": "681c125b79f71506adfdff9b8e3a1ff5",
@@ -6887,6 +7375,10 @@
     {
       "_key": "73f9c4ebc52dfa80db68c70c10656e4c",
       "reason": "readSkillSources calls skillDirIds to list the skill ids in the user skill folder."
+    },
+    {
+      "_key": "743139f3337d7c59074140e95d4fdfc2",
+      "reason": "Reads the recorded worker for its manager-approval flags."
     },
     {
       "_key": "74c7424f1040579bbd26134f69a43eb6",
@@ -7085,6 +7577,10 @@
       "reason": "reportCopyState resolves the copy's file path through reportFilePath."
     },
     {
+      "_key": "809f5c3d246e4981c2244c9e45aa41b2",
+      "reason": "Parses the candidate file name to compare its sender and round."
+    },
+    {
       "_key": "80e2a8858e79de0d3125e7ca6975302c",
       "reason": "ownerOf calls bareAgentName to strip the prefix from an agent target before using it as the owner."
     },
@@ -7125,6 +7621,10 @@
       "reason": "Its pending parameter is the Pending marker map that it settles."
     },
     {
+      "_key": "8293b1b190908881bde460c983449bd3",
+      "reason": "Parses the condition's source token to get its node id."
+    },
+    {
       "_key": "82a1a8b76d32b5451504e25a5d9dea57",
       "reason": "readSession calls readJson to load session.json from the given path, and falls back to a blank session when that read yields nothing."
     },
@@ -7147,6 +7647,10 @@
     {
       "_key": "8457616d22c8a3ea66022a5b3e20bb2b",
       "reason": "readSkillSettings declares its result as SkillSettings."
+    },
+    {
+      "_key": "84bbecbb78c92f78f0f0d1e8e332601c",
+      "reason": "Types the return value as a StopRun result."
     },
     {
       "_key": "84f8d06314f3d29ba8545e22c91d1eca",
@@ -7345,8 +7849,20 @@
       "reason": "collectSkillRefs calls strings to read a workflow instance's referenced_skills list."
     },
     {
+      "_key": "93d310f1cee2efde235a557c24477040",
+      "reason": "Reads the project's own handoff file for the candidate id."
+    },
+    {
+      "_key": "940a8b621b683e00172d4798369826d4",
+      "reason": "Names the channel file for this sender's round."
+    },
+    {
       "_key": "941e4e1b1a1aeecaa75149953a18f63d",
       "reason": "retireResumeDeliveries clears the agent's record by calling recordResumeDeliveries with an empty list."
+    },
+    {
+      "_key": "944edefb75e33b6f109e01e4dfe77367",
+      "reason": "Types each entry as a skill id with its readable path, or null."
     },
     {
       "_key": "9455680723e8aea23f0d44577c2f5fd8",
@@ -7359,6 +7875,10 @@
     {
       "_key": "94c2bc8490e8550ec36401a6f4ffd328",
       "reason": "openDb calls refreshSupersededSeeds to update rows that still hold superseded seed bodies."
+    },
+    {
+      "_key": "94c75cfc12e0fbcf572b384519d3dfbf",
+      "reason": "Builds the scope-relative path of that channel file."
     },
     {
       "_key": "94f665803240134a31449f9da54fc01f",
@@ -7397,12 +7917,20 @@
       "reason": "A prompt approval is refused only when no review stop is at, so it checks the stop first."
     },
     {
+      "_key": "9751235314c5256041c3fa01ae360dfd",
+      "reason": "Reduces the named step's base to its bare name before the nested-step check."
+    },
+    {
       "_key": "977ea94cb03f0b6df7551551e1cad6b8",
       "reason": "sweepConsumed calls listDirs to get each receiver's folder under the consumed root."
     },
     {
       "_key": "983c2194b8b86ea9f93635397bda59a8",
       "reason": "Is the write callback writeAndRecord uses to put the report default on disk."
+    },
+    {
+      "_key": "98a52fe5f2bfd86a100ca84eb3914337",
+      "reason": "Types the sender's routes that the function filters."
     },
     {
       "_key": "98b408dc8624ecf91142333135e6ba30",
@@ -7525,6 +8053,10 @@
       "reason": "replaceRegion calls endMarker to write the closing marker."
     },
     {
+      "_key": "a572d4ed615e1a131a5e1d9f83f9acae",
+      "reason": "Builds the pair's own id, which is the first candidate tried."
+    },
+    {
       "_key": "a58707483e058bbeaf51629e8eb87cf3",
       "reason": "It saves the file with the new marker in place of the old one."
     },
@@ -7579,6 +8111,10 @@
     {
       "_key": "aa17f807f1801dae0b774769d1a86c39",
       "reason": "It removes each matched lane file as delivered."
+    },
+    {
+      "_key": "aa3f99b1163b1aa86e555a03c15e1c04",
+      "reason": "Presents the channel path inside a worktree session."
     },
     {
       "_key": "aa59c97db4d2c9b105f5ab7389851465",
@@ -7643,6 +8179,10 @@
     {
       "_key": "b0212abc271a61c52346b87011ada6cf",
       "reason": "scanRun calls startsRun to detect a run boundary and reset its state."
+    },
+    {
+      "_key": "b08de9cfe466b48afebdd90b8d63724b",
+      "reason": "Types the variable that holds each global read result."
     },
     {
       "_key": "b0e44499782125414dd73f48cbc333ac",
@@ -7801,6 +8341,10 @@
       "reason": "Reads each settings layer with readJsonChecked so unreadable and sandbox-hidden files are recorded, not silently skipped."
     },
     {
+      "_key": "b9ff24619baca08bc66a15135d029d8a",
+      "reason": "Reports duplicate agent types as issues in the result, without refusing the write."
+    },
+    {
       "_key": "ba419f2e5bbf1d59e78036772e459b99",
       "reason": "unstampedFilesOf calls isChannelScope to return an empty list for an invalid scope before walking any folder."
     },
@@ -7851,6 +8395,10 @@
     {
       "_key": "bc083ef9cda325c961404626dcfdd2bd",
       "reason": "It uses latestAt to find the newest session_end entry."
+    },
+    {
+      "_key": "bc09b191a6601a8a6d4501f4d7114ba6",
+      "reason": "Collects loaded and referenced skills for the agent type from that search list."
     },
     {
       "_key": "bc30413a0745852a258886c70f3b5dc3",
@@ -7969,12 +8517,20 @@
       "reason": "sweepFiles calls listFiles to get the files it may remove."
     },
     {
+      "_key": "c53d2bec98f015728ce4baba33372473",
+      "reason": "Builds the side picker that assigns each condition edge its exit handle."
+    },
+    {
       "_key": "c567ef9a4e38476e2c59689fdef6e69f",
       "reason": "pendingLanes builds its counts from ChannelEntry values, so its per-lane data comes from that type."
     },
     {
       "_key": "c61d396c8da69cd8381ac8c8fbf9e472",
       "reason": "handoffRoutes calls nodeById at line 74 to follow a success edge through a non-agent node."
+    },
+    {
+      "_key": "c65a4c58bf6e86986090f969b37e04d8",
+      "reason": "Gets the instance's bare agent name before the named-step base rule applies."
     },
     {
       "_key": "c68aa2c2be1634796a33c070e70ee44f",
@@ -8009,6 +8565,10 @@
       "reason": "resolveAgentInstance compares agent names without their plugin prefix, so a prefixed and a bare name match."
     },
     {
+      "_key": "c8b8d6cc8b4d4df9fe912bf578f3dd9b",
+      "reason": "Types the return value as payload routes."
+    },
+    {
       "_key": "c8fb019ff125ebe021956cc431cc5530",
       "reason": "It saves the new meeting into session.json through writeRawState."
     },
@@ -8025,12 +8585,20 @@
       "reason": "reportCopyState reads the current global default through readAgentReportDefault."
     },
     {
+      "_key": "ca08276e642ad8eb6cdb0e48c8974648",
+      "reason": "Parses the expected file name to compare its sender and round."
+    },
+    {
       "_key": "ca9cacee9c5e9ba82a05068e0bb2c4dc",
       "reason": "It gets the session's last resumable end, which bounds which files may come back."
     },
     {
       "_key": "cb158d7f6509d31fc6388399e6d9856c",
       "reason": "Skips an install record that is not an object."
+    },
+    {
+      "_key": "cc013c8b26f32701bf286a652d868ceb",
+      "reason": "Gets each step's node id to build the success-path sequence."
     },
     {
       "_key": "cc49c91deaa975b945116bf1e886e1d4",
@@ -8043,6 +8611,10 @@
     {
       "_key": "ccd47833c620c1198ee10cdbd67c1210",
       "reason": "It reads the receiver's consumed files as the candidates to restore."
+    },
+    {
+      "_key": "ccf0a4bbb8a2712991467b07e5fb4a82",
+      "reason": "Types the return value as a ParsedStep."
     },
     {
       "_key": "cd4aa10c3ae21f5798efed40082b00c2",
@@ -8109,6 +8681,10 @@
       "reason": "It ends the meeting through closeMeeting and writes the file only when that call reports the meeting was ended."
     },
     {
+      "_key": "d178a7994496d24e760abe4e8eb05eab",
+      "reason": "Types the readGlobal parameter that supplies global handoffs."
+    },
+    {
       "_key": "d1f63dfad0d0601dd573816dd4dd3949",
       "reason": "Reads scribe.config.json without throwing."
     },
@@ -8123,6 +8699,10 @@
     {
       "_key": "d3736c7d202e9d2000663c612ea57e51",
       "reason": "listReportReconciles' out array holds ReportReconcileCandidate values."
+    },
+    {
+      "_key": "d3c86169dc81b87237e40cee3b4f48c1",
+      "reason": "Finds the protocol that decides whether this route carries a payload."
     },
     {
       "_key": "d3f998e1dfef6e9168dc7ca9ed91f87e",
@@ -8143,6 +8723,10 @@
     {
       "_key": "d4903d01e730af192bda0267d0ca64c9",
       "reason": "locateSessions fills its sessions list with LocatedSession entries, one per session file it reads."
+    },
+    {
+      "_key": "d4b48ec0bb3763f7a3719a372ecbf4c4",
+      "reason": "Gets each condition endpoint's node id to find off-path nodes."
     },
     {
       "_key": "d5476df7b67721d55f4996be8b4dcb0d",
@@ -8409,6 +8993,10 @@
       "reason": "resolveAgentInstance strips the prefix of each available agent to check that the named one is offered before creating an instance."
     },
     {
+      "_key": "ea3be5c28250204a150cf2a8f7d68025",
+      "reason": "Parses each lane file name for its round number."
+    },
+    {
       "_key": "ea5cab8612cfee45350d70333ed4336d",
       "reason": "collectSkillRefs calls isObject to check each workflow instance."
     },
@@ -8441,6 +9029,10 @@
       "reason": "syncProjectHandoffs calls writeConfig at line 156 to save the updated handoffs slice when anything changed."
     },
     {
+      "_key": "eba071ad1a8bbabda716a91b77d31c98",
+      "reason": "Hands the bare file names to the round-aware comparison after the directory check passes."
+    },
+    {
       "_key": "ebaa59aefcb54d6f1d485e52a9a172eb",
       "reason": "Takes the skill sources to know whether code-graph is enabled."
     },
@@ -8467,6 +9059,10 @@
     {
       "_key": "ee7e369f7168ea3012ab5cc7538ee77c",
       "reason": "resumeHandover records the round the target was given with recordGivenRound, so older files stop counting."
+    },
+    {
+      "_key": "eed7c2db0018a28453fdcfd65cd95275",
+      "reason": "Builds the success-path edge between each consecutive pair of nodes."
     },
     {
       "_key": "eeec922b82444b15706713718b186467",
@@ -8503,6 +9099,10 @@
     {
       "_key": "f208c89ed114e57ec65575566335d616",
       "reason": "isGapReport takes a ChannelEntry as its parameter, because it reads the entry's path and body."
+    },
+    {
+      "_key": "f2327a4c03e47db40f6110a2367f7a51",
+      "reason": "Compares bare names to decide whether the agent is offered."
     },
     {
       "_key": "f23fb8c24cff33eee90f6726c0188776",
@@ -8675,6 +9275,10 @@
     {
       "_key": "ffa513ca30610f27311a05256575ebf9",
       "reason": "applyReportReconciles applies each merge by calling applyReportReconcile."
+    },
+    {
+      "_key": "ffc0ed3a9cd62f23c33c61f9014c2c2c",
+      "reason": "Lists receiver folders, including those that only exist under .consumed."
     },
     {
       "_key": "ffc316f0414d824e8d4db5cabb0ffaaf",

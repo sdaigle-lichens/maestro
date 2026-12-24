@@ -100,6 +100,19 @@
       "hash_seen": "9e0f6270b5ea15ea66bb638dfa7e6988ace45bfd7dcd5fdddf5c143ffdd3716b"
     },
     {
+      "_key": "14a78e3871d29f879853d260e12605ad",
+      "purpose": "The builder-notes choice of a named step: 'full' gives the base's pair, 'paths only' the four-path overlay, 'none' no lane.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "named-step"
+      ],
+      "sig_seen": "export type StepPayload = \"full\" | \"paths only\" | \"none\";",
+      "hash_seen": "9b94765d6bca6cd9dc3170ed480680f77b8a6c87e8edae4b2b7fa200e8d27fdc"
+    },
+    {
       "_key": "194745c4c255b5011dfe8caf794c492f",
       "purpose": "Save payload of the worker-runtime slice: worker_runtime (host is the default and removes the key), manager_approval, and the optional approvals_in_manager and worker_code_mode, which keep their stored value when omitted; saving host removes worker_code_mode.",
       "inputs": [],
@@ -128,25 +141,23 @@
     },
     {
       "_key": "1f40d8e8a0f118d55a037c4320c177f1",
-      "purpose": "The whole save path: merges the slice into the stored config, writes it, re-renders the orchestrator and applies rules, collecting warnings instead of failing.",
+      "purpose": "The whole save path: reads the stored config (or a blank one), merges the slice with mergeSlice, writes it, then generates named-step agents, re-renders the orchestrator and applies rules. Generation failures become warnings instead of throwing.",
       "inputs": [
-        "projectRoot",
-        "input: the ConfigSlice being saved"
+        "projectRoot: string: the project whose maestro.json is saved",
+        "input: ConfigSlice: the slice to merge",
+        "generated: GeneratedAgentsOptions: where a base agent is found outside the project"
       ],
       "outputs": [
-        "SaveResult with configPath, config, render, rules, warnings"
+        "Promise<SaveResult>: config path, merged config, render result, rule result and collected warnings"
       ],
-      "cross_concept_refs": [
-        "rule-view",
-        "maestro-architecture"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "save-path",
-        "slice-merge"
+        "slice",
+        "config"
       ],
-      "sig_seen": "function saveConfig(projectRoot: string, input: ConfigSlice): Promise<SaveResult>",
-      "hash_seen": "fae3fb19161b977ac81ce9bcef24dcf4100b9cfadbbb24ec41deecb28a955623"
+      "sig_seen": "function saveConfig(projectRoot: string, input: ConfigSlice, generated: GeneratedAgentsOptions = {}): Promise<SaveResult>",
+      "hash_seen": "e1204ba8a1ffc4b3ec90c13047134c1c311540374eebbc6183b754a7e0e4e921"
     },
     {
       "_key": "22361e4fdd4574f3ef23a3caa44033bb",
@@ -319,21 +330,22 @@
     },
     {
       "_key": "3ee3b0dac7f1470a7bcfaeea536148e2",
-      "purpose": "The aggregate seam for config-hygiene checks; today it returns only duplicateAgentTypes' issues.",
+      "purpose": "Aggregate seam for config-hygiene checks: always returns duplicateAgentTypes' issues, and adds generatedStepIssues' only when the caller supplies agentFileExists.",
       "inputs": [
-        "cfg: the config, or null"
+        "cfg: MaestroConfigV3 | null: the stored config",
+        "agentFileExists?: (agentName) => boolean: optional file check that enables the named-step checks"
       ],
       "outputs": [
-        "ConfigIssue[]"
+        "ConfigIssue[]: the combined issues"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "validation",
-        "report-only"
+        "config",
+        "named-step"
       ],
-      "sig_seen": "function validateConfig(cfg: MaestroConfigV3 | null): ConfigIssue[]",
-      "hash_seen": "3a1fd55a54792289bb18dfd5593b5c5e499c54100d2893dd515df20d0a9992e8"
+      "sig_seen": "function validateConfig(cfg: MaestroConfigV3 | null, agentFileExists?: (agentName: string) => boolean): ConfigIssue[]",
+      "hash_seen": "c9fb95276a0c53c2e6587e7d938ae53016024c2c734821159557c2b314df755e"
     },
     {
       "_key": "43c01d04f5824f20d2cc14cc41966a4e",
@@ -819,6 +831,33 @@
       "hash_seen": "44e117013146495c912499dcdb2b99d3ae24ef2daa657a4f240508cfd08019aa"
     },
     {
+      "_key": "8eefb4bfa2c1dec1fc36e9819697b4ac",
+      "purpose": "The provenance and review state of one forked agent in agent-forks.json: source tier and plugin, template hash and body at fork time, the generated-step link for named-step agents, and any template version the user already declined.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "named-step",
+        "config"
+      ],
+      "sig_seen": "export interface AgentForkRecord {",
+      "hash_seen": "e5fd805c98450f20b9e614d09465f398ac2921423802c32e2dc279a73a4ab08d"
+    },
+    {
+      "_key": "8ef5075a3884d807425c891e20bfd354",
+      "purpose": "One named step's generated agent as data:generated-agents lists it: its name, base agent, step text, stored or default payload, and whether its agent file exists now.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "named-step"
+      ],
+      "sig_seen": "export interface GeneratedAgentInfo {",
+      "hash_seen": "5736cc181bd92f194c0172a919a92b7cd49a13861ca586b6346e4fb51594a94b"
+    },
+    {
       "_key": "8fc0b925d36c19b77ddea0133d00052c",
       "purpose": "What the manager reply box completes for one project root (270): slash entries (skills then commands, a skill wins on a name clash), agents, and the git-tracked files, with a truncation flag.",
       "inputs": [],
@@ -831,6 +870,19 @@
       ],
       "sig_seen": "export interface ManagerCompletions {",
       "hash_seen": "2f84637f724b764100d7a921809a17f5a59c35324c3feaddc29187ab72b4d28f"
+    },
+    {
+      "_key": "91132d37f79a9940ab11a96bc80ed85a",
+      "purpose": "The request config:named-step builds an instance from: base agent, step text, and optional payload and step description, with the base's default payload and a generated description used when absent.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "named-step"
+      ],
+      "sig_seen": "export interface NamedStepRequest {",
+      "hash_seen": "0de4ae7fcffba2058915e3b772de0e708737069fdbf2651b4ae42e10a50dd584"
     },
     {
       "_key": "992cfc5bf62d99282e37e1a875150f04",
@@ -878,17 +930,17 @@
     },
     {
       "_key": "a075289bfdc8a65e6e59401eab447cd4",
-      "purpose": "A reusable agent-and-skills pairing that workflow nodes reference by name, separating skills loaded before the agent starts from skills only surfaced as available.",
+      "purpose": "A reusable agent-and-skills pairing that workflow nodes reference by name: loaded_skills start before the agent, referenced_skills are only offered. An optional step makes it a named step whose name and agent are <base>--<slug>, with optional description and payload.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "workflows-slice",
-        "config-schema"
+        "named-step",
+        "config"
       ],
       "sig_seen": "export interface MaestroInstanceV3 {",
-      "hash_seen": "181d312135ed61941b2fbc351e99ad2104758aa6a7284ab1214a58a457cd7799"
+      "hash_seen": "8f2cd40e91f675f126defbcae65382f5fb7fd0c8a2e3d2b4bc32467e82da4bf1"
     },
     {
       "_key": "a2405267eb1cceb6423945ac5fa4950a",
@@ -1145,6 +1197,25 @@
       "hash_seen": "71dcdc9a235540f65e158dbd488f965487aea156dd22f34ec1accf8ea544e145"
     },
     {
+      "_key": "d33fb5bee53cd3376902bf571754138e",
+      "purpose": "For each placed named step, reports three hygiene problems, report only: several instances sharing one name with different step texts, an instance or agent name that is not <base>--<step>, or a correctly named agent whose .claude/agents file is missing per agentFileExists.",
+      "inputs": [
+        "cfg: MaestroConfigV3 | null: the stored config",
+        "agentFileExists: (agentName) => boolean: the caller's file check"
+      ],
+      "outputs": [
+        "ConfigIssue[]: generated-step-conflict, generated-step-name or generated-step-missing issues"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "named-step",
+        "config"
+      ],
+      "sig_seen": "function generatedStepIssues(cfg: MaestroConfigV3 | null, agentFileExists: (agentName: string) => boolean): ConfigIssue[]",
+      "hash_seen": "7719a0aa9ed35fad7a90f0376ff8b0f572b56754777fe164dbc06203b06495ed"
+    },
+    {
       "_key": "d4db8e4ad81b4c78646a913129048aa7",
       "purpose": "Renderer-safe discriminated union of everything a live pane session emits (assistant prose, tool use, refusal, permission, question, context, notice, turn end); the context member's optional sent flag (377) marks the one context entry that is a real turn (update-skill-tags) rather than a shouldQuery:false seed.",
       "inputs": [],
@@ -1363,22 +1434,21 @@
     },
     {
       "_key": "f65eef14ef01202500fd43ed1d5f97dd",
-      "purpose": "Reports, per workflow, every bare agent carried by two or more placed instances, the collision the canvas refuses to create; report only, never repairs.",
+      "purpose": "Per workflow, reports each bare agent carried by two or more distinct instances that an agent node in that workflow actually places; namespaced and bare spellings compare equal. Report only, never repairs.",
       "inputs": [
-        "cfg: the config, or null"
+        "cfg: MaestroConfigV3 | null: the stored config (null yields no issues)"
       ],
       "outputs": [
-        "ConfigIssue[] of kind duplicate-agent-type"
+        "ConfigIssue[]: one duplicate-agent-type issue per colliding workflow and agent"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "validation",
-        "report-only",
-        "pure"
+        "config",
+        "workflows"
       ],
       "sig_seen": "function duplicateAgentTypes(cfg: MaestroConfigV3 | null): ConfigIssue[]",
-      "hash_seen": "5ac206f14373e63df7a3557dade5a2b7f17a624148282e11d41f0d8080795982"
+      "hash_seen": "193a5860733b97b5c294a4ff88d5218a50291f76d2af044d62e0cfe20d35f3e2"
     },
     {
       "_key": "fbeca330a6c356e0f86fdfe41a3e6450",
@@ -1435,12 +1505,24 @@
       "reason": "Falls back to a blank config when the file does not parse."
     },
     {
+      "_key": "092173a35f3b227a886ac381d9b0c8c8",
+      "reason": "The cfg parameter is typed as the stored MaestroConfigV3."
+    },
+    {
       "_key": "0a8904a84bce8a14723793a7803d0a75",
       "reason": "The worker-model arm builds a minimal MaestroConfigV3 to run the strict resolveWorkerModel reader."
     },
     {
+      "_key": "0b52a84d7c7e550c97e77661946a8258",
+      "reason": "The return type is a list of ConfigIssue."
+    },
+    {
       "_key": "0bbfb33207d38ba9d7f70c37299719e8",
       "reason": "mergeSlice takes the current MaestroConfigV3 as its base."
+    },
+    {
+      "_key": "0d9273c1e23272442dc54ddd6e64130d",
+      "reason": "The input parameter is the slice the save merges into the config."
     },
     {
       "_key": "0e3e6c583fbf22c31231aa3418da2b3f",
@@ -1459,6 +1541,10 @@
       "reason": "Returns one of the three allowed modes."
     },
     {
+      "_key": "17646b748f629323146139ebd4b9403e",
+      "reason": "Each pushed issue is typed as ConfigIssue."
+    },
+    {
       "_key": "19710632b3f0097d7fcece649d7f3b3e",
       "reason": "Resolves which file to poll."
     },
@@ -1469,6 +1555,10 @@
     {
       "_key": "231dea55946da582f5b7711834dc0c48",
       "reason": "Takes the config to validate."
+    },
+    {
+      "_key": "25641399118658844f1f6dd0b4cdbe62",
+      "reason": "Adds the named-step checks, which run only when a file check is supplied."
     },
     {
       "_key": "25d35034b114e79921af7672b24062b6",
@@ -1495,8 +1585,16 @@
       "reason": "Types the copy of the config that the arms modify."
     },
     {
+      "_key": "2ddd0249e1965dcfc9bb90fffdb14c2b",
+      "reason": "Normalises each agent name with bareAgentName before comparing spellings."
+    },
+    {
       "_key": "2e777b1d2a60c27d7eb9aeab5dfff785",
       "reason": "Returns a ConfigRefusal when the file is not installable over."
+    },
+    {
+      "_key": "2e7838589b139706ede62b96e59866ee",
+      "reason": "Starts from a blank config when no maestro.json exists yet."
     },
     {
       "_key": "2ec0c1137477783c4ea92677c004d969",
@@ -1523,8 +1621,16 @@
       "reason": "Normalises the auto-spawn flag so only true is stored."
     },
     {
+      "_key": "3bd92636c78ff37c93c07f6680763c00",
+      "reason": "Each pushed issue is typed as ConfigIssue."
+    },
+    {
       "_key": "412a8de044d3af8317c87e10e56f42f3",
       "reason": "The manager-channels arm reads the slice's value through resolveManagerChannels so only a true value is stored and off removes the key."
+    },
+    {
+      "_key": "430b3d2af3dfda30b5463d5f431a431d",
+      "reason": "Writes the merged config to disk before generation and render run."
     },
     {
       "_key": "44f5cfbcf787a23846f26f417fc1ea0c",
@@ -1563,6 +1669,10 @@
       "reason": "Reads auto_spawn_workers from the config it is given."
     },
     {
+      "_key": "548607551a20f35f5576b12e99ffc049",
+      "reason": "Always runs the duplicate-agent check as part of the aggregate."
+    },
+    {
       "_key": "54ce2b57fed3f9208942074161b3162f",
       "reason": "Takes the config to write."
     },
@@ -1599,12 +1709,20 @@
       "reason": "Writes the merged config back to maestro.json."
     },
     {
+      "_key": "6a87f22d412721c42433f22c6b970540",
+      "reason": "Reads the stored config that the slice is merged into."
+    },
+    {
       "_key": "73825ee9f5791cf2cb3b4f4686c392e7",
       "reason": "Copies the current config as the base of the result."
     },
     {
       "_key": "74257067466a8c2dba3536774f57c90f",
       "reason": "The merged result is a copy of the current MaestroConfigV3 stamped version 3."
+    },
+    {
+      "_key": "74840752f96d204f2c643465ad549cc8",
+      "reason": "Applies the project's rules to the saved config, so their errors join the warnings."
     },
     {
       "_key": "74f3e5f06bf0ca903e58384bad6e53d9",
@@ -1637,6 +1755,10 @@
     {
       "_key": "930085bce94aa83324fbe7d094b28be7",
       "reason": "Reads open_closed_managers from the config it is given."
+    },
+    {
+      "_key": "948338857f2612bd8ba6cb6bdb1ec3da",
+      "reason": "Copies only the slice's fields onto the stored config."
     },
     {
       "_key": "94c39f33309c4af7755a247e61f84eef",
@@ -1687,12 +1809,20 @@
       "reason": "Takes the slice being saved."
     },
     {
+      "_key": "a8f1b2494cb3d632440e5d3a604a0531",
+      "reason": "The return type is a list of ConfigIssue."
+    },
+    {
       "_key": "ab180d45f84cd9646b5a729edf2d927f",
       "reason": "The duplicate-agent check is the only check the aggregate runs."
     },
     {
       "_key": "ac4fba8d90acc474f651e0a361c0f835",
       "reason": "The open-closed-managers arm types the config it hands to a resolver as MaestroConfigV3."
+    },
+    {
+      "_key": "ad51c664eae441b13e0e573963337aa9",
+      "reason": "The cfg parameter is typed as the stored MaestroConfigV3."
     },
     {
       "_key": "ae3291c07503bfb10ede082b63a2a2be",
@@ -1727,12 +1857,24 @@
       "reason": "Wraps the manager-spawn slice as a config so its readers can normalise it."
     },
     {
+      "_key": "bf3d4aa164d9ffda42ea5177506275ef",
+      "reason": "The cfg parameter is typed as the stored MaestroConfigV3."
+    },
+    {
       "_key": "bfb780ad71b2ef7881c016c73931941c",
       "reason": "Goes through the open-closed-managers arm so no other field changes."
     },
     {
+      "_key": "c069f69d3dac613d7d26e5b5cdd9654f",
+      "reason": "The issues array is typed as ConfigIssue."
+    },
+    {
       "_key": "c48767592a4f1bf20813055fa40848a8",
       "reason": "The open-closed-managers arm builds a minimal MaestroConfigV3 for the always-list reader."
+    },
+    {
+      "_key": "c502683c15da48eabec11fe3d57443d6",
+      "reason": "Normalises the agent name with bareAgentName before checking its generated form."
     },
     {
       "_key": "c73e2b46a01ecbc241894abfab4bd832",
@@ -1787,6 +1929,10 @@
       "reason": "Returns the duplicate-agent-type issues."
     },
     {
+      "_key": "ec76bf9d9e38c1558ba8910ea21ce78f",
+      "reason": "The declared return type of the save."
+    },
+    {
       "_key": "ecb7ba6b90e73dc45a661130ca4aae70",
       "reason": "The manager-spawn arm reads auto-spawn through resolveAutoSpawnWorkers so off, the default, removes the key."
     },
@@ -1805,6 +1951,10 @@
     {
       "_key": "f98cd0f16195eefc9f7b659070c0ce55",
       "reason": "Returns the schema type, or null for a missing file."
+    },
+    {
+      "_key": "fd8483fc650287f0f3ada87d3a65f1bf",
+      "reason": "Re-renders the orchestrator skill from the merged config."
     },
     {
       "_key": "fe0652bd60b768cdd48e060a20565262",

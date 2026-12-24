@@ -2,6 +2,40 @@
   "concept": "guard-design",
   "vertices": [
     {
+      "_key": "0000165942836d7f60577ca496cc2b00",
+      "purpose": "Test-only seam: overrides the paths bash and zsh are run from, and clears the expansion and brace caches. An empty object restores the defaults; a missing path simulates a machine without that shell.",
+      "inputs": [
+        "paths: a partial map of bash and zsh paths"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "glob-expansion"
+      ],
+      "sig_seen": "function setExpanderPaths(paths: Partial<Record<\"bash\" | \"zsh\", string>>): void",
+      "hash_seen": "3db4ac75e215f1dee244b8a72120e3d312e9e6f0ab209c9b361c106339b9a7fc"
+    },
+    {
+      "_key": "00fcdbd9e95d08bee49ad01b8deaf75e",
+      "purpose": "Builds the unread reason for a shell text that a command substitution creates before the inner shell reads it: kind built, refused on the line only, with the substituted-text fix.",
+      "inputs": [
+        "what: the shell or command the text feeds",
+        "word: the substituted word"
+      ],
+      "outputs": [
+        "the named reason, with why, fix and kind set to built"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread-script",
+        "shell-judging"
+      ],
+      "sig_seen": "substitutedText(what: string, word: string): { what: string; } & Unread",
+      "hash_seen": "a6ba03253f8e1354f2897b88c34bd62311cc86af88cc7981982007be320bb421"
+    },
+    {
       "_key": "01b6b19a1e77e94bdb1f14d4ca57edd9",
       "purpose": "Judges a command line for the approval guard: records line-level context (runs-first, fed input, write targets, env files) for nested checks, walks every simple command with judgeCommand plus judgeLater, returns at once on a hit refused for everyone, and restores the outer context afterwards.",
       "inputs": [
@@ -41,6 +75,83 @@
       "hash_seen": "f2642ac904eeb5eb762f01dc5953f6f15ae3c18ee540f3fda987953f37a57482"
     },
     {
+      "_key": "05a15621571199854e7ab5b1ff9dd309",
+      "purpose": "Says whether a command on the judged line runs before a script and could create it: two or more own commands, or a > redirection outside quotes. A missing script on such a line cannot be read now, so it is refused.",
+      "inputs": [
+        "text: the Bash line being judged"
+      ],
+      "outputs": [
+        "true when something runs before the script"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread-script",
+        "shell-judging"
+      ],
+      "sig_seen": "function runsFirst(text: string): boolean",
+      "hash_seen": "555daf73d5a839cf58d6c6384f520cf3748f5555fa6b78c6c5f0f686dcb431be"
+    },
+    {
+      "_key": "08fa22a02e8ca7f07cec92b860f5534f",
+      "purpose": "Returns the texts that a pipeline's last command writes into the shell after it: echo and printf of literal words (expanded by the real shells first), and cat of readable files or its own input. Any other producer, a variable, or a backslash escape makes the text unread, refused on the line only (kind built) unless noted otherwise.",
+      "inputs": [
+        "producer: the pipeline's last command",
+        "depth: how deep the pipeline is nested"
+      ],
+      "outputs": [
+        "Fed: the texts it writes, and the Unread reason when they cannot be read"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging",
+        "unread-script"
+      ],
+      "sig_seen": "function producerFed(producer: ShellCommand, depth: number): Fed",
+      "hash_seen": "4f27465a430af57471f4e2fac60d9226e2fabd2e987720f8c19d66f01a1668f9"
+    },
+    {
+      "_key": "0969c70edd57a2621d08433d98ef4a1e",
+      "purpose": "Judges a command whose program is neither a shell nor the epic CLI: its inline program text and the shells inside it, then, for a known interpreter given no inline-code flag, the script file it names. Readers and checkers are not judged, and awk is judged only when it can run a program (system() or a pipe).",
+      "inputs": [
+        "command: the parsed simple command",
+        "name: the program's base name",
+        "args: its arguments",
+        "whole: the full line",
+        "depth: how deep the judging has nested"
+      ],
+      "outputs": [
+        "the ShellHit found, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging",
+        "unread-script"
+      ],
+      "sig_seen": "function judgeOther(command: ShellCommand, name: string, args: string[], whole: string, depth: number): ShellHit",
+      "hash_seen": "0aef603862d17a09ece25e14701f07b4af4ecd0adaf11c3ebca976cca7ec4197"
+    },
+    {
+      "_key": "0c0d0a6ca74238d2cb5e87724c7878ee",
+      "purpose": "Says whether one simple command is fed text: a pipe into it, or an input file or here-document of its own. Used to decide which shell texts it runs.",
+      "inputs": [
+        "command: one parsed simple command"
+      ],
+      "outputs": [
+        "true when the command has a pipe in, an input or a heredoc"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging",
+        "unread-script"
+      ],
+      "sig_seen": "fedCommand(command: ShellCommand): boolean",
+      "hash_seen": "4cf297988c95d6e8e9eecfdf5952990afd85b1d751f26a41f614e74713407880"
+    },
+    {
       "_key": "0c3de967875bdd57999fdc625718e758",
       "purpose": "Judges one simple command: refuses a decoded or unexpandable program word, re-judges each shell expansion of a glob or brace program word, refuses env -C before a later run, dispatches shells, eval and parallel ::: to their judges, flags recorder and manager-only epic subcommands, and reads interpreter scripts and inline code (a $-held program also as a shell), failing closed on a script word it cannot read.",
       "inputs": [
@@ -60,6 +171,63 @@
       ],
       "sig_seen": "function judgeCommand(run: ShellRun, whole: string, reach: Reach = LINE): ShellHit",
       "hash_seen": "8b631400484a1c2b658dcd9bc0c3799079a83f785464e09abcbcea85f0892ec3"
+    },
+    {
+      "_key": "120b6cd12e3a5feeac7306eb18a866cb",
+      "purpose": "Holds the texts a pipeline hands on to a shell, and the reason they cannot be read when they cannot.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging",
+        "unread-script"
+      ],
+      "sig_seen": "interface Fed {",
+      "hash_seen": "c78525ffd579164bb69cd13269aa344eeee3d8f8ca8b524a4232506c2abb9988"
+    },
+    {
+      "_key": "14ac6828783c53f0230dac390d7aaa84",
+      "purpose": "Names the programs that the later-word scan never reads past, because they only read their words or a dedicated judge already reads them in full.",
+      "inputs": [
+        "name: program base name"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "wrapper",
+        "program-name"
+      ],
+      "sig_seen": "READ_IN_FULL(name: string): boolean",
+      "hash_seen": "4a298ae0dc29138d9d7906d96abfa060c26bd6d61052248586e3126f59a641df"
+    },
+    {
+      "_key": "169be96765c3d23f28aa5624a03a09ca",
+      "purpose": "Judges a shell or source/dot command by the script it actually runs, wrapping the judgement in fedBy so the line-feed state holds for its duration.",
+      "inputs": [
+        "command: parsed ShellCommand",
+        "name: program name",
+        "args: its arguments",
+        "whole: full line text",
+        "depth: recursion depth",
+        "wrappers: wrapper programs before it",
+        "reach: how far the verdict applies"
+      ],
+      "outputs": [
+        "ShellHit: a refusal or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judge",
+        "script-file",
+        "fail-closed"
+      ],
+      "sig_seen": "function judgeShellRun(command: ShellCommand, name: string, args: string[], whole: string, depth: number, wrappers: string[], reach: Reach): ShellHit",
+      "hash_seen": "1f2dc199e0b666b52dd82c0a6d5ba5c53ff450329d6187ee466070427252aa55"
     },
     {
       "_key": "16d73c255ba1a166697fa6c0531531b2",
@@ -133,6 +301,62 @@
       ],
       "sig_seen": "function innerShellTexts(command: ShellCommand, name: string, args: string[], walk: ShellWalk): string[] | null",
       "hash_seen": "086a8202a939de05d4861371124310a1322c07d0354a8ce222ad5ea8a803cf4b"
+    },
+    {
+      "_key": "1a38b1742629746ccd5a9d56d4c0ca01",
+      "purpose": "Builds the extra lines added to a REPL refusal when the snippet calls the Skill tool: each injected skill's SKILL.md path to read with tools.Read. A throw, or no readable skill, gives the no-path text. It only words the refusal and never changes the verdict.",
+      "inputs": [
+        "injectedSkills: callback returning the readable SKILL.md paths, or null"
+      ],
+      "outputs": [
+        "the note text appended to the refusal"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-refusal",
+        "channel-scope"
+      ],
+      "sig_seen": "function skillRefusalNote(injectedSkills: (() => readonly SkillReadPath[]) | null | undefined): string",
+      "hash_seen": "2a93168478ef037d0482f8c249b758a23b838462fd5f12f37bff9c445930a1ed"
+    },
+    {
+      "_key": "1bb73dbffea53917839163d239dda77d",
+      "purpose": "Builds the one-line refusal text for an approval guard hit. When the refusal is a script the guard could not judge, it names the failed check and the one step that lets the agent go on without the user; otherwise it gives the generic reason for the hit with the do-not-work-around line.",
+      "inputs": [
+        "hit: ApprovalGuardHit",
+        "note: optional extra text",
+        "refusal: ScriptRefusal for this hit, or null"
+      ],
+      "outputs": [
+        "the refusal message string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-guard",
+        "refusal-text"
+      ],
+      "sig_seen": "function approvalGuardReason(hit: ApprovalGuardHit, note = \"\", refusal: ScriptRefusal | null = null): string",
+      "hash_seen": "cf918d5daaf6b25a00b332f27d6ee5e6598d7fead5f5ecea8dfba4b0a280f589"
+    },
+    {
+      "_key": "1bcc3a77011bf7a25146cb58b6d8d46e",
+      "purpose": "Returns true only for a recorder or key hit, the two refused for every session including the manager. Judging stops at the first such hit.",
+      "inputs": [
+        "hit: the first shell hit found, or undefined"
+      ],
+      "outputs": [
+        "true when the hit is refused for all sessions"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-guard",
+        "fail-closed"
+      ],
+      "sig_seen": "refusedForAll(hit: ShellHit | undefined): boolean",
+      "hash_seen": "bedefbfc9e47f723352b051ba51040489be276c554fedf75b4b1f18dffbd5638"
     },
     {
       "_key": "1e7f9cca5625a0d6205f86b4d62f486a",
@@ -210,6 +434,25 @@
       "hash_seen": "145453a48543706a144953d07eea70d5e258d3477784febf3aca2b4aa7ea6606"
     },
     {
+      "_key": "252ef44e4318bbb79562c2cf7e80dca9",
+      "purpose": "Builds the Unread verdict for a shell word the shell decodes ($'...' or $\"...\"), whose real value the guard cannot read; kind is other.",
+      "inputs": [
+        "word: the shell word as written"
+      ],
+      "outputs": [
+        "Unread with why text, FIX.decoded fix and kind other"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread",
+        "shell-word",
+        "fail-closed"
+      ],
+      "sig_seen": "decodedUnread(word: string): Unread",
+      "hash_seen": "47de9b4a544519c2ebe4ac481ebdb3ab635195ac22f32d6a4505a7e3b44130c9"
+    },
+    {
       "_key": "2cda0a77c5d5f810a6b360b8b2a47f57",
       "purpose": "Tests whether one character can be part of a JavaScript identifier: an ASCII letter, digit, underscore or dollar sign, or any non-ASCII character.",
       "inputs": [
@@ -285,6 +528,40 @@
       "hash_seen": "7094fcb56cbecc30b2eecda487eace5c796ef3a1b32c2baf4a98b011e63f4189"
     },
     {
+      "_key": "38ba2d32cc9a9cd78d89ae93ac245c01",
+      "purpose": "Describes one simple shell command as the parser yields it: its words with quotes removed, input and output targets, here-document bodies, the commands it is piped from, process substitutions, and the flags for substituted, parameter and decoded words plus whether it reads a pipe.",
+      "inputs": [],
+      "outputs": [
+        "type shape only"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parser",
+        "shell-command"
+      ],
+      "sig_seen": "export interface ShellCommand {",
+      "hash_seen": "2e9ef1cf18aa24bc319a9b5691b8e2a4ab92b87a4ea643d078b31a8c30516475"
+    },
+    {
+      "_key": "3923cc166f37d22c9de23af651675eef",
+      "purpose": "Says whether a shell text names the approval signing key: true only when the key path is set and the text names it, with ~ resolved to the home folder.",
+      "inputs": [
+        "text: the shell text being judged"
+      ],
+      "outputs": [
+        "true when the text names the signing key"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-guard",
+        "signing-key"
+      ],
+      "sig_seen": "namesKey(text: string): boolean",
+      "hash_seen": "ebbc78ea911f4b8728f6c2dfa84d714c6b999dd189648422891a76f0ea9f79f0"
+    },
+    {
       "_key": "3b54bd6324fc272eb3098f92e3b1a035",
       "purpose": "Judges a script file an interpreter or shell runs, by its text: an unreadable file run by a shell fails closed (316), a file named like the epic CLI or a shipped script is trusted only when its text is the real shipped one, shell text is walked as a command line and other languages as a program with comments stripped; the innermost refused script is recorded for the refusal message.",
       "inputs": [
@@ -308,6 +585,302 @@
       "hash_seen": "f77bca7beaac40ccfc8c78ddee216580ee65b42f3689f3119598f53322ca4a7d"
     },
     {
+      "_key": "3daa330a862e86363665a576e466dc0a",
+      "purpose": "Judges the joined words of an eval call as one shell text; a text that a substitution, variable or $'...' escape builds is only known at run time, so it is refused as cannotRead at the call's reach.",
+      "inputs": [
+        "command: ShellCommand",
+        "args: eval words",
+        "whole: full line text",
+        "depth: recursion depth",
+        "reach: refusal reach"
+      ],
+      "outputs": [
+        "ShellHit: the judged text's hit, a cannotRead refusal, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "eval",
+        "unread",
+        "shell-judge"
+      ],
+      "sig_seen": "function judgeEval(command: ShellCommand, args: string[], whole: string, depth: number, reach: Reach): ShellHit",
+      "hash_seen": "d7c23629943ce89959bb5b2f62750a543e1be3b783026b0296b9a8bf6e3ec602"
+    },
+    {
+      "_key": "45324d78937f9d77ea045d4a0221327c",
+      "purpose": "Reads command text into the simple commands it would run by calling the reader from the start of the text, with quoting removed. It is not a shell: variables, globs and aliases stay as written.",
+      "inputs": [
+        "text: shell command text"
+      ],
+      "outputs": [
+        "ShellCommand[] in the order read"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parser",
+        "shell-command"
+      ],
+      "sig_seen": "function shellCommands(text: string): ShellCommand[]",
+      "hash_seen": "53360e8b799b8f04f3e3008d60a34045602af8bbe668bd91ece1f427245c1f92"
+    },
+    {
+      "_key": "45d6e428a32216cc18fd74c8c59f4bba",
+      "purpose": "Names the three reach levels of an unread script: LINE (the call's own text), FILE (a script read from disk) and SECONDARY (a shell found past an unknown wrapper).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread-script",
+        "shell-judging"
+      ],
+      "sig_seen": "type Reach = typeof LINE | typeof FILE | typeof SECONDARY;",
+      "hash_seen": "8dc8550a80cbe1b900bc0673be608a33353ca46656f7562770062464f063b6e0"
+    },
+    {
+      "_key": "46d663335693ed1747a228b8d2696388",
+      "purpose": "Tells whether a found git commit or merge is an exempt stop: commit with --dry-run, or merge with --abort or --quit, read from the rest of the quoted text or list up to a quote, newline, semicolon, ampersand, pipe, parenthesis or bracket.",
+      "inputs": [
+        "stop: commit or merge",
+        "tail: the text after the matched word"
+      ],
+      "outputs": [
+        "boolean: true when the stop is exempt"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "git-landing",
+        "exempt"
+      ],
+      "sig_seen": "function exempt(stop: string, tail: string): boolean",
+      "hash_seen": "7dcdd83303744c9fe8415eadc0d87829510c8740779510c71d192f9253ebbe72"
+    },
+    {
+      "_key": "47c6b6f84f949bb4ae4f9137deb82384",
+      "purpose": "Judges one shell text in a fixed order: a signing-key hit first, then every command the text runs, then a write beside the approval records. Returns the first hit found, or null. Quotes and backslashes are stripped only for the command pass.",
+      "inputs": [
+        "text: the shell text",
+        "depth: how deep the judging has nested",
+        "reach: LINE, FILE or SECONDARY (default LINE)"
+      ],
+      "outputs": [
+        "the ShellHit found, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-guard",
+        "shell-judging"
+      ],
+      "sig_seen": "function judgeShellText(text: string, depth: number, reach: Reach = LINE): ShellHit",
+      "hash_seen": "9c93091bd5e0c878c7c3e92d49bd5f09a717a2aa32fe5f54d4292bb44e9a5ddd"
+    },
+    {
+      "_key": "4b040009dd0a38831717ddc95f7aa0eb",
+      "purpose": "Tells whether a later word may start a run of its own, a shell, interpreter, recorder, epic CLI, source or dot, behind a wrapper the guard does not know.",
+      "inputs": [
+        "name: program base name"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "wrapper",
+        "shell-judge"
+      ],
+      "sig_seen": "LATER_RUN(name: string): boolean",
+      "hash_seen": "1a56b51aa3ecfc60513b4ee62958a15b45dc2124102bdcc31de54916fc62ab77"
+    },
+    {
+      "_key": "4c6677132885bfc8c4274feb8150b0cf",
+      "purpose": "Turns a script word into an absolute path: a leading ~ becomes the home folder, and a relative name is resolved against the working folder of the judged call.",
+      "inputs": [
+        "file: the script word as written"
+      ],
+      "outputs": [
+        "the absolute path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "target-path"
+      ],
+      "sig_seen": "function scriptPath(file: string): string",
+      "hash_seen": "6495b4499c9c22b7b7cce9cdd8834d227bff0a49d60e3197b5d2ed54beac3d1a"
+    },
+    {
+      "_key": "5034d2e6f1e7939043d0f6571a0b6c10",
+      "purpose": "Returns the epic CLI's subcommand word: the word after a `--project <main>` pair or after `--project=<main>`, otherwise the first argument.",
+      "inputs": [
+        "args: the epic CLI's argument list"
+      ],
+      "outputs": [
+        "the subcommand word, or undefined when there is none"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-guard",
+        "approval-relay"
+      ],
+      "sig_seen": "function epicSubcommandWord(args: readonly string[]): string | undefined",
+      "hash_seen": "1a40c06d7595c0c8b9f906009f5ceb8a64de32c2cd9d14ea6af587f96d61c746"
+    },
+    {
+      "_key": "50bf601ca0ede4804a0473b653a0b47c",
+      "purpose": "Reads the text of the script a shell would run from a file. Returns null when nothing runs (missing file, a folder, or a path containing $, an accepted fail-open limit); returns unread with the reason when the file is there but cannot be judged (not a regular file, over the size cap, unreadable); otherwise returns its text.",
+      "inputs": [
+        "file: the script name as the line gives it"
+      ],
+      "outputs": [
+        "{ text } when readable, { unread: reason } when not judgeable, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread-script",
+        "target-path"
+      ],
+      "sig_seen": "function scriptSource(file: string): { text: string; } | { unread: string; } | null",
+      "hash_seen": "717dc45f4ba96e6e1a59d47bb4d0f51a3046c15221941f9b9cdb5d3202685311"
+    },
+    {
+      "_key": "59b0aaaa0a80f6eb2a6e3e045719bfd4",
+      "purpose": "Returns the text printf writes for a format of plain text using only %s, %%, and the \\n, \\t and \\\\ escapes. Any other option, format spec or escape returns null, so the guard never guesses at the output.",
+      "inputs": [
+        "args: printf's arguments"
+      ],
+      "outputs": [
+        "the printed text, or null when the format is not plain"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging",
+        "fail-closed"
+      ],
+      "sig_seen": "function printfOutput(args: string[]): string | null",
+      "hash_seen": "c9c75348783283fbfa85e88d3f4347def3a859db48a72d60c98dea568cd43315"
+    },
+    {
+      "_key": "5ae2bf04bab2d569f2a70962742cc1fc",
+      "purpose": "Names the kind of shell-text hit: recorder, command, key, record, or null. Key and record come from shell text read from a file or fed on a shell's input.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-guard",
+        "shell-judging"
+      ],
+      "sig_seen": "type ShellHit = \"recorder\" | \"command\" | \"key\" | \"record\" | null;",
+      "hash_seen": "014516bc008b71dd26f6405907d41090789717a25ab743c49ae5fdc7d7398f2d"
+    },
+    {
+      "_key": "5c8e9443714a4680c4e7509bb7733921",
+      "purpose": "Decides one tool call for the channel-write guard. A meeting participant may write only under the meeting folder; a channel-only agent (reviewer, refactor and their recorded forks) may write only under its own channel scope in the project or the main checkout, denied for a missing or invalid scope or a path with a parent segment; a REPL snippet is refused when its writes cannot be read. Other agents and non-writing tools are allowed.",
+      "inputs": [
+        "cwd, agentType, toolName, toolInput",
+        "meetingDir: meeting folder, if a participant",
+        "channelScope, worktreeMainRoot, projectDir: scope and roots",
+        "injectedSkills: callback for the Skill refusal note"
+      ],
+      "outputs": [
+        "ChannelWriteVerdict: allow, or deny with a reason"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channel-scope",
+        "meeting",
+        "repl-snippet",
+        "fail-closed"
+      ],
+      "sig_seen": "function checkChannelWrite(input: {\n  cwd: string;\n  agentType: string | null | undefined;\n  toolName: string | null | undefined;\n  toolInput: Record<string, unknown> | null | undefined;\n  /** Set only when this agent is a participant of the session's active team meeting. */\n  meetingDir?: string | null;\n  /**\n   * This session's channel scope (`144`, `channelScopeOf`). A confined agent may write only under\n   * `.claude/channels/<channelScope>/`; missing or not a scope denies every write.\n   */\n  channelScope?: string | null;\n  /**\n   * `163`: the main checkout's root when this session runs in a git worktree. Its channel directory\n   * is as valid a base as the project's, because injected routes name it by absolute path.\n   */\n  worktreeMainRoot?: string | null;\n  /**\n   * `190`: the project root holding the lanes, when `cwd` may be a folder below it. Relative targets\n   * still resolve against `cwd`. Absent: `cwd` is the root.\n   */\n  projectDir?: string | null;\n  /**\n   * `358`: this agent's injected skills as SKILL.md paths it can read (`skillReadPaths`), called only to\n   * word a refused Skill call. Text only: it never changes a verdict, and a throw counts as none.\n   */\n  injectedSkills?: (() => readonly SkillReadPath[]) | null;\n}): ChannelWriteVerdict",
+      "hash_seen": "a56645ec077aac7e4a1340bc6b536dccf71e46009266e7535b5b6e747256f97e"
+    },
+    {
+      "_key": "5da0d368f34766d82b8d6614d21d7c43",
+      "purpose": "Explains why a pattern may be a recursive glob: it holds **, its braces make one, or its braces could not be expanded (fail closed). Used only when zsh is missing; returns undefined when none applies.",
+      "inputs": [
+        "patterns: the glob words",
+        "braces: lazy getter for the brace-expanded words"
+      ],
+      "outputs": [
+        "a reason string naming the pattern, or undefined"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "glob-expansion",
+        "fail-closed"
+      ],
+      "sig_seen": "function recursiveReach(patterns: string[], braces: () => Map<string, string[] | null>): string | undefined",
+      "hash_seen": "2bdd140df2dbd5e302bbe6db82ac2b59165e2f0c730fb27d6be6da3c6d1ccf4e"
+    },
+    {
+      "_key": "5ec12d1ea290efdb97caa355daee7953",
+      "purpose": "Under a Docker worker whose container protections hold, judges a REPL snippet or a shell command for only the two path checks: a name of the keys folder gives key, and a write that names the approvals folder gives record. Returns null for anything else.",
+      "inputs": [
+        "toolName: the tool called",
+        "input: its code or command text",
+        "dirs: keys, approvals and home folders"
+      ],
+      "outputs": [
+        "key, record, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "docker-shortcut",
+        "path-check",
+        "key-folder"
+      ],
+      "sig_seen": "function pathOnlyHit(toolName: string, input: { code?: unknown; command?: unknown }, dirs: ApprovalGuardDirs): \"key\" | \"record\" | null",
+      "hash_seen": "2ef8c8963838f74dc656fe245d0884c88c410de664268079dbc3bd6f35f699e9"
+    },
+    {
+      "_key": "5f235e433b11c2e8527bcda2643b50de",
+      "purpose": "Expands a call's glob words with the real bash and zsh, one list per shell, and returns an Unread reason (kind other) instead when it cannot judge: an extended-glob or substitution word, a pattern with unhandled characters, a failed or timed-out expansion, no shell installed, or a recursive glob with no globstar-capable bash. Results are cached per folder and home.",
+      "inputs": [
+        "words: the call's words"
+      ],
+      "outputs": [
+        "{ lists: the expanded words per shell, unread: the reason or null }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "glob-expansion",
+        "fail-closed"
+      ],
+      "sig_seen": "function shellExpand(words: string[]): { lists: string[][]; unread: Unread | null; }",
+      "hash_seen": "9b94723183e22781be19698f38115661e76b50cc4d92fe9a52c4e671daca876d"
+    },
+    {
+      "_key": "5f39b84f4288035e1ae193c5ecfd5b6d",
+      "purpose": "Says whether a shell text writes beside the approval records: it names the approvals folder and a write pattern matches the text once the harmless 2>&1 and /dev/null redirections are blanked.",
+      "inputs": [
+        "text: the shell text being judged"
+      ],
+      "outputs": [
+        "true when the text writes beside the approval records"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-guard",
+        "approval-record"
+      ],
+      "sig_seen": "writesRecord(text: string): boolean",
+      "hash_seen": "0a205091d7f7b3b1de23c2e6ed8a0677cff2f791fdbeaf1a7afcea4a2782a3b6"
+    },
+    {
       "_key": "61665127ac4be8cbdc17983fe8675c3c",
       "purpose": "Decides whether a path is safe to pass to a tool: it allows only a restricted set of characters, rejects a leading dash (which a tool would read as an option), rejects a .. segment, and rejects any path inside a lane.",
       "inputs": [
@@ -324,6 +897,101 @@
       ],
       "sig_seen": "function pathOk(p: string): boolean",
       "hash_seen": "ef6191343522762b52ec15bd4d002467f624c6b9555633b09fa8a929f0b83a74"
+    },
+    {
+      "_key": "61efe5c5bb5aa69fce4344aaa9567d62",
+      "purpose": "Reports whether an env word in a command prefix changes folder, by -C dir, -Cdir or --chdir=dir, so a later relative script path is not read where it is written.",
+      "inputs": [
+        "prefix: words before the program"
+      ],
+      "outputs": [
+        "true when env in the prefix changes folder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "env",
+        "prefix"
+      ],
+      "sig_seen": "function envChdir(prefix: string[]): boolean",
+      "hash_seen": "ea21860620027e6576a41b9138606cfd991147e5ea0a604e3ec12026fc93b080"
+    },
+    {
+      "_key": "626efec5145c174411b782b2c7e08306",
+      "purpose": "Says whether a shell that is given no input of its own gets its input from the line: an input file, a here-document, a pipe it reads, or an eval piped into. Otherwise its input is the Bash tool's own, which no call can fill.",
+      "inputs": [
+        "text: the Bash line being judged"
+      ],
+      "outputs": [
+        "true when the line feeds a shell's input"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread-script",
+        "shell-judging"
+      ],
+      "sig_seen": "function feedsInput(text: string): boolean",
+      "hash_seen": "6b98bbac3c7a70db68ff03187ef19413b2aff09f5144c7d85fa8a62a331f2c26"
+    },
+    {
+      "_key": "66dfbf5881c5ac2fe68baca2ac37de44",
+      "purpose": "Reads a shell's argument words the way the shell would, failing closed where unsure: options before the script are consumed (o and O clusters and --rcfile take a value), a word with $ among the options makes the input readable and later words possible scripts, and with -c the first word is command text, not a file.",
+      "inputs": [
+        "args: the shell's argument words"
+      ],
+      "outputs": [
+        "ShellArgs: the candidate scripts, the certain script, whether input is read, and whether -c is set"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging",
+        "unread-script"
+      ],
+      "sig_seen": "function shellArgs(args: string[]): ShellArgs",
+      "hash_seen": "45177c6a6aa7f0be1f1a75be009cea68c14eb54ed4874c80000d9313c3da58ef"
+    },
+    {
+      "_key": "6869ebfa270e085072451739217f8fdd",
+      "purpose": "Judges every later word behind a wrapper (ionice, flock, doas, firejail) as a possible run: a word that names a shell, interpreter, recorder or epic CLI is judged as a command, and a word holding whitespace is judged as shell text, both at SECONDARY reach. Stops at the first reader or checker, returns at once on a hit refused for every session, and skips programs that only read their words.",
+      "inputs": [
+        "run: ShellRun (command, index of the program, name, depth)",
+        "whole: full line text"
+      ],
+      "outputs": [
+        "ShellHit: the strongest hit among the later words, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "wrapper",
+        "secondary-reach",
+        "shell-judge"
+      ],
+      "sig_seen": "function judgeLater(run: ShellRun, whole: string): ShellHit",
+      "hash_seen": "6bc27033952c574fd8e52f29e91d4abbf142db5a5d4e4e30af20b31da5e0c3e3"
+    },
+    {
+      "_key": "6efe39176fbe13e07c4b32a30a3bbbed",
+      "purpose": "Judges the shell texts that a program's text hands to a shell: string literals holding a shell-run line and argument lists, each at SECONDARY reach. Returns cannotRead when a list is built at run time and the line refuses it; stops at depth 4.",
+      "inputs": [
+        "code: program text",
+        "whole: full line text",
+        "depth: recursion depth"
+      ],
+      "outputs": [
+        "ShellHit: a refusal or the strongest hit, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "program-text",
+        "argument-list",
+        "secondary-reach"
+      ],
+      "sig_seen": "function judgeProgramShells(code: string, whole: string, depth: number): ShellHit",
+      "hash_seen": "124a6dd1318a3957ee4d442fdf7f377f268cd6fe20548a9e4e6b9e5c4c265054"
     },
     {
       "_key": "76cbec4c3b258cfff9511f4ae78214ce",
@@ -386,25 +1054,99 @@
       "hash_seen": "33fcfb4b1613ada20fa4c1b83eb542f59a6a607fbfb06761081b5bb7de70ec79"
     },
     {
-      "_key": "82f6aad5b3284b57fa18caa62609e657",
-      "purpose": "Parses shell text from a start index into simple commands. It handles quoting, escapes, $() and backtick substitution, here-documents whose bodies follow the line, pipes, redirections, and file-descriptor numbers, and it stops at an unmatched closer such as a closing parenthesis or backtick. Each parsed command is pushed to the out list, and the function returns the index after what it read.",
+      "_key": "7a60d44f8669d58891e37fd5c6e159af",
+      "purpose": "Holds the three folders (home, approvals, keys) the approval guard resolves script and key paths against for one judgement.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-guard",
+        "target-path"
+      ],
+      "sig_seen": "export interface ApprovalGuardDirs {",
+      "hash_seen": "9d89c4ed016a52c4236d6e27634a242a613aa91fd9fb75206da6c02da260d08b"
+    },
+    {
+      "_key": "7dfa0f8dfc262e59815b027e9d744136",
+      "purpose": "Reads the literal words of a list from its text, up to the closing bracket; returns null when an element is not a plain string literal or is a template literal with a placeholder, which is built at run time.",
       "inputs": [
-        "text: the shell text",
-        "start: the index to begin at",
-        "closer: the closing character that ends this level, or empty for the top level",
-        "out: the list that receives each parsed command"
+        "text: text after the opening bracket",
+        "afterFirst: whether the first element is already consumed"
       ],
       "outputs": [
-        "the index just after the text read"
+        "string[] of decoded words, or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "shell-parsing",
+        "argument-list",
+        "literal-decode",
         "fail-closed"
       ],
+      "sig_seen": "function listWords(text: string, afterFirst: boolean): string[] | null",
+      "hash_seen": "df43daf01b2bd9d3c7a3aa1282173d423d4f686e57e051217310055047f9aff3"
+    },
+    {
+      "_key": "82f6aad5b3284b57fa18caa62609e657",
+      "purpose": "Reads shell text from a start index into simple commands, pushing each finished command to out. It removes quoting and escapes, follows $(...) and backtick substitutions and process substitutions, reads here-document bodies after their line, tracks pipes and groups (pipedIn), redirections and file-descriptor numbers, extglobs, and $'...' words (decodedWords when they hold a backslash) and $\"...\" words. Stops at the unmatched closer and returns the index after it.",
+      "inputs": [
+        "text: shell command text",
+        "start: index to begin at",
+        "closer: the unmatched closer that ends the read, or empty",
+        "out: list that receives each command"
+      ],
+      "outputs": [
+        "the index after what was read"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-parser",
+        "heredoc",
+        "substitution",
+        "decoded-word"
+      ],
       "sig_seen": "function read(text: string, start: number, closer: \"\" | \")\" | \"`\", out: ShellCommand[]): number",
-      "hash_seen": "49860fe41c8773c5106af72747b4b391d03336d7231199324db5db6bdc1b4468"
+      "hash_seen": "8c5a0e0109c1a609a4f76e0336f6f230f0265c755e2008e28e800ba9a5780d9e"
+    },
+    {
+      "_key": "834917b39720c93fdbcea355c0b558b9",
+      "purpose": "Returns the first pattern that is, or whose braces make, a whole-component ** with no slash after it. A brace run that failed counts as a match, so the check fails closed.",
+      "inputs": [
+        "patterns: the glob words",
+        "braces: lazy getter for the brace-expanded words"
+      ],
+      "outputs": [
+        "the matching pattern, or undefined"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "glob-expansion",
+        "fail-closed"
+      ],
+      "sig_seen": "function globstarReach(patterns: string[], braces: () => Map<string, string[] | null>): string | undefined",
+      "hash_seen": "d12ea42a4784de0d71ad552472b9328931545983f2ba61e3a45081cc6c256bbf"
+    },
+    {
+      "_key": "8601d852e85d0d6f0376463cd0a59212",
+      "purpose": "Fail-closed refusal for a script the guard cannot read: it records the first such script, with its reason and fix, for the refusal message, and returns the recorder hit so the call is refused for every session, the manager included.",
+      "inputs": [
+        "what: the script name",
+        "unread: the Unread reason"
+      ],
+      "outputs": [
+        "the ShellHit recorder"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "fail-closed",
+        "unread-script"
+      ],
+      "sig_seen": "function cannotRead(what: string, unread: Unread): ShellHit",
+      "hash_seen": "c6eb81d78c00d56a2d634b5bec7e2e1b8704334c502e014f4556a15a1773d75f"
     },
     {
       "_key": "883a70b461ebfb279f171b3bcfdbac94",
@@ -420,6 +1162,23 @@
       ],
       "sig_seen": "interface ShellWalk {",
       "hash_seen": "43668d5949608108f618a9736ec27a641517a9e21dc09fc241e1c0a890be9ec2"
+    },
+    {
+      "_key": "8891f52c3fc3a22d60f248952f149f46",
+      "purpose": "Returns the index of a simple command's program word: it skips leading VAR=value assignments and wrapper words such as env, pnpm exec and find -exec, and stops at the first word that is not a wrapper.",
+      "inputs": [
+        "words: the simple command's words"
+      ],
+      "outputs": [
+        "the index of the program word"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging"
+      ],
+      "sig_seen": "function programAt(words: string[]): number",
+      "hash_seen": "bc345f873d7d0822f8a26635100b9c2544e8bec1539494d900dda5cca38f870d"
     },
     {
       "_key": "89e9181e94f03b185240b850b651c39f",
@@ -464,6 +1223,56 @@
       "hash_seen": "f5ab47db3afab9432cc6629e53d5848d5cc23bafad6fd74b42f4b80ec89e3c8b"
     },
     {
+      "_key": "8d84f348bd87489657f6f190339b2ea3",
+      "purpose": "Blanks the harmless redirections 2>&1 and >/dev/null so they do not count as file writes when the line is judged.",
+      "inputs": [
+        "text: the Bash line being judged"
+      ],
+      "outputs": [
+        "the text with those redirections blanked"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging"
+      ],
+      "sig_seen": "quietOf(text: string): string",
+      "hash_seen": "afeb9a139908624a12ede19b59a184649ee8b81b48dde142376f3f27c31dfe77"
+    },
+    {
+      "_key": "8e01a6d8457e035f5886f778fb335f42",
+      "purpose": "Reads the argument lists that program text hands to a shell or interpreter (execFileSync('bash', ['run.sh']), subprocess lists) as lines of single-quoted words; a list with an element that is not a plain literal, or a call that passes a list it does not spell out, returns an unread entry instead.",
+      "inputs": [
+        "code: program text"
+      ],
+      "outputs": [
+        "string[] of quoted command lines, or {what, unread} when a list is built at run time"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "argument-list",
+        "program-text",
+        "fail-closed"
+      ],
+      "sig_seen": "function argumentLists(code: string): string[] | { what: string; unread: Unread; }",
+      "hash_seen": "fc566db65111b2509b274373be5657cf19c92e090a3aef3d0223aa78c8a7fb15"
+    },
+    {
+      "_key": "8e2ea2c3383e68d2a9a2c906d5b02645",
+      "purpose": "Holds what a shell's words say about its script: every word that may be the script file, the single script operand when it is certain, whether the shell may read its script from input, and whether -c makes the first word a command text.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging",
+        "unread-script"
+      ],
+      "sig_seen": "interface ShellArgs {",
+      "hash_seen": "36e43b78394e0fa2241b70e4250de3bfec9777a9f9bd811001a679e1a17384c4"
+    },
+    {
       "_key": "901c01c3d7a6fca0169bc29d2b32b536",
       "purpose": "Returns the last path segment of a path or word, so a script's file name can be compared with the shipped names regardless of its folder.",
       "inputs": [
@@ -500,6 +1309,63 @@
       "hash_seen": "d37e0e2ef95e4f10f9e7476de54796a15c8b0b6648e3152eef5c6f611ea5692e"
     },
     {
+      "_key": "95efd2ce51b0e7c7186ec40ccda88159",
+      "purpose": "Says whether a word supplied by xargs, parallel or find reaches a -c text: a placeholder appears in the text, a parallel replacement string is used, or a positional parameter such as $1 or $@ is present.",
+      "inputs": [
+        "text: the -c command text",
+        "placeholders: the replacement strings in use",
+        "parallel: whether the wrapper is parallel"
+      ],
+      "outputs": [
+        "true when a supplied word reaches the text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging"
+      ],
+      "sig_seen": "function suppliedInto(text: string, placeholders: string[], parallel: boolean): boolean",
+      "hash_seen": "1206e1d28f3d7ca349f45455bb7a542695ba0b9e7cbe1662bc4fae263b4f5410"
+    },
+    {
+      "_key": "9a08fac14c84f66f81d71862e09d95b8",
+      "purpose": "Sets lineFed for the length of one judgement when the command is a shell or eval that the line feeds input to, then restores the outer value, even on throw.",
+      "inputs": [
+        "command: ShellCommand",
+        "judge: callback that returns the ShellHit"
+      ],
+      "outputs": [
+        "the ShellHit from judge"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "line-feed",
+        "shell-judge"
+      ],
+      "sig_seen": "function fedBy(command: ShellCommand, judge: () => ShellHit): ShellHit",
+      "hash_seen": "90f20e92465a79d7815790feee443b3fced2897a94dbbcaab894086f4d549531"
+    },
+    {
+      "_key": "9bfbcfa4e782762571bab4d2f616bafb",
+      "purpose": "Runs one expanding shell over the patterns with argv only, a minimal environment, the call's folder and a 2-second timeout. Returns the words per pattern, or missing, a status, or why when the output count is unclear or exceeds the cap.",
+      "inputs": [
+        "[shell, args]: the shell name and its fixed argument list",
+        "patterns: the glob words to expand"
+      ],
+      "outputs": [
+        "Expansion: words per pattern, or the reason none were given"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "glob-expansion",
+        "fail-closed"
+      ],
+      "sig_seen": "function runExpander([shell, args]: [string, string[]], patterns: string[]): Expansion",
+      "hash_seen": "b190257f267f95bdbc8e742610eec10d7c09c1734579bfa8224d1d2348cfa65c"
+    },
+    {
       "_key": "9f687836131bee5bec0af2d24a71ec59",
       "purpose": "The one shell walker shared by the approval check and the landing-stop check: yields every simple command a text runs, splitting env prefixes and descending into eval words, a shell's -c text and the input a shell reads, at most four levels deep.",
       "inputs": [
@@ -520,6 +1386,23 @@
       ],
       "sig_seen": "function shellRuns(text: string, walk: ShellWalk, depth = 0): Generator<ShellRun, any, any>",
       "hash_seen": "ac92017828ba802f15632fb6ca7e9ade60f540e307860c4e80ce538fb0cc8fa0"
+    },
+    {
+      "_key": "9ffbc0b1bdeefb6c64bfd5685b79051c",
+      "purpose": "Gives the path to run an expanding shell from: the test override when set, else /bin/<shell> when it exists, else the bare name for a PATH lookup.",
+      "inputs": [
+        "shell: the shell name, bash or zsh"
+      ],
+      "outputs": [
+        "the path or bare name to spawn"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "glob-expansion"
+      ],
+      "sig_seen": "expanderPath(shell: string): string",
+      "hash_seen": "68f16e98cf80142930049f948a16c23a560bd2989addf1ca46186fb39cb4f529"
     },
     {
       "_key": "a24a9c2ea0656b75ea0d048200c53e76",
@@ -557,6 +1440,131 @@
       ],
       "sig_seen": "function readsStdinScript(args: string[]): boolean",
       "hash_seen": "62f6ecdb5c5ee3b332b4c0b72293665ab3d77c3aa2a28bb0e617b9788e275510"
+    },
+    {
+      "_key": "a74c96008aaf2308a5569aa67bf33784",
+      "purpose": "Record of a script the guard refused for its text or could not read: the file, the hit kind, the failed check, and for an unreadable script the fix that lets the agent go on without the user.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-guard",
+        "fail-closed"
+      ],
+      "sig_seen": "export interface ScriptRefusal {",
+      "hash_seen": "8c5655cd30ce8e4a6531be03262e24356322db5c3f3eed407e8c758bbd055ae4"
+    },
+    {
+      "_key": "a83dbbd4012cff7e9aa80762c2be39b8",
+      "purpose": "Returns the words the real bash's braces make for each pattern holding both { and *, caching the results. Only uncached patterns are run, in one bash call; a pattern whose run failed maps to null, which callers treat as fail closed.",
+      "inputs": [
+        "patterns: the glob words of the call"
+      ],
+      "outputs": [
+        "map from each braced pattern to its brace words, or null when the run failed"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "glob-expansion",
+        "fail-closed"
+      ],
+      "sig_seen": "function braceWords(patterns: string[]): Map<string, string[] | null>",
+      "hash_seen": "7c6af8927a216f1211372e22cc23ea9e30a37915c953a5dbea90bf9b74288723"
+    },
+    {
+      "_key": "acaa85f68da01898d6287285890ee91e",
+      "purpose": "Lists the startup files a shell started on the line reads before its script: the BASH_ENV and ENV values, and the zsh startup files under a ZDOTDIR value, taken from every word of the line.",
+      "inputs": [
+        "text: the Bash line being judged"
+      ],
+      "outputs": [
+        "paths of the startup files the shell will read"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging",
+        "unread-script"
+      ],
+      "sig_seen": "function envFiles(text: string): string[]",
+      "hash_seen": "42126eb14d5f3cd8336014638daab6601a8b7c0b492746672de1774888be7467"
+    },
+    {
+      "_key": "ade5dc7d68eaf463017758b6dd39922d",
+      "purpose": "Decides whether an unread script refuses at a reach: a missing one only on the call's own line when a command runs first, a built text only when no script file is being read, and input or other kinds unless the reach is SECONDARY.",
+      "inputs": [
+        "kind: the unread kind (missing, input, built or other)",
+        "reach: LINE, FILE or SECONDARY"
+      ],
+      "outputs": [
+        "true when the unread script must be refused"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread-script",
+        "fail-closed"
+      ],
+      "sig_seen": "refuses(kind: Unread[\"kind\"], reach: Reach): boolean",
+      "hash_seen": "db8abd3e8242870a17118320925c901c80a3ff25c06f24e002efc2876b778ec3"
+    },
+    {
+      "_key": "af87cd2d55cb30cd5b41881a21f1e823",
+      "purpose": "Lists the files a script word names as a shell reads it: the word itself and every file its expansion gives. Returns the text of each readable file, and an Unread reason when an expansion or a named file cannot be read, the script operand does not exist yet, or the line writes it first. A path with $ and no glob names nothing (accepted limit).",
+      "inputs": [
+        "word: the script word as written",
+        "operand: true when the word is the script, not an option's value"
+      ],
+      "outputs": [
+        "{ files, texts, unread }"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread-script",
+        "glob-expansion"
+      ],
+      "sig_seen": "function scriptFiles(word: string, operand: boolean): { files: string[]; texts: string[]; unread: Unread | null; }",
+      "hash_seen": "a9aa24a0efb2d47260ea7c662080be82a6c8ba60e580b522a39df09204365ba7"
+    },
+    {
+      "_key": "b0a5e73d1c942b4dbc823b6dc9c24a34",
+      "purpose": "Returns an Unread reason (kind other) when a script file the line will run was written earlier on the same line, comparing real paths; returns null otherwise, and ignores names holding $.",
+      "inputs": [
+        "files: the script words and their expansions"
+      ],
+      "outputs": [
+        "the Unread reason, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread-script",
+        "target-path"
+      ],
+      "sig_seen": "function writtenOnLine(files: string[]): Unread | null",
+      "hash_seen": "9377a7a48e01c2f73ea6b1c0c8cbcdd5d7df763631bc995bd65ab8b5427c65c6"
+    },
+    {
+      "_key": "b50cad206c93fd2df0c43247831fe16f",
+      "purpose": "Finds the wrappers that supply their own program words from input, a list file or what they find (xargs, parallel, find -exec), and the placeholder strings each uses, so the guard can see which words it cannot read before they run.",
+      "inputs": [
+        "prefix: the words before the program"
+      ],
+      "outputs": [
+        "suppliers: the wrapper names found",
+        "placeholders: the replacement strings used"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judging",
+        "unread-script"
+      ],
+      "sig_seen": "function wordSuppliers(prefix: string[]): { suppliers: string[]; placeholders: string[]; }",
+      "hash_seen": "733b1a5e199b7df327f34ba6cb175d23bb81b15b3feca7430d670d67ed0db584"
     },
     {
       "_key": "b7b06a054ea4744755f4dd962b6c9c0a",
@@ -616,6 +1624,42 @@
       "hash_seen": "fd07af8e3b221575d3bedc0868b8fb6b2568ec5d2cc448099b9dc94ae6cf14b8"
     },
     {
+      "_key": "cadf0dc749569b25374a8e096f5cd020",
+      "purpose": "Lists the files a line writes: each > target, and the operands of cp, mv, ln, install, rsync, scp, tee, dd of=, curl -o, wget -O or an in-place sed or perl. A copy into a folder takes the source's basename. Each path is returned as a real path.",
+      "inputs": [
+        "text: the Bash line being judged"
+      ],
+      "outputs": [
+        "real paths of the files the line writes"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "target-path",
+        "shell-judging"
+      ],
+      "sig_seen": "function writeTargets(text: string): string[]",
+      "hash_seen": "6852857b8d74d43eafe64b76e5249bfc7e5cbfa997afdc4a649b9e87460094f2"
+    },
+    {
+      "_key": "cc173072ca7ab6cd94103968b7338b9e",
+      "purpose": "Rewrites the words of env -S or --split-string into the words env would run, read as a shell line so the program after it is found; other env options are kept as written. Returns the words unchanged when env is absent or comes after the program.",
+      "inputs": [
+        "words: the command words"
+      ],
+      "outputs": [
+        "the words with the split-string pieces spliced in"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "env-split",
+        "shell-words"
+      ],
+      "sig_seen": "function envSplit(words: string[]): string[]",
+      "hash_seen": "53b851dd73b485175399318f9ddc5a0ee35f0e87eccaa9a98604a48e43d0203e"
+    },
+    {
       "_key": "d3d38b0a66f0c0e2e3f137d8bacfb200",
       "purpose": "Builds the short refusal for a team-meeting participant writing outside its meeting folder (also by '..' or a symlink), telling it to propose changes in its round file and never apply them.",
       "inputs": [
@@ -633,6 +1677,44 @@
       ],
       "sig_seen": "function denyMeeting(target: string, meetingDir: string): ChannelWriteVerdict",
       "hash_seen": "876b464c7743ee8d6fce1d9c1900c0efd938911f8851918596381ba0eba4e725"
+    },
+    {
+      "_key": "d74df52e20291f29734de23af4c077d3",
+      "purpose": "Returns why a shell text the outer shell builds before the inner one reads it cannot be read, or null when the words are plain: a command substitution (built, refused on the line only), a parameter expansion such as $X (built), or a decoded $'...' escape (refused everywhere).",
+      "inputs": [
+        "what: the shell or command the text feeds",
+        "command: the parsed simple command",
+        "words: the words to check"
+      ],
+      "outputs": [
+        "the named unread reason, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread-script",
+        "fail-closed"
+      ],
+      "sig_seen": "function builtText(what: string, command: ShellCommand, words: string[]): ({ what: string; } & Unread) | null",
+      "hash_seen": "c966d6b0b48acb4a23ef88f849f008d6cf369e8a94198b79a019b3d44ff4a2f8"
+    },
+    {
+      "_key": "d88a101b7774beaa6b4fbed423ee6d1e",
+      "purpose": "Tells whether a REPL refusal reason is the one for a Skill tool call (tools.Skill or Skill). It only picks the extra refusal lines and never changes what is refused.",
+      "inputs": [
+        "why: the refusal reason text, or null"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "skill-refusal",
+        "repl-snippet"
+      ],
+      "sig_seen": "function isSkillToolRefusal(why: string | null | undefined): boolean",
+      "hash_seen": "73e0365499081aa130b0f587ae4c5c15c292192af09f93bb23e1755f822eeb69"
     },
     {
       "_key": "d8a39033781012dbea4a6f403e70eddf",
@@ -654,6 +1736,118 @@
       "hash_seen": "20d770b562e43000d41d9a01dd2a448083c98d92fb84615bc0c4e52ce9545fb5"
     },
     {
+      "_key": "dc4e7f4c00d56d577521aeae5ee5aeec",
+      "purpose": "Resolves a script name to its real path with links followed. When the file does not exist yet, it resolves the folder's links and keeps the basename; if neither resolves, it returns the unresolved path.",
+      "inputs": [
+        "file: the script name as the line writes it"
+      ],
+      "outputs": [
+        "the resolved absolute path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "target-path",
+        "shell-judging"
+      ],
+      "sig_seen": "function realPathOf(file: string): string",
+      "hash_seen": "99a128dd90b9035160d66abd5dc06685408f723d756611cc1c97aee2eff31376"
+    },
+    {
+      "_key": "dd9118d7d5284766a3d62865365d5267",
+      "purpose": "Decodes the escapes of a JS or Python string literal (\\x, \\u, \\U, octal and the simple ones); returns null for \\N{ or a malformed escape so the caller cannot read the literal.",
+      "inputs": [
+        "text: raw literal text as written"
+      ],
+      "outputs": [
+        "the decoded string, the text itself when it has no backslash, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "literal-decode",
+        "escape",
+        "fail-closed"
+      ],
+      "sig_seen": "function decodeLiteral(text: string): string | null",
+      "hash_seen": "cbc67e6060e0c20f93d22234446c05a00e9195738fe7ea2a5984c66d4b87cbcb"
+    },
+    {
+      "_key": "e08104dd4bceda11bb557f9794da9728",
+      "purpose": "Judges every script a shell or source call runs: named files after glob expansion, -c texts, process substitutions and stdin. Refuses at once on a recorder script or a wrapper that supplies script words; otherwise returns the strongest hit, or cannotRead for an unreadable script when nothing readable is refused first.",
+      "inputs": [
+        "command: ShellCommand",
+        "name: shell program name",
+        "args: its arguments",
+        "whole: full line text",
+        "depth: recursion depth",
+        "wrappers: wrapper programs before it",
+        "reach: refusal reach"
+      ],
+      "outputs": [
+        "ShellHit: the strongest refusal, cannotRead, recorder, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "shell-judge",
+        "unread",
+        "wrapper",
+        "fail-closed"
+      ],
+      "sig_seen": "function judgeShellScripts(command: ShellCommand, name: string, args: string[], whole: string, depth: number, wrappers: string[], reach: Reach): ShellHit",
+      "hash_seen": "05fbe1faa9ea78fb7d934b84bbf354e88dcadb4a93cca0e5dd58bc004d917854"
+    },
+    {
+      "_key": "e93ed2046bd438cac209d89f77ee58e6",
+      "purpose": "Records why a script cannot be judged (why, and the one fix that lets the agent continue) and its kind: missing, input, built or other.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "unread-script",
+        "fail-closed"
+      ],
+      "sig_seen": "interface Unread {",
+      "hash_seen": "83ee519616a8823633a931ac23533a7db585ee8de0c7f7e3deb864fdca1f605a"
+    },
+    {
+      "_key": "ec2f8e1782deb5dc5fb64750846afd09",
+      "purpose": "Names the outcome of one expanding shell run: the words per pattern, or missing (no such shell), a status (error or timeout), or why (an unclear or over-limit count).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "glob-expansion"
+      ],
+      "sig_seen": "type Expansion = { by: Map<string, string[]> } | { missing: true } | { status: number | null } | { why: string };",
+      "hash_seen": "f847258d2ca7aabd43a4af7ac93b0c3130d4ee16f67a34a6247dbbe200c460e8"
+    },
+    {
+      "_key": "edb1a3c17b51a46b87677e849dca7866",
+      "purpose": "Judges one tool call against the approval records and the key folder. A Docker worker with protections holding gets only the path checks; a REPL snippet goes to replGuardHit; a file tool is judged by its resolved target path (key or record); a shell command goes to judgeShellText. Returns null for a call that touches neither the records nor the key.",
+      "inputs": [
+        "toolName: tool name",
+        "toolInput: the call's input",
+        "cwd: working folder",
+        "dirs: keys, approvals and home folders"
+      ],
+      "outputs": [
+        "ApprovalGuardHit (key or record refusal), or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-guard",
+        "path-check",
+        "docker-shortcut"
+      ],
+      "sig_seen": "function approvalGuardHit(toolName: unknown, toolInput: unknown, cwd: string, dirs: ApprovalGuardDirs): ApprovalGuardHit | null",
+      "hash_seen": "f7d0532546135d250675dc37f7f9d4eb776e96b57fe05a25a10280fdc6894af4"
+    },
+    {
       "_key": "efdd82e79df7687ae55dc03dc1d8b559",
       "purpose": "Collects the program text that another language or runner receives: the arguments that are text, its here-documents, and the same from every piped or substituted command. Both judges that read a runner's program use this one text.",
       "inputs": [
@@ -671,6 +1865,24 @@
       ],
       "sig_seen": "function inlineProgramText(command: ShellCommand, args: string[]): string",
       "hash_seen": "cee1b298d1c751a633b23b46a0a5ca797c6d365ae75c2ff071d1065c4a928516"
+    },
+    {
+      "_key": "f10d67fbaf1a2a92a384bdeda1d7da8e",
+      "purpose": "Picks the one hit to report from several: the first refused for every session, else the first non-null hit, else null.",
+      "inputs": [
+        "hits: ShellHit results from each judged text"
+      ],
+      "outputs": [
+        "the chosen ShellHit, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "verdict-pick",
+        "reach"
+      ],
+      "sig_seen": "strongest(hits: ShellHit[]): ShellHit",
+      "hash_seen": "349b83f7f49b964f06eb8027618fad31441e7c72fad31a98fd749aa40c391d85"
     },
     {
       "_key": "f54a04378791dad00f767791f7aebbbb",
@@ -728,20 +1940,108 @@
   ],
   "edges": [
     {
+      "_key": "00bda25074b6cef90bd76fef04cb636a",
+      "reason": "Returns an unreadable-script refusal when nothing readable is refused first."
+    },
+    {
+      "_key": "016f3764471180ae839a056ad539bfb5",
+      "reason": "Checks whether a REPL snippet's writes cannot be read in a meeting."
+    },
+    {
+      "_key": "02e6ed48791c208e02e3326b2a36e9ae",
+      "reason": "Checks whether a wrapper placeholder supplies a script word."
+    },
+    {
+      "_key": "057571f10a85e76f66a6e028d3a8206c",
+      "reason": "Checks whether the container's protections hold for the Docker shortcut."
+    },
+    {
+      "_key": "067592fc91d13080ee878c3ed1ce2852",
+      "reason": "Wraps the script judge so the line-feed state is set for it."
+    },
+    {
+      "_key": "068d710d9ff24b587d1ae2f387b0f4e7",
+      "reason": "Takes the source's basename when a copy lands inside a target folder."
+    },
+    {
       "_key": "06baf7c9faf34638f9050f3ff889bc05",
       "reason": "shellRuns calls baseName so the program is recognised whatever folder it is called from."
+    },
+    {
+      "_key": "0a33273954e5940320205f09fb25c111",
+      "reason": "Its return type extends Unread, the reason the text cannot be read."
+    },
+    {
+      "_key": "0b8080515d210ff3747735bdbc17f7c2",
+      "reason": "Judges a shell command's text."
+    },
+    {
+      "_key": "0e37b435cc615489f4b8f5fea1c3433b",
+      "reason": "Resolves a target to an absolute path to test whether it is an existing folder."
+    },
+    {
+      "_key": "0f43b8cc5f3954d1fe53d6d666a016c2",
+      "reason": "Builds the reason for a word that the guard decoded from escapes."
     },
     {
       "_key": "0fcf157b9d8a4311063f84414c60a8d9",
       "reason": "landingInText adds each match as a LandingStop, the type of a git landing stop."
     },
     {
+      "_key": "1072b0e34a578ec5d5354aa6a0454c08",
+      "reason": "Its return value carries an Unread reason when a script file cannot be judged."
+    },
+    {
       "_key": "111e72311129f1ea7e730d992548b325",
       "reason": "landingShell calls gitLanding to read a git command's subcommand from its arguments."
     },
     {
+      "_key": "11d59e79f0c39273da6c13806f7153df",
+      "reason": "Finds the wrappers that supply words to the script."
+    },
+    {
+      "_key": "11e8b872276c13bd4f032f140a19c5fc",
+      "reason": "Splits the line so every word, including exported environment assignments, is read."
+    },
+    {
+      "_key": "11f6e6a6ebc940f8e62e30b7268e76a8",
+      "reason": "Its producer parameter is the pipeline's last command, a ShellCommand."
+    },
+    {
+      "_key": "127a9524b74241ac4d2c8597cbd851e7",
+      "reason": "Local hit list is typed ShellHit."
+    },
+    {
+      "_key": "128f2a2f5b4859ca01797337429341fb",
+      "reason": "Returns early on a hit refused for every session."
+    },
+    {
+      "_key": "12fade4fd480585d993cba827d9dcd94",
+      "reason": "Judges each argument as a shell text for an inline -c call."
+    },
+    {
+      "_key": "13282f17b867a23a68af442a27d93a5d",
+      "reason": "Local hits list is typed ShellHit."
+    },
+    {
       "_key": "13b0f78f76911369a47ad7b2c6dbd39f",
       "reason": "judgeCommand calls nodeCall to separate an interpreter's inline code, the files it runs and their arguments."
+    },
+    {
+      "_key": "145d311f1e317117fadc9b0e3f64a68e",
+      "reason": "Its return type carries an Unread reason for a word that cannot be read."
+    },
+    {
+      "_key": "14ac461ab2baf08dbc08b73ee114fec1",
+      "reason": "Finds the absolute path of the expanding shell to spawn."
+    },
+    {
+      "_key": "14b9637212ce07dd7ad606d11195a12c",
+      "reason": "Return type is ShellHit."
+    },
+    {
+      "_key": "15751162ffb8e2502ce97b827b3195a3",
+      "reason": "Checks whether the line writes the script before it runs."
     },
     {
       "_key": "16b937725c51367404132c67dc6d7dc0",
@@ -752,8 +2052,20 @@
       "reason": "shellRuns calls innerShellTexts to learn whether to yield the command or descend into the shell text it runs."
     },
     {
+      "_key": "1ab3af76c4ce571624bf7a5889b144c1",
+      "reason": "Finds each command's program word so an eval it is piped into can be named."
+    },
+    {
       "_key": "1b69a0d4149e63c322aab58b2ab3f5ff",
       "reason": "isRealShippedScript calls sourceFolderTrust as the last check, so a source-tree copy can pass when it matches the installed cache."
+    },
+    {
+      "_key": "1b75a88133c6df14290edc4b66bcc6f2",
+      "reason": "Local output list is typed ShellCommand array."
+    },
+    {
+      "_key": "1cfa9fed5c0b2e27a471dafc25e8ddeb",
+      "reason": "Its return type extends Unread, the reason the text cannot be read."
     },
     {
       "_key": "1d077dcccb09cc0f9471a829283f0346",
@@ -764,8 +2076,16 @@
       "reason": "judgeCommand calls judgeShell on each text a shell reads from its input."
     },
     {
+      "_key": "1d8a9ad52bbc8220a2459a147288a378",
+      "reason": "Checks that the channel scope name is valid before a write is confined."
+    },
+    {
       "_key": "1f098629d0387480e207feedc9dccabd",
       "reason": "judgeShell is declared to return ShellHit, the kind of hit a shell line gives."
+    },
+    {
+      "_key": "1f5af96f29566c2e87e5c0a1f209a931",
+      "reason": "Sets the later command's name to the base name of the word."
     },
     {
       "_key": "1fd949202dbc004cb0db1a4f4886b7dd",
@@ -776,16 +2096,80 @@
       "reason": "landingShell calls landingInText to search the program text given to any other non-reader command."
     },
     {
+      "_key": "216666822af4374ded444f1873ae0f58",
+      "reason": "Blanks the harmless redirections before the write pattern is tested."
+    },
+    {
+      "_key": "217789753fe8c90a9b595a6d6f906ea7",
+      "reason": "Judges the shells inside the inline program text as well as the program itself."
+    },
+    {
+      "_key": "286b477969e5594f3d2a33da1a68f2d1",
+      "reason": "Runs bash's brace expansion once for the patterns not yet cached."
+    },
+    {
+      "_key": "287da197dd348ae9781a3a8fab92a219",
+      "reason": "Its unread field carries the reason when the text cannot be read."
+    },
+    {
+      "_key": "28b896c5b8fa860d1fc0878bf02150d0",
+      "reason": "Strips folders from a word so wrapper names match whichever path they are called by."
+    },
+    {
+      "_key": "28dc497bd958c3e83b9e3880c340d078",
+      "reason": "Dirs parameter is typed ApprovalGuardDirs."
+    },
+    {
       "_key": "2aa0d87cc3b5faf1133c37b9d839c388",
       "reason": "sourceScriptFolders calls readJson to load the known marketplaces file that says which marketplaces are local directories."
+    },
+    {
+      "_key": "2b3173a3f8ef3589e29299944e16cb89",
+      "reason": "Return type is ChannelWriteVerdict."
+    },
+    {
+      "_key": "2b6c7b0825b83555b6c5aac0c22d5032",
+      "reason": "Reads the argument lists handed to shells in the code."
+    },
+    {
+      "_key": "2b74a63a1d1a372f75d06fa1bf4417bd",
+      "reason": "Marks a script word the shell decodes as unread."
+    },
+    {
+      "_key": "2bbe0d04d03dabd827a83ef145485951",
+      "reason": "Denies a channel write whose path is not text."
+    },
+    {
+      "_key": "2bc220dd3c99a71d81063b2bf87e67b2",
+      "reason": "Checks whether a named script file can be read."
     },
     {
       "_key": "2c12b91d9e888f25d7b48823a1826200",
       "reason": "shellRuns yields ShellRun entries, the shape both checks read."
     },
     {
+      "_key": "2cb05bf473635d225fcc3b27f1de4ef8",
+      "reason": "Picks the strongest hit among the words judged."
+    },
+    {
+      "_key": "2cf4f8cdf08b5a8231a3f5db1559ba4e",
+      "reason": "Its return type is ShellArgs, the reading it produces."
+    },
+    {
+      "_key": "2ffc9cc153a1bcf01a04bfc230326a9e",
+      "reason": "Checks the eval words for a text built at run time."
+    },
+    {
+      "_key": "3045ec36346c45a43f7dcca4f9270689",
+      "reason": "Decodes the escapes of each string literal."
+    },
+    {
       "_key": "305eebbc459073eff6595e57a3fcbbd2",
       "reason": "deny calls isChannelScope to decide whether the scope is valid enough to name its lane in the refusal."
+    },
+    {
+      "_key": "308ae3acbd130a3fbc7a8afb4cb45752",
+      "reason": "Decides whether this command is fed input by the line."
     },
     {
       "_key": "31c7d6af9c115675f2b74dad1a9eb0bb",
@@ -796,8 +2180,24 @@
       "reason": "landingShell calls landingInText to search an interpreter's folded inline code."
     },
     {
+      "_key": "329fb9bb7d850743f111f5072f33f9a8",
+      "reason": "Builds the reason for a word that a command substitution creates."
+    },
+    {
+      "_key": "3394c21831cf2be917f50eda52b0d10f",
+      "reason": "Checks the target lies in this scope's channel folder."
+    },
+    {
       "_key": "33e9f0e26231c30b1741c4079d380cc0",
       "reason": "fits is typed with Tpl because the template holds the flags, values, operand rule and limits it checks."
+    },
+    {
+      "_key": "341f23f175f8dba153239dba836fa331",
+      "reason": "Reads the program text passed inline to the interpreter."
+    },
+    {
+      "_key": "36c2bab73964a36c2dd656769ac3ff7b",
+      "reason": "Resolves the file tool's target path."
     },
     {
       "_key": "36e71984bcd4f1c55c1199ea2a966d41",
@@ -808,6 +2208,26 @@
       "reason": "judgeCommand calls judgeOther for a program that is not a shell, the recorder, the epic CLI or a known interpreter."
     },
     {
+      "_key": "37e8b2d3b5375b4bd5c837c0acc40da5",
+      "reason": "Refusal parameter is typed ScriptRefusal."
+    },
+    {
+      "_key": "393249467a38ff2ff3df7078784ef1bf",
+      "reason": "Blanks quoted text so a > inside quotes is not read as a redirection."
+    },
+    {
+      "_key": "3942712639f7152dd2347eddcf5810bb",
+      "reason": "Judges the text a process substitution writes as a script."
+    },
+    {
+      "_key": "3bcccf6fff3d3a7c622ef0eb9fe163ba",
+      "reason": "Return type is ApprovalGuardHit."
+    },
+    {
+      "_key": "3c2dfdd93a88292fda1a574b9504195e",
+      "reason": "Splits the line into simple commands to count those not piped into another."
+    },
+    {
       "_key": "3fa6e8e30084a35a7fd5e5661224388b",
       "reason": "read is typed with ShellCommand for the out list that receives each parsed command."
     },
@@ -816,8 +2236,20 @@
       "reason": "judgeScriptFile calls baseName to get the file name that decides whether the script is a shipped one."
     },
     {
+      "_key": "43b1303b43ab37084afa13ebdbad6876",
+      "reason": "Folds the REPL code's spelling before the name checks."
+    },
+    {
+      "_key": "460efbe7a046d96f8e1999dbd43bf06b",
+      "reason": "Tests whether the target lies inside a protected folder, through withinDirectory."
+    },
+    {
       "_key": "47e929bac467cc52d563502f0ba73994",
       "reason": "toolFits calls own to look up the bare tool name in the table of allowed tools."
+    },
+    {
+      "_key": "48284ee438a600c1a46b1e219d57c016",
+      "reason": "Strips the folder from the program word so a path to eval still counts as eval."
     },
     {
       "_key": "48d2b74b94c2a3c81026d4e872393e3d",
@@ -828,8 +2260,32 @@
       "reason": "judgeCommand keeps the first ShellHit found among the run files while a recorder hit can still win."
     },
     {
+      "_key": "4a26da7f85c96d550c99305289f57be0",
+      "reason": "Makes the script name absolute before its links are resolved."
+    },
+    {
+      "_key": "4a43aac42817cc6ab794632de04543b9",
+      "reason": "Parameter and return type are ShellHit."
+    },
+    {
+      "_key": "4a48250df320dd1f2a5c5da6511cb5c1",
+      "reason": "Finds the env word by its base name."
+    },
+    {
+      "_key": "4a7044d405fa1a6a80afe0d732d8015d",
+      "reason": "Output parameter is a ShellCommand array."
+    },
+    {
       "_key": "4b0a05262338f85d8f149112aa9d0f95",
       "reason": "deny returns a ChannelWriteVerdict refusing the write."
+    },
+    {
+      "_key": "4d0710d4d0ec0040f0d3caaf9d9adde8",
+      "reason": "Judges the contents of a named script file."
+    },
+    {
+      "_key": "4d5e42c48c58cd83eee3d6c9285e7743",
+      "reason": "Its unread field is the Unread reason the script cannot be read."
     },
     {
       "_key": "4e1b8b2c3ae021fab38cd4489a09bcf7",
@@ -840,6 +2296,10 @@
       "reason": "closeOf is typed with Tok because it scans the token list for bracket tokens."
     },
     {
+      "_key": "505d7dd40abdc5affd40212c82e30fc0",
+      "reason": "Local hits list is typed as ShellHit."
+    },
+    {
       "_key": "539b500c86ce3aabce3a7e622814e435",
       "reason": "isRealShippedScript calls realTarget to compare the resolved path of the run file with each trusted place."
     },
@@ -848,8 +2308,32 @@
       "reason": "judgeCommand calls baseName to see whether an interpreter runs the recording hook."
     },
     {
+      "_key": "556340d434caf1247ecf573528ee927f",
+      "reason": "Delegates the real script judgement to judgeShellScripts."
+    },
+    {
       "_key": "56af35652fa26de43c454a443f4e0ef7",
       "reason": "judgeProgram is declared to return ShellHit, the kind of hit a program's text gives."
+    },
+    {
+      "_key": "57ddd2a1e2dc0f7560616d5501592524",
+      "reason": "Formats the readable skill entries into lines."
+    },
+    {
+      "_key": "5939af1a6fc1d5dbadf60657d3c26dac",
+      "reason": "Reach parameter type."
+    },
+    {
+      "_key": "595812e698c8f89d443c8fbecd274020",
+      "reason": "Finds the program word so copy and write commands are recognised."
+    },
+    {
+      "_key": "59902011ccc4dc78fe2867438e781e46",
+      "reason": "Command parameter type."
+    },
+    {
+      "_key": "59a282c873bfdc9cb29034fbe7153b8b",
+      "reason": "Checks whether a literal's program runs a later shell."
     },
     {
       "_key": "5ad2dd8c3eaaead0e3e1c312a90e0e7c",
@@ -868,8 +2352,36 @@
       "reason": "sourceFolderTrust calls realTarget to resolve the path of the file being run."
     },
     {
+      "_key": "5ef7df53d007727b53169724dd3f64ec",
+      "reason": "Resolves the meeting folder's real path."
+    },
+    {
+      "_key": "63e0d91683d40822029f213216c29044",
+      "reason": "Checks whether the built text is refused at this reach."
+    },
+    {
+      "_key": "63f306b8eb94988429673f7174629bba",
+      "reason": "The reach parameter is typed as Reach, the three levels it compares."
+    },
+    {
+      "_key": "642a79ebb8fa436a798fc1de02d09c3f",
+      "reason": "Reads the wrapper suppliers again for the placeholder check."
+    },
+    {
       "_key": "64fd8491843a7e1e9821a42b9409d075",
       "reason": "judgeCommand is declared to return ShellHit, the kind of hit one command gives."
+    },
+    {
+      "_key": "653cf6d496bc4edd9fc3c84b8c0f2465",
+      "reason": "The command parameter is a ShellCommand, the parsed simple-command type."
+    },
+    {
+      "_key": "65b7b6f3788935b24233c13749f2b001",
+      "reason": "Denies a channel write outside the scope's channel folders."
+    },
+    {
+      "_key": "65dbdbe7b11d907c106880b8a8b67a73",
+      "reason": "Its command parameter is the ShellCommand, which records its substituted, decoded and parameter words."
     },
     {
       "_key": "66890bb0c871fe884de39b80b6308c23",
@@ -880,8 +2392,20 @@
       "reason": "judgeCommand calls judgeProgram to judge an interpreter's inline code."
     },
     {
+      "_key": "6768a2f06adb807dbfb5a5e04123ed0a",
+      "reason": "Checks whether a shell command names the keys folder."
+    },
+    {
+      "_key": "6812c810049a371cb0ec459782799eec",
+      "reason": "Judges each shell text at SECONDARY reach."
+    },
+    {
       "_key": "6832107567c22c4357fa5f120a95ba17",
       "reason": "judgeScriptFile calls untrustedBecause to record why a shipped-named script that is not the real copy is untrusted."
+    },
+    {
+      "_key": "6a50396c14d1b8273c79e7c05e742f73",
+      "reason": "Judges a shell or interpreter found behind the wrapper as a command."
     },
     {
       "_key": "6bd9e939dfe893ac7f373bf81e33a764",
@@ -892,8 +2416,16 @@
       "reason": "toolFits calls fits to check the arguments against the found tool's template."
     },
     {
+      "_key": "6dbde6838acbe18c06902b391c2b55cf",
+      "reason": "Skips programs that only read their words or are judged in full."
+    },
+    {
       "_key": "6dc8f95edeffe368b6430fd64519910b",
       "reason": "judgeScriptFile calls isRealShippedScript so a real, trusted shipped script is not judged further."
+    },
+    {
+      "_key": "6f9380050b283d4a9e35b330bce0e335",
+      "reason": "Applies the recursive-glob test when zsh is missing."
     },
     {
       "_key": "6fadbe09c73c72a1daec4e381a7e7939",
@@ -904,16 +2436,96 @@
       "reason": "landingStops is declared to return LandingStop values."
     },
     {
+      "_key": "7173c4610264eafa6165ec65b9d356f2",
+      "reason": "Denies a meeting write whose path holds a parent segment."
+    },
+    {
+      "_key": "71c8c2d4ceb991daca5957654a8fdc95",
+      "reason": "Denies a meeting write whose target or meeting folder cannot be resolved."
+    },
+    {
       "_key": "72009d8058d3b4018529f1aa2d2085f0",
       "reason": "landingShell calls inlineProgramText to collect the program text another runner receives."
+    },
+    {
+      "_key": "7329f052e2ba5ddde5fd4f848162cec8",
+      "reason": "Checks whether a shell command writes an approvals record."
+    },
+    {
+      "_key": "74d74f864bf8b696e1ae41a6e51d079c",
+      "reason": "Picks the strongest hit among the texts."
+    },
+    {
+      "_key": "77b31c7a59ac9819cd65518508617f9d",
+      "reason": "Takes the base name of the word to test for a run."
+    },
+    {
+      "_key": "782b4dec3c2a08cc7ddf9c438d130d6b",
+      "reason": "Decodes each list element's literal."
+    },
+    {
+      "_key": "7848001d80f19b4537b886e39baf7286",
+      "reason": "Takes the base name of the literal program."
+    },
+    {
+      "_key": "78d00d397da95a69046e56aed3c8a453",
+      "reason": "Matches the text against the signing-key path, with ~ resolved to the home folder."
+    },
+    {
+      "_key": "78d417dc25af22a78d1d82ed8bd964b3",
+      "reason": "Checks the program runs a later shell or interpreter."
+    },
+    {
+      "_key": "79980eb82ce36d8bc7cfa2dea530f4cb",
+      "reason": "Expands echo's words the way the real shells would before echo writes them."
     },
     {
       "_key": "79dc1526e86eb102a5782a15876055d7",
       "reason": "judgeShell keeps a found ShellHit so the first other hit is kept while a recorder hit can still win."
     },
     {
+      "_key": "7a1a8873d7cb9e7273a459cba6aa6a7f",
+      "reason": "Takes the base name to find the env program."
+    },
+    {
+      "_key": "7a462a483cc90ebb88a111041daea7cd",
+      "reason": "Run parameter is typed ShellRun."
+    },
+    {
+      "_key": "7b1117e8f1dd3bcce48d8f4354673407",
+      "reason": "The hit parameter is typed as ShellHit, so refusedForAll matches its members."
+    },
+    {
+      "_key": "8114ffbc3893d4cbf558456b6fba71b6",
+      "reason": "The unread helper builds a Fed value on each refusal."
+    },
+    {
+      "_key": "8132ffa95be1911a62da10fa6293e623",
+      "reason": "Return type is ShellCommand array."
+    },
+    {
+      "_key": "83f56fbe3b697d2d73304eeb1d7691d7",
+      "reason": "Gets the brace-expanded words of the patterns that need them."
+    },
+    {
+      "_key": "84d8d0498613b14028e87a7f71a6a162",
+      "reason": "Command parameter type."
+    },
+    {
+      "_key": "86eed08ea021dd833e4878abc7654c61",
+      "reason": "Checks whether the word may start a run of its own."
+    },
+    {
+      "_key": "886bdde5f8792315cd740de15f5dbbb4",
+      "reason": "Unread appears in the return type."
+    },
+    {
       "_key": "897ecac9e0691593246f5ba41f3224e9",
       "reason": "judgeScriptFile calls judgeShell to judge a shell script's text as a command line."
+    },
+    {
+      "_key": "89931c46993f36ff682e48d3748e682f",
+      "reason": "Checks whether the REPL code names the approvals folder."
     },
     {
       "_key": "89dfd899a8aed59a01c99ef2caae0edb",
@@ -928,6 +2540,18 @@
       "reason": "judgeCommand calls judgeScriptFile to judge the word after a shell as a shell script file."
     },
     {
+      "_key": "8c216b2af98e9a5cb85484f6f8762c6b",
+      "reason": "Makes the script name absolute before the file is statted and read."
+    },
+    {
+      "_key": "8c315fad920775b83c82cfc9369f8ae7",
+      "reason": "Reach parameter type."
+    },
+    {
+      "_key": "8c8fdcc4648a088b7c0276771b1bb52b",
+      "reason": "Checks whether the REPL code names the keys folder."
+    },
+    {
       "_key": "8e5e4f8ec31d0e432c8846e09fe8a58d",
       "reason": "judgeCommand calls baseName to see whether an interpreter runs the epic CLI."
     },
@@ -936,12 +2560,44 @@
       "reason": "sourceScriptFolders calls readJsonSafe to load the known marketplaces file that says which marketplaces are local directories."
     },
     {
+      "_key": "8f53a63e6b280bd7720a59352051c7e7",
+      "reason": "Return type is ShellHit."
+    },
+    {
       "_key": "8fa225f1589b3f21787836c3a629e32c",
       "reason": "judgeShell keeps a found ShellHit so the first non-recorder hit is kept while a recorder hit can still win."
     },
     {
+      "_key": "90217514ec29138935dbc9ffa3235ff7",
+      "reason": "Declares the unread list as ShellHit-typed hits."
+    },
+    {
+      "_key": "909cb064078b6b72368d867421a32dbb",
+      "reason": "Judges the inline program itself under the approval rules."
+    },
+    {
+      "_key": "90efd27a2530a273b86f7a5d39794eb4",
+      "reason": "Expands a script word into the files it names."
+    },
+    {
       "_key": "9111c3ed645607902ee3c6710edd709b",
       "reason": "landingStops collects into a set of LandingStop so each stop is listed once."
+    },
+    {
+      "_key": "92075ee64d44659bfe7a931372e160e5",
+      "reason": "Judges each command the text runs; its hit is the result when one is found."
+    },
+    {
+      "_key": "946be4df7329daa7ea841bb21f5b9f02",
+      "reason": "The cat branch builds its result as a Fed from the files and input it reads."
+    },
+    {
+      "_key": "948ef45c8e80d17664c542afbd9851cf",
+      "reason": "Checks the -c text for a substitution the guard cannot read."
+    },
+    {
+      "_key": "9501b3bd6f4fbc37a8d623f36eea63cd",
+      "reason": "Parses the arguments into script, inline and input fields."
     },
     {
       "_key": "95c9d3267c915881d44b1362d2fd7c1a",
@@ -952,20 +2608,64 @@
       "reason": "sourceVersionCache calls readJsonSafe to read the version from the source's plugin.json."
     },
     {
+      "_key": "97a472c7fabb4bc5b0839f232d9ff934",
+      "reason": "Its reach parameter is the Reach level passed down to the judge."
+    },
+    {
+      "_key": "980011617d477ce5983d7bc7a5c6be26",
+      "reason": "Judges the script file the interpreter would run when it has no inline code."
+    },
+    {
       "_key": "998ac94d9b3f319b16e2516b4ef19d15",
       "reason": "isRealShippedScript calls realScriptPlaces to get the trusted places where the real copy of the script may sit."
+    },
+    {
+      "_key": "99d1dad1a850d60d120ecac91acf181c",
+      "reason": "Takes the base name of the literal's program."
     },
     {
       "_key": "9b105e40ff1e2bfb8188b528fa787ef6",
       "reason": "judgeScriptFile calls withoutComments so that a program's usage notes are not judged as runs."
     },
     {
+      "_key": "9c09cd7a278d8098dd16d98f8a763db8",
+      "reason": "Checks for a write beside the approval records after the commands are judged."
+    },
+    {
       "_key": "9c4c10699d060142ed34093290bdbdda",
       "reason": "judgeCommand calls shellStdin to get the texts a shell reads when its script comes from its input."
     },
     {
+      "_key": "9c6c66a4837b1658b7d09ae36f0bdbdb",
+      "reason": "Stops early on a hit refused for every session."
+    },
+    {
+      "_key": "9e1cedab087eb50aebc531fd4edfe576",
+      "reason": "Checks whether a trailing globstar is reachable, to choose the bash globstar run."
+    },
+    {
+      "_key": "9ef2ed3e584a138b2c03d511b9c3b174",
+      "reason": "Reads the files cat prints, judging each as a script file."
+    },
+    {
       "_key": "9f1e6f5d645b4c256fe7a6e0157e6cea",
       "reason": "foldRepl calls decodeLiterals so the decoded base64 or hex literals of the original code are appended to the folded view."
+    },
+    {
+      "_key": "9f50c19089ecf4f2e25b9a1575a66afe",
+      "reason": "Reads the words of a list passed as the second argument."
+    },
+    {
+      "_key": "9fa36a06693da396b3ef4f380b21ead1",
+      "reason": "Dirs parameter is typed ApprovalGuardDirs."
+    },
+    {
+      "_key": "9ff2d27529673f4e198c81aceaebfd9c",
+      "reason": "Reach parameter type."
+    },
+    {
+      "_key": "a038b340740c75022ce183d4c710427f",
+      "reason": "Its return type is Fed, the texts and reason it gives back."
     },
     {
       "_key": "a0efd84584c6caa7556c1980dcd40316",
@@ -976,12 +2676,32 @@
       "reason": "landingInText calls exempt to skip a match that an exemption allows."
     },
     {
+      "_key": "a198bfcc688fce298b459c6a112841df",
+      "reason": "Checks whether an unread entry is refused at this reach."
+    },
+    {
       "_key": "a2e2ab6d8a28aa7ed11c65f0eda80f9b",
       "reason": "foldRepl calls joinLiterals to resolve a process.env key written as joined literals before it looks for the home spellings."
     },
     {
+      "_key": "a3007d13f54e16545fe8a152ddfe74be",
+      "reason": "Checks whether the REPL refusal is the Skill tool's, which adds the note."
+    },
+    {
+      "_key": "a3c0e32ee024f36b6e47bd8abb154541",
+      "reason": "Tells whether the arguments carry the interpreter's inline-code flag."
+    },
+    {
       "_key": "a52c589e318e15b5de382f28a4991cc5",
       "reason": "innerShellTexts takes the ShellCommand to pass it to the walk's shellInput rule."
+    },
+    {
+      "_key": "a5f7da23b01225e8827dc018f11fbeef",
+      "reason": "Denies a meeting write with no text path."
+    },
+    {
+      "_key": "a6a459d5ccbfce573e446abfbe975424",
+      "reason": "Its return type is the Unread reason for a script that cannot be read."
     },
     {
       "_key": "a7980b3e86e43a44331121f33fd72dcf",
@@ -992,16 +2712,40 @@
       "reason": "judgeCommand calls readsStdinScript to decide whether a shell's input must be judged as well as its script word."
     },
     {
+      "_key": "a9ae29897140aacaeb49550bc66297bf",
+      "reason": "Its return type is ShellHit."
+    },
+    {
+      "_key": "aa054601c34cb0b30b74af96f1c9cfed",
+      "reason": "Strips folders from the producer's program word to recognise echo, printf and cat."
+    },
+    {
       "_key": "aaa0adb3d0f4e257eb7c7963860b6739",
       "reason": "fits calls own to find the kind of value an option expects."
+    },
+    {
+      "_key": "ab7ab46d9e8157f1aa6bd62fef471065",
+      "reason": "Judges a word holding whitespace as shell text."
+    },
+    {
+      "_key": "ac89138dd0bd410abaa5ff78f3c1b19c",
+      "reason": "Local hit list is typed ShellHit."
     },
     {
       "_key": "aca170e42ff8f98c6619a197525073af",
       "reason": "judgeShell is declared to return ShellHit, the kind of hit a shell line gives."
     },
     {
+      "_key": "acec06f0331286cd7b67678f2bb4638c",
+      "reason": "Command parameter type."
+    },
+    {
       "_key": "af5bf977072386bda5867540cb8d090d",
       "reason": "shellStdin reads the here-documents, inputs and piped commands of a ShellCommand."
+    },
+    {
+      "_key": "afcec22aaa298083efab6e011ffb8699",
+      "reason": "Reads the whole text into the output list."
     },
     {
       "_key": "b023029bd3ed7decc88780328b98dd7d",
@@ -1012,12 +2756,40 @@
       "reason": "judgeCommand calls baseName to spot xargs before the program, since xargs can append a subcommand that cannot be read."
     },
     {
+      "_key": "b13e850b54e6d7f482f3dec5e37ecad4",
+      "reason": "Builds the unreadable-list refusal."
+    },
+    {
+      "_key": "b19e2397649eb514e758f054131d08ef",
+      "reason": "Decides whether the agent is a channel-only reviewer, refactor or fork."
+    },
+    {
+      "_key": "b27a1e60b5390a73201e343aa5431142",
+      "reason": "Return type is ShellHit."
+    },
+    {
       "_key": "b47c077fd4f2212c6d2bbb9a76c92a98",
       "reason": "deny checks the scope is a valid channel scope before naming its folder in the refusal."
     },
     {
       "_key": "b660fa554583ce0d1f1c9c600baca9ae",
       "reason": "isRealShippedScript calls realTarget to resolve the run file's path before comparing it with the trusted places."
+    },
+    {
+      "_key": "b805e38e7aaee1baf545867e281d8e24",
+      "reason": "Strips folders from a word to compare it with the interpreter and shell names."
+    },
+    {
+      "_key": "b889187205d1cd35136a53b9bf9f88c7",
+      "reason": "Fresh command object is typed ShellCommand."
+    },
+    {
+      "_key": "ba1c525ef200bb8e399fbacc2c88395d",
+      "reason": "Finds the program word in a shell line."
+    },
+    {
+      "_key": "ba7f2ccbe37940489604fd7178b4aa43",
+      "reason": "Strips folders from the command name to match the reader and interpreter sets."
     },
     {
       "_key": "bb6bf2db836981a2136d50e7a27cdb66",
@@ -1028,16 +2800,68 @@
       "reason": "sourceScriptFolders calls installedMaestro to get each recorded install whose marketplace source it must pair with cache copies."
     },
     {
+      "_key": "bf452db65338138255a34d4cb839e74f",
+      "reason": "Reads what a process substitution writes."
+    },
+    {
+      "_key": "c058e618d70b7658fe4097d167442063",
+      "reason": "Reads the text fed to the shell on stdin."
+    },
+    {
+      "_key": "c3ba4a19cc9762208a7945c6457d7422",
+      "reason": "Reads the rest of a list whose first element is the program."
+    },
+    {
+      "_key": "c4fea2df950b32125ff5c41971dfb7fa",
+      "reason": "Takes the base name of the word to test for a reader or checker."
+    },
+    {
       "_key": "c5f4c46367cde8809182f3458cb5419d",
       "reason": "denyMeeting returns a ChannelWriteVerdict refusing the write."
+    },
+    {
+      "_key": "c61e5de177a13103f1977f52103367d4",
+      "reason": "Return type is ShellHit."
+    },
+    {
+      "_key": "c63ce903b8dd248e1b54db90110b6d6b",
+      "reason": "Runs the path-only checks under a Docker worker."
     },
     {
       "_key": "c68964a71576882a38e963d54ab79f76",
       "reason": "innerShellTexts takes the ShellWalk because its shellInput rule decides what a shell without -c reads."
     },
     {
+      "_key": "c6ffe66ed778a7cb3088405812c29a75",
+      "reason": "Checks whether an unreadable list is refused on the line."
+    },
+    {
+      "_key": "c71fa6decb6e190633d2384201c6a69d",
+      "reason": "Command parameter type."
+    },
+    {
+      "_key": "c8cb978de1bd42229bb32133072dbb3c",
+      "reason": "Picks the strongest hit among those found."
+    },
+    {
       "_key": "c935c94df7626e40ddabcf9d782a3f81",
       "reason": "closeOf reads each Tok to test whether it is an opener or a closer."
+    },
+    {
+      "_key": "ca3f428bb14e70101a9f8a1c5c73aa1d",
+      "reason": "Matches the text against the approvals folder path, with ~ resolved to the home folder."
+    },
+    {
+      "_key": "ca624dcd4310f039db2503319c4eae55",
+      "reason": "Hit parameter is typed ApprovalGuardHit."
+    },
+    {
+      "_key": "cbe37b04e5a9bcf2e517e6d989877e56",
+      "reason": "Builds the Unread reason for a word that cannot be expanded."
+    },
+    {
+      "_key": "cc6ef999d3dd4214e39dc83953eed359",
+      "reason": "Parses the split-string text as a shell line."
     },
     {
       "_key": "cd68fd2eec4069f49e436cc554543b24",
@@ -1048,28 +2872,104 @@
       "reason": "shellRuns calls shellCommands to split the text into simple commands."
     },
     {
+      "_key": "ce6b2d26de71323a78d84be3a0d36d47",
+      "reason": "Its unread parameter is the Unread reason for the script."
+    },
+    {
+      "_key": "cea459f7e0aac21227e98be4acf309a6",
+      "reason": "Its return type is ShellHit, the hit kind of the judgement."
+    },
+    {
+      "_key": "cf16815b06e57fed1385620a90a7b5e7",
+      "reason": "Builds the unreadable-text refusal for eval."
+    },
+    {
+      "_key": "cfdc1a0300e164507c9afaea830e032a",
+      "reason": "Runs each expanding shell over the patterns."
+    },
+    {
+      "_key": "d05315f79eda277085f69b3161e5ddf1",
+      "reason": "Judges a REPL snippet's text."
+    },
+    {
       "_key": "d0afe97e2ee50b35127da39ed6cf7975",
       "reason": "judgeShell calls shellRuns to get every command the line runs, nested ones included."
+    },
+    {
+      "_key": "d34073660e9c36c107a8ee5792654655",
+      "reason": "Its command parameter is the parsed ShellCommand of the simple command."
     },
     {
       "_key": "d3426d12e7d044505ed8eb9a2688c25d",
       "reason": "landingStops calls landingShell when the call is a shell command."
     },
     {
+      "_key": "d5d836cc2975070c5a7263332dfb275b",
+      "reason": "Splits the line into simple commands whose inputs and pipes are checked."
+    },
+    {
+      "_key": "d62c38fa06d9dd1bfd501fd8d5dd0e66",
+      "reason": "Takes the base name of a script to test for a recorder."
+    },
+    {
       "_key": "d668fcf8b06ffdfe0bcf9b2dc2d53ad6",
       "reason": "landingShell calls nodeCall to get the inline code an interpreter runs."
+    },
+    {
+      "_key": "d6e4000845591e1f25cf4c512179e5b5",
+      "reason": "Denies a channel write whose path cannot be resolved."
     },
     {
       "_key": "d6e87e6a311659ac61551edbe05a94e1",
       "reason": "judgeShell calls shellCommands to split the shell line into its commands."
     },
     {
+      "_key": "da08b36ce442e929ac0e6c63fbdf0c32",
+      "reason": "Judges text fed on stdin as a script."
+    },
+    {
       "_key": "da497535c778b942a9a74eea1183717f",
       "reason": "deny is declared to return ChannelWriteVerdict, the refusal shape it builds."
     },
     {
+      "_key": "da98a5c44016805d7ab9f7ea63d9b47a",
+      "reason": "Reads cat's standard input when cat is given none or a dash."
+    },
+    {
+      "_key": "dadbe4f8d2b5b5041ab6af2a2b4c952e",
+      "reason": "Local parsed-arguments variable is typed ShellArgs."
+    },
+    {
+      "_key": "dbd263668a8fdb4921d1817c7296bc89",
+      "reason": "Denies a meeting write outside the meeting folder."
+    },
+    {
+      "_key": "dec79181c1d26c24367035b81185791c",
+      "reason": "Makes each named script an absolute path before checking it."
+    },
+    {
+      "_key": "df64abab36081884a222f6c02a4d551b",
+      "reason": "Splits the line into simple commands so each one's writes are examined."
+    },
+    {
+      "_key": "e0ef5c40d648411202a112e0fbd9bdaf",
+      "reason": "Splits a literal into shell commands to find its program."
+    },
+    {
+      "_key": "e1ebb3a64f2943cfcfb814d4c206007b",
+      "reason": "Reads a channel-only agent's REPL snippet for a refused write or process."
+    },
+    {
       "_key": "e22ed8d151e5a91eef13c984bbe36ab6",
       "reason": "judgeShell calls judgeCommand to classify each command found."
+    },
+    {
+      "_key": "e277aed2cb5b2ad9b3ada39f0f46533d",
+      "reason": "Pending here-document entries hold a ShellCommand."
+    },
+    {
+      "_key": "e2920b71039bbcbb986f09fa15058c20",
+      "reason": "The kind parameter is the kind field of the Unread interface."
     },
     {
       "_key": "e2a12c9792f39e79393c1be3b7d770d4",
@@ -1080,8 +2980,32 @@
       "reason": "judgeScriptFile calls readScript to load the script's text before judging it."
     },
     {
+      "_key": "e4b706dc77026520c6488de41ba28b16",
+      "reason": "Strips folders from each prefix word to recognise xargs, parallel and find."
+    },
+    {
+      "_key": "e4f70793a52fc65b70cd7ed06edd24b6",
+      "reason": "Finds the producer's program word past its assignments and wrappers."
+    },
+    {
+      "_key": "e65b179138be5c29475c416481745d52",
+      "reason": "Expands printf's words the way the real shells would before it prints them."
+    },
+    {
+      "_key": "e7b0c88254895c195a3a7cad85ceae0b",
+      "reason": "Sets the line-feed state around the eval judgement."
+    },
+    {
       "_key": "e823887dfc938a872ad997261472b119",
       "reason": "landingInText is declared to take a set of LandingStop values, the type it collects."
+    },
+    {
+      "_key": "e9490abff166d6bc0bfad8eece6542f1",
+      "reason": "Denies a channel write whose path holds a parent segment."
+    },
+    {
+      "_key": "eb09f4576eaf9d7ae68377d947b31c8b",
+      "reason": "Expands the word the way the real shells would before listing its files."
     },
     {
       "_key": "eb52ff5d05a9f15c214d46065d6d01c5",
@@ -1092,12 +3016,40 @@
       "reason": "read is typed with ShellCommand for the fresh command object it creates for each simple command."
     },
     {
+      "_key": "ec8e6c46baa891cedb3e067c1a99135e",
+      "reason": "Builds the Unread reason when an expansion is only partly read."
+    },
+    {
+      "_key": "edb81f6d9ba58a9c70210c6eb0777703",
+      "reason": "Denies a channel write when the scope is not a valid name."
+    },
+    {
+      "_key": "edbd0f225782c2656c31a27d4fcaf026",
+      "reason": "Resolves each protected folder's real path for the containment test."
+    },
+    {
       "_key": "ee74b535c2b265f17a330c6ff8ca946e",
       "reason": "shellRuns takes a ShellWalk so each check can set how shell input and piped commands are read."
     },
     {
+      "_key": "ef6823ea1ffd45de71028aebdb431146",
+      "reason": "Finds where the program word starts."
+    },
+    {
+      "_key": "efde07f1d615fa2c78f754ed1b0e1340",
+      "reason": "Unread entries are typed as Unread."
+    },
+    {
+      "_key": "f01ff5481ea79d4db1437fe843740c87",
+      "reason": "Builds the Skill refusal text to compare against."
+    },
+    {
       "_key": "f06143d291682eb6988fd115c22787df",
       "reason": "fits calls operandOk so each operand is checked against the template's operand rule."
+    },
+    {
+      "_key": "f0e9768cd53d12efce35923bc1e5b0f6",
+      "reason": "Decodes the program's string literal."
     },
     {
       "_key": "f490775d6a949b6de10a37578209d066",
@@ -1108,12 +3060,48 @@
       "reason": "landingShell calls foldRepl so a git command spelled in pieces is seen whole."
     },
     {
+      "_key": "f61cbf17604f42bcbbc70a272626fb5c",
+      "reason": "Return type of decodedUnread is Unread."
+    },
+    {
+      "_key": "f79f6844309379e02bd79a1696e7d060",
+      "reason": "Return type is ShellHit."
+    },
+    {
+      "_key": "f8a8f2116dc9a22901150f435e742503",
+      "reason": "Its return type is the Expansion union of one run's outcomes."
+    },
+    {
+      "_key": "f9dfa7661a7e23dc9e17e49b425d49bf",
+      "reason": "Appends the Skill SKILL.md note to the REPL refusal."
+    },
+    {
+      "_key": "fa44fcb0203a71e05794a24f5b253048",
+      "reason": "Returns a ShellHit, here always recorder."
+    },
+    {
       "_key": "fafbdbd86cc0fbd10d6ca635bd1eaf36",
       "reason": "sourceFolderTrust calls realTarget to resolve the source folder, but not the file name, before comparing it with the file being run."
     },
     {
+      "_key": "faffa708ddf03fe3496120b2d1f4629f",
+      "reason": "Judges the joined eval words as a shell text."
+    },
+    {
       "_key": "fb749251b95fc573c4d08290f9972efb",
       "reason": "judgeCommand calls baseName to see whether a shell's script word is the recording hook."
+    },
+    {
+      "_key": "fba4f405aeaa5cd6a5561a6f463b1649",
+      "reason": "Reads the text of each named file so it can be judged."
+    },
+    {
+      "_key": "fd88d55fa58d5098ae3892ce3c5d3411",
+      "reason": "Resolves each file to its real path to compare it with the line's writes."
+    },
+    {
+      "_key": "fe88c3aecd4a6b236976077ea4f85eb2",
+      "reason": "Checks the signing key first, so a key hit ends the judgement at once."
     }
   ]
 }

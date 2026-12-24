@@ -2,6 +2,61 @@
   "concept": "workflow-view",
   "vertices": [
     {
+      "_key": "065fed41ca2666d434d1ba531a20fa81",
+      "purpose": "Turns the picker state into the instance to place. Reuse returns the chosen instance unless it is already placed in the workflow. A named step reuses the existing instance of that generated name, or builds a new one carrying the chosen skills, and returns null when the step has a problem. New mode needs a unique name and an agent (the typed one, else the first available). Returns null for any invalid selection.",
+      "inputs": [
+        "v: InstancePickerValue",
+        "opts.instances: every instance in the config",
+        "opts.placedNames: instance names placed in this workflow",
+        "opts.availableAgents: agents offered"
+      ],
+      "outputs": [
+        "{ instance, isNew } or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "instances",
+        "named-steps"
+      ],
+      "sig_seen": "function resolveInstanceFromPicker(v: InstancePickerValue, opts: { instances: MaestroInstanceV3[]; placedNames: Set<string>; availableAgents: string[] }): { instance: MaestroInstanceV3; isNew: boolean; } | null",
+      "hash_seen": "3788cce2d2ac574e24c1629b5caa6962b1b70a61c4e69f381d8936cde17d511d"
+    },
+    {
+      "_key": "0722df62657130be358f32760360363c",
+      "purpose": "When the workflow name changes, schedules a fitView with 0.4 padding after 50 ms, so the incoming workflow's nodes are drawn first. A newer switch or an unmount cancels the pending fit so it never runs against a replaced workflow.",
+      "inputs": [
+        "workflowName: the current workflow name",
+        "fitView: the React Flow fit function"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "viewport"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "43f133956598bb3afeacb5777ab5ff5ccff17d8bfa2fb743d3c88b2dbd696427"
+    },
+    {
+      "_key": "081370d09da77e43379e106478034458",
+      "purpose": "While a skill node's menu is open, listens for mousedown on the document and closes the menu when the click lands outside the menu. The listener is removed when the menu closes or the node unmounts.",
+      "inputs": [
+        "menuOpen: local menu state"
+      ],
+      "outputs": [
+        "document mousedown listener, registered only while the menu is open"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas",
+        "skills"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "57bc573c37c7aeda5b926db240eb23b405816431ec49c04ccc3205c3e21514cb"
+    },
+    {
       "_key": "08b8a97d13ad92eb8887bbfde4681e89",
       "purpose": "Fetches agents.sync() on each loader refresh and stores the names of project agents that have their own fork record (recordedForkNames), ignoring a result that arrives after unmount.",
       "inputs": [
@@ -56,20 +111,40 @@
       "hash_seen": "0a6f9a2cdcc04ef960f47bc72a699f24d2d1c482e69ad0a0a0f7f5e71234a16a"
     },
     {
-      "_key": "1a59ec845b7212a2fd789a9db8fb2a10",
-      "purpose": "The /workflows route page: seeds the workflow store from the loader, loads the recorded project forks to compute the forkable agents, lays out the agents and skills pane, workflow selector, banners and canvas, and handles save, reseed, create-workflow and agent-fork handoff.",
-      "inputs": [],
+      "_key": "17d891b37bdeb269bc70f864ab9b40db",
+      "purpose": "Whenever the picker's mode, step base, step name, description or payload changes in step mode, asks main (namedStep) for the step's generated instance and stores the answer in stepInstance. It clears stepInstance when the base or name is blank and drops an answer that arrives after a newer change. Nothing is written to disk.",
+      "inputs": [
+        "mode, stepBase, stepName, stepDescription, stepPayload from the picker value"
+      ],
       "outputs": [
-        "JSX page"
+        "onChange with stepInstance set to main's answer, or null on failure"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "route",
-        "fork"
+        "named-steps"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "951c52adf27ef11083a766c572e284ea99cac759c03da1a1e670e87db8acb64a"
+    },
+    {
+      "_key": "1a59ec845b7212a2fd789a9db8fb2a10",
+      "purpose": "The /workflows route page. It seeds the workflow store from the loader on each project, loads the generated named-step agents so they are kept off the agents checklist, and lays out the agents and skills pane, workflow selector, banners and canvas. Re-seeding for a corrected implementation chain writes nothing until Save. Save calls submitMaestroConfig with the workflow slice, marks the saved slice as the baseline, and invalidates the route. Creating a workflow copies the source workflow's nodes and edges when one is chosen.",
+      "inputs": [
+        "route loader data: config, projectRoot, bundledAgents, projectSkills, seeded, detection, configIssues"
+      ],
+      "outputs": [
+        "JSX element, or null until the store is seeded"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas",
+        "instances",
+        "skills"
       ],
       "sig_seen": "function WorkflowsPage(): import(\"react/jsx-runtime\").JSX.Element | null",
-      "hash_seen": "4d0e9f29b7e487176e9ee06a4e999e06e51ddbe5e4d261779173f4a6d5a06b9b"
+      "hash_seen": "6358bb0881750f0ee99bf764b47ac549b1f208c84194d46a71effce7975a6e71"
     },
     {
       "_key": "1d06e05875e2e8cf5d023d40c28a0c95",
@@ -91,53 +166,60 @@
       "hash_seen": "f8d816cecdade414f7a1b13fdcee33c69273a2cc1e8d77fe0713fecb56f44f64"
     },
     {
-      "_key": "2074e2a62d458c406e71dba4724c0c71",
-      "purpose": "Applies a workflow spec to the config in create or update mode and returns the new config and workflow. It rejects create over an existing name, update of a missing name, a step whose agent is not in agents_available, and two steps resolving to the same bare agent. On update, node ids already in the workflow keep their stored position, new nodes are laid out in columns, and condition label offsets are recomputed. Duplicate-agent problems are reported in issues and never used to refuse the write.",
+      "_key": "204f29a52f66cceebcc5a0ad7802934a",
+      "purpose": "Rebuilds the React Flow nodes and edges from the incoming workflow. On a workflow switch it clears the selection and rebuilds. It skips the echo of the canvas's own last emitted change. It lays out with dagre when no node has a saved position, and otherwise aligns the main session.",
       "inputs": [
-        "cfg: the current config",
-        "spec: the workflow spec to apply",
+        "workflow: the incoming workflow",
+        "instances: the instance list",
+        "workflowKey: identifies the workflow for switch detection"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "reconcile",
+        "external-change"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "4a8a2110b67342e032194e45a4790ae754b542faf73bc75c21afd1c400f09c15"
+    },
+    {
+      "_key": "2074e2a62d458c406e71dba4724c0c71",
+      "purpose": "Applies a workflow spec to the config in create or update mode and returns the new config and workflow, or only errors with no write. It refuses create over an existing name, update of a missing name, a step naming neither an existing instance nor an offered agent, an unusable named-step name, two named steps of one generated name with different step text, and two steps resolving to the same bare agent. On update, nodes already present keep their stored position and new nodes go in the main column (x 0) or side column (x 360); an existing condition edge keeps its stored sourceHandle; condition label offsets are always recomputed. Duplicate-agent problems from duplicateAgentTypes are returned as issues and never refuse the write.",
+      "inputs": [
+        "cfg: current MaestroConfigV3",
+        "spec: parsed workflow spec with steps and conditions",
         "mode: create or update"
       ],
       "outputs": [
-        "config, workflow, createdInstances, issues and errors"
+        "ApplyWorkflowSpecResult: config, workflow, createdInstances, issues, errors"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "workflow-edit",
-        "skill-selection"
+        "canvas",
+        "instances",
+        "duplicate-agent"
       ],
       "sig_seen": "function applyWorkflowSpec(cfg: MaestroConfigV3, spec: WorkflowSpec, mode: \"create\" | \"update\"): ApplyWorkflowSpecResult",
-      "hash_seen": "7565f3370cf49e6de9f1e1903ee34968cee3bed2a590e7587583120b35999872"
+      "hash_seen": "f3bef8ceba9ccc268e11b2970a231bdba516f0c685ab8d7062439a7563a303de"
     },
     {
-      "_key": "238a00754a29744ae8dbd2bf42602ba9",
-      "purpose": "Keeps the displayed offset in step with the stored offset whenever its x or y changes, falling back to {x: 0, y: 0} when none is stored, so a save or load shows the saved value.",
+      "_key": "280729101ff45957ad3e15c89b81157f",
+      "purpose": "While a review node's menu is open, listens for mousedown on the document and closes the menu when the click lands outside the menu. The listener is removed when the menu closes or the node unmounts.",
       "inputs": [
-        "storedOffset: the stored {x, y} offset, possibly undefined"
+        "menuOpen: local menu state"
       ],
-      "outputs": [],
+      "outputs": [
+        "document mousedown listener, registered only while the menu is open"
+      ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "save",
         "canvas"
       ],
       "sig_seen": "useEffect(() => {",
-      "hash_seen": "629bfeb8582a3691f53404161ac63736a6b57222ec29fa6f6491e4aad96b5adc"
-    },
-    {
-      "_key": "240fe1ba6e6ae25487e1488d9ed04b51",
-      "purpose": "Cancels the pending fit timer on unmount, so the fit never runs after the canvas is gone.",
-      "inputs": [],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "viewport"
-      ],
-      "sig_seen": "useEffect(() => () => clearTimeout(timerRef.current), [])",
-      "hash_seen": "c201bcb5dbe63ffdc39585732cf4113ab9a99c94380faaa9b4d07362a6d9c715"
+      "hash_seen": "57bc573c37c7aeda5b926db240eb23b405816431ec49c04ccc3205c3e21514cb"
     },
     {
       "_key": "287ada06eb67d7da556732e51fb9512e",
@@ -212,21 +294,21 @@
     },
     {
       "_key": "30a0ec962ae2dd0584774a6c9a1c9572",
-      "purpose": "Classifies a workflow step id string into a node type: the fixed human_review-1 id becomes a human review step, a manager-review id matches MANAGER_REVIEW_ID, a skill: prefix becomes a skill node, and anything else is an agent node whose id is its instance name.",
+      "purpose": "Classifies one workflow step token: `<agent> as \"<step>\"` becomes a named agent node whose id is the generated agent name, the fixed human_review-1 id becomes a human review node, a manager_review-<n> id a manager review node, a skill: prefix a skill node keyed by the bare id, and anything else an agent node whose id is its instance name. A named step whose name has no letters or digits gets unusableStep and no generated name.",
       "inputs": [
-        "step: the raw step id string from the workflow's success path"
+        "step: raw workflow step token"
       ],
       "outputs": [
-        "ParsedStep with id, type (agent | human_review | manager_review | skill), and instance or skill when applicable"
+        "ParsedStep for that token"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "step-id-parsing",
-        "instance-reference"
+        "named-steps",
+        "success-path"
       ],
       "sig_seen": "function parseStep(step: string): ParsedStep",
-      "hash_seen": "9487a2f31053ee9c0dae8c0e7f50e3358273bb89db87bc1bfdb61254685af152"
+      "hash_seen": "ae9bfb2e4f551aaa44b8fc633cc92f51f992dca31f9026e3545280735a74a507"
     },
     {
       "_key": "32904f01c553750e576b33a659d0a257",
@@ -298,21 +380,6 @@
       ],
       "sig_seen": "function reloadFromDisk(): void",
       "hash_seen": "327d8c3a9ef0798bd1bb1c3334e1a1a2515730528cd92ced262c752b9af9eb74"
-    },
-    {
-      "_key": "3b114378235e828109cd8757b1fba34e",
-      "purpose": "Clears the checked condition ids whenever the selected instance changes, so one instance's checklist does not carry over to another.",
-      "inputs": [
-        "selectedInstanceId: the effect runs when it changes"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "instance-picker"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "95cd72b2d86c0ba395a31982279edc973c8f2f7263598310a2f9cb5ac80c4670"
     },
     {
       "_key": "3bd8b55aa4dc3564c7b88bc33c7a9699",
@@ -391,6 +458,60 @@
       "hash_seen": "26ef918a49eaa039e026c8e43fa1666adb61a8d301eb940d4537b9f09eeeb608"
     },
     {
+      "_key": "4dbeb072dc8bc55449b94e29ec559dea",
+      "purpose": "Returns why a named step cannot be placed, or null. It refuses a second step with the same generated name already placed in this workflow, and a name held by an existing instance that is not a named step. Returns null while no matching step instance exists yet.",
+      "inputs": [
+        "v: InstancePickerValue",
+        "opts.instances: every instance in the config",
+        "opts.placedNames: instance names placed in this workflow"
+      ],
+      "outputs": [
+        "message string, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "named-steps",
+        "instances"
+      ],
+      "sig_seen": "function namedStepProblem(v: InstancePickerValue, opts: { instances: MaestroInstanceV3[]; placedNames: Set<string> }): string | null",
+      "hash_seen": "62301f59309268ccc5467c245402877c018fa53eff0d5ae60a642cac8ce6c3fa"
+    },
+    {
+      "_key": "4f8633c64b89c8441db0cd82a16941e2",
+      "purpose": "On load and whenever the route loader data changes, fetches the generated named-step agents from main. A late answer is dropped after a newer run starts or the component unmounts. A failed fetch leaves the list empty.",
+      "inputs": [
+        "loaderData: route loader result"
+      ],
+      "outputs": [
+        "generatedInfo state: GeneratedAgentInfo list"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "named-steps"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "58ac7aaf395912787a8ad1b56f474a17b5bae670344b17c08b794c18a1de292f"
+    },
+    {
+      "_key": "53ce5b1cc742aa2939caf13d8cee393d",
+      "purpose": "Returns the step instance main answered with, but only while it still matches the picker fields: the trimmed step name, an agent starting with the base and `--`, the trimmed description, and the chosen payload when one is set. Otherwise null, so a confirm pressed before main answers cannot place the previous name.",
+      "inputs": [
+        "v: InstancePickerValue"
+      ],
+      "outputs": [
+        "the matching MaestroInstanceV3, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "named-steps"
+      ],
+      "sig_seen": "function currentStepInstance(v: InstancePickerValue): MaestroInstanceV3 | null",
+      "hash_seen": "074cd93ef510ceb5a5d40476331adf53d712df5bf125b7e98fa99121a37336e2"
+    },
+    {
       "_key": "5464b10831efb241420802a71b378bf4",
       "purpose": "Tests whether two boxes intersect using strict inequalities, so boxes that only touch edge to edge do not count as overlapping.",
       "inputs": [
@@ -426,10 +547,24 @@
       "hash_seen": "84ac4017339699cfbe2459f64eb556caa582557c118c8ec3c14b7c5bc31e55ff"
     },
     {
+      "_key": "649c7158400ff5b1bd73db65408ca9f2",
+      "purpose": "Props of the workflow canvas: the active workflow and its workflowKey (a change of key bypasses the echo guard on a workflow switch), the available agents and skills, the config's instances, and the callbacks for a changed workflow and changed instances.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas",
+        "instances"
+      ],
+      "sig_seen": "interface WorkflowCanvasProps {",
+      "hash_seen": "e7d84115e4e6ec22669c551c0b9916ce3d4bf19109886e58c32f6fa66626ca3f"
+    },
+    {
       "_key": "671ac9e2ed15982e82bf91d1ac9abb4c",
-      "purpose": "Returns the default empty instance-picker value: reuse mode with no reused instance, the given default agent, an empty new name, and an empty skill selection.",
+      "purpose": "Returns the default empty instance-picker value: reuse mode with no reuse target, the given default agent, an empty new name, an empty skill selection, and no named-step fields set.",
       "inputs": [
-        "defaultAgent: agent id to pre-fill, empty string by default"
+        "defaultAgent: agent pre-selected for a new instance, empty by default"
       ],
       "outputs": [
         "InstancePickerValue in reuse mode"
@@ -437,10 +572,25 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "instance-picker"
+        "instances"
       ],
       "sig_seen": "function blankInstancePicker(defaultAgent = \"\"): InstancePickerValue",
-      "hash_seen": "4728c4c3ba4247657f5115d3e5d67492e124043958b4fe46dd357e7d8a8d679f"
+      "hash_seen": "91e2005ce0ac2eb81ff4070c95d3aeb49eb4de836803bde71642b66fbdb8b0a9"
+    },
+    {
+      "_key": "69e00dac89d28d38ed38c91ad44a364b",
+      "purpose": "Clears the checked condition ids whenever the selected instance changes, so one instance's checklist does not carry over to another.",
+      "inputs": [
+        "selectedInstanceId: the effect runs when it changes"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "instance-picker"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "95cd72b2d86c0ba395a31982279edc973c8f2f7263598310a2f9cb5ac80c4670"
     },
     {
       "_key": "6cd11e901387f50a9f256e5edb286aa6",
@@ -463,53 +613,26 @@
     },
     {
       "_key": "6e0b21968a292285466d1906e4a8aed6",
-      "purpose": "The /workflows canvas component: owns the React Flow node and edge state, syncs it from the workflow prop, and pushes every structural edit back through onChange as a MaestroWorkflowV3.",
+      "purpose": "The /workflows canvas component. It keeps React Flow node and edge state, rebuilds it from the workflow prop (skipping the echo of its own last push, and rebuilding on a workflow switch with the instance and condition selections cleared), and lays out nodes with dagre unless positions are saved. Every structural edit (connect, delete node relinking the success path, delete or relabel or move a condition, change skill, add step or condition through the pickers) is pushed back through onChange as a MaestroWorkflowV3. Instance edits go through onInstancesChange. Instance and condition selections are mutually exclusive.",
       "inputs": [
-        "workflow: active workflow",
-        "workflowKey: switch detector",
-        "availableAgents",
-        "availableSkills",
-        "instances: workflow instances",
-        "onChange: saves the edited workflow",
-        "onInstancesChange",
-        "onAgentForked",
-        "forkableAgents"
+        "workflow: active MaestroWorkflowV3 or null",
+        "workflowKey: index that marks a workflow switch",
+        "availableAgents, availableSkills, instances",
+        "onChange, onInstancesChange callbacks"
       ],
       "outputs": [
-        "JSX of the React Flow canvas, pickers and side panels",
-        "onChange calls with rebuilt nodes and edges"
+        "JSX element: React Flow canvas with its side panels and pickers"
       ],
-      "cross_concept_refs": [
-        "agents",
-        "skills",
-        "config"
-      ],
-      "document_ref": null,
-      "tags": [
-        "canvas",
-        "react-flow",
-        "success-path",
-        "condition-edge",
-        "instance-picker"
-      ],
-      "sig_seen": "function WorkflowCanvas({\n  workflow,\n  workflowKey,\n  availableAgents,\n  availableSkills,\n  instances,\n  onChange,\n  onInstancesChange,\n  onAgentForked,\n  forkableAgents,\n}: WorkflowCanvasProps): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "4224cdbee0d9f483a548e24f99282ce240d627d9f9625b54e2de257b90e473cf"
-    },
-    {
-      "_key": "7cbcf4a0189c1f2c8dbc8afbeb26c377",
-      "purpose": "When the workflow name changes, schedules a fitView with 0.4 padding after 50 ms, so the incoming workflow's nodes are drawn first. A newer switch or an unmount cancels the pending fit so it never runs against a replaced workflow.",
-      "inputs": [
-        "workflowName: the current workflow name",
-        "fitView: the React Flow fit function"
-      ],
-      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "viewport"
+        "canvas",
+        "success-path",
+        "conditions",
+        "instances"
       ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "43f133956598bb3afeacb5777ab5ff5ccff17d8bfa2fb743d3c88b2dbd696427"
+      "sig_seen": "function WorkflowCanvas({\n  workflow,\n  workflowKey,\n  availableAgents,\n  availableSkills,\n  instances,\n  onChange,\n  onInstancesChange,\n}: WorkflowCanvasProps): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "60015afba2b523d079225e246b5786d5ab73ced8fc72679ea3a6e4c409375a5b"
     },
     {
       "_key": "7ce2307b6a34b31ee9dc2b3fc2dffa6b",
@@ -554,6 +677,22 @@
       "hash_seen": "fb823234f5676dcf7758cea7d8f3d73c6dd993980c263815735479525dbff1bf"
     },
     {
+      "_key": "7eed9a0c6ca2ea0fd9e4a0214d527265",
+      "purpose": "Keeps the displayed offset in step with the stored offset whenever its x or y changes, falling back to {x: 0, y: 0} when none is stored, so a save or load shows the saved value.",
+      "inputs": [
+        "storedOffset: the stored {x, y} offset, possibly undefined"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "save",
+        "canvas"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "629bfeb8582a3691f53404161ac63736a6b57222ec29fa6f6491e4aad96b5adc"
+    },
+    {
       "_key": "8447d78379ebcae21c5fd613dad16993",
       "purpose": "Seeds the workflow store from loader data: on the same project it reconciles the disk slice against the baseline without discarding edits, and on a project switch it replaces the config and resets the active workflow index.",
       "inputs": [
@@ -583,6 +722,33 @@
       ],
       "sig_seen": "type SkillCount = (instanceName: string) => number;",
       "hash_seen": "ff52b23d78aea21b9fb53103f608d6bebf260c9e8f7fa29393c893d14e3755b8"
+    },
+    {
+      "_key": "8b7f3edc771151ff563adc7fb5aec7d3",
+      "purpose": "Keeps a light or dark mode value in sync with the dark class on the document element. It reads the class on mount and observes later class changes with a MutationObserver, disconnecting on unmount.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "6b72d090d0ba6a7479e18ac3c80a1395cb3596cc27d70c8405a011ec526d08e4"
+    },
+    {
+      "_key": "8c7f87955e83c97c208dc9860b2e9e05",
+      "purpose": "The state of the instance picker: the mode (reuse, create or step), the reuse target name, the new agent, new name and skill selection, and for a named step the base agent, step name, one-line description, builder's-notes payload and the step instance main returned for those fields.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "named-steps",
+        "instances"
+      ],
+      "sig_seen": "export interface InstancePickerValue {",
+      "hash_seen": "9d48b2cad0f609d20faed99c59478b809b5258d44d93bfede456032d36b03a39"
     },
     {
       "_key": "8e57ef2375ef9f985b12aedaf76d5cf5",
@@ -664,53 +830,6 @@
       "hash_seen": "103afd85e9da32939f444323d0a25ae333d8431f64094dffe4015a5ed087469a"
     },
     {
-      "_key": "a2b814a79aa417e2cfdb5693035ae0b6",
-      "purpose": "Rebuilds the React Flow nodes and edges from the incoming workflow. On a workflow switch it clears the selection and rebuilds. It skips the echo of the canvas's own last emitted change. It lays out with dagre when no node has a saved position, and otherwise aligns the main session.",
-      "inputs": [
-        "workflow: the incoming workflow",
-        "instances: the instance list",
-        "workflowKey: identifies the workflow for switch detection"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "reconcile",
-        "external-change"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "4a8a2110b67342e032194e45a4790ae754b542faf73bc75c21afd1c400f09c15"
-    },
-    {
-      "_key": "aaa6204c437c006ca10dfd6b980c7242",
-      "purpose": "Keeps a light or dark mode value in sync with the dark class on the document element. It reads the class on mount and observes later class changes with a MutationObserver, disconnecting on unmount.",
-      "inputs": [],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "canvas"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "6b72d090d0ba6a7479e18ac3c80a1395cb3596cc27d70c8405a011ec526d08e4"
-    },
-    {
-      "_key": "ab15d0293c452e7af5a15ca69c5c7fba",
-      "purpose": "Seeds the workflow store from the loader's config and project root whenever either changes.",
-      "inputs": [
-        "loaderData.config",
-        "loaderData.projectRoot"
-      ],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "store-seed"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "87888b296bed9029a59eec3230ed5b31e77869a8eeacf72c544a9969d06cf01b"
-    },
-    {
       "_key": "b151afa36c6916db87c48a0447024029",
       "purpose": "Lists the node-free vertical corridors between node columns, plus the open space left of the leftmost node and right of the rightmost one, where condition labels can go. main-session is excluded so it does not narrow the first gutter.",
       "inputs": [
@@ -744,17 +863,37 @@
     },
     {
       "_key": "b919c9478e04ede535924b9ac2ce256e",
-      "purpose": "The parsed form of one workflow step token: its node id, its step type (agent, human_review, manager_review or skill), and the instance name for agent steps or the bare skill id for skill steps.",
+      "purpose": "The parsed form of one workflow step token: its node id and step type (agent, human_review, manager_review or skill), the instance name for agent steps, the bare skill id for skill steps, the base agent and step text for named steps, and unusableStep when a named step's step name has no letters or digits.",
       "inputs": [],
-      "outputs": [],
+      "outputs": [
+        "ParsedStep: id, type and the optional instance, skill, named or unusableStep fields"
+      ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "step-id-parsing",
-        "instance-reference"
+        "named-steps",
+        "instances"
       ],
       "sig_seen": "interface ParsedStep {",
-      "hash_seen": "c01e736bdcd1a134e6cb29a6722f7ce8097f6722d6ab195c7a00c6113e1774d7"
+      "hash_seen": "27fdf548a132f1e30a740a18ab73ca43d29721aec92bb11072eaea6ab09484fc"
+    },
+    {
+      "_key": "b9d35cd31a6d694c9a0e529f92a488bb",
+      "purpose": "Renders one agent node card. A named step shows '<base> · <step>' as its label and any other node shows its instance name, with '@agent' beneath it. Loaded skills show as solid chips and referenced skills as dashed muted chips. A terminal node is green and others orange. Two condition '+' buttons sit on the left and right sides, a bottom '+' adds the next step, and a top target handle takes incoming edges.",
+      "inputs": [
+        "data: maestroNode, instanceData, condition and next-step callbacks, isTerminal and isSelectedInstance flags"
+      ],
+      "outputs": [
+        "React element: the agent node card with its handles and buttons"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "canvas",
+        "named-steps"
+      ],
+      "sig_seen": "function AgentNodeComponent({\n  data,\n}: NodeProps & {\n  data: {\n    maestroNode: MaestroNodeV3;\n    instanceData?: MaestroInstanceV3;\n    onAddConditionEdge?: (id: string) => void;\n    onAddNext?: (id: string) => void;\n    isPickingConditionSource?: boolean;\n    isTerminal?: boolean;\n    isSelectedInstance?: boolean;\n  };\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "4409679bdee1aa5eaa1879d3f20ecc3c48729a00f7d4e25a09dfc3fc1136efae"
     },
     {
       "_key": "bb1a9010a2b5cb6cb3cab7b2fe6ef7fc",
@@ -775,31 +914,41 @@
     },
     {
       "_key": "c50ac026bdc36fe55360d145dc350b6f",
-      "purpose": "Picker for a canvas instance: choose a new or reusable instance of an available agent or skill, and, when every agent is placed, fork one of forkableAgents under a new name and report it through onForked.",
+      "purpose": "The picker UI with three tabs. Reuse instance selects from the reusable instances. New instance picks a subagent, types a unique instance name and chooses skills; picking an already-placed agent switches to a named step, and when every agent is placed it offers 'Add as a named step'. Named step takes the agent, step name, description and builder's-notes payload, shows the generated agent or the problem message, and hides the skill picker for a step that reuses an existing instance. Step fields are sent to main through namedStep, whose answer is stored in stepInstance; main writes nothing.",
       "inputs": [
-        "value",
-        "onChange",
-        "availableAgents",
-        "unavailableAgents",
-        "availableSkills",
-        "reusableInstances",
-        "existingInstanceNames",
-        "onEnter",
-        "onEscape",
-        "onForked",
-        "forkableAgents: agents forkAgent accepts (non-project, or a project agent with a fork record)"
+        "value: InstancePickerValue",
+        "availableAgents, unavailableAgents, availableSkills",
+        "reusableInstances, instances, placedInstanceNames, existingInstanceNames"
       ],
       "outputs": [
-        "JSX picker"
+        "JSX element; every edit goes out through onChange"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "instance-picker",
-        "fork"
+        "canvas",
+        "named-steps",
+        "instances"
       ],
-      "sig_seen": "function InstancePicker({\n  value,\n  onChange,\n  availableAgents,\n  unavailableAgents = [],\n  availableSkills,\n  reusableInstances,\n  existingInstanceNames = [],\n  onEnter,\n  onEscape,\n  onForked,\n  forkableAgents = [],\n}: {\n  value: InstancePickerValue;\n  onChange: (next: InstancePickerValue) => void;\n  availableAgents: string[];\n  // Subagents already placed in this workflow — listed but disabled, so the dropdown\n  // explains itself instead of appearing empty/broken.\n  unavailableAgents?: string[];\n  availableSkills: string[];\n  reusableInstances: MaestroInstanceV3[];\n  // All instance names already in the config — used to flag duplicate new names.\n  existingInstanceNames?: string[];\n  onEnter?: () => void;\n  onEscape?: () => void;\n  /**\n   * Called with the new agent's name after a successful fork from the all-placed dead end below —\n   * the caller's job is to add it to `config.agents_available` so it becomes selectable here\n   * (`workflows.tsx:407`). Omit to hide the fork affordance entirely (e.g. a picker with nowhere\n   * to route the result).\n   */\n  onForked?: (newAgentName: string) => void;\n  /**\n   * The agents `forkAgent` will actually accept (`utils/forkable-agents.ts`): every discovered\n   * agent whose `source` is not `\"project\"`, plus (`350`) a project agent that has its own fork\n   * record, such as test or scribe. This picker always forks under a new name, which is what a\n   * project agent needs. A project agent with no record is left out, as the core refuses it; any\n   * refusal the core still makes (a taken name, a bad name) shows as its message. Defaults to\n   * none — a caller that doesn't pass it gets no fork affordance, the same way omitting\n   * `onForked` does.\n   */\n  forkableAgents?: string[];\n}): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "d50f080b0e93699f7738e8b3bcd4f122dc591884733027e236f722be5987de1a"
+      "sig_seen": "function InstancePicker({\n  value,\n  onChange,\n  availableAgents,\n  unavailableAgents = [],\n  availableSkills,\n  reusableInstances,\n  existingInstanceNames = [],\n  instances = [],\n  placedInstanceNames = [],\n  onEnter,\n  onEscape,\n}: {\n  value: InstancePickerValue;\n  onChange: (next: InstancePickerValue) => void;\n  availableAgents: string[];\n  // Subagents already placed in this workflow. A new instance of one is a named step, so they are\n  // listed with that offer instead of being hidden.\n  unavailableAgents?: string[];\n  availableSkills: string[];\n  reusableInstances: MaestroInstanceV3[];\n  // All instance names already in the config — used to flag duplicate new names.\n  existingInstanceNames?: string[];\n  /** Every instance in the config, to tell a reused step from a clash. */\n  instances?: MaestroInstanceV3[];\n  /** The instance names placed in this workflow, to refuse a second step of the same name. */\n  placedInstanceNames?: string[];\n  onEnter?: () => void;\n  onEscape?: () => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "ac231f212a478ecfcd7f3be00c2a2b2e2519176eb78ce7833a2bbc357e1ff4fd"
+    },
+    {
+      "_key": "c7fd3b96dc715999e6e472d56b06f41b",
+      "purpose": "Returns a picker opened directly on the name-this-step mode for an agent already placed in the workflow: the base is set, every other field is blank.",
+      "inputs": [
+        "base: agent to place again as a named step"
+      ],
+      "outputs": [
+        "InstancePickerValue in step mode with stepBase set"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "named-steps"
+      ],
+      "sig_seen": "function namedStepPicker(base: string): InstancePickerValue",
+      "hash_seen": "8baa99bb3b288fceb5770ec8ddf3d2c2da40e6aa042e87f3dc7b7da4172bd207"
     },
     {
       "_key": "ce1b8d9b76fe1137c0d381e135c363c4",
@@ -877,7 +1026,23 @@
       "hash_seen": "5c75c89de8689b303934592a88e2c5f8c1c16e7ea74324050340372bf0fb2f74"
     },
     {
-      "_key": "dee9ac6e83b5b6855a263a4a66250af5",
+      "_key": "d931b9b51d639b557620fa6f4bba6177",
+      "purpose": "Seeds the workflow store from the loader's config and project root whenever either changes.",
+      "inputs": [
+        "loaderData.config",
+        "loaderData.projectRoot"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "store-seed"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "87888b296bed9029a59eec3230ed5b31e77869a8eeacf72c544a9969d06cf01b"
+    },
+    {
+      "_key": "de3d68ad985531548f0cbad9e78da201",
       "purpose": "Drops checked condition ids whose edge no longer exists, for example when the edge was deleted from the standalone condition panel or the instance was removed. It returns the previous set when nothing changed, so state does not churn.",
       "inputs": [
         "relatedConditionEdges: the current related condition edges"
@@ -910,6 +1075,19 @@
       ],
       "sig_seen": "function workflowToRfEdges(workflow: MaestroWorkflowV3): Edge[]",
       "hash_seen": "104e1630cb223c7cf3d30ad5b36e118d1f26529e1c880392ff2b24035caad7fa"
+    },
+    {
+      "_key": "ea6c800479687d95c9c5166a116c115b",
+      "purpose": "Cancels the pending fit timer on unmount, so the fit never runs after the canvas is gone.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "viewport"
+      ],
+      "sig_seen": "useEffect(() => () => clearTimeout(timerRef.current), [])",
+      "hash_seen": "c201bcb5dbe63ffdc39585732cf4113ab9a99c94380faaa9b4d07362a6d9c715"
     },
     {
       "_key": "f1a95d789087219ffb80856fd16ce3e5",
@@ -956,12 +1134,28 @@
       "reason": "The skill-node add path calls nextSkillId to pick the id of the new skill node."
     },
     {
+      "_key": "03e6f9a50ffc425c9363224660cede1d",
+      "reason": "The saving-phase state is typed with the Phase union."
+    },
+    {
+      "_key": "0560722ef51439ddac778b122427bf39",
+      "reason": "namedStepPicker returns an InstancePickerValue."
+    },
+    {
       "_key": "09435a4306a02b2253b05473c54ebfa9",
       "reason": "The condition-add path calls findSuccessTerminalId to locate the end of the success chain."
     },
     {
       "_key": "0a09e298475e9f7637ee732625610f57",
       "reason": "placeConditionLabels uses labelBox to get the rectangle of a label placed at its anchor."
+    },
+    {
+      "_key": "0c808932fbe6b89b19f82548c1abd772",
+      "reason": "Recomputes condition label offsets once the workflow's nodes and edges are built."
+    },
+    {
+      "_key": "0cdcbaffd2e5c9a06405a84221eaf93c",
+      "reason": "Mounts the skill picker in the create and named-step modes."
     },
     {
       "_key": "0cf7247a11f3bf139b00776f7bdc3377",
@@ -996,6 +1190,10 @@
       "reason": "The add-step path uses isSuccessEdge to find the edge displaced by an insertion."
     },
     {
+      "_key": "16b1640f38973733f08f5afb1b01f6db",
+      "reason": "Resolves each spec step token to its node id and type before building nodes."
+    },
+    {
       "_key": "17f6e408c79ead743e3a4dd0f3f02324",
       "reason": "Turns the spec steps into node ids to form the success path, starting at main-session."
     },
@@ -1004,12 +1202,36 @@
       "reason": "placeConditionLabels takes the skill count callback so nodeBox can size agent nodes."
     },
     {
+      "_key": "19260e8fac759505ef4f44bec7645b3c",
+      "reason": "Seeds the workflow store from the loader data when it changes."
+    },
+    {
+      "_key": "19700426f7ec779c129663b473eae951",
+      "reason": "Converts the React Flow edges back to maestro edges when pushing a change."
+    },
+    {
       "_key": "198ac6b5f814e8944959bb4c9db0291c",
       "reason": "pushChange converts React Flow edges back into maestro edges via rfEdgesToMaestroEdges."
     },
     {
+      "_key": "1a1a4f851508fd592bbf75976a5f6874",
+      "reason": "Reads the matching step instance to show its generated agent."
+    },
+    {
+      "_key": "1a4dfad0dc0b8c88b968eea786df34ea",
+      "reason": "Calls bareAgentName to compare an agent against the bare name of an instance."
+    },
+    {
+      "_key": "1edf703b63ff9e69c6506782bbb17965",
+      "reason": "Adds a manually typed agent id to the agents list."
+    },
+    {
       "_key": "1ee43e022d5abb04a7cd9a9ca34024d4",
       "reason": "The skill-id prompt path adds a skill via setSkillsAvailable."
+    },
+    {
+      "_key": "2059f90ebf3e13d201cdb8a5ba04095d",
+      "reason": "Starts the condition picker from a blank value at line 842."
     },
     {
       "_key": "20f1c7216797c612bd793733b8fed85c",
@@ -1024,8 +1246,16 @@
       "reason": "placeConditionLabels uses overlaps to check each candidate label against nodes and already placed labels."
     },
     {
+      "_key": "2823ed751ffcdc45ad7b8c38cc2a0965",
+      "reason": "Calls the main-process reseed that builds the seed for a corrected chain."
+    },
+    {
       "_key": "284fa68f21400565db1c9a583cebda93",
       "reason": "workflowSlice is typed as returning a WorkflowSlice."
+    },
+    {
+      "_key": "2914fbb53fa116eb4b5decd1ab332248",
+      "reason": "Calls bareAgentName to check a named step's base against offered agents."
     },
     {
       "_key": "299db3276a9a7faede513796f7cfee32",
@@ -1038,6 +1268,10 @@
     {
       "_key": "2b3117ef93f63444bf03c29cfe437032",
       "reason": "The add-condition confirm path resolves the picked instance via resolveInstanceFromPicker."
+    },
+    {
+      "_key": "2ca164d7aaa2715000cdcfbcc44929e0",
+      "reason": "Resets the add-step picker to a blank value when the add-step flow opens."
     },
     {
       "_key": "2dadafee3abec8e91225c1569b92dcf1",
@@ -1068,16 +1302,36 @@
       "reason": "control uses controlOffset to set how far the control point is pushed outward."
     },
     {
+      "_key": "33f25840f5805ae6e4f9cebc1165f7cd",
+      "reason": "Finds the success-path terminal node id from the current edges."
+    },
+    {
+      "_key": "3446e591886a534c2fff9f3020efff97",
+      "reason": "Adds the newly created workflow to the store."
+    },
+    {
       "_key": "34f75399c1abae4e0d3ff75b1e05e6dd",
       "reason": "placeConditionLabels works with Box values for nodes, obstacles and placed labels."
+    },
+    {
+      "_key": "35fc3e7f4286f84753e3753b7cda982b",
+      "reason": "Takes an InstancePickerValue as its first argument."
     },
     {
       "_key": "3690102350eb6903ef5960e48775d2df",
       "reason": "reconcileWorkflowSlice calls deepEqual to test whether the canvas matches the disk slice."
     },
     {
+      "_key": "3719a7b50e1e752b50d5f201fefe036a",
+      "reason": "Lays out nodes with dagre when no saved positions exist."
+    },
+    {
       "_key": "379a585c204b9a7486afe22a69899da9",
       "reason": "bezierLabelAnchor uses control to place the source-side control point of the curve."
+    },
+    {
+      "_key": "37c94a8a2ac07b45ca46a70afcd20f12",
+      "reason": "Shows the problem message for a named step that cannot be placed."
     },
     {
       "_key": "3a6c1accbe0e8af2f20dc0afce05d63d",
@@ -1092,6 +1346,26 @@
       "reason": "The sync effect builds React Flow edges from the workflow via workflowToRfEdges."
     },
     {
+      "_key": "3de0d62d2b5a2e4add333b3cd5e25ce1",
+      "reason": "Mounts the effect that fits the view when the workflow name changes."
+    },
+    {
+      "_key": "3eb35186229322a4957438670937bacc",
+      "reason": "Takes an InstancePickerValue as its first argument."
+    },
+    {
+      "_key": "41c4ecbbd1b1cb58ceceaaaea403c13e",
+      "reason": "Gives a newly added skill node the next free id."
+    },
+    {
+      "_key": "426a29cbe43f1b363edb05a495f3b6d0",
+      "reason": "Aligns the main session node when node positions were already saved."
+    },
+    {
+      "_key": "436d6585d9f362683e374994b9ad7ebb",
+      "reason": "Renders the canvas for the active workflow."
+    },
+    {
       "_key": "4750fca3b1c1a7b70abfa81c5d780dac",
       "reason": "The page mounts WorkflowCanvas for the active workflow."
     },
@@ -1104,12 +1378,32 @@
       "reason": "The add-step path creates the success edge from the source to the new node via makeSuccessEdge."
     },
     {
+      "_key": "4cb3e0ba884026615e781cd3586ae0e7",
+      "reason": "Takes and returns the InstancePickerValue type."
+    },
+    {
+      "_key": "4d5b8960c2e923fbc06a8a690c730d2b",
+      "reason": "Builds the success edge that re-joins the chain after a node is deleted."
+    },
+    {
+      "_key": "4e50a9aa5f460a7b825796fa828b2762",
+      "reason": "Turns the condition picker into the instance the new condition uses."
+    },
+    {
+      "_key": "4e9a0ec4384bc3270905a61eab35728a",
+      "reason": "Mounts the instance picker in the add-condition modal."
+    },
+    {
       "_key": "4f0844543702779906c452c62a34f41e",
       "reason": "freeLanes takes the node Box list because the free corridors are the gaps between those boxes."
     },
     {
       "_key": "4fb56b924685c16974be281d19d9f4ab",
       "reason": "The page calls updateWorkflow to write canvas edits for the active workflow into the store."
+    },
+    {
+      "_key": "5185495f5cd49b494f7d2fcb9e7147a4",
+      "reason": "Mounts the instance picker in the add-step modal."
     },
     {
       "_key": "52a6b9f76fb550072391b6c0e990124d",
@@ -1120,12 +1414,28 @@
       "reason": "labelBox takes a Point because a label is centred on an anchor point."
     },
     {
+      "_key": "5781e92b9ac679efb543d243cea9e702",
+      "reason": "The value prop is typed as InstancePickerValue."
+    },
+    {
       "_key": "57ba825c74c3e93833f568aabe7628f8",
       "reason": "deleteNode uses isSuccessEdge to find the incoming success edge of the deleted node."
     },
     {
+      "_key": "5bf7c19416ec056c9bdd02e71df2507d",
+      "reason": "parseStep's return type is the ParsedStep shape."
+    },
+    {
+      "_key": "5d148ca62df7541324e9ad9825f401b2",
+      "reason": "Runs duplicateAgentTypes on the new config so duplicate agents are reported as issues."
+    },
+    {
       "_key": "5ddc270ce3b5a1ca9a365cbe2fac935f",
       "reason": "padY takes and returns a Box, so the padded result can be tested with overlaps like any other box."
+    },
+    {
+      "_key": "5e001c9cafa9d7d20e0c4677f4213901",
+      "reason": "Requests the named step's generated instance from main whenever its fields change."
     },
     {
       "_key": "5e18d29c178894f12daed75652725e3e",
@@ -1136,8 +1446,16 @@
       "reason": "overlaps takes Box arguments because it tests two rectangles."
     },
     {
+      "_key": "5ec55bfc3d9d74fe0017e5d9a813eae1",
+      "reason": "Wraps the reseed call so a main-process failure comes back as a result."
+    },
+    {
       "_key": "60cc1d0c3ce3531711475d85f5c65704",
       "reason": "placeConditionLabels uses freeLanes to get the corridors a label can move into."
+    },
+    {
+      "_key": "62bef6cffd590dc1f22e4be0013bb9c3",
+      "reason": "Checks for saved node positions before choosing dagre or the saved layout."
     },
     {
       "_key": "67db2d63ddeb08ae6953b917afbc747f",
@@ -1152,6 +1470,18 @@
       "reason": "placeConditionLabels uses padY to add the node slack that decides whether a label is clear."
     },
     {
+      "_key": "6ae71ea8d434f1be8ad62eac79d8123f",
+      "reason": "Memoises the success terminal id so the canvas can mark the terminal node."
+    },
+    {
+      "_key": "6b1c3a04e551785396ba2331fb8c4dfb",
+      "reason": "Keeps one success edge per source when relinking after a node is deleted."
+    },
+    {
+      "_key": "6dda7dc2e46873edb9a45928a64e676b",
+      "reason": "Replaces the store's config with the reseeded one."
+    },
+    {
       "_key": "6feafe43f1ab8ca04f6eaf94bd35d862",
       "reason": "placeConditionLabels keeps its placed labels as a list of Box values so later labels avoid them."
     },
@@ -1160,8 +1490,24 @@
       "reason": "handleAgentForked adds the forked agent to the store via setAgentsAvailable."
     },
     {
+      "_key": "729ad87c23beb5cdb2b29bc8f9e72859",
+      "reason": "Toggles a skill's checkbox in the skills list."
+    },
+    {
       "_key": "756cade19479e575d41f98f18cd86192",
       "reason": "seedWorkflowStore calls workflowSlice on the incoming config to reconcile it against the current state on the same-project path."
+    },
+    {
+      "_key": "75b5909e969d90e51eac7d05e00ed32f",
+      "reason": "Reads the colour mode so the canvas follows light or dark styling."
+    },
+    {
+      "_key": "75bb9dc651efe777f985d2c45e01cc8a",
+      "reason": "The onChange callback takes the next InstancePickerValue."
+    },
+    {
+      "_key": "7a6f107cc749b9ee3e74f656ab0ddb32",
+      "reason": "Resolves a condition's to endpoint to its node id for the condition edge."
     },
     {
       "_key": "7aaeb8aefc83e463b524722b183ab1be",
@@ -1184,12 +1530,28 @@
       "reason": "replaceSuccessEdgeFrom uses isSuccessEdge to decide which edges to filter out."
     },
     {
+      "_key": "7d65ed5b0a39e2c999296d0e89806906",
+      "reason": "Compares bare agent names to catch two steps placing the same agent."
+    },
+    {
+      "_key": "7fcbe2401b97aa803728ef1779f25f16",
+      "reason": "Drops the old success edge from the source before the new step is attached."
+    },
+    {
       "_key": "8111c150c56813d0b8da57d0d1fb4cda",
       "reason": "openAddStep seeds the add-step picker with a blank value via blankInstancePicker."
     },
     {
+      "_key": "81470c756c12a0341f04c1cb1f8fa60c",
+      "reason": "Resolves a success-path step token to its node id for the edge sequence."
+    },
+    {
       "_key": "856317b99f7fba3d2fa46fe3cde6b4cc",
       "reason": "The condition modal mounts InstancePicker to choose the target instance for a new condition."
+    },
+    {
+      "_key": "864601b7936732ec176574b778e2ae0c",
+      "reason": "Calls bareAgentName to check whether a named step's base is itself a generated agent."
     },
     {
       "_key": "864b848b2121635b8047ed28084b1c4b",
@@ -1202,6 +1564,10 @@
     {
       "_key": "8958553673b76bbfde00981a6a3f1d1b",
       "reason": "resolveAgentInstance compares agent names without their plugin prefix, so a prefixed and a bare name match."
+    },
+    {
+      "_key": "8cc57725a7d816f68dd9223a258d4c2b",
+      "reason": "Mounts the skill picker for a new instance's skill selection."
     },
     {
       "_key": "8cd628834a39e43ed01f3348b178f403",
@@ -1220,6 +1586,14 @@
       "reason": "nodeBox needs the skill count to size agent nodes taller for each attached skill."
     },
     {
+      "_key": "9081b9a54ffd4cd4841142ae14fc2f53",
+      "reason": "The component's props parameter is typed as WorkflowCanvasProps."
+    },
+    {
+      "_key": "922b5a03970f0b10cdc48ad66880051b",
+      "reason": "Resolves a condition's from endpoint to its node id so the edge matches the node."
+    },
+    {
       "_key": "935183d5642a77d79e5f7812fb0d601f",
       "reason": "blankInstancePicker calls emptySelection to build the empty skill selection it returns."
     },
@@ -1228,20 +1602,56 @@
       "reason": "bezierLabelAnchor returns a Point because the label anchor is a point on the curve."
     },
     {
+      "_key": "94184c6c326a80ad7d4f82f2c2764673",
+      "reason": "Mounts the config issue banner above the panes."
+    },
+    {
+      "_key": "96182e757e91968a5ec29a4bb32298b6",
+      "reason": "Converts the workflow's edges into React Flow edges for the sync."
+    },
+    {
       "_key": "98189b98878097a22b9a95e5496a47c5",
       "reason": "bezierLabelAnchor uses handlePoint to find the target attachment point."
+    },
+    {
+      "_key": "982b034d6cc3b8387ca9cee3ee26cce0",
+      "reason": "Adds the success edge from the new step to the step it displaced."
     },
     {
       "_key": "98dc0b149f1e099eb98bad485bfdca33",
       "reason": "The add-step picker state is typed with the InstancePickerValue type."
     },
     {
+      "_key": "99aed827c10fb5e2b3e1feb19221d230",
+      "reason": "The add-step picker state is typed as InstancePickerValue."
+    },
+    {
       "_key": "9ba1234b3adb77d95c4e080d06a10c41",
       "reason": "The condition picker's initial state is set to a blank value via blankInstancePicker."
     },
     {
+      "_key": "9bd086d25e3e8218e161e3f2223df418",
+      "reason": "Resets the add-step picker with a default agent when the flow opens."
+    },
+    {
+      "_key": "9c746fc804404b613811aa498ca4adaa",
+      "reason": "Calls bareAgentName to get the bare base of a named step before checking agents_available."
+    },
+    {
+      "_key": "9eb55979aed1ea56423e160199b82fb6",
+      "reason": "Needs the step instance matching the current fields to judge the problem."
+    },
+    {
+      "_key": "9ef6c9d952e58655edfc00b237e5ed22",
+      "reason": "Converts the React Flow nodes back to maestro nodes when pushing a change."
+    },
+    {
       "_key": "9f41ad949ec45e2e6eccb94034f19fdc",
       "reason": "placeConditionLabels uses the clear check, which takes a Box, to decide each candidate."
+    },
+    {
+      "_key": "9f8751aaad9c9fa4c61ece01318000bf",
+      "reason": "Resolves each side-column endpoint's id to skip nodes already on the success path."
     },
     {
       "_key": "a071199fecb0ed31630457da5aacded4",
@@ -1280,6 +1690,14 @@
       "reason": "placeConditionLabels uses overlaps again to test the node obstacles inside its clear check."
     },
     {
+      "_key": "a892ae1ccab5931feb8f4a971960d33a",
+      "reason": "Finds the outgoing success edge of a node being deleted so the chain can be re-joined."
+    },
+    {
+      "_key": "aafb69a794b47ba22771cc9639adf94b",
+      "reason": "Mounts the external-change banner for outside edits to maestro.json."
+    },
+    {
       "_key": "acf8894cceb47fd11c273d88fa370069",
       "reason": "The page mounts the ConfigIssueBanner for the loader's config issues."
     },
@@ -1288,8 +1706,24 @@
       "reason": "reconcileWorkflowSlice calls deepEqual to test whether the disk slice matches the baseline."
     },
     {
+      "_key": "aed69036e98208f5b1250c65c3669169",
+      "reason": "Refuses a named step that has a problem before resolving it to an instance."
+    },
+    {
+      "_key": "b0446fa329b79b58468871c8b20f4416",
+      "reason": "blankInstancePicker returns an InstancePickerValue."
+    },
+    {
       "_key": "b19f372b6059206e5f30779331225a21",
       "reason": "Seeds the workflow store from the route loader's config."
+    },
+    {
+      "_key": "b2c45d42e27100b9f54d9bb628462e26",
+      "reason": "Builds React Flow nodes from the workflow when the sync effect runs."
+    },
+    {
+      "_key": "b52f6ea981b44a49e94d0125b8ba3be2",
+      "reason": "Saves the workflow slice to maestro.json in one IPC call."
     },
     {
       "_key": "b5314f9b54f9906cb066e1e96f4b8cdb",
@@ -1300,8 +1734,20 @@
       "reason": "Picks which side each condition edge leaves from; an existing route keeps its stored side."
     },
     {
+      "_key": "b615c592dd6b2666f29ac74148418312",
+      "reason": "Creates the sideTracker that picks left or right for each new condition edge."
+    },
+    {
       "_key": "b7ae675cde379a462e98a65a8553d4b3",
       "reason": "bezierLabelAnchor takes the source and target as Box values to place the curve between them."
+    },
+    {
+      "_key": "b8181f79f2fc5b0165c1903886fbb20d",
+      "reason": "Writes canvas changes back to the store's active workflow."
+    },
+    {
+      "_key": "bbb5302a7c6e91d7dc6a78688564ed17",
+      "reason": "Finds the existing success edge from the step's source when a step is added."
     },
     {
       "_key": "bd5c2626e2840e9247ff8e17f03301f7",
@@ -1312,12 +1758,44 @@
       "reason": "markSaved's parameter and the slice it stores are typed as WorkflowSlice, so the signature references that type."
     },
     {
+      "_key": "c1bc319dbb2c844f0930edf90a3cd1ad",
+      "reason": "Resets the add-step picker after a step is placed or the flow is dismissed."
+    },
+    {
+      "_key": "c26c6997ee71d619d63b1024dcb1ff53",
+      "reason": "Turns the add-step picker into the instance the new step places."
+    },
+    {
       "_key": "c32a5d41b80a7363a072a1b8126d5e61",
       "reason": "seedWorkflowStore calls reconcileWorkflowSlice to fold the on-disk slice into the current store state for the same project."
     },
     {
+      "_key": "c3afc4e9f8bc7ddcb1eaa22e7a8b9772",
+      "reason": "Calls bareAgentName to match a step's agent against agents_available."
+    },
+    {
       "_key": "c417891d724d02f248962acef209a01a",
       "reason": "The sync effect runs alignMainSession when saved positions exist, to keep main-session in place."
+    },
+    {
+      "_key": "c741c6721877b1c7ae3a8de048fb9430",
+      "reason": "Toggles an agent's checkbox in the agents list."
+    },
+    {
+      "_key": "c7a158849fde3f39a39b75a060302107",
+      "reason": "Drops the success edge from the predecessor when relinking after a delete."
+    },
+    {
+      "_key": "c8e82a39285ab39fc502b2fbb930ac62",
+      "reason": "Removes a skill from the skills list through its remove control."
+    },
+    {
+      "_key": "c9f9ffda65d62054ca2fbf8e756f8c1f",
+      "reason": "Creates the success edge from the source into the newly added step."
+    },
+    {
+      "_key": "cdc0dde7e146443a940165559b46d9d7",
+      "reason": "Gets the step instance matching the picker fields before it can be placed."
     },
     {
       "_key": "cdfb4d8498874c3b4628ba1c0a056b88",
@@ -1330,6 +1808,14 @@
     {
       "_key": "cee5c2ccc817800f9e5d6c409ebd3b89",
       "reason": "The add-step modal mounts InstancePicker for agent steps."
+    },
+    {
+      "_key": "d12800905988f773d2e08a47a93b2d71",
+      "reason": "Records the saved slice as the baseline so the watcher's echo is ignored."
+    },
+    {
+      "_key": "d407a508f38ade03f319c2608f8bd7c7",
+      "reason": "Resets the condition picker after a condition is added."
     },
     {
       "_key": "d465a0f9d56486f7b3561d11e29941f3",
@@ -1348,6 +1834,10 @@
       "reason": "handleSubmit calls submitMaestroConfig to write the workflows slice to maestro.json."
     },
     {
+      "_key": "d8e6ed95e8920cac33ef83ca096e37df",
+      "reason": "The condition picker state is typed as InstancePickerValue."
+    },
+    {
       "_key": "d9d48b08a2433ce43e51621b5584f3cc",
       "reason": "deleteNode uses isSuccessEdge to find the outgoing success edge of the deleted node."
     },
@@ -1356,8 +1846,20 @@
       "reason": "changeImplAgents wraps the reseed IPC in callMain."
     },
     {
+      "_key": "dccc3e39cb7029c45f783ea5ec4e5597",
+      "reason": "Builds each success edge between consecutive steps of the sequence."
+    },
+    {
+      "_key": "dd190a6302d79654db9b84acc4035838",
+      "reason": "Mounts the skill picker in the selected instance's panel."
+    },
+    {
       "_key": "de98a34f956ec778eeab17a5da168d8a",
       "reason": "placeConditionLabels uses roundToGrid to snap the initial horizontal offset toward the lane centre."
+    },
+    {
+      "_key": "e0070db796b13e9ecb22cfd7be96a608",
+      "reason": "Wraps the save IPC call so a main-process failure comes back as a result."
     },
     {
       "_key": "e3ee01bb01637cd0189a000af80296ba",
@@ -1384,6 +1886,10 @@
       "reason": "reconcileWorkflowSlice builds the canvas-side slice via workflowSlice."
     },
     {
+      "_key": "ed38165e4c863d4ded74666bc77036a1",
+      "reason": "Wraps the generated-agents IPC call run by the effect."
+    },
+    {
       "_key": "ed5f452defb2b5654996f9cdcc08b7c8",
       "reason": "buildNode keys placed agents by bare name, to refuse two instances of the same agent in one workflow."
     },
@@ -1394,6 +1900,10 @@
     {
       "_key": "eed6d57cb8be692946bf78ae68121fb0",
       "reason": "placeConditionLabels uses labelBox to record the fallback position when no candidate is clear."
+    },
+    {
+      "_key": "f42fd40eb209a361218e01ef9283c21a",
+      "reason": "The value prop is typed as InstancePickerValue."
     },
     {
       "_key": "f4db3cea4c488f0a727884638675b14d",
@@ -1412,6 +1922,18 @@
       "reason": "The page's phase state is typed with the Phase type."
     },
     {
+      "_key": "f8f50d665a346dc7bb04f02b57cb39f2",
+      "reason": "Finds the incoming success edge of a node being deleted."
+    },
+    {
+      "_key": "f953b71130fd5f7aa000c0d6a75622aa",
+      "reason": "Adds a manually typed skill id to the skills list."
+    },
+    {
+      "_key": "f96bd8322770997f2a9106a511732959",
+      "reason": "Extracts the saved workflow slice to pass to markSaved."
+    },
+    {
       "_key": "f96d4c8201542d2800904afbeae9d6df",
       "reason": "reconcileWorkflowSlice calls deepEqual to test whether the canvas matches the baseline."
     },
@@ -1420,12 +1942,20 @@
       "reason": "The agent checkbox path toggles the agent list via setAgentsAvailable."
     },
     {
+      "_key": "fa2f59e3659d08a727013a3f0960fe5f",
+      "reason": "The skill selection in the blank value comes from emptySelection."
+    },
+    {
       "_key": "fa8011f558dd71d5fcda175d95ec0088",
       "reason": "placeConditionLabels uses padY to add the label slack that keeps placed labels apart."
     },
     {
       "_key": "fad02e1579ea0304b3bfca21aaca3c2f",
       "reason": "The sync effect calls hasSavedPositions to choose between dagre layout and saved positions."
+    },
+    {
+      "_key": "fb47fe7d687473cfc03ef1e96dcfa405",
+      "reason": "Starts from the blank picker value, then switches it to step mode."
     },
     {
       "_key": "fbaf1295991118d00084abc3565d06ec",

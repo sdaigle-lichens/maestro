@@ -1,7 +1,9 @@
 # Config validation
 
 `src/core/config-validate.ts` reports problems a saved config can hold; it **never repairs
-anything**. `validateConfig` is the aggregate seam for future checks.
+anything**. `validateConfig(cfg, agentFileExists?)` is the aggregate: `duplicateAgentTypes` always, plus
+`generatedStepIssues` (`351`) when the caller passes `agentFileExists`. That second check reports a placed
+named step whose agent file is missing, whose names do not match its step, or whose name several step texts share.
 
 ## Duplicate agent types are validated, not merely prevented
 
@@ -16,14 +18,13 @@ renderer-safe modules in `src/core` — so despite being pure, it is computed in
 `configIssues: ConfigIssue[]` on `WorkflowsData`, never imported directly into `workflows.tsx`. The
 `config-issue-banner.tsx` component renders them.
 
-The same validator also runs from `install.ts` (reports beside the sync summaries, on
-`InstallReport.configIssues`), from `applyWorkflowSpec` in `workflow-spec.ts` (reported on the result,
-never refusing the write), and from the plugin's `maestro-render-orchestrator.cjs` (via the
-`maestro-session` bundle, which is what `/maestro-update` runs; reports, still renders) — four call
-sites sharing one validator, never auto-fixing.
+Four call sites, never auto-fixing. `ipc.ts` and `install.ts` (`InstallReport.configIssues`) run
+`validateConfig` with the file check. `applyWorkflowSpec` in `workflow-spec.ts` runs `duplicateAgentTypes`
+only (reported on the result, never refusing the write). The plugin's `maestro-render-orchestrator.cjs`,
+which `/maestro-update` runs, calls `duplicateAgentTypes` (`maestro-session` bundle) and
+`generatedStepIssues` (`maestro-generated-agents` bundle, only when the project has named steps or generated agents); it still renders.
 
-See `workflow-view`'s picker/fork notes and `agents-view`/`agent-fork-sync` for the other half (a
-fork is the supported way to dissolve the collision).
+Naming the second placement as a step is the supported way to dissolve the collision: see `workflow-view`.
 
 Files: `src/core/config-validate.ts`, `src/main/ipc.ts`, `src/core/install.ts`,
 `src/core/workflow-spec.ts`, `src/renderer/src/components/config-issue-banner.tsx`.

@@ -334,16 +334,20 @@
       "_key": "324f457a93c071bb7a23fae7c96af9f9",
       "purpose": "Provides session state and actions to the window: it holds the single subscription to session events for the life of the window, routes each event to transcript, prompt, question, scope or spend state, and exposes the start, say, answer, resume, end and related calls through context.",
       "inputs": [
-        "children: the React subtree that gets the session context"
+        "children: React subtree that receives the session context"
       ],
       "outputs": [
-        "the SessionContext provider wrapping its children"
+        "session context value: transcript, pending prompts and questions, header info, busy and live flags, and the action callbacks"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [],
+      "tags": [
+        "pane",
+        "agent-sdk",
+        "permission"
+      ],
       "sig_seen": "function SessionProvider({ children }: { children: React.ReactNode }): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "9cab3ba45cf69be3819f9775d7e4d39d3537e33b5d018579e3808e3391a6ae1c"
+      "hash_seen": "0e8262c6fab63d9998e2e291f1b20287bf5267eb50f3a33cabf675734968febb"
     },
     {
       "_key": "32edc9dd76528d9884c7e417caf21fbb",
@@ -365,6 +369,26 @@
       ],
       "sig_seen": "function decideWrite({ tool, input, writable, cwd }: WriteScopeInput): PermissionAnswer",
       "hash_seen": "cf1a6abb06c7c0ab2dffe28b938ab64fd8d521331c4d0534f25bf676b4019095"
+    },
+    {
+      "_key": "37333e0e444ff1fbf945c19211ffd09a",
+      "purpose": "Builds the update-skill-tags request: a table of each project skill's id, description and tags plus the live tag catalog, with a prompt that asks for proposals to be confirmed before any write. It never reads a skill's SKILL.md body.",
+      "inputs": [
+        "projectRoot: project whose .claude/skills are tabled"
+      ],
+      "outputs": [
+        "BuiltRequest: the prompt, and a modify target on the skills directory"
+      ],
+      "cross_concept_refs": [
+        "global-stores"
+      ],
+      "document_ref": null,
+      "tags": [
+        "prompt",
+        "run"
+      ],
+      "sig_seen": "function buildUpdateSkillTags(projectRoot: string): Promise<BuiltRequest>",
+      "hash_seen": "3f34f7681531fdad4d788955bcff1c902e7d380ebf68f99bfae5066f5756268f"
     },
     {
       "_key": "3b4a730474fdcdafcc3b488d47668616",
@@ -445,6 +469,21 @@
       ],
       "sig_seen": "function isGeneratedSessionName(sessionId: unknown, name: unknown): boolean",
       "hash_seen": "d0a11fe512df089c390e2a62020a422be59cefefcf516e2ed33c035aabe369b4"
+    },
+    {
+      "_key": "48b74641dcc8631507fd5d1caaad1769",
+      "purpose": "Subscribes once to the session event stream: permission-resolved and question events remove their cards and record the outcome, spend and settings update the header, scope events refresh read and write lists, and an ended event with a ceiling reason keeps the transcript and offers Continue rather than showing an error.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pane",
+        "permission",
+        "budget"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "24833ad52ab4a11950cbd85ac2865818965521d8a14b336e9372fb80fe4939f4"
     },
     {
       "_key": "4a376c0350c91b7e7bc1be4b318642a0",
@@ -819,6 +858,22 @@
       "hash_seen": "c42308b111df4a0890b430ac7e182161bed11bfcf86c9ad9f3551685ad6bb97b"
     },
     {
+      "_key": "8766a6297c6ad76086485d15f4afedc1",
+      "purpose": "The handle a live pane session returns: it takes typed turns, answers parked permissions and questions, grants and revokes directories, and reports id, spend and end state until closed.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-sdk",
+        "pane",
+        "permission",
+        "scope"
+      ],
+      "sig_seen": "export interface PaneSession {",
+      "hash_seen": "ab9843b4a1211a1d2af4f8cf198d772b8b4e63712ed024c3ab285c0cff18adb7"
+    },
+    {
       "_key": "89bdb94e3bfb1cf0ea5604a2b371ff48",
       "purpose": "Runs the one claude invocation a previewed token authorises and streams its output. It claims the token before anything spawns, so a forged, replayed or expired token is refused with TokenRefused. Other failures, including a session error or a CLI that cannot run, come back as a resolved result with its output.",
       "inputs": [
@@ -891,18 +946,42 @@
       "_key": "8f22fb9c474bfce01d5f205c9841ba7b",
       "purpose": "Starts a live pane session driven by a stream of user turns; returns synchronously, queues turns typed before the SDK import resolves, and reports every failure as an ended event rather than a rejection. It enforces the spend ceilings, the write scope and the read scope while the session runs.",
       "inputs": [
-        "request: PaneSessionRequest with the cwd, additional directories, budget, effort, model, env options and emit callback"
+        "request: PaneSessionRequest with cwd, directories, budget, prior spend, resume id and emit callback"
       ],
       "outputs": [
-        "PaneSession handle with say, stop and close; session events are delivered through request.emit"
+        "PaneSession handle; events go out through request.emit with a running sequence number"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "preview"
+        "agent-sdk",
+        "pane",
+        "budget",
+        "scope"
       ],
       "sig_seen": "function startPaneSession(request: PaneSessionRequest): PaneSession",
-      "hash_seen": "dc999c91808349141bf04776046ea632ef81b238f380718372642ce040ec5391"
+      "hash_seen": "106d6774425b4f8f92dc4833247653bc8ba37781cbce37e9244213ed3b8869cd"
+    },
+    {
+      "_key": "8fa804055a3ce2561452139378ee08eb",
+      "purpose": "Main-process handler for a handoff: claims the one-time preview token, reuses or starts the project's live session, widens its write scope by the form's directory, sends the seed or command turn, and posts a notice. A second submit for the same directory adds nothing and says so.",
+      "inputs": [
+        "webContentsId: window the session belongs to",
+        "projectRoot: open project",
+        "token: one-time preview token"
+      ],
+      "outputs": [
+        "SessionInfo describing the session after the handoff"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff",
+        "token",
+        "scope"
+      ],
+      "sig_seen": "function handoffToSession(webContentsId: number, projectRoot: string, token: unknown): Promise<SessionInfo>",
+      "hash_seen": "13ab364861fef89fc06d0b892411201a1f3b8189deead0e1cd1402c696d8de03"
     },
     {
       "_key": "90acddcea2eb622e8c24c8471477c1a7",
@@ -1000,6 +1079,40 @@
       "hash_seen": "5a67f470530310973dd3b7b9b107d5f6bd0ea1117c94554f45a8be58d7026ef1"
     },
     {
+      "_key": "9d95cf9ea04947a2946a1184a98d354f",
+      "purpose": "Drops each project root whose real path matches an earlier one, keeping the first spelling, so one session directory is not listed under two tabs; an unresolvable root is compared by its normalised path.",
+      "inputs": [
+        "roots: project root paths in recency order"
+      ],
+      "outputs": [
+        "the unique roots, first spelling kept"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function dedupeProjectRoots(roots: string[]): string[]",
+      "hash_seen": "e892a7941e0fe73f008b1f588155900e374e392308e1ce026243340715939b8d"
+    },
+    {
+      "_key": "a3f607de046d12f125f892d4e48b132f",
+      "purpose": "Returns the first executable matching any given name across the expanded search directories, plus the directories searched; never throws or spawns, and an unreadable directory is simply a directory without a match.",
+      "inputs": [
+        "names: candidate binary names, in order of preference",
+        "opts: optional platform and extra search directories"
+      ],
+      "outputs": [
+        "ClaudeCli: available flag, resolved binary path or null, and the directories searched"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "run",
+        "agent-sdk"
+      ],
+      "sig_seen": "function resolveOnPath(names: string[], opts: ResolveOptions = {}): ClaudeCli",
+      "hash_seen": "5286d2a6718d8182f819b4ebdc734745f24b1bb0e60840fdcf5d6ca49a1790da"
+    },
+    {
       "_key": "a41c73bdb2fdcf077b1f9f8b389b3253",
       "purpose": "Stops the run registered under a token: it closes the session, sends SIGTERM to the process group, and schedules SIGKILL after a grace period if anything remains. It returns false when no run is registered under that token.",
       "inputs": [
@@ -1015,6 +1128,25 @@
       ],
       "sig_seen": "function cancelClaudeRun(token: string): boolean",
       "hash_seen": "c192f5c51ef1437601bc76fc96a0c657f3d18750f0705dc0c680a0a93a69e7da"
+    },
+    {
+      "_key": "a59cc6eed54675f62073dc8edbbdb945",
+      "purpose": "Returns a session's title: the active task's title when one exists, otherwise the title read from its transcript file under the user's config projects folder; null for a missing project root or malformed id, and never throws.",
+      "inputs": [
+        "projectRoot: project path",
+        "sessionId: CLI session id, validated before use",
+        "env: environment used to find the config directory"
+      ],
+      "outputs": [
+        "title string, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "resume"
+      ],
+      "sig_seen": "function resolveSessionTitle(projectRoot: string, sessionId: string, env: Record<string, string | undefined> = process.env): string | null",
+      "hash_seen": "5a7806b459794b971b44071b8c5cbb87a56034ef0c35c979a7a0122b3bc71f94"
     },
     {
       "_key": "a5ce3bb776ca52b244d6e515420adc89",
@@ -1140,6 +1272,24 @@
       ],
       "sig_seen": "function sessionPathsFor(claudeDir: string, id: unknown): SessionPaths | null",
       "hash_seen": "f4cccd7ab219a440f4ca1a4dbf723d9eda03a5330b66f18920dea14fe1f54686"
+    },
+    {
+      "_key": "b3bafab2ac78f2d08b2d052bc76853fa",
+      "purpose": "Returns the PATH string for the child process: the same expanded directory list resolveOnPath searches, joined with the platform separator, so the CLI's own subprocesses find tools a GUI launch would not.",
+      "inputs": [
+        "opts: optional platform and extra search directories"
+      ],
+      "outputs": [
+        "PATH string for the child environment"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "run",
+        "agent-sdk"
+      ],
+      "sig_seen": "function claudeChildPath(opts: ResolveOptions = {}): string",
+      "hash_seen": "c1fc59c7380daf04717c28e438fda912d9b4c42395c28e54e60f8a86ffedd42c"
     },
     {
       "_key": "b4199b978d92daebdc78ca1adb440eab",
@@ -1279,6 +1429,41 @@
       ],
       "sig_seen": "function openSession(webContentsId: number, projectRoot: string, carried: CarriedSession): Promise<SessionInfo>",
       "hash_seen": "6968805f2f0bdc802030a665df90254c92becf3f329ccf7a01d3ba6873e19cca"
+    },
+    {
+      "_key": "bfec98316e3a6a4e355086dc2858b18d",
+      "purpose": "On project change, clears the pane's transcript, pending prompts and questions, outcomes, resumable list and session id, then asks main for session info so the header can show what a session would see; it starts nothing.",
+      "inputs": [
+        "projectRoot: current project root from the project context"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "pane",
+        "scope"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "fb650921fa31a47d88ff3ce07cdf6c450013734b6f6c578e47a2bd3c6f8a601c"
+    },
+    {
+      "_key": "c27db66d23032665f4740c8315201d6d",
+      "purpose": "Composes the context a handoff gives the session: the artifact, its writable scope and what that scope means, the scaffold state, and the approved prompt. It tells the model that a write outside the scope pauses to ask the user rather than being forbidden.",
+      "inputs": [
+        "handoff: HandoffContext of the completed preview",
+        "prompt: the previewed prompt, verbatim"
+      ],
+      "outputs": [
+        "seed text, sent as context or as the arguments of the command turn"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff",
+        "scope"
+      ],
+      "sig_seen": "function handoffSeed(handoff: HandoffContext, prompt: string): string",
+      "hash_seen": "93b1f65858860934e68213a995d1ae4a3887f66741e786680e70e8c7816c152b"
     },
     {
       "_key": "c318cd238dd7ad9ae57951c5850915e3",
@@ -1474,6 +1659,25 @@
       "hash_seen": "173a6a3b6b50d01d6a1b991b6d452f84312dd79cfe8e4e5f8e4849cc4abdf7ad"
     },
     {
+      "_key": "dfdb0ffd778b361800758e3c8e6d33a6",
+      "purpose": "Wraps app-built slash-command text as an unattributed user message that queries the model, so the CLI expands the command and passes the text after it as arguments.",
+      "inputs": [
+        "text: slash command followed by its arguments"
+      ],
+      "outputs": [
+        "SDK user message with role user and a null parent_tool_use_id"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "agent-sdk",
+        "pane",
+        "prompt"
+      ],
+      "sig_seen": "function commandTurn(text: string): { type: \"user\"; message: { role: \"user\"; content: string; }; parent_tool_use_id: null; }",
+      "hash_seen": "36f05c476d0297322352aeb2dab75246354db48ab8f268a0ab3b8934a3ced18b"
+    },
+    {
       "_key": "e47877180d42f074e23f92175d713152",
       "purpose": "Starts a Claude session for a previewed invocation and streams its output. It returns at once and never rejects: import failures, spawn failures, aborts and errored sessions all come back as a result with an error message. Write requests are decided by a permission callback, and each denial is reported on stderr.",
       "inputs": [
@@ -1491,6 +1695,25 @@
       ],
       "sig_seen": "function startAgentSession(request: AgentSessionRequest): AgentSession",
       "hash_seen": "3eeeaa7bfda1f708ff2ca3c1d4d3f49093305b92d0dc34878275c81592485d50"
+    },
+    {
+      "_key": "e6389a36ca89a853de3f3487c9b0b912",
+      "purpose": "Returns the command turn a handoff sends, the update-skill-tags command followed by the seed, only for the update-skill-tags kind; returns null for create-* kinds, which keep the seed as non-querying context.",
+      "inputs": [
+        "handoff: HandoffContext of the completed preview",
+        "seed: text from handoffSeed"
+      ],
+      "outputs": [
+        "command text beginning with the slash command, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "handoff",
+        "prompt"
+      ],
+      "sig_seen": "function handoffTurn(handoff: HandoffContext, seed: string): string | null",
+      "hash_seen": "864cd4abc01fa1380fe22150b087672256dd492d79305bdc4766c54ee43d8481"
     },
     {
       "_key": "eaea689c063795cb31e63ed5aa833cef",
@@ -1702,6 +1925,10 @@
       "reason": "listDeletableSessions returns a list of this reference type."
     },
     {
+      "_key": "0d5dc509e2ff4ac17d405583e943bf31",
+      "reason": "Sends the app-built slash command as a querying turn for the update-skill-tags handoff."
+    },
+    {
       "_key": "0dc2ecac1b14fbb799a6c320e3590818",
       "reason": "SessionProvider calls the session resumeDetail operation at line 469 to load the disclosure for one resumable row."
     },
@@ -1714,12 +1941,20 @@
       "reason": "startAgentSession uses AgentSession as its return type."
     },
     {
+      "_key": "0eb0878afcd14b1cf23266cd25ff6169",
+      "reason": "Describes how much of the write scope is writable without asking, for the seed text."
+    },
+    {
       "_key": "0f03c9eb9252114b662ed37847994c84",
       "reason": "sessionPathsFor calls effectiveClaudeDir so it resolves a worktree pointer before building paths."
     },
     {
       "_key": "0ffc691e08e125770d3aca3b9ff55f05",
       "reason": "The permission callback's options parameter is typed CanUseToolOptions."
+    },
+    {
+      "_key": "1213a2d76737f1c24656cd9b36fd590d",
+      "reason": "Changes the model for the live session."
     },
     {
       "_key": "1285a6657a17502e49f0d9ab66dad318",
@@ -1754,8 +1989,20 @@
       "reason": "SessionProvider's state and context use SessionContextValue as the type of the value it provides."
     },
     {
+      "_key": "1ad32cf656cc4624e3bcd60b5951484f",
+      "reason": "Types the options argument of the permission callback on the askKey path."
+    },
+    {
+      "_key": "1b97d57c15943e5e8796a71c0fe79d0c",
+      "reason": "Builds the child process environment from the request's environment options when the session starts."
+    },
+    {
       "_key": "1be46e44086c96bea9fe53b7e102d5a0",
       "reason": "buildReadScope calls tierLabel to turn a settings tier into the label shown for an added directory."
+    },
+    {
+      "_key": "1db9f4a953e036e9f66833e06f0240b0",
+      "reason": "Titles the context message shown in the transcript for this handoff."
     },
     {
       "_key": "1e0e266454234f66d672937a2b288a64",
@@ -1764,6 +2011,14 @@
     {
       "_key": "1e2a21eea6d377126501e842849e4645",
       "reason": "promptEntranceRole reuses the entrance name rules on the typed first word."
+    },
+    {
+      "_key": "1ea492669997172906058aa47b907123",
+      "reason": "Adds each finished turn's cost to the running spend figure."
+    },
+    {
+      "_key": "1eaff0a54bbcb950ab42ce8694ee9c73",
+      "reason": "Decides whether the handoff sends a command turn or only seeds context."
     },
     {
       "_key": "20a36b081780423f44b68aebf4b55fc5",
@@ -1790,16 +2045,32 @@
       "reason": "resumeSession checks that the stored conversation may be resumed through resumableById."
     },
     {
+      "_key": "262960474c3d8fd36db9b4f5a27d7c4d",
+      "reason": "The function's declared return type is the pane session handle."
+    },
+    {
       "_key": "27aeaac8988fa7e7adc81aaebd163ba1",
       "reason": "startSession ends any existing session in the window first, through endSession."
+    },
+    {
+      "_key": "28c747a74be093b075add433c03f0974",
+      "reason": "Starts the running spend figure from the policy when the request carries no prior spend."
     },
     {
       "_key": "2953587d69a68e2dc1d7f29e87b18316",
       "reason": "endSession terminates the child's process group through terminateChildGroup."
     },
     {
+      "_key": "2954224ae8947a3441ead154fc10488d",
+      "reason": "Maps the SDK result subtype to the spend ceiling it hit, if any."
+    },
+    {
       "_key": "29dcc0fa323ba048eee44b812aec6333",
       "reason": "startSession opens the new session through openSession."
+    },
+    {
+      "_key": "2a200217ba47e1464d4291e24ac5de4a",
+      "reason": "Writes the notice shown when the write scope grows."
     },
     {
       "_key": "2a59ebbc5a88438706cb3efc49c31313",
@@ -1818,6 +2089,10 @@
       "reason": "The read loop checks whether a result message ended on a budget or turn ceiling, which is not treated as a failure."
     },
     {
+      "_key": "2b9c1854a4c8f61e065392072f85315a",
+      "reason": "Builds the transcript folder name for this project to locate the session's file."
+    },
+    {
       "_key": "2ca51f2148ddcb4dbce89a5e2321a7e0",
       "reason": "openSession sends session events to the window through send."
     },
@@ -1826,8 +2101,16 @@
       "reason": "listDeletableSessions accepts this options type."
     },
     {
+      "_key": "2d43c87ef348e3215d32274178c2d258",
+      "reason": "Loads the stored conversations this project can resume."
+    },
+    {
       "_key": "2e805be5e4282a1cb93482b33e11f786",
       "reason": "openSession applies skill tag updates found in assistant text through applyUpdateSkillTagsIfAny."
+    },
+    {
+      "_key": "2ec9632bd8debea7ae42e76529a76c48",
+      "reason": "Lists the project's skills with their current descriptions and tags for the table."
     },
     {
       "_key": "2f80dd2b83d519c003bfdaf5e7d96439",
@@ -1842,12 +2125,24 @@
       "reason": "SessionProvider calls the session start operation at line 311 when the user starts a session."
     },
     {
+      "_key": "307f8031facce6dc0006d2ad4e40521c",
+      "reason": "Returns the session description after the handoff has been applied."
+    },
+    {
       "_key": "326c9b992efb8ff81d8d80114982ed63",
       "reason": "decideBoundary accepts this input type."
     },
     {
+      "_key": "3304bbc04adbdb2f9949f1522e2b3628",
+      "reason": "Types the options argument of the permission callback on the question path."
+    },
+    {
       "_key": "338a2a968ddbf298a3e3621359fb6d93",
       "reason": "The pane takes its start request typed as PaneSessionRequest."
+    },
+    {
+      "_key": "33b42e82c78abb7ddbc4a8aacc8cbb0e",
+      "reason": "Rejects a malformed session id before any path is built from it."
     },
     {
       "_key": "33c1e1ef3e9b9df20dbfc4b28a06ec91",
@@ -1864,6 +2159,10 @@
     {
       "_key": "3500478e3261694530f1ea9ac15369c5",
       "reason": "The read loop scans assistant text for the error that means the model does not support a pacing budget."
+    },
+    {
+      "_key": "38f5379b939bd2873486a43198e73817",
+      "reason": "Hands a claimed create-* preview token to main to continue the form's work in the pane."
     },
     {
       "_key": "3987f02fc1ac3218d9acae103fe9bd47",
@@ -1888,6 +2187,10 @@
     {
       "_key": "3c0cf8f5c2458ec3a10d9ffecd77f732",
       "reason": "runPreviewedClaude takes injected ClaudeRunDeps, defaulting the start function to startAgentSession."
+    },
+    {
+      "_key": "3d829de2cca73f8ad536715796daeba0",
+      "reason": "Settles a pane tool call or decides that a person must be asked."
     },
     {
       "_key": "3dfc882436b160473dfbb5767581eb24",
@@ -1922,6 +2225,10 @@
       "reason": "startAgentSession calls renderAssistant to turn each assistant message into text."
     },
     {
+      "_key": "445271ba26ecd340055dcf9f9c42c470",
+      "reason": "Indents the scaffold state under its heading in the seed."
+    },
+    {
       "_key": "450c71c2108785cf72ea5577dc508d03",
       "reason": "terminateChildGroup sends SIGTERM to the child's process group first."
     },
@@ -1932,6 +2239,18 @@
     {
       "_key": "49a027a3328efdc8ccb3b339f5c2e14e",
       "reason": "describeSession takes a live session entry as input."
+    },
+    {
+      "_key": "4b1fe0d08afc9e72e7f9ac225a2a64b6",
+      "reason": "Accepts a candidate only when it is an executable file on this platform."
+    },
+    {
+      "_key": "4b832a75e858dc67f0747bbcd4508163",
+      "reason": "Builds the seed text the session is given for this handoff."
+    },
+    {
+      "_key": "4c077303b3bd90df05b78aa60730656c",
+      "reason": "Starts a session when the window has none live for this project."
     },
     {
       "_key": "4c60389c1d3df54eac8073d18b1ae93d",
@@ -1954,6 +2273,10 @@
       "reason": "askKey reads the request id or tool-use id from the callback options to key one ask."
     },
     {
+      "_key": "5124112df24a8bc96cb21e399f58fed0",
+      "reason": "Builds the typed user turn that say() queues, without adding any wrapping text."
+    },
+    {
       "_key": "52264ac76eff6c22fa33073f7e49e6b8",
       "reason": "readState reads session.json through the shared JSON reader."
     },
@@ -1964,6 +2287,10 @@
     {
       "_key": "55bf3ad8ee55c385ed43c4e0274bc81d",
       "reason": "sessionDirsFor calls sessionsRoot to build the main checkout's session directory from the worktree's main_root."
+    },
+    {
+      "_key": "5a6b7f1ac84b8cab4dcd58eeaf41f709",
+      "reason": "Supplies the reason text attached to the permission prompt the callback raises."
     },
     {
       "_key": "5b56725bb7ea0e55fe9da212f97b5ba7",
@@ -1990,8 +2317,16 @@
       "reason": "resumeSession starts the forked session through openSession."
     },
     {
+      "_key": "60b4a2921f07906e3ab17eabefe7f768",
+      "reason": "Interrupts the turn in flight and leaves the session usable."
+    },
+    {
       "_key": "60ce5a8b139ceb1ccba927f138faa113",
       "reason": "describeSession describes each write entry through writeNote."
+    },
+    {
+      "_key": "61f48e3b87571f8ac0e43a75adcfa7d3",
+      "reason": "Turns a call the CLI refused on its own into a transcript entry so the refusal is visible."
     },
     {
       "_key": "63594a42cbf3424a7966d9eac5e5f99e",
@@ -2006,8 +2341,20 @@
       "reason": "runPreviewedClaude takes ClaudeRunEvents to deliver output and plugin-directory callbacks."
     },
     {
+      "_key": "6700f32ee706585c034f26d9877e528c",
+      "reason": "Asks main to take back a granted directory; the list redraws only from main's scope event."
+    },
+    {
+      "_key": "671bd84feb6d58445d18988e5fcbd2b5",
+      "reason": "Builds the answer payload for a parked question from the labels the user chose."
+    },
+    {
       "_key": "69de5034e2ec966df3dd05c9d8f561bb",
       "reason": "heartbeatTick takes one HeartbeatTickInput per tick."
+    },
+    {
+      "_key": "6a83a773ea4c0ddde192dee6e5f1492c",
+      "reason": "Supplies the reason text for the deny path of a permission decision."
     },
     {
       "_key": "6b3931a9710f2cf1cec31c5e8c0844f0",
@@ -2030,6 +2377,10 @@
       "reason": "The inner verdict helper inside decideBoundary builds this decision type."
     },
     {
+      "_key": "6db5cd1eb3125eee776f7bc04ca8b8f0",
+      "reason": "Creates the registry that holds this session's parked permission and question promises."
+    },
+    {
       "_key": "6ef14c429e307b346af2324241010ff6",
       "reason": "The pane returns a PaneSession handle, which is its return type."
     },
@@ -2038,12 +2389,20 @@
       "reason": "runPreviewedClaude calls appendCapped to add stdout chunks under a size cap while tracking truncation."
     },
     {
+      "_key": "6f83f2051f9579dba9b850088977b48b",
+      "reason": "Prefers the title of the active task this session is working on."
+    },
+    {
       "_key": "6fcf156ce6d7d7258d7259bcfe28e06a",
       "reason": "decideBoundary lists the readable directories in the reason when a call has no path."
     },
     {
       "_key": "6fdc53c7dc6124a440fd3d1afa7143d9",
       "reason": "heartbeatTargets returns a HeartbeatTargets value, which is its return type."
+    },
+    {
+      "_key": "708cf1cada7b50dab6c986caed25c202",
+      "reason": "Changes the effort level, applied from the next turn."
     },
     {
       "_key": "70c6cd492eac06254698da7167976234",
@@ -2098,6 +2457,10 @@
       "reason": "startAgentSession uses AgentDenial as the type of the list of denied tool requests."
     },
     {
+      "_key": "7bd4a44d65e01f0afc1b98758b0a33a6",
+      "reason": "Supplies the directories searched, in order, for the binary."
+    },
+    {
       "_key": "7c77c3c86f8f092221dacaf6360ce0e1",
       "reason": "claudeSearchDirs takes its options as ResolveOptions."
     },
@@ -2110,8 +2473,16 @@
       "reason": "autoRefusal relies on permissionReason to keep the refusal reason non-empty."
     },
     {
+      "_key": "7e5d3fc41c7bc25f235235bfc85dfa7c",
+      "reason": "Checks whether the existing entry can take the handoff or must be replaced."
+    },
+    {
       "_key": "7f9428a20ab1012433d873a849896239",
       "reason": "seed queues handoff text as context that does not ask the model for a turn."
+    },
+    {
+      "_key": "813c618280623d9b16eae31cb4c807da",
+      "reason": "Posts the notice that the write scope was widened by this form."
     },
     {
       "_key": "816235c2754d4d6254e60e1b8b900333",
@@ -2154,6 +2525,10 @@
       "reason": "heartbeatTargets calls sessionPathsFor to resolve the session's paths, which give the pid file location."
     },
     {
+      "_key": "88cd01790af03f994d72cfaf5c828df2",
+      "reason": "Builds the child PATH from the same expanded directory list the search uses."
+    },
+    {
       "_key": "88cf905164ba9cb2c37592d0972cf23d",
       "reason": "startAgentSession calls agentChildEnv to build the environment for the child process."
     },
@@ -2174,6 +2549,10 @@
       "reason": "SessionProvider stores TranscriptEntry values as its transcript state."
     },
     {
+      "_key": "8bfa8e72e764d9653e9c8340c2705bc3",
+      "reason": "Falls back to the title recorded in the session's transcript file."
+    },
+    {
       "_key": "8f56f720ec07bbbfb4d38763adb8f911",
       "reason": "SessionProvider calls the session resumable operation at line 455 to fetch the list of conversations that can be resumed."
     },
@@ -2182,8 +2561,20 @@
       "reason": "decideBoundary lists the readable directories in the reason when a path is out of scope."
     },
     {
+      "_key": "8fc723efde5309904a43c8aae8bb5dff",
+      "reason": "Types the options argument of the PATH builder."
+    },
+    {
       "_key": "8fffea9a36430018aeaa6683439ba1b0",
       "reason": "deleteSession rejects a bad id up front with isValidSessionId."
+    },
+    {
+      "_key": "9102413ea3755a49c5a445fa8c223af4",
+      "reason": "Reads the session info a project switch should show in the header."
+    },
+    {
+      "_key": "929f1d09ab7c613bbae2440921baa79d",
+      "reason": "Builds the non-querying context turn that carries seeded handoff text."
     },
     {
       "_key": "9397dd674dcd19d647322e36721a304b",
@@ -2196,6 +2587,10 @@
     {
       "_key": "94aebc1addc023c2ebc1acbd3b4c649d",
       "reason": "resolveSessionTitles takes a list of this reference type."
+    },
+    {
+      "_key": "94c762562689d0a6f12e66909acc4536",
+      "reason": "Sends the user's answer to a parked permission request."
     },
     {
       "_key": "95b4ab0d46843cca6b2fd9710a336c9b",
@@ -2214,8 +2609,20 @@
       "reason": "patchState reads the current state before merging the patch into it."
     },
     {
+      "_key": "976fdd6f84909d4495e7c4b6a053444d",
+      "reason": "Indents the previewed prompt under its heading in the seed."
+    },
+    {
       "_key": "98db010f53d3a47a04add20774402b1f",
       "reason": "rederiveSessionName derives the worker name to match against each epic's workers."
+    },
+    {
+      "_key": "98ddfa2ebe8dfe7d7ea650860c620652",
+      "reason": "Posts the context message carrying the seed, or the command turn, to the transcript."
+    },
+    {
+      "_key": "9b799ce449330fbe2bbaff84efeac9ea",
+      "reason": "Extracts the path a tool call targets so the pane's permission decision can check the write scope."
     },
     {
       "_key": "9bfdec290d1b8d2f6e7271f5aed54b8b",
@@ -2232,6 +2639,10 @@
     {
       "_key": "9f1298011433b66023c58d2a385cbe16",
       "reason": "heartbeatTargets calls sessionDirsFor to list the session directories the heartbeat touches."
+    },
+    {
+      "_key": "9f23b1f99fb3a8af1642ff18b816467b",
+      "reason": "Continues a conversation that stopped at its spend ceiling."
     },
     {
       "_key": "a1d9ba80c86b1f0384f9fdc7f370b84f",
@@ -2254,6 +2665,10 @@
       "reason": "openSession spawns the child process through spawnClaudeChild."
     },
     {
+      "_key": "a48d97f3ae7baa4bdf9653b252ba34fe",
+      "reason": "Resolves the budget policy from the request's overrides and the pane defaults."
+    },
+    {
       "_key": "a57c9fb18c4871152e8ccf02b4305674",
       "reason": "When a custom title differs from the stored name, titleFor records it through patchState."
     },
@@ -2270,8 +2685,24 @@
       "reason": "announceScope takes a live session entry as input."
     },
     {
+      "_key": "a9d59cdb8a4e2a4e6d5954002064f6fc",
+      "reason": "Types the return value as the built request."
+    },
+    {
       "_key": "aaba5c893364ef7ce24a58e3a95a3e39",
       "reason": "decidePaneCall calls describeCall to build the detail shown in the permission prompt."
+    },
+    {
+      "_key": "ab1431a2e742859458dcd0dd0252dcb4",
+      "reason": "Writes the note shown when a turn reaches a spend ceiling."
+    },
+    {
+      "_key": "abc0ffbe2d1868fcbb3a8dd437511fec",
+      "reason": "Pulls displayable text out of an assistant message's content for the transcript."
+    },
+    {
+      "_key": "ad3d8bfed43a16311868ea277436c80c",
+      "reason": "Starts a session when the user sends a first turn or presses Start."
     },
     {
       "_key": "ae1bab39eb6210fd406ef798cb68ce06",
@@ -2280,6 +2711,10 @@
     {
       "_key": "aefe79c539f0f8a2ded83f57f4b7e63d",
       "reason": "claudeSearchDirs calls nvmBinDirs to add the nvm bin directories to the search order."
+    },
+    {
+      "_key": "b163f17f2f630eaf1dcee009b3c2896a",
+      "reason": "Builds the grant options offered when a person is asked to allow a directory."
     },
     {
       "_key": "b27fde9e87d4385bb8f8ca6b3e53ca3f",
@@ -2300,6 +2735,10 @@
     {
       "_key": "b36c132c69aef02f2a265b216fb0f2f9",
       "reason": "titleFor takes a SessionNamePayload as its input."
+    },
+    {
+      "_key": "b3ae3f5e160b8a80aada190f386d44dc",
+      "reason": "Ends the session in main when the pane closes or the project changes."
     },
     {
       "_key": "b3fa70b46a7961c66997d8736a45c534",
@@ -2330,8 +2769,16 @@
       "reason": "SessionProvider calls the session stop operation at line 537 to stop a running turn."
     },
     {
+      "_key": "b9834653ecd34b7c44a0513ab2f8c1f7",
+      "reason": "Loads the disclosure details for one stored conversation before it is resumed."
+    },
+    {
       "_key": "ba49578810f877a72119e07f1ed078d9",
       "reason": "describeSession uses paneSessionTarget to report whether the CLI is available."
+    },
+    {
+      "_key": "ba667a4a4220c3f6b6fccd1ed30ade02",
+      "reason": "Checks whether a newly targeted path sits inside a write directory not yet announced to the CLI."
     },
     {
       "_key": "baf1ed31c5d09cb6ab9215aab084b358",
@@ -2418,8 +2865,20 @@
       "reason": "openSession creates a fresh spend record with newSpend when none is carried in."
     },
     {
+      "_key": "cb3f63c54e0c91093388b66432c1d817",
+      "reason": "Posts the notice that a repeat submit added nothing because the directory was already writable."
+    },
+    {
+      "_key": "cb4bd495a6de8633a3a1aaa17fc535d1",
+      "reason": "Marks the spend exhausted when a ceiling ends the session, so the pane reports the reason."
+    },
+    {
       "_key": "cbd54775c13d48d49273d281aca39a76",
       "reason": "agentChildEnv uses AgentChildEnv as its return type."
+    },
+    {
+      "_key": "cc611d97fdadcf1941a9a4a675b59ce4",
+      "reason": "Turns the SDK's question input into the structured questions shown to the user."
     },
     {
       "_key": "ccc6b11a8ce1122fcaa139fcb3e24e07",
@@ -2442,6 +2901,14 @@
       "reason": "listDeletableSessions uses listSessionIds to enumerate sessions in each root."
     },
     {
+      "_key": "cfbf67caa59476d75072b548c183751a",
+      "reason": "Announces the widened scope so the pane header re-reads it."
+    },
+    {
+      "_key": "cff0b5a9e9a84476269a7561ce62c996",
+      "reason": "Resumes a stored conversation in the pane."
+    },
+    {
       "_key": "d0a3902bf95d0a1c26bd7bca6bcfbbe4",
       "reason": "describeSession includes the marketplace directories through additionalDirectories."
     },
@@ -2456,6 +2923,14 @@
     {
       "_key": "d47ecd88fe0424c94442185eea9af871",
       "reason": "describeSession builds the readable scope through readScopeFor."
+    },
+    {
+      "_key": "d5ee9d7b488b6ae2b40e61423e2e5886",
+      "reason": "Sends the user's selected labels for a parked question; a refusal leaves it parked."
+    },
+    {
+      "_key": "d61421058b0760e849f1b900efa56f09",
+      "reason": "Extracts the target path again for the write-scope announcement on an allowed call."
     },
     {
       "_key": "d68b322f8ddcc8da4d9110b6d8bae4cf",
@@ -2492,6 +2967,10 @@
     {
       "_key": "db8cd22a80d7d5b7afe9cdc68c0d2466",
       "reason": "noteEntrance returns early when a name is already recorded."
+    },
+    {
+      "_key": "dce3c3c35eae78004f19d6230ea932f1",
+      "reason": "Makes the PreToolUse read-boundary decision, which routes out-of-scope reads into a prompt."
     },
     {
       "_key": "dd333e9a9db1f7221058f0ba5309bd2d",
@@ -2534,6 +3013,10 @@
       "reason": "Gives the reason sent back to the model if the user denies the call."
     },
     {
+      "_key": "e6fe9510b26544bd378123ebf6629a38",
+      "reason": "Maps an assistant message's content into transcript events."
+    },
+    {
       "_key": "ea33aab42d26a341ab9ccba96757f878",
       "reason": "heartbeatTick calls stamp to set each heartbeat to mtime 0 when the parent process is gone."
     },
@@ -2546,8 +3029,20 @@
       "reason": "agentChildEnv uses ResolveOptions as the type of its options argument."
     },
     {
+      "_key": "eb8e15878a9e10ab3d14fdc29e0630d2",
+      "reason": "Types the options argument of the search."
+    },
+    {
+      "_key": "ec00f621c6d509f990a756d5306b9bc0",
+      "reason": "Types the return value as the resolved CLI result."
+    },
+    {
       "_key": "ec0cde200fae63400cd6431ac783f6d7",
       "reason": "listDeletableSessions takes this reference type as its element type."
+    },
+    {
+      "_key": "ecba96ce0adb526b53a7a1e6d33bdef6",
+      "reason": "Sends a typed turn to the live session and reports a refusal as an error."
     },
     {
       "_key": "ecd7ca15b94dc251ed545b31fc64da75",
@@ -2558,8 +3053,16 @@
       "reason": "On a silent allow, the target path tells announceWriteScope whether a newly opened directory must be announced to the CLI."
     },
     {
+      "_key": "ee6bb0878eb66868dd49c181270a2093",
+      "reason": "Returns the project description when no CLI is available to start a session."
+    },
+    {
       "_key": "eed8b4bfb796b39c0d1b2ea38485aedd",
       "reason": "noteEntrance writes the new name, role and applied flag through patchState."
+    },
+    {
+      "_key": "efd021ef0669154d2b42595d7ae2952d",
+      "reason": "The function's parameter type is the pane session request."
     },
     {
       "_key": "f099b2b1653118556d1be803e9fb32c1",
@@ -2578,6 +3081,10 @@
       "reason": "storedSessionName resolves the session's paths before reading its state."
     },
     {
+      "_key": "f3db96c1efdac37e4562ac7c12980c53",
+      "reason": "Claims the one-time preview token, refusing it if forged, replayed, expired or aimed elsewhere."
+    },
+    {
       "_key": "f410cf7bb9b174952842a2a2103fee8f",
       "reason": "openSession checks the CLI through paneSessionTarget before opening anything."
     },
@@ -2586,12 +3093,20 @@
       "reason": "buildReadScope calls attribute to find which settings file sets the default permission mode."
     },
     {
+      "_key": "f4fc81dfcb6d61cb65b0132714a732d4",
+      "reason": "Types the context value the provider supplies to the window."
+    },
+    {
       "_key": "f5973f49186b45c16a3db3ed0c2d5f2e",
       "reason": "agentChildEnv calls claudeChildPath to set PATH to the list the CLI search uses."
     },
     {
       "_key": "f69555f8af0f5767f059b3154c70b74f",
       "reason": "openSession builds its live entry as this LiveSession type."
+    },
+    {
+      "_key": "f6b249991317ea594b963a1758a54e31",
+      "reason": "Reads the live project tag catalog so the model picks tags from the existing vocabulary."
     },
     {
       "_key": "f7182d0fc4533c9fde528afa0dd3c62a",
@@ -2620,6 +3135,10 @@
     {
       "_key": "fa6fcda0d0f2c7d3d672ed35d0053981",
       "reason": "The pane calls assistantEvents to turn assistant messages into pane events."
+    },
+    {
+      "_key": "faba2c1396f2517df3ebbe8320f77f04",
+      "reason": "Types the options argument of the permission callback on the read-boundary path."
     },
     {
       "_key": "fadb19d42f9329059085805cd22c6ba9",

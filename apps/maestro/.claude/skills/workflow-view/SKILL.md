@@ -3,8 +3,8 @@ name: workflow-view
 description: "How the desktop app's /workflows view works: the React Flow canvas, agents and skills pane, workflow selector, and how nodes, edges, success and condition paths and instances map to maestro.json. Use when changing the canvas, a duplicate-agent banner shows, or a change doesn't reach the config."
 metadata:
   type: concept-skill
-  version: "2.9"
-  last-update: bba9edfcd6599fa439ef1dd648de921c4481b404
+  version: "2.10"
+  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
 ---
 
 # Workflow View
@@ -43,7 +43,7 @@ Route loader: getMaestroConfig()             (src/renderer/src/utils/maestro.ts)
       main reads <projectRoot>/.claude/maestro.json → MaestroConfigV3
       no file yet: detectImplAgents() → defaultV3Config(chain, skillMap, seedSkills), seeded:true + RepoDetection
       corrupt / wrong version: blankConfig()   (also what no open project returns)
-      on-disk config: configIssues = duplicateAgentTypes(config)   (see 041 below)
+      on-disk config: configIssues = validateConfig(config, agentFileExistsIn(root))   (see 041, 351 below)
   • returns { config, projectRoot, seeded, detection, agents, skills, configIssues } in one round trip
         │
         ▼

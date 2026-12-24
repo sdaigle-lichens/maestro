@@ -122,6 +122,9 @@ and tool, and the twin plus its `lib` files must be readable. Any error or doubt
 On the host both copies always run. Accepted limit: a host session with both an old project-local copy and
 the plugin still double-fires the three guards.
 
+**The agent step guard calls neither helper (`351`).** `maestro-agent-step-guard.js` only ever denies, and both
+copies give the same answer, so they both run everywhere, Docker workers included.
+
 **Known gap, documented not guarded:** the guard's matcher is the file-write tools only, and
 reviewer/refactor keep Bash, so a Bash redirect or `tee` is not confined. A post-mortem catching one
 doing it is the trigger for a stronger guard; no Bash check exists.

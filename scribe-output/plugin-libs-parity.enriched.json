@@ -140,6 +140,25 @@
       "hash_seen": "87eaaeb6d3c27c9ee11a0f656b191f552bab4cf6020586089c59383a285ff7a8"
     },
     {
+      "_key": "0fae7574f74c8b814a41998ca22bec11",
+      "purpose": "Aggregate seam for config-hygiene checks: always returns duplicateAgentTypes' issues, and adds generatedStepIssues' only when the caller supplies agentFileExists.",
+      "inputs": [
+        "cfg: MaestroConfigV3 | null: the stored config",
+        "agentFileExists?: (agentName) => boolean: optional file check that enables the named-step checks"
+      ],
+      "outputs": [
+        "ConfigIssue[]: the combined issues"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "bundle",
+        "generated-agents"
+      ],
+      "sig_seen": "function validateConfig(cfg: MaestroConfigV3 | null, agentFileExists?: (agentName: string) => boolean): ConfigIssue[]",
+      "hash_seen": "c9fb95276a0c53c2e6587e7d938ae53016024c2c734821159557c2b314df755e"
+    },
+    {
       "_key": "130ac3ca352eee79bf20a56fa8bd095a",
       "purpose": "Decides whether one tool call is an agent's hand-back: any SubagentHandback, or a SendMessage carrying an uppercase HANDOFF label or a malformed HANDOFF line.",
       "inputs": [
@@ -485,6 +504,24 @@
       ],
       "sig_seen": "export type StopRun = { ok: true; output: string; state: MaestroSession | null } | { ok: false; error: string };",
       "hash_seen": "a8605e9e6174718e0fb988c7271d3b91224e3cebcda7aa53ee62e0654d678c84"
+    },
+    {
+      "_key": "381160fbcdfa0a34e52204be633814aa",
+      "purpose": "Per workflow, reports each bare agent carried by two or more distinct instances that an agent node in that workflow actually places; namespaced and bare spellings compare equal. Report only, never repairs.",
+      "inputs": [
+        "cfg: MaestroConfigV3 | null: the stored config (null yields no issues)"
+      ],
+      "outputs": [
+        "ConfigIssue[]: one duplicate-agent-type issue per colliding workflow and agent"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "bundle",
+        "config"
+      ],
+      "sig_seen": "function duplicateAgentTypes(cfg: MaestroConfigV3 | null): ConfigIssue[]",
+      "hash_seen": "193a5860733b97b5c294a4ff88d5218a50291f76d2af044d62e0cfe20d35f3e2"
     },
     {
       "_key": "38d9198f7224b5f60068b37718b098ce",
@@ -1111,6 +1148,25 @@
       ],
       "sig_seen": "function isInterimStop(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): boolean",
       "hash_seen": "27dd197fe2109be1df6de23c1b92a278d6610e77de4f403cc87bf7a1064af7f0"
+    },
+    {
+      "_key": "9102c6b77ab2fbdcea1f1959d7972ad6",
+      "purpose": "For each placed named step, reports three hygiene problems, report only: several instances sharing one name with different step texts, an instance or agent name that is not <base>--<step>, or a correctly named agent whose .claude/agents file is missing per agentFileExists.",
+      "inputs": [
+        "cfg: MaestroConfigV3 | null: the stored config",
+        "agentFileExists: (agentName) => boolean: the caller's file check"
+      ],
+      "outputs": [
+        "ConfigIssue[]: generated-step-conflict, generated-step-name or generated-step-missing issues"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "bundle",
+        "generated-agents"
+      ],
+      "sig_seen": "function generatedStepIssues(cfg: MaestroConfigV3 | null, agentFileExists: (agentName: string) => boolean): ConfigIssue[]",
+      "hash_seen": "7719a0aa9ed35fad7a90f0376ff8b0f572b56754777fe164dbc06203b06495ed"
     },
     {
       "_key": "9dc1dc9912ba659049d2b5e406a12a73",
@@ -1838,6 +1894,10 @@
       "reason": "Resolves each later success-path node to its agent to find test-role receivers."
     },
     {
+      "_key": "3e40f1b5af1ba48281e4d424b59400b8",
+      "reason": "The aggregate always runs the duplicate-agent check."
+    },
+    {
       "_key": "3e827cf3e316f806693c03b88fada2f8",
       "reason": "isHandbackCall reads the SendMessage text to look for the uppercase HANDOFF label."
     },
@@ -1976,6 +2036,10 @@
     {
       "_key": "5c4152ab02cf28b2203b0cae6c47cc9d",
       "reason": "Reads unreadable files, plugin layers and user-scope plugins from SkillSources."
+    },
+    {
+      "_key": "5f4d8794036637aa42d34fac0af0a155",
+      "reason": "Normalises each agent name with bareAgentName so spellings compare equal."
     },
     {
       "_key": "5f81901b0a5d4f317fbedc1843fee1d0",
@@ -2342,6 +2406,10 @@
       "reason": "readSkillSources walks the project's own skill ids."
     },
     {
+      "_key": "c934fe798ed4ae3bd9ab13f4c600077d",
+      "reason": "Normalises the agent name with bareAgentName before checking its generated form."
+    },
+    {
       "_key": "cd08fc0225d2f74a945f45ea261bbff5",
       "reason": "readSkillSources reads which skills each installed plugin ships."
     },
@@ -2472,6 +2540,10 @@
     {
       "_key": "f361240b26c7508a02a0839357a34b67",
       "reason": "scanRun types each parsed transcript line as an Entry."
+    },
+    {
+      "_key": "f4c63c90803a0fee2217da2220f66b55",
+      "reason": "The aggregate runs the named-step check when a file check is supplied."
     },
     {
       "_key": "f98f161f59724a94286e52c238c66c47",

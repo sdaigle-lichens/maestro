@@ -3,8 +3,8 @@ name: agents-view
 description: "How the desktop app's /agents view works: three-pane shell, Project/Global split, one edit session saving to eight paths, forking global agents, skill chips, avatar editor, Interactions and Content tabs. Use when changing the agents page, or a save, lock, fork or handoff editor misbehaves."
 metadata:
   type: concept-skill
-  version: "1.22"
-  last-update: bba9edfcd6599fa439ef1dd648de921c4481b404
+  version: "1.23"
+  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
 ---
 
 # Agents View

@@ -1,10 +1,10 @@
 ---
 name: managers-rail
-description: "The desktop app's managers rail and manager page (/manager/$key): herdr-client.ts (the one herdr client), managers.ts (the pane-to-epic join, the needs-you badge, the Not running group, the start line), the main-side poll and seen record, the renderer rail, and the manager page's conversation, reply box, approval and permission menu buttons (manager-menu.ts) and review file. Use when a manager avatar is missing, wrong or stale, a badge or unread dot is off, the Not running group or Copy start command misbehaves, a herdr call is added, or a manager page reply, menu button or review file misbehaves."
+description: "The desktop app's managers rail and manager page: the herdr client, avatars, badges, Not running group, reply box, menu buttons, review file. Use when editing herdr-client.ts, managers.ts or manager-*.ts, or when an avatar, badge, start command, reply or menu button misbehaves."
 metadata:
   type: concept-skill
-  version: "1.2"
-  last-update: 8a726670a991bef78943eddc4c06a327cab1e178
+  version: "1.3"
+  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
 ---
 
 # Managers rail

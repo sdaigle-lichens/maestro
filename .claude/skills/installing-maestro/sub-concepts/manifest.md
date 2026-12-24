@@ -6,8 +6,8 @@ list — `handoffAssets()` is deleted and `runtimeAssets()` returns `STATIC_ASSE
 
 ## Files — `runtimeAssets()`
 
-Everything lands under `<project>/.claude/`. Three groups, **37 files** today: 14 scripts, 11 libs,
-`maestro-session-cleanup.cjs`, and the 11 `HOOK_SCRIPTS` renamed `.cjs`. (`084` added
+Everything lands under `<project>/.claude/`. Three groups: scripts, libs (with `maestro-session-cleanup.cjs` beside them), and the
+`HOOK_SCRIPTS` renamed `.cjs`. (`351` added `maestro-agent-step-guard` and `scripts/lib/maestro-generated-agents.cjs`; `084` added
 `scripts/maestro-epic.cjs` and `scripts/lib/maestro-epic.cjs`; `113` added `maestro-session-name`, and
 the post-mortem hook joined the same list; `121` added `maestro-channel-write-guard`; `130`
 `maestro-human-review-gate`; `141` `maestro-session-heartbeat`; `194` `maestro-approval-guard`; `162` `scripts/maestro-workflow-drift.cjs`
@@ -17,7 +17,7 @@ set; count from `STATIC_ASSETS` in `install.ts`, not from here.
 | Group                                               | Destination                        | Note                                                                                                          |
 | --------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Scripts the orchestrator, a hook, or the app invokes | `.claude/scripts/*.cjs`           | `maestro-set-session-workflow`, `maestro-render-orchestrator`, `maestro-task-status`, `maestro-check-runtime` (`require`d by the `maestro-step0` hook), `maestro-agent-forks` (`031`), `maestro-step1-gates` (`032`), `maestro-end-skills` (`089`), `maestro-step4-gate` (`046`), `maestro-resume-target` (`039`), `maestro-resolve-skill-path` (`061`), `maestro-workflow-spec` (`063` — the `create-workflow`/`update-workflow` skills' CLI), `maestro-epic` (`084` — epics and the report inbox), `maestro-worker-runtime` (`175` — the containerized worker launcher, `image`/`run`), `maestro-report-reconcile` (`340` — the `/maestro-update` reconcile offer's `list`/`apply`) |
-| Shared libs the copied scripts `require("./lib/…")` | `.claude/scripts/lib/*.cjs`        | `maestro-session`, `maestro-tasks`, `maestro-skill-regions`, `maestro-agent-sync` (`031`), `maestro-report-defaults` + `maestro-handoff-defaults` (`035`), `maestro-workflow-spec` (`063`), `maestro-epic` (`084`), `maestro-skill-lists` (`089`), `maestro-worker-runtime` (`175`), `maestro-report-reconcile` (`340`) |
+| Shared libs the copied scripts `require("./lib/…")` | `.claude/scripts/lib/*.cjs`        | `maestro-session`, `maestro-tasks`, `maestro-skill-regions`, `maestro-agent-sync` (`031`), `maestro-report-defaults` + `maestro-handoff-defaults` (`035`), `maestro-workflow-spec` (`063`), `maestro-epic` (`084`), `maestro-skill-lists` (`089`), `maestro-worker-runtime` (`175`), `maestro-report-reconcile` (`340`), `maestro-generated-agents` (`351`) |
 | Hook scripts                                        | `.claude/scripts/*.cjs`            | **renamed from `.js`** — see below                                                                            |
 
 **The shared-libs group is a DEPENDENCY LIST, and it fails silently when it is wrong (`035`).** The
@@ -42,8 +42,8 @@ against the asset's **destination** (the copied layout, not the plugin's), and a
 entry copies it. Static rather than a spawn, precisely because the failing branch sits behind a
 caught exception.
 
-**The `.js` → `.cjs` rename is load-bearing.** The eleven `HOOK_SCRIPTS`
-(`maestro-inject-agent-context`, `maestro-subagent-log`, `maestro-session-log`,
+**The `.js` → `.cjs` rename is load-bearing.** The `HOOK_SCRIPTS`
+(among them `maestro-inject-agent-context`, `maestro-subagent-log`, `maestro-session-log`,
 `maestro-validate-tasks`, `maestro-step0`, `maestro-enable-task-routing` (`047`),
 `maestro-post-mortem-context`, `maestro-session-name` (`113`), `maestro-channel-write-guard` (`121`),
 `maestro-human-review-gate` (`130`), `maestro-session-heartbeat` (`141`), `maestro-approval-guard` (`194`)) keep `.js` in the plugin, whose directory has no `package.json` declaring

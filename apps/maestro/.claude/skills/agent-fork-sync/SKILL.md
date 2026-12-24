@@ -3,8 +3,8 @@ name: agent-fork-sync
 description: "How a project-local fork of a global template is kept in step: decideSync in sync-decision.ts, shared by the report, agent and handoff syncs; version vs hash checks; agent-forks.json. Use when changing a *-sync.ts file, a fork is wrongly reported behind, or the app and terminal disagree."
 metadata:
   type: concept-skill
-  version: "2.10"
-  last-update: bba9edfcd6599fa439ef1dd648de921c4481b404
+  version: "2.11"
+  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
 ---
 
 # Keeping a copy in step with the thing it was copied from
@@ -117,16 +117,12 @@ asserts it on mtimes *and* bytes across two consecutive calls.
 on `decideSync`'s `detached` verdict. What the last two write, and why `keep` is a real choice rather
 than a no-op, is in [the fork record](sub-concepts/the-fork-record.md).
 
-## Forking has two entry points now, one mechanism (`041`)
+## Forking has two entry points, one mechanism
 
-`forkAgent` and this skill's decision function are unchanged; what's new is a **second UI call
-site**, `/workflows`' `InstancePicker`, reached from the all-placed dead end (a workflow can't place
-two instances on one bare agent), alongside `/agents`' "Fork into this project". Both go through the
-identical `forkAgent(...)` → `agent-forks.json` path — a renamed fork writes the same provenance
-record and hashes the same way regardless of caller. See `agents-view` and `workflow-view` for what
-each does with the result.
+**The app:** `/agents`' fork control only. `/workflows`' picker stopped forking in `351`: a second
+placement there is a named step with a generated agent. See `agents-view` and `workflow-view`.
 
-**A third entry point, the terminal (`081`).** `plugins/maestro/scripts/maestro-agent-fork.cjs` calls
+**The terminal (`081`).** `plugins/maestro/scripts/maestro-agent-fork.cjs` calls
 the same `forkAgent` (bundled as `lib/maestro-agent-fork.cjs`), passing the plugin's own `agents/`
 directory and `plugin.json` version where the app's main process passes its bundled ones. So a CLI
 fork of a `maestro`-tier agent records the same `sourceTier`, `sourcePlugin` and `pluginVersion` as an

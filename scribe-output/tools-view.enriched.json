@@ -107,17 +107,26 @@
     },
     {
       "_key": "50abe822a76e0fa23439f71cabaafe98",
-      "purpose": "The /skills route. It loads the skills for the viewed project, lets the user set each skill's tags, and starts the update-skill-tags session in the Claude pane with no confirmation step in between. If loading fails it shows an error card. The Update button is disabled when no project is open. A project selector switches which project is viewed without changing the app's open project.",
-      "inputs": [],
-      "outputs": [],
-      "cross_concept_refs": [],
+      "purpose": "The /skills route: loads the viewed project's skills through getToolsData, saves each skill's tag edits on the spot, starts the update-skill-tags Claude session with no confirmation step, shows an error card when loading fails, and disables the Update button when no project is open; the project selector changes only the viewed project, not the open one.",
+      "inputs": [
+        "loader result: tools data and the project tag catalog",
+        "viewed project root from the project selector"
+      ],
+      "outputs": [
+        "skills page JSX",
+        "a claude preview token handed to the session pane on Update"
+      ],
+      "cross_concept_refs": [
+        "claude-session-bridge"
+      ],
       "document_ref": null,
       "tags": [
         "skill-tags",
-        "viewed-project"
+        "update-skill-tags",
+        "project-scope"
       ],
       "sig_seen": "function SkillsPage(): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "0d9aaf5aec2e2fc37bcb9ee6fd7af6563a49d39b3ffd5a99e165293645c667ee"
+      "hash_seen": "b6f7f103b49e1ddd8cc0dbf5a0bff086ead0f532b8cc11658f1694325794e186"
     },
     {
       "_key": "5a1e0e928cf480083bd4c48e4c0bdc17",
@@ -448,6 +457,10 @@
       "reason": "rowsFor calls num to coerce the input tokens of a monthly row to a number."
     },
     {
+      "_key": "38cbfad763c563ef09a9dc65f9923d89",
+      "reason": "Lets the user pick which project's skills are shown without changing the open project."
+    },
+    {
       "_key": "3bb52dd73ce6ead9d232df8a93d2e39b",
       "reason": "previewUsageStats calls issueInvocation to turn the resolved command into the single-use token that runUsageStats later requires."
     },
@@ -486,6 +499,10 @@
     {
       "_key": "57622a3fabcef2300e0527136088c72b",
       "reason": "runUsageStats calls claimInvocation to redeem the token for the bin, args and cwd that were previewed, which are the only inputs the run takes."
+    },
+    {
+      "_key": "5a3d2f7d8cf3f157b80499d1d99a8d56",
+      "reason": "Links to the create-skill page below the skill list."
     },
     {
       "_key": "5dc3140fcdda481b4384e3be56409279",
@@ -538,6 +555,10 @@
     {
       "_key": "9587aba770616f0b7b2391e6b850972b",
       "reason": "rowsFor calls num to coerce the total tokens of a daily row to a number."
+    },
+    {
+      "_key": "98033293ea8fc495f947078ad544d483",
+      "reason": "Renders the discovered skills with their inline tag editors."
     },
     {
       "_key": "98699c9eaca91f339058fcc1588be43c",

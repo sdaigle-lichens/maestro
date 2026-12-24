@@ -66,29 +66,18 @@ below the insertion row down by `INSERT_ROW_HEIGHT` so the new node doesn't land
 displaced. The mirror case lives in `deleteNode` — removing a node that has both an incoming and an
 outgoing success edge re-joins predecessor → successor instead of severing the path.
 
-## Already-placed subagents, and the fork affordance (`041`)
+## Already-placed subagents become named steps (`351`)
 
-A subagent may appear at most once per workflow (the `SubagentStart` hook keys off `agent_type`), so
-`availableAgentsForNew` filters them out — which left the "New instance" dropdown *empty* on the
-seeded workflows, where every agent is already placed. `InstancePicker` therefore also takes
-`unavailableAgents` and renders those as disabled `… (already in this workflow)` options, plus an
-explanatory line when none are free. `resolveInstanceFromPicker` returns `null` rather than falling
-back to an already-placed agent.
+A subagent type may appear at most once per workflow (the `SubagentStart` hook keys off `agent_type`),
+so a second placement is a **named step** with its own generated agent. The picker never forks: forking
+stays on `/agents`, and `isolation.test.ts` pins that no `agents.fork` call or fork prop returns here.
 
-**That dead end is now also a fork affordance (`041`).** When `noFreeAgents` is true, `InstancePicker`
-renders a "Fork an agent as new" block — pick a source, name the fork, call
-`window.maestro.agents.fork(source, name)` (the same `forkAgent`/`agent:fork` channel `/agents`'
-"Fork into this project" uses — see the `agents-view` / `agent-fork-sync` skills) — gated on an
-`onForked` prop, so a picker instantiation with nowhere to route the result simply omits it. The
-sources offered are `unavailableAgents` intersected with the `forkableAgents` prop (`workflows.tsx`
-derives it with `forkableAgentIds` (`utils/forkable-agents.ts`): the discovered agents whose `source` is not
-`"project"`, plus each project agent with a fork record in `agents.sync()` (`350`). `forkAgent` **refuses** a
-project-tier agent without a record — there is nothing to copy from. That is the same rule `/agents` applies by
-showing its fork control on a project card only when that card has a record (`350`). Every fork writes a
-record, so a fork stays in the list once the loader reloads. With nothing forkable the whole block is hidden and the dead-end prose stops
-offering it, rather than presenting a dropdown whose every option fails.
-
-On success, `workflows.tsx`'s `handleAgentForked` adds the name to `config.agents_available`
-(reactive — `availableAgentsForNew` derives from it, so the fork is selectable with **no restart**)
-and calls `router.invalidate()`, which is safe mid-edit because `seedWorkflowStore` keeps the
-in-memory config when `projectRoot` is unchanged.
+- `InstancePicker` has three modes: reuse, create, step. In create mode, picking an agent from
+  `unavailableAgents` switches to step mode with that base; with no free agent it shows an
+  "Add as a named step" button.
+- Main owns the name scheme: the picker asks `config:named-step` (`data.namedStep`), which writes nothing.
+  The answer is async, so `currentStepInstance` ignores one that no longer matches the fields.
+- `namedStepProblem` refuses a step name already placed in this workflow, or an instance name held by a
+  hand-made instance. A step that exists in another workflow is reused, not duplicated.
+- `resolveInstanceFromPicker` returns `null` rather than falling back to an already-placed agent.
+- The agent file is generated on save, not when the step is placed.

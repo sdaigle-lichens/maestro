@@ -43,28 +43,33 @@
     },
     {
       "_key": "08bcdecfb2f040e5be17e2e2922065f0",
-      "purpose": "The desktop app's path-1 install: preflights settings and maestro.json, then copies the runtime scripts into .claude/scripts, merges hook registrations, permission rules and the worker sandbox read/write entries (plus the launch-records allowRead entry), syncs reports and handoffs, and stamps the runtime version.",
+      "purpose": "The desktop app's install path: preflights settings.json, settings.local.json and maestro.json, copies only the runtime scripts that differ into .claude/scripts, then registers the project-local hooks or removes them when the protected plugin delivers them, merges channel, approval and sandbox entries, seeds maestro.json on a first install, syncs reports and handoffs, and stamps the runtime version. It refuses before any write when maestro.json is unusable.",
       "inputs": [
-        "projectRoot: the project folder",
-        "pluginRoot: optional plugin root",
-        "reportsDbPath: optional reports store path",
-        "projectTagsDbPath: optional project tags store path",
-        "handoffsDbPath: optional handoffs store path"
+        "projectRoot: project to install into; must exist",
+        "pluginRoot: plugin copy that supplies the runtime assets; required",
+        "reportsDbPath: test override for the global report defaults store",
+        "projectTagsDbPath: test override for the global Project Tags catalog",
+        "handoffsDbPath: test override for the global handoff defaults store"
       ],
       "outputs": [
-        "Promise<InstallReport>: what was written, added, migrated or seeded, plus reportsSync, handoffsSync, configIssues, configRefusal and the post-install status; nothing written when the config is refused"
+        "InstallReport: files written, hooks added, removed or migrated, permissions added, config seeded, runtime version stamped, and a configRefusal when the config was unusable"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "global-stores",
+        "agent-fork-sync",
+        "maestro-architecture",
+        "plugin-libs-parity"
+      ],
       "document_ref": null,
       "tags": [
-        "path-1",
-        "project-local-copies",
-        "sandbox-entries",
-        "hook-registration",
-        "runtime-version-stamp"
+        "install",
+        "staleness",
+        "hook-delivery",
+        "sandbox"
       ],
       "sig_seen": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "hash_seen": "6d60c064ab438e37b9a87792bbfbf5632275624a0d0eda76aa34ae53d22c1eca"
+      "hash_seen": "88e705f261bba615df2ff08f55d91a9e6edd7c5dd66ba703c8bd28f6bbc96d6e"
     },
     {
       "_key": "0f06f1059a7f23206d45ea44e0f0d175",
@@ -1072,6 +1077,14 @@
       "reason": "Adds the approval deny rules to the project settings during install."
     },
     {
+      "_key": "085a88362e30c425d8c197ce126793dd",
+      "reason": "Validates the fresh maestro.json read and reports issues without repairing them."
+    },
+    {
+      "_key": "08fbce6b58941bef00feb5aafb097fdb",
+      "reason": "Writes the freshly seeded maestro.json on a first install."
+    },
+    {
       "_key": "09029afb15b636da0e5d90921601a4e2",
       "reason": "installRuntime calls ensureDir at line 840 to create the destination directory before writing a script."
     },
@@ -1082,6 +1095,10 @@
     {
       "_key": "0b1d90f712eaf826df5651d5ae66fb1f",
       "reason": "compareRuntimeVersions calls parse at line 62 to split the project version into its core and prerelease parts."
+    },
+    {
+      "_key": "0cdca20cf2a13fc6c01ca536c219c3fb",
+      "reason": "Writes settings.json atomically, and only when a hook or permission changed."
     },
     {
       "_key": "0d15e2134dcac34bcf3729f79def6410",
@@ -1104,6 +1121,22 @@
       "reason": "installStatus calls projectPath at line 775 to locate each installed file when computing the installed runtime digest."
     },
     {
+      "_key": "1076661f296ff1c97840e2c5279a2163",
+      "reason": "Syncs project reports from the global default store once maestro.json exists."
+    },
+    {
+      "_key": "10d70e297d2d183fc490e15c4f7f9e01",
+      "reason": "Rewrites stale hook command paths in settings when hooks are project-local."
+    },
+    {
+      "_key": "11864996a55cf7d0a4ef1e564dbc6771",
+      "reason": "Stamps the shipped runtime version into maestro.json after all files are current."
+    },
+    {
+      "_key": "1250916daa1aad2fe0097223ff4441cf",
+      "reason": "Reads each agent's project tag from the global catalog for the seeded attributes."
+    },
+    {
       "_key": "126a24033b425479b1992b9b342c1ecb",
       "reason": "installRuntime calls a config-reading helper at line 945 (readConfig or duplicateAgentTypes) to re-read maestro.json for the duplicate-agent-type report."
     },
@@ -1116,12 +1149,24 @@
       "reason": "installStatus reads the project settings.json with readSettings at line 948."
     },
     {
+      "_key": "160496572b34f56b318b447ebadc0327",
+      "reason": "Resolves the retired hook script path under the project root for removal."
+    },
+    {
       "_key": "16ec086f95a1a17c0a9ffb929a432581",
       "reason": "installStatus checks whether maestro.json exists (maestroJsonPath) for the configFile field."
     },
     {
       "_key": "1b05d6d701f4e669ea587f735307cd1e",
       "reason": "installStatus calls shippedRuntimeVersion at line 752 to get the version the app ships for the downgrade comparison."
+    },
+    {
+      "_key": "1c1980c29f70ebf9e7696ed6de8f643a",
+      "reason": "Refuses the install when no plugin root supplies the runtime assets."
+    },
+    {
+      "_key": "1c475757eebb991c4eac68ff8347fd91",
+      "reason": "Supplies the seed skill list used to fill missing lists in maestro.json."
     },
     {
       "_key": "1e5433138d81dc42c028385513a500b2",
@@ -1154,6 +1199,10 @@
     {
       "_key": "21777f750ed06ca7398713009552ed40",
       "reason": "refusedReport reads the shipped runtime version with shippedRuntimeVersion for its report."
+    },
+    {
+      "_key": "257475134cd8119259f31c6c87c0b910",
+      "reason": "Parses settings.local.json up front so a malformed file aborts before any write."
     },
     {
       "_key": "25755a7a8f05e5be1b7c150ce179abe4",
@@ -1196,12 +1245,20 @@
       "reason": "Brings the matchers of already-registered hooks up to date."
     },
     {
+      "_key": "2d7d878e8da32f81697f4b78023927bc",
+      "reason": "Supplies the host launch-records path for the sandbox allowRead entry."
+    },
+    {
       "_key": "2d838c443e15849a5469f92b13ca09db",
       "reason": "removeRetiredHooks supplies scriptNameIn with the retired script names to decide which hook commands are Maestro's."
     },
     {
       "_key": "2dff4f259e41db7bac46dbed8f122cb9",
       "reason": "Computes the shipped runtime's content digest."
+    },
+    {
+      "_key": "2e9d611b99c43f6f412bc1d13ac5facd",
+      "reason": "Adds the managed block to the repo root .gitignore, once per run."
     },
     {
       "_key": "31dec048c9e479b4488689052af52744",
@@ -1228,6 +1285,10 @@
       "reason": "Fills missing skill lists and migrates the landing skill on a re-install."
     },
     {
+      "_key": "3428572828b4aab364704ab8e972356c",
+      "reason": "Re-reads maestro.json fresh so validation sees the file on disk, not the seed."
+    },
+    {
       "_key": "359a2e1a10af9b08d1030cbe6b3a1a15",
       "reason": "removeRetiredHooks takes its settings argument typed as Settings."
     },
@@ -1240,12 +1301,24 @@
       "reason": "managedCopyOwnsGuard calls runnableScript at line 232 to confirm the managed-registered project twin is a runnable file."
     },
     {
+      "_key": "371b549034916c288a65dc046b0fbd43",
+      "reason": "Finds skill id collisions across the project's skill directories for a warning."
+    },
+    {
       "_key": "379aa63e408f7bbe26adab1959d3a4b4",
       "reason": "removeRetiredHooks hands the removal to the shared removeHooksWhere helper so the install and uninstall rules match."
     },
     {
       "_key": "38637f1fd708e80f94986ac16f9e2d1d",
       "reason": "installRuntime calls duplicateAgentTypes at line 1209 to report (not repair) duplicate agent types in the config."
+    },
+    {
+      "_key": "39a8b39c9e0412c9cde2ba8f7ea74648",
+      "reason": "Builds the machine-specific absolute channel allow rule for the shared settings."
+    },
+    {
+      "_key": "3a11c844e0dae057df0b55d7c563faab",
+      "reason": "Registers any missing project-local hook entries in settings.json."
     },
     {
       "_key": "3a507b1a387f6ab8653b6d0c7252a0dd",
@@ -1260,12 +1333,28 @@
       "reason": "installRuntime calls installStatus at line 947 to return the post-install status in the report."
     },
     {
+      "_key": "3e5d9d3b0bbf41bcc4c04818f674432f",
+      "reason": "Creates the destination folder before writing a runtime asset."
+    },
+    {
+      "_key": "3e7919017bea2081f1288c490fac0ba3",
+      "reason": "Locates the project's shared settings.json for the preflight parse."
+    },
+    {
       "_key": "3fc70111e77befe881627055a2ca792b",
       "reason": "installRuntime writes the config back with writeConfig when filling missing skill lists."
     },
     {
       "_key": "4030a0c553d3d5b0a95e5e79305979a4",
       "reason": "installRuntime calls writeConfig at line 920 to save the config after filling missing skill lists."
+    },
+    {
+      "_key": "40ba7b143c3ebf62b806c1867a6cdec3",
+      "reason": "Discovers the project's skills so the seed can map them to agents."
+    },
+    {
+      "_key": "40f154c84b5d86d4cd9253ba6e0f94ea",
+      "reason": "Skips copying a runtime asset whose destination already matches the shipped bytes."
     },
     {
       "_key": "414930e1208d7710773024d8d94ae9f9",
@@ -1284,6 +1373,10 @@
       "reason": "projectOwnsHook calls checkoutRootOf at line 314 to find the checkout that holds the payload cwd."
     },
     {
+      "_key": "437ad7db303e3eb7d6f7632a0409ac55",
+      "reason": "Detects which agent categories the repo is, the sole evidence for the seed."
+    },
+    {
       "_key": "43a5b9ee0e1145b88e03b52132fa33cc",
       "reason": "installStatus resolves the project path of each runtime asset (and of the scripts dir) through projectPath."
     },
@@ -1300,8 +1393,20 @@
       "reason": "Locates the project's settings.json to check hook registrations."
     },
     {
+      "_key": "4792de36a46feae93c4e06100c1c06ce",
+      "reason": "Adds the shared channel write allow rule to settings.json."
+    },
+    {
       "_key": "479f2d7adf3b549b81d36cab1cb13460",
       "reason": "Reads settings.json, flagging it unreadable on failure."
+    },
+    {
+      "_key": "47f95bd2b56220800783b08af708ab23",
+      "reason": "Reads each agent's type from the global store for the seeded attributes."
+    },
+    {
+      "_key": "47ff7ba43b98c813931a1bfff42cfe69",
+      "reason": "Builds the default version-3 config from the detected agents and skill map."
     },
     {
       "_key": "488a6a12f8ec6f0433434b4e39a09d2d",
@@ -1310,6 +1415,14 @@
     {
       "_key": "4a2a667f47e7a025f1ec2f7270494ac0",
       "reason": "installStatus calls readJsonSafe at line 751 to read the stamped runtimeVersion from maestro.json."
+    },
+    {
+      "_key": "4b05c51745d6585813498ef2f12a95d1",
+      "reason": "Finds the git toplevel so the root .gitignore gets its managed block."
+    },
+    {
+      "_key": "4b2f28438135b5267bea97e85e2c6f65",
+      "reason": "Rewrites stale hook matchers in settings when hooks are project-local."
     },
     {
       "_key": "4bb330ce4259807b41f88dbefa916185",
@@ -1334,6 +1447,10 @@
     {
       "_key": "4ee654c3c8b282c510a56dded848288e",
       "reason": "installStatus calls hasHook at line 744 to check each hook registration in settings."
+    },
+    {
+      "_key": "50dccaaf0f0955e89e91b88337acfa2c",
+      "reason": "Lists the runtime asset manifest to copy into the project."
     },
     {
       "_key": "50f250a4cc163e1f6ca7052123705271",
@@ -1368,6 +1485,10 @@
       "reason": "installRuntime calls detectImplAgents at line 878 to detect the implementation agents the repo needs on first install."
     },
     {
+      "_key": "5be26b7550771c573c43e57a3e0947e6",
+      "reason": "Reads the global skill tags that feed the seeded skill map."
+    },
+    {
       "_key": "5c6a7ea9ea18a7caf40115cda06c26bb",
       "reason": "installRuntime rewrites moved hook matchers in the project settings with updateHookMatchers on a non-protected install."
     },
@@ -1378,6 +1499,10 @@
     {
       "_key": "5ced86dc8033525c7040329a3406d946",
       "reason": "installStatus resolves the local settings.local.json path to read its hook registrations."
+    },
+    {
+      "_key": "5d3a0fb30d624d822678f997b0c50122",
+      "reason": "Removes hook registrations for retired scripts from settings."
     },
     {
       "_key": "5dd9551ae58bcbfb4af1f4d5171ff2c1",
@@ -1400,6 +1525,10 @@
       "reason": "installRuntime resolves the project path for the channel and sandbox entries with projectPath."
     },
     {
+      "_key": "61db49a724000d47900c161849a1cf27",
+      "reason": "Builds the skill-to-agent map for the seeded config from the global skill tags."
+    },
+    {
       "_key": "631ec255f661485b0b4a5a045a1249a2",
       "reason": "installRuntime stamps the runtime version into maestro.json with writeRuntimeVersion, after the files are current."
     },
@@ -1410,6 +1539,10 @@
     {
       "_key": "63a9d89526558e351de49c90b68747b0",
       "reason": "installStatus's local settings variable is typed as Settings."
+    },
+    {
+      "_key": "642050d365a09c2a2b2b315523a72a7d",
+      "reason": "Reads the global Project Tags catalog to split detected categories for the seed."
     },
     {
       "_key": "683e811d50ef4e08cbe3916587fb3b45",
@@ -1426,6 +1559,14 @@
     {
       "_key": "6d412848c9e20440bfc218e3eb1ccbed",
       "reason": "installRuntime reads the project agent tags with readAllAgentProjectTags to seed agent attributes."
+    },
+    {
+      "_key": "6d9b4c04d8aa484e049af35aed84baab",
+      "reason": "Parses the existing maestro.json raw so a corrupt file is never written back."
+    },
+    {
+      "_key": "6f1276529e43966dd67a74b66b25db84",
+      "reason": "Creates the .claude/scripts folder so status can rely on it existing."
     },
     {
       "_key": "6f7e0d1ce0ae3d5d8af9868846d96d2a",
@@ -1488,8 +1629,16 @@
       "reason": "installRuntime calls seededAgentNames at line 884 to list the agent names the seed should include."
     },
     {
+      "_key": "7b6ebd78fc2d6d61c2d2bbf4fe1d0f5f",
+      "reason": "Resolves the project path of the orchestrator SKILL.md that gets written."
+    },
+    {
       "_key": "7b74db850275630b5438527c1b651446",
       "reason": "installRuntime builds the default v3 config for a first install with defaultV3Config."
+    },
+    {
+      "_key": "7bfca2d4d51e0d0737e9e4956c06f741",
+      "reason": "Writes the orchestrator skill from the plugin template, the first file write of the run."
     },
     {
       "_key": "7d64e567ca572ca186781dcdc1f30e0e",
@@ -1536,6 +1685,10 @@
       "reason": "Checks the orchestrator skill's managed regions against the template; missing markers mean out of date."
     },
     {
+      "_key": "850c4eced3fd715374d9c6aacb2f2066",
+      "reason": "Lists the workers cache folder the sandbox must allow read and write."
+    },
+    {
       "_key": "86135ab5c884080c026f872d2d9b7464",
       "reason": "removeHooksWhere takes its settings argument typed as Settings."
     },
@@ -1562,6 +1715,10 @@
     {
       "_key": "893a336ad41ecdd29b722d4c565128a0",
       "reason": "installRuntime calls ensureDir at line 846 to make sure .claude/scripts exists even when nothing needed copying."
+    },
+    {
+      "_key": "894f4962a9153a05809df2b22f4d63c8",
+      "reason": "Resolves each runtime asset's destination under the project root."
     },
     {
       "_key": "89885a1e784f525e8079aa41f21a6b83",
@@ -1592,12 +1749,20 @@
       "reason": "installRuntime calls a config-reading helper at line 945 (readConfig or duplicateAgentTypes) to re-read maestro.json for the duplicate-agent-type report."
     },
     {
+      "_key": "8d40691e85a8ae5dd308b56ff90a303b",
+      "reason": "Adds the machine-specific channel allow rule to the local settings file."
+    },
+    {
       "_key": "8ed0f42deb4ae0a66e75fd853fa12dd1",
       "reason": "removeSandboxLists's keys parameter is typed as readonly SandboxList[]."
     },
     {
       "_key": "8ed3515d3d8d7c27728a2f4ef04acde8",
       "reason": "Types the project settings read for hook registrations."
+    },
+    {
+      "_key": "8fdc2ee37e7569892b51a854824a4047",
+      "reason": "Adds the approval deny rules to settings.json."
     },
     {
       "_key": "905212433448408cecca2a5cafc21e26",
@@ -1636,8 +1801,16 @@
       "reason": "Worker folders are keyed by the main checkout's path, not the worktree's."
     },
     {
+      "_key": "95ac9d9ba511eec404d0a09a0ec91e35",
+      "reason": "Chooses which detected agents get a seeded agent attribute entry."
+    },
+    {
       "_key": "95db4ee3d795cb8ef25323c4dbca21a6",
       "reason": "installRuntime calls maestroJsonPath at line 819 to locate maestro.json for the refusal preflight."
+    },
+    {
+      "_key": "97a18877d77cfbbad55ff22bd7a939fc",
+      "reason": "Syncs handoff templates into the project from the candidate routes of the config."
     },
     {
       "_key": "97e6c2601045bc6b190a0fef4d401375",
@@ -1668,8 +1841,16 @@
       "reason": "installStatus computes the installed runtime digest (installedRuntimeId) with runtimeDigest."
     },
     {
+      "_key": "9aac45fbb9799c53d726e412dfd128a0",
+      "reason": "Locates the gitignored settings.local.json for the preflight parse."
+    },
+    {
       "_key": "9aece7ed5dec4c27997372fd4ea5e580",
       "reason": "installStatus calls runtimeDigest at line 774 to compute the installed runtime id from the project's copies."
+    },
+    {
+      "_key": "9bd4842d7aa44b7eace68426afe58c41",
+      "reason": "Parses settings.json up front so a malformed file aborts before any write."
     },
     {
       "_key": "9c1c38c5a8089c47b38f8079f4aef823",
@@ -1700,6 +1881,10 @@
       "reason": "installRuntime calls orchestratorSkillPath at line 829 to pick the destination of the rendered orchestrator skill."
     },
     {
+      "_key": "a2d5b67abbf6cb6bbbcfcb40885a435f",
+      "reason": "Parses an existing maestro.json and returns a refusal reason when it is unusable."
+    },
+    {
       "_key": "a3160b5884af288d240ae016528ac37f",
       "reason": "installRuntime calls maestroConfigRefusal at line 821 to decide whether an existing maestro.json must block the install."
     },
@@ -1722,6 +1907,10 @@
     {
       "_key": "a48f1cbb6951d0c649dbaeaccfb8240a",
       "reason": "installStatus gets the list of runtime assets to compare with runtimeAssets."
+    },
+    {
+      "_key": "a4f846cdfa248c0ba517b8811160ae61",
+      "reason": "Checks whether maestro.json exists yet, deciding whether a first-install seed runs."
     },
     {
       "_key": "a615d3f1f3c2b101e254e87b4af3a5f2",
@@ -1748,12 +1937,24 @@
       "reason": "installRuntime calls readJsonSafe at line 916 to read maestro.json raw when repairing skill lists."
     },
     {
+      "_key": "af57e62e7cdb34152b5f733b1ac202bd",
+      "reason": "Fills missing start and end skill lists in an existing maestro.json."
+    },
+    {
       "_key": "b1443014eb366d76d12819d840268c3b",
       "reason": "installRuntime removes retired hook registrations with removeRetiredHooks before it adds current ones."
     },
     {
       "_key": "b4183bee1f4f15d917497aedbf815530",
       "reason": "shippedRuntimeVersion calls requirePluginRoot at line 114 to resolve and validate the plugin directory before reading its manifest."
+    },
+    {
+      "_key": "b4da113e9abe160ba8c9adcccdcc161b",
+      "reason": "Adds the workers cache folder as a sandbox read-write entry in local settings."
+    },
+    {
+      "_key": "b5075eff3f68c1fee11f770be71ec48f",
+      "reason": "Locates the project's maestro.json for the preflight refusal check."
     },
     {
       "_key": "b56fe2afef26bcb8c6e3c278062330b9",
@@ -1770,6 +1971,10 @@
     {
       "_key": "b8e9e77b2034ba82a7cbdb0bd8e7cf2d",
       "reason": "installStatus reads the local settings.local.json with readSettings for hook detection."
+    },
+    {
+      "_key": "b988ebe5e578a6c46c3b4f54a6def2ea",
+      "reason": "Builds the channel allow rule for the gitignored local settings file."
     },
     {
       "_key": "ba8ef100c2d4c301003202a9476d6b7e",
@@ -1808,6 +2013,10 @@
       "reason": "samePath resolves each side through realPathOrResolved so a missing path still compares as resolved instead of throwing."
     },
     {
+      "_key": "c86d99a07f9fb5e768fdfa57a92038c3",
+      "reason": "Atomically writes settings.local.json after the sandbox and channel merges."
+    },
+    {
       "_key": "c8eaa1443f052ac21feb51a3eb532d82",
       "reason": "installRuntime adds the channel write allow rule to the project settings with addChannelAllowRules."
     },
@@ -1830,6 +2039,10 @@
     {
       "_key": "cc59e41fe4c346881a85720f6cebe8c2",
       "reason": "installRuntime reads every skill's tags with readAllSkillTags to build the seeded skill map."
+    },
+    {
+      "_key": "ccd9130ffd2e52e303f9bce1b4e953f4",
+      "reason": "Saves the config after filling missing skill lists, only when something changed."
     },
     {
       "_key": "cf7f3f5ab28567729b8684eb7eadb03c",
@@ -1892,6 +2105,10 @@
       "reason": "projectOwnsHook calls containerRunsProjectHooks at line 311 so a Docker worker's plugin copy stands down."
     },
     {
+      "_key": "e36e58c912841b9df69be20dfe41eca3",
+      "reason": "Reads the shipped runtime version to stamp after every file is current."
+    },
+    {
       "_key": "e3ae0788758a34e17fad58c708f76892",
       "reason": "Locates settings.local.json, where an old-form Maestro hook registration can also live."
     },
@@ -1924,16 +2141,36 @@
       "reason": "installRuntime reads the shipped runtime version with shippedRuntimeVersion before stamping."
     },
     {
+      "_key": "ef3dfc4ff82af3ebd1372bfb59079d0b",
+      "reason": "Returns the install status the result reports, read after all writes."
+    },
+    {
       "_key": "efb730a871f86e190cddaf665e8ee52e",
       "reason": "addApprovalDenyRules gets the deny list and object from permissionList, which returns null for an invalid shape."
+    },
+    {
+      "_key": "f1bd7beddeb950d90530acdf50da9ed7",
+      "reason": "Locates maestro.json for the raw parse that fills missing skill lists."
     },
     {
       "_key": "f4cd728b48eebdb876b5f19ea18711fb",
       "reason": "installRuntime syncs project handoffs from the handoffs store with syncProjectHandoffs."
     },
     {
+      "_key": "f6610e5b1c82adf8c95629f5ef7bf276",
+      "reason": "Adds the launch-records folder as a sandbox allowRead entry in the local settings."
+    },
+    {
+      "_key": "fa235d0db5933f5db4493751d76e822a",
+      "reason": "Returns an early refusal report that leaves the project untouched for an unusable config."
+    },
+    {
       "_key": "fb7168e5633cbbb63ef4a98e960b5ef4",
       "reason": "permissionList types its key parameter as PermissionKey."
+    },
+    {
+      "_key": "fc1de05a9f21654d9d00d3202d5990d2",
+      "reason": "Supplies the seed skill list for a first-install maestro.json."
     },
     {
       "_key": "fc48f7e3372b90e45acd0921f5dd9ea0",

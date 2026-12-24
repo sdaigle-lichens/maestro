@@ -260,6 +260,25 @@
       "hash_seen": "1324afb21c2b3462d5beed6cb1fc5a60d0c0d841dcacb01fd1ceebf60569228c"
     },
     {
+      "_key": "1339b44b9f2338d05de035e2d9c13842",
+      "purpose": "Atomically replaces a file below a confirmed folder: writes a per-process temp file created with O_EXCL and no-follow, then renames it over the target. A link at the target is replaced, never written through, and the temp file is removed when any step fails.",
+      "inputs": [
+        "root: string: the confirmed scope folder",
+        "file: string: path below root to write",
+        "data: string | Buffer: the content"
+      ],
+      "outputs": [
+        "void: the target now holds data; throws on failure after removing the temp file"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function writeAtomicNoFollow(root: string, file: string, data: string | Buffer): void",
+      "hash_seen": "7edba2b2aa1d6053605d8a4b761e6d630f1cecddafc2cb6e07d86d8905fb40c9"
+    },
+    {
       "_key": "15f7d9268f239feaceaf7d82865bac26",
       "purpose": "Names the git branch a freeform run's worktree is created on. A freeform run has no task number, so the name is freeform- plus a short form of its session id; an id with no usable characters gets no name.",
       "inputs": [
@@ -1394,6 +1413,25 @@
       "hash_seen": "0425156448f567420ddbb174248346f40ec5878d597d0d9cbda8382a54992172"
     },
     {
+      "_key": "77cf697ce1e380dd710bee57f7a55013",
+      "purpose": "Creates a new file below a confirmed scope folder, creating its folders, and never overwrites: anything already at the path, including a link that is not followed, throws EEXIST.",
+      "inputs": [
+        "root: string: the epic or task scope folder the file must stay inside",
+        "file: string: path below root to create",
+        "data: string | Buffer: the content to write"
+      ],
+      "outputs": [
+        "void: file written; throws EEXIST when anything already sits at the path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function createFileNoFollow(root: string, file: string, data: string | Buffer): void",
+      "hash_seen": "77f3c82638af24fa148e5ef676bc8db9478dd839c1287ca40b0b33cdd996c5b5"
+    },
+    {
       "_key": "78ce13c8ffa4ade5d581b37ac64457e7",
       "purpose": "Result of provisionIgnoredTask: the task-file outcome, the number of ignored runtime files copied, the files not copied and whether git could not list them.",
       "inputs": [],
@@ -1443,6 +1481,24 @@
       ],
       "sig_seen": "function useSessionLog(): SessionLogContextValue",
       "hash_seen": "3094f139d6e07f4f0fab9c4bc587a8a5d08d85d5e8669d892e16e5fb77859680"
+    },
+    {
+      "_key": "7ea1ef91214f5d71f709a5dd92670975",
+      "purpose": "Makes the folder below root without following links and gives it a .gitignore of '*' unless it already has a regular single-link .gitignore; a link or hard link at .gitignore is refused and never written through.",
+      "inputs": [
+        "root: string: the confirmed scope folder",
+        "dir: string: folder below root to ensure"
+      ],
+      "outputs": [
+        "void: the folder exists and has an ignoring .gitignore"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function ensureIgnoredFolderNoFollow(root: string, dir: string): void",
+      "hash_seen": "9f225aaf4a52877b19bc068f0228b447be130fd0910213188ac446f6e3b489b5"
     },
     {
       "_key": "801ef2df16e84a6ee49255bd24219f32",
@@ -2125,6 +2181,24 @@
       "hash_seen": "fb7ef628f1fadcb4e138ac92ae691f5d09ba053fa3fdde031d0013e476bada3d"
     },
     {
+      "_key": "c9157c7dda62251efda5d5b11325c1c7",
+      "purpose": "Runs an action and, if it fails with a link refusal, rewrites the error message to name the link, what sits there, that nothing was written or read through it, and how to remove it; other errors pass through unchanged.",
+      "inputs": [
+        "act: () => T: the action to run",
+        "verb: 'written' | 'read': the wording used in the message, default 'written'"
+      ],
+      "outputs": [
+        "T: the action's result; rethrows the error with the link advice on a link refusal"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function withLinkAdvice(act: () => T, verb: \"written\" | \"read\" = \"written\"): T",
+      "hash_seen": "d5a451f8983d43152a73609cd19b22a0986c58b72247cb63a818fcecb80c0cf3"
+    },
+    {
       "_key": "ce35ba50b82c4b6761a2484cf0404c1a",
       "purpose": "Reports once, and caches, whether /proc/self/fd can be used to resolve paths through an open descriptor (Linux only).",
       "inputs": [],
@@ -2340,6 +2414,24 @@
       "hash_seen": "4772cda0100be67f072549d0ffe055f923b3d69e885284e6690ba13a81dae34d"
     },
     {
+      "_key": "e151d79ab945efb9b46872bff0794687",
+      "purpose": "Lists a folder below root through a confirmed descriptor, returning its Dirent entries, or null when the folder does not exist (ENOENT); other errors are rethrown.",
+      "inputs": [
+        "root: string: the confirmed scope folder",
+        "dir: string: folder below root to list"
+      ],
+      "outputs": [
+        "fs.Dirent[] | null: the entries, or null when the folder is absent"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function readDirNoFollow(root: string, dir: string): fs.Dirent<string>[] | null",
+      "hash_seen": "6fbb4506b31856e0df51f8e22e7aff23d73ceedb2dd5de78d44464f7615e5006"
+    },
+    {
       "_key": "e1c8637c8117a808ddd563df9c4facad",
       "purpose": "Builds the warning for a worktree holding git-ignored paths that exist only there: it lists up to 20, one per line via shortenList, and gives the three ways out (force-add and commit, delete, or waive with the accept-ignored flag). Returns an empty string for an empty list.",
       "inputs": [
@@ -2434,6 +2526,24 @@
       ],
       "sig_seen": "export type NoticeReader = \"session\" | \"worker-worktree\";",
       "hash_seen": "5ffe2b49e290e27db11e3fe1579f549945c1cb582575fc370400ef5a1a747b8a"
+    },
+    {
+      "_key": "eaa5548fbacac2330e3279c4507afc79",
+      "purpose": "Unlinks a file or link below root inside its confirmed folder without following links; an absent entry is not an error, any other failure is rethrown.",
+      "inputs": [
+        "root: string: the confirmed scope folder",
+        "file: string: path below root to remove"
+      ],
+      "outputs": [
+        "void: the entry is removed or was already absent"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worktree"
+      ],
+      "sig_seen": "function unlinkNoFollow(root: string, file: string): void",
+      "hash_seen": "1b4658b837caaad2be6cf5cbb290b506d48c0df5af91bda0ce8e124766cf9ce1"
     },
     {
       "_key": "ec3110f9e43b38629220d249827115d0",
@@ -2821,6 +2931,10 @@
       "reason": "removeEntry operates inside a folder confirmed by inFolder."
     },
     {
+      "_key": "19ee4d6c01b43b28f058d6c024d4dfef",
+      "reason": "Clears a leftover temp file of this process before creating a new one."
+    },
+    {
       "_key": "19fbe657c97eb2c7bcd8fc0761e04c5a",
       "reason": "The recheck callback confirms the pinned folder descriptor again on demand."
     },
@@ -3049,6 +3163,10 @@
       "reason": "Filters the ignored paths to entries inside a nested .claude directory."
     },
     {
+      "_key": "3a66d60257e94d4bae820ea88b0db835",
+      "reason": "Detects whether a thrown error is a link refusal before rewriting it."
+    },
+    {
       "_key": "3ae112145806a0ff35fc3f0366fb5783",
       "reason": "Confirms the pinned folder again when the action calls recheck."
     },
@@ -3175,6 +3293,10 @@
     {
       "_key": "4d7974583b8d4aad05cf38c4d49d80d6",
       "reason": "removeEntry uses errCode to tolerate ENOENT on rmdir."
+    },
+    {
+      "_key": "4e047d023c64ed4f7e9dda56bb24974b",
+      "reason": "Confines the unlink to the file's confirmed parent folder."
     },
     {
       "_key": "4ea11867b07d5a6a1d6fdb4d26cc577a",
@@ -3305,6 +3427,10 @@
       "reason": "readFileNoFollow uses errCode to detect ENOENT and return null."
     },
     {
+      "_key": "695154b5fe0bca0822657f4cb82812e2",
+      "reason": "Writes the .gitignore through the no-follow file writer."
+    },
+    {
       "_key": "695467e5e07b8bf31777809892cc26c7",
       "reason": "tailSessionLog parses the whole file with parseLogLines to build the initial snapshot."
     },
@@ -3389,6 +3515,10 @@
       "reason": "Tracked files the list matches are named as skipped, since git already puts them in the worktree."
     },
     {
+      "_key": "75d56e96e05e71d5448598b3ae389499",
+      "reason": "Removes the temp file when a write or rename fails."
+    },
+    {
       "_key": "76a02cb21db272fa643da38531a09ebc",
       "reason": "provisionExcludedDirs copies each candidate entry with copyTreeNoFollow."
     },
@@ -3423,6 +3553,10 @@
     {
       "_key": "7cba37de6b212ac9fc724d791751b8f1",
       "reason": "inFolder first refuses a symlink at or above the folder through refuseLinkOnTheWay."
+    },
+    {
+      "_key": "7cdf68b6ee899bd8ab15ca2fe900118a",
+      "reason": "Removes the entry itself without following a link at that path."
     },
     {
       "_key": "7d220eb90967ae845fdbee6aef9e4e57",
@@ -3517,6 +3651,10 @@
       "reason": "Produces the label text shown on each worktree tab."
     },
     {
+      "_key": "857ae4ffd7eeddb6c3531aaed721d669",
+      "reason": "Creates the target's parent folders before writing."
+    },
+    {
       "_key": "861cb2ce6db00f304fdb4c72bc25d1f3",
       "reason": "copyIgnored calls pathPresent to tell whether the destination already exists, including dangling links."
     },
@@ -3567,6 +3705,10 @@
     {
       "_key": "8e442f358815510405c00eecf64998a3",
       "reason": "Shows the notice for a removed worktree."
+    },
+    {
+      "_key": "8e701c3f4cdf80f6966461c9845c2c9a",
+      "reason": "Reads the error code to treat a missing entry as success."
     },
     {
       "_key": "8ee4cb754593a5b4ce0199600877eb58",
@@ -3627,6 +3769,10 @@
     {
       "_key": "96bdc81fbf50211d579d5880d0cc83ad",
       "reason": "Evicts the oldest ended sessions over the cap."
+    },
+    {
+      "_key": "97aa1ba542925d723dddf2d7e276126e",
+      "reason": "Lists the folder only through a descriptor confirmed inside root."
     },
     {
       "_key": "97e3439f776bbe18898ca2d98d285467",
@@ -3869,6 +4015,10 @@
       "reason": "Reads a SessionRecord's entries and first-seen time to compute its start time."
     },
     {
+      "_key": "c15f332eae3fe45dec443ceca4e8c721",
+      "reason": "Confines the atomic write to a folder confirmed through a descriptor."
+    },
+    {
       "_key": "c2763e7c5372449b411ab32998a8fc86",
       "reason": "Uses InterimSettledRow as a row type in its result."
     },
@@ -3921,6 +4071,10 @@
       "reason": "Shows the delivered badge only when non-zero."
     },
     {
+      "_key": "c7a3170cc89041509e6f0d9d0ae3c654",
+      "reason": "Does the actual confirmed write, with the exclusive flag set so an existing path fails."
+    },
+    {
       "_key": "c7d3c8d18d063d939771c36358fb5deb",
       "reason": "provisionWorktreeInclude takes a GitRunner parameter to run git listing commands."
     },
@@ -3947,6 +4101,10 @@
     {
       "_key": "ce01813c136ebbbe6a5fa7c2263bf8b5",
       "reason": "Holds the copied state during a listing."
+    },
+    {
+      "_key": "d0307fdcd1f4b6de3101135d26e1a6f5",
+      "reason": "Reads the error code to map a missing folder to null."
     },
     {
       "_key": "d29be1069c7379b171cc0beb29263f00",
@@ -3995,6 +4153,10 @@
     {
       "_key": "d9865501da1eb348436b44ad999b95d7",
       "reason": "Takes the git runner as an injected GitRunner."
+    },
+    {
+      "_key": "da9b3201110e9bc68e39ba327f966eb4",
+      "reason": "Checks the existing .gitignore inside a confirmed folder."
     },
     {
       "_key": "daa9efea8babe874624751904d14cb3a",
@@ -4211,6 +4373,10 @@
     {
       "_key": "fb0a59682ec70147da2868f7b866ff3d",
       "reason": "Shell-quotes a path in a recovery command."
+    },
+    {
+      "_key": "fbca345fc6eb10b9a7d1ec6f9ffaa8e2",
+      "reason": "Creates the folder without following links before adding its .gitignore."
     },
     {
       "_key": "fd81fa27488ecf1b39ced4281012ff2e",
