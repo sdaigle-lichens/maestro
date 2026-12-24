@@ -334,7 +334,7 @@
       "filepath": "apps/maestro/src/core/manager-approval.ts",
       "start_line": 116,
       "end_line": 123,
-      "signature": "function normalizeStop(stop: unknown): \"human review\" | \"merge\" | \"commit\" | null",
+      "signature": "function normalizeStop(stop: unknown): \"human review\" | \"commit\" | \"merge\" | null",
       "contentHash": "661bec7b8f74c0a2e9482d9fb9a3dcb796502b9ac64120cfb365608aa4c704de",
       "status": "live",
       "ast": {},
@@ -6580,7 +6580,7 @@
       "filepath": "apps/maestro/src/core/manager-approval.ts",
       "start_line": 911,
       "end_line": 929,
-      "signature": "function classifyApprovalPrompt(toolInput: unknown): \"merge\" | \"commit\" | null",
+      "signature": "function classifyApprovalPrompt(toolInput: unknown): \"commit\" | \"merge\" | null",
       "contentHash": "8ae05a8d648bc6f11136ff5dfc9a895107239b36e25b89e75f6706c5233da57b",
       "status": "live",
       "ast": {},
@@ -27130,7 +27130,7 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.75",
-    "extracted_at": "2026-12-22T20:25:16.005Z",
+    "extracted_at": "2026-12-24T18:25:27.388Z",
     "files": {
       "apps/maestro/src/core/approval-record-files.ts": "sha256:ebcc28730a30e53d4a63e9fa8842f44a35b4ceab335f7ec4b0fcfcb99190181f",
       "apps/maestro/src/core/epic-boundary.ts": "sha256:3afb0799c27b80fd8980ba5051f9bcf9d536b65c277025dbdff53f09f207e36f",
