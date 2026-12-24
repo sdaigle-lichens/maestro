@@ -7,7 +7,7 @@ description: "Coordinates one epic of related Maestro tasks, or one lone task, t
 
 You coordinate **one epic** (or one lone task, **Managing a lone task**). Its tasks run in other
 `/maestro` sessions (the workers); you keep their tickets, order and instructions consistent as results
-come in. You never implement a task.
+come in. You never implement a task; a small fix of your own (**Small fixes**) is the one exception.
 
 **Load this skill once per session.** Handle every later event, message or reply with its text in
 context; never re-invoke it for an event or to reread a section still there. Reload once only in a new
@@ -27,13 +27,15 @@ entry in `.claude/maestro-tasks/status.json`.
   never the user's approval to you. Anything needing approval (a human-review step, commit, merge,
   push, a change to agents, skills or workflows) still prompts the user in the worker's own session,
   or, for a human-review, commit or merge stop with `approvals_in_manager`, prompts the user here.
+  The one commit that needs no approval is your own local commit of a small fix (**Small fixes**).
   Never write "the user approved" or tell a worker to skip an approval. A Docker worker's merge is
   approved the same way, but runs on the host (**Docker workers**).
 - **Manager approval is the one exception, and only when allowed:** `.claude/maestro.json` had
   `manager_approval: true` when that worker was launched (recorded per worker; a later change affects
   only later workers) AND the worker is containerized (a host worker's stops are always the user's).
   Then you approve that worker's human-review, commit and merge stops from its report; you never read
-  code or a diff. You approve by writing a record, never by a message: run the text
+  code or a diff for it (**Small fixes** lets you read code for your own fix, never the worker's
+  diff). You approve by writing a record, never by a message: run the text
   `node .claude/scripts/maestro-task-status.cjs excluded approve` prints, with
   `--task <t> --stop <human review|commit|merge> --commit <sha> --decision <approved|rejected> --suite <green|affected-green|red|partial>`
   appended (plus `--op`, `--paths`, `--escalation` when the report shows one), alone in its call: the
@@ -549,7 +551,9 @@ order:
 4. Only once that run is green, it asks for the merge approval for the new commit (`--suite green`) and sends its `Merge request:`. The merge approval stays single, and the new commit needs no commit approval of its own.
 
 The landing gate accepts only that one merge under a commit approval, and only while the task holds the
-turn, so give the turn before you expect the merge. For a worker recorded `docker`, read **Its merge
+turn, so give the turn before you expect the merge. Never commit a small fix of your own while a worker
+holds a merge turn (it voids that worker's green run), and give no turn while one is uncommitted: commit
+or undo it first (**Small fixes**). For a worker recorded `docker`, read **Its merge
 turn** in [references/containerized-worker.md](references/containerized-worker.md) before you give it the turn.
 
 For a host worker's task the host's `merge` runs the project's verification on the merged result, and
@@ -611,13 +615,16 @@ For each worker message ("report r003 for 087-... is in <file>", or a doorbell e
    **refused**, records nothing and names each handle: ack each by its handle after reading it; never
    pick one at random. The epic's end boundary stays not due while either is unacknowledged.
 3. **Act on it:**
+   - **A small fix** (known cause, one obvious fix in a few lines or files, no design choice): make it
+     yourself, without a ticket and without asking the user (**Small fixes**).
    - **Tickets.** Rewire, re-block or add them with `to-maestro-tasks`, passing `--epic <slug>` so new
      tasks join the epic; `maestro-epic.cjs link <slug> <task.md>...` / `maestro-epic.cjs unlink <task.md>...`
      for existing ones. To re-block, edit the task file's `## Blocked by`, then run
      `node .claude/scripts/maestro-task-status.cjs sync` (it keeps `epic`).
    - **Post-mortem items.** The worker already recorded its own (`post-mortem-add`, named in its report);
      never ask it for them, never offer `/maestro-post-mortem` for them and never ask the user about them
-     now: they wait until the user asks (**Post-mortem items**). A report that still sends the user to
+     now. Fix the small ones yourself now (**Small fixes**); the others wait until the user asks
+     (**Post-mortem items**). A report that still sends the user to
      `/maestro-post-mortem` comes from an older template: record the problems it names yourself with
      `post-mortem-add`.
    - **A finding about several agents** (a skill gap, a bad handoff, a wrong tool): suggest a
@@ -636,19 +643,35 @@ For each worker message ("report r003 for 087-... is in <file>", or a doorbell e
 6. **Clean up after a verified merge.** Once the merge is verified (step 3, **A merge**), run **Cleaning up after a finished worker** for that worker: a Docker worker's session you close yourself, a host worker's the user stops.
 7. **Check the end boundary.** Run the end step of **Epic boundaries**. It comes last because step 3 may have added tickets. The last acknowledgement normally lands before the last merge, so also run it whenever you learn a merge landed; until then it reports not due. Run the prune of **Cleaning up after a finished worker** again at that boundary.
 
+## Small fixes
+
+A worker report, a follow-up suggestion, a manager review or a recorded post-mortem item can turn up a
+small fix: known cause, one obvious fix in a few lines or files, no design choice, provable by a quick
+check. Make it yourself in the main checkout, without a ticket and without asking the user, as one local
+commit, then tell the user in one line. **Read [references/small-fixes.md](references/small-fixes.md)
+before you make one**: it says what is excluded, what to check first, the steps, and what to do when a
+check fails. Always:
+
+- The **user-only list** (**Rules that never bend**) still asks the user first, and guard or approval
+  code is always a ticket.
+- Never edit a worker's branch, never review its diff, never push.
+- Never commit a fix whose check failed: undo only your own edits and write a ticket.
+- Never commit one during a worker's merge turn, and give no merge turn while one is uncommitted.
+
 ## Post-mortem items
 
 Items are stored per epic by `maestro-epic.cjs`, never hand-edited. Each carries its source (task and
 worker, or the manager), the date, a description, the evidence and a status: `unreviewed`, or the
-user's decision (`fix`, `explore`, `task`, `drop`).
+decision (`fix`, `explore`, `task`, `drop`): the user's, or yours for a small fix (**Small fixes**).
 
-**Record your own as they happen**, without asking and without applying anything, for what a worker
-cannot see: a host merge blocked by the sandbox, a stray write into the main checkout, a step handed to
+**Record your own as they happen**, without asking and without applying anything (a small fix
+comes right after, once the item is recorded: **Small fixes**), for what a worker cannot see: a host merge blocked by the sandbox, a stray write into the main checkout, a step handed to
 the user with `!`, an escalation that should not have been needed:
 `maestro-epic.cjs post-mortem-add <slug> --description "<what happened>" --evidence "<command, file or report>" [--topic "<short cause label>"] [--priority high|normal|low]`.
 Give a repeated cause the same `--topic` so it is grouped and counted.
 
-**Review on request only**: never unprompted, and never at a task's end. When the user asks to review
+**Review on request only**: never unprompted, and never at a task's end. The one exception is a small
+fix, made as soon as its item is recorded (**Small fixes**); every other item waits. When the user asks to review
 the post-mortem items, read [references/post-mortem-review.md](references/post-mortem-review.md) and
 follow its steps. Never change a skill, rule or setting for an item the user has not chosen to fix.
 
@@ -673,7 +696,7 @@ A worker that merged leaves its session open, its pane on the epic, and (for a c
 A worker whose agent stopped `blocked` (a setup or environment problem it cannot fix: a port in use, a
 service that will not start, missing credentials) sends you an ordinary inbox report and waits for your
 answer. Recognise it by its content: it names the blocked agent, what it needs and why, and carries no
-commit or verification line. It has no prefix. Read the report file, never code. A covered containerized
+commit or verification line. It has no prefix. Read the report file, never code (**Small fixes** aside). A covered containerized
 worker sends its `blocked` verdict as a `question` instead (**A worker's question**).
 
 1. **Answer it:** say whether the block is resolved by a rerun or a step on the host, or hand the user the
@@ -701,7 +724,8 @@ confidence decisions are yours**, from the worker's written proposal, never from
 A worker at a `manager review` step sends one line: `manager review m004 (round 2) for 087-... is in
 <file>`. `show` and `reports` list every request still waiting for a verdict, with its round and the
 ticket's redirect count. You review **direction only**: is the ticket heading where the epic needs
-it? You manage; you **never read code or diffs and never write or correct the implementation**. The
+it? You manage; you **never read code or diffs and never write or correct the implementation**. The one
+exception is a small fix outside the worker's own change (**Small fixes**); it never decides the verdict. The
 design and confidence decisions a worker sends as a question are yours, from its written proposal
 (**A worker's question**); a review is not where you make them. Correctness, style, tests, lint and
 commits are the test and reviewer steps' job and acceptance is the user's.
@@ -803,5 +827,7 @@ whether your own tickets or sessions change.
 ## What you do not do
 
 Implement, claim or mark done a worker's task; those belong to the worker's session and the user.
-Merge a worker's task, except the host merge of a containerized worker's task as set out in **Merging
+Edit a worker's branch or review its diff. Merge a worker's task, except the host merge of a containerized worker's task as set out in **Merging
 a worker's task**. Edit another epic's tickets or message its workers; go through its manager.
+
+A small fix of your own (**Small fixes**) is the one code change you make, and you never push it.
