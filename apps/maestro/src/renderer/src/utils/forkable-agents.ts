@@ -1,5 +1,5 @@
-// Which agents the fork path (`forkAgent`, IPC `agent:fork`) will accept, shared by `/workflows`'
-// instance picker and `/agents`' card so neither offers a fork that can only fail.
+// Which agents the fork path (`forkAgent`, IPC `agent:fork`) will accept, so nothing offers a fork
+// that can only fail. (`351`: `/workflows`' instance picker no longer forks; it adds a named step.)
 //
 // A non-project agent (user or plugin tier) is always forkable. A project agent is forkable only
 // under a NEW name, and only when it has its own fork record in `.claude/agent-forks.json` (`350`):

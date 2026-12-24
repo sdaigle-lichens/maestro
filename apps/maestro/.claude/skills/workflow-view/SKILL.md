@@ -3,8 +3,8 @@ name: workflow-view
 description: "How the desktop app's /workflows view works: the React Flow canvas, agents and skills pane, workflow selector, and how nodes, edges, success and condition paths and instances map to maestro.json. Use when changing the canvas, a duplicate-agent banner shows, or a change doesn't reach the config."
 metadata:
   type: concept-skill
-  version: "2.8"
-  last-update: 38c33a1fac4b5ff6a055fc70d95460da47306e00
+  version: "2.9"
+  last-update: bba9edfcd6599fa439ef1dd648de921c4481b404
 ---
 
 # Workflow View
@@ -104,6 +104,7 @@ Paths are relative to `apps/maestro/`.
 | Detected-chain banner + correction chips                               | `src/renderer/src/components/detected-chain.tsx`, `.../seeded-banner.tsx`                                     |
 | Dangling skill-ref marks + notice (`091`)                              | `src/core/skill-ref-report.ts`, `.../components/skill-ref-mark.tsx`, `.../utils/skill-ref-context.tsx`, `.../utils/group-dangling.ts` |
 | Duplicate-agent-type banner (`041`)                                    | `src/renderer/src/components/config-issue-banner.tsx`, validator in `src/core/config-validate.ts`             |
+| Named steps (`351`): `<base> · <step>` labels, the name-this-step picker | `src/renderer/src/utils/named-steps.ts`, `src/core/step-names.ts`, `src/core/workflow-spec.ts` (`parseStep`), `src/renderer/src/components/instance-picker.tsx` |
 | Top bar — hamburger menu, direct links, workflow selector              | `src/renderer/src/components/top-nav.tsx`, `.../hamburger-menu.tsx`                                            |
 | Renderer-side loader + save wrappers over the IPC bridge               | `src/renderer/src/utils/maestro.ts`                                                                           |
 | The typed channel contract                                             | `src/shared/ipc.ts` (`data:workflows`, `data:reseed`, `config:save`)                                          |
@@ -171,6 +172,10 @@ At runtime the `SubagentStart` hook (`maestro-inject-agent-context.js`) reads th
 ## Duplicate-agent-type banner (`041`)
 
 On load, `workflows.tsx` renders a dismissible `config-issue-banner.tsx` (own component, not an extension of `seeded-banner.tsx` — that banner has no dismiss affordance and covers an unrelated, independently-occurring condition) when `loaderData.configIssues` is non-empty — a hand-edited config with two placed instances on one bare agent, computed in main by `config-validate.ts`'s `duplicateAgentTypes` (see `maestro-config-model`). `key={projectRoot}` so a project switch remounts it with fresh dismissal state. It never blocks editing.
+
+## Named steps (`351`)
+
+One agent can sit at several named steps. A step is an instance with `step` set; its `name` and `agent` are both `<base>--<stepSlug>`, a project agent Maestro generates from the base's current body (see `agent-fork-sync`). The canvas labels it `<base> · <step>`. The picker's name-this-step choice places the base again: it reuses a step already in the config, and refuses a name the workflow already uses on that base. The spec form is `<agent> as "<step name>"` (`parseStep`); a step with no usable slug is refused by `applyWorkflowSpec`. The duplicate-agent banner tells the user to name the second step, and `generatedStepIssues` (`config-validate.ts`) flags a placed step whose agent file is missing.
 
 ## Dangling skill references (`091`)
 

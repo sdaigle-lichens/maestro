@@ -16,7 +16,24 @@ export interface MaestroInstanceV3 {
    * logic that skill describes. Defaults are referenced; promote to loaded in the canvas.
    */
   referenced_skills: string[];
+  /**
+   * `351`: the named step this instance is (`"cold review"`), in the user's own words. Present means
+   * the instance's `name` and `agent` are both `<base>--<stepSlug(step)>`, an agent Maestro generates
+   * from the base (`generated-agents.ts`). Absent: an ordinary instance of `agent`.
+   */
+  step?: string;
+  /** `351`: the generated agent's frontmatter description. Absent: the base's plus `Step: <step>.` */
+  step_description?: string;
+  /**
+   * `351`: what the step's senders hand it. `"full"`: the base's pair; `"paths only"`: the four-path
+   * overlay; `"none"`: no lane. Absent: `"paths only"` for a channel-only base (reviewer, refactor),
+   * else `"full"`.
+   */
+  payload?: StepPayload;
 }
+
+/** `351`: the builder-notes choice of a named step. */
+export type StepPayload = "full" | "paths only" | "none";
 
 export interface MaestroNodeV3 {
   id: string;

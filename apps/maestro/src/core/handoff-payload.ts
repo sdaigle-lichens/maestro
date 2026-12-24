@@ -117,6 +117,13 @@ export function resolvePairProtocol(
  * `round` (`361`, `channelRound`): the file is `<sender>.<round>.md`; absent, round 1 (`.1.md`). The
  * scribe lane is `.1.md` in every round (F3).
  */
+/**
+ * `351`: the whole body of an overlay pair file that means "this sender hands this receiver no
+ * payload" (a named step whose payload is `"none"`). `payloadRoutes` drops a route that resolves to
+ * it, so no lane is written and the sender is told nothing for that receiver.
+ */
+export const NO_PAYLOAD_MARKER = "<!-- maestro:no-payload -->";
+
 export function payloadRoutes(
   projectDir: string,
   scope: string,
@@ -130,7 +137,7 @@ export function payloadRoutes(
   for (const r of routes) {
     if (!r.receiver) continue;
     const protocol = resolvePairProtocol(projectDir, r.sender, r.receiver, readGlobal, roleOf);
-    if (!protocol) continue;
+    if (!protocol || protocol.trim() === NO_PAYLOAD_MARKER) continue;
     const channelFile = channelRelPath(scope, r.receiver, roundFileName(r.sender, r.receiver, round));
     const presented = channelPathFor(channelFile, worktree);
     out.push({

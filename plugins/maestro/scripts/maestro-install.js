@@ -622,6 +622,8 @@ const HOOK_REGISTRATIONS = [
   nodeHook("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit|Bash|Monitor|REPL", "maestro-approval-guard.cjs"),
   // `233`: the secret-file guard (acts only in a Docker worker).
   nodeHook("PreToolUse", "Read|Edit|MultiEdit|Write|NotebookEdit|Bash|Monitor|REPL", "maestro-secret-guard.cjs"),
+  // `351`: refuses dispatching a named step whose generated agent file this checkout lacks.
+  nodeHook("PreToolUse", "Agent|Task", "maestro-agent-step-guard.cjs"),
   // `130`: denies AskUserQuestion at a human review until that round's review file exists; `132`:
   // at a manager review, a SendMessage to the epic's manager too.
   nodeHook("PreToolUse", "AskUserQuestion|SendMessage", "maestro-human-review-gate.cjs"),
@@ -999,6 +1001,7 @@ const HOOK_SCRIPTS = [
   "maestro-approval-guard",
   // Refuses file tools and commands naming .env and other secret files, in a Docker worker only (233).
   "maestro-secret-guard",
+  "maestro-agent-step-guard",
   // Blocks AskUserQuestion at a human review until the round's review file exists (130).
   "maestro-human-review-gate",
   "maestro-worker-question-gate",
@@ -1067,6 +1070,8 @@ const STATIC_ASSETS = [
   { src: "scripts/lib/maestro-skill-availability.cjs", dest: ".claude/scripts/lib/maestro-skill-availability.cjs" },
   // Backs `maestro-task-status.cjs stop <name>` (`373`).
   { src: "scripts/lib/maestro-stop-instructions.cjs", dest: ".claude/scripts/lib/maestro-stop-instructions.cjs" },
+  // Named-step agents (`351`) — see apps/maestro/src/core/install.ts's STATIC_ASSETS.
+  { src: "scripts/lib/maestro-generated-agents.cjs", dest: ".claude/scripts/lib/maestro-generated-agents.cjs" },
   // The two global sqlite tiers maestro-inject-agent-context requires (035) — see
   // apps/maestro/src/core/install.ts's STATIC_ASSETS for why a lib missing from this list fails
   // silently, and why the handoff store is copied even though its seed would have covered it.

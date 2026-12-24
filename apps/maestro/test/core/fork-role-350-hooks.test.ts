@@ -325,13 +325,13 @@ describe("350: the installers write no file for a fork's pair", () => {
   });
 });
 
-describe("350: the reviewer-cold fork keeps its own pair files", () => {
-  it("reviewer-cold's own pair file wins over the reviewer template's pair", () => {
-    const own = fs.readFileSync(path.join(REPO, ".claude", "handoffs", "reviewer-cold", "backend.md"), "utf8");
+describe("350: the reviewer--cold-review fork keeps its own pair files", () => {
+  it("reviewer--cold-review's own pair file wins over the reviewer template's pair", () => {
+    const own = fs.readFileSync(path.join(REPO, ".claude", "handoffs", "reviewer--cold-review", "backend.md"), "utf8");
     const roleOf = roleResolver(roleRoots(REPO));
-    const routes = [{ sender: "reviewer-cold", receiver: "backend", label: "success" }];
+    const routes = [{ sender: "reviewer--cold-review", receiver: "backend", label: "success" }];
     const [r] = payloadRoutes(REPO, "session-none", routes, () => null, null, roleOf);
     expect(r.protocol).toBe(own.trim());
-    expect(roleOf("reviewer-cold")).toBe("reviewer");
+    expect(roleOf("reviewer--cold-review")).toBe("reviewer");
   });
 });

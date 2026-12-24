@@ -10,6 +10,7 @@
 // channel delivery, writes confined to the meeting directory) is `meeting-mode.ts`'s, not this
 // module's.
 
+import { baseOfGenerated, isStepInstance } from "./step-names.js";
 import { bareAgentName } from "./success-path.js";
 import { workflowToSpec } from "./workflow-spec.js";
 import { resolveSkillLists } from "./skill-lists.js";
@@ -518,21 +519,30 @@ export interface BriefInput {
   };
 }
 
+/**
+ * `351`: the agent an instance counts as in a meeting. A named step's generated agent is rewritten
+ * from its base on every save, so it is not a participant of its own: its base is.
+ */
+function meetingAgentOf(inst: MaestroInstanceV3): string {
+  const bare = bareAgentName(inst.agent);
+  return isStepInstance(inst) ? (baseOfGenerated(bare) ?? bare) : bare;
+}
+
 function instancesOf(cfg: MaestroConfigV3, agent: string): Array<MaestroInstanceV3 & { workflows: string[] }> {
   return (cfg.workflow_instances ?? [])
-    .filter((i) => bareAgentName(i.agent) === agent)
+    .filter((i) => meetingAgentOf(i) === agent)
     .map((i) => ({
       ...i,
       workflows: (cfg.workflows ?? []).filter((w) => w.nodes.some((n) => n.instance === i.name)).map((w) => w.name),
     }));
 }
 
-/** Bare names of the agents placed on at least one workflow node. */
+/** Bare names of the agents placed on at least one workflow node; a named step counts as its base (`351`). */
 export function placedAgents(cfg: MaestroConfigV3): string[] {
   const placed = new Set((cfg.workflows ?? []).flatMap((w) => w.nodes.map((n) => n.instance).filter(Boolean)));
-  return [
-    ...new Set((cfg.workflow_instances ?? []).filter((i) => placed.has(i.name)).map((i) => bareAgentName(i.agent))),
-  ].filter(Boolean);
+  return [...new Set((cfg.workflow_instances ?? []).filter((i) => placed.has(i.name)).map(meetingAgentOf))].filter(
+    Boolean
+  );
 }
 
 const EVIDENCE_CLIP = 6000;

@@ -34,7 +34,7 @@ function isUsableRecord(value: unknown): value is AgentForkRecord {
   const r = value as Record<string, unknown>;
   return (
     typeof r.agentName === "string" &&
-    (r.sourceTier === "user" || r.sourceTier === "plugin") &&
+    (r.sourceTier === "user" || r.sourceTier === "plugin" || r.sourceTier === "project") &&
     typeof r.templateBody === "string" &&
     typeof r.templateBodyHash === "string"
   );

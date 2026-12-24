@@ -16,6 +16,8 @@ export interface AgentListItem {
   layers: AvatarLayers;
   /** The tier `discoverAgents` resolved this agent from — "project", "user", "maestro", or a plugin name. */
   source: string;
+  /** `351`: the named steps this agent is also placed at (`cold review`), each run by a generated agent. */
+  steps?: string[];
 }
 
 /**
@@ -72,6 +74,11 @@ function AgentRow({
           {clampText(agent.description)}
         </p>
       </div>
+      {agent.steps && agent.steps.length > 0 && (
+        <p className="relative m-0 mt-1.5 text-[11.5px] text-maestro-muted" data-testid="agent-steps">
+          also at: {agent.steps.join(", ")}
+        </p>
+      )}
     </div>
   );
 }

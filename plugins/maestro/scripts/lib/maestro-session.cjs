@@ -2021,7 +2021,7 @@ function testHintRoutes(workflows, instances, roleOf2 = (agent) => agent) {
   return out;
 }
 function laterSuccessSteps(workflows, instances, agent) {
-  const bare2 = bareAgentName(agent);
+  const bare3 = bareAgentName(agent);
   const label = (node) => {
     if (node.type === "agent") return `@${nodeAgent(node, instances) ?? node.instance}`;
     if (node.type === "skill") return `skill:${node.skill ?? node.id}`;
@@ -2031,7 +2031,7 @@ function laterSuccessSteps(workflows, instances, agent) {
   for (const wf of workflows ?? []) {
     const nodes = wf.nodes ?? [];
     const edges = wf.edges ?? [];
-    const start = nodes.find((n) => n.type === "agent" && label(n) === `@${bare2}`);
+    const start = nodes.find((n) => n.type === "agent" && label(n) === `@${bare3}`);
     if (!start) continue;
     const visited = /* @__PURE__ */ new Set([start.id]);
     let frontier = [start.id];
@@ -2044,7 +2044,7 @@ function laterSuccessSteps(workflows, instances, agent) {
           const node = nodeById(wf, e.to);
           if (!node) continue;
           const name = label(node);
-          if (name !== `@${bare2}` && !out.includes(name)) out.push(name);
+          if (name !== `@${bare3}` && !out.includes(name)) out.push(name);
           next.push(e.to);
         }
       }
@@ -2054,13 +2054,160 @@ function laterSuccessSteps(workflows, instances, agent) {
   return out;
 }
 function routesFrom(routes, agent) {
-  const bare2 = bareAgentName(agent);
-  return routes.filter((r) => r.sender === bare2);
+  const bare3 = bareAgentName(agent);
+  return routes.filter((r) => r.sender === bare3);
 }
 function handoffPairs(routes) {
   const ids = /* @__PURE__ */ new Set();
   for (const r of routes) if (r.receiver) ids.add(`${r.sender}/${r.receiver}`);
   return [...ids];
+}
+
+// src/core/contracts.ts
+var AVATAR_PARTS = {
+  sex: [
+    { id: "male", name: "Male" },
+    { id: "female", name: "Female" }
+  ],
+  eyes: [
+    { id: "brows", name: "Brows" },
+    { id: "cyclops", name: "Cyclops" },
+    { id: "cyclops2", name: "Cyclops (alt)" },
+    { id: "brows_thin", name: "Thin Brows" }
+  ],
+  hair: [
+    { id: "plain", name: "Plain" },
+    { id: "bangslong", name: "Long Bangs" },
+    { id: "bob", name: "Bob" },
+    { id: "buzzcut", name: "Buzzcut" },
+    { id: "dreadlocks_short", name: "Short Dreadlocks" },
+    { id: "pixie", name: "Pixie Cut" },
+    { id: "afro", name: "Afro" },
+    { id: "curly_short", name: "Curly Short" },
+    { id: "mop", name: "Mop" },
+    { id: "cornrows", name: "Cornrows" },
+    { id: "unkempt", name: "Unkempt" },
+    { id: "high_and_tight", name: "High & Tight" },
+    { id: "flat_top_fade", name: "Flat Top Fade" },
+    { id: "curly_short2", name: "Curly Short (Alt)" },
+    { id: "spiked", name: "Spiked" },
+    { id: "cowlick", name: "Cowlick" },
+    { id: "jewfro", name: "Jewfro" },
+    { id: "natural", name: "Natural" },
+    { id: "longhawk", name: "Long Hawk" },
+    { id: "swoop", name: "Swoop" }
+  ],
+  torso: [
+    { id: "tshirt", name: "T-Shirt" },
+    { id: "tshirt_buttoned", name: "Buttoned Shirt" },
+    { id: "leather_armour", name: "Leather Armor" },
+    { id: "plate_armour", name: "Plate Armor" },
+    { id: "chainmail", name: "Chainmail" },
+    { id: "legion_armour", name: "Legion Armor" },
+    { id: "longsleeve", name: "Long-Sleeve Shirt" },
+    { id: "polo", name: "Polo Shirt" },
+    { id: "vneck", name: "V-Neck Shirt" },
+    { id: "overalls", name: "Overalls" },
+    { id: "suspenders", name: "Suspenders" },
+    { id: "shortsleeve_plain", name: "Short-Sleeve Shirt" },
+    { id: "henley", name: "Henley Shirt" },
+    { id: "scoop_sweater", name: "Scoop Neck Sweater" },
+    { id: "scoop_tee", name: "Scoop Neck Tee" },
+    { id: "sleeveless2", name: "Sleeveless Shirt" },
+    { id: "longsleeve_buttoned", name: "Buttoned Overshirt" },
+    { id: "longsleeve_vneck", name: "Long V-Neck Shirt" }
+  ],
+  legs: [
+    { id: "pants", name: "Pants" },
+    { id: "shorts", name: "Shorts" },
+    { id: "skirt_plain", name: "Plain Skirt" },
+    { id: "skirt_legion", name: "Legion Skirt" },
+    { id: "formal", name: "Formal Trousers" },
+    { id: "cuffed", name: "Cuffed Trousers" },
+    { id: "leggings", name: "Leggings" },
+    { id: "hose", name: "Hose" },
+    { id: "pantaloons", name: "Pantaloons" },
+    { id: "formal_striped", name: "Pinstripe Trousers" },
+    { id: "leggings2", name: "Tight Leggings" },
+    { id: "plate_greaves", name: "Plate Greaves" },
+    { id: "cargo_pants", name: "Cargo Pants" }
+  ],
+  feet: [
+    { id: "shoes_basic", name: "Shoes" },
+    { id: "boots_basic", name: "Boots" },
+    { id: "sandals", name: "Sandals" },
+    { id: "shoes_ghillies", name: "Ghillie Shoes" },
+    { id: "boots_fold", name: "Cuffed Boots" },
+    { id: "boots_rimmed", name: "Rimmed Boots" },
+    { id: "slippers", name: "Slippers" },
+    { id: "socks_high", name: "High Socks" },
+    { id: "plate_boots", name: "Plate Boots" },
+    { id: "socks_ankle", name: "Ankle Socks" },
+    { id: "socks_tabi", name: "Tabi Socks" },
+    { id: "shoes_revised", name: "Pointed Shoes" },
+    { id: "shoes_sara", name: "Strappy Shoes" },
+    { id: "boots_revised", name: "Riding Boots" },
+    { id: "sabatons", name: "Sabatons" }
+  ],
+  hat: [
+    { id: "bandana", name: "Bandana" },
+    { id: "bowler", name: "Bowler Hat" },
+    { id: "crown", name: "Crown" },
+    { id: "barbarian_helmet", name: "Barbarian Helmet" },
+    { id: "tophat", name: "Top Hat" },
+    { id: "legion_helmet", name: "Legion Helmet" },
+    { id: "hood", name: "Hood" },
+    { id: "wizard", name: "Wizard Hat" },
+    { id: "cavalier", name: "Cavalier Hat" },
+    { id: "mail", name: "Mail Coif" },
+    { id: "norman", name: "Norman Helmet" },
+    { id: "tiara", name: "Tiara" },
+    { id: "hood_sack", name: "Sack Hood" },
+    { id: "leather_cap", name: "Leather Cap" },
+    { id: "kerchief", name: "Kerchief" },
+    { id: "bonnie", name: "Bonnet" },
+    { id: "celestial_moon", name: "Crescent Moon Hat" },
+    { id: "headband_thick", name: "Headband" },
+    { id: "visor_round", name: "Round Visor" }
+  ]
+};
+var HAIR_RECOLOR_SHAPES = AVATAR_PARTS.hair.map((opt) => opt.id);
+
+// src/core/step-names.ts
+var GENERATED_SEPARATOR = "--";
+var PATHS_ONLY_PAYLOAD = [
+  "```json",
+  "{",
+  '  "task_file": "<path of the active task file, .claude/maestro-tasks/NNN-*.md>",',
+  `  "direction_brief": "<path of the manager review's direction brief, the round's review file>",`,
+  `  "plan_review_notes": "<path of the task's plan-review notes, or null when it has none>",`,
+  '  "diff_range": "<base>..HEAD, the range the cold review reads (uncommitted work included when it ends at HEAD)"',
+  "}",
+  "```",
+  "",
+  "Only these four paths. No summary of the change, no design notes, no areas of concern: the step reads the diff without the builder's account of it.",
+  ""
+].join("\n");
+function bare(name) {
+  return name.slice(name.lastIndexOf(":") + 1);
+}
+function stepSlug(step) {
+  if (typeof step !== "string") return "";
+  return step.normalize("NFKD").replace(new RegExp("\\p{M}+", "gu"), "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48).replace(/-+$/g, "");
+}
+function generatedAgentName(base, step) {
+  const b = bare(typeof base === "string" ? base.trim() : "");
+  const slug = stepSlug(step);
+  if (!b || !slug) return "";
+  return `${b}${GENERATED_SEPARATOR}${slug}`;
+}
+function baseOfGenerated(name) {
+  if (typeof name !== "string") return null;
+  const at = name.indexOf(GENERATED_SEPARATOR);
+  return at > 0 ? name.slice(0, at) : null;
+}
+function isStepInstance(inst) {
+  return !!inst && typeof inst.step === "string" && inst.step.trim() !== "";
 }
 
 // src/core/config-validate.ts
@@ -2085,14 +2232,60 @@ function duplicateAgentTypes(cfg) {
       issues.push({
         kind: "duplicate-agent-type",
         workflow: wf.name,
-        detail: `Workflow "${wf.name}" places ${list.length} instances on agent "${agent}" (${list.join(", ")}) \u2014 the runtime routes handoffs by agent type and can only see one of them. Fork "${agent}" as a new agent so each instance is distinct.`
+        detail: `Workflow "${wf.name}" places ${list.length} instances on agent "${agent}" (${list.join(", ")}) \u2014 the runtime routes handoffs by agent type and can only see one of them. Name the second step (${agent} as "<step name>") so Maestro gives it an agent of its own.`
       });
     }
   }
   return issues;
 }
-function validateConfig(cfg) {
-  return [...duplicateAgentTypes(cfg)];
+function generatedStepIssues(cfg, agentFileExists) {
+  if (!cfg) return [];
+  const instByName = new Map(cfg.workflow_instances.map((i) => [i.name, i]));
+  const stepTextsByName = /* @__PURE__ */ new Map();
+  for (const i of cfg.workflow_instances) {
+    if (!isStepInstance(i)) continue;
+    const texts = stepTextsByName.get(i.name) ?? /* @__PURE__ */ new Set();
+    texts.add(i.step.trim());
+    stepTextsByName.set(i.name, texts);
+  }
+  const issues = [];
+  for (const wf of cfg.workflows ?? []) {
+    const seen = /* @__PURE__ */ new Set();
+    for (const node of wf.nodes ?? []) {
+      if (node.type !== "agent" || !node.instance) continue;
+      const inst = instByName.get(node.instance);
+      if (!isStepInstance(inst) || seen.has(inst.name)) continue;
+      seen.add(inst.name);
+      const texts = stepTextsByName.get(inst.name);
+      if (texts && texts.size > 1) {
+        issues.push({
+          kind: "generated-step-conflict",
+          workflow: wf.name,
+          detail: `Workflow "${wf.name}" places "${inst.name}", which several instances define with different step names (${[...texts].sort().map((t) => `"${t}"`).join(", ")}) that make the same agent. Keep one instance and name the other step differently.`
+        });
+      }
+      const agent = bareAgentName(inst.agent);
+      const base = baseOfGenerated(agent);
+      const expected = base ? generatedAgentName(base, inst.step) : "";
+      if (!expected || expected !== agent || inst.name !== agent) {
+        issues.push({
+          kind: "generated-step-name",
+          workflow: wf.name,
+          detail: `Workflow "${wf.name}" names the step "${inst.step}" on instance "${inst.name}" (agent "${inst.agent}"), but a named step's instance and agent must both be "<base>--<step>"${expected ? ` ("${expected}")` : ""}. Re-add the step in the Maestro app or fix both names by hand.`
+        });
+      } else if (!agentFileExists(agent)) {
+        issues.push({
+          kind: "generated-step-missing",
+          workflow: wf.name,
+          detail: `Workflow "${wf.name}" has the step "${inst.step}", whose agent .claude/agents/${agent}.md is missing. Save the workflow in the Maestro app or run /maestro-update to generate it, then start a new session.`
+        });
+      }
+    }
+  }
+  return issues;
+}
+function validateConfig(cfg, agentFileExists) {
+  return [...duplicateAgentTypes(cfg), ...agentFileExists ? generatedStepIssues(cfg, agentFileExists) : []];
 }
 
 // src/core/handoff-seeds.ts
@@ -3173,8 +3366,8 @@ var READ = {
   df: { flags: ["-h", "-k", "-T"], ops: "paths" }
 };
 function toolFits(program, args) {
-  const bare2 = program?.startsWith("node_modules/.bin/") ? program.slice(18) : program;
-  const tpl = bare2 === void 0 || bare2.includes("/") ? void 0 : own(TOOLS, bare2);
+  const bare3 = program?.startsWith("node_modules/.bin/") ? program.slice(18) : program;
+  const tpl = bare3 === void 0 || bare3.includes("/") ? void 0 : own(TOOLS, bare3);
   return tpl !== void 0 && fits(tpl, args);
 }
 function packageRunFits(args) {
@@ -3662,12 +3855,12 @@ function roleRoots(projectDir, worktree) {
   }
   return forkRecordRoots(projectDir, projectDir, main || null);
 }
-function bare(name) {
+function bare2(name) {
   return name.slice(name.lastIndexOf(":") + 1);
 }
 function roleOf(roots, agentName) {
   if (typeof agentName !== "string" || !agentName) return "";
-  const own2 = bare(agentName);
+  const own2 = bare2(agentName);
   if (agentName.includes(":")) return own2;
   for (const root of roots) {
     let found;
@@ -3676,7 +3869,7 @@ function roleOf(roots, agentName) {
     } catch {
       continue;
     }
-    if (found.kind === "template") return bare(found.name) || own2;
+    if (found.kind === "template") return bare2(found.name) || own2;
   }
   return own2;
 }
@@ -3719,14 +3912,14 @@ function skillRefusalNote(injectedSkills) {
 ${skillReadLines(entries)}`;
 }
 function isChannelOnlyAgent(agentType, projectRoots) {
-  const bare2 = bareAgentName(agentType);
-  if (CHANNEL_ONLY_AGENTS.includes(bare2)) return true;
-  if (!bare2 || !projectRoots || (agentType ?? "").includes(":")) return false;
+  const bare3 = bareAgentName(agentType);
+  if (CHANNEL_ONLY_AGENTS.includes(bare3)) return true;
+  if (!bare3 || !projectRoots || (agentType ?? "").includes(":")) return false;
   for (const root of projectRoots) {
     if (typeof root !== "string" || root === "") continue;
-    const found = forkTemplateOf(root, bare2);
+    const found = forkTemplateOf(root, bare3);
     if (found.kind === "template" && CHANNEL_ONLY_AGENTS.includes(bareAgentName(found.name))) return true;
-    if (found.kind === "unreadable" && isProjectAgent(root, bare2)) return true;
+    if (found.kind === "unreadable" && isProjectAgent(root, bare3)) return true;
   }
   return false;
 }
@@ -4435,12 +4628,13 @@ function resolvePairProtocol(projectDir, sender, receiver, readGlobal, roleOf2) 
   }
   return null;
 }
+var NO_PAYLOAD_MARKER = "<!-- maestro:no-payload -->";
 function payloadRoutes(projectDir, scope, routes, readGlobal, worktree, roleOf2, round) {
   const out = [];
   for (const r of routes) {
     if (!r.receiver) continue;
     const protocol = resolvePairProtocol(projectDir, r.sender, r.receiver, readGlobal, roleOf2);
-    if (!protocol) continue;
+    if (!protocol || protocol.trim() === NO_PAYLOAD_MARKER) continue;
     const channelFile = channelRelPath(scope, r.receiver, roundFileName(r.sender, r.receiver, round));
     const presented = channelPathFor(channelFile, worktree);
     out.push({
@@ -4848,8 +5042,8 @@ function skippedBefore(plan, index) {
 // src/core/resume-delivery.ts
 function pendingResumeDeliveries(projectDir, scope, receiver, runId) {
   if (!runId) return [];
-  const bare2 = bareAgentName(receiver);
-  return readLane(projectDir, scope, bare2).filter((e) => e.runId === runId).map((e) => ({ file: channelRelPath(scope, bare2, e.fileName), sender: e.sender, run_id: runId }));
+  const bare3 = bareAgentName(receiver);
+  return readLane(projectDir, scope, bare3).filter((e) => e.runId === runId).map((e) => ({ file: channelRelPath(scope, bare3, e.fileName), sender: e.sender, run_id: runId }));
 }
 function latestAt(lines, match) {
   let latest = null;
@@ -4866,31 +5060,31 @@ function lastResumableEndAt(lines) {
   return latestAt(lines, (e) => e.kind === SESSION_END_LOG_KIND);
 }
 function lastFinishedRunAt(lines, receiver) {
-  const bare2 = bareAgentName(receiver);
+  const bare3 = bareAgentName(receiver);
   return latestAt(
     lines,
-    (e) => e.kind === "handoff" && e.meeting !== true && typeof e.label === "string" && e.label !== "" && typeof e.origin === "string" && bareAgentName(e.origin) === bare2
+    (e) => e.kind === "handoff" && e.meeting !== true && typeof e.label === "string" && e.label !== "" && typeof e.origin === "string" && bareAgentName(e.origin) === bare3
   );
 }
 function restoreInterruptedDeliveries(projectDir, scope, receiver, runId, lines, now = Date.now()) {
   if (!runId) return [];
   const endAt = lastResumableEndAt(lines);
   if (endAt === null) return [];
-  const bare2 = bareAgentName(receiver);
-  const finishedAt = lastFinishedRunAt(lines, bare2);
+  const bare3 = bareAgentName(receiver);
+  const finishedAt = lastFinishedRunAt(lines, bare3);
   const restored = [];
-  for (const e of readConsumed(projectDir, scope, bare2, now)) {
+  for (const e of readConsumed(projectDir, scope, bare3, now)) {
     if (e.runId !== runId || isGapReport(e)) continue;
     const writtenAt = now - e.ageMs;
     if (writtenAt > endAt) continue;
     if (finishedAt !== null && writtenAt <= finishedAt) continue;
     const redelivered = latestAt(
       lines,
-      (l) => l.kind === "channel_delivery" && l.sender === e.sender && l.receiver === bare2
+      (l) => l.kind === "channel_delivery" && l.sender === e.sender && l.receiver === bare3
     );
     if (redelivered !== null && redelivered > endAt) continue;
     try {
-      if (unretire(projectDir, scope, bare2, e)) restored.push(e);
+      if (unretire(projectDir, scope, bare3, e)) restored.push(e);
     } catch {
     }
   }
@@ -4926,15 +5120,15 @@ function dropPathDeliveries(session, files) {
 function retireResumeDeliveries(projectDir, scope, session, agentId, receiver, field = "resume_deliveries") {
   const recorded = session[field]?.[agentId];
   if (!agentId || !recorded || recorded.length === 0) return { session, retired: [] };
-  const bare2 = bareAgentName(receiver);
+  const bare3 = bareAgentName(receiver);
   const want = new Map(recorded.map((d) => [d.file, d.run_id]));
   const retired = [];
-  for (const e of readLane(projectDir, scope, bare2)) {
-    const runId = want.get(channelRelPath(scope, bare2, e.fileName));
+  for (const e of readLane(projectDir, scope, bare3)) {
+    const runId = want.get(channelRelPath(scope, bare3, e.fileName));
     if (runId === void 0 || e.runId !== runId) continue;
     if (isGapReport(e)) continue;
     try {
-      retire(projectDir, scope, bare2, e);
+      retire(projectDir, scope, bare3, e);
       retired.push(e);
     } catch {
     }
@@ -5049,8 +5243,8 @@ function dropResolvedMissingPayloads(issues, present, writtenAt, minRoundOf) {
   );
 }
 function fallbackDeliveries(projectDir, scope, receiver) {
-  const bare2 = bareAgentName(receiver);
-  return readLane(projectDir, scope, bare2).filter((e) => e.runId === null).map((e) => ({ file: channelRelPath(scope, bare2, e.fileName), sender: e.sender, run_id: "" }));
+  const bare3 = bareAgentName(receiver);
+  return readLane(projectDir, scope, bare3).filter((e) => e.runId === null).map((e) => ({ file: channelRelPath(scope, bare3, e.fileName), sender: e.sender, run_id: "" }));
 }
 function payloadDeliveredAfter(projectDir, files, sinceIso) {
   const since = Date.parse(sinceIso ?? "");
@@ -8112,9 +8306,9 @@ function isGeneratedSessionName(sessionId, name) {
 }
 function entranceRoleFor(name) {
   if (typeof name !== "string") return null;
-  const bare2 = name.trim().replace(/^\//, "").split(":").pop() ?? "";
-  if (bare2 === "maestro") return "worker";
-  if (bare2 === "maestro-manager") return "manager";
+  const bare3 = name.trim().replace(/^\//, "").split(":").pop() ?? "";
+  if (bare3 === "maestro") return "worker";
+  if (bare3 === "maestro-manager") return "manager";
   return null;
 }
 function promptEntranceRole(prompt) {
@@ -8277,10 +8471,10 @@ function readMeeting(session) {
   };
 }
 function meetingFor(session, agentType) {
-  const bare2 = bareAgentName(agentType);
-  if (!bare2) return null;
+  const bare3 = bareAgentName(agentType);
+  if (!bare3) return null;
   const meeting = readMeeting(session);
-  return meeting && meeting.participants.includes(bare2) ? meeting : null;
+  return meeting && meeting.participants.includes(bare3) ? meeting : null;
 }
 function withoutMeeting(session) {
   const copy = { ...session };
@@ -8359,10 +8553,10 @@ function readOwnerRuns(session) {
   };
 }
 function ownerRunFor(session, agentType) {
-  const bare2 = bareAgentName(agentType);
-  if (!bare2) return null;
+  const bare3 = bareAgentName(agentType);
+  if (!bare3) return null;
   const state = readOwnerRuns(session);
-  return state && state.agents.includes(bare2) ? state : null;
+  return state && state.agents.includes(bare3) ? state : null;
 }
 function startOwnerRuns(statePath, opts) {
   const state = {
@@ -8401,17 +8595,17 @@ function endOwnerRuns(statePath, projectDir = projectDirOfState(statePath)) {
   return ended;
 }
 function ownerRunNotice(state, agentType) {
-  const bare2 = bareAgentName(agentType);
-  return `Maestro owner run (${state.meeting_id || "team meeting"}): you are applying changes a team meeting approved for you (${bare2}). This is NOT a workflow step.
+  const bare3 = bareAgentName(agentType);
+  return `Maestro owner run (${state.meeting_id || "team meeting"}): you are applying changes a team meeting approved for you (${bare3}). This is NOT a workflow step.
 - Ignore any HANDOFF routing line, handoff payload / channel-file instruction or mandatory output format from an earlier run in your history. Do not end with a HANDOFF: line and do not write anything under .claude/channels/.
 - Otherwise work as normal: use your own skills and tools, and make exactly the approved changes the moderator names \u2014 nothing more.
 - End your reply with a short summary of what you changed.`;
 }
 function meetingNotice(meeting, agentType) {
-  const bare2 = bareAgentName(agentType);
+  const bare3 = bareAgentName(agentType);
   return `Maestro team meeting in progress (${meeting.mode}, ${meeting.id}). This run is a meeting turn, NOT a workflow step:
 - Ignore every HANDOFF routing line, handoff payload / channel-file instruction and mandatory output format you were given, including any from an earlier run in your history. Do not end with a HANDOFF: line.
-- Do not write anything under .claude/channels/. Your only writable location is the meeting directory: ${meeting.dir}/ \u2014 write your proposals to the round file the moderator names (e.g. round-1/${bare2}.json).
+- Do not write anything under .claude/channels/. Your only writable location is the meeting directory: ${meeting.dir}/ \u2014 write your proposals to the round file the moderator names (e.g. round-1/${bare3}.json).
 - Propose, never apply: do not edit project files, agents, skills, rules or .claude/maestro.json. Bash is for read-only checks only \u2014 never write or modify a file with it.
 - Follow the moderator's brief, and end your reply with one short line saying what you wrote.`;
 }

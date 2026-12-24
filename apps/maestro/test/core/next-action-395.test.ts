@@ -38,7 +38,7 @@ const link = (from: string, to: string, kind = "success", label?: string) => ({
 });
 
 /** The Backend workflow's head as 387 and 388 ran it. */
-const agents = ["backend", "test", "reviewer", "reviewer-cold"];
+const agents = ["backend", "test", "reviewer", "reviewer--cold-review"];
 const cfg = {
   version: 3,
   agents_available: agents,
@@ -52,15 +52,15 @@ const cfg = {
         { id: "manager_review-1", type: "manager_review", position: { x: 0, y: 150 } },
         agentNode("test", 200),
         agentNode("reviewer", 300),
-        agentNode("reviewer-cold", 400),
+        agentNode("reviewer--cold-review", 400),
       ],
       edges: [
         link("main-session", "backend"),
         link("backend", "manager_review-1"),
         link("manager_review-1", "test"),
         link("test", "reviewer"),
-        link("manager_review-1", "reviewer-cold", "condition", COLD),
-        link("reviewer-cold", "test"),
+        link("manager_review-1", "reviewer--cold-review", "condition", COLD),
+        link("reviewer--cold-review", "test"),
       ],
     },
   ],
@@ -131,7 +131,7 @@ async function backendReports(root: string) {
   });
 }
 
-const RUN_LINE = `RUN: node scripts/guard-diff-check.mjs <base>..HEAD — then take the edge it names: "${COLD}" -> @reviewer-cold; otherwise NEXT @test`;
+const RUN_LINE = `RUN: node scripts/guard-diff-check.mjs <base>..HEAD — then take the edge it names: "${COLD}" -> @reviewer--cold-review; otherwise NEXT @test`;
 
 describe("the cold-review RUN line after the manager review (395)", () => {
   it('387/388: @backend done, then `plan-step "manager review" done` prints the RUN line', async () => {
@@ -170,7 +170,7 @@ describe("the cold-review RUN line after the manager review (395)", () => {
     expect(r.stdout).not.toMatch(/^(NEXT|RUN|STOP|WAIT|ASK):/m);
   });
 
-  it("once @reviewer-cold has run, `plan-step` prints the success path's next step instead", async () => {
+  it("once @reviewer--cold-review has run, `plan-step` prints the success path's next step instead", async () => {
     const root = await recorded();
     await backendReports(root);
     const log = path.join(root, ".claude", "maestro_sessions", SESS, "log.jsonl");
@@ -178,7 +178,7 @@ describe("the cold-review RUN line after the manager review (395)", () => {
       log,
       JSON.stringify({
         ts: new Date(Date.now() + 1000).toISOString(),
-        origin: "reviewer-cold",
+        origin: "reviewer--cold-review",
         kind: "handoff",
         agent_id: "rc1",
         status: "success",

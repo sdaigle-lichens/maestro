@@ -14,6 +14,7 @@ import InstancePicker, {
   type InstancePickerValue,
 } from "./instance-picker";
 import InstanceSkillPicker from "./instance-skill-picker";
+import { isStepInstance, stepLabel } from "../utils/named-steps";
 import SkillRefMark from "./skill-ref-mark";
 import { CheckIcon } from "@phosphor-icons/react";
 
@@ -59,18 +60,6 @@ interface WorkflowCanvasProps {
   instances: MaestroInstanceV3[];
   onChange: (w: MaestroWorkflowV3) => void;
   onInstancesChange: (instances: MaestroInstanceV3[]) => void;
-  /**
-   * A fork completed from the instance picker's all-placed dead end (`041`) — the caller's job is
-   * to add the new agent to `config.agents_available` so it's immediately selectable, and refresh
-   * whatever else needs it (the discovered-agents list). See `instance-picker.tsx`'s `onForked`.
-   */
-  onAgentForked?: (newAgentName: string) => void;
-  /**
-   * Which agents the picker's fork affordance may offer — the discovered agents that are not
-   * already project-tier, since `forkAgent` refuses those. Passed straight through to
-   * `InstancePicker`'s `forkableAgents`, which documents the rule.
-   */
-  forkableAgents?: string[];
 }
 
 // Vertical gap between a node and the step added below it.
@@ -334,9 +323,9 @@ function AgentNodeComponent({
         <div className={`w-44 rounded-lg border-2 shadow-sm transition-colors ${cardClass}`}>
           <div className="flex items-center justify-between px-2.5 pt-2 pb-1">
             <div className="flex flex-col min-w-0 flex-1">
-              {/* Instance name (primary) */}
+              {/* Instance name (primary); a named step (`351`) shows "<base> · <step>" */}
               <span className={`font-mono text-[12px] font-semibold truncate ${nameClass}`}>
-                {maestro.instance ?? maestro.id}
+                {isStepInstance(inst) ? stepLabel(inst) : (maestro.instance ?? maestro.id)}
               </span>
               {/* Agent name (secondary) */}
               {inst && <span className={`text-[10px] truncate font-mono ${subClass}`}>@{inst.agent}</span>}
@@ -835,8 +824,6 @@ export default function WorkflowCanvas({
   instances,
   onChange,
   onInstancesChange,
-  onAgentForked,
-  forkableAgents,
 }: WorkflowCanvasProps) {
   const [rfNodes, setRfNodes] = useState<Node[]>([]);
   const [rfEdges, setRfEdges] = useState<Edge[]>([]);
@@ -1497,6 +1484,12 @@ export default function WorkflowCanvas({
   // Subagents still selectable when creating a new node here.
   const availableAgentsForNew = availableAgents.filter((a) => !placedAgentTypes.has(a));
   const existingInstanceNames = instances.map((i) => i.name);
+  const placedInstanceNameList = Array.from(placedInstanceNames);
+  // A node's label in a list: "<base> · <step>" for a named step (`351`), else the instance name.
+  const stepNodeLabel = (name: string) => {
+    const inst = instances.find((i) => i.name === name);
+    return inst ? stepLabel(inst) : name;
+  };
   // When editing an instance in the side panel, keep its own subagent selectable but hide
   // subagents already taken by other instances in this workflow.
   const panelAvailableAgents = availableAgents.filter((a) => a === selectedInstance?.agent || !placedAgentTypes.has(a));
@@ -1596,7 +1589,7 @@ export default function WorkflowCanvas({
                   const label =
                     maestro?.type === "skill"
                       ? `/${maestro.skill ?? maestro.id}`
-                      : (maestro?.instance ?? maestro?.id ?? n.id);
+                      : stepNodeLabel(maestro?.instance ?? maestro?.id ?? n.id);
                   return (
                     <option key={n.id} value={n.id}>
                       {label}
@@ -1615,8 +1608,8 @@ export default function WorkflowCanvas({
                 availableSkills={availableSkills}
                 reusableInstances={availableForReuse}
                 existingInstanceNames={existingInstanceNames}
-                onForked={onAgentForked}
-                forkableAgents={forkableAgents}
+                instances={instances}
+                placedInstanceNames={placedInstanceNameList}
               />
             )}
 
@@ -1666,8 +1659,8 @@ export default function WorkflowCanvas({
                 existingInstanceNames={existingInstanceNames}
                 onEnter={confirmAddStep}
                 onEscape={resetAddStep}
-                onForked={onAgentForked}
-                forkableAgents={forkableAgents}
+                instances={instances}
+                placedInstanceNames={placedInstanceNameList}
               />
             )}
 
@@ -1751,21 +1744,33 @@ export default function WorkflowCanvas({
           <div className="flex flex-col gap-3 p-4">
             <div>
               <div className="text-[10px] text-maestro-muted uppercase tracking-wide mb-1">Subagent</div>
-              <select
-                value={selectedInstance.agent}
-                onChange={(e) => updateSelectedInstance({ agent: e.target.value })}
-                className="w-full text-[12px] bg-maestro-elevated border border-maestro rounded px-2 py-1.5 text-maestro focus:outline-none focus:border-maestro-primary-strong"
-              >
-                {panelAvailableAgents.map((a) => (
-                  <option key={a} value={a}>
-                    {a}
-                  </option>
-                ))}
-                {/* Keep current agent even if not in availableAgents */}
-                {selectedInstance.agent && !availableAgents.includes(selectedInstance.agent) && (
-                  <option value={selectedInstance.agent}>{selectedInstance.agent} (not in list)</option>
-                )}
-              </select>
+              {isStepInstance(selectedInstance) ? (
+                // A named step's agent is generated from its base and rewritten on every save, so it
+                // is not swapped here: remove the step and add another to change it.
+                <p className="text-[12px] text-maestro m-0" data-testid="named-step-panel">
+                  <span className="font-mono">{stepLabel(selectedInstance)}</span>
+                  <span className="block text-[11px] text-maestro-muted">
+                    @{selectedInstance.agent}, builder's notes: {selectedInstance.payload ?? "the agent's default"}
+                    {selectedInstance.step_description ? `. ${selectedInstance.step_description}` : ""}
+                  </span>
+                </p>
+              ) : (
+                <select
+                  value={selectedInstance.agent}
+                  onChange={(e) => updateSelectedInstance({ agent: e.target.value })}
+                  className="w-full text-[12px] bg-maestro-elevated border border-maestro rounded px-2 py-1.5 text-maestro focus:outline-none focus:border-maestro-primary-strong"
+                >
+                  {panelAvailableAgents.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                  {/* Keep current agent even if not in availableAgents */}
+                  {selectedInstance.agent && !availableAgents.includes(selectedInstance.agent) && (
+                    <option value={selectedInstance.agent}>{selectedInstance.agent} (not in list)</option>
+                  )}
+                </select>
+              )}
             </div>
 
             <InstanceSkillPicker

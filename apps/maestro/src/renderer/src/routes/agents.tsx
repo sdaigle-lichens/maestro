@@ -48,6 +48,7 @@ import { defaultAvatarLayers } from "../utils/avatar";
 import { callMain, type CallResult } from "../utils/call-main";
 import { getToolsData, type ToolsData } from "../utils/tools";
 import { useProject } from "../utils/project-context";
+import { generatedAgentNames, generatedBases, stepsByBase, throughBase } from "../utils/named-steps";
 import {
   AGENT_TYPES,
   AVATAR_CATEGORIES,
@@ -58,6 +59,7 @@ import {
   type AgentType,
   type AvatarCategory,
   type AvatarLayers,
+  type GeneratedAgentInfo,
   type MaestroInstanceV3,
   type ResolvedHandoffRoute,
   type ResolvedReport,
@@ -155,6 +157,9 @@ function AgentsPage() {
   // computing it writes nothing to `.claude/agents/` — refreshed alongside everything else, so a
   // fork, an update or a detach is reflected without a second round trip of its own.
   const [forkSync, setForkSync] = useState<AgentSyncSummary | null>(null);
+  // `351`: the agents Maestro generates for named steps. They are not listed, edited or forked here
+  // (a save rewrites them); their base lists its steps instead.
+  const [generatedInfo, setGeneratedInfo] = useState<GeneratedAgentInfo[]>([]);
   const [syncing, setSyncing] = useState(false);
   const [activeCat, setActiveCat] = useState<AvatarCategory>("hair");
   const [query, setQuery] = useState("");
@@ -172,7 +177,7 @@ function AgentsPage() {
   // view: the open project's own project-tier rows overlay the global ones, so a project agent
   // shows this project's classification rather than some other project's same-named one.
   const refresh = useCallback(async () => {
-    const [tools, flows, types, tags, avatars, catalog, sync] = await Promise.all([
+    const [tools, flows, types, tags, avatars, catalog, sync, generated] = await Promise.all([
       callMain(() => getToolsData()),
       callMain(() => window.maestro.data.workflows()),
       callMain(() => window.maestro.templates.agentTypes.list(true)),
@@ -180,6 +185,7 @@ function AgentsPage() {
       callMain(() => window.maestro.avatar.list(true)),
       callMain(() => window.maestro.templates.projectTags.list()),
       callMain(() => window.maestro.agents.sync()),
+      callMain(() => window.maestro.data.generatedAgents()),
     ]);
     setResult(tools);
     setWorkflows(flows.ok ? flows.value : null);
@@ -190,6 +196,7 @@ function AgentsPage() {
       catalog: catalog.ok ? catalog.value : [],
     });
     setForkSync(sync.ok ? sync.value : null);
+    setGeneratedInfo(generated.ok ? generated.value : []);
   }, []);
 
   // `loaderResult` is a fresh object on every router invalidation, which is what ConfigWatchProvider
@@ -230,22 +237,39 @@ function AgentsPage() {
 
   const data = result.ok ? result.value : null;
   const config = workflows?.config ?? null;
+  const generatedNames = useMemo(
+    () => generatedAgentNames(config?.workflow_instances ?? [], generatedInfo),
+    [config, generatedInfo]
+  );
+  const stepBases = useMemo(
+    () => generatedBases(config?.workflow_instances ?? [], generatedInfo),
+    [config, generatedInfo]
+  );
+  const baseSteps = useMemo(
+    () => stepsByBase(config?.workflow_instances ?? [], generatedInfo),
+    [config, generatedInfo]
+  );
 
   // The draft's avatar wins for the selected row, so the list thumb tracks the arrows live while
   // the user is cycling parts. Agents with nothing saved fall back to the neutral placeholder.
   const listItems: AgentListItem[] = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (data?.agents ?? [])
+      .filter((a) => !generatedNames.has(a.id))
       .filter((a) => !q || a.id.toLowerCase().includes(q) || a.description.toLowerCase().includes(q))
       .map((a) => ({
         id: a.id,
         description: a.description,
         source: a.source,
-        layers: (a.id === selected && draft ? draft.layers : attributes.avatars[a.id]) ?? defaultAvatarLayers(),
+        layers:
+          (a.id === selected && draft ? draft.layers : throughBase(a.id, attributes.avatars, stepBases)) ??
+          defaultAvatarLayers(),
+        steps: baseSteps.get(a.id),
       }));
-  }, [data, query, selected, draft, attributes.avatars]);
+  }, [data, query, selected, draft, attributes.avatars, generatedNames, stepBases, baseSteps]);
 
-  const agent = data?.agents.find((a) => a.id === selected) ?? null;
+  // A generated agent is never shown on its own (no edit, no fork): only its base is.
+  const agent = data?.agents.find((a) => a.id === selected && !generatedNames.has(a.id)) ?? null;
   const instance = useMemo<MaestroInstanceV3 | null>(
     () => config?.workflow_instances.find((i) => i.agent === selected) ?? null,
     [config, selected]
@@ -256,15 +280,15 @@ function AgentsPage() {
     return {
       id: agent.id,
       description: agent.description,
-      type: attributes.types[agent.id] ?? AGENT_TYPES[0],
-      projectTag: attributes.projectTags[agent.id] ?? GLOBAL_TAG,
-      layers: attributes.avatars[agent.id] ?? defaultAvatarLayers(),
+      type: throughBase(agent.id, attributes.types, stepBases) ?? AGENT_TYPES[0],
+      projectTag: throughBase(agent.id, attributes.projectTags, stepBases) ?? GLOBAL_TAG,
+      layers: throughBase(agent.id, attributes.avatars, stepBases) ?? defaultAvatarLayers(),
       skills: skillsOf(instance),
       report: report.content,
       handoffs: handoffsOf(routes),
       content,
     };
-  }, [agent, attributes, instance, report, routes, content]);
+  }, [agent, attributes, instance, report, routes, content, stepBases]);
 
   const live = draft ?? base;
   const editing = draft !== null;

@@ -43,8 +43,8 @@ __export(maestro_rule_move_exports, {
 module.exports = __toCommonJS(maestro_rule_move_exports);
 
 // src/core/rule-move.ts
-var import_node_fs5 = __toESM(require("node:fs"), 1);
-var import_node_path9 = __toESM(require("node:path"), 1);
+var import_node_fs20 = __toESM(require("node:fs"), 1);
+var import_node_path21 = __toESM(require("node:path"), 1);
 
 // src/core/config.ts
 var import_node_fs = __toESM(require("node:fs"), 1);
@@ -233,17 +233,582 @@ function mergeSlice(current, input) {
   return next;
 }
 
-// src/core/render.ts
-var import_node_fs2 = __toESM(require("node:fs"), 1);
+// src/core/generated-agents.ts
+var import_node_fs16 = __toESM(require("node:fs"), 1);
+var import_node_os = __toESM(require("node:os"), 1);
+var import_node_path17 = __toESM(require("node:path"), 1);
+
+// ../../packages/claude-fs/src/config/directories.ts
 var import_node_path2 = __toESM(require("node:path"), 1);
+var CLAUDE_DIR = import_node_path2.default.join(process.env.HOME ?? "", ".claude");
+var PLUGINS_DIR = import_node_path2.default.join(CLAUDE_DIR, "plugins");
+var MARKETPLACES_CACHE_DIR = import_node_path2.default.join(PLUGINS_DIR, "marketplaces");
+
+// ../../packages/claude-fs/src/utils/parser.ts
+var import_promises = require("node:fs/promises");
+async function readJsonSafe2(filePath) {
+  try {
+    return JSON.parse(await (0, import_promises.readFile)(filePath, "utf-8"));
+  } catch {
+    return null;
+  }
+}
+
+// ../../packages/claude-fs/src/utils/frontmatter.ts
+function parseFrontmatter(content) {
+  const match = content.match(/^---\s*\n([\s\S]*?)\n---/);
+  if (!match) return {};
+  const result = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const colonIdx = line.indexOf(":");
+    if (colonIdx === -1) continue;
+    const key = line.slice(0, colonIdx).trim();
+    if (!key) continue;
+    result[key] = line.slice(colonIdx + 1).trim().replace(/^["']|["']$/g, "");
+  }
+  return result;
+}
+
+// ../../packages/claude-fs/src/definitions.ts
+var import_promises3 = require("node:fs/promises");
+var import_node_path4 = __toESM(require("node:path"), 1);
+
+// ../../packages/claude-fs/src/plugin.ts
+var import_promises2 = require("node:fs/promises");
+var import_node_path3 = __toESM(require("node:path"), 1);
+async function readInstalledPluginsRaw() {
+  return readJsonSafe2(import_node_path3.default.join(PLUGINS_DIR, "installed_plugins.json"));
+}
+async function getInstalledPlugins() {
+  const data = await readInstalledPluginsRaw();
+  if (!data) return [];
+  return Object.entries(data.plugins).flatMap(([key, installs]) => {
+    const atIdx = key.lastIndexOf("@");
+    const pluginName = atIdx === -1 ? key : key.slice(0, atIdx);
+    const marketplace = atIdx === -1 ? "" : key.slice(atIdx + 1);
+    return installs.map((install) => ({
+      key,
+      pluginName,
+      marketplace,
+      scope: install.scope,
+      version: install.version,
+      installedAt: install.installedAt,
+      installPath: install.installPath,
+      projectPath: install.projectPath
+    }));
+  });
+}
+
+// ../../packages/claude-fs/src/definitions.ts
+function rebaseOnClaudeDir(p) {
+  const marker = `${import_node_path4.default.sep}.claude${import_node_path4.default.sep}`;
+  const idx = p.indexOf(marker);
+  if (idx === -1) return p;
+  return import_node_path4.default.join(CLAUDE_DIR, p.slice(idx + marker.length));
+}
+async function readAgentEntriesFromDir(dir) {
+  const entries = await (0, import_promises3.readdir)(dir, { withFileTypes: true }).catch(() => null);
+  if (entries === null) return [];
+  const out = [];
+  for (const entry of entries) {
+    let file = null;
+    if (entry.isFile() && entry.name.endsWith(".md")) {
+      file = import_node_path4.default.join(dir, entry.name);
+    } else if (entry.isDirectory()) {
+      file = import_node_path4.default.join(dir, entry.name, "AGENTS.md");
+    }
+    if (!file) continue;
+    const md = await (0, import_promises3.readFile)(file, "utf-8").catch(() => null);
+    if (md === null) continue;
+    const fm = parseFrontmatter(md);
+    if (fm.name) out.push({ name: fm.name, description: fm.description ?? "", file });
+  }
+  return out;
+}
+
+// ../../packages/claude-fs/src/marketplace.ts
+var import_node_path5 = __toESM(require("node:path"), 1);
+
+// src/core/agent-descriptions.ts
+var import_node_fs2 = __toESM(require("node:fs"), 1);
+var import_node_path6 = __toESM(require("node:path"), 1);
+
+// src/core/contracts.ts
+var AVATAR_PARTS = {
+  sex: [
+    { id: "male", name: "Male" },
+    { id: "female", name: "Female" }
+  ],
+  eyes: [
+    { id: "brows", name: "Brows" },
+    { id: "cyclops", name: "Cyclops" },
+    { id: "cyclops2", name: "Cyclops (alt)" },
+    { id: "brows_thin", name: "Thin Brows" }
+  ],
+  hair: [
+    { id: "plain", name: "Plain" },
+    { id: "bangslong", name: "Long Bangs" },
+    { id: "bob", name: "Bob" },
+    { id: "buzzcut", name: "Buzzcut" },
+    { id: "dreadlocks_short", name: "Short Dreadlocks" },
+    { id: "pixie", name: "Pixie Cut" },
+    { id: "afro", name: "Afro" },
+    { id: "curly_short", name: "Curly Short" },
+    { id: "mop", name: "Mop" },
+    { id: "cornrows", name: "Cornrows" },
+    { id: "unkempt", name: "Unkempt" },
+    { id: "high_and_tight", name: "High & Tight" },
+    { id: "flat_top_fade", name: "Flat Top Fade" },
+    { id: "curly_short2", name: "Curly Short (Alt)" },
+    { id: "spiked", name: "Spiked" },
+    { id: "cowlick", name: "Cowlick" },
+    { id: "jewfro", name: "Jewfro" },
+    { id: "natural", name: "Natural" },
+    { id: "longhawk", name: "Long Hawk" },
+    { id: "swoop", name: "Swoop" }
+  ],
+  torso: [
+    { id: "tshirt", name: "T-Shirt" },
+    { id: "tshirt_buttoned", name: "Buttoned Shirt" },
+    { id: "leather_armour", name: "Leather Armor" },
+    { id: "plate_armour", name: "Plate Armor" },
+    { id: "chainmail", name: "Chainmail" },
+    { id: "legion_armour", name: "Legion Armor" },
+    { id: "longsleeve", name: "Long-Sleeve Shirt" },
+    { id: "polo", name: "Polo Shirt" },
+    { id: "vneck", name: "V-Neck Shirt" },
+    { id: "overalls", name: "Overalls" },
+    { id: "suspenders", name: "Suspenders" },
+    { id: "shortsleeve_plain", name: "Short-Sleeve Shirt" },
+    { id: "henley", name: "Henley Shirt" },
+    { id: "scoop_sweater", name: "Scoop Neck Sweater" },
+    { id: "scoop_tee", name: "Scoop Neck Tee" },
+    { id: "sleeveless2", name: "Sleeveless Shirt" },
+    { id: "longsleeve_buttoned", name: "Buttoned Overshirt" },
+    { id: "longsleeve_vneck", name: "Long V-Neck Shirt" }
+  ],
+  legs: [
+    { id: "pants", name: "Pants" },
+    { id: "shorts", name: "Shorts" },
+    { id: "skirt_plain", name: "Plain Skirt" },
+    { id: "skirt_legion", name: "Legion Skirt" },
+    { id: "formal", name: "Formal Trousers" },
+    { id: "cuffed", name: "Cuffed Trousers" },
+    { id: "leggings", name: "Leggings" },
+    { id: "hose", name: "Hose" },
+    { id: "pantaloons", name: "Pantaloons" },
+    { id: "formal_striped", name: "Pinstripe Trousers" },
+    { id: "leggings2", name: "Tight Leggings" },
+    { id: "plate_greaves", name: "Plate Greaves" },
+    { id: "cargo_pants", name: "Cargo Pants" }
+  ],
+  feet: [
+    { id: "shoes_basic", name: "Shoes" },
+    { id: "boots_basic", name: "Boots" },
+    { id: "sandals", name: "Sandals" },
+    { id: "shoes_ghillies", name: "Ghillie Shoes" },
+    { id: "boots_fold", name: "Cuffed Boots" },
+    { id: "boots_rimmed", name: "Rimmed Boots" },
+    { id: "slippers", name: "Slippers" },
+    { id: "socks_high", name: "High Socks" },
+    { id: "plate_boots", name: "Plate Boots" },
+    { id: "socks_ankle", name: "Ankle Socks" },
+    { id: "socks_tabi", name: "Tabi Socks" },
+    { id: "shoes_revised", name: "Pointed Shoes" },
+    { id: "shoes_sara", name: "Strappy Shoes" },
+    { id: "boots_revised", name: "Riding Boots" },
+    { id: "sabatons", name: "Sabatons" }
+  ],
+  hat: [
+    { id: "bandana", name: "Bandana" },
+    { id: "bowler", name: "Bowler Hat" },
+    { id: "crown", name: "Crown" },
+    { id: "barbarian_helmet", name: "Barbarian Helmet" },
+    { id: "tophat", name: "Top Hat" },
+    { id: "legion_helmet", name: "Legion Helmet" },
+    { id: "hood", name: "Hood" },
+    { id: "wizard", name: "Wizard Hat" },
+    { id: "cavalier", name: "Cavalier Hat" },
+    { id: "mail", name: "Mail Coif" },
+    { id: "norman", name: "Norman Helmet" },
+    { id: "tiara", name: "Tiara" },
+    { id: "hood_sack", name: "Sack Hood" },
+    { id: "leather_cap", name: "Leather Cap" },
+    { id: "kerchief", name: "Kerchief" },
+    { id: "bonnie", name: "Bonnet" },
+    { id: "celestial_moon", name: "Crescent Moon Hat" },
+    { id: "headband_thick", name: "Headband" },
+    { id: "visor_round", name: "Round Visor" }
+  ]
+};
+var HAIR_RECOLOR_SHAPES = AVATAR_PARTS.hair.map((opt) => opt.id);
+var STEP_PAYLOADS = ["full", "paths only", "none"];
+
+// src/core/agent-descriptions.ts
+async function pluginAgentEntries() {
+  const plugins = await getInstalledPlugins();
+  const out = [];
+  for (const p of plugins) {
+    const agents = await readAgentEntriesFromDir(import_node_path6.default.join(rebaseOnClaudeDir(p.installPath), "agents"));
+    for (const a of agents) out.push({ ...a, plugin: p.pluginName });
+  }
+  return out;
+}
+async function findAgentFile(projectRoot, bundledDir, agentName) {
+  const tiers = [
+    {
+      source: "project",
+      entries: projectRoot ? readAgentEntriesFromDir(import_node_path6.default.join(projectRoot, ".claude", "agents")) : Promise.resolve([])
+    },
+    { source: "user", entries: readAgentEntriesFromDir(import_node_path6.default.join(CLAUDE_DIR, "agents")) },
+    { source: "maestro", entries: bundledDir ? readAgentEntriesFromDir(bundledDir) : Promise.resolve([]) }
+  ];
+  for (const tier of tiers) {
+    const hit = (await tier.entries).find((a) => a.name === agentName);
+    if (hit) return { name: hit.name, description: hit.description, file: hit.file, source: tier.source };
+  }
+  const fromPlugin = (await pluginAgentEntries()).find((a) => a.name === agentName);
+  if (fromPlugin) {
+    return {
+      name: fromPlugin.name,
+      description: fromPlugin.description,
+      file: fromPlugin.file,
+      source: fromPlugin.plugin
+    };
+  }
+  return null;
+}
+function quoteYaml(s) {
+  return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+var FRONTMATTER = /^---\s*\n([\s\S]*?)\n---/;
+function replaceDescriptionInFrontmatter(contents, description) {
+  const match = contents.match(FRONTMATTER);
+  if (!match) throw new Error("This agent's file has no frontmatter block to write a description into.");
+  const lines = match[1].split("\n");
+  const index = lines.findIndex((l) => /^description\s*:/.test(l));
+  const line = `description: "${quoteYaml(description)}"`;
+  if (index === -1) {
+    const afterName = lines.findIndex((l) => /^name\s*:/.test(l));
+    lines.splice(afterName === -1 ? lines.length : afterName + 1, 0, line);
+  } else {
+    const value = lines[index].slice(lines[index].indexOf(":") + 1).trim();
+    if (/^[|>]/.test(value)) {
+      throw new Error("This agent's description is a YAML block scalar, which this editor can't rewrite safely.");
+    }
+    const next = lines[index + 1];
+    const continued = next !== void 0 && next.trim() !== "" && /^\s/.test(next);
+    if (value === "" || continued) {
+      throw new Error("This agent's description spans several lines, which this editor can't rewrite safely.");
+    }
+    lines[index] = line;
+  }
+  return `---
+${lines.join("\n")}
+---` + contents.slice(match[0].length);
+}
+
+// src/core/agent-fork-record.ts
+var import_node_fs7 = __toESM(require("node:fs"), 1);
+var import_node_path10 = __toESM(require("node:path"), 1);
+
+// src/core/shared-stamp.ts
+var import_node_crypto = __toESM(require("node:crypto"), 1);
+var import_node_fs6 = __toESM(require("node:fs"), 1);
+var import_node_path9 = __toESM(require("node:path"), 1);
+
+// src/core/descriptor-check.ts
+var import_node_fs3 = __toESM(require("node:fs"), 1);
+
+// src/core/no-follow-fs.ts
+var import_node_fs4 = __toESM(require("node:fs"), 1);
+var import_node_path7 = __toESM(require("node:path"), 1);
+
+// src/core/runtime-helpers.ts
+var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_path8 = __toESM(require("node:path"), 1);
+
+// src/core/shared-stamp.ts
+var STAMP_COPY_MAX_BYTES = 16 * 1024 * 1024;
+function sha256(data) {
+  return import_node_crypto.default.createHash("sha256").update(data).digest("hex");
+}
+
+// src/core/agent-fork-record.ts
+var AGENT_FORKS_FILENAME = "agent-forks.json";
+function agentForksPath(projectRoot) {
+  return import_node_path10.default.join(projectRoot, ".claude", AGENT_FORKS_FILENAME);
+}
+function isUsableRecord(value) {
+  if (!value || typeof value !== "object") return false;
+  const r = value;
+  return typeof r.agentName === "string" && (r.sourceTier === "user" || r.sourceTier === "plugin" || r.sourceTier === "project") && typeof r.templateBody === "string" && typeof r.templateBodyHash === "string";
+}
+function readAgentForks(projectRoot) {
+  let parsed;
+  try {
+    parsed = JSON.parse(import_node_fs7.default.readFileSync(agentForksPath(projectRoot), "utf8"));
+  } catch {
+    return {};
+  }
+  if (!parsed || typeof parsed !== "object") return {};
+  const out = {};
+  for (const [name, record] of Object.entries(parsed)) {
+    if (isUsableRecord(record)) out[name] = record;
+  }
+  return out;
+}
+function splitFrontmatter(contents) {
+  const match = contents.match(FRONTMATTER);
+  if (!match) return null;
+  return { lines: match[1].split("\n"), body: contents.slice(match[0].length) };
+}
+function joinFrontmatter(lines, body) {
+  return `---
+${lines.join("\n")}
+---` + body;
+}
+function fieldSpan(lines, key) {
+  const start = lines.findIndex((l) => new RegExp(`^${key}\\s*:`).test(l));
+  if (start === -1) return null;
+  let end = start + 1;
+  while (end < lines.length && lines[end].trim() !== "" && /^\s/.test(lines[end])) end++;
+  return { start, end };
+}
+function bodyForHashing(contents) {
+  const split = splitFrontmatter(contents);
+  if (!split) return contents;
+  let { lines } = split;
+  const spans = [fieldSpan(lines, "name"), fieldSpan(lines, "description")].filter((s) => s !== null).sort((a, b) => b.start - a.start);
+  if (spans.length === 0) return contents;
+  for (const span of spans) lines = [...lines.slice(0, span.start), ...lines.slice(span.end)];
+  return joinFrontmatter(lines, split.body);
+}
+function hashAgentBody(contents) {
+  return sha256(bodyForHashing(contents));
+}
+function renameAgentInFrontmatter(contents, name) {
+  const split = splitFrontmatter(contents);
+  if (!split) throw new Error("This agent's file has no frontmatter block to rename.");
+  const span = fieldSpan(split.lines, "name");
+  if (!span) throw new Error("This agent's frontmatter has no name: line to rename.");
+  const lines = [...split.lines];
+  lines[span.start] = `name: ${name}`;
+  return joinFrontmatter(lines, split.body);
+}
+
+// src/core/agent-sync.ts
+var import_node_fs10 = __toESM(require("node:fs"), 1);
+var import_node_path13 = __toESM(require("node:path"), 1);
+
+// src/core/fork-template.ts
+var import_node_fs9 = __toESM(require("node:fs"), 1);
+var import_node_path12 = __toESM(require("node:path"), 1);
+
+// src/core/worktree.ts
+var import_node_fs8 = __toESM(require("node:fs"), 1);
+var import_node_path11 = __toESM(require("node:path"), 1);
+
+// src/core/fork-template.ts
+function templateNameOf(record) {
+  const match = record.templateBody.match(/^---\s*\n([\s\S]*?)\n---/);
+  const line = match?.[1].split("\n").find((l) => /^name\s*:/.test(l));
+  const value = line?.slice(line.indexOf(":") + 1).trim().replace(/^["']|["']$/g, "");
+  return value || record.agentName;
+}
+
+// src/core/agent-sync.ts
+function pluginSourcesFor(plugins, projectRoot) {
+  const root = import_node_path13.default.resolve(projectRoot);
+  const rank = (p) => {
+    if (p.projectPath && import_node_path13.default.resolve(p.projectPath) === root) return 2;
+    return p.scope === "user" ? 1 : 0;
+  };
+  const best = /* @__PURE__ */ new Map();
+  for (const plugin of plugins) {
+    const r = rank(plugin);
+    if (r === 0) continue;
+    const current = best.get(plugin.pluginName);
+    if (!current || r > rank(current)) best.set(plugin.pluginName, plugin);
+  }
+  const out = {};
+  for (const [name, plugin] of best) {
+    out[name] = { agentsDir: import_node_path13.default.join(rebaseOnClaudeDir(plugin.installPath), "agents"), version: plugin.version };
+  }
+  return out;
+}
+
+// src/core/handoff-payload.ts
+var import_node_fs15 = __toESM(require("node:fs"), 1);
+var import_node_path16 = __toESM(require("node:path"), 1);
+
+// src/core/handoff-channels.ts
+var import_node_fs14 = __toESM(require("node:fs"), 1);
+var import_node_path15 = __toESM(require("node:path"), 1);
+
+// src/core/session-runtime.ts
+var import_node_fs13 = __toESM(require("node:fs"), 1);
+
+// src/core/session-usage.ts
+var import_node_fs11 = __toESM(require("node:fs"), 1);
+var TAIL_CHUNK_BYTES = 64 * 1024;
+var MAX_TAIL_BYTES = 4 * 1024 * 1024;
+
+// src/core/session-paths.ts
+var import_node_fs12 = __toESM(require("node:fs"), 1);
+var import_node_path14 = __toESM(require("node:path"), 1);
+
+// src/core/handoff-channels.ts
+var CHANNEL_AGE_CAP_MS = 14 * 24 * 60 * 60 * 1e3;
+var CLAIM_IDLE_CAP_MS = 15 * 60 * 1e3;
+var HEARTBEAT_INTERVAL_MS = 60 * 1e3;
+var HEARTBEAT_STALE_MS = 3 * 60 * 1e3;
+var EMPTY_DIR_GRACE_MS = 60 * 60 * 1e3;
+
+// src/core/handoff-seeds.ts
+var BACKEND_TO_REVIEWER_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "what_changed": ["<file:area \u2014 summary of the change>"],\n  "design_decisions": ["<decision and rationale, or \'none\'>"],\n  "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n}\n```';
+var INFRA_TO_REVIEWER_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "what_changed": ["<file:area \u2014 summary of the change>"],\n  "verification_output": ["<format/validate/lint/plan-diff command \u2014 result summary>"],\n  "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n}\n```';
+var TEST_HINTS_ONLY = "Implementer hints, not the test scope. Derive your test plan from the ticket's acceptance criteria and the code first, then check these hints against it. They never narrow what you test: this list is biased toward what the implementer already handled, and the gaps are what it did not think of.";
+var PARTIAL_REQUEST_FIELD = `  "partialRequest": "<only when you end with the PARTIAL label that routes to test: the test file or test run you could not write or make, and why. Use that label at most once per task: a second need goes in notHandled and you end with success. Else 'none'>"`;
+var RE_REVIEW_FIELD = `  "fixes_requested_after_review": ["<only when you end with the re-review label: the request (who asked, what for) => the fix. One re-review per request: with no new request since your last hand-off, never use that label. Else 'none'>"]`;
+function withField(body, field) {
+  return body.replace(/\n}\n```$/, () => `,
+${field}
+}
+\`\`\``);
+}
+var HOW_TO_RUN_V1 = `"<the project's own recipe or script that runs the relevant tests with their environment, never the raw tool under it; or 'none: no tests for this part yet' \u2014 never a test framework, runner or structure to create>"`;
+var HOW_TO_RUN = `"<the project's own recipe running these tests, never the raw tool or a new framework; or 'none: no tests for this part yet'>"`;
+function shorterHowToRun(body) {
+  return body.replace(HOW_TO_RUN_V1, () => HOW_TO_RUN);
+}
+function testHints(behavior, failureModes) {
+  return `\`\`\`json
+{
+  "hintsOnly": "${TEST_HINTS_ONLY}",
+  "filesChanged": ["<added|removed|renamed|modified> <path>, or 'none'"],
+  "behaviors": [
+    {
+      "behavior": "<${behavior} \u2014 expected behavior>",
+      "failureModes": ["<${failureModes} | ...>"],
+      "files": ["<source files the behavior lives in>"]
+    }
+  ],
+  "notHandled": ["<case the implementation deliberately does not handle or left as an open decision, or 'none'>"],
+  "howToRun": [${HOW_TO_RUN_V1}],
+  "preHandoffChecks": [{ "command": "<exact command run>", "result": "pass | fail | n/a" }]
+}
+\`\`\``;
+}
+var BACKEND_TO_TEST_V3 = testHints(
+  "function/endpoint/store method",
+  "empty/closed input | missing row | conflict | stale generated copy | edge input"
+);
+var BACKEND_TO_TEST_V4 = withField(BACKEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var BACKEND_TO_TEST = shorterHowToRun(BACKEND_TO_TEST_V4);
+var INFRA_TO_TEST_V1 = withField(
+  testHints(
+    "module/manifest/playbook",
+    "missing or invalid variable | unexpected plan or diff | not idempotent | edge input"
+  ),
+  PARTIAL_REQUEST_FIELD
+);
+var INFRA_TO_TEST = shorterHowToRun(INFRA_TO_TEST_V1);
+var FRONTEND_TO_REVIEWER_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "what_changed": ["<file:area \u2014 summary of the change>"],\n  "design_decisions": ["<decision and rationale, or \'none\'>"],\n  "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n}\n```';
+var FRONTEND_TO_TEST_V3 = testHints(
+  "component/page",
+  "empty/loading/error state | invalid input | missing data | edge input"
+);
+var FRONTEND_TO_TEST_V4 = withField(FRONTEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var FRONTEND_TO_TEST = shorterHowToRun(FRONTEND_TO_TEST_V4);
+var MOBILE_TO_REVIEWER_V2 = '```json\n{\n  "files_added_removed_renamed": ["<list, or \'none\'>"],\n  "what_changed": ["<file:area \u2014 summary of the change>"],\n  "design_decisions": ["<decision and rationale, or \'none\'>"],\n  "areas_of_concern": ["<spot the reviewer should scrutinize, or \'none\'>"]\n}\n```';
+var MOBILE_TO_TEST_V3 = testHints(
+  "screen/component",
+  "empty/loading/error state | offline | invalid input | edge input"
+);
+var MOBILE_TO_TEST_V4 = withField(MOBILE_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
+var MOBILE_TO_TEST = shorterHowToRun(MOBILE_TO_TEST_V4);
+var BACKEND_TO_REVIEWER_V3 = withField(BACKEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
+var BACKEND_TO_REVIEWER = BACKEND_TO_REVIEWER_V3.replace(
+  '  "areas_of_concern":',
+  () => `  "consumers": ["<output (command or hook and its line, record or value)> \u2014 <exact text per branch> \u2014 <reader and where it runs> \u2014 <reader's next action per branch>, or 'none'"],
+  "sibling_sites": ["<other file:function that writes or reads the same text or value> \u2014 <updated | unchanged: why>, or 'none'"],
+  "areas_of_concern":`
+);
+var INFRA_TO_REVIEWER = withField(INFRA_TO_REVIEWER_V2, RE_REVIEW_FIELD);
+var FRONTEND_TO_REVIEWER = withField(FRONTEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
+var MOBILE_TO_REVIEWER = withField(MOBILE_TO_REVIEWER_V2, RE_REVIEW_FIELD);
+function scribeToBuilder(files) {
+  return `\`\`\`json
+{
+  "changes_needed": ["<file:line - the exact change to ${files}, and what the scribe found that requires it>"],
+  "test_edits_that_follow": ["<test file:line - the edit that follows from a change above, or 'none'>"],
+  "documentation_files_changed": ["<list, or 'none'>"],
+  "documentation_left": ["<what the scribe still has to write once the change is in, or 'none'>"],
+  "first_request_this_task": "<true; the scribe asks for a change at most once per task, so a second need is reported as a known gap instead>"
+}
+\`\`\``;
+}
+var SCRIBE_TO_BACKEND = scribeToBuilder("application code, a generated file's source or a published plugin doc");
+var SCRIBE_TO_FRONTEND = scribeToBuilder("a component, a page, user-facing text or a published plugin doc");
+var SCRIBE_TO_MOBILE = scribeToBuilder("a screen, a component, user-facing text or a published plugin doc");
+var SCRIBE_TO_INFRA = scribeToBuilder("a manifest, a module, a generated file's source or a published plugin doc");
+var TEST_TO_REVIEWER_V5 = `\`\`\`json
+{
+  "tests_added": ["<test name \u2014 what it verifies>"],
+  "test_origin": {
+    "from_hints": ["<test name>"],
+    "independent": ["<test name> - <source: acceptance criterion | file:line code path | failure mode not in hints>"]
+  },
+  "acceptance_coverage": ["<acceptance criterion> => <test names, or 'untested: <reason>'>"],
+  "hints_skipped": ["<implementer hint> - <reason>, or 'none'"],
+  "results": ["<pass/fail summary>"],
+  "commands_run": ["<exact command> => <exit code, N passed / N failed>; include the project's own format, lint and type checks and the tests you report, every one run AFTER your last edit \u2014 re-run them if you edited anything since, never report an earlier run>"],
+  "verified_tree": "<the tree those commands ran against: the commit, or the working tree state (e.g. uncommitted changes on top of a commit) \u2014 and confirm no file was edited after the runs>",
+  "negative_control": ["<new test> - <how it was shown to fail without the fix or against the broken behaviour, or 'not demonstrated'>"],
+  "real_path_exercised": ["<what ran for real: process, window, filesystem, CLI; or 'unit only'>"],
+  "coverage_gaps": ["<behavior still untested, or 'none'>"],
+  "known_gaps": ["<issue> - <owner: a later step such as @scribe, or 'after commit'> - <why it is not a failure now>, or 'none'"],
+  "files_touched": ["<list, or 'none'>"]
+}
+\`\`\``;
+var TEST_TO_REVIEWER_V6 = TEST_TO_REVIEWER_V5.replace(
+  "never report an earlier run>",
+  "never report an earlier run; unless the orchestrator asked for the full suite, add the line 'full suite: left to the landing'>"
+);
+var TEST_TO_REVIEWER_V7 = TEST_TO_REVIEWER_V6.replace(
+  "{\n",
+  () => `{
+  "review_inputs": ["<path of the task file, its direction brief (.review.md) and each notes/*plan-review*.md, or 'none'>"],
+  "implementer_notes": ["<each notHandled entry, deviation and design decision from the builder's hints, copied word for word, or 'none'>"],
+  "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'"],
+`
+);
+var TEST_TO_REVIEWER = TEST_TO_REVIEWER_V7.replace(
+  `  "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <test covering each branch, or 'untested'>, or 'none'"],
+`,
+  () => `  "builder_consumers": ["<each \`consumers\` row from the builder's hints, copied word for word> => <the test covering each branch; every row needs one, or 'untested: <reason>'>, or 'none'"],
+  "builder_behaviors": ["<each \`behaviors\` entry from the builder's hints> => <the test covering it; every entry needs one, or 'untested: <reason>'>, or 'none'"],
+`
+);
+
+// src/core/handoff-payload.ts
+var NO_PAYLOAD_MARKER = "<!-- maestro:no-payload -->";
 
 // src/core/success-path.ts
+function bareAgentName(s) {
+  return (s || "").split(":").pop() ?? "";
+}
 function nodeById(wf, id) {
   return (wf.nodes ?? []).find((n) => n.id === id);
 }
 function nodeInstance(node, instances) {
   if (!node || node.type !== "agent" || node.instance === void 0) return void 0;
   return (instances ?? []).find((i) => i.name === node.instance);
+}
+function nodeAgent(node, instances) {
+  const inst = nodeInstance(node, instances);
+  return inst ? bareAgentName(inst.agent) : null;
 }
 function nodeLabel(id, wf, instances) {
   if (id === "main-session") return "";
@@ -272,6 +837,373 @@ function successPathSteps(wf, instances) {
   return out;
 }
 
+// src/core/handoff-routes.ts
+function handoffRoutes(workflows, instances) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const wf of workflows ?? []) {
+    const nodes = wf.nodes ?? [];
+    const edges = wf.edges ?? [];
+    const agentOfNode = (node, followSuccess, visited = /* @__PURE__ */ new Set()) => {
+      if (!node || visited.has(node.id)) return null;
+      visited.add(node.id);
+      if (node.type === "agent") return nodeAgent(node, instances);
+      if (!followSuccess) return null;
+      const next = edges.find((e) => e.from === node.id && e.kind === "success");
+      return next ? agentOfNode(nodeById(wf, next.to), true, visited) : null;
+    };
+    for (const node of nodes) {
+      const sender = nodeAgent(node, instances);
+      if (sender === null) continue;
+      for (const edge of edges) {
+        if (edge.from !== node.id) continue;
+        const label = edge.kind === "success" ? "success" : edge.label;
+        if (!label) continue;
+        const key = `${sender} ${label}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ sender, receiver: agentOfNode(nodeById(wf, edge.to), edge.kind === "success"), label });
+      }
+    }
+  }
+  return out;
+}
+
+// src/core/step-names.ts
+var GENERATED_SEPARATOR = "--";
+var CHANNEL_ONLY_BASES = ["reviewer", "refactor"];
+var PATHS_ONLY_PAYLOAD = [
+  "```json",
+  "{",
+  '  "task_file": "<path of the active task file, .claude/maestro-tasks/NNN-*.md>",',
+  `  "direction_brief": "<path of the manager review's direction brief, the round's review file>",`,
+  `  "plan_review_notes": "<path of the task's plan-review notes, or null when it has none>",`,
+  '  "diff_range": "<base>..HEAD, the range the cold review reads (uncommitted work included when it ends at HEAD)"',
+  "}",
+  "```",
+  "",
+  "Only these four paths. No summary of the change, no design notes, no areas of concern: the step reads the diff without the builder's account of it.",
+  ""
+].join("\n");
+function bare(name) {
+  return name.slice(name.lastIndexOf(":") + 1);
+}
+function stepSlug(step) {
+  if (typeof step !== "string") return "";
+  return step.normalize("NFKD").replace(new RegExp("\\p{M}+", "gu"), "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48).replace(/-+$/g, "");
+}
+function generatedAgentName(base, step) {
+  const b = bare(typeof base === "string" ? base.trim() : "");
+  const slug = stepSlug(step);
+  if (!b || !slug) return "";
+  return `${b}${GENERATED_SEPARATOR}${slug}`;
+}
+function baseOfGenerated(name) {
+  if (typeof name !== "string") return null;
+  const at = name.indexOf(GENERATED_SEPARATOR);
+  return at > 0 ? name.slice(0, at) : null;
+}
+function defaultStepPayload(base) {
+  return CHANNEL_ONLY_BASES.includes(bare(base)) ? "paths only" : "full";
+}
+function stepPayloadOf(inst) {
+  if (inst.payload && STEP_PAYLOADS.includes(inst.payload)) return inst.payload;
+  return defaultStepPayload(baseOfGenerated(bare(inst.agent)) ?? inst.agent);
+}
+function isGeneratedRecord(record) {
+  return !!record && typeof record === "object" && !!record.generated;
+}
+function isStepInstance(inst) {
+  return !!inst && typeof inst.step === "string" && inst.step.trim() !== "";
+}
+
+// src/core/generated-agents.ts
+function bare2(name) {
+  return name.slice(name.lastIndexOf(":") + 1);
+}
+function agentRel(name) {
+  return `.claude/agents/${name}.md`;
+}
+function handoffRel(sender, receiver) {
+  return `.claude/handoffs/${sender}/${receiver}.md`;
+}
+function isPlainName(name) {
+  return !!name && !/[\\/]/.test(name) && !name.startsWith(".");
+}
+var GENERATED_ROOTS = [import_node_path17.default.join(".claude", "agents"), import_node_path17.default.join(".claude", "handoffs")];
+function confinedPath(projectRoot, rel) {
+  const target = import_node_path17.default.resolve(projectRoot, rel);
+  return GENERATED_ROOTS.some((root) => {
+    const inside = import_node_path17.default.relative(import_node_path17.default.resolve(projectRoot, root), target);
+    return !!inside && !inside.startsWith("..") && !import_node_path17.default.isAbsolute(inside);
+  });
+}
+function descriptionOf(contents) {
+  const m = contents.match(/^---\s*\n([\s\S]*?)\n---/);
+  const line = m?.[1].split("\n").find((l) => /^description\s*:/.test(l));
+  if (!line) return "";
+  return line.slice(line.indexOf(":") + 1).trim().replace(/^["']|["']$/g, "");
+}
+function overlayFor(payload) {
+  if (payload === "paths only") return PATHS_ONLY_PAYLOAD;
+  if (payload === "none") return `${NO_PAYLOAD_MARKER}
+`;
+  return null;
+}
+function isOwnOverlay(contents) {
+  if (contents === null) return false;
+  const t = contents.trim();
+  return t === PATHS_ONLY_PAYLOAD.trim() || t === NO_PAYLOAD_MARKER;
+}
+function sameRecord(a, b) {
+  if (!a) return false;
+  const strip = (r) => JSON.stringify({ ...r, forkedAt: "" });
+  return strip(a) === strip(b);
+}
+function planGeneratedAgents(cfg, sources) {
+  const plan = { writes: [], records: {}, removals: [], problems: [] };
+  const instances = cfg?.workflow_instances ?? [];
+  const routes = handoffRoutes(cfg?.workflows ?? [], instances);
+  const now = sources.now ?? (/* @__PURE__ */ new Date()).toISOString();
+  const wanted = /* @__PURE__ */ new Set();
+  for (const inst of instances) {
+    if (!isStepInstance(inst)) continue;
+    const name = bare2(inst.agent);
+    const base = baseOfGenerated(name);
+    if (!base || generatedAgentName(base, inst.step) !== name || inst.name !== name) {
+      const expected = base ? generatedAgentName(base, inst.step) : `<base>--${stepSlug(inst.step)}`;
+      plan.problems.push(
+        `Instance "${inst.name}" names the step "${inst.step}" but its agent is "${inst.agent}"; a named step's instance and agent are both "${expected}".`
+      );
+      continue;
+    }
+    if (wanted.has(name)) continue;
+    const existing = sources.agentFile(name);
+    const existingRecord = sources.records[name];
+    if (existing !== null && !isGeneratedRecord(existingRecord)) {
+      plan.problems.push(
+        `.claude/agents/${name}.md is a hand-made agent, not one Maestro generated: it was left alone, so the "${inst.step}" step runs it as it is. Rename or remove it to let Maestro generate the step's agent.`
+      );
+      continue;
+    }
+    const src = sources.base(base);
+    if (!src) {
+      plan.problems.push(`No agent "${base}" was found for the "${inst.step}" step: nothing was generated for it.`);
+      continue;
+    }
+    if (isGeneratedRecord(src.record)) {
+      plan.problems.push(
+        `"${base}" is itself a generated step agent and cannot be the base of the "${inst.step}" step.`
+      );
+      continue;
+    }
+    const own = typeof inst.step_description === "string" ? inst.step_description.trim() : "";
+    const description = (own || `${descriptionOf(src.body) || base} Step: ${inst.step.trim()}.`).replace(/\s+/g, " ");
+    let content;
+    try {
+      content = replaceDescriptionInFrontmatter(renameAgentInFrontmatter(src.body, name), description);
+    } catch (err) {
+      plan.problems.push(
+        `The "${base}" agent's frontmatter could not carry the "${inst.step}" step: ${err.message}`
+      );
+      continue;
+    }
+    wanted.add(name);
+    if (existing !== content) plan.writes.push({ path: agentRel(name), content });
+    const baseRec = src.record ?? null;
+    const templateName = baseRec ? templateNameOf(baseRec) : base;
+    let templateBody = src.body;
+    try {
+      templateBody = renameAgentInFrontmatter(src.body, templateName);
+    } catch {
+    }
+    const bodyHash = hashAgentBody(src.body);
+    const pluginTier = src.tier === "plugin";
+    const record = {
+      agentName: name,
+      sourceTier: baseRec ? baseRec.sourceTier : src.tier,
+      sourcePlugin: baseRec ? baseRec.sourcePlugin : pluginTier ? src.plugin ?? null : null,
+      pluginVersion: baseRec ? baseRec.pluginVersion : pluginTier ? src.version ?? null : null,
+      templateBodyHash: bodyHash,
+      templateBody,
+      forkedAt: existingRecord?.forkedAt ?? now,
+      acknowledgedFrom: baseRec ? baseRec.acknowledgedFrom ?? {
+        pluginVersion: baseRec.pluginVersion,
+        templateBodyHash: baseRec.templateBodyHash
+      } : { pluginVersion: pluginTier ? src.version ?? null : null, templateBodyHash: bodyHash },
+      generated: { instance: inst.name, step: inst.step }
+    };
+    plan.records[name] = sameRecord(existingRecord, record) ? existingRecord : record;
+    const overlay = overlayFor(stepPayloadOf(inst));
+    const senders = new Set(routes.filter((r) => r.receiver === name).map((r) => r.sender));
+    for (const sender of senders) {
+      if (!isPlainName(sender)) {
+        plan.problems.push(
+          `The step "${inst.step}" has a sender "${sender}" that is not a plain agent name: its hand-off file was not written.`
+        );
+        continue;
+      }
+      const rel = handoffRel(sender, name);
+      const current = sources.handoffFile(rel);
+      if (overlay !== null) {
+        if (current === null || isOwnOverlay(current) && current !== overlay)
+          plan.writes.push({ path: rel, content: overlay });
+      } else if (isOwnOverlay(current)) {
+        plan.removals.push(rel);
+      }
+    }
+  }
+  for (const [name, record] of Object.entries(sources.records)) {
+    if (!isGeneratedRecord(record) || wanted.has(name)) continue;
+    if (!isPlainName(name)) {
+      plan.problems.push(`The generated record "${name}" is not a plain agent name: nothing was removed for it.`);
+      continue;
+    }
+    if (instances.some((i) => isStepInstance(i) && bare2(i.agent) === name)) {
+      plan.records[name] = record;
+      continue;
+    }
+    if (sources.agentFile(name) !== null) plan.removals.push(agentRel(name));
+    for (const sender of sources.handoffSenders) {
+      const rel = handoffRel(sender, name);
+      if (isOwnOverlay(sources.handoffFile(rel))) plan.removals.push(rel);
+    }
+  }
+  return plan;
+}
+function readOrNull(file) {
+  try {
+    return import_node_fs16.default.readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
+}
+async function readGeneratedSources(projectRoot, cfg, opts = {}) {
+  const records = readAgentForks(projectRoot);
+  const bases = /* @__PURE__ */ new Map();
+  let pluginVersions = null;
+  let resolved;
+  const bundled = () => resolved ??= typeof opts.bundled === "function" ? opts.bundled() : opts.bundled;
+  for (const inst of cfg?.workflow_instances ?? []) {
+    if (!isStepInstance(inst)) continue;
+    const base = baseOfGenerated(bare2(inst.agent));
+    if (!base || !isPlainName(base) || bases.has(base)) continue;
+    const ref = await findAgentFile(projectRoot, bundled()?.agentsDir ?? null, base);
+    const body = ref ? readOrNull(ref.file) : null;
+    if (!ref || body === null) {
+      bases.set(base, null);
+    } else if (ref.source === "project") {
+      bases.set(base, { body, tier: "project", record: records[base] ?? null });
+    } else if (ref.source === "user") {
+      bases.set(base, { body, tier: "user" });
+    } else {
+      let version = null;
+      const bundledDir = bundled()?.agentsDir;
+      if (ref.source === "maestro" && bundledDir && import_node_path17.default.resolve(ref.file).startsWith(import_node_path17.default.resolve(bundledDir))) {
+        version = bundled()?.version ?? null;
+      } else {
+        if (pluginVersions === null) {
+          try {
+            pluginVersions = pluginSourcesFor(await getInstalledPlugins(), projectRoot);
+          } catch {
+            pluginVersions = {};
+          }
+        }
+        version = pluginVersions[ref.source]?.version ?? null;
+      }
+      bases.set(base, { body, tier: "plugin", plugin: ref.source, version });
+    }
+  }
+  let handoffSenders = [];
+  try {
+    handoffSenders = import_node_fs16.default.readdirSync(import_node_path17.default.join(projectRoot, ".claude", "handoffs"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  } catch {
+    handoffSenders = [];
+  }
+  return {
+    base: (name) => bases.get(name) ?? null,
+    agentFile: (name) => isPlainName(name) ? readOrNull(import_node_path17.default.join(projectRoot, ".claude", "agents", `${name}.md`)) : null,
+    records,
+    handoffFile: (rel) => readOrNull(import_node_path17.default.join(projectRoot, rel)),
+    handoffSenders
+  };
+}
+function linkedOnPath(root, rel) {
+  let cur = root;
+  for (const part of rel.split(/[\\/]+/).filter(Boolean)) {
+    cur = import_node_path17.default.join(cur, part);
+    let st;
+    try {
+      st = import_node_fs16.default.lstatSync(cur);
+    } catch {
+      return null;
+    }
+    if (st.isSymbolicLink() || st.isFile() && st.nlink > 1) return cur;
+  }
+  return null;
+}
+async function syncGeneratedAgents(projectRoot, opts = {}) {
+  const empty = { writes: [], records: {}, removals: [], problems: [] };
+  if (!projectRoot) return empty;
+  let cfg = opts.config ?? null;
+  if (!cfg) {
+    try {
+      cfg = JSON.parse(import_node_fs16.default.readFileSync(import_node_path17.default.join(projectRoot, ".claude", "maestro.json"), "utf8"));
+    } catch {
+      return empty;
+    }
+  }
+  const sources = await readGeneratedSources(projectRoot, cfg, opts);
+  const hasGenerated = Object.values(sources.records).some(isGeneratedRecord);
+  if (!hasGenerated && !(cfg.workflow_instances ?? []).some(isStepInstance)) return empty;
+  const plan = planGeneratedAgents(cfg, sources);
+  for (const w of plan.writes) {
+    if (!confinedPath(projectRoot, w.path)) {
+      plan.problems.push(`${w.path} is outside .claude/agents and .claude/handoffs: it was not written.`);
+      continue;
+    }
+    const file = import_node_path17.default.join(projectRoot, w.path);
+    const link = linkedOnPath(projectRoot, w.path);
+    if (link) {
+      plan.problems.push(`${link} is a link; ${w.path} was not written.`);
+      continue;
+    }
+    import_node_fs16.default.mkdirSync(import_node_path17.default.dirname(file), { recursive: true });
+    import_node_fs16.default.writeFileSync(file, w.content, "utf8");
+  }
+  for (const rel of plan.removals) {
+    if (!confinedPath(projectRoot, rel)) {
+      plan.problems.push(`${rel} is outside .claude/agents and .claude/handoffs: it was not removed.`);
+      continue;
+    }
+    if (linkedOnPath(projectRoot, import_node_path17.default.dirname(rel))) continue;
+    try {
+      import_node_fs16.default.unlinkSync(import_node_path17.default.join(projectRoot, rel));
+    } catch {
+    }
+  }
+  const next = {};
+  for (const [name, record] of Object.entries(sources.records)) {
+    if (!isGeneratedRecord(record)) next[name] = record;
+  }
+  Object.assign(next, plan.records);
+  if (JSON.stringify(next) !== JSON.stringify(sources.records)) {
+    const file = agentForksPath(projectRoot);
+    const link = linkedOnPath(projectRoot, import_node_path17.default.relative(projectRoot, file));
+    if (link) {
+      plan.problems.push(`${link} is a link; the generated agents' records were not written.`);
+      return plan;
+    }
+    import_node_fs16.default.mkdirSync(import_node_path17.default.dirname(file), { recursive: true });
+    import_node_fs16.default.writeFileSync(file, JSON.stringify(next, null, 2) + "\n", "utf8");
+  }
+  return plan;
+}
+
+// src/core/render.ts
+var import_node_fs17 = __toESM(require("node:fs"), 1);
+var import_node_path18 = __toESM(require("node:path"), 1);
+
 // src/core/skill-regions.ts
 function startMarker(name) {
   return `<!-- Maestro:${name}:START -->`;
@@ -295,7 +1227,7 @@ ${endMarker(name)}`);
 
 // src/core/render.ts
 function orchestratorSkillPath(projectRoot) {
-  return import_node_path2.default.join(projectRoot, ".claude", "skills", "maestro", "SKILL.md");
+  return import_node_path18.default.join(projectRoot, ".claude", "skills", "maestro", "SKILL.md");
 }
 function successPath(wf, instances) {
   return successPathSteps(wf, instances).join(" \u2192 ");
@@ -316,9 +1248,9 @@ function renderOrchestrator(projectRoot, cfg) {
   const config = cfg ?? readConfig(projectRoot);
   if (!config) return { ok: false, reason: "maestro.json not found", rows: [] };
   const skillPath = orchestratorSkillPath(projectRoot);
-  if (!import_node_fs2.default.existsSync(skillPath)) return { ok: false, reason: "maestro/SKILL.md not found", rows: [] };
-  const text = import_node_fs2.default.readFileSync(skillPath, "utf8");
-  import_node_fs2.default.writeFileSync(skillPath, replaceRegion(text, "HANDOFFS", handoffTable(config)));
+  if (!import_node_fs17.default.existsSync(skillPath)) return { ok: false, reason: "maestro/SKILL.md not found", rows: [] };
+  const text = import_node_fs17.default.readFileSync(skillPath, "utf8");
+  import_node_fs17.default.writeFileSync(skillPath, replaceRegion(text, "HANDOFFS", handoffTable(config)));
   const instances = config.workflow_instances ?? [];
   return {
     ok: true,
@@ -330,49 +1262,14 @@ function renderOrchestrator(projectRoot, cfg) {
 }
 
 // src/core/rules.ts
-var import_node_fs4 = __toESM(require("node:fs"), 1);
-var import_node_path8 = __toESM(require("node:path"), 1);
+var import_node_fs19 = __toESM(require("node:fs"), 1);
+var import_node_path20 = __toESM(require("node:path"), 1);
 var import_node_child_process = require("node:child_process");
 var import_node_util = require("node:util");
 
-// ../../packages/claude-fs/src/config/directories.ts
-var import_node_path3 = __toESM(require("node:path"), 1);
-var CLAUDE_DIR = import_node_path3.default.join(process.env.HOME ?? "", ".claude");
-var PLUGINS_DIR = import_node_path3.default.join(CLAUDE_DIR, "plugins");
-var MARKETPLACES_CACHE_DIR = import_node_path3.default.join(PLUGINS_DIR, "marketplaces");
-
-// ../../packages/claude-fs/src/utils/parser.ts
-var import_promises = require("node:fs/promises");
-
-// ../../packages/claude-fs/src/utils/frontmatter.ts
-function parseFrontmatter(content) {
-  const match = content.match(/^---\s*\n([\s\S]*?)\n---/);
-  if (!match) return {};
-  const result = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const colonIdx = line.indexOf(":");
-    if (colonIdx === -1) continue;
-    const key = line.slice(0, colonIdx).trim();
-    if (!key) continue;
-    result[key] = line.slice(colonIdx + 1).trim().replace(/^["']|["']$/g, "");
-  }
-  return result;
-}
-
-// ../../packages/claude-fs/src/definitions.ts
-var import_promises3 = require("node:fs/promises");
-var import_node_path5 = __toESM(require("node:path"), 1);
-
-// ../../packages/claude-fs/src/plugin.ts
-var import_promises2 = require("node:fs/promises");
-var import_node_path4 = __toESM(require("node:path"), 1);
-
-// ../../packages/claude-fs/src/marketplace.ts
-var import_node_path6 = __toESM(require("node:path"), 1);
-
 // src/core/fs-scan.ts
-var import_node_fs3 = __toESM(require("node:fs"), 1);
-var import_node_path7 = __toESM(require("node:path"), 1);
+var import_node_fs18 = __toESM(require("node:fs"), 1);
+var import_node_path19 = __toESM(require("node:path"), 1);
 var IGNORE_DIRS = ["node_modules", ".git", "dist", "build", ".next", ".turbo", ".output"];
 var MAX_DEPTH = 4;
 function* walkDirs(root, opts = {}) {
@@ -382,7 +1279,7 @@ function* walkDirs(root, opts = {}) {
     if (depth > maxDepth) return;
     let entries;
     try {
-      entries = import_node_fs3.default.readdirSync(dir, { withFileTypes: true });
+      entries = import_node_fs18.default.readdirSync(dir, { withFileTypes: true });
     } catch {
       return;
     }
@@ -390,17 +1287,17 @@ function* walkDirs(root, opts = {}) {
       if (!entry.isDirectory()) continue;
       if (ignore.includes(entry.name)) continue;
       if (opts.skipClaudeDir && entry.name === ".claude") continue;
-      const absolute = import_node_path7.default.join(dir, entry.name);
-      yield { absolute, relative: import_node_path7.default.relative(root, absolute), name: entry.name, depth };
+      const absolute = import_node_path19.default.join(dir, entry.name);
+      yield { absolute, relative: import_node_path19.default.relative(root, absolute), name: entry.name, depth };
       yield* rec(absolute, depth + 1);
     }
   }
   yield* rec(root, 0);
 }
 function rulesFilesIn(dir) {
-  const rulesDir = import_node_path7.default.join(dir, ".claude", "rules");
+  const rulesDir = import_node_path19.default.join(dir, ".claude", "rules");
   try {
-    return import_node_fs3.default.readdirSync(rulesDir).filter((f) => f.endsWith(".md")).map((f) => import_node_path7.default.join(rulesDir, f));
+    return import_node_fs18.default.readdirSync(rulesDir).filter((f) => f.endsWith(".md")).map((f) => import_node_path19.default.join(rulesDir, f));
   } catch {
     return [];
   }
@@ -423,11 +1320,11 @@ function targetDirFor(rule) {
 function ruleIdOf(filePath) {
   let text;
   try {
-    text = import_node_fs4.default.readFileSync(filePath, "utf8");
+    text = import_node_fs19.default.readFileSync(filePath, "utf8");
   } catch {
     return null;
   }
-  return parseFrontmatter(text).name || import_node_path8.default.basename(filePath).replace(/\.md$/, "");
+  return parseFrontmatter(text).name || import_node_path20.default.basename(filePath).replace(/\.md$/, "");
 }
 function findProjectRuleFile(projectRoot, id) {
   for (const dir of ruleSearchDirs(projectRoot)) {
@@ -439,7 +1336,7 @@ function findProjectRuleFile(projectRoot, id) {
 }
 function alreadyInstalled(file, id) {
   try {
-    return import_node_fs4.default.readFileSync(file, "utf8").includes(`<${id}>`);
+    return import_node_fs19.default.readFileSync(file, "utf8").includes(`<${id}>`);
   } catch {
     return false;
   }
@@ -452,14 +1349,14 @@ async function applyRules(projectRoot, cfg) {
     const scopeOnly = rule.placement === "scope-only";
     const source = rule.source || "project";
     if (source === "vibe-rules") {
-      const installDir = scopeOnly ? import_node_path8.default.join(projectRoot, ".claude", "rules") : import_node_path8.default.join(projectRoot, relDir, ".claude", "rules");
-      const targetFile2 = import_node_path8.default.join(installDir, `${rule.id}.md`);
+      const installDir = scopeOnly ? import_node_path20.default.join(projectRoot, ".claude", "rules") : import_node_path20.default.join(projectRoot, relDir, ".claude", "rules");
+      const targetFile2 = import_node_path20.default.join(installDir, `${rule.id}.md`);
       if (alreadyInstalled(targetFile2, rule.id)) {
         summary.skipped.push({ id: rule.id, dir: relDir, reason: "already installed" });
         continue;
       }
       try {
-        import_node_fs4.default.mkdirSync(installDir, { recursive: true });
+        import_node_fs19.default.mkdirSync(installDir, { recursive: true });
         await execFileAsync("vibe-rules", ["load", rule.id, "claude-code", "-t", targetFile2]);
         summary.installed.push({ id: rule.id, dir: relDir });
       } catch (e) {
@@ -476,19 +1373,19 @@ async function applyRules(projectRoot, cfg) {
       summary.unchanged.push({ id: rule.id, dir: relDir });
       continue;
     }
-    const targetRulesDir = import_node_path8.default.join(projectRoot, relDir, ".claude", "rules");
-    const targetFile = import_node_path8.default.join(targetRulesDir, import_node_path8.default.basename(current));
-    if (import_node_path8.default.resolve(current) === import_node_path8.default.resolve(targetFile)) {
+    const targetRulesDir = import_node_path20.default.join(projectRoot, relDir, ".claude", "rules");
+    const targetFile = import_node_path20.default.join(targetRulesDir, import_node_path20.default.basename(current));
+    if (import_node_path20.default.resolve(current) === import_node_path20.default.resolve(targetFile)) {
       summary.unchanged.push({ id: rule.id, dir: relDir });
       continue;
     }
     try {
-      import_node_fs4.default.mkdirSync(targetRulesDir, { recursive: true });
-      import_node_fs4.default.renameSync(current, targetFile);
+      import_node_fs19.default.mkdirSync(targetRulesDir, { recursive: true });
+      import_node_fs19.default.renameSync(current, targetFile);
       summary.moved.push({
         id: rule.id,
-        from: import_node_path8.default.relative(projectRoot, current),
-        to: import_node_path8.default.relative(projectRoot, targetFile)
+        from: import_node_path20.default.relative(projectRoot, current),
+        to: import_node_path20.default.relative(projectRoot, targetFile)
       });
     } catch (e) {
       summary.errors.push({ id: rule.id, error: String(e?.message ?? e) });
@@ -498,13 +1395,19 @@ async function applyRules(projectRoot, cfg) {
 }
 
 // src/core/save.ts
-async function saveConfig(projectRoot, input) {
+async function saveConfig(projectRoot, input, generated = {}) {
   const current = readConfig(projectRoot) ?? blankConfig();
   const config = mergeSlice(current, input);
   const configPath = writeConfig(projectRoot, config);
+  let stepProblems = [];
+  try {
+    stepProblems = (await syncGeneratedAgents(projectRoot, { ...generated, config })).problems;
+  } catch (err) {
+    stepProblems = [`The named steps' agents could not be generated: ${err.message}`];
+  }
   const render = renderOrchestrator(projectRoot, config);
   const rules = await applyRules(projectRoot, config);
-  const warnings = [];
+  const warnings = [...stepProblems];
   if (!render.ok && render.reason === "maestro/SKILL.md not found") {
     warnings.push(
       "Maestro is not installed in this project yet \u2014 the config was saved but no orchestrator skill exists to render into."
@@ -531,10 +1434,10 @@ function resolveDestination(projectRoot, raw) {
   let rel = raw.trim().replace(/\\/g, "/").replace(/\/\*\*$/, "");
   rel = rel.replace(/^\.\/+/, "").replace(/\/+$/, "");
   if (rel === "" || rel === ".") return { ok: true, relDir: "" };
-  if (import_node_path9.default.isAbsolute(rel) || /^[A-Za-z]:/.test(rel)) {
+  if (import_node_path21.default.isAbsolute(rel) || /^[A-Za-z]:/.test(rel)) {
     return { ok: false, reason: `destination "${raw}" must be relative to the project root` };
   }
-  const normal = import_node_path9.default.posix.normalize(rel);
+  const normal = import_node_path21.default.posix.normalize(rel);
   if (normal === ".." || normal.startsWith("../") || normal.split("/").includes("..")) {
     return { ok: false, reason: `destination "${raw}" is outside the project` };
   }
@@ -542,10 +1445,10 @@ function resolveDestination(projectRoot, raw) {
   if (segments[0] === ".claude" || segments[0] === ".git" || segments.includes("node_modules")) {
     return { ok: false, reason: `destination "${raw}" is not a place rules are assigned to` };
   }
-  const abs = import_node_path9.default.join(projectRoot, normal);
+  const abs = import_node_path21.default.join(projectRoot, normal);
   let isDir = false;
   try {
-    isDir = import_node_fs5.default.statSync(abs).isDirectory();
+    isDir = import_node_fs20.default.statSync(abs).isDirectory();
   } catch {
     isDir = false;
   }
@@ -554,7 +1457,7 @@ function resolveDestination(projectRoot, raw) {
 }
 function configToWriteOnto(projectRoot) {
   const p = maestroJsonPath(projectRoot);
-  if (!import_node_fs5.default.existsSync(p)) return { reason: "this project has no .claude/maestro.json (Maestro is not installed here)" };
+  if (!import_node_fs20.default.existsSync(p)) return { reason: "this project has no .claude/maestro.json (Maestro is not installed here)" };
   const raw = readJsonSafe(p);
   if (!raw || raw.version !== 3) {
     return { reason: ".claude/maestro.json is unreadable or not a v3 config, so a rules save would overwrite it" };
@@ -564,8 +1467,8 @@ function configToWriteOnto(projectRoot) {
   return { cfg };
 }
 function dirOfRuleFile(projectRoot, file) {
-  const rel = import_node_path9.default.relative(projectRoot, import_node_path9.default.dirname(import_node_path9.default.dirname(import_node_path9.default.dirname(file))));
-  return rel.split(import_node_path9.default.sep).join("/");
+  const rel = import_node_path21.default.relative(projectRoot, import_node_path21.default.dirname(import_node_path21.default.dirname(import_node_path21.default.dirname(file))));
+  return rel.split(import_node_path21.default.sep).join("/");
 }
 function listRules(projectRoot) {
   const cfg = readConfig(projectRoot);
@@ -589,7 +1492,7 @@ function listRules(projectRoot) {
 async function moveRule(projectRoot, ruleId, destination, opts = {}) {
   const id = ruleId.trim();
   if (!id) return { ok: false, reason: "a rule id is required" };
-  if (!projectRoot || !import_node_fs5.default.existsSync(projectRoot)) return { ok: false, reason: "the project directory does not exist" };
+  if (!projectRoot || !import_node_fs20.default.existsSync(projectRoot)) return { ok: false, reason: "the project directory does not exist" };
   const dest = resolveDestination(projectRoot, destination);
   if (!dest.ok) return dest;
   if (!findProjectRuleFile(projectRoot, id)) {

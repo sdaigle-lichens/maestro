@@ -7,4 +7,4 @@
 }
 ```
 
-Only these four paths. No summary of the change, no design notes, no areas of concern: the cold review reads the diff without the builder's account of it.
+Only these four paths. No summary of the change, no design notes, no areas of concern: the step reads the diff without the builder's account of it.

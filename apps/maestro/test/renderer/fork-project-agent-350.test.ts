@@ -1,6 +1,6 @@
 // `350`'s renderer side: a project agent that has its own fork record (test, scribe) can be forked
-// under a new name from `/workflows`' instance picker and from `/agents`' card; a project agent with
-// no record is never offered. Rendered with renderToStaticMarkup, as the other renderer tests.
+// under a new name from `/agents`' card; a project agent with no record is never offered. (`351`:
+// `/workflows`' instance picker no longer forks: an agent placed twice becomes a named step.) Rendered with renderToStaticMarkup, as the other renderer tests.
 
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -51,36 +51,24 @@ describe("forkable-agents", () => {
   });
 });
 
-describe("the instance picker's fork block", () => {
-  const render = (forkableAgents: string[]) =>
-    renderToStaticMarkup(
-      createElement(InstancePicker, {
-        value: { ...blankInstancePicker(), mode: "create" },
-        onChange: () => {},
-        availableAgents: [],
-        unavailableAgents: ["backend", "test", "mine"],
-        availableSkills: [],
-        reusableInstances: [],
-        onForked: () => {},
-        forkableAgents,
-      })
-    );
+describe("the instance picker's all-placed state (351: a named step, not a fork)", () => {
+  const html = renderToStaticMarkup(
+    createElement(InstancePicker, {
+      value: { ...blankInstancePicker(), mode: "create" },
+      onChange: () => {},
+      availableAgents: [],
+      unavailableAgents: ["backend", "test", "mine"],
+      availableSkills: [],
+      reusableInstances: [],
+    })
+  );
 
-  it("lists a recorded project agent (test) as a fork source, never an unrecorded one", () => {
-    const html = render(
-      forkableAgentIds(
-        [
-          { id: "backend", source: "maestro" },
-          { id: "test", source: "project" },
-          { id: "mine", source: "project" },
-        ],
-        new Set(["test"])
-      )
-    );
-    expect(html).toContain("Fork an agent as new");
-    expect(html).toContain('<option value="test">test</option>');
-    expect(html).toContain('<option value="backend">backend</option>');
-    expect(html).not.toContain('<option value="mine">mine</option>');
+  it("offers every placed agent, project ones included, as a named step and never a fork", () => {
+    expect(html).toContain("Add as a named step");
+    for (const a of ["backend", "test", "mine"]) {
+      expect(html).toContain(`<option value="${a}">${a} (already in this workflow: add as a named step)</option>`);
+    }
+    expect(html).not.toContain("Fork an agent as new");
   });
 });
 

@@ -549,7 +549,7 @@ function agentForksPath(projectRoot) {
 function isUsableRecord(value) {
   if (!value || typeof value !== "object") return false;
   const r = value;
-  return typeof r.agentName === "string" && (r.sourceTier === "user" || r.sourceTier === "plugin") && typeof r.templateBody === "string" && typeof r.templateBodyHash === "string";
+  return typeof r.agentName === "string" && (r.sourceTier === "user" || r.sourceTier === "plugin" || r.sourceTier === "project") && typeof r.templateBody === "string" && typeof r.templateBodyHash === "string";
 }
 function readAgentForks(projectRoot) {
   let parsed;

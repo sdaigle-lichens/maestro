@@ -72,6 +72,9 @@ import type {
   SaveResult,
   RepoDetection,
   ConfigIssue,
+  GeneratedAgentInfo,
+  NamedStepRequest,
+  StepPayload,
   SkillRefReport,
   DanglingSkillRef,
   UnavailableReason,
@@ -170,6 +173,7 @@ import type {
 export {
   GLOBAL_TAG,
   AVATAR_CATEGORIES,
+  STEP_PAYLOADS,
   AVATAR_PARTS,
   AVATAR_REQUIRED_CATEGORIES,
   EYE_RECOLOR_SHAPES,
@@ -232,6 +236,9 @@ export type {
   SaveResult,
   RepoDetection,
   ConfigIssue,
+  GeneratedAgentInfo,
+  NamedStepRequest,
+  StepPayload,
   SkillRefReport,
   DanglingSkillRef,
   UnavailableReason,
@@ -621,6 +628,10 @@ export const IPC = {
   workflowsData: "data:workflows",
   workflowsReseed: "data:reseed",
   skillRefReport: "data:skill-refs",
+  /** `351`: the open project's named steps and their generated agents. */
+  generatedAgents: "data:generated-agents",
+  /** `351`: build the instance for a named step (pure; a workflows save writes it). */
+  namedStep: "config:named-step",
   rulesData: "data:rules",
   toolsData: "data:tools",
   docsData: "data:docs",
@@ -1194,6 +1205,19 @@ export interface MaestroApi {
      * missing/corrupt config, is an empty report. Re-asked on save, project switch and on demand.
      */
     skillRefs(): Promise<SkillRefReport>;
+    /**
+     * `351`: every instance with a `step` in the open project's SAVED config, with its generated
+     * agent's name, base, step, payload choice and whether the agent's file exists. Never rejects:
+     * no project or no config is an empty list.
+     */
+    generatedAgents(): Promise<GeneratedAgentInfo[]>;
+    /**
+     * `351`: the instance a named step of `base` is placed with (`name` and `agent` both
+     * `<base>--<step-slug>`, `step`, `payload` (the base's default when not given) and `step_description` when given). Writes nothing:
+     * add it to `workflow_instances` and a node, then save the workflows slice, which generates the
+     * agent. Null when the base or the step has no usable characters.
+     */
+    namedStep(req: NamedStepRequest): Promise<MaestroInstanceV3 | null>;
     rules(): Promise<RulesData>;
     /**
      * The /tools dashboard's four tabs. Never rejects: an absent file is an empty section.

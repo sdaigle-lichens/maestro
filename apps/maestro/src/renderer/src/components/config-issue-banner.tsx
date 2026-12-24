@@ -7,7 +7,8 @@ import type { ConfigIssue } from "../utils/maestro";
  * instances on one workflow sharing a bare `agent`. The canvas itself refuses to create this, so
  * seeing it means a hand-edit or a merge conflict produced it; nothing here repairs it, only names
  * it. Dismissible and never blocking: the user may be mid-repair, and editing must stay available
- * either way — see `instance-picker.tsx`'s fork affordance for the offered way out.
+ * either way. The offered way out is `instance-picker.tsx`'s named step (`351`): the second placement
+ * becomes its own generated agent.
  *
  * Render this KEYED BY PROJECT ROOT (`key={projectRoot}`) so a project switch remounts it rather
  * than carrying a dismissal from one project's issues onto another's — the same discipline

@@ -1467,40 +1467,22 @@ describe("saving refreshes loader data", () => {
   }
 });
 
-describe("the instance picker only offers forkable agents", () => {
-  // `forkAgent` throws on a project-tier agent — there is nothing to copy from, it already lives in
-  // `.claude/agents/` — which is why `/agents` hides its own fork button for those
-  // (`agent-card.tsx`'s `isProjectTier`). `/workflows`' picker has only agent NAMES, so the same
-  // rule can only reach it as a prop. Drop the prop anywhere along the chain and the dead end goes
-  // back to offering choices that can only fail, with a confusing error as the only symptom — no
-  // render test here sees it, hence a source-level guard.
-  it("workflows.tsx derives the list from a non-project source and passes it down", () => {
-    const src = read("src/renderer/src/routes/workflows.tsx");
-    // `350`: the rule lives in one helper shared with `/agents` — any non-project agent, plus a
-    // project agent that has its own fork record.
-    const rule = read("src/renderer/src/utils/forkable-agents.ts");
-    expect(rule).toMatch(/source !== "project" \|\| recorded\.has\(/);
-    expect(src).toMatch(/computeForkableAgentIds\(bundledAgents, recordedForks\)/);
-    expect(src).toMatch(/forkableAgents=\{forkableAgentIds\}/);
-  });
-
-  it("workflow-canvas.tsx forwards it to every InstancePicker it renders", () => {
-    const src = read("src/renderer/src/components/workflow-canvas.tsx");
-    // Both modals (add-step and condition) take the picker, and both must get the list.
-    const forwarded = src.match(/forkableAgents=\{forkableAgents\}/g) ?? [];
-    const pickers = src.match(/onForked=\{onAgentForked\}/g) ?? [];
-    expect(pickers.length).toBeGreaterThan(0);
-    expect(forwarded).toHaveLength(pickers.length);
-  });
-
-  it("instance-picker.tsx offers only forkable sources, and hides the panel when there are none", () => {
+describe("the instance picker places an agent again as a named step, not a fork (351)", () => {
+  // `351` replaced the all-placed fork dead end: a second placement is a named step whose agent main
+  // generates on save. The renderer never writes an agent file, so nothing along the chain may reach
+  // `agents.fork` any more; the fork stays on `/agents`.
+  it("instance-picker.tsx asks main for the step's instance and never forks", () => {
     const src = read("src/renderer/src/components/instance-picker.tsx");
-    expect(src).toMatch(/const forkSources = unavailableAgents\.filter\(\(a\) => forkableAgents\.includes\(a\)\)/);
-    // The <select> must be built from the filtered list, never the raw placed set.
-    expect(src).toMatch(/\{forkSources\.map\(/);
-    expect(src).not.toMatch(/\{unavailableAgents\.map\(/);
-    // And the prose must not promise a fork the panel isn't rendering.
-    expect(src).toMatch(/\{canFork && \(/);
+    expect(src).toMatch(/window\.maestro\.data\.namedStep\(/);
+    expect(src).not.toMatch(/agents\.fork\(/);
+    expect(src).not.toMatch(/forkableAgents/);
+  });
+
+  it("workflow-canvas.tsx and workflows.tsx carry no fork wiring", () => {
+    for (const file of ["src/renderer/src/components/workflow-canvas.tsx", "src/renderer/src/routes/workflows.tsx"]) {
+      const src = read(file);
+      expect(src).not.toMatch(/onAgentForked|forkableAgents|onForked/);
+    }
   });
 });
 
