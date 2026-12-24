@@ -590,12 +590,12 @@
     {
       "name": "token-saving-398",
       "task": ".claude/maestro-tasks/398-a-covered-docker-worker-s-step-1-questions-reach-its-manager-before-the-task-is-claimed.md",
-      "pane": "wR:p67",
       "added_at": "2026-12-22T17:04:56.244Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-24T14:44:12.418Z"
     }
   ],
   "log": [
