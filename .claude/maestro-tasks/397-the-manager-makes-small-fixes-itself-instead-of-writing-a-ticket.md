@@ -44,3 +44,12 @@ Every passage that forbids this today must name the exception and otherwise stan
 ## Blocked by
 
 None — can start immediately
+
+## Post-Mortem
+
+- **Problem:** The first review failed: the new skill text recorded a small fix chosen in a post-mortem review twice, and `post-mortem-decide` refuses a second decision. The builder had not checked the documented command sequence against the code.
+  **Fix:** none
+- **Problem:** The first wording tests pinned the plugin version to its current minor and left the "never read code or a diff" exception untested, so a second test round was needed.
+  **Fix:** none
+- **Problem:** `pnpm` is refused and child shells find no `node` in this sandbox, so four `landing-212` tests cannot pass here and the user had to run them.
+  **Fix:** none
