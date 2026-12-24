@@ -447,6 +447,97 @@
       "topic": "reworded handoff label",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p130",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-66e70e08"
+      },
+      "at": "2026-12-24T15:52:59.216Z",
+      "description": "In 351's Docker worker session the SubagentStart/Stop hooks recorded nothing, so the orchestrator settled the hand-backs by hand.",
+      "evidence": "351 review brief m051, Sibling impact",
+      "topic": "subagent hooks silent in worker",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p131",
+      "source": {
+        "kind": "worker",
+        "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md"
+      },
+      "at": "2026-12-24T17:22:33.242Z",
+      "description": "SubagentStart/SubagentStop hooks recorded nothing in this worker session: no payload delivery, no auto plan-step; the orchestrator marked every step by hand with plan-step and wrote channel files itself.",
+      "evidence": "Session log held only phase entries; `next` kept printing 'Task @backend' after @backend and @frontend returned.",
+      "topic": "hooks",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p132",
+      "source": {
+        "kind": "worker",
+        "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md"
+      },
+      "at": "2026-12-24T17:22:33.326Z",
+      "description": "Subagents in a worktree run wrote channel payloads into the worktree's gitignored .claude/channels instead of the main checkout, so the next step's payload was not where routing looks.",
+      "evidence": "@test wrote task-351/defect-classes.md, reviewer/test.1.md and backend/test.1.md under maestro-task-351/.claude/channels; the orchestrator copied them over.",
+      "topic": "channels",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p133",
+      "source": {
+        "kind": "worker",
+        "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md"
+      },
+      "at": "2026-12-24T17:22:33.411Z",
+      "description": "Builders (@backend, @frontend) ended without a HANDOFF line, and @test round 1 gave free text ('@backend, read …') instead of a route label; both needed resumes or a near-miss mapping.",
+      "evidence": "Backend and frontend resumed for HANDOFF; test round 1 mapped to 'FAIL: backend code (a test exposes a defect)' and told to the user.",
+      "topic": "handoff",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p134",
+      "source": {
+        "kind": "worker",
+        "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md"
+      },
+      "at": "2026-12-24T17:22:33.499Z",
+      "description": "The cold review found path traversal in the unsandboxed render's generated-agent sync (unchecked instance names and agent-forks.json keys reach write/unlink). The design brief did not name name-validation as an invariant.",
+      "evidence": "reviewer--cold-review round 1 FAIL; fixed with isPlainName + confinedPath, round 2 SUCCESS.",
+      "topic": "review",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p135",
+      "source": {
+        "kind": "worker",
+        "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md"
+      },
+      "at": "2026-12-24T17:22:33.582Z",
+      "description": "Step-slug collisions ('cold review' vs 'Cold  Review') merged silently in workflow-spec; found only by @test.",
+      "evidence": "Defect step-slug-collision-not-refused, test round 1; fixed in workflow-spec.ts and config-validate.ts.",
+      "topic": "tests",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p136",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-66e70e08"
+      },
+      "at": "2026-12-24T17:52:27.465Z",
+      "description": "351's full suite failed before any test: the main checkout had no .turbo/cache, and turbo in a worker's worktree cannot create it on the read-only mount. The manager created the empty folder on the host. The launcher could create it before starting a worker.",
+      "evidence": "r317; notes/351-suite-red.md",
+      "topic": "turbo cache missing in worker",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

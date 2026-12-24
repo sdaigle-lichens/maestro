@@ -2,9 +2,9 @@
   "slug": "token-saving",
   "created_at": "2026-12-17T18:19:06.009Z",
   "manager": {
-    "name": "maestro-mgr-61a1f678",
-    "set_at": "2026-12-22T16:04:43.271Z",
-    "session_id": "61a1f678-9823-4919-85c7-4fb0ca2b2152"
+    "name": "maestro-mgr-66e70e08",
+    "set_at": "2026-12-24T15:06:33.806Z",
+    "session_id": "66e70e08-e74f-49d8-be6c-37d9955553f1"
   },
   "workers": [
     {
@@ -596,6 +596,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-24T14:44:12.418Z"
+    },
+    {
+      "name": "token-saving-351",
+      "task": ".claude/maestro-tasks/351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "pane": "w1:p4",
+      "added_at": "2026-12-24T15:23:30.694Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -7553,6 +7563,137 @@
       "id": "r314",
       "file": "inbox/r314-394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
       "at": "2026-12-22T21:55:01.292Z"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f006",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "file": "inbox/f006-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "reason": "image",
+      "worker": "token-saving-351",
+      "at": "2026-12-24T15:16:24.883Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f006",
+      "file": "inbox/f006-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T15:24:49.700Z",
+      "by": "maestro-mgr-66e70e08"
+    },
+    {
+      "kind": "review",
+      "id": "m051",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.review.md",
+      "at": "2026-12-24T15:52:32.137Z"
+    },
+    {
+      "kind": "verdict",
+      "id": "m051",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-24T15:52:59.031Z",
+      "by": "maestro-mgr-66e70e08",
+      "note": "Q1: yes, probe 2 goes to the user; the guard covers both outcomes. Leave its criterion unticked until I send the result, and say so in the done report. Q2: keep the template line: it fires only on a \"not found\" answer, and probe 1 is one observation on one version. Make sure the cold review also covers generated-agents.ts (it writes files from the unsandboxed render) and the file not being in guarded-files.txt yet. Put the exact user-edit lines in the done report."
+    },
+    {
+      "kind": "question",
+      "id": "q074",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "file": "inbox/q074-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "source": ".claude/maestro-tasks/notes/351-refresh-runtime.question.md",
+      "at": "2026-12-24T16:41:15.172Z"
+    },
+    {
+      "kind": "answer",
+      "id": "q074",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "text": "The user ran pnpm refresh:runtime in the task worktree on the host. Both new mirrors (lib/maestro-generated-agents.cjs, maestro-agent-step-guard.cjs) and the refreshed libs are there. I did not run the parity test: re-run test/core/parity.test.ts in your container. If it is green, dispatch @reviewer. If it is still red, do not dispatch: send me the failing check names. If the reviewer step leads to another change in a plugin source, script or template, another host refresh is needed: ask again.",
+      "at": "2026-12-24T17:16:11.160Z",
+      "by": "maestro-mgr-66e70e08"
+    },
+    {
+      "kind": "question",
+      "id": "q075",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "file": "inbox/q075-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "source": ".claude/maestro-tasks/notes/351-scribe-partial.question.md",
+      "at": "2026-12-24T17:22:01.465Z"
+    },
+    {
+      "kind": "answer",
+      "id": "q075",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "text": "Do not follow the PARTIAL edge. Record the five stale reviewer-cold comments (fork-template.ts:3, channel-write-guard.ts:26 and :71, maestro-workflow-drift.cjs:26 and :39) as a follow-up in the done report, saying @scribe ended PARTIAL and why the edge was not taken; mark @scribe done and go on. I record the follow-up in EPIC.md, so no post-mortem item is needed for it. Also correct notes/351-user-edits.md: guarded-files.txt needs only apps/maestro/src/core/generated-agents.ts. The guard script is already matched by plugins/maestro/scripts/maestro-*-guard.js, and that file leaves plugin-entries out on purpose. List in the done report every agent, skill, workflow and handoff file the branch changes, the five concept skills included: the user decides on those at the commit stop.",
+      "at": "2026-12-24T17:22:15.700Z",
+      "by": "maestro-mgr-66e70e08"
+    },
+    {
+      "kind": "report",
+      "id": "r315",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "file": "inbox/r315-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T17:22:46.847Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r315",
+      "file": "inbox/r315-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T17:22:59.524Z",
+      "by": "maestro-mgr-66e70e08"
+    },
+    {
+      "kind": "report",
+      "id": "r316",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "file": "inbox/r316-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T17:23:07.077Z",
+      "from": "token-saving-351"
+    },
+    {
+      "kind": "ack",
+      "id": "r316",
+      "file": "inbox/r316-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T17:51:22.473Z",
+      "by": "maestro-mgr-66e70e08"
+    },
+    {
+      "kind": "report",
+      "id": "r317",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "file": "inbox/r317-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T17:51:54.660Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r317",
+      "file": "inbox/r317-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T17:52:27.425Z",
+      "by": "maestro-mgr-66e70e08"
+    },
+    {
+      "kind": "report",
+      "id": "r318",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "file": "inbox/r318-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T17:54:40.485Z",
+      "from": "token-saving-351"
+    },
+    {
+      "kind": "ack",
+      "id": "r318",
+      "file": "inbox/r318-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T18:06:46.592Z",
+      "by": "maestro-mgr-66e70e08"
+    },
+    {
+      "kind": "report",
+      "id": "r319",
+      "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "file": "inbox/r319-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+      "at": "2026-12-24T18:06:51.610Z"
     }
   ],
   "boundaries": {
@@ -7560,6 +7701,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
+    "base": "bba9edfcd6599fa439ef1dd648de921c4481b404",
+    "at": "2026-12-24T17:51:22.524Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -7873,6 +8019,12 @@
       "base": "0375fbbf7ad545f327f1d72f9aafc194ee2077f5",
       "result": "green",
       "at": "2026-12-22T20:30:15.333Z"
+    },
+    "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": {
+      "commit": "8f3b95f66f4b932dcac1c321a64f89f406f5027c",
+      "base": "bba9edfcd6599fa439ef1dd648de921c4481b404",
+      "result": "green",
+      "at": "2026-12-24T17:54:31.988Z"
     }
   },
   "suite_attempts": {
@@ -7883,7 +8035,8 @@
     "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": 1,
     "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": 1,
     "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": 1,
-    "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": 1
+    "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": 1,
+    "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
@@ -7893,6 +8046,7 @@
     "366-361-follow-up-whether-the-scribe-lane-receiving-reviewer-2-md-breaks-the-stay-on-1-md-decision-is-settled-and-its-sequence-is-tested.md": "rerun",
     "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": "worker",
     "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": "rerun",
-    "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": "worker"
+    "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": "worker",
+    "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": "rerun"
   }
 }
