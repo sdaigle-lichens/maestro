@@ -2646,7 +2646,11 @@
       "395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "519690dfb03ad1b42462413ebadc223d5ff2b82e",
+      "at": "2026-12-24T18:06:54.082Z"
+    }
   },
   "352-the-guard-list-sends-a-change-to-the-code-built-plan-through-the-cold-review.md": {
     "status": "done",
