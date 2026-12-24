@@ -48,8 +48,8 @@ None — can start immediately
 ## Post-Mortem
 
 - **Problem:** The first review failed: the new skill text recorded a small fix chosen in a post-mortem review twice, and `post-mortem-decide` refuses a second decision. The builder had not checked the documented command sequence against the code.
-  **Fix:** none
+  **Fix:** task 400 (the backend-to-test hand-off template also covers documented commands).
 - **Problem:** The first wording tests pinned the plugin version to its current minor and left the "never read code or a diff" exception untested, so a second test round was needed.
   **Fix:** none
 - **Problem:** `pnpm` is refused and child shells find no `node` in this sandbox, so four `landing-212` tests cannot pass here and the user had to run them.
-  **Fix:** none
+  **Fix:** no change in this repository. `node` and `pnpm` now live in the home folder, which the sandbox cannot read; to propose for the setup-claude-guardrails skill: detect where they are installed, and also recognise `operation not permitted`. Not checked by a run after a change.
