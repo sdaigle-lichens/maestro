@@ -560,12 +560,12 @@
     {
       "name": "token-saving-394",
       "task": ".claude/maestro-tasks/394-a-herdr-restart-brings-the-manager-back-with-its-channel-flag.md",
-      "pane": "wR:p64",
       "added_at": "2026-12-22T16:10:22.419Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-24T14:44:12.237Z"
     },
     {
       "name": "token-saving-395",
