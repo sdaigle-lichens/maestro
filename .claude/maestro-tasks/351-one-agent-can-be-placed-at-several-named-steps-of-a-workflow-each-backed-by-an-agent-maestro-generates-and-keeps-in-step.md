@@ -41,3 +41,56 @@ Plugin code, app UI, templates and tests change; patch bump, libs rebuilt, mirro
 - `348-after-each-hand-back-the-orchestrator-gets-its-next-action-from-code-instead-of-looking-it-up.md`
 - `364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md` (added 2026-12-19 by the token-saving manager: 364 moves the workflow node to agent lookup this task extends into one shared function)
 - `395-the-orchestrator-takes-the-cold-review-step-after-the-manager-review-and-a-malformed-hand-off-label-is-caught.md` (added 2026-12-21 by the token-saving manager: 395 fixes the cold-review route this task renames)
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q074 (2026-12-24T17:16:11.160Z)
+
+Question:
+
+> # 351: pnpm refresh:runtime is needed before the @reviewer step
+>
+> The code steps, the cold review (2 rounds) and @test are all done. The tests that cover this change pass: 230 passed, 5 skipped, typecheck green.
+>
+> `test/core/parity.test.ts` is the one known failing test. It fails because the plugin libs and `.claude/scripts` mirrors (2 new: `maestro-generated-agents.cjs`, `maestro-agent-step-guard.cjs`) and the STEPS region have not been refreshed. A worker container must never run `pnpm refresh:runtime`, and a known failing test blocks the reviewer step.
+>
+> **Need decided:** can the user run this on the HOST, in the task worktree?
+> `cd /Users/samuel-d/Documents/gits/maestro-task-351 && pnpm refresh:runtime`
+> Once it has run, I would re-run the parity test in the container and then dispatch @reviewer on a green parity test.
+>
+> **Otherwise I would assume:** dispatch @reviewer now, with parity named as host-pending (stale mirrors, not a code defect), and leave the refresh to land-the-task step 5.
+
+Answer:
+
+> The user ran pnpm refresh:runtime in the task worktree on the host. Both new mirrors (lib/maestro-generated-agents.cjs, maestro-agent-step-guard.cjs) and the refreshed libs are there. I did not run the parity test: re-run test/core/parity.test.ts in your container. If it is green, dispatch @reviewer. If it is still red, do not dispatch: send me the failing check names. If the reviewer step leads to another change in a plugin source, script or template, another host refresh is needed: ask again.
+
+### q075 (2026-12-24T17:22:15.700Z)
+
+Question:
+
+> # 351: does @scribe's PARTIAL loop back to @backend for comment-only fixes?
+>
+> @reviewer gave SUCCESS: 345 tests passed, 5 skipped, typecheck green, parity green after the host refresh. @scribe updated five concept skills (agent-fork-sync, workflow-view, agents-view, maestro-config-model, plugin-libs-parity), then ended with `HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make`. That label routes to @backend.
+>
+> The leftover is comments only. They still give the old example name `reviewer-cold`:
+> - apps/maestro/src/core/fork-template.ts:3
+> - apps/maestro/src/core/channel-write-guard.ts:26 and :71. This file is bundled into the plugin libs and is a guard file.
+> - plugins/maestro/scripts/maestro-workflow-drift.cjs:26 and :39. This is a published plugin script that has a `.claude/scripts` mirror.
+>
+> If I follow the edge, the loop costs:
+> 1. a @backend round;
+> 2. another host `pnpm refresh:runtime` (the plugin script and the lib change their mirrors);
+> 3. a @reviewer re-review, because code changes after the review;
+> 4. @scribe again.
+>
+> The plugin version is already bumped once in this task (0.16.154), so no new bump is needed.
+>
+> **Need decided:** follow the PARTIAL edge now, or record the stale comments as a follow-up?
+>
+> **What I would otherwise assume:** record them as a follow-up. I would list them in the done report and the post-mortem, mark @scribe done, and go on to `done` and the epic report. They are example names in comments and change no behaviour; the reviewer already called them non-blocking.
+
+Answer:
+
+> Do not follow the PARTIAL edge. Record the five stale reviewer-cold comments (fork-template.ts:3, channel-write-guard.ts:26 and :71, maestro-workflow-drift.cjs:26 and :39) as a follow-up in the done report, saying @scribe ended PARTIAL and why the edge was not taken; mark @scribe done and go on. I record the follow-up in EPIC.md, so no post-mortem item is needed for it. Also correct notes/351-user-edits.md: guarded-files.txt needs only apps/maestro/src/core/generated-agents.ts. The guard script is already matched by plugins/maestro/scripts/maestro-*-guard.js, and that file leaves plugin-entries out on purpose. List in the done report every agent, skill, workflow and handoff file the branch changes, the five concept skills included: the user decides on those at the commit stop.
