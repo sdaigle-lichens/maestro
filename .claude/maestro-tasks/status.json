@@ -3143,7 +3143,12 @@
   },
   "399-the-full-unit-suite-is-green-again-on-a-macos-host.md": {
     "status": "done",
-    "blockedBy": []
+    "blockedBy": [],
+    "landing": {
+      "result": "merged",
+      "sha": "ae6d069c85fd114a98704fb6d0b0af2f7e3910d7",
+      "at": "2026-12-25T03:14:34.062Z"
+    }
   },
   "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md": {
     "status": "ready",
