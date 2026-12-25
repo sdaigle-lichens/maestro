@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "worker",
+        "task": "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md"
+      },
+      "at": "2026-12-25T18:11:02.788Z",
+      "description": "The @scribe step dispatched via Agent ran async (async_launched); its HANDOFF: success report was never settled into the plan, so next still printed NEXT: Task @scribe and the step had to be marked by hand with plan-step.",
+      "evidence": "maestro-task-status.cjs next -> 'NEXT: Task @scribe' after the agent's completion notification ending HANDOFF: success",
+      "topic": "async subagent report not settled",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-51c03418"
+      },
+      "at": "2026-12-25T18:11:53.910Z",
+      "description": "A Docker worker's commit approval request named a judge-it-on file in the container's private temp folder, unreadable on the host; the manager had to ask for it again",
+      "evidence": "r001 (task 400): /tmp/claude-501/400-commit-request.md does not exist on the host",
+      "topic": "approval request file unreadable on host",
+      "priority": "normal",
+      "status": "unreviewed"
+    }
+  ]
+}
