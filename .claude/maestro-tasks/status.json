@@ -3154,7 +3154,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "post-399-fixes",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "9300f18aac980c863cf22bcec9aafda39fc04702",
+      "at": "2026-12-25T18:18:15.760Z"
+    }
   },
   "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md": {
     "status": "ready",
