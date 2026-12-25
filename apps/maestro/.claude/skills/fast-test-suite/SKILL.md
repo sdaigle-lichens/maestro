@@ -67,6 +67,8 @@ is task 214 (`.claude/maestro-tasks/214-cut-the-unit-suite-s-wall-time-by-testin
      it again on every start (seconds, and a failure offline). Start `process.env.MAESTRO_TEST_PNPM` instead,
      the real pnpm `vitest.config.ts` found from `npm_execpath` (set only under `pnpm`; absent when vitest
      runs directly, and then PATH stays as it is). See `pnpmFolder` in `test/core/verify-slot.test.ts`.
+   - An offline run needs the proxy variables (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and their lowercase
+     forms) pointed at a closed local port. The sandbox alone is not offline: the npm registry answers through its proxy.
    - Build temp projects and repos once in `beforeAll` or a shared fixture, and reset what a test
      changes. When tests write to the fixture, build it once with `fromTemplate`
      (`test/helpers/template.ts`) and copy it in `beforeEach`. Do not rebuild it per test.

@@ -35,6 +35,10 @@ The project's testing conventions, fixtures, and test commands are provided thro
 4. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Report it as `full suite: left to the landing`.
 5. Run lint before handing off.
 
+### Prove the conditions of a run
+
+When a result depends on a condition (a tool's version, no network, an empty HOME, a platform, a feature switched off), prove the condition from inside the run itself: print the version or path the test really used, or show the request that failed. What you asked for is not proof: a lookup can fall back to another program. Report each condition with its proof, next to the command in `commands_run`, and in the text of a `blocked` or FAIL report too. Without proof, write `condition not proven` and draw no conclusion from it.
+
 ### The builder's consumers and behaviours
 
 - Before you hand off, every row of the builder's `consumers` table and every entry of its `behaviors` needs a test that covers each of its branches. Map each one in `builder_consumers` and `builder_behaviors`.

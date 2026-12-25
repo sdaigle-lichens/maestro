@@ -50,12 +50,12 @@ None — can start immediately
 ## Post-Mortem
 
 - **Problem:** On the reset Mac the sandbox could not read the folders holding node, pnpm and pnpm's store, so the first @test round stopped before running anything. The user added two read paths to `.claude/settings.local.json`; the guardrails setup is being changed in ai-dev-tools to detect them.
-  **Fix:** none
+  **Fix:** the two paths were added by hand; claude-tools 0.11.9 detects them when `/setup-claude-guardrails` runs.
 - **Problem:** @test reported that a direct pnpm 12.30.1 failed because of the test environment. That run had never used 12.30.1: the new version lookup ran inside the repository, hit its pin and fell back to the launcher. Nothing in the run recorded which pnpm it used.
-  **Fix:** none
+  **Fix:** `.claude/agents/test.md` asks for proof of each run condition from inside the run, reported in `commands_run`, and `maestro-review-checklist` treats an unproven condition as not met.
 - **Problem:** @test passed the time-limited verify-slot test on single runs. Repeated runs by @reviewer failed 1 time in 6 (about 6.05 s against 6 s), because of the fixture pin suggested by the ticket's unverified trap.
   **Fix:** none
 - **Problem:** Runs were reported as offline because they were sandboxed, but the npm registry answers through the sandbox proxy. A run is offline only with the proxy variables pointed at a closed port.
-  **Fix:** none
+  **Fix:** `fast-test-suite` says how to make a run offline; the run-condition proof above covers the claim.
 - **Problem:** @backend's hand-back label "backend fix applied; re-run the tests" brought no action line, and `next` named @reviewer instead of @test. The manager reopened @test by hand with `plan-step "@test" pending`.
-  **Fix:** none
+  **Fix:** queued as task 401 (an agent with no planned step has its report ignored).

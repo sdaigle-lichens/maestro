@@ -3153,5 +3153,13 @@
   "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md": {
     "status": "ready",
     "blockedBy": []
+  },
+  "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md": {
+    "status": "ready",
+    "blockedBy": []
+  },
+  "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }
