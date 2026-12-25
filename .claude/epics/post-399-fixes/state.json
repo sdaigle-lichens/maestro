@@ -10,12 +10,12 @@
     {
       "name": "post-399-fixes-400",
       "task": ".claude/maestro-tasks/400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
-      "pane": "w1:p9",
       "added_at": "2026-12-25T18:08:20.576Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-25T18:18:22.243Z"
     },
     {
       "name": "post-399-fixes-401",
