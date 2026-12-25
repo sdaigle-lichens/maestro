@@ -10,6 +10,7 @@
 // Real files, no mocks; the protected strings are assembled from pieces.
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -86,6 +87,11 @@ const plantClean = () => {
   plant("d/a/b/x", "echo deep");
 };
 const RECURSIVE_NO_ZSH = /recursive glob and zsh, .* is not installed/;
+// Whether the bash the guard expands a trailing `**` with (`/bin/bash`, the path the guard uses) has globstar. Tested,
+// not read from the platform: macOS's system bash 3.2 has none, a Linux bash has it. Accepted limit (325, guard-design):
+// on a bash without globstar a trailing `**` word is unread and refused, naming that reason.
+const GUARD_BASH_HAS_GLOBSTAR = spawnSync(bashPath, ["-c", "shopt -s globstar"]).status === 0;
+const NO_GLOBSTAR = /this machine's bash has no globstar/;
 
 describe("no zsh: a word whose braces make ** is unread (328)", () => {
   beforeEach(() => setExpanderPaths({ zsh: missingZsh }));
@@ -163,12 +169,17 @@ describe("zsh present: no new refusal (328)", () => {
   );
 
   it.each(["bash {*,}*/run.sh", "bash {a,b}*/run.sh"])(
-    "%s with only the brace run failing is still allowed when clean (the fail-closed rule is zsh-missing only)",
+    "%s with only the brace run failing: allowed when clean on a bash with globstar, refused with the missing-globstar reason on one without (the fail-closed rule is zsh-missing only)",
     (command) => {
       setExpanderPaths({ zsh: fakeZsh, bash: failingBash });
       plantClean();
       plant("a1/run.sh", "echo hi");
-      expect(general(command)).toBeNull();
+      if (GUARD_BASH_HAS_GLOBSTAR) {
+        expect(general(command)).toBeNull();
+      } else {
+        expect(general(command)).toBe("recorder");
+        expect(lastScriptRefusal()?.check ?? "").toMatch(NO_GLOBSTAR);
+      }
     }
   );
 

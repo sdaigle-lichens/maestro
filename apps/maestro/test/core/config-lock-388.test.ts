@@ -153,39 +153,45 @@ describe("mark-merged stops before it deletes a branch with a config section (38
 });
 
 describe("the stop names a running sandboxed command that holds the placeholder (388)", () => {
-  it("lists the holder's pid under Running now, after the First line and before the rm", async () => {
-    const root = await installed();
-    for (const s of [SESSION_A, SESSION_B]) live(root, s);
-    expect(cli(root, ["claim", "001-a.md"], SESSION_A).stdout).toContain("claimed");
-    expect(cli(root, ["claim", "002-b.md"], SESSION_B).stdout).toContain("claimed");
-    git(root, "update-ref", "refs/remotes/origin/task-002", "HEAD");
-    placeholder(root);
-    // a real process whose command line is "bwrap -f <placeholder>": tail under the name bwrap
-    const bin = path.join(tmp, "bin");
-    fs.mkdirSync(bin);
-    const tail = execFileSync("which", ["tail"], { encoding: "utf8" }).trim();
-    fs.symlinkSync(tail, path.join(bin, "bwrap"));
-    const holder = spawn(path.join(bin, "bwrap"), ["-f", lockOf(root)], { stdio: "ignore" });
-    children.push(holder);
-    const cmdline = () => {
-      try {
-        return fs.readFileSync(`/proc/${holder.pid}/cmdline`, "utf8");
-      } catch {
-        return "";
-      }
-    };
-    for (let i = 0; i < 50 && !cmdline().includes("bwrap"); i++) execFileSync("sleep", ["0.1"]);
-    expect(cmdline()).toContain("bwrap");
+  // Linux only: the product lists the holders from /proc/<pid>/cmdline, documented there as "best effort, Linux only"
+  // (`sandboxHoldersOf`, maestro-task-status.cjs). macOS has no /proc, so the listing is empty on a macOS host and this
+  // test would read an empty command line there.
+  it.skipIf(process.platform !== "linux")(
+    "lists the holder's pid under Running now, after the First line and before the rm",
+    async () => {
+      const root = await installed();
+      for (const s of [SESSION_A, SESSION_B]) live(root, s);
+      expect(cli(root, ["claim", "001-a.md"], SESSION_A).stdout).toContain("claimed");
+      expect(cli(root, ["claim", "002-b.md"], SESSION_B).stdout).toContain("claimed");
+      git(root, "update-ref", "refs/remotes/origin/task-002", "HEAD");
+      placeholder(root);
+      // a real process whose command line is "bwrap -f <placeholder>": tail under the name bwrap
+      const bin = path.join(tmp, "bin");
+      fs.mkdirSync(bin);
+      const tail = execFileSync("which", ["tail"], { encoding: "utf8" }).trim();
+      fs.symlinkSync(tail, path.join(bin, "bwrap"));
+      const holder = spawn(path.join(bin, "bwrap"), ["-f", lockOf(root)], { stdio: "ignore" });
+      children.push(holder);
+      const cmdline = () => {
+        try {
+          return fs.readFileSync(`/proc/${holder.pid}/cmdline`, "utf8");
+        } catch {
+          return "";
+        }
+      };
+      for (let i = 0; i < 50 && !cmdline().includes("bwrap"); i++) execFileSync("sleep", ["0.1"]);
+      expect(cmdline()).toContain("bwrap");
 
-    const r = cli(root, ["worktree", "002-b.md"], SESSION_B);
-    expect(r.code).toBe(1);
-    expect(r.stderr).toContain("Running now:");
-    expect(r.stderr).toContain(`${holder.pid}: `);
-    expect(r.stderr).toContain(`-f ${lockOf(root)}`);
-    expectStopOrder(r.stderr, root);
-    expect(fs.existsSync(lockOf(root))).toBe(true);
-    expect(fs.existsSync(wtOf(root))).toBe(false);
-  });
+      const r = cli(root, ["worktree", "002-b.md"], SESSION_B);
+      expect(r.code).toBe(1);
+      expect(r.stderr).toContain("Running now:");
+      expect(r.stderr).toContain(`${holder.pid}: `);
+      expect(r.stderr).toContain(`-f ${lockOf(root)}`);
+      expectStopOrder(r.stderr, root);
+      expect(fs.existsSync(lockOf(root))).toBe(true);
+      expect(fs.existsSync(wtOf(root))).toBe(false);
+    }
+  );
 });
 
 describe("a command that writes .git/config waits and goes on when the placeholder goes (388)", () => {
