@@ -3,7 +3,7 @@
 // of it inside a throwaway repository: none can reach this repository's real queue. Waits are conditions
 // the test polls for, never a fixed sleep, and MAESTRO_VERIFY_TEST_TIMINGS shortens the stale window.
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -42,6 +42,35 @@ let tmp = "";
 let main = "";
 let queue = "";
 const live: ChildProcess[] = [];
+
+// 399: the real pnpm vitest.config.ts found for this run (`npm_execpath`). A launcher on PATH may keep its pnpm under
+// HOME, and every test's HOME is empty, so each start would fetch pnpm again (and fail offline). The recipes get a
+// `pnpm` that starts the real program directly; without one, PATH stays as it is. The fixture pins no pnpm version:
+// a pin was measured to add 2 to 3 s to every root recipe.
+const REAL_PNPM = process.env.MAESTRO_TEST_PNPM;
+let pnpmDir: string | undefined;
+
+/**
+ * A folder holding only `pnpm`: a link to a native program, or a shell wrapper around a JavaScript one. Made once for
+ * the file: on macOS the first start of each newly written wrapper was measured to cost 0.1 to 0.2 s more.
+ */
+function pnpmFolder(program: string): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "verify-slot-pnpm-"));
+  const file = path.join(dir, "pnpm");
+  const quote = (text: string) => `'${text.replace(/'/g, `'\\''`)}'`;
+  if (/\.[cm]?js$/.test(program))
+    fs.writeFileSync(file, `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(program)} "$@"\n`, { mode: 0o755 });
+  else fs.symlinkSync(program, file);
+  return dir;
+}
+
+beforeAll(() => {
+  if (REAL_PNPM) pnpmDir = pnpmFolder(REAL_PNPM);
+});
+
+afterAll(() => {
+  if (pnpmDir) fs.rmSync(pnpmDir, { recursive: true, force: true });
+});
 
 function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8", env: pinnedEnv(tmp) });
@@ -102,7 +131,15 @@ function callerEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const env = pinnedEnv(tmp);
   for (const key of Object.keys(env)) if (key.startsWith("MAESTRO_VERIFY_") || key === "FULL_OUTPUT") delete env[key];
   const own = fs.mkdtempSync(path.join(tmp, "caller-tmp-"));
-  return { ...env, TMPDIR: own, RUN_DIR: tmp, MAESTRO_VERIFY_TEST_TIMINGS: `${STALE_MS},200,100`, ...extra };
+  const pathEnv = pnpmDir ? { PATH: `${pnpmDir}${path.delimiter}${env.PATH ?? ""}` } : {};
+  return {
+    ...env,
+    ...pathEnv,
+    TMPDIR: own,
+    RUN_DIR: tmp,
+    MAESTRO_VERIFY_TEST_TIMINGS: `${STALE_MS},200,100`,
+    ...extra,
+  };
 }
 
 function start(cmd: string, args: string[], { cwd = main, env }: CallerOpts = {}) {

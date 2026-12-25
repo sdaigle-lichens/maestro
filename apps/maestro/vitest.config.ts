@@ -27,6 +27,28 @@ function bypassXcodeShim(): void {
 }
 bypassXcodeShim();
 
+// 399: the pnpm this run was started by. A package manager sets `npm_execpath` to its own program for the scripts it
+// runs, so under `pnpm` it is the real pnpm, whatever launcher (or none) sits on PATH. The tests replace HOME with an
+// empty folder, and a launcher that keeps its pnpm in HOME then downloads it again on every start (seconds, and a
+// failure offline). The tests start this program directly instead (verify-slot.test.ts). Found once, here, before any
+// test runs. Only a pnpm program that answers `--version` counts; without one the tests keep PATH as it is.
+function realPnpm(): void {
+  const program = process.env.npm_execpath ?? "";
+  if (!/^pnpm/.test(path.basename(program)) || !fs.existsSync(program)) return;
+  try {
+    // A JavaScript program is run by this node; a native one directly.
+    const run = /\.[cm]?js$/.test(program) ? [process.execPath, program] : [program];
+    // Asked from the filesystem root: in this repository, whose package.json pins a version, a pnpm of another
+    // version would switch to the pinned one first.
+    const cwd = path.parse(dirname).root;
+    execFileSync(run[0] as string, [...run.slice(1), "--version"], { cwd, stdio: "ignore" });
+    process.env.MAESTRO_TEST_PNPM = program;
+  } catch {
+    /* no working pnpm program found: keep PATH as it is */
+  }
+}
+realPnpm();
+
 // Two projects: the node unit tests (`pnpm test` runs only these) and the Storybook stories, which
 // run in a real browser through the Storybook addon (the MCP's `test-run` tool, a11y included).
 export default defineConfig({
