@@ -320,12 +320,12 @@
     },
     {
       "_key": "4973e6568707fa6c130c331ac3cdab87",
-      "purpose": "Reports whether this session is a Docker worker whose launcher registered the read-only project copies of every Maestro hook.",
+      "purpose": "Reports whether this session is a Docker worker (isContainerWorker) whose launcher registered the read-only project copies of every Maestro hook.",
       "inputs": [
-        "env: NodeJS.ProcessEnv, defaults to process.env; reads MAESTRO_WORKER_HOOKS and MAESTRO_WORKER_RUNTIME"
+        "env: environment to read, process.env by default"
       ],
       "outputs": [
-        "boolean: true only when MAESTRO_WORKER_HOOKS is 'project' and MAESTRO_WORKER_RUNTIME is 'docker'"
+        "boolean: true only when MAESTRO_WORKER_HOOKS is 'project' and isContainerWorker(env) is true"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -335,7 +335,7 @@
         "project-copy"
       ],
       "sig_seen": "function containerRunsProjectHooks(env: NodeJS.ProcessEnv = process.env): boolean",
-      "hash_seen": "260b578b8498475d429903c677113db05845ed60a2f9337e43a544d8d41e5394"
+      "hash_seen": "bac9f0d400e4bf12be964d3d3b2e56e51b31b66974a8f68c60adb75373991d71"
     },
     {
       "_key": "51d3002b41c70e8f5bd2782b7ca65782",

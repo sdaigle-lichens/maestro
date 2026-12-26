@@ -1999,10 +1999,10 @@
     },
     {
       "_key": "b013e2c2a7c5f7bed978dc8cc118f494",
-      "purpose": "Decides whether the guardrails opt-in lets the agent install the worktree's dependencies itself: GUARDRAILS_PNPM_STORE set and non-empty, not a Docker worker (MAESTRO_WORKER_RUNTIME=docker), pnpm detected as the only lockfile, and the folder a linked worktree.",
+      "purpose": "Decides whether the guardrails opt-in lets the agent install the worktree's dependencies itself: GUARDRAILS_PNPM_STORE set and non-empty, not a Docker worker (isContainerWorker), pnpm the detected package manager, and the folder a linked worktree.",
       "inputs": [
         "dir: the worktree folder",
-        "detection: the package-manager detection from the lockfiles"
+        "detection: the package manager detection result"
       ],
       "outputs": [
         "true when the sandboxed self-install notice applies"
@@ -2014,7 +2014,7 @@
         "guardrails-opt-in"
       ],
       "sig_seen": "function sandboxedInstallApplies(dir: string, detection: PackageManagerDetection): boolean",
-      "hash_seen": "3025a27206ebdc9900e50fe50cbc40ae52048d2a8cc852028c9ee75dfe1fc3b5"
+      "hash_seen": "8ec82f381db398b1711892f5d909c9fa987e4ca9644be75f13cd495c2701f127"
     },
     {
       "_key": "b130eb16e93fa3bffdf3dfe348e49895",
@@ -2927,6 +2927,10 @@
       "reason": "Lists the git-excluded paths of the main checkout to choose what to copy."
     },
     {
+      "_key": "195b752a29d21e45380d420436b01cfb",
+      "reason": "sandboxedInstallApplies requires the folder to be a linked worktree, so the self-install is never offered for a main checkout."
+    },
+    {
       "_key": "19bb7af92ef8b097ce5a4a90fc891ef5",
       "reason": "removeEntry operates inside a folder confirmed by inFolder."
     },
@@ -3441,6 +3445,10 @@
     {
       "_key": "69cd52e618d8e86cd26c5245c947a78f",
       "reason": "provisionWorktreeInclude takes the injected git runner and passes it to the ls-files helpers."
+    },
+    {
+      "_key": "6a09ae8ac9ec6830bf62ec605ace3d89",
+      "reason": "The detection parameter carries the PackageManagerDetection result that must name pnpm."
     },
     {
       "_key": "6a779881589069b733520bfcadf38a83",
