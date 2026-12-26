@@ -75,4 +75,4 @@ folder. A recorded Docker or host worker's conflicts get no rebase steps: they g
   `undoRegeneration` before `git merge --abort`.
 - **`snapshotUserFiles`** copies up to 10 MB a file, 100 MB in all and 5,000 ignored files. The rest is
   listed in `unchecked`; never report it as verified.
-- **`rebase-guard.ts`** never resets a checkout that had tracked changes before the rebase.
+- **`rebase-guard.ts`** never resets a checkout that had tracked changes before the rebase. `402`: `uncommittedRefusal` refuses before git runs; `rebaseTask` passes `hadTrackedChanges` (read before anything is set aside) to `restoreAfterFailedRebase` and `restoreCommand`, so neither the automatic put-back (no switch, reset or clean) nor a printed discard command runs. Its `uncommittedTrackedPaths` re-implements the status lists of `landing-guards.ts`; keep them in step.

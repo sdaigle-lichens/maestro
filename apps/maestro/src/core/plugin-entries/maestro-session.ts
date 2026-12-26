@@ -495,6 +495,12 @@ export {
   checkRebaseWritable,
   snapshotForRebase,
   restoreAfterFailedRebase,
+  // `402`: up to date first, uncommitted tracked changes refused before git, no discard command over them.
+  rebaseAlreadyContains,
+  uncommittedTrackedPaths,
+  uncommittedRefusal,
+  rawRebaseCommand,
+  restoreCommand,
   type RebaseSnapshot,
   type RebaseRestore,
   type RebaseWriteCheck,

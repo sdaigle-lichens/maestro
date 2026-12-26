@@ -299,6 +299,7 @@ __export(maestro_session_exports, {
   provisionExcludedDirs: () => provisionExcludedDirs,
   provisionIgnoredTask: () => provisionIgnoredTask,
   provisionWorktreeInclude: () => provisionWorktreeInclude,
+  rawRebaseCommand: () => rawRebaseCommand,
   reachableFromDefault: () => reachableFromDefault,
   readConsumed: () => readConsumed,
   readCurrentShared: () => readCurrentShared,
@@ -315,6 +316,7 @@ __export(maestro_session_exports, {
   readSession: () => readSession,
   readStdin: () => readStdin,
   readWorktreePointer: () => readWorktreePointer,
+  rebaseAlreadyContains: () => rebaseAlreadyContains,
   recentRunsLimit: () => recentRunsLimit,
   recordActiveTask: () => recordActiveTask,
   recordGivenRound: () => recordGivenRound,
@@ -347,6 +349,7 @@ __export(maestro_session_exports, {
   resolveWorkflowName: () => resolveWorkflowName,
   resolvedEdgeLabel: () => resolvedEdgeLabel,
   restoreAfterFailedRebase: () => restoreAfterFailedRebase,
+  restoreCommand: () => restoreCommand,
   restoreInterruptedDeliveries: () => restoreInterruptedDeliveries,
   restoreUserFiles: () => restoreUserFiles,
   resumeHandover: () => resumeHandover,
@@ -409,6 +412,8 @@ __export(maestro_session_exports, {
   trackerMarksDone: () => trackerMarksDone,
   trackerRelPath: () => trackerRelPath,
   trustedTeardownCommand: () => trustedTeardownCommand,
+  uncommittedRefusal: () => uncommittedRefusal,
+  uncommittedTrackedPaths: () => uncommittedTrackedPaths,
   undoAutoCommit: () => undoAutoCommit,
   undoRegeneration: () => undoRegeneration,
   unfinishedSteps: () => unfinishedSteps,
@@ -6601,26 +6606,46 @@ function pathsRebaseRewrites(git, checkout, branch, onto) {
   if (lists.some((l) => l === null) || replayed === null) return null;
   return [.../* @__PURE__ */ new Set([...lists.flat(), ...replayed])].sort();
 }
-function checkRebaseWritable(git, checkout, top, branch, onto) {
+function rebaseAlreadyContains(git, checkout, branch, onto) {
+  return git(checkout, ["merge-base", "--is-ancestor", onto, branch]).ok;
+}
+var REPO_NAMES = ["-c", "diff.relative=false", "diff", "--name-only", "--no-renames", "-z"];
+function uncommittedTrackedPaths(git, top) {
+  const lists = [git(top, [...REPO_NAMES, "HEAD", "--"]), git(top, [...REPO_NAMES, "--cached", "HEAD", "--"])];
+  if (lists.some((r) => !r.ok)) return null;
+  return [...new Set(lists.flatMap((r) => r.out.split("\0").filter(Boolean)))].sort();
+}
+function uncommittedRefusal(checkout, branch, files, rerun) {
+  return `Maestro tasks: rebase REFUSED \u2014 ${checkout} has uncommitted changes to ${files.length} tracked file(s), so git would refuse to rebase ${branch}:
+` + files.map((f) => `  ${f}
+`).join("") + `Nothing was changed and the rebase was not attempted. Next step: commit these files on ${branch} once the user approves, then run ${rerun} again. Never stash or discard them.
+`;
+}
+function checkRebaseWritable(git, checkout, top, branch, onto, command) {
   const rewrites = pathsRebaseRewrites(git, checkout, branch, onto);
   if (rewrites === null) return { ok: false, blocked: null, unreadable: true };
   const blocked = unwritablePaths(top, rewrites);
   if (!blocked.length) return { ok: true };
-  return { ok: false, blocked, command: `! git -C ${shellQuoteIfNeeded(checkout)} rebase ${shellQuoteIfNeeded(onto)}` };
+  return { ok: false, blocked, command: command ?? rawRebaseCommand(checkout, onto) };
 }
-function trackedClean(git, top) {
-  const r = git(top, ["status", "--porcelain", "--untracked-files=no"]);
-  return r.ok && r.out.trim() === "";
+function rawRebaseCommand(checkout, onto) {
+  return `! git -C ${shellQuoteIfNeeded(checkout)} rebase ${shellQuoteIfNeeded(onto)}`;
+}
+function trackedStatus(git, top) {
+  const r = git(top, ["status", "--porcelain", "-z", "--untracked-files=no"]);
+  return r.ok ? r.out.split("\0").filter((e) => e.trim() !== "") : null;
 }
 function snapshotForRebase(git, top) {
   const head = git(top, ["rev-parse", "HEAD"]);
   if (!head.ok || !head.out.trim()) return null;
   const ref = git(top, ["symbolic-ref", "-q", "HEAD"]);
+  const tracked = trackedStatus(git, top);
   return {
     headRef: ref.ok && ref.out.trim() ? ref.out.trim() : null,
     head: head.out.trim(),
     untracked: untrackedFiles(git, top) ?? [],
-    clean: trackedClean(git, top)
+    clean: tracked !== null && tracked.length === 0,
+    tracked: tracked ?? []
   };
 }
 function differences(git, top, before, rebasing) {
@@ -6632,16 +6657,21 @@ function differences(git, top, before, rebasing) {
   const ref = git(top, ["symbolic-ref", "-q", "HEAD"]);
   const nowRef = ref.ok && ref.out.trim() ? ref.out.trim() : null;
   if (nowRef !== before.headRef) out.push(nowRef ? `HEAD is on ${nowRef}` : "HEAD is detached");
-  if (!trackedClean(git, top)) {
-    const status = git(top, ["status", "--porcelain", "--untracked-files=no"]);
-    const files = status.out.split("\n").filter(Boolean);
-    out.push(`${files.length} tracked file(s) differ from HEAD (e.g. ${files[0]?.trim()})`);
+  const now = trackedStatus(git, top);
+  if (now === null) out.push("git cannot read the state of the tracked files");
+  else {
+    const changed = [
+      ...now.filter((e) => !before.tracked.includes(e)),
+      ...before.tracked.filter((e) => !now.includes(e))
+    ];
+    if (changed.length)
+      out.push(`${changed.length} tracked file status(es) differ from before the command (e.g. ${changed[0]?.trim()})`);
   }
   const extra = (untrackedFiles(git, top) ?? []).filter((rel) => !before.untracked.includes(rel));
   if (extra.length) out.push(`${extra.length} untracked file(s) git left behind (e.g. ${extra[0]})`);
   return out;
 }
-function restoreAfterFailedRebase(git, top, before, rebasing) {
+function restoreAfterFailedRebase(git, top, before, rebasing, hadTrackedChanges) {
   if (rebasing) git(top, ["rebase", "--abort"]);
   const stillRebasing = () => ["rebase-merge", "rebase-apply"].some((name) => {
     const r = git(top, ["rev-parse", "--git-path", name]);
@@ -6649,7 +6679,7 @@ function restoreAfterFailedRebase(git, top, before, rebasing) {
   });
   let remaining = differences(git, top, before, stillRebasing());
   if (!remaining.length) return { restored: true, changed: rebasing, remaining: [] };
-  if (before.clean) {
+  if (before.clean && !hadTrackedChanges) {
     if (before.headRef) {
       const branch = before.headRef.replace(/^refs\/heads\//, "");
       const nowRef = git(top, ["symbolic-ref", "-q", "HEAD"]);
@@ -6661,6 +6691,12 @@ function restoreAfterFailedRebase(git, top, before, rebasing) {
     remaining = differences(git, top, before, stillRebasing());
   }
   return { restored: remaining.length === 0, changed: true, remaining };
+}
+function restoreCommand(checkout, before, hadTrackedChanges) {
+  if (hadTrackedChanges) return null;
+  const q = shellQuoteIfNeeded(checkout);
+  const sw = before.headRef ? `switch --force ${shellQuoteIfNeeded(before.headRef.replace(/^refs\/heads\//, ""))} && git -C ${q} ` : "";
+  return `! git -C ${q} ${sw}reset --hard ${before.head}`;
 }
 
 // src/core/landing.ts
@@ -9327,6 +9363,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   provisionExcludedDirs,
   provisionIgnoredTask,
   provisionWorktreeInclude,
+  rawRebaseCommand,
   reachableFromDefault,
   readConsumed,
   readCurrentShared,
@@ -9343,6 +9380,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   readSession,
   readStdin,
   readWorktreePointer,
+  rebaseAlreadyContains,
   recentRunsLimit,
   recordActiveTask,
   recordGivenRound,
@@ -9375,6 +9413,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   resolveWorkflowName,
   resolvedEdgeLabel,
   restoreAfterFailedRebase,
+  restoreCommand,
   restoreInterruptedDeliveries,
   restoreUserFiles,
   resumeHandover,
@@ -9437,6 +9476,8 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   trackerMarksDone,
   trackerRelPath,
   trustedTeardownCommand,
+  uncommittedRefusal,
+  uncommittedTrackedPaths,
   undoAutoCommit,
   undoRegeneration,
   unfinishedSteps,
