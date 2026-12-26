@@ -187,6 +187,8 @@
 //       this task, stop and commit (default: the task's commit); for a stop the user answers in the
 //       manager session, only a signed record of the user's own answer. Otherwise the reason and exit
 //       2, or `NOT-APPLICABLE` (exit 4) when no approval record covers this stop (ask the user).
+//       `406`: in a Docker worker both commands refuse the commit stop (exit 1, on stderr, before any other
+//       answer) unless Maestro's hooks are proven to run there (worker-hook-proof.ts).
 //   node maestro-epic.cjs merge-turn <NNN-task.md> --base <default-branch sha> | --release
 //       `288`: the manager gives ONE worker at a time the merge turn and the default-branch commit its
 //       branch must contain. A second task asking while another holds an open turn is refused. The turn is
@@ -250,6 +252,7 @@ const {
   trustedTeardownCommand,
   teardownConfigRef,
   afterFailedRemoval,
+  commitStopRefusal,
 } = require("./lib/maestro-session.cjs");
 
 // `289`: `approve`, `approval-escalate` and `approval-check` are sandbox exclusions, written as
@@ -1244,12 +1247,27 @@ try {
       const usage = `${command} --task <NNN-task.md> --stop "<human review|commit|merge>" --commit <sha>${extra[command] ?? ""}`;
       const task = need(flags.task, usage);
       const stop = need(flags.stop, usage);
+      const container = epics.isContainerWorker();
+      // `406`: before any other answer. A stop that names none of the three is held to the same proof.
+      if (container && (command === "approval-check" || command === "approval-request")) {
+        const stopName = epics.normalizeStop(stop);
+        if (stopName === "commit" || stopName === null) {
+          // An older lib beside this script (a half-refreshed install) has no such check: refused, by name.
+          if (typeof commitStopRefusal !== "function")
+            fail(
+              "this project's lib/maestro-session.cjs is older than maestro-epic.cjs and cannot check that Maestro's " +
+                "hooks run in this Docker worker, so the commit stop is not answered. Do not run this command again. " +
+                "Report this to your manager, then wait: the runtime must be refreshed from the host."
+            );
+          const refusal = commitStopRefusal(process.cwd());
+          if (refusal) fail(refusal);
+        }
+      }
       const base = path.basename(task);
       const cfg = readProjectConfig();
       const epic = epics.epicOfTask(projectDir, task);
       const project = epics.projectKeyFor(projectDir);
       const root = epics.approvalsDir(os.homedir());
-      const container = epics.isContainerWorker();
       // `181`, `194`: the values recorded for the worker at launch decide, not the live maestro.json.
       const routeNow = () => epics.approvalRouteForTask(projectDir, task, cfg, container);
       // `373`: the approval stop's full instructions are printed by the project-copy `stop approval` command.

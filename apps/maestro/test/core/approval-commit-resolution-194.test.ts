@@ -12,6 +12,7 @@ import { spawnSync } from "node:child_process";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { projectKeyFor, readApproval, stopCommitFor } from "../../src/core/manager-approval.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { hookProofEnv } from "../helpers/hook-proof.js";
 import { runScript } from "../helpers/run-script.js";
 
 const scripts = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
@@ -42,7 +43,7 @@ const approvalsDir = () => path.join(tmp, "approvals");
 function env(runtime?: "docker") {
   const out = pinnedEnv(tmp, { MAESTRO_APPROVALS_DIR: approvalsDir() });
   out.CLAUDE_PROJECT_DIR = root;
-  if (runtime) out.MAESTRO_WORKER_RUNTIME = runtime;
+  if (runtime) Object.assign(out, { MAESTRO_WORKER_RUNTIME: runtime, ...hookProofEnv(root) });
   else delete out.MAESTRO_WORKER_RUNTIME;
   return out;
 }

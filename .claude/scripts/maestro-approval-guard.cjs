@@ -13,10 +13,9 @@
 // Logic: apps/maestro/src/core/approval-guard.ts.
 //
 // Registered from the plugin's hooks.json AND from a project-local install, and, like the channel
-// write guard, EXEMPT on the host from the plugin-copy stand-down: it only ever denies, so both copies
-// running is the stricter outcome. `321`: in a Docker worker the plugin copy stands down, but only when
-// `managedCopyOwnsGuard` positively sees the read-only managed copy registered and runnable; any doubt
-// or error and it runs. An unrelated call exits before any bundle is loaded.
+// write guard, EXEMPT from the plugin-copy stand-down, on the host and (`406`) in a Docker worker: it only
+// ever denies, so both copies running is the stricter outcome, and a mounted settings file does not prove
+// that Claude Code runs the hooks it registers. An unrelated call exits before any bundle is loaded.
 
 const os = require("os");
 const path = require("path");
@@ -34,8 +33,6 @@ const EXPANDED_PROGRAM = /(?:^|[;&|(]\s*)[^\s;&|()]*[*?[{]/;
 const DOLLAR_PROGRAM = /(?:^|[;&|(]\s*)\$/;
 const DECODED_WORD = /\$['"]/;
 
-// `321`: in a Docker worker, does the read-only managed (`.cjs`) copy run this guard for this call? Only a
-// positive answer stands this copy down; an unset variable, a lib that fails to load or any doubt runs it.
 // `392`: in a Docker worker, the host's refresh step in place of /maestro-update, which cannot run there;
 // null on the host, which keeps its own text.
 function containerRefreshAdvice(dir) {
@@ -46,17 +43,6 @@ function containerRefreshAdvice(dir) {
     );
   } catch {
     return "This is a Docker worker: the project's runtime is refreshed on the host, never in this container.";
-  }
-}
-
-function managedCopyRuns(p) {
-  if (process.env.MAESTRO_WORKER_HOOKS !== "project") return false;
-  try {
-    return (
-      require("./lib/maestro-session.cjs").managedCopyOwnsGuard(__filename, p.hook_event_name, p.tool_name) === true
-    );
-  } catch {
-    return false;
   }
 }
 
@@ -220,7 +206,6 @@ function renamedHint(p, epics) {
     process.exit(0);
   }
   if (!mayConcern(p)) process.exit(0);
-  if (managedCopyRuns(p)) process.exit(0);
 
   let reason = null;
   let askReason = null;

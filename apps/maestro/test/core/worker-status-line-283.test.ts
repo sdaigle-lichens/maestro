@@ -8,7 +8,6 @@ import path from "node:path";
 
 import { hostHomePathsIn, hostStatusLine } from "../../src/core/worker-status-line.js";
 import { containerSettingsOverride, workerRunArgs } from "../../src/core/worker-runtime.js";
-import { herdrHookSettings } from "../../src/core/worker-herdr-relay.js";
 
 const LINE = {
   type: "command" as const,
@@ -49,13 +48,8 @@ function launchSettings(): string {
   return args[args.indexOf("--settings") + 1]!;
 }
 
-/** The settings as they were before 283, spelled out (`292`: the extra directory is the main checkout, the claude starts in the task worktree). */
-const before283 = () =>
-  JSON.stringify({
-    permissions: { additionalDirectories: [repoRoot] },
-    sandbox: { enabled: false },
-    hooks: herdrHookSettings(),
-  });
+/** The same settings without a status line (their exact content is pinned in worker-launch-settings-406.test.ts). */
+const before283 = () => containerSettingsOverride(repoRoot);
 
 describe("the launch-time settings carry the user's status line (283)", () => {
   it("adds the exact object when no project file sets one", () => {
@@ -89,7 +83,10 @@ describe("the launch-time settings carry the user's status line (283)", () => {
     });
     const text = launchSettings();
     expect(text).not.toContain("SENTINEL-283");
-    expect(Object.keys(JSON.parse(text) as object)).toEqual(["permissions", "sandbox", "hooks", "statusLine"]);
+    expect(Object.keys(JSON.parse(text) as object)).toEqual([
+      ...Object.keys(JSON.parse(before283()) as object),
+      "statusLine",
+    ]);
   });
 
   it.each([

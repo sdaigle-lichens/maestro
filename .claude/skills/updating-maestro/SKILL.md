@@ -32,13 +32,11 @@ open by design. `maestro-session-name.js` calls
 `pluginCopyStandsDown` (`185`), which also requires the project copy's file to exist, because its
 session record can sit outside the payload's `cwd` checkout. The three guards,
 `maestro-channel-write-guard.js` (`122`), `maestro-approval-guard.js` (`194`) and
-`maestro-secret-guard.js` (`233`), never stand down on the host: a guard must fail closed. Inside a
-Docker worker only (`321`), each stands down through `managedCopyOwnsGuard` when the fixed read-only
-managed settings positively show its `.cjs` twin registered for the event and tool; any error or
-doubt leaves the guard running. A host session with both an old project-local copy and the plugin
-therefore still double-fires the three guards: a known, accepted limit. `maestro-agent-step-guard.js`
-(`351`) calls neither helper and always runs in both copies. A new guard script calls
-`managedCopyOwnsGuard` (or neither helper), never `projectOwnsHook`, and is added to `HOOK_SCRIPTS`
+`maestro-secret-guard.js` (`233`) never stand down, on the host or in a Docker worker (`406`): a guard
+must fail closed, and a mounted settings file does not prove the managed copy runs. A host session with both an
+old project-local copy and the plugin therefore still double-fires the three guards: a known, accepted limit.
+`maestro-agent-step-guard.js` (`351`) calls neither helper and always runs in both copies. A new guard script
+never calls `projectOwnsHook` and never stands down, and is added to `HOOK_SCRIPTS`
 in both installers like any other hook. So the left column wins per hook, the
 right column covers any hook the project did not register, and neither the app nor this repo touches
 the user's global configuration to make that happen. `InstallStatus.pluginHooksActive` and its
