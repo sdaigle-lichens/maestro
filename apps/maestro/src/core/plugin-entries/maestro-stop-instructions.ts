@@ -18,6 +18,7 @@ import {
 } from "../stop-instructions.js";
 import { isRuntimePart, renderRuntime, RUNTIME_PARTS } from "../runtime-instructions.js";
 import type { MaestroSession } from "../types.js";
+import { isContainerWorker } from "../docker-worker.js";
 
 export {
   STOP_NAMES,
@@ -45,7 +46,7 @@ export function stopContextFor(
   task: string | null,
   env: Record<string, string | undefined>
 ): StopContext {
-  const container = env.MAESTRO_WORKER_RUNTIME === "docker";
+  const container = isContainerWorker(env);
   let epic: string | null = null;
   let managerApproval: boolean | null = null;
   let approvalsInManager: boolean | null = null;
@@ -109,5 +110,5 @@ export function runRuntime(input: {
       ok: false,
       error: `${part ? `"${part}" is not a runtime part` : "runtime needs a part"}: one of ${RUNTIME_PARTS.join(", ")}`,
     };
-  return { ok: true, output: renderRuntime(part, input.env.MAESTRO_WORKER_RUNTIME === "docker") };
+  return { ok: true, output: renderRuntime(part, isContainerWorker(input.env)) };
 }

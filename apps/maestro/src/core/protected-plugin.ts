@@ -27,6 +27,8 @@ import path from "node:path";
 import { compareRuntimeVersions } from "./runtime-version.js";
 import { isSandboxed } from "./skill-availability.js";
 import { maestroInstallEntries } from "./installed-plugins.js";
+import { BUSYBOX, SHELL_NAMES, isShellProgram } from "./shell-names.js";
+import { isContainerWorker } from "./docker-worker.js";
 import { userConfigDirs, userSettingsFiles } from "./user-settings-files.js";
 
 type Env = NodeJS.ProcessEnv;
@@ -604,7 +606,7 @@ const WORKER_RUNS_ITSELF: readonly PrintableId[] = ["worktree", "freeform-check"
  * the worker. Null for every other id and outside a Docker worker.
  */
 function workerRunsItself(projectDir: string, id: PrintableId, env: Env): string | null {
-  if (env.MAESTRO_WORKER_RUNTIME !== "docker" || !WORKER_RUNS_ITSELF.includes(id)) return null;
+  if (!isContainerWorker(env) || !WORKER_RUNS_ITSELF.includes(id)) return null;
   const main = realPathOr(projectDir);
   const file = path.join(main, ".claude", "scripts", ENTRY_SHAPE[id].script);
   return `node ${shellWord(file)} ${ENTRY_SHAPE[id].pinned(shellWord(main))}`;
@@ -1858,10 +1860,16 @@ const SH_SETTERS = new Set([
   "enable",
   "hash",
 ]);
-/** Programs that run a later argument as a command. */
-const RUNNERS =
-  /^(?:env|xargs|nice|nohup|timeout|time|stdbuf|sudo|doas|command|exec|script|ionice|taskset|setsid|chronic|unbuffer|find|parallel|watch|sh|bash|zsh|dash|ksh|fish)$/;
-const SHELLS = /^(?:sh|bash|zsh|dash|ksh|fish)$/;
+/**
+ * Programs that run a later argument as a command: every shell in the shared set (`407`: shell-names.ts, so a
+ * shell another guard knows is never passed here unread), and the programs that start another one. `busybox` is
+ * not in it: the planner reads its applet as the program it runs (`busybox sh -c ...` is `sh -c ...`).
+ */
+export const GIT_SPAWN_RUNNERS: ReadonlySet<string> = new Set([
+  ...["env", "xargs", "nice", "nohup", "timeout", "time", "stdbuf", "sudo", "doas", "command", "exec", "script"],
+  ...["ionice", "taskset", "setsid", "chronic", "unbuffer", "find", "parallel", "watch"],
+  ...SHELL_NAMES,
+]);
 
 function shRefusal(why: string): GitSpawnPlan {
   return { kind: "refuse", why: `a shell command with ${why} is not run in a pinned run` };
@@ -1895,6 +1903,12 @@ function shellGitCommands(
       if (!head.tail.includes("/") || !path.basename(head.tail)) return shRefusal("a command name built at run time");
       name = path.basename(head.tail);
     } else name = path.basename(head.text);
+    // `407`: `busybox <applet> ...` runs the applet; it is read as that program (`busybox sh -c` as `sh -c`).
+    while (name === BUSYBOX && i + 1 < words.length && !words[i + 1]!.text.startsWith("-")) {
+      i++;
+      if (words[i]!.dynamic) return shRefusal("a `busybox` applet built at run time");
+      name = path.basename(words[i]!.text);
+    }
     if (SH_SETTERS.has(name)) return shRefusal(`\`${name}\``);
     if (name === "printf" && words.some((x) => !x.dynamic && /^-[a-zA-Z]*v/.test(x.text)))
       return shRefusal("`printf -v`");
@@ -1910,7 +1924,7 @@ function shellGitCommands(
       git.push(args);
       continue;
     }
-    if (SHELLS.test(name)) {
+    if (isShellProgram(name)) {
       const c = rest.findIndex((x) => !x.dynamic && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(x.text));
       if (c < 0) {
         // A script file runs as the argv form does (pinned); a shell reading stdin runs text this string feeds it.
@@ -1941,7 +1955,7 @@ function shellGitCommands(
       git.push(args);
       continue;
     }
-    if (RUNNERS.test(name) && rest.some((x) => x.dynamic))
+    if (GIT_SPAWN_RUNNERS.has(name) && rest.some((x) => x.dynamic))
       return shRefusal(`\`${name}\` running a command built at run time`);
   }
   return { git, parse };
@@ -1982,15 +1996,18 @@ export function shellGitPlan(cmd: string, base: string): GitSpawnPlan {
  * joined command is a shell string (`shellGitPlan`). A shell: its `-c` script's plan (a `--` after `-c`
  * skipped), else (a script file) pinned to `base`, (stdin) refused. `env`: refused with an option or a `GIT_*`
  * or `PATH` assignment, else git's plan. Any other program that runs its arguments (`xargs`, `nice`, `sudo`,
- * `find`, ...): refused when git is among them, else pinned to `base`'s checkout. Every other program passes
- * (a program that starts git itself keeps the run-wide hardening).
+ * `find`, ...): refused when git is among them, else pinned to `base`'s checkout. `busybox <applet>`: the
+ * applet's plan (`407`). Every other program passes (a program that starts git itself keeps the run-wide
+ * hardening).
  */
 export function planGitSpawn(file: string, args: readonly string[], shell: boolean, base: string): GitSpawnPlan {
   if (shell) return shellGitPlan([file, ...args].join(" "), base);
   if (isGitFile(file)) return gitArgsPlan(args, base);
   const name = path.basename(file);
-  if (!RUNNERS.test(name)) return PASS;
-  if (SHELLS.test(name)) {
+  if (name === BUSYBOX)
+    return args[0] && !args[0].startsWith("-") ? planGitSpawn(args[0], args.slice(1), false, base) : PASS;
+  if (!GIT_SPAWN_RUNNERS.has(name)) return PASS;
+  if (isShellProgram(name)) {
     const c = args.findIndex((x) => /^-[a-zA-Z]*c[a-zA-Z]*$/.test(x));
     const at = c >= 0 && args[c + 1] === "--" ? c + 2 : c + 1;
     if (c >= 0) return typeof args[at] === "string" ? shellGitPlan(args[at]!, base) : shRefusal("an empty `-c`");

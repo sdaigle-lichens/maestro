@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.48"
-  last-update: c332caed48cf4436b53ede36ee87d16e40bc9f8e
+  version: "3.49"
+  last-update: 9b2f881d38996555552535c7046b53462ead0064
 ---
 
 # Workers and landing
@@ -31,6 +31,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 
 | File | What it holds |
 | --- | --- |
+| `docker-worker.ts` | `407`: the one reader of the Docker worker marker. `WORKER_RUNTIME_ENV` (`MAESTRO_WORKER_RUNTIME`) and `isContainerWorker` (trimmed, lower-cased, equal to `docker`; every check calls it). `shExitUnlessContainerWorker` is the POSIX sh copy the ref-guard hook runs without node. Self-contained copies of the reading are allowed only where a script must run alone: `maestro-secret-guard.js`, `maestro-check-runtime.cjs`, `maestro-step1-gates.cjs`, `scripts/with-verify-slot.mjs` and the ref-guard sh hook. `shell-names-407.test.ts` enforces that list. Imports nothing. |
 | `worker-runtime.ts` | Plans the container: `resolveWorkerRuntime`, `detectToolchain`, `gatherImageSpec`, `dockerfileFor`, `imageTag`, `workerMounts`, `workerRunArgs`. `285`: worker secrets, `checkWorkerSecrets` (the launcher's one reader of `worker_env_file` and `worker_credentials`, at every launch and resume), `parseWorkerSecrets` (shape only, also the app's save check), `checkEnvFileText`, `reservedEnvReason`/`launcherEnvNames`, `protectedPathReason`, `CONTAINER_CREDENTIALS_DIR`. `286`: `worker_image`, `parseWorkerImage` (apt, rust, node and the `dockerfile` fragment path), `checkDockerfileFragment` (the one fragment checker), `readDockerfileFragment` (reads it from the main checkout; `gatherImageSpec` calls it), and the app's read and save, `workerImageView`/`workerImageSave` (the save keeps `node` and `dockerfile` as the file holds them). `287`: `workerRunArgs`' `services` input (network, label, `MAESTRO_WORKER_SERVICES`). The pure compose-services code moved to `worker-services-config.ts` (`368`). `313`: `workerRuntimeView`, the `/maestro` page's resolved worker-runtime slice (never throws; `null` config reads the defaults). `393`: `declaredMarketplaceSources` and `MarketplacePin.declaredSource` make the image's `known_marketplaces.json` carry the project's declared marketplace source (see [Container](sub-concepts/container.md)). |
 | `worker-services-config.ts` | `368`: the pure half of `worker_services`: `parseWorkerServices` (shape), `checkWorkerServices` (against `docker compose config --format json`: unknown name, `container_name` on any started service, `network_mode` on a listed one), `servicesOverrideYaml` (drops published ports, un-fixes named networks and volumes with `!reset`, adds the maestro-owned network), `servicesProjectName`/`servicesProjectPrefix`, `composeFilesIn` (always the main checkout), the `compose*Args` builders and `composeVersionProblem` (2.24+). No process is spawned. |
 | `worker-image-record.ts` | `368`: the image record (`.image-record.json`): `readImageRecord`, `writeImageRecord`, `checkImageRecord`, `pruneImageRecord`, `unknownImageCheck`. Reads and writes the record file only; spawns nothing. |

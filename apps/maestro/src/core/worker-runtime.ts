@@ -31,10 +31,12 @@ import {
 import type { StatusLineSetting } from "./worker-status-line.js";
 import { CONTAINER_HOOKS_ENV, removeHooksWhere, scriptNameIn, type Settings } from "./hook-arbitration.js";
 import { HOOK_REGISTRATIONS } from "./hook-registrations.js";
+import { WORKER_RUNTIME_ENV, isContainerWorker, shExitUnlessContainerWorker } from "./docker-worker.js";
 
 export type WorkerRuntime = "host" | "docker";
 
-export const WORKER_RUNTIME_ENV = "MAESTRO_WORKER_RUNTIME";
+// `407`: the marker and its one reading live in docker-worker.ts; re-exported here under their old names.
+export { WORKER_RUNTIME_ENV, isContainerWorker };
 /** Where the launch command the spawn list prints finds the wrapper, relative to the main checkout. */
 export const WORKER_RUNTIME_SCRIPT = ".claude/scripts/maestro-worker-runtime.cjs";
 /** Relative to the host user's home: the `claude setup-token` token, mode 600. */
@@ -210,10 +212,8 @@ export function refGuardScript(): string {
   return `#!/bin/sh
 ${REF_GUARD_MARKER}
 # Rejects a Maestro Docker worker's update to any ref but its own task branch. A no-op everywhere else.
-if [ "$${WORKER_RUNTIME_ENV}" != "docker" ]; then
-  cat >/dev/null
-  exit 0
-fi
+# \`407\`: the marker is read as isContainerWorker reads it (trimmed, any case).
+${shExitUnlessContainerWorker()}
 # \`199\`: git deletes CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD and AUTO_MERGE through a ref transaction,
 # which locks the read-only packed-refs and aborts. The file is then left behind and later makes git status
 # claim a cherry-pick is in progress and a commit reuse its author and date. Remove it here: a plain file
@@ -315,15 +315,6 @@ export const WORKER_INSTALL_FOLLOWS_ENV = "MAESTRO_WORKER_INSTALL_FOLLOWS";
 export const KNOWN_HOOK_PACKAGES: Readonly<Record<string, string>> = {
   "ts-morph": "28.0.0",
 };
-
-/**
- * `176`: true inside a containerized worker. The docker launcher sets WORKER_RUNTIME_ENV=docker on
- * the container; the epic CLI words its output differently there (no SendMessage or ListAgents:
- * the manager watches the inbox and answers by herdr pane input).
- */
-export function isContainerWorker(env: Record<string, string | undefined> = process.env): boolean {
-  return env[WORKER_RUNTIME_ENV]?.trim().toLowerCase() === "docker";
-}
 
 /**
  * `179`: the instruction for a refresh of the tracked runtime (`pnpm refresh:runtime`). In a

@@ -465,6 +465,45 @@ var import_node_path5 = __toESM(require("node:path"), 1);
 var import_node_fs8 = __toESM(require("node:fs"), 1);
 var import_node_path8 = __toESM(require("node:path"), 1);
 
+// src/core/shell-names.ts
+var SHELL_NAMES = [
+  "sh",
+  "bash",
+  "zsh",
+  "dash",
+  "ksh",
+  "mksh",
+  "lksh",
+  "oksh",
+  "pdksh",
+  "ash",
+  "yash",
+  "posh",
+  "fish"
+];
+var SHELL_NAMES_ALTERNATION = SHELL_NAMES.join("|");
+var SHELL_SET = new Set(SHELL_NAMES);
+
+// src/core/docker-worker.ts
+var WORKER_RUNTIME_ENV = "MAESTRO_WORKER_RUNTIME";
+function isContainerWorker(env = process.env) {
+  return env[WORKER_RUNTIME_ENV]?.trim().toLowerCase() === "docker";
+}
+function shExitUnlessContainerWorker() {
+  return [
+    `maestro_runtime="${"$"}{${WORKER_RUNTIME_ENV}-}"`,
+    'while :; do case "$maestro_runtime" in [[:space:]]*) maestro_runtime="${maestro_runtime#?}" ;; *) break ;; esac; done',
+    'while :; do case "$maestro_runtime" in *[[:space:]]) maestro_runtime="${maestro_runtime%?}" ;; *) break ;; esac; done',
+    'case "$maestro_runtime" in',
+    "  [Dd][Oo][Cc][Kk][Ee][Rr]) ;;",
+    "  *)",
+    "    cat >/dev/null",
+    "    exit 0",
+    "    ;;",
+    "esac"
+  ].join("\n");
+}
+
 // src/core/user-settings-files.ts
 var import_node_os2 = __toESM(require("node:os"), 1);
 var import_node_path9 = __toESM(require("node:path"), 1);
@@ -494,6 +533,11 @@ var GIT_FIXED = [
   ["uploadpack.packObjectsHook", ""],
   ["interactive.diffFilter", ""]
 ];
+var GIT_SPAWN_RUNNERS = /* @__PURE__ */ new Set([
+  ...["env", "xargs", "nice", "nohup", "timeout", "time", "stdbuf", "sudo", "doas", "command", "exec", "script"],
+  ...["ionice", "taskset", "setsid", "chronic", "unbuffer", "find", "parallel", "watch"],
+  ...SHELL_NAMES
+]);
 
 // src/core/worktree.ts
 var import_node_fs10 = __toESM(require("node:fs"), 1);
@@ -648,7 +692,6 @@ var HOOK_REGISTRATIONS = [
 ];
 
 // src/core/worker-runtime.ts
-var WORKER_RUNTIME_ENV = "MAESTRO_WORKER_RUNTIME";
 var WORKER_RUNTIME_SCRIPT = ".claude/scripts/maestro-worker-runtime.cjs";
 var WORKER_TOKEN_REL = import_node_path17.default.join(".config", "maestro", "worker-token");
 var CONTAINER_USER = "worker";
@@ -715,10 +758,8 @@ function refGuardScript() {
   return `#!/bin/sh
 ${REF_GUARD_MARKER}
 # Rejects a Maestro Docker worker's update to any ref but its own task branch. A no-op everywhere else.
-if [ "$${WORKER_RUNTIME_ENV}" != "docker" ]; then
-  cat >/dev/null
-  exit 0
-fi
+# \`407\`: the marker is read as isContainerWorker reads it (trimmed, any case).
+${shExitUnlessContainerWorker()}
 # \`199\`: git deletes CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD and AUTO_MERGE through a ref transaction,
 # which locks the read-only packed-refs and aborts. The file is then left behind and later makes git status
 # claim a cherry-pick is in progress and a commit reuse its author and date. Remove it here: a plain file
@@ -788,9 +829,6 @@ var WORKER_INSTALL_FOLLOWS_ENV = "MAESTRO_WORKER_INSTALL_FOLLOWS";
 var KNOWN_HOOK_PACKAGES = {
   "ts-morph": "28.0.0"
 };
-function isContainerWorker(env = process.env) {
-  return env[WORKER_RUNTIME_ENV]?.trim().toLowerCase() === "docker";
-}
 function refreshRuntimeWords(env = process.env, worktree) {
   if (!isContainerWorker(env))
     return "run `pnpm refresh:runtime` (a sandboxed agent hands the user `! pnpm refresh:runtime`)";

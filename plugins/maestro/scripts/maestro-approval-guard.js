@@ -24,7 +24,9 @@ const { execFileSync } = require("child_process");
 const FILE_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
 const SHELL_TOOLS = ["Bash", "Monitor", "REPL"];
 const INTERPRETER_RUN =
-  /\b(?:node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|mksh|lksh|oksh|pdksh|ash|yash|posh|source|python[\d.]*|ruby|perl|php|eval|env)\b|(?:^|[;&|(\s])\.\s/;
+  /\b(?:node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|mksh|lksh|oksh|pdksh|ash|yash|posh|fish|source|python[\d.]*|ruby|perl|php|eval|env)\b|(?:^|[;&|(\s])\.\s/;
+// `407`: the shells are the shared set's (shell-names.ts); this literal stays here because an unrelated call exits
+// before any bundle loads. shell-names-407.test.ts fails when a shell of the set is missing from it.
 // `316`: `eval` runs its words as shell text, and `env -S'<line>'` splits a line glued to its flag.
 // `316`: a program word the shell expands (`/bin/ba?h run.sh`, `{bash,run.sh}`) names no interpreter as written.
 const EXPANDED_PROGRAM = /(?:^|[;&|(]\s*)[^\s;&|()]*[*?[{]/;
@@ -36,13 +38,14 @@ const DECODED_WORD = /\$['"]/;
 // `392`: in a Docker worker, the host's refresh step in place of /maestro-update, which cannot run there;
 // null on the host, which keeps its own text.
 function containerRefreshAdvice(dir) {
-  if (process.env.MAESTRO_WORKER_RUNTIME !== "docker") return null;
+  // `407`: maestro-check-runtime.cjs reads the marker (its self-contained copy of isContainerWorker), so this
+  // works with this script's own bundle missing; it answers null on the host.
   try {
     return require("./maestro-check-runtime.cjs").containerRefreshAdvice(
       dir || process.env.CLAUDE_PROJECT_DIR || process.cwd()
     );
   } catch {
-    return "This is a Docker worker: the project's runtime is refreshed on the host, never in this container.";
+    return null;
   }
 }
 

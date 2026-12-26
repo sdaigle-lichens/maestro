@@ -101,6 +101,8 @@ callers is probably load-bearing for exactly that reason; check before deleting 
 
 **`216`: the launcher's own calls.** `plugins/maestro/scripts/maestro-worker-runtime.cjs` calls each worker-runtime helper as `rt.<name>`. Each one must be exported by `plugin-entries/maestro-worker-runtime.ts`, or the launcher fails only when a Docker worker starts. `apps/maestro/test/core/worker-launcher-lib-216.test.ts` checks every `rt.<name>` against the generated `lib/maestro-worker-runtime.cjs`. Export a helper from the entry before the launcher uses it.
 
+`407`: the shell names and the Docker worker marker are plain modules with no imports. `shell-names.ts` (`SHELL_NAMES`, `BUSYBOX`, `isShellProgram`) is read by `protected-plugin.ts`, `approval-guard.ts`, `hook-arbitration.ts`, `session-heartbeat.ts` and `worker-hook-proof.ts`; `docker-worker.ts` (`isContainerWorker`, `shExitUnlessContainerWorker`) by `worker-runtime.ts`. Their bundles (`maestro-session`, `maestro-skill-availability`, `maestro-stop-instructions`, `maestro-worker-runtime`) regenerate with them: after an edit, rebuild and read the `lib/` diff. The approval guard's `INTERPRETER_RUN` literal in `maestro-approval-guard.js` is not a bundle import; it is tested against `SHELL_NAMES`.
+
 ## The twenty-one generated entries
 
 `maestro-session`, `maestro-skill-regions`, `maestro-seed` (also re-exports `maestroConfigRefusal` from `config-usable.ts`, `096` — rebuild after editing that file; `173`: `seed.ts` imports `manager-review-label.ts`, and `183`: `scribe-test-label.ts` (the scribe → test edge), and `192`: `skill-lists.ts`, so an edit to any of them reaches this bundle too), `maestro-skill-tags`,

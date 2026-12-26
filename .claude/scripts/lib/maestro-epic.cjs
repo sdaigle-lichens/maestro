@@ -894,6 +894,34 @@ function maestroInstallEntries(configDir) {
   return out;
 }
 
+// src/core/shell-names.ts
+var SHELL_NAMES = [
+  "sh",
+  "bash",
+  "zsh",
+  "dash",
+  "ksh",
+  "mksh",
+  "lksh",
+  "oksh",
+  "pdksh",
+  "ash",
+  "yash",
+  "posh",
+  "fish"
+];
+var SHELL_NAMES_ALTERNATION = SHELL_NAMES.join("|");
+var SHELL_SET = new Set(SHELL_NAMES);
+function isShellProgram(name) {
+  return SHELL_SET.has(name);
+}
+
+// src/core/docker-worker.ts
+var WORKER_RUNTIME_ENV = "MAESTRO_WORKER_RUNTIME";
+function isContainerWorker(env = process.env) {
+  return env[WORKER_RUNTIME_ENV]?.trim().toLowerCase() === "docker";
+}
+
 // src/core/user-settings-files.ts
 var import_node_os2 = __toESM(require("node:os"), 1);
 var import_node_path8 = __toESM(require("node:path"), 1);
@@ -1172,7 +1200,7 @@ function unprotectedCommandText(id, projectDir) {
 }
 var WORKER_RUNS_ITSELF = ["worktree", "freeform-check"];
 function workerRunsItself(projectDir, id, env) {
-  if (env.MAESTRO_WORKER_RUNTIME !== "docker" || !WORKER_RUNS_ITSELF.includes(id)) return null;
+  if (!isContainerWorker(env) || !WORKER_RUNS_ITSELF.includes(id)) return null;
   const main = realPathOr(projectDir);
   const file = import_node_path9.default.join(main, ".claude", "scripts", ENTRY_SHAPE[id].script);
   return `node ${shellWord(file)} ${ENTRY_SHAPE[id].pinned(shellWord(main))}`;
@@ -1279,6 +1307,11 @@ function verifiedCheckouts(main) {
   const nested = (c) => out.some((o) => o !== c && under(o.root, c.root)) || under(top, c.root);
   return [out[0], ...out.slice(1).filter((c) => !nested(c))];
 }
+var GIT_SPAWN_RUNNERS = /* @__PURE__ */ new Set([
+  ...["env", "xargs", "nice", "nohup", "timeout", "time", "stdbuf", "sudo", "doas", "command", "exec", "script"],
+  ...["ionice", "taskset", "setsid", "chronic", "unbuffer", "find", "parallel", "watch"],
+  ...SHELL_NAMES
+]);
 
 // src/core/worktree.ts
 var import_node_fs9 = __toESM(require("node:fs"), 1);
@@ -1382,7 +1415,7 @@ var RECORD_MAX_BYTES = 64 * 1024;
 var LOCK_STALE_MS = 3e4;
 var LOCK_WAIT_MS = 1e4;
 function isContainerView(env = process.env) {
-  return env.MAESTRO_WORKER_RUNTIME?.trim().toLowerCase() === "docker";
+  return isContainerWorker(env);
 }
 function commitSlot(commit) {
   const c = typeof commit === "string" ? commit.trim().toLowerCase() : "";
@@ -2474,16 +2507,12 @@ var HOOK_REGISTRATIONS = [
 ];
 
 // src/core/worker-runtime.ts
-var WORKER_RUNTIME_ENV = "MAESTRO_WORKER_RUNTIME";
 var WORKER_RUNTIME_SCRIPT = ".claude/scripts/maestro-worker-runtime.cjs";
 var WORKER_TOKEN_REL = import_node_path17.default.join(".config", "maestro", "worker-token");
 var CONTAINER_HOME = "/home/worker";
 var CONTAINER_APPROVALS_DIR = `${CONTAINER_HOME}/${APPROVALS_REL.split(import_node_path17.default.sep).join("/")}`;
 var WORKER_BRANCH_ENV = "MAESTRO_WORKER_BRANCH";
 var WORKER_BASE_ENV = "MAESTRO_WORKER_BASE";
-function isContainerWorker(env = process.env) {
-  return env[WORKER_RUNTIME_ENV]?.trim().toLowerCase() === "docker";
-}
 function refreshRuntimeWords(env = process.env, worktree) {
   if (!isContainerWorker(env))
     return "run `pnpm refresh:runtime` (a sandboxed agent hands the user `! pnpm refresh:runtime`)";
@@ -7427,7 +7456,7 @@ var WRITE_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
 var FILE_TOOLS = new Set(WRITE_TOOLS);
 var SHELL_TOOLS = /* @__PURE__ */ new Set(["Bash", "Monitor"]);
 var INTERPRETER = /^(?:node|nodejs|bun|deno|tsx|ts-node)(?:\.exe)?$/;
-var SHELL = /^(?:sh|bash|zsh|dash|ksh|mksh|lksh|oksh|pdksh|ash|yash|posh)$/;
+var SHELL = { test: (name) => isShellProgram(name) };
 var WRAPPERS = new Set(
   "env command exec nohup nice time timeout stdbuf setsid sudo busybox xargs parallel find npx bunx pnpm npm yarn if then do else elif while until ! {".split(
     " "
@@ -7564,7 +7593,13 @@ function scriptSource(file) {
     return { unread: `it cannot be read (${err.code ?? "error"})` };
   }
 }
-var REPL_RUN = /\b(node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|python[\d.]*|ruby|perl|php)\b['"`,\s[]+(?:-[\w-]+\s+)*['"`]?([^\s'"`;|&)\]]+)/g;
+var REPL_RUN = (
+  // `407`: the shells are the shared set's, so a snippet running `ash run.sh` is judged as `bash run.sh` is.
+  new RegExp(
+    `\\b(node|nodejs|bun|deno|tsx|ts-node|${SHELL_NAMES_ALTERNATION}|python[\\d.]*|ruby|perl|php)\\b['"\`,\\s[]+(?:-[\\w-]+\\s+)*['"\`]?([^\\s'"\`;|&)\\]]+)`,
+    "g"
+  )
+);
 function withoutComments(text2, file) {
   const ext = import_node_path41.default.extname(file).toLowerCase();
   const slashes = [".js", ".cjs", ".mjs", ".ts", ".mts", ".cts"].includes(ext);
@@ -8634,7 +8669,7 @@ function approvalGuardHit(toolName, toolInput, cwd, dirs) {
   readingFiles.length = 0;
   expansionCache.clear();
   braceCache.clear();
-  if (process.env.MAESTRO_WORKER_RUNTIME?.trim().toLowerCase() === "docker" && (toolName === "REPL" || SHELL_TOOLS.has(toolName)) && containerProtections(dirs).holds)
+  if (isContainerWorker() && (toolName === "REPL" || SHELL_TOOLS.has(toolName)) && containerProtections(dirs).holds)
     return pathOnlyHit(toolName, input, dirs);
   if (toolName === "REPL") {
     return typeof input.code === "string" ? replGuardHit(input.code, dirs) : null;

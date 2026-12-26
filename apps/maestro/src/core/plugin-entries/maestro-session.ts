@@ -667,3 +667,6 @@ export {
   parseReportEnvelopes,
   mergeSettledWrite,
 } from "../next-action.js";
+
+// `407`: the one reading of the Docker worker marker, for the plugin scripts that load this bundle.
+export { isContainerWorker } from "../docker-worker.js";

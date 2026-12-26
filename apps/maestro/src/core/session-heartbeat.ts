@@ -26,6 +26,7 @@ import path from "node:path";
 
 import { HEARTBEAT_INTERVAL_ENV, HEARTBEAT_INTERVAL_MS, HEARTBEAT_STALE_MS } from "./handoff-channels.js";
 import { isProcessAlive } from "./runtime-helpers.js";
+import { BUSYBOX, isShellProgram } from "./shell-names.js";
 import {
   SESSION_HEARTBEAT_NAME,
   SESSION_HEARTBEAT_PID_NAME,
@@ -188,11 +189,12 @@ export function parsePsLine(out: string): ProcessInfo | null {
   return m ? { ppid: Number(m[1]), name: path.basename(m[2]!), startTime: null } : null;
 }
 
-const SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh", "mksh", "ash", "fish", "busybox"]);
-
-/** Is `name` (a process's `comm`) a shell? */
+/**
+ * Is `name` (a process's `comm`) a shell? `407`: the shared set (shell-names.ts), plus `busybox`, whose process
+ * name stays `busybox` when it runs its `sh` or `ash` applet. The hook proof reads it through here.
+ */
 export function isShellName(name: string): boolean {
-  return SHELLS.has(name);
+  return isShellProgram(name) || name === BUSYBOX;
 }
 
 /**

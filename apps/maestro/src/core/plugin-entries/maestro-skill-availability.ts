@@ -95,3 +95,6 @@ export {
   type VerifiedCheckout,
   type ChildProcessModule,
 } from "../protected-plugin.js";
+
+// `407`: the one reading of the Docker worker marker, for the plugin scripts that load only this bundle.
+export { isContainerWorker } from "../docker-worker.js";

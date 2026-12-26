@@ -41,6 +41,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { isContainerWorker } from "./docker-worker.js";
 
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
 
@@ -151,7 +152,7 @@ function isLinkedWorktree(dir: string): boolean {
 function sandboxedInstallApplies(dir: string, detection: PackageManagerDetection): boolean {
   return (
     !!process.env.GUARDRAILS_PNPM_STORE &&
-    process.env.MAESTRO_WORKER_RUNTIME !== "docker" &&
+    !isContainerWorker() &&
     detection.kind === "detected" &&
     detection.manager === "pnpm" &&
     isLinkedWorktree(dir)

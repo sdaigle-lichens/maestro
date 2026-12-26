@@ -77,18 +77,16 @@ describe("374: runtime text, pure", () => {
     expect(renderRuntime("merge", false)).toContain("Step 8's steps 1 to 3 apply as written");
   });
 
-  it("runRuntime picks the runtime from MAESTRO_WORKER_RUNTIME, exactly 'docker' only", () => {
+  // `407`: the marker is read as every other check reads it (isContainerWorker): trimmed, any case.
+  it("runRuntime picks the runtime from MAESTRO_WORKER_RUNTIME, read as isContainerWorker reads it", () => {
     for (const part of RUNTIME_PARTS) {
-      expect(runRuntime({ env: { MAESTRO_WORKER_RUNTIME: "docker" }, part })).toEqual({
-        ok: true,
-        output: renderRuntime(part, true),
-      });
-      for (const env of [
-        {},
-        { MAESTRO_WORKER_RUNTIME: "host" },
-        { MAESTRO_WORKER_RUNTIME: "Docker" },
-        { MAESTRO_WORKER_RUNTIME: "" },
-      ]) {
+      for (const value of ["docker", "Docker", " docker "]) {
+        expect(runRuntime({ env: { MAESTRO_WORKER_RUNTIME: value }, part })).toEqual({
+          ok: true,
+          output: renderRuntime(part, true),
+        });
+      }
+      for (const env of [{}, { MAESTRO_WORKER_RUNTIME: "host" }, { MAESTRO_WORKER_RUNTIME: "" }]) {
         expect(runRuntime({ env, part })).toEqual({ ok: true, output: renderRuntime(part, false) });
       }
     }
