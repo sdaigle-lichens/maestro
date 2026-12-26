@@ -40,12 +40,12 @@
     {
       "name": "post-399-fixes-406",
       "task": "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
-      "pane": "w1:pC",
       "added_at": "2026-12-25T20:07:10.309Z",
       "runtime": "host",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": false
+      "code_mode": false,
+      "finished_at": "2026-12-26T01:10:34.050Z"
     }
   ],
   "log": [
