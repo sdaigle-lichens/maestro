@@ -537,10 +537,29 @@
       "file": "inbox/r024-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
       "at": "2026-12-26T02:52:56.492Z",
       "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f001",
+      "task": "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "file": "inbox/f001-407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "reason": "setup",
+      "worker": "post-399-fixes-407",
+      "at": "2026-12-26T03:02:05.192Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f001",
+      "file": "inbox/f001-407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "at": "2026-12-26T03:03:12.004Z",
+      "by": "maestro-mgr-51c03418"
     }
   ],
   "boundaries": {
-    "base": "9d825df86915a33617383d3663b2278130af92f2"
+    "base": "9d825df86915a33617383d3663b2278130af92f2",
+    "end": {
+      "at": "2026-12-26T02:53:16.966Z"
+    }
   },
   "merge_turn": {
     "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
