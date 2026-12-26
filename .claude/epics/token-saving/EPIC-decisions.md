@@ -102,3 +102,4 @@ Moved from EPIC.md once every task they name had merged (rule from 370, 2026-12-
 | --- | --- | --- | --- |
 | 1 | 404 (no more false 0 percent readings) | plugin.json, generated libs and mirrors | After 401 and 402. Moved ahead of 403 (manager, r321): finished first, level with main. |
 | any | 405 (context report script) | none | After 401 and 402. Repo-only: no version bump. |
+| 2 | 403 (shorter `show` and `ready`) | plugin.json, generated libs and mirrors | After 407 (post-399-fixes, n005; ran in parallel, later merge took the next patch). Merged 2026-12-26 as c5a913f0 (0.16.161), full suite green on 0c22f5d4 after one test-only fix (r336). Open gap: `ready` folds a reopened task (p138). |

@@ -3243,15 +3243,17 @@
     }
   },
   "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md"
     ],
-    "epic": "post-399-fixes"
+    "epic": "post-399-fixes",
+    "unmerged": true
   },
   "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   }
 }

@@ -735,6 +735,15 @@
       "at": "2026-12-26T21:30:25.304Z",
       "by": "maestro-mgr-51c03418",
       "note": "Import direction accepted: git-spawn-wrappers.ts is a leaf with no cycle, which is what file-size.md protects. Version: 403 (token-saving) lands first and takes 0.16.161, so 408 takes the next free one in its merge turn; do not rebump now. List every accepted false refusal, including `timeout 5 pnpm run sh` and `env $X git status`, in the done report as well as the catalogue."
+    },
+    {
+      "kind": "question",
+      "id": "q007",
+      "task": "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
+      "file": "inbox/q007-408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
+      "source": ".claude/maestro-tasks/notes/408-the-pinned-git-guard-reads-a-shell-started-through-another-program.question.md",
+      "at": "2026-12-26T21:58:40.969Z",
+      "from": "post-399-fixes-408"
     }
   ],
   "boundaries": {

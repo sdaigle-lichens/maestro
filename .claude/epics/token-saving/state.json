@@ -8221,6 +8221,129 @@
       "file": "inbox/r338-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
       "at": "2026-12-26T21:37:57.009Z",
       "from": "token-saving-403"
+    },
+    {
+      "kind": "ack",
+      "id": "r338",
+      "file": "inbox/r338-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:38:54.705Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "review",
+      "id": "m055",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.review.md",
+      "at": "2026-12-26T21:40:39.439Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "verdict",
+      "id": "m055",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-26T21:40:49.701Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r339",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r339-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:48:46.411Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "report",
+      "id": "r340",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r340-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:49:01.063Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r340",
+      "file": "inbox/r340-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:50:49.409Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r341",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r341-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:51:07.279Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r339",
+      "file": "inbox/r339-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:51:23.362Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r342",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r342-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:53:41.947Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r342",
+      "file": "inbox/r342-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:54:43.391Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "ack",
+      "id": "r341",
+      "file": "inbox/r341-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:54:43.438Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r343",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r343-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:54:53.997Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r343",
+      "file": "inbox/r343-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:55:08.248Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r344",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r344-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:55:16.194Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r344",
+      "file": "inbox/r344-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:56:09.101Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r345",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r345-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:58:42.224Z",
+      "from": "token-saving-409"
     }
   ],
   "boundaries": {
@@ -8230,9 +8353,9 @@
     }
   },
   "merge_turn": {
-    "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
-    "base": "1391af967eb2430728a8cb899ccf0174024dced2",
-    "at": "2026-12-26T14:59:47.261Z"
+    "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+    "base": "9f2d31f494876591ff0b3b63b118dc64b00ea7fd",
+    "at": "2026-12-26T21:55:08.296Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -8570,6 +8693,12 @@
       "base": "1391af967eb2430728a8cb899ccf0174024dced2",
       "result": "green",
       "at": "2026-12-26T21:37:47.421Z"
+    },
+    "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md": {
+      "commit": "0b82c65946faddaa7009bc41847dbdf455e27a24",
+      "base": "9f2d31f494876591ff0b3b63b118dc64b00ea7fd",
+      "result": "green",
+      "at": "2026-12-26T21:58:35.199Z"
     }
   },
   "suite_attempts": {

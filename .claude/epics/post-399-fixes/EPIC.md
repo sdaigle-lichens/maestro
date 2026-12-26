@@ -12,7 +12,7 @@ In: tasks 400, 401 and 402, the worker-container hook fix (406), and small follo
 
 - One epic for the three tasks (manager, 2026-12-25): the user asked for all three to be managed together, and a Docker worker's merge needs an epic to record its test run.
 - The three run in parallel; merges follow the plan below.
-- Version: whoever merges bumps. main is at 0.16.160 (407); token-saving 403 takes 0.16.161, so 408 takes the one after.
+- Version: whoever merges bumps. main is at 0.16.161 (token-saving 403, landed 2026-12-26); 408 takes 0.16.162 in its merge turn.
 - No agent step is marked by hand: the hooks record it, or the worker stops and asks.
 - 406 hook fix: see EPIC-decisions.md.
 - 401 and 402: see EPIC-decisions.md.
