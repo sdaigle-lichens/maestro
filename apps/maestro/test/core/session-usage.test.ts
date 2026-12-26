@@ -97,3 +97,84 @@ describe("deriveUsage", () => {
     expect(deriveUsage({ transcript_path: file })).toEqual({ ctx_pct: 30, ctx_model: "claude-sonnet-5" });
   });
 });
+
+// `404`: Claude Code's placeholder assistant lines (model `<synthetic>`, all-zero usage) carry no reading.
+describe("deriveUsage with synthetic assistant lines", () => {
+  const synthetic = () =>
+    assistantLine("<synthetic>", { input_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 });
+  const noise = JSON.stringify({ type: "user", message: { content: "x".repeat(2000) } });
+
+  it("skips a synthetic last line and stamps the previous real reading and model", () => {
+    const file = writeTranscript([
+      assistantLine("claude-sonnet-5", {
+        input_tokens: 0,
+        cache_read_input_tokens: 40000,
+        cache_creation_input_tokens: 0,
+      }),
+      synthetic(),
+      synthetic(),
+    ]);
+    expect(deriveUsage({ transcript_path: file })).toEqual({ ctx_pct: 20, ctx_model: "claude-sonnet-5" });
+  });
+
+  it("grows the window when the first one holds only synthetic lines", () => {
+    // ~120KB of synthetic lines and noise after the real one, past the 64KB first window.
+    const tail = Array.from({ length: 60 }, (_, i) => (i % 2 ? synthetic() : noise));
+    const file = writeTranscript([
+      assistantLine("claude-sonnet-5", {
+        input_tokens: 0,
+        cache_read_input_tokens: 60000,
+        cache_creation_input_tokens: 0,
+      }),
+      ...tail,
+      synthetic(),
+    ]);
+    expect(deriveUsage({ transcript_path: file })).toEqual({ ctx_pct: 30, ctx_model: "claude-sonnet-5" });
+  });
+
+  it("still stops at the 4MB limit: a real line further back is not found", () => {
+    // ~4.2MB of synthetic lines and noise after the real one, past MAX_TAIL_BYTES.
+    const tail = Array.from({ length: 4200 }, (_, i) => (i % 2 ? synthetic() : noise));
+    const file = writeTranscript([
+      assistantLine("claude-sonnet-5", {
+        input_tokens: 0,
+        cache_read_input_tokens: 60000,
+        cache_creation_input_tokens: 0,
+      }),
+      ...tail,
+    ]);
+    expect(fs.statSync(file).size).toBeGreaterThan(4 * 1024 * 1024);
+    expect(deriveUsage({ transcript_path: file })).toBeUndefined();
+  });
+
+  it("finds a real line well inside the 4MB limit, past the first windows", () => {
+    // Real line ~2MB back, synthetic lines and noise after it: still within MAX_TAIL_BYTES.
+    const tail = Array.from({ length: 2100 }, (_, i) => (i % 2 ? synthetic() : noise));
+    const file = writeTranscript([
+      assistantLine("claude-sonnet-5", {
+        input_tokens: 0,
+        cache_read_input_tokens: 60000,
+        cache_creation_input_tokens: 0,
+      }),
+      ...tail,
+    ]);
+    expect(deriveUsage({ transcript_path: file })).toEqual({ ctx_pct: 30, ctx_model: "claude-sonnet-5" });
+  });
+
+  it("still stamps a genuine zero from a real model: the skip is on the model name, not the total", () => {
+    const file = writeTranscript([
+      assistantLine("claude-sonnet-5", {
+        input_tokens: 0,
+        cache_read_input_tokens: 40000,
+        cache_creation_input_tokens: 0,
+      }),
+      assistantLine("claude-sonnet-5", { input_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 }),
+    ]);
+    expect(deriveUsage({ transcript_path: file })).toEqual({ ctx_pct: 0, ctx_model: "claude-sonnet-5" });
+  });
+
+  it("returns undefined, never 0, when every assistant line is synthetic", () => {
+    const file = writeTranscript([synthetic(), noise, synthetic()]);
+    expect(deriveUsage({ transcript_path: file })).toBeUndefined();
+  });
+});

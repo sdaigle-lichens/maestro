@@ -104,6 +104,8 @@ function managerNote(projectDir) {
 }
 
 // `406`: the line that stops a Docker worker whose hooks are not proven to run, or null (always on the host).
+// `407`: self-contained on purpose: its own copy of isContainerWorker's reading (trimmed, any case), because the
+// line must still stop a Docker worker whose session bundle is missing or predates the check.
 function hookProofRefusal(projectDir) {
   if ((process.env.MAESTRO_WORKER_RUNTIME || "").trim().toLowerCase() !== "docker") return null;
   try {

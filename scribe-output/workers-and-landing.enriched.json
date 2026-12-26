@@ -653,6 +653,27 @@
       "hash_seen": "5e99a94a5776acd53ac5dfbcb5bf925e71e868a388522010e57d74e424cbe6b1"
     },
     {
+      "_key": "1924998ea4f67afb0cb8efece932de5e",
+      "purpose": "Lists, in words, how a checkout differs from its snapshot after a failed rebase: rebase state, HEAD, tracked-file status entries and new untracked files. A tracked change that was already in the snapshot is not reported.",
+      "inputs": [
+        "git: injected git runner",
+        "top: git top folder",
+        "before: the snapshot",
+        "rebasing: whether a rebase is still in progress"
+      ],
+      "outputs": [
+        "one sentence per difference; empty when the checkout matches the snapshot"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rebase",
+        "landing"
+      ],
+      "sig_seen": "function differences(git: GitRunner, top: string, before: RebaseSnapshot, rebasing: boolean): string[]",
+      "hash_seen": "175d1560eace218ef0be2d5bf7126dfe214a043048f53822664d016b9e5e7aac"
+    },
+    {
       "_key": "19b8cdc94f8684b72a71b74698cebe33",
       "purpose": "Lowercases a string and replaces every character outside a-z, 0-9, _ and - with a hyphen, to form a compose project name part.",
       "inputs": [
@@ -741,6 +762,24 @@
       ],
       "sig_seen": "export interface ImageSpec {",
       "hash_seen": "101dfd2523257178c0a628e89801b5bc5ccbd1318a74b96b61b13d82c610b148"
+    },
+    {
+      "_key": "1c33020103be29b1d806eae711db9687",
+      "purpose": "Tells whether the process runs in a Docker worker, from MAESTRO_WORKER_RUNTIME. The hook-proof checks do nothing on the host.",
+      "inputs": [
+        "env: the environment to read"
+      ],
+      "outputs": [
+        "true when the runtime variable says docker"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-proof",
+        "docker-worker"
+      ],
+      "sig_seen": "function inContainer(env: HookProofDeps[\"env\"]): boolean",
+      "hash_seen": "f44093666bb49baf55ec91994b701b4ed79455471cc0a612ef27e33c726867e8"
     },
     {
       "_key": "1c7782c008403a156cc623c79703d60b",
@@ -1084,25 +1123,27 @@
     },
     {
       "_key": "2727827f29b8706a4e7814af820e9bf8",
-      "purpose": "Checks before a rebase, changing nothing, whether this process can write every path the rebase would rewrite, including the folders git unlinks from or creates in. Blocked paths come back with the command the user runs with !; when the rewritten paths cannot be worked out it reports unreadable.",
+      "purpose": "Checks before a rebase, changing nothing, whether this process can write every path the rebase would rewrite. Blocked paths come back with the ! command for the user: the one the caller passed, else a plain git rebase. When the rewritten paths cannot be worked out it reports unreadable.",
       "inputs": [
-        "git",
-        "checkout",
-        "top: its git top level",
-        "branch",
-        "onto"
+        "git: injected git runner",
+        "checkout: folder git runs in",
+        "top: git top folder",
+        "branch: task branch",
+        "onto: default branch ref",
+        "command: optional ! line to print instead of the raw git rebase, used when never-commit files must step aside first"
       ],
       "outputs": [
-        "RebaseWriteCheck"
+        "RebaseWriteCheck: ok, blocked paths with a command, or unreadable"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "rebase-guard",
-        "sandbox"
+        "rebase",
+        "landing",
+        "fail-closed"
       ],
-      "sig_seen": "function checkRebaseWritable(git: GitRunner, checkout: string, top: string, branch: string, onto: string): RebaseWriteCheck",
-      "hash_seen": "2e70f239a2eecef0a81fb20229e7c83b3f43dbabbe8d5fa75eb0650d4674037a"
+      "sig_seen": "function checkRebaseWritable(git: GitRunner, checkout: string, top: string, branch: string, onto: string, command?: string): RebaseWriteCheck",
+      "hash_seen": "339224cdc3f0f723966a4fca929f7fec0418dca40caac36d28d806445b2a7954"
     },
     {
       "_key": "273dcd0d33cb5f00396746ea4d5a122c",
@@ -1913,6 +1954,20 @@
       "hash_seen": "bc26bed99fecf60e7264aa3722b89a02be170fbed131ddd22424842631ebc183"
     },
     {
+      "_key": "444b0ac626b5db5886c7a645b1ae44bd",
+      "purpose": "A worktree's state before a rebase: the branch ref and commit at HEAD, the untracked files, whether tracked files were clean, and the tracked-file status entries. It is compared after a failure to tell whether git changed anything.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rebase",
+        "landing"
+      ],
+      "sig_seen": "export interface RebaseSnapshot {",
+      "hash_seen": "c4f764ffd47dd47ab89d77c89190a6f4f96c9c64ceab7671f1c72c919c161a78"
+    },
+    {
       "_key": "452529a11ede506fc5daedb367e24f5f",
       "purpose": "Produces the ordered step text a worker follows in its merge turn, with a separate host-worker variant that detaches HEAD and advances the branch.",
       "inputs": [
@@ -2278,6 +2333,29 @@
       ],
       "sig_seen": "export type LaunchDir = \"task-worktree\" | \"repo-root\";",
       "hash_seen": "27502e3ba282d8097f7a127935dd0de2b80f077cb4f86c1e19f5886c8b202a91"
+    },
+    {
+      "_key": "4dde481d63a9118596f10123db290750",
+      "purpose": "The commit stop's check that Maestro's hooks still run in a Docker worker. It needs this container's start mark and a session-log tool call from the last RECENT_TOOL_CALL_MS that is no older than the mark, so a line from before a relaunch proves nothing.",
+      "inputs": [
+        "cwd: where the session's state is looked up from",
+        "overrides: replaced process, clock or environment facts"
+      ],
+      "outputs": [
+        "null on the host or when the proof holds, else the refusal text"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "hook-proof",
+        "docker-worker",
+        "fail-closed",
+        "approval"
+      ],
+      "sig_seen": "function commitStopRefusal(cwd: string, overrides: Partial<HookProofDeps> = {}): string | null",
+      "hash_seen": "fd9f2072526115bc3733d877825a174f1678919a116ad984e982cfd501b50869"
     },
     {
       "_key": "4dfe30c7b58c86e6ed60039186c4d103",
@@ -2869,6 +2947,23 @@
       "hash_seen": "20466c59bb105f87ceb474a43e5171986dd691860232725612a83baf6654359d"
     },
     {
+      "_key": "62d66f95bb8e43472043d6db96f07a38",
+      "purpose": "Supplies the real environment, clock, parent process, process lookup, boot id and sleep that the hook-proof checks use when a test does not replace them.",
+      "inputs": [],
+      "outputs": [
+        "HookProofDeps"
+      ],
+      "cross_concept_refs": [
+        "claude-session-bridge"
+      ],
+      "document_ref": null,
+      "tags": [
+        "hook-proof"
+      ],
+      "sig_seen": "function defaultDeps(): HookProofDeps",
+      "hash_seen": "c973c5bb2f7cc196680c483afac4e124b133da18553ee711dc7fbe6f3d93cace"
+    },
+    {
       "_key": "63faee17bf672444b275601b173ca798",
       "purpose": "Types a reply verbatim into a manager's herdr pane, and only while the manager is waiting. It refuses an unknown key, blank text, or a manager that is working, blocked or not live; the state is read fresh from herdr at send time. A refusal from herdr itself is reported as failed.",
       "inputs": [
@@ -3093,6 +3188,28 @@
       ],
       "sig_seen": "function commitAutoPaths(git: GitRunner, top: string, paths: string[], subject: string = AUTO_COMMIT_SUBJECT): { ok: true; commit: AutoCommit; } | { ok: false; reason: string; }",
       "hash_seen": "31a9988b437757e40dbed83afc7b3131b80b05da28b5f2d5de19ebad2270a0ab"
+    },
+    {
+      "_key": "6b73c52e3cd20b3f7a9f706c5186d6b3",
+      "purpose": "Builds the ! line that puts a checkout back after a failed rebase (switch --force to its branch, then reset --hard to its commit). It returns null when the checkout held tracked changes before the command, because that line would discard them.",
+      "inputs": [
+        "checkout: the checkout to put back",
+        "before: the snapshot",
+        "hadTrackedChanges: read before anything was set aside"
+      ],
+      "outputs": [
+        "the command line, or null when the user must decide"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "rebase",
+        "landing"
+      ],
+      "sig_seen": "function restoreCommand(checkout: string, before: RebaseSnapshot, hadTrackedChanges: boolean): string | null",
+      "hash_seen": "24ba08efcd56a46113396c6f13354dc66a14d0c7a9d5321f2caf1517e4e5a400"
     },
     {
       "_key": "6c43b9333df331c6e9dcc2cccd00f15b",
@@ -3760,24 +3877,27 @@
     },
     {
       "_key": "85bcdcb2a72c36f157c1c671df1df376",
-      "purpose": "Undoes a rebase that failed for a reason other than a conflict. It aborts any rebase left in progress. If the checkout differs from the snapshot, it puts back the branch, the commit and a clean tracked tree, and removes untracked files the rebase added. It resets only when the tracked tree was clean before; otherwise it reports the remaining differences, so uncommitted work is never discarded.",
+      "purpose": "Undoes a rebase that failed for a reason other than a conflict. It aborts any rebase left in progress, then compares the checkout with the snapshot. It switches, resets and removes files git left behind only when the snapshot was clean and the checkout held no tracked changes before the command; otherwise it only reports the remaining differences, so uncommitted work is never discarded.",
       "inputs": [
-        "git: git runner",
-        "top: checkout top",
-        "before: snapshot taken before the rebase",
-        "rebasing: whether git left a rebase in progress"
+        "git: injected git runner",
+        "top: git top folder",
+        "before: the snapshot",
+        "rebasing: whether git left a rebase in progress",
+        "hadTrackedChanges: read before anything was set aside, since the snapshot is taken later and can look clean"
       ],
       "outputs": [
-        "RebaseRestore: restored, changed and the remaining differences"
+        "RebaseRestore: restored, changed, and the remaining differences"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
       "tags": [
-        "landing",
-        "rebase"
+        "rebase",
+        "landing"
       ],
-      "sig_seen": "function restoreAfterFailedRebase(git: GitRunner, top: string, before: RebaseSnapshot, rebasing: boolean): RebaseRestore",
-      "hash_seen": "a29a1066ca27f1cd59cc4cbdb56f52d16c555ed3997cf73a74ad908f9f79c2d0"
+      "sig_seen": "function restoreAfterFailedRebase(git: GitRunner, top: string, before: RebaseSnapshot, rebasing: boolean, hadTrackedChanges: boolean): RebaseRestore",
+      "hash_seen": "eafa46c259f34a398b548a1623e0751c4e268aa068cd07bed4e2b505bd1583b3"
     },
     {
       "_key": "85e6acf1eb39f74a2cb41ca107749627",
@@ -3800,24 +3920,23 @@
     },
     {
       "_key": "8688e28bb0ef7be9cf53ad7f78b54b3c",
-      "purpose": "Builds the --settings JSON for a containerized claude: sandbox disabled, the given folder added as an additional directory (none when null), the herdr state hooks, and the host status line when one is passed. Maestro's own hooks are not here; the launch's managed settings carry them.",
+      "purpose": "Builds the --settings JSON for a containerized claude. It carries everything the managed settings file does (sandbox off, secret-file deny rules, the excluded guardrails rule), because an organization's remote managed settings can replace that file. It adds Maestro's hooks when a hooks root is given, the herdr state hooks, an explicit disableAllHooks: false, the additional directory and the host status line.",
       "inputs": [
-        "additionalDirectory: folder to add as an additional directory, or null",
-        "statusLine: host status line setting, or null"
+        "additionalDirectory: the folder claude does not start in, or null",
+        "statusLine: the host user's status line, or null",
+        "hooksRoot: main checkout whose scripts the hooks run from, or null for no Maestro hooks"
       ],
       "outputs": [
-        "JSON string passed to claude --settings"
+        "the settings as a JSON string"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "container",
-        "settings",
-        "status-line",
-        "herdr"
+        "docker-worker",
+        "worker-launch"
       ],
-      "sig_seen": "function containerSettingsOverride(additionalDirectory: string | null, statusLine: StatusLineSetting | null = null): string",
-      "hash_seen": "c260fe1f33ef38e98fb75b2da18c469d10e675702658ca120c2a7c002d0c683f"
+      "sig_seen": "function containerSettingsOverride(additionalDirectory: string | null, statusLine: StatusLineSetting | null = null, hooksRoot: string | null = null): string",
+      "hash_seen": "f6c18c340b512e951df4e2b6dafe8c653480b00df97fc595eac2c71ad6f3c2ce"
     },
     {
       "_key": "870bca8ce0b53292cd39781ba2a586b3",
@@ -4352,6 +4471,29 @@
       "hash_seen": "28800ee036c740e9b43f63735ac8c7aa85a4b795df601093971835b65a4e42d8"
     },
     {
+      "_key": "94ef9c739e834cf76edde10bebd5d98d",
+      "purpose": "Tells whether the task branch already contains the commit it would be rebased onto, so the rebase command can stop there and run no git rebase, whatever the checkout holds uncommitted.",
+      "inputs": [
+        "git: injected git runner",
+        "checkout: folder git runs in",
+        "branch: task branch",
+        "onto: default branch ref"
+      ],
+      "outputs": [
+        "true when onto is an ancestor of branch; false also when git fails"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "rebase",
+        "landing"
+      ],
+      "sig_seen": "function rebaseAlreadyContains(git: GitRunner, checkout: string, branch: string, onto: string): boolean",
+      "hash_seen": "ea46060141b41a4021e73d14efbecee391df39850392403b73b5f9b9454f42c9"
+    },
+    {
       "_key": "96c5050df81cf5ef9b68e6cfaceb8b9d",
       "purpose": "Reads the prune report from the launcher's --json output. It scans from the end for the last marker line, parses its JSON, and accepts it only when it is an object with a note. It returns null when no marker is present or the JSON is invalid.",
       "inputs": [
@@ -4534,6 +4676,26 @@
       ],
       "sig_seen": "function archiveDecided(projectRoot: string, slug: string): PostMortemArchiveOutcome",
       "hash_seen": "3fe5c2e8e9cc091da800596e53f6030451d9ea3c65e7c89abab751b6fc0eca7c"
+    },
+    {
+      "_key": "9e1b2cabe8697d698c890491d71e6e01",
+      "purpose": "Lists the tracked repository paths with an uncommitted change, comparing both the working tree and the index with HEAD, so a staged change that the working tree undid still counts. Untracked files are left out.",
+      "inputs": [
+        "git: injected git runner",
+        "top: git top folder"
+      ],
+      "outputs": [
+        "sorted, de-duplicated paths from the git top, or null when git cannot say"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rebase",
+        "landing",
+        "fail-closed"
+      ],
+      "sig_seen": "function uncommittedTrackedPaths(git: GitRunner, top: string): string[] | null",
+      "hash_seen": "f6393e97f2f67afbca5ae15d0328f60f8602d80299e50e0c107b2fe64ac4d24c"
     },
     {
       "_key": "9ed1b2e89bd5b45d6aa28e09fc1367a3",
@@ -4930,19 +5092,19 @@
     },
     {
       "_key": "a8aa9b3fc88ec8396cfed37c2495f3b3",
-      "purpose": "Returns the managed settings JSON baked into the image: Claude Code's sandbox off, the guardrails rule excluded from CLAUDE.md loading, and deny rules for secret files, which replace the host's protection that does not reach the image.",
+      "purpose": "Returns the managed settings JSON baked into the image: Claude Code's sandbox off, the guardrails rule excluded from CLAUDE.md loading, and deny rules for secret files. The launch's --settings override carries the same object.",
       "inputs": [],
       "outputs": [
-        "managed settings JSON text"
+        "indented JSON ending with a newline"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "image",
-        "secrets"
+        "docker-worker",
+        "worker-image"
       ],
       "sig_seen": "function managedSettingsJson(): string",
-      "hash_seen": "e58ae720f4a77f102234673c3fecb45319de4a38cbe420c1aa61562aa5835a07"
+      "hash_seen": "2f8515214386337c11bdb39f35ee3a33c7a3cfacd58ba3c986c7523d83942b41"
     },
     {
       "_key": "a8bc2d89597ae05b571382ab35529b24",
@@ -5272,17 +5434,17 @@
     },
     {
       "_key": "b4c0b9f1e56ecaa8a0a8a7161bc14296",
-      "purpose": "Input to the docker run argument builder: image tag and container name, the task file, mounts, git identity, base commit, resume session id, code mode, env file, credentials variables, compose services, the host status line, projectHooks (registers hooks from the read-only checkout and sets MAESTRO_WORKER_HOOKS=project) and launchDir.",
+      "purpose": "Input to the docker run argument builder: image tag and container name, the task file, mounts, git identity, base commit, resume session id, code mode, env file, credentials variables, compose services, the host status line, launchDir, and projectHooks, which registers Maestro's hooks from the read-only main checkout so the image's plugin copies stand down, all but the approval, secret and channel-write guards.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "docker",
-        "worker-container"
+        "docker-worker",
+        "worker-launch"
       ],
       "sig_seen": "export interface RunArgsInput {",
-      "hash_seen": "9f5315b3551444ca4ed752e85386463b6f7648957f85813b3c305934b1ba2934"
+      "hash_seen": "953aea66bf259e28e66342a90d1e227f6e970258ef3d9d120ec73304da41712c"
     },
     {
       "_key": "b4f90498a1a8bfd4f961b76356a9b183",
@@ -5416,6 +5578,25 @@
       "hash_seen": "b22837661fd67c5c1654a1a637069a2fe59fe5e69843626d5c5f2639c5316923"
     },
     {
+      "_key": "bbf73ebe682179ccb10c4514093f4554",
+      "purpose": "Reads the tracked-file status entries of a checkout from NUL-separated git status output, leaving out untracked files.",
+      "inputs": [
+        "git: injected git runner",
+        "top: git top folder"
+      ],
+      "outputs": [
+        "the status entries, or null when git cannot say"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rebase",
+        "landing"
+      ],
+      "sig_seen": "function trackedStatus(git: GitRunner, top: string): string[] | null",
+      "hash_seen": "5778f1b44e036b2c596c24eed79b35eb91888412d430a50e23a42b8c61d1238e"
+    },
+    {
       "_key": "bc78a0d1ba724393efce7ae43290329c",
       "purpose": "Splits a plugin id of the form name@marketplace into its name and marketplace. An id with no @ is treated as a local plugin with marketplace local.",
       "inputs": [
@@ -5536,6 +5717,28 @@
       ],
       "sig_seen": "function readTestedFile(scopeDir: string, task: string): TestRecord | null",
       "hash_seen": "0a1ad7b8611e30b0f9596f3a1cc7e3a0ef954ab3aa3953f70b460ec954e52736"
+    },
+    {
+      "_key": "c1eef76bdaf5a7a284cee3bf6afc5329",
+      "purpose": "The start step's check that Maestro's hooks run in a Docker worker. It waits up to START_MARK_WAIT_MS for the start mark of this container's claude, and returns the line that stops the worker when none appears or the check fails.",
+      "inputs": [
+        "cwd: where the session's state is looked up from",
+        "overrides: replaced process, clock or environment facts"
+      ],
+      "outputs": [
+        "null on the host or when the mark is found, else the whole refusal line"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "hook-proof",
+        "docker-worker",
+        "fail-closed"
+      ],
+      "sig_seen": "function startStepRefusal(cwd: string, overrides: Partial<HookProofDeps> = {}): string | null",
+      "hash_seen": "e588d1b0d8dd464ebf918efb47653850dfecacfc703df22a75d9575e19c3fd67"
     },
     {
       "_key": "c21354243a663626dbd9d7a68c531a2c",
@@ -5956,21 +6159,22 @@
     },
     {
       "_key": "d746ade6d57db9530893159651751211",
-      "purpose": "Records a checkout before a rebase: the HEAD commit, its branch ref (null when detached), the untracked files, and whether tracked files are clean. It returns null when git cannot name HEAD.",
+      "purpose": "Records a checkout before a rebase: the HEAD commit, its branch ref (null when detached), the untracked files, the tracked-file status entries, and whether there were none. An unreadable tracked status counts as not clean. It returns null when git cannot name HEAD.",
       "inputs": [
-        "git",
-        "top"
+        "git: injected git runner",
+        "top: git top folder"
       ],
       "outputs": [
-        "RebaseSnapshot or null"
+        "RebaseSnapshot, or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "rebase-guard"
+        "rebase",
+        "landing"
       ],
       "sig_seen": "function snapshotForRebase(git: GitRunner, top: string): RebaseSnapshot | null",
-      "hash_seen": "b28dcde614a1fe7c51ea5322901a39204d62361bf68bd6f296ac5572f6a439af"
+      "hash_seen": "52fff7c27d6d18db13b6776f788bef64a5ab7b8a3944005d1d52a2c0583f2363"
     },
     {
       "_key": "d7acbda9174f8c60bb132aa0f00af7ef",
@@ -6462,6 +6666,29 @@
       ],
       "sig_seen": "function overwrittenByMerge(git: GitRunner, top: string, branch: string, except: readonly string[] = []): OverwrittenPath[] | null",
       "hash_seen": "f65035440f5821472a2bb765fa54000315981b272f82c790a2671a74f73ccd7f"
+    },
+    {
+      "_key": "e95ca91866eedceebd8dcf6f7fbbd704",
+      "purpose": "Builds the refusal the rebase command prints, before any git step, when tracked files other than never-commit paths have uncommitted changes. It names every file, says to commit them with the user's approval and run the command again, and forbids stashing or discarding them.",
+      "inputs": [
+        "checkout: the refused checkout",
+        "branch: task branch",
+        "files: blocking tracked paths",
+        "rerun: command to run again"
+      ],
+      "outputs": [
+        "the refusal text"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "rebase",
+        "landing"
+      ],
+      "sig_seen": "function uncommittedRefusal(checkout: string, branch: string, files: string[], rerun: string): string",
+      "hash_seen": "cdcdd95f565938a555cf9953b800c4ca80634b42c64a5e828142cd86859eb61b"
     },
     {
       "_key": "e995b04a2b15b8b23d1b2120f152ee1a",
@@ -7142,24 +7369,23 @@
     },
     {
       "_key": "f89c7996d84a22f3781b65dbfc254a15",
-      "purpose": "Assembles the docker run arguments for a worker container: the token as a bare -e name, guardrails off, git config overrides, Code Mode, MAESTRO_WORKER_HOOKS=project when projectHooks is set, approvals, base commit, the herdr state file and pnpm store env, the branch and worktree env for the reference guard, git identity, credentials variables and --env-file by path, the services network and label, then the mounts and the claude command with its settings override. A resumed run gets --resume and no task prompt.",
+      "purpose": "Assembles the docker run arguments for a worker container: the token as a bare -e name, guardrails off, git config overrides, Code Mode, the environment for hooks, approvals, base commit, herdr state, pnpm store, branch and worktree, git identity, credentials and --env-file by path, the services network and label, the mounts, then the claude command with its settings override. With projectHooks that override also carries Maestro's hooks from the main checkout, for a fresh launch and a resume alike. A resumed run gets --resume and no task prompt.",
       "inputs": [
-        "o: RunArgsInput with tag, name, taskRel, repoRoot, mounts, launch and resume fields, optional services, env file and credentials"
+        "o: RunArgsInput"
       ],
       "outputs": [
-        "docker run argument list ending with the claude command"
+        "the argument list without the leading docker"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
       "tags": [
-        "container",
-        "docker",
-        "approvals",
-        "secrets",
-        "services"
+        "docker-worker",
+        "worker-launch"
       ],
       "sig_seen": "function workerRunArgs(o: RunArgsInput): string[]",
-      "hash_seen": "642f7b24908630dd95505ae4bf8ec7e526f490c3ee0e7e121587f1ee55ce9e05"
+      "hash_seen": "45c59609b841bd0a1d8536cfbc32f02121f7ea8692630eb7fb10d592ebbe35ac"
     },
     {
       "_key": "f8d096ebbb89da024efd4cc8b8af53db",
@@ -7440,6 +7666,27 @@
       "hash_seen": "a13faa9880d303389332a8f1a8291b7a00b88e018fedef2cb31425898d475d8b"
     },
     {
+      "_key": "fea9fa9461d935934683736d7e109554",
+      "purpose": "Records in the session's directory that a session-start hook ran under this container's claude, identified by its pid, its start time, the container's start time and the boot id. It never throws and does nothing on the host.",
+      "inputs": [
+        "sessionDir: the session's state directory",
+        "overrides: replaced process, clock or environment facts"
+      ],
+      "outputs": [
+        "true when the mark was written; false on the host or when any identifying fact cannot be read"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "hook-proof",
+        "docker-worker"
+      ],
+      "sig_seen": "function writeStartMark(sessionDir: string, overrides: Partial<HookProofDeps> = {}): boolean",
+      "hash_seen": "45c396eece1139d4590a5c12e8252c7d09e7fc934b0969571637af38d9d62655"
+    },
+    {
       "_key": "ff8f262668017a6254b866e8a6661f5e",
       "purpose": "Writes an approval record, replacing the stop's previous one: builds the record, signs it when a key is given, writes both legacy and numbered files, and clears a pending escalation when the source is the user.",
       "inputs": [
@@ -7681,6 +7928,14 @@
       "reason": "Quotes the checkout path and the onto ref inside the suggested user command, so the git rebase line can be pasted safely."
     },
     {
+      "_key": "0a9fba7cf4aa1f203d68fc76193bdab1",
+      "reason": "Finds the untracked files the failed rebase left behind, to remove them."
+    },
+    {
+      "_key": "0ae571fd28bde91a6816c5fbafcab26f",
+      "reason": "Serialises the shared settings object that the launch override also carries."
+    },
+    {
       "_key": "0ae635b5286ceb3f5d9d0df1821382a0",
       "reason": "Checks the record's task, stop and commit."
     },
@@ -7715,6 +7970,10 @@
     {
       "_key": "0be3382c5c9e9b524aabc4ed02a354bc",
       "reason": "Types the project, epic, task and stop that locate the records."
+    },
+    {
+      "_key": "0c1a6140cbe66fe3a577d84d7db5c89e",
+      "reason": "Writes no mark on the host."
     },
     {
       "_key": "0c1e9aaf372f8a1953aa2a7e7307f2f9",
@@ -7829,6 +8088,10 @@
       "reason": "Refuses an escalation reason outside the known ones."
     },
     {
+      "_key": "12bf224c8751732977af0ba0329a0624",
+      "reason": "Compares the checkout with this recorded state."
+    },
+    {
       "_key": "130b271a1d0d64c12be957d19aa68cc4",
       "reason": "gatherImageSpec reads known_marketplaces.json so it can find each marketplace's install location."
     },
@@ -7883,6 +8146,10 @@
     {
       "_key": "1690ad3fce4e765314643c9de369bf09",
       "reason": "Declares the return type as a lock owner or null, so a missing or damaged owner file is a valid outcome."
+    },
+    {
+      "_key": "17112ec0793a56b573d34aded57663cf",
+      "reason": "Finds the directories that may hold the session's mark and log."
     },
     {
       "_key": "171d941248d8d10ec7f10ad93b1eb492",
@@ -8177,6 +8444,10 @@
       "reason": "closeWorkerPane checks the recorded pane is a valid herdr pane id before closing it."
     },
     {
+      "_key": "26db379245afeb311e390851a55c7bfc",
+      "reason": "Finds which of the paths the rebase would rewrite this process cannot write."
+    },
+    {
       "_key": "282859482792157c1f4d46c454478086",
       "reason": "Resolves the manager key to a project and epic slug."
     },
@@ -8201,6 +8472,10 @@
       "reason": "Derives the task's own branch so the reference-transaction guard lets the worker move only that one."
     },
     {
+      "_key": "28ef5e23f5de2c9e3eb700c298e2d650",
+      "reason": "Fills every fact the caller did not override."
+    },
+    {
       "_key": "290c4e63de5cf9550d66098cf2315904",
       "reason": "gatherImageSpec uses pluginParts to group the pinned plugins by marketplace, so each marketplace entry is looked up once."
     },
@@ -8223,6 +8498,10 @@
     {
       "_key": "2a3d84e7cce16945bcb99f212cd08754",
       "reason": "Finds the command's home-folder paths the container cannot reach."
+    },
+    {
+      "_key": "2a62fb08d0a5cfc6ea991cc87beb552e",
+      "reason": "Skips the check on the host."
     },
     {
       "_key": "2ae23c983cf2f6dbe71ae89e349d6dc0",
@@ -8321,6 +8600,10 @@
       "reason": "Quotes the stash name inside the restore-stash step, so the printed stash pop command, which finds the stash by its reflog message, is safe to paste."
     },
     {
+      "_key": "2ec2e52d32636cb22bec30fb58ee34c5",
+      "reason": "Records the untracked files present before the rebase, so later ones can be recognised as git's."
+    },
+    {
       "_key": "2f6ba76844ccf423889debe2c3372628",
       "reason": "Drops a file whose task part is not a valid task name."
     },
@@ -8339,6 +8622,10 @@
     {
       "_key": "300dfb6baebe9dc1b4c9eb1daf173b3b",
       "reason": "Reads the project's settings.json for enabled plugins and marketplaces."
+    },
+    {
+      "_key": "30167cec89108192caef09d4e1a3fe3e",
+      "reason": "Lets a caller override single facts."
     },
     {
       "_key": "3025146b6f52a1e89dfbadf00b73275b",
@@ -8415,6 +8702,10 @@
     {
       "_key": "33f191279f8450893147309f64040be5",
       "reason": "workerRuntimeView reads manager approval routing through resolveApprovalsInManager."
+    },
+    {
+      "_key": "33f1db35cc322414ebac6ce8a684269e",
+      "reason": "Returns the recorded state as this type."
     },
     {
       "_key": "33f48659efb947ace9796f166a056403",
@@ -8563,6 +8854,10 @@
     {
       "_key": "3b23974a01684c80c983e002b8ef30d7",
       "reason": "servicesOverrideYaml calls servicesNetworkName to name the maestro-owned network in the override."
+    },
+    {
+      "_key": "3b2bd31578896fbf7cc2faa54bf3b7d9",
+      "reason": "Fills every fact the caller did not override."
     },
     {
       "_key": "3bdda35371744aa357169f0c2e29c3bc",
@@ -8833,6 +9128,10 @@
       "reason": "Finds the task branch name from the task number."
     },
     {
+      "_key": "4add2c6b578489bbddeb121cfb466373",
+      "reason": "Builds the --settings value passed to the container's claude."
+    },
+    {
       "_key": "4af201e51d5ddfa39c185cd9634e8599",
       "reason": "The return type is PruneOutcome."
     },
@@ -8975,6 +9274,10 @@
     {
       "_key": "51b48588c14ccc8042f2bb1d4fc0537d",
       "reason": "servicesOverrideYaml calls yq to quote each service name when emitting the services block."
+    },
+    {
+      "_key": "51d10e1699041e3ff2ebe5016f8dfabb",
+      "reason": "Builds the mark it writes as this type."
     },
     {
       "_key": "523fc4d4240b4ecb727acaf9e949837c",
@@ -9305,6 +9608,10 @@
       "reason": "workerRuntimeView reads the code mode flag through resolveWorkerCodeMode."
     },
     {
+      "_key": "61d2c4941c1f9781d3857423ced439a4",
+      "reason": "Reads the current tracked-file status to compare with the entries recorded before the command."
+    },
+    {
       "_key": "61ecd0e370b014f5645c482cc077a542",
       "reason": "Resolves which task the container worker is on before judging its coverage."
     },
@@ -9437,6 +9744,10 @@
       "reason": "Builds the channel flag that enables the doorbell, which managerStartCommand appends after the quoted slug command."
     },
     {
+      "_key": "67e487e9af5009993eea79e09bd98853",
+      "reason": "Identifies the claude process the hook runs under, which the mark names."
+    },
+    {
       "_key": "6815bf6420a897a026fdbf6af24d3ce0",
       "reason": "Checks that docker is reachable first; when it is not, the run returns early as a no-op with exit 0."
     },
@@ -9447,6 +9758,10 @@
     {
       "_key": "6826c21b0093a21a522a94dd9061681b",
       "reason": "Refuses a value that is not one of the four menu buttons."
+    },
+    {
+      "_key": "68628621886077e7868f2152304d48b8",
+      "reason": "Registers Maestro's hooks from the main checkout when a hooks root is given."
     },
     {
       "_key": "686b70d65b023b1ddbf069162aa2c4a6",
@@ -9477,12 +9792,20 @@
       "reason": "Gives the legacy approval file the record is written to."
     },
     {
+      "_key": "6984f4a5e26eeaeb377b9a6b281bbd31",
+      "reason": "Returns the real facts in the shape tests can replace."
+    },
+    {
       "_key": "69a0ba2ea2d9fa3418a1d98fa7983839",
       "reason": "Hashes the dockerfile fragment into the tag, only when one is set."
     },
     {
       "_key": "69a679447cffb46612e7449beaa5efe5",
       "reason": "Reads the prepare step's docker arguments for the names it sets."
+    },
+    {
+      "_key": "69c6f74135b709a98e679229b481fd27",
+      "reason": "Passes the left-behind file to git as a literal path, not a pattern."
     },
     {
       "_key": "69e4db40ceedb7daa85afaedb041f4d4",
@@ -9573,6 +9896,10 @@
       "reason": "Lists paths the checkout cannot write, so any step that touches them is marked SANDBOX-BLOCKED in the report."
     },
     {
+      "_key": "6ef45d6c7f8da9c42486fae29e480293",
+      "reason": "Formats each mount for docker's -v option."
+    },
+    {
       "_key": "6efea27760bc7cc2a628a86f2c0dc3ff",
       "reason": "Excludes Maestro's own state files from the snapshot by prefix, so the snapshot never records or restores them."
     },
@@ -9627,6 +9954,10 @@
     {
       "_key": "72d4a5be2190ba3c8da760bd090f035d",
       "reason": "Snapshots the untracked and ignored user files a failed merge must preserve."
+    },
+    {
+      "_key": "7331b63594a8775839add87a6a7f060b",
+      "reason": "Records the tracked-file status entries, from which it also derives whether the checkout is clean."
     },
     {
       "_key": "73ac905c91790271196bccafc46c468d",
@@ -9731,6 +10062,10 @@
     {
       "_key": "78f8920777df725c151a1a1fb5dc4c47",
       "reason": "Explains the refusal when origin/HEAD is unset and how to fix it."
+    },
+    {
+      "_key": "79034b8a4c4002572d813b017bdd6b52",
+      "reason": "Finds the kept-conversation folder, where the herdr state file goes when it is mounted."
     },
     {
       "_key": "79202da8dc06081379cd4b05baadc66c",
@@ -9929,6 +10264,10 @@
       "reason": "The fragment value is typed DockerfileFragment."
     },
     {
+      "_key": "81c00f658d810f63bd545a12ce7265dc",
+      "reason": "Checks after the abort whether anything still differs and needs putting back."
+    },
+    {
       "_key": "81f2af24ddb6ec3dc09b12cbebf22a29",
       "reason": "Reads the locally modified tracked paths to intersect with the branch's changes."
     },
@@ -9939,6 +10278,10 @@
     {
       "_key": "823bdb72d5b58383051a4d68ea8e900c",
       "reason": "Finds local changes the merge would overwrite."
+    },
+    {
+      "_key": "8254cf4659c7862549640ae2bff530f4",
+      "reason": "Skips the check on the host."
     },
     {
       "_key": "82558ec9fee43e2d59e26811bf5350e3",
@@ -10105,6 +10448,14 @@
       "reason": "Keeps the two tolerated status lines out of the dirty list."
     },
     {
+      "_key": "8a6769b457ce7563a6d452685783319f",
+      "reason": "Takes the environment in the shape the injected facts carry it."
+    },
+    {
+      "_key": "8aefef1467e9d3d59e96decf6cb2a152",
+      "reason": "Lets a caller override single facts."
+    },
+    {
       "_key": "8af2b4cd999e031b091fa9cf22c7311c",
       "reason": "workerRuntimeView reads the manager approval flag through resolveManagerApproval."
     },
@@ -10157,6 +10508,10 @@
       "reason": "Resolves the main checkout root, which becomes the working directory the launcher runs in and the project path it receives."
     },
     {
+      "_key": "8e6abe73332ad33dfa0bb106615077c3",
+      "reason": "Supplies the plain git rebase line when the caller passed no command of its own."
+    },
+    {
       "_key": "8ea507458cccef5e6e5e0697238b33d8",
       "reason": "Gets the name prefix that finds this checkout's service projects."
     },
@@ -10207,6 +10562,10 @@
     {
       "_key": "911ff815410969841c1ae29d3686f48c",
       "reason": "The ok branch of the result is typed CommittedImageInputs."
+    },
+    {
+      "_key": "91737af28ebce2e6d94fea94f3909ea3",
+      "reason": "Returns the result of the put-back as this type."
     },
     {
       "_key": "919881301afb636e34250ecda26cd14c",
@@ -10371,6 +10730,10 @@
     {
       "_key": "9a64885273a555c467ea4165f89c990c",
       "reason": "workerMounts calls containerTranscriptDir to get the in-container path for the kept-conversation folder, mounted writable so the transcripts persist on the host."
+    },
+    {
+      "_key": "9a9249bec3d3834b227239d5d63488c1",
+      "reason": "Reads the current untracked files to find those the failed rebase left behind."
     },
     {
       "_key": "9adec83c65cd76ae573cc3689433ac39",
@@ -10605,6 +10968,10 @@
       "reason": "Gives the numbered approval folder to read from."
     },
     {
+      "_key": "a9d0f27f1ef46fdf87d35b942ac4ad21",
+      "reason": "Words the refusal for a mark that never appeared."
+    },
+    {
       "_key": "aa11f320635bd533dcc5e6b461da876d",
       "reason": "parseWorkerSecrets calls protectedPathReason to refuse an env file or credentials folder inside the repository or a task worktree."
     },
@@ -10631,6 +10998,10 @@
     {
       "_key": "ab5ef641782f5819471e3b9f9fa4b5ef",
       "reason": "Reads the epic state for the finished check when no end skill is configured."
+    },
+    {
+      "_key": "ab978433c04a224f1c6696c9682e31ae",
+      "reason": "Works out the paths the rebase would rewrite before anything is touched."
     },
     {
       "_key": "abed2415b2125d65f9744786d4af63b6",
@@ -10663,6 +11034,10 @@
     {
       "_key": "ae465fcdb26b3094c6d1a38aacb52699",
       "reason": "Lists worker images through the helper, so a failed listing is never read as none."
+    },
+    {
+      "_key": "ae4ba164a36b71fb7bd64e568850af70",
+      "reason": "Takes the state to put the checkout back to."
     },
     {
       "_key": "aeac1077296bd24d6fa7bb173852825a",
@@ -10781,8 +11156,16 @@
       "reason": "Writes the turn as the next numbered file."
     },
     {
+      "_key": "b4bb6fb9c1944a51930b223575f9bf6b",
+      "reason": "Takes the host user's status line in this shape."
+    },
+    {
       "_key": "b4e1e8d6c17ae3a011a127607acc3d3b",
       "reason": "runEpicBoundary calls git for rev-parse HEAD so that the start boundary records the current commit as the base, and only when no base is recorded yet."
+    },
+    {
+      "_key": "b53dc9bff46baefd6d2d09b4f3202026",
+      "reason": "Works out the task's own worktree path, used for the start folder and the worktree variable."
     },
     {
       "_key": "b544ba950851f4cbd30af917550821f8",
@@ -10909,6 +11292,10 @@
       "reason": "Adds suite-not-green when the suite result is not approvable for this stop."
     },
     {
+      "_key": "baba60c77893a1eec1f6c4e00d6f18c3",
+      "reason": "Takes every launch input in this one object."
+    },
+    {
       "_key": "bacda036838dc09739c98cc1fdee5ae3",
       "reason": "Lets a report that starts with Merge request: count as needing a commit even without a done line, so the check still runs for it."
     },
@@ -10997,6 +11384,10 @@
       "reason": "Files each question of the refused call before choosing the denial."
     },
     {
+      "_key": "bf11cf58b11172c547974d92e65f2479",
+      "reason": "Picks the folder claude starts in, the task worktree or the main checkout."
+    },
+    {
       "_key": "c0155b2bf648af3ba5063dbd67a09ca1",
       "reason": "The req parameter is typed StartServicesRequest."
     },
@@ -11051,6 +11442,10 @@
     {
       "_key": "c234a48f0865797ac3b786bb1a0e7bd6",
       "reason": "Types the optional stop argument that the suite check uses to decide approvability."
+    },
+    {
+      "_key": "c292ad359fc37d83afb32f80bae0a453",
+      "reason": "Looks for a logged tool call recent enough, and no older than the mark, to prove the hooks run."
     },
     {
       "_key": "c2ec39acf7ec3c4cdf56827dbc090537",
@@ -11127,6 +11522,10 @@
     {
       "_key": "c5ef8a4cb4b28178541f0f3421f5fa99",
       "reason": "Normalises the `auto_commit_paths` value into the autoCommitPaths field of the returned settings."
+    },
+    {
+      "_key": "c6238f5641701a18f067bfc723ce92f3",
+      "reason": "Adds the git overrides that stop age-based worktree pruning in the container."
     },
     {
       "_key": "c6349c46c54a54024494302c71ceb803",
@@ -11317,6 +11716,10 @@
       "reason": "closeWorkerPane calls the injected closer to close the pane."
     },
     {
+      "_key": "cf2bbee902d96846c4b23e6540e06bfd",
+      "reason": "Words the refusal for a check that itself failed."
+    },
+    {
       "_key": "cf44c0173e7d4dfbcc5850b133cccf3b",
       "reason": "launcherEnvNames declares the Mount type for the probe mount list it builds."
     },
@@ -11341,8 +11744,20 @@
       "reason": "Normalises the `lock_files` value into the lockFiles field of the returned settings."
     },
     {
+      "_key": "d055782aa2087833f9d9cf1519663745",
+      "reason": "Fills every fact the caller did not override."
+    },
+    {
       "_key": "d0dd02e1740cf99d1ec4771af03e455e",
       "reason": "Reads the tracker to list the epic's tasks and judge whether the boundary is due."
+    },
+    {
+      "_key": "d12d9791c3b9ef3ad144297f39a0bcdd",
+      "reason": "Returns its verdict as this type."
+    },
+    {
+      "_key": "d16172723fec5ab64fa38a5222f800a0",
+      "reason": "Lets a caller override single facts."
     },
     {
       "_key": "d1869f51b7eaa37b89623009ed218a1d",
@@ -11367,6 +11782,10 @@
     {
       "_key": "d2500d09b9a306e294190a1271680880",
       "reason": "Makes sure the folders exist before writing a name."
+    },
+    {
+      "_key": "d25225544942342bc524fd48cc6c49eb",
+      "reason": "Finds the directories that may hold the session's mark, again on each poll."
     },
     {
       "_key": "d257293bc372b5f5ec5b661213d6d2e5",
@@ -11501,6 +11920,10 @@
       "reason": "judgeHandedMerge resolves a real path with realOrNull for the git facts it reads."
     },
     {
+      "_key": "d8d238425f775b57ea01fe2fa7681ccf",
+      "reason": "Reads the branch and commit the printed command goes back to."
+    },
+    {
       "_key": "d8ee695b2072bc28406e4d0497977202",
       "reason": "Builds the docker compose up command."
     },
@@ -11585,6 +12008,10 @@
       "reason": "launcherEnvNames calls envNamesOf on the prepare step's argument list."
     },
     {
+      "_key": "df0061fb9540185c6c7ea61cd64261e4",
+      "reason": "Adds the hooks that write the worker's herdr state beside Maestro's on shared events."
+    },
+    {
       "_key": "df77b094138c1b15901ef7e9c9dc6b07",
       "reason": "Marks every git step blocked when the git folder is read-only."
     },
@@ -11665,6 +12092,10 @@
       "reason": "Parses the JSON prune report from the launcher output, so callers get structured data alongside the text."
     },
     {
+      "_key": "e4d5a131375de853aef28db10bff9fac",
+      "reason": "Turns the worker's name into a valid container name."
+    },
+    {
       "_key": "e4e0861ab30bfc594dac9bcbb5a29359",
       "reason": "Turns a failed commit result into the short reason string returned to the caller."
     },
@@ -11683,6 +12114,10 @@
     {
       "_key": "e5637f42bb3d2718cc2754f7889a54aa",
       "reason": "Its key parameter is typed ApprovalKey."
+    },
+    {
+      "_key": "e5ab6f88bacb87746efc3bb098aac97b",
+      "reason": "Starts from the managed settings, so their protections hold even when remote managed settings replace the file."
     },
     {
       "_key": "e5ecd04bb68362ff538496b77de0df9f",
@@ -11733,6 +12168,10 @@
       "reason": "Declares the input type: git runner, repository top, prefix, settings and the conflicted paths that the function resolves."
     },
     {
+      "_key": "e93e04b7d45832d923f2ea25e3418af6",
+      "reason": "Requires this container's start mark and uses its time as the earliest acceptable tool call."
+    },
+    {
       "_key": "e953fcf681f834bec65481f2862e609b",
       "reason": "Types the req parameter with the dry-run flag, project label, current tag getter and host-free getter."
     },
@@ -11751,6 +12190,10 @@
     {
       "_key": "ea10be7f2cd4a5a589152c63e9b6f5e3",
       "reason": "Declares the input that planTrust reads: runtime, test record, branch tip and the approval state."
+    },
+    {
+      "_key": "ea2309a483e9b42b1a1340cb4e0281e1",
+      "reason": "Looks for the mark left by this container's claude; finding it passes the check."
     },
     {
       "_key": "ea7a2d1cd7669503aadbccad9ae37936",
@@ -11905,6 +12348,10 @@
       "reason": "Takes the herdr state hooks it writes into the settings so the worker's herdr state is recorded."
     },
     {
+      "_key": "f312c936ddc326b79ddd44b2375fbab6",
+      "reason": "Works out the task's branch, the only one the reference guard lets this worker move."
+    },
+    {
       "_key": "f3211e15e1c6ca796b30932934e1c8db",
       "reason": "Takes an AskedQuestion as its parameter."
     },
@@ -11951,6 +12398,10 @@
     {
       "_key": "f4e2de6af3c068c3413e318ef61e3fdc",
       "reason": "Refuses a pane that is this session's own or shared with another unfinished worker."
+    },
+    {
+      "_key": "f54329999ea2de2a6b411a2db3e42d89",
+      "reason": "Compares again after the put-back, to report what could not be restored."
     },
     {
       "_key": "f54470c993bf02c985666081e0748d0b",

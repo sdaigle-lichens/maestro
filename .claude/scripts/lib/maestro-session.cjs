@@ -204,6 +204,7 @@ __export(maestro_session_exports, {
   isChannelPathLabel: () => isChannelPathLabel,
   isChannelScope: () => isChannelScope,
   isCommitId: () => isCommitId,
+  isContainerWorker: () => isContainerWorker,
   isFreeformBranch: () => isFreeformBranch,
   isGapReport: () => isGapReport,
   isGeneratedSessionName: () => isGeneratedSessionName,
@@ -1151,6 +1152,12 @@ function locateSessions(candidates, sessionId) {
   return { sessions, unreadable };
 }
 
+// src/core/docker-worker.ts
+var WORKER_RUNTIME_ENV = "MAESTRO_WORKER_RUNTIME";
+function isContainerWorker(env = process.env) {
+  return env[WORKER_RUNTIME_ENV]?.trim().toLowerCase() === "docker";
+}
+
 // src/core/hook-arbitration.ts
 var SCRIPT_REFERENCE = /\.claude[/\\]scripts[/\\]([^"'\s;|&]+)/g;
 function scriptNameIn(command, names) {
@@ -1166,7 +1173,7 @@ function projectTwinName(scriptPath) {
 }
 var CONTAINER_HOOKS_ENV = "MAESTRO_WORKER_HOOKS";
 function containerRunsProjectHooks(env = process.env) {
-  return env[CONTAINER_HOOKS_ENV] === "project" && env.MAESTRO_WORKER_RUNTIME === "docker";
+  return env[CONTAINER_HOOKS_ENV] === "project" && isContainerWorker(env);
 }
 var PROJECT_SETTINGS_FILES = ["settings.json", "settings.local.json"];
 function registersTwin(dir, twin, event) {
@@ -1261,6 +1268,7 @@ function contextWindowFor(model) {
 // src/core/session-usage.ts
 var TAIL_CHUNK_BYTES = 64 * 1024;
 var MAX_TAIL_BYTES = 4 * 1024 * 1024;
+var SYNTHETIC_MODEL = "<synthetic>";
 function lastAssistantUsageLine(filePath) {
   const size = import_node_fs7.default.statSync(filePath).size;
   if (size === 0) return void 0;
@@ -1283,7 +1291,9 @@ function lastAssistantUsageLine(filePath) {
       } catch {
         continue;
       }
-      if (parsed.type === "assistant" && parsed.message?.usage) return parsed;
+      if (parsed.type !== "assistant" || !parsed.message?.usage) continue;
+      if (parsed.message.model === SYNTHETIC_MODEL) continue;
+      return parsed;
     }
     if (start === 0 || window >= MAX_TAIL_BYTES) return void 0;
   }
@@ -1823,6 +1833,29 @@ function pendingLanes(projectDir, now = Date.now(), opts = {}) {
   return lanes;
 }
 
+// src/core/shell-names.ts
+var SHELL_NAMES = [
+  "sh",
+  "bash",
+  "zsh",
+  "dash",
+  "ksh",
+  "mksh",
+  "lksh",
+  "oksh",
+  "pdksh",
+  "ash",
+  "yash",
+  "posh",
+  "fish"
+];
+var BUSYBOX = "busybox";
+var SHELL_NAMES_ALTERNATION = SHELL_NAMES.join("|");
+var SHELL_SET = new Set(SHELL_NAMES);
+function isShellProgram(name) {
+  return SHELL_SET.has(name);
+}
+
 // src/core/session-heartbeat.ts
 function heartbeatVerdict(dir, now = Date.now()) {
   let mtimeMs;
@@ -1904,9 +1937,8 @@ function parsePsLine(out) {
   const m = /^\s*(\d+)\s+(.+?)\s*$/.exec(out);
   return m ? { ppid: Number(m[1]), name: import_node_path8.default.basename(m[2]), startTime: null } : null;
 }
-var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "ksh", "mksh", "ash", "fish", "busybox"]);
 function isShellName(name) {
-  return SHELLS.has(name);
+  return isShellProgram(name) || name === BUSYBOX;
 }
 function watchedPid(startPid, infoOf = processInfo) {
   let pid = startPid;
@@ -1951,7 +1983,7 @@ function defaultDeps() {
   };
 }
 function inContainer(env) {
-  return env.MAESTRO_WORKER_RUNTIME?.trim().toLowerCase() === "docker";
+  return isContainerWorker(env);
 }
 function claudeAbove(deps) {
   let pid = deps.parentPid;
@@ -3080,7 +3112,7 @@ function isLinkedWorktree2(dir) {
   }
 }
 function sandboxedInstallApplies(dir, detection) {
-  return !!process.env.GUARDRAILS_PNPM_STORE && process.env.MAESTRO_WORKER_RUNTIME !== "docker" && detection.kind === "detected" && detection.manager === "pnpm" && isLinkedWorktree2(dir);
+  return !!process.env.GUARDRAILS_PNPM_STORE && !isContainerWorker() && detection.kind === "detected" && detection.manager === "pnpm" && isLinkedWorktree2(dir);
 }
 function missingDependenciesNotice(dir, reader = "session") {
   const status = dependencyStatus(dir);
@@ -9446,6 +9478,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   isChannelPathLabel,
   isChannelScope,
   isCommitId,
+  isContainerWorker,
   isFreeformBranch,
   isGapReport,
   isGeneratedSessionName,

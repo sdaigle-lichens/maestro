@@ -4,7 +4,7 @@ description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bun
 metadata:
   type: concept-skill
   version: "3.96"
-  last-update: 6ea94f4ff03a8a67675b059d3b62e181bf95c255
+  last-update: d58d544fcf90071f394923c227f4700f80e23714
 ---
 
 # Core ↔ plugin parity
@@ -100,6 +100,8 @@ callers is probably load-bearing for exactly that reason; check before deleting 
 **`292`: the container's managed settings and start directory.** `maestro-worker-runtime` adds `launchManagedSettingsJson`, `launchEnvPins`, `worktreeSettingsPlan`, `launchCwd`, `freshLaunchDir` and `CONTAINER_MANAGED_SETTINGS` (all from `worker-runtime.ts`). The launcher calls `launchManagedSettingsJson`, `launchEnvPins`, `worktreeSettingsPlan` and `freshLaunchDir` as `rt.<name>`, so `216` covers them; `launchCwd` and `CONTAINER_MANAGED_SETTINGS` are not called through `rt.`. `grep -c "node:sqlite"` on the bundle stays `0`.
 
 **`216`: the launcher's own calls.** `plugins/maestro/scripts/maestro-worker-runtime.cjs` calls each worker-runtime helper as `rt.<name>`. Each one must be exported by `plugin-entries/maestro-worker-runtime.ts`, or the launcher fails only when a Docker worker starts. `apps/maestro/test/core/worker-launcher-lib-216.test.ts` checks every `rt.<name>` against the generated `lib/maestro-worker-runtime.cjs`. Export a helper from the entry before the launcher uses it.
+
+`407`: the shell names and the Docker worker marker are plain modules with no imports. `shell-names.ts` (`SHELL_NAMES`, `BUSYBOX`, `isShellProgram`) is read by `protected-plugin.ts`, `approval-guard.ts`, `hook-arbitration.ts`, `session-heartbeat.ts` and `worker-hook-proof.ts`; `docker-worker.ts` (`isContainerWorker`, `shExitUnlessContainerWorker`) by `worker-runtime.ts`. Their bundles (`maestro-session`, `maestro-skill-availability`, `maestro-stop-instructions`, `maestro-worker-runtime`) regenerate with them: after an edit, rebuild and read the `lib/` diff. The approval guard's `INTERPRETER_RUN` literal in `maestro-approval-guard.js` is not a bundle import; it is tested against `SHELL_NAMES`.
 
 ## The twenty-one generated entries
 

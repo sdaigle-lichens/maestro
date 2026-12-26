@@ -17,6 +17,7 @@ import path from "node:path";
 
 import { openCheckedFile } from "./descriptor-check.js";
 import { sleepSync } from "./runtime-helpers.js";
+import { isContainerWorker } from "./docker-worker.js";
 
 const SEQ_WIDTH = 12;
 /** `<seq>-<commit>.json`: the commit is a lower-case SHA, or `nocommit` for a record whose commit is not one. */
@@ -36,12 +37,9 @@ export type NewestRecord =
   | { kind: "record"; seq: number; slot: string; text: string }
   | { kind: "bad"; why: string };
 
-/**
- * True inside a Docker worker: the same rule as `isContainerWorker` (worker-runtime.ts), which this module cannot
- * import (worker-runtime imports manager-approval, which imports this).
- */
+/** True inside a Docker worker: `isContainerWorker` (`407`: docker-worker.ts, which imports nothing). */
 export function isContainerView(env: Record<string, string | undefined> = process.env): boolean {
-  return env.MAESTRO_WORKER_RUNTIME?.trim().toLowerCase() === "docker";
+  return isContainerWorker(env);
 }
 
 /** The commit part of a record's name: its lower-case SHA, or `nocommit`. */

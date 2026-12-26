@@ -3181,31 +3181,42 @@
     }
   },
   "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
       "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
       "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
       "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
       "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "6d200b2ec20595dc2f6256c2c77b4f24063e8b63",
+      "at": "2026-12-26T03:32:12.104Z"
+    }
   },
   "405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
       "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
       "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "6a1e20a863f65d012ca1c62851f0f8ef9d33ca17",
+      "at": "2026-12-26T14:42:31.242Z"
+    }
   },
   "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md": {
     "status": "done",
@@ -3218,8 +3229,20 @@
     }
   },
   "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
+    "epic": "post-399-fixes",
+    "landing": {
+      "result": "merged",
+      "sha": "580cdd6e1e8448fb8f3e92d9f338f11de0a4e1c7",
+      "at": "2026-12-26T14:59:24.138Z"
+    }
+  },
+  "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md": {
+    "status": "ready",
+    "blockedBy": [
+      "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md"
+    ],
     "epic": "post-399-fixes"
   }
 }

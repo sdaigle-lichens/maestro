@@ -140,6 +140,31 @@ var import_node_path8 = __toESM(require("node:path"), 1);
 var import_node_fs12 = __toESM(require("node:fs"), 1);
 var import_node_path11 = __toESM(require("node:path"), 1);
 
+// src/core/shell-names.ts
+var SHELL_NAMES = [
+  "sh",
+  "bash",
+  "zsh",
+  "dash",
+  "ksh",
+  "mksh",
+  "lksh",
+  "oksh",
+  "pdksh",
+  "ash",
+  "yash",
+  "posh",
+  "fish"
+];
+var SHELL_NAMES_ALTERNATION = SHELL_NAMES.join("|");
+var SHELL_SET = new Set(SHELL_NAMES);
+
+// src/core/docker-worker.ts
+var WORKER_RUNTIME_ENV = "MAESTRO_WORKER_RUNTIME";
+function isContainerWorker(env = process.env) {
+  return env[WORKER_RUNTIME_ENV]?.trim().toLowerCase() === "docker";
+}
+
 // src/core/user-settings-files.ts
 var import_node_os2 = __toESM(require("node:os"), 1);
 var import_node_path12 = __toESM(require("node:path"), 1);
@@ -169,6 +194,11 @@ var GIT_FIXED = [
   ["uploadpack.packObjectsHook", ""],
   ["interactive.diffFilter", ""]
 ];
+var GIT_SPAWN_RUNNERS = /* @__PURE__ */ new Set([
+  ...["env", "xargs", "nice", "nohup", "timeout", "time", "stdbuf", "sudo", "doas", "command", "exec", "script"],
+  ...["ionice", "taskset", "setsid", "chronic", "unbuffer", "find", "parallel", "watch"],
+  ...SHELL_NAMES
+]);
 
 // src/core/approval-record-files.ts
 var import_node_fs14 = __toESM(require("node:fs"), 1);
@@ -689,7 +719,7 @@ function renderRuntime(part, docker) {
 
 // src/core/plugin-entries/maestro-stop-instructions.ts
 function stopContextFor(projectRoot, task, env) {
-  const container = env.MAESTRO_WORKER_RUNTIME === "docker";
+  const container = isContainerWorker(env);
   let epic = null;
   let managerApproval = null;
   let approvalsInManager = null;
@@ -727,7 +757,7 @@ function runRuntime(input) {
       ok: false,
       error: `${part ? `"${part}" is not a runtime part` : "runtime needs a part"}: one of ${RUNTIME_PARTS.join(", ")}`
     };
-  return { ok: true, output: renderRuntime(part, input.env.MAESTRO_WORKER_RUNTIME === "docker") };
+  return { ok: true, output: renderRuntime(part, isContainerWorker(input.env)) };
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
