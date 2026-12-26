@@ -551,6 +551,32 @@
       "topic": "claude.test process-group timeout",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p138",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c569ec5f"
+      },
+      "at": "2026-12-26T03:36:50.483Z",
+      "description": "formatReady folds a task with a recorded merged landing whatever its current status, so a task reopened after merging would be hidden in the count line. Follow-up: also require status done.",
+      "evidence": "403 done report r330, commit 2be865fe",
+      "topic": "ready fold hides reopened task",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p139",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c569ec5f"
+      },
+      "at": "2026-12-26T03:37:55.003Z",
+      "description": "The automatic skills update committed to main (a75c0df9) during 405's merge turn. It changed scribe.config.json and apps/maestro/.claude/skills stamps, which do not count as bookkeeping, so a green full run became unusable and the worker must merge, get a commit approval and run the suite again. merge-plan did not warn: it printed READY and merges=clean. Options: hold the update while a merge turn is open, treat stamp-only changes in nested skill folders and scribe.config.json as bookkeeping, and make merge-plan report a moved base.",
+      "evidence": "r331, commit a75c0df9, movedOutsideBookkeeping in merge-trust.ts",
+      "topic": "main moves during a merge turn",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

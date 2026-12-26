@@ -3212,7 +3212,12 @@
       "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "lock file(s) still present after waiting 90s: /Users/samuel-d/Documents/gits/maestro/scribe-output/.refresh-skills.lock",
+      "at": "2026-12-26T14:36:07.361Z"
+    }
   },
   "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md": {
     "status": "done",
@@ -3231,7 +3236,7 @@
     "unmerged": true
   },
   "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md": {
-    "status": "ready",
+    "status": "blocked",
     "blockedBy": [
       "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md"
     ],
