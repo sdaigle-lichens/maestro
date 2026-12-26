@@ -3248,7 +3248,11 @@
       "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md"
     ],
     "epic": "post-399-fixes",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "eec8f8e3d10e78b63620e039e080f33a96287f57",
+      "at": "2026-12-26T22:40:49.758Z"
+    }
   },
   "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md": {
     "status": "done",
