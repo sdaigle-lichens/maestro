@@ -30,12 +30,12 @@
     {
       "name": "post-399-fixes-402",
       "task": ".claude/maestro-tasks/402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
-      "pane": "w1:pE",
       "added_at": "2026-12-25T18:08:20.660Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-26T02:53:00.241Z"
     },
     {
       "name": "post-399-fixes-406",
@@ -530,6 +530,13 @@
       "file": "inbox/r024-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
       "at": "2026-12-26T02:52:10.135Z",
       "from": "post-399-fixes-402"
+    },
+    {
+      "kind": "ack",
+      "id": "r024",
+      "file": "inbox/r024-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:52:56.492Z",
+      "by": "maestro-mgr-51c03418"
     }
   ],
   "boundaries": {
