@@ -653,8 +653,12 @@ describe("installed launcher (180)", () => {
       const show = run(EPIC, ["show", "e1"]);
       expect(show.code).toBe(0);
       expect(show.stdout).toContain("workers:   e1-178 (pane 1-3)");
-      expect(show.stdout).toContain("finished:  e1-177 (session stopped)");
       expect(show.stdout).not.toContain("1-2");
+      // 403: the default show counts finished workers; --all names them.
+      const all = run(EPIC, ["show", "e1", "--all"]);
+      expect(all.code).toBe(0);
+      expect(all.stdout).toContain("finished:  e1-177 (session stopped)");
+      expect(all.stdout).not.toContain("1-2");
       const rec = readEpicState(root, "e1")!.workers.find((w) => w.name === "e1-177")!;
       expect(rec.pane).toBeUndefined();
       expect(rec.finished_at).toBeTruthy();
