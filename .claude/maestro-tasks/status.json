@@ -3174,10 +3174,14 @@
     "status": "done",
     "blockedBy": [],
     "epic": "post-399-fixes",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "e9000df6988735e9f1cf7af6b9a5b4d9a2c08971",
+      "at": "2026-12-26T02:52:40.347Z"
+    }
   },
   "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
       "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
@@ -3186,7 +3190,7 @@
     "epic": "token-saving"
   },
   "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
       "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
@@ -3195,7 +3199,7 @@
     "epic": "token-saving"
   },
   "405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
       "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
