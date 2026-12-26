@@ -640,12 +640,12 @@
     {
       "name": "token-saving-409",
       "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
-      "pane": "w1:pP",
       "added_at": "2026-12-26T21:29:56.673Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-26T22:06:36.534Z"
     }
   ],
   "log": [
