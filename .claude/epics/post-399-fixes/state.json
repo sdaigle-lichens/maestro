@@ -46,6 +46,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-26T01:10:34.050Z"
+    },
+    {
+      "name": "post-399-fixes-407",
+      "task": ".claude/maestro-tasks/407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "pane": "w1:pG",
+      "added_at": "2026-12-26T03:06:21.659Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
