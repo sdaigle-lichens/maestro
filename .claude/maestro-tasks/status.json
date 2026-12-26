@@ -3225,8 +3225,16 @@
     }
   },
   "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
+    "epic": "post-399-fixes",
+    "unmerged": true
+  },
+  "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md": {
+    "status": "ready",
+    "blockedBy": [
+      "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md"
+    ],
     "epic": "post-399-fixes"
   }
 }
