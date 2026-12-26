@@ -5006,6 +5006,8 @@ function rerecordPlan(prior, labels, nowIso, workflow) {
   if (typeof prior?.round_base === "number") plan.round_base = prior.round_base;
   if (prior?.stops_shown && typeof prior.stops_shown === "object") plan.stops_shown = { ...prior.stops_shown };
   if (prior && prior.stops_task !== void 0) plan.stops_task = prior.stops_task;
+  if (typeof prior?.off_plan_target === "string" && !labels.includes(prior.off_plan_target))
+    plan.off_plan_target = prior.off_plan_target;
   const kept = steps.filter((s) => isStepFinished(s)).map((s) => s.label);
   return { plan, kept, reopened };
 }
@@ -5130,7 +5132,16 @@ function advancePlan(plan, input, nowIso) {
       }
     }
   }
-  if (t === -1) return { kind: "advanced", plan, marked: null, reset: null, offPlan: target };
+  if (t === -1) {
+    if (!target) return { kind: "advanced", plan, marked: null, reset: null, offPlan: null };
+    return {
+      kind: "advanced",
+      plan: withOffPlanTarget(plan, target, nowIso),
+      marked: null,
+      reset: null,
+      offPlan: target
+    };
+  }
   if (t <= index) {
     return {
       kind: "advanced",
@@ -5143,6 +5154,41 @@ function advancePlan(plan, input, nowIso) {
   const next = markDone(plan);
   next.route_target = t;
   return { kind: "advanced", plan: next, marked: plan.steps[index].label, reset: null, offPlan: null };
+}
+function withOffPlanTarget(plan, target, nowIso) {
+  return { ...plan, off_plan_target: target, updated_at: nowIso };
+}
+function lastStepIndex(plan, label) {
+  if (!label) return -1;
+  for (let i = plan.steps.length - 1; i >= 0; i--) if (plan.steps[i].label === label) return i;
+  return -1;
+}
+function clearOffPlanTarget(plan, agentType, instances, nowIso) {
+  const t = plan.off_plan_target;
+  if (typeof t !== "string" || !stepIsAgent(t, agentType, instances)) return plan;
+  const next = { ...plan, updated_at: nowIso };
+  delete next.off_plan_target;
+  return next;
+}
+function advanceOffPlan(plan, input, nowIso) {
+  const pivot = firstUnfinished(plan);
+  const route = input.route;
+  const none = { kind: "advanced", plan, marked: null, reset: null, offPlan: null };
+  if (route.kind === "success") {
+    const t2 = lastStepIndex(plan, input.successTarget ?? null);
+    if (t2 === -1 || pivot === -1 || t2 <= pivot || !isOpen(plan.steps[t2])) return none;
+    return { ...none, plan: { ...plan, route_target: t2, updated_at: nowIso } };
+  }
+  const target = route.target;
+  const t = lastStepIndex(plan, target);
+  if (t === -1) {
+    if (!target) return none;
+    return { ...none, plan: withOffPlanTarget(plan, target, nowIso), offPlan: target };
+  }
+  if (pivot === -1 || t <= pivot) {
+    return { ...none, plan: resetFrom(plan, t, nowIso), reset: plan.steps[t].label };
+  }
+  return { ...none, plan: { ...plan, route_target: t, updated_at: nowIso } };
 }
 function skippedBefore(plan, index) {
   return plan.steps.slice(0, Math.max(0, index)).filter((s) => !isStepFinished(s)).map((s) => s.label);
@@ -8764,15 +8810,27 @@ function judgeReport(i) {
     return nearMiss;
   }
 }
+function agentNodeIds(agentType, wf, cfg) {
+  const instances = cfg?.workflow_instances || [];
+  const want = bareAgentName(agentType);
+  return new Set(
+    (wf.nodes ?? []).filter((n) => n.type === "agent" && (nodeAgent(n, instances) ?? "") === want).map((n) => n.id)
+  );
+}
+function isWorkflowAgent(agentType, wf, cfg) {
+  return !!bareAgentName(agentType) && agentNodeIds(agentType, wf, cfg).size > 0;
+}
+function successEdgeTarget(agentType, wf, cfg) {
+  const ids = agentNodeIds(agentType, wf, cfg);
+  const e = (wf.edges ?? []).find((x) => ids.has(x.from) && x.kind === "success");
+  return e ? nodeLabel(e.to, wf, cfg?.workflow_instances || []) || null : null;
+}
 function handbackRoute(message, agentType, wf, cfg) {
   const label = lastHandoffLabel(message);
   if (label === null) return null;
   if (label.toLowerCase() === "success") return { kind: "success" };
   const instances = cfg.workflow_instances || [];
-  const want = bareAgentName(agentType);
-  const agentNodes = new Set(
-    (wf.nodes ?? []).filter((n) => n.type === "agent" && (nodeAgent(n, instances) ?? "") === want).map((n) => n.id)
-  );
+  const agentNodes = agentNodeIds(agentType, wf, cfg);
   const edges = (wf.edges ?? []).filter((e) => agentNodes.has(e.from) && e.kind === "condition" && e.label).map((e) => {
     return { label: e.label, receiver: nodeAgent(nodeById(wf, e.to), instances), to: e.to };
   });
@@ -8841,16 +8899,18 @@ function settleHandback(i) {
   const key = runKey(i.agentId, i.runStart);
   if (isRunSettled(i.state, key)) return { settled: false, reason: "already", state: i.state };
   const instances = i.cfg?.workflow_instances || [];
-  if (agentStepIndexes(plan, i.agentType, instances).length === 0) {
+  const wf = recordedWorkflow(i.cfg, i.state);
+  const onPlan = agentStepIndexes(plan, i.agentType, instances).length > 0;
+  if (!onPlan && !(wf && isWorkflowAgent(i.agentType, wf, i.cfg))) {
     return { settled: false, reason: "no_step", state: i.state };
   }
   const next = { ...i.state };
+  const base = clearOffPlanTarget(plan, i.agentType, instances, i.nowIso);
+  if (base !== plan) next.plan = base;
   let issue = i.issue;
   let note = "";
-  let offPlan = null;
   const blocking = !!issue && issue.kind !== "near_miss";
   if (!blocking) {
-    const wf = recordedWorkflow(i.cfg, i.state);
     const label = lastHandoffLabel(i.message);
     let route = null;
     if (wf && i.cfg) route = handbackRoute(i.message, i.agentType, wf, i.cfg);
@@ -8864,7 +8924,11 @@ function settleHandback(i) {
       };
       note = `@${bareAgentName(i.agentType)}: not routed (${issue.kind}).`;
     } else {
-      const res = advancePlan(plan, { agentType: i.agentType, instances, route }, i.nowIso);
+      const res = onPlan ? advancePlan(base, { agentType: i.agentType, instances, route }, i.nowIso) : advanceOffPlan(
+        base,
+        { route, successTarget: wf && i.cfg ? successEdgeTarget(i.agentType, wf, i.cfg) : null },
+        i.nowIso
+      );
       if (res.kind === "mismatch") {
         issue = {
           kind: "plan_mismatch",
@@ -8875,8 +8939,8 @@ function settleHandback(i) {
         note = `plan mismatch: ${res.candidates.join(", ")}.`;
       } else if (res.kind === "advanced") {
         next.plan = res.plan;
-        offPlan = res.offPlan;
-        note = res.reset ? `loop-back to ${res.reset} (round ${(res.plan.loopbacks ?? 0) + 1}).` : res.offPlan ? `edge "${route.kind === "edge" ? route.edge : ""}" leads to ${res.offPlan}, which is not on the plan.` : res.marked ? `${res.marked} done.` : "";
+        const routed = typeof res.plan.route_target === "number" && res.plan.route_target !== base.route_target ? res.plan.steps[res.plan.route_target]?.label : null;
+        note = res.reset ? `loop-back to ${res.reset} (round ${(res.plan.loopbacks ?? 0) + 1}).` : res.offPlan ? `edge "${route.kind === "edge" ? route.edge : ""}" leads to ${res.offPlan}, which is not on the plan.` : res.marked ? `${res.marked} done.` : routed ? `@${bareAgentName(i.agentType)} routes to ${routed}.` : "";
       }
     }
   } else note = `@${bareAgentName(i.agentType)}: handoff problem (${issue.kind}).`;
@@ -8892,7 +8956,8 @@ function settleHandback(i) {
   if (issue)
     next.handoff_issues = appendHandoffIssue(next.handoff_issues, issueRecord(issue, i.agentType, i.agentId, i.nowIso));
   if (next.handoff_issues && next.handoff_issues.length === 0) delete next.handoff_issues;
-  return { settled: true, state: next, note, offPlan };
+  const kept = planOf(next)?.off_plan_target;
+  return { settled: true, state: next, note, offPlan: typeof kept === "string" ? kept : null };
 }
 function edgeCommand(label) {
   const m = /,\s*and\s+`([^`]+)`/.exec(label);
@@ -8961,7 +9026,8 @@ function nextAction(i) {
       line: `WAIT: ${waiting.label} still running (agent ${waiting.id}); its report brings the next action.`,
       state
     };
-  if (i.offPlan) return agentAction(i.offPlan, i, " (off the plan: its own report routes back)");
+  const offPlan = typeof plan.off_plan_target === "string" ? plan.off_plan_target : null;
+  if (offPlan) return agentAction(offPlan, i, " (off the plan: its own report routes back)");
   const idx = nextStepIndex(plan);
   if (idx === -1)
     return { line: "NEXT: done \u2014 every planned step is finished: run maestro-task-status.cjs done", state };
@@ -8988,6 +9054,8 @@ function stillRunning(i, createdAt) {
   if (!plan) return null;
   const since = tsMs(createdAt) ?? 0;
   const nextIdx = nextStepIndex(plan);
+  const offPlan = typeof plan.off_plan_target === "string" ? plan.off_plan_target : null;
+  const offType = offPlan ? agentOfStep(offPlan, i.cfg) : null;
   const last = /* @__PURE__ */ new Map();
   const reported = /* @__PURE__ */ new Map();
   for (const l of i.lines ?? []) {
@@ -9004,6 +9072,7 @@ function stillRunning(i, createdAt) {
     if (isRunSettled(i.state, runKey(id, run.start))) continue;
     const at = agentStepIndexes(plan, run.type, i.cfg?.workflow_instances).find((x) => !isStepFinished(plan.steps[x]));
     if (at !== void 0 && (nextIdx === -1 || at <= nextIdx)) return { id, label: plan.steps[at].label };
+    if (offPlan && offType && bareAgentName(run.type) === offType) return { id, label: offPlan };
   }
   return null;
 }

@@ -10,16 +10,20 @@
 // loop-back once. The stop hook never writes the plan; it reads `settled_runs` only to skip its own
 // interim and issue writes for a run already settled.
 //
-// What a settle never does: mark a review stop or a skill step (no agent reports them), or mark a
-// step of an agent with no planned `@` step (nothing is printed for it, and it is not settled).
+// What a settle never does: mark a review stop or a skill step (no agent reports them). An agent outside
+// the recorded workflow, or with no type, prints nothing and is not settled. A workflow agent with no
+// planned `@` step (`401`, `@refactor`, a cold reviewer) is settled: its route is applied from where the
+// plan stands (`advanceOffPlan`), and a target with no plan step is kept in `plan.off_plan_target`.
 
 import { resumeTarget } from "./agent-runs.js";
 import type { HandoffIssue } from "./handoff-check.js";
-import { handbackRoute, recordedWorkflow } from "./handback-judge.js";
+import { handbackRoute, isWorkflowAgent, recordedWorkflow, successEdgeTarget } from "./handback-judge.js";
 import { currentReviewStop } from "./human-review-gate.js";
 import {
+  advanceOffPlan,
   advancePlan,
   agentStepIndexes,
+  clearOffPlanTarget,
   agentStepInstance,
   isReviewStep,
   isStepFinished,
@@ -117,7 +121,7 @@ export type SettleResult =
       state: MaestroSession;
       /** One line saying what changed, for the reader. */
       note: string;
-      /** A condition target with no plan step, named so the next action can route to it. */
+      /** `401`: the kept off-plan target after this report (`plan.off_plan_target`), or null. */
       offPlan: string | null;
     };
 
@@ -133,16 +137,20 @@ export function settleHandback(i: SettleInput): SettleResult {
   const key = runKey(i.agentId, i.runStart);
   if (isRunSettled(i.state, key)) return { settled: false, reason: "already", state: i.state };
   const instances = i.cfg?.workflow_instances || [];
-  if (agentStepIndexes(plan, i.agentType, instances).length === 0) {
+  const wf = recordedWorkflow(i.cfg, i.state);
+  // `401`: no planned step settles only for an agent of the recorded workflow.
+  const onPlan = agentStepIndexes(plan, i.agentType, instances).length > 0;
+  if (!onPlan && !(wf && isWorkflowAgent(i.agentType, wf, i.cfg))) {
     return { settled: false, reason: "no_step", state: i.state };
   }
   const next: MaestroSession = { ...i.state };
+  // Any report of the kept off-plan target's agent clears it first (`401`).
+  const base = clearOffPlanTarget(plan, i.agentType, instances, i.nowIso);
+  if (base !== plan) next.plan = base;
   let issue = i.issue;
   let note = "";
-  let offPlan: string | null = null;
   const blocking = !!issue && issue.kind !== "near_miss";
   if (!blocking) {
-    const wf = recordedWorkflow(i.cfg, i.state);
     const label = lastHandoffLabel(i.message);
     let route: HandbackRoute | null = null;
     if (wf && i.cfg) route = handbackRoute(i.message, i.agentType, wf, i.cfg);
@@ -158,7 +166,13 @@ export function settleHandback(i: SettleInput): SettleResult {
       };
       note = `@${bareAgentName(i.agentType)}: not routed (${issue.kind}).`;
     } else {
-      const res = advancePlan(plan, { agentType: i.agentType, instances, route }, i.nowIso);
+      const res = onPlan
+        ? advancePlan(base, { agentType: i.agentType, instances, route }, i.nowIso)
+        : advanceOffPlan(
+            base,
+            { route, successTarget: wf && i.cfg ? successEdgeTarget(i.agentType, wf, i.cfg) : null },
+            i.nowIso
+          );
       if (res.kind === "mismatch") {
         issue = {
           kind: "plan_mismatch" as HandoffIssue["kind"],
@@ -169,14 +183,19 @@ export function settleHandback(i: SettleInput): SettleResult {
         note = `plan mismatch: ${res.candidates.join(", ")}.`;
       } else if (res.kind === "advanced") {
         next.plan = res.plan;
-        offPlan = res.offPlan;
+        const routed =
+          typeof res.plan.route_target === "number" && res.plan.route_target !== base.route_target
+            ? res.plan.steps[res.plan.route_target]?.label
+            : null;
         note = res.reset
           ? `loop-back to ${res.reset} (round ${(res.plan.loopbacks ?? 0) + 1}).`
           : res.offPlan
             ? `edge "${route.kind === "edge" ? route.edge : ""}" leads to ${res.offPlan}, which is not on the plan.`
             : res.marked
               ? `${res.marked} done.`
-              : "";
+              : routed
+                ? `@${bareAgentName(i.agentType)} routes to ${routed}.`
+                : "";
       }
     }
   } else note = `@${bareAgentName(i.agentType)}: handoff problem (${issue!.kind}).`;
@@ -192,7 +211,8 @@ export function settleHandback(i: SettleInput): SettleResult {
   if (issue)
     next.handoff_issues = appendHandoffIssue(next.handoff_issues, issueRecord(issue, i.agentType, i.agentId, i.nowIso));
   if (next.handoff_issues && next.handoff_issues.length === 0) delete next.handoff_issues;
-  return { settled: true, state: next, note, offPlan };
+  const kept = planOf(next)?.off_plan_target;
+  return { settled: true, state: next, note, offPlan: typeof kept === "string" ? kept : null };
 }
 
 /** `<label>, and \`<command>\` ...`: an edge taken only on what a command prints (`346`). */
@@ -211,8 +231,6 @@ export interface NextActionInput {
   runId: string | null;
   /** The agent whose report is being read now: never a WAIT. */
   reporterId?: string | null;
-  /** A condition target with no plan step (`SettleResult.offPlan`). */
-  offPlan?: string | null;
   /**
    * `361` (F1): the global-tier handoff reader, so a resume's line names the files the resumed agent
    * writes this round (`write:`). Absent (an older caller): no `write:` part and no recorded round.
@@ -291,7 +309,9 @@ export function nextAction(i: NextActionInput): { line: string; state: MaestroSe
       line: `WAIT: ${waiting.label} still running (agent ${waiting.id}); its report brings the next action.`,
       state,
     };
-  if (i.offPlan) return agentAction(i.offPlan, i, " (off the plan: its own report routes back)");
+  // `401`: the kept off-plan target, read from the plan, so the hook, `next` and `plan-step` agree.
+  const offPlan = typeof plan.off_plan_target === "string" ? plan.off_plan_target : null;
+  if (offPlan) return agentAction(offPlan, i, " (off the plan: its own report routes back)");
   const idx = nextStepIndex(plan);
   if (idx === -1)
     return { line: "NEXT: done — every planned step is finished: run maestro-task-status.cjs done", state };
@@ -317,13 +337,16 @@ export function nextAction(i: NextActionInput): { line: string; state: MaestroSe
 /**
  * A dispatched workflow agent with no final report since, on an unfinished plan step (not the reporter)
  * that is the next step or comes before it. One running for a LATER step does not hold back the step
- * in front of it (a review stop runs while that agent works).
+ * in front of it (a review stop runs while that agent works). `401`: a dispatched, unreported agent of the
+ * kept off-plan target's type also counts, named by that target.
  */
 function stillRunning(i: NextActionInput, createdAt: string | undefined): { id: string; label: string } | null {
   const plan = planOf(i.state);
   if (!plan) return null;
   const since = tsMs(createdAt) ?? 0;
   const nextIdx = nextStepIndex(plan);
+  const offPlan = typeof plan.off_plan_target === "string" ? plan.off_plan_target : null;
+  const offType = offPlan ? agentOfStep(offPlan, i.cfg) : null;
   const last = new Map<string, { type: string; start: number }>();
   const reported = new Map<string, number>();
   for (const l of i.lines ?? []) {
@@ -340,6 +363,7 @@ function stillRunning(i: NextActionInput, createdAt: string | undefined): { id: 
     if (isRunSettled(i.state, runKey(id, run.start))) continue;
     const at = agentStepIndexes(plan, run.type, i.cfg?.workflow_instances).find((x) => !isStepFinished(plan.steps[x]));
     if (at !== undefined && (nextIdx === -1 || at <= nextIdx)) return { id, label: plan.steps[at].label };
+    if (offPlan && offType && bareAgentName(run.type) === offType) return { id, label: offPlan };
   }
   return null;
 }
