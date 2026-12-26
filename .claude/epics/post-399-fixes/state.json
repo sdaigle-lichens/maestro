@@ -46,6 +46,16 @@
       "approvals_in_manager": true,
       "code_mode": false,
       "finished_at": "2026-12-26T01:10:34.050Z"
+    },
+    {
+      "name": "post-399-fixes-407",
+      "task": ".claude/maestro-tasks/407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "pane": "w1:pG",
+      "added_at": "2026-12-26T03:06:21.659Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -552,6 +562,72 @@
       "id": "f001",
       "file": "inbox/f001-407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
       "at": "2026-12-26T03:03:12.004Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "review",
+      "id": "m004",
+      "task": "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.review.md",
+      "at": "2026-12-26T03:33:45.236Z",
+      "from": "post-399-fixes-407"
+    },
+    {
+      "kind": "verdict",
+      "id": "m004",
+      "task": "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-26T03:34:10.420Z",
+      "by": "maestro-mgr-51c03418",
+      "note": "Advice fallback: fine, text only and only when the runtime script is missing; list it in the done report. env/nice with bash -c in the string form: keep it out of this ticket, I am checking it and will raise it separately. The renamed runtime-374 test: say in the done report which assertion changed and why. Version: main is now 0.16.159 (404 landed), so yours becomes 0.16.160 when you bring main in during your merge turn; do not renumber before that."
+    },
+    {
+      "kind": "question",
+      "id": "q005",
+      "task": "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "file": "inbox/q005-407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "source": ".claude/maestro-tasks/notes/407-refresh-runtime.question.md",
+      "at": "2026-12-26T14:21:54.757Z",
+      "from": "post-399-fixes-407"
+    },
+    {
+      "kind": "report",
+      "id": "r025",
+      "task": "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "file": "inbox/r025-407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "at": "2026-12-26T14:24:04.015Z",
+      "from": "post-399-fixes-407"
+    },
+    {
+      "kind": "answer",
+      "id": "q005",
+      "task": "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "text": "The host refresh has run in your worktree (.claude/scripts written at 09:23:23 local, after your question). I compared every .claude/scripts file with its plugins/maestro/scripts source on the host: no difference left. It also changed .claude/maestro.json and .claude/agent-forks.json by a few lines: check whether they belong in the commit. Re-run the parity test and the affected tests, then ask for the commit approval. This is an answer to your question, not an approval.",
+      "at": "2026-12-26T14:24:14.190Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "ack",
+      "id": "r025",
+      "file": "inbox/r025-407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "at": "2026-12-26T14:26:52.925Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r026",
+      "task": "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "file": "inbox/r026-407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "at": "2026-12-26T14:27:23.327Z",
+      "from": "post-399-fixes-407"
+    },
+    {
+      "kind": "ack",
+      "id": "r026",
+      "file": "inbox/r026-407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md",
+      "at": "2026-12-26T14:27:43.883Z",
       "by": "maestro-mgr-51c03418"
     }
   ],

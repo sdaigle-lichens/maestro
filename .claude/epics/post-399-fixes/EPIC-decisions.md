@@ -25,3 +25,9 @@
 
 - Its agent steps were marked by hand before the hook fix, so cold review, @test, @reviewer and @scribe ran again, recorded by the hooks. The rerun found a real defect: after a failed rebase whose only change was a never-commit file, the put-back could still erase changes. Fixed and tested before the commit.
 - Open, non-blocking, no ticket yet: `uncommittedTrackedPaths` repeats the file-status lists of `locallyModifiedPaths` in landing-guards.ts, so both must be kept in step.
+
+## 408
+
+- Its plan had two independent reviews (2026-12-26). All findings (5, then 6) were reproduced on main at 0.16.159, taken and settled; none was disputed.
+- Accepted false refusals: a command ending in a shell name (`find . -name bash`), a wrapped script that sets a variable, and `docker compose -f x.yml exec` with such a script behind a wrapper.
+- Accepted limits, to be named in the guard-design catalogue: a program missing from the planner's list, `env -i pnpm verify`, and `parallel --tmpdir /tmp` fed from input.

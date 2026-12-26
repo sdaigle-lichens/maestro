@@ -36,6 +36,15 @@ test: (_quiet "test" "MAESTRO_VERIFY_REFUSE_DUPLICATE=1 pnpm test")
 # lint + check + typecheck + test
 verify: (_quiet "verify" "MAESTRO_VERIFY_REFUSE_DUPLICATE=1 pnpm verify")
 
+# What filled a Claude session's context, from one or more transcripts: sizes and names only, read-only.
+# Host sessions: ~/.claude/projects/<key>/<session-id>.jsonl; Docker workers: ~/.cache/maestro/workers/<project>/<worker>/.
+# A relative path resolves from where `just` is run ([no-cd]). The method and limits are in the script's header.
+[no-cd]
+[no-exit-message]
+[positional-arguments]
+context-report +transcripts:
+    @node {{ quote(justfile_directory() / "scripts" / "context-report.mjs") }} "$@"
+
 # Typical and highest duration, peak RAM and cores of the recorded full test runs, by environment and
 # command. Only successful runs that were queued alone and really ran maestro's tests count.
 verify-stats:

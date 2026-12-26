@@ -8,6 +8,10 @@
 // MB and this is meant to run on every PreToolUse — starting at TAIL_CHUNK_BYTES and quadrupling
 // until a parseable assistant line with `message.usage` turns up or MAX_TAIL_BYTES is hit.
 //
+// Claude Code also writes placeholder assistant lines whose model is `<synthetic>` and whose usage is
+// all zero. They carry no reading, so the search skips them and keeps looking back (`404`): a
+// synthetic last line would otherwise stamp 0% and hide the real reading just before it.
+//
 // KNOWN LIMITATION (open question in the design brief): `transcript_path` is the hook payload's own
 // field, and for a `PreToolUse` fired from inside a subagent it is the SAME file the main thread and
 // every sibling subagent write to — only `SubagentStop` gets a private `agent_transcript_path`. So
@@ -19,6 +23,8 @@ import { CONTEXT_WINDOW_TOKENS, DEFAULT_CONTEXT_WINDOW, contextWindowFor } from 
 
 const TAIL_CHUNK_BYTES = 64 * 1024;
 const MAX_TAIL_BYTES = 4 * 1024 * 1024; // give up rather than parse an unbounded file
+/** The model id Claude Code gives its placeholder assistant lines; their zero usage is no reading. */
+const SYNTHETIC_MODEL = "<synthetic>";
 
 export { CONTEXT_WINDOW_TOKENS, DEFAULT_CONTEXT_WINDOW };
 
@@ -33,7 +39,7 @@ interface TranscriptLine {
   message?: { model?: string; usage?: TranscriptUsage };
 }
 
-/** Reads a growing tail of `filePath` until a parseable assistant `usage` line turns up. */
+/** Reads a growing tail of `filePath` until a parseable, non-synthetic assistant `usage` line turns up. */
 function lastAssistantUsageLine(filePath: string): TranscriptLine | undefined {
   const size = fs.statSync(filePath).size;
   if (size === 0) return undefined;
@@ -56,7 +62,9 @@ function lastAssistantUsageLine(filePath: string): TranscriptLine | undefined {
       } catch {
         continue;
       }
-      if (parsed.type === "assistant" && parsed.message?.usage) return parsed;
+      if (parsed.type !== "assistant" || !parsed.message?.usage) continue;
+      if (parsed.message.model === SYNTHETIC_MODEL) continue;
+      return parsed;
     }
     if (start === 0 || window >= MAX_TAIL_BYTES) return undefined;
   }
@@ -70,7 +78,7 @@ export interface DerivedUsage {
 /**
  * Best-effort context-window fill percentage for the agent that fired a hook, from its own
  * `transcript_path`. Never throws — returns `undefined` on anything short of a clean read (missing
- * path, missing file, empty file, no parseable usage line), so a caller (`appendSessionLog`) can
+ * path, missing file, empty file, no parseable non-synthetic usage line), so a caller (`appendSessionLog`) can
  * treat "unknown" as the only failure mode it needs to handle. An unrecognized model id still
  * produces a percentage, against `DEFAULT_CONTEXT_WINDOW` — a rough estimate beats none.
  */

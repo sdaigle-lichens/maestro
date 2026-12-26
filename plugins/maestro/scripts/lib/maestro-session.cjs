@@ -1268,6 +1268,7 @@ function contextWindowFor(model) {
 // src/core/session-usage.ts
 var TAIL_CHUNK_BYTES = 64 * 1024;
 var MAX_TAIL_BYTES = 4 * 1024 * 1024;
+var SYNTHETIC_MODEL = "<synthetic>";
 function lastAssistantUsageLine(filePath) {
   const size = import_node_fs7.default.statSync(filePath).size;
   if (size === 0) return void 0;
@@ -1290,7 +1291,9 @@ function lastAssistantUsageLine(filePath) {
       } catch {
         continue;
       }
-      if (parsed.type === "assistant" && parsed.message?.usage) return parsed;
+      if (parsed.type !== "assistant" || !parsed.message?.usage) continue;
+      if (parsed.message.model === SYNTHETIC_MODEL) continue;
+      return parsed;
     }
     if (start === 0 || window >= MAX_TAIL_BYTES) return void 0;
   }

@@ -226,6 +226,19 @@
       "topic": "test quality",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p018",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-51c03418"
+      },
+      "at": "2026-12-26T03:34:21.868Z",
+      "description": "Pinned-run git planner: in the shell-string form, a shell behind env, nice, nohup, timeout, command or exec gets a plain pin, so its -c script is not read; the argument-list form refuses all six. Outside 407's scope, needs its own ticket if the user agrees.",
+      "evidence": "planGitSpawn on main at 0.16.159 with 'git --git-dir=elsewhere status' (/tmp/claude-501/wrapper-gap.cjs); raised in 407's review m004",
+      "topic": "pinned git guard gaps",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
