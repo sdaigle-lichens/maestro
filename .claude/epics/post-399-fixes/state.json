@@ -20,12 +20,12 @@
     {
       "name": "post-399-fixes-401",
       "task": ".claude/maestro-tasks/401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
-      "pane": "w1:pF",
       "added_at": "2026-12-25T18:08:20.618Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-26T02:07:59.275Z"
     },
     {
       "name": "post-399-fixes-402",
@@ -400,6 +400,21 @@
       "id": "r016",
       "file": "inbox/r016-401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
       "at": "2026-12-26T02:07:13.691Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r017",
+      "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "file": "inbox/r017-401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "at": "2026-12-26T02:07:32.313Z",
+      "from": "post-399-fixes-401"
+    },
+    {
+      "kind": "ack",
+      "id": "r017",
+      "file": "inbox/r017-401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "at": "2026-12-26T02:07:56.105Z",
       "by": "maestro-mgr-51c03418"
     }
   ],
