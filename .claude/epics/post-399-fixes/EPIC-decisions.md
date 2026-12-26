@@ -8,6 +8,7 @@
 | 406 (hook fix) | cb69a7c4 | Plugin 0.16.156. Ran in a host worker. |
 | 401 | a97f042e | Plugin 0.16.157. Docker worker; green full run on 39a3b6b6. |
 | 402 | e9000df6 | Plugin 0.16.158. Docker worker; green full run on 47aae1eb. |
+| 407 | 580cdd6e | Plugin 0.16.160. Docker worker; green full run on 770bd627, after one red run (a test from 324 expected `Docker` to be read as the host). |
 
 ## 406
 

@@ -636,6 +636,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "token-saving-409",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "pane": "w1:pP",
+      "added_at": "2026-12-26T21:29:56.673Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -8159,6 +8169,58 @@
       "file": "inbox/r335-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
       "at": "2026-12-26T15:05:33.903Z",
       "from": "token-saving-403"
+    },
+    {
+      "kind": "ack",
+      "id": "f007",
+      "file": "inbox/f007-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:30:15.337Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "ack",
+      "id": "r335",
+      "file": "inbox/r335-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:32:03.545Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r336",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/r336-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:34:30.369Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "ack",
+      "id": "r336",
+      "file": "inbox/r336-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:34:44.251Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r337",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/r337-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:35:14.530Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "ack",
+      "id": "r337",
+      "file": "inbox/r337-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:35:35.536Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r338",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/r338-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:37:57.009Z",
+      "from": "token-saving-403"
     }
   ],
   "boundaries": {
@@ -8502,6 +8564,12 @@
       "base": "a75c0df919133dbfa7e046a911def11b44576bc9",
       "result": "green",
       "at": "2026-12-26T03:42:09.041Z"
+    },
+    "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": {
+      "commit": "0c22f5d44751e981acabea126f7e953064e6e5d8",
+      "base": "1391af967eb2430728a8cb899ccf0174024dced2",
+      "result": "green",
+      "at": "2026-12-26T21:37:47.421Z"
     }
   },
   "suite_attempts": {
@@ -8514,7 +8582,8 @@
     "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": 1,
     "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": 1,
     "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": 1,
-    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": 1
+    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": 1,
+    "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
@@ -8526,6 +8595,7 @@
     "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": "rerun",
     "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": "worker",
     "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": "rerun",
-    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": "rerun"
+    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": "rerun",
+    "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": "worker"
   }
 }
