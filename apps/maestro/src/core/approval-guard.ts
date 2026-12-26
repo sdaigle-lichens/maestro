@@ -13,6 +13,8 @@ import { maestroInstallEntries } from "./installed-plugins.js";
 import { foldRepl, REPL_WRITES, replCannotBeJudged, replStartsProcess } from "./repl-code.js";
 import { inlineProgramText, isProgramText, shellCommands, type ShellCommand } from "./shell-commands.js";
 import { withinDirectory } from "./read-scope.js";
+import { SHELL_NAMES_ALTERNATION, isShellProgram } from "./shell-names.js";
+import { isContainerWorker } from "./docker-worker.js";
 import { WRITE_TOOLS } from "./write-tools.js";
 
 /**
@@ -33,9 +35,13 @@ const FILE_TOOLS = new Set<string>(WRITE_TOOLS);
 /** The tools that run a shell command given as `command`. */
 const SHELL_TOOLS = new Set(["Bash", "Monitor"]);
 
+/** The JavaScript runtimes. Separate from the shells on purpose: what they run is judged as a program, not a script. */
 const INTERPRETER = /^(?:node|nodejs|bun|deno|tsx|ts-node)(?:\.exe)?$/;
-/** `316`: the other POSIX-style shells read their script the same ways. */
-const SHELL = /^(?:sh|bash|zsh|dash|ksh|mksh|lksh|oksh|pdksh|ash|yash|posh)$/;
+/**
+ * `316`: the POSIX-style shells read their script the same ways. `407`: the shared set (shell-names.ts), which
+ * added `fish` here; `busybox` stays a wrapper (`WRAPPERS`), so its applet is judged as the program.
+ */
+const SHELL = { test: (name: string) => isShellProgram(name) };
 /** Words that may stand before the program that runs. */
 const WRAPPERS = new Set(
   "env command exec nohup nice time timeout stdbuf setsid sudo busybox xargs parallel find npx bunx pnpm npm yarn if then do else elif while until ! {".split(
@@ -277,7 +283,11 @@ function scriptSource(file: string): { text: string } | { unread: string } | nul
 
 /** A Code Mode snippet that names an interpreter and then a file: `node file.js`, `bash run.sh`, `["python3", "x.py"]`. */
 const REPL_RUN =
-  /\b(node|nodejs|bun|deno|tsx|ts-node|sh|bash|zsh|dash|ksh|python[\d.]*|ruby|perl|php)\b['"`,\s[]+(?:-[\w-]+\s+)*['"`]?([^\s'"`;|&)\]]+)/g;
+  // `407`: the shells are the shared set's, so a snippet running `ash run.sh` is judged as `bash run.sh` is.
+  new RegExp(
+    `\\b(node|nodejs|bun|deno|tsx|ts-node|${SHELL_NAMES_ALTERNATION}|python[\\d.]*|ruby|perl|php)\\b['"\`,\\s[]+(?:-[\\w-]+\\s+)*['"\`]?([^\\s'"\`;|&)\\]]+)`,
+    "g"
+  );
 
 /**
  * A program text without the comments that are CERTAINLY comments, by the file's language: a block comment
@@ -1967,11 +1977,7 @@ export function approvalGuardHit(
   braceCache.clear();
   // 237: the shortcut belongs to a Docker worker only. The runtime flag can only keep the text checks ON (a
   // host never gets the shortcut, whatever its folders look like); it never turns them off by itself.
-  if (
-    process.env.MAESTRO_WORKER_RUNTIME?.trim().toLowerCase() === "docker" &&
-    (toolName === "REPL" || SHELL_TOOLS.has(toolName)) &&
-    containerProtections(dirs).holds
-  )
+  if (isContainerWorker() && (toolName === "REPL" || SHELL_TOOLS.has(toolName)) && containerProtections(dirs).holds)
     return pathOnlyHit(toolName, input, dirs);
   if (toolName === "REPL") {
     // Code Mode: a JavaScript snippet, not a shell line. Its inner tool calls reach the hooks one by

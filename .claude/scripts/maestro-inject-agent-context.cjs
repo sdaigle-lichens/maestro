@@ -139,6 +139,7 @@ const {
   recordGivenRound,
   newestRounds,
   roundFileOf,
+  isContainerWorker,
 } = require("./lib/maestro-session.cjs");
 
 /** `294`: is the session's project folder the worktree itself (or inside it)? False when either is gone. */
@@ -420,11 +421,7 @@ function collectReportContext(cfg, projectDir, agentType, roleOf) {
 
   // `189`: a containerized worker's view of the host's files can be stale. Said to every dispatched
   // agent, resumed runs included; the orchestrator reads the same rule in its Step 2.
-  if (
-    String(process.env.MAESTRO_WORKER_RUNTIME || "")
-      .trim()
-      .toLowerCase() === "docker"
-  ) {
+  if (isContainerWorker()) {
     // `292`: the worker's project folder is its task worktree, so `projectDir` is no longer the main checkout.
     const dockerMainRoot =
       (worktreeRef && worktreeRef.main_root) ||

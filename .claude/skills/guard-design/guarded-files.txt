@@ -37,6 +37,10 @@ apps/maestro/src/core/generated-agents.ts
 
 # Sandbox-excluded helpers and their hardening (rows 6, 7, 19-26, 37)
 apps/maestro/src/core/protected-plugin.ts
+# `407`: the one shell-name set the pinned-run planner, the approval guard, the heartbeat and the hook proof read,
+# and the one reading of the Docker worker marker every container-only guard branch uses.
+apps/maestro/src/core/shell-names.ts
+apps/maestro/src/core/docker-worker.ts
 apps/maestro/src/core/user-settings-files.ts
 plugins/maestro/scripts/maestro-advance-branch.cjs
 plugins/maestro/scripts/maestro-sandbox-allow.cjs

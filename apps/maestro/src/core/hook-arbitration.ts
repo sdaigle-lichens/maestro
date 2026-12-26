@@ -43,6 +43,7 @@ import path from "node:path";
 
 import { checkoutRootOf } from "./gate-project.js";
 import { realPathOrResolved } from "./runtime-helpers.js";
+import { isContainerWorker } from "./docker-worker.js";
 
 // Exported for uninstall.ts and install.ts, which read the same settings.json with the same
 // tolerance for keys neither module wrote.
@@ -162,7 +163,7 @@ export const CONTAINER_HOOKS_ENV = "MAESTRO_WORKER_HOOKS";
 
 /** Does this (container) session run the read-only project copies of every Maestro hook? */
 export function containerRunsProjectHooks(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env[CONTAINER_HOOKS_ENV] === "project" && env.MAESTRO_WORKER_RUNTIME === "docker";
+  return env[CONTAINER_HOOKS_ENV] === "project" && isContainerWorker(env);
 }
 
 /**

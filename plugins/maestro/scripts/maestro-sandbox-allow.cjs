@@ -643,7 +643,7 @@ function printCommand(id, projectDir) {
     process.stderr.write(`maestro-sandbox-allow: --print needs one of: ${ids.join(", ")}\n`);
     process.exit(1);
   }
-  if (process.env.MAESTRO_WORKER_RUNTIME === "docker") printContainerCommand(lib, id, projectDir);
+  if (lib.isContainerWorker()) printContainerCommand(lib, id, projectDir);
   const r = lib.excludedCommandText(projectDir, id);
   process.stdout.write(`${r.text !== null ? r.text : lib.unprotectedCommandText(id, projectDir)}\n`);
   process.exit(0);
@@ -710,7 +710,7 @@ function main() {
   // off, and its settings file is read-only there, so no entry changes anything inside it: report the sandbox
   // off and up to date, write nothing, and print no command (any command here would name the container's
   // plugin path, which the host does not have). The marker can only make this run do less, never write more.
-  if (process.env.MAESTRO_WORKER_RUNTIME === "docker") {
+  if (sandboxLib().isContainerWorker()) {
     process.stdout.write(
       JSON.stringify({
         ok: true,

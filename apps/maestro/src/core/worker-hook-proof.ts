@@ -20,6 +20,7 @@ import { maestroProjectDirs } from "./gate-project.js";
 import { isShellName, processInfo, type ProcessInfo } from "./session-heartbeat.js";
 import { SESSION_LOG_NAME, SESSION_START_MARK_NAME, resolveSessionId, sessionDirsFor } from "./session-paths.js";
 import { writeAtomic } from "./runtime-helpers.js";
+import { isContainerWorker } from "./docker-worker.js";
 
 /**
  * How old the newest tool-call line may be. The line of the approval command's own call is written just before
@@ -85,7 +86,7 @@ interface StartMark {
 }
 
 function inContainer(env: HookProofDeps["env"]): boolean {
-  return env.MAESTRO_WORKER_RUNTIME?.trim().toLowerCase() === "docker";
+  return isContainerWorker(env);
 }
 
 /** The first ancestor that is not a shell: a hook runs as `claude`, then optionally `sh -c`, then node. */

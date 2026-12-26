@@ -4525,7 +4525,7 @@ function handoffIssuesCommand(final = false) {
   // guard allows this session's .claude/channels/<scope>/. Resuming the agent to retry the write just meets the same
   // judgement, so the sanctioned path is: the agent returns the payload, the orchestrator writes it.
   // `223`: the quiet, do-not-stop wording is for a Docker worker; a host worktree run prints what it always did.
-  const dockerWorker = process.env.MAESTRO_WORKER_RUNTIME === "docker";
+  const dockerWorker = require("./lib/maestro-epic.cjs").isContainerWorker();
   const worktreeLead = dockerWorker
     ? '\nWorktree run (a Docker worker) — the missing-payload advice above ("resume this agent and ask it to write that file") is replaced by this (do it quietly; do not stop):\n'
     : '\nWorktree run — the missing-payload advice above ("resume this agent and ask it to write that file") is replaced by this:\n';

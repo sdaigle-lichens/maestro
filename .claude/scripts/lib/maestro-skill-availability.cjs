@@ -54,6 +54,7 @@ __export(maestro_skill_availability_exports, {
   hardenExcludedRun: () => hardenExcludedRun,
   hardenedGitEnvFor: () => hardenedGitEnvFor,
   hookDelivery: () => hookDelivery,
+  isContainerWorker: () => isContainerWorker,
   isOursAbsoluteExcluded: () => isOursAbsoluteExcluded,
   isProtectedCopy: () => isProtectedCopy,
   isRetiredExcluded: () => isRetiredExcluded,
@@ -577,6 +578,12 @@ var import_node_path10 = __toESM(require("node:path"), 1);
 var import_node_fs8 = __toESM(require("node:fs"), 1);
 var import_node_path9 = __toESM(require("node:path"), 1);
 
+// src/core/docker-worker.ts
+var WORKER_RUNTIME_ENV = "MAESTRO_WORKER_RUNTIME";
+function isContainerWorker(env = process.env) {
+  return env[WORKER_RUNTIME_ENV]?.trim().toLowerCase() === "docker";
+}
+
 // src/core/hook-arbitration.ts
 var SCRIPT_REFERENCE = /\.claude[/\\]scripts[/\\]([^"'\s;|&]+)/g;
 function scriptNameIn(command, names) {
@@ -747,6 +754,29 @@ function maestroInstallEntries(configDir) {
     }
   }
   return out;
+}
+
+// src/core/shell-names.ts
+var SHELL_NAMES = [
+  "sh",
+  "bash",
+  "zsh",
+  "dash",
+  "ksh",
+  "mksh",
+  "lksh",
+  "oksh",
+  "pdksh",
+  "ash",
+  "yash",
+  "posh",
+  "fish"
+];
+var BUSYBOX = "busybox";
+var SHELL_NAMES_ALTERNATION = SHELL_NAMES.join("|");
+var SHELL_SET = new Set(SHELL_NAMES);
+function isShellProgram(name) {
+  return SHELL_SET.has(name);
 }
 
 // src/core/protected-plugin.ts
@@ -1095,7 +1125,7 @@ function protectedScriptOr(projectDir, script, fallback, opts = {}) {
 }
 var WORKER_RUNS_ITSELF = ["worktree", "freeform-check"];
 function workerRunsItself(projectDir, id, env) {
-  if (env.MAESTRO_WORKER_RUNTIME !== "docker" || !WORKER_RUNS_ITSELF.includes(id)) return null;
+  if (!isContainerWorker(env) || !WORKER_RUNS_ITSELF.includes(id)) return null;
   const main = realPathOr(projectDir);
   const file = import_node_path13.default.join(main, ".claude", "scripts", ENTRY_SHAPE[id].script);
   return `node ${shellWord(file)} ${ENTRY_SHAPE[id].pinned(shellWord(main))}`;
@@ -1942,8 +1972,11 @@ var SH_SETTERS = /* @__PURE__ */ new Set([
   "enable",
   "hash"
 ]);
-var RUNNERS = /^(?:env|xargs|nice|nohup|timeout|time|stdbuf|sudo|doas|command|exec|script|ionice|taskset|setsid|chronic|unbuffer|find|parallel|watch|sh|bash|zsh|dash|ksh|fish)$/;
-var SHELLS = /^(?:sh|bash|zsh|dash|ksh|fish)$/;
+var GIT_SPAWN_RUNNERS = /* @__PURE__ */ new Set([
+  ...["env", "xargs", "nice", "nohup", "timeout", "time", "stdbuf", "sudo", "doas", "command", "exec", "script"],
+  ...["ionice", "taskset", "setsid", "chronic", "unbuffer", "find", "parallel", "watch"],
+  ...SHELL_NAMES
+]);
 function shRefusal(why) {
   return { kind: "refuse", why: `a shell command with ${why} is not run in a pinned run` };
 }
@@ -1964,6 +1997,11 @@ function shellGitCommands(cmd, depth = 0) {
       if (!head.tail.includes("/") || !import_node_path13.default.basename(head.tail)) return shRefusal("a command name built at run time");
       name = import_node_path13.default.basename(head.tail);
     } else name = import_node_path13.default.basename(head.text);
+    while (name === BUSYBOX && i + 1 < words.length && !words[i + 1].text.startsWith("-")) {
+      i++;
+      if (words[i].dynamic) return shRefusal("a `busybox` applet built at run time");
+      name = import_node_path13.default.basename(words[i].text);
+    }
     if (SH_SETTERS.has(name)) return shRefusal(`\`${name}\``);
     if (name === "printf" && words.some((x) => !x.dynamic && /^-[a-zA-Z]*v/.test(x.text)))
       return shRefusal("`printf -v`");
@@ -1979,7 +2017,7 @@ function shellGitCommands(cmd, depth = 0) {
       git.push(args);
       continue;
     }
-    if (SHELLS.test(name)) {
+    if (isShellProgram(name)) {
       const c = rest.findIndex((x) => !x.dynamic && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(x.text));
       if (c < 0) {
         if (!rest.some((x) => !x.text.startsWith("-"))) return shRefusal(`\`${name}\` reading its script from stdin`);
@@ -2009,7 +2047,7 @@ function shellGitCommands(cmd, depth = 0) {
       git.push(args);
       continue;
     }
-    if (RUNNERS.test(name) && rest.some((x) => x.dynamic))
+    if (GIT_SPAWN_RUNNERS.has(name) && rest.some((x) => x.dynamic))
       return shRefusal(`\`${name}\` running a command built at run time`);
   }
   return { git, parse: parse2 };
@@ -2030,8 +2068,10 @@ function planGitSpawn(file, args, shell, base) {
   if (shell) return shellGitPlan([file, ...args].join(" "), base);
   if (isGitFile(file)) return gitArgsPlan(args, base);
   const name = import_node_path13.default.basename(file);
-  if (!RUNNERS.test(name)) return PASS;
-  if (SHELLS.test(name)) {
+  if (name === BUSYBOX)
+    return args[0] && !args[0].startsWith("-") ? planGitSpawn(args[0], args.slice(1), false, base) : PASS;
+  if (!GIT_SPAWN_RUNNERS.has(name)) return PASS;
+  if (isShellProgram(name)) {
     const c = args.findIndex((x) => /^-[a-zA-Z]*c[a-zA-Z]*$/.test(x));
     const at = c >= 0 && args[c + 1] === "--" ? c + 2 : c + 1;
     if (c >= 0) return typeof args[at] === "string" ? shellGitPlan(args[at], base) : shRefusal("an empty `-c`");
@@ -2286,6 +2326,7 @@ function oldFormWorktrees(worktrees) {
   hardenExcludedRun,
   hardenedGitEnvFor,
   hookDelivery,
+  isContainerWorker,
   isOursAbsoluteExcluded,
   isProtectedCopy,
   isRetiredExcluded,

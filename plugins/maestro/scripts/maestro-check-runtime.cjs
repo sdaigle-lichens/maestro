@@ -122,8 +122,16 @@ const INSTRUCTIONS = {
 // read-only and this plugin's paths are the container's own, so the runtime is the host's to refresh:
 // the container's text never names /maestro-update, and a host step is the host user's `!` line
 // naming the main checkout, which the container mounts at the host's own path.
+// `407`: self-contained on purpose: the copy of isContainerWorker's reading (docker-worker.ts: trimmed, any case)
+// that the other scripts reach through `containerRefreshAdvice` when their own bundle is missing or out of date, so
+// it must work with no lib at all. shell-names-407.test.ts holds it to the same answers as the bundles.
 function inContainer(env) {
-  return Boolean(env) && env.MAESTRO_WORKER_RUNTIME === "docker";
+  return (
+    Boolean(env) &&
+    String(env.MAESTRO_WORKER_RUNTIME || "")
+      .trim()
+      .toLowerCase() === "docker"
+  );
 }
 
 // A word the shell reads as one argument.

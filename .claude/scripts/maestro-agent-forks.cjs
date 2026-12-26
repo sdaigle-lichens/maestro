@@ -109,13 +109,14 @@ function describe(entry) {
 // `392`: in a Docker worker, the host's refresh step in place of /maestro-update, which cannot run there;
 // null on the host, which keeps its own text.
 function containerRefreshAdvice(dir) {
-  if (process.env.MAESTRO_WORKER_RUNTIME !== "docker") return null;
+  // `407`: maestro-check-runtime.cjs reads the marker (its self-contained copy of isContainerWorker), so this
+  // works with this script's own bundle missing; it answers null on the host.
   try {
     return require("./maestro-check-runtime.cjs").containerRefreshAdvice(
       dir || process.env.CLAUDE_PROJECT_DIR || process.cwd()
     );
   } catch {
-    return "This is a Docker worker: the project's runtime is refreshed on the host, never in this container.";
+    return null;
   }
 }
 
