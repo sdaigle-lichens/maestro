@@ -3202,6 +3202,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "post-399-fixes",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "cb69a7c4d88d48287516123cf3930d3b3b9296b8",
+      "at": "2026-12-26T01:08:03.274Z"
+    }
   }
 }
