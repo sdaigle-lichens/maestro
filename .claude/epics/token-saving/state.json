@@ -630,12 +630,12 @@
     {
       "name": "token-saving-405",
       "task": ".claude/maestro-tasks/405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
-      "pane": "w1:pM",
       "added_at": "2026-12-26T03:10:26.139Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-26T22:06:34.039Z"
     },
     {
       "name": "token-saving-409",
