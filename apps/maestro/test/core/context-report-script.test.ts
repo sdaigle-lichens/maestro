@@ -1222,3 +1222,50 @@ describe("409 QA: the cap and duplicate paths", () => {
     expect(sum(r)).toBe(r.growth);
   });
 });
+
+describe("409 round 2: assignment-shaped operands of read commands are never printed", () => {
+  it.each([
+    "awk '{print}' /w/a.md X=PLANTEDASSIGN",
+    "awk -f prog.awk X=PLANTEDASSIGN /w/a.md",
+    "cat /w/a.md X=PLANTEDASSIGN",
+    "grep pat /w/a.md TOKEN=PLANTEDASSIGN",
+    "head -n 3 X=PLANTEDASSIGN",
+  ])("%j names no file", (command) => {
+    const c = classifyCommand(command);
+    expect(c.files).toBeNull();
+    expect(JSON.stringify(c)).not.toContain("PLANTEDASSIGN");
+  });
+
+  it("in a top-level call, a for loop and an inner Code Mode call, the planted assignment is never printed", () => {
+    const S = "PLANTEDASSIGN";
+    const commands = [
+      "awk '{print}' /w/a.md X=" + S,
+      "cat /w/b.md X=" + S,
+      "for f in a; do awk '{print}' $f X=" + S + "; done",
+      "for f in a; do cat $f X=" + S + "; done",
+    ];
+    const lines: Obj[] = [];
+    commands.forEach((c, k) => {
+      lines.push(request("a" + k, 1000 + k * 2000, [toolUse("b" + k, "Bash", { command: c })]));
+      lines.push(results(["b" + k, "x".repeat(8000)]));
+    });
+    lines.push({
+      type: "assistant",
+      uuid: next(),
+      isVirtual: true,
+      message: {
+        id: "v",
+        model: "<synthetic>",
+        content: commands.map((c, k) => toolUse("i" + k, "Bash", { command: c })),
+      },
+    });
+    lines.push(request("az", 1000 + commands.length * 2000, [text("end")]));
+    const file = fixture("assign-409", lines);
+    const r = run([file]);
+    expect(r.status).toBe(0);
+    expect(r.all).not.toContain(S);
+    expect(r.out).toContain("for (awk)");
+    expect(r.out).toContain("for (cat)");
+    expect(r.out).toContain("counted under REPL/Poll");
+  });
+});

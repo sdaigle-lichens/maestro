@@ -11,7 +11,7 @@
 // given as an operand to a listed read command (cat, tac, head, tail, wc, sed, grep, egrep, fgrep, rg, awk);
 // (2) the bare file name (never its folder or arguments) of a plain unquoted .js/.cjs/.mjs script run by node.
 // A sed script, a grep pattern, a heredoc, a redirect target, a substitution, a variable, an environment
-// assignment or a quoted operand with spaces is never printed: a command not plainly understood is named by
+// assignment, an assignment-shaped operand (NAME=value) or a quoted operand with spaces is never printed: a command not plainly understood is named by
 // its program only.
 //
 // Where transcripts are
@@ -421,7 +421,8 @@ function readOperands(spec, args) {
   if (spec.first && !scriptGiven && !noPattern) positional.shift();
   if (!positional.length) return null; // reads its input: no file to name
   for (const p of positional)
-    if (p.unsafe || p.value === "-" || !PLAIN.test(p.value) || p.value.startsWith("-")) return null;
+    if (p.unsafe || p.value === "-" || !PLAIN.test(p.value) || p.value.startsWith("-") || ENV_ASSIGN.test(p.value))
+      return null; // an assignment-shaped operand (NAME=value, an awk variable) is never printed
   return positional.map((p) => p.value);
 }
 
