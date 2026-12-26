@@ -7717,6 +7717,22 @@
       "file": "inbox/n002-from-post-399-fixes.md",
       "at": "2026-12-25T19:59:19.104Z",
       "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "note",
+      "id": "n003",
+      "from_epic": "post-399-fixes",
+      "from": "maestro-mgr-51c03418",
+      "subject": "Hook fix 406 is merged and the worker image rebuilt: Docker workers can start again",
+      "file": "inbox/n003-from-post-399-fixes.md",
+      "at": "2026-12-26T01:48:57.519Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-post-399-fixes.md",
+      "at": "2026-12-26T01:49:07.291Z",
+      "by": "maestro-mgr-c569ec5f"
     }
   ],
   "boundaries": {

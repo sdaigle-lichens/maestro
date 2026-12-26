@@ -3161,9 +3161,10 @@
     }
   },
   "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "post-399-fixes"
+    "epic": "post-399-fixes",
+    "unmerged": true
   },
   "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md": {
     "status": "done",

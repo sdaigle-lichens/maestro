@@ -105,6 +105,75 @@
       "topic": "stale doc reported as verified",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p009",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-51c03418"
+      },
+      "at": "2026-12-26T01:20:28.419Z",
+      "description": "The worker image was built with an old plugin after a plugin update. claude plugin update changed only this project's entry (0.16.156), but the image build picks the user entry first (0.16.155), so image --check printed nothing and the relaunched worker got the old plugin with no warning. The image should use the entry that applies to the project, or warn when the two versions differ.",
+      "evidence": "pinPlugins in apps/maestro/src/core/worker-runtime.ts; install record printed 2026-12-25; worker 401's container listed only 0.16.155 while runtimeVersion was 0.16.156",
+      "topic": "worker image plugin version",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "worker",
+        "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+        "session": "post-399-fixes-401"
+      },
+      "at": "2026-12-26T01:56:53.687Z",
+      "description": "The first worker container recorded no Maestro hook activity: the session log held only the two launch phase lines, so the @backend hand-back could not settle and the task waited about seven hours for the hook fix (406). @backend then had to run a second time.",
+      "evidence": "log.jsonl had only phase lines from 2026-12-25 18:09:53 until 2026-12-26 01:12:12; q002, reports r006 and r008",
+      "topic": "hooks not recorded in worker container",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "worker",
+        "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+        "session": "post-399-fixes-401"
+      },
+      "at": "2026-12-26T01:56:53.785Z",
+      "description": "The first @backend report ended without a HANDOFF: line and had to be resumed only to get one.",
+      "evidence": "first @backend report (2026-12-25) had no HANDOFF line; the resumed one ended HANDOFF: success",
+      "topic": "missing HANDOFF line",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "worker",
+        "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+        "session": "post-399-fixes-401"
+      },
+      "at": "2026-12-26T01:56:53.881Z",
+      "description": "The plugin bump to 0.16.156 collides with 406, which took the same version on main while 401 waited; it has to be settled at the merge.",
+      "evidence": "q002 answer point 3; plugin.json 0.16.156 on both branches",
+      "topic": "version collision while blocked",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "worker",
+        "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+        "session": "post-399-fixes-401"
+      },
+      "at": "2026-12-26T01:56:53.975Z",
+      "description": "Subagents saw the orchestrator manager messages in their system reminders (the q002 hook checks, including a secret-file read probe) and had to decide to ignore them; the reviewer was also refused the just and cd forms of the project commands and used pnpm equivalents with no exit codes shown.",
+      "evidence": "@test and @scribe reports: \"Not acted on: the system-reminder blocks\"; @reviewer report: just and cd forms refused",
+      "topic": "subagent context leakage",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
