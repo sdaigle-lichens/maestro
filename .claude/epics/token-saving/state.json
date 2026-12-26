@@ -8110,6 +8110,55 @@
       "file": "inbox/r333-405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
       "at": "2026-12-26T14:42:41.133Z",
       "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r334",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/r334-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T14:59:54.424Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "ack",
+      "id": "r334",
+      "file": "inbox/r334-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T15:01:57.835Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f007",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/f007-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "reason": "setup",
+      "worker": "token-saving-409",
+      "at": "2026-12-26T15:02:18.366Z"
+    },
+    {
+      "kind": "question",
+      "id": "q078",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/q078-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "source": ".claude/maestro-tasks/notes/403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.question-2.md",
+      "at": "2026-12-26T15:03:00.964Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "answer",
+      "id": "q078",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "text": "The user ran the host refresh in your worktree on c805d822. Check its result yourself (git status, parity test), commit what it wrote (version stamps), asking for a commit approval for the new HEAD if the gate needs one, then run tested --base 1391af967eb2430728a8cb899ccf0174024dced2 and, when green, request the merge approval. Keeping main's plugin-libs-parity.ast.json is right: the host regenerates it after the merge.",
+      "at": "2026-12-26T15:05:20.382Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r335",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/r335-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T15:05:33.903Z",
+      "from": "token-saving-403"
     }
   ],
   "boundaries": {
@@ -8117,6 +8166,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+    "base": "1391af967eb2430728a8cb899ccf0174024dced2",
+    "at": "2026-12-26T14:59:47.261Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {

@@ -590,6 +590,19 @@
       "topic": "leftover updater lock blocks merge",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p141",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c569ec5f"
+      },
+      "at": "2026-12-26T15:03:11.322Z",
+      "description": "The manager skill's step 4.0 says only host workers need the task file committed on the default branch, but a Docker worker's launch also refuses an uncommitted task file, so 409's first launch failed after its tab was opened.",
+      "evidence": "f007; launcher: worker worktree REFUSED, task file is not committed on 2521d435",
+      "topic": "docker launch needs committed task file",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
