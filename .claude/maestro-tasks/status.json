@@ -3232,10 +3232,14 @@
     "status": "done",
     "blockedBy": [],
     "epic": "post-399-fixes",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "580cdd6e1e8448fb8f3e92d9f338f11de0a4e1c7",
+      "at": "2026-12-26T14:59:24.138Z"
+    }
   },
   "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md"
     ],
