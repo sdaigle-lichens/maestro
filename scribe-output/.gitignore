@@ -13,3 +13,6 @@
 /.update-skills.held
 /.update-skills.login
 /.refresh-skills.deferred.json
+/.update-skills.undeclared
+/.update-skills.cleanup.json
+/cleanup-staging/

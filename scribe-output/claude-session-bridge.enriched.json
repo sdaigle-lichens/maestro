@@ -826,6 +826,26 @@
       "hash_seen": "a1c496bc904b09536ae668164290dd31720d0c56c117e74020f15e07f485f828"
     },
     {
+      "_key": "8261db8d2804f2230131cf908d01a4c6",
+      "purpose": "Finds the newest assistant line with a usage reading in a transcript by reading a growing tail of the file, from 64 KB up to 4 MB. It skips unparseable lines and Claude Code's <synthetic> placeholder lines, whose zero usage is no reading.",
+      "inputs": [
+        "filePath: the transcript file"
+      ],
+      "outputs": [
+        "the parsed transcript line, or undefined when none is found within the limit"
+      ],
+      "cross_concept_refs": [
+        "log-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "context-usage",
+        "transcript"
+      ],
+      "sig_seen": "function lastAssistantUsageLine(filePath: string): TranscriptLine | undefined",
+      "hash_seen": "3a965d2065e3b5a67b1579c629857b5fe5397ebe1f5115f094ad8f87d37bd695"
+    },
+    {
       "_key": "8274857b00b61a28ea4d0296bd678866",
       "purpose": "Type guard that is true for any non-null object, used to narrow untrusted resume data before reading fields.",
       "inputs": [
@@ -2312,6 +2332,10 @@
       "reason": "sessionDirsFor calls sessionsRoot to build the main checkout's session directory from the worktree's main_root."
     },
     {
+      "_key": "598769ee2413ac6d869993b8a7dd62b0",
+      "reason": "Returns the matching line in this shape."
+    },
+    {
       "_key": "5a6b7f1ac84b8cab4dcd58eeaf41f709",
       "reason": "Supplies the reason text attached to the permission prompt the callback raises."
     },
@@ -2694,6 +2718,10 @@
     {
       "_key": "a57c9fb18c4871152e8ccf02b4305674",
       "reason": "When a custom title differs from the stored name, titleFor records it through patchState."
+    },
+    {
+      "_key": "a6211be48cc1b4b67507bc67e41f622e",
+      "reason": "Parses each candidate line into this shape before checking its type, usage and model."
     },
     {
       "_key": "a77f07ef86757df7155d941b8413b90d",
