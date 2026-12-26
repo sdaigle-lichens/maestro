@@ -1,8 +1,7 @@
 // 408: the pinned-run git planner reads a shell started through another program (env, nice, timeout, xargs, find, ...)
 // the way it reads a shell named directly. Planner-level cases in both forms (the string form, shellGitPlan; the
 // argument-list form, planGitSpawn), then the wrapped spawnSync and execSync with shell: true through pinGitSpawns.
-// The wrapper list is written out here (the planner's list at 408) so this file also runs against the base commit,
-// where git-spawn-wrappers.ts does not exist.
+// The wrapper list is the module's export WRAPPER_NAMES, so an added wrapper is covered without editing this file.
 
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import childProcess, { execFileSync, spawnSync } from "node:child_process";
@@ -21,31 +20,11 @@ import {
   type GitRun,
   type GitSpawnPlan,
 } from "../../src/core/protected-plugin.js";
+import { WRAPPER_NAMES } from "../../src/core/git-spawn-wrappers.js";
 
 /** The programs that run another program's arguments (not shells), as the planner lists them at 408. */
-const WRAPPERS = [
-  "env",
-  "xargs",
-  "nice",
-  "nohup",
-  "timeout",
-  "time",
-  "stdbuf",
-  "sudo",
-  "doas",
-  "command",
-  "exec",
-  "script",
-  "ionice",
-  "taskset",
-  "setsid",
-  "chronic",
-  "unbuffer",
-  "find",
-  "parallel",
-  "watch",
-  "flock",
-];
+/** The programs that run another program's arguments (not shells): the module's export, so a new wrapper is covered. */
+const WRAPPERS: readonly string[] = WRAPPER_NAMES;
 const GIT_ID = ["-c", "user.name=qa", "-c", "user.email=qa@example.invalid"];
 
 // The script a shell runs, in each disguise. G is plain; the others are the same git.
