@@ -11,6 +11,7 @@ import { spawnSync } from "node:child_process";
 import { addWorker, removeWorker } from "../../src/core/epics.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { pinnedEnv } from "./env.js";
+import { hookProofEnv } from "./hook-proof.js";
 import { runScript, type RunResult } from "./run-script.js";
 
 export const scripts = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
@@ -94,7 +95,7 @@ export function writeSession(ctx: Ctx, sid: string, state: object) {
 /** Run the epic CLI in the project. `docker` sets the container runtime the worker would have. */
 export function cli(ctx: Ctx, args: string[], runtime?: "docker"): RunResult {
   const e = env(ctx);
-  if (runtime) e.MAESTRO_WORKER_RUNTIME = runtime;
+  if (runtime) Object.assign(e, { MAESTRO_WORKER_RUNTIME: runtime, ...hookProofEnv(ctx.root) });
   return runScript([CLI, ...args], { cwd: ctx.root, encoding: "utf8", env: e });
 }
 

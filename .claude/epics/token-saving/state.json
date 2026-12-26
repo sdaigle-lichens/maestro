@@ -2,9 +2,9 @@
   "slug": "token-saving",
   "created_at": "2026-12-17T18:19:06.009Z",
   "manager": {
-    "name": "maestro-mgr-66e70e08",
-    "set_at": "2026-12-24T15:06:33.806Z",
-    "session_id": "66e70e08-e74f-49d8-be6c-37d9955553f1"
+    "name": "maestro-mgr-c569ec5f",
+    "set_at": "2026-12-25T19:40:48.792Z",
+    "session_id": "c569ec5f-e165-40a8-9041-3809f3362f8e"
   },
   "workers": [
     {
@@ -7701,6 +7701,38 @@
       "file": "inbox/r319-351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
       "at": "2026-12-24T18:06:54.493Z",
       "by": "host merge"
+    },
+    {
+      "kind": "note",
+      "id": "n002",
+      "from_epic": "post-399-fixes",
+      "from": "maestro-mgr-51c03418",
+      "subject": "Docker workers run without Maestro's hooks and guards until 406 is merged",
+      "file": "inbox/n002-from-post-399-fixes.md",
+      "at": "2026-12-25T19:59:10.036Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n002",
+      "file": "inbox/n002-from-post-399-fixes.md",
+      "at": "2026-12-25T19:59:19.104Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "note",
+      "id": "n003",
+      "from_epic": "post-399-fixes",
+      "from": "maestro-mgr-51c03418",
+      "subject": "Hook fix 406 is merged and the worker image rebuilt: Docker workers can start again",
+      "file": "inbox/n003-from-post-399-fixes.md",
+      "at": "2026-12-26T01:48:57.519Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n003",
+      "file": "inbox/n003-from-post-399-fixes.md",
+      "at": "2026-12-26T01:49:07.291Z",
+      "by": "maestro-mgr-c569ec5f"
     }
   ],
   "boundaries": {

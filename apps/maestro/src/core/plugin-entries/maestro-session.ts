@@ -22,13 +22,12 @@ export { readGlobalHandoff } from "../global-handoff.js";
 // Hook arbitration: lets the plugin's copy of a hook stand down when the session's own project still
 // registers the same hook itself (`290`: never on the payload cwd's settings). Required by every hook
 // script the plugin ships, and a no-op in the copy of that same script installed into a project.
-// `321`: the three guards use `managedCopyOwnsGuard` instead, which stands down only on positive proof.
-export {
-  projectOwnsHook,
-  pluginCopyStandsDown,
-  containerRunsProjectHooks,
-  managedCopyOwnsGuard,
-} from "../hook-arbitration.js";
+// `406`: the approval, secret and channel-write guards never stand down, so they use none of these.
+export { projectOwnsHook, pluginCopyStandsDown, containerRunsProjectHooks } from "../hook-arbitration.js";
+
+// `406`: the proof that hooks run in a Docker worker: written by the heartbeat hook, checked by the start step
+// (maestro-step1-gates.cjs) and by the commit stop's approval commands (maestro-epic.cjs).
+export { writeStartMark, startStepRefusal, commitStopRefusal } from "../worker-hook-proof.js";
 
 export {
   readStdin,
@@ -55,6 +54,7 @@ export {
   SESSION_WORKTREE_NAME,
   SESSION_HEARTBEAT_NAME,
   SESSION_HEARTBEAT_PID_NAME,
+  SESSION_START_MARK_NAME,
   readWorktreePointer,
   sessionDirsFor,
   SESSION_ID_ENV,

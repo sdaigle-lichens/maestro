@@ -190,6 +190,11 @@ export function parsePsLine(out: string): ProcessInfo | null {
 
 const SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh", "mksh", "ash", "fish", "busybox"]);
 
+/** Is `name` (a process's `comm`) a shell? */
+export function isShellName(name: string): boolean {
+  return SHELLS.has(name);
+}
+
 /**
  * The claude process to watch, starting from the hook's parent. The plugin registers the hook in
  * exec form (`command: "node"`), so the parent IS claude; a project-local registration is a
@@ -200,7 +205,7 @@ export function watchedPid(startPid: number, infoOf: (pid: number) => ProcessInf
   let pid = startPid;
   for (let i = 0; i < 4; i++) {
     const info = infoOf(pid);
-    if (!info || !SHELLS.has(info.name) || !Number.isInteger(info.ppid) || info.ppid <= 1) return pid;
+    if (!info || !isShellName(info.name) || !Number.isInteger(info.ppid) || info.ppid <= 1) return pid;
     pid = info.ppid;
   }
   return pid;

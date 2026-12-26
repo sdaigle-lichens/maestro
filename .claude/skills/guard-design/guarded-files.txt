@@ -47,6 +47,11 @@ apps/maestro/src/core/gate-project.ts
 apps/maestro/src/core/hook-delivery.ts
 apps/maestro/src/core/hook-arbitration.ts
 
+# Proof that hooks run in a Docker worker (406): the start step's and the commit stop's refusals
+apps/maestro/src/core/worker-hook-proof.ts
+plugins/maestro/scripts/maestro-session-heartbeat.js
+plugins/maestro/scripts/maestro-session-log.js
+
 # Worker launch, image and worktree footprint (rows 8, 9, 33, 37)
 apps/maestro/src/core/worker-runtime.ts
 apps/maestro/src/core/worker-services-config.ts

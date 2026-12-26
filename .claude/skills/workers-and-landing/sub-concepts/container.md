@@ -76,12 +76,20 @@ main's `maestro.json` for a confirmed worktree (`gateProjectConfig`, `289`).
   the launcher's own temp folder and never renamed during the run. Managed settings are the one scope a project
   file cannot override, and a probe showed managed hooks KEEP firing when a project file sets
   `disableAllHooks`. `MAESTRO_WORKER_HOOKS=project` stays.
+- **The managed file is not enough alone (`406`).** An organization's remote managed settings outrank the mounted
+  file, and by default only the highest-ranked managed source is used, so its `hooks`, `permissions` and
+  `claudeMdExcludes` replace the file's. The launch's `--settings` override (`containerSettingsOverride`) therefore
+  carries the same protections: `managedSettings()` (sandbox off, the guardrails exclude, the secret-file deny rules),
+  `disableAllHooks: false` set explicitly, and Maestro's hooks from `containerProjectHooks`, the same output the
+  managed file holds. Claude Code drops a duplicate hook by its command string, so both use that one function.
+  Not tested live: `allowManagedHooksOnly` and real remote managed settings.
 - **Probe difference.** `docs/291` say a host worktree session loads main's `settings.local.json`; the container
   session did NOT (its project folder is the worktree, whose `settings.local.json` is a different file). So the
   launcher mounts main's filtered copy over the worktree's git-ignored one (only if it exists).
 - **Accepted trade-off.** The worker can edit its worktree's tracked `settings.json`. The user accepted this ONLY
-  because managed hooks survive `disableAllHooks`: a worker may change its own permission rules, status line, env
-  and add hooks, and nothing else. Never mount over the worktree's tracked `settings.json` or scripts (it shows in
+  because Maestro's hooks survive `disableAllHooks` (the managed file and the `--settings` override both set it
+  `false`, `406`): a worker may change its own permission rules, status line, env and add hooks, and nothing else.
+  The proof that hooks run (below) detects hooks that do not run; it does not stop a session that forges the files. Never mount over the worktree's tracked `settings.json` or scripts (it shows in
   `git status` and breaks a rebase).
 - **A tracked worktree `settings.json` with the read block REFUSES the launch** (`worktreeSettingsPlan`), naming
   the fix: move the key to `settings.local.json` or the user settings. No override can turn that block off.
@@ -150,19 +158,39 @@ worker record.
 A container's Maestro hooks are registered by the launcher, not read from the image's plugin folder:
 
 - Each Maestro hook is registered in the per-launch managed settings file (`launchManagedSettingsJson`, with
-  `containerProjectHooks`; before `292` it was the `--settings` override, which now carries only the herdr hooks,
-  the sandbox switch, the extra directory and the status line) by its **absolute, quoted** path under the main
-  checkout's `.claude/scripts`. That folder is mounted read-only (`READONLY_PATHS`), so the protection is the
-  mount, not the plugin copy.
+  `containerProjectHooks`) and in the launch's `--settings` override (`containerSettingsOverride`, `406`), by its
+  **absolute, quoted** path under the main checkout's `.claude/scripts`. That folder is mounted read-only
+  (`READONLY_PATHS`), so the protection is the mount, not the plugin copy.
 - The launcher sets `MAESTRO_WORKER_HOOKS=project` (with `MAESTRO_WORKER_RUNTIME=docker`). Only that pair makes
-  the plugin copies in the image stand down (`containerRunsProjectHooks`, `hook-arbitration.ts`).
+  the plugin copies in the image stand down, except the three deny-only guards (`containerRunsProjectHooks`,
+  `hook-arbitration.ts`; `406`).
 - The mounted `settings.json` is a copy without the rev-parse Maestro registrations (`containerSettingsCopy`).
   Without them the command would resolve to the writable task worktree's `.claude/scripts` from the worker's cwd.
   Other project hooks are kept.
 - This form is used when the main checkout has the scripts (`projectHooks`). Other settings, the read block
   and the herdr hooks are unchanged.
+- The three deny-only guards (approval, secret, channel write) keep their plugin copies running in the image
+  too (`406`); the other hooks' plugin copies stand down as before.
 - A container started before this change keeps the old hook form until it is relaunched with `run --resume`.
   Its mounts and settings are set when it starts.
+
+## Proof that the hooks run (`406`)
+
+Registration shows what was written, not what Claude Code loaded. `worker-hook-proof.ts` checks for a result only a hook that ran can leave (Docker only; on the host both checks return at once):
+
+- **Start mark.** The session-start hook writes `start-mark.json` (`writeStartMark`) naming its container's claude
+  process, the container's pid 1 and the boot id. `startStepRefusal` waits up to 3 seconds for it; without it the
+  start step prints a STOP line and no start skill runs.
+- **Recent tool call.** `commitStopRefusal` requires a line `maestro-session-log` wrote in the last 120 seconds, and
+  not older than the mark. It guards `approval-check` and `approval-request`, before any other answer. A refusal
+  says to run the command once more alone, and if refused again, to stop and report.
+
+Limits, which a reader would otherwise rely on the opposite of:
+
+- The proof detects hooks that do not run. It does not stop a session that forges the files, which it can write.
+- A resumed worker does not necessarily rerun the start step, so hooks that are off may only show at the commit stop.
+- The human review and merge stops are not checked.
+- `allowManagedHooksOnly` and real remote managed settings were not tested live.
 
 ## The image check and record (`355`)
 

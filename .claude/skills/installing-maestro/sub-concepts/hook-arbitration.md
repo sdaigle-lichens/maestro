@@ -98,8 +98,8 @@ of sixteen). Twelve call `projectOwnsHook` right after resolving `cwd` and `exit
 (`141`), `maestro-worker-question-gate.js` (`250`), `maestro-manager-question-gate.js` (`266`) and
 `maestro-handback-gate.js` (`275`, which fails open). The thirteenth,
 `maestro-session-name.js`, calls `pluginCopyStandsDown` instead (`185`, see the session-name
-section above). `maestro-channel-write-guard.js` is a `HOOK_SCRIPTS` entry too (since `121`) and stands down
-**only in a Docker worker** (`321`); see below. Both guards reach the hooks through the
+section above). `maestro-channel-write-guard.js` is a `HOOK_SCRIPTS` entry too (since `121`) and never stands down
+(`406`, on the host or in a Docker worker); see below. Both guards reach the hooks through the
 `maestro-session.cjs` bundle (`plugin-entries/maestro-session.ts`), so a change to it needs `pnpm
 --filter maestro build:plugin-libs` — see `plugin-libs-parity`.
 
@@ -113,14 +113,12 @@ wrong one for a confinement hook. The guard only ever denies, so both copies run
 outcome with no duplicate side effects; an older plugin copy denying what a newer project copy
 allows is accepted. On the host both copies therefore always run.
 
-**The approval and secret guards follow the same rule (`194`, `233`, `321`).** `maestro-approval-guard.js`
-and `maestro-secret-guard.js` only ever deny, and they never call `projectOwnsHook`. In a Docker worker
-(`MAESTRO_WORKER_HOOKS=project`, `MAESTRO_WORKER_RUNTIME=docker`) the plugin copy stands down through
-`managedCopyOwnsGuard` (`hook-arbitration.ts`, re-exported from `plugin-entries/maestro-session.ts`), and
-only on positive proof: the fixed read-only managed settings must register the `.cjs` twin for that event
-and tool, and the twin plus its `lib` files must be readable. Any error or doubt means the guard runs.
-On the host both copies always run. Accepted limit: a host session with both an old project-local copy and
-the plugin still double-fires the three guards.
+**The approval and secret guards never stand down (`194`, `233`, `406`).** `maestro-approval-guard.js`
+and `maestro-secret-guard.js` only ever deny, and they never call `projectOwnsHook`. Neither stands down,
+on the host or in a Docker worker (`MAESTRO_WORKER_HOOKS=project`, `MAESTRO_WORKER_RUNTIME=docker`): a mounted
+managed settings file does not prove that Claude Code loads the hook it registers, so the guard always runs.
+Both copies running costs a repeated denial and nothing else. Accepted limit: a host session with both an old
+project-local copy and the plugin still double-fires the three guards.
 
 **The agent step guard calls neither helper (`351`).** `maestro-agent-step-guard.js` only ever denies, and both
 copies give the same answer, so they both run everywhere, Docker workers included.

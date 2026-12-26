@@ -31,6 +31,11 @@
 // refused config, no start skills, and every /to-maestro-tasks line) gets the plain line byte for byte, and any
 // failure of the lookup keeps the plain line too.
 //
+// `406`: in a Docker worker the orchestrator line first needs proof that Maestro's hooks run there: the mark the
+// session-start hook leaves for this container's claude process (`startStepRefusal` in lib/maestro-session.cjs).
+// Without it, or when the check fails for any reason, the line tells the worker to stop and report, even when no
+// start skills are configured. The host is never checked.
+//
 // Self-contained on purpose: the installers copy it (and its lib) into the project's
 // .claude/scripts/ so the orchestrator skill can name it by $CLAUDE_PROJECT_DIR path.
 
@@ -98,7 +103,23 @@ function managerNote(projectDir) {
   }
 }
 
+// `406`: the line that stops a Docker worker whose hooks are not proven to run, or null (always on the host).
+function hookProofRefusal(projectDir) {
+  if ((process.env.MAESTRO_WORKER_RUNTIME || "").trim().toLowerCase() !== "docker") return null;
+  try {
+    return require("./lib/maestro-session.cjs").startStepRefusal(projectDir);
+  } catch {
+    return (
+      "Step 1 — STOP: the check that Maestro's hooks run in this Docker worker could not run, so its guards and its " +
+      "session log may be off. Run no start skill, do not continue to Step 2, and do not record any step by hand. " +
+      "Report this to your manager, then wait."
+    );
+  }
+}
+
 function startLine(projectDir, target) {
+  const refusal = target === "maestro" ? hookProofRefusal(projectDir) : null;
+  if (refusal) return refusal;
   let config = null;
   try {
     config = JSON.parse(fs.readFileSync(path.join(projectDir, ".claude", "maestro.json"), "utf8"));

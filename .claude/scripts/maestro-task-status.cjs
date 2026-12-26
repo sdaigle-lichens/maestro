@@ -4236,7 +4236,7 @@ function planStepCommand(label, status) {
 // `348`/`395`: the one next-action computation `next` and `plan-step` share: `nextAction` over the
 // project's config, this session's log and channel scope, its state (with any resume deliveries) written
 // back. Returns `{ line, state }`.
-function printNextAction(file, state, cfgIn, linesIn, offPlan = null) {
+function printNextAction(file, state, cfgIn, linesIn) {
   const claudeDir = path.join(projectDir, ".claude");
   let cfg = cfgIn;
   if (cfgIn === undefined) {
@@ -4265,7 +4265,6 @@ function printNextAction(file, state, cfgIn, linesIn, offPlan = null) {
     lines,
     scope,
     runId: typeof state.run_id === "string" ? state.run_id : null,
-    offPlan,
     readGlobal: readGlobalHandoff,
   });
   writeSessionState(file, act.state);
@@ -4303,7 +4302,6 @@ function nextCommand() {
     lines = [];
   }
   const notes = [];
-  let offPlan = null;
   const plan = planOf(state);
   if (plan) {
     const since = Date.parse(plan.created_at || plan.updated_at || "") || 0;
@@ -4342,11 +4340,10 @@ function nextCommand() {
       if (r.settled) {
         state = r.state;
         if (r.note) notes.push(r.note);
-        offPlan = r.offPlan;
       }
     }
   }
-  const act = printNextAction(file, state, cfg, lines, offPlan);
+  const act = printNextAction(file, state, cfg, lines);
   state = act.state;
   const shown = planOf(state);
   // The open hand-back issues, listed (not cleared: `handoff-issues` clears them once handled).

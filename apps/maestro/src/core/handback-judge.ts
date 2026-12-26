@@ -105,6 +105,34 @@ export function judgeReport(i: JudgeReportInput): HandoffIssue | null {
   }
 }
 
+/** The ids of the agent nodes of `agentType` in `wf` (bare names on both sides). */
+function agentNodeIds(agentType: string, wf: MaestroWorkflowV3, cfg: MaestroConfigV3 | null): Set<string> {
+  const instances = cfg?.workflow_instances || [];
+  const want = bareAgentName(agentType);
+  return new Set(
+    (wf.nodes ?? [])
+      // An unresolved node reads as "" (as `bareAgentName(undefined)` did), so an empty `want` still matches it.
+      .filter((n) => n.type === "agent" && (nodeAgent(n, instances) ?? "") === want)
+      .map((n) => n.id)
+  );
+}
+
+/** `401`: is `agentType` an agent node of workflow `wf` (planned or not)? */
+export function isWorkflowAgent(agentType: string, wf: MaestroWorkflowV3, cfg: MaestroConfigV3 | null): boolean {
+  return !!bareAgentName(agentType) && agentNodeIds(agentType, wf, cfg).size > 0;
+}
+
+/** `401`: the plan label of the target of `agentType`'s success edge in `wf`, or null when it has none. */
+export function successEdgeTarget(
+  agentType: string,
+  wf: MaestroWorkflowV3,
+  cfg: MaestroConfigV3 | null
+): string | null {
+  const ids = agentNodeIds(agentType, wf, cfg);
+  const e = (wf.edges ?? []).find((x) => ids.has(x.from) && x.kind === "success");
+  return e ? nodeLabel(e.to, wf, cfg?.workflow_instances || []) || null : null;
+}
+
 /**
  * Where this hand-back goes in workflow `wf`: `success`, or the condition edge its label resolves to
  * (exact, or a unique near-miss) from the agent node(s) of `agentType`, with the target's plan label.
@@ -120,13 +148,7 @@ export function handbackRoute(
   if (label === null) return null;
   if (label.toLowerCase() === "success") return { kind: "success" };
   const instances = cfg.workflow_instances || [];
-  const want = bareAgentName(agentType);
-  const agentNodes = new Set(
-    (wf.nodes ?? [])
-      // An unresolved node reads as "" (as `bareAgentName(undefined)` did), so an empty `want` still matches it.
-      .filter((n) => n.type === "agent" && (nodeAgent(n, instances) ?? "") === want)
-      .map((n) => n.id)
-  );
+  const agentNodes = agentNodeIds(agentType, wf, cfg);
   const edges = (wf.edges ?? [])
     .filter((e) => agentNodes.has(e.from) && e.kind === "condition" && e.label)
     .map((e) => {

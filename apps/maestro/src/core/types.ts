@@ -708,6 +708,12 @@ export interface SessionPlan {
   /** `348`: the step a condition edge routed to, while it is unfinished; the next action names it. */
   route_target?: number;
   /**
+   * `401`: the `@<instance>` label a condition edge routed to that has no plan step (`@refactor`, a cold
+   * reviewer). Its only home: the hook, `next` and `plan-step` all read it, so the next action names it
+   * (or WAITs while it runs) until any report of that target's agent clears it.
+   */
+  off_plan_target?: string;
+  /**
    * `373`: the orchestrator stops whose full instructions `maestro-task-status.cjs stop <name>` already
    * printed in this run, valued with when. A later call prints one reminder line instead.
    */

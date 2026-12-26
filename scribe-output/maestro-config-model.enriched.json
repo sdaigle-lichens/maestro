@@ -1481,7 +1481,7 @@
     },
     {
       "_key": "ff55ce2b1574ef29812991fb43c61d2d",
-      "purpose": "The session's success-path plan (per-session state, not maestro.json config): steps with status, timestamps, source workflow, applied loop-backs, round_base (361), the step a condition edge routed to (route_target, 348), and since 373 the orchestrator stops whose full instructions were already printed this run (stops_shown) with the active task they were recorded for (stops_task).",
+      "purpose": "The session's success-path plan (per-session state, not maestro.json config): steps with status, timestamps, source workflow, applied loop-backs, round_base (361), the step a condition edge routed to (route_target, 348), the @<instance> label a condition edge routed to that has no plan step, kept until a report of that agent clears it (off_plan_target, 401), and since 373 the orchestrator stops whose full instructions were already printed this run (stops_shown) with the active task they were recorded for (stops_task).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -1492,7 +1492,7 @@
         "session-state"
       ],
       "sig_seen": "export interface SessionPlan {",
-      "hash_seen": "218d17b7ce03e5793b698ef4bbd1b6e3b1b5550b715b41109db2e061e742928f"
+      "hash_seen": "b2c1201688fc3188b3d1f0855328e6c8d7a97efb155a9c2c4e6c109f34218ec9"
     }
   ],
   "edges": [

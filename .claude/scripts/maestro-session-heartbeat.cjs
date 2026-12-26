@@ -10,6 +10,9 @@
 // liveness rule claims read) is lib/maestro-session.cjs's session-heartbeat module
 // (apps/maestro/src/core/session-heartbeat.ts).
 //
+// `406`: in a Docker worker it also writes the session's start mark, synchronously
+// (apps/maestro/src/core/worker-hook-proof.ts).
+//
 // Two modes, one file:
 //   node maestro-session-heartbeat.js                     the hook: reads the payload on stdin
 //   node maestro-session-heartbeat.js --child <claudeDir> <sessionId> <watchPid>
@@ -38,6 +41,7 @@ const {
   parentProbe,
   processInfo,
   parsePsLine,
+  writeStartMark,
 } = require("./lib/maestro-session.cjs");
 
 // `/proc` where it exists (Linux), else one `ps` call (macOS) — used only to skip a wrapping shell
@@ -142,7 +146,18 @@ async function runHook() {
   if (!sessionId) return;
 
   // Create the session directory now so the watcher has somewhere to write; the watcher itself never recreates one.
-  if (!ensureSessionPaths(claudeDir, p)) return;
+  const paths = ensureSessionPaths(claudeDir, p);
+  if (!paths) return;
+
+  // `406`: in a Docker worker, the proof that session-start hooks run here. Written before the spawn and before
+  // this hook returns, so the start step never races the detached process. Nothing on the host.
+  // Any failure (an older lib has no such function) leaves no mark, which a container's checks refuse; the
+  // heartbeat below still starts.
+  try {
+    writeStartMark(paths.dir);
+  } catch {
+    // no mark
+  }
 
   const child = spawn(
     process.execPath,

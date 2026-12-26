@@ -66,6 +66,8 @@ export const SESSION_WORKTREE_NAME = "worktree.json";
 export const SESSION_HEARTBEAT_NAME = "heartbeat";
 /** `141`: the pid of the one heartbeat process that owns this session; a newer one overwrites it. */
 export const SESSION_HEARTBEAT_PID_NAME = "heartbeat.pid";
+/** `406`: which claude process of a Docker worker ran the session-start hook (`worker-hook-proof.ts`). */
+export const SESSION_START_MARK_NAME = "start-mark.json";
 
 /** The environment variable the no-stdin callers resolve from. */
 export const SESSION_ID_ENV = "CLAUDE_CODE_SESSION_ID";

@@ -1,15 +1,17 @@
-// `321`: every Maestro guard and the session cleanup fire ONCE per event, in each launch layout.
+// `321`: which copy of each Maestro guard and of the session cleanup fires, in each launch layout. `406`: in a
+// Docker worker the guards' plugin copies no longer stand down: the managed file says which hooks were
+// registered, not which ones Claude Code loaded (remote managed settings replace it), so both copies may deny.
 //
 // Each case runs the REAL plugin script and, where a project copy exists, its `.cjs` twin, as child
 // processes with the JSON payload Claude Code would send, and counts the denials each printed. A
 // denial is the observable firing of a guard; the cleanup's firing is its session state being removed.
 //
-// The Docker stand-down reads the managed settings at /etc/claude-code/managed-settings.json, a path the
+// The Docker cases mount the managed settings at /etc/claude-code/managed-settings.json, a path the
 // product deliberately fixes (no env override). A test-only `--require` shim (NODE_OPTIONS) redirects
 // ONLY that read to a fixture file named by TEST_321_MANAGED_FILE. No product code is changed.
 //
 // Layouts (what the four hooks see):
-//   - Docker worker: plugin copy + managed read-only twin. Expect the plugin copy silent, the twin one denial.
+//   - Docker worker: plugin copy + managed read-only twin. Expect a denial from each guard copy; the plugin cleanup stands down.
 //   - Host, plugin only: the plugin copy alone. Expect one denial (guards) / one removal (cleanup).
 //   - Host, project-local copies only (no plugin hook running): the twin alone. Expect one denial / removal.
 //   - Host, plugin AND project-local cleanup: the cleanup twin owns SessionEnd, the plugin copy stands down.
@@ -155,9 +157,9 @@ const triggers = (): Record<keyof typeof GUARDS, Record<string, unknown>> => ({
   },
 });
 
-describe("Docker worker layout: each guard denies exactly once (321)", () => {
+describe("Docker worker layout: a guard's plugin copy never stands down (406, was 321)", () => {
   for (const key of Object.keys(GUARDS) as (keyof typeof GUARDS)[]) {
-    it(`the ${key} guard: plugin copy stands down, the managed twin denies once`, () => {
+    it(`the ${key} guard: the plugin copy denies although the mounted managed file registers the twin`, () => {
       installTwin(GUARDS[key].twin);
       writeManaged();
       const env = dockerEnv({ [MANAGED_VAR]: managed });
@@ -167,7 +169,7 @@ describe("Docker worker layout: each guard denies exactly once (321)", () => {
       const pluginDenied = fire(path.join(PLUGIN, GUARDS[key].plugin), payload, env);
 
       expect(twinDenied).toBe(true);
-      expect(pluginDenied).toBe(false);
+      expect(pluginDenied).toBe(true);
     });
   }
 
@@ -192,7 +194,7 @@ describe("Docker worker layout: each guard denies exactly once (321)", () => {
   });
 });
 
-describe("Docker fail-closed: the guard runs when ownership cannot be proven (321)", () => {
+describe("Docker fail-closed: the guard runs whatever the state of the managed file (321)", () => {
   it("a missing managed file: the plugin approval guard still denies", () => {
     writeManaged();
     const env = dockerEnv({ [MANAGED_VAR]: path.join(tmp, "absent.json") });
@@ -207,6 +209,16 @@ describe("Docker fail-closed: the guard runs when ownership cannot be proven (32
     expect(
       fire(path.join(PLUGIN, GUARDS.secret.plugin), { ...triggers().secret, hook_event_name: "PreToolUse" }, env)
     ).toBe(true);
+  });
+
+  it("a project twin whose lib is missing still denies: the twin fails closed, the plugin copy still denies", () => {
+    installTwin(GUARDS.approval.twin);
+    fs.rmSync(path.join(proj, ".claude", "scripts", "lib"), { recursive: true, force: true });
+    writeManaged();
+    const env = dockerEnv({ [MANAGED_VAR]: managed });
+    const payload = { ...triggers().approval, hook_event_name: "PreToolUse" };
+    expect(fire(path.join(proj, ".claude", "scripts", GUARDS.approval.twin), payload, env)).toBe(true);
+    expect(fire(path.join(PLUGIN, GUARDS.approval.plugin), payload, env)).toBe(true);
   });
 
   it("a managed file whose twin is missing from the project: the plugin channel guard still denies", () => {

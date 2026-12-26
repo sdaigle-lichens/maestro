@@ -17,6 +17,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { STOP_NAMES, renderStop } from "../../src/core/stop-instructions.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { hookProofEnv } from "../helpers/hook-proof.js";
 import { fromTemplate } from "../helpers/template.js";
 import { runScript } from "../helpers/run-script.js";
 
@@ -370,6 +371,7 @@ describe("373: the approval-check and approval-request outputs repeat the stop c
     recordWorker({ manager_approval: true, approvals_in_manager: false });
     const r = epic(["approval-check", "--task", TASK, "--stop", "commit", "--commit", "abc1234"], {
       MAESTRO_WORKER_RUNTIME: "docker",
+      ...hookProofEnv(root, SESS),
     });
     expect(r.stdout, r.stdout + r.stderr).toContain("NOT APPROVED");
     expect(r.stdout.trimEnd().split("\n").pop()).toBe(LAST);

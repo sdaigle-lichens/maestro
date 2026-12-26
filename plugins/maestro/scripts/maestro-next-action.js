@@ -3,8 +3,9 @@
 //
 // A subagent's report reaches the orchestrator as a prompt: an `<agent-message from="<id>">` delivery,
 // or a `<task-notification>` carrying `<task-id><id></task-id>` when a background agent ends. For each
-// report of a workflow agent (its type read from the log's `dispatch` entry for that id) whose
-// `@` step is on the plan, this hook judges the hand-back (`judgeReport`, the same judge as the
+// report of an agent of the recorded workflow (its type read from the log's `dispatch` entry for that
+// id), with a planned `@` step or not (`401`: one with none routes from where the plan stands, and a
+// target with no plan step is kept in the plan's `off_plan_target`), this hook judges the hand-back (`judgeReport`, the same judge as the
 // SubagentStop hook), settles that agent RUN once (`settleHandback`: marks the step, applies a
 // loop-back reset, or records the problem), and prints one line as context:
 //
@@ -18,7 +19,7 @@
 // truncation marker), the agent's own transcript is read instead; with no HANDOFF line found either
 // way, nothing is printed and nothing is settled (the stop hook and `next` still see the run).
 // Prints nothing for: a prompt with no report, an id with no `dispatch` entry (no agent type), an
-// agent with no planned `@` step, a run already settled. Never marks a review stop or a skill step.
+// agent outside the recorded workflow, a run already settled. Never marks a review stop or a skill step.
 // The SubagentStop hook (maestro-subagent-log.js) runs in no fixed order with this one: whichever is
 // second sees the run in session.json `settled_runs` and does not write it again.
 //
@@ -96,7 +97,6 @@ function readText(file) {
     let state = before;
     const settledAgents = [];
     const notes = [];
-    let offPlan = null;
     let reporter = null;
     let settledAny = false;
     let noPlan = false;
@@ -151,7 +151,6 @@ function readText(file) {
       settledAgents.push(env.agentId);
       settledAny = true;
       reporter = env.agentId;
-      offPlan = r.offPlan;
       if (r.note) notes.push(r.note);
     }
     if (!settledAny && !noPlan) process.exit(0);
@@ -163,7 +162,6 @@ function readText(file) {
       scope,
       runId: typeof state.run_id === "string" ? state.run_id : null,
       reporterId: reporter,
-      offPlan,
       readGlobal: readGlobalHandoff,
     });
     // Re-read just before writing: the stop hook may have written this file meanwhile, for this agent or

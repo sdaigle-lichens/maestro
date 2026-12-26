@@ -213,11 +213,14 @@ the rest `[waits for a slot]`. The cap is `max_parallel_workers` from `maestro.j
     the launcher's own in-container install follows. `worktree` then prints one line in place of the host-only
     "install the dependencies yourself" STOP block; every other run keeps the block.
   - Git environment (`281`). `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_n` and `GIT_CONFIG_VALUE_n` set `gc.worktreePruneExpire=never` on prepare, install and run (`containerGitConfigArgs`), so `git gc --auto` never prunes a registration that looks missing.
-  - `--settings` (`184`; `186`: `containerSettingsOverride(worktreePath, statusLine)`; `283`: the host's `statusLine`, see `maestro-architecture`): the container's claude starts
+  - `--settings` (`184`; `186`: `containerSettingsOverride(additionalDirectory, statusLine, hooksRoot)`; `283`: the host's `statusLine`, see `maestro-architecture`): the container's claude starts
     with `sandbox.enabled: false` (the container has no Bash sandbox) and the task worktree in
     `permissions.additionalDirectories`. It does not touch the read block (see the mount bullet above).
-    Host launches never get it. `272`: the managed settings baked into the image add `claudeMdExcludes` for
+    Host launches never get it. `406`: the override also carries every protection of the managed file
+    (`managedSettings()`, so a remote managed settings that outranks the file does not drop them), Maestro's
+    hooks by absolute path, and `disableAllHooks: false`. `272`: the managed settings baked into the image add `claudeMdExcludes` for
     `.claude/rules/guardrails.md`, and `run` sets `CLAUDE_GUARDRAILS=off` for the hook; see `maestro-architecture`'s `sub-concepts/hooks.md`.
+  - Proof that hooks run (`406`). In a Docker worker the start step refuses without the session-start hook's start mark, and `approval-check` and `approval-request` refuse the commit stop without a tool call logged in the last two minutes. The refusal says to stop and report to the manager. Limits: [Container](../../workers-and-landing/sub-concepts/container.md), "Proof that the hooks run".
   - Git state (`189`). `.git` is read-only, so a stale container view cannot rewrite the main checkout's index or
     `HEAD` (the worker's own `.git/worktrees/<name>` entry aside, `281`). Accepted limits (verified by tests only; the live check waits for the next Docker trial): branch
     refs stay writable (any branch, the default branch included; convention only); agent-typed git reads can

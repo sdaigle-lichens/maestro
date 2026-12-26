@@ -29,13 +29,7 @@ import {
   herdrStateScript,
 } from "./worker-herdr-relay.js";
 import type { StatusLineSetting } from "./worker-status-line.js";
-import {
-  CONTAINER_HOOKS_ENV,
-  MANAGED_SETTINGS_PATH,
-  removeHooksWhere,
-  scriptNameIn,
-  type Settings,
-} from "./hook-arbitration.js";
+import { CONTAINER_HOOKS_ENV, removeHooksWhere, scriptNameIn, type Settings } from "./hook-arbitration.js";
 import { HOOK_REGISTRATIONS } from "./hook-registrations.js";
 
 export type WorkerRuntime = "host" | "docker";
@@ -645,7 +639,7 @@ const MAESTRO_HOOK_SCRIPTS: ReadonlySet<string> = new Set(HOOK_REGISTRATIONS.map
  * `290`: the container's copy of the project's `settings.json`: without the read block (`186`) and without
  * Maestro's own hook registrations, whose `git rev-parse` form would resolve to the writable task worktree's
  * `.claude/scripts` from the worker's cwd. The container registers them by absolute read-only path instead
- * (`containerSettingsOverride`). The project's other hooks are kept. Null when neither changes anything,
+ * (`containerProjectHooks`). The project's other hooks are kept. Null when neither changes anything,
  * and when the text is not a JSON object: the original is then mounted as it is.
  */
 export function containerSettingsCopy(text: string): string | null {
@@ -664,7 +658,9 @@ export function containerSettingsCopy(text: string): string | null {
 /**
  * `290`: Maestro's hooks for a container session, each run by ABSOLUTE path from the main checkout's
  * `.claude/scripts`, which the container mounts read-only (`READONLY_PATHS`). The image's plugin folder is
- * writable by the worker, so its copies stand down there (`MAESTRO_WORKER_HOOKS=project`).
+ * writable by the worker, so its copies stand down there (`MAESTRO_WORKER_HOOKS=project`), except the three
+ * guards that only deny. `406`: registered twice, in the launch's managed settings and in its `--settings`.
+ * Claude Code drops a duplicate by its command string, so both must use this one function's output.
  */
 export function containerProjectHooks(repoRoot: string): Record<string, unknown[]> {
   const hooks: Record<string, unknown[]> = {};
@@ -678,8 +674,11 @@ export function containerProjectHooks(repoRoot: string): Record<string, unknown[
   return hooks;
 }
 
-/** The image's managed-settings path, where Claude Code reads the one settings scope a project cannot override. */
-export const CONTAINER_MANAGED_SETTINGS = MANAGED_SETTINGS_PATH;
+/**
+ * The image's managed-settings path: the settings scope a project cannot override. `406`: an organization's
+ * remote managed settings replace this file's hooks, permissions and exclusions (its `env` still applies).
+ */
+export const CONTAINER_MANAGED_SETTINGS = "/etc/claude-code/managed-settings.json";
 
 /**
  * `292`: the managed settings of ONE launch: the image's baked {@link managedSettingsJson} (the secret-file deny
@@ -687,7 +686,8 @@ export const CONTAINER_MANAGED_SETTINGS = MANAGED_SETTINGS_PATH;
  * `.claude/scripts`. The container's claude now starts in the task worktree, a writable copy of the project, so
  * the hooks cannot be found by a relative path there; and a settings file a project owns cannot lift a managed
  * hook (a project's `disableAllHooks` leaves managed hooks running, probed on the real worker image). Written
- * once by the launcher outside the repository and mounted read-only over the image's file.
+ * once by the launcher outside the repository and mounted read-only over the image's file. `406`: not enough
+ * alone, since remote managed settings outrank it: `containerSettingsOverride` carries the same protections.
  */
 export function launchManagedSettingsJson(
   repoRoot: string,
@@ -1196,7 +1196,7 @@ export interface RunArgsInput {
   /**
    * `290`: register Maestro's hooks by absolute path from the main checkout's read-only `.claude/scripts`
    * (`containerProjectHooks`) and set `MAESTRO_WORKER_HOOKS=project`, so the copies in the image's
-   * worker-writable plugin folder stand down. The launcher sets it when the project has those scripts.
+   * worker-writable plugin folder stand down (`406`: all but the approval, secret and channel-write guards). The launcher sets it when the project has those scripts.
    */
   projectHooks?: boolean;
   /** `292`: where the claude starts (`-w`, `CLAUDE_PROJECT_DIR`, the transcript and herdr paths). Default `task-worktree`; a task with no number has no worktree and keeps the repo root. */
@@ -1210,18 +1210,30 @@ export interface RunArgsInput {
  * copies drop it instead. `292`: `additionalDirectory` is the folder the claude does NOT start in: the main
  * checkout when it starts in the task worktree (so reading it does not prompt), the worktree when it starts in
  * the main checkout. `283`: `statusLine` is the host user's, as it is.
+ *
+ * `406`: it also carries every protection of the managed settings file (`managedSettings`, and Maestro's hooks
+ * when `hooksRoot` names the main checkout), because an organization's remote managed settings replace that
+ * file. `disableAllHooks: false` must be explicit: without it a worker that writes `true` into its worktree's
+ * settings switches these hooks off mid-session (probed). No session can edit this argument.
  */
 export function containerSettingsOverride(
   additionalDirectory: string | null,
-  statusLine: StatusLineSetting | null = null
+  statusLine: StatusLineSetting | null = null,
+  hooksRoot: string | null = null
 ): string {
-  // `217`: the hooks that write the worker's herdr state (inert without MAESTRO_HERDR_STATE_FILE). `292`:
-  // Maestro's own hooks are no longer here: they are registered in the launch's managed settings, which a
-  // project's settings cannot switch off (`launchManagedSettingsJson`).
-  const hooks = { ...herdrHookSettings() } as Record<string, unknown[]>;
+  const base = managedSettings();
+  // `217`: the hooks that write the worker's herdr state (inert without MAESTRO_HERDR_STATE_FILE), beside
+  // Maestro's on the events both use.
+  const hooks: Record<string, unknown[]> = hooksRoot ? containerProjectHooks(hooksRoot) : {};
+  for (const [event, entries] of Object.entries(herdrHookSettings()))
+    hooks[event] = [...(hooks[event] ?? []), ...entries];
   return JSON.stringify({
-    ...(additionalDirectory ? { permissions: { additionalDirectories: [additionalDirectory] } } : {}),
-    sandbox: { enabled: false },
+    ...base,
+    permissions: {
+      ...base.permissions,
+      ...(additionalDirectory ? { additionalDirectories: [additionalDirectory] } : {}),
+    },
+    disableAllHooks: false,
     hooks,
     ...(statusLine ? { statusLine } : {}),
   });
@@ -1249,7 +1261,8 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   args.push(...containerGitConfigArgs());
   // `187`: Code Mode is read from the environment only, so the launcher sets it here.
   if (o.codeMode) args.push("-e", `${CODE_MODE_ENV}=1`);
-  // `290`: the plugin copies of Maestro's hooks stand down; the read-only project copies run instead.
+  // `290`: the plugin copies of Maestro's hooks stand down (`406`: but for the three deny-only guards); the
+  // read-only project copies run instead.
   if (o.projectHooks) args.push("-e", `${CONTAINER_HOOKS_ENV}=project`);
   // `177`: the worker reads approval records from the read-only mount, wherever the host keeps them.
   if (o.mounts.some((m) => m.target === CONTAINER_APPROVALS_DIR))
@@ -1288,8 +1301,12 @@ export function workerRunArgs(o: RunArgsInput): string[] {
   }
   for (const m of o.mounts) args.push("-v", mountArg(m));
   // `184`/`186`: sandbox off and the task worktree readable, for this claude only (a command-line
-  // settings override).
-  const settings = containerSettingsOverride(cwd === o.repoRoot ? ownWorktree : o.repoRoot, o.statusLine ?? null);
+  // settings override). `406`: and Maestro's hooks and deny rules, for a fresh launch and a resume alike.
+  const settings = containerSettingsOverride(
+    cwd === o.repoRoot ? ownWorktree : o.repoRoot,
+    o.statusLine ?? null,
+    o.projectHooks ? o.repoRoot : null
+  );
   args.push("-w", cwd, o.tag, "claude");
   // `188`: a resumed session keeps its id, so its worktree pointer and claim match again; the task
   // prompt is not sent twice.
@@ -2812,17 +2829,22 @@ export function secretFileDenyRules(): string[] {
  * the host's secret-file protection (a user-level hook and the sandbox read deny, neither of which
  * reaches the image) is replaced by deny rules (`233`). `272`: the claude-tools guardrails rule is
  * written for a sandboxed host session, so in a container it only costs context and hand-offs;
- * `claudeMdExcludes` keeps it out (managed settings, since a `--settings` override may not honor the key).
+ * `claudeMdExcludes` keeps it out. `406`: the launch's `--settings` override carries the same object, and honors
+ * every key of it, `claudeMdExcludes` included (probed).
  */
 export const GUARDRAILS_RULE_EXCLUDE = "**/.claude/rules/guardrails.md";
 
-export function managedSettingsJson(): string {
-  const settings = {
+/** The one definition behind {@link managedSettingsJson} and `containerSettingsOverride`. */
+function managedSettings() {
+  return {
     sandbox: { enabled: false },
     claudeMdExcludes: [GUARDRAILS_RULE_EXCLUDE],
     permissions: { deny: secretFileDenyRules() },
   };
-  return `${JSON.stringify(settings, null, 2)}\n`;
+}
+
+export function managedSettingsJson(): string {
+  return `${JSON.stringify(managedSettings(), null, 2)}\n`;
 }
 
 function pluginParts(id: string): { name: string; marketplace: string } {
