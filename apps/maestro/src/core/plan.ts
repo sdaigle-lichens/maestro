@@ -103,6 +103,9 @@ export function rerecordPlan(
   // `373`: a stop printed in full stays printed for the rest of the run.
   if (prior?.stops_shown && typeof prior.stops_shown === "object") plan.stops_shown = { ...prior.stops_shown };
   if (prior && prior.stops_task !== undefined) plan.stops_task = prior.stops_task;
+  // `401`: a kept off-plan target is a label, so it holds over a re-record unless the plan now has its step.
+  if (typeof prior?.off_plan_target === "string" && !labels.includes(prior.off_plan_target))
+    plan.off_plan_target = prior.off_plan_target;
   const kept = steps.filter((s) => isStepFinished(s)).map((s) => s.label);
   return { plan, kept, reopened };
 }
@@ -296,7 +299,10 @@ export type AdvanceResult =
       marked: string | null;
       /** A loop-back's target, when the edge pointed back (or to the stopping step itself). */
       reset: string | null;
-      /** An edge target the plan has no step for (`refactor` off the success path): named, not stored. */
+      /**
+       * An edge target the plan has no step for (`refactor` off the success path), set by this report. It is
+       * kept in the plan's `off_plan_target` (`401`) until a report of that target's agent clears it.
+       */
       offPlan: string | null;
     };
 
@@ -308,7 +314,7 @@ export type AdvanceResult =
  * - an edge to a later step: the stopping step done, the target becomes `route_target`, so the next
  *   action names it and lists the unfinished steps it passes over (`skips:`). An unfinished review stop
  *   in between is never passed over (`357`, `nextStepIndex`): it runs first, the target after it;
- * - an edge to a node with no plan step: nothing marked, the target named as off the plan.
+ * - an edge to a node with no plan step: nothing marked, the target kept as `off_plan_target` (`401`).
  */
 export function advancePlan(
   plan: SessionPlan,
@@ -339,7 +345,16 @@ export function advancePlan(
       }
     }
   }
-  if (t === -1) return { kind: "advanced", plan, marked: null, reset: null, offPlan: target };
+  if (t === -1) {
+    if (!target) return { kind: "advanced", plan, marked: null, reset: null, offPlan: null };
+    return {
+      kind: "advanced",
+      plan: withOffPlanTarget(plan, target, nowIso),
+      marked: null,
+      reset: null,
+      offPlan: target,
+    };
+  }
   if (t <= index) {
     return {
       kind: "advanced",
@@ -352,6 +367,73 @@ export function advancePlan(
   const next = markDone(plan);
   next.route_target = t;
   return { kind: "advanced", plan: next, marked: plan.steps[index].label, reset: null, offPlan: null };
+}
+
+function withOffPlanTarget(plan: SessionPlan, target: string, nowIso: string): SessionPlan {
+  return { ...plan, off_plan_target: target, updated_at: nowIso };
+}
+
+/** The last step labelled `label`, or -1. */
+function lastStepIndex(plan: SessionPlan, label: string | null): number {
+  if (!label) return -1;
+  for (let i = plan.steps.length - 1; i >= 0; i--) if (plan.steps[i].label === label) return i;
+  return -1;
+}
+
+/**
+ * `401`: the plan with its kept off-plan target cleared when `agentType` is that target's agent. Any
+ * report of that agent clears it, before the report itself is applied.
+ */
+export function clearOffPlanTarget(
+  plan: SessionPlan,
+  agentType: string,
+  instances: MaestroInstanceV3[] | null | undefined,
+  nowIso: string
+): SessionPlan {
+  const t = plan.off_plan_target;
+  if (typeof t !== "string" || !stepIsAgent(t, agentType, instances)) return plan;
+  const next: SessionPlan = { ...plan, updated_at: nowIso };
+  delete next.off_plan_target;
+  return next;
+}
+
+/**
+ * `401`: one judged hand-back of a workflow agent with no planned step (`@refactor`, a cold reviewer).
+ * Nothing of its own is marked. The pivot is the first unfinished step (where the plan stands), not the
+ * sender's index:
+ *
+ * - an edge to a planned step at or before the pivot (or any planned step once all are finished): the
+ *   loop-back reset from that step (`resetFrom`, so a passed manager review stays passed);
+ * - an edge to a later step: `route_target`, so the next action lists the skips and an unfinished review
+ *   stop still comes first (`nextStepIndex`);
+ * - an edge to another node with no plan step: `off_plan_target`;
+ * - success: nothing marked. `successTarget` (the target of the sender's success edge, when it has one)
+ *   that is an unfinished planned step after the pivot becomes `route_target`; a finished step is never
+ *   reopened, a target at or before the pivot is already where the plan stands.
+ */
+export function advanceOffPlan(
+  plan: SessionPlan,
+  input: { route: HandbackRoute; successTarget?: string | null },
+  nowIso: string
+): Extract<AdvanceResult, { kind: "advanced" }> {
+  const pivot = firstUnfinished(plan);
+  const route = input.route;
+  const none = { kind: "advanced" as const, plan, marked: null, reset: null, offPlan: null };
+  if (route.kind === "success") {
+    const t = lastStepIndex(plan, input.successTarget ?? null);
+    if (t === -1 || pivot === -1 || t <= pivot || !isOpen(plan.steps[t])) return none;
+    return { ...none, plan: { ...plan, route_target: t, updated_at: nowIso } };
+  }
+  const target = route.target;
+  const t = lastStepIndex(plan, target);
+  if (t === -1) {
+    if (!target) return none;
+    return { ...none, plan: withOffPlanTarget(plan, target, nowIso), offPlan: target };
+  }
+  if (pivot === -1 || t <= pivot) {
+    return { ...none, plan: resetFrom(plan, t, nowIso), reset: plan.steps[t].label };
+  }
+  return { ...none, plan: { ...plan, route_target: t, updated_at: nowIso } };
 }
 
 /** The unfinished steps before `index` that a routed target passes over (`skips: @test`). */

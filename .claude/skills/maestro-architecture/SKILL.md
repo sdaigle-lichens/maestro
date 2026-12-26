@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to live orchestrator, hooks and Step 0, skill and handoff injection, channel delivery and run_id, per-session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.56"
-  last-update: 47bc42d7e61560b601c26ea8f1b30188db8260c0
+  version: "2.57"
+  last-update: 9d825df86915a33617383d3663b2278130af92f2
 ---
 
 # Maestro Runtime Architecture
@@ -145,7 +145,7 @@ SessionEnd hook → maestro-session-cleanup.sh (plugin) / .cjs (project copy)
 | `NEXT:` | a fresh dispatch, or a `SendMessage` resume with the `deliver:` files to name |
 | `STOP:` | a manager or human review stop |
 | `RUN:` | a step a project script decides (the cold-review check); take the edge its label names |
-| `WAIT:` | a parallel agent still running on a step that is next or earlier |
+| `WAIT:` | a parallel agent still running on a step that is next or earlier, or the agent of a kept off-plan target (`plan.off_plan_target`, `401`) |
 | `ASK:` | no single route; ask the user |
 | `NO PLAN:` | the session has no plan; the run is loud, never silent |
 
@@ -154,7 +154,8 @@ SessionEnd hook → maestro-session-cleanup.sh (plugin) / .cjs (project copy)
 - **Runtime rules by command (`374`).** The container-only and host-only text of orchestrator Step 2.3 and Step 8 is printed by `node .claude/scripts/maestro-task-status.cjs runtime <worker|merge>`, chosen by `MAESTRO_WORKER_RUNTIME` (`docker` or not), stateless: the whole text on every call. Text: `apps/maestro/src/core/runtime-instructions.ts`; CLI glue: `runRuntime` in `plugin-entries/maestro-stop-instructions.ts`, so it rides the `maestro-stop-instructions` bundle.
 - **Settled once per run.** A run is keyed `<agent_id>@<run start ms>` in session.json `settled_runs`. A resume keeps its agent id but is a new run, so it advances the plan again; both hook orders apply a loop-back once. The stop hook reads `settled_runs` only to skip its own interim and issue writes for a run already settled.
 - **Reports are read by envelope.** Report envelopes are matched by nesting depth, and quoted same-kind envelopes are removed first. A `task-notification`'s report is its `<result>` body only (`357`, `notificationResult`): a HANDOFF line quoted in its summary is never the hand-back, and a report ending `HANDOFF: <label></result>` routes on `<label>`. No `<result>` element means no report. An unclosed envelope counts as cut: the hand-back is then read from the agent's transcript, else nothing is printed.
-- **Never settled.** A review stop and a skill step are never marked by a hook (only by the model). An agent with no type, or a report with no planned `@` step, prints nothing and is not settled.
+- **Never settled.** A review stop and a skill step are never marked by a hook (only by the model). An agent with no type, or one that is not a node of the recorded workflow, prints nothing and is not settled.
+- **A workflow agent with no planned step (`401`)** (`@refactor`, `@backend` on the Tests workflow, a cold reviewer) is settled, blocking issues included, so an unrouted label prints `ASK:`. Its route starts from where the plan stands (the first unfinished step), not from its own step: an edge to a step at or before it resets from that step (a passed manager review stays passed); an edge to a later step becomes `route_target` (skips listed, a review stop first); `success` marks nothing, and a success edge to an unfinished later step routes there. An edge to another node with no plan step is kept as `plan.off_plan_target`: the hook, `next` and `plan-step` all name it, `WAIT:` while that agent runs, until any report of that agent clears it (`advanceOffPlan`, `clearOffPlanTarget` in `plan.ts`).
 - **Loop-backs.** A loop-back follows the edge's target and lists the pending steps it skips, so the model decides whether to rerun them. A passed `manager review` survives a hook-driven reset. **A forward edge never passes over an unfinished `manager review` or `human review` (`357`):** the stop comes first and the edge's target after it, so `skips:` never names a review stop on a forward edge. `nextStepIndex` (`plan.ts`) and `currentReviewStop` (`human-review-gate.ts`) share this rule, so the printed route and the review gate agree.
 - **`plan-step` prints the line too (`395`).** `plan-step <label> done|skipped` prints the same next-action line as `next` after it writes the plan, since a step the orchestrator finishes itself brings no report to the hook. `pending` prints none (a loop-back is routed by the report that asked for it). A `RUN:` after the manager review is the cold-review check.
 - **Without the hook** (an older runtime), run `maestro-task-status.cjs next` after each hand-back.
