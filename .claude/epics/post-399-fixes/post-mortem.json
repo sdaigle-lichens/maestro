@@ -25,6 +25,86 @@
       "topic": "approval request file unreadable on host",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-51c03418"
+      },
+      "at": "2026-12-25T18:20:41.220Z",
+      "description": "Maestro plugin hooks appear not to run in the Docker workers of this epic: session logs hold only the two phase lines, no heartbeat file exists, agent hand-backs are never settled, and the claims of running tasks are gone (possibly expired for lack of a heartbeat)",
+      "evidence": "q002; sessions a3ccd044 (401) and 83c8e10d (402): log.jsonl has 2 lines, no heartbeat file; the claims folder holds only .gitignore",
+      "topic": "plugin hooks not running in worker container",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md"
+      },
+      "at": "2026-12-25T18:22:10.699Z",
+      "description": "The Maestro hooks recorded nothing for this containerized worker session: no SubagentStart injection, no SubagentStop settling, so every agent step (backend, cold review, test, reviewer, scribe) was marked by hand with plan-step after next kept printing the same step.",
+      "evidence": "post-mortem digest: Tool calls 0, Subagents dispatched 0; next printed 'NEXT: Task @backend' after backend returned HANDOFF: success; agents dispatched through the Agent tool ran async",
+      "topic": "hooks-not-firing-async-agents",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md"
+      },
+      "at": "2026-12-25T18:22:10.785Z",
+      "description": "Without injected routes the agents improvised hand-backs: @backend first ended with no HANDOFF line and, resumed, guessed 'success' after losing its route list to compaction; @test ended 'HANDOFF: test -> next' and wrote its payload to the ignored worktree path .claude/channels/402/ instead of the main checkout's .claude/channels/task-402/reviewer/, which the orchestrator moved by hand.",
+      "evidence": "backend report 'The route list SubagentStart gave me was lost when my context was compacted'; test payload at maestro-task-402/.claude/channels/402/test.1.md",
+      "topic": "handoff-without-routes",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "worker",
+        "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md"
+      },
+      "at": "2026-12-25T18:22:10.869Z",
+      "description": "@test and @scribe resolved to the haiku model; @test's payload test count (66) did not match the reviewer's rerun (52 passed, 1 skipped).",
+      "evidence": "Agent results resolvedModel claude-haiku-5-5 for test and scribe; reviewer warning on the count mismatch",
+      "topic": "agent-model-accuracy",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "worker",
+        "task": "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+        "session": "post-399-fixes-406"
+      },
+      "at": "2026-12-26T00:47:11.737Z",
+      "description": "The final review failed round 1: the heartbeat script called a new lib function unguarded, so beside an older lib the heartbeat would have stopped silently, on the host too. The build, cold review and test steps had all passed it.",
+      "evidence": "reviewer round 1 FAIL; fixed at plugins/maestro/scripts/maestro-session-heartbeat.js:156-160, covered by older-lib-406.test.ts",
+      "topic": "script beside an older lib",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p008",
+      "source": {
+        "kind": "worker",
+        "task": "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+        "session": "post-399-fixes-406"
+      },
+      "at": "2026-12-26T00:47:11.909Z",
+      "description": "The documentation step reported every skill text verified against the code, but the secret guard row of hooks.md still said its plugin copy stands down in a Docker worker, naming a function this task removed. The orchestrator found and corrected it after the step had ended.",
+      "evidence": "grep managedCopyOwnsGuard hit .claude/skills/maestro-architecture/sub-concepts/hooks.md:26 after the scribe hand-back",
+      "topic": "stale doc reported as verified",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
