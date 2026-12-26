@@ -3212,11 +3212,10 @@
       "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md"
     ],
     "epic": "token-saving",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "lock file(s) still present after waiting 90s: /Users/samuel-d/Documents/gits/maestro/scribe-output/.refresh-skills.lock",
-      "at": "2026-12-26T14:36:07.361Z"
+      "result": "merged",
+      "sha": "6a1e20a863f65d012ca1c62851f0f8ef9d33ca17",
+      "at": "2026-12-26T14:42:31.242Z"
     }
   },
   "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md": {
