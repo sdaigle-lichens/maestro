@@ -176,11 +176,15 @@ Keep every file the teardown executes under `scripts/` or `bin/`, or as a `.sh` 
 
 ## Rebase writes (`209`)
 
-`rebase` lists the files it would rewrite (`pathsRebaseRewrites`) and checks each is writable
-(`unwritablePaths`, `fs.accessSync` W_OK) before it starts. An unwritable path changes nothing and prints
-`! git -C <checkout> rebase <onto>` for the user to run outside the sandbox. A rebase that fails partway
-aborts and restores the worktree; its message never says "Nothing was rebased" over a changed tree.
-Code: `rebase-guard.ts` (`checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`).
+`rebase` checks run in this order (`402`):
+
+1. **Up to date.** The branch already contains the default branch: prints `rebase not needed`, exit 0. No git rebase runs and nothing changes, whatever is uncommitted.
+2. **Refusal over uncommitted changes.** Any uncommitted tracked change (staged or not) other than a never-commit path, the tracker and the task's own file included, prints one `rebase REFUSED` listing every file. Nothing is changed. Next step: commit those files on the task branch once the user approves, then run `rebase` again. Never stash or discard them. Untracked files alone do not refuse.
+3. **Writable.** Every path the rebase rewrites must be writable (`pathsRebaseRewrites`, `unwritablePaths`, `fs.accessSync` W_OK). An unwritable path changes nothing and prints `SANDBOX-BLOCKED`. When never-commit files would step aside, the `!` line is the task-status `rebase` command (protected copy), never a raw `git rebase`. Otherwise it is `! git -C <checkout> rebase <onto>`.
+4. **Never-commit set-aside.** Never-commit paths step aside before the rebase and come back afterwards. The tracker and the task file are never set aside.
+5. **Failure.** A failure partway aborts what git left and, only when the checkout had no tracked changes before, puts the worktree back (`switch --force`, `reset --hard`, `clean`). A checkout that had tracked changes before is never reset: that automatic put-back is skipped too, and no `reset --hard` or `switch --force` is printed. The message names what differs from before the command and where any set-aside copy is. Both decisions use `hadTrackedChanges`, read before anything is set aside.
+
+Code: `rebase-guard.ts` (`uncommittedTrackedPaths`, `uncommittedRefusal`, `rebaseAlreadyContains`, `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`), called from `rebaseTask` in `maestro-task-status.cjs`.
 
 ## Refusing without losing a file
 

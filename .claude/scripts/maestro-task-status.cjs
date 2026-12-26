@@ -181,6 +181,11 @@
 //       nothing and prints the `!` command for the user. A rebase that then fails for a reason other than
 //       a conflict is aborted and the worktree put back; "Nothing was rebased" is said only over a
 //       worktree verified unchanged.
+//       `402`: a branch that already contains the default branch is up to date: exit 0, no git rebase,
+//       nothing changed. Any uncommitted tracked change other than a never-commit path (the tracker and
+//       the task's own file included) refuses before git runs and before anything is set aside, naming
+//       every file and the next step (commit them once the user approves, then run `rebase` again).
+//       After a failure in a checkout that had tracked changes before, no discard command is printed.
 //
 //       The landing result (`status.json` → `landing`: merged, pr-opened or refused) is written only by
 //       `merge`, `land-result` and `mark-merged`.
@@ -367,7 +372,6 @@ const {
   setAsidePaths,
   stagedPaths,
   removedUncheckedDirs,
-  locallyModifiedPaths,
   resolveCommit,
   isCommitId,
   isPullRequestUrl,
@@ -381,6 +385,11 @@ const {
   checkRebaseWritable,
   snapshotForRebase,
   restoreAfterFailedRebase,
+  rebaseAlreadyContains,
+  uncommittedTrackedPaths,
+  uncommittedRefusal,
+  rawRebaseCommand,
+  restoreCommand,
   planMerge,
   formatMergePlan,
   mergeStashName,
@@ -3574,13 +3583,38 @@ function rebaseTask(arg) {
     return rebaseRefuse(`branch ${branch} is not checked out anywhere; switch a checkout to it, then ask again`);
   const onto = resolveCommit(gitTry, projectDir, `refs/heads/${def}`) ? def : `origin/${def}`;
 
+  // `402`: a branch that already contains the default branch has nothing to rebase: no git step runs,
+  // whatever the checkout holds uncommitted.
+  if (rebaseAlreadyContains(gitTry, checkout, branch, onto)) {
+    process.stdout.write(
+      `Maestro tasks: rebase not needed — ${branch} already contains ${onto}; it is up to date. Nothing was run or changed.\n`
+    );
+    return 0;
+  }
   const top = gitTopLevel(gitTry, checkout);
   const prefix = projectPrefixFor(gitTry, projectDir);
   const settings = readLandingSettings(projectDir);
+  // `402`: git rebases only a checkout with no uncommitted tracked change. Never-commit paths step aside
+  // below; any other change (Maestro's bookkeeping and the task's own file included) refuses here, before
+  // git runs and before anything is set aside. The files are never committed, stashed or discarded.
+  const uncommitted = uncommittedTrackedPaths(gitTry, top);
+  if (uncommitted === null) return rebaseRefuse(`could not read the uncommitted changes of ${checkout}`);
+  const dirtyHeld = uncommitted.filter((rel) => isNeverCommitPath(rel, prefix, settings));
+  const blocking = uncommitted.filter((rel) => !dirtyHeld.includes(rel));
+  // The command to run again: this one, from the protected copy, never a raw `git rebase` (which git
+  // refuses while never-commit files hold changes).
+  const rerun = protectedCommand("rebase", shellQuote(filename));
+  if (blocking.length) {
+    process.stdout.write(uncommittedRefusal(checkout, branch, blocking, `\`${rerun.replace(/^! /, "")}\``));
+    return 1;
+  }
+  // Read before anything is set aside: the snapshot below is taken afterwards, so its `clean` cannot say.
+  const hadTrackedChanges = dirtyHeld.length > 0;
+  const hostRebase = hadTrackedChanges ? rerun : rawRebaseCommand(checkout, onto);
   // `209`: before anything is touched, check this session can write every file the rebase rewrites.
   // A sandbox that cannot (git then stops halfway, with the worktree switched to the base's files)
   // is told apart here, and the user gets the command to run on the host.
-  const writable = checkRebaseWritable(gitTry, checkout, top, branch, onto);
+  const writable = checkRebaseWritable(gitTry, checkout, top, branch, onto, hostRebase);
   if (!writable.ok && writable.blocked === null)
     return rebaseRefuse(`could not work out which files rebasing ${branch} onto ${onto} would rewrite`);
   if (!writable.ok) {
@@ -3591,9 +3625,6 @@ function rebaseTask(arg) {
     return 1;
   }
   // git rebases only a clean checkout: never-commit changes step aside and come back afterwards.
-  const dirtyHeld = [...new Set([...(locallyModifiedPaths(gitTry, top) || []), ...stagedPaths(gitTry, top)])].filter(
-    (rel) => isNeverCommitPath(rel, prefix, settings)
-  );
   const hold = holdPaths(top, dirtyHeld);
   if (!hold.ok) return rebaseRefuse(hold.reason);
   // What git itself overwrites among the files it holds no copy of is saved and named at the end.
@@ -3642,9 +3673,9 @@ function rebaseTask(arg) {
   // was rebased" is printed only when the worktree is verified unchanged.
   const failed = (why) => {
     const text = `${step.err}\n${step.out}`;
-    const restore = restoreAfterFailedRebase(gitTry, top, before, Boolean(rebaseStateDir(checkout)));
+    const restore = restoreAfterFailedRebase(gitTry, top, before, Boolean(rebaseStateDir(checkout)), hadTrackedChanges);
     const sandboxHint = SANDBOX_DENIAL.test(text)
-      ? `This session cannot write some of the files git needed. Do NOT retry it here; ask the user to run:\n  ! git -C ${shellQuote(checkout)} rebase ${shellQuote(onto)}\n`
+      ? `This session cannot write some of the files git needed. Do NOT retry it here; ask the user to run:\n  ${hostRebase}\n`
       : "";
     if (restore.restored) {
       process.stdout.write(putHeldBack(hold.held));
@@ -3658,10 +3689,14 @@ function rebaseTask(arg) {
       }
       return 1;
     }
-    const back = `! git -C ${shellQuote(checkout)} ${before.headRef ? `switch --force ${shellQuote(before.headRef.replace(/^refs\/heads\//, ""))} && git -C ${shellQuote(checkout)} ` : ""}reset --hard ${before.head}`;
+    // `402`: never a discard command over a checkout that had tracked changes before the command.
+    const back = restoreCommand(checkout, before, hadTrackedChanges);
     process.stdout.write(
-      `Maestro tasks: rebase FAILED rebasing ${branch} onto ${onto} — ${why}. The worktree ${checkout} could NOT be fully put back; ${branch} was not rebased, but the worktree is not as it was:\n${listed(restore.remaining)}\n` +
-        `Show the user. They restore it with:\n  ${back}\n(then review \`git -C ${shellQuote(checkout)} status\` for untracked files git left behind).\n${sandboxHint}` +
+      `Maestro tasks: rebase FAILED rebasing ${branch} onto ${onto} — ${why}. The worktree ${checkout} could NOT be fully put back; ${branch} was not rebased, but the worktree differs from before the command:\n${listed(restore.remaining)}\n` +
+        (back
+          ? `Show the user. They restore it with:\n  ${back}\n(then review \`git -C ${shellQuote(checkout)} status\` for untracked files git left behind).\n`
+          : `Show the user what differs and where the set-aside copy is (below); the checkout had uncommitted changes before the command, so nothing that discards changes is suggested: the user decides how to put it back.\n`) +
+        sandboxHint +
         leftAside(hold.held) +
         overwrittenNotes()
     );
