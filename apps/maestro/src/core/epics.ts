@@ -3292,14 +3292,71 @@ export function readyTasks(
 }
 
 /**
+ * `403`: what the text output of `show` and `ready` needs to fold settled tasks into one count line, kept out
+ * of their views so `--json` stays as it was. Without it (`formatEpic(view)`, `formatReady(view)`) every row
+ * prints, as with `--all`.
+ */
+export interface FoldFacts {
+  /** Done tasks whose tracker entry says `unmerged: true`. */
+  unmerged: ReadonlySet<string>;
+  /** Tasks a live session has claimed, done ones included. */
+  running: ReadonlySet<string>;
+  /** Tasks with an unfinished worker recorded in the scope. */
+  activeWorker: ReadonlySet<string>;
+}
+
+/** `403`: the fold facts of a scope's tasks, read fresh from the tracker, the claims and the scope's workers. */
+export function foldFactsFor(projectRoot: string, slug: string): FoldFacts {
+  const state = readEpicState(projectRoot, slug);
+  if (!state) throw new Error(`no epic "${slug}"`);
+  const root = mainCheckoutRoot(projectRoot);
+  const tracker = freshTracker(root);
+  const claims = readClaims(root, tasksDirFor(root));
+  const member = scopeMember(state, slug, tracker);
+  const tasks = Object.keys(tracker).filter(member);
+  return {
+    unmerged: new Set(tasks.filter((f) => tracker[f].status === "done" && tracker[f].unmerged)),
+    running: new Set(tasks.filter((f) => claims.get(f)?.live)),
+    activeWorker: new Set(
+      state.workers.flatMap((w) => (w.task && !w.finished_at ? [path.basename(w.task)] : [])).filter(member)
+    ),
+  };
+}
+
+/**
+ * `403`: how the text output folds one task. `merged`: settled (done, landed `merged`, not flagged unmerged, no
+ * live session, no active worker). `no-landing`: done with no landing record and nothing else keeping its row,
+ * counted on its own line so it is never taken for merged. `null`: the task keeps its full row.
+ */
+function foldKindOf(
+  filename: string,
+  status: string,
+  landing: LandingRecord | null,
+  facts: FoldFacts,
+  live = false,
+  worker = false
+): "merged" | "no-landing" | null {
+  if (status !== "done" || live || worker) return null;
+  if (facts.unmerged.has(filename) || facts.running.has(filename) || facts.activeWorker.has(filename)) return null;
+  if (!landing) return "no-landing";
+  return landing.result === "merged" ? "merged" : null;
+}
+
+const foldedLine = (count: number, what: string) => `${count} ${what} not listed (run with --all to list them)`;
+
+/**
  * `222`: an ignored-mode host task has exactly one launch path. A worker started from the main checkout
  * gets no task worktree holding its task file and no commit grant, so the line says so.
  */
 export const IGNORED_LAUNCH_NOTE =
   " (the only launch path in this ignored-mode project: from this worktree, after step 1 printed `is ready` with no `NOT ready` or `NOT copied`; never from the main checkout, where the worker has no task worktree with its task file and no commit grant)";
 
-/** Plain-text rendering of `readyTasks`: what to spawn now, what waits for a free slot. */
-export function formatReady(view: EpicReadyView): string {
+/**
+ * Plain-text rendering of `readyTasks`: what to spawn now, what waits for a free slot. `403`: with `fold`, the
+ * landing results of settled tasks are one count line naming `--all`; `pr-opened` and `refused` always print.
+ * A task scope's own result always prints.
+ */
+export function formatReady(view: EpicReadyView, fold?: FoldFacts): string {
   const lines = [
     `${isTaskScope(view.slug) ? "Task scope" : "Epic"} ${view.slug}: ${view.ready.length} ready, unclaimed task(s); ${view.running.length} running, ` +
       `${view.pending.length} spawned but not claimed yet; cap ${view.cap}, ${view.slots} slot(s) free`,
@@ -3336,8 +3393,15 @@ export function formatReady(view: EpicReadyView): string {
       why.push(`waiting on merge: ${byHand.join(", ")} done but not merged (run merge or mark-merged)`);
     lines.push(`  ${w.filename}  ${why.join("; ")}`);
   }
+  const facts = isTaskScope(view.slug) ? undefined : fold;
+  // `landings` holds only tasks with a record, so a done one folds only as `merged`.
+  const shown = facts
+    ? view.landings.filter((l) => foldKindOf(l.filename, "done", l.landing, facts) !== "merged")
+    : view.landings;
+  const folded = view.landings.length - shown.length;
   if (view.landings.length) lines.push("  landing results:");
-  for (const l of view.landings) lines.push(`    ${l.filename}  ${formatLandingRecord(l.landing)}`);
+  for (const l of shown) lines.push(`    ${l.filename}  ${formatLandingRecord(l.landing)}`);
+  if (folded) lines.push(`    ${foldedLine(folded, "merged result(s)")}`);
   return lines.join("\n");
 }
 
@@ -3406,20 +3470,35 @@ function formatCrossEpicEdge(edge: CrossEpicEdge): string {
     : `${edge.blockedBy}  blocks ${edge.task} (${other})`;
 }
 
-/** Plain-text rendering of `showEpic` for a person or a model reading CLI output. */
-export function formatEpic(view: EpicView): string {
+/**
+ * Plain-text rendering of `showEpic` for a person or a model reading CLI output. `403`: with `fold`, settled tasks
+ * are one count line naming `--all`, done tasks with no landing record another, and the finished workers a
+ * count. A task scope's one task always prints its row.
+ */
+export function formatEpic(view: EpicView, fold?: FoldFacts): string {
   const lines = [
     isTaskScope(view.slug) ? `Task scope ${view.slug}` : `Epic ${view.slug}`,
     ...(view.goalFile ? [`  goal file: ${view.goalFile}`] : []),
     `  manager:   ${view.manager ?? "(none recorded)"}`,
     ...(view.managerSessionId ? [`  manager session: ${view.managerSessionId}`] : []),
     `  workers:   ${view.workers.length ? view.workers.map((w) => (w.pane ? `${w.name} (pane ${w.pane})` : w.name)).join(", ") : "(none recorded)"}`,
-    ...(view.finishedWorkers.length
-      ? [`  finished:  ${view.finishedWorkers.map((w) => w.name).join(", ")} (session stopped)`]
-      : []),
+    ...(!view.finishedWorkers.length
+      ? []
+      : fold
+        ? [
+            `  finished:  ${view.finishedWorkers.length} worker(s) (session stopped; run with --all to list their names)`,
+          ]
+        : [`  finished:  ${view.finishedWorkers.map((w) => w.name).join(", ")} (session stopped)`]),
     `  tasks (${view.tasks.length}):`,
   ];
+  const facts = isTaskScope(view.slug) ? undefined : fold;
+  const folded = { merged: 0, "no-landing": 0 };
   for (const t of view.tasks) {
+    const kind = facts ? foldKindOf(t.filename, t.status, t.landing, facts, !!t.running, !!t.workerRuntime) : null;
+    if (kind) {
+      folded[kind] += 1;
+      continue;
+    }
     const who = t.running
       ? ` — running in session ${t.running.sessionName ? `"${t.running.sessionName}"` : "(unnamed)"}`
       : "";
@@ -3436,6 +3515,11 @@ export function formatEpic(view: EpicView): string {
     if (t.landing) lines.push(`      landing: ${formatLandingRecord(t.landing)}`);
     for (const why of openPullRequestWords(t.openPullRequests)) lines.push(`      ${why}`);
   }
+  if (folded.merged) lines.push(`    ${foldedLine(folded.merged, "done and merged task(s)")}`);
+  if (folded["no-landing"])
+    lines.push(
+      `    ${foldedLine(folded["no-landing"], "done task(s) with no landing record (none recorded as merged)")}`
+    );
   lines.push(`  unacknowledged reports, notes and review requests (${view.unacknowledged.length}):`);
   for (const r of view.unacknowledged) lines.push(`    ${formatInboxEntry(r)}`);
   lines.push(`  cross-epic dependencies (${view.crossEpic.length}):`);

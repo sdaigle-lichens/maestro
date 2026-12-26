@@ -119,7 +119,9 @@ rules (quality bar, Hold, Version, Shared files) and unmerged rows.
      is how a closed manager is resumed. A rename keeps the id.
 2. `maestro-epic.cjs show <slug>` prints the manager and workers, each task's status with the session
    name that claimed it (`(unnamed)` if none), the unacknowledged reports and notes, the manager review
-   requests waiting for a verdict, and the cross-epic dependencies. Read `EPIC.md` too.
+   requests waiting for a verdict, and the cross-epic dependencies. Settled tasks (done, recorded `merged`,
+   not flagged unmerged, no session or active worker) count on one line, unlanded done tasks on another,
+   and finished workers as a count; add `--all` only for those rows or names. Read `EPIC.md` too.
 3. Match the recorded names against `ListAgents`. A name with no live entry is not running: say so,
    don't message it, and keep it in the epic. Record new sessions with
    `maestro-epic.cjs add-worker <slug> "<name>" --task <task.md>`; the name the worker's claim recorded
@@ -216,8 +218,9 @@ yourself only as **Cleaning up after a finished worker** says: a Docker worker, 
    `node .claude/scripts/maestro-task-status.cjs mark-merged <blocker.md>`; then run `ready` again.
    Never edit `status.json` to skip this. Nothing marked `[spawn]`: say so and stop.
 
-   **Landing results.** `ready` and `show` print each task's recorded result (`merged`, `pr-opened` or
-   `refused` with the reason), written only by the task-status command. A blocker whose pull request is
+   **Landing results.** `ready` and `show` print each task's recorded result (`pr-opened` or `refused`
+   with the reason, always; `merged` only while a worker, session or unmerged flag keeps the row, else
+   counted on one line that `--all` expands), written only by the task-status command. A blocker whose pull request is
    open keeps its dependents waiting, in an epic or not (`waiting on merge: PR <url> open`); see **A pull
    request was merged** for `mark-merged` and `--merged-as`.
 2. **Check for herdr**, in this order, one command per call. Any check failing means the **fallback**
@@ -738,7 +741,7 @@ direction added to the task file.
 
 1. **Read the brief file**, never the diff or the code. It is short: goal, deviations, decisions,
    touches, sibling impact and questions. Check it against the ticket and `EPIC.md`'s goal, scope and
-   decisions (`EPIC-decisions.md` for moved points), and against the sibling tickets (`show <slug>`,
+   decisions (`EPIC-decisions.md` for moved points), and against the sibling tickets (`show <slug> --all`,
    their task files). Also check the brief's `## Touches` against (a) the paths covered by the project's `.claude/rules/*` (a new file or
    hook a rule forbids is a redirect) and (b) the sibling tickets' `## Touched surfaces` and the
    `EPIC.md` merge plan: an overlap with no recorded merge order, or a helper a sibling owns, is a

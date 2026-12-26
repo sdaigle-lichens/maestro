@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.95"
-  last-update: bba9edfcd6599fa439ef1dd648de921c4481b404
+  version: "3.96"
+  last-update: 6ea94f4ff03a8a67675b059d3b62e181bf95c255
 ---
 
 # Core ↔ plugin parity
@@ -739,6 +739,8 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   `maestro-step1-gates.cjs` and `maestro-epic.cjs` check their calls the same way, and an older bundle refuses
   the commit stop by name. `maestro-worker-runtime` takes `hooksRoot` as the third argument of
   `containerSettingsOverride` (optional: an older caller gets no Maestro hooks in the override). The grep stays `0`.
+
+- `403`: `maestro-epic` re-exports `foldFactsFor` (`epics.ts`, the fold facts of a scope). `formatEpic` and `formatReady` take an optional `FoldFacts`; without it they print every row, so an older caller still works. The grep stays `0`.
 
 ## The orchestrator description list (`278`)
 

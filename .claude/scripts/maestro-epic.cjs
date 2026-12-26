@@ -12,13 +12,17 @@
 //   node maestro-epic.cjs link <slug> <NNN-task.md>...      writes `epic` on each task's tracker entry
 //   node maestro-epic.cjs unlink <NNN-task.md>...           removes it again
 //       Both are all or nothing: a task that does not exist is named and NOTHING is written (exit 1).
-//   node maestro-epic.cjs show <slug> [--json]
+//   node maestro-epic.cjs show <slug> [--all] [--json]
 //       The epic's manager and worker session NAMES, its tasks with their statuses and, for a
 //       running task, the NAME of the session that claimed it (or "(unnamed)"), every
 //       unacknowledged report and cross-epic note with its file path, and the cross-epic
 //       dependencies: blockedBy edges between this epic's tasks and tasks of another epic (or of
 //       none) whose blocker is not done yet. Task membership is read from the tracker.
-//   node maestro-epic.cjs ready <slug> [--cap <n>] [--json]
+//       `403`: the text folds every settled task (done, landed `merged`, not flagged unmerged, no live
+//       session, no active worker) into one count line, and done tasks with no landing record into another;
+//       finished workers print as a count. --all prints every row and every finished worker's name. A
+//       task scope's one task always prints its row. --json is complete either way.
+//   node maestro-epic.cjs ready <slug> [--cap <n>] [--all] [--json]
 //       `125`: the manager's spawn list. The epic's tasks that are ready (tracker `ready`, every
 //       blocker done) and that no live session has claimed, oldest first, each with the worker
 //       session name to give it and the exact `claude -n <name> '/maestro <task.md>'` command, run
@@ -27,6 +31,8 @@
 //       listed as ready, and how many slots the cap leaves free. The cap is --cap, else `max_parallel_workers` from
 //       maestro.json (`251`, default 5). A host task whose file git ignores (an ignored-mode install)
 //       says on its prepare line that the file will be copied into the worktree (`244`).
+//       `403`: its landing results fold settled tasks' `merged` results into one count line (`pr-opened`
+//       and `refused` always print); --all prints each. --json is complete either way.
 //   node maestro-epic.cjs manage-task <NNN|task:NNN|NNN-task.md> [<session name>]
 //       `235`: opens (or resumes) the task scope `task:<NNN>` of a task in no epic and records the calling
 //       session as its manager. Its state lives in .claude/managed-tasks/<NNN>/, never .claude/epics, and the
@@ -337,6 +343,7 @@ function parse(args) {
     else if (args[i] === "--unreachable") flags.unreachable = true;
     else if (args[i] === "--needs-reply") flags.needsReply = true;
     else if (args[i] === "--release") flags.release = true;
+    else if (args[i] === "--all") flags.all = true;
     else if (args[i].startsWith("--") && i + 1 < args.length) {
       flags[args[i].slice(2)] = args[i + 1];
       i += 1;
@@ -767,12 +774,18 @@ try {
       break;
     }
     case "show": {
-      const view = epics.showEpic(projectDir, need(positional[0], "show <slug> [--json]"));
-      process.stdout.write(flags.json ? `${JSON.stringify(view)}\n` : `${epics.formatEpic(view)}\n`);
+      const slug = need(positional[0], "show <slug> [--all] [--json]");
+      const view = epics.showEpic(projectDir, slug);
+      // `403`: the text folds settled tasks unless --all; --json is never folded.
+      if (flags.json) process.stdout.write(`${JSON.stringify(view)}\n`);
+      else
+        process.stdout.write(
+          `${epics.formatEpic(view, flags.all ? undefined : epics.foldFactsFor(projectDir, slug))}\n`
+        );
       break;
     }
     case "ready": {
-      const usage = "ready <slug> [--cap <n>] [--json]";
+      const usage = "ready <slug> [--cap <n>] [--all] [--json]";
       const slug = need(positional[0], usage);
       // `251`: without --cap, readyTasks uses the project's max_parallel_workers (default 5).
       let cap;
@@ -785,7 +798,11 @@ try {
       // `355`: a Docker [spawn] line first asks the launcher's read-only image check (it never calls docker or
       // builds); a stale or unknown image is printed before the launch lines. The launcher owns that spawn.
       if (epics.readyNeedsImageCheck(view)) view.imageCheck = readyImageCheck();
-      process.stdout.write(flags.json ? `${JSON.stringify(view)}\n` : `${epics.formatReady(view)}\n`);
+      if (flags.json) process.stdout.write(`${JSON.stringify(view)}\n`);
+      else
+        process.stdout.write(
+          `${epics.formatReady(view, flags.all ? undefined : epics.foldFactsFor(projectDir, slug))}\n`
+        );
       break;
     }
     case "set-manager": {
@@ -1626,7 +1643,7 @@ try {
     }
     default:
       fail(
-        "unknown command. Usage:\n  create <slug>\n  list [--json]\n  link <slug> <task.md>...\n  unlink <task.md>...\n  show <slug> [--json]\n  ready <slug> [--cap <n>] [--json]\n" +
+        "unknown command. Usage:\n  create <slug>\n  list [--json]\n  link <slug> <task.md>...\n  unlink <task.md>...\n  show <slug> [--all] [--json]\n  ready <slug> [--cap <n>] [--all] [--json]\n" +
           "  set-manager <slug> <name>\n  manage-task <NNN|task.md> [<name>]\n  add-worker <slug> <name>\n  remove-worker <slug> <name>\n  close-worker <slug> <name>\n  finish-worker <slug> <name>\n  report --task <task.md> [--file <path>|-]\n" +
           "  note <to-slug> --from-epic <slug> [--from <name>] [--subject <text>] [--needs-reply] --file <path>|-\n" +
           "  open-policy <slug>\n  open-manager <slug> [--json]\n  open-always <slug>\n  channel-blocked <slug> [--from <name>] [--clear]\n" +
