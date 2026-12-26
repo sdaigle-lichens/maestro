@@ -3188,7 +3188,11 @@
       "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "c5a913f075eee86bdd7d374293e6947b3eb55d89",
+      "at": "2026-12-26T21:38:48.224Z"
+    }
   },
   "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": {
     "status": "done",

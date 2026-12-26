@@ -742,6 +742,8 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   the commit stop by name. `maestro-worker-runtime` takes `hooksRoot` as the third argument of
   `containerSettingsOverride` (optional: an older caller gets no Maestro hooks in the override). The grep stays `0`.
 
+- `403`: `maestro-epic` re-exports `foldFactsFor` (`epics.ts`, the fold facts of a scope). `formatEpic` and `formatReady` take an optional `FoldFacts`; without it they print every row, so an older caller still works. The grep stays `0`.
+
 ## The orchestrator description list (`278`)
 
 `maestro-skill-regions` exports `syncOrchestratorDescription`, `frontmatterDescription` and `PRIOR_ORCHESTRATOR_DESCRIPTIONS` (from `src/core/skill-regions.ts`). Both installers call `syncOrchestratorDescription`, so an edit to the prior-description list is a `src/core` edit: rebuild the bundle and refresh the `.claude/scripts/lib` mirror like any other. See `updating-maestro`'s frontmatter trap for when a template description needs an entry there.

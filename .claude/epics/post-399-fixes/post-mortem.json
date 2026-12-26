@@ -239,6 +239,19 @@
       "topic": "pinned git guard gaps",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-51c03418"
+      },
+      "at": "2026-12-26T15:01:05.788Z",
+      "description": "A Docker worker could not regenerate two concept ast.json files in its merge turn: main's copies were written by code-graph 0.3.76 and the worker image carries 0.3.75, so extract refused and the user had to run it on the host (0.3.77).",
+      "evidence": "q006, .claude/maestro-tasks/notes/407-merge-turn-refresh.question.md",
+      "topic": "worker image code-graph older than host",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

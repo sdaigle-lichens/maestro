@@ -2121,9 +2121,9 @@
     },
     {
       "_key": "d6d01c8b04d9c0384502e192b8e59575",
-      "purpose": "True only in a Docker worker whose launcher registered the read-only project hook copies: MAESTRO_WORKER_HOOKS=project and MAESTRO_WORKER_RUNTIME=docker.",
+      "purpose": "True only in a Docker worker whose launcher registered the read-only project hook copies: MAESTRO_WORKER_HOOKS is exactly 'project' and isContainerWorker(env) holds.",
       "inputs": [
-        "env: process environment"
+        "env: environment to read, process.env by default"
       ],
       "outputs": [
         "boolean"
@@ -2137,7 +2137,7 @@
         "docker-worker"
       ],
       "sig_seen": "function containerRunsProjectHooks(env: NodeJS.ProcessEnv = process.env): boolean",
-      "hash_seen": "260b578b8498475d429903c677113db05845ed60a2f9337e43a544d8d41e5394"
+      "hash_seen": "bac9f0d400e4bf12be964d3d3b2e56e51b31b66974a8f68c60adb75373991d71"
     },
     {
       "_key": "d7133c551402b4ca348bc9e2481547ae",

@@ -603,6 +603,19 @@
       "topic": "docker launch needs committed task file",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p142",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c569ec5f"
+      },
+      "at": "2026-12-26T21:32:36.955Z",
+      "description": "finish-worker for token-saving-405 says only that its branch is already gone and leaves the worker listed as active. Its record holds the task with a .claude/maestro-tasks/ prefix, unlike 409's bare file name; that this is the cause is a guess, not checked.",
+      "evidence": "finish-worker token-saving token-saving-405, then show still lists token-saving-405 (pane w1:pM); state.json workers entry",
+      "topic": "finish-worker leaves worker listed",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
