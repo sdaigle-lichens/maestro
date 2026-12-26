@@ -29,6 +29,7 @@ import { isSandboxed } from "./skill-availability.js";
 import { maestroInstallEntries } from "./installed-plugins.js";
 import { BUSYBOX, SHELL_NAMES, isShellProgram } from "./shell-names.js";
 import { isContainerWorker } from "./docker-worker.js";
+import { SH_SETTERS, WRAPPER_NAMES, isWrapper, wrappedRuns, type WrapJudges } from "./git-spawn-wrappers.js";
 import { userConfigDirs, userSettingsFiles } from "./user-settings-files.js";
 
 type Env = NodeJS.ProcessEnv;
@@ -1837,52 +1838,127 @@ const SH_RESERVED = new Set([
   "}",
   "time",
 ]);
-/** Builtins that set variables or run text as code: a pinned run refuses any shell string using one. */
-const SH_SETTERS = new Set([
-  "read",
-  "readarray",
-  "mapfile",
-  "eval",
-  "source",
-  ".",
-  "alias",
-  "declare",
-  "typeset",
-  "local",
-  "export",
-  "readonly",
-  "unset",
-  "let",
-  "set",
-  "trap",
-  "function",
-  "builtin",
-  "enable",
-  "hash",
-]);
 /**
  * Programs that run a later argument as a command: every shell in the shared set (`407`: shell-names.ts, so a
- * shell another guard knows is never passed here unread), and the programs that start another one. `busybox` is
- * not in it: the planner reads its applet as the program it runs (`busybox sh -c ...` is `sh -c ...`).
+ * shell another guard knows is never passed here unread), and the programs that start another one
+ * (`WRAPPER_NAMES`, git-spawn-wrappers.ts; `flock` since `408`). `busybox` is not in it: the planner reads its
+ * applet as the program it runs (`busybox sh -c ...` is `sh -c ...`).
  */
-export const GIT_SPAWN_RUNNERS: ReadonlySet<string> = new Set([
-  ...["env", "xargs", "nice", "nohup", "timeout", "time", "stdbuf", "sudo", "doas", "command", "exec", "script"],
-  ...["ionice", "taskset", "setsid", "chronic", "unbuffer", "find", "parallel", "watch"],
-  ...SHELL_NAMES,
-]);
+export const GIT_SPAWN_RUNNERS: ReadonlySet<string> = new Set([...WRAPPER_NAMES, ...SHELL_NAMES]);
 
 function shRefusal(why: string): GitSpawnPlan {
   return { kind: "refuse", why: `a shell command with ${why} is not run in a pinned run` };
 }
 
+type ShRead = { git: string[][] } | GitSpawnPlan;
+
+/** An argument list as the words of one command: literal, never an assignment (`env`'s own rule reads those). */
+function argvWords(file: string, args: readonly string[]): ShWord[] {
+  return [file, ...args].map((text) => ({ text, dynamic: false, tail: text, assign: false }));
+}
+
+/** `408`: the planner's readers handed to the wrapper scan (`wrappedRuns`), at nesting `depth`. */
+function wrapJudges(depth: number): WrapJudges<ShWord, GitSpawnPlan> {
+  const wrap = (read: ShRead) => ("kind" in read ? { inner: read } : { git: read.git });
+  return {
+    text: (text) => wrap(shellGitCommands(text, depth + 1)),
+    command: (text, after) => {
+      const parse = parseShell(text);
+      if ("refuse" in parse) return { inner: shRefusal(parse.refuse) };
+      if (parse.commands.length !== 1) return { inner: shRefusal("`env -S` text that is not one command") };
+      return wrap(commandGit([...parse.commands[0]!, ...after], depth + 1));
+    },
+  };
+}
+
 /**
- * The git commands in shell string `cmd` (each as its static words after `git`), or a refusal. Fail closed:
- * any assignment, `read`, `printf -v` or other variable-setting builtin refuses; so does a command name built
- * at run time (unless its static tail is a path to a program other than git or a shell), git (directly, through
- * `env`/`xargs`/`find -exec` or any other word of a command) followed by a word with an expansion, git options
- * outside `gitGlobalOptions`' allowlist, `--git-dir`/`--work-tree` (argv only), and a shell reading stdin.
- * A shell's `-c` script is read the same way.
+ * The git commands one simple command `words` runs (each as its static words after `git`), or a refusal. Fail
+ * closed: any assignment, `read`, `printf -v` or other variable-setting builtin refuses; so does a command name
+ * built at run time (unless its static tail is a path to a program other than git or a shell), git (directly,
+ * through `env`/`xargs`/`find -exec` or any other word of a command) followed by a word with an expansion, git
+ * options outside `gitGlobalOptions`' allowlist, `--git-dir`/`--work-tree` (argv only), and a shell reading
+ * stdin. A shell's `-c` script is read the same way. `408`: behind a program that runs another program
+ * (`isWrapper`) every shell, command text, `env` and `exec` option, `sudo` and setter is read as
+ * `wrappedRuns` says, and a word built at run time refuses.
  */
+function commandGit(words: ShWord[], depth: number): ShRead {
+  if (depth > 4) return shRefusal("shells nested too deep");
+  let i = 0;
+  while (i < words.length && !words[i]!.dynamic && SH_RESERVED.has(words[i]!.text)) {
+    // `408`: `time -p cmd` times `cmd`; its `-p` is the keyword's own option, never the program.
+    if (words[i]!.text === "time")
+      while (words[i + 1] && !words[i + 1]!.dynamic && /^(?:-p|--)$/.test(words[i + 1]!.text)) i++;
+    i++;
+  }
+  if (i >= words.length) return { git: [] };
+  const head = words[i]!;
+  if (!head.dynamic && /^(?:for|select|case|in|esac)$/.test(head.text)) return { git: [] };
+  if (words.some((x) => x.assign)) return shRefusal("a variable assignment");
+  let name: string;
+  if (head.dynamic) {
+    if (!head.tail.includes("/") || !path.basename(head.tail)) return shRefusal("a command name built at run time");
+    name = path.basename(head.tail);
+  } else name = path.basename(head.text);
+  // `407`: `busybox <applet> ...` runs the applet; it is read as that program (`busybox sh -c` as `sh -c`).
+  while (name === BUSYBOX && i + 1 < words.length && !words[i + 1]!.text.startsWith("-")) {
+    i++;
+    if (words[i]!.dynamic) return shRefusal("a `busybox` applet built at run time");
+    name = path.basename(words[i]!.text);
+  }
+  if (SH_SETTERS.has(name)) return shRefusal(`\`${name}\``);
+  if (name === "printf" && words.some((x) => !x.dynamic && /^-[a-zA-Z]*v/.test(x.text)))
+    return shRefusal("`printf -v`");
+  const rest = words.slice(i + 1);
+  if (/^git(?:\.exe|\.cmd)?$/i.test(name)) {
+    if (rest.some((x) => x.dynamic)) return shRefusal("an expansion in git's words");
+    const args = rest.map((x) => x.text);
+    const opts = gitGlobalOptions(args, "/");
+    if (opts.refused !== null) return gitOptionRefusal(opts.refused);
+    if (opts.location) return gitOptionRefusal("--git-dir");
+    const refusedCommand = gitCommandRefusal(opts.command);
+    if (refusedCommand) return refusedCommand;
+    return { git: [args] };
+  }
+  if (isShellProgram(name)) {
+    const c = rest.findIndex((x) => !x.dynamic && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(x.text));
+    if (c < 0) {
+      // A script file runs as the argv form does (pinned); a shell reading stdin runs text this string feeds it.
+      if (!rest.some((x) => !x.text.startsWith("-"))) return shRefusal(`\`${name}\` reading its script from stdin`);
+      if (rest.some((x) => x.dynamic)) return shRefusal(`\`${name}\` with an expansion in its words`);
+      return { git: [] };
+    }
+    const at = rest[c + 1]?.text === "--" ? c + 2 : c + 1;
+    const script = rest[at];
+    if (!script || script.dynamic) return shRefusal(`\`${name} -c\` with a script built at run time`);
+    return shellGitCommands(script.text, depth + 1);
+  }
+  const git: string[][] = [];
+  const g = rest.findIndex((x) => !x.dynamic && /^git(?:\.exe|\.cmd)?$/i.test(path.basename(x.text)));
+  if (g >= 0) {
+    const after = rest.slice(g + 1);
+    if (after.some((x) => x.dynamic)) return shRefusal("an expansion in git's words");
+    const args = after.map((x) => x.text);
+    const opts = gitGlobalOptions(args, "/");
+    if (opts.refused !== null) return gitOptionRefusal(opts.refused);
+    if (opts.location) return gitOptionRefusal("--git-dir");
+    const refusedCommand = gitCommandRefusal(opts.command);
+    if (refusedCommand) return refusedCommand;
+    if (name === "env" && rest.slice(0, g).some((x) => x.text.startsWith("-")))
+      return shRefusal("an `env` option before git");
+    git.push(args);
+  }
+  if (isWrapper(name)) {
+    if (rest.some((x) => x.dynamic)) return shRefusal(`\`${name}\` running a command built at run time`);
+    const program: ShWord = { text: name, dynamic: false, tail: name, assign: false };
+    const wrapped = wrappedRuns([program, ...rest], wrapJudges(depth));
+    if ("inner" in wrapped) return wrapped.inner;
+    if ("why" in wrapped) return shRefusal(wrapped.why);
+    git.unshift(...wrapped.git);
+  }
+  return { git };
+}
+
+/** The git commands in shell string `cmd` (`commandGit` on each simple command), or a refusal. */
 function shellGitCommands(
   cmd: string,
   depth = 0
@@ -1892,71 +1968,9 @@ function shellGitCommands(
   if ("refuse" in parse) return shRefusal(parse.refuse);
   const git: string[][] = [];
   for (const words of parse.commands) {
-    let i = 0;
-    while (i < words.length && !words[i]!.dynamic && SH_RESERVED.has(words[i]!.text)) i++;
-    if (i >= words.length) continue;
-    const head = words[i]!;
-    if (!head.dynamic && /^(?:for|select|case|in|esac)$/.test(head.text)) continue;
-    if (words.some((x) => x.assign)) return shRefusal("a variable assignment");
-    let name: string;
-    if (head.dynamic) {
-      if (!head.tail.includes("/") || !path.basename(head.tail)) return shRefusal("a command name built at run time");
-      name = path.basename(head.tail);
-    } else name = path.basename(head.text);
-    // `407`: `busybox <applet> ...` runs the applet; it is read as that program (`busybox sh -c` as `sh -c`).
-    while (name === BUSYBOX && i + 1 < words.length && !words[i + 1]!.text.startsWith("-")) {
-      i++;
-      if (words[i]!.dynamic) return shRefusal("a `busybox` applet built at run time");
-      name = path.basename(words[i]!.text);
-    }
-    if (SH_SETTERS.has(name)) return shRefusal(`\`${name}\``);
-    if (name === "printf" && words.some((x) => !x.dynamic && /^-[a-zA-Z]*v/.test(x.text)))
-      return shRefusal("`printf -v`");
-    const rest = words.slice(i + 1);
-    if (/^git(?:\.exe|\.cmd)?$/i.test(name)) {
-      if (rest.some((x) => x.dynamic)) return shRefusal("an expansion in git's words");
-      const args = rest.map((x) => x.text);
-      const opts = gitGlobalOptions(args, "/");
-      if (opts.refused !== null) return gitOptionRefusal(opts.refused);
-      if (opts.location) return gitOptionRefusal("--git-dir");
-      const refusedCommand = gitCommandRefusal(opts.command);
-      if (refusedCommand) return refusedCommand;
-      git.push(args);
-      continue;
-    }
-    if (isShellProgram(name)) {
-      const c = rest.findIndex((x) => !x.dynamic && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(x.text));
-      if (c < 0) {
-        // A script file runs as the argv form does (pinned); a shell reading stdin runs text this string feeds it.
-        if (!rest.some((x) => !x.text.startsWith("-"))) return shRefusal(`\`${name}\` reading its script from stdin`);
-        if (rest.some((x) => x.dynamic)) return shRefusal(`\`${name}\` with an expansion in its words`);
-        continue;
-      }
-      const at = rest[c + 1]?.text === "--" ? c + 2 : c + 1;
-      const script = rest[at];
-      if (!script || script.dynamic) return shRefusal(`\`${name} -c\` with a script built at run time`);
-      const inner = shellGitCommands(script.text, depth + 1);
-      if ("kind" in inner) return inner;
-      git.push(...inner.git);
-      continue;
-    }
-    const g = rest.findIndex((x) => !x.dynamic && /^git(?:\.exe|\.cmd)?$/i.test(path.basename(x.text)));
-    if (g >= 0) {
-      const after = rest.slice(g + 1);
-      if (after.some((x) => x.dynamic)) return shRefusal("an expansion in git's words");
-      const args = after.map((x) => x.text);
-      const opts = gitGlobalOptions(args, "/");
-      if (opts.refused !== null) return gitOptionRefusal(opts.refused);
-      if (opts.location) return gitOptionRefusal("--git-dir");
-      const refusedCommand = gitCommandRefusal(opts.command);
-      if (refusedCommand) return refusedCommand;
-      if (name === "env" && rest.slice(0, g).some((x) => x.text.startsWith("-")))
-        return shRefusal("an `env` option before git");
-      git.push(args);
-      continue;
-    }
-    if (GIT_SPAWN_RUNNERS.has(name) && rest.some((x) => x.dynamic))
-      return shRefusal(`\`${name}\` running a command built at run time`);
+    const read = commandGit(words, depth);
+    if ("kind" in read) return read;
+    git.push(...read.git);
   }
   return { git, parse };
 }
@@ -1996,7 +2010,8 @@ export function shellGitPlan(cmd: string, base: string): GitSpawnPlan {
  * joined command is a shell string (`shellGitPlan`). A shell: its `-c` script's plan (a `--` after `-c`
  * skipped), else (a script file) pinned to `base`, (stdin) refused. `env`: refused with an option or a `GIT_*`
  * or `PATH` assignment, else git's plan. Any other program that runs its arguments (`xargs`, `nice`, `sudo`,
- * `find`, ...): refused when git is among them, else pinned to `base`'s checkout. `busybox <applet>`: the
+ * `find`, `flock`, ...): refused when git is among them, then (`408`) refused when the string form's reading of
+ * the same words refuses (`commandGit`, `wrappedRuns`), else pinned to `base`'s checkout. `busybox <applet>`: the
  * applet's plan (`407`). Every other program passes (a program that starts git itself keeps the run-wide
  * hardening).
  */
@@ -2031,6 +2046,10 @@ export function planGitSpawn(file: string, args: readonly string[], shell: boole
       kind: "refuse",
       why: `\`${name}\` running git is not run: it could reach a git folder this run did not verify`,
     };
+  // `408`: what the program runs is read as the string form reads it (a shell's `-c` script, a command text,
+  // an `env` or `exec` option, `sudo`, a setter); this only adds refusals to the ones above.
+  const read = commandGit(argvWords(file, args), 0);
+  if ("kind" in read) return read;
   return { kind: "pin", dir: base };
 }
 
