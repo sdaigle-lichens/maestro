@@ -19,6 +19,25 @@
       "hash_seen": "43c3880804d49050b367f69a63032233cb1e2582fabba54f3ec46588486219a1"
     },
     {
+      "_key": "02311911d15abbdba0ae565b5b597577",
+      "purpose": "Says whether a process's short name (comm) is a known shell. The parent walk in watchedPid and the Docker worker hook proof both use it to skip shell levels between a hook and claude.",
+      "inputs": [
+        "name: the process's comm"
+      ],
+      "outputs": [
+        "true when the name is in the SHELLS set"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "session-liveness"
+      ],
+      "sig_seen": "function isShellName(name: string): boolean",
+      "hash_seen": "b5c1ce8c5c31213944e5fbd1c8f6ede1487c7fb82be6b178217953ad696ca94c"
+    },
+    {
       "_key": "036055ff17063bf60bc0cb824a44bd4f",
       "purpose": "The single SessionEnd decision: a resumable end keeps all session state and appends a session-end line to log.jsonl when the session directory exists, returning no removed paths; any other end removes the session state.",
       "inputs": [
@@ -1199,7 +1218,7 @@
         "session-liveness"
       ],
       "sig_seen": "function watchedPid(startPid: number, infoOf: (pid: number) => ProcessInfo | null = processInfo): number",
-      "hash_seen": "9ab8fe23ad7f23e01366796b8b359a7cc05fec4f380692a6a45e5721196ebf49"
+      "hash_seen": "a383d8c9a634a07846b3e6c0da79c3896062d999c348e62dcdba5ea66938dc4e"
     },
     {
       "_key": "ac779399e2c1c633879b0766fce6c956",
@@ -2273,6 +2292,10 @@
       "reason": "askKey reads the request id or tool-use id from the callback options to key one ask."
     },
     {
+      "_key": "50815630d91ba2f9c84f56c855a75110",
+      "reason": "The walk continues to the parent only while the current process is a shell."
+    },
+    {
       "_key": "5124112df24a8bc96cb21e399f58fed0",
       "reason": "Builds the typed user turn that say() queues, without adding any wrapping text."
     },
@@ -2839,6 +2862,10 @@
     {
       "_key": "c38f1c60e7962cfbc266d351a29172bb",
       "reason": "SessionProvider calls the session answer operation at line 386 to send the user's choice for a parked permission prompt."
+    },
+    {
+      "_key": "c4999ae67d31f6337224630e2c53cfe5",
+      "reason": "The injected lookup returns ProcessInfo, whose name and ppid drive the walk."
     },
     {
       "_key": "c533578f90f3d33672782d583525c672",
