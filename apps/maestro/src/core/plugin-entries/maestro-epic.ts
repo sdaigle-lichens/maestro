@@ -116,6 +116,7 @@ export {
   unacknowledgedReports,
   showEpic,
   formatEpic,
+  foldFactsFor,
   formatInboxEntry,
   formatInboxEntryWithBody,
   DEFAULT_SPAWN_CAP,
