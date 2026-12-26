@@ -73,7 +73,6 @@ Not run: a live herdr restore (the user's check, `notes/394-herdr-restart-channe
 | State file in the kept-conversation folder | The only channel across the container boundary. No herdr socket, no binary, no new mount. |
 | Injected runner (`HerdrRunner`) | The relay takes `run(args)`. The CLI supplies a `spawnSync` with a 5 s timeout; tests inject a stub. Argv only, never a shell. |
 | Async `docker run` in the launcher | `spawn` with stdio inherited, as before, so the poll timer runs while the worker runs. The exit code and Ctrl+C reach the worker as before. |
-| Image layout 11 | `herdr-state.cjs` is a new `COPY` in the Dockerfile and a build-context file. `layout` in `imageTagInputs` went from 10 to 11, so existing images rebuild. |
 | Plugin bundle | `startHerdrRelay`, `hookStateFor` and `herdrStateScript` come through `maestro-worker-runtime`, and the launcher calls them as `rt.<name>`. The container script is generated text, so it needs no lib at runtime. |
 
 ## Traps
