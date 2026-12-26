@@ -620,12 +620,12 @@
     {
       "name": "token-saving-404",
       "task": ".claude/maestro-tasks/404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
-      "pane": "w1:pK",
       "added_at": "2026-12-26T03:10:26.082Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-26T03:32:26.612Z"
     },
     {
       "name": "token-saving-405",
@@ -7959,6 +7959,13 @@
       "file": "inbox/r326-405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
       "at": "2026-12-26T03:31:31.164Z",
       "from": "token-saving-405"
+    },
+    {
+      "kind": "ack",
+      "id": "r325",
+      "file": "inbox/r325-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:32:18.627Z",
+      "by": "maestro-mgr-c569ec5f"
     }
   ],
   "boundaries": {
