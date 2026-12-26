@@ -60,12 +60,12 @@
     {
       "name": "post-399-fixes-408",
       "task": ".claude/maestro-tasks/408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
-      "pane": "w1:pN",
       "added_at": "2026-12-26T15:00:04.774Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-26T22:41:19.502Z"
     }
   ],
   "log": [
@@ -852,6 +852,13 @@
       "file": "inbox/r036-408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
       "at": "2026-12-26T22:37:32.372Z",
       "from": "post-399-fixes-408"
+    },
+    {
+      "kind": "ack",
+      "id": "r036",
+      "file": "inbox/r036-408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
+      "at": "2026-12-26T22:40:55.148Z",
+      "by": "maestro-mgr-51c03418"
     }
   ],
   "boundaries": {
