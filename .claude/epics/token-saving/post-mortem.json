@@ -616,6 +616,19 @@
       "topic": "finish-worker leaves worker listed",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p143",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c569ec5f"
+      },
+      "at": "2026-12-26T22:06:39.453Z",
+      "description": "Corrects p142: not a bug in the record. The manager ran only the sandbox-exempt finish-worker for 403, 405 and 409, which by design removes the worktree and branch and writes no epic record; the ordinary finish-worker must run first. Possible improvement: the exempt form could print that the worker is still listed as active.",
+      "evidence": "workers-and-landing SKILL.md (330); after the ordinary finish-worker, show no longer lists them",
+      "topic": "finish-worker leaves worker listed",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
