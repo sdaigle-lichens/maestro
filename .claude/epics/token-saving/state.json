@@ -8103,6 +8103,13 @@
       "file": "inbox/r333-405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
       "at": "2026-12-26T14:31:47.808Z",
       "from": "token-saving-405"
+    },
+    {
+      "kind": "ack",
+      "id": "r333",
+      "file": "inbox/r333-405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
+      "at": "2026-12-26T14:42:41.133Z",
+      "by": "maestro-mgr-c569ec5f"
     }
   ],
   "boundaries": {
@@ -8110,11 +8117,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
-    "base": "a75c0df919133dbfa7e046a911def11b44576bc9",
-    "at": "2026-12-26T03:37:49.761Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {

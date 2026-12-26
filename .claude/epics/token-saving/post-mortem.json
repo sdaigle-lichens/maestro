@@ -577,6 +577,19 @@
       "topic": "main moves during a merge turn",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p140",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c569ec5f"
+      },
+      "at": "2026-12-26T14:42:41.207Z",
+      "description": "The skills updater died overnight and left scribe-output/.refresh-skills.lock (pid 66642, last write 22:44), so an approved merge of 405 was refused until the user checked the process and removed the lock. Idea: detect a lock whose process is gone and say so in the refusal.",
+      "evidence": "docker-merge refusal for 405 on 2026-12-26; ps showed no process",
+      "topic": "leftover updater lock blocks merge",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
