@@ -606,6 +606,36 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-24T18:07:03.264Z"
+    },
+    {
+      "name": "token-saving-403",
+      "task": ".claude/maestro-tasks/403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "pane": "w1:pJ",
+      "added_at": "2026-12-26T03:10:26.028Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-404",
+      "task": ".claude/maestro-tasks/404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "added_at": "2026-12-26T03:10:26.082Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-26T03:32:26.612Z"
+    },
+    {
+      "name": "token-saving-405",
+      "task": ".claude/maestro-tasks/405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
+      "pane": "w1:pM",
+      "added_at": "2026-12-26T03:10:26.139Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -7765,6 +7795,177 @@
       "file": "inbox/n005-from-post-399-fixes.md",
       "at": "2026-12-26T02:55:55.943Z",
       "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "review",
+      "id": "m052",
+      "task": "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.review.md",
+      "at": "2026-12-26T03:15:36.581Z",
+      "from": "token-saving-404"
+    },
+    {
+      "kind": "verdict",
+      "id": "m052",
+      "task": "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-26T03:15:45.400Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "review",
+      "id": "m053",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.review.md",
+      "at": "2026-12-26T03:19:12.804Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "verdict",
+      "id": "m053",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-26T03:19:18.574Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "review",
+      "id": "m054",
+      "task": "405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.review.md",
+      "at": "2026-12-26T03:19:47.625Z",
+      "from": "token-saving-405"
+    },
+    {
+      "kind": "verdict",
+      "id": "m054",
+      "task": "405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-26T03:20:00.076Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "question",
+      "id": "q076",
+      "task": "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "file": "inbox/q076-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "source": ".claude/maestro-tasks/notes/404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.question.md",
+      "at": "2026-12-26T03:20:01.260Z",
+      "from": "token-saving-404"
+    },
+    {
+      "kind": "answer",
+      "id": "q076",
+      "task": "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "text": "The user ran `pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-404 refresh:runtime` on the host. Checked on the host: .claude/scripts/lib/maestro-session.cjs now matches plugins/maestro/scripts/lib/maestro-session.cjs. The refresh also moved the version stamps in .claude/maestro.json (runtimeVersion) and .claude/agent-forks.json from 0.16.158 to 0.16.159; both belong in your commit. Re-run the parity test and the affected tests, then request the commit stop with their results. This answer is not an approval of the commit.",
+      "at": "2026-12-26T03:21:50.455Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r320",
+      "task": "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "file": "inbox/r320-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:22:12.660Z",
+      "from": "token-saving-404"
+    },
+    {
+      "kind": "ack",
+      "id": "r320",
+      "file": "inbox/r320-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:22:42.220Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r321",
+      "task": "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "file": "inbox/r321-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:23:01.182Z",
+      "from": "token-saving-404"
+    },
+    {
+      "kind": "ack",
+      "id": "r321",
+      "file": "inbox/r321-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:23:28.377Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r322",
+      "task": "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "file": "inbox/r322-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:23:35.354Z",
+      "from": "token-saving-404"
+    },
+    {
+      "kind": "ack",
+      "id": "r322",
+      "file": "inbox/r322-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:25:30.747Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "question",
+      "id": "q077",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/q077-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "source": ".claude/maestro-tasks/notes/403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.question.md",
+      "at": "2026-12-26T03:28:02.751Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "report",
+      "id": "r323",
+      "task": "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "file": "inbox/r323-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:28:27.026Z",
+      "from": "token-saving-404"
+    },
+    {
+      "kind": "ack",
+      "id": "r323",
+      "file": "inbox/r323-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:28:46.878Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r324",
+      "task": "405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
+      "file": "inbox/r324-405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
+      "at": "2026-12-26T03:31:14.716Z",
+      "from": "token-saving-405"
+    },
+    {
+      "kind": "report",
+      "id": "r325",
+      "task": "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "file": "inbox/r325-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:31:23.143Z",
+      "from": "token-saving-404"
+    },
+    {
+      "kind": "report",
+      "id": "r326",
+      "task": "405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
+      "file": "inbox/r326-405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
+      "at": "2026-12-26T03:31:31.164Z",
+      "from": "token-saving-405"
+    },
+    {
+      "kind": "ack",
+      "id": "r325",
+      "file": "inbox/r325-404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+      "at": "2026-12-26T03:32:18.627Z",
+      "by": "maestro-mgr-c569ec5f"
     }
   ],
   "boundaries": {
@@ -7774,9 +7975,9 @@
     }
   },
   "merge_turn": {
-    "task": "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md",
-    "base": "bba9edfcd6599fa439ef1dd648de921c4481b404",
-    "at": "2026-12-24T17:51:22.524Z"
+    "task": "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md",
+    "base": "6ea94f4ff03a8a67675b059d3b62e181bf95c255",
+    "at": "2026-12-26T03:23:28.486Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -8096,6 +8297,12 @@
       "base": "bba9edfcd6599fa439ef1dd648de921c4481b404",
       "result": "green",
       "at": "2026-12-24T17:54:31.988Z"
+    },
+    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": {
+      "commit": "7a8cc7b43589c08e61ce0662032a8f51d8e7de0d",
+      "base": "6ea94f4ff03a8a67675b059d3b62e181bf95c255",
+      "result": "green",
+      "at": "2026-12-26T03:31:15.406Z"
     }
   },
   "suite_attempts": {
@@ -8107,7 +8314,8 @@
     "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": 1,
     "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": 1,
     "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": 1,
-    "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": 1
+    "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": 1,
+    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
@@ -8118,6 +8326,7 @@
     "371-post-mortem-review-prints-one-short-line-per-unreviewed-item-by-default-the-full-item-on-request-and-decided-items-move-to-an-archive-at-the-epic-end-boundary-without-reusing-ids.md": "worker",
     "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": "rerun",
     "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": "worker",
-    "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": "rerun"
+    "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": "rerun",
+    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": "rerun"
   }
 }

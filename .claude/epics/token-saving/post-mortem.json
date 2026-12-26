@@ -538,6 +538,19 @@
       "topic": "turbo cache missing in worker",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p137",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c569ec5f"
+      },
+      "at": "2026-12-26T03:28:46.922Z",
+      "description": "404's merge-turn full suite went red on one unrelated test (claude.test.ts, process group kill: grandchild still seen alive after 30 s) while three workers ran in parallel. Routed as temporary, one rerun.",
+      "evidence": ".claude/logs/verify-20261226T032809.log; r323; no such failure in the 11 earlier verify logs checked",
+      "topic": "claude.test process-group timeout",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

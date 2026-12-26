@@ -30,8 +30,8 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 403 (shorter `show` and `ready`) | plugin.json, generated libs and mirrors | After 401 and 402 (post-399-fixes). |
-| 2 | 404 (no more false 0 percent readings) | plugin.json, generated libs and mirrors | After 401 and 402. Brings in 403, rebuilds, takes the next version. |
+| 1 | 404 (no more false 0 percent readings) | plugin.json, generated libs and mirrors | After 401 and 402. Moved ahead of 403 (manager, r321): finished first, level with main. |
+| 2 | 403 (shorter `show` and `ready`) | plugin.json, generated libs and mirrors | After 401 and 402. Brings in 404, rebuilds, takes the next version. |
 | any | 405 (context report script) | none | After 401 and 402. Repo-only: no version bump. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

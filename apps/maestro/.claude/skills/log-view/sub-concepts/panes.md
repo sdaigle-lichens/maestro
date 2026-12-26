@@ -67,7 +67,7 @@ Shows the selected instance's data in sections:
 
 - **Context usage is `ctx_pct`/`ctx_model` on entries, and step-gate entries have none.**
   `latestContextUsage(entries, origin?)` (`utils/session-log.ts`) scans backwards and skips entries
-  without a finite `ctx_pct` — never treat missing as 0%. The window size comes from
+  without a finite `ctx_pct` — never treat missing as 0%. Claude Code's `<synthetic>` placeholder lines are skipped when stamping (`404`), so a stamp is the last real reading; a transcript of only placeholders stamps nothing. The window size comes from
   `contextWindowFor` in `core/text.ts` (moved out of `session-usage.ts`, which imports fs and can't
   reach the renderer; `session-usage.ts` re-exports it). `formatTokenWindow` renders "200k"/"1M".
 
