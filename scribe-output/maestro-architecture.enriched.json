@@ -251,11 +251,11 @@
     },
     {
       "_key": "0ae722e94e259d189fe9d2e581910df3",
-      "purpose": "Builds the context a stop is rendered for: the task, its epic, whether the run is in a docker worker container, and the recorded manager-approval flags; epic and flags stay null when the task or its recorded worker cannot be read, so every variant is printed.",
+      "purpose": "Builds the context a stop is rendered for: the task, its epic, whether the run is in a Docker worker (isContainerWorker), and the recorded manager-approval flags; a value that cannot be read stays null, so every variant is printed.",
       "inputs": [
-        "projectRoot: project root",
-        "task: active task id or null",
-        "env: reads MAESTRO_WORKER_RUNTIME"
+        "projectRoot",
+        "task: the session's active task, or null",
+        "env: environment holding the Docker worker marker"
       ],
       "outputs": [
         "StopContext: task, epic, container, managerApproval, approvalsInManager"
@@ -267,7 +267,7 @@
         "worker"
       ],
       "sig_seen": "function stopContextFor(projectRoot: string, task: string | null, env: Record<string, string | undefined>): StopContext",
-      "hash_seen": "d21b327101c7c5cb95692de07118e4e657e4f96e7211a26c596ae9a4b8aa735a"
+      "hash_seen": "559fa4ceedd5f1487b5eaed8e5f88afa6ca7ecfac4d6c90251a2a4e8cfca18ea"
     },
     {
       "_key": "0b0ed609417506d67d38c1ae960f5cd6",
@@ -2525,10 +2525,10 @@
     },
     {
       "_key": "6f24f8f8e3c1af6cdff89dd3a7fb05a8",
-      "purpose": "Renders the runtime rules part (worker or merge) for this session, choosing the Docker worker text when MAESTRO_WORKER_RUNTIME is docker and the host text otherwise; returns an error for a missing or unknown part.",
+      "purpose": "Renders the runtime rules part (worker or merge) for this session, choosing the Docker worker text when isContainerWorker(env) is true and the host text otherwise; returns an error for a missing or unknown part.",
       "inputs": [
-        "env: environment variables",
-        "part: the runtime part requested"
+        "input.env: environment holding the Docker worker marker",
+        "input.part: worker or merge"
       ],
       "outputs": [
         "{ ok: true, output } with the rendered text, or { ok: false, error }"
@@ -2540,7 +2540,7 @@
         "docker-worker"
       ],
       "sig_seen": "function runRuntime(input: {\n  env: Record<string, string | undefined>;\n  part: string | undefined;\n}): { ok: true; output: string; } | { ok: false; error: string; }",
-      "hash_seen": "381523d165edf1e2b707ca7e532ced08d3e37d328c16d66453c4538825eb9816"
+      "hash_seen": "bd88edbb6bf47565a4ede082bcab0be7d7e2e7589dbb691eb8a2659c44ec4efc"
     },
     {
       "_key": "6f64700597d9f56c5d0ae203f835a2bb",
@@ -8017,6 +8017,10 @@
       "reason": "retireResumeDeliveries takes its field parameter typed as DeliveryRecord."
     },
     {
+      "_key": "a12bce10449e9982e6fdb3a54cd48f91",
+      "reason": "stopContextFor looks up the epic that holds the active task with epicOfTask."
+    },
+    {
       "_key": "a16fb363b27bcaf563e939b16dbb6657",
       "reason": "currentReviewStop calls isReviewStop at line 117 to find a review stop between the next step and the forward route target."
     },
@@ -8131,6 +8135,10 @@
     {
       "_key": "ac2835a549d3904f050ee87db2ad63c3",
       "reason": "buildCommonBrief calls workflowToSpec to turn each workflow into its steps and conditions for the brief."
+    },
+    {
+      "_key": "acf1bfdecb1aa702c386682a0059935a",
+      "reason": "stopContextFor reads the approval settings recorded at the task's worker launch with recordedWorker, never the live maestro.json."
     },
     {
       "_key": "ad061fd5a9d0677852b3b7ccecf98cd2",

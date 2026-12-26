@@ -20,12 +20,12 @@
     },
     {
       "_key": "02311911d15abbdba0ae565b5b597577",
-      "purpose": "Says whether a process's short name (comm) is a known shell. The parent walk in watchedPid and the Docker worker hook proof both use it to skip shell levels between a hook and claude.",
+      "purpose": "Says whether a process's short name (comm) is a shell: one in the shared shell-names.ts set, or busybox. The parent walk in watchedPid and the Docker worker hook proof use it to skip shell levels between a hook and claude.",
       "inputs": [
-        "name: the process's comm"
+        "name: a process's comm"
       ],
       "outputs": [
-        "true when the name is in the SHELLS set"
+        "true when the name is in the shared shell set or is busybox"
       ],
       "cross_concept_refs": [
         "workers-and-landing"
@@ -35,7 +35,7 @@
         "session-liveness"
       ],
       "sig_seen": "function isShellName(name: string): boolean",
-      "hash_seen": "b5c1ce8c5c31213944e5fbd1c8f6ede1487c7fb82be6b178217953ad696ca94c"
+      "hash_seen": "deae10fd1bb0b1918f13f86c7f96853cd309f12fa09be578d4f94bd69e9015b2"
     },
     {
       "_key": "036055ff17063bf60bc0cb824a44bd4f",

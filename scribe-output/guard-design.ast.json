@@ -7903,8 +7903,8 @@
     "contentHash": "sha256:ff8acb1cb84fecec0df9602b5b4e43fa42ef7f33d0317a642ad97bcb71393709"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.76",
-    "extracted_at": "2026-12-26T21:57:35.717Z",
+    "extractor_version": "code-graph@0.3.78",
+    "extracted_at": "2026-12-26T22:34:49.352Z",
     "files": {
       "apps/maestro/src/core/approval-guard.ts": "sha256:c6ac27c01e32e5960da8e674a61d52f8702c812b4fd0c8cedf38d03285c29a26",
       "apps/maestro/src/core/channel-write-guard.ts": "sha256:2a8ea9c2e36719148829fb79873a48a5282eb50182f472e402149299e027cd2e",

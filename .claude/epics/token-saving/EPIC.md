@@ -20,8 +20,8 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Deferred (user, 2026-12-24), no ticket: (1) enforcing a worker question left as plain text in its pane (398's gap); reopen if a worker does it again now that 398 is in. (2) the fallback watch leaving `.git/config.lock` on Linux; reopen if the live 394 check shows the doorbell does not survive a herdr restart, or the lock blocks a step again. Draft ticket text: `.claude/maestro-tasks/notes/394-herdr-restart-channel-flag.md`.
 - 351 follow-up (manager, 2026-12-24, q075), no ticket: five comments still say `reviewer-cold`: `apps/maestro/src/core/fork-template.ts:3`, `apps/maestro/src/core/channel-write-guard.ts:26` and `:71`, `plugins/maestro/scripts/maestro-workflow-drift.cjs:26` and `:39`. The next task that changes one of these files corrects them; no behaviour depends on them. Also open from r315: `forkable-agents.ts` is used only by its test; the step guard's fallback when its lib fails to load is untested; `workflow-canvas.tsx` is 1,937 lines (advisory limit 1,500); the `installing-maestro` skill may need a row for `maestro-agent-step-guard.js` and the `maestro-generated-agents` lib (the user's edit).
 - Context measurement (user, 2026-12-25), 403 to 405, plan-reviewed: measure on demand first. No session-end hook, no stored records and no change to `metrics.json` until the user has seen 405's output on a real manager and worker session and decides whether automatic recording is worth building. Further trims are chosen from that output.
-- 407 (post-399-fixes, n005) runs in parallel with 403 to 405 and shares plugin.json's version, the generated libs and mirrors, and possibly maestro-task-status.cjs. No blocker: whichever merges later brings in main, rebuilds and takes the next free patch.
-- Hold (user, 2026-12-25): no worker for 403 to 405 starts until the post-399-fixes hook fix, 401 and 402 have merged. The hook fix is 406; the `blockedBy` edges cover 401, 402 and 406. Before the first Docker worker starts, the worker image and the installed plugin must also be refreshed with 406 (n002). Done per n003: 406 merged as cb69a7c4 (0.16.156), image rebuilt, guards checked in workers 401 and 402. 401 (a97f042e) and 402 (e9000df6) merged too, main is at 0.16.158 (n004): the hold is over. The user updates the installed plugin and image to 0.16.158 before the first worker starts. On a later plugin update, update both the user-scope and project-scope installs before rebuilding the image.
+- 403, 404 and 405 (merged 2026-12-26), their overlap with 407, and the finished hold of 2026-12-25: see EPIC-decisions.md. On a later plugin update, update both the user-scope and project-scope installs before rebuilding the image.
+- Context follow-ups (user, 2026-12-26), plan-reviewed, F1 to F10 agreed: 409 written first. The `maestro-manager` core split is agreed but its ticket is held: the user wants to explore another idea before it is written. Compaction keeps the first 5,000 tokens of a skill (official skills docs).
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -30,8 +30,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 404 (no more false 0 percent readings) | plugin.json, generated libs and mirrors | After 401 and 402. Moved ahead of 403 (manager, r321): finished first, level with main. |
-| 2 | 403 (shorter `show` and `ready`) | plugin.json, generated libs and mirrors | After 401 and 402. Brings in 404, rebuilds, takes the next version. |
-| any | 405 (context report script) | none | After 401 and 402. Repo-only: no version bump. |
+| any | 409 (more detailed context report) | none | Repo-only: no version bump. Parallel with 408 (post-399-fixes), which takes 0.16.162. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

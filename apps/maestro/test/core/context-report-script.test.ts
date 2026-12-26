@@ -11,7 +11,13 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error plain .mjs script with no type declarations
-import { analyzeTranscript, commandLabel, safeName } from "../../../../scripts/context-report.mjs";
+import {
+  analyzeTranscript,
+  classifyCommand,
+  commandLabel,
+  messageKind,
+  safeName,
+} from "../../../../scripts/context-report.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const SCRIPT = path.join(ROOT, "scripts", "context-report.mjs");
@@ -21,6 +27,8 @@ interface Row {
   name: string;
   tokens: number;
   estimated: boolean;
+  loads?: number;
+  files?: number;
 }
 interface Group {
   id: string;
@@ -44,6 +52,7 @@ interface Report {
   compactions: { request: number; from: number; to: number }[];
   compactMarkers: number;
   innerCalls: { name: string; count: number }[];
+  innerCommands: { name: string; count: number }[];
   subagents: { name: string; requests: number; peak: number }[];
 }
 type Obj = Record<string, unknown>;
@@ -214,7 +223,7 @@ describe("attribution of a synthetic transcript", () => {
       ])
     );
     expect(r.growth).toBe(600);
-    expect(grp(r, "skill").rows).toEqual([{ name: "pdf", tokens: 100, estimated: true }]);
+    expect(grp(r, "skill").rows).toEqual([{ name: "pdf", tokens: 100, estimated: true, loads: 1 }]);
     expect(grp(r, "tool").rows).toEqual([{ name: "REPL", tokens: 500, estimated: true }]);
     // The virtual inner result (9,000 characters) never reached the model: nothing is credited for it.
     expect(attributed(r) + r.unattributed).toBe(r.growth);
@@ -368,8 +377,8 @@ describe("command labels: accepted and rejected forms", () => {
     ["cd /work/app && FOO=bar pnpm -r build", "pnpm"],
     ["just verify-stats", "just verify-stats"],
     ["just SHOUT", "just"],
-    ["node /tmp/evil.js run", "node"],
-    ["node lib/x.cjs run", "node"],
+    ["node /tmp/evil.js run", "evil.js"],
+    ["node lib/x.cjs run", "x.cjs"],
     ["node scripts/build.mjs Deploy", "build.mjs"],
     ["node scripts/build.mjs deploy-now --x", "build.mjs deploy-now"],
     ["node .claude/scripts/maestro-epic.cjs --json", "maestro-epic.cjs"],
@@ -626,8 +635,8 @@ describe("round 2: own-script command labels", () => {
     ["node scripts/x.js " + "a".repeat(41), "x.js"],
     ["node scripts/x$y.mjs sub", "node"],
     ["node scripts/x.ts sub", "node"],
-    ["node lib/x.js sub", "node"],
-    ["node lib/x.mjs sub", "node"],
+    ["node lib/x.js sub", "x.js"],
+    ["node lib/x.mjs sub", "x.mjs"],
     ["node scripts/x.json sub", "node"],
     ["node scripts/my tool.mjs", "node"],
     ["bun lib/x.mjs", "bun"],
@@ -705,7 +714,7 @@ describe("round 2: attachments and the 2x cap", () => {
         request("r2", 1100, [text("b")]),
       ])
     );
-    expect(groupRow(r, "system", "meta message")?.tokens).toBe(100);
+    expect(groupRow(r, "system", "meta message: other")?.tokens).toBe(100);
   });
 
   it("one arrival is credited at most twice its estimate; the part beyond that is unattributed", async () => {
@@ -721,5 +730,542 @@ describe("round 2: attachments and the 2x cap", () => {
     expect(row?.estimated).toBe(true);
     expect(r.unattributed).toBe(800);
     expect(r.growth).toBe(1000);
+  });
+});
+
+// ---- 409: file reads by path, node and loop labels, message kinds, skill loads, inner commands --------------------
+
+const rowNames = (r: Report, id: string) => grp(r, id).rows.map((x) => x.name);
+const sum = (r: Report) => attributed(r) + r.unattributed;
+
+describe("409: read commands are broken down by plain file path", () => {
+  it.each([
+    ["cat /a/b.md", [["cat", "/a/b.md"]]],
+    ["cd /w && cat x.md", [["cat", "x.md"]]],
+    ["sed -n '1,80p' /x/y.md", [["sed", "/x/y.md"]]],
+    ["head -n 20 a.md 2>/dev/null", [["head", "a.md"]]],
+    ["tail -5 log.txt 2>&1", [["tail", "log.txt"]]],
+    ["grep -rn PATTERN src/", [["grep", "src/"]]],
+    [
+      "grep -e PAT f1 f2",
+      [
+        ["grep", "f1"],
+        ["grep", "f2"],
+      ],
+    ],
+    ["grep --exclude-dir node_modules PAT f", [["grep", "f"]]],
+    ["rg --files src", [["rg", "src"]]],
+    ["awk '{print $1}' f.txt", [["awk", "f.txt"]]],
+    [
+      "cat a b | grep x | head -3",
+      [
+        ["cat", "a"],
+        ["cat", "b"],
+      ],
+    ],
+    [
+      "cat a && head -n 2 b",
+      [
+        ["cat", "a"],
+        ["head", "b"],
+      ],
+    ],
+    ["FOO=1 cat a", [["cat", "a"]]],
+    ['cat "/q/plain.md"', [["cat", "/q/plain.md"]]],
+  ])("%j reads %j", (command, files) => {
+    expect(classifyCommand(command).files).toEqual(files.map(([program, p]) => ({ program, path: p })));
+  });
+
+  it.each([
+    ['cat "a b"', "cat"],
+    ["cat $X", "cat"],
+    ["cat > out", "cat"],
+    ["cat a > out", "cat"],
+    ["cat < in", "cat"],
+    ["cat <<EOF\nx\nEOF", "cat"],
+    ["cat $(ls)", "cat"],
+    ["cat `ls`", "cat"],
+    ["cat *.md", "cat"],
+    ["cat -", "cat"],
+    ["(cat a)", "cat"],
+    ["sed -i s/a/b/ f", "sed"],
+    ["grep pattern", "grep"],
+    ["grep --unknown-flag x f", "grep"],
+    ["cat 'unterminated", "cat"],
+  ])("%j names no file (label %j)", (command, label) => {
+    const c = classifyCommand(command);
+    expect(c.files).toBeNull();
+    expect(c.label).toBe(label);
+  });
+
+  it.each([
+    ["cat a && npm test", "cat (mixed)"],
+    ["npm test; cat a", "npm (mixed)"],
+    ["cat a | node", "cat (mixed)"],
+    ["echo hi && ls", "echo"],
+  ])("%j -> %j", (command, label) => {
+    expect(classifyCommand(command)).toMatchObject({ label, files: null });
+  });
+});
+
+describe("409: node and loop labels", () => {
+  it.each([
+    ["node -e 'x'", "node (inline)"],
+    ["node --eval=x", "node (inline)"],
+    ["node -p 1", "node (inline)"],
+    ["node", "node (stdin)"],
+    ["node -", "node (stdin)"],
+    ["node < x.js", "node (stdin)"],
+    ["node <<'EOF'\nconsole.log(1)\nEOF", "node (stdin)"],
+    ["node --version", "node"],
+    ["node -r ./hook.js app.js", "node"],
+    ["node --no-warnings tool.mjs x", "tool.mjs"],
+    ['node "/tmp/x.js"', "node"],
+    ["node $F", "node"],
+    ["node scripts/my tool.mjs", "node"],
+    ['for f in a b; do cat "$f"; done', "for (cat)"],
+    ["cd /w && for f in *; do\n wc -l $f\ndone", "for (wc)"],
+    ["while read l; do X=1 grep x $l; done < f", "while (grep)"],
+    ["for f in a; do $f; done", "for"],
+  ])("%j -> %j", (command, label) => {
+    expect(commandLabel(command)).toBe(label);
+  });
+});
+
+describe("409: message kinds come from a closed list", () => {
+  it.each([
+    ['<channel source="epic" kind="report">', false, "channel event"],
+    ["<task-notification>\n<task-id>", false, "task notification"],
+    ['<teammate-message teammate_id="x">', false, "teammate message"],
+    ['<event kind="repl-eval">', false, "Code Mode event"],
+    ["<command-name>/x</command-name>", false, "typed command"],
+    ["Caveat: The messages below", false, "local command"],
+    ["<local-command-stdout>", false, "local command"],
+    ["<system-reminder>", false, "system reminder"],
+    ["Base directory for this skill: /x", false, "skill text"],
+    ["please fix it", true, "typed user text"],
+    ["please fix it", false, "other"],
+    ["<unknown-tag>", true, "other"],
+    ["", true, "other"],
+  ])("%j (typed %j) -> %j", (t, typed, kind) => {
+    expect(messageKind(t, typed)).toBe(kind);
+  });
+
+  it("queued commands and meta messages are named by kind, an unknown shape as other, never by text", async () => {
+    const queued = (prompt: unknown, origin: Obj = { kind: "unclassified" }): Obj => ({
+      type: "attachment",
+      uuid: next(),
+      attachment: { type: "queued_command", prompt, origin, isMeta: true },
+      rendered: [{ content: "r".repeat(400) }],
+    });
+    const r: Report = await analyzeTranscript(
+      fixture("kinds", [
+        request("r1", 1000, [text("a")]),
+        queued('<channel source="epic" kind="note">PLANTED_Q1</channel>'),
+        queued([{ type: "text", text: "<task-notification>PLANTED_Q2" }]),
+        queued("PLANTED_Q3 typed text", { kind: "human" }),
+        queued({ weird: "PLANTED_Q4" }, { kind: "something-new" }),
+        userText('<teammate-message teammate_id="t">PLANTED_Q5', { isMeta: true }),
+        userText("PLANTED_Q6 unknown meta", { isMeta: true }),
+        request("r2", 1600, [text("b")]),
+      ])
+    );
+    expect(rowNames(r, "system").sort()).toEqual([
+      "meta message: other",
+      "meta message: teammate message",
+      "queued_command: channel event",
+      "queued_command: other",
+      "queued_command: task notification",
+      "queued_command: typed user text",
+    ]);
+    expect(JSON.stringify(r)).not.toMatch(/PLANTED_Q/);
+    expect(sum(r)).toBe(r.growth);
+  });
+});
+
+describe("409: skill loads", () => {
+  it("one Skill call with both arrivals is one load; a typed command is one load, merged only on the same full name", async () => {
+    const r: Report = await analyzeTranscript(
+      fixture("loads", [
+        request("r1", 1000, [toolUse("k1", "Skill", { skill: "maestro:maestro-manager" })]),
+        results(["k1", "Launching skill"]),
+        userText("Base directory for this skill: x".repeat(10), { isMeta: true, sourceToolUseID: "k1" }),
+        request("r2", 1300, [text("b")]),
+        userText("<command-name>/maestro:maestro-manager</command-name>"),
+        userText("Base directory for this skill: y".repeat(10), { isMeta: true }),
+        request("r3", 1600, [text("c")]),
+        userText("<command-name>/maestro-manager</command-name>"),
+        userText("Base directory for this skill: z".repeat(10), { isMeta: true }),
+        request("r4", 1900, [toolUse("k2", "Skill", { skill: "pdf" })]),
+        {
+          type: "user",
+          uuid: next(),
+          message: {
+            role: "user",
+            content: [{ type: "tool_result", tool_use_id: "k2", content: "Unknown skill", is_error: true }],
+          },
+        },
+        request("r5", 1950, [text("d")]),
+      ])
+    );
+    const skills = grp(r, "skill").rows;
+    expect(skills.find((x) => x.name === "maestro:maestro-manager")?.loads).toBe(2);
+    expect(skills.find((x) => x.name === "maestro-manager")?.loads).toBe(1);
+    expect(skills.find((x) => x.name === "pdf")?.loads).toBe(0);
+    expect(sum(r)).toBe(r.growth);
+  });
+
+  it("a load just before a compaction still counts, with no tokens", async () => {
+    const r: Report = await analyzeTranscript(
+      fixture("load-compact", [
+        request("r1", 5000, [toolUse("k1", "Skill", { skill: "pdf" })]),
+        results(["k1", "Launching skill"]),
+        userText("s".repeat(4000), { isMeta: true, sourceToolUseID: "k1" }),
+        request("r2", 3000, [text("after")]),
+      ])
+    );
+    expect(grp(r, "skill").rows).toEqual([{ name: "pdf", tokens: 0, estimated: false, loads: 1 }]);
+    expect(
+      run([
+        fixture("load-compact-cli", [
+          request("r1", 5000, [toolUse("k1", "Skill", { skill: "pdf" })]),
+          results(["k1", "Launching skill"]),
+          request("r2", 3000, [text("after")]),
+        ]),
+      ]).out
+    ).toContain("pdf (1 load)");
+  });
+});
+
+describe("409: command file rows, the equal split and the fold", () => {
+  it("several files share one size equally, as an estimate; totals still equal the growth", async () => {
+    const r: Report = await analyzeTranscript(
+      fixture("split", [
+        request("r1", 1000, [toolUse("b1", "Bash", { command: "cat /w/a.md /w/b.md /w/c.md | grep -v x" })]),
+        results(["b1", "x".repeat(12000)]),
+        request("r2", 4001, [text("ok")]),
+      ])
+    );
+    expect(grp(r, "command").rows).toEqual([
+      { name: "cat /w/a.md", tokens: 1001, estimated: true },
+      { name: "cat /w/b.md", tokens: 1000, estimated: true },
+      { name: "cat /w/c.md", tokens: 1000, estimated: true },
+    ]);
+    expect(sum(r)).toBe(r.growth);
+  });
+
+  it("file rows under 1,000 tokens fold into one other files row per program", async () => {
+    const r: Report = await analyzeTranscript(
+      fixture("fold", [
+        request("r1", 1000, [
+          toolUse("b1", "Bash", { command: "cat /w/small1.md" }),
+          toolUse("b2", "Bash", { command: "cat /w/small2.md" }),
+          toolUse("b3", "Bash", { command: "sed -n 1p /w/big.md" }),
+          toolUse("b4", "Bash", { command: "cat a && npm test" }),
+        ]),
+        results(["b1", "x".repeat(400)], ["b2", "x".repeat(800)], ["b3", "x".repeat(8000)], ["b4", "x".repeat(400)]),
+        request("r2", 1000 + 2400, [text("ok")]),
+      ])
+    );
+    expect(grp(r, "command").rows).toEqual([
+      { name: "sed /w/big.md", tokens: 2000, estimated: true },
+      { name: "cat other files", tokens: 300, estimated: true, files: 2 },
+      { name: "cat (mixed)", tokens: 100, estimated: true },
+    ]);
+    expect(sum(r)).toBe(r.growth);
+  });
+
+  it("the totals of the existing basic fixture do not change", async () => {
+    const r: Report = await analyzeTranscript(fixture("basic-409", basicLines()));
+    expect(r.groups.map((g) => [g.id, g.tokens])).toEqual([
+      ["skill", 0],
+      ["command", 200],
+      ["read", 1000],
+      ["tool", 0],
+      ["system", 0],
+      ["agent", 0],
+      ["user", 0],
+      ["output", 60],
+    ]);
+  });
+});
+
+describe("409: Code Mode inner Bash calls", () => {
+  it("are listed by safe label with counts and no token figure; the line says their output is under REPL/Poll", () => {
+    const file = fixture("inner-cmds", [
+      request("r1", 1000, [toolUse("o1", "REPL", { code: "x" })]),
+      {
+        type: "assistant",
+        uuid: next(),
+        isVirtual: true,
+        message: {
+          id: "v1",
+          model: "<synthetic>",
+          content: [
+            toolUse("i1", "Bash", { command: "cat /secret/PLANTED_IN1.md" }),
+            toolUse("i2", "Bash", { command: "cat /other.md" }),
+            toolUse("i3", "Bash", { command: "node -e 'PLANTED_IN2'" }),
+          ],
+        },
+      },
+      results(["o1", "q".repeat(400)]),
+      request("r2", 1100, [text("ok")]),
+    ]);
+    const r = run([file]);
+    expect(r.status).toBe(0);
+    expect(r.out).toContain("counted under REPL/Poll");
+    expect(r.out).toContain("cat 2, node (inline) 1");
+    expect(r.all).not.toMatch(/PLANTED_IN/);
+  });
+});
+
+describe("409: privacy of the new labels", () => {
+  it("a secret in a sed script, grep pattern, heredoc, redirect target, substitution, variable, env assignment or spaced quoted operand is never printed", () => {
+    const S = "PLANTEDSECRET";
+    const commands = [
+      "sed -n 's/" + S + "/x/p' /w/a.md",
+      "grep " + S + " /w/b.md",
+      "grep -e " + S + " /w/c.md",
+      "cat <<EOF\n" + S + "\nEOF",
+      "cat /w/d.md > /tmp/" + S,
+      "cat /w/e.md 2> /tmp/" + S,
+      "cat $(echo " + S + ")",
+      "cat $" + S,
+      S + "=1 cat /w/f.md",
+      'cat "/w/' + S + ' x.md"',
+      "node /dir" + S + "/run.js " + S,
+      "node -e '" + S + "'",
+      "node <<'EOF'\n" + S + "\nEOF",
+      "for f in " + S + "; do cat $f; done",
+      "cat /w/g.md && echo " + S,
+      "awk '/" + S + "/' /w/h.md",
+    ];
+    const lines: Obj[] = [];
+    commands.forEach((c, k) => {
+      lines.push(request("r" + k, 1000 + k * 100, [toolUse("b" + k, "Bash", { command: c })]));
+      lines.push(results(["b" + k, "x".repeat(400)]));
+    });
+    lines.push({
+      type: "assistant",
+      uuid: next(),
+      isVirtual: true,
+      message: {
+        id: "v",
+        model: "<synthetic>",
+        content: commands.map((c, k) => toolUse("i" + k, "Bash", { command: c })),
+      },
+    });
+    lines.push(request("rz", 1000 + commands.length * 100, [text("end")]));
+    for (const c of commands) expect(c).toContain(S);
+    const r = run([fixture("privacy-409", lines)]);
+    expect(r.status).toBe(0);
+    expect(r.all).not.toContain(S);
+    expect(r.out).toContain("run.js");
+  });
+});
+
+describe("409 QA: edges the hints did not name", () => {
+  it("a typed command is not credited to a channel meta that follows it", async () => {
+    const r: Report = await analyzeTranscript(
+      fixture("typed-then-channel", [
+        request("r1", 1000, [text("a")]),
+        userText("<command-name>/maestro:maestro-manager</command-name>"),
+        userText('<channel source="epic" kind="note">PLANTED_T1</channel>', { isMeta: true }),
+        request("r2", 1400, [text("b")]),
+      ])
+    );
+    expect(rowNames(r, "skill")).toEqual([]);
+    expect(rowNames(r, "system")).toContain("meta message: channel event");
+    expect(JSON.stringify(r)).not.toMatch(/PLANTED_T1/);
+    expect(sum(r)).toBe(r.growth);
+  });
+
+  it("a typed command followed by local command output is not a skill load", async () => {
+    const r: Report = await analyzeTranscript(
+      fixture("typed-then-local", [
+        request("r1", 1000, [text("a")]),
+        userText("<command-name>/clear</command-name>"),
+        userText("<local-command-stdout>PLANTED_T2</local-command-stdout>", { isMeta: true }),
+        request("r2", 1200, [text("b")]),
+      ])
+    );
+    expect(rowNames(r, "skill")).toEqual([]);
+    expect(JSON.stringify(r)).not.toMatch(/PLANTED_T2/);
+    expect(sum(r)).toBe(r.growth);
+  });
+
+  it("a queued command with no prompt falls back to its rendered text", async () => {
+    const r: Report = await analyzeTranscript(
+      fixture("queued-no-prompt", [
+        request("r1", 1000, [text("a")]),
+        {
+          type: "attachment",
+          uuid: next(),
+          attachment: { type: "queued_command", origin: { kind: "unclassified" } },
+          rendered: [{ content: '<channel source="x">PLANTED_Q7</channel>' }],
+        },
+        request("r2", 1400, [text("b")]),
+      ])
+    );
+    expect(rowNames(r, "system")).toEqual(["queued_command: channel event"]);
+    expect(JSON.stringify(r)).not.toMatch(/PLANTED_Q7/);
+    expect(sum(r)).toBe(r.growth);
+  });
+
+  it("a file row of exactly 1,000 tokens is not folded; one under it is", async () => {
+    const r: Report = await analyzeTranscript(
+      fixture("fold-edge", [
+        request("r1", 1000, [
+          toolUse("b1", "Bash", { command: "cat /w/exact.md" }),
+          toolUse("b2", "Bash", { command: "cat /w/under.md" }),
+        ]),
+        results(["b1", "x".repeat(4000)], ["b2", "x".repeat(3996)]),
+        request("r2", 2999, [text("ok")]),
+      ])
+    );
+    expect(grp(r, "command").rows).toEqual([
+      { name: "cat /w/exact.md", tokens: 1000, estimated: true },
+      { name: "cat other files", tokens: 999, estimated: true, files: 1 },
+    ]);
+    expect(sum(r)).toBe(r.growth);
+  });
+
+  it("a Code Mode session with no inner Bash call prints no inner Bash line", () => {
+    const file = fixture("inner-read-only", [
+      request("r1", 1000, [toolUse("o1", "REPL", { code: "x" })]),
+      {
+        type: "assistant",
+        uuid: next(),
+        isVirtual: true,
+        message: { id: "v1", model: "<synthetic>", content: [toolUse("i1", "Read", { file_path: "/a.md" })] },
+      },
+      results(["o1", "q".repeat(400)]),
+      request("r2", 1100, [text("ok")]),
+    ]);
+    const r = run([file]);
+    expect(r.status).toBe(0);
+    expect(r.out).toContain("Code Mode inner calls");
+    expect(r.out).not.toContain("by command");
+  });
+
+  it("planted secrets in the remaining listed places and in node and loop labels are never printed", () => {
+    const S = "PLANTEDSECRET";
+    const commands = [
+      "S=" + S + " node -e 'x'",
+      "node -r /w/" + S + ".cjs run.cjs",
+      "cat /w/a.md &> /tmp/" + S,
+      "cat <<< " + S,
+      "cat $'/w/" + S + "'",
+      "grep -f /w/" + S + ".txt /w/b.md",
+      "sed -f /w/" + S + ".sed /w/c.md",
+      "head -n " + S + " /w/d.md",
+      'for f in a; do cat "$f" > /tmp/' + S + "; done",
+      "node --eval=" + S,
+      "cat /w/a.md | grep " + S + " > /tmp/" + S,
+    ];
+    const lines: Obj[] = [];
+    commands.forEach((c, k) => {
+      lines.push(request("r" + k, 1000 + k * 2000, [toolUse("b" + k, "Bash", { command: c })]));
+      lines.push(results(["b" + k, "x".repeat(8000)]));
+    });
+    lines.push({
+      type: "assistant",
+      uuid: next(),
+      isVirtual: true,
+      message: {
+        id: "v",
+        model: "<synthetic>",
+        content: commands.map((c, k) => toolUse("i" + k, "Bash", { command: c })),
+      },
+    });
+    lines.push(request("rz", 1000 + commands.length * 2000, [text("end")]));
+    for (const c of commands) expect(c).toContain(S);
+    const r = run([fixture("privacy-409-more", lines)]);
+    expect(r.status).toBe(0);
+    expect(r.all).not.toContain(S);
+    expect(r.out).toContain("grep /w/b.md");
+    expect(r.out).toContain("sed /w/c.md");
+    expect(r.out).toContain("head /w/d.md");
+    expect(r.out).toContain("node (inline)");
+  });
+
+  it("the header says Code Mode inner output is counted under REPL/Poll and that estimates are marked", () => {
+    const head = fs.readFileSync(SCRIPT, "utf8").split("\n").slice(0, 80).join("\n");
+    expect(head).toContain("REPL/Poll");
+    expect(head).toMatch(/estimate/);
+  });
+});
+
+describe("409 QA: the cap and duplicate paths", () => {
+  it("the 2x cap with files credits each file at twice its estimate and leaves the rest unattributed", async () => {
+    const r: Report = await analyzeTranscript(
+      fixture("cap-files", [
+        request("r1", 1000, [toolUse("b1", "Bash", { command: "cat /w/a.md" })]),
+        results(["b1", "x".repeat(400)]),
+        request("r2", 2000, [text("ok")]),
+      ])
+    );
+    expect(grp(r, "command").rows).toEqual([{ name: "cat other files", tokens: 200, estimated: true, files: 1 }]);
+    expect(r.unattributed).toBe(800);
+    expect(sum(r)).toBe(r.growth);
+  });
+
+  it("a path named twice in one command is credited once per occurrence", async () => {
+    const r: Report = await analyzeTranscript(
+      fixture("dup-path", [
+        request("r1", 1000, [toolUse("b1", "Bash", { command: "cat /w/a.md /w/a.md" })]),
+        results(["b1", "x".repeat(4000)]),
+        request("r2", 3000, [text("ok")]),
+      ])
+    );
+    expect(grp(r, "command").rows).toEqual([{ name: "cat /w/a.md", tokens: 2000, estimated: true }]);
+    expect(sum(r)).toBe(r.growth);
+  });
+});
+
+describe("409 round 2: assignment-shaped operands of read commands are never printed", () => {
+  it.each([
+    "awk '{print}' /w/a.md X=PLANTEDASSIGN",
+    "awk -f prog.awk X=PLANTEDASSIGN /w/a.md",
+    "cat /w/a.md X=PLANTEDASSIGN",
+    "grep pat /w/a.md TOKEN=PLANTEDASSIGN",
+    "head -n 3 X=PLANTEDASSIGN",
+  ])("%j names no file", (command) => {
+    const c = classifyCommand(command);
+    expect(c.files).toBeNull();
+    expect(JSON.stringify(c)).not.toContain("PLANTEDASSIGN");
+  });
+
+  it("in a top-level call, a for loop and an inner Code Mode call, the planted assignment is never printed", () => {
+    const S = "PLANTEDASSIGN";
+    const commands = [
+      "awk '{print}' /w/a.md X=" + S,
+      "cat /w/b.md X=" + S,
+      "for f in a; do awk '{print}' $f X=" + S + "; done",
+      "for f in a; do cat $f X=" + S + "; done",
+    ];
+    const lines: Obj[] = [];
+    commands.forEach((c, k) => {
+      lines.push(request("a" + k, 1000 + k * 2000, [toolUse("b" + k, "Bash", { command: c })]));
+      lines.push(results(["b" + k, "x".repeat(8000)]));
+    });
+    lines.push({
+      type: "assistant",
+      uuid: next(),
+      isVirtual: true,
+      message: {
+        id: "v",
+        model: "<synthetic>",
+        content: commands.map((c, k) => toolUse("i" + k, "Bash", { command: c })),
+      },
+    });
+    lines.push(request("az", 1000 + commands.length * 2000, [text("end")]));
+    const file = fixture("assign-409", lines);
+    const r = run([file]);
+    expect(r.status).toBe(0);
+    expect(r.all).not.toContain(S);
+    expect(r.out).toContain("for (awk)");
+    expect(r.out).toContain("for (cat)");
+    expect(r.out).toContain("counted under REPL/Poll");
   });
 });

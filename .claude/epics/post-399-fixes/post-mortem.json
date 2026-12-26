@@ -239,6 +239,103 @@
       "topic": "pinned git guard gaps",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-51c03418"
+      },
+      "at": "2026-12-26T15:01:05.788Z",
+      "description": "A Docker worker could not regenerate two concept ast.json files in its merge turn: main's copies were written by code-graph 0.3.76 and the worker image carries 0.3.75, so extract refused and the user had to run it on the host (0.3.77).",
+      "evidence": "q006, .claude/maestro-tasks/notes/407-merge-turn-refresh.question.md",
+      "topic": "worker image code-graph older than host",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "worker",
+        "task": "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
+        "session": "post-399-fixes-408"
+      },
+      "at": "2026-12-26T21:58:20.995Z",
+      "description": "The builder's exec -c rule took four review rounds: each fix narrowed or extended option parsing and opened a new exec bypass (command exec -c, exec -a x -c, exec -a bash -c), until the builder was told to fail closed and attack its own rule (48 forms) before handing back.",
+      "evidence": "cold-review round 2 FAIL (command exec -c pinned); reviewer rounds 3 and 4 FAIL (exec -a x -c, exec -a bash -c); round 5 passed after the self-attack request",
+      "topic": "guard builder does not self-attack before handoff",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "worker",
+        "task": "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
+        "session": "post-399-fixes-408"
+      },
+      "at": "2026-12-26T21:58:21.254Z",
+      "description": "The NEXT line misrouted @test twice. On the loop-back to @test (round 6) it said to resume the cold-reviewer agent (a99850ea) though @test had never run. After @test finished, it again pointed at the cold reviewer, because the loop-back had reset the already skipped @reviewer--cold-review step to pending.",
+      "evidence": "hook: 'loop-back to @test (round 6). NEXT: SendMessage a99850ea20068025c (resume @reviewer--cold-review)'; plan-show after @test: '[ ] @reviewer--cold-review <- next' after it had been marked skipped",
+      "topic": "loop-back routing resolves the wrong agent and reopens skipped steps",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "worker",
+        "task": "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
+        "session": "post-399-fixes-408"
+      },
+      "at": "2026-12-26T21:58:21.441Z",
+      "description": "@test was passed over and ran after @reviewer, not before. The builder's round-1 handoff was PARTIAL with no tests, and the label 'a fix asked for after the review is done: re-review' routed to @reviewer with 'skips: @test'. The reviewer then spent a round failing only for missing tests.",
+      "evidence": "hook: 'NEXT: Task @reviewer; skips: @reviewer--cold-review, @test'; reviewer round 5: 'verdict FAIL because no test for 408 exists yet'",
+      "topic": "success-path order inverted by fix-loop labels",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p023",
+      "source": {
+        "kind": "worker",
+        "task": "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
+        "session": "post-399-fixes-408"
+      },
+      "at": "2026-12-26T21:58:21.650Z",
+      "description": "The two-round cold-review cap was not applied by the route. After cold round 2 FAILed, the hook looped back to @backend for round 3 anyway, and the cap took effect only through the builder's own round-3 handoff label.",
+      "evidence": "backend round 2 HANDOFF: 'at most two cold rounds; findings left after the second go to @reviewer'; hook after cold round 2: 'loop-back to @backend (round 3)'",
+      "topic": "cold-review cap",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p024",
+      "source": {
+        "kind": "worker",
+        "task": "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
+        "session": "post-399-fixes-408"
+      },
+      "at": "2026-12-26T21:58:21.842Z",
+      "description": "A landing guard blocks the word 'commit' in subagent scripts and edits, so @test could not write the literal row-44 case nice git commit -m \"don't stop\" into a test file and substituted a git log form.",
+      "evidence": "test round 7: 'The REPL landing gate blocks any script that contains the word commit, and the Edit path goes through the same gate'",
+      "topic": "commit-word gate over-blocks test content",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p025",
+      "source": {
+        "kind": "worker",
+        "task": "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md",
+        "session": "post-399-fixes-408"
+      },
+      "at": "2026-12-26T21:58:22.047Z",
+      "description": "In the docker worker, @test could not create a git worktree of the base commit to show the tests failing before the fix (the main checkout's git metadata is read-only), and used a git archive snapshot with node_modules copied in.",
+      "evidence": "test round 6: 'I could not create a git worktree because the main checkout's git metadata is on a read-only file system in this container'",
+      "topic": "before-fix runs in a container",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

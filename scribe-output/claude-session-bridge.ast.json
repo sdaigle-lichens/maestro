@@ -62,10 +62,10 @@
       "type": "function",
       "name": "isShellName",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 194,
-      "end_line": 196,
+      "start_line": 196,
+      "end_line": 198,
       "signature": "function isShellName(name: string): boolean",
-      "contentHash": "b5c1ce8c5c31213944e5fbd1c8f6ede1487c7fb82be6b178217953ad696ca94c",
+      "contentHash": "deae10fd1bb0b1918f13f86c7f96853cd309f12fa09be578d4f94bd69e9015b2",
       "status": "live",
       "ast": {},
       "agent": {
@@ -332,8 +332,8 @@
       "type": "type-def",
       "name": "HeartbeatTickResult",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 97,
-      "end_line": 97,
+      "start_line": 98,
+      "end_line": 98,
       "signature": "export type HeartbeatTickResult = \"continue\" | \"stop\";",
       "contentHash": "a5614e0bb89291ae02d03017536142e33c2b88654b2a9a8722431887047a473f",
       "status": "live",
@@ -746,8 +746,8 @@
       "type": "function",
       "name": "isDir",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 99,
-      "end_line": 105,
+      "start_line": 100,
+      "end_line": 106,
       "signature": "function isDir(p: string): boolean",
       "contentHash": "5f9ffeb160ac7991a5e3b1cedf73f3211e19df492f5a693f3a92e7ceab37bd9f",
       "status": "live",
@@ -1214,8 +1214,8 @@
       "type": "type-def",
       "name": "ProcessInfo",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 155,
-      "end_line": 161,
+      "start_line": 156,
+      "end_line": 162,
       "signature": "export interface ProcessInfo {",
       "contentHash": "32c4324fb79f0b5d0fd941e8313b8610a742cd58eee7c557e5189e85e19a20d7",
       "status": "live",
@@ -1682,8 +1682,8 @@
       "type": "function",
       "name": "writeHeartbeatPid",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 75,
-      "end_line": 82,
+      "start_line": 76,
+      "end_line": 83,
       "signature": "function writeHeartbeatPid(pidFile: string, pid: number): boolean",
       "contentHash": "746a574035ed7be7dff78ee3d60267400c79ea60c86860f7906125c2a4dfbcc5",
       "status": "live",
@@ -1952,8 +1952,8 @@
       "type": "function",
       "name": "parentProbe",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 218,
-      "end_line": 226,
+      "start_line": 220,
+      "end_line": 228,
       "signature": "function parentProbe(pid: number, infoOf: (pid: number) => ProcessInfo | null = processInfo): () => boolean",
       "contentHash": "9cbcf300e1fbc0a4c8385a328a2ce79078aa2e15faa7d9ce041cec6c57b35ceb",
       "status": "live",
@@ -2078,8 +2078,8 @@
       "type": "function",
       "name": "heartbeatIntervalMs",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 53,
-      "end_line": 56,
+      "start_line": 54,
+      "end_line": 57,
       "signature": "function heartbeatIntervalMs(env: Record<string, string | undefined> = process.env): number",
       "contentHash": "74cb0fef5b73c5debcde5380fe10faeff445e4ac660e1175b54ccd430a2a5fa5",
       "status": "live",
@@ -2294,8 +2294,8 @@
       "type": "function",
       "name": "heartbeatTick",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 130,
-      "end_line": 148,
+      "start_line": 131,
+      "end_line": 149,
       "signature": "function heartbeatTick(input: HeartbeatTickInput): HeartbeatTickResult",
       "contentHash": "84a15aabfc13f0360f72c8ddc7fe8c589ddeee300a563d799a064d25d5b4323c",
       "status": "live",
@@ -2528,8 +2528,8 @@
       "type": "function",
       "name": "processInfo",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 168,
-      "end_line": 183,
+      "start_line": 169,
+      "end_line": 184,
       "signature": "function processInfo(pid: number): ProcessInfo | null",
       "contentHash": "e0032d2fd7f07ea4f85123e59e8f0668cc037510edfd87448120a5f6f21f8810",
       "status": "live",
@@ -2996,8 +2996,8 @@
       "type": "function",
       "name": "heartbeatTargets",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 66,
-      "end_line": 72,
+      "start_line": 67,
+      "end_line": 73,
       "signature": "function heartbeatTargets(claudeDir: string, sessionId: string): HeartbeatTargets",
       "contentHash": "b8010e9f9c219c043fa69655304d4ccdbb8e27325c54ec737cc8ecbffb6766ae",
       "status": "live",
@@ -3032,8 +3032,8 @@
       "type": "function",
       "name": "parsePsLine",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 186,
-      "end_line": 189,
+      "start_line": 187,
+      "end_line": 190,
       "signature": "function parsePsLine(out: string): ProcessInfo | null",
       "contentHash": "3d9597890dbbd33a77d0351e7a5638c24901b7c392a817629aeb795437cafbac",
       "status": "live",
@@ -3212,8 +3212,8 @@
       "type": "function",
       "name": "heartbeatVerdict",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 42,
-      "end_line": 50,
+      "start_line": 43,
+      "end_line": 51,
       "signature": "function heartbeatVerdict(dir: string, now: number = Date.now()): boolean | null",
       "contentHash": "b166458d235309c44f04ed54c3d59c9dd23ec581e1e4c191fec370f95f126c0c",
       "status": "live",
@@ -3572,8 +3572,8 @@
       "type": "function",
       "name": "watchedPid",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 204,
-      "end_line": 212,
+      "start_line": 206,
+      "end_line": 214,
       "signature": "function watchedPid(startPid: number, infoOf: (pid: number) => ProcessInfo | null = processInfo): number",
       "contentHash": "a383d8c9a634a07846b3e6c0da79c3896062d999c348e62dcdba5ea66938dc4e",
       "status": "live",
@@ -4238,8 +4238,8 @@
       "type": "type-def",
       "name": "HeartbeatTargets",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 59,
-      "end_line": 64,
+      "start_line": 60,
+      "end_line": 65,
       "signature": "export interface HeartbeatTargets {",
       "contentHash": "6f07a25d725ceb511836b0219b578edc0d15e971d3c705c9df0766614be128e4",
       "status": "live",
@@ -4472,8 +4472,8 @@
       "type": "function",
       "name": "stamp",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 108,
-      "end_line": 117,
+      "start_line": 109,
+      "end_line": 118,
       "signature": "function stamp(dir: string, atMs: number): void",
       "contentHash": "40f478452853b6eadd855abc5035b8d56ad63d68dc1294348aa0a01632c2c34d",
       "status": "live",
@@ -5228,8 +5228,8 @@
       "type": "type-def",
       "name": "HeartbeatTickInput",
       "filepath": "apps/maestro/src/core/session-heartbeat.ts",
-      "start_line": 84,
-      "end_line": 95,
+      "start_line": 85,
+      "end_line": 96,
       "signature": "export interface HeartbeatTickInput {",
       "contentHash": "01ab1e9d81b8859cf623029b97472cbc63a5e5de1be6ec858444afeb0fea9205",
       "status": "live",
@@ -5800,19 +5800,6 @@
       }
     },
     {
-      "_key": "082b4bab19ecb9ac30e4afc56c886d09",
-      "_from": "vertices/79b5e1d5d6d40e3c7e59d269f6677f39",
-      "_to": "vertices/3b4a730474fdcdafcc3b488d47668616",
-      "type": "has-type",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 168,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "0854c1f2eec91819a8a9a6a7d9c7d7d2",
       "_from": "vertices/8076a9ce4d1346a12bff6ffe2e0faae8",
       "_to": "vertices/d465ac8febd04b6e187b2fbdb7741372",
@@ -6138,19 +6125,6 @@
       }
     },
     {
-      "_key": "118af011789c558f2c4cc2ea4e65b399",
-      "_from": "vertices/6e5b68f1e1a15333d30d02973cbdcd30",
-      "_to": "vertices/ef7706269aff033d2b3747899c0d54c9",
-      "type": "has-type",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 130,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "12092f69aef6919e90e91a2534b98776",
       "_from": "vertices/76ffdde05a8737d1d732f5bd90564c37",
       "_to": "vertices/7de556a413a45bec73edddc1c2a717f1",
@@ -6197,6 +6171,19 @@
       "concept": "claude-session-bridge",
       "crosses_concept": false,
       "line": 205,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "135ee64a48a8caa8858f44773d02870c",
+      "_from": "vertices/ac1b585055e7f6830e2ca5a4a5775b72",
+      "_to": "vertices/02311911d15abbdba0ae565b5b597577",
+      "type": "calls",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 210,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6567,19 +6554,6 @@
       }
     },
     {
-      "_key": "21340331c189c2678d6696d50f963da7",
-      "_from": "vertices/8b7db1aecd6fe195d46bf5667100b7a5",
-      "_to": "vertices/71e24cdcb2c5c6867b693897574542b0",
-      "type": "calls",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 70,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "223eb0e6c587a043b0f9946ed2b0f152",
       "_from": "vertices/e47877180d42f074e23f92175d713152",
       "_to": "vertices/63f38d626df2a4fcf4192feebc0cf59f",
@@ -6905,6 +6879,19 @@
       }
     },
     {
+      "_key": "2b3249e211bd118d0ea836b871f7e9db",
+      "_from": "vertices/ac1b585055e7f6830e2ca5a4a5775b72",
+      "_to": "vertices/3b4a730474fdcdafcc3b488d47668616",
+      "type": "has-type",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 206,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "2b6760bd160edbd0fe29a8f577323faa",
       "_from": "vertices/49141d2961cccd703defc2e744b0f3b9",
       "_to": "vertices/aff8b474a9e6a628954ed6077b139184",
@@ -7178,19 +7165,6 @@
       }
     },
     {
-      "_key": "345d4b4db1b49c81d633d4287e6c2293",
-      "_from": "vertices/6e5b68f1e1a15333d30d02973cbdcd30",
-      "_to": "vertices/cbfaa66d83023f0e653b550496bd0ec0",
-      "type": "calls",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 143,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "357dc14b152ee3af9e349810062e4f3b",
       "_from": "vertices/93fb66338d9dc35873bf12f4aa379fd1",
       "_to": "vertices/2db6e7dad08560f407c2aa45eb654c1c",
@@ -7263,19 +7237,6 @@
       "concept": "claude-session-bridge",
       "crosses_concept": false,
       "line": 645,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "36544e383540e3b928317f43cb5e0f1f",
-      "_from": "vertices/8b7db1aecd6fe195d46bf5667100b7a5",
-      "_to": "vertices/b14fe3dba5b514bfcc975055fd5dc904",
-      "type": "calls",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 67,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7373,19 +7334,6 @@
       }
     },
     {
-      "_key": "3963ea3cd1648aa6719047e5963a56a0",
-      "_from": "vertices/5b01c14c86605440771073001f072d6f",
-      "_to": "vertices/3b4a730474fdcdafcc3b488d47668616",
-      "type": "has-type",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 218,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "397254876aefd852e65b5daec1c6ceb5",
       "_from": "vertices/93fe6b023068fd787c9a86880112bd3f",
       "_to": "vertices/b14fe3dba5b514bfcc975055fd5dc904",
@@ -7425,6 +7373,19 @@
       }
     },
     {
+      "_key": "3b1a7082544b58109ca25621dd8a6374",
+      "_from": "vertices/79b5e1d5d6d40e3c7e59d269f6677f39",
+      "_to": "vertices/3b4a730474fdcdafcc3b488d47668616",
+      "type": "has-type",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 169,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3c0cf8f5c2458ec3a10d9ffecd77f732",
       "_from": "vertices/89bdb94e3bfb1cf0ea5604a2b371ff48",
       "_to": "vertices/4e1d9c29dce67068ad1abf4a89581b25",
@@ -7432,6 +7393,19 @@
       "concept": "claude-session-bridge",
       "crosses_concept": false,
       "line": 172,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3c1fd42fae3120f6497c8fafe92e1af0",
+      "_from": "vertices/6e5b68f1e1a15333d30d02973cbdcd30",
+      "_to": "vertices/cbfaa66d83023f0e653b550496bd0ec0",
+      "type": "calls",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 144,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7588,19 +7562,6 @@
       "concept": "claude-session-bridge",
       "crosses_concept": false,
       "line": 206,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4291e87a0322f45596594a30c2f59a40",
-      "_from": "vertices/6e5b68f1e1a15333d30d02973cbdcd30",
-      "_to": "vertices/cbfaa66d83023f0e653b550496bd0ec0",
-      "type": "calls",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 146,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -7841,19 +7802,6 @@
       }
     },
     {
-      "_key": "50815630d91ba2f9c84f56c855a75110",
-      "_from": "vertices/ac1b585055e7f6830e2ca5a4a5775b72",
-      "_to": "vertices/02311911d15abbdba0ae565b5b597577",
-      "type": "calls",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 208,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "5124112df24a8bc96cb21e399f58fed0",
       "_from": "vertices/8f22fb9c474bfce01d5f205c9841ba7b",
       "_to": "vertices/6c71513623bd6b379258b06a7966ca4b",
@@ -7887,6 +7835,19 @@
       "concept": "claude-session-bridge",
       "crosses_concept": false,
       "line": 477,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5416d37b51c5ef4c7f3052521b76b05d",
+      "_from": "vertices/6e5b68f1e1a15333d30d02973cbdcd30",
+      "_to": "vertices/cbfaa66d83023f0e653b550496bd0ec0",
+      "type": "calls",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 147,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -8192,19 +8153,6 @@
       }
     },
     {
-      "_key": "60be6b2c6ac735cb86e52409ca300c94",
-      "_from": "vertices/8f16653867af683af0a883cb538890e5",
-      "_to": "vertices/3b4a730474fdcdafcc3b488d47668616",
-      "type": "has-type",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 186,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "60d0de994a008a2a923799af50f5c732",
       "_from": "vertices/bca259bfae8792e5aecde4e520a4deb8",
       "_to": "vertices/6ea2dbe1d89d6bddac5283c5f0a4ccbc",
@@ -8355,6 +8303,19 @@
       "concept": "claude-session-bridge",
       "crosses_concept": true,
       "line": 257,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "690662041bdcc4381ecd8304256d9e6e",
+      "_from": "vertices/6e5b68f1e1a15333d30d02973cbdcd30",
+      "_to": "vertices/ef7706269aff033d2b3747899c0d54c9",
+      "type": "has-type",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 131,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -8803,13 +8764,13 @@
       }
     },
     {
-      "_key": "7944c589c0de5844b2a923789080eb64",
-      "_from": "vertices/6e5b68f1e1a15333d30d02973cbdcd30",
-      "_to": "vertices/0f82ab3e2b7b59ec720084ff8622320c",
+      "_key": "79102a7a9bca1534aec0ccc8eb660bce",
+      "_from": "vertices/5b01c14c86605440771073001f072d6f",
+      "_to": "vertices/3b4a730474fdcdafcc3b488d47668616",
       "type": "has-type",
       "concept": "claude-session-bridge",
       "crosses_concept": false,
-      "line": 130,
+      "line": 220,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -9109,6 +9070,19 @@
       "concept": "claude-session-bridge",
       "crosses_concept": false,
       "line": 220,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "864483c50edd1dcbf341e0c9d4a4f0b1",
+      "_from": "vertices/8b7db1aecd6fe195d46bf5667100b7a5",
+      "_to": "vertices/b14fe3dba5b514bfcc975055fd5dc904",
+      "type": "calls",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 68,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -9531,6 +9505,19 @@
       }
     },
     {
+      "_key": "9661422be43bb54f65f53de205a57785",
+      "_from": "vertices/6e5b68f1e1a15333d30d02973cbdcd30",
+      "_to": "vertices/0f82ab3e2b7b59ec720084ff8622320c",
+      "type": "has-type",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 131,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "9722f5eef18d0e8178678c3dcb2830dd",
       "_from": "vertices/e4a0eaa8d1e4513bdfaaad306c312e3e",
       "_to": "vertices/b4e54a40259fcd7525c3e7cc6c559fd2",
@@ -9681,6 +9668,19 @@
       "concept": "claude-session-bridge",
       "crosses_concept": false,
       "line": 100,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9a0881f2564f01b4203c8665a770e7e6",
+      "_from": "vertices/8b7db1aecd6fe195d46bf5667100b7a5",
+      "_to": "vertices/c318cd238dd7ad9ae57951c5850915e3",
+      "type": "has-type",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 67,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10441,19 +10441,6 @@
       }
     },
     {
-      "_key": "b814099a69f92c60eda153578dd4a1f0",
-      "_from": "vertices/8b7db1aecd6fe195d46bf5667100b7a5",
-      "_to": "vertices/c318cd238dd7ad9ae57951c5850915e3",
-      "type": "has-type",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 66,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b9834653ecd34b7c44a0513ab2f8c1f7",
       "_from": "vertices/324f457a93c071bb7a23fae7c96af9f9",
       "_to": "vertices/56f9a8975d3414e8b53ba6c740cd9943",
@@ -10701,6 +10688,19 @@
       }
     },
     {
+      "_key": "c20165e8bd04b196950cd6735d2fa72e",
+      "_from": "vertices/8b7db1aecd6fe195d46bf5667100b7a5",
+      "_to": "vertices/71e24cdcb2c5c6867b693897574542b0",
+      "type": "calls",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 71,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "c2479675b796ddc0547f25679bff7eb3",
       "_from": "vertices/fb4acb1bb036a4aef547c113dbbb59e5",
       "_to": "vertices/1ce302be47f54d7ee7aae44fee7e984d",
@@ -10799,19 +10799,6 @@
       "concept": "claude-session-bridge",
       "crosses_concept": false,
       "line": 26,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c4999ae67d31f6337224630e2c53cfe5",
-      "_from": "vertices/ac1b585055e7f6830e2ca5a4a5775b72",
-      "_to": "vertices/3b4a730474fdcdafcc3b488d47668616",
-      "type": "has-type",
-      "concept": "claude-session-bridge",
-      "crosses_concept": false,
-      "line": 204,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -11631,6 +11618,19 @@
       "concept": "claude-session-bridge",
       "crosses_concept": false,
       "line": 164,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "df2703540744c81ae076baac698ce569",
+      "_from": "vertices/8f16653867af683af0a883cb538890e5",
+      "_to": "vertices/3b4a730474fdcdafcc3b488d47668616",
+      "type": "has-type",
+      "concept": "claude-session-bridge",
+      "crosses_concept": false,
+      "line": 187,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -12653,12 +12653,12 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/claude-session-bridge/SKILL.md",
-    "body": "---\nname: claude-session-bridge\ndescription: \"How the desktop app runs Claude: the preview, token and run pipeline, the live Agent SDK pane session, the refusal routes, and pure scope, budget, permission and resume modules. Use when asking how a run starts, why a read or write was refused, where a prompt comes from, or how a session resumes.\"\nmetadata:\n  type: concept-skill\n  version: \"2.17\"\n  last-update: d58d544fcf90071f394923c227f4700f80e23714\n---\n\n# Claude session bridge\n\nEverything in the Maestro app that causes a Claude process to exist goes through this cluster in\n`apps/maestro/src/core`, plus one owner in the main process. Both of its entry points now run on\nthe **Agent SDK** — `claude-run.ts` stopped spawning `claude -p` at task `018` — so what separates\nthem is not the spawn path but the **authorisation**:\n\n|                  | One-shot run                                                    | Pane session                                          |\n| ---------------- | --------------------------------------------------------------- | ----------------------------------------------------- |\n| Started by       | `runPreviewedClaude(token, …)`                                  | `startSession` / `resumeSession` in main              |\n| Its prompt is    | built by `claude-preview.ts`, shown, then authorised by a token | typed by the user, verbatim                           |\n| Tools / skills   | `SESSION_TOOLS` / `SESSION_SKILLS`                              | `PANE_TOOLS` / `PANE_SKILLS` (adds `AskUserQuestion`) |\n| Can ask a person | no — allow or deny only                                         | yes — the host parks the promise                      |\n| Teardown         | `cancelClaudeRun(token)`                                        | `endSession(webContentsId)` — the pane holds no token |\n\nThe invariant the whole cluster is built around: **the module that builds a prompt cannot start a\nprocess, and the module that starts a process cannot build a prompt.** `claude-preview.ts` issues a\none-time token; `claude-run.ts` takes a token _and nothing else_. The pane restates it from the\nother side: main never composes a prompt, so the only prompts there are ones the user **wrote**, plus one fixed slash command the user's Update skill tags click sends: `/maestro:update-skill-tags` with the previewed table as its arguments (`377`, `resume-and-handoff.md`).\n\nThat is a claim about the import graph, and it is **enforced by tests, not by convention** — see\n[The invariants are asserted](#the-invariants-are-asserted). Adding an `fs` or `child_process`\nimport to one of these modules defeats the design; the test is what makes it fail loudly.\n\n## Files\n\n**The one-shot pipeline** — see [run-pipeline](sub-concepts/run-pipeline.md).\n\n| File                     | Lines | What it owns                                                                                           |\n| ------------------------ | ----- | ------------------------------------------------------------------------------------------------------ |\n| `core/claude-preview.ts` | 545   | Builds the prompt for all 6 request kinds, reports CLI availability, issues the token. Spawns nothing. |\n| `core/claude-tokens.ts`  | 150   | The token contract. The security design in one file.                                                   |\n| `core/claude-run.ts`     | 308   | Claims a token, drives an SDK session, owns the detached process group.                                |\n| `core/claude-cli.ts`     | 183   | Locating the `claude` binary, and the `PATH` a GUI launch does not have. `ResolveOptions.systemDirs` (`179`) replaces the fallback list's system directories, so a test can say \"no CLI anywhere\" on a machine or worker image with `claude` installed system-wide. |\n\n**The SDK, and the pane's owner** — see [agent-sdk](sub-concepts/agent-sdk.md).\n\n| File                     | Lines | What it owns                                                                                                      |\n| ------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------- |\n| `core/agent-sdk.ts`      | 2185  | The app's **only** importer of the SDK. `startAgentSession`, `startPaneSession`, `nodeSettings`, the smoke check. |\n| `main/claude-session.ts` | 1056  | One live session per window. Composes no prose and resolves no CLI path.                                          |\n\n**The pure modules.** No `fs`, no spawn, no SDK — which is what lets `claude-preview.ts` import\nthem while remaining unable to spawn, and what lets every decision below be unit-tested without a\nwindow. Each has a test of the same name under `test/core/`.\n\n| File                          | Lines | Answers                                                                              |\n| ----------------------------- | ----- | ------------------------------------------------------------------------------------ |\n| `core/read-scope.ts`          | 266   | What a run _will_ be able to read, before it starts, with each path's origin.        |\n| `core/write-scope.ts`         | 151   | May this one tool call write?                                                        |\n| `core/session-scope.ts`       | 268   | Did this read stay inside the disclosed directories — and what could a person grant? |\n| `core/session-budget.ts`      | 266   | What may it spend, and how is a ceiling continued past?                              |\n| `core/session-permission.ts`  | 331   | Settle it, or ask a person? Composes the two above; decides nothing itself.          |\n| `core/permission-registry.ts` | 123   | The parked promises, and every way they end.                                         |\n| `core/session-question.ts`    | 196   | `AskUserQuestion` — same wire, different meaning.                                    |\n| `core/session-resume.ts`      | 313   | Which stored conversations may be offered, and what must be disclosed first.         |\n| `core/session-handoff.ts`     | 120   | What a create-\\* form says to the session it hands off into.                         |\n\n## How a tool call is decided\n\n**Four routes can refuse one, and they share no code.** An agent debugging \"why was this refused\"\nis usually looking at the wrong one:\n\n1. **`canUseTool`** — the SDK asks the host. `decideWrite` for the headless run; `decidePaneCall`\n   for the pane, which returns `settled` (allow, or a deny not worth asking about) or `ask`.\n2. **The `PreToolUse` hook** — fires for _every_ call, **before** the permission flow, and is where\n   the bound on **reads** lives (`decideBoundary`). `canUseTool` cannot do this job: reads are\n   auto-approved and never reach it.\n3. **A person**, answering a prompt the host parked. Allowing a write grants that one call and\n   nothing more; allowing a read may also grant a directory for the session's lifetime.\n4. **The CLI's own permission system** — a deny rule or the permission mode, refusing before\n   `canUseTool` is ever called. It surfaces only as a `permission_denied` stream event, which\n   `autoRefusal` turns into a transcript entry\n   ([asking-a-person](sub-concepts/asking-a-person.md)). This is the route a user's own\n   configuration takes, and the one they can least diagnose.\n\n`decidePaneCall`'s ordering is the design: always-ask tools (`WebFetch`/`WebSearch`) first, then\nthe read boundary **over read-only tools only**, then `decideWrite`. Letting the boundary answer\nfor writes too would replace `decideWrite`'s reason with a different one, and a refused write is\nrequired to keep its own — the model reads that sentence and acts on it.\n\n## Things that bite\n\nEach is named here and reasoned out in the sub-concept linked beside it.\n\n- **`write-scope.ts` returns `allow` for `Read` without looking at the path**, and adding a check\n  there _looks like the fix and is not_: reads never reach `canUseTool`. The read bound is\n  `session-scope.ts`, applied by the hook — [scopes](sub-concepts/scopes.md).\n- **The two fall-throughs are opposite, deliberately** — `decideWrite` denies what it does not\n  recognise, `decideBoundary` allows it. Making them agree breaks one of them —\n  [scopes](sub-concepts/scopes.md).\n- **Never resolve a `canUseTool` promise to `undefined` or `null`**, and **every exit must drain the\n  registry**: both leave a permanently wedged session holding a detached child, with nothing on\n  screen — [asking-a-person](sub-concepts/asking-a-person.md).\n- **A permission prompt and a structured question arrive on the same wire.** `agent-sdk.ts` branches\n  on the tool name _first_ so `session-permission.ts` never sees an `AskUserQuestion` —\n  [asking-a-person](sub-concepts/asking-a-person.md).\n- **Tokens are shared with the usage-stats reader**, which is why a claim is purpose-pinned —\n  [run-pipeline](sub-concepts/run-pipeline.md).\n- **The plugin's `hooks.json` does NOT fire in a pane session** — measured, and the reason the pane's\n  calls stay out of `/session-log` — [agent-sdk](sub-concepts/agent-sdk.md).\n- **The pane's transcript must be cleared BEFORE a resume round trip**, and `SessionProvider` must\n  stay at the renderer root — [pane-in-the-renderer](sub-concepts/pane-in-the-renderer.md).\n- **`session-runtime.ts`, `session-log.ts`, `session-paths.ts`, `session-name.ts`, `session-title.ts`,\n  `session-sweep.ts`, `session-usage.ts` and `session-ipc.ts` are not this concept**, despite the\n  prefix. They read and decide about the hook-written session files under `<project>/.claude/` (log,\n  names, titles, sweep, context usage) — see `maestro-architecture` and `log-view`.\n\n## The invariants are asserted\n\n`test/isolation.test.ts` holds four **reviewed lists** — deliberately short enough to read, so a\nwidening arrives as a diff to a line with a paragraph of reasoning above it, not as an import\nnobody looked at. When a change here fails one, the list is the thing to think about; editing it to\ngo green is the failure mode it exists to catch.\n\n| The list                                               | Currently                                                          |\n| ------------------------------------------------------ | ------------------------------------------------------------------ |\n| Modules that resolve the CLI path                      | `agent-sdk.ts`, `claude-preview.ts`                                |\n| Modules that claim a token (purpose pinned per module) | `ccusage.ts`, `claude-run.ts`                                      |\n| Modules that import `child_process` | `approval-guard.ts`, `ccusage.ts`, `claude-run.ts`, `discovery.ts`, `epic-boundary.ts`, `git.ts`, `herdr-client.ts` (`267`: the app's one herdr client, see [`managers-rail`](../managers-rail/SKILL.md)), `install.ts`, `rules.ts`, `worker-delivery.ts`, `worker-launcher.ts` (`181`: the `docker info` probe and the project's worker launcher, for `/maestro`'s Docker section), `worktree-list.ts` |\n\nA binary the app runs that is not the `claude` CLI (`git`, `herdr`) is found with `resolveOnPath` from `claude-cli.ts` on the GUI PATH (`claudeChildPath`), never by a bare name on `execFile`; `git.ts` is the pattern.\n| `--permission-mode acceptEdits`                        | nowhere in the app                                                 |\n\n`test/core/claude.test.ts` walks `claude-preview.ts`'s **transitive** import graph and fails if a\nspawn reaches it. That is why the settings cascade is handed in as a `SettingsPort` rather than\nimported: resolving it lives in `agent-sdk.ts`, which can spawn.\n\n**The design record is `.claude/maestro-tasks/`.** Tasks `007`, `008`, `013`, `015` and `017`–`026`\nare this cluster, one slice each, and the code comments cite them by number. They carry the\nmeasurements the comments assert. Comments also cite `SESSION-PANE-PLAN.md` — **it was never\ncommitted and does not exist**; do not go looking for it.\n\n## Relationships\n\n- [`create-skills-architecture`](../create-skills-architecture/SKILL.md) — the four create-\\* flows\n  are this bridge's main caller; `session-handoff.ts` is the seam where a form becomes a conversation.\n- [`maestro-config-model`](../maestro-config-model/SKILL.md) — the project a run's scopes are derived\n  against.\n- [`global-stores`](../global-stores/SKILL.md) — `update-skill-tags` previews from the tag store and\n  writes back through a fenced block in the pane's reply.\n- `maestro-architecture` (repo root `.claude/skills/`) — the _other_ way Claude runs in Maestro:\n  hooks inside a session the app never started. Nothing in this cluster runs there.\n\n## Related\n\n- `docs/ideas/mcp-channel-bridge.md` (in `apps/maestro`) — why an MCP server and a Claude Code channel\n  between a session and this app were evaluated and deferred (`081`): the app's own sessions are Agent\n  SDK sessions and cannot receive channel events, and a second front door would sidestep the preview,\n  token, run design above.\n\n## Sub-concepts\n\n- [Run pipeline](sub-concepts/run-pipeline.md) — preview → token → run, and why it is three files.\n- [Agent SDK integration](sub-concepts/agent-sdk.md) — the right package, the packaging traps, the\n  tool and skill lists, and the environment the child gets.\n- [Scope modules](sub-concepts/scopes.md) — read, write and session scope, and which answers what.\n- [Budgets and ceilings](sub-concepts/budgets.md) — spend limits that can be continued past.\n- [Asking a person](sub-concepts/asking-a-person.md) — the parked-promise registry, permission asks,\n  grants, and structured questions.\n- [Resume and handoff](sub-concepts/resume-and-handoff.md) — picking up a terminal conversation, and\n  seeding one from a form.\n- [The pane in the renderer](sub-concepts/pane-in-the-renderer.md) — where the provider lives, and\n  the event-ordering trap around a resume.\n",
-    "contentHash": "sha256:65d77796fd1482eec063b942808f6a64cd61fff745f1b63f0bda7714a61a50aa"
+    "body": "---\nname: claude-session-bridge\ndescription: \"How the desktop app runs Claude: the preview, token and run pipeline, the live Agent SDK pane session, the refusal routes, and pure scope, budget, permission and resume modules. Use when asking how a run starts, why a read or write was refused, where a prompt comes from, or how a session resumes.\"\nmetadata:\n  type: concept-skill\n  version: \"2.18\"\n  last-update: 927c91a91a3aa562c77d39279ebe687408741923\n---\n\n# Claude session bridge\n\nEverything in the Maestro app that causes a Claude process to exist goes through this cluster in\n`apps/maestro/src/core`, plus one owner in the main process. Both of its entry points now run on\nthe **Agent SDK** — `claude-run.ts` stopped spawning `claude -p` at task `018` — so what separates\nthem is not the spawn path but the **authorisation**:\n\n|                  | One-shot run                                                    | Pane session                                          |\n| ---------------- | --------------------------------------------------------------- | ----------------------------------------------------- |\n| Started by       | `runPreviewedClaude(token, …)`                                  | `startSession` / `resumeSession` in main              |\n| Its prompt is    | built by `claude-preview.ts`, shown, then authorised by a token | typed by the user, verbatim                           |\n| Tools / skills   | `SESSION_TOOLS` / `SESSION_SKILLS`                              | `PANE_TOOLS` / `PANE_SKILLS` (adds `AskUserQuestion`) |\n| Can ask a person | no — allow or deny only                                         | yes — the host parks the promise                      |\n| Teardown         | `cancelClaudeRun(token)`                                        | `endSession(webContentsId)` — the pane holds no token |\n\nThe invariant the whole cluster is built around: **the module that builds a prompt cannot start a\nprocess, and the module that starts a process cannot build a prompt.** `claude-preview.ts` issues a\none-time token; `claude-run.ts` takes a token _and nothing else_. The pane restates it from the\nother side: main never composes a prompt, so the only prompts there are ones the user **wrote**, plus one fixed slash command the user's Update skill tags click sends: `/maestro:update-skill-tags` with the previewed table as its arguments (`377`, `resume-and-handoff.md`).\n\nThat is a claim about the import graph, and it is **enforced by tests, not by convention** — see\n[The invariants are asserted](#the-invariants-are-asserted). Adding an `fs` or `child_process`\nimport to one of these modules defeats the design; the test is what makes it fail loudly.\n\n## Files\n\n**The one-shot pipeline** — see [run-pipeline](sub-concepts/run-pipeline.md).\n\n| File                     | Lines | What it owns                                                                                           |\n| ------------------------ | ----- | ------------------------------------------------------------------------------------------------------ |\n| `core/claude-preview.ts` | 545   | Builds the prompt for all 6 request kinds, reports CLI availability, issues the token. Spawns nothing. |\n| `core/claude-tokens.ts`  | 150   | The token contract. The security design in one file.                                                   |\n| `core/claude-run.ts`     | 308   | Claims a token, drives an SDK session, owns the detached process group.                                |\n| `core/claude-cli.ts`     | 183   | Locating the `claude` binary, and the `PATH` a GUI launch does not have. `ResolveOptions.systemDirs` (`179`) replaces the fallback list's system directories, so a test can say \"no CLI anywhere\" on a machine or worker image with `claude` installed system-wide. |\n\n**The SDK, and the pane's owner** — see [agent-sdk](sub-concepts/agent-sdk.md).\n\n| File                     | Lines | What it owns                                                                                                      |\n| ------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------- |\n| `core/agent-sdk.ts`      | 2185  | The app's **only** importer of the SDK. `startAgentSession`, `startPaneSession`, `nodeSettings`, the smoke check. |\n| `main/claude-session.ts` | 1056  | One live session per window. Composes no prose and resolves no CLI path.                                          |\n\n**The pure modules.** No `fs`, no spawn, no SDK — which is what lets `claude-preview.ts` import\nthem while remaining unable to spawn, and what lets every decision below be unit-tested without a\nwindow. Each has a test of the same name under `test/core/`.\n\n| File                          | Lines | Answers                                                                              |\n| ----------------------------- | ----- | ------------------------------------------------------------------------------------ |\n| `core/read-scope.ts`          | 266   | What a run _will_ be able to read, before it starts, with each path's origin.        |\n| `core/write-scope.ts`         | 151   | May this one tool call write?                                                        |\n| `core/session-scope.ts`       | 268   | Did this read stay inside the disclosed directories — and what could a person grant? |\n| `core/session-budget.ts`      | 266   | What may it spend, and how is a ceiling continued past?                              |\n| `core/session-permission.ts`  | 331   | Settle it, or ask a person? Composes the two above; decides nothing itself.          |\n| `core/permission-registry.ts` | 123   | The parked promises, and every way they end.                                         |\n| `core/session-question.ts`    | 196   | `AskUserQuestion` — same wire, different meaning.                                    |\n| `core/session-resume.ts`      | 313   | Which stored conversations may be offered, and what must be disclosed first.         |\n| `core/session-handoff.ts`     | 120   | What a create-\\* form says to the session it hands off into.                         |\n\n## How a tool call is decided\n\n**Four routes can refuse one, and they share no code.** An agent debugging \"why was this refused\"\nis usually looking at the wrong one:\n\n1. **`canUseTool`** — the SDK asks the host. `decideWrite` for the headless run; `decidePaneCall`\n   for the pane, which returns `settled` (allow, or a deny not worth asking about) or `ask`.\n2. **The `PreToolUse` hook** — fires for _every_ call, **before** the permission flow, and is where\n   the bound on **reads** lives (`decideBoundary`). `canUseTool` cannot do this job: reads are\n   auto-approved and never reach it.\n3. **A person**, answering a prompt the host parked. Allowing a write grants that one call and\n   nothing more; allowing a read may also grant a directory for the session's lifetime.\n4. **The CLI's own permission system** — a deny rule or the permission mode, refusing before\n   `canUseTool` is ever called. It surfaces only as a `permission_denied` stream event, which\n   `autoRefusal` turns into a transcript entry\n   ([asking-a-person](sub-concepts/asking-a-person.md)). This is the route a user's own\n   configuration takes, and the one they can least diagnose.\n\n`decidePaneCall`'s ordering is the design: always-ask tools (`WebFetch`/`WebSearch`) first, then\nthe read boundary **over read-only tools only**, then `decideWrite`. Letting the boundary answer\nfor writes too would replace `decideWrite`'s reason with a different one, and a refused write is\nrequired to keep its own — the model reads that sentence and acts on it.\n\n## Things that bite\n\nEach is named here and reasoned out in the sub-concept linked beside it.\n\n- **`write-scope.ts` returns `allow` for `Read` without looking at the path**, and adding a check\n  there _looks like the fix and is not_: reads never reach `canUseTool`. The read bound is\n  `session-scope.ts`, applied by the hook — [scopes](sub-concepts/scopes.md).\n- **The two fall-throughs are opposite, deliberately** — `decideWrite` denies what it does not\n  recognise, `decideBoundary` allows it. Making them agree breaks one of them —\n  [scopes](sub-concepts/scopes.md).\n- **Never resolve a `canUseTool` promise to `undefined` or `null`**, and **every exit must drain the\n  registry**: both leave a permanently wedged session holding a detached child, with nothing on\n  screen — [asking-a-person](sub-concepts/asking-a-person.md).\n- **A permission prompt and a structured question arrive on the same wire.** `agent-sdk.ts` branches\n  on the tool name _first_ so `session-permission.ts` never sees an `AskUserQuestion` —\n  [asking-a-person](sub-concepts/asking-a-person.md).\n- **Tokens are shared with the usage-stats reader**, which is why a claim is purpose-pinned —\n  [run-pipeline](sub-concepts/run-pipeline.md).\n- **The plugin's `hooks.json` does NOT fire in a pane session** — measured, and the reason the pane's\n  calls stay out of `/session-log` — [agent-sdk](sub-concepts/agent-sdk.md).\n- **The pane's transcript must be cleared BEFORE a resume round trip**, and `SessionProvider` must\n  stay at the renderer root — [pane-in-the-renderer](sub-concepts/pane-in-the-renderer.md).\n- **`session-runtime.ts`, `session-log.ts`, `session-paths.ts`, `session-name.ts`, `session-title.ts`,\n  `session-sweep.ts`, `session-usage.ts` and `session-ipc.ts` are not this concept**, despite the\n  prefix. They read and decide about the hook-written session files under `<project>/.claude/` (log,\n  names, titles, sweep, context usage) — see `maestro-architecture` and `log-view`.\n\n## The invariants are asserted\n\n`test/isolation.test.ts` holds four **reviewed lists** — deliberately short enough to read, so a\nwidening arrives as a diff to a line with a paragraph of reasoning above it, not as an import\nnobody looked at. When a change here fails one, the list is the thing to think about; editing it to\ngo green is the failure mode it exists to catch.\n\n| The list                                               | Currently                                                          |\n| ------------------------------------------------------ | ------------------------------------------------------------------ |\n| Modules that resolve the CLI path                      | `agent-sdk.ts`, `claude-preview.ts`                                |\n| Modules that claim a token (purpose pinned per module) | `ccusage.ts`, `claude-run.ts`                                      |\n| Modules that import `child_process` | `approval-guard.ts`, `ccusage.ts`, `claude-run.ts`, `discovery.ts`, `epic-boundary.ts`, `git.ts`, `herdr-client.ts` (`267`: the app's one herdr client, see [`managers-rail`](../managers-rail/SKILL.md)), `install.ts`, `rules.ts`, `worker-delivery.ts`, `worker-launcher.ts` (`181`: the `docker info` probe and the project's worker launcher, for `/maestro`'s Docker section), `worktree-list.ts` |\n\nA binary the app runs that is not the `claude` CLI (`git`, `herdr`) is found with `resolveOnPath` from `claude-cli.ts` on the GUI PATH (`claudeChildPath`), never by a bare name on `execFile`; `git.ts` is the pattern.\n| `--permission-mode acceptEdits`                        | nowhere in the app                                                 |\n\n`test/core/claude.test.ts` walks `claude-preview.ts`'s **transitive** import graph and fails if a\nspawn reaches it. That is why the settings cascade is handed in as a `SettingsPort` rather than\nimported: resolving it lives in `agent-sdk.ts`, which can spawn.\n\n**The design record is `.claude/maestro-tasks/`.** Tasks `007`, `008`, `013`, `015` and `017`–`026`\nare this cluster, one slice each, and the code comments cite them by number. They carry the\nmeasurements the comments assert. Comments also cite `SESSION-PANE-PLAN.md` — **it was never\ncommitted and does not exist**; do not go looking for it.\n\n## Relationships\n\n- [`create-skills-architecture`](../create-skills-architecture/SKILL.md) — the four create-\\* flows\n  are this bridge's main caller; `session-handoff.ts` is the seam where a form becomes a conversation.\n- [`maestro-config-model`](../maestro-config-model/SKILL.md) — the project a run's scopes are derived\n  against.\n- [`global-stores`](../global-stores/SKILL.md) — `update-skill-tags` previews from the tag store and\n  writes back through a fenced block in the pane's reply.\n- `maestro-architecture` (repo root `.claude/skills/`) — the _other_ way Claude runs in Maestro:\n  hooks inside a session the app never started. Nothing in this cluster runs there.\n\n## Related\n\n- `docs/ideas/mcp-channel-bridge.md` (in `apps/maestro`) — why an MCP server and a Claude Code channel\n  between a session and this app were evaluated and deferred (`081`): the app's own sessions are Agent\n  SDK sessions and cannot receive channel events, and a second front door would sidestep the preview,\n  token, run design above.\n\n## Sub-concepts\n\n- [Run pipeline](sub-concepts/run-pipeline.md) — preview → token → run, and why it is three files.\n- [Agent SDK integration](sub-concepts/agent-sdk.md) — the right package, the packaging traps, the\n  tool and skill lists, and the environment the child gets.\n- [Scope modules](sub-concepts/scopes.md) — read, write and session scope, and which answers what.\n- [Budgets and ceilings](sub-concepts/budgets.md) — spend limits that can be continued past.\n- [Asking a person](sub-concepts/asking-a-person.md) — the parked-promise registry, permission asks,\n  grants, and structured questions.\n- [Resume and handoff](sub-concepts/resume-and-handoff.md) — picking up a terminal conversation, and\n  seeding one from a form.\n- [The pane in the renderer](sub-concepts/pane-in-the-renderer.md) — where the provider lives, and\n  the event-ordering trap around a resume.\n",
+    "contentHash": "sha256:1de612724189f59e77f18985333f97d20b5885028e4fd2ac3796f428585b65ec"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.76",
-    "extracted_at": "2026-12-26T03:35:42.020Z",
+    "extractor_version": "code-graph@0.3.78",
+    "extracted_at": "2026-12-26T21:41:19.566Z",
     "files": {
       "apps/maestro/src/core/agent-sdk.ts": "sha256:ef0959985d7c7c711b3faa713a9ecb2796aba97cc5b33c320c05cd15856b46df",
       "apps/maestro/src/core/claude-cli.ts": "sha256:950a9848152b5a28eb098bcc04384475b9e60b3efed28c48b8f36d3d47499c26",
@@ -12669,7 +12669,7 @@
       "apps/maestro/src/core/read-scope.ts": "sha256:2957f750de355b2e3765e5d66a11024fbba58f774fc966bb1b5040264cf5f224",
       "apps/maestro/src/core/session-budget.ts": "sha256:367c03070276374e6354efebe25b01943de9faf47458f4e82825049da1117d33",
       "apps/maestro/src/core/session-handoff.ts": "sha256:b844850e6e090b7140058085d89dcdd0cb40c3a37be9c9d110c077f5fc0301aa",
-      "apps/maestro/src/core/session-heartbeat.ts": "sha256:a98552f7289dbf251491f24eb3cfb553f409356da538d04715a0c35eb37b8596",
+      "apps/maestro/src/core/session-heartbeat.ts": "sha256:a92245bfb98148e441c5fe616c1a76f4e8d26164b26c62cf95d0cbda5b55b1b0",
       "apps/maestro/src/core/session-ipc.ts": "sha256:9812f6094f953e80e872b2da70914df3f56c1826c9381a87640a2470568168e9",
       "apps/maestro/src/core/session-log.ts": "sha256:c22b6f39c7718f2741310e7efe87f2f65598f68c24c2433a025c07e8e4154cd2",
       "apps/maestro/src/core/session-name.ts": "sha256:0159ed27c8a5742a762e35e941a132dccf7cd3d41745b151242ffe396cacf05d",

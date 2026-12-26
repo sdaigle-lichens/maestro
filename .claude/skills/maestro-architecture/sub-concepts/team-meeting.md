@@ -56,8 +56,8 @@ Two paths, both through `closeMeeting`:
 
 - `maestro-team-meeting.cjs end` → `endMeeting`;
 - `maestro-set-session-workflow.cjs`: **starting a workflow ends any meeting**, since a workflow step
-  must never get meeting treatment. It is the one `session.json` writer that deletes a key; every
-  other writer spreads the existing object, so `meeting` survives them.
+  must never get meeting treatment. Every other writer spreads the existing object, so `meeting`
+  survives them.
 
 `closeMeeting` removes `meeting` and records every participant's **unstamped** lane files in the session's own channel scope (`144`) as
 `meeting_leftovers: [{path, mtimeMs, size}]`, merged with any earlier ones. The `meeting/` directory
@@ -84,17 +84,14 @@ copied onto `TallyRow`: `to` (`skill.placement`: `loaded`|`referenced`) and `con
 `agent.delete`, `skill.delete`, `gate.change`, `skill.placement`, and any `blocked` row. Others are
 owned by the agent named in the target (`handoff:`, `agent:`, `report:`), else by the sole proposer.
 
-**Owner-run dispatch decision (revised by `081`):** after `end`, the moderator launches each owner
-with the plain Agent tool. That call carries no marker, and a baseline test showed the hooks then gave
-it the workflow's HANDOFF routes and payload protocols, stamped its lane files and made it a resume
-target. So `owner-runs` also writes `owner_runs { meeting_id, agents, started_at }` into
+**Owner-run dispatch (`081`):** after `end`, the moderator launches each owner with the plain Agent
+tool. That call carries no marker, so the hooks alone would treat it as a workflow step. So `owner-runs` also writes `owner_runs { meeting_id, agents, started_at }` into
 `session.json`, and `owner-runs-done` (or `maestro-set-session-workflow.cjs`) removes it, recording the
 owners' unstamped lane files as `owner_run_leftovers`. While it lists an agent: SubagentStart injects
 its skills and an owner-run notice only (no routing, protocols, channel delivery or report);
 SubagentStop marks its log entries `owner_run: true`, skips stamping, and `agentRunsFromLog` drops them
-so a later loop-back never resumes one. Owner runs are NOT write-confined, unlike participants.
-`owner-runs` still refuses while the meeting flag is set. New kinds: `agent.fork` and `rule.move` are
-main-session kinds, applied with `maestro-agent-fork.cjs` and `maestro-rules.cjs`.
+so a later loop-back never resumes one. Owner runs are NOT write-confined, unlike participants. `agent.fork` and `rule.move` are
+also main-session kinds, applied with `maestro-agent-fork.cjs` and `maestro-rules.cjs`.
 
 ## Things that bite
 

@@ -3188,7 +3188,11 @@
       "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "c5a913f075eee86bdd7d374293e6947b3eb55d89",
+      "at": "2026-12-26T21:38:48.224Z"
+    }
   },
   "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": {
     "status": "done",
@@ -3239,10 +3243,21 @@
     }
   },
   "408-the-pinned-git-guard-reads-a-shell-started-through-another-program.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "407-the-pinned-git-guard-knows-every-shell-maestro-knows-and-the-docker-worker-marker-is-read-one-way.md"
     ],
-    "epic": "post-399-fixes"
+    "epic": "post-399-fixes",
+    "unmerged": true
+  },
+  "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "b0bd28c90ff92a93508413288bdd58aa026974f4",
+      "at": "2026-12-26T22:01:24.203Z"
+    }
   }
 }

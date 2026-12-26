@@ -123,6 +123,7 @@ __export(maestro_epic_exports, {
   findApproval: () => findApproval,
   finishHerdrResumeAttempt: () => finishHerdrResumeAttempt,
   finishWorker: () => finishWorker,
+  foldFactsFor: () => foldFactsFor,
   formatBoundary: () => formatBoundary,
   formatEpic: () => formatEpic,
   formatInboxEntry: () => formatInboxEntry,
@@ -5521,8 +5522,31 @@ function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os5.d
   view.slots = Math.max(0, cap - view.running.length - view.pending.length);
   return view;
 }
+function foldFactsFor(projectRoot, slug) {
+  const state = readEpicState(projectRoot, slug);
+  if (!state) throw new Error(`no epic "${slug}"`);
+  const root = mainCheckoutRoot(projectRoot);
+  const tracker = freshTracker(root);
+  const claims = readClaims(root, tasksDirFor(root));
+  const member = scopeMember(state, slug, tracker);
+  const tasks = Object.keys(tracker).filter(member);
+  return {
+    unmerged: new Set(tasks.filter((f) => tracker[f].status === "done" && tracker[f].unmerged)),
+    running: new Set(tasks.filter((f) => claims.get(f)?.live)),
+    activeWorker: new Set(
+      state.workers.flatMap((w) => w.task && !w.finished_at ? [import_node_path31.default.basename(w.task)] : []).filter(member)
+    )
+  };
+}
+function foldKindOf(filename, status, landing, facts, live = false, worker = false) {
+  if (status !== "done" || live || worker) return null;
+  if (facts.unmerged.has(filename) || facts.running.has(filename) || facts.activeWorker.has(filename)) return null;
+  if (!landing) return "no-landing";
+  return landing.result === "merged" ? "merged" : null;
+}
+var foldedLine = (count, what) => `${count} ${what} not listed (run with --all to list them)`;
 var IGNORED_LAUNCH_NOTE = " (the only launch path in this ignored-mode project: from this worktree, after step 1 printed `is ready` with no `NOT ready` or `NOT copied`; never from the main checkout, where the worker has no task worktree with its task file and no commit grant)";
-function formatReady(view) {
+function formatReady(view, fold) {
   const lines = [
     `${isTaskScope(view.slug) ? "Task scope" : "Epic"} ${view.slug}: ${view.ready.length} ready, unclaimed task(s); ${view.running.length} running, ${view.pending.length} spawned but not claimed yet; cap ${view.cap}, ${view.slots} slot(s) free`,
     `  main checkout: ${view.cwd}`,
@@ -5558,8 +5582,12 @@ function formatReady(view) {
       why.push(`waiting on merge: ${byHand.join(", ")} done but not merged (run merge or mark-merged)`);
     lines.push(`  ${w.filename}  ${why.join("; ")}`);
   }
+  const facts = isTaskScope(view.slug) ? void 0 : fold;
+  const shown = facts ? view.landings.filter((l) => foldKindOf(l.filename, "done", l.landing, facts) !== "merged") : view.landings;
+  const folded = view.landings.length - shown.length;
   if (view.landings.length) lines.push("  landing results:");
-  for (const l of view.landings) lines.push(`    ${l.filename}  ${formatLandingRecord(l.landing)}`);
+  for (const l of shown) lines.push(`    ${l.filename}  ${formatLandingRecord(l.landing)}`);
+  if (folded) lines.push(`    ${foldedLine(folded, "merged result(s)")}`);
   return lines.join("\n");
 }
 function formatInboxEntry(entry) {
@@ -5606,17 +5634,26 @@ function formatCrossEpicEdge(edge) {
   const other = edge.otherEpic ? `epic ${edge.otherEpic}` : "no epic";
   return edge.direction === "blocked-by-other" ? `${edge.task}  blocked by ${edge.blockedBy} (${other})` : `${edge.blockedBy}  blocks ${edge.task} (${other})`;
 }
-function formatEpic(view) {
+function formatEpic(view, fold) {
   const lines = [
     isTaskScope(view.slug) ? `Task scope ${view.slug}` : `Epic ${view.slug}`,
     ...view.goalFile ? [`  goal file: ${view.goalFile}`] : [],
     `  manager:   ${view.manager ?? "(none recorded)"}`,
     ...view.managerSessionId ? [`  manager session: ${view.managerSessionId}`] : [],
     `  workers:   ${view.workers.length ? view.workers.map((w) => w.pane ? `${w.name} (pane ${w.pane})` : w.name).join(", ") : "(none recorded)"}`,
-    ...view.finishedWorkers.length ? [`  finished:  ${view.finishedWorkers.map((w) => w.name).join(", ")} (session stopped)`] : [],
+    ...!view.finishedWorkers.length ? [] : fold ? [
+      `  finished:  ${view.finishedWorkers.length} worker(s) (session stopped; run with --all to list their names)`
+    ] : [`  finished:  ${view.finishedWorkers.map((w) => w.name).join(", ")} (session stopped)`],
     `  tasks (${view.tasks.length}):`
   ];
+  const facts = isTaskScope(view.slug) ? void 0 : fold;
+  const folded = { merged: 0, "no-landing": 0 };
   for (const t of view.tasks) {
+    const kind = facts ? foldKindOf(t.filename, t.status, t.landing, facts, !!t.running, !!t.workerRuntime) : null;
+    if (kind) {
+      folded[kind] += 1;
+      continue;
+    }
     const who = t.running ? ` \u2014 running in session ${t.running.sessionName ? `"${t.running.sessionName}"` : "(unnamed)"}` : "";
     lines.push(`    ${t.filename}  [${t.status}]${who}`);
     if (t.nameMismatch)
@@ -5631,6 +5668,11 @@ function formatEpic(view) {
     if (t.landing) lines.push(`      landing: ${formatLandingRecord(t.landing)}`);
     for (const why of openPullRequestWords(t.openPullRequests)) lines.push(`      ${why}`);
   }
+  if (folded.merged) lines.push(`    ${foldedLine(folded.merged, "done and merged task(s)")}`);
+  if (folded["no-landing"])
+    lines.push(
+      `    ${foldedLine(folded["no-landing"], "done task(s) with no landing record (none recorded as merged)")}`
+    );
   lines.push(`  unacknowledged reports, notes and review requests (${view.unacknowledged.length}):`);
   for (const r of view.unacknowledged) lines.push(`    ${formatInboxEntry(r)}`);
   lines.push(`  cross-epic dependencies (${view.crossEpic.length}):`);
@@ -8984,6 +9026,7 @@ function stopCommand(name, full = false) {
   findApproval,
   finishHerdrResumeAttempt,
   finishWorker,
+  foldFactsFor,
   formatBoundary,
   formatEpic,
   formatInboxEntry,

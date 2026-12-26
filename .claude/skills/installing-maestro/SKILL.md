@@ -3,8 +3,8 @@ name: installing-maestro
 description: "How Maestro's runtime gets into and out of a project: installRuntime() and maestro-install.js writing one asset and hook manifest, staleness, plugin vs local hook copies, uninstall vs purge. Use when changing what an install writes, adding a runtime script or hook, or a re-install changes nothing."
 metadata:
   type: concept-skill
-  version: "3.51"
-  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
+  version: "3.52"
+  last-update: 927c91a91a3aa562c77d39279ebe687408741923
 ---
 
 # Installing Maestro

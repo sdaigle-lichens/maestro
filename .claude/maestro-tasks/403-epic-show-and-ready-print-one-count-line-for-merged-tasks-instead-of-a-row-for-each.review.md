@@ -65,3 +65,47 @@ concept skills, plugin 0.16.159, the rebuilt lib and the .claude/scripts mirrors
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Merge turn commit request
+
+Commit approval for task-403's current commit 2be865feba64a9fda085064d317ec66aa6bf4ccf, so the handed main commit 1391af967eb2430728a8cb899ccf0174024dced2 can be merged in. Any conflict resolution is committed under this approval. On it: parity 44/44, and the affected tests 251/251 across 18 files. Full verification left to the landing (the `tested` run that comes next).
+
+## Stamp commit request (merge turn)
+
+Commit on task-403 at HEAD c805d8227571a3ceda8fae95253e075fdc32946f (the merge of 1391af96, made under the earlier commit approval). It holds only the version stamps written by the host refresh: .claude/agent-forks.json (pluginVersion 0.16.160 -> 0.16.161, twice) and .claude/maestro.json (runtimeVersion 0.16.160 -> 0.16.161). On the working tree: parity 44/44, `just typecheck` ok. Full verification left to the landing (the `tested --base 1391af96` run comes right after this commit).
+
+Message: `chore(403): runtime stamps to 0.16.161 after merging main`
+
+## Suite-fix commit request (merge turn, worker-broke, one attempt)
+
+Commit on task-403 at HEAD 6f095fd8da79b89951bb233852dea29adb22fb7e. Test-only change to apps/maestro/test/core/worker-prune-docker-180.test.ts, the test that failed in `tested` (r336):
+- The default `show` still checks the live worker's row and that pane "1-2" is gone.
+- The assertion `finished:  e1-177 (session stopped)` is unchanged, but now runs against `show e1 --all`, which also checks that pane "1-2" is gone.
+- Nothing is loosened.
+
+Search: the only other check of finished names (worker-cleanup-180.test.ts:195) calls formatEpic without fold facts, which keeps the full output, and it passed in the full run. That run failed nothing else, so no check of merged rows breaks either.
+
+On the working tree: worker-prune-docker-180, worker-cleanup-180 and epic-fold-403 pass 66/66, `just typecheck` ok, `just lint-file` ok. Full verification: `tested --base 1391af96` runs again after this commit.
+
+Message: `test(403): finished worker names are checked through show --all`
+
+## Merge request
+
+Merge task-403 at 0c22f5d44751e981acabea126f7e953064e6e5d8 into the default branch.
+
+### Verified
+`tested --base 1391af967eb2430728a8cb899ccf0174024dced2`: `pnpm verify` exited 0 on 0c22f5d4, which contains 1391af96. Recorded GREEN, full verification green on it. Log: /Users/samuel-d/Documents/gits/maestro/.claude/logs/verify-20261226T213747.log. The earlier red run (r336) was fixed by the test-only commit 0c22f5d4, the one fix attempt the manager routed.
+
+### Branch commits since the base
+- 2be865fe feat(epic): show and ready fold merged tasks into one count line (403)
+- c805d822 merge of 1391af96 (conflicts resolved: plugin.json 0.16.161, main's stamps, main's plugin-libs-parity AST and last-update)
+- 6f095fd8 chore(403): runtime stamps to 0.16.161 after merging main
+- 0c22f5d4 test(403): finished worker names are checked through show --all
+
+### Host-run files changed (escalation, host-run-change)
+The branch changes .claude/scripts mirrors (maestro-epic.cjs, lib/maestro-epic.cjs), .claude/skills/task-queue/SKILL.md, apps/maestro/.claude/skills/plugin-libs-parity/SKILL.md, .claude/maestro.json and .claude/agent-forks.json (version stamps), plus the published plugin (maestro-manager SKILL.md, maestro-epic.cjs, its lib, plugin.json 0.16.161).
+
+### After the merge (host)
+Regenerate the plugin-libs-parity graph (code-graph extract + apply, 0.3.77): main's scribe-output/plugin-libs-parity.ast.json was kept as it was and does not include the 403 bullet.
+
+Version rule: every plugins/maestro change bumps plugin.json patch. This branch is at 0.16.161, the next after main's 0.16.160.

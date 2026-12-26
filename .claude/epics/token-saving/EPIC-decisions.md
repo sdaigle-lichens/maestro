@@ -93,3 +93,13 @@ Moved from EPIC.md once every task they name had merged (rule from 370, 2026-12-
 | 56 | 398 | main | maestro-step1-gates.cjs, worker-question-gate (script, .ts), new worker-coverage.ts, concept skills, guarded-files.txt, libs, mirrors, plugin.json | Guarded files: cold review. Merged 2026-12-22 as b25eceeb, full suite green on f0e78e2a. Open gap: a question left as plain text in the pane is still not enforced. |
 | 57 | 394 | main | new manager-herdr-resume.ts, maestro-session-name.js, maestro-epic.ts, libs, mirrors, plugin.json | herdr 0.9.5 probed on the host (4 runs). Merged 2026-12-22 as 7cc1f409, full suite green on e02ffa45. Open: the user's live herdr restart check; a stored command outlives its manager; config.lock Linux host checks go to a follow-up ticket. |
 | 58 | 351 | main | generated-agents.ts, plan and spec files, renderer, render-orchestrator, hooks.json, new agent step guard, orchestrator template, reviewer-cold migration, libs, mirrors, plugin.json | Hold lifted by the user 2026-12-24. Guarded files: cold review. Merged 2026-12-24 as 519690df (0.16.154), full suite green on 8f3b95f6. Skill lines applied by the user. Follow-ups stay in EPIC.md. |
+
+## Merged 2026-12-26 (404, 405)
+
+- Hold (user, 2026-12-25): no worker for 403 to 405 starts until the post-399-fixes hook fix, 401 and 402 have merged. The hook fix is 406; the `blockedBy` edges cover 401, 402 and 406. Before the first Docker worker starts, the worker image and the installed plugin must also be refreshed with 406 (n002). Done per n003: 406 merged as cb69a7c4 (0.16.156), image rebuilt, guards checked in workers 401 and 402. 401 (a97f042e) and 402 (e9000df6) merged too, main is at 0.16.158 (n004): the hold is over. The user updates the installed plugin and image to 0.16.158 before the first worker starts. On a later plugin update, update both the user-scope and project-scope installs before rebuilding the image.
+
+| Order | Task | Shared surfaces | Notes |
+| --- | --- | --- | --- |
+| 1 | 404 (no more false 0 percent readings) | plugin.json, generated libs and mirrors | After 401 and 402. Moved ahead of 403 (manager, r321): finished first, level with main. |
+| any | 405 (context report script) | none | After 401 and 402. Repo-only: no version bump. |
+| 2 | 403 (shorter `show` and `ready`) | plugin.json, generated libs and mirrors | After 407 (post-399-fixes, n005; ran in parallel, later merge took the next patch). Merged 2026-12-26 as c5a913f0 (0.16.161), full suite green on 0c22f5d4 after one test-only fix (r336). Open gap: `ready` folds a reopened task (p138). |

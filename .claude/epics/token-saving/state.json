@@ -610,12 +610,12 @@
     {
       "name": "token-saving-403",
       "task": ".claude/maestro-tasks/403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
-      "pane": "w1:pJ",
       "added_at": "2026-12-26T03:10:26.028Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-26T22:06:29.850Z"
     },
     {
       "name": "token-saving-404",
@@ -630,12 +630,22 @@
     {
       "name": "token-saving-405",
       "task": ".claude/maestro-tasks/405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
-      "pane": "w1:pM",
       "added_at": "2026-12-26T03:10:26.139Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-26T22:06:34.039Z"
+    },
+    {
+      "name": "token-saving-409",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "added_at": "2026-12-26T21:29:56.673Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-26T22:06:36.534Z"
     }
   ],
   "log": [
@@ -8110,6 +8120,237 @@
       "file": "inbox/r333-405-a-read-only-script-reports-what-filled-a-claude-session-s-context-from-its-transcript-as-sizes-and-names-only.md",
       "at": "2026-12-26T14:42:41.133Z",
       "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r334",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/r334-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T14:59:54.424Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "ack",
+      "id": "r334",
+      "file": "inbox/r334-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T15:01:57.835Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f007",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/f007-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "reason": "setup",
+      "worker": "token-saving-409",
+      "at": "2026-12-26T15:02:18.366Z"
+    },
+    {
+      "kind": "question",
+      "id": "q078",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/q078-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "source": ".claude/maestro-tasks/notes/403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.question-2.md",
+      "at": "2026-12-26T15:03:00.964Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "answer",
+      "id": "q078",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "text": "The user ran the host refresh in your worktree on c805d822. Check its result yourself (git status, parity test), commit what it wrote (version stamps), asking for a commit approval for the new HEAD if the gate needs one, then run tested --base 1391af967eb2430728a8cb899ccf0174024dced2 and, when green, request the merge approval. Keeping main's plugin-libs-parity.ast.json is right: the host regenerates it after the merge.",
+      "at": "2026-12-26T15:05:20.382Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r335",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/r335-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T15:05:33.903Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "ack",
+      "id": "f007",
+      "file": "inbox/f007-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:30:15.337Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "ack",
+      "id": "r335",
+      "file": "inbox/r335-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:32:03.545Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r336",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/r336-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:34:30.369Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "ack",
+      "id": "r336",
+      "file": "inbox/r336-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:34:44.251Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r337",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/r337-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:35:14.530Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "ack",
+      "id": "r337",
+      "file": "inbox/r337-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:35:35.536Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r338",
+      "task": "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "file": "inbox/r338-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:37:57.009Z",
+      "from": "token-saving-403"
+    },
+    {
+      "kind": "ack",
+      "id": "r338",
+      "file": "inbox/r338-403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md",
+      "at": "2026-12-26T21:38:54.705Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "review",
+      "id": "m055",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.review.md",
+      "at": "2026-12-26T21:40:39.439Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "verdict",
+      "id": "m055",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-26T21:40:49.701Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r339",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r339-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:48:46.411Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "report",
+      "id": "r340",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r340-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:49:01.063Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r340",
+      "file": "inbox/r340-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:50:49.409Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r341",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r341-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:51:07.279Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r339",
+      "file": "inbox/r339-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:51:23.362Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r342",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r342-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:53:41.947Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r342",
+      "file": "inbox/r342-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:54:43.391Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "ack",
+      "id": "r341",
+      "file": "inbox/r341-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:54:43.438Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r343",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r343-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:54:53.997Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r343",
+      "file": "inbox/r343-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:55:08.248Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r344",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r344-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:55:16.194Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r344",
+      "file": "inbox/r344-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:56:09.101Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r345",
+      "task": "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "file": "inbox/r345-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T21:58:42.224Z",
+      "from": "token-saving-409"
+    },
+    {
+      "kind": "ack",
+      "id": "r345",
+      "file": "inbox/r345-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
+      "at": "2026-12-26T22:05:55.144Z",
+      "by": "maestro-mgr-c569ec5f"
     }
   ],
   "boundaries": {
@@ -8448,6 +8689,18 @@
       "base": "a75c0df919133dbfa7e046a911def11b44576bc9",
       "result": "green",
       "at": "2026-12-26T03:42:09.041Z"
+    },
+    "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": {
+      "commit": "0c22f5d44751e981acabea126f7e953064e6e5d8",
+      "base": "1391af967eb2430728a8cb899ccf0174024dced2",
+      "result": "green",
+      "at": "2026-12-26T21:37:47.421Z"
+    },
+    "409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md": {
+      "commit": "0b82c65946faddaa7009bc41847dbdf455e27a24",
+      "base": "9f2d31f494876591ff0b3b63b118dc64b00ea7fd",
+      "result": "green",
+      "at": "2026-12-26T21:58:35.199Z"
     }
   },
   "suite_attempts": {
@@ -8460,7 +8713,8 @@
     "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": 1,
     "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": 1,
     "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": 1,
-    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": 1
+    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": 1,
+    "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
@@ -8472,6 +8726,7 @@
     "373-each-orchestrator-stop-prints-its-full-instructions-when-first-reached-instead-of-loading-them-with-every-run.md": "rerun",
     "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": "worker",
     "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": "rerun",
-    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": "rerun"
+    "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": "rerun",
+    "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": "worker"
   }
 }
