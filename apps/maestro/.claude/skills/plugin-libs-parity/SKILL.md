@@ -578,7 +578,7 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   the bundle; **`worktree-list.ts` imports `node:child_process`** (`execFileSync` of a read-only
   `git worktree list`, on the isolation allow-list since `075`), so this bundle now requires that built-in.
   `maestro-session` adds `containerRunsProjectHooks` (`hook-arbitration.ts`: `MAESTRO_WORKER_HOOKS=project`
-  makes every plugin copy stand down, called inside `pluginCopyStandsDown`) and `pluginBehindWarning`
+  makes the plugin copies stand down, called inside `pluginCopyStandsDown`; the three deny-only guards never call it, `406`) and `pluginBehindWarning`
   (`runtime-version.ts`), which `maestro-session-heartbeat.js` destructures with no guard.
   `maestro-worker-runtime` adds `containerSettingsCopy` and `containerProjectHooks` (`worker-runtime.ts`,
   which now imports `hook-arbitration.ts` and `hook-registrations.ts`); the launcher calls
@@ -731,6 +731,14 @@ imports only `fs`, `path` and `worktree.ts`; the grep stays `0`.
   calls the export directly; a stale bundle simply never archives. `formatPostMortemReview` and
   `recordPostMortemItem` keep their names and arity but answer differently (one short line per item; ids
   count across the archive), so only a rebuild carries them. No new imports; the grep stays `0`.
+- `406`: `maestro-session` adds `writeStartMark`, `startStepRefusal` and `commitStopRefusal` (`worker-hook-proof.ts`,
+  the proof that a Docker worker's hooks run) and `SESSION_START_MARK_NAME` (`session-paths.ts`). It drops
+  `managedCopyOwnsGuard` and `MANAGED_SETTINGS_PATH` (`hook-arbitration.ts`). `worker-hook-proof.ts` brings
+  `session-heartbeat.ts` (`isShellName`) and `gate-project.ts` into the bundle. `maestro-session-heartbeat.js`
+  destructures `writeStartMark` with no guard, but calls it inside a `try`, so an older bundle leaves no mark.
+  `maestro-step1-gates.cjs` and `maestro-epic.cjs` check their calls the same way, and an older bundle refuses
+  the commit stop by name. `maestro-worker-runtime` takes `hooksRoot` as the third argument of
+  `containerSettingsOverride` (optional: an older caller gets no Maestro hooks in the override). The grep stays `0`.
 
 ## The orchestrator description list (`278`)
 

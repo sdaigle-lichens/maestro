@@ -92,8 +92,8 @@ export function writeStateFile(file: string, state: HerdrState, now: Date = new 
 }
 
 /** The `hooks` block of the container's `--settings` JSON. */
-export function herdrHookSettings(): Record<string, unknown> {
-  const hooks: Record<string, unknown> = {};
+export function herdrHookSettings(): Record<string, unknown[]> {
+  const hooks: Record<string, unknown[]> = {};
   for (const ev of HERDR_HOOK_EVENTS)
     hooks[ev] = [{ hooks: [{ type: "command", command: `node ${CONTAINER_HERDR_HOOK}` }] }];
   return hooks;

@@ -11,10 +11,9 @@
 // prompt-injected agent (a name built at run time gets through, a known and accepted risk).
 //
 // Acts only when MAESTRO_WORKER_RUNTIME=docker; on the host it exits at once. Self-contained: no lib for
-// its judgement. Like the other guards it only ever denies, so it is exempt from the host's plugin-copy
-// stand-down. `321`: in a Docker worker the plugin copy stands down, but only when the lib's
-// `managedCopyOwnsGuard` positively sees the read-only managed copy registered and runnable; a lib that
-// fails to load, or any doubt, and it runs.
+// its judgement. Like the other guards it only ever denies, so it is exempt from the plugin-copy stand-down
+// (`406`: in a Docker worker too, where a mounted settings file does not prove that Claude Code runs the
+// hooks it registers).
 
 const FILE_TOOLS = ["Read", "Edit", "MultiEdit", "Write", "NotebookEdit"];
 // `285`: the worker's credentials folder (CONTAINER_CREDENTIALS_DIR in worker-runtime.ts, mounted read-only
@@ -277,19 +276,6 @@ function judge(p) {
   return [];
 }
 
-// `321`: does the read-only managed (`.cjs`) copy run this guard for this call? Only a positive answer
-// stands this copy down; an unset variable, a lib that fails to load or any doubt runs it.
-function managedCopyRuns(p) {
-  if (process.env.MAESTRO_WORKER_HOOKS !== "project") return false;
-  try {
-    return (
-      require("./lib/maestro-session.cjs").managedCopyOwnsGuard(__filename, p.hook_event_name, p.tool_name) === true
-    );
-  } catch {
-    return false;
-  }
-}
-
 function readStdin() {
   return new Promise((resolve) => {
     let data = "";
@@ -307,7 +293,6 @@ function readStdin() {
   } catch {
     process.exit(0);
   }
-  if (managedCopyRuns(p)) process.exit(0);
   const names = judge(p);
   const folder = names.filter((n) => n === CREDENTIALS_DIR || n === CREDENTIALS_DIR_ENV);
   if (folder.length) {
