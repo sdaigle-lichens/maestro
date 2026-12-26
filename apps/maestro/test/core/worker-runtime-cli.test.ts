@@ -245,7 +245,7 @@ describe("the launcher run command (175)", () => {
       "-n",
       "e1-175",
       "--settings",
-      containerSettingsOverride(root, null),
+      containerSettingsOverride(root, null, root),
       "--model",
       "sonnet",
       "/maestro .claude/maestro-tasks/175-x.md",
@@ -278,7 +278,7 @@ describe("the launcher carries the user's status line (283)", () => {
     const first = launch();
     expect(first.r.code).toBe(0);
     expect(first.settings).toBe(
-      containerSettingsOverride(root, line as Parameters<typeof containerSettingsOverride>[1])
+      containerSettingsOverride(root, line as Parameters<typeof containerSettingsOverride>[1], root)
     );
     expect(JSON.parse(first.settings).statusLine).toEqual(line);
     expect(first.argv.join("\n") + first.r.stdout + first.r.stderr).not.toContain("SENTINEL-283");
@@ -291,7 +291,9 @@ describe("the launcher carries the user's status line (283)", () => {
     userSettings({ statusLine: { ...line, command: "echo edited" } });
     const resumed = launch(["--resume"]);
     expect(resumed.argv).toContain("--resume");
-    expect(JSON.parse(resumed.settings).statusLine.command).toBe("echo edited");
+    // `406`: a resume carries Maestro's hooks and the other protections exactly as a fresh launch does.
+    expect(resumed.settings).toBe(containerSettingsOverride(root, { ...line, command: "echo edited" } as never, root));
+    expect(resumed.settings).toContain(`${root}/.claude/scripts/maestro-approval-guard.cjs`);
   });
 
   it("prints one line for a path under the host home and still launches", async () => {
@@ -317,7 +319,7 @@ describe("the launcher carries the user's status line (283)", () => {
     fs.writeFileSync(file, JSON.stringify({ ...own, statusLine: { type: "command", command: "project" } }));
     const { r, settings } = launch();
     expect(r.code).toBe(0);
-    expect(settings).toBe(containerSettingsOverride(root, null));
+    expect(settings).toBe(containerSettingsOverride(root, null, root));
     expect(r.stderr).not.toContain("status line");
   });
 });
@@ -827,7 +829,9 @@ describe("the launcher starts the worker in its own task worktree (292)", () => 
     expect(argv).toContain(`CLAUDE_PROJECT_DIR=${worktree}`);
     const settings = JSON.parse(argv[argv.indexOf("--settings") + 1]!);
     expect(settings.permissions.additionalDirectories).toEqual([root]);
-    expect(JSON.stringify(settings)).not.toContain(".claude/scripts/maestro-");
+    // `406`: Maestro's hooks are in the launch settings too, from the main checkout, never the worktree's copies.
+    expect(JSON.stringify(settings)).toContain(`${root}/.claude/scripts/maestro-`);
+    expect(JSON.stringify(settings)).not.toContain(`${worktree}/.claude/scripts/`);
     const files = recordFiles();
     expect(files).toHaveLength(1);
     expect(JSON.parse(fs.readFileSync(files[0]!, "utf8"))).toMatchObject({

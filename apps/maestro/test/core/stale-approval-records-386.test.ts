@@ -24,6 +24,7 @@ import {
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { hookProofEnv } from "../helpers/hook-proof.js";
 import { runScript } from "../helpers/run-script.js";
 
 const scripts = path.resolve(__dirname, "../../../../plugins/maestro/scripts");
@@ -50,7 +51,7 @@ const inbox = () => fs.readdirSync(path.join(epicDir(), "inbox"));
 function env(docker: boolean) {
   const out = pinnedEnv(tmp, { MAESTRO_APPROVALS_DIR: path.join(tmp, "approvals") });
   out.CLAUDE_PROJECT_DIR = root;
-  if (docker) out.MAESTRO_WORKER_RUNTIME = "docker";
+  if (docker) Object.assign(out, { MAESTRO_WORKER_RUNTIME: "docker", ...hookProofEnv(root) });
   else delete out.MAESTRO_WORKER_RUNTIME;
   return out;
 }

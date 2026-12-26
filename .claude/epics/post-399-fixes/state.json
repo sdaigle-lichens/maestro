@@ -1,0 +1,327 @@
+{
+  "slug": "post-399-fixes",
+  "created_at": "2026-12-25T18:03:42.769Z",
+  "manager": {
+    "name": "maestro-mgr-51c03418",
+    "set_at": "2026-12-25T18:03:42.770Z",
+    "session_id": "51c03418-7cd4-49d5-8aa3-2b6de42af842"
+  },
+  "workers": [
+    {
+      "name": "post-399-fixes-400",
+      "task": ".claude/maestro-tasks/400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "added_at": "2026-12-25T18:08:20.576Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-25T18:18:22.243Z"
+    },
+    {
+      "name": "post-399-fixes-401",
+      "task": ".claude/maestro-tasks/401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "pane": "w1:pA",
+      "added_at": "2026-12-25T18:08:20.618Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "post-399-fixes-402",
+      "task": ".claude/maestro-tasks/402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "pane": "w1:pB",
+      "added_at": "2026-12-25T18:08:20.660Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "post-399-fixes-406",
+      "task": "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "added_at": "2026-12-25T20:07:10.309Z",
+      "runtime": "host",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": false,
+      "finished_at": "2026-12-26T01:10:34.050Z"
+    }
+  ],
+  "log": [
+    {
+      "kind": "question",
+      "id": "q001",
+      "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "file": "inbox/q001-401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "source": ".claude/maestro-tasks/notes/401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.question.md",
+      "at": "2026-12-25T18:11:05.360Z"
+    },
+    {
+      "kind": "answer",
+      "id": "q001",
+      "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "text": "Go with the design as written (all four points); both rejected alternatives stay rejected. Keep three ticket points explicit: (1) the pending target is also cleared when `next` replays several reports at once, and a hook plus `next` never apply a route twice; (2) a success edge from an off-plan agent obeys the same review-stop rule: it never passes an unfinished review stop; (3) existing tests may be updated only where they assert the old rule for agents of the recorded workflow. The tests that an agent outside the workflow, or with no type, prints nothing and is not settled must stay as strong as today. This is a design answer, not an approval of any commit or merge.",
+      "at": "2026-12-25T18:11:17.219Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "file": "inbox/r001-400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "at": "2026-12-25T18:11:37.547Z",
+      "from": "post-399-fixes-400"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "file": "inbox/r002-400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "at": "2026-12-25T18:12:02.508Z",
+      "from": "post-399-fixes-400"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "at": "2026-12-25T18:12:42.567Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "at": "2026-12-25T18:12:42.613Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "file": "inbox/r003-400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "at": "2026-12-25T18:13:02.824Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r003",
+      "file": "inbox/r003-400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "at": "2026-12-25T18:13:11.054Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r004",
+      "task": "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "file": "inbox/r004-400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "at": "2026-12-25T18:13:17.497Z",
+      "from": "post-399-fixes-400"
+    },
+    {
+      "kind": "ack",
+      "id": "r004",
+      "file": "inbox/r004-400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "at": "2026-12-25T18:13:35.978Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.review.md",
+      "at": "2026-12-25T18:15:56.294Z"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-25T18:16:02.764Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r005",
+      "task": "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "file": "inbox/r005-400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "at": "2026-12-25T18:16:43.683Z",
+      "from": "post-399-fixes-400"
+    },
+    {
+      "kind": "ack",
+      "id": "r005",
+      "file": "inbox/r005-400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+      "at": "2026-12-25T18:18:12.514Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "question",
+      "id": "q002",
+      "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "file": "inbox/q002-401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "source": ".claude/maestro-tasks/notes/401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.question-2.md",
+      "at": "2026-12-25T18:20:01.395Z"
+    },
+    {
+      "kind": "report",
+      "id": "r006",
+      "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "file": "inbox/r006-401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "at": "2026-12-25T18:22:22.212Z"
+    },
+    {
+      "kind": "question",
+      "id": "q003",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "file": "inbox/q003-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "source": ".claude/maestro-tasks/notes/402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.question.md",
+      "at": "2026-12-25T18:22:25.089Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r006",
+      "file": "inbox/r006-401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "at": "2026-12-25T18:22:52.821Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "answer",
+      "id": "q003",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "text": "The user ran refresh:runtime for your worktree on the host. Re-run the parity test and the affected tests now, and check that git status shows only files this task should change. Do not commit and do not request the commit approval yet: no Maestro hook has run in the worker containers, and the user has not yet decided whether 401 and 402 finish without them. Send one epic report with: the test results; which plan steps you marked done by hand; for each of those, whether that agent really ran and the last line of its report; and whether those agents loaded their skills themselves, since nothing was injected. Then wait for my message.",
+      "at": "2026-12-25T18:40:57.843Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r007",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "file": "inbox/r007-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-25T18:41:41.023Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r007",
+      "file": "inbox/r007-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-25T18:41:48.625Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r008",
+      "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "file": "inbox/r008-401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "at": "2026-12-25T18:44:09.499Z"
+    },
+    {
+      "kind": "ack",
+      "id": "r008",
+      "file": "inbox/r008-401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
+      "at": "2026-12-25T18:44:42.791Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "note",
+      "id": "n001",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-c569ec5f",
+      "subject": "403, 404 and 405 wait on your 401 and 402",
+      "file": "inbox/n001-from-token-saving.md",
+      "at": "2026-12-25T19:58:52.936Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n001",
+      "file": "inbox/n001-from-token-saving.md",
+      "at": "2026-12-25T19:59:23.158Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r009",
+      "task": "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "file": "inbox/r009-406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "at": "2026-12-25T23:39:06.376Z",
+      "from": "post-399-fixes-406"
+    },
+    {
+      "kind": "review",
+      "id": "m002",
+      "task": "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.review.md",
+      "at": "2026-12-26T00:03:57.689Z",
+      "from": "post-399-fixes-406"
+    },
+    {
+      "kind": "verdict",
+      "id": "m002",
+      "task": "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-26T00:04:18.106Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "ack",
+      "id": "r009",
+      "file": "inbox/r009-406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "at": "2026-12-26T00:04:18.144Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r010",
+      "task": "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "file": "inbox/r010-406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "at": "2026-12-26T00:47:33.924Z",
+      "from": "post-399-fixes-406"
+    },
+    {
+      "kind": "ack",
+      "id": "r010",
+      "file": "inbox/r010-406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "at": "2026-12-26T00:53:12.848Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r011",
+      "task": "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "file": "inbox/r011-406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "at": "2026-12-26T00:53:41.133Z",
+      "from": "post-399-fixes-406"
+    },
+    {
+      "kind": "ack",
+      "id": "r011",
+      "file": "inbox/r011-406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md",
+      "at": "2026-12-26T00:53:52.812Z",
+      "by": "maestro-mgr-51c03418"
+    }
+  ],
+  "boundaries": {
+    "base": "9d825df86915a33617383d3663b2278130af92f2"
+  },
+  "merge_turn": {
+    "task": "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md",
+    "base": "9d825df86915a33617383d3663b2278130af92f2",
+    "at": "2026-12-25T18:13:11.105Z"
+  },
+  "tested": {
+    "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md": {
+      "commit": "1a903fae89d1a419b20303a9c32552fe86e5fea5",
+      "base": "9d825df86915a33617383d3663b2278130af92f2",
+      "result": "green",
+      "at": "2026-12-25T18:16:36.069Z"
+    },
+    "406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md": {
+      "commit": "ee5b665cf985fd50d278a247b9df4b7115d76ee3",
+      "base": "4c1ce96a70d32d15eb2d283264e46d3dbec95592",
+      "result": "green",
+      "at": "2026-12-26T01:03:23.709Z"
+    }
+  }
+}

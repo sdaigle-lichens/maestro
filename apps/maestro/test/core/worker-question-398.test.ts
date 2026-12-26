@@ -23,6 +23,7 @@ import { step1ManagerQuestionNote } from "../../src/core/worker-question-gate.js
 import { escalationMarker } from "../../src/core/manager-approval.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { hookProofEnv } from "../helpers/hook-proof.js";
 import { runScript } from "../helpers/run-script.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -92,10 +93,15 @@ function filedQuestions(): string[] {
   return out;
 }
 
+/** `406`: a container run carries the proof that hooks run there; without it the line is the stop-and-report one. */
 function step1(env: Record<string, string>, args: string[] = []) {
   const r = runScript([STEP1, ...args], {
     encoding: "utf8",
-    env: pinnedEnv(tmp, { CLAUDE_PROJECT_DIR: root, ...env }),
+    env: pinnedEnv(tmp, {
+      CLAUDE_PROJECT_DIR: root,
+      ...(env.MAESTRO_WORKER_RUNTIME ? hookProofEnv(root) : {}),
+      ...env,
+    }),
   });
   return { code: r.status ?? -1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
 }

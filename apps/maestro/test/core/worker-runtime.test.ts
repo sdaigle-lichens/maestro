@@ -386,12 +386,20 @@ describe("workerMounts and workerRunArgs (175)", () => {
       const args = workerRunArgs({ tag: "t", name: "n", taskRel, repoRoot: repo, mounts: [] });
       return JSON.parse(args[args.indexOf("--settings") + 1]);
     };
-    expect(override(".claude/maestro-tasks/175-x.md")).toEqual({
+    // `406`: next to the managed file's own protections (worker-launch-settings-406.test.ts).
+    const withWorktree = override(".claude/maestro-tasks/175-x.md");
+    expect(withWorktree).toMatchObject({
       permissions: { additionalDirectories: [repo] },
       sandbox: { enabled: false },
       hooks: herdrHookSettings(),
     });
-    expect(override(".claude/maestro-tasks/x.md")).toEqual({ sandbox: { enabled: false }, hooks: herdrHookSettings() });
+    // `406` round 2: the values pinned exactly, not by subset.
+    expect(withWorktree.sandbox).toEqual({ enabled: false });
+    expect(withWorktree.permissions.additionalDirectories).toEqual([repo]);
+    const noWorktree = override(".claude/maestro-tasks/x.md");
+    expect(noWorktree).toMatchObject({ sandbox: { enabled: false }, hooks: herdrHookSettings() });
+    expect(noWorktree.sandbox).toEqual({ enabled: false });
+    expect(noWorktree.permissions).not.toHaveProperty("additionalDirectories");
   });
 
   it("184: host launch commands are unchanged (no --settings)", () => {

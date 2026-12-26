@@ -591,7 +591,6 @@ function removeHooksWhere(settings, scriptIn) {
   return removed;
 }
 var CONTAINER_HOOKS_ENV = "MAESTRO_WORKER_HOOKS";
-var MANAGED_SETTINGS_PATH = "/etc/claude-code/managed-settings.json";
 
 // src/core/hook-registrations.ts
 var SCRIPTS_VAR = '$(git rev-parse --show-toplevel 2>/dev/null || echo "$CLAUDE_PROJECT_DIR")/.claude/scripts';
@@ -953,7 +952,7 @@ function containerProjectHooks(repoRoot) {
   }
   return hooks;
 }
-var CONTAINER_MANAGED_SETTINGS = MANAGED_SETTINGS_PATH;
+var CONTAINER_MANAGED_SETTINGS = "/etc/claude-code/managed-settings.json";
 function launchManagedSettingsJson(repoRoot, env = {}, projectHooks = true) {
   const base = JSON.parse(managedSettingsJson());
   const baseEnv = isJsonObject(base.env) ? base.env : {};
@@ -1197,11 +1196,18 @@ function workerInstallArgs(o) {
 function mountArg(m) {
   return `${m.source}:${m.target}${m.readonly ? ":ro" : ""}`;
 }
-function containerSettingsOverride(additionalDirectory, statusLine = null) {
-  const hooks = { ...herdrHookSettings() };
+function containerSettingsOverride(additionalDirectory, statusLine = null, hooksRoot = null) {
+  const base = managedSettings();
+  const hooks = hooksRoot ? containerProjectHooks(hooksRoot) : {};
+  for (const [event, entries] of Object.entries(herdrHookSettings()))
+    hooks[event] = [...hooks[event] ?? [], ...entries];
   return JSON.stringify({
-    ...additionalDirectory ? { permissions: { additionalDirectories: [additionalDirectory] } } : {},
-    sandbox: { enabled: false },
+    ...base,
+    permissions: {
+      ...base.permissions,
+      ...additionalDirectory ? { additionalDirectories: [additionalDirectory] } : {}
+    },
+    disableAllHooks: false,
     hooks,
     ...statusLine ? { statusLine } : {}
   });
@@ -1245,7 +1251,11 @@ function workerRunArgs(o) {
     args.push("-e", `${WORKER_SERVICES_ENV}=${o.services.names.join(",")}`);
   }
   for (const m of o.mounts) args.push("-v", mountArg(m));
-  const settings = containerSettingsOverride(cwd === o.repoRoot ? ownWorktree : o.repoRoot, o.statusLine ?? null);
+  const settings = containerSettingsOverride(
+    cwd === o.repoRoot ? ownWorktree : o.repoRoot,
+    o.statusLine ?? null,
+    o.projectHooks ? o.repoRoot : null
+  );
   args.push("-w", cwd, o.tag, "claude");
   if (o.resumeSessionId) args.push("--resume", o.resumeSessionId);
   args.push("-n", o.name, "--settings", settings);
@@ -2163,13 +2173,15 @@ function secretFileDenyRules() {
   );
 }
 var GUARDRAILS_RULE_EXCLUDE = "**/.claude/rules/guardrails.md";
-function managedSettingsJson() {
-  const settings = {
+function managedSettings() {
+  return {
     sandbox: { enabled: false },
     claudeMdExcludes: [GUARDRAILS_RULE_EXCLUDE],
     permissions: { deny: secretFileDenyRules() }
   };
-  return `${JSON.stringify(settings, null, 2)}
+}
+function managedSettingsJson() {
+  return `${JSON.stringify(managedSettings(), null, 2)}
 `;
 }
 function pluginParts(id) {

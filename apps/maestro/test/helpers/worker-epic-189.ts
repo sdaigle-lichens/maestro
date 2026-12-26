@@ -13,6 +13,7 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "../core/fixtures/configs.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { pinnedEnv } from "./env.js";
+import { hookProofEnv } from "./hook-proof.js";
 import { runScript, type RunResult } from "./run-script.js";
 
 export const TASK = "189-x.md";
@@ -72,7 +73,8 @@ export async function setupEpicRepo(tmp: string): Promise<EpicRepo> {
   setTaskEpic(root, [TASK], EPIC);
 
   const cli = (args: string[], extra: Record<string, string> = {}) => {
-    const env = pinnedEnv(home, { CLAUDE_PROJECT_DIR: root, MAESTRO_APPROVALS_DIR: approvals, ...extra });
+    const proof = extra.MAESTRO_WORKER_RUNTIME ? hookProofEnv(root) : {};
+    const env = pinnedEnv(home, { CLAUDE_PROJECT_DIR: root, MAESTRO_APPROVALS_DIR: approvals, ...proof, ...extra });
     if (!("MAESTRO_WORKER_RUNTIME" in extra)) delete env.MAESTRO_WORKER_RUNTIME;
     // pinnedEnv does not clear MAESTRO_WORKER_BASE: a launch value must never leak into a host run.
     if (!("MAESTRO_WORKER_BASE" in extra)) delete env.MAESTRO_WORKER_BASE;

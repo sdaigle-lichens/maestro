@@ -31,6 +31,7 @@ import { workerQuestionRefusal } from "../../src/core/worker-question-gate.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { setTaskEpic } from "../../src/core/tasks.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { hookProofEnv } from "../helpers/hook-proof.js";
 import { runScript } from "../helpers/run-script.js";
 import { withStops } from "../helpers/stop-text.js";
 
@@ -316,7 +317,7 @@ describe("1a / 4a: approval-request --file, and a re-request after a rejection (
   const workerEnv = (sid: string) =>
     pinnedEnv(tmp, {
       CLAUDE_PROJECT_DIR: root,
-      CLAUDE_CODE_SESSION_ID: sid,
+      ...hookProofEnv(root, sid),
       MAESTRO_WORKER_RUNTIME: "docker",
       MAESTRO_APPROVALS_DIR: approvals,
     });
@@ -482,7 +483,7 @@ describe("S2: approval-request --file from a task worktree stores the absolute p
         encoding: "utf8",
         env: pinnedEnv(tmp, {
           CLAUDE_PROJECT_DIR: wt,
-          CLAUDE_CODE_SESSION_ID: SID,
+          ...hookProofEnv(wt, SID),
           MAESTRO_WORKER_RUNTIME: "docker",
           MAESTRO_APPROVALS_DIR: approvals,
         }),
