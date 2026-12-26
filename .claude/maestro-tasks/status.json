@@ -3164,7 +3164,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "post-399-fixes",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "a97f042ed9c37cae584aa17eefba6255905bf212",
+      "at": "2026-12-26T02:07:20.917Z"
+    }
   },
   "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md": {
     "status": "done",
