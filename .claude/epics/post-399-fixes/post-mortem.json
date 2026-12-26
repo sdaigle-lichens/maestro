@@ -174,6 +174,58 @@
       "topic": "subagent context leakage",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "worker",
+        "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md"
+      },
+      "at": "2026-12-26T02:52:03.247Z",
+      "description": "approval-request refused with \"no session name is recorded ... pass --from\" while question and report from the same container worked without it. I had to read the session name from other entries in the epic folder (post-399-fixes-NNN).",
+      "evidence": "r018 first attempt exited 1 with that message; the retry with --from post-399-fixes-402 saved r018.",
+      "topic": "worker tooling",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "worker",
+        "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md"
+      },
+      "at": "2026-12-26T02:52:03.344Z",
+      "description": "A request file under /tmp/claude-501 in the container is unreadable on the host, but approval-request takes any --file path without warning. The manager had to ask me to copy the text to .claude/maestro-tasks/notes/.",
+      "evidence": "r018 pointed at /tmp/claude-501/402-commit-approval.md; the manager asked for notes/402-commit-request.md (sent as r019).",
+      "topic": "worker tooling",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p016",
+      "source": {
+        "kind": "worker",
+        "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md"
+      },
+      "at": "2026-12-26T02:52:03.439Z",
+      "description": "Every git commit in the worker container prints \"error: Unable to create /Users/.../maestro/.git/packed-refs.lock: Read-only file system\" even though the commit and the branch update succeed. That reads like a failure.",
+      "evidence": "Seen on the commits d0dce27d and 47aae1eb; rev-parse task-402 confirmed each one.",
+      "topic": "container",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p017",
+      "source": {
+        "kind": "worker",
+        "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md"
+      },
+      "at": "2026-12-26T02:52:03.535Z",
+      "description": "The put-back defect (an automatic switch --force / reset --hard / clean after a failed rebase where the only change was a never-commit file) passed @backend, cold review, @test and @reviewer, and only @scribe found it. The round-1 test accepted REFUSED as well as FAILED, so it never reached the failure path it named.",
+      "evidence": "The @scribe rerun handed back PARTIAL, which led to the @backend round-3 fix and the rewritten test, mutation-checked; @reviewer then asked for one more end-to-end test in round 4.",
+      "topic": "test quality",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

@@ -416,15 +416,129 @@
       "file": "inbox/r017-401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
       "at": "2026-12-26T02:07:56.105Z",
       "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "question",
+      "id": "q004",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "file": "inbox/q004-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "source": "/tmp/claude-501/402-question-refresh.md",
+      "at": "2026-12-26T02:23:22.148Z"
+    },
+    {
+      "kind": "answer",
+      "id": "q004",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "text": "The user ran the host refresh in your worktree. Go on: run parity and the affected tests again, then ask for the commit approval with what was run and the result, and leave the full verification to the landing. In that request, name the put-back defect @scribe found, its fix and the tests that cover it. If parity still fails, send me the failing checks. This is no approval of any stop.",
+      "at": "2026-12-26T02:29:57.968Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r018",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "file": "inbox/r018-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:30:50.185Z",
+      "from": "post-399-fixes-402"
+    },
+    {
+      "kind": "report",
+      "id": "r019",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "file": "inbox/r019-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:31:06.456Z",
+      "from": "post-399-fixes-402"
+    },
+    {
+      "kind": "ack",
+      "id": "r018",
+      "file": "inbox/r018-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:33:10.247Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "ack",
+      "id": "r019",
+      "file": "inbox/r019-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:33:10.518Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r020",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "file": "inbox/r020-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:33:37.178Z",
+      "from": "post-399-fixes-402"
+    },
+    {
+      "kind": "ack",
+      "id": "r020",
+      "file": "inbox/r020-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:33:53.300Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r021",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "file": "inbox/r021-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:33:59.574Z",
+      "from": "post-399-fixes-402"
+    },
+    {
+      "kind": "ack",
+      "id": "r021",
+      "file": "inbox/r021-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:39:58.165Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r022",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "file": "inbox/r022-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:40:32.831Z",
+      "from": "post-399-fixes-402"
+    },
+    {
+      "kind": "ack",
+      "id": "r022",
+      "file": "inbox/r022-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:48:55.144Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r023",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "file": "inbox/r023-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:51:16.793Z",
+      "from": "post-399-fixes-402"
+    },
+    {
+      "kind": "ack",
+      "id": "r023",
+      "file": "inbox/r023-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:51:50.958Z",
+      "by": "maestro-mgr-51c03418"
+    },
+    {
+      "kind": "report",
+      "id": "r024",
+      "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "file": "inbox/r024-402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+      "at": "2026-12-26T02:52:10.135Z",
+      "from": "post-399-fixes-402"
     }
   ],
   "boundaries": {
     "base": "9d825df86915a33617383d3663b2278130af92f2"
   },
   "merge_turn": {
-    "task": "401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md",
-    "base": "64388bbc0003b6d8eec8cfdffdda2132899a382a",
-    "at": "2026-12-26T02:00:29.855Z"
+    "task": "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md",
+    "base": "13ec7392ec72bb6bdb8876b4a3f7449d2dbb3487",
+    "at": "2026-12-26T02:33:53.400Z"
   },
   "tested": {
     "400-a-documented-command-sequence-is-checked-against-the-code-before-hand-off.md": {
@@ -444,6 +558,12 @@
       "base": "64388bbc0003b6d8eec8cfdffdda2132899a382a",
       "result": "green",
       "at": "2026-12-26T02:05:27.228Z"
+    },
+    "402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md": {
+      "commit": "47aae1eb3814c6f10125fa29c4a90c5ee86c6ea7",
+      "base": "13ec7392ec72bb6bdb8876b4a3f7449d2dbb3487",
+      "result": "green",
+      "at": "2026-12-26T02:51:10.399Z"
     }
   }
 }

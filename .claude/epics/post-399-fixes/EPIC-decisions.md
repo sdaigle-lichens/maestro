@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 400 | 9300f18a | No shared surfaces, no version bump. |
 | 406 (hook fix) | cb69a7c4 | Plugin 0.16.156. Ran in a host worker. |
+| 401 | a97f042e | Plugin 0.16.157. Docker worker; green full run on 39a3b6b6. |
 
 ## 406
 
@@ -13,3 +14,8 @@
 - Cause (p003, `.claude/maestro-tasks/notes/401-hooks-diagnosis.md`): the organization's remote managed settings replace the managed file mounted in a Docker worker, so Maestro's hooks were dropped.
 - Rollout (2026-12-25): image rebuilt with 0.16.156 after the user-scope plugin entry was updated too (p009). Checked in workers 401 and 402: hooks run and log, and the secret-file guard refuses a dummy read. In 402 it still refused with `disableAllHooks: true` added to the worktree's local settings during the session.
 - Not tested: starting a session with that setting already present, and an organization that sets `allowManagedHooksOnly`.
+
+## 401
+
+- q002: @backend handed back again so the hooks recorded it; no step was marked by hand.
+- Open, non-blocking (r013), no ticket yet: WAIT names the earliest unreported run of the target's type, even one dispatched before the target was set; a later route from a planned step silently replaces an existing target; the several-reports-for-one-next case is tested through the prompt hooks only.
