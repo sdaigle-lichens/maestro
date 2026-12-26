@@ -7,6 +7,7 @@ A hook denies the tools these `just` recipes wrap: use the recipe. Run `just` fr
 - `just plugin-libs`: regenerate `plugins/maestro/scripts/lib/*.cjs`
 - `just format-file <file>`, `just lint-file <file>`: one file (not `prettier --write`, `eslint`)
 - Others: `just dev`, `just start`, `just design-studio`, `just design-studio-down`, `just verify-stats` (figures of the recorded full runs)
+- `just context-report <transcript.jsonl>...`: what filled a session's context, from its transcript; read-only, sizes and names only (the script's header has the method, the limits and where transcripts are)
 - `build`, `lint`, `check`, `typecheck`, `test`, `verify`, `format` print a summary on success, the last 80 lines and a log path on failure: read the log, don't rerun the raw tool (`FULL_OUTPUT=1` streams all).
 - Still run directly: `pnpm --filter <pkg> ...`, `pnpm exec <tool>` (e.g. one vitest file), `pnpm refresh:runtime`, `docker compose ... exec|logs|ps`.
 - `apps/maestro/` has its own justfile and rule.
