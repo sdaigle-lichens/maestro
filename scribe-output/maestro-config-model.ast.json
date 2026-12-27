@@ -3052,7 +3052,7 @@
       "filepath": "apps/maestro/src/core/config.ts",
       "start_line": 154,
       "end_line": 160,
-      "signature": "function resolveOpenClosedManagers(cfg: MaestroConfigV3 | null): \"ask\" | \"never\" | \"auto\"",
+      "signature": "function resolveOpenClosedManagers(cfg: MaestroConfigV3 | null): \"ask\" | \"auto\" | \"never\"",
       "contentHash": "4f5521455a9cff2b7de9a1832a783ddfb8d0e5704473d3e835162a3d49ff15ce",
       "status": "live",
       "ast": {},
@@ -5027,8 +5027,8 @@
     "contentHash": "sha256:c15f8173949593f5ad162206fef7c207bff26ebb789dda46af390b38947a6ecc"
   },
   "meta": {
-    "extractor_version": "code-graph@0.3.78",
-    "extracted_at": "2026-12-27T12:31:31.237Z",
+    "extractor_version": "code-graph@0.3.79",
+    "extracted_at": "2026-12-27T21:12:54.831Z",
     "files": {
       "apps/maestro/src/core/config-usable.ts": "sha256:5c737f4eabdc2bdb4d4caf95cb3016b09ffe2b66c0e1d4654b1314866bee929a",
       "apps/maestro/src/core/config-validate.ts": "sha256:a4f6118d6f094a52585aff01b72ad8cac18dad117ab03924c402142bc9928a9e",
