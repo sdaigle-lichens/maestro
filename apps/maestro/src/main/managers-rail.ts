@@ -87,12 +87,6 @@ export function refreshManagers(): Promise<ManagersSnapshot> {
   return inFlight;
 }
 
-/** A refresh that starts after the one in flight, so it reads herdr after the event that asked for it. */
-async function freshRefresh(): Promise<ManagersSnapshot> {
-  while (inFlight) await inFlight.catch(() => undefined);
-  return refreshManagers();
-}
-
 /** `363`: names the managers whose open page should reload (an event, or the gap refresh after a reconnect). */
 function notifyActivity(keys: string[]): void {
   for (const win of BrowserWindow.getAllWindows()) {
@@ -111,7 +105,13 @@ export function startManagersPoller(getOpenRoot: () => string | null): void {
     connect: (handlers) => nodeHerdrEvents({}, handlers),
     refresh: (paneIds) =>
       paneIds
-        ? refreshPanes(paneIds, { current: () => snapshot, transcripts, refresh: freshRefresh, notify: notifyActivity })
+        ? refreshPanes(paneIds, {
+            current: () => snapshot,
+            transcripts,
+            inFlight: () => inFlight,
+            refresh: refreshManagers,
+            notify: notifyActivity,
+          })
         : refreshManagers(),
     managerPanes: () => snapshot?.avatars.map((a) => a.paneId) ?? [],
   });

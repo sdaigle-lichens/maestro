@@ -187,22 +187,35 @@ export function managerKeysForPanes(snapshot: ManagersSnapshot | null, paneIds: 
 }
 
 export interface RefreshPanesDeps {
-  /** The snapshot before this refresh (main's cache), or null. */
+  /** The snapshot before this refresh (main's cache), or null. Read after any refresh in flight has ended. */
   current(): ManagersSnapshot | null;
   transcripts: TranscriptCache;
-  /** A refresh that starts after any one in flight (so it reads herdr after the event). */
+  /**
+   * The refresh running now, or null. `refreshPanes` waits until none runs: one that started before the event may
+   * have read the transcript before the new message, and would put that old read back into the cache.
+   */
+  inFlight?(): Promise<unknown> | null;
+  /**
+   * Starts a refresh. Must start synchronously when none is in flight (`refreshManagers`), so nothing can read
+   * the transcripts between the cache drop and this refresh.
+   */
   refresh(): Promise<ManagersSnapshot>;
   /** The open manager pages for these keys should reload. */
   notify(keys: string[]): void;
 }
 
 /**
- * An event-driven refresh for some manager panes. Drops their cached transcripts first, so a fast turn (idle,
- * working, idle inside one debounce window: the status and title end where they started) still re-reads the
- * transcript, then refreshes and names the managers to `notify` whether or not the snapshot changed: a page whose
- * snapshot looks the same still has a new message to show.
+ * An event-driven refresh for some manager panes. Waits for any refresh already running, then drops these panes'
+ * cached transcripts and starts a refresh in the same step, so a fast turn (idle, working, idle inside one debounce
+ * window: the status and title end where they started) still re-reads the transcript, and a refresh that began
+ * before the event cannot put an older read back afterwards (`363` round 3: the rail's badge, not only the page).
+ * Then names the managers to `notify` whether or not the snapshot changed: a page whose snapshot looks the same
+ * still has a new message to show.
  */
 export async function refreshPanes(paneIds: string[], deps: RefreshPanesDeps): Promise<ManagersSnapshot> {
+  for (let running = deps.inFlight?.() ?? null; running; running = deps.inFlight?.() ?? null) {
+    await running.catch(() => undefined);
+  }
   for (const key of managerKeysForPanes(deps.current(), paneIds)) deps.transcripts.delete(key);
   const next = await deps.refresh();
   const keys = managerKeysForPanes(next, paneIds);

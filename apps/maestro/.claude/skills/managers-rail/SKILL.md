@@ -3,8 +3,8 @@ name: managers-rail
 description: "The desktop app's managers rail and manager page: the herdr client, avatars, badges, Not running group, reply box, menu buttons, review file. Use when editing herdr-client.ts, managers.ts or manager-*.ts, or when an avatar, badge, start command, reply or menu button misbehaves."
 metadata:
   type: concept-skill
-  version: "1.4"
-  last-update: 5216f47aec409277ca77c4fe539dc0319a2aebb8
+  version: "1.5"
+  last-update: 122dc977ed623d7f9fcbdcd26544047d521befad
 ---
 
 # Managers rail
@@ -130,10 +130,10 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 ## main/managers-rail.ts: poll, cache, seen file
 
 - **One app-wide driver**, not one per window. `startManagersPoller` starts `managersLiveUpdates` with `nodeHerdrEvents`, and takes a getter for the open project root that is read at each refresh.
-- **Events.** An event for a watched manager pane starts one fixed 250 ms window (`EVENT_DEBOUNCE_MS`) from the first event; later events in it are not extended. Its panes go to `refreshPanes`, which drops their cached transcripts and refreshes. An event for any other pane is dropped before a read.
+- **Events.** An event for a watched manager pane starts one fixed 250 ms window (`EVENT_DEBOUNCE_MS`) from the first event; later events in it are not extended. Its panes go to `refreshPanes`, which first waits for any refresh already running, then drops their cached transcripts and starts a refresh in the same step. An event for any other pane is dropped before a read.
 - **Backstop poll.** `MANAGERS_POLL_MS = MANAGERS_FALLBACK_POLL_MS = 15_000`, in both modes. With no subscription it is the whole rail.
 - **Reconnect.** A drop or refusal waits 1 s, 2 s, 4 s … capped at 30 s (`RECONNECT_BASE_MS`, `RECONNECT_MAX_MS`); going live resets it. Going live refreshes every watched pane once, because changes during the gap were never delivered. A drop never stops the rail.
-- **One in-flight refresh.** Concurrent `refreshManagers()` calls share it; an event refresh waits for it, then reads herdr again.
+- **One in-flight refresh.** Concurrent `refreshManagers()` calls share it; an event refresh waits for it, then starts its own.
 - **Push only on change.** `publish` compares the JSON text and sends `managers:changed` to every window only
   when it differs.
 - **Survives a project switch.** The snapshot is main-owned and is **not** retargeted on `project:changed`,
@@ -216,6 +216,7 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - **Adding a herdr call** means adding it to `HerdrPort` and `herdrOver`, with an explicit pane id and
   the same tolerant parse. Do not call `herdr` from anywhere else in the app.
 - **Changing the subscription** means editing `herdrEventsOver` or `parseHerdrEvent`. Only `pane.agent_status_changed` is subscribed; a herdr upgrade re-checks `HERDR_EVENTS_BUILT_AGAINST`.
+- **Refresh must start at once.** `refreshPanes` drops the transcripts and calls `refreshManagers` in one synchronous step, after any in-flight refresh has ended. Pass `refreshManagers` directly; a wrapper that awaits first lets a read in between put an older transcript back.
 - **Adding a field to the snapshot** means changing the `ManagersSnapshot` type in `contracts.ts`; the push and the seed share it.
 - **Building the start command again** in the rail, the poll or a test fixture is the failure this design
   forbids. Call `startLine` or `openManagerPlan`.

@@ -304,3 +304,120 @@ describe("the fast turn: idle, working, idle inside one debounce window (363 q00
     expect(notified).toEqual([]);
   });
 });
+
+describe("an event during a running refresh still brings the badge up to date (363 round 3)", () => {
+  const KEY = "/p#a";
+  const PANE = "w1:p1";
+  const READ_MS = 500;
+
+  /**
+   * A stand-in for main's rail: one in-flight refresh shared by callers (refreshManagers), and a transcript cache
+   * that is reused while the status is unchanged (factsFor's rule). A transcript read takes READ_MS and returns
+   * what the transcript held when the read began.
+   */
+  function fakeRail() {
+    const transcripts: TranscriptCache = new Map();
+    let transcript = "m1";
+    let inFlight: Promise<ManagersSnapshot> | null = null;
+    let snapshot: ManagersSnapshot | null = null;
+    const seen = "m1";
+    const snapshotOnce = async (): Promise<ManagersSnapshot> => {
+      let lastId = transcripts.get(KEY)?.facts.lastMessageId ?? null;
+      if (!transcripts.has(KEY)) {
+        const read = transcript;
+        await new Promise((r) => setTimeout(r, READ_MS));
+        lastId = read;
+        transcripts.set(KEY, {
+          sessionId: "s",
+          agentStatus: "idle",
+          title: "t",
+          readAt: Date.now(),
+          facts: { openQuestion: false, lastMessageId: read },
+        });
+      }
+      return {
+        herdr: "ok",
+        avatars: [
+          {
+            key: KEY,
+            slug: "a",
+            projectName: "p",
+            projectRoot: "/p",
+            paneId: PANE,
+            initials: "A",
+            color: "#000000",
+            state: "waiting",
+            needsYou: false,
+            unread: lastId !== null && lastId !== seen,
+            rerunSetManager: false,
+          },
+        ],
+        notRunning: [],
+      };
+    };
+    const refreshManagers = (): Promise<ManagersSnapshot> => {
+      if (inFlight) return inFlight;
+      inFlight = snapshotOnce()
+        .then((s) => (snapshot = s))
+        .finally(() => {
+          inFlight = null;
+        });
+      return inFlight;
+    };
+    return {
+      transcripts,
+      refreshManagers,
+      inFlight: () => inFlight,
+      current: () => snapshot,
+      badge: () => snapshot?.avatars[0]?.unread ?? null,
+      write: (id: string) => (transcript = id),
+    };
+  }
+
+  async function run(withInFlight: boolean) {
+    const rail = fakeRail();
+    const src = fakeSource();
+    const driver = managersLiveUpdates({
+      connect: src.connect,
+      refresh: (ids) =>
+        ids
+          ? refreshPanes(ids, {
+              current: rail.current,
+              transcripts: rail.transcripts,
+              ...(withInFlight ? { inFlight: rail.inFlight } : {}),
+              refresh: rail.refreshManagers,
+              notify: () => undefined,
+            })
+          : rail.refreshManagers(),
+      managerPanes: () => rail.current()?.avatars.map((a) => a.paneId) ?? [],
+    });
+    driver.start();
+    await vi.advanceTimersByTimeAsync(READ_MS);
+    src.state("live");
+    await vi.advanceTimersByTimeAsync(READ_MS + EVENT_DEBOUNCE_MS);
+    expect(rail.badge()).toBe(false);
+
+    // A refresh starts (here: the 15 s backstop poll) and reads the transcript before the new message.
+    rail.transcripts.clear();
+    await vi.advanceTimersByTimeAsync(MANAGERS_FALLBACK_POLL_MS - READ_MS * 2 - EVENT_DEBOUNCE_MS);
+    expect(rail.inFlight()).not.toBeNull();
+    // The fast turn lands while that read is running: idle, working, idle, with a new message.
+    await vi.advanceTimersByTimeAsync(50);
+    rail.write("m2");
+    src.event(PANE, "working");
+    src.event(PANE, "idle");
+    // Within about a second: the debounce, the end of the running read, and one fresh read.
+    await vi.advanceTimersByTimeAsync(EVENT_DEBOUNCE_MS + READ_MS * 2);
+    const badge = rail.badge();
+    driver.stop();
+    return badge;
+  }
+
+  it("the badge shows the new message within about a second", async () => {
+    expect(await run(true)).toBe(true);
+  });
+
+  it("without waiting for the running refresh, its old read is put back and the badge lags (why inFlight is passed)", async () => {
+    expect(await run(false)).toBe(false);
+  });
+});
