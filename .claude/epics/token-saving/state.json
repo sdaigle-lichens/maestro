@@ -696,6 +696,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-27T13:57:30.478Z"
+    },
+    {
+      "name": "token-saving-416",
+      "task": ".claude/maestro-tasks/416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "pane": "w1:p18",
+      "added_at": "2026-12-27T14:19:47.057Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -8945,6 +8955,64 @@
       "file": "inbox/r364-415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
       "at": "2026-12-27T13:55:42.918Z",
       "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "review",
+      "id": "m060",
+      "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.review.md",
+      "at": "2026-12-27T14:33:38.272Z",
+      "from": "token-saving-416"
+    },
+    {
+      "kind": "verdict",
+      "id": "m060",
+      "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-27T14:33:46.869Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "question",
+      "id": "q088",
+      "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "file": "inbox/q088-416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "source": ".claude/maestro-tasks/notes/416-refresh.question.md",
+      "at": "2026-12-27T18:51:32.558Z",
+      "from": "token-saving-416"
+    },
+    {
+      "kind": "answer",
+      "id": "q088",
+      "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "text": "Host refresh done in the 416 worktree. Checked with cmp: lib/maestro-session, maestro-epic, maestro-session-cleanup, maestro-task-status and maestro-session-heartbeat match their sources. Rerun the parity and affected tests, then request the commit.",
+      "at": "2026-12-27T19:00:10.146Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r365",
+      "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "file": "inbox/r365-416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "at": "2026-12-27T19:00:39.579Z",
+      "from": "token-saving-416"
+    },
+    {
+      "kind": "ack",
+      "id": "r365",
+      "file": "inbox/r365-416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "at": "2026-12-27T19:13:13.848Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r366",
+      "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "file": "inbox/r366-416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "at": "2026-12-27T19:13:40.871Z",
+      "from": "token-saving-416"
     }
   ],
   "boundaries": {

@@ -3339,11 +3339,12 @@
     }
   },
   "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "417-updating-a-workflow-through-its-spec-keeps-the-pass-routes-of-steps-off-the-normal-path.md": {
     "status": "ready",
