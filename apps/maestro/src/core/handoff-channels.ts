@@ -477,8 +477,8 @@ function isNonEmptyArray(value: unknown): boolean {
 /**
  * `112`: whether a lane entry is a skill-gap report — in the scribe's lane, with a gap block (see
  * `hasGapBlock`). Such an entry is inlined to every scribe IN ITS SCOPE (`144`) and never retired on
- * delivery; only a scribe's `SKILL_GAPS_HANDLED:` line (`acknowledgeGaps`) or `sweep`'s age cap
- * removes it.
+ * delivery; only a scribe's `SKILL_GAPS_HANDLED:` line (`acknowledgeGaps`) or `gap-reports --drop`
+ * retires it. `sweep` never ages it out (`416`).
  */
 export function isGapReport(entry: ChannelEntry): boolean {
   return path.basename(path.dirname(entry.path)) === SCRIBE_LANE && hasGapBlock(entry.body);
