@@ -700,12 +700,12 @@
     {
       "name": "token-saving-416",
       "task": ".claude/maestro-tasks/416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
-      "pane": "w1:p18",
       "added_at": "2026-12-27T14:19:47.057Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-27T19:32:22.332Z"
     }
   ],
   "log": [
