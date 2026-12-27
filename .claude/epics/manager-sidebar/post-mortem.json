@@ -163,6 +163,20 @@
       "topic": "cold review skipped",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p013",
+      "source": {
+        "kind": "worker",
+        "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+        "session": "manager-sidebar-414"
+      },
+      "at": "2026-12-27T12:17:29.540Z",
+      "description": "The orchestrator skipped the cold review step for a guarded file: after the manager review's on-track verdict, plan-step printed no RUN: guard-diff-check line, and the orchestrator went straight to @test though the ticket said 'manager-page.ts (guarded file: cold review)'. The manager rejected the first commit request (r034) for it; the cold review then ran and found a real race in pickManagerOption.",
+      "evidence": "approval-check r034: NOT APPROVED (rejected): The cold review did not run: apps/maestro/src/core/manager-page.ts is changed and is in guarded-files.txt",
+      "topic": "cold review not triggered",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

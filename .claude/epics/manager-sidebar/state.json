@@ -925,6 +925,66 @@
       "file": "inbox/r034-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
       "at": "2026-12-27T12:10:40.315Z",
       "by": "maestro-mgr-340efb3e"
+    },
+    {
+      "kind": "report",
+      "id": "r035",
+      "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "file": "inbox/r035-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "at": "2026-12-27T12:16:47.568Z",
+      "from": "manager-sidebar-414"
+    },
+    {
+      "kind": "ack",
+      "id": "r035",
+      "file": "inbox/r035-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "at": "2026-12-27T12:17:07.533Z",
+      "by": "maestro-mgr-340efb3e"
+    },
+    {
+      "kind": "report",
+      "id": "r036",
+      "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "file": "inbox/r036-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "at": "2026-12-27T12:17:49.892Z",
+      "from": "manager-sidebar-414"
+    },
+    {
+      "kind": "ack",
+      "id": "r036",
+      "file": "inbox/r036-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "at": "2026-12-27T12:17:59.312Z",
+      "by": "maestro-mgr-340efb3e"
+    },
+    {
+      "kind": "report",
+      "id": "r037",
+      "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "file": "inbox/r037-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "at": "2026-12-27T12:20:26.264Z",
+      "from": "manager-sidebar-414"
+    },
+    {
+      "kind": "ack",
+      "id": "r037",
+      "file": "inbox/r037-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "at": "2026-12-27T12:23:50.821Z",
+      "by": "maestro-mgr-340efb3e"
+    },
+    {
+      "kind": "report",
+      "id": "r038",
+      "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "file": "inbox/r038-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "at": "2026-12-27T12:24:14.932Z",
+      "from": "manager-sidebar-414"
+    },
+    {
+      "kind": "ack",
+      "id": "r038",
+      "file": "inbox/r038-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "at": "2026-12-27T12:26:26.775Z",
+      "by": "maestro-mgr-340efb3e"
     }
   ],
   "boundaries": {
@@ -934,9 +994,9 @@
     }
   },
   "merge_turn": {
-    "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
-    "base": "cc747af77519aaeb19d683064ca10bae710f3712",
-    "at": "2026-12-27T00:33:12.126Z"
+    "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+    "base": "39aee39f723815ae2f74c3b741c5194afb9c8e30",
+    "at": "2026-12-27T12:18:07.025Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -974,6 +1034,12 @@
       "base": "cc747af77519aaeb19d683064ca10bae710f3712",
       "result": "green",
       "at": "2026-12-27T00:44:34.998Z"
+    },
+    "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md": {
+      "commit": "2501a0b65b1625b0d8c45e3836e437eb3f6729e1",
+      "base": "39aee39f723815ae2f74c3b741c5194afb9c8e30",
+      "result": "green",
+      "at": "2026-12-27T12:20:18.018Z"
     }
   },
   "suite_attempts": {
