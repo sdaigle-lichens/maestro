@@ -123,6 +123,33 @@
       "topic": "review-brief-dirty-at-merge",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p010",
+      "source": {
+        "kind": "worker",
+        "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+        "session": "manager-sidebar-363"
+      },
+      "at": "2026-12-27T00:32:48.746Z",
+      "description": "A reviewer 'non-blocking' warning that broke acceptance criterion 1 (rail badge could lag up to 30 s after a fast turn during a running refresh) was passed on to scribe and the commit stop instead of being looped back; the manager had to order a second fix commit after the first commit.",
+      "evidence": "reviewer round 1 warnings[0]: refreshPanes drops the cache before awaiting an in-flight refresh; fixed in 993858ef",
+      "topic": "warning vs acceptance criterion",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p011",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-0ffd88ee"
+      },
+      "at": "2026-12-27T00:37:29.899Z",
+      "description": "363 was planned and reviewed as app-only, but it edited core/herdr-client.ts, which the plugin bundles into maestro-epic.cjs. Neither the merge plan nor the manager's review of its touches caught it, and it only showed as a red full suite in the merge turn.",
+      "evidence": ".claude/logs/verify-20261227T003637.log (parity.test.ts), report r031",
+      "topic": "app-only task edits a file bundled into the plugin",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

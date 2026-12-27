@@ -3279,5 +3279,12 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "token-saving"
+  },
+  "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md"
+    ],
+    "epic": "token-saving"
   }
 }
