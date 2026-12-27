@@ -195,6 +195,19 @@
       "hash_seen": "934cdee37e5367de0a931a3b4d1e517f3147cb97069afb5807bd2edc8e7308d8"
     },
     {
+      "_key": "27fbe3690223a9c26cc6ab4a498207a7",
+      "purpose": "Result of picking a pinned question's option on the manager page: the option's reply typed verbatim, with the send time, or refused with nothing typed (working, blocked, not-live, changed, unknown), or failed when herdr refused.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export type ManagerPickResult =",
+      "hash_seen": "17572747c769df7cb647d8613cb47643852b938d28d2ce3c663c1ea19289bafd"
+    },
+    {
       "_key": "2a9693f18900ba716aed47a74ba019fe",
       "purpose": "Save payload of the manager-channels slice, which writes only manager_channels; off is the default and removes the key.",
       "inputs": [],

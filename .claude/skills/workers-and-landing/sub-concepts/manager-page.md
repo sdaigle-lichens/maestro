@@ -5,11 +5,13 @@ Code side of the desktop app's manager page (`268`-`270`). Not part of the worke
 
 | File | What it holds |
 | --- | --- |
-| `manager-page.ts` | `loadManagerPage`, `replyToManager`, `focusManager`, `answerManagerMenu` (presses a button's keys), `openManagerReview` (injected `ReviewOpener`). `resolveManagerKey` is the one key-to-project resolver; the epic must exist. Herdr is injected as `HerdrPort`. |
+| `manager-page.ts` | `loadManagerPage`, `replyToManager`, `pickManagerOption`, `focusManager`, `answerManagerMenu` (presses a button's keys), `openManagerReview` (injected `ReviewOpener`). `resolveManagerKey` is the one key-to-project resolver; the epic must exist. Herdr is injected as `HerdrPort`. |
 | `manager-menu.ts` | The pure half of the menu buttons (`recogniseMenu`, `keysFor`, `pageMenu`, `sameScreen`), and the review-file readers (`latestReviewFile`, `isSafeReviewFile`, `copyReviewFile`, 4 MB cap). |
 | `manager-completions.ts` | The reply box's completion lists for the manager's own project: skills, project and user `.claude/commands`, agents, tracked files up to `COMPLETION_FILES_MAX`. Read-only, never throws. |
 
-- **The user's reply is typed into the manager's pane only while it waits**, and that text is never an approval.
+- **A reply is typed into the manager's pane while it waits or works** (`414`, `replyRefusal`); a pick of the pinned
+  question's option only while it waits (`pickRefusal`), and is refused (`changed`) when the open question or the
+  pane is no longer the one the page showed. Blocked or not live refuses both. That text is never an approval.
 - **The page never writes an approval record.** Approve/Reject and Allow/Deny press real menu keys in the
   manager's pane; the human-review-gate hook signs the record from that pick, as when the user picks in herdr.
 - **`recogniseMenu` fails closed**: exactly one pending tool call, exactly one `1.` run with one cursor

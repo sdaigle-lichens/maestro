@@ -144,25 +144,6 @@
       "hash_seen": "5fbfbde9fa98cbaa7ff5d2c44023d2108d457415e0de4075d85fe3e7c4870272"
     },
     {
-      "_key": "054fef537718d7556cba45fd016c8c05",
-      "purpose": "Resolves a path to its real location through symlinks, falling back to a resolved absolute path when the target does not exist.",
-      "inputs": [
-        "p: path to resolve"
-      ],
-      "outputs": [
-        "real path, or the absolute resolved path if realpath fails"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "paths",
-        "secrets",
-        "filesystem"
-      ],
-      "sig_seen": "function realOr(p: string): string",
-      "hash_seen": "d8a6a86d9b72a6d4578282efc04b8db7166f845ae2747be7a295c8de767a2119"
-    },
-    {
       "_key": "060f8e709b3a01f66d0c7a4d1be341d8",
       "purpose": "Input to the prune of worker services: the main checkout, the workers still on record, dry-run flag, and whether a failed docker query is reported.",
       "inputs": [],
@@ -829,24 +810,6 @@
       "hash_seen": "16245655633c8188c63afecd08c1b8974f90cec687a19b6a2defb8652f332eee"
     },
     {
-      "_key": "1ce68d0bac48eed7e64b2f32e4ce6c91",
-      "purpose": "True only when the WORKER_RUNTIME_ENV variable, trimmed and lowercased, equals 'docker' in the given environment (default process.env). Any other value, or no value, is false.",
-      "inputs": [
-        "env: environment map, default process.env"
-      ],
-      "outputs": [
-        "boolean"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "docker",
-        "worker-container"
-      ],
-      "sig_seen": "function isContainerWorker(env: Record<string, string | undefined> = process.env): boolean",
-      "hash_seen": "c15d961e080f233fbd2c16ecee61d4e62021374876e40fc752aa61a5c85f0a9e"
-    },
-    {
       "_key": "1d394d26b116eaf234bacd7d2157efb9",
       "purpose": "Type of the result of parsing worker_services: the ordered list of service names or a refusal message.",
       "inputs": [],
@@ -1103,6 +1066,24 @@
       ],
       "sig_seen": "export type ServicesHeldStep = readonly [label: string, run: () => void];",
       "hash_seen": "8ed3e0946d955a2ad1d8d74ee0da5c42582b1c3611a6974135c6adca9623efbe"
+    },
+    {
+      "_key": "2595596594202e27582b20dd14041857",
+      "purpose": "The not-written result of the plain merge-turn command, which never records an approval; its reason names the approve --merge-turn command that does.",
+      "inputs": [
+        "task: the task file",
+        "base: the handed commit"
+      ],
+      "outputs": [
+        "a not-written result"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn"
+      ],
+      "sig_seen": "function plainMergeTurnHandOver(task: string, base: string): HandOverResult",
+      "hash_seen": "a7d0c97739a3b92bf68b78db1ef13fc156d73ae0e734cb0684c0fd356b5e6f2f"
     },
     {
       "_key": "26bd9eea42e222f0a8af63be067c9200",
@@ -1363,6 +1344,24 @@
       ],
       "sig_seen": "function envNamesOf(args: string[], tag: string): string[]",
       "hash_seen": "27221732b4347d83e8cce8c0c9495e0fc54b22d4d1b80e6525c4524842f0a461"
+    },
+    {
+      "_key": "2b8cf653861aa52ece666142544d0820",
+      "purpose": "Keeps the user's approval record in its own per-commit file, replacing their earlier answer for that commit. A record that names no commit is not kept.",
+      "inputs": [
+        "root: the approvals root",
+        "key: project, epic, task and stop",
+        "record: the user's record"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record",
+        "user-answer"
+      ],
+      "sig_seen": "function writeUserAnswer(root: string, key: ApprovalKey, record: ApprovalRecord): void",
+      "hash_seen": "8d328c6b9d076c120cef9b1ac26224ce7de1f458ff15990d510e09b7bfb1b4b9"
     },
     {
       "_key": "2d2eeb38f2c1d0b0fcfd99800e557a7b",
@@ -1722,6 +1721,23 @@
       "hash_seen": "5cfa8d34218d6391652459e89d17a7dc876a8ccb95bdb856020837da356c9c35"
     },
     {
+      "_key": "37e7d7d721bf9e793ca8a7b7ba6a5efc",
+      "purpose": "Builds the approval-request command text a worker runs for its commit stop when no record came with the merge turn.",
+      "inputs": [
+        "task: the task file"
+      ],
+      "outputs": [
+        "the command text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn"
+      ],
+      "sig_seen": "function commitRequestHint(task: string): string",
+      "hash_seen": "1a33ced15704699402e317f9fc490262431702be0c7289bc0b06b482a9859d86"
+    },
+    {
       "_key": "3954c93a8ac4baf43e322bb394339c84",
       "purpose": "Plans what a merge does for one task. A host worker's merge is unchanged. A Docker worker's merge refuses, with a reason and next step, unless the record is green, is for this exact commit, and the default branch changed only in bookkeeping since the tested commit. If host-run paths changed and the user has not approved them, it returns needs-user with those paths. Otherwise it returns git-only.",
       "inputs": [
@@ -1739,6 +1755,41 @@
       ],
       "sig_seen": "function planTrust(input: TrustInput): TrustPlan",
       "hash_seen": "e73d629384f3aff7909c2e79832144da2cfbbaeeb78a6e7fa61e20a3477de61a"
+    },
+    {
+      "_key": "397a5e7927d50afa11e27520e3772f42",
+      "purpose": "What giving a Docker worker the merge turn did about its commit approval: written (a manager record for the branch tip), covered (the last approval already names the tip), not-written (a condition failed or a fact was unreadable) or failed (the write threw).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "approval-record"
+      ],
+      "sig_seen": "export type HandOverResult =",
+      "hash_seen": "24e8ffdc720333d5d5ea5d00b258f8ea9afad74d007c83391d8f45b1a5dcf709"
+    },
+    {
+      "_key": "39a3f5cc188b466162c5a371a5235f74",
+      "purpose": "Judges the hand-over: Docker worker, manager-judges route, recorded manager calling, last commit-stop record a valid approval, no pending escalation, and a tip that is the approved commit or one single-parent commit on top of it. Writes a manager record for the tip only when all hold and the user has not already answered at that tip.",
+      "inputs": [
+        "root: the approvals root",
+        "input: the hand-over facts"
+      ],
+      "outputs": [
+        "the hand-over result, with the reason when nothing was written"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "docker-worker",
+        "approval-record",
+        "fail-closed"
+      ],
+      "sig_seen": "function handOver(root: string, input: HandOverInput): HandOverResult",
+      "hash_seen": "07b0b75be25dbe2788e0a90b7d6dd6831cc17d368aa7fcfffc8bb7dc444e10cd"
     },
     {
       "_key": "3aff7dc06444f724fa9dc35a623500c9",
@@ -2773,6 +2824,21 @@
       "hash_seen": "d9128ebb50ecba6381c5a708d6052aadeaf1b6c415b58aeca91963bf3bf8d21e"
     },
     {
+      "_key": "5937c8bc110c321f8636997309129809",
+      "purpose": "The facts the merge-turn hand-over judges: project, epic and task, whether the worker is a recorded Docker worker, its approval route, whether the caller is the recorded manager, and the repository and git reader. A null in one of the judged facts means it could not be read, and refuses.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "docker-worker",
+        "fail-closed"
+      ],
+      "sig_seen": "export interface HandOverInput {",
+      "hash_seen": "e743954d47b75723570b545cbdd62b12f7638f00a0eb9b16cac41e432c1222c6"
+    },
+    {
       "_key": "59be4d37cf742d0e41b70674cb24a9cc",
       "purpose": "Describes the page's read of a worker image setting: apt packages, rust version and dockerfile fragment path, with any invalid stored value reported instead of thrown.",
       "inputs": [],
@@ -3171,23 +3237,6 @@
       "hash_seen": "69d41c078c79642ea02393001b7a0a034d8de0acf409bfe83a5f5f13c5887490"
     },
     {
-      "_key": "6778378d14a49b316e25ffeef7495001",
-      "purpose": "Quotes a string for a POSIX shell. Plain names of letters, digits and a few safe symbols pass unchanged; anything else is wrapped in single quotes with embedded single quotes escaped, so a command shown to the user can be pasted safely.",
-      "inputs": [
-        "s: the string to quote"
-      ],
-      "outputs": [
-        "the string unchanged when it is shell-safe, otherwise a single-quoted version"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "pure-helper"
-      ],
-      "sig_seen": "function shellQuote(s: string): string",
-      "hash_seen": "9ff77b3e3f0d2aa45871ac1d9125665310a2d080a689fa415fab7e84e938ddfa"
-    },
-    {
       "_key": "67cddacc1cc425cca4b2d11e2b776824",
       "purpose": "managers:openReview core: finds the pending approval's review file, copies it into an app-owned folder through its checked descriptor, and opens the copy with the injected OS opener.",
       "inputs": [
@@ -3421,6 +3470,25 @@
       ],
       "sig_seen": "function runEpicBoundary(projectRoot: string, slug: string, phase: EpicBoundaryPhase, options: { force?: boolean } = {}): EpicBoundaryResult",
       "hash_seen": "3df3e2823f87850efb46c5c5e2d2335a704fec7b7fb2315ddadfe5ed174ffb4f"
+    },
+    {
+      "_key": "71aae5726b21188ae30422f9fc994f79",
+      "purpose": "Words the sentence typed to the worker before its merge-turn steps: either its branch tip's commit approval is recorded, or it must request one when the first step's check fails.",
+      "inputs": [
+        "result: the hand-over result",
+        "task: the task file"
+      ],
+      "outputs": [
+        "the lead sentence"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "docker-worker"
+      ],
+      "sig_seen": "function handOverWorkerLead(result: HandOverResult, task: string): string",
+      "hash_seen": "3b0832b234dbcfb0a71b72a34e727892d9aa120fa7dc126f243d6c2558e23f3d"
     },
     {
       "_key": "72004b02491c0589090be6b298b44239",
@@ -3788,23 +3856,6 @@
       ],
       "sig_seen": "function emptyReport(dryRun: boolean, docker: PruneReport[\"docker\"]): PruneReport",
       "hash_seen": "72275df79776fb5f723c0817e20a80ce03b7aa76e8aa4a4d189c0ce5925279aa"
-    },
-    {
-      "_key": "790dbb561fd3920afadb52187d5c1fff",
-      "purpose": "POSIX single-quotes a string for safe use as one shell word, escaping any embedded single quote as '\\'' so the value cannot break out of the quoting.",
-      "inputs": [
-        "value: the raw string to quote"
-      ],
-      "outputs": [
-        "the single-quoted shell word"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "pure-helper"
-      ],
-      "sig_seen": "function shellQuote(value: string): string",
-      "hash_seen": "a9a2114dab270838012dc9f82db0b9296f23d890310cf59f9cd18f62060e4975"
     },
     {
       "_key": "797a54ca854234f745b70a8beb6cd22c",
@@ -4275,6 +4326,21 @@
       "hash_seen": "1435787a46239c4f895b794fbda43217a66c42dd059f3299a1a1c1abde3a4029"
     },
     {
+      "_key": "8ea5cd4a77576724f729f842eb61afb5",
+      "purpose": "Reads the Linux kernel's boot id, or null when it cannot be read or is empty.",
+      "inputs": [],
+      "outputs": [
+        "the boot id, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-hook-proof"
+      ],
+      "sig_seen": "function readBootId(): string | null",
+      "hash_seen": "e1c254e7084a6702b439bbe1ede1d453756a9c9e68b25b6805a6e152df05a595"
+    },
+    {
       "_key": "8f250c853b6dbcf50c714f0ab84713f5",
       "purpose": "Classifies an AskUserQuestion as a worker's commit or merge approval prompt, returning commit, merge or null. A marked escalation question never counts. A question counts when a declining option sits beside one that acts on the work (merge wins over commit), or when an approve or yes option sits under a question that asks for the commit or merge.",
       "inputs": [
@@ -4472,23 +4538,6 @@
       ],
       "sig_seen": "function askedLabels(question: Record<string, unknown>): string[] | null",
       "hash_seen": "25587cabb1e5d68c994b3be4fd73a5c5c95698d4311896f4e67d01d38b8daa42"
-    },
-    {
-      "_key": "92339e965ac7547ec77d12396b944d2d",
-      "purpose": "Reads a JSON file and parses it. A missing, unreadable or invalid JSON file yields null instead of throwing, so callers can treat absent configuration as empty.",
-      "inputs": [
-        "p: absolute path of the JSON file"
-      ],
-      "outputs": [
-        "the parsed value, or null when the file cannot be read or parsed"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "user-files"
-      ],
-      "sig_seen": "function readJsonFile(p: string): unknown",
-      "hash_seen": "c08cd40e398b2881fd753f1a6dd64b2b07961d277364d99cb8901efd7ee32862"
     },
     {
       "_key": "9268e7061ba5d755ff64cea94b84d75c",
@@ -5729,24 +5778,6 @@
       "hash_seen": "1bee7437dda13592e5d6c828744dc5561386a6d715d43c87efea4059c6a8d524"
     },
     {
-      "_key": "b8246f10ffeac3a240a57856546f9421",
-      "purpose": "Lists the untracked files in the checkout that are not ignored, as paths relative to the top level. The output is NUL-separated so unusual file names survive. When git fails it returns an empty list rather than throwing.",
-      "inputs": [
-        "git: the git runner",
-        "top: the git top level"
-      ],
-      "outputs": [
-        "the relative paths of untracked, non-ignored files; an empty list when git fails"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "rebase"
-      ],
-      "sig_seen": "function untrackedIn(git: GitRunner, top: string): string[]",
-      "hash_seen": "7895b850ce43c3a6a26fb4dccb80a1203b08d9cd01c7a4f0b7b754ab1b810d29"
-    },
-    {
       "_key": "b83bfa10c2af98eb6fd670c3151804a4",
       "purpose": "Returns the sorted tracker keys whose epic field equals the slug.",
       "inputs": [
@@ -5784,6 +5815,20 @@
       ],
       "sig_seen": "function checkEnvFileText(text: string, launcherNames: readonly string[] = launcherEnvNames()): EnvFileCheck",
       "hash_seen": "b22837661fd67c5c1654a1a637069a2fe59fe5e69843626d5c5f2639c5316923"
+    },
+    {
+      "_key": "b923b87f0f347a70729a91b830960715",
+      "purpose": "Identifies the claude process that ran a session-start hook in a worker container: pid, its start time, the container's pid 1 start time, the boot id and the write time. The two start times tell apart containers that share a kernel and relaunches that reuse a pid.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-hook-proof",
+        "docker-worker"
+      ],
+      "sig_seen": "interface StartMark {",
+      "hash_seen": "19f586b62b7643f37cc04fa0c41014194fbb284827cdc068c91f844b2838f338"
     },
     {
       "_key": "ba9666f167ae338f9c83c1d9262325b9",
@@ -5889,19 +5934,6 @@
       ],
       "sig_seen": "export type RecognisedMenu =",
       "hash_seen": "71f324d65a0de6bddb768f72542a346c7328d7916335336a4a625292764c4e2e"
-    },
-    {
-      "_key": "bf9493a54155295870b568e44f1cc8ac",
-      "purpose": "The three reasons a reply to a manager is refused: working, blocked, or not-live.",
-      "inputs": [],
-      "outputs": [],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "manager"
-      ],
-      "sig_seen": "type RefusalReason = \"working\" | \"blocked\" | \"not-live\";",
-      "hash_seen": "cb5f1bb14d4b5ba05cbac4eb8a3f414785503825dac333332e93d53102da27ae"
     },
     {
       "_key": "bffc56058b2b0a90aff457b4fa2e3b8f",
@@ -6303,6 +6335,27 @@
       "hash_seen": "ec9a25bc76a09f18e268b80e6ef05cba35d55241e592f6426c333ba0394c99c6"
     },
     {
+      "_key": "cf375426554dad1a5b478371c7c7e49f",
+      "purpose": "When the manager gives a Docker worker the merge turn, records the ordinary commit approval for the task branch's tip so the worker needs no request before merging. Any fact that throws while being read becomes not-written; the landing gate itself is unchanged.",
+      "inputs": [
+        "root: the approvals root",
+        "input: the hand-over facts"
+      ],
+      "outputs": [
+        "the hand-over result"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "merge-turn",
+        "docker-worker",
+        "approval-record",
+        "fail-closed"
+      ],
+      "sig_seen": "function handOverCommitApproval(root: string, input: HandOverInput): HandOverResult",
+      "hash_seen": "11d87e97bbfdbca98ccb064df161b1b07438792230a1f24544cda626a9443860"
+    },
+    {
       "_key": "d1493366d7596215cb794b42250ec92a",
       "purpose": "One parsed `.merge-turns/` file name: its sequence number, task, handed base (null for a released tombstone) and the raw name.",
       "inputs": [],
@@ -6515,22 +6568,22 @@
       "hash_seen": "b230502241250bf858f04546d7e3f0da951ed1ce22e736df4d094ac0fd48c611"
     },
     {
-      "_key": "d883de52e98896c236250e32f56d8c36",
-      "purpose": "Returns the last non-empty line of a failed docker call's error or stderr, falling back to the exit status, for use in a refusal message.",
+      "_key": "d978233c3a8a645486e2385403be8163",
+      "purpose": "Words the hand-over's outcome for the manager: recorded, already covered, or not recorded with the reason, in which case the worker's commit request is to be judged as usual.",
       "inputs": [
-        "r: docker call result with error, stderr and status"
+        "result: the hand-over result",
+        "task: the task file"
       ],
       "outputs": [
-        "string: the last non-empty line, or 'exit N'"
+        "the manager's line"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "docker",
-        "error-message"
+        "merge-turn"
       ],
-      "sig_seen": "function firstLine(r: { error?: string; stderr: string; status: number | null }): string",
-      "hash_seen": "7d66737ccad491a928971f0977b260ca6569cd9e76123d174bc3bda62f3b6654"
+      "sig_seen": "function handOverManagerLine(result: HandOverResult, task: string): string",
+      "hash_seen": "533d20c2173095b0aa9984b948e88294dea7ab6a5d1b026b0b57c0e452109d02"
     },
     {
       "_key": "d999c2f8b324d8b0c3eaf6de16907caf",
@@ -7339,6 +7392,23 @@
       "hash_seen": "e983cff6cf391198ae01a6730fc51ba5ba932d5ba5c28678918d5814f48b2e65"
     },
     {
+      "_key": "ee8548ed5406e40c3a2322c45bc5d359",
+      "purpose": "Returns the time of a session-log line when it is a tool call, else null. Lines carrying a kind (phase, dispatch, handoff, session end), malformed lines and unparseable times are not tool calls.",
+      "inputs": [
+        "line: one session-log line"
+      ],
+      "outputs": [
+        "epoch milliseconds, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-hook-proof"
+      ],
+      "sig_seen": "function toolCallTime(line: string): number | null",
+      "hash_seen": "5f9d13dd3e0594619cef77b19c72298b3bf8b05a8c3d0c6f2cebc960f2318a64"
+    },
+    {
       "_key": "eefbcad1bba5003cc8632c5683523ace",
       "purpose": "A tool call the manager itself made, as read from its transcript: the call id, the tool name and the raw input.",
       "inputs": [],
@@ -7470,6 +7540,27 @@
       ],
       "sig_seen": "function decideFailure(kind: FailureKind, attempts: number): FailureDecision",
       "hash_seen": "8dcaff5c76f948bac5c4036a8dfbea393dbc9a25d3e9e7f1c9d382b1705bc034"
+    },
+    {
+      "_key": "f28d7dfbde44015a09179fd4e661708e",
+      "purpose": "Types the picked option's reply verbatim into the manager's pane, only while it waits. The question is re-read from a fresh transcript and the pane looked up again just before typing; a different question, missing option or different pane is refused as changed, with nothing typed.",
+      "inputs": [
+        "key: the manager key",
+        "questionId: the pinned question's id",
+        "number: the option number",
+        "opts: the herdr port and transcript reader",
+        "now: clock"
+      ],
+      "outputs": [
+        "the pick result"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function pickManagerOption(key: unknown, questionId: unknown, number: unknown, opts: ManagerPageOptions, now: () => Date = () => new Date()): Promise<ManagerPickResult>",
+      "hash_seen": "6158ff6eabafb2a12ddc1a2d14d6966759370a8a2dabdf5b1715bed94e28fdf5"
     },
     {
       "_key": "f28e2be5a68ecbe74d37ae4da2e82a40",
@@ -8344,6 +8435,10 @@
       "reason": "Collects each marked question's answer text from the tool response."
     },
     {
+      "_key": "0f872fac5d09dc8feb721a282ed66fb3",
+      "reason": "Refuses while a commit-stop escalation awaits the user."
+    },
+    {
       "_key": "0f8e02ebb31966c7b094d4fdddfe077b",
       "reason": "formatServicesRemoval takes a RemoveServicesOutcome as its r parameter."
     },
@@ -8828,6 +8923,10 @@
       "reason": "Reads the prepare step's env var names through envNamesOf."
     },
     {
+      "_key": "2b029c73ba42b73dad1253c34fd186f4",
+      "reason": "Carries over the suite value of the approval it follows."
+    },
+    {
       "_key": "2b2c973aac8846b91111597222889359",
       "reason": "Skips a task scope, which has no epic boundaries or base."
     },
@@ -8870,6 +8969,10 @@
     {
       "_key": "2d0ee380a89080af092c362c7594797a",
       "reason": "Compares the dirty tracked files with the branch's copies, so a file that differs from the branch is classified as set-aside or restore instead of being left in place."
+    },
+    {
+      "_key": "2d3d05d2b81b1c648efadc0cf1315a96",
+      "reason": "Creates the stop's user-answers folder."
     },
     {
       "_key": "2d4374f5b2d2c97a2213577e2e024d55",
@@ -9060,6 +9163,10 @@
       "reason": "Checks that herdr is on PATH; without it the relay returns the no-op handle instead of polling."
     },
     {
+      "_key": "350e6ae8c555a0dea2ef5f11f1f768c1",
+      "reason": "Rebuilds the open question's id and options from the fresh transcript."
+    },
+    {
       "_key": "35314ca57b2923e6829d7db3df9387d3",
       "reason": "Gets the npm hook packages the plugin and project hook folders need."
     },
@@ -9102,6 +9209,10 @@
     {
       "_key": "36b4226bec7bab366e45394f37849f20",
       "reason": "readWorkerToken returns a TokenResult, the ok-with-token or failed-with-message shape that its callers branch on."
+    },
+    {
+      "_key": "36b9316577bdae40d592c9389f8d5ee9",
+      "reason": "Judges the state again as the last step before typing."
     },
     {
       "_key": "3712ba9a488a8976853e9ec720657850",
@@ -9428,6 +9539,10 @@
       "reason": "The 'did not start' refusal quotes the first line of the failed compose up call."
     },
     {
+      "_key": "47bb47cd974e3e64a683a3b7a3ecbb7a",
+      "reason": "Refuses early when the manager is not waiting."
+    },
+    {
       "_key": "47d0ee9874b7593ba4ba89837f63bcaf",
       "reason": "Re-recognises the menu from the re-read screen so the keys come from what is shown now."
     },
@@ -9446,6 +9561,10 @@
     {
       "_key": "49835fbd23f84af580b53c43a66e951a",
       "reason": "workerRunArgs passes the worker's own in-container worktree path into containerSettingsOverride, so the settings override names the one worktree that this claude may read."
+    },
+    {
+      "_key": "4993e411612dd8cc9bfee79003cc5e6f",
+      "reason": "Finds the pane whose transcript is read."
     },
     {
       "_key": "49be1b7dde471d15ecd66d083a1c9eb9",
@@ -10202,6 +10321,10 @@
     {
       "_key": "6a9bce58d6749905f8244a79165433e5",
       "reason": "Reports the tracked differences that remain after the restore."
+    },
+    {
+      "_key": "6aef76ea381af9c678a00335b8de7d50",
+      "reason": "Finds the last commit-stop record and the commit it names."
     },
     {
       "_key": "6bf452efa8e76495efbad8a4a93a30b9",
@@ -11080,6 +11203,10 @@
       "reason": "Looks up the worker recorded for this task."
     },
     {
+      "_key": "96ceb4f4538accecf189e81b937df962",
+      "reason": "Never replaces the user's own answer at the tip."
+    },
+    {
       "_key": "96eb338f98f42bcc306b3ea488d6fd58",
       "reason": "Filters candidate files: review files never count as the branch's task file."
     },
@@ -11356,8 +11483,16 @@
       "reason": "closeWorkerPane returns a CloseResult."
     },
     {
+      "_key": "a8809c7851640770e650b25ad63ad495",
+      "reason": "Names the file after the record's commit, and skips a record with none."
+    },
+    {
       "_key": "a8b78b52e1c4e105ca44dc9ce24448ad",
       "reason": "Reads a docker query through the one helper, so a failure is never an empty result."
+    },
+    {
+      "_key": "a939207e39ef2f1f623e426ed34db369",
+      "reason": "Resolves the key to a project and existing epic."
     },
     {
       "_key": "a93c768644a1b43f0708b57fef024f94",
@@ -11816,6 +11951,10 @@
       "reason": "Writes the record to both the legacy and numbered files."
     },
     {
+      "_key": "c02d678812257d2961da4ab584f75a8e",
+      "reason": "Places the answer file in that folder."
+    },
+    {
       "_key": "c0386a0d393ba49bf04c16052e506a92",
       "reason": "Clears a pending escalation that a user answer settles."
     },
@@ -11826,6 +11965,10 @@
     {
       "_key": "c0afd051c6a681e4713909da3493f2a2",
       "reason": "Keys each question so a re-ask maps to the same inbox entry."
+    },
+    {
+      "_key": "c0c80042fd9174d0322d8d3b976b61d3",
+      "reason": "Records the manager's approval for the branch tip."
     },
     {
       "_key": "c0fda83b1c9577ae870c20ef44639a48",
@@ -11910,6 +12053,10 @@
     {
       "_key": "c39b98de638fa6ee62f97e2cfdb0d7db",
       "reason": "Declares the input type, so callers pass the files, timeout and injected functions that the wait loop needs."
+    },
+    {
+      "_key": "c416a927a32e1fdb5f5ee930e7360177",
+      "reason": "Shows the request the worker will send when nothing was recorded."
     },
     {
       "_key": "c44565be1f9c2c78c6b0e389571c6a70",
@@ -12308,6 +12455,10 @@
       "reason": "The before parameter is the snapshot the restore compares the current checkout against and resets to."
     },
     {
+      "_key": "d6a7ffe4e0ed5429c3a4eb58ce37b8d3",
+      "reason": "Tells the worker which request to send when nothing was recorded."
+    },
+    {
       "_key": "d6ae8068b82a9a7ec4a9bc77a7e9ccbe",
       "reason": "planMerge quotes a path for a printed shell command with shellQuote."
     },
@@ -12412,6 +12563,10 @@
       "reason": "The parameter type shows that dockerfileFor takes the project's ImageSpec."
     },
     {
+      "_key": "dbf5837d3f125caf3d0010c322c1bdb3",
+      "reason": "Runs the judgement inside a catch that turns a throw into not-written."
+    },
+    {
       "_key": "dc428eb3ad45ac6f4d4529eda1e87d5e",
       "reason": "Finds the main checkout root from the project root; the task worktree path is computed from it."
     },
@@ -12466,6 +12621,10 @@
     {
       "_key": "e0110cc0b50797f8b3848893e42310fb",
       "reason": "planMerge quotes a path for a printed shell command with shellQuote."
+    },
+    {
+      "_key": "e0a5328a5055aa752182a97c007f450c",
+      "reason": "Checks that the last record is a valid approval, not a rejection."
     },
     {
       "_key": "e0ac99e93bfdc23d90beb8fd015537b7",
@@ -12906,6 +13065,10 @@
     {
       "_key": "f9ed1fb9c733e2aad5aa3ef07e1b050b",
       "reason": "Takes the sorted names to pick the newest and detect a tie."
+    },
+    {
+      "_key": "fa9f1e71795bcffde368d70d40835895",
+      "reason": "Looks the pane up again to catch a change during the transcript read."
     },
     {
       "_key": "fb016336fbd24ccda944b5c19e14048b",

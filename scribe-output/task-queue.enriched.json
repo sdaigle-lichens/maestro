@@ -2270,6 +2270,25 @@
       "hash_seen": "06c7fcf2696f966e29eeca5ce4231eef3ab4b1f02bd64519299a57ac2e609c2f"
     },
     {
+      "_key": "4eaf60dc13f7fa220e6c763621e8641b",
+      "purpose": "Reads the fold facts of an epic's or task scope's tasks fresh from the tracker, the claims and the scope's recorded workers. Throws when the scope does not exist.",
+      "inputs": [
+        "projectRoot: the project root",
+        "slug: the epic or task scope"
+      ],
+      "outputs": [
+        "the fold facts"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "folded-text"
+      ],
+      "sig_seen": "function foldFactsFor(projectRoot: string, slug: string): FoldFacts",
+      "hash_seen": "8871db3259ccbbfeb251473bd1a61e10e88a6c522777114afdf4b444bd1ee91a"
+    },
+    {
       "_key": "4f778e78a0d4ef3071efed32f696c208",
       "purpose": "Returns the session name recorded on a task's claim file, or null when there is no claim or the claim is unnamed.",
       "inputs": [
@@ -2317,6 +2336,20 @@
       ],
       "sig_seen": "function removeEntry(root: string, p: string): void",
       "hash_seen": "c76c5451dc0ca11429517adb2f667b4ebff83d33a36b2e478dab24aa04158660"
+    },
+    {
+      "_key": "51149a78290dfa041e39855ed485fceb",
+      "purpose": "What the text output of show and ready needs to fold settled tasks into a count line: the done tasks flagged unmerged, the tasks a live session has claimed, and the tasks with an unfinished worker. Kept out of the views so --json is unchanged; without it every row prints.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "folded-text"
+      ],
+      "sig_seen": "export interface FoldFacts {",
+      "hash_seen": "469c38752d8ec27c124d1741f45e644f163be217b75ffec4fde57507e4a07999"
     },
     {
       "_key": "51408c0433ef600f70c901f97395d174",
@@ -6726,6 +6759,29 @@
       "hash_seen": "c1e79e25254c146956357a9230636cb0ede243dd42bb26d72d2b85c4c84e6e1b"
     },
     {
+      "_key": "fe758157009e57b913419cf88ec2201c",
+      "purpose": "Decides how one task folds in text output: merged when done, landed as merged and nothing still active; no-landing when done with no landing record, so it is never taken for merged; null when the task keeps its full row (unfinished, live, active worker, flagged unmerged, or landed another way).",
+      "inputs": [
+        "filename: the task file",
+        "status: tracker status",
+        "landing: landing record or null",
+        "facts: the fold facts",
+        "live, worker: the row's own live-session and worker flags"
+      ],
+      "outputs": [
+        "merged, no-landing or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "folded-text",
+        "landing"
+      ],
+      "sig_seen": "function foldKindOf(filename: string, status: string, landing: LandingRecord | null, facts: FoldFacts, live = false, worker = false): \"merged\" | \"no-landing\" | null",
+      "hash_seen": "6ec8b6c299e6b3c432271d1fb85d874f01ed6d0924cad69c65de3adeb8c4784f"
+    },
+    {
       "_key": "fffea336729d22aaea4123735f5c9d0a",
       "purpose": "Writes an answer block into the task file's Manager answers section, creating the section at the end when it is missing, so a resumed worker reads the answer there and does not ask again; idempotent per question id, and quotes the question and answer so their own headings cannot split the section. Returns false when the task file does not exist.",
       "inputs": [
@@ -7491,6 +7547,10 @@
       "reason": "221: the route is decided from a loose read so a stale container still routes."
     },
     {
+      "_key": "2a95a3d073da90213f0c4f683a68df73",
+      "reason": "Keeps only the tasks that belong to the scope."
+    },
+    {
       "_key": "2aa3da1893f8106787f0412344f7c28e",
       "reason": "TaskDetail mounts EpicBadge to show the task's epic in its header."
     },
@@ -7515,6 +7575,10 @@
       "reason": "Runs the stale-view write under the epic lock."
     },
     {
+      "_key": "2cc88b5d2d70f53727a1966ee81d1fb4",
+      "reason": "Finds which tasks a live session has claimed."
+    },
+    {
       "_key": "2d277fbe0f6424879cf2c72ff177fbc3",
       "reason": "Types the tracker entries checked for membership."
     },
@@ -7537,6 +7601,10 @@
     {
       "_key": "2e7c31bf2944eace09373fae376cda3a",
       "reason": "Judges the given turn."
+    },
+    {
+      "_key": "2eef765e24722c3b618d8e5dd4ae90fe",
+      "reason": "Reads the scope's workers and refuses an unknown scope."
     },
     {
       "_key": "2f2e6d8d0f49642edd0390ad66fa44f5",
@@ -7661,6 +7729,10 @@
     {
       "_key": "37cc8fb4fc8dd6ca6368d0b82359bc49",
       "reason": "The parsed status.json value is cast to StatusMap before it is returned."
+    },
+    {
+      "_key": "37d04770ab0bc39d36069b3176b9ab41",
+      "reason": "Reads task status and the unmerged flag."
     },
     {
       "_key": "37f07347aa40e083188bacf887cb7933",

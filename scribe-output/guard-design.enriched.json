@@ -1424,24 +1424,6 @@
       "hash_seen": "31b54cb961dbbb6bde89b4dd9cf084bf4a6cb3c35b0231b38178471aa5ac8e77"
     },
     {
-      "_key": "a4580c133d390046fef889405d0a60d9",
-      "purpose": "Tells whether a shell without -c takes its script from its input: either no script word follows its options, or -s comes before one. Option values such as pipefail after -o are skipped, and options after the script word are ignored.",
-      "inputs": [
-        "args: the words after the shell"
-      ],
-      "outputs": [
-        "true when the shell reads its script from its input"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "shell-parsing",
-        "pure-helper"
-      ],
-      "sig_seen": "function readsStdinScript(args: string[]): boolean",
-      "hash_seen": "62f6ecdb5c5ee3b332b4c0b72293665ab3d77c3aa2a28bb0e617b9788e275510"
-    },
-    {
       "_key": "a74c96008aaf2308a5569aa67bf33784",
       "purpose": "Record of a script the guard refused for its text or could not read: the file, the hit kind, the failed check, and for an unreadable script the fix that lets the agent go on without the user.",
       "inputs": [],
@@ -1717,25 +1699,6 @@
       "hash_seen": "73e0365499081aa130b0f587ae4c5c15c292192af09f93bb23e1755f822eeb69"
     },
     {
-      "_key": "d8a39033781012dbea4a6f403e70eddf",
-      "purpose": "Resolves a path through symlinks even when its tail does not exist yet. It resolves the deepest existing ancestor and re-appends the rest. A dangling symlink on the path returns null, because its real target cannot be known, so the write cannot be proven to stay inside the lane.",
-      "inputs": [
-        "p: the path to resolve"
-      ],
-      "outputs": [
-        "the resolved absolute path, or null when a dangling symlink or an unreadable part is on the path"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "channel-guard",
-        "path-judging",
-        "fail-closed"
-      ],
-      "sig_seen": "function realResolve(p: string): string | null",
-      "hash_seen": "20d770b562e43000d41d9a01dd2a448083c98d92fb84615bc0c4e52ce9545fb5"
-    },
-    {
       "_key": "dc4e7f4c00d56d577521aeae5ee5aeec",
       "purpose": "Resolves a script name to its real path with links followed. When the file does not exist yet, it resolves the folder's links and keeps the basename; if neither resolves, it returns the unresolved path.",
       "inputs": [
@@ -1827,25 +1790,25 @@
     },
     {
       "_key": "edb1a3c17b51a46b87677e849dca7866",
-      "purpose": "Judges one tool call against the approval records and the key folder. A Docker worker with protections holding gets only the path checks; a REPL snippet goes to replGuardHit; a file tool is judged by its resolved target path (key or record); a shell command goes to judgeShellText. Returns null for a call that touches neither the records nor the key.",
+      "purpose": "Judges one tool call against the approval records and the key folder. A shell or REPL call from a Docker worker whose container protections hold gets only the path checks; otherwise a REPL snippet goes to replGuardHit and a shell command to judgeShellText. A file tool is always judged by its resolved target path. Returns null for a call that touches neither the records nor the key.",
       "inputs": [
-        "toolName: tool name",
-        "toolInput: the call's input",
-        "cwd: working folder",
-        "dirs: keys, approvals and home folders"
+        "toolName: the called tool",
+        "toolInput: its input",
+        "cwd: the working directory",
+        "dirs: home, keys and approvals folders"
       ],
       "outputs": [
-        "ApprovalGuardHit (key or record refusal), or null"
+        "key, record or another guard hit, or null"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
       "document_ref": null,
       "tags": [
-        "approval-guard",
-        "path-check",
-        "docker-shortcut"
+        "approval-guard"
       ],
       "sig_seen": "function approvalGuardHit(toolName: unknown, toolInput: unknown, cwd: string, dirs: ApprovalGuardDirs): ApprovalGuardHit | null",
-      "hash_seen": "f7d0532546135d250675dc37f7f9d4eb776e96b57fe05a25a10280fdc6894af4"
+      "hash_seen": "8b814188a21a56d7932709985112d86f96126a9511722d947dfa00367b57ae29"
     },
     {
       "_key": "efdd82e79df7687ae55dc03dc1d8b559",
@@ -1948,6 +1911,10 @@
       "reason": "Checks whether a REPL snippet's writes cannot be read in a meeting."
     },
     {
+      "_key": "01b2ef1656e7663251fd72de45db5417",
+      "reason": "Decides whether a Docker worker's call may skip the text checks."
+    },
+    {
       "_key": "02e6ed48791c208e02e3326b2a36e9ae",
       "reason": "Checks whether a wrapper placeholder supplies a script word."
     },
@@ -1994,6 +1961,10 @@
     {
       "_key": "111e72311129f1ea7e730d992548b325",
       "reason": "landingShell calls gitLanding to read a git command's subcommand from its arguments."
+    },
+    {
+      "_key": "11459d6eb66ae90cb1311928393ea006",
+      "reason": "Resolves the protected folder before comparing it with the target."
     },
     {
       "_key": "11d59e79f0c39273da6c13806f7153df",
@@ -2086,6 +2057,10 @@
     {
       "_key": "1f5af96f29566c2e87e5c0a1f209a931",
       "reason": "Sets the later command's name to the base name of the word."
+    },
+    {
+      "_key": "1f5bdb728f5a7c129e274b6137cd0e3b",
+      "reason": "Resolves the file tool's real target path."
     },
     {
       "_key": "1fd949202dbc004cb0db1a4f4886b7dd",
@@ -2190,6 +2165,10 @@
     {
       "_key": "33e9f0e26231c30b1741c4079d380cc0",
       "reason": "fits is typed with Tpl because the template holds the flags, values, operand rule and limits it checks."
+    },
+    {
+      "_key": "33ed9e514cc30f0ca2ddaee2252a58ce",
+      "reason": "Runs only the path checks when the container's protections hold."
     },
     {
       "_key": "341f23f175f8dba153239dba836fa331",
@@ -2354,6 +2333,10 @@
     {
       "_key": "5ef7df53d007727b53169724dd3f64ec",
       "reason": "Resolves the meeting folder's real path."
+    },
+    {
+      "_key": "63368e348c6851f4131a4a7950d31999",
+      "reason": "Reads a Code Mode snippet's text conservatively."
     },
     {
       "_key": "63e0d91683d40822029f213216c29044",
@@ -3054,6 +3037,10 @@
     {
       "_key": "f490775d6a949b6de10a37578209d066",
       "reason": "foldRepl calls joinLiterals to merge the literal pieces of the text after the home folder has been substituted."
+    },
+    {
+      "_key": "f5b9248dd18de8bf11e655f5fc76e51a",
+      "reason": "Judges a shell command's text."
     },
     {
       "_key": "f5f854728b877da75f80195914490d23",
