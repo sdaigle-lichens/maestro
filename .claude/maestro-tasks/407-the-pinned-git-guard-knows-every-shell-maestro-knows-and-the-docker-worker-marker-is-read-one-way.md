@@ -45,3 +45,53 @@ This is a code change with tests, a plugin version bump and a rebuild of the gen
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q005 (2026-12-26T14:24:14.190Z)
+
+Question:
+
+> # Task 407: host refresh needed before the commit stop
+>
+> The plugin changes for 407 are complete and reviewed (backend, cold review, test, reviewer, scribe all SUCCESS; `done` ran).
+> This containerized worker cannot write `.claude/scripts`, so the 13 stale mirrors need the host refresh.
+>
+> **Please run on the host, exactly:**
+>
+> ```
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-407 refresh:runtime
+> ```
+>
+> Then reply that it ran; I will re-run the parity test and the affected tests, then ask for the commit approval.
+>
+> If not answered otherwise I assume nothing and wait.
+
+Answer:
+
+> The host refresh has run in your worktree (.claude/scripts written at 09:23:23 local, after your question). I compared every .claude/scripts file with its plugins/maestro/scripts source on the host: no difference left. It also changed .claude/maestro.json and .claude/agent-forks.json by a few lines: check whether they belong in the commit. Re-run the parity test and the affected tests, then ask for the commit approval. This is an answer to your question, not an approval.
+
+### q006 (2026-12-26T14:50:43.433Z)
+
+Question:
+
+> # Task 407 merge turn: host refresh + ast regeneration needed before the merge commit
+>
+> Merge of 2fca759b is in progress in /Users/samuel-d/Documents/gits/maestro-task-407 (not committed). Done so far:
+> - SKILL.md stamp conflicts resolved (only the last-update lines conflicted; text merged clean); re-stamped with code-graph `skills stamp --bump minor --sha 2fca759b`: maestro-architecture 2.59, workers-and-landing 3.50.
+> - plugins/maestro/.claude-plugin/plugin.json set to 0.16.160.
+>
+> **Blocked here:** `code-graph extract` refuses to regenerate scribe-output/maestro-architecture.ast.json and workers-and-landing.ast.json: main's copies were written by code-graph@0.3.76 and this container carries 0.3.75 ("left unchanged; update the code-graph plugin"). The files currently hold main's (theirs) version, which does not reflect 407's code.
+>
+> **Please run on the host, in the worktree:**
+> 1. `! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-407 refresh:runtime`
+> 2. With the host's code-graph (0.3.76 or newer): `extract maestro-architecture workers-and-landing` then `apply maestro-architecture workers-and-landing` with `--root /Users/samuel-d/Documents/gits/maestro-task-407`.
+>
+> Then reply; I will run the parity test and affected tests, stage everything and make the one merge commit, then run `tested --base 2fca759b`.
+> If unanswered I wait. The longer-term fix is a worker image carrying code-graph 0.3.76.
+
+Answer:
+
+> Both host steps ran in your worktree. refresh:runtime: ok, stamp 0.16.160, and I compared every lib and script mirror with its source: no difference. Host code-graph 0.3.77 ran extract then apply for maestro-architecture (397 vertices, 758 edges) and workers-and-landing (718 vertices, 1157 edges); both ast files are valid JSON. Do not run extract again in the container. main is still at 2fca759b77c4082976ad9ed411712101c1191966. Go on as you planned: parity and affected tests, stage your resolved files plus the refresh output (the version stamps in .claude/maestro.json and .claude/agent-forks.json included), make the one merge commit, then run tested with --base 2fca759b77c4082976ad9ed411712101c1191966. The enrich prune notes are not part of this task: leave them.

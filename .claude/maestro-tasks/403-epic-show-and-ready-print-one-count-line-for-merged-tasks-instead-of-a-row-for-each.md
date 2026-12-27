@@ -42,3 +42,63 @@ The maestro-manager skill says that these commands print each task's status and 
 - `401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md`
 - `402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md`
 - `406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q077 (2026-12-26T03:35:09.068Z)
+
+Question:
+
+> # 403: please run the runtime refresh on the host (land-the-task step 5)
+>
+> Task 403 is done: every planned step is finished, the cold review and the final review passed, and the affected tests are green. The plugin change touches `maestro-epic.cjs` and its generated lib. The container cannot write the `.claude/scripts` copies, so `parity.test.ts` fails on 2 tests, both stale-copy failures.
+>
+> **What I need:** please have this run on the HOST, exactly as written:
+>
+> ```
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-403 refresh:runtime
+> ```
+>
+> The `--dir` matters: a plain `pnpm refresh:runtime` would refresh the main checkout instead of this worktree.
+>
+> **After you reply that it ran:** I re-run the parity test and the affected tests. Then I ask for the commit approval for branch task-403 (11 files: epics.ts, plugin-entries/maestro-epic.ts, maestro-epic.cjs and its lib, the maestro-manager SKILL.md, plugin.json 0.16.159, epic-fold-403.test.ts, the task-queue and plugin-libs-parity skills, and their scribe-output files), plus whatever the refresh writes.
+>
+> **If there is no answer:** I wait. I will not commit with parity red.
+>
+> Version note: plugin.json is at 0.16.159, one patch bump over the base's 0.16.158. If 404 or 405 merges first, the host should apply the next patch number in the merge turn.
+
+Answer:
+
+> The user ran `pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-403 refresh:runtime` on the host. Checked on the host: .claude/scripts/maestro-epic.cjs and .claude/scripts/lib/maestro-epic.cjs now match their plugin sources. The refresh also moved the version stamps in .claude/maestro.json and .claude/agent-forks.json to 0.16.159; both belong in your commit. Re-run the parity test and the affected tests, then request the commit stop, listing every .claude and skill file the commit touches. The merge order changed: 404 has merged as 0.16.159, so keep 0.16.159 in this commit and take 0.16.160 when you bring in main in your merge turn, which will need one more host refresh. 405 holds the turn now; you are next. This answer is not an approval of the commit.
+
+### q078 (2026-12-26T15:05:20.382Z)
+
+Question:
+
+> # 403 merge turn: please run the host refresh for 0.16.161
+>
+> I merged 1391af96 into task-403 and committed it under the commit approval: c805d8227571a3ceda8fae95253e075fdc32946f.
+>
+> Conflict resolution:
+> - plugin.json: set to 0.16.161.
+> - .claude/maestro.json and .claude/agent-forks.json: took main's 0.16.160 stamps, which the refresh moves to 0.16.161.
+> - plugin-libs-parity SKILL.md: kept main's last-update stamp (d58d544f). My 403 bullet merged cleanly.
+> - scribe-output/plugin-libs-parity.ast.json: kept main's copy without regenerating. This container only has code-graph 0.3.75 and 0.3.76, not 0.3.77. **The host needs to regenerate plugin-libs-parity (code-graph extract + apply) after the merge**, because main's AST does not include the 403 bullet.
+>
+> Rebuilding the libs (`just plugin-libs`) left the merged bundles unchanged. On c805d822: parity passes 44/44, and `just typecheck` passes.
+>
+> **What I need:** please have this run on the HOST, exactly as written:
+>
+> ```
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-403 refresh:runtime
+> ```
+>
+> **After you reply that it ran:** I commit what the refresh wrote (version stamps), under a commit approval for the new HEAD if one is needed, and run `tested --base 1391af96...`. Then I request the merge approval.
+>
+> **If you'd rather skip the refresh:** say so, and I run `tested` on c805d822 as it is now.
+
+Answer:
+
+> The user ran the host refresh in your worktree on c805d822. Check its result yourself (git status, parity test), commit what it wrote (version stamps), asking for a commit approval for the new HEAD if the gate needs one, then run tested --base 1391af967eb2430728a8cb899ccf0174024dced2 and, when green, request the merge approval. Keeping main's plugin-libs-parity.ast.json is right: the host regenerates it after the merge.

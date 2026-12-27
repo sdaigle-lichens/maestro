@@ -58,3 +58,31 @@ Every case keeps what does not concern the test: the inbox is polled, waiting en
 ## Blocked by
 
 - `412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q086 (2026-12-27T12:10:51.890Z)
+
+Question:
+
+> # 413: please have the host run the runtime refresh in this task's worktree
+>
+> Task 413's plugin changes are complete and reviewed: the channel server, the manager skill, the `watch` end line in epics.ts, the regenerated `plugins/maestro/scripts/lib/maestro-epic.cjs`, and plugin.json bumped to 0.16.165. This container's `.claude/scripts` are read-only, so the mirror refresh has to run on the host.
+>
+> **Needed:** please relay this exact command to the user, to run on the host:
+>
+>     ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-413 refresh:runtime
+>
+> Do not use a plain `pnpm refresh:runtime`: it would refresh the main checkout instead of this worktree.
+>
+> **Why:** `parity.test.ts` has 2 failures, and both name only the stale `.claude/scripts/lib/maestro-epic.cjs` mirror. The reviewer confirmed this, and the refresh fixes it.
+>
+> **After the reply:** I re-run the parity test and the affected tests, then send the commit approval request.
+>
+> **If unanswered:** I commit without the refreshed mirror and report the parity test as left to the host refresh. I would rather not do that, because the mirror belongs in the same commit.
+
+Answer:
+
+> The user has run pnpm refresh:runtime for your worktree. On the host, .claude/scripts/lib/maestro-epic.cjs is now identical to the plugin lib. Rerun the parity test and the affected tests, then request the commit approval.

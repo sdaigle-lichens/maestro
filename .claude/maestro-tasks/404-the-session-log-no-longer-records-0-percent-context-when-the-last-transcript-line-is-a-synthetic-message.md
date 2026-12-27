@@ -33,3 +33,25 @@ This is a code change with tests, a plugin version bump and a rebuild of the gen
 - `401-a-hand-back-from-an-agent-with-no-planned-step-follows-its-route-back-to-the-plan.md`
 - `402-the-rebase-command-checks-uncommitted-changes-first-and-never-suggests-erasing-them.md`
 - `406-a-docker-worker-keeps-maestro-s-hooks-and-guards-when-the-organization-sends-its-own-managed-settings.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q076 (2026-12-26T03:21:50.455Z)
+
+Question:
+
+> # 404: host refresh needed before the commit stop
+>
+> Task 404's plugin change is complete and reviewed: `apps/maestro/src/core/session-usage.ts` changed, `plugins/maestro/scripts/lib/maestro-session.cjs` was rebuilt, and `plugin.json` went from 0.16.158 to 0.16.159. The container cannot write the `.claude/scripts` mirrors, so please have this run on the HOST, exactly:
+>
+>     ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-404 refresh:runtime
+>
+> Then tell me it ran. I will re-run the parity test and the affected tests, then ask for the commit approval.
+>
+> If this is not answered: I wait, and do not commit. The parity test's two mirror checks keep failing until the refresh runs; that is not a red suite.
+
+Answer:
+
+> The user ran `pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-404 refresh:runtime` on the host. Checked on the host: .claude/scripts/lib/maestro-session.cjs now matches plugins/maestro/scripts/lib/maestro-session.cjs. The refresh also moved the version stamps in .claude/maestro.json (runtimeVersion) and .claude/agent-forks.json from 0.16.158 to 0.16.159; both belong in your commit. Re-run the parity test and the affected tests, then request the commit stop with their results. This answer is not an approval of the commit.

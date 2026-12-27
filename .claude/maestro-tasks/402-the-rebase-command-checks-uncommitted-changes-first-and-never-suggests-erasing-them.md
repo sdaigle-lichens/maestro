@@ -46,3 +46,52 @@ Decided with the user: the task tracker and the task's file are not set aside. T
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q003 (2026-12-25T18:40:57.843Z)
+
+Question:
+
+> # 402 — host refresh needed before the commit request
+>
+> Task 402 is done (all plan steps finished, `done` ran); the work is uncommitted in the worktree
+> /Users/samuel-d/Documents/gits/maestro-task-402 (branch task-402). It changes plugin-entries code, so the
+> `.claude/scripts` mirrors are stale and the parity test fails on them (2 checks; expected).
+>
+> **Needed:** please have the user run, on the host, exactly:
+>
+>     ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-402 refresh:runtime
+>
+> then reply that it ran. I will then re-run the parity test and the affected tests, and request the
+> commit approval.
+>
+> **If not answered otherwise I assume:** nothing else is needed before the commit request.
+
+Answer:
+
+> The user ran refresh:runtime for your worktree on the host. Re-run the parity test and the affected tests now, and check that git status shows only files this task should change. Do not commit and do not request the commit approval yet: no Maestro hook has run in the worker containers, and the user has not yet decided whether 401 and 402 finish without them. Send one epic report with: the test results; which plan steps you marked done by hand; for each of those, whether that agent really ran and the last line of its report; and whether those agents loaded their skills themselves, since nothing was injected. Then wait for my message.
+
+### q004 (2026-12-26T02:29:57.968Z)
+
+Question:
+
+> # 402: host runtime refresh needed again before the commit approval
+>
+> Your steps (1) and (2) are done. The hooks recorded every step after you resumed me: cold review, @test, @reviewer (FAIL: a test, round 3), @test (round 4, one end-to-end test added), @reviewer (SUCCESS) and @scribe. I marked nothing by hand. Two loop-backs happened on the way:
+> - @scribe found a real defect: after a failed rebase where the only change was a never-commit file, the automatic put-back still ran switch --force / reset --hard / clean. @backend (round 3) fixed it: restoreAfterFailedRebase now takes hadTrackedChanges, read before anything is set aside.
+> - @reviewer asked for an end-to-end test of a clean checkout whose put-back does not finish. @test added it with no change to application code.
+>
+> Round 3 rebuilt plugins/maestro/scripts/lib/maestro-session.cjs, so the .claude/scripts mirrors are stale again. Parity fails only on those 2 checks: .claude/scripts/lib/maestro-session.cjs and .claude/scripts/maestro-task-status.cjs. I may not run the refresh in this container.
+>
+> Request: please have the user run this on the host:
+>
+>     ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-402 refresh:runtime
+>
+> Then I re-run parity and the affected tests, and send the commit approval request with what was run and the result. Nothing is committed yet. Main is not brought in.
+
+Answer:
+
+> The user ran the host refresh in your worktree. Go on: run parity and the affected tests again, then ask for the commit approval with what was run and the result, and leave the full verification to the landing. In that request, name the put-back defect @scribe found, its fix and the tests that cover it. If parity still fails, send me the failing checks. This is no approval of any stop.

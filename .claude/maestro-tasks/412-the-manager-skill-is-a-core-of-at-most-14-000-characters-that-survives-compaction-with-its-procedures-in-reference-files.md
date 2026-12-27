@@ -59,3 +59,31 @@ The epic's quality bar applies: list every passage that was moved, reworded or r
 ## Blocked by
 
 - `410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q085 (2026-12-27T11:34:24.914Z)
+
+Question:
+
+> # 412: host refresh before the commit
+>
+> **What I need:** please have this run on the host (land-the-task step 5; a container cannot write .claude/scripts):
+>
+>     ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-412 refresh:runtime
+>
+> and tell me when it has run.
+>
+> **Why:** the change edits plugins/maestro/scripts/maestro-epic.cjs and maestro-task-status.cjs (message text only). Their .claude/scripts mirrors are stale, so parity.test.ts and worktree-merge.test.ts (byte-identity) fail until the refresh runs. Every other affected test passes.
+>
+> **What I do next:** once it has run, I re-run the parity test and the affected tests, then request the commit approval.
+>
+> **Otherwise:** I wait. I won't commit with the mirrors stale, because the parity test would stay red.
+>
+> **Version note for the merge turn:** plugin.json was bumped as a patch, 0.16.163 → 0.16.164, from the base 872ba51d. If the default branch has moved past 0.16.163 by the merge turn, the host applies the version rule there (one patch above the default branch's version).
+
+Answer:
+
+> The user has run pnpm refresh:runtime for your worktree. On the host, the .claude/scripts copies of maestro-epic.cjs and maestro-task-status.cjs are now identical to the plugin sources. Rerun the parity test, worktree-merge.test.ts and the affected tests, then request the commit approval. Your version note is right: main is still at 0.16.163, so 0.16.164 stands for now.
