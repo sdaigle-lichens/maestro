@@ -327,6 +327,25 @@
       "hash_seen": "b26597144dce72f4765eb0149a3def9c255b8ec895d4dcd08db06840fa8d0b03"
     },
     {
+      "_key": "0adbfb07f34c41e374b22bccc1a77b55",
+      "purpose": "Gives the folder holding every user answer for a stop, one file per commit, kept beside the numbered approval records.",
+      "inputs": [
+        "root: the approvals root",
+        "key: project, epic, task and stop"
+      ],
+      "outputs": [
+        "the folder path"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record",
+        "user-answer"
+      ],
+      "sig_seen": "function userAnswersFolder(root: string, key: ApprovalKey): string",
+      "hash_seen": "f79a2e9e61d4decf2473786197eb4bf8ca6d4f5e624ee4a0420fe1ec8cbcf4f6"
+    },
+    {
       "_key": "0b455fd83dbe1fd5cc45c0a12668d2d2",
       "purpose": "Accepts exactly two porcelain status lines, the untracked .claude/maestro.json copy and the untracked .claude/ folder, as uncommitted lines a task worktree may hold at merge. Every other line counts as uncommitted work.",
       "inputs": [
@@ -384,13 +403,13 @@
     },
     {
       "_key": "0cf6dcc0c3ce7de3e9e07b5cc8b82159",
-      "purpose": "Builds the manager page for a key: live pane state, conversation entries, pinned question with its parsed options, reply refusal, blocked screen, plain-questions hint and the recognised menu; never throws for herdr or a transcript.",
+      "purpose": "Builds the manager page for a key: live pane state, conversation entries, pinned question with its options, separate refusals for a reply and for an option pick, blocked screen, plain-questions hint and the recognised menu.",
       "inputs": [
-        "key: <main checkout root>#<epic slug>",
-        "opts: injected herdr port and transcript reader"
+        "key: the manager key",
+        "opts: the herdr port and transcript reader"
       ],
       "outputs": [
-        "ManagerPageResult: the page, or an unknown-key refusal"
+        "the page, or an unknown-key refusal"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -398,7 +417,7 @@
         "manager-page"
       ],
       "sig_seen": "function loadManagerPage(key: unknown, opts: ManagerPageOptions): Promise<ManagerPageResult>",
-      "hash_seen": "bdbbd37569c39df7a1c22aa44fb909f5984dc7841ce8bc00f1317e8f38dc8774"
+      "hash_seen": "863f964d322723fb0fee924731a8c8cae613a190373ef3ba25e03a0600e843b5"
     },
     {
       "_key": "0f7d31016beab3578282f204f03441e5",
@@ -905,6 +924,23 @@
       ],
       "sig_seen": "function liveManager(herdr: HerdrPort, projectRoot: string, slug: string): Promise<LiveManager | null>",
       "hash_seen": "8567a9fd6896b4ff162ab53fac8438aba946f9dc9dae30af838b76718a5b7faa"
+    },
+    {
+      "_key": "1e580255cdfe43fc2941abfc0cac72fa",
+      "purpose": "Says whether the pinned question's option may be picked in the given herdr state: only a waiting manager takes one. Working, blocked and not live return the reason and message.",
+      "inputs": [
+        "state: the manager's state, null when not live in herdr"
+      ],
+      "outputs": [
+        "null when allowed, else the refusal reason and message"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function pickRefusal(state: ManagerAvatar[\"state\"] | null): { reason: \"working\" | \"blocked\" | \"not-live\"; message: string; } | null",
+      "hash_seen": "3bab7eb134cae552a34bb7c1dcb7195001b23d97b87b669ccdd9e8dc2deb63cc"
     },
     {
       "_key": "1e6700ceea78c2172e1287748ddc6183",
@@ -1982,27 +2018,25 @@
     },
     {
       "_key": "452529a11ede506fc5daedb367e24f5f",
-      "purpose": "Produces the ordered step text a worker follows in its merge turn, with a separate host-worker variant that detaches HEAD and advances the branch.",
+      "purpose": "Produces the ordered step text a worker follows in its merge turn. A Docker worker checks its commit approval first and requests it only when the check fails; the host-worker variant detaches HEAD, merges, then advances the branch.",
       "inputs": [
-        "task: string: task name",
-        "worktree: string: worktree path",
-        "base: string: handed commit id",
-        "host: boolean: host worker variant (default false)"
+        "task: the task file",
+        "worktree: the task worktree",
+        "base: the handed commit",
+        "host: whether it is a host worker"
       ],
       "outputs": [
-        "string: numbered merge-turn steps"
+        "the step text"
       ],
-      "cross_concept_refs": [
-        "task-queue"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "merge",
-        "worker",
-        "approval"
+        "merge-turn",
+        "docker-worker",
+        "host-worker"
       ],
       "sig_seen": "function mergeTurnSteps(task: string, worktree: string, base: string, host = false): string",
-      "hash_seen": "8d8d31df7ecefe51286eadfa559f72406bfd1baffe3787fbebcd4ae6aa475e5a"
+      "hash_seen": "0515a3a1baa7bdb37fcf0bf2e88a7812f2b1deb8246484f407848e46de554121"
     },
     {
       "_key": "4576229237262b4203762dc219100592",
@@ -2248,6 +2282,27 @@
       ],
       "sig_seen": "function planManagerHerdrResume(input: HerdrResumeInput): HerdrResumePlan",
       "hash_seen": "f9464d42cd88ded34c43707a50e3699528ddad9799f40eec9989837436a32df3"
+    },
+    {
+      "_key": "49568aaf7e1c5497d461ad8741620206",
+      "purpose": "Finds the user's own record for a stop at a commit, from the newest record and then the kept user answers, so a newer record for another commit never hides it. A kept answer that cannot be read or is not a valid user record throws.",
+      "inputs": [
+        "root: the approvals root",
+        "key: project, epic, task and stop",
+        "commit: the commit to match"
+      ],
+      "outputs": [
+        "the user's record, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record",
+        "user-answer",
+        "fail-closed"
+      ],
+      "sig_seen": "function userRecordFor(root: string, key: ApprovalKey, commit: string): ApprovalRecord | null",
+      "hash_seen": "ee78d0bb145d19d4d01df2fc4c689bf951b8bdbb0df39f3334627c5f00607d77"
     },
     {
       "_key": "49eed35a677dc658f0bbef4dd9f63a4d",
@@ -2499,21 +2554,20 @@
     },
     {
       "_key": "5204adf2569510aa78d71b2e33e519bf",
-      "purpose": "Says whether a reply may be typed into a manager in the given herdr state: only waiting (idle or done) allows it, returning null. Working and blocked return their reason and message; any other state, including no state for a manager not live in herdr, returns the not-live refusal. It types nothing itself.",
+      "purpose": "Says whether a reply may be typed into a manager in the given herdr state. Waiting and working allow it and return null; blocked, and no live manager, return the reason and message.",
       "inputs": [
-        "state: the manager's herdr agent state, or null when not live"
+        "state: the manager's state, null when not live in herdr"
       ],
       "outputs": [
-        "{reason, message} refusal, or null when the reply may go"
+        "null when allowed, else the refusal reason and message"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager",
-        "herdr"
+        "manager-page"
       ],
-      "sig_seen": "function replyRefusal(state: ManagerAvatar[\"state\"] | null): { reason: RefusalReason; message: string; } | null",
-      "hash_seen": "bab5035f2d87a460abec7b7c439f4d8bd04b0af1b534e8cb85daba09bcc6bcff"
+      "sig_seen": "function replyRefusal(state: ManagerAvatar[\"state\"] | null): { reason: \"blocked\" | \"not-live\"; message: string; } | null",
+      "hash_seen": "ef2c39150bd3467fb5c5bbaecdec0ffb57a8ef846a58755d1e14cff21a8b2ed2"
     },
     {
       "_key": "52645403adc148c670f2bc50ab7346a3",
@@ -2994,23 +3048,23 @@
     },
     {
       "_key": "63faee17bf672444b275601b173ca798",
-      "purpose": "Types a reply verbatim into a manager's herdr pane, and only while the manager is waiting. It refuses an unknown key, blank text, or a manager that is working, blocked or not live; the state is read fresh from herdr at send time. A refusal from herdr itself is reported as failed.",
+      "purpose": "Types a reply verbatim into a manager's herdr pane while the manager waits or works, reading the state fresh at send time. Unknown key, blank text, blocked or not live is refused with nothing typed, and success returns the state and the time taken just before the send.",
       "inputs": [
         "key: the manager key",
-        "text: the reply text",
-        "herdr: the herdr port"
+        "text: the reply",
+        "herdr: the injected port",
+        "now: clock"
       ],
       "outputs": [
-        "ManagerReplyResult: ok, or a reason and message"
+        "the reply result"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager",
-        "herdr"
+        "manager-page"
       ],
-      "sig_seen": "function replyToManager(key: unknown, text: unknown, herdr: HerdrPort): Promise<ManagerReplyResult>",
-      "hash_seen": "eab528a81e1bf975564f992b79f3a32f8d89d073a8393c54f8ff51e0adf3ca4f"
+      "sig_seen": "function replyToManager(key: unknown, text: unknown, herdr: HerdrPort, now: () => Date = () => new Date()): Promise<ManagerReplyResult>",
+      "hash_seen": "3930a37b62eb8483d332e93687f5b2781168b68a6b79f5ad91a568a84c3a712c"
     },
     {
       "_key": "644aebcd48afe59488173d228504d7ae",
@@ -7497,6 +7551,25 @@
       "hash_seen": "dffa1e56c6085a5a1023933cffb4e6360c76014cbc75b8063ab27bf7bf9bb5da"
     },
     {
+      "_key": "f586ab532d157f3bea6a498b89177883",
+      "purpose": "Reads a reported suite value as one the given stop may be approved on, or null, which escalates. Every stop accepts green; only the commit and human-review stops also accept affected-green.",
+      "inputs": [
+        "suite: the reported suite value",
+        "stop: the approval stop"
+      ],
+      "outputs": [
+        "the accepted suite value, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "approval-record",
+        "escalation"
+      ],
+      "sig_seen": "function approvableSuite(suite: string | null | undefined, stop?: ApprovalStop): ApprovableSuite | null",
+      "hash_seen": "cdc09c3a102fa863062feb6884173246f97af482beb2db5f2c3850abbcc25a45"
+    },
+    {
       "_key": "f5882c54e184c68abff279244a8be335",
       "purpose": "Builds git pathspecs that match exactly the given repo paths. The `:(top,literal)` magic makes each path match from the repo root and as literal text, so the current directory and special characters in names do not change what is matched.",
       "inputs": [
@@ -7576,20 +7649,20 @@
     },
     {
       "_key": "f7ba1437233be8a0e72eda0abdbd0595",
-      "purpose": "Builds the manager page's rows from a transcript, oldest first: the manager's text (marked questions flagged), the person's replies, other input in the user's turn, and consecutive tool calls merged into one tools row. Subagent messages, tool results and system messages are skipped.",
+      "purpose": "Builds the manager page's rows from a transcript, oldest first: the manager's text, the person's replies with the time the transcript recorded them, other input in the user's turn, and consecutive tool calls merged into one row. Subagent messages, tool results and system messages are skipped.",
       "inputs": [
-        "messages: the transcript messages"
+        "messages: the manager's transcript messages"
       ],
       "outputs": [
-        "ManagerConversationEntry rows"
+        "the conversation entries"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager"
+        "manager-page"
       ],
       "sig_seen": "function conversationEntries(messages: ManagerMessage[]): ManagerConversationEntry[]",
-      "hash_seen": "821091e520ea29187b56287d7c2aa44616353cc80bd383294afb1e9edb74716a"
+      "hash_seen": "3c0d7c1ce2e1acf2c2bb899a72215ef9696246cd185dd3fca1bb317ac68ce92d"
     },
     {
       "_key": "f89c7996d84a22f3781b65dbfc254a15",
@@ -7911,22 +7984,22 @@
     },
     {
       "_key": "ff8f262668017a6254b866e8a6661f5e",
-      "purpose": "Writes an approval record, replacing the stop's previous one: builds the record, signs it when a key is given, writes both legacy and numbered files, and clears a pending escalation when the source is the user.",
+      "purpose": "Writes an approval record, replacing the stop's previous one: builds the record, signs it when a key is given, and writes both the legacy and numbered files. A user record is also kept as the user's answer for that commit and clears the pending escalation.",
       "inputs": [
-        "root: state root path",
-        "input: RecordInput with project, epic, task, stop, commit, decision and optional signing key"
+        "root: the approvals root",
+        "input: key, commit, decision, source and optional note, escalation, answer, signing key and suite"
       ],
       "outputs": [
-        "{ file, record }"
+        "the record file path and the record"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "approval",
-        "approval-record"
+        "approval-record",
+        "user-answer"
       ],
       "sig_seen": "function writeApproval(root: string, input: RecordInput): { file: string; record: ApprovalRecord; }",
-      "hash_seen": "c52487afc4581c4aca8f6b8e46adc0ed9d189c0d253b4034469600e466dc1139"
+      "hash_seen": "6cb6a27a7c4701fafcb75ea5e4ae11a29117004ed9b0875a7c5d36c81d431e28"
     },
     {
       "_key": "ff9459e7ba351d5b343dbcd1c5db0cb1",
@@ -8069,6 +8142,10 @@
     {
       "_key": "0561e4a667fcb750368e23c69859f75e",
       "reason": "Lists the tracked paths that differ from HEAD."
+    },
+    {
+      "_key": "0592341ea458c34b1cb7ff69d73bd6be",
+      "reason": "Finds the manager's pane and state fresh at send time."
     },
     {
       "_key": "05f26a512878a762e55d480f4514cc50",
@@ -8309,6 +8386,10 @@
     {
       "_key": "1118866b01b29908ef35f7096d2d9d61",
       "reason": "Types the changes list, the per-path explanations the report prints as BOOKKEEPING, RESTORE, SET-ASIDE, COMMIT and similar lines."
+    },
+    {
+      "_key": "1190d7a26777d05a06e2bcf96e7c5724",
+      "reason": "Locates the kept user answers to search."
     },
     {
       "_key": "12292517f8bfed7e9adbd5697c46963d",
@@ -9175,6 +9256,10 @@
       "reason": "Declares the parsed owner record as a partial type, since any field in the file may be absent before validation."
     },
     {
+      "_key": "3fc4c0e8a2824dfe8d1c516faeb463e3",
+      "reason": "Skips kept answer files named for another commit."
+    },
+    {
       "_key": "3fd4d6f9436b227e51abf159f49c86fe",
       "reason": "Builds the conversation shown on the page from the transcript."
     },
@@ -9233,6 +9318,10 @@
     {
       "_key": "434807e8f8e181f5531ceaabb76633bc",
       "reason": "Checks that the local default branch ref resolves, so the check refuses early when that branch does not exist locally."
+    },
+    {
+      "_key": "4373d42a754ecdc5906038fc319a6bb1",
+      "reason": "Fills the page's canPickOption and its blocked reason."
     },
     {
       "_key": "437e4d1fc8a2c5c7833c4367d9cc46aa",
@@ -9369,6 +9458,10 @@
     {
       "_key": "4a441023f23f223a3437034f21f0e8d3",
       "reason": "Writes each question straight into the epic inbox, not into the worktree."
+    },
+    {
+      "_key": "4a8a93e6dc6adea721822131971df4e0",
+      "reason": "Refuses a blocked or not-live manager before typing."
     },
     {
       "_key": "4ad98ba8b36cd925bc975dec4b7903cd",
@@ -9615,12 +9708,20 @@
       "reason": "startWorkerServices builds the compose up invocation with the override file and the planned services."
     },
     {
+      "_key": "562469d04752466c9ed4d03ed17f5fb3",
+      "reason": "Names the folder after the stop."
+    },
+    {
       "_key": "562dba1cc4a1c757af8d835797e8b8a4",
       "reason": "Formats the removal result for the report line."
     },
     {
       "_key": "5661ecb076f3e7549d6750cf834ae46e",
       "reason": "Finds which of the rewritten paths this process cannot write; an empty result means the rebase may proceed."
+    },
+    {
+      "_key": "567e5cae439d983904edf01525067804",
+      "reason": "Fills the page's canReply and its blocked reason."
     },
     {
       "_key": "56900531186db0dafbf6149a45634caf",
@@ -9809,6 +9910,10 @@
     {
       "_key": "5f5de7b2aac0a2304e5ceda64feb3d35",
       "reason": "Return type of the snapshot that the caller keeps and passes back for comparison."
+    },
+    {
+      "_key": "5f5ef5c78197111a1429c66f2ba55437",
+      "reason": "Keeps the user's answer per commit so a later record cannot hide it."
     },
     {
       "_key": "5f74779f3261b070c002c096c99a8c35",
@@ -10079,6 +10184,10 @@
       "reason": "Returns the matching mark."
     },
     {
+      "_key": "6a2637e9bcd41b538653a42ca9666c69",
+      "reason": "A user record answers the stop's pending escalation."
+    },
+    {
       "_key": "6a2be7b61d251889451d06fa96071ed7",
       "reason": "planMerge calls dirtyTrackedPaths to find modified tracked files in the checkout that need a change kind."
     },
@@ -10189,6 +10298,10 @@
     {
       "_key": "708226553f615bdd5b9379604692f8ac",
       "reason": "planMerge's steps are typed with PlanStepKind."
+    },
+    {
+      "_key": "7133389273f15e4e717f09ea71ea8154",
+      "reason": "Checks the newest record before the kept answers."
     },
     {
       "_key": "7171ce0bdc3aa6048330ecd58e84a6be",
@@ -10667,6 +10780,10 @@
       "reason": "Its return type is EscalationAnswer[]."
     },
     {
+      "_key": "86941797e2a81124afff942a9b60675c",
+      "reason": "Every state other than working follows the reply rule."
+    },
+    {
       "_key": "86d0472f1c022b45c2b02393cb186e29",
       "reason": "resolveVerifyCommand passes the parsed config to resolveConfiguredVerifyCommand to read the verify_command setting."
     },
@@ -11041,6 +11158,10 @@
     {
       "_key": "9c93fdaf8a0b36871f1a4175c918d976",
       "reason": "detectToolchain calls readJsonFile on each package folder's package.json to find that package's playwright dependency."
+    },
+    {
+      "_key": "9cc6835777054996d99d0bf7e95f165b",
+      "reason": "Confirms the kept record's own commit matches."
     },
     {
       "_key": "9d84a318bea8019c87cf9ba2ea9b593e",
@@ -11561,6 +11682,10 @@
     {
       "_key": "b969dbd0daab1051bb1bb2d4d6af3d9c",
       "reason": "Parses the packageManager field into the manager name."
+    },
+    {
+      "_key": "b97ad5ea25d4103667149bff41aab004",
+      "reason": "Turns the transcript into the page's rows."
     },
     {
       "_key": "ba7bc09a7b09a103d701bc52762b3c12",
@@ -12727,6 +12852,10 @@
       "reason": "Types the success value as a HeldPaths handle, which the caller uses to restore the paths later."
     },
     {
+      "_key": "f59c19cf1f47dae86bf32a6804e7d55c",
+      "reason": "Accepts the newest record only for the asked commit."
+    },
+    {
       "_key": "f5b2fefabdcfb7df6842274df14b0815",
       "reason": "Reads the install step's env var names through envNamesOf."
     },
@@ -12793,6 +12922,10 @@
     {
       "_key": "fb7590a957f1d08824633df958455654",
       "reason": "The parameter type shows that gatherImageSpec receives the host-side inputs: home, ids, versions and the worker image setting."
+    },
+    {
+      "_key": "fb79470f7f5351c98f1b109aa561d4b4",
+      "reason": "Places the folder in the approval key's directory."
     },
     {
       "_key": "fc24a7a5bd506513bb60e4533942c129",

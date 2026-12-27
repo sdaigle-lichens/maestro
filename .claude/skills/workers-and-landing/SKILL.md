@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.51"
-  last-update: 418a7b3a591844e0ab242448a19e4c80daaa4cbe
+  version: "3.52"
+  last-update: 1588d7a9f62dede8306fe2043bcc7966343eb4f6
   cleaned-size: 15185
   cleaned-sub-size: 43985
 ---
@@ -30,7 +30,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | A merge check, a path list, a git call, the rebase | [Landing code](sub-concepts/landing-code.md) |
 | `docker-merge`, `close-worker`, `finish-worker`, a `!` line for them | [Host commands](sub-concepts/host-commands.md) |
 | State a running container reads: the merge turn, test record, stamps | [Stale container](sub-concepts/stale-container.md) |
-| `manager-page.ts`, `manager-menu.ts`, `manager-completions.ts` (the app's manager page) | [Manager page](sub-concepts/manager-page.md) |
+| `manager-page.ts`, `manager-menu.ts`, `manager-completions.ts` (the app's manager page). Since `414` a reply is typed while the manager waits or works (`replyRefusal`); a pick of the pinned question's option only while it waits (`pickRefusal`, `pickManagerOption`) | [Manager page](sub-concepts/manager-page.md) |
 | Tests for any of these | [Test notes](agents/test.md) |
 
 ## Worker files

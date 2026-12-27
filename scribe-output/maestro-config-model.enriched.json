@@ -366,18 +366,16 @@
     },
     {
       "_key": "454f22525c60610d93e7c5ff5928d541",
-      "purpose": "Result of a manager-page reply: typed verbatim into the pane, or refused with nothing typed (working, blocked, not-live, empty, unknown) or failed with herdr's words.",
+      "purpose": "Result of a manager-page reply: typed verbatim into the pane, with the manager's state (waiting or working) and send time, or refused with nothing typed (blocked, not-live, empty, unknown), or failed with herdr's words.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
         "managers-rail"
       ],
       "document_ref": null,
-      "tags": [
-        "renderer-contract"
-      ],
+      "tags": [],
       "sig_seen": "export type ManagerReplyResult =",
-      "hash_seen": "270d6251be2fcd9ca337996a8757319f84771760e118fe0eee991b0d1062eb1b"
+      "hash_seen": "ce6f70617dd73a0c207cb55ce196bc1dc57c1d51ca7a73a6e4ae972cec8865e1"
     },
     {
       "_key": "4847b36472c02e7a7d53d6ef482bd1d1",
@@ -704,18 +702,16 @@
     },
     {
       "_key": "79b4dfa0f381144b967e0ed8efd7de5b",
-      "purpose": "One row of a manager's conversation on the manager page: manager text (flagged when it is a marked plain question), user reply, other user-turn input, or a group of tool calls.",
+      "purpose": "One row of a manager's conversation on the manager page: manager text (flagged when it is a marked plain question), user reply with the time the transcript recorded it when known, other user-turn input, or a group of tool calls.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
         "managers-rail"
       ],
       "document_ref": null,
-      "tags": [
-        "renderer-contract"
-      ],
+      "tags": [],
       "sig_seen": "export type ManagerConversationEntry =",
-      "hash_seen": "24d733cf944093b1f4d7980dd222ac3979266b98761e6fad0993376090e9a26e"
+      "hash_seen": "9a385fd88d5dd97f4435dd58cc652354049e34a4d4909f041dd798db0c217f9e"
     },
     {
       "_key": "7c037939195458ad78cef4077b04f98b",
@@ -780,14 +776,16 @@
     },
     {
       "_key": "87f6a73166f6402614a76c9ac3f4ed3c",
-      "purpose": "The newest marked plain question with no later user reply, pinned above the manager page's reply box, with its parsed options for the pick list and the text to show above them.",
+      "purpose": "The newest marked plain question with no later user reply, pinned above the manager page's reply box, with the text to show and its parsed options. A pick names this question's id and an option number, and main types the option's reply.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
       "document_ref": null,
       "tags": [],
       "sig_seen": "export interface ManagerPinnedQuestion {",
-      "hash_seen": "2ca6d58e3c645d3cbaa5e057831e25659c2e96213b924ae682a967430ae218d2"
+      "hash_seen": "fe921aa8384278661f4c031cbf2ccf3934db193c9878cc9226f8e446432543c1"
     },
     {
       "_key": "8934739e0d84ccbb02a5564ee6c05e51",
@@ -1165,18 +1163,16 @@
     },
     {
       "_key": "c785665f497ee2294f7a49d8227f78bc",
-      "purpose": "Everything the app's manager page draws for one epic manager: project, herdr liveness and pane, state, whether the reply box is usable and why not, recent conversation rows, pinned question, a blocked manager's screen and, since 269, the recognised menu.",
+      "purpose": "Everything the app's manager page draws for one epic manager: project, herdr liveness, pane and state, whether a reply can be sent and whether an option can be picked (each with its reason when not), recent conversation rows, pinned question, a blocked manager's screen and the recognised menu.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
         "managers-rail"
       ],
       "document_ref": null,
-      "tags": [
-        "ipc-contract"
-      ],
+      "tags": [],
       "sig_seen": "export interface ManagerPage {",
-      "hash_seen": "58ca5993e4133eadab15fc0b102cc40acb51bdfa4303890448e97636d1395f74"
+      "hash_seen": "002c8517019ad5d903f43c0513588e995b7b540b8f051941236772f44d272c78"
     },
     {
       "_key": "d2bd30d5eacd667ae42cdbc7a09af248",

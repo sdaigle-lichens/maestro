@@ -1419,18 +1419,23 @@
     },
     {
       "_key": "39e16b1f603661de2b3e7159deec0315",
-      "purpose": "Renders an EpicReadyView as text (Epic or Task scope): image-check lines, spawn or wait lines with prepare and launch commands, running and pending tasks with resume hints, broken worktrees, merge waits and landing results.",
+      "purpose": "Renders an EpicReadyView as text: spawn or wait lines, running and pending tasks, merge waits and landing results. With fold facts, merged landing results become one count line naming --all, while pr-opened and refused ones always print; a task scope never folds.",
       "inputs": [
-        "view"
+        "view: the ready view",
+        "fold: optional fold facts; absent prints every row"
       ],
       "outputs": [
-        "string"
+        "the text of the ready command"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [],
-      "sig_seen": "function formatReady(view: EpicReadyView): string",
-      "hash_seen": "126099be9145a7ac764bd7e555ac0764e24ee6c1f6efa5d41f162f86e9f2488c"
+      "tags": [
+        "epics",
+        "ready",
+        "folded-text"
+      ],
+      "sig_seen": "function formatReady(view: EpicReadyView, fold?: FoldFacts): string",
+      "hash_seen": "eaa145b44f24d0430ea6c4c24e904f16cc4aae9420e6533ed770b9e8fed78e92"
     },
     {
       "_key": "39eaccc58f06270d5cc88ab682f9e539",
@@ -2732,6 +2737,25 @@
       ],
       "sig_seen": "function suiteRouteOf(projectRoot: string, slug: string, task: string): import(\"./merge-trust.js\").FailureRoute | null",
       "hash_seen": "1a1fcae7c46c9063d2015a6a2867427a7506e9916b651dcb05f056170582092d"
+    },
+    {
+      "_key": "635eca3ccabf7d3650012ef0acfca9f7",
+      "purpose": "Builds the count line that stands in for folded rows, telling the reader to run with --all to list them.",
+      "inputs": [
+        "count: rows left out",
+        "what: what the rows are"
+      ],
+      "outputs": [
+        "the count line"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "epics",
+        "folded-text"
+      ],
+      "sig_seen": "foldedLine(count: number, what: string): string",
+      "hash_seen": "508f0b93eaa688b78e8e6ac1ee1437e4f50f6266dcbac1976a28dd3209e06a09"
     },
     {
       "_key": "64b67ceebcd68f14f9ec4ee6e3cfec9c",
@@ -5905,23 +5929,24 @@
     },
     {
       "_key": "dfe0256e1dc31411bc06aa589ec5cf49",
-      "purpose": "Builds the line a watcher ends with: how many entries still wait, and how to re-arm the watch. The re-arm instruction applies only when the doorbell test event did not reach the session.",
+      "purpose": "Builds the line a watcher ends with: how many entries still wait, and how to re-arm the watch. Re-arming applies only when the doorbell does not work in this session, that is when watch_epic did not take it as working and no test event arrived.",
       "inputs": [
-        "slug: the epic slug",
-        "waiting: the count of unacknowledged entries",
+        "slug: the epic or task scope",
+        "waiting: count of unacknowledged entries",
         "seconds: how long the watch ran"
       ],
       "outputs": [
-        "one line of text"
+        "the end line text"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "watch",
-        "doorbell"
+        "epics",
+        "inbox",
+        "watch"
       ],
       "sig_seen": "function watchEndLine(slug: string, waiting: number, seconds: number): string",
-      "hash_seen": "927a3b0296cf393202bece5f3121585ec44b87876f03ff98f90a39162c879ffe"
+      "hash_seen": "cf9617215f045a0d873ac2164aeab90b88da9db0ad90f276705b2d3b96320561"
     },
     {
       "_key": "e08388d4a2b2c17ab1bbf2d70b5e2ea5",
@@ -6632,18 +6657,23 @@
     },
     {
       "_key": "fdcd71d5576eafd0aa689b4471560b91",
-      "purpose": "Renders showEpic's view as text: header, manager, workers, each task with name mismatch, recorded worker runtime (374), resume, landing and open-PR lines, then unacknowledged inbox entries and cross-epic dependencies.",
+      "purpose": "Renders showEpic's view as text: header, manager, workers, tasks, unacknowledged inbox entries and cross-epic dependencies. With fold facts, merged tasks and done tasks with no landing record become two separate count lines and finished workers a count; a task scope's one task always prints.",
       "inputs": [
-        "view"
+        "view: the epic view",
+        "fold: optional fold facts; absent prints every row"
       ],
       "outputs": [
-        "string"
+        "the text of the show command"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [],
-      "sig_seen": "function formatEpic(view: EpicView): string",
-      "hash_seen": "edb29029c8435a1b0d33190b52db0ef0eb2cd26adc41438f199be74b0b9d0cc1"
+      "tags": [
+        "epics",
+        "show",
+        "folded-text"
+      ],
+      "sig_seen": "function formatEpic(view: EpicView, fold?: FoldFacts): string",
+      "hash_seen": "40b1e97ae872b985feee5e46330b88cc71394ca7f70a281ca203df37bee2d3a6"
     },
     {
       "_key": "fe236dc4d6e2e40fe62826c37db416a5",
@@ -6931,6 +6961,10 @@
     {
       "_key": "0adf0f87eedfcbf0dca79de16fdff53e",
       "reason": "decidePostMortem reads the epic's PostMortemItem records, marks the chosen ones decided, and writes them back."
+    },
+    {
+      "_key": "0b4fd4730ae0927be38878519233a58f",
+      "reason": "Decides whether a task's row folds as merged, folds as no-landing, or prints."
     },
     {
       "_key": "0bb0b0ee7a0faad20189ec403197bb9f",
@@ -7263,6 +7297,10 @@
     {
       "_key": "20b9f666c9766fbb4983ebab3601f66c",
       "reason": "The map entry whose epic field is set or cleared is typed as StatusEntry."
+    },
+    {
+      "_key": "20be01b6653bce27e7c2a7667db9e990",
+      "reason": "Prints the count of done tasks with no landing record."
     },
     {
       "_key": "210b37c1bfeac55fd441983998b978eb",
@@ -8369,6 +8407,10 @@
       "reason": "It returns an EpicReadyView."
     },
     {
+      "_key": "63a5f29d2efda25bc5cd4ec59dae1cb0",
+      "reason": "Prints one count line for the merged landing results it left out."
+    },
+    {
       "_key": "63d1ad64a356015b7c1fd8a55547a758",
       "reason": "Gives any link refusal from the stamp writes the full advice text."
     },
@@ -9257,6 +9299,10 @@
       "reason": "clearManagerUnreachable clears the mark through updateState, which is the locked write of the epic state."
     },
     {
+      "_key": "9835ae88e32aeace2aa99cc6e7d44fa5",
+      "reason": "Decides which landing results fold as merged."
+    },
+    {
       "_key": "98707619495c1ca891b65c77cef0b118",
       "reason": "Rejects a missing or malformed session id before scanning any epic."
     },
@@ -9737,6 +9783,10 @@
       "reason": "Reads the epic with the freshness check."
     },
     {
+      "_key": "b38c73a570b94e7ca2cd54f934a7786c",
+      "reason": "Turns folding off for a task scope."
+    },
+    {
       "_key": "b3dc55475f6a2a1607db7d9cfbe3d4eb",
       "reason": "Types the epic state passed to the write."
     },
@@ -10045,6 +10095,10 @@
       "reason": "removeEntry calls inFolder at line 340 to act on the entry through a confirmed folder descriptor."
     },
     {
+      "_key": "c8ef3685e97847845c33439aa537a9b5",
+      "reason": "Turns folding off for a task scope."
+    },
+    {
       "_key": "c9276686ab34262b4c17365d15641931",
       "reason": "reviewPostMortem iterates the PostMortemItem records it reads from the epic."
     },
@@ -10267,6 +10321,10 @@
     {
       "_key": "d6d1961b203de5f0c0c48538c1cc9691",
       "reason": "Makes the parent folders without following links."
+    },
+    {
+      "_key": "d6e0398d0514785a0e1792e0f21183cf",
+      "reason": "Prints the count of done and merged tasks."
     },
     {
       "_key": "d6ea9373e4f6a49925a2f53d809d6111",
