@@ -52,7 +52,10 @@ describe("manager skill: the doorbell replaces the armed watch (247)", () => {
     expect(doorbell).toContain("Tell the user once, with the reason you can see");
     expect(doorbell).toMatch(/`OFF`:\*\* every event is dropped\. Arm the fallback now/);
     expect(fallback).toContain(
-      "no channel flag, no `watch_epic` tool, a test event that never arrived, or a recorded organization block"
+      "no channel flag, no `watch_epic` tool, a test event that never arrived, or an organization block you recorded in this session"
+    );
+    expect(fallback).toContain(
+      "already recorded when you called `watch_epic` is tested first (step 2 above): arm this only if that test event never arrives"
     );
     expect(fallback).toContain("**Arm it** with the `Monitor` tool");
     expect(fallback).toContain("**Re-arm it** when it exits");

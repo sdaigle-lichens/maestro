@@ -113,8 +113,10 @@ whenever it says the doorbell is not working or is not proven.
 ### The fallback: `watch`
 
 Only for a session whose doorbell is not working: no channel flag, no `watch_epic` tool, a test event
-that never arrived, or a recorded organization block. Never arm it beside a doorbell that works. Keep it armed while any worker is active;
-for a worker in a container nothing else wakes you.
+that never arrived, or an organization block you recorded in this session (step 3 above). A block that
+was already recorded when you called `watch_epic` is tested first (step 2 above): arm this only if that
+test event never arrives. Never arm it beside a doorbell that works. Keep it armed while any worker is
+active; for a worker in a container nothing else wakes you.
 
 - **Arm it** with the `Monitor` tool, and again whenever it ends: `maestro-epic.cjs watch <slug>`. It
   prints one line per report, note or review request you have not acknowledged or answered (those
