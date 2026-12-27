@@ -753,6 +753,48 @@
       "topic": "test agent leans on builder hints",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p153",
+      "source": {
+        "kind": "worker",
+        "task": "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+        "session": "token-saving-415"
+      },
+      "at": "2026-12-27T13:36:56.293Z",
+      "description": "A test agent stopped with TaskStop left @test showing as running (WAIT) in the plan, so the step could not be re-dispatched. Resuming the killed agent was the only way through. The resume was counted as round 2, but the agent wrote reviewer/test.1.md, so missing_payload fired and needed one more resume.",
+      "evidence": "next printed 'WAIT: @test still running (agent a625185de8495e12a)' after TaskStop reported the agent killed; then the ASK missing_payload for reviewer/test.2.md while test.1.md was written in the same run",
+      "topic": "stopped-agent plan state",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p154",
+      "source": {
+        "kind": "worker",
+        "task": "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+        "session": "token-saving-415"
+      },
+      "at": "2026-12-27T13:36:56.388Z",
+      "description": "@backend's first pass made 2,380 tool calls, 1,540 of them Reads in a row, and took about 12 minutes. That is most likely the baseline measuring of channel files and transcripts done one Read at a time instead of one script.",
+      "evidence": "digest: 'maestro:backend: 1540x Read back-to-back', tool calls 2718 total, backend 2380; duration_ms 730831",
+      "topic": "baseline measuring cost",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p155",
+      "source": {
+        "kind": "worker",
+        "task": "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+        "session": "token-saving-415"
+      },
+      "at": "2026-12-27T13:36:56.494Z",
+      "description": "New direction (compact wording, a 400-character cap) arrived after the manager review was on-track and @test had started. It cost a stopped test run and a builder loop-back.",
+      "evidence": "[manager message] 'User decision: make the new writing rules more compact, before the tests pin them' arrived while @test was running",
+      "topic": "late direction",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
