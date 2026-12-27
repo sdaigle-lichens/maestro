@@ -5,7 +5,7 @@ A single, self-contained HTML page that explains a plan or one task visually. Bu
 ## When
 
 - **Only on request**: the user asks to explain, show or visualize a plan, an epic list or a task.
-- **During a plan review**: offer it once at each gate, in one line (`references/plan-review.md`). Never offer it in an ordinary run.
+- **During a plan review**: offer it once at each gate, in one line (`references/plan-review.md`). Never offer it in a run without a review.
 
 ## Where
 

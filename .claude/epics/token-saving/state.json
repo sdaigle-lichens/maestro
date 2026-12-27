@@ -686,6 +686,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-27T12:15:59.900Z"
+    },
+    {
+      "name": "token-saving-415",
+      "task": ".claude/maestro-tasks/415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "pane": "w1:p15",
+      "added_at": "2026-12-27T13:09:36.213Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -8854,6 +8864,71 @@
       "id": "r361",
       "file": "inbox/r361-413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
       "at": "2026-12-27T12:15:49.875Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "review",
+      "id": "m059",
+      "task": "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.review.md",
+      "at": "2026-12-27T13:23:23.978Z",
+      "from": "token-saving-415"
+    },
+    {
+      "kind": "verdict",
+      "id": "m059",
+      "task": "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-27T13:23:43.703Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "question",
+      "id": "q087",
+      "task": "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "file": "inbox/q087-415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "source": ".claude/maestro-tasks/notes/415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.question.md",
+      "at": "2026-12-27T13:37:11.541Z",
+      "from": "token-saving-415"
+    },
+    {
+      "kind": "answer",
+      "id": "q087",
+      "task": "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "text": "(a): the user ran `pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-415 refresh:runtime` on the host. The three mirrors now match their plugin sources byte for byte (checked with cmp). Re-run the parity test and the affected tests, then request the commit approval. If a lib changes again, ask for another refresh.",
+      "at": "2026-12-27T13:37:48.742Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r362",
+      "task": "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "file": "inbox/r362-415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "at": "2026-12-27T13:38:26.217Z",
+      "from": "token-saving-415"
+    },
+    {
+      "kind": "ack",
+      "id": "r362",
+      "file": "inbox/r362-415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "at": "2026-12-27T13:41:05.209Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r363",
+      "task": "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "file": "inbox/r363-415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "at": "2026-12-27T13:41:28.397Z",
+      "from": "token-saving-415"
+    },
+    {
+      "kind": "ack",
+      "id": "r363",
+      "file": "inbox/r363-415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "at": "2026-12-27T13:41:41.741Z",
       "by": "maestro-mgr-c569ec5f"
     }
   ],

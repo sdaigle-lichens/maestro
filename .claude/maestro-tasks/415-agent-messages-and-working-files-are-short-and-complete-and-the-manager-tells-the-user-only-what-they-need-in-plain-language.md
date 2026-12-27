@@ -32,6 +32,13 @@ Writing rules that depend on who reads the text. This changes instruction text i
    - Human-review files, commit requests and merge requests: user style, no background story. A manager-review brief too, because it becomes the user's review file on a fallback or an escalation.
    - Side notes in the task notes folder: findings first; a message passes on the path, not the content.
 
+**Compact wording (user, 2026-12-27).** Use these texts, adjusted only if a rule above would be lost:
+
+- Shared agent style: "Agent-only text: result, facts, required fields. Fragments fine, no story or recap, each fact once, clear to a reader without today's context. Keep verbatim: commands, paths, errors, commit ids, and anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit failed or skipped checks, doubts or assumptions. Required formats win."
+- Handoff files: "Only facts the next agent can't get from the diff or task file. Don't repeat them in your final message, unless this write is denied: then put the full payload before your HANDOFF line."
+- Orchestrator to the user: "Talking to the user directly: answer first, short plain sentences, only what was asked plus what changes their decision (risk, failure, skipped step)."
+- The orchestrator template holds the shared text with no second introduction before it. The other new lines are kept as short.
+
 New text only: existing epic files, notes and reports are not rewritten. Task files stay detailed.
 
 Out of scope: text the scripts print (hook messages, command output) beyond the instructions named above, agent and skill instructions beyond these lines, concept skills, docs, changelog, commit messages and pull request text, state and log files. Removing the project rule explain-simply is a separate follow-up after the merge.
@@ -39,7 +46,7 @@ Out of scope: text the scripts print (hook messages, command output) beyond the 
 ## Acceptance criteria
 
 - [ ] A workflow subagent's first-run context holds the shared agent-style text inline, also when large blocks are moved out for size; a resumed run, a meeting participant, an owner run and an agent outside the workflow do not get it. Tests cover each case.
-- [ ] The shared text is at most 600 characters and names what is never shortened.
+- [ ] The shared text is at most 400 characters and names what is never shortened (limit lowered from 600 by the user, 2026-12-27).
 - [ ] The hook and the orchestrator template use the same shared text, and a test fails when they differ. In the template it sits inside the STEPS region near its top, with the line saying to use user style when talking to the user directly; a test pins both positions.
 - [ ] The manager core holds the user-style rule with its exception for required notices and relayed text, and the agent-style definition with its never-shorten list for everything the manager writes for agents. A test pins both. The core is no longer than before this change, all size-cap tests pass, and the done report lists each core passage that was shortened and where its rule still stands.
 - [ ] Each file type in item 4 has its rule where that file is written, by extending or replacing an existing line where one exists. Tests pin the user-style ones, the two kinds of worker question, and the denied-write exception beside the handoff-file rule.
@@ -64,3 +71,26 @@ Out of scope: text the scripts print (hook messages, command output) beyond the 
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q087 (2026-12-27T13:37:48.742Z)
+
+Question:
+
+> # 415: host refresh needed before the commit request
+>
+> Blocked: land-the-task step 5. Container cannot write .claude/scripts; parity.test.ts fails on 3 stale mirrors only (lib/maestro-session.cjs, lib/maestro-stop-instructions.cjs, maestro-inject-agent-context.cjs).
+>
+> Need: the host runs, exactly:
+> `! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-415 refresh:runtime`
+> then replies that it ran. I then re-run the parity test and affected tests and request the commit approval.
+>
+> Options: (a) run it now (my pick); (b) commit without the refresh, leaving the mirrors stale on the branch (parity red; not acceptable for landing).
+> If unanswered: I wait; nothing is committed.
+
+Answer:
+
+> (a): the user ran `pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-415 refresh:runtime` on the host. The three mirrors now match their plugin sources byte for byte (checked with cmp). Re-run the parity test and the affected tests, then request the commit approval. If a lib changes again, ask for another refresh.

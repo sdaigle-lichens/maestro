@@ -202,15 +202,28 @@ describe("plan-reviewer agent file (157)", () => {
     for (const t of WRITE_CAPABLE) expect(tools, t).not.toContain(t);
   });
 
-  it("is described as a plan critic, not a code architect or designer", () => {
+  it("is described as a plan critic only the skill spawns, and its body keeps it from designing", () => {
     expect(fm.description).toMatch(/plan critic/i);
-    expect(fm.description).toMatch(/not a code architect/i);
-    expect(fm.description).toMatch(/not a designer/i);
+    expect(fm.description).toMatch(/only by the to-maestro-tasks skill/i);
+    expect(text).toMatch(/You do not design the solution, propose an architecture/);
   });
 
   it("states in its body that it is read-only and writes no files", () => {
     expect(text).toMatch(/\*\*read-only\*\*/);
     expect(text).toMatch(/writes no files/i);
+  });
+
+  it("asks for a stretch version in the blind sketch, and lets it come back empty", () => {
+    const sketch = text.slice(text.indexOf("**Blind sketch.**"), text.indexOf("2. **Findings.**"));
+    expect(sketch).toMatch(/\*\*Stretch version\*\*/);
+    expect(text).toMatch(/^## The stretch version$/m);
+    expect(text).toContain("No better approach found");
+  });
+
+  it("offers an approach finding, at most one per round and left to the user", () => {
+    expect(text).toMatch(/^F<n> \[.*\| approach\]/m);
+    expect(text).toMatch(/`approach`, at most one per round/);
+    expect(text).toMatch(/`approach` finding always suggests "decision for the user"/);
   });
 
   it("a fork through the real forkAgent keeps the model and tools lines byte-for-byte", async () => {
@@ -514,6 +527,33 @@ describe("to-maestro-tasks reference files (157)", () => {
       ["fallback when follow-up is unavailable", /unavailable|can(?:not|'t) (?:send|follow)|no follow-up/i],
     ];
     for (const [name, re] of topics) expect(text, name).toMatch(re);
+  });
+
+  it("plan-review.md always leaves an approach finding to the user", () => {
+    const text = read("references/plan-review.md");
+    expect(text).toMatch(/stretch version/);
+    expect(text).toMatch(/`approach` finding[^\n]*always `disputed`/);
+  });
+
+  it("a complex or risky plan is reviewed automatically, with or without an epic, before it is presented", () => {
+    const skill = read("SKILL.md");
+    expect(skill).toMatch(/automatically, as soon as the work is complex or risky, with or without an epic/);
+    const review = skill.indexOf("**Plan review, when the work is complex or risky.**");
+    expect(review).toBeGreaterThan(-1);
+    expect(skill.indexOf("**Then present the plan.**")).toBeGreaterThan(review);
+
+    const ref = read("references/plan-review.md");
+    for (const criterion of [
+      "Many parts",
+      "Core logic",
+      "Costly if wrong",
+      "A real design choice",
+      "Shaky ground",
+      "Work in flight",
+    ])
+      expect(ref, criterion).toContain(`- **${criterion}**:`);
+    for (const file of ["SKILL.md", "references/plan-review.md", "references/epics.md"])
+      expect(read(file), file).not.toMatch(/opt-in|opts in|one-line offer/);
   });
 
   it("plan-view.md's HTML skeleton has no external asset, script or stylesheet", () => {

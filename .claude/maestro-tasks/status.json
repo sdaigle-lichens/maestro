@@ -3329,8 +3329,16 @@
     }
   },
   "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
+    "epic": "token-saving",
+    "unmerged": true
+  },
+  "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md"
+    ],
     "epic": "token-saving"
   }
 }
