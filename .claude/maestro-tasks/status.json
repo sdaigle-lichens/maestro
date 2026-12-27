@@ -2770,7 +2770,11 @@
       "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "429458ecd986381df33cc79fe3e1ee3cfebaa1e3",
+      "at": "2026-12-27T00:30:22.038Z"
+    }
   },
   "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": {
     "status": "done",
