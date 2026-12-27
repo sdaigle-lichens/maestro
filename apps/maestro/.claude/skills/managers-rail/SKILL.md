@@ -22,7 +22,7 @@ only reads herdr and copies a line; it never launches a manager. Task `267`.
 | File | What it owns |
 | --- | --- |
 | `core/herdr-client.ts` | The app's one herdr client: `HerdrPort`, `nodeHerdr()`, `herdrOver()`, `parsePaneList()`. |
-| `core/managers.ts` | The pure rules: key, initials, colour, git-root join, transcript facts, seen record, snapshot, Not running, start line. |
+| `core/managers.ts` | The pure rules: key, initials, colour, git-root join, transcript facts, seen record, snapshot, Not running, start line, the marked-question option parser (`markedQuestionOptions`, `questionTextWithoutOptions`, `362`). |
 | `main/managers-rail.ts` | The app-wide poll, the cached snapshot, the transcript cache, the seen file, the IPC handlers' bodies. |
 | `renderer/src/components/managers-rail.tsx` | The rail: avatars, tooltip, badges, herdr-absent state, Not running group. |
 | `renderer/src/utils/managers-context.tsx` | `ManagersProvider`: subscribes to pushes, seeds once, wraps `markSeen` and `copyStartLine`. |
@@ -30,7 +30,8 @@ only reads herdr and copies a line; it never launches a manager. Task `267`.
 | `core/manager-page.ts` | The manager page's rules: the reply refusal, the conversation rows, the pinned question, `loadManagerPage`, `replyToManager`, `focusManager`. |
 | `renderer/src/routes/manager.$key.tsx` | The manager page an avatar click opens (`/manager/$key`). |
 | `renderer/src/components/manager-reply-box.tsx` | The reply box: disabled with main's reason while the manager is not waiting. |
-| `renderer/src/utils/manager-page.ts` | Pure page helpers: state label, tool-activity summary, reply outcome, send gate. |
+| `renderer/src/components/manager-question-options.tsx` | The pinned question's pick list (`362`): the numbered options as a listbox; Up/Down, Enter or click sends `<number>. <text>` through `managers:reply`. |
+| `renderer/src/utils/manager-page.ts` | Pure page helpers: state label, tool-activity summary, reply outcome, send gate, and for the pick list `highlightedOption`, `moveOptionHighlight`, `canPickOption` (`362`). |
 | `core/manager-completions.ts` | The reply box's lists for the manager's project: skills, commands, agents, git-tracked files (`270`). |
 | `renderer/src/utils/reply-tokens.ts` | Pure token grammar: `/name`, `@agent-<name>`, `@path`, quoted `@"path"`; matching, insertion, preview segments (`270`). |
 | `renderer/src/utils/reply-box.ts` | The per-manager in-memory draft store and the completion options for the reply box (`270`). |
@@ -150,6 +151,7 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 - **Verbatim send:** `herdr.promptAgent(paneId, text)`. A sent reply drops that key's transcript cache and triggers a poll, so the badge catches up.
 - **Conversation** (`conversationEntries`): manager text (marked questions flagged), the person's replies, other user-turn input, and consecutive tool calls merged into one `tools` row. Subagent messages and tool results are left out. The newest `MANAGER_PAGE_MAX_ENTRIES` (400) rows are kept; the rest are counted in `omittedEntries`.
 - **Pinned question:** `openQuestionIndex`, the same rule as the badge. It can be outside `entries` when the list is cut.
+- **Pinned question options** (`362`): `pinnedQuestion` adds `options` (`{number, text, reply}`) and `displayText`. Only text after the `[maestro-question]` marker is read. A run starts at option `1.` and goes on while the numbers are consecutive; an indented line continues the current option, and a blank line is skipped; an unindented line, an option out of sequence or a code fence ends the run. The LAST run of two or more wins, so a numbered list in the question body is passed over. With no run, `options` is empty and the page shows `text` as before. With a run, `displayText` is the question without the option lines, so the invitation line stays. The renderer keys the list by the question id, so a new question starts at its first option. A pick sends `reply` through `managers:reply`, the same refusal rule as the reply box.
 - **Blocked screen:** a blocked manager's `herdr agent read` output is returned read-only; the reply box says to answer in herdr.
 - **Plain-questions hint:** `plainQuestionsOff` when the project's `manager_plain_questions` is off.
 - **Any project:** the page reads its own epic, transcript and pane, not the open project's.
@@ -214,6 +216,7 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
   forbids. Call `startLine` or `openManagerPlan`.
 - **Reordering `MANAGER_PALETTE`** or changing the hash recolours every manager. The fixed-key colour test in `managers.test.ts` pins it.
 - **Changing the question rule** means editing `openQuestionIndex` only: the badge and the pinned question both read it.
+- **Changing the option grammar** means editing `parseMarkedQuestion` in `managers.ts`; the pick list and `displayText` both read it. Known limits: an indented invitation line right after the last option is joined into that option; options written on the marker's own line are kept in `displayText` and also listed, so they show twice.
 - **Writing a file token as `@agent-…`** for a file named `agent-x` is read as an agent when `x` is a listed agent. Quote it (`@"agent-x"`) to force a file.
 
 - **Changing the menu rules** means editing `menuOptions` and `recogniseMenu` in `manager-menu.ts`; the send path and the card both read them.
@@ -221,7 +224,7 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 ## Tests
 
 - `test/core/herdr-client.test.ts`: `parsePaneList` tolerance, explicit pane ids (no focused or current pane), refused session ids, and the argv each `herdrOver` call sends.
-- `test/core/managers.test.ts`: listing across projects, subfolder and linked-worktree cwds, the id join and the title fallback with `rerunSetManager`, initials and colour. Runs over tmp dirs and a fake herdr port; no live herdr.
+- `test/core/managers.test.ts`: listing across projects, subfolder and linked-worktree cwds, the id join and the title fallback with `rerunSetManager`, initials and colour, and the marked-question option parser (`362`). Runs over tmp dirs and a fake herdr port; no live herdr.
 - `test/renderer/managers-rail-267.test.ts`: `readableTextOn`, `avatarTooltipLines` and `startLineToasts`.
 - `test/renderer/manager-page-268.test.ts`: the page's helpers `toolActivitySummary`, `managerStateLabel`, `replyOutcome` and `canSendReply`.
 - `test/core/manager-menu-269.test.ts`: the recogniser, the keys, the review-file lookup and the checked copy.

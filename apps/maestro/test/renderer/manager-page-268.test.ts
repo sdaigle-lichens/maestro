@@ -5,8 +5,11 @@ import { describe, it, expect } from "vitest";
 
 import type { ManagerPage } from "../../src/shared/ipc";
 import {
+  canPickOption,
   canSendReply,
+  highlightedOption,
   managerStateLabel,
+  moveOptionHighlight,
   replyOutcome,
   toolActivitySummary,
 } from "../../src/renderer/src/utils/manager-page";
@@ -77,5 +80,41 @@ describe("canSendReply (268)", () => {
     expect(canSendReply(page({ canReply: false, state: "working" }), "yes", false)).toBe(false);
     expect(canSendReply(page(), "  \n", false)).toBe(false);
     expect(canSendReply(page(), "yes", true)).toBe(false);
+  });
+});
+
+describe("highlightedOption, moveOptionHighlight and canPickOption (362)", () => {
+  const opts = [
+    { number: 1, text: "Yes", reply: "1. Yes" },
+    { number: 2, text: "No", reply: "2. No" },
+    { number: 3, text: "Later", reply: "3. Later" },
+  ];
+
+  it("highlights the first option until one is picked, and falls back to it for a stale number", () => {
+    expect(highlightedOption(opts, null)?.number).toBe(1);
+    expect(highlightedOption(opts, 2)?.number).toBe(2);
+    expect(highlightedOption(opts, 9)?.number).toBe(1);
+    expect(highlightedOption([], null)).toBeNull();
+  });
+
+  it("moves one option per arrow key and stops at both ends", () => {
+    expect(moveOptionHighlight(opts, null, "ArrowDown")).toBe(2);
+    expect(moveOptionHighlight(opts, 2, "ArrowDown")).toBe(3);
+    expect(moveOptionHighlight(opts, 3, "ArrowDown")).toBe(3);
+    expect(moveOptionHighlight(opts, 1, "ArrowUp")).toBe(1);
+    expect(moveOptionHighlight(opts, 3, "ArrowUp")).toBe(2);
+  });
+
+  it("keeps the highlight on any other key and from a stale number moves from the first option", () => {
+    expect(moveOptionHighlight(opts, 2, "a")).toBe(2);
+    expect(moveOptionHighlight(opts, 9, "ArrowDown")).toBe(2);
+    expect(moveOptionHighlight([], null, "ArrowDown")).toBeNull();
+  });
+
+  it("allows a pick only when the manager can reply and no pick is in flight", () => {
+    expect(canPickOption(null, false)).toBe(false);
+    expect(canPickOption(page({ canReply: false }), false)).toBe(false);
+    expect(canPickOption(page({ canReply: true }), true)).toBe(false);
+    expect(canPickOption(page({ canReply: true }), false)).toBe(true);
   });
 });
