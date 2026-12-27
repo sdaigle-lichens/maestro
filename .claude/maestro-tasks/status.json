@@ -3312,7 +3312,11 @@
       "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "f9a2a5b0c46a15ed1aa1420296b5acce3529d546",
+      "at": "2026-12-27T12:15:41.389Z"
+    }
   },
   "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md": {
     "status": "done",
