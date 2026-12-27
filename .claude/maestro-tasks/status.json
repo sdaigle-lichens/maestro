@@ -3300,10 +3300,14 @@
       "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "1e7a676aa0727344ac2d87dc097df184d68bce9b",
+      "at": "2026-12-27T11:47:43.738Z"
+    }
   },
   "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md"
     ],
