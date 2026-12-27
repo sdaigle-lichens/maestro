@@ -27,7 +27,8 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Deferred (user, 2026-12-26), no ticket: filing a subagent's question straight to the manager without the worker's main session.
 - 412 (merged 2026-12-27): see EPIC-decisions.md. Live check passed 2026-12-27 (0.16.166): after a `/compact` in a real manager session the whole core was still in context, first line to last, with no truncation notice and no reload.
 - 413 (doorbell test skipped with the channel flag, merged 2026-12-27): see EPIC-decisions.md. The fallback wording in opening.md was corrected in dd6660a9 (0.16.166). Live check 2026-12-27: with the flag on, the first `watch_epic` after a relaunch sent no test event and asked for no timer, and 415's review request m059 woke the manager by itself: passed. `/reload-plugins` seems to leave the old doorbell server running: relaunch after a plugin update.
-- 415 (writing rules by reader, merged 2026-12-27): see EPIC-decisions.md. Still open: the manager runs its live size check on the next worker run with plugin 0.16.168 or later (steps and today's medians: `.claude/maestro-tasks/notes/415-baseline.md`) and records it here.
+- 415 (writing rules by reader) and 416 (channel folders cleaned by hooks), merged 2026-12-27: see EPIC-decisions.md.
+- Hold (user, 2026-12-27): start no other ticket after 416, 418 included, although auto-spawn is on; lifted only when the user says so.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -36,6 +37,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 2 | 416 (channel folders cleaned by hooks, no Claude call; user, 2026-12-27) | plugin.json, generated libs and mirrors, maestro-epic.cjs, maestro-task-status.cjs | 415 merged, so the old channel files may go. Its worker run is also 415's live size check: read its message sizes before its channel folder is cleaned. |
+| 1 | 418 (channel age-out and gap-reports --drop never follow a link; exact paths; user, 2026-12-27) | plugin.json, generated libs and mirrors, maestro-task-status.cjs | On hold (user). Not plan-reviewed. 417 (no epic) also bumps plugin.json: whoever merges second takes the next patch. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
