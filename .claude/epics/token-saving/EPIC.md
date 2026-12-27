@@ -37,5 +37,6 @@ Base: `main` for every task.
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
 | 1 | 415 (writing rules by reader) | manager core and references, orchestrator template, inject hook, stop instructions, plugin.json, generated libs and mirrors | No sibling running. |
+| 2 | 416 (channel folders cleaned by hooks, no Claude call; user, 2026-12-27) | plugin.json, generated libs and mirrors, maestro-epic.cjs, maestro-task-status.cjs | After 415, which measures from the old channel files: nobody deletes them before it merges. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

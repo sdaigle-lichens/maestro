@@ -686,6 +686,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-27T12:15:59.900Z"
+    },
+    {
+      "name": "token-saving-415",
+      "task": ".claude/maestro-tasks/415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
+      "pane": "w1:p15",
+      "added_at": "2026-12-27T13:09:36.213Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
