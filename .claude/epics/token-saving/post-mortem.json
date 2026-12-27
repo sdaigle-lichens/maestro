@@ -725,6 +725,34 @@
       "topic": "agent recipe access",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p151",
+      "source": {
+        "kind": "worker",
+        "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+        "session": "token-saving-412"
+      },
+      "at": "2026-12-27T11:31:37.577Z",
+      "description": "After the user stopped the @test agent with TaskStop, `maestro-task-status.cjs next` still printed 'WAIT: @test still running' for the killed agent, so the next step had to be resumed by hand",
+      "evidence": "next printed: WAIT: @test still running (agent af12078b0eefa7932) after TaskStop reported it killed",
+      "topic": "killed agent left as running",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p152",
+      "source": {
+        "kind": "worker",
+        "task": "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+        "session": "token-saving-413"
+      },
+      "at": "2026-12-27T12:05:15.844Z",
+      "description": "The test agent's round 1 wrote no independent test, left the linked-worktree block-record case untested, wrongly marked the relaunch case untested, and reported 2 parity failures while naming only one. The reviewer failed it (FAIL: a test), costing a loop-back round.",
+      "evidence": "reviewer round 1: HANDOFF: FAIL: a test — test_origin.independent empty with no reason; linked-worktree case untested; test round 2 added 3 tests",
+      "topic": "test agent leans on builder hints",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

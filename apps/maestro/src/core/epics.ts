@@ -2923,12 +2923,12 @@ function announcement(view: EpicInboxView, slug: string, dir: string): string {
   return `${inboxPointer(view)} [${announcedKind(view, dir)}; ${about}]. Run \`reports ${slug}\` (maestro-epic.cjs) and read it before replying.`;
 }
 
-/** `221`: the line a watcher ends with: how many entries still wait, and how to re-arm. `247`: only without a working doorbell. */
+/** `221`: the line a watcher ends with: how many entries still wait, and how to re-arm. `247`, `413`: only without a working doorbell. */
 export function watchEndLine(slug: string, waiting: number, seconds: number): string {
   const wait = waiting
     ? `${waiting} entr${waiting === 1 ? "y is" : "ies are"} still unacknowledged: run \`reports ${slug}\` now.`
     : "nothing is waiting.";
-  return `Maestro epic: the watch on "${slug}" ended after ${seconds}s; ${wait} If the doorbell's test event reached this session, do not re-arm. Otherwise: Re-arm \`watch ${slug}\` under Monitor before ending your turn while a worker is active.`;
+  return `Maestro epic: the watch on "${slug}" ended after ${seconds}s; ${wait} If the doorbell works in this session (watch_epic took it as working, or its test event arrived), do not re-arm. Otherwise: Re-arm \`watch ${slug}\` under Monitor before ending your turn while a worker is active.`;
 }
 
 /** `221`: how many inbox entries still wait for the manager (for the watcher's end line). */

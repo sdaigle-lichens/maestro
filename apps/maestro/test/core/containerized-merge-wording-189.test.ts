@@ -26,6 +26,8 @@ const LAND = path.join(PLUGIN_ROOT, "skills", "land-the-task", "SKILL.md");
 // 374: the containerized landing passages (step 5's host refresh included) moved to this reference.
 const LAND_CONTAINER = path.join(PLUGIN_ROOT, "skills", "land-the-task", "references", "containerized-worker.md");
 const MANAGER_CONTAINER = path.join(PLUGIN_ROOT, "skills", "maestro-manager", "references", "containerized-worker.md");
+// 412: the merge procedure moved out of the core into its own reference.
+const MANAGER_MERGING = path.join(PLUGIN_ROOT, "skills", "maestro-manager", "references", "merging.md");
 
 /** Every shipped markdown file under plugins/maestro, for the "appears in full only once" checks. */
 function shippedMarkdown(dir = PLUGIN_ROOT): string[] {
@@ -88,12 +90,13 @@ describe("the manager skill names who merges a containerized worker's task (189)
   });
 
   it("the manager's pointer to that section from its approval rules is present", () => {
-    const text = fs.readFileSync(MANAGER, "utf8");
-    expect(text).toContain(
-      "A Docker worker's merge is\n  approved the same way, but runs on the host (**Docker workers**)."
+    // 412: the approval rule stays in the core; the "read it before" list lives in the containerized reference.
+    expect(fs.readFileSync(MANAGER, "utf8").replace(/\s+/g, " ")).toContain(
+      "A Docker worker's merge is approved the same way, but runs on the host (containerized-worker.md)."
     );
+    const text = fs.readFileSync(MANAGER_CONTAINER, "utf8").replace(/\s+/g, " ");
     expect(text).toContain(
-      "before\nyou reply to it or tell it anything, resume it, give it its merge turn, merge its task"
+      "before you reply to it or tell it anything, resume it, give it its merge turn, merge its task"
     );
   });
 });
@@ -149,7 +152,7 @@ describe("the containerized refresh instruction is written in full only in land-
 
 describe("the manager describes one combined refresh request for workers waiting together (372)", () => {
   it("asks the user once, one '!' line joined with && in merge-plan order, never naming the main checkout", () => {
-    const text = fs.readFileSync(MANAGER, "utf8").replace(/\s+/g, " ");
+    const text = fs.readFileSync(MANAGER_MERGING, "utf8").replace(/\s+/g, " ");
     expect(text).toContain(
       "Several workers' refresh requests (pre-commit or merge-turn) waiting at once: ask the user once"
     );
@@ -159,7 +162,7 @@ describe("the manager describes one combined refresh request for workers waiting
   });
 
   it("holds no worker for its siblings, and each worker still gets its own reply and re-runs its parity tests", () => {
-    const text = fs.readFileSync(MANAGER, "utf8");
+    const text = fs.readFileSync(MANAGER_MERGING, "utf8");
     expect(text).toContain("Hold no worker for its siblings; each still gets its own reply");
     expect(text).toContain("and re-runs its parity tests.");
   });

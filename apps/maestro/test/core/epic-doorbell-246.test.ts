@@ -201,35 +201,30 @@ describe("epic doorbell channel server (246)", () => {
     expect((await s.call("ping")).result).toEqual({});
   });
 
-  it("sends one test event per watch_epic call, with the fresh id the result names, whatever the flag says (247)", async () => {
-    for (const flag of ["on", "off"]) {
-      const s = await ready({ MAESTRO_CHANNEL_FLAG: flag });
-      const ids: string[] = [];
-      for (const n of [1, 2]) {
-        const text = (await s.watch()).result.content[0].text as string;
-        const id = /Test event: (t-[0-9a-f]{8})\b/.exec(text)?.[1];
-        expect(id, text).toBeTruthy();
-        ids.push(id as string);
-        await until(() => s.tests().length >= n);
-      }
-      await wait(300); // several polls: the test event is sent by the call, never by the poll
-      expect(new Set(ids).size).toBe(2);
-      expect(s.tests().map((e) => e.params.meta)).toEqual(
-        ids.map((id) => ({ epic: "e1", kind: "test", entry_id: id }))
-      );
-      expect(s.events()).toEqual([]);
+  it("sends a test event only when the server asks for proof, with the fresh id the result names (247, 413)", async () => {
+    const s = await ready({ MAESTRO_CHANNEL_FLAG: "unknown" });
+    const ids: string[] = [];
+    for (const n of [1, 2]) {
+      const text = (await s.watch()).result.content[0].text as string;
+      const id = /Test event: (t-[0-9a-f]{8})\b/.exec(text)?.[1];
+      expect(id, text).toBeTruthy();
+      ids.push(id as string);
+      await until(() => s.tests().length >= n);
     }
+    await wait(300); // several polls: the test event is sent by the call, never by the poll
+    expect(new Set(ids).size).toBe(2);
+    expect(s.tests().map((e) => e.params.meta)).toEqual(ids.map((id) => ({ epic: "e1", kind: "test", entry_id: id })));
+    expect(s.events()).toEqual([]);
   });
 
-  it("never presents the flag alone as a working doorbell, and sends no test event for an unknown epic (247)", async () => {
+  it("takes the flag ON with no recorded block as a working doorbell, and sends no test event for an unknown epic (413)", async () => {
     const s = await ready({ MAESTRO_CHANNEL_FLAG: "on" });
     const text = (await s.watch()).result.content[0].text as string;
-    expect(text).toContain("The flag alone does not prove that events arrive");
-    expect(text).toContain("The doorbell works only once");
-    await until(() => s.tests().length >= 1);
+    expect(text).toContain("the doorbell is taken as working");
+    expect(text).not.toContain("Test event:");
     expect((await s.watch("nope")).result.isError).toBe(true);
-    await wait(200);
-    expect(s.tests()).toHaveLength(1);
+    await wait(300);
+    expect(s.tests()).toHaveLength(0);
   });
 
   it("writes jsonrpc 2.0 on every kind of message: a reply, an error reply and a channel event (296)", async () => {
@@ -244,5 +239,191 @@ describe("epic doorbell channel server (246)", () => {
     expect(watched).toMatchObject({ jsonrpc: "2.0", result: {} });
     expect(s.events()).toHaveLength(1);
     expect(s.events()[0].jsonrpc).toBe("2.0");
+  });
+});
+
+/** The `Test event: t-...` id a watch_epic result names, or undefined when it asks for no proof. */
+const testIdIn = (text: string) => /Test event: (t-[0-9a-f]{8})\b/.exec(text)?.[1];
+
+describe("the server decides the delivery test from the flag and the recorded block (413)", () => {
+  /** A recorded block, written by the real `channel-blocked` command into the main checkout (the project root here). */
+  const recordBlock = () =>
+    expect(script("maestro-epic.cjs", ["channel-blocked", "e1", "--from", "boss"]).code).toBe(0);
+  const blockFile = () => path.join(root, ".claude", "maestro_channels_blocked.json");
+
+  it("flag ON, no block, first call: no test event, no timer and no watch, waiting entries still listed and announced", async () => {
+    const r1 = report("001-a.md");
+    const s = await ready({ MAESTRO_CHANNEL_FLAG: "on" });
+    const text = (await s.watch()).result.content[0].text as string;
+    expect(text).toContain("Channel flag: ON");
+    expect(text).toContain("the doorbell is taken as working");
+    expect(text).toContain("Arm no timer and no `watch`; end your turn.");
+    expect(testIdIn(text)).toBeUndefined();
+    expect(text).not.toContain("--for 30");
+    expect(text).toContain(`report ${r1} for 001-a.md is in `);
+    expect(text).toContain("never from the event");
+    await until(() => s.events().length >= 1);
+    const r2 = report("002-b.md");
+    await until(() => s.events().length >= 2);
+    await wait(400);
+    expect(s.events().map((e) => e.params.meta.entry_id)).toEqual([r1, r2]);
+    expect(s.tests()).toEqual([]);
+  });
+
+  it("flag ON with a recorded block: one test event with the named id, the timed proof and the clear step", async () => {
+    recordBlock();
+    expect(fs.existsSync(blockFile())).toBe(true);
+    const r1 = report("001-a.md");
+    const s = await ready({ MAESTRO_CHANNEL_FLAG: "on" });
+    const text = (await s.watch()).result.content[0].text as string;
+    expect(text).toContain("a manager recorded that the organization blocks channels");
+    expect(text).toContain("channel-blocked e1 --clear");
+    const id = testIdIn(text);
+    expect(id, text).toBeTruthy();
+    expect(text).toContain("watch e1 --for 30");
+    expect(text).not.toContain("taken as working");
+    expect(text).toContain(`report ${r1} for 001-a.md is in `);
+    expect(text).toContain("never from the event");
+    await until(() => s.tests().length >= 1 && s.events().length >= 1);
+    await wait(300);
+    expect(s.tests().map((e) => e.params.meta.entry_id)).toEqual([id]);
+    expect(s.events().map((e) => e.params.meta.entry_id)).toEqual([r1]);
+  });
+
+  it("a missing or malformed record counts as no block", async () => {
+    fs.writeFileSync(blockFile(), "{ not json");
+    const a = await ready({ MAESTRO_CHANNEL_FLAG: "on" });
+    expect((await a.watch()).result.content[0].text).toContain("the doorbell is taken as working");
+    fs.writeFileSync(blockFile(), JSON.stringify({ blocked: false, reported_at: "x", epic: "e1" }));
+    const b = await ready({ MAESTRO_CHANNEL_FLAG: "on" });
+    expect((await b.watch()).result.content[0].text).toContain("the doorbell is taken as working");
+    await wait(300);
+    expect([...a.tests(), ...b.tests()]).toEqual([]);
+  });
+
+  it("flag UNKNOWN: one test event and the timed proof", async () => {
+    const s = await ready({ MAESTRO_CHANNEL_FLAG: "unknown" });
+    const text = (await s.watch()).result.content[0].text as string;
+    expect(text).toContain("Channel flag: UNKNOWN");
+    const id = testIdIn(text);
+    expect(id, text).toBeTruthy();
+    expect(text).toContain("watch e1 --for 30");
+    expect(text).toContain("Nothing is waiting now.");
+    expect(text).toContain("never from the event");
+    await until(() => s.tests().length >= 1);
+    expect(s.tests().map((e) => e.params.meta.entry_id)).toEqual([id]);
+  });
+
+  it("flag OFF, first and repeated call: no test event, the launch command and the fallback", async () => {
+    const r1 = report("001-a.md");
+    const s = await ready({ MAESTRO_CHANNEL_FLAG: "off" });
+    for (const _ of [1, 2]) {
+      const text = (await s.watch()).result.content[0].text as string;
+      expect(text).toContain("Channel flag: OFF");
+      expect(text).toContain("--dangerously-load-development-channels plugin:maestro@");
+      expect(text).toContain("arm `watch` under Monitor now as the fallback");
+      expect(testIdIn(text)).toBeUndefined();
+      expect(text).toContain(`report ${r1} for 001-a.md is in `);
+      expect(text).toContain("never from the event");
+    }
+    await until(() => s.events().length >= 1);
+    await wait(300);
+    expect(s.tests()).toEqual([]);
+    expect(s.events().map((e) => e.params.meta.entry_id)).toEqual([r1]);
+  });
+
+  it("a repeated call for a scope already watched, flag ON or UNKNOWN, sends a test event and asks for the timed proof", async () => {
+    for (const flag of ["on", "unknown"]) {
+      const r1 = report("001-a.md");
+      const s = await ready({ MAESTRO_CHANNEL_FLAG: flag });
+      await s.watch();
+      await until(() => s.events().length >= 1);
+      const before = s.tests().length;
+      const text = (await s.watch()).result.content[0].text as string;
+      expect(text).toContain('Already watching epic "e1"');
+      expect(text).toContain("This repeated call tests delivery");
+      const id = testIdIn(text);
+      expect(id, text).toBeTruthy();
+      expect(text).toContain("watch e1 --for 30");
+      expect(text).toContain(`report ${r1} for 001-a.md is in `);
+      expect(text).toContain("never from the event");
+      await until(() => s.tests().length > before);
+      await wait(300);
+      expect(s.tests().at(-1)?.params.meta.entry_id).toBe(id);
+      // the entry already announced is not announced again by the repeated call
+      expect(s.events().map((e) => e.params.meta.entry_id)).toEqual([r1]);
+      expect(script("maestro-epic.cjs", ["ack", "e1", r1]).code).toBe(0);
+      s.child.kill();
+    }
+  });
+
+  it("a relaunch's first call is a first call again: flag ON with no block sends no test", async () => {
+    const first = await ready({ MAESTRO_CHANNEL_FLAG: "on" });
+    await first.watch();
+    await first.watch();
+    await until(() => first.tests().length >= 1);
+    first.child.kill();
+    const second = await ready({ MAESTRO_CHANNEL_FLAG: "on" });
+    expect((await second.watch()).result.content[0].text).toContain("the doorbell is taken as working");
+    await wait(300);
+    expect(second.tests()).toEqual([]);
+  });
+});
+
+describe("a linked worktree and the flag OFF, against the real server (413, test agent round 2)", () => {
+  // Independent of the builder's hints: derived from the acceptance criteria ("the block record is found when it sits
+  // in the main checkout and the server runs with that checkout as its project root") and from the server's code
+  // path (watchEpic reads the record only when the flag is ON; testWanted returns false for flag OFF).
+  const mainBlockFile = () => path.join(root, ".claude", "maestro_channels_blocked.json");
+  /** A linked worktree of the project root, on an unborn branch (no initial commit needed). */
+  const linkedWorktree = () => {
+    const wt = path.join(tmp, "wt");
+    execFileSync("git", ["worktree", "add", "--orphan", "-b", "task-wt", wt], { cwd: root });
+    return wt;
+  };
+
+  it("flag OFF with a recorded block sends no test event and still gives the launch command (source: acceptance criterion, flag OFF)", async () => {
+    expect(script("maestro-epic.cjs", ["channel-blocked", "e1", "--from", "boss"]).code).toBe(0);
+    expect(fs.existsSync(mainBlockFile())).toBe(true);
+    const s = await ready({ MAESTRO_CHANNEL_FLAG: "off" });
+    const text = (await s.watch()).result.content[0].text as string;
+    expect(text).toContain("Channel flag: OFF");
+    expect(text).toContain("--dangerously-load-development-channels plugin:maestro@");
+    expect(text).toContain("arm `watch` under Monitor now as the fallback");
+    expect(testIdIn(text)).toBeUndefined();
+    await wait(400);
+    expect(s.tests()).toEqual([]);
+  });
+
+  it("a server started from a linked worktree finds the record in the main checkout and sends one test event (source: acceptance criterion, linked worktree)", async () => {
+    const wt = linkedWorktree();
+    expect(script("maestro-epic.cjs", ["channel-blocked", "e1", "--from", "boss"]).code).toBe(0);
+    expect(fs.existsSync(mainBlockFile())).toBe(true);
+    expect(fs.existsSync(path.join(wt, ".claude", "maestro_channels_blocked.json"))).toBe(false);
+    const r1 = report("001-a.md");
+    const s = await ready({ MAESTRO_CHANNEL_FLAG: "on", CLAUDE_PROJECT_DIR: wt });
+    const text = (await s.watch()).result.content[0].text as string;
+    expect(text).toContain("a manager recorded that the organization blocks channels");
+    const id = testIdIn(text);
+    expect(id, text).toBeTruthy();
+    await until(() => s.tests().length >= 1 && s.events().length >= 1);
+    await wait(300);
+    expect(s.tests().map((e) => e.params.meta.entry_id)).toEqual([id]);
+    expect(s.events().map((e) => e.params.meta.entry_id)).toEqual([r1]);
+  });
+
+  it("a record only in the linked worktree is not read: the main checkout decides (no test event, flag ON)", async () => {
+    const wt = linkedWorktree();
+    fs.mkdirSync(path.join(wt, ".claude"), { recursive: true });
+    fs.writeFileSync(
+      path.join(wt, ".claude", "maestro_channels_blocked.json"),
+      JSON.stringify({ blocked: true, reported_at: "x", epic: "e1" })
+    );
+    const s = await ready({ MAESTRO_CHANNEL_FLAG: "on", CLAUDE_PROJECT_DIR: wt });
+    const text = (await s.watch()).result.content[0].text as string;
+    expect(text).toContain("the doorbell is taken as working");
+    expect(testIdIn(text)).toBeUndefined();
+    await wait(300);
+    expect(s.tests()).toEqual([]);
   });
 });

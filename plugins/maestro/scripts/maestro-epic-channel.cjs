@@ -11,10 +11,16 @@
 // A restart forgets what it announced, so each unacknowledged entry is announced once more; an entry
 // acknowledged before the server sees it is never announced.
 //
-// `247`: the launch flag does not prove that events arrive (an org policy can drop them all, and `296`'s
-// malformed events were dropped too, both with the flag present). So every `watch_epic` call also sends one
-// TEST event with a fresh id, named in the tool result. The manager counts the doorbell as working only
-// once that event reaches it; until then, and whenever it does not, it uses the `watch` fallback.
+// `413` (replacing `247`'s test on every call): whether a `watch_epic` call sends a TEST event, with a fresh
+// id named in the tool result, is decided here from the launch flag and the organization block a manager
+// recorded with `channel-blocked` (the record in the main checkout, read with `readChannelsBlocked`):
+//   - flag ON, no block recorded, first call for this scope in this server run: no test; the result says the
+//     doorbell is taken as working (no timer, no `watch`);
+//   - flag ON with a block recorded, flag UNKNOWN, or a repeated call for a scope already watched (flag ON or
+//     UNKNOWN, the manager's recovery path): one test event; the result asks for the timed proof;
+//   - flag OFF: no test; the result gives the launch command and asks for the `watch` fallback.
+// Accepted risk: the flag does not prove that events arrive. An org block nobody recorded drops every event
+// silently; a worker's report then waits until the user next writes to the manager.
 // Project root: $CLAUDE_PROJECT_DIR, then the cwd (as maestro-epic.cjs does).
 
 "use strict";
@@ -30,9 +36,10 @@ const SAFETY =
 
 const INSTRUCTIONS =
   'Epic inbox events arrive as <channel source="epic" kind="report|note|review|question|launch-failed" entry_id file>: run `reports <epic>` (maestro-epic.cjs) and handle it with the maestro-manager skill text already in this conversation. ' +
-  "Invoke that skill again only when its text is no longer in context (a new session, or a compaction that dropped it or kept it cut short), never once per event. " +
+  "Before you act, read the file under its references/ folder that the skill's event table names for that event, and read it again after a compaction. " +
+  "Invoke that skill again only when its text is no longer in context (a new session, or a compaction that dropped it or kept it cut short; one that kept its whole core needs no reload), never once per event. " +
   SAFETY +
-  ' kind="test" (no file) only proves delivery: nothing to read or acknowledge.';
+  ' kind="test" (no file) only proves delivery, when watch_epic asked for that proof: nothing to read or acknowledge.';
 
 const FLAG_NAMES = ["--dangerously-load-development-channels", "--channels"];
 const POLL_MS = Math.max(50, Number(process.env.MAESTRO_CHANNEL_POLL_MS) || 5000);
@@ -56,11 +63,11 @@ const LAUNCH_COMMAND = "claude --dangerously-load-development-channels plugin:ma
 /**
  * Whether this session was started with the channel flag, read from the parent `claude` process's
  * command line (see parentCommand) (the initialize request is identical either way). "on", "off", or "unknown" when the
- * command line cannot be read. MAESTRO_CHANNEL_FLAG=on|off overrides it (tests).
+ * command line cannot be read. MAESTRO_CHANNEL_FLAG=on|off|unknown overrides it (tests).
  */
 function channelFlagState() {
   const forced = process.env.MAESTRO_CHANNEL_FLAG;
-  if (forced === "on" || forced === "off") return forced;
+  if (forced === "on" || forced === "off" || forced === "unknown") return forced;
   const command = parentCommand();
   if (!command) return "unknown";
   const hasFlag = FLAG_NAMES.some((flag) => command.includes(flag));
@@ -93,6 +100,31 @@ function projectRoot() {
 }
 
 /**
+ * The organization block a manager recorded (`channel-blocked`, `249`), or null. The record lives in the main
+ * checkout, so the project root is mapped to it first. A missing, unreadable or malformed record, or a lookup
+ * error, counts as no block.
+ */
+function recordedBlock() {
+  try {
+    const root = typeof epics.mainCheckoutRoot === "function" ? epics.mainCheckoutRoot(projectRoot()) : projectRoot();
+    return epics.readChannelsBlocked(root) ?? null;
+  } catch (error) {
+    log(`block record lookup failed: ${error.message}`);
+    return null;
+  }
+}
+
+/**
+ * `413`: whether this watch_epic call sends a test event. Never with the flag OFF (every event is dropped); always
+ * with the flag UNKNOWN, with a recorded block, or for a scope this server run already watches (the recovery
+ * path); else (flag ON, no block, first call) the doorbell is taken as working.
+ */
+function testWanted(flag, block, already) {
+  if (flag === "off") return false;
+  return flag === "unknown" || block !== null || already;
+}
+
+/**
  * Whether the project is set up for a manager (`337`): an epic or a managed lone task (`235`'s scopes).
  * initialize runs before watch_epic names a scope, so this is project-level. A lookup error counts as not set
  * up: the safety line still reaches the manager in the watch_epic result.
@@ -122,7 +154,7 @@ function notificationFor(slug, view) {
   };
 }
 
-/** The event that proves delivery (`247`): its arrival, matched by id, is the only sign that the doorbell works. */
+/** The delivery test (`247`, sent only when `testWanted` says so, `413`): its arrival, matched by id, proves the doorbell. */
 function testNotification(slug, id) {
   return {
     method: "notifications/claude/channel",
@@ -145,10 +177,10 @@ function poll(slug) {
 }
 
 /**
- * Starts watching `slug` (once) and returns the text of the tool result, which names `testId`, the test
- * event the caller sends next. Throws for an unknown epic.
+ * Starts watching `slug` (once) and returns the text of the tool result and the id of the test event the
+ * caller sends next, or null when this call sends none (`413`, testWanted). Throws for an unknown epic.
  */
-function watchEpic(slug, testId) {
+function watchEpic(slug) {
   // `235`: a task scope `task:<NNN>` is watched like an epic.
   const valid = typeof epics.isValidScope === "function" ? epics.isValidScope : epics.isValidEpicSlug;
   if (typeof slug !== "string" || !valid(slug)) throw new Error(`"${oneLine(slug)}" is not an epic slug or task scope`);
@@ -159,42 +191,56 @@ function watchEpic(slug, testId) {
     setInterval(() => poll(slug), POLL_MS);
   }
   const flag = channelFlagState();
+  const block = flag === "on" ? recordedBlock() : null;
+  const testId = testWanted(flag, block, already) ? `t-${randomBytes(4).toString("hex")}` : null;
   const lines = [
     already
       ? `Already watching epic "${slug}".`
       : `Watching epic "${slug}": its inbox is polled every ${Math.round(POLL_MS / 1000)}s and each unacknowledged entry arrives once as a channel event (ids and a file path).`,
   ];
-  if (flag === "on")
-    lines.push(
-      "Channel flag: ON (this session was started with the maestro channel flag). The flag alone does not prove that events arrive."
-    );
-  else if (flag === "off")
+  if (flag === "off")
     lines.push(
       "Channel flag: OFF. This session was NOT started with the maestro channel flag, so the events are dropped and nothing wakes you. " +
         `Give the user this launch command (replace <marketplace> with the marketplace the maestro plugin was installed from, e.g. maestro): ${LAUNCH_COMMAND}. ` +
-        "Until they relaunch, arm `watch` under Monitor as the fallback."
+        "Until they relaunch, arm `watch` under Monitor now as the fallback."
+    );
+  else if (!testId)
+    lines.push(
+      "Channel flag: ON (this session was started with the maestro channel flag) and no organization block is recorded: the doorbell is taken as working. " +
+        "Arm no timer and no `watch`; end your turn. If you later find a waiting entry that no event announced, call watch_epic again: that call tests delivery."
+    );
+  else if (already)
+    lines.push(
+      `Channel flag: ${flag.toUpperCase()}. This repeated call tests delivery, because a waiting entry may have arrived unannounced.`
+    );
+  else if (flag === "on")
+    lines.push(
+      `Channel flag: ON, but a manager recorded that the organization blocks channels (${oneLine(block.reportedAt)}), so delivery is tested. ` +
+        `If the test event arrives, run \`channel-blocked ${slug} --clear\` (maestro-epic.cjs): the block is gone.`
     );
   else
     lines.push(
-      "Channel flag: UNKNOWN (the launch command could not be read). If the test event does not arrive, the session was probably started without " +
+      "Channel flag: UNKNOWN (the launch command could not be read), so delivery is tested. If the test event does not arrive, the session was probably started without " +
         `${LAUNCH_COMMAND}: tell the user, and arm \`watch\` under Monitor as the fallback.`
     );
-  lines.push(
-    `Test event: ${testId}. The doorbell works only once <channel source="epic" kind="test" entry_id="${testId}"> reaches you; if it never does, use the \`watch\` fallback.`
-  );
+  if (testId)
+    lines.push(
+      `Test event: ${testId}. Start \`watch ${slug} --for 30\` (maestro-epic.cjs) as a background Bash command as a timer, then end your turn. ` +
+        `The doorbell works once <channel source="epic" kind="test" entry_id="${testId}"> reaches you; if the timer ends first, arm the \`watch\` fallback.`
+    );
   lines.push(SAFETY);
   lines.push(
     waiting.length
       ? `Waiting now (${waiting.length}):\n${waiting.map((v) => "- " + oneLine(epics.inboxPointer(v))).join("\n")}`
       : "Nothing is waiting now."
   );
-  return lines.join("\n");
+  return { text: lines.join("\n"), testId };
 }
 
 const TOOL = {
   name: "watch_epic",
   description:
-    "Name the epic this session manages. Returns the channel flag, a test event id (delivery is proven only when it arrives) and the waiting entries; each new unacknowledged entry then arrives as a channel event.",
+    "Name the epic this session manages. Returns the channel flag, whether the doorbell is taken as working or must be proven by a test event (its id named, with the timer to start), and the waiting entries; each new unacknowledged entry then arrives as a channel event.",
   inputSchema: {
     type: "object",
     properties: {
@@ -229,10 +275,9 @@ function main() {
       if (message.params?.name !== TOOL.name) return fail(message.id, -32602, "Unknown tool");
       try {
         const slug = message.params?.arguments?.slug;
-        const testId = `t-${randomBytes(4).toString("hex")}`;
-        const text = watchEpic(slug, testId);
+        const { text, testId } = watchEpic(slug);
         reply(message.id, { content: [{ type: "text", text }] });
-        send(testNotification(slug, testId));
+        if (testId) send(testNotification(slug, testId));
         poll(slug); // the first poll announces everything already waiting
       } catch (error) {
         reply(message.id, { content: [{ type: "text", text: error.message }], isError: true });

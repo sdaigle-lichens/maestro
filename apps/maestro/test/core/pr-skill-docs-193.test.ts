@@ -17,6 +17,9 @@ const prose = (rel: string) => read(rel).replace(/\s+/g, " ");
 const LANDING = "plugins/maestro/skills/land-the-task-with-pr/SKILL.md";
 const SHARED = "plugins/maestro/skills/land-the-task/SKILL.md";
 const MANAGER = "plugins/maestro/skills/maestro-manager/SKILL.md";
+// 412: the PR-merged hand-back moved to the manager skill's references.
+const MANAGER_PR = "plugins/maestro/skills/maestro-manager/references/pull-requests.md";
+const MANAGER_MERGING = "plugins/maestro/skills/maestro-manager/references/merging.md";
 const TEMPLATE = "plugins/maestro/templates/maestro/SKILL.md";
 const LIB = "scripts/lib/maestro-skill-availability.cjs";
 
@@ -80,7 +83,7 @@ describe("no skill or template tells the user to discard, restore or check out s
 
   it("no line in the PR skill, the shared steps, the manager or the template instructs it", () => {
     const offenders: string[] = [];
-    for (const rel of [LANDING, SHARED, MANAGER, TEMPLATE]) {
+    for (const rel of [LANDING, SHARED, MANAGER, MANAGER_PR, MANAGER_MERGING, TEMPLATE]) {
       for (const line of read(rel).split("\n")) {
         if (/status\.json/.test(line) && ACTION.test(line) && !NEGATED.test(line)) offenders.push(`${rel}: ${line}`);
       }
@@ -97,7 +100,7 @@ describe("no skill or template tells the user to discard, restore or check out s
 });
 
 describe("the manager skill documents the PR-merged hand-back", () => {
-  const manager = read(MANAGER);
+  const manager = read(MANAGER_PR);
 
   it("has the PR section, the pull before mark-merged, and the squash case", () => {
     expect(manager).toContain("## A pull request was merged (`land-the-task-with-pr`)");
@@ -107,11 +110,14 @@ describe("the manager skill documents the PR-merged hand-back", () => {
   });
 
   it("keeps the PR section apart from the merge paragraph (the rebase onto 209 stays mechanical)", () => {
+    // 412: the two live in separate reference files; neither holds the other's section.
     const pr = manager.indexOf("## A pull request was merged");
     expect(pr).toBeGreaterThan(-1);
-    const before = manager.slice(0, pr);
-    expect(before.lastIndexOf("\n## ")).toBeGreaterThan(-1);
-    expect(manager.slice(pr).split("\n## ").length).toBeGreaterThanOrEqual(2);
+    expect(manager).not.toContain("## Merging a worker's task");
+    const merging = read(MANAGER_MERGING);
+    expect(merging).toContain("## Merging a worker's task");
+    expect(merging).not.toContain("## A pull request was merged");
+    expect(read(MANAGER)).toContain("| pull-requests.md |");
   });
 });
 

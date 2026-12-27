@@ -365,7 +365,8 @@ describe("skill and template prose on the default branch (182 QA)", () => {
   });
 
   it("the maestro-manager merge plan and the orchestrator template name the set-head fix and no fallback", () => {
-    for (const rel of ["skills/maestro-manager/SKILL.md", "templates/maestro/SKILL.md"]) {
+    // 412: the merge plan moved to the manager skill's references/spawning.md.
+    for (const rel of ["skills/maestro-manager/references/spawning.md", "templates/maestro/SKILL.md"]) {
       const text = read(rel);
       expect(text, rel).toContain(AUTO);
       expect(text, rel).not.toMatch(/\belse\s+`?(main|master)`?\b/i);

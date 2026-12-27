@@ -507,7 +507,14 @@ describe("#5 and O1: skill text (338)", () => {
 
   it("#5: a done report needs no reply, in the worker template and the manager skill; a blocked report still waits", () => {
     expect(tpl()).toContain("A done report needs no reply: never wait for one");
-    expect(mgr()).toContain("A done report needs no reply (the worker does");
+    // 412: the loop's details moved to the manager skill's references/reports.md, which its event table names.
+    expect(mgr()).toContain("| reports.md |");
+    expect(
+      fs.readFileSync(
+        path.join(here, "../../../../plugins/maestro/skills/maestro-manager/references/reports.md"),
+        "utf8"
+      )
+    ).toContain("A done report needs no reply (the worker does");
     expect(tpl()).toContain("wait for the manager's answer");
   });
 

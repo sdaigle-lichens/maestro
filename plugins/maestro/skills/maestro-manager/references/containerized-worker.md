@@ -1,10 +1,23 @@
 # Containerized (Docker) workers: replies, merges, cleanup and questions
 
-Read from the manager skill's **Docker workers** section for a worker whose runtime **recorded at
+Read from the manager skill's event table (SKILL.md) for a worker whose runtime **recorded at
 launch** is `docker` (`show` prints `worker runtime: docker` under its task, `reports` under each of
 its entries), never because of the project's current `worker_runtime`. Read it before you reply to
 such a worker or tell it anything, resume it, give it its merge turn, merge its task, close or clean up
-after it, or answer its question (`qNNN`). Sections named in bold are the manager skill's.
+after it, or answer its question (`qNNN`). `maestro-epic.cjs <args>` means
+`node "<manager skill dir>/../../scripts/maestro-epic.cjs" <args>`. A section named in bold is this file's when no
+file is named beside it, and the manager skill's (SKILL.md) when this file has none by that name.
+
+## Docker workers
+
+`worker_runtime`, `manager_approval`, `approvals_in_manager` and `worker_code_mode` are recorded for
+each worker at launch, and that worker is governed by its recorded value, never the live
+`maestro.json`: a change reaches only workers launched afterwards (to change it for a task, finish
+that worker and launch a new one). `show` prints the recorded runtime under each task's worker
+(`worker runtime: docker` or `host`) and `reports` under each entry from a Docker worker. For a worker
+recorded `docker`, read this file before you reply to it or tell it anything, resume it, give it its merge
+turn, merge its task, close or clean up after it, or answer its question (`qNNN`). A worker recorded `host` never needs it; one with no
+recorded runtime (launched before `181`): ask the user which runtime it ran in.
 
 ## How it reaches you
 
@@ -23,7 +36,7 @@ after it, or answer its question (`qNNN`). Sections named in bold are the manage
 
 Write the message to a file, then run one command:
 
-`node "${CLAUDE_SKILL_DIR}/../../scripts/maestro-epic.cjs" send --task <task.md> --file <message file>`
+`maestro-epic.cjs send --task <task.md> --file <message file>`
 
 It types the text into the pane `add-worker` recorded for that task's Docker worker as one line starting
 with `[manager message]`, so the worker knows a manager wrote it and never takes it for the user's
@@ -33,7 +46,7 @@ approval. Never run `herdr pane run` with a message yourself: the approval guard
   starts with is dropped, never doubled) and folds the text to one line.
 - **Keep it short.** Put long content in a file (the task file, or one under the epic) and send a line
   pointing at it: `direction for 087-...: read <path>`. A verdict note is never sent this way: see
-  **Verdict notes** in the review steps.
+  **Verdict notes** in [manager-review.md](manager-review.md).
 - Your **ack reply and direction note** go this way. A **review verdict** (its note included), an
   **answer**, an **approve** decision, a **merge outcome** and a **merge turn** do not: `review-verdict`,
   `answer`, `approve`, `merge` and `merge-turn` (or `approve --merge-turn`) type their own line into the worker's pane. The worker only confirms what is already recorded and acts on it.
@@ -55,7 +68,7 @@ settings), and its worktree and branch stay on disk. When `ready` or `show` prin
 the task ("if its session stopped, resume it ..."), that is the command: the launch command with
 `--resume`, which starts `claude --resume <session id>` in a fresh container, keeping its conversation,
 session id (its claim and worktree match again) and worktree. First ask the user whether the session is
-really stopped (never resume a worker that still runs), then run it in a new herdr tab as in step 4
+really stopped (never resume a worker that still runs), then run it in a new herdr tab as in step 4 of **Spawning workers** ([spawning.md](spawning.md))
 (`herdr tab create`, then `herdr pane run <pane id> "<resume command>"`, then
 `add-worker ... --pane <new pane>`; the launcher also records the pane it runs in, from `--pane` else
 `HERDR_PANE_ID`; that herdr sets it is unverified, so pass `--pane` when in doubt). If the launcher says
@@ -85,7 +98,7 @@ epic writes, a hand edit not yet synced, and a host plugin from before `391` (it
 stop, an edit made by rename) are in [references/docker-workers.md](docker-workers.md); read
 it when a container refuses or the user asks about them.
 
-In **Merging a worker's task**, step 3: A Docker worker's merge (`288`) is the `docker-merge` step `merge-plan` prints (`330`), a sandbox exclusion that runs only git on the host. Run the command `merge-plan` prints for it, alone in its call, once the user's merge answer for that exact commit is recorded; it prints no `!` line then. With local changes to set aside it ends in `--set-aside <path>...` (`388`): that one command stashes them into `maestro-merge-task-NNN`, merges and restores them, so there is no separate set-aside or stash-restore step and no git command of yours around it. A conflict on its restore keeps the stash and prints the `git -C <top> stash apply <sha>` command for each kept entry: give those commands to the user and stop, never drop the stash. It refuses when the paths are not the ones the plan finds now: run `merge-plan` again. A sandboxed host `merge` of a Docker task refuses and names `docker-merge`: do not retry it. A project on a plugin older than 0.16.106 gets `!` lines instead.
+In **Merging a worker's task** (merging.md), step 3: A Docker worker's merge (`288`) is the `docker-merge` step `merge-plan` prints (`330`), a sandbox exclusion that runs only git on the host. Run the command `merge-plan` prints for it, alone in its call, once the user's merge answer for that exact commit is recorded; it prints no `!` line then. With local changes to set aside it ends in `--set-aside <path>...` (`388`): that one command stashes them into `maestro-merge-task-NNN`, merges and restores them, so there is no separate set-aside or stash-restore step and no git command of yours around it. A conflict on its restore keeps the stash and prints the `git -C <top> stash apply <sha>` command for each kept entry: give those commands to the user and stop, never drop the stash. It refuses when the paths are not the ones the plan finds now: run `merge-plan` again. A sandboxed host `merge` of a Docker task refuses and names `docker-merge`: do not retry it. A project on a plugin older than 0.16.106 gets `!` lines instead.
 
 For a Docker worker's task the host's `merge` runs only git: no verify_command, no landing.regenerate, no project command except the default branch's own `landing.worktree_teardown` when one is set, hooks and fsmonitor off. It refuses and prints the next step when the record is missing, red, for another commit, or the default branch moved in anything but bookkeeping. When git shows the branch changes a host-run file (settings, scripts, hooks, skills, agents, rules, maestro.json, .mcp.json, CLAUDE.md, a git hooks folder, plugin source, and, with a `landing.worktree_teardown` set, a file it could run: a justfile, Makefile, `package.json`, compose file or script), ask the user with `approval-escalate --task <task> --stop merge --commit <sha> --reason host-run-change`; only the user's answer counts. The test record is the worker's claim: a false one can put broken code on the default branch, never make the host run code. A Docker task in no epic has nowhere to record its run: `merge` refuses and prints the steps (`create <epic>` if none, `link <epic> <task>`, then `merge-turn`).
 
@@ -110,9 +123,9 @@ and `tested` say so and run nothing.
 
 ## Closing and cleaning up
 
-Step 1 of **Cleaning up after a finished worker**:
+Step 1 of **Cleaning up after a finished worker** (cleanup.md):
 
-- **Docker worker: close its pane yourself, without asking.** Wait until its merge is verified (**The loop**, step 3) and you have read and acknowledged its done report, with nothing else from that task waiting in `reports` (a report that names no post-mortem items is a clean session, not a missing post-mortem). Then run, alone in the call: `maestro-epic.cjs close-worker <slug> "<worker name>"`. It closes only the pane recorded for that worker, by its id (herdr pane ids are `w<id>:p<id>`, letters and digits, such as `wR:p3M`). Never run `herdr pane close` yourself, and never close a pane you found another way. On `Closed`, go to step 2 at once, then step 3, and tell the user in one line what was closed and cleaned.
+- **Docker worker: close its pane yourself, without asking.** Wait until its merge is verified (**The loop** (reports.md), step 3) and you have read and acknowledged its done report, with nothing else from that task waiting in `reports` (a report that names no post-mortem items is a clean session, not a missing post-mortem). Then run, alone in the call: `maestro-epic.cjs close-worker <slug> "<worker name>"`. It closes only the pane recorded for that worker, by its id (herdr pane ids are `w<id>:p<id>`, letters and digits, such as `wR:p3M`). Never run `herdr pane close` yourself, and never close a pane you found another way. On `Closed`, go to step 2 at once, then step 3, and tell the user in one line what was closed and cleaned.
 - **When it prints `NOT closed`**, nothing was closed or recorded. Follow the line it prints and do not retry.
   - The host launch record could not be read: the project's sandbox does not list `~/.config/maestro/launches` in its allowed reads yet. Do not read the folder another way; tell the user `/maestro-update` adds that read-only entry, and run `close-worker` again once they have run it (or follow the printed fallback if they decline).
   - herdr could not be reached (usually the sandbox): hand the user the ONE `!` command it prints. It closes the pane, then runs `finish-worker` and the prune, so skip steps 2 and 3 once it succeeded. If the close in that command fails, its later parts do not run: ask the user as below.
@@ -154,4 +167,4 @@ what the worker would do unanswered: escalated, it goes to the user unchanged.
    pane itself, so you do not send it again. If it prints NOT delivered, hand the user the `!` line or the
    text it prints.
 4. **An answer is never an approval.** It never stands in for a `human review`, commit or merge stop; those
-   stay approval records (**Answering an approval request**).
+   stay approval records (**Answering an approval request**, approvals.md).

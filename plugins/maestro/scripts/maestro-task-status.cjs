@@ -3113,7 +3113,7 @@ function trustPlanFor({ filename, branch, top, prefix, runtime, teardownCommand 
       // subcommand written beside the epic CLI's name makes it refuse every command of this CLI.
       askUser:
         `the user decides: the epic's manager escalates the merge stop of ${filename} at commit ${branchTip} with the reason host-run-change ` +
-        "(the escalation command is in the maestro-manager skill, under the merge turn), asks the user the question it prints, then asks for the landing again",
+        '(the escalation command is in the maestro-manager skill\'s references/containerized-worker.md, under "Merging its task"), asks the user the question it prints, then asks for the landing again',
     },
   });
 }
