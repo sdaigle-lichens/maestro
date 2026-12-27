@@ -3,7 +3,7 @@
   "created_at": "2026-12-17T18:19:06.009Z",
   "manager": {
     "name": "maestro-mgr-c569ec5f",
-    "set_at": "2026-12-25T19:40:48.792Z",
+    "set_at": "2026-12-27T11:25:09.608Z",
     "session_id": "c569ec5f-e165-40a8-9041-3809f3362f8e"
   },
   "workers": [
@@ -656,6 +656,26 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-27T03:00:11.069Z"
+    },
+    {
+      "name": "token-saving-411",
+      "task": ".claude/maestro-tasks/411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "pane": "w1:pX",
+      "added_at": "2026-12-27T03:01:01.466Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "token-saving-412",
+      "task": ".claude/maestro-tasks/412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "pane": "w1:pY",
+      "added_at": "2026-12-27T03:01:01.515Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -8557,6 +8577,125 @@
       "file": "inbox/r350-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
       "at": "2026-12-27T02:21:56.867Z",
       "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r351",
+      "task": "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "file": "inbox/r351-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T03:07:18.669Z",
+      "from": "token-saving-411"
+    },
+    {
+      "kind": "ack",
+      "id": "r351",
+      "file": "inbox/r351-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T03:07:47.865Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r352",
+      "task": "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "file": "inbox/r352-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T03:08:51.201Z",
+      "from": "token-saving-411"
+    },
+    {
+      "kind": "review",
+      "id": "m057",
+      "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.review.md",
+      "at": "2026-12-27T03:25:10.518Z",
+      "from": "token-saving-412"
+    },
+    {
+      "kind": "ack",
+      "id": "r352",
+      "file": "inbox/r352-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T03:29:17.774Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "verdict",
+      "id": "m057",
+      "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-27T03:29:20.677Z",
+      "by": "maestro-mgr-c569ec5f",
+      "note": "Headroom of 241 characters is acceptable: the 14,000 cap already leaves room under the compaction limit. Move no more text out of the core. Say in the size-cap rule file that new manager text goes in the event's reference file, and in the core only when it is a prohibition or applies at every turn, with something else shortened to make room."
+    },
+    {
+      "kind": "report",
+      "id": "r353",
+      "task": "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "file": "inbox/r353-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T03:29:36.534Z",
+      "from": "token-saving-411"
+    },
+    {
+      "kind": "ack",
+      "id": "r353",
+      "file": "inbox/r353-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T03:29:49.450Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r354",
+      "task": "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "file": "inbox/r354-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T03:32:47.475Z",
+      "from": "token-saving-411"
+    },
+    {
+      "kind": "ack",
+      "id": "r354",
+      "file": "inbox/r354-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T03:33:21.359Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r355",
+      "task": "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "file": "inbox/r355-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T03:33:34.222Z",
+      "from": "token-saving-411"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f008",
+      "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "file": "inbox/f008-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "reason": "image",
+      "worker": "token-saving-412",
+      "at": "2026-12-27T11:23:00.014Z"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f009",
+      "task": "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "file": "inbox/f009-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "reason": "image",
+      "worker": "token-saving-411",
+      "at": "2026-12-27T11:23:00.041Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f008",
+      "file": "inbox/f008-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "at": "2026-12-27T11:25:26.609Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "ack",
+      "id": "f009",
+      "file": "inbox/f009-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T11:25:26.651Z",
+      "by": "maestro-mgr-c569ec5f"
     }
   ],
   "boundaries": {
@@ -8564,6 +8703,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+    "base": "9f580d2cdfd246ba78e2b0a0c5b10f3b2cbec4f8",
+    "at": "2026-12-27T03:29:49.593Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -8913,6 +9057,12 @@
       "base": "82d904caf04788dbec68782c4f2104c8eaa17458",
       "result": "green",
       "at": "2026-12-27T02:19:46.660Z"
+    },
+    "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md": {
+      "commit": "ae2bf8fb919c2c8f993f4addd9a85f07318d9a7c",
+      "base": "9f580d2cdfd246ba78e2b0a0c5b10f3b2cbec4f8",
+      "result": "green",
+      "at": "2026-12-27T03:32:18.641Z"
     }
   },
   "suite_attempts": {
