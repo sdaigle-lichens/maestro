@@ -5499,7 +5499,7 @@ function announcement(view, slug, dir) {
 }
 function watchEndLine(slug, waiting, seconds) {
   const wait = waiting ? `${waiting} entr${waiting === 1 ? "y is" : "ies are"} still unacknowledged: run \`reports ${slug}\` now.` : "nothing is waiting.";
-  return `Maestro epic: the watch on "${slug}" ended after ${seconds}s; ${wait} If the doorbell's test event reached this session, do not re-arm. Otherwise: Re-arm \`watch ${slug}\` under Monitor before ending your turn while a worker is active.`;
+  return `Maestro epic: the watch on "${slug}" ended after ${seconds}s; ${wait} If the doorbell works in this session (watch_epic took it as working, or its test event arrived), do not re-arm. Otherwise: Re-arm \`watch ${slug}\` under Monitor before ending your turn while a worker is active.`;
 }
 function waitingInboxCount(projectRoot, slug) {
   const state = readEpicState(projectRoot, slug);

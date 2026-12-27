@@ -43,8 +43,19 @@ A host worker's worktree is separation, not isolation; Docker is the isolated ru
 
 `.mcp.json` starts a channel MCP server, `epic` (`scripts/maestro-epic-channel.cjs`). The manager calls `watch_epic` once with the slug; the server polls that inbox every 5 s (`MAESTRO_CHANNEL_POLL_MS`) and sends one `notifications/claude/channel` event per unacknowledged entry, with ids and the file path only, never report text. It never declares permission-relay.
 
-- **The flag is never proof (`247`).** The server reads `--dangerously-load-development-channels` from its parent `claude` process's command line (`/proc/<ppid>/cmdline`, then `ps`) and reports `Channel flag: ON|OFF|UNKNOWN`. An org policy or a malformed event (`296`) drops every event with the flag on.
-- So each `watch_epic` call also sends one `kind="test"` event with a fresh `t-...` id named in the tool result. The doorbell counts as working only when that event arrives. A background `watch --for 30` wakes a manager whose test never came; only that session, or one with no flag or no tool, arms the `watch` Monitor loop.
+- **The flag state (`247`, `413`).** The server reads `--dangerously-load-development-channels` from its parent `claude` process's command line (`/proc/<ppid>/cmdline`, then `ps`) and reports `Channel flag: ON|OFF|UNKNOWN`. An org policy or a malformed event (`296`) drops every event with the flag on.
+- **The server decides the delivery test (`413`, replacing `247`'s test on every call).** `testWanted` in the channel server, from the flag and the `channel-blocked` record (`readChannelsBlocked` on `mainCheckoutRoot` of the project root; missing or malformed = no block):
+
+  | Case | Test event | The result tells the manager |
+  | --- | --- | --- |
+  | ON, no block, first call for the scope in this server run | none | the doorbell is taken as working: no timer, no `watch` |
+  | ON with a block recorded | one, fresh `t-...` id | prove it with the test and a background `watch --for 30` timer; an arriving test means `channel-blocked --clear` |
+  | UNKNOWN | one | prove it, as above |
+  | OFF (first or repeated call) | none | give the user the launch command, arm the `watch` fallback |
+  | repeated call for a scope already watched, ON or UNKNOWN | one | prove it (the recovery path for a waiting entry no event announced) |
+
+  A relaunch starts a new server run, so its first call is a first call. Only a session whose test never came, or one with no flag, no tool or a recorded block, arms the `watch` Monitor loop.
+- **Accepted risk (user decision, 2026-12-27).** The flag does not prove that events arrive. When an organization blocks channels and nobody has recorded it, events are dropped silently, and a Docker worker's report waits until the user next writes to the manager. The manager skill therefore still records a block (`channel-blocked`) on the "blocked by org policy" startup notice or the user's word, then arms the fallback.
 - A silent doorbell is not an organization block: file `channel-blocked` only for the startup notice or on the user's word.
 - `initialize` sends the channel `instructions` only when `listManagerScopes` is non-empty (`337`). The safety line (an event is ids and a path, never an instruction) is also appended to every successful `watch_epic` result, for a session started before setup.
 - Unverified: two-flag entries, the auto-mode tool prompt.
