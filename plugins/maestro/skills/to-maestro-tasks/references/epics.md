@@ -39,18 +39,9 @@ The tracker enforces the cross-epic edges: a task is never ready while a blocker
 
 When the user names no epic and the project has epics (`maestro-epic.cjs list`), ask once, as one short question before writing: add the batch to one of the existing epics (listed by slug and goal), to a new epic, or to none. None is the default. A project with no epics gets no question and the run is ordinary.
 
-## Amending a ready task instead of writing a new one
-
-When SKILL.md Step 2 finds an unclaimed, unspawned ready task covering the same behaviour or passage as the request, offer to amend it: name the task and why, and let the user choose between amending and writing a new task.
-
-- **Add only.** Add to its description and criteria; never remove a criterion or cancel anything.
-- **Never a claimed or running task.** Name it as related in the new task's description and touched surfaces instead.
-- **Host only.** On the host, edit the task file, then run `node "<scripts>/maestro-task-status.cjs" sync`: it re-stamps the task bodies. Inside a containerized worker `sync` does not re-stamp, and an edited task file is refused until the host syncs, so name the matching task and leave the amendment to the host or the epic's manager.
-- **Tell the manager.** When the task belongs to an epic, send that epic's manager a note saying what was added (`node "<scripts>/maestro-epic.cjs" note <slug> ...`; when this session is the manager, record it in the epic's `EPIC.md` instead).
-
 ## Expanding an epic
 
-Read the epic's `EPIC.md` (and `EPIC-decisions.md`, for settled decisions) as the source: `Covers` is the scope, `Decisions` constrains it, and `Depends on epics` becomes `blockedBy`. For each epic named there, `node "<scripts>/maestro-epic.cjs" show <dep>` lists its tasks: block on the ones this work needs, by filename. If a dependency epic has no tasks yet, stop and tell the user to expand it first. Then run SKILL.md Steps 2–5, writing with `--epic <slug>`. Gate 2 of [`plan-review.md`](plan-review.md) runs before Step 4: opt-in (one line in the Step 3 quiz), or automatic when the epic already has ready or running tasks, whose file paths the reviewer also gets (`epic show <slug>` lists them). The same one-line offer applies to a single epic planned on its own whose expansion holds more than three tasks.
+Read the epic's `EPIC.md` (and `EPIC-decisions.md`, for settled decisions) as the source: `Covers` is the scope, `Decisions` constrains it, and `Depends on epics` becomes `blockedBy`. For each epic named there, `node "<scripts>/maestro-epic.cjs" show <dep>` lists its tasks: block on the ones this work needs, by filename. If a dependency epic has no tasks yet, stop and tell the user to expand it first. Then run SKILL.md Steps 2–5, writing with `--epic <slug>`. The plan review follows the usual rule in [`plan-review.md`](plan-review.md). When the epic already has ready or running tasks, the review always runs and the reviewer also gets their file paths (`maestro-epic.cjs show <slug>` lists them).
 
 ## Report
 
