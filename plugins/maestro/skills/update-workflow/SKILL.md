@@ -13,6 +13,12 @@ Step tokens: `"human_review-1"`, `"skill:<id>"`, or a `workflow_instances` name.
 `{ from, to, label }` whose target isn't in `steps` creates that node off the success path, in a
 side column.
 
+A **pass route** is an entry of `conditions` with `kind: "success"`: `{ from, to, kind: "success" }`,
+label optional. It says where a step outside `steps` goes when it passes, e.g. a cold review that
+passes on to `test`. Keep every one the current spec has unless the user wants it gone: leaving it out
+removes it. A step has one next step on success, so `from` can't be a step that `steps` already leads
+onward. Never set `kind` on a condition route.
+
 ## Workflow
 
 1. **Identify the workflow.** If the user didn't name it, ask, or infer it from context.
@@ -50,10 +56,14 @@ side column.
    - *Agent step names no existing instance and no available agent* — never substitute an agent on
      your own judgment; ask the user, or point them at `/create-subagent`.
    - *Two steps resolve to the same agent* — an agent is placed at most once per workflow.
+   - *A route has an unknown kind, no label, or is a second success route* — the message names the
+     route; correct that entry of `conditions`.
 
 6. **On success** the script prints `{ ok, mode, workflow, createdInstances, issues, render }`.
    Report which steps and conditions were added or removed (against step 2's spec), any newly
-   created instances, and any `issues` / `render.issues` as non-blocking warnings. If
+   created instances, and any `issues` / `render.issues` as non-blocking warnings. An issue of kind
+   `removed-pass-route` names a pass route this update removed: always tell the user which one, and if
+   they did not ask for that, offer to put it back with the entry the message gives. If
    `render.reason` is `sandbox-blocked`, the workflow was saved but the sandbox refused the
    handoff-table write: run `render.command` once, exactly as printed (it works when the user has
    allowed it, see

@@ -272,3 +272,186 @@ describe("maestro-workflow-spec.cjs when the handoff-table write is refused", ()
     }
   );
 });
+
+// ── 417: pass routes through the script ────────────────────────────────────
+
+// The off-chain case: a reviewer reached by a labelled condition, passing on to backend.
+const REVIEW_FLOW = {
+  name: "review-flow",
+  steps: ["backend"],
+  conditions: [
+    { from: "backend", to: "reviewer", label: "needs review" },
+    { from: "reviewer", to: "backend", kind: "success" },
+  ],
+};
+
+function flowOf(): { nodes: { id: string }[]; edges: { from: string; to: string; kind: string; label?: string }[] } {
+  const cfg = JSON.parse(fs.readFileSync(maestroJsonPath, "utf8"));
+  return cfg.workflows.find((w: { name: string }) => w.name === "review-flow");
+}
+
+function createReviewFlow(): void {
+  makeProject(seedConfig());
+  const result = runCli(["create", "--spec-file", writeSpecFile(REVIEW_FLOW)]);
+  expect(result.status).toBe(0);
+}
+
+describe("maestro-workflow-spec.cjs pass routes (criterion 2 and 5)", () => {
+  it("creates a pass route through the script, reads it back with to-spec, and changes nothing else", () => {
+    const seeded = seedConfig();
+    makeProject(seeded);
+    const result = runCli(["create", "--spec-file", writeSpecFile(REVIEW_FLOW)]);
+
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).issues).toEqual([]);
+    expect(flowOf().edges).toContainEqual({
+      from: "reviewer",
+      to: "backend",
+      kind: "success",
+      sourceHandle: "bottom",
+      targetHandle: "top",
+    });
+    const after = JSON.parse(fs.readFileSync(maestroJsonPath, "utf8"));
+    expect(after.rules).toEqual(seeded.rules);
+    expect(after.runtimeVersion).toEqual(seeded.runtimeVersion);
+
+    const spec = JSON.parse(
+      runScriptOrThrow([CLI, "to-spec", "--name", "review-flow", tmp], { encoding: "utf8", env: pinnedEnv(tmp) })
+    );
+    expect(spec).toEqual(REVIEW_FLOW);
+  });
+
+  it("applies an update that keeps the pass route without any issue", () => {
+    createReviewFlow();
+    const result = runCli(["update", "--spec-file", writeSpecFile(REVIEW_FLOW)]);
+
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).issues).toEqual([]);
+    expect(flowOf().edges).toContainEqual(
+      expect.objectContaining({ from: "reviewer", to: "backend", kind: "success" })
+    );
+  });
+
+  it("applies an update that leaves the pass route out, and the summary's issues name it", () => {
+    createReviewFlow();
+    const spec = {
+      name: "review-flow",
+      steps: ["backend"],
+      conditions: [{ from: "backend", to: "reviewer", label: "needs review" }],
+    };
+    const result = runCli(["update", "--spec-file", writeSpecFile(spec)]);
+
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).issues).toEqual([
+      {
+        kind: "removed-pass-route",
+        workflow: "review-flow",
+        detail:
+          'The update removed the pass route from "reviewer" to "backend" of workflow "review-flow": the spec left it out. ' +
+          'To keep it, add {"from":"reviewer","to":"backend","kind":"success"} to its conditions.',
+      },
+    ]);
+    expect(flowOf().edges.some((e) => e.from === "reviewer" && e.kind === "success")).toBe(false);
+  });
+
+  it("reports nothing when the update takes the off-path step out of the workflow", () => {
+    createReviewFlow();
+    const spec = { name: "review-flow", steps: ["backend"] };
+    const result = runCli(["update", "--spec-file", writeSpecFile(spec)]);
+
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).issues).toEqual([]);
+    expect(flowOf().nodes.some((n) => n.id === "reviewer")).toBe(false);
+  });
+
+  it("reports nothing when the update moves the route into the steps chain", () => {
+    createReviewFlow();
+    const spec = {
+      name: "review-flow",
+      steps: ["reviewer", "backend"],
+      conditions: [{ from: "backend", to: "reviewer", label: "needs review" }],
+    };
+    const result = runCli(["update", "--spec-file", writeSpecFile(spec)]);
+
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).issues).toEqual([]);
+    expect(flowOf().edges).toContainEqual(
+      expect.objectContaining({ from: "reviewer", to: "backend", kind: "success" })
+    );
+  });
+});
+
+describe("maestro-workflow-spec.cjs refuses a bad route with a message, exit 1 and nothing written (criterion 4)", () => {
+  function expectRefused(args: string[], spec: unknown, message: RegExp): void {
+    const before = fs.readFileSync(maestroJsonPath, "utf8");
+    const result = runCli([...args, "--spec-file", writeSpecFile(spec)]);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(message);
+    expect(fs.readFileSync(maestroJsonPath, "utf8")).toBe(before);
+  }
+
+  const cases: { name: string; conditions: unknown[]; steps?: string[]; message: RegExp }[] = [
+    {
+      name: "an unknown kind",
+      conditions: [{ from: "backend", to: "reviewer", kind: "condition", label: "x" }],
+      message: /^maestro-workflow-spec: Route "backend" to "reviewer" has an unknown kind "condition"/m,
+    },
+    {
+      name: "a null kind",
+      conditions: [{ from: "backend", to: "reviewer", kind: null, label: "x" }],
+      message: /^maestro-workflow-spec: Route "backend" to "reviewer" has an unknown kind null/m,
+    },
+    {
+      name: "a condition route without a label",
+      conditions: [{ from: "backend", to: "reviewer" }],
+      message: /^maestro-workflow-spec: Route "backend" to "reviewer" is a condition route and needs a label/m,
+    },
+    {
+      name: "a condition route with a blank label",
+      conditions: [{ from: "backend", to: "reviewer", label: "  " }],
+      message: /^maestro-workflow-spec: Route "backend" to "reviewer" is a condition route and needs a label/m,
+    },
+    {
+      name: "a second success route from a chain step",
+      steps: ["backend", "reviewer"],
+      conditions: [{ from: "backend", to: "reviewer", kind: "success" }],
+      message: /^maestro-workflow-spec: Route "backend" to "reviewer" is a second success route/m,
+    },
+  ];
+
+  for (const c of cases) {
+    it(`refuses ${c.name} on create, and on update of an existing workflow`, () => {
+      makeProject(seedConfig());
+      expectRefused(
+        ["create"],
+        { name: "review-flow", steps: c.steps ?? ["backend"], conditions: c.conditions },
+        c.message
+      );
+
+      createReviewFlow();
+      expectRefused(
+        ["update"],
+        { name: "review-flow", steps: c.steps ?? ["backend"], conditions: c.conditions },
+        c.message
+      );
+    });
+  }
+
+  it("refuses a label that is not a string before the module runs, for a condition and for a pass route", () => {
+    makeProject(seedConfig());
+    expectRefused(
+      ["create"],
+      { name: "review-flow", steps: ["backend"], conditions: [{ from: "backend", to: "reviewer", label: 5 }] },
+      /"conditions" must be an array of \{ from, to, label \} strings/
+    );
+    expectRefused(
+      ["create"],
+      {
+        name: "review-flow",
+        steps: ["backend"],
+        conditions: [{ from: "reviewer", to: "backend", kind: "success", label: 5 }],
+      },
+      /"conditions" must be an array of \{ from, to, label \} strings/
+    );
+  });
+});

@@ -236,26 +236,38 @@ function resolveSkillLists(cfg) {
 }
 
 // src/core/workflow-spec.ts
-function workflowToSpec(wf, _instances) {
-  const nodeById = new Map(wf.nodes.map((n) => [n.id, n]));
-  function tokenFor(nodeId) {
-    const node = nodeById.get(nodeId);
-    if (!node) return nodeId;
-    if (node.type === "human_review" || node.type === "manager_review") return node.id;
-    if (node.type === "skill") return `skill:${node.skill ?? node.id}`;
-    return node.instance ?? node.id;
-  }
-  const steps = [];
+function tokenFor(wf, nodeId) {
+  const node = wf.nodes.find((n) => n.id === nodeId);
+  if (!node) return nodeId;
+  if (node.type === "human_review" || node.type === "manager_review") return node.id;
+  if (node.type === "skill") return `skill:${node.skill ?? node.id}`;
+  return node.instance ?? node.id;
+}
+function successChain(wf) {
+  const chain = [];
   const seen = /* @__PURE__ */ new Set(["main-session"]);
   let cur = "main-session";
   for (; ; ) {
     const next = wf.edges.find((e) => e.from === cur && e.kind === "success");
-    if (!next || seen.has(next.to)) break;
-    steps.push(tokenFor(next.to));
+    if (!next || seen.has(next.to)) return chain;
+    chain.push(next);
     seen.add(next.to);
     cur = next.to;
   }
-  const conditions = wf.edges.filter((e) => e.kind === "condition" && e.label).map((e) => ({ from: tokenFor(e.from), to: tokenFor(e.to), label: e.label }));
+}
+function workflowToSpec(wf, _instances) {
+  const chain = successChain(wf);
+  const onChain = new Set(chain);
+  const steps = chain.map((e) => tokenFor(wf, e.to));
+  const conditions = [];
+  for (const e of wf.edges) {
+    const ends = { from: tokenFor(wf, e.from), to: tokenFor(wf, e.to) };
+    if (e.kind === "success") {
+      if (!onChain.has(e)) conditions.push({ ...ends, kind: "success", ...e.label ? { label: e.label } : {} });
+    } else if (e.label) {
+      conditions.push({ ...ends, label: e.label });
+    }
+  }
   return { name: wf.name, steps, conditions: conditions.length > 0 ? conditions : void 0 };
 }
 
@@ -621,7 +633,10 @@ function buildCommonBrief(input) {
   for (const wf of cfg.workflows ?? []) {
     const spec = workflowToSpec(wf, cfg.workflow_instances ?? []);
     L.push(`- **${spec.name}**: ${spec.steps.join(" \u2192 ") || "(no steps)"}`);
-    for (const c of spec.conditions ?? []) L.push(`  - ${c.from} \u2014${c.label}\u2192 ${c.to}`);
+    for (const c of spec.conditions ?? []) {
+      const label = c.kind === "success" ? c.label ? `pass: ${c.label}` : "pass" : c.label;
+      L.push(`  - ${c.from} \u2014${label}\u2192 ${c.to}`);
+    }
   }
   const sl = resolveSkillLists(cfg);
   const list = (a) => a.length ? a.join(", ") : "none";

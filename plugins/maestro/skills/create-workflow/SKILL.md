@@ -17,6 +17,11 @@ A **spec** is `{ name, steps, conditions? }`:
 - `conditions` — optional `{ from, to, label }` routes, naming step tokens the same way. A target
   already in `steps` wires onto that node; anything else creates the node OFF the success path, in a
   side column (how the seeded `refactor` agent sits in the default workflows).
+- A **pass route** is an entry of `conditions` with `kind: "success"`: `{ from, to, kind: "success" }`,
+  label optional. It says where a step outside `steps` goes when it passes, e.g. a cold review reached
+  by a condition that passes on to `test`. Give each such step one, unless the run should end there. A
+  step has one next step on success, so `from` can't be a step that `steps` already leads onward.
+  Never set `kind` on a condition route.
 
 ## Workflow
 
@@ -50,6 +55,8 @@ A **spec** is `{ name, steps, conditions? }`:
      `/create-subagent`.
    - *Two steps resolve to the same agent* — an agent is placed at most once per workflow; rename
      one instance or drop the duplicate.
+   - *A route has an unknown kind, no label, or is a second success route* — the message names the
+     route; correct that entry of `conditions`.
 
 5. **On success** the script prints `{ ok, mode, workflow, createdInstances, issues, render }`.
    Report the workflow and any newly created instances; relay non-empty `issues` or

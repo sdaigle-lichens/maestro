@@ -19,8 +19,8 @@ renderer-safe modules in `src/core` — so despite being pure, it is computed in
 `config-issue-banner.tsx` component renders them.
 
 Four call sites, never auto-fixing. `ipc.ts` and `install.ts` (`InstallReport.configIssues`) run
-`validateConfig` with the file check. `applyWorkflowSpec` in `workflow-spec.ts` runs `duplicateAgentTypes`
-only (reported on the result, never refusing the write). The plugin's `maestro-render-orchestrator.cjs`,
+`validateConfig` with the file check. `applyWorkflowSpec` in `workflow-spec.ts` runs `duplicateAgentTypes` and
+reports each pass route an update removed (`removed-pass-route`); both are reported on the result, never refusing the write. The plugin's `maestro-render-orchestrator.cjs`,
 which `/maestro-update` runs, calls `duplicateAgentTypes` (`maestro-session` bundle) and
 `generatedStepIssues` (`maestro-generated-agents` bundle, only when the project has named steps or generated agents); it still renders.
 
