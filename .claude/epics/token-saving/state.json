@@ -670,12 +670,12 @@
     {
       "name": "token-saving-412",
       "task": ".claude/maestro-tasks/412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
-      "pane": "w1:pY",
       "added_at": "2026-12-27T03:01:01.515Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-27T11:48:00.402Z"
     }
   ],
   "log": [
@@ -8758,6 +8758,13 @@
       "file": "inbox/r358-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
       "at": "2026-12-27T11:47:06.388Z",
       "from": "token-saving-412"
+    },
+    {
+      "kind": "ack",
+      "id": "r358",
+      "file": "inbox/r358-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "at": "2026-12-27T11:47:50.164Z",
+      "by": "maestro-mgr-c569ec5f"
     }
   ],
   "boundaries": {
@@ -8765,11 +8772,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
-    "base": "080200e4e62d02f70e38076da4d169398cacb495",
-    "at": "2026-12-27T11:44:49.188Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
