@@ -3288,7 +3288,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "5c650bee3eaee1c443d40e778a29c6c114f9296e",
+      "at": "2026-12-27T11:26:15.648Z"
+    }
   },
   "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md": {
     "status": "ready",
