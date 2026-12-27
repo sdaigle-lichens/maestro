@@ -1107,6 +1107,20 @@
       "hash_seen": "f35f27178f7ee4c882e309b6187acf70409cf21f560067dd7dc20cf9499be09d"
     },
     {
+      "_key": "bb5c02dd8498043d1f1f6fa3ae9042d3",
+      "purpose": "One entry of WorkflowSpec.conditions: a condition route (no kind, label required) or a pass route (kind \"success\", label optional) that says where a step outside the steps chain goes when it passes.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "workflow-spec",
+        "pass-route"
+      ],
+      "sig_seen": "export type WorkflowSpecRoute =",
+      "hash_seen": "be03fd2be105543146bea345ec8b86fbd48032b077c4c9f2db3ca783507936aa"
+    },
+    {
       "_key": "bed59054255379222033363425fea095",
       "purpose": "Mounted once at the renderer root, subscribes to main's maestro.json change broadcast and invalidates the router so every loader-based route re-reads.",
       "inputs": [

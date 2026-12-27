@@ -2934,19 +2934,19 @@
     },
     {
       "_key": "5d869f36c77b4267105d4f0692f7ae1a",
-      "purpose": "The one definition of the container's settings: Claude Code's own sandbox off, the guardrails rule excluded, and deny rules for secret files; shared by the baked managed settings and the launch's --settings override.",
+      "purpose": "The one definition of the container's settings: Claude Code's own sandbox off, both guardrails rule files (guardrails.md and guardrails-worktree-install.md) excluded, and deny rules for secret files; shared by the baked managed settings and the launch's --settings override.",
       "inputs": [],
       "outputs": [
-        "the settings object"
+        "settings object with sandbox, claudeMdExcludes and permissions.deny"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "managed-settings",
-        "worker-secrets"
+        "container"
       ],
       "sig_seen": "function managedSettings(): { sandbox: { enabled: boolean; }; claudeMdExcludes: string[]; permissions: { deny: string[]; }; }",
-      "hash_seen": "754b66606560d7357e4fb48638273284a5e243258be33d5413fb8be940297a10"
+      "hash_seen": "f3c4e6cee58418a3bfad279a73808070c05749dbcd4d5d5dbdda15ae9a7392bc"
     },
     {
       "_key": "5ed3d235b1d98102bcbbd6761ee4966a",
@@ -8389,6 +8389,10 @@
     {
       "_key": "0cb1b7e6a5688eb0c3fb35c107220c8e",
       "reason": "A Docker worker is never a manager, so it is refused here."
+    },
+    {
+      "_key": "0cb985eac80b7af0921e8f5f87e84557",
+      "reason": "Fills permissions.deny with the secret-file deny rules."
     },
     {
       "_key": "0d62f73418e548d04bf9d6e49c5e32fd",

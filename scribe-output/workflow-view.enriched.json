@@ -148,22 +148,24 @@
     },
     {
       "_key": "1d06e05875e2e8cf5d023d40c28a0c95",
-      "purpose": "The inverse of applyWorkflowSpec: rebuilds the spec that would round-trip a saved workflow. It walks success edges from main-session to list the steps, and keeps only labeled condition edges as conditions, because an unlabeled one is not routable.",
+      "purpose": "The inverse of applyWorkflowSpec: rebuilds the spec of a saved workflow. The success chain from main-session gives the steps; conditions hold every labeled condition edge and every success edge outside the chain as a kind \"success\" pass route, in edge order. An unlabeled condition edge is dropped, because it is not routable.",
       "inputs": [
         "wf: the saved workflow",
-        "_instances: unused today, kept for symmetry with applyWorkflowSpec"
+        "_instances: unused, kept for symmetry"
       ],
       "outputs": [
-        "a WorkflowSpec with name, steps and optional conditions"
+        "WorkflowSpec"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
-        "success-path",
-        "condition-edge"
+        "workflow-spec",
+        "pass-route"
       ],
       "sig_seen": "function workflowToSpec(wf: MaestroWorkflowV3, _instances: MaestroInstanceV3[]): WorkflowSpec",
-      "hash_seen": "f8d816cecdade414f7a1b13fdcee33c69273a2cc1e8d77fe0713fecb56f44f64"
+      "hash_seen": "1f17299ae6870798c22e8c6d9402be13b1cd62dfd9f0cb760915010eb956e7b7"
     },
     {
       "_key": "204f29a52f66cceebcc5a0ad7802934a",
@@ -185,24 +187,26 @@
     },
     {
       "_key": "2074e2a62d458c406e71dba4724c0c71",
-      "purpose": "Applies a workflow spec to the config in create or update mode and returns the new config and workflow, or only errors with no write. It refuses create over an existing name, update of a missing name, a step naming neither an existing instance nor an offered agent, an unusable named-step name, two named steps of one generated name with different step text, and two steps resolving to the same bare agent. On update, nodes already present keep their stored position and new nodes go in the main column (x 0) or side column (x 360); an existing condition edge keeps its stored sourceHandle; condition label offsets are always recomputed. Duplicate-agent problems from duplicateAgentTypes are returned as issues and never refuse the write.",
+      "purpose": "Applies a workflow spec to the config in create or update mode and returns the new config and workflow, or only errors with no write. It refuses create over an existing name, update of a missing name, an invalid route (unknown kind, condition route without a label, second success route from one step), a step naming neither an existing instance nor an offered agent, an unusable named-step name, two named steps of one generated name with different step text, and two steps resolving to the same bare agent. On update, nodes already present keep their stored position, a skill node keeps its stored id, a condition edge keeps its stored sourceHandle and a pass route keeps both handles; new nodes go in the main column (x 0) or side column (x 360), and condition label offsets are always recomputed. Duplicate agents and pass routes the update removed are returned as issues and never refuse the write.",
       "inputs": [
-        "cfg: current MaestroConfigV3",
-        "spec: parsed workflow spec with steps and conditions",
+        "cfg: the current config",
+        "spec: the workflow spec",
         "mode: create or update"
       ],
       "outputs": [
         "ApplyWorkflowSpecResult: config, workflow, createdInstances, issues, errors"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
-        "canvas",
-        "instances",
-        "duplicate-agent"
+        "workflow-spec",
+        "named-steps",
+        "pass-route"
       ],
       "sig_seen": "function applyWorkflowSpec(cfg: MaestroConfigV3, spec: WorkflowSpec, mode: \"create\" | \"update\"): ApplyWorkflowSpecResult",
-      "hash_seen": "f3bef8ceba9ccc268e11b2970a231bdba516f0c685ab8d7062439a7563a303de"
+      "hash_seen": "1deac9adc3e641d91bc12812b8bd461271a3a3e11686909788a1d78e4d589c8f"
     },
     {
       "_key": "280729101ff45957ad3e15c89b81157f",
@@ -545,6 +549,24 @@
       ],
       "sig_seen": "function controlOffset(distance: number): number",
       "hash_seen": "84ac4017339699cfbe2459f64eb556caa582557c118c8ec3c14b7c5bc31e55ff"
+    },
+    {
+      "_key": "63364cbd035ff2c3610ee6cb51fdab50",
+      "purpose": "Returns the step token that names a workflow node, the inverse of parseStep: a review node's own id, skill:<id> for a skill node, otherwise the instance name; an unknown node id is returned as is.",
+      "inputs": [
+        "wf: the workflow",
+        "nodeId: the node to name"
+      ],
+      "outputs": [
+        "step token string"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "workflow-spec"
+      ],
+      "sig_seen": "function tokenFor(wf: MaestroWorkflowV3, nodeId: string): string",
+      "hash_seen": "25fb3db2222f3d27e7b7b7aefb0cab21c6c2cafae52c32edde3ef5efebd9a8ca"
     },
     {
       "_key": "649c7158400ff5b1bd73db65408ca9f2",
@@ -1186,6 +1208,10 @@
       "reason": "The skill checkbox path toggles the skill list via setSkillsAvailable."
     },
     {
+      "_key": "14e90284d963116ea133ecef2755090d",
+      "reason": "Keys the stored success edges by their updated endpoints, so a pass route finds its stored handles."
+    },
+    {
       "_key": "15701dd49c5f0e78b540429c2e5fe0a5",
       "reason": "The add-step path uses isSuccessEdge to find the edge displaced by an insertion."
     },
@@ -1198,8 +1224,16 @@
       "reason": "Turns the spec steps into node ids to form the success path, starting at main-session."
     },
     {
+      "_key": "18a7eca21a19c42aa9766d4fa7dd6e94",
+      "reason": "Names the endpoints of each edge listed in conditions."
+    },
+    {
       "_key": "18aa2d879637fefcc0a7f7c1e6b0b2c9",
       "reason": "placeConditionLabels takes the skill count callback so nodeBox can size agent nodes."
+    },
+    {
+      "_key": "19211069079eadca4599768a62e4ee69",
+      "reason": "Gets the success chain that becomes the steps, and separates pass routes from it."
     },
     {
       "_key": "19260e8fac759505ef4f44bec7645b3c",
@@ -1414,6 +1448,14 @@
       "reason": "labelBox takes a Point because a label is centred on an anchor point."
     },
     {
+      "_key": "564485609d7514057e74d4654c232aee",
+      "reason": "Turns each node on the chain into its step token."
+    },
+    {
+      "_key": "575cdfe5d08866be784ea0976a203c86",
+      "reason": "Resolves each step token to a node id, keeping a skill node's stored id."
+    },
+    {
       "_key": "5781e92b9ac679efb543d243cea9e702",
       "reason": "The value prop is typed as InstancePickerValue."
     },
@@ -1464,6 +1506,10 @@
     {
       "_key": "680138add3dcb1e12aeb13bb6a0b8e11",
       "reason": "InstanceSkillPicker's modeOf helper is annotated to return a SkillMode."
+    },
+    {
+      "_key": "68af2f4c400d0bb1695f8ade023fd5d1",
+      "reason": "Recomputes condition label offsets for the built graph."
     },
     {
       "_key": "68eab99518386ff56ca9d8ba946e1104",
@@ -1546,6 +1592,10 @@
       "reason": "Resolves a success-path step token to its node id for the edge sequence."
     },
     {
+      "_key": "83a5696d6f528b5292dbc9391173ed1a",
+      "reason": "Rejects invalid routes before any node is built."
+    },
+    {
       "_key": "856317b99f7fba3d2fa46fe3cde6b4cc",
       "reason": "The condition modal mounts InstancePicker to choose the target instance for a new condition."
     },
@@ -1604,6 +1654,10 @@
     {
       "_key": "94184c6c326a80ad7d4f82f2c2764673",
       "reason": "Mounts the config issue banner above the panes."
+    },
+    {
+      "_key": "960268af610e45f7376dda3c0cf888fa",
+      "reason": "Builds each success edge of the steps chain."
     },
     {
       "_key": "96182e757e91968a5ec29a4bb32298b6",
@@ -1746,6 +1800,10 @@
       "reason": "Writes canvas changes back to the store's active workflow."
     },
     {
+      "_key": "b90f562d4af7165690c4ebb92e4b2b3c",
+      "reason": "Parses a step token before building its node."
+    },
+    {
       "_key": "bbb5302a7c6e91d7dc6a78688564ed17",
       "reason": "Finds the existing success edge from the step's source when a step is added."
     },
@@ -1756,6 +1814,10 @@
     {
       "_key": "bf444ee0b61e654d389f5a8d6d93f6e3",
       "reason": "markSaved's parameter and the slice it stores are typed as WorkflowSlice, so the signature references that type."
+    },
+    {
+      "_key": "c037a80def95a6aa2c228618607de7c6",
+      "reason": "Adds an issue for each pass route the update left out."
     },
     {
       "_key": "c1bc319dbb2c844f0930edf90a3cd1ad",
@@ -1800,6 +1862,10 @@
     {
       "_key": "cdfb4d8498874c3b4628ba1c0a056b88",
       "reason": "reconcileWorkflowSlice's diskSlice parameter is typed as WorkflowSlice."
+    },
+    {
+      "_key": "ce5732d34088336d78678eb1e4c90383",
+      "reason": "Builds the success edge of a pass route before restoring its stored handles."
     },
     {
       "_key": "ced6b79af9e09671903aec4648f7fb6c",

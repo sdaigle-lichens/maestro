@@ -197,23 +197,26 @@
     },
     {
       "_key": "07c1c3793b7c7c33a84fc172cedacdad",
-      "purpose": "Applies a workflow spec to a config in create or update mode. Create refuses an existing name and update refuses a missing one; both refuse a step with no existing instance and no offered agent, a named step whose base is not offered, and two steps that resolve to one agent in the same workflow. It builds the success path in column 0 and the condition-only endpoints in column 360, keeps stored positions and condition exit handles on update, and reports duplicate agent types as issues without refusing the write.",
+      "purpose": "Applies a workflow spec to a config in create or update mode. Create refuses an existing name and update refuses a missing one; both refuse an invalid route (unknown kind, condition route without a label, second success route from one step), a step with no existing instance and no offered agent, a named step whose base is not offered, and two steps that resolve to one agent. It builds the success path in column 0 and the other endpoints in column 360. An update keeps stored positions, skill node ids, condition exit handles and pass-route handles. Duplicate agent types and removed pass routes are reported as issues without refusing the write.",
       "inputs": [
-        "cfg: maestro config to change",
-        "spec: parsed workflow spec",
-        "mode: \"create\" or \"update\""
+        "cfg: the current config",
+        "spec: the workflow spec",
+        "mode: create or update"
       ],
       "outputs": [
         "ApplyWorkflowSpecResult: config, workflow, createdInstances, issues, errors"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "workflow-view"
+      ],
       "document_ref": null,
       "tags": [
-        "workflow",
-        "skills"
+        "workflow-spec",
+        "pass-route"
       ],
       "sig_seen": "function applyWorkflowSpec(cfg: MaestroConfigV3, spec: WorkflowSpec, mode: \"create\" | \"update\"): ApplyWorkflowSpecResult",
-      "hash_seen": "f3bef8ceba9ccc268e11b2970a231bdba516f0c685ab8d7062439a7563a303de"
+      "hash_seen": "1deac9adc3e641d91bc12812b8bd461271a3a3e11686909788a1d78e4d589c8f"
     },
     {
       "_key": "08a355a8c9c746e0100642c0cccb6944",
@@ -787,6 +790,25 @@
       "hash_seen": "eee996b836fc1b441612767bfd82bf50180da6f50481f6cf48706983b3a548cd"
     },
     {
+      "_key": "210ef21efe22472a2874a6832b8dc50f",
+      "purpose": "Follows success edges from main-session and returns them in order, stopping at a step with no success edge or before a node already reached.",
+      "inputs": [
+        "wf: the workflow"
+      ],
+      "outputs": [
+        "ordered success edges"
+      ],
+      "cross_concept_refs": [
+        "workflow-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "workflow-spec"
+      ],
+      "sig_seen": "function successChain(wf: MaestroWorkflowV3): MaestroEdgeV3[]",
+      "hash_seen": "a22b9a8a51d841485e758f9b1dfabdc8bbe1c26410926b8d8629b5c2cd369a96"
+    },
+    {
       "_key": "21e560bbee57f95f28653797f923955d",
       "purpose": "Decides whether a transcript entry opens a new run: a promptId change on a non-tool_result user entry (coordinator meta allowed), or any such opening entry when promptId is absent (151/153).",
       "inputs": [
@@ -822,6 +844,26 @@
       ],
       "sig_seen": "function isInMaestroRun(state: ReviewGateState | null | undefined): boolean",
       "hash_seen": "41e970a8363c7f0ec2b3ebcd84a89e1a0fee3c18199c2a1c0298c88c582c96f4"
+    },
+    {
+      "_key": "24cf2be9deaead0e74d2a48f55da3378",
+      "purpose": "Gives the node id a step token gets in an update; a skill step already in the workflow keeps its stored id (such as skill-1), so its position and routes survive.",
+      "inputs": [
+        "token: step token",
+        "wf: the workflow being updated, undefined on create"
+      ],
+      "outputs": [
+        "node id"
+      ],
+      "cross_concept_refs": [
+        "workflow-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "workflow-spec"
+      ],
+      "sig_seen": "function stepId(token: string, wf: MaestroWorkflowV3 | undefined): string",
+      "hash_seen": "6e7dba7e37f0e6d44b4f85ab5dee0a156b246993ab656211d48950fa5d00552e"
     },
     {
       "_key": "278ee8b8c8072c5d5d4fbbe58a81d34c",
@@ -1118,6 +1160,26 @@
       ],
       "sig_seen": "function backendLikeBody(subagent: string, gapsNote: string): string",
       "hash_seen": "8ae991163a33c80ed6a28f574764c58cfd0d4dce147a9bb77379c41dab6b0c19"
+    },
+    {
+      "_key": "33e561b7aa89c6eba3f6decba81b4506",
+      "purpose": "Lists what is wrong with a spec's routes before any node is built: an unknown kind, a condition route with no label, or a second success route from a step that already has one.",
+      "inputs": [
+        "spec: the workflow spec"
+      ],
+      "outputs": [
+        "error messages, empty when the routes are valid"
+      ],
+      "cross_concept_refs": [
+        "workflow-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "workflow-spec",
+        "pass-route"
+      ],
+      "sig_seen": "function routeErrors(spec: WorkflowSpec): string[]",
+      "hash_seen": "d0fd8c518d849e06da28269b82648b3ebb79796b3b1daf3674595e615a38cb80"
     },
     {
       "_key": "35422b11b10b5f07bac0be1a61c8e8b2",
@@ -1656,24 +1718,25 @@
     },
     {
       "_key": "4970841467aaca2eb43dae36252b8755",
-      "purpose": "Removes files in a folder that are older than the age cap, or every file when all is set, and records each removed path; a failed removal is ignored.",
+      "purpose": "Removes the files of one folder that are older than the age cap, or every file when all is set, and records each removed path. An optional keep test spares an aged file, but is not consulted with all; a failed removal is ignored.",
       "inputs": [
-        "dir: the folder",
-        "now: the current time in ms",
-        "ageCapMs: the age limit in ms",
-        "all: whether to remove every file",
-        "removed: the list that receives removed paths"
+        "dir: folder to sweep",
+        "now and ageCapMs: age test",
+        "all: remove regardless of age",
+        "removed: list appended to",
+        "keep: spares an aged file"
       ],
       "outputs": [
-        "none; pushes removed paths onto removed"
+        "none; appends to removed"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "channels"
+        "channels",
+        "session-end"
       ],
-      "sig_seen": "function sweepFiles(dir: string, now: number, ageCapMs: number, all: boolean, removed: string[]): void",
-      "hash_seen": "1bea468bae67e428df9c835a60498137874bd9688ef424dd850ad7a13223d7fb"
+      "sig_seen": "function sweepFiles(dir: string, now: number, ageCapMs: number, all: boolean, removed: string[], keep?: (filePath: string) => boolean): void",
+      "hash_seen": "94216493bdc4f4a6520566e09a39008f754588760ffd7406f7e58e6534aa7627"
     },
     {
       "_key": "49d0309e42a404e3dff7cec6b18ba65d",
@@ -2012,21 +2075,25 @@
     },
     {
       "_key": "59351071154e5fc2b177eb4430e56c80",
-      "purpose": "The inverse of applyWorkflowSpec: rebuilds the spec for a workflow already on disk. Steps follow the success path from main-session, and every labeled condition edge becomes a condition. Unlabeled condition edges are dropped, because the handoff contract does not route them.",
+      "purpose": "The inverse of applyWorkflowSpec: rebuilds the spec for a workflow already on disk. Steps follow the success chain from main-session; conditions hold every labeled condition edge and every success edge outside the chain as a kind \"success\" pass route. Unlabeled condition edges are dropped, because the handoff contract does not route them.",
       "inputs": [
-        "wf: the stored workflow",
-        "_instances: the instance list, unused today"
+        "wf: the saved workflow",
+        "_instances: unused, kept for symmetry"
       ],
       "outputs": [
-        "WorkflowSpec with name, steps and optional conditions"
+        "WorkflowSpec"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "workflow-view"
+      ],
       "document_ref": null,
       "tags": [
-        "handoff-contract"
+        "workflow-spec",
+        "pass-route"
       ],
       "sig_seen": "function workflowToSpec(wf: MaestroWorkflowV3, _instances: MaestroInstanceV3[]): WorkflowSpec",
-      "hash_seen": "f8d816cecdade414f7a1b13fdcee33c69273a2cc1e8d77fe0713fecb56f44f64"
+      "hash_seen": "1f17299ae6870798c22e8c6d9402be13b1cd62dfd9f0cb760915010eb956e7b7"
     },
     {
       "_key": "595dd723719a2bc559c13391b717158f",
@@ -2118,6 +2185,24 @@
       ],
       "sig_seen": "function hookProjectDir(cwd: string, projectDirEnv?: string): string | null",
       "hash_seen": "ec9b7b6e6d7c142d39f1d10553eb925d40e8c5d533ea9cb0e0633840f6960029"
+    },
+    {
+      "_key": "5d2c390154e2e0b9f45631f7162864c7",
+      "purpose": "Tells the sweep whether a scribe-lane file is a skill-gap report, which must never age out; an unreadable file counts as one, so it is kept.",
+      "inputs": [
+        "filePath: a scribe-lane file"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels",
+        "scribe-lane"
+      ],
+      "sig_seen": "function isGapReportFile(filePath: string): boolean",
+      "hash_seen": "e7ed881c9f64f3138d84947386b591d79aeb63d8bf2d7dfa5093dc73ccd081a9"
     },
     {
       "_key": "5e34714bff56ec6703d40a8e8cf62099",
@@ -2298,6 +2383,28 @@
       "hash_seen": "70641b50d7df49d209b385bd58026149f8f890c42ebe8b8fecc2bc46dae8c636"
     },
     {
+      "_key": "6484b9db74b4b3bff11f67d87cc07d68",
+      "purpose": "Returns one removed-pass-route issue, with the entry to add back, for each pass route outside the old success chain that the updated workflow lacks. Silent when one of its steps left the workflow or the route is still a success edge.",
+      "inputs": [
+        "before: the stored workflow",
+        "after: the updated workflow"
+      ],
+      "outputs": [
+        "ConfigIssue list"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model",
+        "workflow-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "workflow-spec",
+        "pass-route"
+      ],
+      "sig_seen": "function removedPassRoutes(before: MaestroWorkflowV3, after: MaestroWorkflowV3): ConfigIssue[]",
+      "hash_seen": "85c54bae1bda3ef2fae8a45153bba3f095446ed88b4a790e8d86cef6637c2b86"
+    },
+    {
       "_key": "65820ae75edb56d64c816bcf936e4c21",
       "purpose": "Returns true only when <claudeDir>/maestro.json exists and is a regular file. Any stat error, such as a missing file, counts as false.",
       "inputs": [
@@ -2468,6 +2575,26 @@
       ],
       "sig_seen": "function startOwnerRuns(statePath: string, opts: { meetingId: string; agents: string[]; now?: Date }): MaestroOwnerRunsState",
       "hash_seen": "8be797d265963f8181ea4ed02e05f685d143eefbed0ab5fea218336f88b6aadc"
+    },
+    {
+      "_key": "6cba84f4694c73476c6e99b23627b07e",
+      "purpose": "Returns the step token that names a workflow node, the inverse of parseStep: a review node's own id, skill:<id> for a skill node, otherwise the instance name; an unknown node id is returned as is.",
+      "inputs": [
+        "wf: the workflow",
+        "nodeId: the node to name"
+      ],
+      "outputs": [
+        "step token string"
+      ],
+      "cross_concept_refs": [
+        "workflow-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "workflow-spec"
+      ],
+      "sig_seen": "function tokenFor(wf: MaestroWorkflowV3, nodeId: string): string",
+      "hash_seen": "25fb3db2222f3d27e7b7b7aefb0cab21c6c2cafae52c32edde3ef5efebd9a8ca"
     },
     {
       "_key": "6cbeb06e1b003aa6e7db3431d7691d16",
@@ -3655,26 +3782,22 @@
     },
     {
       "_key": "9cb63817418ae48d730cd19d13ddee0c",
-      "purpose": "SessionEnd cleanup of the channel directory: clears the ending session's own consumed and context folders outright unless the end reason is resumable, ages out old files in every scope and the legacy layout, and prunes empty folders.",
+      "purpose": "SessionEnd cleanup of the channel directory: clears the ending session's own consumed and context folders outright unless the end reason is resumable, ages out old files in every scope (loose files in the scope folder included) and in the legacy layout, keeps scribe-lane skill-gap reports, and prunes folders left empty.",
       "inputs": [
-        "projectDir: project root",
-        "opts.now: current time override",
-        "opts.ageCapMs: age cap override",
-        "opts.scope: the ending session's channel scope or null",
-        "opts.reason: SessionEnd reason (resumable or final)"
+        "projectDir: project folder",
+        "opts: now, ageCapMs, scope of the ending session, end reason"
       ],
       "outputs": [
-        "SweepResult with the list of removed paths"
+        "SweepResult: the removed paths"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "channels",
-        "session-end",
-        "hooks"
+        "session-end"
       ],
       "sig_seen": "function sweep(projectDir: string, opts: { now?: number; ageCapMs?: number; scope?: string | null; reason?: unknown } = {}): SweepResult",
-      "hash_seen": "ebf654f85cf48fd77268687a7c6a2955714ba1bf4d4e6a292abe33c37ccc0451"
+      "hash_seen": "b06f10cd23fd65fd42e3dbfa4d20d3416476af409743adb3d74018b552a3a9f5"
     },
     {
       "_key": "9d125993d78fee3293f3d81d5b63c332",
@@ -3983,21 +4106,20 @@
     },
     {
       "_key": "aaa5913553080b6c04f980b00acf6249",
-      "purpose": "Builds brief.md, the first thing every meeting participant reads. It states the goal and the meeting rules, the proposal file schema and kinds table, the workflows, the skill lists, the agents, the rules, the handoff and report files, and the evidence. The text changes for a post-mortem meeting.",
+      "purpose": "Builds brief.md, the first thing every meeting participant reads. It states the goal and the meeting rules, the proposal file schema and kinds table, the workflows with their condition and pass routes, the skill lists, the agents, the rules, the handoff and report files, and the evidence. The text changes for a post-mortem meeting.",
       "inputs": [
-        "input: the BriefInput"
+        "input: config, meeting mode and gathered evidence"
       ],
       "outputs": [
-        "the markdown text of brief.md"
+        "brief markdown"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "meeting",
-        "skill-lists"
+        "team-meeting"
       ],
       "sig_seen": "function buildCommonBrief(input: BriefInput): string",
-      "hash_seen": "094182c28cc4c483a65c7dd78ced1ecf302554ff82a068ef587536443d610eaf"
+      "hash_seen": "e80a80923c9562a49b11465430124aaa7356d2e5f94a0906350d6cef8beb77ec"
     },
     {
       "_key": "ab6e60d9bbbd2e1c21b5640e8ff21a6c",
@@ -4483,23 +4605,20 @@
       "_key": "baf0abcbcf72860dc825a2e2351f1430",
       "purpose": "Lists the session id and session.json path of every session that can own a lane: the main checkout's sessions plus, when the project folder is a linked worktree, those started there.",
       "inputs": [
-        "projectDir: the main checkout or a linked worktree"
+        "projectDir: project folder, possibly a linked worktree"
       ],
       "outputs": [
-        "array of { id, state }, where state is a path or null"
+        "array of { id, state }, state null when no path resolves"
       ],
-      "cross_concept_refs": [
-        "claude-session-bridge",
-        "log-view"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "agent-channel",
+        "channels",
         "session-state",
         "worktree"
       ],
       "sig_seen": "function laneOwnerStates(projectDir: string): { id: string; state: string | null; }[]",
-      "hash_seen": "a238d437fb2144bd1c1eb58f5f357bcb6ed0a1eaea86833ff04b789164059908"
+      "hash_seen": "3661553ff93fa116cafce908ee1422ea651edf0b2e6f0b1a9d350be7bbbc95ec"
     },
     {
       "_key": "bb3c7053a3fe707cc33dcb7d2b52481f",
@@ -4551,23 +4670,21 @@
     },
     {
       "_key": "bd079602a5fa65095efb3c071bdca466",
-      "purpose": "Returns the main checkout's .claude/channels folder, so a caller whose project folder is a linked worktree still writes, reads and retires lanes in the shared record.",
+      "purpose": "Returns the main checkout's .claude/channels folder, so a caller whose project folder is a linked worktree still writes, stamps, reads and retires lanes in the shared record.",
       "inputs": [
-        "projectDir: the main checkout or a linked worktree"
+        "projectDir: project folder, possibly a linked worktree"
       ],
       "outputs": [
-        "absolute path of the channels folder"
+        "absolute channels folder path"
       ],
-      "cross_concept_refs": [
-        "log-view"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "agent-channel",
+        "channels",
         "worktree"
       ],
       "sig_seen": "function channelsRoot(projectDir: string): string",
-      "hash_seen": "c0644f9e7256ff18e28577032749865cc239ecbb564a40af493e6e6fb366856c"
+      "hash_seen": "ec9a6485673d3e6976e70dda85706ab688e463191904a2d82e2839226ce75eb4"
     },
     {
       "_key": "be5303821db74aeb8be62f64caa7c60e",
@@ -4743,6 +4860,27 @@
       "hash_seen": "95447a1142ab7ef3e78da7c4e3ee8f77a6813b8a9bf7bdf2a568f8d92ad5a0e4"
     },
     {
+      "_key": "c77e3184094732555c2b89a76c68a379",
+      "purpose": "Translates a stored edge's endpoints into the node ids an update of the workflow gives them, so stored and rebuilt routes can be matched.",
+      "inputs": [
+        "wf: the stored workflow",
+        "e: one of its edges"
+      ],
+      "outputs": [
+        "{ from, to } node ids"
+      ],
+      "cross_concept_refs": [
+        "workflow-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "workflow-spec",
+        "pass-route"
+      ],
+      "sig_seen": "function appliedEnds(wf: MaestroWorkflowV3, e: MaestroEdgeV3): { from: string; to: string; }",
+      "hash_seen": "d095ce19e2f702fcf930c146a4247cbdb8412f7cc89d2c6e99539af9997c9a72"
+    },
+    {
       "_key": "c7a62249eb33c38cad298c909e4b736d",
       "purpose": "Reads an apply manifest and every merged file it names, refusing the whole manifest on the first problem.",
       "inputs": [
@@ -4783,19 +4921,19 @@
       "_key": "cadff9aef4093eaa45a9c4d5a8a1d0dd",
       "purpose": "Checks whether a message body has a fenced json block whose top-level object holds a non-empty skill_gaps array (or the legacy concept_skill_gaps); an empty array does not count, so an empty report stays an ordinary payload.",
       "inputs": [
-        "body: the message text"
+        "body: message text"
       ],
       "outputs": [
-        "true when a non-empty gap array is found, else false"
+        "boolean"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "gap-report",
-        "handoff-contract"
+        "channels",
+        "scribe-lane"
       ],
       "sig_seen": "function hasGapBlock(body: string): boolean",
-      "hash_seen": "2fea1c34631fa9c2a4c1302fc784e95307d0ceb98890c6b3c2e661ca1c413ba4"
+      "hash_seen": "73db15bee4c7a68cd2ea5738623c2cee8276abcd295ce87ab70be2f4320044ae"
     },
     {
       "_key": "caf739b20e6f1d543a960b6b2d34c821",
@@ -5949,8 +6087,16 @@
       "reason": "It declares the retired list it returns as channel entries."
     },
     {
+      "_key": "04bfda545bf4e5aa39cd22906c545ace",
+      "reason": "Reports duplicate agent types in the resulting config."
+    },
+    {
       "_key": "04ff50a5d11193eaaafa379d81a55c09",
       "reason": "routedEdgeLabel calls reportVerdict to pass the message verdict into the edge resolution."
+    },
+    {
+      "_key": "0510691a61d0ae1f07c8dfe365bf329b",
+      "reason": "Names the removed route's endpoints in the message."
     },
     {
       "_key": "05e26a2827bcb6696582f41d41b736cd",
@@ -5985,6 +6131,10 @@
       "reason": "recordActiveTask calls channelScopeFromState on the prior session state to get the scope it is leaving."
     },
     {
+      "_key": "08262e5f1d1ad97371ec10df59e43698",
+      "reason": "Picks the exit side of each condition route."
+    },
+    {
       "_key": "0880e34eea574c5249c2fff73636092c",
       "reason": "resolvedEdgeLabel is generic over RouteRef, the same minimum a route needs."
     },
@@ -6003,6 +6153,10 @@
     {
       "_key": "0aa0cf99f932b791322555b8432bd013",
       "reason": "handbackHandoff takes its text from scanHandbacks, which handles the run boundary and refused-call skipping."
+    },
+    {
+      "_key": "0af28d301a6b17ffd4ad49d2457624fa",
+      "reason": "Removes a scope or legacy folder left empty past the grace period."
     },
     {
       "_key": "0b22aaedf2a74070d65d2a57a5ee1240",
@@ -6041,6 +6195,10 @@
       "reason": "readSkillSettings returns the merged SkillSettings type, which holds everything it reads from the settings files."
     },
     {
+      "_key": "0e548c7adbea2e94db4b163a01d34187",
+      "reason": "Tells a scope folder from a legacy unscoped lane."
+    },
+    {
       "_key": "0e57f998a4ecba190ae3948860923e71",
       "reason": "sweep calls isChannelScope to test a directory name before treating it as a scope."
     },
@@ -6057,6 +6215,10 @@
       "reason": "Resolves each session id to the path of its session.json."
     },
     {
+      "_key": "0fdeba13447f4a2cfd235ecd86e2aeda",
+      "reason": "Gets the skill lists the brief prints."
+    },
+    {
       "_key": "1056e2462ffeb67edd99581364d7e641",
       "reason": "A checkout built inside a worker-writable place cannot vouch for itself, so it is refused."
     },
@@ -6071,6 +6233,10 @@
     {
       "_key": "12d568ee01cfcb78602fc4b1cd283707",
       "reason": "sweep prunes emptied lane or scope folders through pruneEmptyDir."
+    },
+    {
+      "_key": "13308d5ca58cbac4e51db067dc621676",
+      "reason": "Ages out the files of a legacy unscoped lane."
     },
     {
       "_key": "1344239b68c068e69e6dc0836468b19c",
@@ -6113,6 +6279,10 @@
       "reason": "isUnconfirmed takes SkillSources because it checks unreadable settings and the layer that set each plugin."
     },
     {
+      "_key": "1550688e4fde26d490bb861a83b22f7d",
+      "reason": "Turns the endpoint's token into its id after the update."
+    },
+    {
       "_key": "15b3af9b54894d34986d2120c9449928",
       "reason": "skillReadPaths declares its per-root walk results as ProjectSkillEntry."
     },
@@ -6135,6 +6305,10 @@
     {
       "_key": "16a54ac4e8b54f713fa8dd33214d2278",
       "reason": "resolveHandoffRoute returns a RouteResolution."
+    },
+    {
+      "_key": "17f38a6f72fa405fbef8ccdb4bce8d86",
+      "reason": "Resolves each step token to a node id, keeping a skill node's stored id."
     },
     {
       "_key": "1850e061439cdf182c88c5ae3b7d79e6",
@@ -6197,6 +6371,10 @@
       "reason": "listReportReconciles calls candidateOf to turn each report's state into a candidate."
     },
     {
+      "_key": "1c23333504d7a22e8fcccddb895c70a2",
+      "reason": "Finds the shared channels folder to sweep."
+    },
+    {
       "_key": "1c4750c58139eea888ee4b9bb31a98bc",
       "reason": "whyUnavailable takes the full SkillSources snapshot, because the reason depends on every source it holds."
     },
@@ -6219,6 +6397,10 @@
     {
       "_key": "1d3af98da260248a3b2b9c8fa7e5df53",
       "reason": "Adds suggestions for skill lists the config lacks."
+    },
+    {
+      "_key": "1d521039850d6b1ce068eac43464ee15",
+      "reason": "Ages out the legacy root .consumed folder."
     },
     {
       "_key": "1e1f248978c71dd61ee9a713d9998df5",
@@ -6425,6 +6607,10 @@
       "reason": "currentReviewStop calls isReviewStop at line 124 to check whether the next unfinished step is a review stop."
     },
     {
+      "_key": "2f16ffb3ea50a4970c9c93b8114835c7",
+      "reason": "Returns the removed paths in this shape."
+    },
+    {
       "_key": "2f5a0592a41d07d86cc6aec623eea7e6",
       "reason": "collectSkillRefs calls strings to read the skills_available list."
     },
@@ -6463,6 +6649,10 @@
     {
       "_key": "32c84b82ca7f048a70d1dac02b8f49ea",
       "reason": "findStaleSkillRefs calls pluginSuggestions to add the plugin-level suggestions to its report."
+    },
+    {
+      "_key": "32eefd5c7ab8bffee6a1a22e4ca6e832",
+      "reason": "Adds an issue for each pass route the update left out."
     },
     {
       "_key": "32f5e9c2063583d34dc720917bb61684",
@@ -6609,6 +6799,10 @@
       "reason": "tally builds its output as a list of TallyRow."
     },
     {
+      "_key": "3f75c2778a9feaa8064255613ac6eded",
+      "reason": "Matches the old route against the updated workflow's ids."
+    },
+    {
       "_key": "3fba9b2830078eeb04525606a023d923",
       "reason": "testHintRequirement shows each route's file path through shown when inlining the protocol."
     },
@@ -6631,6 +6825,10 @@
     {
       "_key": "40abce33327330fd0468ce7baf4e5691",
       "reason": "Parses each step token into its node kind before building its node."
+    },
+    {
+      "_key": "40c74b76686ebdff8815ccea402a54b8",
+      "reason": "Requires a gap array with at least one entry."
     },
     {
       "_key": "40de413dd8614e374c1ca44637b78349",
@@ -6691,6 +6889,10 @@
     {
       "_key": "43baae797278b25bc372e3885b39de5d",
       "reason": "listReportReconciles' return type is an array of ReportReconcileCandidate."
+    },
+    {
+      "_key": "441ecdf9054bc7aac740f371f2e99c39",
+      "reason": "A resumable end keeps the session's own consumed payloads."
     },
     {
       "_key": "444fd53acb42d1b33ffeef0d1154a1fb",
@@ -6777,6 +6979,10 @@
       "reason": "resumeHandover adds the test-hint routes the target sends with testHintRoutes, since those also need payload files."
     },
     {
+      "_key": "4a0e965de0d44d2621006fab5dd21a56",
+      "reason": "Decides from the file's text whether it reports skill gaps."
+    },
+    {
       "_key": "4aac876fce1a96405497d4933a3f3620",
       "reason": "payloadRoutes calls channelPathFor to get the presented path, which is absolute in a worktree session."
     },
@@ -6841,6 +7047,10 @@
       "reason": "syncProjectHandoffs calls handoffRoutes to get the workflow routes it must wire project files for."
     },
     {
+      "_key": "4ef5561d60cbb566a6bb2a6f001f7da5",
+      "reason": "Clears or ages out the scope's moved context parts."
+    },
+    {
       "_key": "4efb15b7ba608b5b66635df350e88525",
       "reason": "readProjectTextFile calls linkOnPath at line 246 to refuse a file whose path contains a link."
     },
@@ -6895,6 +7105,10 @@
     {
       "_key": "532a64be0737262fe9ec481435e7264f",
       "reason": "testHintRoutes builds each of its results as a HandoffRoute."
+    },
+    {
+      "_key": "53dd8c7acb1ac711632fb3a06f30400f",
+      "reason": "Excludes the chain's own edges, which are not pass routes."
     },
     {
       "_key": "547c768961dcc842b5ec382aff426571",
@@ -7173,6 +7387,10 @@
       "reason": "readConsumed returns ChannelEntry values, as the consumed entries."
     },
     {
+      "_key": "669d6aa587f5ba87835b4f66a9af94ca",
+      "reason": "Gets the id of the step a pass route starts from."
+    },
+    {
       "_key": "66bc88d235d9d33641c2e1676ea385ef",
       "reason": "resolvedEdgeLabel calls resolveHandoffRoute and returns the chosen route's label only for an exact or near result."
     },
@@ -7277,6 +7495,10 @@
       "reason": "resumeHandover resolves the workflow instance's search list with resolveSearchList before route lookup."
     },
     {
+      "_key": "6be49ff73a472d20149e6c3076378d35",
+      "reason": "Adds the main checkout's sessions to those of the project folder."
+    },
+    {
       "_key": "6c6c396b1755bf40014dc6b27dc97aeb",
       "reason": "Canonicalises the root before comparing paths."
     },
@@ -7353,6 +7575,10 @@
       "reason": "scanRun casts each parsed transcript line to Entry."
     },
     {
+      "_key": "729681cbe126f2e44752e33ff0cfe6e4",
+      "reason": "Lists only the regular files of the folder to sweep."
+    },
+    {
       "_key": "72b0d058d1aa35f6f9eff19a9bc2fb0c",
       "reason": "parseStep returns a ParsedStep, so the type describes its result."
     },
@@ -7381,6 +7607,10 @@
       "reason": "readSkillSources calls skillDirIds to list the skill ids in the user skill folder."
     },
     {
+      "_key": "74131e52b9ac559596ea679972df2ee2",
+      "reason": "Ages out live lane files, sparing scribe-lane gap reports."
+    },
+    {
       "_key": "743139f3337d7c59074140e95d4fdfc2",
       "reason": "Reads the recorded worker for its manager-approval flags."
     },
@@ -7407,6 +7637,10 @@
     {
       "_key": "763a2f59edc086c1853068f6127eef6b",
       "reason": "It declares the element type it filters the leftover list down to."
+    },
+    {
+      "_key": "772b10553b692cf1a996043915b9c8e6",
+      "reason": "Turns each node on the chain into its step token."
     },
     {
       "_key": "772b201b84c657bd32d56ca7429f002c",
@@ -7565,6 +7799,14 @@
       "reason": "It reduces the receiver to its bare name to find its lane."
     },
     {
+      "_key": "7f41c75233fcbb5db04ba5a8f72f07d0",
+      "reason": "Reads the token's type, id and skill."
+    },
+    {
+      "_key": "7f5e4473ef16c3616ba3c20120d1833c",
+      "reason": "Names the stored endpoint as a step token first."
+    },
+    {
       "_key": "7f723a3c0178d1d677ce76241a6be816",
       "reason": "tally calls blockReason to decide whether a proposal is blocked and why."
     },
@@ -7575,6 +7817,10 @@
     {
       "_key": "80219f9445c66999c68fa862db61e655",
       "reason": "It reduces the agent type to its bare name for the notice text."
+    },
+    {
+      "_key": "8026669933b3ec7d47aaf3c0e173017c",
+      "reason": "Clears the ending scope's consumed files, or ages out another scope's."
     },
     {
       "_key": "806b2945b24db795eb53ff49cfc6e74c",
@@ -7653,6 +7899,10 @@
       "reason": "readSkillSettings declares its result as SkillSettings."
     },
     {
+      "_key": "849eea102a5c7a0927147271e0dd0d20",
+      "reason": "Removes a receiver lane left empty past the grace period."
+    },
+    {
       "_key": "84bbecbb78c92f78f0f0d1e8e332601c",
       "reason": "Types the return value as a StopRun result."
     },
@@ -7683,6 +7933,10 @@
     {
       "_key": "870d39d432de7d55a3a381dc4857e0f8",
       "reason": "Adds the main checkout to the roots whose sessions are listed."
+    },
+    {
+      "_key": "8747c018c6ce2d5cbf1fe994b7ba0ab0",
+      "reason": "Writes the exact conditions entry to add back."
     },
     {
       "_key": "87727a4c7f9a0968244fe917007bd45f",
@@ -7753,6 +8007,10 @@
       "reason": "routesFrom reduces the agent name to its bare form by calling bareAgentName before matching senders."
     },
     {
+      "_key": "8c292ae4d69494c2050e1fdddb3180fa",
+      "reason": "Builds each success edge of the steps chain."
+    },
+    {
       "_key": "8c2c907c63c8ac7d5d60efa65ec0a551",
       "reason": "resolveHandoffRoute calls bodyOf on each candidate route's label so it can be compared with the written text."
     },
@@ -7787,6 +8045,10 @@
     {
       "_key": "8fa58633f380155b63da63b8016c1b5b",
       "reason": "currentReviewStop calls isReviewStop at line 125 to count the review stops already done for the round."
+    },
+    {
+      "_key": "8fc108f5db61fca34096915788b2f9e5",
+      "reason": "Accepts the ending session's scope only when it is a valid scope name."
     },
     {
       "_key": "8fcbc1405f54b8c7e50c7c5af995ca61",
@@ -7899,6 +8161,10 @@
     {
       "_key": "95441fde84ed47653896c62aba63b277",
       "reason": "Reads the current session.json so every other key is kept."
+    },
+    {
+      "_key": "95c019a8c97228c5ceabc0699dc38aa0",
+      "reason": "Lists the receiver lanes of a scope."
     },
     {
       "_key": "95fd68d761e850dba0fb70f34918fbcc",
@@ -8131,6 +8397,10 @@
     {
       "_key": "ab2171e51e7c7ffe39502e81edfc0560",
       "reason": "findStaleSkillRefs returns a StaleRefsReport."
+    },
+    {
+      "_key": "abe4731f7c281374b12d76b611e3d464",
+      "reason": "Recomputes condition label offsets for the built graph."
     },
     {
       "_key": "ac1a3476f109bcc5174211b23aec6431",
@@ -8369,6 +8639,10 @@
       "reason": "awaitHandback calls scanHandbacks on each re-read of the transcript."
     },
     {
+      "_key": "ba7a7bd926da89174621d7874dc2a688",
+      "reason": "Rejects invalid routes before any node is built."
+    },
+    {
       "_key": "babfdda70c502bd51fa8a37827dc668f",
       "reason": "Its return type carries the ReviewStopLabel of the stop it found."
     },
@@ -8465,6 +8739,10 @@
       "reason": "Records the layer that set each plugin under its name without the @marketplace suffix."
     },
     {
+      "_key": "bf336ffe2d94b6ca2400ff5bee02ae38",
+      "reason": "Parses a step token before building its node."
+    },
+    {
       "_key": "bf551650c54b9591884882c97d790b49",
       "reason": "tally takes a TallyContext for the tier map and config rule ids."
     },
@@ -8509,6 +8787,10 @@
       "reason": "payloadRoutes builds its out list typed as PayloadRoute at line 129."
     },
     {
+      "_key": "c413ddbe9b3f37af54ad4ffaa4c1cfd7",
+      "reason": "Takes the brief's data in this shape."
+    },
+    {
       "_key": "c4157e7bd64ab32f6bced154def8a76e",
       "reason": "syncOrchestratorDescription reads the installed description through frontmatterDescription."
     },
@@ -8519,6 +8801,10 @@
     {
       "_key": "c4327cf483e1a64411783a54e902376a",
       "reason": "checkRoute takes RouteRef values as the sender's routes in the active workflow."
+    },
+    {
+      "_key": "c4355852ad1fd44053e98aa148ae8492",
+      "reason": "Resolves a linked worktree to its main checkout, where lanes are shared."
     },
     {
       "_key": "c43e575f6484170fcb9158bec6d9fe42",
@@ -8617,12 +8903,20 @@
       "reason": "Gets each step's node id to build the success-path sequence."
     },
     {
+      "_key": "cc15583bd8a600b63d5ffc5df5066b73",
+      "reason": "Names the endpoints of each edge listed in conditions."
+    },
+    {
       "_key": "cc49c91deaa975b945116bf1e886e1d4",
       "reason": "recordActiveTask calls retireScope to retire the old scope when the scope has changed."
     },
     {
       "_key": "cc6fd75ab26faad311d3d8045520e616",
       "reason": "payloadDeliveredAfter reads the receiver's current lane entries with readLane."
+    },
+    {
+      "_key": "cc8e9279f9ce0edd56f0ac66d93574d9",
+      "reason": "Reads each workflow as steps and routes to print it."
     },
     {
       "_key": "ccd47833c620c1198ee10cdbd67c1210",
@@ -8669,6 +8963,10 @@
       "reason": "runProfile projects the resumed and wroteFiles fields out of scanRun."
     },
     {
+      "_key": "cf8ff9a01d2e5136fbc09e4ddb095e68",
+      "reason": "Lists every scope and legacy lane under the channels folder."
+    },
+    {
       "_key": "cf96674643d93ea444e0ce0f21142420",
       "reason": "readSkillSources reads the merged settings through readSkillSettings before filling its settings fields."
     },
@@ -8709,6 +9007,10 @@
       "reason": "laterSuccessSteps calls bareAgentName at line 178 to reduce the agent name to the form it matches on."
     },
     {
+      "_key": "d346f471565abcf1d386d5a56a7a1d45",
+      "reason": "Ages out loose files directly in a scope folder."
+    },
+    {
       "_key": "d3470f4d3fbde36d3032e8a3be5513a4",
       "reason": "replaceRegion calls startMarker to write the opening marker."
     },
@@ -8741,12 +9043,20 @@
       "reason": "locateSessions fills its sessions list with LocatedSession entries, one per session file it reads."
     },
     {
+      "_key": "d4b00f46b44195e4121c08d7276a1d60",
+      "reason": "Keys the stored success edges by their updated endpoints, so a pass route finds its stored handles."
+    },
+    {
       "_key": "d4b48ec0bb3763f7a3719a372ecbf4c4",
       "reason": "Gets each condition endpoint's node id to find off-path nodes."
     },
     {
       "_key": "d5476df7b67721d55f4996be8b4dcb0d",
       "reason": "testHintRoutes calls nodeAgent at line 144 to read the agent reached by a success edge."
+    },
+    {
+      "_key": "d64000e11382f125008aa1c37205c4d7",
+      "reason": "Gets the ids of the steps chain."
     },
     {
       "_key": "d6e988edc91e8d8fb1be022e677e397e",
@@ -8815,6 +9125,10 @@
     {
       "_key": "db2aedc0b9e4f96a30dabde085a4bca6",
       "reason": "Finds the session's state file to record the active task in; an invalid session id returns null."
+    },
+    {
+      "_key": "db3e1cc17169b63c55badeefd5b3a4c7",
+      "reason": "Records the pass route's target as the step's next step."
     },
     {
       "_key": "db54a3a69d3dcb55122f71452e32f08b",
@@ -9073,6 +9387,10 @@
       "reason": "collectSkillRefs calls strings to read the workflow skill lists."
     },
     {
+      "_key": "eded199c7690de8b00c22a2c68baae48",
+      "reason": "Builds the success edge of a pass route before restoring its stored handles."
+    },
+    {
       "_key": "ee7e369f7168ea3012ab5cc7538ee77c",
       "reason": "resumeHandover records the round the target was given with recordGivenRound, so older files stop counting."
     },
@@ -9179,6 +9497,10 @@
     {
       "_key": "f64e18eb55bc945e1e8cfa5105f75f87",
       "reason": "Checks that the .git has no commondir, so it is its own common folder."
+    },
+    {
+      "_key": "f66e659a46740f0351015e93b998b563",
+      "reason": "Gets the success chain that becomes the steps, and separates pass routes from it."
     },
     {
       "_key": "f6752391c3c4e30bdd54afdc9037b1d8",

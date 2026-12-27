@@ -3,8 +3,8 @@ name: workflow-view
 description: "The desktop app's /workflows view: React Flow canvas, agents and skills pane, workflow selector, and how they map to maestro.json. Use when changing the canvas, a duplicate-agent banner or dangling-skill mark shows, or a change doesn't reach the config."
 metadata:
   type: concept-skill
-  version: "2.10"
-  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
+  version: "2.11"
+  last-update: 7dd398b752ab9d75f18deff09930640acbaa09e8
   cleaned-size: 12404
   cleaned-sub-size: 23120
 ---
