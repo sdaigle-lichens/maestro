@@ -177,6 +177,19 @@
       "topic": "cold review not triggered",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p014",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-340efb3e"
+      },
+      "at": "2026-12-27T12:27:31.139Z",
+      "description": "The plugin updated from 0.16.163 to 0.16.166 between the commit approval and the merge approval. The sandbox exclusions name the old version, so the escalation, the merge, the worktree removal and the prune became the user's steps until maestro-update runs.",
+      "evidence": "excluded approval-escalate printed a line starting with ! at the merge stop of 414 (r037); merge-plan said the docker-merge exclusion is not in effect",
+      "topic": "stale sandbox exclusions after a plugin update",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

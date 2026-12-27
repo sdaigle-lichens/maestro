@@ -28,3 +28,13 @@ Moved from `EPIC.md` once every task they name had merged.
 | 5 | 270 reply-box easy wins | main after 268 merged | reply box component; IPC files — merges after 269, rebases onto it |
 | 6 | 362 arrow-key options for a plain question | main | `managers.ts`; manager page; page payload types — merged 2026-12-26 as `429458ec` |
 | 7 | 363 herdr events instead of the 5 s poll | main after 362 merged | herdr module; `managers-rail.ts`; manager page; page payload types — merged 2026-12-26 as `4e4a263d` |
+| 8 | 414 send while the manager works | main | none; `core/manager-page.ts` is guarded (cold review) — merged 2026-12-27 as `199b258d` |
+
+## Sending while the manager works (task 414)
+
+- **A reply can be sent while the manager works** (user decision, 2026-12-27). It reverses 268's rule.
+  Blocked and not-live managers still refuse; a numbered option pick still needs a waiting manager.
+- **A message read mid-turn keeps its own row until the page closes** (manager, m008): the SDK reader
+  never returns it, so the label says sent, with no confirmation it was read. The app does not read the
+  raw transcript file for it.
+- Hand check still open: one message sent from the app during a live turn reaches the manager once.
