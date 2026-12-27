@@ -5,289 +5,182 @@ metadata:
   type: concept-skill
   version: "1.23"
   last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
+  cleaned-size: 12231
+  cleaned-sub-size: 11311
 ---
 
 # Agents View
 
-The `/agents` route (`src/renderer/src/routes/agents.tsx`) is where you browse the subagents a
-project can dispatch, read the report a run would actually receive, and edit an agent's properties
-and its cosmetic avatar in place.
-
-It is the third of the app's editor routes, alongside `workflow-view` and `rule-view` — but unlike
-those two it does **not** own one slice of one file. An "agent" as this page presents it is assembled
-from seven different homes, and that is the single fact everything else here follows from.
+The `/agents` route (`src/renderer/src/routes/agents.tsx`) browses the subagents a project can
+dispatch and edits an agent's properties, prompts and cosmetic avatar in place. Unlike
+`workflow-view` and `rule-view` it does **not** own one slice of one file: an "agent" here is
+assembled from the separate stores and files in the save table below. Everything else follows from that.
 
 ## Layout
 
-```
-┌───────────────────────────── TopNav (top-nav.tsx, unchanged) ─────────────────────────────┐
-├──────────────────┬────────────────────────────────────────┬───────────────────────────────┤
-│ Agents           │                                        │ Interactions            [▤]  │
-│ [▤]              │        ┌────────────────────────┐      │                              │
-│ [Filter agents…] │        │ probe-agent  DEVELOPER │      │ [Main Session]          [✎]  │
-│                  │        │                        │      │ ┌──────────────────────────┐ │
-│ ┌──────────────┐ │        │      ┌──────────┐      │      │ │ the resolved report,     │ │
-│ │ backend  [✎] │ │        │  ‹   │  avatar  │   ›  │      │ │ capped at 50% and faded  │ │
-│ │ [◲] desc…    │ │        │      └──────────┘      │      │ └──────────────────────────┘ │
-│ └──────────────┘ │        │  Hair · Long Bangs     │      │  Project override — saving…  │
-│ ┌──────────────┐ │        │ ── // DESCRIPTION ──   │      │ → test                  [✎]  │
-│ │ frontend [✎] │ │        │ ── // SKILLS ──        │      │ ┌──────────────────────────┐ │
-│ │ [◲] desc…    │ │        │ ── // PROJECT TAG ──   │      │ │ handoff_details protocol │ │
-│ └──────────────┘ │        └────────────────────────┘      │ └──────────────────────────┘ │
-│ [+ New agent]    │                     [Cancel] [Save]    │◂ drag                        │
-└──────────────────┴────────────────────────────────────────┴───────────────────────────────┘
-      292px                        flex: 1, min 560px                 400px, 280–720
-```
+`TopNav` over three panes: agent list (292px) | card + footer (flex, min 560px), fork review below |
+Interactions pane (400px, drag its left edge 280–720). Both side panes collapse to their header row.
 
-The left pane is two labelled sections, **Project** and **Global** (`agent-list.tsx`'s
-`SectionLabel`) — `source === "project"` vs. everything else — shown only when non-empty. Since
-`discoverAgents` already runs `dedupeById` over project → user → bundled → plugins (first wins),
-every agent appears in exactly one section, and forking one moves its row from Global to Project on
-the next refresh — that movement is the confirmation the fork worked, no toast needed. The card
-carries a matching uppercase tier tag next to the agent name.
-
-Both side panes collapse to their header row. The right pane is resizable by dragging its left edge.
-
-**One horizontal scroller wraps the nav _and_ the pane row**, with an inner `min-width: 1120px`, so
-chrome and content scroll together and nothing clips on a narrow window. There are no breakpoints —
-this is a desktop window, so it has a floor rather than a set of layouts.
-
-The page renders the real `TopNav` with no arguments. The page-local `ProjectSelect` the old version
-carried is **gone**, and its removal fixed a latent split: the list was fetched for `viewedRoot`
-while `reports.get` resolved against `currentRoot()`, so the two could describe different projects.
-Everything on this page now reads the open project, and only the nav's folder button changes it.
+- **List**: two sections, **Project** (`source === "project"`) and **Global** (everything else), each
+  shown only when non-empty. `discoverAgents` runs `dedupeById` over project → user → bundled →
+  plugins (first wins), so an agent appears once, and a same-name fork moves its row from Global to
+  Project on the next refresh.
+- **One horizontal scroller wraps the nav _and_ the pane row** (inner `min-width: 1120px`), so chrome
+  and content scroll together. No breakpoints: a desktop window has a floor, not a set of layouts.
+- **Everything on the page reads the open project**; only the nav's folder button changes it. Don't add
+  a page-local project picker: `reports.get` resolves against `currentRoot()`, so a list fetched for
+  another root would describe a different project.
 
 ## One edit session, eight write paths
 
-Pressing Edit — from the card footer, a list row's pencil, or *any* of the Interactions pane's
-pencils — clones the agent into a **draft** via `cloneDraft(base)` (`agents.tsx`), which deep-copies
+Any pencil or Edit button clones the agent into a **draft** via `cloneDraft(base)`, which deep-copies
 `layers`, `skills` **and** `handoffs`; a shallow spread would edit `base` and make Cancel a no-op.
-Every control edits the draft. Cancel drops it. **Nothing touches disk until Save**, which then fans
-out to the channel that owns each field:
+**Nothing touches disk until Save**, which fans out to the channel that owns each field:
 
 | Field | Channel | Destination |
 | --- | --- | --- |
-| report | `report:save` | `.claude/reports/<agent>.md` — a **project override**, keyed by the agent's own name |
-| handoffs (`034`) | `handoff:save`, once per edited route | `.claude/handoffs/<sender>/<receiver>.md` — a project override, and it **drops that pair's `syncedFrom`** |
-| avatar | `avatar:set` | `~/.claude/maestro-avatars.sqlite` — global, or this project's own row (see below) |
-| type | `template:agent-types:save` | `~/.claude/maestro-agent-types.sqlite` — global, or this project's own row |
-| project tag | `template:agent-project-tags:save` | `~/.claude/maestro-agent-project-tags.sqlite` — global, or this project's own row |
+| report | `report:save` | `.claude/reports/<agent>.md`, a **project override** keyed by the agent's own name |
+| handoffs | `handoff:save`, once per edited route | `.claude/handoffs/<sender>/<receiver>.md`, a project override; **drops that pair's `syncedFrom`** |
+| avatar | `avatar:set` | `~/.claude/maestro-avatars.sqlite`, global or this project's row |
+| type | `template:agent-types:save` | `~/.claude/maestro-agent-types.sqlite`, same |
+| project tag | `template:agent-project-tags:save` | `~/.claude/maestro-agent-project-tags.sqlite`, same |
 | description | `agent:describe` | **the agent's own `.md` frontmatter** |
-| content (`045`) | `agent:content:save` | **the same `.md`'s body**, everything past the frontmatter block |
+| content | `agent:content:save` | **the same `.md`'s body** |
 | skills | `config:save` (workflows slice) | `.claude/maestro.json`'s `workflow_instances` |
 
-Each write is attempted only when that field actually changed, and **failures are collected per
-field**: a partial failure toasts what failed and **stays in edit mode**, rather than closing the
-editor as if the whole save had landed. There is no transaction across eight destinations — the
-honest alternative is to say which parts got through.
-
-The two least obvious paths are documented with the pane that owns them: the **content** write
-(`setAgentContent`/`replaceBodyInFrontmatter`, the mirror image of the description write) and the
-**handoff** write (the only path that is a list, and the only one that re-reads after writing) are
-both in [`interactions-pane`](sub-concepts/interactions-pane.md).
-
-**Avatar/type/project-tag are global or project-scoped depending on the selected agent's tier
-(`030`).** `handleSave()` computes `const projectScoped = agent?.source === "project"` from the
-already-in-scope `DiscoveredDefinition` and passes it as the trailing argument to all three writes
-(`avatar.set`, `agentTypes.save`, `agentProjectTags.save`). Editing a `user`/`maestro`/plugin-tier
-agent still writes the one shared global row, exactly as before `030`; editing a project-tier agent
-scopes the write to the open project, so two projects with a same-named agent no longer collide.
-`refresh()`'s three bulk reads (`agentTypes.list`, `agentProjectTags.list`, `avatar.list`) always
-pass `true` — this page wants the merged (global ∪ open-project) view regardless of which agent is
-selected. See [`global-stores`](../global-stores/SKILL.md)'s "Keyed by project, not just agent
-name" section for the store-level mechanism.
-
-Two of these are documented in depth elsewhere rather than restated here:
-
-- **Why the description (and, since `045`, the content) is a file write and not a store** — see the
-  "The exception: a description is not a store" section of [`global-stores`](../global-stores/SKILL.md).
-  Short version: type/tag/avatar are Maestro's own metadata, but a description and a body are what
-  Claude Code itself reads to decide when to dispatch the agent and how it behaves — the same
-  argument, extended to the second file-backed field.
-- **Why the skills write re-reads before writing** — see `maestro-config-model`'s read-before-write
-  rule and `workflow-view`'s "no longer the only writer" note.
+- Each write runs only when its field changed. There is no transaction: **failures are collected per
+  field**, and a partial failure toasts what failed and **stays in edit mode**.
+- **Avatar, type and tag writes are scoped by the agent's tier (`030`).** `handleSave()` passes
+  `projectScoped = agent?.source === "project"` to all three: a project-tier agent writes this
+  project's row (same-named agents in two projects don't collide), any other tier writes the one shared
+  global row. Mechanism: [`global-stores`](../global-stores/SKILL.md), "Keyed by project".
+- **Description and content are file writes, not stores**, because Claude Code itself reads them: see
+  `global-stores`, "The exception: a description is not a store".
+- **The skills write re-reads the config first**, since the workflows canvas may have saved in between:
+  see `maestro-config-model`'s read-before-write rule.
+- Content and handoff write details: [`interactions-pane`](sub-concepts/interactions-pane.md).
 
 ## Data in
 
-The route holds no loader-driven state beyond the first paint. `refresh()` fans out seven reads in
-parallel, and re-runs on every project change, after every save, and on every router invalidation (including an
-outside edit to `maestro.json` — the effect depends on `loaderResult`):
+`refresh()` fans out its bulk reads in parallel, and re-runs on every project change, after every save,
+and on every router invalidation (including an outside edit to `maestro.json`: the effect depends on
+`loaderResult`).
 
-```
-getToolsData()                            → data.agents (id, description, source), data.skills
-window.maestro.data.workflows()           → config.workflow_instances, config.skills_available, seeded
-window.maestro.templates.agentTypes.list(true)        → Record<agent, AgentType> — merged, global ∪ open project
-window.maestro.templates.agentProjectTags.list(true)  → Record<agent, string> — merged
-window.maestro.avatar.list(true)                      → Record<agent, AvatarLayers> — merged
-window.maestro.templates.projectTags.list()       → the catalog for the dropdown
-window.maestro.agents.sync()                      → AgentSyncSummary — which forks are behind their template (`031`)
-```
+- `agentTypes.list`, `agentProjectTags.list` and `avatar.list` always pass `true`: the merged (global ∪
+  open project) view, whichever agent is selected.
+- `avatar.list` is one bulk read because the list draws a thumb per row; `avatar:get` per agent would be
+  one sqlite open per row.
+- `agents.sync()` (which forks are behind their template, `031`) is also called by
+  `install-context.tsx`'s `refresh()` as `InstallContextValue.agentSync`, for `/maestro`'s count. Both
+  call sites swallow a failure: a fork check that throws must not stop the page from loading.
 
-The seventh read is the only one that is *also* computed app-wide: `install-context.tsx`'s
-`refresh()` calls the same channel on project selection and hangs the result off
-`InstallContextValue.agentSync`, so `/maestro` can show the headline count without visiting this
-page. Both call sites swallow a failure the way the auto-refresh does — a fork check that throws
-must not stop the page from loading.
-
-`avatar:list` exists because of this page. The list draws a composited thumb per row, and the
-per-agent `avatar:get` would have been one sqlite open per agent on every render — see
-`global-stores`' avatars sub-concept.
-
-**Three things are refetched per selection, in one `Promise.all`** (`034`, `content` added `044`):
-`reports.get(agent)`, `handoffs.routes(agent)`, and `agents.content(agent)`. They are the per-agent
-pair (now a triple), project-scoped — everything else arrives with the global attributes in
-`refresh()`'s bulk reads. `handoff:routes` is deliberately **one** call for every row the
-Interactions pane will render rather than a `get` per route: the graph walk that produces the list
-(`handoff-routes.ts`) is not renderer-safe, and a fan-out would reopen the global sqlite store once
-per row on every click. Each read failing toasts on its own and falls back to `NO_REPORT` /
-`NO_ROUTES` / `NO_CONTENT`; none of the three stops the others.
+**Three things are refetched per selection, in one `Promise.all`**: `reports.get`, `handoffs.routes`
+and `agents.content`. `handoff:routes` is deliberately **one** call for every row: the graph walk
+(`handoff-routes.ts`) is not renderer-safe, and a fan-out would reopen the global sqlite store per row.
+Each failed read toasts and falls back on its own (`NO_REPORT` / `NO_ROUTES` / `NO_CONTENT`).
 
 ## Skills are the instance's, not the agent's
 
-The chips come from the first `workflow_instances` entry whose `agent` matches the selected agent,
-flattened out of its two lists. `AgentSkill.mode` is therefore **tri-state**:
+The chips come from the first `workflow_instances` entry whose `agent` matches, flattened out of its two
+lists. `AgentSkill.mode` is **tri-state**:
 
 | `mode` | Means | On save |
 | --- | --- | --- |
-| `"loaded"` | in `loaded_skills` — the SubagentStart hook injects it before the agent works | stays in `loaded_skills` |
-| `"referenced"` | in `referenced_skills` — offered, loaded only if the task needs it | stays in `referenced_skills` |
-| `null` | on screen but unticked | dropped from **both** lists |
+| `"loaded"` | the SubagentStart hook injects it before the agent works | in `loaded_skills` |
+| `"referenced"` | offered, loaded only if the task needs it | in `referenced_skills` |
+| `null` | unticked but still on screen, so it is reversible before Save | dropped from **both** lists |
 
-The third state is what lets the count read "2 of 3 active" without the chip vanishing the instant it
-is unticked, so unticking is visibly reversible before Save.
+- **Keep the loaded/ref toggle in each chip**: a chip showing only "attached" would let a save silently
+  demote every loaded skill to referenced.
+- A freshly ticked or added chip defaults to **referenced**, like `instance-skill-picker.tsx`: loading
+  costs context on every run.
+- `+` attaches the next unused entry of `config.skills_available`, so an instance never holds a skill
+  outside the project's available set.
+- **Read-only** when `skillsEditable` is false: no instance in this project's workflow, a `seeded` config
+  (no `maestro.json` on disk; writing would materialise a starter config as a side effect), or
+  `data:workflows` failed to load. The footer note explains the first two, not the third.
+- `SkillRefMark` (`091`) is an advisory amber label for an id in the dangling-skill report. It never
+  disables or removes the chip.
 
-**The loaded/ref toggle inside each chip is the one control the design did not draw**, and it is not
-cosmetic: an instance keeps its skills in two lists, so a chip that showed only "attached" would let
-a save silently demote every loaded skill to referenced. Ticking a fresh chip defaults it to
-**referenced**, matching `instance-skill-picker.tsx` on the workflows canvas — offering a skill is
-the reversible choice; loading one costs context on every run.
+## Sub-concepts
 
-The `+` attaches the next unused entry from `config.skills_available`, which keeps `maestro.json`
-internally consistent — an instance skill that is not in the project's available set is a config that
-disagrees with itself.
-
-Skills are **read-only** when `skillsEditable` is false (`instance !== null && workflows !== null &&
-!workflows.seeded`). Two of those causes are signposted in the footer note rather than by a silently
-inert control: the agent has no instance in this project's workflow, and the config is `seeded` (no
-`maestro.json` on disk). The second matters — writing would materialise a starter config as a side
-effect of visiting `/agents`. The third, `data:workflows` failing to load, has no note of its own.
-
-Each chip also renders `SkillRefMark` (`components/skill-ref-mark.tsx`, `091`): an advisory amber
-"plugin not installed / not found…" label when the id is in the dangling-skill report. It never
-disables or removes the chip.
-
-## The avatar block
-
-The card's cosmetic avatar editor — tabs-and-arrows over seven categories, the eyes/hair
-`ColorControl` and its live recolor, and why it supersedes `avatar-picker.tsx` here only — is
-[`avatar-block`](sub-concepts/avatar-block.md).
-
-## The Interactions pane (`034`)
-
-The right pane's two tabs (`044`) — the Interactions list (the resolved report plus one editor per
-outgoing handoff route, each labelled since `037` with its `.claude/channels/<scope>/<receiver>/<sender>.<round>.md`
-lane path, `<scope>` left a literal placeholder since `144`, and `<round>` likewise since `361`, round 1 being `.1.md`) and the Content tab (`044` read-only, `045` editable for a project-tier agent) — plus the
-content and handoff write paths they own, are [`interactions-pane`](sub-concepts/interactions-pane.md).
-
-## Forking a global agent
-
-The Copy button, same-name vs. renamed forks, the `agent-forks.json` provenance record, and the
-fork-review block that renders below the card (`031`) are
-[`forking-a-global-agent`](sub-concepts/forking-a-global-agent.md).
-
-## Things that bite
-
-- **`CARD_MIN_HEIGHT` is a measured constant, not a round number.** The card must be the same height
-  in view and edit mode so pressing Edit does not reflow the page under the pointer. Measured in a
-  real window: natural view height **607px**, natural edit height **627px**, so the floor is 627. If
-  you change edit-mode card content, **re-measure and update it** — the `test-maestro` skill's CDP
-  harness is how. Re-measured on the packaged build for `034`: view **618.95px**, edit **603.83px**,
-  applied **627px** in both modes — unchanged, and expected to be, because the Interactions pane is
-  outside the card and `034` changed no edit-mode card content.
-- **The single line of edit-mode explanation lives in the card's _footer_, outside the card.** That is
-  the same constraint: an in-card note changes the card's height with its own wrapping, and the note
-  is conditional (it changes for a plugin-owned agent, or one with no instance), so in-card it would
-  make the height vary by agent.
-- **Measuring that height by setting `card.style.minHeight = ""` deletes React's own inline
-  declaration** until the next render, so every later measurement in the same probe silently loses the
-  floor and reports a card that "doesn't respect its minimum". Save the previous inline value and
-  restore *that*. This cost a probe run.
-- **The description — and, since `045`, the Content tab body — is not editable for every agent, as
-  of `029`, only `project`-tier is.** `EDITABLE_AGENT_SOURCES` in `contracts.ts` is `["project"]`;
-  every other tier renders a read-only paragraph (description) or `<pre>` (content) even in edit
-  mode. The renderer decides from `DiscoveredDefinition.source` alone, with no round trip — which is
-  why that constant is a value export from an otherwise interfaces-only file.
-  `describeUneditableSource(agentName, source)` (`agent-descriptions.ts`) gives the thrown refusal a
-  tier-specific message, shared verbatim by both fields' server-side rejection: `user`-tier says the
-  agent is machine-wide and points at forking rather than claiming it was "created" anywhere (there
-  is no such place); `maestro`/plugin-tier names the plugin and says an update overwrites the file.
-  The card's own footer note and the Content tab's `contentNote` are each a **separate, hand-written
-  parallel** of that message (`agents.tsx`), not a shared import — the renderer can only pull
-  `contracts`/`text` out of `src/core`, so the three strings can drift; check all of them if you
-  change one.
-- **A pencil on an _unselected_ row cannot build the draft immediately.** That agent's report is still
-  in flight, so `startEdit` sets `selected` plus a `pendingEdit` flag and an effect builds the draft
-  once `base` resolves. Building it inline would clone a draft carrying the previously selected
-  agent's report.
-- **List descriptions are truncated in JS (`clampText`), deliberately not `-webkit-line-clamp`.** The
-  clamp loses its ellipsis as a flex child and how many lines fit depends on the Chromium build; the
-  untruncated text still goes in `title`.
-- **Two page-local surfaces are mixed from tokens, not hard-coded.** The design names `#2b2722` (side
-  panes, avatar frame) and `#2f2b26` (the read-only report block) and the token set has neither, so
-  `PANE_SURFACES` sets `--pane` and `--sunken` with `color-mix()` on the page root. They resolve to
-  exactly those two hexes in dark mode and follow the theme in light. When asserting on them: a
-  `color-mix()` result serialises as `color(srgb r g b)` with 0..1 channels, **not** as `rgb()`.
-- **The right pane's drag writes width straight to the DOM and only tells React on mouseup.** A
-  `setState` per `mousemove` re-renders the card, the list and every canvas on it, once per pixel.
-- **`components/tabs/discovered-definitions.tsx` is still shared with `/skills`.** This page grew its
-  own list (a skill has no avatar and no per-row pencil); do not widen the shared table to serve both.
+- [`avatar-block`](sub-concepts/avatar-block.md): the card's tabs-and-arrows avatar editor, eyes/hair
+  recolor, and why it replaces `avatar-picker.tsx` on this page only.
+- [`interactions-pane`](sub-concepts/interactions-pane.md): the right pane's Interactions tab (resolved
+  report plus one editor per outgoing handoff route) and Content tab, and their write paths.
+- [`forking-a-global-agent`](sub-concepts/forking-a-global-agent.md): the Copy button, same-name vs.
+  renamed forks, the `agent-forks.json` record, and the fork review below the card.
 
 ## Generated step agents (`351`)
 
-A named step's generated agent (`<base>--<step>`) is not listed as its own row, in the list or the picker (`generatedNames` in `agents.tsx`). The base's row shows `also at: <step>` (`agent-list.tsx`), and `generatedBases` resolves the base's avatar, type and tag onto the step. Edit the base, not the generated copy: the copy is rewritten on the next save.
+A named step's generated agent (`<base>--<step>`) gets no row of its own (`generatedNames` in
+`agents.tsx`). The base's row shows `also at: <step>`, and `generatedBases` resolves the base's avatar,
+type and tag onto the step. Edit the base: the generated copy is rewritten on the next save.
+
+## Things that bite
+
+- **`CARD_MIN_HEIGHT` (627) is measured, not a round number.** It keeps the card the same height in view
+  and edit mode so Edit doesn't reflow the page. If you change edit-mode card content, **re-measure and
+  update it** with the `test-maestro` skill's CDP harness.
+- **Measuring it by setting `card.style.minHeight = ""` deletes React's own inline declaration** until
+  the next render, so later measurements in the same probe silently lose the floor. Save the previous
+  inline value and restore *that*.
+- **The edit-mode explanation lives in the _footer_, outside the card**: it varies by agent, so in-card
+  it would make the card's height vary too.
+- **Description and content are editable for `project`-tier agents only (`029`)**:
+  `EDITABLE_AGENT_SOURCES` in `contracts.ts`, a value export because the renderer decides from
+  `DiscoveredDefinition.source` with no round trip. The explanation exists as **three hand-written
+  strings that can drift**: the server-side refusal `describeUneditableSource`
+  (`agent-descriptions.ts`), and `footerNote` and `contentNote` (`agents.tsx`). The renderer can only
+  import `contracts`/`text` from `src/core`, so if you change one, check all three. For a `user`-tier
+  agent say it is machine-wide and point at forking, never that it was "created" somewhere.
+- **A pencil on an _unselected_ row cannot build the draft immediately**: that agent's data is still in
+  flight, and an inline clone would carry the previous agent's report. `startEdit` sets `selected` plus
+  `pendingEdit`, and an effect builds the draft from `base`.
+- **List descriptions are truncated in JS (`clampText`), not `-webkit-line-clamp`**, which loses its
+  ellipsis as a flex child and varies by Chromium build. The full text goes in `title`.
+- **`PANE_SURFACES` mixes `--pane` and `--sunken` from tokens with `color-mix()`** so they follow the
+  theme. When asserting on them: the result serialises as `color(srgb r g b)` with 0..1 channels,
+  **not** `rgb()`.
+- **The right pane's drag writes width straight to the DOM and tells React only on mouseup**; a
+  `setState` per `mousemove` re-renders the card, the list and every canvas.
+- **`components/tabs/discovered-definitions.tsx` is `/skills`' list, not this page's.** Don't widen it to
+  serve both: a skill has no avatar and no per-row pencil.
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `src/renderer/src/routes/agents.tsx` | State, the draft (`cloneDraft`, `handoffsOf`), the eight-way save, the round trips. |
-| `src/renderer/src/components/agents/agent-shared.ts` | `AgentDraft` (incl. `034`'s `handoffs: Record<handoffId, string>` and `045`'s `content: string`) / `AgentSkill`, the constants, `clampText`, `cycleOption`, `PANE_SURFACES`, the shared class strings. |
-| `src/renderer/src/components/agents/agent-list.tsx` | Left pane. Holds the `/create-subagent` link. |
-| `src/renderer/src/components/agents/agent-card.tsx` | Centre pane card (skill chips with `SkillRefMark`) + the Edit/Cancel/Save footer, and the fork Copy button on a non-project card. |
-| `src/renderer/src/components/agents/agent-avatar-block.tsx` | The frame in both modes, and the tabs+arrows editor. |
-| `src/renderer/src/components/agents/interactions-pane.tsx` | Right pane: the Interactions/Content tab strip (`044`), the report + one entry per route, `HANDOFF_TIER`, the resize handle, one auto-growing editor per entry, and (`045`) the Content tab's own pencil, `agent-content-editor` textarea and `contentNote` for a project-tier agent. |
-| `src/core/handoffs.ts` | `resolvedRoutesFrom(projectRoot, agent, dbPath?)` — the pane's one round trip, and `saveProjectHandoffOverride`, its write. |
-| `src/core/agent-descriptions.ts` | The node side of `agent:describe` — file resolution, the frontmatter rewrite, `describeUneditableSource`'s tier-specific refusals, (`044`) `extractAgentBody`/`getAgentBody` for the Content tab, and (`045`) `replaceBodyInFrontmatter`/`setAgentContent`, the tab's write path. |
-| `src/core/agent-fork.ts` | `forkAgent` — byte-copy or renamed-frontmatter fork, and `copyAgentAttributeRows`. Re-exports everything below. |
-| `src/core/agent-fork-record.ts` | The sidecar and the hashing/merging helpers, split out of `agent-fork.ts` in `031` so nothing sqlite-shaped reaches the generated bundle. |
-| `src/core/sync-decision.ts` | `decideSync` — the one shared, `fs`-free rule, also called by `report-sync.ts` (`agent-sync.ts` never reaches its `adopt` verdict: a fork's tracking is never `untracked`). |
-| `src/core/agent-sync.ts` | `computeAgentSync` (read-only) and `applyAgentSync` (the only writer). |
-| `src/core/diff.ts` | `diffLines`/`hasChanges`/`unifiedDiffText` — LCS, with a `MAX_LINES = 4000` fallback to a whole-file replace. |
-| `src/renderer/src/components/agents/agent-fork-review.tsx` | The review block: both descriptions, the diff, and the three actions. |
-| `test/core/sync-decision.test.ts` | The branch table — `detached` outranks everything, `stale-customized` decided before `templateAdvanced`. |
-| `test/core/agent-sync.test.ts` | One case per `031` acceptance criterion, including the mtime-and-bytes proof that computing writes nothing. |
-| `src/renderer/src/components/avatar/avatar-canvas.tsx` | Composites the layers; `fill` is this page's. |
-| `src/renderer/src/utils/avatar.ts` | Pure client-side avatar helpers, no IPC: the placeholder layers for an agent with no saved avatar, randomised layers for a new one, and the native colour each recolourable shape starts from in the colour picker. |
-| `test/core/agent-descriptions.test.ts` | The frontmatter rewrite's refusals and its byte-identical body. |
-| `test/core/agent-fork.test.ts` | Hash normalization and `forkAgent` end-to-end, including every refusal path. |
+| `src/renderer/src/routes/agents.tsx` | State, the draft, the eight-way save, the round trips |
+| `src/renderer/src/components/agents/agent-shared.ts` | `AgentDraft`, `AgentSkill`, constants, `clampText`, `cycleOption`, `PANE_SURFACES`, shared classes |
+| `src/renderer/src/components/agents/agent-list.tsx` | Left pane, with the `/create-subagent` link |
+| `src/renderer/src/components/agents/agent-card.tsx` | Card, Edit/Cancel/Save footer, fork controls |
+| `src/renderer/src/components/agents/agent-avatar-block.tsx` | Avatar frame (both modes) and editor |
+| `src/renderer/src/components/agents/interactions-pane.tsx` | Right pane, both tabs, resize handle |
+| `src/renderer/src/components/agents/agent-fork-review.tsx` | Fork review block |
+| `src/renderer/src/components/avatar/avatar-canvas.tsx` | Composites the layers |
+| `src/renderer/src/utils/avatar.ts` | Default and random layers, native colours; no IPC |
+| `src/core/handoffs.ts` | `resolvedRoutesFrom` (the pane's read), `saveProjectHandoffOverride` (its write) |
+| `src/core/agent-descriptions.ts` | Description and content: file resolution, read, rewrite, refusals |
+| `src/core/agent-fork.ts` | `forkAgent`, `copyAgentAttributeRows`; re-exports `agent-fork-record.ts` |
+| `src/core/agent-fork-record.ts` | Fork record and hashing, kept apart so no sqlite reaches the generated bundle |
+| `src/core/sync-decision.ts` | `decideSync`, the `fs`-free rule shared with `report-sync.ts` |
+| `src/core/agent-sync.ts` | `computeAgentSync` (read-only), `applyAgentSync` (the only writer) |
+| `src/core/diff.ts` | LCS diff; past `MAX_LINES = 4000` falls back to a whole-file replace |
+| `test/core/{agent-descriptions,agent-fork,agent-sync,sync-decision}.test.ts` | Rewrite refusals and byte-identical body; fork refusals; compute writes nothing; the decision branch table |
 
 ## Relationships
 
-- [`agent-fork-sync`](../agent-fork-sync/SKILL.md) — the mechanism behind the fork review on
-  this page: the one decision function `report-sync.ts` shares, the two staleness triggers, and
-  what update / keep / detach write.
-- [`global-stores`](../global-stores/SKILL.md) — five of the eight write paths, why the description
-  and (`045`) the content deliberately are not stores, and where `copyAgentAttributeRows`
-  reads/writes those same three stores for a renamed fork.
-- [`maestro-config-model`](../maestro-config-model/SKILL.md) — the workflows slice this page is the
-  second writer of, and the read-before-write rule that follows.
-- [`workflow-view`](../workflow-view/SKILL.md) — the other writer, and where `loaded_skills` /
+- [`agent-fork-sync`](../agent-fork-sync/SKILL.md): the mechanism behind the fork review.
+- [`global-stores`](../global-stores/SKILL.md): the stores behind the save table, and the
+  `copyAgentAttributeRows` rows a renamed fork copies.
+- [`maestro-config-model`](../maestro-config-model/SKILL.md): the workflows slice this page also writes.
+- [`workflow-view`](../workflow-view/SKILL.md): that slice's other writer, where `loaded_skills` /
   `referenced_skills` are normally edited.
-- [`create-skills-architecture`](../create-skills-architecture/SKILL.md) — the `/create-subagent` flow
-  this page's "+ New agent" link is the entry point for.
-- [`test-maestro`](../test-maestro/SKILL.md) — how the measured numbers above were measured, and how
-  to re-measure them.
-- [`plugin-libs-parity`](../plugin-libs-parity/SKILL.md) — `maestro-agent-sync` is one of the
-  eighteen generated bundles, and the reason the fork record had to leave `agent-fork.ts`.
-- `updating-maestro` (at the repo root `.claude/skills`) — why a plugin-tier fork is checked by
-  version string alone, and why that is the *correct* answer rather than a shortcut.
+- [`create-skills-architecture`](../create-skills-architecture/SKILL.md): the `/create-subagent` flow
+  behind "+ New agent".
+- [`test-maestro`](../test-maestro/SKILL.md): how to re-measure the card.
+- [`plugin-libs-parity`](../plugin-libs-parity/SKILL.md): the `maestro-agent-sync` bundle, the reason the
+  fork record left `agent-fork.ts`.
+- `updating-maestro` (repo root `.claude/skills`): why a plugin-tier fork is correctly checked by version
+  string alone.
