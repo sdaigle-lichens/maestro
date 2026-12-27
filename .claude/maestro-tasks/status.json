@@ -3332,10 +3332,14 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "b52ae48d8a86d4279d3520c323684f4aab239c6c",
+      "at": "2026-12-27T13:57:09.622Z"
+    }
   },
   "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md"
     ],
