@@ -61,9 +61,7 @@ shared constants `DAGRE_RANK_SEP`, `DAGRE_NODE_BASE_HEIGHT` and `MAIN_SESSION_RA
 sum). `workflow-canvas.tsx` feeds the first two to dagre, so a rank-spacing change moves the offset
 too. Returns `nodes` unchanged when there is no success entry edge. Because `canvas-layout.ts` is
 renderer-safe it must stay import-free and is listed in `RENDERER_SAFE` (`test/isolation.test.ts`)
-and `tsconfig.web.json`. No `mounted` SSR flag exists on the canvas; first paint and layout were verified
-without one.
-
+and `tsconfig.web.json`.
 **`FitViewEffect`** — a small module-level component rendered inside `ReactFlowProvider` that calls
 `useReactFlow().fitView()` imperatively (50 ms delay) whenever `workflow.name` changes. This
 handles viewport re-centering when switching workflows, since `fitView` as a ReactFlow prop only
@@ -92,15 +90,9 @@ each render) instead of using functional updater form. `pushChange` (→ `onChan
 - **Register every edge `type` string in `EDGE_TYPES`.** Creating an edge with `type: "successEdge"`
   while omitting it from `EDGE_TYPES` makes React Flow warn on every render and fall back to the
   default edge.
-- **Layout auto-runs for any workflow without saved positions** — including empty ones (only
-  main-session). The old guard `nodes.length > 1` was removed; dagre handles single-node graphs
-  correctly.
 - **Don't call `pushChange` inside a state updater.** React Flow emits `dimensions` changes during
   its commit phase (node measurement). Inside `setRfNodes(nds => { pushChange(...); return nds })` it
-  triggers `setConfig` on the parent during render and React warns. Always call `pushChange` outside
-  the setter, and skip it for `dimensions`/`select`.
-- **Don't push position changes mid-drag.** Guard with `c.dragging === false` so positions only
-  propagate on drop.
+  triggers `setConfig` on the parent during render and React warns.
 - **Handles must be siblings of the content div, not children.** Placing handles inside a flex/grid
   container makes React Flow position them relative to the container's height, landing them between
   elements instead of at the node's edge. Render handles in a `<>` fragment alongside the content
