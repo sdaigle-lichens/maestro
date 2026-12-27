@@ -795,6 +795,62 @@
       "topic": "late direction",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p156",
+      "source": {
+        "kind": "worker",
+        "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+        "session": "token-saving-416"
+      },
+      "at": "2026-12-27T18:51:12.762Z",
+      "description": "Builder skipped guard-design (\"no guard or PreToolUse change\") while editing guarded files; shipped by-path removal from unsandboxed hooks and a delete in the sandbox-exempt finish-worker. Cost 2 extra loops (rounds 3-4).",
+      "evidence": "cold review round 3 FAIL: finished-scopes.ts removeTree/cleanScope by path; maestro-epic.cjs exemptFinish deletes (rule 330, guard-design rows 8/41)",
+      "topic": "guarded file without guard-design",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p157",
+      "source": {
+        "kind": "worker",
+        "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+        "session": "token-saving-416"
+      },
+      "at": "2026-12-27T18:51:12.855Z",
+      "description": "Cold reviewer missed the by-path removal race in rounds 1 and 2, found it only in round 3. A late blocker after two passes.",
+      "evidence": "cold review round 3: \"I missed this in rounds 1 and 2\"",
+      "topic": "cold review depth",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p158",
+      "source": {
+        "kind": "worker",
+        "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+        "session": "token-saving-416"
+      },
+      "at": "2026-12-27T18:51:12.951Z",
+      "description": "First implementation applied the 24 h idle rule to a done task with a main-checkout task branch and no landing record, which the ticket forbids. Cost 1 extra loop plus a user question.",
+      "evidence": "cold review round 1 warning: trackerFinished, no unmerged flag outside worktrees",
+      "topic": "spec edge missed",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p159",
+      "source": {
+        "kind": "worker",
+        "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+        "session": "token-saving-416"
+      },
+      "at": "2026-12-27T18:51:13.045Z",
+      "description": "SessionEnd with a final reason deleted session.json before cleanFinishedScopes read the caller's scope, and the pinned finish-worker skipped the cleanup. Found only by @test. Cost 1 extra loop.",
+      "evidence": "@test FAIL: finished-scopes-416-hooks.test.ts final SessionEnd (clear) own scope; finished-scopes-416-cli.test.ts pinned finish-worker",
+      "topic": "order of state teardown",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

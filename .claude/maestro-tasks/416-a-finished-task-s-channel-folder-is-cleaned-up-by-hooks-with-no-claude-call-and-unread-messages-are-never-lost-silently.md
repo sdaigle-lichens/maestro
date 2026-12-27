@@ -65,3 +65,25 @@ Never follow a symbolic link out of the channels folder, and never delete outsid
 ## Blocked by
 
 - `415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q088 (2026-12-27T19:00:10.146Z)
+
+Question:
+
+> # 416: host refresh needed before the commit
+>
+> Please run this on the host, in the 416 worktree:
+>
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-416 refresh:runtime
+>
+> Why: the plugin changes are complete, and the container can't write `.claude/scripts`. Until this runs, parity.test.ts fails 2 checks, both from the stale copies.
+> What I do next: re-run the parity test and the affected tests, then request the commit approval.
+> If not run: I can't commit with parity green.
+
+Answer:
+
+> Host refresh done in the 416 worktree. Checked with cmp: lib/maestro-session, maestro-epic, maestro-session-cleanup, maestro-task-status and maestro-session-heartbeat match their sources. Rerun the parity and affected tests, then request the commit.

@@ -102,3 +102,21 @@ describe("the Backend workflow's cold review step (346)", () => {
     expect(toCold).not.toBe(toBackend);
   });
 });
+
+describe("the default workflow's cold review step", () => {
+  const def = cfg.workflows.find((w) => w.name === "default")!;
+  const coldRoutes = (edges: Edge[]) =>
+    edges
+      .filter((e) => [e.from, e.to].includes("reviewer--cold-review"))
+      .map(({ from, to, kind, label }) => ({ from, to, kind, label }));
+
+  it("has the same cold review routes as the Backend workflow", () => {
+    expect(coldRoutes(def.edges)).toHaveLength(4);
+    expect(coldRoutes(def.edges)).toEqual(coldRoutes(backend.edges));
+    expect(def.nodes.find((n) => n.id === "reviewer--cold-review")?.instance).toBe("reviewer--cold-review");
+  });
+
+  it("keeps the manager review's success edge to test, taken when the check prints skip", () => {
+    expect(def.edges.some((e) => e.from === "manager_review-1" && e.to === "test" && e.kind === "success")).toBe(true);
+  });
+});
