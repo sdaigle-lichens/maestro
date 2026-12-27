@@ -175,3 +175,4 @@ each module is for, its callers where a stale bundle matters, and its traps.
   `landingRecordLine`, `landingRecordSubject`; `lockHolder` names the holder of code-graph's skills-update
   lock, or `""` for a bare-token, missing or malformed one. `landing.ts` also moves `maestro-epic`.
 - `verify-command.ts`: `summarizeVerifyOutput`.
+- `writing-style.ts`: `AGENT_STYLE`, `USER_STYLE` (`415`), the shared writing-style texts the SubagentStart hook injects and the orchestrator template repeats; `writing-style-415.test.ts` checks the two copies match.

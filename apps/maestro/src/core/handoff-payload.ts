@@ -172,7 +172,9 @@ export function payloadRequirement(
   const head =
     "REQUIRED before your HANDOFF line: write the payload for the route you take to its channel file, with the Write " +
     "tool (it creates the folder; no mkdir). The next agent starts from that file and the stop hook checks it was " +
-    "written during THIS run; if it is missing you are resumed to write it. Nothing to say: the file holds `{}`.";
+    "written during THIS run; if it is missing you are resumed to write it. Nothing to say: the file holds `{}`. " +
+    // `415`: what a payload holds, and the one case the final message carries it (kept beside the rule, on a resume too).
+    "Only facts the next agent can't get from the diff or task file. Don't repeat them in your final message, unless this write is denied: then put the full payload before your HANDOFF line.";
   if (opts.withShapes) {
     // `336`: routes with the same shape (`success` and `PARTIAL` to one receiver) share one copy of it.
     const groups: { heads: string[]; protocol: string }[] = [];

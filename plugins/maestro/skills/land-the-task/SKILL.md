@@ -58,7 +58,7 @@ Append:
 | `APPROVED` | Do not ask anyone; carry the step out |
 | `NOT-APPLICABLE` | Ask the user in this session |
 | `NOT APPROVED (rejected)` | Stop; the recorded reason is a requested change |
-| Any other `NOT APPROVED` | Do what its text says. With `approvals_in_manager`: add the proposed commit message or merge plan to the task's latest review file, run `node .claude/scripts/maestro-epic.cjs approval-request` with the same flags, do what it prints, wait for the manager's `[manager message]`, then check again; the user answers in the manager session. `FALLBACK` means ask the user here; a failed send means run the request again with `--unreachable`, then ask here. A containerized worker cannot detect a dead manager and may wait: if the user says it is gone, do the same (`approval-request --unreachable` in this pane) |
+| Any other `NOT APPROVED` | Do what its text says. With `approvals_in_manager`: add the proposed commit message or merge plan to the task's latest review file, in user style with no background story, run `node .claude/scripts/maestro-epic.cjs approval-request` with the same flags, do what it prints, wait for the manager's `[manager message]`, then check again; the user answers in the manager session. `FALLBACK` means ask the user here; a failed send means run the request again with `--unreachable`, then ask here. A containerized worker cannot detect a dead manager and may wait: if the user says it is gone, do the same (`approval-request --unreachable` in this pane) |
 
 A PreToolUse gate enforces this: when a record settles the stop (the manager judges, or
 `approvals_in_manager` is on), `git commit` and `git merge` (in Bash or a Code Mode `REPL` snippet)
@@ -177,7 +177,7 @@ never per commit (a new commit does not reset it), and no count makes a red suit
 
 ## 7. Report to the epic
 
-Only when `<EPIC> of "<TASK>"` prints a slug. Write the report to a file under the session's temp
+Only when `<EPIC> of "<TASK>"` prints a slug. Write the report, in agent style (a merge request in user style), to a file under the session's temp
 directory and run:
 
 ```bash

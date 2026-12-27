@@ -7,7 +7,7 @@ A subagent has no static knowledge of its handoffs. On the **first** run of an `
 3. The instruction to **end the final message with exactly one `HANDOFF: <label>`**, a condition label copied whole, parenthetical included (`198`), never one from another workflow, agent file or template.
 4. **The payload protocol per route**, below.
 
-The route walk is `handoffRoutes()` in `lib/maestro-session.cjs`, shared with the install-time sync. Which parts stay inline when the context is over budget (`300`): `hooks.md`, "Starting-context budget". Routing lines, the `HANDOFF:` instruction and payload file names always do.
+The route walk is `handoffRoutes()` in `lib/maestro-session.cjs`, shared with the install-time sync. Which parts stay inline when the context is over budget (`300`): `hooks.md`, "Starting-context budget". Routing lines, the `HANDOFF:` instruction, payload file names and the shared agent-style text (`415`, `AGENT_STYLE` in `writing-style.ts`, first run of a workflow step only, never on a resume, meeting, owner run or off-workflow agent) always do.
 
 ## The payload protocol, resolved across three tiers
 

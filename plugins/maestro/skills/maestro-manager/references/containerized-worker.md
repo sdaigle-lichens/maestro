@@ -44,8 +44,8 @@ approval. Never run `herdr pane run` with a message yourself: the approval guard
 
 - **Write only the content.** The command adds the `[manager message]` marker (one the file already
   starts with is dropped, never doubled) and folds the text to one line.
-- **Keep it short.** Put long content in a file (the task file, or one under the epic) and send a line
-  pointing at it: `direction for 087-...: read <path>`. A verdict note is never sent this way: see
+- **Keep it short.** Agent style: what to do, why only when it changes how. Put long content in a file (the
+  task file, or one under the epic) and send a line pointing at it: `direction for 087-...: read <path>`. A verdict note is never sent this way: see
   **Verdict notes** in [manager-review.md](manager-review.md).
 - Your **ack reply and direction note** go this way. A **review verdict** (its note included), an
   **answer**, an **approve** decision, a **merge outcome** and a **merge turn** do not: `review-verdict`,
@@ -144,7 +144,9 @@ not an approval stop here as an inbox entry `qNNN` (`reports` and `show` list it
 refuses it): a confidence-check clarification or stop, a design-check question, an unroutable HANDOFF
 label, a `blocked` verdict, any "ask the user". Read the entry's question file (`reports` prints a short one), never code. A
 question the gate filed from the worker's `AskUserQuestion` lists its options with their trade-offs and
-what the worker would do unanswered: escalated, it goes to the user unchanged.
+what the worker would do unanswered: escalated, it goes to the user unchanged. A plain question file is in
+agent style (what is blocked, the options, the worker's pick): escalated, restate it in user style, keeping its
+facts and every option.
 
 1. **Answer from what you have:** `EPIC.md` decisions and goal (`EPIC-decisions.md` for moved
    points), the ticket, the sibling tickets and their reports. **Design and confidence decisions are yours:** choosing among the design options a worker

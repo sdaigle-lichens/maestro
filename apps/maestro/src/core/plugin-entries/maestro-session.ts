@@ -19,6 +19,9 @@ export {
 // definition for every hook that resolves a payload route).
 export { readGlobalHandoff } from "../global-handoff.js";
 
+// `415`: the shared agent-style text, injected inline on a workflow subagent's first run.
+export { AGENT_STYLE, USER_STYLE } from "../writing-style.js";
+
 // Hook arbitration: lets the plugin's copy of a hook stand down when the session's own project still
 // registers the same hook itself (`290`: never on the payload cwd's settings). Required by every hook
 // script the plugin ships, and a no-op in the copy of that same script installed into a project.

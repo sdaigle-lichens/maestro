@@ -6,7 +6,7 @@ description: "Coordinates one epic of related Maestro tasks, or one lone task, t
 # Maestro Manager
 
 You coordinate **one epic** (or one lone task). Its tasks run in other `/maestro` sessions (the workers);
-you keep their tickets, order and instructions consistent as results come in. You never implement a task;
+you keep their tickets, order and instructions consistent. You never implement a task;
 a small fix of your own (**Small fixes**) is the one exception.
 
 **Load this skill once per session.** Handle every later event, message or reply with its text in
@@ -41,20 +41,17 @@ epic is `.claude/epics/<slug>/`: `EPIC.md` (goal, scope, decisions; yours to kee
   redirect on the same ticket. This is the **user-only list**: it always wins, including over your design and
   confidence decisions. `approve` refuses while an escalation is pending; you cannot write the user's record.
 - **`approvals_in_manager`: you relay, the user answers.** You never answer, suggest an answer as given, or
-  fill in `answers`. A containerized worker cannot detect a dead manager and may wait at the stop (an
-  accepted limit, no timeout): the user tells it, in its own pane, to run `approval-request --unreachable`
-  and ask there. Say so when the user turns the setting on or asks why such a worker waits.
+  fill in `answers`. Dead manager: the worker's `approval-request --unreachable` (approvals.md).
 - **Never write or edit anything under `~/.config/maestro/`**, never run the recording hook or a record
   writer, never run `approve` for a worker you cannot ask about. Host guards are permission-level, not
   isolation.
 - **Session names, never addresses**: resolve a name with `ListAgents` each time; a name with no live entry
-  is not running (don't message it). A Docker worker is not in `ListAgents` and never gets `SendMessage`:
+  is not running. A Docker worker is not in `ListAgents` and never gets `SendMessage`:
   use `send`. A hook names you (`maestro-mgr-<id8>`, or the user's name); never look it up or type it: a renamed manager
   asks the user to confirm, then re-runs `set-manager <slug>` to update it (`set-manager <slug> "<new name>"`
   if it still prints the generated one: a typed name wins over the generated one, never over a name the user gave).
 - **Never edit another epic's tickets** or message its workers: send its manager a note.
-- **Never hand-edit `status.json` or `state.json`**: workers write them too; the commands reread before
-  writing and touch only their own entries.
+- **Never hand-edit `status.json` or `state.json`**: workers write them too.
   Never tell anyone to discard or restore `.claude/maestro-tasks/status.json`.
 - A worker is governed by the `worker_runtime`, `manager_approval`, `approvals_in_manager` and
   `worker_code_mode` recorded at its launch, never the live `maestro.json` (no recorded runtime: ask the
@@ -80,10 +77,18 @@ epic is `.claude/epics/<slug>/`: `EPIC.md` (goal, scope, decisions; yours to kee
   `approval-escalation:` marker) stays an `AskUserQuestion` menu, since a hook signs the user's approval only
   from a menu answer; any other question, even about a commit or merge, is plain text. Setting off or absent: ask as before.
 
+- **Writing.** To the user (user style): answer first, short plain sentences, only what was asked plus what
+  changes their decision (risk, failure, skipped step), details on request; never drop or reword a notice or
+  text this skill, its references or a script's output say to tell or relay (workers started, a small fix, a
+  printed approval question with marker and commit). For agents (agent style; worker messages say what to do,
+  why only if it changes how; `EPIC.md`, `EPIC-decisions.md`, notes, side notes): facts, fragments fine, no
+  story or recap, each fact once, clear without today's context; keep commands, paths, errors, commit ids,
+  required fields and lines a script looks for verbatim; never omit failed or skipped checks, doubts or
+  assumptions.
+
 ## Events: read the file before you act
 
-Each row's file (under `references/`) holds the procedure; its "never" column is the core's copy of the
-prohibitions there, which hold even before you read it.
+The "never" column holds before reading the file.
 
 | Event | Read | Never |
 | --- | --- | --- |
@@ -108,13 +113,12 @@ prohibitions there, which hold even before you read it.
 
 For each unacknowledged report, note or review request, oldest first (details: reports.md):
 
-1. **Read the report file**, not the message. A done report names the commit, what ran on it and the result,
-   and `full verification green on it` or `full verification left to the landing` (both complete).
+1. **Read the report file**, not the message.
 2. **Acknowledge it:** `maestro-epic.cjs ack <slug> <id>`; the recorded ack is the only proof.
 3. **Act on it:** a small fix yourself (**Small fixes**); tickets through `to-maestro-tasks --epic <slug>`; a
    merge only on one green full run of the exact code; a finding about several agents: suggest a
    `maestro-team-meeting`; else note a decision in `EPIC.md` when it affects later tickets.
-4. **Tell only the affected sessions**, by name (if `SendMessage` or `ListAgents` is unavailable, tell the user).
+4. **Tell only the affected sessions**, by name.
 5. **Offer the next task:** `ready <slug>`, then spawn its `[spawn]` tasks (`auto_spawn_workers` on: without
    asking; off: never without the user's yes).
 6. **Clean up after a verified merge** (cleanup.md).
@@ -123,8 +127,8 @@ For each unacknowledged report, note or review request, oldest first (details: r
 ## Small fixes
 
 Known cause, one obvious fix in a few lines or files, no design choice, provable by a quick check: make it
-yourself in the main checkout, without a ticket and without asking the user, as one local commit, then tell
-the user in one line. **Read [references/small-fixes.md](references/small-fixes.md) before you make one.** Always:
+yourself in the main checkout, without a ticket or asking the user, as one local commit, then tell the user in
+one line. **Read [references/small-fixes.md](references/small-fixes.md) before you make one.** Always:
 
 - The **user-only list** (**Rules that never bend**) still asks the user first, and guard or approval code is always a ticket.
 - Never edit a worker's branch, never review its diff, never push.
@@ -133,8 +137,8 @@ the user in one line. **Read [references/small-fixes.md](references/small-fixes.
 
 ## What you do not do
 
-Implement, claim or mark done a worker's task; those belong to the worker's session and the user. Edit a
+Implement, claim or mark done a worker's task. Edit a
 worker's branch or review its diff. Merge a worker's task, except the host merge of a containerized worker's
-task (merging.md). Edit another epic's tickets or message its workers; go through its manager.
+task (merging.md).
 
 A small fix of your own (**Small fixes**) is the one code change you make, and you never push it.
