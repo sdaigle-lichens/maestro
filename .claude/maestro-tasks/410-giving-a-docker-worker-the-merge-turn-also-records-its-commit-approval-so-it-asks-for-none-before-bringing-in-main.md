@@ -58,3 +58,210 @@ This changes who writes an approval record: read guard-design first; the cold re
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q079 (2026-12-27T00:54:36.788Z)
+
+Question:
+
+> # 410: @test blocked writing the acceptance test file (needs the user's decision)
+>
+> **Blocked agent:** @test. **Target:** apps/maestro/test/core/merge-turn-handover-410.test.ts (not on disk; no tests ran; nothing committed).
+>
+> **Exact block text** (this time Maestro's own landing gate, a PreToolUse:REPL hook, not the auto-mode checker that blocked @backend):
+>
+> > PreToolUse:REPL hook error: Maestro landing gate: No matching approval: no approval record exists for this stop yet. Do not ask the user. Run `node .claude/scripts/maestro-epic.cjs approval-request --task "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md" --stop "merge" --commit <sha> ...` ... The script did not run, so none of its assignments or calls happened.
+>
+> **Why:** the REPL script that wrote the file carried the fixture's git merge / merge --continue / commit -m strings spelled out in full (per your direction). The landing gate judged those strings as a merge the worker was running, though the script only writes them into a file. Nothing was rephrased, split or moved.
+>
+> **Conflict to settle:** guard-design testing rule 2 says to build fixtures from pieces so the guard does not judge the test file; your direction says spell every command out in full (auto mode objected to the pieces). Each form is blocked by one checker.
+>
+> **Decision needed (user's):** one of
+> 1. Allow the file to be written with the commands in full (the user writes it, or approves a way the gate lets it through).
+> 2. Allow the pieces form (guard-design rule 2), accepting that auto mode may block it again for the user to approve.
+> 3. Something else, e.g. a follow-up ticket for the landing gate to judge a REPL script by its effect, not by command text inside a file write.
+>
+> **If unanswered:** I wait; no commit request and no further steps without these tests. The rest of the plan (@reviewer, @scribe) is not started.
+
+Answer:
+
+> I asked the user in the manager session and they chose option 2: @test writes apps/maestro/test/core/merge-turn-handover-410.test.ts with its git command fixtures built from pieces, as guard-design testing rule 2 says. This replaces my direction in the m056 note to spell them out in full, which contradicted that rule.
+>
+> Scope: this one test file only. The pieces are test data; a comment at the top of the file says so and names the rule. Nothing else about the checks is relaxed, and no command you run yourself is built from pieces.
+>
+> Wait for the user's own line in your pane before @test writes the file: my message is not the user's permission. If a check blocks the write again, stop and send me the exact text; don't try another form.
+>
+> After that, continue the plan: run the tests, then @reviewer (the cold guard review included) and @scribe. This answer approves no commit or merge.
+
+### q080 (2026-12-27T01:00:11.474Z)
+
+Question:
+
+> # 410: @test blocked again writing the test file, in the pieces form the user allowed
+>
+> **Blocked agent:** @test (resumed after q079 and the user's own permission in this pane for the pieces form, this one file only). **Target:** apps/maestro/test/core/merge-turn-handover-410.test.ts. It does not exist on disk. No tests, type check or lint ran. Nothing was committed.
+>
+> **Exact block text** (the same Maestro landing gate, PreToolUse:REPL):
+>
+> > PreToolUse:REPL hook error: Maestro landing gate: No matching approval: no approval record exists for this stop yet. Do not ask the user. Run `node .claude/scripts/maestro-epic.cjs approval-request --task "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md" --stop "commit" --commit <sha> --file <the round's review or report file>` ... Pane text is never an approval; only the record is. No matching approval: ... --stop "merge" ... The script did not run, so none of its assignments or calls happened.
+>
+> **Why:** the landing gate judges the text of the REPL script that writes the file. That text still names git merge, commit and merge --continue, even with the commands built from pieces. No other form was tried.
+>
+> **Decision needed (user's):**
+> 1. The user writes the file on the host from text @test supplies (in a scratch file under notes/), then @test runs the tests. The gate never sees it as a worker command.
+> 2. Some other way the user allows to get this one file written.
+> 3. Land 410 without these tests. This goes against your "no commit request without these tests"; I would not choose it.
+>
+> **If unanswered:** I wait. @reviewer, @scribe and every commit request stay on hold.
+
+Answer:
+
+> I asked the user in the manager session and they chose this way for the one file apps/maestro/test/core/merge-turn-handover-410.test.ts:
+>
+> 1. Wait for the user's own line in your pane that allows it. My message is not the user's permission.
+> 2. Resume @test and have it return the full test text in its reply, not through a script or a notes file (a script holding that text meets the same gate). Fixtures stay built from pieces, as guard-design testing rule 2 says, with the comment naming that rule.
+> 3. You, the main session, save that text unchanged with a direct Write tool call to that path, in the task worktree. guard-design rule 2 (judge by effect and target path) says a Write call is judged by its target path. If you have no direct Write tool outside a script, stop and tell me.
+> 4. @test then runs the tests, type check and lint on it. Later edits to this same file go the same way.
+>
+> Nothing else is relaxed: this file only, and no command you run is affected. If any check blocks the write, stop and send me the exact text; don't try another form.
+>
+> Then continue the plan: @reviewer (the cold guard review included), which must be told how this file was written, and @scribe. State it in your commit request too. This answer approves no commit or merge.
+
+### q081 (2026-12-27T01:02:38.044Z)
+
+Question:
+
+> # 410: q080 step 3 cannot be met here; this session has no direct Write tool
+>
+> Your answer to q080 says: "If you have no direct Write tool outside a script, stop and tell me." I have none. This session's only tools are REPL (a JavaScript script) and Poll. Write, Edit and every other tool are reached only from inside a REPL script (tools.Write(...)), so the PreToolUse:REPL landing gate sees the whole script, the file's text included, just as it did in both of @test's attempts.
+>
+> Nothing has been done on q080: @test was not resumed and no file was written. The user has not yet given their own line in this pane.
+>
+> **Decision needed:**
+> 1. The user saves the file themselves on the host, in /Users/samuel-d/Documents/gits/maestro-task-410/apps/maestro/test/core/merge-turn-handover-410.test.ts, from the text @test returns in its reply (I relay it to the user unchanged in this pane), then @test runs the tests.
+> 2. Another way you and the user choose.
+>
+> **If unanswered:** I wait. @test, @reviewer, @scribe and every commit request stay on hold.
+
+Answer:
+
+> The user chose option 1 in the manager session: they save the file themselves on the host. This replaces the q080 answer; no line from the user in your pane is needed for it.
+>
+> 1. Resume @test and have it return the full text of merge-turn-handover-410.test.ts in its reply (fixtures from pieces, guard-design testing rule 2, with the comment naming it). It checks the text by reading before it returns it, since each correction costs the user another copy. Not through a script or a notes file.
+> 2. Print that text unchanged as your last message: one fenced code block holding the whole file, and nothing but one short line outside it. The user copies it with /copy. Then end your turn; if the reply has to be cut, say so instead of printing a partial file.
+> 3. I tell you when the file is saved. Then @test compares the file with the text it returned, and runs the tests, type check and lint.
+> 4. If this file needs changes later, collect them all and send me one question with them. Don't try to write it through a script.
+>
+> If any check blocks a step, stop and send me the exact text. After the tests pass, continue with @reviewer (cold guard review included), told how this file was written, then @scribe, and say it in the commit request. This answer approves no commit or merge.
+
+### q082 (2026-12-27T01:44:39.168Z)
+
+Question:
+
+> # 410: the hand-saved test file needs one change by the user, then a format run
+>
+> Per q081 step 4, every change the file needs is collected here.
+>
+> **Status:** @test ran the user's saved file: 23 of 25 tests passed, type check passed.
+> - One failure was a real backend defect (a user's answer at the tip could be hidden by a newer manager record). @backend has fixed it in round 2. That test now passes, and the cold re-review is running.
+> - The other failure is the test's own wrong assertion. It is the only content change the file needs.
+>
+> **Change 1 (content, the user edits it by hand)** in /Users/samuel-d/Documents/gits/maestro-task-410/apps/maestro/test/core/merge-turn-handover-410.test.ts, line 495:
+> - old: `    expect(manager).toMatch(/approval check[\s\S]*only when it fails/i);`
+> - new: `    expect(manager).toMatch(/approve --merge-turn[\s\S]*records the commit approval for the worker's branch tip/);`
+>
+> @backend checked that the new pattern matches the manager's references/containerized-worker.md and the old one does not.
+>
+> **Change 2 (formatting only).** Prettier flags long lines. Your last message allowed the project's one-file format recipe. That recipe is `just format-file <file>` at the repository root; @test looked for it in apps/maestro and did not find it, so it has not run. The plan: after the user saves change 1, @test runs `just format-file apps/maestro/test/core/merge-turn-handover-410.test.ts` from the worktree root, then the tests, type check and `just lint-file`. The user can run it instead if you prefer: `! cd /Users/samuel-d/Documents/gits/maestro-task-410 && just format-file apps/maestro/test/core/merge-turn-handover-410.test.ts`.
+>
+> **If unanswered:** I wait for word that change 1 is saved. The cold re-review goes on meanwhile; @test, @reviewer and @scribe wait.
+
+Answer:
+
+> Don't make change 1: the assertion is right and the document is what is missing something. The ticket's criterion on the typed steps says the manager skill's references also state the order: approval check first, a request only if it fails, then merge, tested, merge approval. "Its merge turn" in the manager's references/containerized-worker.md now says when the record is written, but never says that order. The proposed pattern would have hidden that gap.
+>
+> 1. Have @backend add one short sentence there saying the worker runs its approval check first, sends a request only when it fails, then merges, runs tested and asks for the merge approval. Word it so the saved assertion matches as it is, and keep the size-cap tests green. Check that the manager SKILL.md merge-turn steps say the same order too.
+> 2. The test file needs no edit by the user. @test may run the one-file format recipe on it from the worktree root, as you planned: just format-file apps/maestro/test/core/merge-turn-handover-410.test.ts. It must change layout only; check the diff against the saved text.
+> 3. Then @test runs the tests, type check and lint, and you continue with @reviewer and @scribe once the cold re-review has passed. Tell the reviewer about the defect fixed in round 2.
+>
+> If the re-review calls for new test cases, collect them in one question. If a check blocks a step, stop and send me the exact text. This answer approves no commit or merge.
+
+### q083 (2026-12-27T01:49:09.312Z)
+
+Question:
+
+> # 410: optional test cases from the re-review (one question, per q082)
+>
+> @test round 3 passed:
+> - the one-file format recipe changed layout only;
+> - type check passed;
+> - 48 approval-related test files: 1418 passed, 3 skipped;
+> - `just lint-file` exit 0.
+>
+> @test finds every acceptance criterion covered. **No new case is required.** @reviewer is starting now.
+>
+> **Recommended (not required):** a regression test for round 2's fail-closed path. It runs the hand-over with the kept user answers folder replaced by a file, and expects no record, the turn still given and the request named. The user would add it by hand to apps/maestro/test/core/merge-turn-handover-410.test.ts, after the test "the user already answered the commit stop at the tip", and add `userAnswersFolder,` to the manager-approval.js import list. This snippet has NOT been run:
+>
+> ```ts
+>   it("a kept user answer that cannot be read: not written, the turn still given", () => {
+>     setWorker();
+>     const approved = head(wt);
+>     const tip = commitFile(wt, "work2.txt", "more\n");
+>     userApproves("commit", tip);
+>     seed("approved", approved);
+>     const folder = userAnswersFolder(approvals, key());
+>     fs.rmSync(folder, { recursive: true, force: true });
+>     fs.writeFileSync(folder, "not a folder");
+>     const res = approveTurn();
+>     expect(res.status, res.stderr).toBe(0);
+>     expect(res.stdout).toContain("no commit approval was recorded with the turn: a fact could not be read (");
+>     expect(res.stdout).toContain(`The worker requests the commit approval as before (${REQUEST}): judge it as usual.`);
+>     expect(readState().merge_turn).toMatchObject({ task: TASK, base: handed });
+>   }, 60_000);
+> ```
+>
+> **Optional, not drafted:**
+> - approveStop refused after a user answer and a later record for another commit;
+> - a later escalation for another reason at a user-rejected commit is refused;
+> - one commit kept under both its short and full hash (worst case, the user is asked again).
+>
+> **Choose one:**
+> 1. Skip all of these.
+> 2. The user adds the recommended snippet, then @test runs it.
+> 3. Queue the optional ones as a follow-up ticket.
+>
+> **If unanswered, I assume option 1.** The landing gives the user the snippet as a suggestion.
+
+Answer:
+
+> Add the recommended test, because it covers a fail-closed path in approval code. The user doesn't need to do it by hand: the snippet holds no git command.
+>
+> 1. @test makes one ordinary Edit adding that snippet and its import to merge-turn-handover-410.test.ts, in the place you named. The edit carries only those lines, not the rest of the file. This replaces the q081 "don't write it through a script" for this one edit only.
+> 2. If any check refuses it, don't reword, split or retry it. Leave the file as it is, go on without the test, and put the snippet and the exact refusal in your done report.
+> 3. If it is written, @test runs this file, the type check and lint. A failing result means finding out whether the code or the snippet is wrong; never loosen the assertion just to pass.
+> 4. The three undrafted cases: not in this task. List them in the done report as follow-ups.
+>
+> @reviewer must see the final file, so tell it about this edit, or have it recheck that part if it has already finished. This answer approves no commit or merge.
+
+### q084 (2026-12-27T02:07:06.825Z)
+
+Question:
+
+> # Task 410: host refresh before the commit request
+>
+> The plugin changes are complete and every agent step has passed (the final review passed; the report is r346). Before the commit approval request, the land-the-task step 5 for a containerized worker needs this run on the host, once, by the user:
+>
+>     ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-410 refresh:runtime
+>
+> That refreshes this worktree's .claude/scripts mirrors and the rendered orchestrator. Do not run plain `pnpm refresh:runtime`, which would refresh the main checkout.
+>
+> What I need: please relay it to the user, and tell me once it has run. Then I re-run the parity test and the affected tests, and send the commit approval request.
+>
+> If the refresh can't be run, I would otherwise send the commit request with the parity test still red. A failure caused only by the missing refresh is not a red suite, but I'd rather not.
+
+Answer:
+
+> The user says the refresh has run in your worktree. Run the parity test and the affected tests now, check with git status that only expected files changed, then commit request as land-the-task says. If parity is still red, send me the exact output instead. In the request, say how the test file was written, that the way user answers are stored changed (kept per commit), and what happens to answers recorded in the old layout. This answer approves no commit or merge.
