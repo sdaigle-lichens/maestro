@@ -87,7 +87,7 @@ prohibitions there, which hold even before you read it.
 
 | Event | Read | Never |
 | --- | --- | --- |
-| Opening or resuming an epic; the doorbell, its proof, a silent doorbell, a relaunch; the `watch` fallback | opening.md | arm `watch` beside a working doorbell; take `Channel flag: ON` as proof; record a silent doorbell as an org block or write that record by hand |
+| Opening or resuming an epic; the doorbell, its proof, a silent doorbell, a relaunch; the `watch` fallback | opening.md | arm `watch` beside a working doorbell; go against `watch_epic`'s result; record a silent doorbell as an org block or write that record by hand |
 | A lone task (`task:<NNN>`) | lone-task.md | |
 | `boundary <slug> start` or `boundary <slug> end` prints skills to run | epic-boundaries.md | work out due-ness or scope yourself; `--force` unless the user asks |
 | Spawning workers, the merge plan, `ready` | spawning.md; then host-worktree.md (unclean prepare) or docker-workers.md (Docker launch) | spawn past the `[spawn]` lines or what the user agreed; guess the default branch (it is `origin/HEAD`); commit an ignored task file; skip a merge wait; launch a host worker from the main checkout or before its grant; run a `!` line yourself; add or edit `--model`; go by `herdr status`'s exit code; take a pane id from an example or the sidebar; create a workspace around a missing herdr; install or start herdr, or install dependencies another way; answer a worker's prompts |
