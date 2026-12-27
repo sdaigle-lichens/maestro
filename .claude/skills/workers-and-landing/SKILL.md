@@ -56,7 +56,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 
 | File | What it holds |
 | --- | --- |
-| `manager-approval.ts` | Approval records: `approveStop`, `escalateStop`, `recordUserAnswer`, `checkApproval`, `classifyEscalation`, `approvalRoute`, `parseEscalationAnswers` (also the manager page's marker reader). |
+| `manager-approval.ts` | Approval records: `approveStop`, `escalateStop`, `recordUserAnswer`, `checkApproval`, `classifyEscalation`, `approvalRoute`, `parseEscalationAnswers` (also the manager page's marker reader). `410`: `handOverCommitApproval` (the merge turn's commit record for a Docker worker's tip), `plainMergeTurnHandOver`, `handOverManagerLine`, `handOverWorkerLead`. |
 | `manager-channels.ts` | The `manager_channels` launch flag: `installedMaestroMarketplace`, `managerStartCommand`. |
 | `manager-herdr-resume.ts` | `394`: herdr's stored resume command for a recorded manager, flag included (`planManagerHerdrResume`, `runHerdrResumeCalls`). Behaviour: [Herdr relay](../maestro-architecture/sub-concepts/herdr-relay.md). |
 | `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |
@@ -79,7 +79,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `landing-record.ts` | `LandingRecord`, `parseLandingRecord`: what became of a task's branch. |
 | `landing-pr.ts` | `planPrLanding`: the base branch and PR skill, checked before anything is pushed. |
 | `merge-trust.ts` | `planTrust`, `planHostVerify`, `resolveMergeRuntime`, `classifyHostRun`, `decideFailure`. |
-| `merge-turn-gate.ts` | `judgeHandedMerge`: the one merge the landing gate judges as a commit stop, for a Docker worker or (`315`) a host worker, whose HEAD may be detached at its branch's tip. |
+| `merge-turn-gate.ts` | `judgeHandedMerge`: the one merge the landing gate judges as a commit stop, for a Docker worker or (`315`) a host worker, whose HEAD may be detached at its branch's tip. `mergeTurnSteps` prints the order (`410`: a Docker worker checks its commit approval first and requests it only when the check fails). |
 | `merge-turn-files.ts` | `385`: the merge turn and test record as new files beside an epic's or task scope's `state.json`, for a running container whose view of it is stale. `.merge-turns/<seq>-<task>-<base>` and the tombstone `<seq>-<task>-released` (empty files, the name is the data): `writeTurnFile`, `writeTurnTombstone`, `newestTurnFromFiles`. `.tested/<task>.json`: `writeTestedFile`, `readTestedFile`. `ensureTurnRecordDirs`/`ensureScopeTurnDirs` make both folders (`.gitignore` of `*`). `fs`/`path` only; never imports `epics.ts`. |
 | `verify-command.ts` | `resolveVerifyCommand`: the check a merge runs, from `maestro.json` or a detected `verify` or `test` script. It only picks the command. |
 | `rebase-guard.ts` | `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`. |

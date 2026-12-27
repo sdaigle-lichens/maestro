@@ -367,7 +367,10 @@ export function writeApproval(root: string, input: RecordInput): { file: string;
   if (input.signWith) record.signature = crypto.sign(null, signingPayload(record), input.signWith).toString("base64");
   const file = approvalFile(root, input);
   writeBoth(file, approvalRecordsFolder(root, input), record);
-  if (input.source === "user") clearPendingEscalation(root, input);
+  if (input.source === "user") {
+    writeUserAnswer(root, input, record);
+    clearPendingEscalation(root, input);
+  }
   return { file, record };
 }
 
@@ -997,10 +1000,61 @@ export interface ApproveInput {
   facts: EscalationFacts;
 }
 
-/** The user's own record for this stop at this commit, or null: the manager may never replace it. */
+/**
+ * `410`: every user answer, one file per commit (`<keyDir>/<stop>.user-answers/<commit>.json`), kept beside the
+ * numbered records. Those keep only the newest record, so a later manager record for another commit used to hide
+ * (and prune) the user's answer for this one. Written on the host by `writeApproval`; never pruned; the user's latest
+ * answer for a commit replaces their earlier one.
+ */
+export function userAnswersFolder(root: string, key: ApprovalKey): string {
+  return path.join(keyDir(root, key), `${stopSlug(key.stop)}.user-answers`);
+}
+
+function writeUserAnswer(root: string, key: ApprovalKey, record: ApprovalRecord): void {
+  const slot = commitSlot(record.commit);
+  if (slot === "nocommit") return;
+  fs.mkdirSync(userAnswersFolder(root, key), { recursive: true });
+  writeAtomic(path.join(userAnswersFolder(root, key), `${slot}.json`), jsonText(record));
+}
+
+/**
+ * The user's own record for this stop at this commit, or null: the manager may never replace it. `410`: read from
+ * the newest record AND from the kept user answers, so a newer record for another commit never hides it. A kept
+ * answer that cannot be read throws (fail closed: the caller refuses, or the hand-over writes nothing).
+ */
 function userRecordFor(root: string, key: ApprovalKey, commit: string): ApprovalRecord | null {
   const existing = readApproval(root, key);
-  return existing && existing.source === "user" && sameCommit(existing.commit, commit) ? existing : null;
+  if (existing && existing.source === "user" && sameCommit(existing.commit, commit)) return existing;
+  const folder = userAnswersFolder(root, key);
+  let names: string[];
+  try {
+    names = fs.readdirSync(folder);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw new Error(`the user's kept answers for this stop cannot be read (${folder})`);
+  }
+  for (const name of names) {
+    const m = /^([0-9a-f]{7,64})\.json$/.exec(name);
+    if (!m || !sameCommit(m[1], commit)) continue;
+    const file = path.join(folder, name);
+    let record: unknown;
+    try {
+      if (!fs.lstatSync(file).isFile()) throw new Error("not a file");
+      record = JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch {
+      throw new Error(`the user's kept answer ${file} cannot be read`);
+    }
+    const r = record as Partial<ApprovalRecord> | null;
+    if (
+      !r ||
+      r.source !== "user" ||
+      !sameCommit(r.commit, commit) ||
+      (r.decision !== "approved" && r.decision !== "rejected")
+    )
+      throw new Error(`the user's kept answer ${file} is not a user record for this commit`);
+    return r as ApprovalRecord;
+  }
+  return null;
 }
 
 /**
@@ -1130,4 +1184,166 @@ export function recordUserAnswer(
     signWith: ensureSigningKey(input.keysDir, root),
   });
   return { ok: true, file, commit: pending.commit };
+}
+
+// ------------------------------------------------------------- the merge turn's hand-over (`410`)
+
+/**
+ * `410`: what giving a Docker worker the merge turn did about its commit approval. `written`: a manager
+ * record for the branch tip, following the commit approval at `follows`. `covered`: the last commit-stop
+ * approval already names the tip, so nothing was written. `not-written`: a condition failed or a fact
+ * could not be read. `failed`: every condition held, but the write threw (a sandboxed session).
+ */
+export type HandOverResult =
+  | { kind: "written"; file: string; commit: string; follows: string }
+  | { kind: "covered"; commit: string }
+  | { kind: "not-written"; reason: string }
+  | { kind: "failed"; reason: string };
+
+export interface HandOverInput {
+  project: string;
+  /** The approval key's epic, as `approve` and `approval-check` read it (`epicOfTask`); null for none. */
+  epic: string | null;
+  task: string;
+  /** The task's worker is recorded, unfinished, and the host launch record says Docker. Null: unreadable. */
+  dockerWorker: boolean | null;
+  /** The worker's approval route (`approvalRouteForTask`); null when it could not be read. */
+  route: ApprovalRoute | null;
+  /** The caller is the epic's recorded manager, by `approve`'s own check; null when it could not be told. */
+  callerIsManager: boolean | null;
+  /** A checkout of the repository on the host, where git reads the task branch. */
+  repo: string;
+  git: GitRead;
+}
+
+const HEX_ID = /^[0-9a-f]{7,64}$/i;
+
+/**
+ * `410`: when the manager gives a Docker worker the merge turn, record the ordinary commit approval for the
+ * tip of the task's branch, so the worker needs no request before it merges the handed commit. The landing gate
+ * is unchanged: it accepts that merge only under a commit approval record for the exact tip, and the turn itself
+ * never stands in for one (a worker can write the epic's state and the turn files, never this folder).
+ *
+ * Written only when every fact is read and holds: a recorded Docker worker whose route lets the manager judge
+ * its stops; the epic's recorded manager calling; the last commit-stop record an approval (a valid one: a user
+ * record must be signed); no pending escalation for the stop; and the tip either that approved commit (then
+ * `covered`: nothing new) or the single commit made directly on top of it (one parent, the approved commit). The
+ * new record keeps the suite of the approval it follows. Anything else writes nothing and says why.
+ */
+export function handOverCommitApproval(root: string, input: HandOverInput): HandOverResult {
+  try {
+    return handOver(root, input);
+  } catch (err) {
+    return {
+      kind: "not-written",
+      reason: `a fact could not be read (${err instanceof Error ? err.message : String(err)})`,
+    };
+  }
+}
+
+function handOver(root: string, input: HandOverInput): HandOverResult {
+  const no = (reason: string): HandOverResult => ({ kind: "not-written", reason });
+  if (input.dockerWorker === null) return no("whether the task's worker is a Docker worker could not be read");
+  if (!input.dockerWorker)
+    return no("the task's worker is not a recorded Docker worker (a host worker's approvals stay the user's)");
+  if (input.route === null) return no("the worker's approval route could not be read");
+  if (input.route !== "manager-judges")
+    return no("the worker's approval route does not let the manager judge its stops");
+  if (input.callerIsManager === null)
+    return no("whether this session is the epic's recorded manager could not be told");
+  if (!input.callerIsManager) return no("this session is not the epic's recorded manager");
+  if (!input.epic) return no("the task belongs to no epic");
+  const branch = worktreeBranchFor(input.task);
+  if (!branch) return no("the task has no number, so it has no branch");
+  const key: ApprovalKey = { project: input.project, epic: input.epic, task: input.task, stop: "commit" };
+  // The host's view: the CLI refuses to run this in a worker container.
+  const last = readApprovalState(root, key, false);
+  if (last.state === "none") return no("there is no earlier commit approval for this task");
+  if (last.state !== "ok") return no("the last commit-stop record could not be read");
+  const pending = readPendingEscalationState(root, key, false);
+  if (pending.state === "ok") return no("an escalation of the commit stop awaits the user's answer");
+  if (pending.state !== "none") return no("the commit stop's pending escalation could not be read");
+  const approvedAt = last.value.commit;
+  if (typeof approvedAt !== "string" || !HEX_ID.test(approvedAt.trim()))
+    return no("the last commit-stop record names no commit");
+  const judged = findApproval(root, key, approvedAt.trim());
+  if (!judged.ok)
+    return no(
+      judged.code === "rejected"
+        ? "the last commit-stop record is a rejection"
+        : `the last commit-stop record is not a valid approval (${judged.reason})`
+    );
+  const tip = input.git(input.repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}^{commit}`]);
+  const approved = input.git(input.repo, ["rev-parse", "--verify", "--quiet", `${approvedAt.trim()}^{commit}`]);
+  if (!tip || !HEX_ID.test(tip)) return no(`the tip of ${branch} could not be read`);
+  if (!approved || !HEX_ID.test(approved)) return no(`the approved commit ${approvedAt.trim()} could not be read`);
+  if (tip === approved) return { kind: "covered", commit: tip };
+  const line = input.git(input.repo, ["rev-list", "--parents", "-n", "1", tip]);
+  const ids = line?.trim().split(/\s+/) ?? [];
+  if (ids[0] !== tip) return no(`the parents of ${branch}'s tip could not be read`);
+  const parents = ids.slice(1);
+  if (parents.length !== 1)
+    return no(
+      `the tip of ${branch} (${tip}) is ${parents.length ? "a merge commit" : "a root commit"}, not a single commit on top of the approved ${approved}`
+    );
+  if (parents[0] !== approved)
+    return no(
+      `the tip of ${branch} (${tip}) is more than one commit past the approved ${approved}, or not on top of it`
+    );
+  // `approve`'s own rule: the manager never replaces the user's answer for this commit.
+  if (userRecordFor(root, key, tip)) return no(`the user already answered the commit stop at ${tip}`);
+  const prev = judged.record;
+  try {
+    const { file } = writeApproval(root, {
+      ...key,
+      commit: tip,
+      decision: "approved",
+      source: "manager",
+      suite: approvableSuite(prev.suite, "commit") ?? undefined,
+      note: `recorded by the merge turn hand-over: the branch tip is the one commit on top of ${approved}, whose commit approval (${prev.source}) it follows`,
+    });
+    return { kind: "written", file, commit: tip, follows: approved };
+  } catch (err) {
+    return { kind: "failed", reason: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/**
+ * `410`: the plain `merge-turn` command never writes an approval record (it is not sandbox-excluded): its outcome
+ * names the pinned `approve --merge-turn` form that does.
+ */
+export function plainMergeTurnHandOver(task: string, base: string): HandOverResult {
+  const args = `--merge-turn ${path.basename(task)} --base ${base}`;
+  return {
+    kind: "not-written",
+    reason: `merge-turn records no approval; give the turn with \`${excludedCommandHint("approve", args)}\` (it prints the pinned approve command; run that) to record it`,
+  };
+}
+
+/** `410`: the one request a worker sends when no record came with its turn (`approvalGuidance`'s form). */
+function commitRequestHint(task: string): string {
+  return `approval-request --task "${path.basename(task)}" --stop "commit" --commit <sha>`;
+}
+
+/** `410`: the manager's line for the hand-over's outcome. */
+export function handOverManagerLine(result: HandOverResult, task: string): string {
+  const base = path.basename(task);
+  const asToday = `The worker requests the commit approval as before (${commitRequestHint(base)}): judge it as usual.`;
+  switch (result.kind) {
+    case "written":
+      return `Maestro epic: commit approval recorded for ${base} at its branch tip ${result.commit}, following the commit approval at ${result.follows} (${result.file}). The worker sends no commit approval request before it merges.`;
+    case "covered":
+      return `Maestro epic: the commit approval at ${result.commit} already covers ${base}'s branch tip; nothing new was recorded.`;
+    case "not-written":
+      return `Maestro epic: no commit approval was recorded with the turn: ${result.reason}. ${asToday}`;
+    case "failed":
+      return `Maestro epic: the turn is given, but its commit approval could NOT be recorded: ${result.reason}. ${asToday}`;
+  }
+}
+
+/** `410`: the sentence typed to the worker before its steps. */
+export function handOverWorkerLead(result: HandOverResult, task: string): string {
+  if (result.kind === "written" || result.kind === "covered")
+    return `A commit approval for your branch tip ${result.commit} is recorded with this turn, so step (1)'s check passes with no request.`;
+  return `No commit approval was recorded with this turn: when step (1)'s check fails, request it (${commitRequestHint(task)}) as before.`;
 }

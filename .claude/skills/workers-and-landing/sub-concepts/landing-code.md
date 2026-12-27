@@ -41,7 +41,7 @@ branch moved outside bookkeeping, then host-run paths without the user's signed 
 `planHostVerify` skips the host's run only on a green record and an empty difference. `decideFailure`
 only says who handles a red run; it never makes one approvable.
 
-`mergeTurnSteps` and `handedMergeCommand` are the only source of the merge-turn wording.
+`mergeTurnSteps` and `handedMergeCommand` are the only source of the merge-turn wording (`410`: the lines around them, whether a commit record came with the turn, are `handOverManagerLine` and `handOverWorkerLead` in `manager-approval.ts`).
 `parseHandedMerge` matches that exact text, so change them together.
 
 ## The merge plan

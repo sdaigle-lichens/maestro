@@ -81,7 +81,8 @@ could trigger an unwanted request, so word it differently.
 
 An epic's worker, Docker or host, brings the default branch in only in the merge turn the manager gives
 it (`maestro-epic.cjs merge-turn <task> --base <sha>` hands over the host's default-branch SHA), one
-worker at a time. The order is always: commit approval, merge of the handed commit, `tested`, merge
+worker at a time. The order is always: commit approval (a Docker worker first runs the approval check, since
+its turn usually records it, and requests it only when that fails), merge of the handed commit, `tested`, merge
 approval. The steps:
 
 | Session | Read |

@@ -7,6 +7,10 @@ The landing gate asks for a merge record for every `git merge`, with one excepti
 
 The hook (`landingVerdict`) only supplies the git runner, the epic's turn and the session's task, and only for a call whose single landing stop is a merge. It replaces the stop it looks up, so a commit record is never read for a merge stop. A refused merge in the turn names the one accepted command.
 
+## The turn's commit record (`410`)
+
+The gate's judgement does not change: the handed merge still needs the commit record for the branch's current commit, and the turn never stands in for one. What changed is who usually writes that record. `approve --merge-turn <task> --base <sha>` (the manager's pinned, sandbox-excluded `approve`, so no new exemption) gives the turn and, through `handOverCommitApproval` (`manager-approval.ts`), writes the ordinary commit record for the branch tip when every fact is read and holds: recorded unfinished Docker worker by the launch record (`mergeRuntimeOf`), route `manager-judges`, caller the recorded manager (`approve`'s own `managerCallerRefusal`), last commit-stop record a valid approval with no pending escalation, and the tip either that commit (`covered`, nothing written) or its single direct child. The new record keeps the prior suite and says in its note where it came from. Anything unread is null and writes nothing; a failed write leaves the turn given. The plain `merge-turn` is not excluded and never writes. A worker cannot cause a write: `giveMergeTurn` refuses in a container, and only the recorded manager's session passes the caller check.
+
 ## Stale view: the turn comes from files (`385`, `386`)
 
 A container can show an old `state.json` (`221`), and the turn changes while a worker runs. On a stale view `mergeTurnOf` never reads `state.json`:

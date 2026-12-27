@@ -200,6 +200,12 @@
 //       branch must contain. A second task asking while another holds an open turn is refused. The turn is
 //       over when the holder is merged or finished, or on --release. Host only. `315`: a Docker worker's
 //       or a recorded host worker's task; the printed message names the host worker's own steps.
+//   node maestro-epic.cjs approve --merge-turn <NNN-task.md> --base <default-branch sha>
+//       `410`: the same turn, given through the sandbox-excluded `approve`. For a recorded Docker worker whose stops
+//       the manager judges, called by the epic's recorded manager, it also records the commit approval for the
+//       branch tip when the tip is the last approved commit or the single commit on top of it (no rejection, no
+//       pending escalation). Otherwise, or when the write fails, the turn is still given and the output says the
+//       worker requests the commit approval as before. `merge-turn` itself never writes an approval.
 //   node maestro-epic.cjs suite-failed --task <NNN-task.md> --kind <worker-broke|temporary|preexisting|weakens|security|push>
 //       `288`: records one red suite on the task (counted per TASK in the epic state, never per commit) and
 //       prints where it goes: the worker once, a rerun once, otherwise the user. It never makes a red suite
@@ -322,6 +328,18 @@ function callerNames() {
   } catch {
     return [];
   }
+}
+
+// `228`, `410`: is the calling session the epic's recorded manager? `approve`'s one check, shared with the merge turn's
+// hand-over. Inside a Claude Code session (a session id is set) the caller must be the recorded manager; a session with
+// no stored name is refused too. No session id at all is the user's own terminal. Returns the refusal, or null.
+function managerCallerRefusal(epic, command) {
+  const manager = epics.readEpicState(projectDir, epic)?.manager?.name ?? null;
+  const callers = callerNames();
+  if (!callers.length && resolveSessionId(null)) callers.push("(no stored name)");
+  if (callers.length && !callers.includes(manager))
+    return `only the manager session of "${epic}" ("${manager ?? "none recorded"}") runs ${command}; this session is "${callers[0]}". A worker asks with approval-request. If this session is the epic's renamed manager, ask the user to confirm, then run set-manager ${epic}`;
+  return null;
 }
 
 // Says so when the name passed in was not the one recorded.
@@ -732,6 +750,94 @@ if (positional[0]) positional[0] = epics.canonicalScope(projectDir, positional[0
 if (typeof flags["from-epic"] === "string") flags["from-epic"] = epics.canonicalScope(projectDir, flags["from-epic"]);
 
 try {
+  // `288`: the manager gives ONE worker the merge turn and the default-branch commit it must contain. `410`: given through
+  // `approve --merge-turn` (`viaApprove`), a sandbox-excluded command, the hand-over also records the Docker worker's
+  // commit approval for its branch tip when every condition holds (`handOverCommitApproval`); `merge-turn` itself
+  // never writes an approval record. Either way the turn is given, and the output says whether the worker must request
+  // the commit approval.
+  function giveMergeTurn(taskArg, viaApprove) {
+    const usage = viaApprove
+      ? "approve --merge-turn <NNN-task.md> --base <default-branch sha>"
+      : "merge-turn <NNN-task.md> --base <default-branch sha> | merge-turn <NNN-task.md> --release";
+    if (epics.isContainerWorker())
+      fail("the merge turn is given by the manager on the host, never from a worker container");
+    const task = need(taskArg, usage);
+    const slug = epics.epicSlugForTask(projectDir, task);
+    if (!slug) fail(`"${path.basename(task)}" belongs to no epic: there is no merge turn to give`);
+    if (flags.release === true || flags.release === "true") {
+      const had = epics.releaseMergeTurn(projectDir, slug, task);
+      process.stdout.write(
+        had
+          ? `Maestro epic: ${path.basename(task)} no longer holds the merge turn of "${slug}".\n`
+          : `Maestro epic: ${path.basename(task)} did not hold the merge turn of "${slug}"; nothing changed.\n`
+      );
+      return;
+    }
+    const sha = need(flags.base, usage);
+    const resolved = gitRunner(projectDir, ["rev-parse", "--verify", "--quiet", `${sha}^{commit}`]);
+    if (!resolved.ok || !resolved.out) fail(`"${sha}" is not a commit in this repository`);
+    // Checked before the turn is taken: a turn given to a task that cannot use it blocks the others.
+    const worktree = epics.worktreePathFor(epics.mainCheckoutRoot(projectDir), path.basename(task));
+    if (!worktree) fail(`"${path.basename(task)}" has no task number, so it has no worktree to merge into`);
+    const taken = epics.claimMergeTurn(projectDir, slug, task, resolved.out);
+    if (!taken.ok) fail(taken.message);
+    // `315`: a host worker takes the same turn; it merges on a detached HEAD and moves its branch with advance-branch.
+    const host = typeof epics.isHostTaskWorker === "function" && epics.isHostTaskWorker(projectDir, task);
+    // `410`: the hand-over's commit approval, for a Docker worker only; a host worker's approvals stay the user's.
+    const handOver = host ? null : mergeTurnHandOver(task, viaApprove, taken.turn.base);
+    const lead = handOver ? `${epics.handOverWorkerLead(handOver, task)} ` : "";
+    const steps = `Your merge turn. ${lead}${epics.mergeTurnSteps(task, worktree, taken.turn.base)}`;
+    // `326`: a Docker worker's turn is typed into its recorded pane here, as merge and review-verdict do;
+    // the manager never runs herdr pane run with it (the approval guard refuses the quoted line).
+    const dockerTurn = host
+      ? ""
+      : epics.deliveryReport(epics.deliverToWorker(projectDir, task, steps), path.basename(task)) ||
+        `Its worker is not recorded as a Docker worker with a pane, so nothing was typed. Tell it by SendMessage: "[manager message] ${steps}"\n`;
+    process.stdout.write(
+      `Maestro epic: ${path.basename(task)} has the merge turn of "${slug}" with the default branch at ${taken.turn.base}. The other finished workers wait.\n` +
+        (host
+          ? `Tell its host worker (by SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base, true)}"\n` +
+            "Its commit and merge approvals stay the user's: escalate them, never approve them yourself.\n"
+          : `${epics.handOverManagerLine(handOver, task)}\n` +
+            dockerTurn +
+            "The worker reads this turn and its approvals with no restart. Only a worker running older Maestro scripts (before 0.16.143 for the turn, 0.16.144 for an approval recorded again) needs stopping and relaunching with --resume when it answers that its container shows an old copy of the epic's state: the turn stays given.\n") +
+        `When the merge is done, or the worker is sent back, release the turn: merge-turn ${path.basename(task)} --release (a merged or finished task's turn is also free for the next one).\n`
+    );
+  }
+
+  // `410`: the facts `handOverCommitApproval` judges, read on the host. Only `approve --merge-turn` writes; `merge-turn`
+  // names the form that does. A fact that cannot be read is null, which writes nothing.
+  function mergeTurnHandOver(task, viaApprove, base) {
+    if (!viaApprove) return epics.plainMergeTurnHandOver(task, base);
+    const read = (f) => {
+      try {
+        return f();
+      } catch {
+        return null;
+      }
+    };
+    const epic = read(() => epics.epicOfTask(projectDir, task));
+    const dockerWorker = read(() => {
+      const runtime = epics.mergeRuntimeOf(projectDir, task).runtime;
+      if (runtime === "unreadable") return null;
+      const worker = epics.recordedWorker(projectDir, task);
+      return !!worker && !worker.finished_at && runtime === "docker";
+    });
+    const route = read(() => epics.approvalRouteForTask(projectDir, task, readProjectConfig(), true).route);
+    const callerIsManager = epic ? read(() => managerCallerRefusal(epic, "approve --merge-turn") === null) : null;
+    const git = (cwd, args) => gitRunner(cwd, args).out || null;
+    return epics.handOverCommitApproval(epics.approvalsDir(os.homedir()), {
+      project: epics.projectKeyFor(projectDir),
+      epic,
+      task,
+      dockerWorker,
+      route,
+      callerIsManager,
+      repo: epics.mainCheckoutRoot(projectDir),
+      git,
+    });
+  }
+
   switch (command) {
     case "create": {
       const slug = need(positional[0], "create <slug> [--goal <text>] [--manager <name>]");
@@ -1256,6 +1362,12 @@ try {
     case "approval-escalate":
     case "approval-request":
     case "approval-check": {
+      // `410`: `approve --merge-turn <task> --base <sha>` gives the merge turn through this sandbox-excluded command, so
+      // its hand-over can write the worker's commit approval record under ~/.config/maestro (giveMergeTurn).
+      if (command === "approve" && flags["merge-turn"] !== undefined) {
+        giveMergeTurn(flags["merge-turn"], true);
+        break;
+      }
       const extra = {
         approve: ' --decision <approved|rejected> [--note "<text>"]',
         "approval-escalate": " --reason <reason>",
@@ -1441,15 +1553,8 @@ try {
         );
       if (!epic) fail(`"${base}" belongs to no epic: there is no manager to approve it`);
       // `194`: a session known by name must be this epic's manager, whatever the guard hook saw.
-      const manager = epics.readEpicState(projectDir, epic)?.manager?.name ?? null;
-      const callers = callerNames();
-      // 228: inside a Claude Code session (a session id is set) the caller must be the recorded manager;
-      // a session with no stored name is refused too. No session id at all is the user's own terminal.
-      if (!callers.length && resolveSessionId(null)) callers.push("(no stored name)");
-      if (callers.length && !callers.includes(manager))
-        fail(
-          `only the manager session of "${epic}" ("${manager ?? "none recorded"}") runs ${command}; this session is "${callers[0]}". A worker asks with approval-request. If this session is the epic's renamed manager, ask the user to confirm, then run set-manager ${epic}`
-        );
+      const notManager = managerCallerRefusal(epic, command);
+      if (notManager) fail(notManager);
       if (command === "approve" && inManager && (!judges || epics.recordedWorker(projectDir, task)?.runtime === "host"))
         fail(
           `the user answers this worker's stops (approvals_in_manager), not you: run approval-escalate --task ${base} --stop "${stop}" --commit <sha> --reason user-approval and ask the user the question it prints`
@@ -1514,57 +1619,9 @@ try {
       );
       break;
     }
-    case "merge-turn": {
-      // `288`: the manager gives ONE worker the merge turn and the default-branch commit it must contain.
-      const usage = "merge-turn <NNN-task.md> --base <default-branch sha> | merge-turn <NNN-task.md> --release";
-      if (epics.isContainerWorker())
-        fail("the merge turn is given by the manager on the host, never from a worker container");
-      const task = need(flags.task || positional[0], usage);
-      const slug = epics.epicSlugForTask(projectDir, task);
-      if (!slug) fail(`"${path.basename(task)}" belongs to no epic: there is no merge turn to give`);
-      if (flags.release === true || flags.release === "true") {
-        const had = epics.releaseMergeTurn(projectDir, slug, task);
-        process.stdout.write(
-          had
-            ? `Maestro epic: ${path.basename(task)} no longer holds the merge turn of "${slug}".\n`
-            : `Maestro epic: ${path.basename(task)} did not hold the merge turn of "${slug}"; nothing changed.\n`
-        );
-        break;
-      }
-      const sha = need(flags.base, usage);
-      const resolved = gitRunner(projectDir, ["rev-parse", "--verify", "--quiet", `${sha}^{commit}`]);
-      if (!resolved.ok || !resolved.out) fail(`"${sha}" is not a commit in this repository`);
-      // Checked before the turn is taken: a turn given to a task that cannot use it blocks the others.
-      const worktree = epics.worktreePathFor(epics.mainCheckoutRoot(projectDir), path.basename(task));
-      if (!worktree) fail(`"${path.basename(task)}" has no task number, so it has no worktree to merge into`);
-      const taken = epics.claimMergeTurn(projectDir, slug, task, resolved.out);
-      if (!taken.ok) fail(taken.message);
-      // `315`: a host worker takes the same turn; it merges on a detached HEAD and moves its branch with advance-branch.
-      const host = typeof epics.isHostTaskWorker === "function" && epics.isHostTaskWorker(projectDir, task);
-      // `326`: a Docker worker's turn is typed into its recorded pane here, as merge and review-verdict do;
-      // the manager never runs herdr pane run with it (the approval guard refuses the quoted line).
-      const dockerTurn = host
-        ? ""
-        : epics.deliveryReport(
-            epics.deliverToWorker(
-              projectDir,
-              task,
-              `Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}`
-            ),
-            path.basename(task)
-          ) ||
-          `Its worker is not recorded as a Docker worker with a pane, so nothing was typed. Tell it by SendMessage: "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base)}"\n`;
-      process.stdout.write(
-        `Maestro epic: ${path.basename(task)} has the merge turn of "${slug}" with the default branch at ${taken.turn.base}. The other finished workers wait.\n` +
-          (host
-            ? `Tell its host worker (by SendMessage): "[manager message] Your merge turn. ${epics.mergeTurnSteps(task, worktree, taken.turn.base, true)}"\n` +
-              "Its commit and merge approvals stay the user's: escalate them, never approve them yourself.\n"
-            : dockerTurn +
-              "The worker reads this turn and its approvals with no restart. Only a worker running older Maestro scripts (before 0.16.143 for the turn, 0.16.144 for an approval recorded again) needs stopping and relaunching with --resume when it answers that its container shows an old copy of the epic's state: the turn stays given.\n") +
-          `When the merge is done, or the worker is sent back, release the turn: merge-turn ${path.basename(task)} --release (a merged or finished task's turn is also free for the next one).\n`
-      );
+    case "merge-turn":
+      giveMergeTurn(flags.task || positional[0], false);
       break;
-    }
     case "suite-failed": {
       // `288`: record one red suite on the task and print where it goes. It only routes: approve refuses a red suite whatever this says.
       const usage = `suite-failed --task <NNN-task.md> --kind <${epics.FAILURE_KINDS.join("|")}>`;
@@ -1654,6 +1711,7 @@ try {
           "  answer-check --task <task.md> [--id <qNNN>]\n  send --task <task.md> --file <message file>\n  reports <slug>\n  watch <slug> [--for <seconds>] [--interval <seconds>]\n  ack <slug> <id>...\n" +
           "  merge-turn <task.md> --base <sha> | merge-turn <task.md> --release\n  suite-failed --task <task.md> --kind <worker-broke|temporary|preexisting|weakens|security|push>\n" +
           "  approve --task <task.md> --stop <stop> --commit <sha> --decision <approved|rejected> [--note <text>]\n" +
+          "  approve --merge-turn <task.md> --base <sha>\n" +
           "  approval-escalate --task <task.md> --stop <stop> --commit <sha> --reason <reason>\n" +
           "  approval-request --task <task.md> --stop <stop> [--commit <sha>] [--file <review or report file>] [--unreachable]\n" +
           "  approval-check --task <task.md> --stop <stop> [--commit <sha>]\n" +

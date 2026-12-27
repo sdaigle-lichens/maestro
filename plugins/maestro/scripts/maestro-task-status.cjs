@@ -706,7 +706,7 @@ function refuseInContainer(sub, arg) {
   if (sub === "rebase") {
     process.stdout.write(
       "Maestro tasks: rebase REFUSED — this is a containerized worker, which does not use this command. " +
-        "Nothing was run or changed. Skip this step: a container never rebases. In its merge turn, when the manager hands you the host's default-branch SHA (merge-turn), get the commit approval for your branch's current commit, merge that SHA with exactly git -C <your worktree> merge <sha>, run tested <task> --base <sha>, then ask for the merge approval. " +
+        "Nothing was run or changed. Skip this step: a container never rebases. In its merge turn, when the manager hands you the host's default-branch SHA (merge-turn), run the commit stop's approval check for your branch's current commit and request the commit approval only when it fails (the turn usually records it), merge that SHA with exactly git -C <your worktree> merge <sha>, run tested <task> --base <sha>, then ask for the merge approval. " +
         "Without a merge turn, do not bring the default branch in.\n"
     );
     return 1;
