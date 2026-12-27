@@ -9,7 +9,7 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { callMain } from "../utils/call-main";
-import { canPickOption, highlightedOption, moveOptionHighlight, replyOutcome } from "../utils/manager-page";
+import { canPickOption, highlightedOption, moveOptionHighlight, replyHint, replyOutcome } from "../utils/manager-page";
 import type { ManagerPage, ManagerQuestionOption } from "../../../shared/ipc";
 
 export default function ManagerQuestionOptions({
@@ -63,7 +63,7 @@ export default function ManagerQuestionOptions({
         aria-label="Answer options: Up and Down to move, Enter to pick"
         aria-disabled={!enabled}
         aria-activedescendant={current ? `${listId}-${current.number}` : undefined}
-        title={enabled ? undefined : (page.replyBlockedReason ?? undefined)}
+        title={enabled ? undefined : (replyHint(page) ?? undefined)}
         onKeyDown={onKeyDown}
         className="m-0 flex list-none flex-col gap-0.5 rounded-md p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
       >

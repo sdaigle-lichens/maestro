@@ -1,28 +1,21 @@
 // `268`: the manager page's reply box. The text goes to the manager's herdr pane verbatim, only while the
-// manager waits; while it is working, blocked or not live the box is disabled with main's reason, and a send
-// main refuses (the state changed since the page loaded) keeps the draft and shows why. Nothing is typed then.
+// manager waits; while it is working, blocked or not live the box is disabled with a hint (`replyHint`), and a
+// send main refuses (the state changed since the page loaded) keeps the draft and shows why. Nothing is typed then.
 //
 // `270`: `/` lists the manager's project's skills and commands, `@` its agents and git-tracked files (the lists come
 // from `managers.completions(key)`, read once per page open by the route); click, Enter or Tab picks, arrows move,
 // Escape closes. A dropped file becomes `@path` (relative to the manager's project when inside it). Enter sends,
-// Shift+Enter adds a line. A preview line under the box colours the `/skill`, `@agent` and `@file` tokens. The
-// unsent draft is kept per manager key while the app is open (`reply-box.ts`), cleared on send.
+// Shift+Enter adds a line. The unsent draft is kept per manager key while the app is open (`reply-box.ts`), cleared
+// on send.
 
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { PaperPlaneRightIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import { Textarea } from "@repo/ui/field";
 import { callMain } from "../utils/call-main";
-import { canSendReply, replyOutcome } from "../utils/manager-page";
+import { canSendReply, replyHint, replyOutcome } from "../utils/manager-page";
 import { clearDraft, completionOptions, readDraft, saveDraft, type CompletionOption } from "../utils/reply-box";
-import {
-  activeTrigger,
-  applyCompletion,
-  dropToken,
-  insertToken,
-  segmentReply,
-  type ReplySegmentKind,
-} from "../utils/reply-tokens";
+import { activeTrigger, applyCompletion, dropToken, insertToken } from "../utils/reply-tokens";
 import type { ManagerCompletions, ManagerPage } from "../../../shared/ipc";
 
 /** What the route read from `managers.completions(key)`: null while loading or when it failed. */
@@ -31,14 +24,7 @@ export interface ReplyCompletions {
   completions: ManagerCompletions;
 }
 
-const SEGMENT_CLASS: Record<ReplySegmentKind, string> = {
-  text: "text-maestro-muted",
-  skill: "font-semibold text-maestro-primary",
-  agent: "font-semibold text-violet-500",
-  file: "font-semibold text-emerald-600",
-};
-
-/** The disabled box's hint while the page shows buttons for the manager's menu (main's reason says "herdr"). */
+/** The disabled box's hint while the page shows buttons for the manager's menu (`replyHint` says "herdr"). */
 export const MENU_BLOCKED_REASON = "The manager is blocked on a menu: use the buttons above.";
 
 const OPTION_KIND_LABEL: Record<CompletionOption["kind"], string> = {
@@ -99,15 +85,6 @@ export default function ManagerReplyBox({
   useEffect(() => {
     setActive(0);
   }, [trigger?.kind, trigger?.start, trigger?.query]);
-
-  const known = useMemo(
-    () => ({
-      slash: new Set(completions?.completions.slash.map((e) => e.name) ?? []),
-      agents: new Set(completions?.completions.agents.map((e) => e.name) ?? []),
-    }),
-    [completions]
-  );
-  const segments = useMemo(() => segmentReply(text, known), [text, known]);
 
   const applyEdit = (edit: { text: string; cursor: number }): void => {
     pendingCaret.current = edit.cursor;
@@ -181,8 +158,8 @@ export default function ManagerReplyBox({
     if (edit.text !== text) applyEdit(edit);
   };
 
-  const blockedReason = menuShown && page.state === "blocked" ? MENU_BLOCKED_REASON : page.replyBlockedReason;
-  const reason = refusal ?? (page.canReply ? null : blockedReason);
+  const blockedReason = menuShown && page.state === "blocked" ? MENU_BLOCKED_REASON : replyHint(page);
+  const reason = refusal ?? blockedReason;
   const listId = "manager-reply-completions";
   const truncatedFiles = trigger?.kind === "@" && completions?.completions.filesTruncated;
 
@@ -271,19 +248,6 @@ export default function ManagerReplyBox({
           </ul>
         ) : null}
       </div>
-      {text.trim() ? (
-        <p
-          data-testid="manager-reply-preview"
-          aria-label="Preview of the reply"
-          className="m-0 max-h-24 overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-snug"
-        >
-          {segments.map((s, i) => (
-            <span key={i} data-kind={s.kind} className={SEGMENT_CLASS[s.kind]}>
-              {s.text}
-            </span>
-          ))}
-        </p>
-      ) : null}
       <div className="flex items-center justify-between gap-3">
         <p
           data-testid="manager-reply-reason"

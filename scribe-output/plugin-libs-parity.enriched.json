@@ -454,7 +454,7 @@
     },
     {
       "_key": "30a1bc3d9ffbe4861b2887ddd9496a51",
-      "purpose": "Backs `maestro-task-status.cjs runtime <worker|merge>` (374): renders that part's rules for a Docker worker when MAESTRO_WORKER_RUNTIME is docker, else the host's; stateless.",
+      "purpose": "Backs `maestro-task-status.cjs runtime <worker|merge>` (374): renders that part's rules for a Docker worker when isContainerWorker(env) holds, else the host's; an unknown or missing part is an error naming the valid ones. Stateless.",
       "inputs": [
         "env",
         "part: worker or merge"
@@ -471,7 +471,7 @@
         "maestro-stop-instructions"
       ],
       "sig_seen": "function runRuntime(input: {\n  env: Record<string, string | undefined>;\n  part: string | undefined;\n}): { ok: true; output: string; } | { ok: false; error: string; }",
-      "hash_seen": "381523d165edf1e2b707ca7e532ced08d3e37d328c16d66453c4538825eb9816"
+      "hash_seen": "bd88edbb6bf47565a4ede082bcab0be7d7e2e7589dbb691eb8a2659c44ec4efc"
     },
     {
       "_key": "37b1de21e728fe0e31a57c670a9482ca",
@@ -1405,7 +1405,7 @@
     },
     {
       "_key": "c45fcfe57ea43a28b1028516f027b385",
-      "purpose": "Builds the StopContext a stop's instructions are rendered for: the task's epic, the manager-approval and approvals-in-manager settings recorded for its worker at launch, and whether MAESTRO_WORKER_RUNTIME is docker; an unreadable tracker or epic state leaves those values null.",
+      "purpose": "Builds the StopContext a stop's instructions are rendered for: the task's epic, the manager-approval and approvals-in-manager settings recorded for its worker at launch, and whether isContainerWorker(env) says this is a Docker worker; a tracker or epic state that cannot be read leaves the values not yet read null.",
       "inputs": [
         "projectRoot",
         "task: the session's active task or null",
@@ -1423,7 +1423,7 @@
         "maestro-stop-instructions"
       ],
       "sig_seen": "function stopContextFor(projectRoot: string, task: string | null, env: Record<string, string | undefined>): StopContext",
-      "hash_seen": "d21b327101c7c5cb95692de07118e4e657e4f96e7211a26c596ae9a4b8aa735a"
+      "hash_seen": "559fa4ceedd5f1487b5eaed8e5f88afa6ca7ecfac4d6c90251a2a4e8cfca18ea"
     },
     {
       "_key": "c4b290a379d75cdc6ae8f8c353e9e7ed",
@@ -1838,6 +1838,10 @@
       "reason": "isInterimStop is the negation of scanRun's sawCall."
     },
     {
+      "_key": "32919bf854c1b6703f9e7f2e86763576",
+      "reason": "Reads the worker's approval settings as recorded at launch, never the live maestro.json."
+    },
+    {
       "_key": "348d2035723447600f16c491a887b2a0",
       "reason": "buildWorkflow calls placeConditionLabels at its end to place the condition labels on the built edges."
     },
@@ -1860,6 +1864,10 @@
     {
       "_key": "35afdf14d01311cce6cf9ecad18dd1b1",
       "reason": "laterSuccessSteps normalizes the queried agent to its bare name."
+    },
+    {
+      "_key": "3680907e4c271e4c5b1a8fcbeb07bb81",
+      "reason": "Finds the task's epic, which decides whether a worker record is looked up at all."
     },
     {
       "_key": "3735949aa050ee2bbe0d993faa6b4483",

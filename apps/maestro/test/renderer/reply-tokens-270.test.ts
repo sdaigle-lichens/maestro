@@ -1,5 +1,5 @@
 // `270`: the reply box's pure token helpers (renderer/src/utils/reply-tokens.ts): the trigger under the cursor,
-// inserting a picked token, a dropped file's @path, the name filter and the preview line's segments.
+// inserting a picked token, a dropped file's @path and the name filter.
 
 import { describe, expect, it } from "vitest";
 
@@ -11,7 +11,6 @@ import {
   fileToken,
   insertToken,
   matchNames,
-  segmentReply,
 } from "../../src/renderer/src/utils/reply-tokens";
 
 describe("cursor clamping", () => {
@@ -41,6 +40,12 @@ describe("activeTrigger", () => {
     expect(activeTrigger("mail a@b", 8)).toBeNull();
     expect(activeTrigger("plain words", 5)).toBeNull();
     expect(activeTrigger("@x ", 3)).toBeNull();
+  });
+});
+
+describe("agentToken", () => {
+  it("prefixes the agent's name with agent-", () => {
+    expect(agentToken("reviewer")).toBe("@agent-reviewer");
   });
 });
 
@@ -87,118 +92,5 @@ describe("matchNames", () => {
     expect(matchNames(names, "rev")).toEqual(["review", "code-graph:review", "src/review.ts", "xrev"]);
     expect(matchNames(names, "", 2)).toEqual(["xrev", "code-graph:review"]);
     expect(matchNames(names, "REV", 1)).toEqual(["review"]);
-  });
-});
-
-describe("segmentReply", () => {
-  const known = { slash: new Set(["maestro"]), agents: new Set(["reviewer"]) };
-  const kinds = (text: string) => segmentReply(text, known).map((s) => [s.kind, s.text]);
-
-  it("colours a listed leading /skill, @agents and @files, and joins back to the text", () => {
-    const text = "/maestro ask @agent-reviewer about @src/a.ts, ok";
-    expect(kinds(text)).toEqual([
-      ["skill", "/maestro"],
-      ["text", " ask "],
-      ["agent", "@agent-reviewer"],
-      ["text", " about "],
-      ["file", "@src/a.ts"],
-      ["text", ", ok"],
-    ]);
-    expect(
-      segmentReply(text, known)
-        .map((s) => s.text)
-        .join("")
-    ).toBe(text);
-  });
-
-  it("leaves an unlisted /word, a mid-text /word, an e-mail and a bare @ as text", () => {
-    expect(kinds("/nope x")).toEqual([["text", "/nope x"]]);
-    expect(kinds("x /maestro a@b @")).toEqual([["text", "x /maestro a@b @"]]);
-  });
-
-  it("joins back to the text for awkward inputs", () => {
-    const inputs = [
-      "/maestro",
-      "@a.ts.",
-      "@reviewer, @reviewer) ok",
-      '@"unclosed and more',
-      "a@b @c",
-      "x\n@reviewer\n/maestro",
-      "",
-    ];
-    for (const text of inputs) {
-      expect(
-        segmentReply(text, known)
-          .map((s) => s.text)
-          .join("")
-      ).toBe(text);
-    }
-  });
-
-  it("splits trailing prose off an @ token", () => {
-    expect(kinds("@a.ts.")).toEqual([
-      ["file", "@a.ts"],
-      ["text", "."],
-    ]);
-  });
-
-  it("reads @agent-<listed name> as an agent, a bare @name or an unlisted @agent-x as a file", () => {
-    expect(agentToken("reviewer")).toBe("@agent-reviewer");
-    expect(kinds("@reviewer @agent-nobody")).toEqual([
-      ["file", "@reviewer"],
-      ["text", " "],
-      ["file", "@agent-nobody"],
-    ]);
-  });
-
-  it("reads a quoted @path as one file token", () => {
-    expect(kinds('see @"my notes.md" now')).toEqual([
-      ["text", "see "],
-      ["file", '@"my notes.md"'],
-      ["text", " now"],
-    ]);
-  });
-});
-
-describe("agent- token form (270 round 3)", () => {
-  const known = { slash: new Set<string>(), agents: new Set(["reviewer", "agent-x"]) };
-  const kinds = (text: string) => segmentReply(text, known).map((s) => [s.kind, s.text]);
-
-  it("colours an agent followed by closing punctuation as agent, the punctuation as text", () => {
-    expect(kinds("@agent-reviewer,")).toEqual([
-      ["agent", "@agent-reviewer"],
-      ["text", ","],
-    ]);
-    expect(kinds("@agent-reviewer).")).toEqual([
-      ["agent", "@agent-reviewer"],
-      ["text", ")."],
-    ]);
-    expect(kinds("(@agent-reviewer)")).toEqual([["text", "(@agent-reviewer)"]]);
-  });
-
-  it("reads a bare @agent- with no name as a file, not an agent", () => {
-    expect(kinds("@agent-")).toEqual([["file", "@agent-"]]);
-    expect(kinds("ask @agent- now")).toEqual([
-      ["text", "ask "],
-      ["file", "@agent-"],
-      ["text", " now"],
-    ]);
-  });
-
-  it("reads an agent whose own name starts with agent- as an agent only in the prefixed form", () => {
-    expect(kinds("@agent-agent-x")).toEqual([["agent", "@agent-agent-x"]]);
-    expect(kinds("@agent-x")).toEqual([["file", "@agent-x"]]);
-  });
-
-  it('colours a quoted @"agent-..." as a file, per the grammar (quoted means a path)', () => {
-    expect(kinds('@"agent-reviewer"')).toEqual([["file", '@"agent-reviewer"']]);
-  });
-
-  it('keeps a quoted bare @"reviewer" (a listed agent name) as a file', () => {
-    expect(kinds('@"reviewer"')).toEqual([["file", '@"reviewer"']]);
-  });
-
-  it('keeps a quoted unlisted @"agent-nobody" as a file', () => {
-    expect(kinds('@"agent-nobody"')).toEqual([["file", '@"agent-nobody"']]);
   });
 });

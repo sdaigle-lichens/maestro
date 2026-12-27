@@ -10,6 +10,7 @@ import {
   highlightedOption,
   managerStateLabel,
   moveOptionHighlight,
+  replyHint,
   replyOutcome,
   toolActivitySummary,
 } from "../../src/renderer/src/utils/manager-page";
@@ -70,6 +71,20 @@ describe("replyOutcome (268)", () => {
 
   it("reads a failed IPC call as nothing sent", () => {
     expect(replyOutcome({ ok: false, error: "boom" })).toEqual({ sent: false, message: "Nothing was sent: boom" });
+  });
+});
+
+describe("replyHint", () => {
+  it("says why the box is disabled without claiming a send failed", () => {
+    const busy = { canReply: false, replyBlockedReason: "Busy. Nothing was sent." };
+    expect(replyHint(page())).toBeNull();
+    expect(replyHint(page({ ...busy, state: "working" }))).toBe(
+      "The manager is working. You can reply once it has finished its turn."
+    );
+    expect(replyHint(page({ ...busy, state: "blocked" }))).toBe(
+      "The manager is blocked on a prompt: answer it in herdr."
+    );
+    expect(replyHint(page({ ...busy, live: false, state: null }))).toBe("This manager is not running in herdr.");
   });
 });
 

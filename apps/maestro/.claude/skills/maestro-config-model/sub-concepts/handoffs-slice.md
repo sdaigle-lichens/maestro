@@ -32,9 +32,6 @@ And resolution below this slice has **three** tiers, not two: the global sqlite 
 constant bundled into `lib/maestro-session.cjs`, so a route still gets a protocol on a `node` too
 old for `node:sqlite`.
 
-Like `reports`, this slice has **no `mergeSlice` arm** — the sync and
-`saveProjectHandoffOverride` read-modify-write it directly, and `config:save` never touches it.
-
 **Since `059`, an untracked file that matches a known template body is adopted, not left alone
 forever.** `.claude/handoffs/` is the one directory `--purge` never deletes, so a purged-and-reinstalled
 project used to have every materialized file with no `handoffs` entry to its name — `decideSync`

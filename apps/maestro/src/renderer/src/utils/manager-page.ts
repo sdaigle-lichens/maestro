@@ -41,6 +41,17 @@ export function replyOutcome(
   return { sent: false, message: result.message };
 }
 
+/**
+ * Why the reply box is disabled, or null when it is usable. Not `page.replyBlockedReason`: those are the words of a
+ * refused send ("Nothing was sent"), which read as a failure right after a reply that did go through.
+ */
+export function replyHint(page: ManagerPage): string | null {
+  if (page.canReply) return null;
+  if (page.state === "working") return "The manager is working. You can reply once it has finished its turn.";
+  if (page.state === "blocked") return "The manager is blocked on a prompt: answer it in herdr.";
+  return "This manager is not running in herdr.";
+}
+
 /** Whether the send button is usable: the manager can take a reply and there is something to send. */
 export function canSendReply(page: ManagerPage | null, text: string, sending: boolean): boolean {
   return !!page && page.canReply && !sending && text.trim() !== "";
