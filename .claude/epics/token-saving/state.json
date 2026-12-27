@@ -660,12 +660,12 @@
     {
       "name": "token-saving-411",
       "task": ".claude/maestro-tasks/411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
-      "pane": "w1:pX",
       "added_at": "2026-12-27T03:01:01.466Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-27T11:26:27.853Z"
     },
     {
       "name": "token-saving-412",
@@ -8696,6 +8696,13 @@
       "file": "inbox/f009-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
       "at": "2026-12-27T11:25:26.651Z",
       "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "ack",
+      "id": "r355",
+      "file": "inbox/r355-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
+      "at": "2026-12-27T11:26:16.205Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
@@ -8703,11 +8710,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
-    "base": "9f580d2cdfd246ba78e2b0a0c5b10f3b2cbec4f8",
-    "at": "2026-12-27T03:29:49.593Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
