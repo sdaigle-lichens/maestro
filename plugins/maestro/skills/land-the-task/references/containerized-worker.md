@@ -16,7 +16,7 @@ read-only to it. It commits on `<BRANCH>` in `<WT>` as below, except:
 | 6 | As section 6's table: with a merge to come, run nothing here; with a pull request, run it here |
 | 7 | With a merge to come, the report says `full verification left to the landing`, never a result you do not have. The manager's acknowledgement starts your merge turn |
 | 8 | Skip: `switch-back` refuses in a container |
-| 9 | Never merge here, and send no `Merge request:` before your `tested` run is green. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the host-side `excluded merge` command, which the host session runs (it only prints) to get the exact `!` line on the installed plugin's copy. In an epic, send the manager a report starting `Merge request:` naming the task, the commit and that command; outside one, give the user the command to run in a host session. Wait for the host's output and relay its `VERIFY` line |
+| 9 | Never merge here, and send no `Merge request:` before your `tested` run is green. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the host-side `excluded merge` command, which the host session runs (it only prints) to get the exact `!` line on the installed plugin's copy. In an epic, send the manager a report starting `Merge request:` (user style, no background story) naming the task, the commit and that command; outside one, give the user the command to run in a host session. Wait for the host's output and relay its `VERIFY` line |
 
 ## Step 5: `pnpm refresh:runtime` runs on the host
 

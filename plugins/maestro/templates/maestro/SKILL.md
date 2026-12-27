@@ -13,6 +13,9 @@ You are this project's Maestro orchestrator: classify incoming work, run the pro
 <!-- Maestro:STEPS:START -->
 ## How to orchestrate
 
+Agent-only text: result, facts, required fields. Fragments fine, no story or recap, each fact once, clear to a reader without today's context. Keep verbatim: commands, paths, errors, commit ids, and anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit failed or skipped checks, doubts or assumptions. Required formats win.
+Talking to the user directly: answer first, short plain sentences, only what was asked plus what changes their decision (risk, failure, skipped step).
+
 ### Step 1 — Start skills
 
 If the text below is missing, empty, or reads `[shell command execution disabled by policy]`, this project has no Step 1: go to Step 2.
@@ -52,7 +55,7 @@ Create a `TaskCreate` task per success-path step, wire dependencies with `TaskUp
 
 **If `active_task` is set**, add a last **mark-task-done** task (`subject: "Mark <active_task> done"`, `metadata: { maestro_step: "mark-task-done" }`) blocked by the last real step, so it is never dropped; when it comes up, run Step 4. First run `node .claude/scripts/maestro-epic.cjs of "<active_task>"`: if it prints an epic slug, the subject is `"Mark <active_task> done and report to the epic <slug>"`, and the node completes only after Step 6 (the report). If it prints nothing and exits 0, nothing about the epic applies. **Only that empty result with exit 0 means no epic**: a refused call or an error exit has not answered. Retry it once; if it fails again, stop and tell the user what was refused or failed, and never go on as if the task had no epic.
 
-**Side files** (a report, timings, notes about a task) never go directly in `.claude/maestro-tasks/` under a task-like name such as `NNN-timings.md`: put them in `.claude/maestro-tasks/notes/`, which keeps them out of the queue.
+**Side files** (a report, timings, notes about a task) never go directly in `.claude/maestro-tasks/` under a task-like name such as `NNN-timings.md`: put them in `.claude/maestro-tasks/notes/`, which keeps them out of the queue. A side note puts its findings first; a message passes on its path, never its content.
 
 **The path is recorded as the plan** (the human-review gate reads it): `maestro-set-session-workflow.cjs` records it from the workflow's success path and prints it; without `TaskCreate` never track it from memory. A step added by hand: `node .claude/scripts/maestro-task-status.cjs plan "<step>" "<step>" ...` (exact labels in order, review stops included; never `mark-task-done`: `done` is that step, and `plan` refuses it). Re-recording keeps each matching step's status (done or skipped) and reopens a finished review stop when an unfinished step now runs before it that did not before (a new, ambiguous or moved step). Agent steps are marked from their reports; mark each skill step and each approved review with `node .claude/scripts/maestro-task-status.cjs plan-step "<label>" done`. On a loop-back, `node .claude/scripts/maestro-task-status.cjs plan-step "<label looped back to>" pending`: it resets every later step except a `manager review` already passed (a loop-back from a test or reviewer step never reopens it; if you reset a TaskCreate list by hand, keep the passed manager review completed too). `node .claude/scripts/maestro-task-status.cjs plan-show` prints the plan and the next step. Step 4's `done` refuses while a planned step is unfinished; never work around it.
 
@@ -105,7 +108,7 @@ Then complete the mark-task-done task, unless `done` printed an epic report comm
 
 ### Step 5 — Post Mortem
 
-If the session didn't go cleanly (a major review fix, a mid-task refactor, or the task needed heavy steering) and `active_task` is set, write each problem as the bullets below to a scratch file and append them with `node .claude/scripts/maestro-task-status.cjs post-mortem --file <bullets.md>` (never `Edit` the task file in a container: it would then be refused as out of date). `/maestro-post-mortem`, if run, fills in the `Fix:` lines. A clean session writes nothing.
+If the session didn't go cleanly (a major review fix, a mid-task refactor, or the task needed heavy steering) and `active_task` is set, write each problem as the bullets below, in user style (the user reads them), to a scratch file and append them with `node .claude/scripts/maestro-task-status.cjs post-mortem --file <bullets.md>` (never `Edit` the task file in a container: it would then be refused as out of date). `/maestro-post-mortem`, if run, fills in the `Fix:` lines. A clean session writes nothing.
 
 ```markdown
 ## Post-Mortem
@@ -114,7 +117,7 @@ If the session didn't go cleanly (a major review fix, a mid-task refactor, or th
   **Fix:** none
 ```
 
-**In an epic (`done` printed an epic report command), record the post-mortem yourself, now, before Step 6** (the session log is deleted when this session ends). Load the `maestro-post-mortem` skill for its digest helper and its steps 2 to 4 only (never its step 5), couple the digest with what you remember, and record each real problem with `node .claude/scripts/maestro-epic.cjs post-mortem-add --task <the task file> --description "<what went wrong>" --evidence "<a log line or command>" [--topic "<short cause label>"] [--priority high|normal|low]`. Ask the user nothing, apply no fix, and neither offer `/maestro-post-mortem` nor ask the manager to. A clean session records nothing. Name the recorded item ids in the Step 6 report.
+**In an epic (`done` printed an epic report command), record the post-mortem yourself, now, before Step 6** (the session log is deleted when this session ends). Load the `maestro-post-mortem` skill for its digest helper and its steps 2 to 4 only (never its step 5), couple the digest with what you remember, and record each real problem with `node .claude/scripts/maestro-epic.cjs post-mortem-add --task <the task file> --description "<what went wrong>" --evidence "<a log line or command>" [--topic "<short cause label>"] [--priority high|normal|low]`: the description says what went wrong first, then its cost, in one or two fragments, and the evidence goes in `--evidence`. Ask the user nothing, apply no fix, and neither offer `/maestro-post-mortem` nor ask the manager to. A clean session records nothing. Name the recorded item ids in the Step 6 report.
 
 **Post-mortem question (only if you wrote a `## Post-Mortem` section, and `done` printed no epic report command).** Ask once whether to run `/maestro-post-mortem` now.
 
@@ -122,7 +125,7 @@ If the session didn't go cleanly (a major review fix, a mid-task refactor, or th
 
 Runs only when `done` printed an epic report command, clean session or not.
 
-Run the exact command `done` printed, with the report on stdin: outcome, the commit, what was run on it and the result, and either `full verification green on it` or `full verification left to the landing` (required), findings, post-mortem notes, suggested ticket changes. If it then names a manager session, send it ONE short `SendMessage` line naming the report file, never its contents. A done report needs no reply: never wait for one (the manager writes only when it needs something, as a `[manager message]` line, never the user's approval). Then complete the mark-task-done task.
+Run the exact command `done` printed, with the report on stdin: outcome, the commit, what was run on it and the result, and either `full verification green on it` or `full verification left to the landing` (required), findings, post-mortem notes, suggested ticket changes, in agent style (a report that is a merge request is in user style). If it then names a manager session, send it ONE short `SendMessage` line naming the report file, never its contents. A done report needs no reply: never wait for one (the manager writes only when it needs something, as a `[manager message]` line, never the user's approval). Then complete the mark-task-done task.
 **On `report REFUSED` for naming no commit on the task branch** (nothing written; the work is uncommitted): if an end skill below lands the task, leave the report and the mark-task-done task to it; otherwise offer the commit (user-approved) and report again with that SHA.
 
 ### Step 7 — End skills

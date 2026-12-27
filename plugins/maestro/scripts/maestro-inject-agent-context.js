@@ -80,6 +80,10 @@
 // pointer; a same-run hand-off that still does not fit is named by its lane path, recorded in
 // session.json `path_deliveries[agent_id]`, and retired by this agent's own SubagentStop (`via:"path"`).
 // When everything fits the output is byte-identical to the unbudgeted join.
+//
+// WRITING STYLE (`415`): a workflow step's first run also gets the shared agent-style text (`AGENT_STYLE`,
+// apps/maestro/src/core/writing-style.ts) as a required part, so it is never moved to a file. A resume, a
+// meeting participant, an owner run and an agent on no workflow (the plan reviewer) do not get it.
 
 const fs = require("fs");
 const path = require("path");
@@ -140,6 +144,7 @@ const {
   newestRounds,
   roundFileOf,
   isContainerWorker,
+  AGENT_STYLE,
 } = require("./lib/maestro-session.cjs");
 
 /** `294`: is the session's project folder the worktree itself (or inside it)? False when either is gone. */
@@ -456,6 +461,11 @@ function collectReportContext(cfg, projectDir, agentType, roleOf) {
   if (result) {
     if (result.warning) {
       add("warning", `⚠️ Maestro warning: ${result.warning}`, "required");
+    }
+    // `415`: the shared agent-style text, inline on a workflow step's first run (never moved to a file). A
+    // resume already has it; a meeting participant or owner run is no workflow step. An older lib has none.
+    if (!isResume && !offWorkflow && typeof AGENT_STYLE === "string" && AGENT_STYLE) {
+      add("agent-style", AGENT_STYLE, "required");
     }
     // `358`: a confined agent gets each skill as a SKILL.md path it can Read where it runs.
     let confined = false;

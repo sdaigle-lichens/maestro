@@ -33,7 +33,7 @@ For each worker message ("report r003 for 087-... is in <file>", or a doorbell e
    - **A finding about several agents** (a skill gap, a bad handoff, a wrong tool): suggest a
      `maestro-team-meeting`; run one when the user asks. Read **Applying team-meeting changes** ([other-epics.md](other-epics.md)) before applying it.
    - **A merge.** A merge needs one green full run on the exact code merged; never run the suite again yourself. Docker worker: the green `tested` record of its merge turn is that run, so run nothing on the host after the merge. Host worker: accept the line `merge` printed, `VERIFY PASSED`, or `VERIFY SKIPPED` naming the commit recorded green. Do not acknowledge the merge, or offer the next merge in the plan, before you have that. Never approve a red suite "pending the test step".
-   - **Nothing:** note the decision in `EPIC.md` if it affects later tickets.
+   - **Nothing:** note the decision in `EPIC.md` if it affects later tickets (one line, **Settled decisions**).
 4. **Tell only the affected sessions**, by name, what changed and what you ask of them. Never edit a
    task a worker is running without telling it. A Docker worker is told with `send` (**Docker
    workers**). If `SendMessage` or `ListAgents` is unavailable, tell the user which
@@ -83,3 +83,7 @@ When every task a decision line or merge-plan row names has merged, move it to
 `.claude/epics/<slug>/EPIC-decisions.md`, leaving a pointer in `EPIC.md` (`- 361 scribe lane:
 see EPIC-decisions.md`). Mixed lines stay. `EPIC.md` keeps the goal, scope, open decisions, standing
 rules (quality bar, Hold, Version, Shared files) and unmerged rows.
+
+A new decision line in either file is one line, in agent style: what, why, who decided, and when to reopen it
+(`- <task> <topic>: <what>; <why>; <who>, <date>; reopen if <condition>`). The merge-plan table, moved rows,
+standing rules and open live checks keep their form, and nothing recorded is deleted.

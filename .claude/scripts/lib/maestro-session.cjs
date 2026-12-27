@@ -33,6 +33,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/core/plugin-entries/maestro-session.ts
 var maestro_session_exports = {};
 __export(maestro_session_exports, {
+  AGENT_STYLE: () => AGENT_STYLE,
   AUTO_COMMIT_SUBJECT: () => AUTO_COMMIT_SUBJECT,
   BLOCKED_LABEL: () => BLOCKED_LABEL,
   BOOKKEEPING_DIRS: () => BOOKKEEPING_DIRS,
@@ -81,6 +82,7 @@ __export(maestro_session_exports, {
   SESSION_STATE_NAME: () => SESSION_STATE_NAME,
   SESSION_TASKS_NAME: () => SESSION_TASKS_NAME,
   SESSION_WORKTREE_NAME: () => SESSION_WORKTREE_NAME,
+  USER_STYLE: () => USER_STYLE,
   acceptedLabels: () => acceptedLabels,
   acknowledgeGaps: () => acknowledgeGaps,
   addHandbackRefusal: () => addHandbackRefusal,
@@ -550,6 +552,10 @@ function readGlobalHandoff(handoffId2) {
     return null;
   }
 }
+
+// src/core/writing-style.ts
+var AGENT_STYLE = "Agent-only text: result, facts, required fields. Fragments fine, no story or recap, each fact once, clear to a reader without today's context. Keep verbatim: commands, paths, errors, commit ids, and anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit failed or skipped checks, doubts or assumptions. Required formats win.";
+var USER_STYLE = "Talking to the user directly: answer first, short plain sentences, only what was asked plus what changes their decision (risk, failure, skipped step).";
 
 // src/core/hook-arbitration.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
@@ -4800,7 +4806,7 @@ function shown(r) {
 }
 function payloadRequirement(routes, opts) {
   if (routes.length === 0) return null;
-  const head = "REQUIRED before your HANDOFF line: write the payload for the route you take to its channel file, with the Write tool (it creates the folder; no mkdir). The next agent starts from that file and the stop hook checks it was written during THIS run; if it is missing you are resumed to write it. Nothing to say: the file holds `{}`.";
+  const head = "REQUIRED before your HANDOFF line: write the payload for the route you take to its channel file, with the Write tool (it creates the folder; no mkdir). The next agent starts from that file and the stop hook checks it was written during THIS run; if it is missing you are resumed to write it. Nothing to say: the file holds `{}`. Only facts the next agent can't get from the diff or task file. Don't repeat them in your final message, unless this write is denied: then put the full payload before your HANDOFF line.";
   if (opts.withShapes) {
     const groups = [];
     for (const r of routes) {
@@ -9307,6 +9313,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  AGENT_STYLE,
   AUTO_COMMIT_SUBJECT,
   BLOCKED_LABEL,
   BOOKKEEPING_DIRS,
@@ -9355,6 +9362,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   SESSION_STATE_NAME,
   SESSION_TASKS_NAME,
   SESSION_WORKTREE_NAME,
+  USER_STYLE,
   acceptedLabels,
   acknowledgeGaps,
   addHandbackRefusal,

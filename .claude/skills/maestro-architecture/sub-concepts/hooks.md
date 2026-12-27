@@ -159,7 +159,7 @@ Claude Code caps each string a hook injects (`additionalContext`, `systemMessage
 
 | Tier | Parts | Rule |
 | --- | --- | --- |
-| `required` | warnings, meeting and owner-run notices, resume line, routing lines and the `HANDOFF:` instruction, each route's payload file name, a resume's file lists, channel scope line, worktree and Docker notes | Always inline |
+| `required` | warnings, meeting and owner-run notices, resume line, routing lines and the `HANDOFF:` instruction, each route's payload file name, the agent-style text (`415`, first run only), a resume's file lists, channel scope line, worktree and Docker notes | Always inline |
 | `spillable` | payload shapes, test-hint shapes, report format | Moved first, largest first |
 | `inline-preferred` | loaded and referenced skills, hand-off and gap-report bodies | Moved after every spillable part, largest first |
 

@@ -24,7 +24,7 @@ declare their files.
 **How.** Write the note first, then message:
 
 1. `maestro-epic.cjs note <other-slug> --from-epic <slug> --subject "<one line>" [--needs-reply] --file -`
-   with the body on stdin. Add `--needs-reply` only when you need an answer from that manager; `reports`, `show` and
+   with the body on stdin, in agent style (facts and what you need, no story). Add `--needs-reply` only when you need an answer from that manager; `reports`, `show` and
    `watch` then mark the note NEEDS REPLY. It writes the other epic's inbox and prints the note id, its file and the
    manager to message, or says none is recorded.
 2. If that manager is live in `ListAgents`, send it one short line: `note n002 from <slug> is in
