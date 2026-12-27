@@ -25,7 +25,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Fewer approval turns (410 and 411, both merged; 410's live check passed; 411 says don't build): see EPIC-decisions.md.
 - Not built (2026-12-26): automatic commit approval. At most 12 of this epic's 129 commit requests were followed by a clean commit, since most tasks touch sensitive paths. Reopen only if clean commit stops exceed one third in another project's epic, counted the same way.
 - Deferred (user, 2026-12-26), no ticket: filing a subagent's question straight to the manager without the worker's main session.
-- 412 (merged 2026-12-27): see EPIC-decisions.md. Still open, for the user after updating the plugin to 0.16.164: check in a real manager session that the core survives /compact (steps in report r357).
+- 412 (merged 2026-12-27): see EPIC-decisions.md. Live check passed 2026-12-27 (0.16.166): after a `/compact` in a real manager session the whole core was still in context, first line to last, with no truncation notice and no reload.
 - 413 (doorbell test skipped with the channel flag, merged 2026-12-27): see EPIC-decisions.md. The fallback wording in opening.md was corrected in dd6660a9 (0.16.166). Live check 2026-12-27: with the flag on, the first `watch_epic` after a relaunch sent no test event and asked for no timer. Still open: a real report waking that manager (steps in report r360). `/reload-plugins` seems to leave the old doorbell server running: relaunch after a plugin update.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
