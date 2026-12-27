@@ -7,6 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   AUTO_KINDS,
@@ -431,6 +432,58 @@ describe("placedAgents and the briefs", () => {
 });
 
 // ── meeting-mode.ts ────────────────────────────────────────────────────────
+
+// 417: the workflow listing shows a pass route (a success route outside the steps chain) as a pass.
+describe("the common brief's workflow listing shows pass routes (417)", () => {
+  const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../");
+  const REAL_CONFIG = JSON.parse(
+    fs.readFileSync(path.join(REPO_ROOT, ".claude", "maestro.json"), "utf8")
+  ) as MaestroConfigV3;
+
+  const briefInput = (cfg: MaestroConfigV3): BriefInput => ({
+    cfg,
+    meeting: { id: "m-417", mode: "review", dir: "/x/maestro_sessions/s/meeting" },
+    participants: ["backend"],
+    agents: [{ name: "backend", tier: "project", path: ".claude/agents/backend.md", tools: "Read, Edit" }],
+    rules: [],
+    handoffFiles: [],
+    reportFiles: [],
+    evidence: { digest: null, postmortemsLog: null, taskPostMortems: [] },
+  });
+
+  const coldReview = (label?: string) => ({
+    name: "cold-flow",
+    nodes: [
+      { id: "backend", type: "agent" as const, instance: "backend" },
+      { id: "reviewer--cold-review", type: "agent" as const, instance: "reviewer--cold-review" },
+      { id: "test", type: "agent" as const, instance: "test" },
+    ],
+    edges: [
+      { from: "main-session", to: "backend", kind: "success" as const, sourceHandle: "bottom", targetHandle: "top" },
+      { from: "backend", to: "test", kind: "success" as const, sourceHandle: "bottom", targetHandle: "top" },
+      { from: "backend", to: "reviewer--cold-review", kind: "condition" as const, label: "on-track" },
+      { from: "reviewer--cold-review", to: "test", kind: "success" as const, ...(label ? { label } : {}) },
+    ],
+  });
+
+  it("lists an unlabelled pass route as a pass, and a labelled one with its label", () => {
+    const cfg: MaestroConfigV3 = {
+      ...defaultish,
+      workflows: [...defaultish.workflows, coldReview(), { ...coldReview("passed"), name: "labelled-flow" }],
+    };
+    const md = buildCommonBrief(briefInput(cfg));
+    expect(md).toContain("  - reviewer--cold-review —pass→ test");
+    expect(md).toContain("  - reviewer--cold-review —pass: passed→ test");
+    expect(md).toContain("  - backend —on-track→ reviewer--cold-review");
+    expect(md).not.toContain("undefined");
+  });
+
+  it("the real config's Backend and default workflows list the cold review's pass route to test", () => {
+    const md = buildCommonBrief(briefInput(REAL_CONFIG));
+    expect(md).toContain("  - reviewer--cold-review —pass→ test");
+    expect(md.split("\n").filter((l) => l.includes("undefined"))).toEqual([]);
+  });
+});
 
 describe("meeting-mode", () => {
   let tmp: string;

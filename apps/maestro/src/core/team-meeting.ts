@@ -602,7 +602,10 @@ export function buildCommonBrief(input: BriefInput): string {
   for (const wf of cfg.workflows ?? []) {
     const spec = workflowToSpec(wf, cfg.workflow_instances ?? []);
     L.push(`- **${spec.name}**: ${spec.steps.join(" → ") || "(no steps)"}`);
-    for (const c of spec.conditions ?? []) L.push(`  - ${c.from} —${c.label}→ ${c.to}`);
+    for (const c of spec.conditions ?? []) {
+      const label = c.kind === "success" ? (c.label ? `pass: ${c.label}` : "pass") : c.label;
+      L.push(`  - ${c.from} —${label}→ ${c.to}`);
+    }
   }
   const sl = resolveSkillLists(cfg);
   const list = (a: string[]) => (a.length ? a.join(", ") : "none");

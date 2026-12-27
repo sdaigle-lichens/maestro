@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.99"
-  last-update: d52153682ad0698107c123f5508f829fc655e8ab
+  version: "3.100"
+  last-update: 59a79023520ee9e6e427f7ed59c504e8f447413a
   cleaned-size: 14224
   cleaned-sub-size: 38319
 ---
@@ -176,7 +176,8 @@ files. `build:plugin-libs` does not write them, so a rebuild leaves them stale.
    `.claude/skills/maestro/SKILL.md`, the `.claude/settings.json` hooks, and `.claude/handoffs/` and
    `.claude/reports/` with `--checkout-seeds`: from this checkout's seeds, never the shared `~/.claude`
    stores), then re-renders HANDOFFS. A sandboxed agent cannot write those paths: hand the user exactly
-   `! pnpm refresh:runtime`, not `cp` lines.
+   `! pnpm refresh:runtime`, not `cp` lines. In a sandboxed session the rebuild itself can fail with
+   `operation not permitted` on `plugins/maestro/scripts/lib/`; that same `! pnpm refresh:runtime` covers it.
 2. `pnpm --filter maestro exec vitest run test/core/parity.test.ts`, before handing off. It covers every
    `.claude/scripts/` asset (hook scripts with their `.js` → `.cjs` rename included) and the STEPS region.
 

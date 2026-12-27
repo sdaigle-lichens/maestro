@@ -762,12 +762,20 @@ export interface ConfigIssue {
  * the success path, in a side column — this is how the seeded `refactor` agent exists today, and
  * the spec format keeps that expressible rather than requiring every condition endpoint to already
  * be a success-path step.
+ *
+ * An entry with `kind: "success"` (`417`) is a pass route outside the `steps` chain: where an off-path
+ * step (a cold review reached by a condition) goes when it passes. Its label is optional.
  */
 export interface WorkflowSpec {
   name: string;
   steps: string[];
-  conditions?: { from: string; to: string; label: string }[];
+  conditions?: WorkflowSpecRoute[];
 }
+
+/** One `WorkflowSpec.conditions` entry: a condition route (no `kind`, label required) or a pass route. */
+export type WorkflowSpecRoute =
+  | { from: string; to: string; label: string; kind?: undefined }
+  | { from: string; to: string; label?: string; kind: "success" };
 
 /**
  * What `applyWorkflowSpec` did — bucketed outcome fields, following `ApplyRulesSummary`'s
@@ -779,7 +787,7 @@ export interface WorkflowSpec {
  * separate, non-blocking report from `config-validate.ts`'s `duplicateAgentTypes` run over the
  * RESULTING config — reported alongside a successful apply, never used to refuse or repair it
  * (mirroring `maestro-render-orchestrator.cjs`'s "report before writing, never in place of
- * writing").
+ * writing"). It also names each pass route an update removed (`removed-pass-route`, `417`).
  */
 export interface ApplyWorkflowSpecResult {
   config: MaestroConfigV3;

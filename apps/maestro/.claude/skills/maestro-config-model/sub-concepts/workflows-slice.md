@@ -23,6 +23,26 @@ other writer — no schema change — and reuses `seed.ts`'s layout functions (`
 condition-label placement rather than inventing new geometry. `workflowToSpec` is the inverse, for
 showing a workflow's current spec back to a user before an `update`.
 
+**Pass routes (`417`).** A success edge that starts outside the steps chain (a cold review's pass to
+`test`, for example) is a `conditions` entry with `kind: "success"`: `{ from, to, kind: "success", label? }`.
+Without `kind` an entry is a condition route and needs a non-blank `label`.
+
+| Case | Result |
+| --- | --- |
+| `kind` other than `"success"` | refused, nothing written |
+| condition route without a label | refused, nothing written |
+| second success route from a step that already has one (chain or pass route) | refused, nothing written |
+
+- `workflowToSpec` lists every success edge outside the chain as a pass route, keeping its label if set.
+- An update keeps a pass route's stored `sourceHandle`/`targetHandle` (matched by its endpoints) and the
+  stored position of every existing node.
+- An update that leaves out a pass route the workflow has still applies. `issues` gets
+  `kind: "removed-pass-route"` with the exact entry to add back. No issue when the route's `from` or
+  `to` step left the workflow, or when the route moved into the steps chain.
+- A skill node keeps its stored id on update (the canvas stores `skill-1` for skill `x`), so its position and routes survive.
+- Known limits: a label on a success edge inside the chain is dropped by a round trip; a blank pass-route
+  label is accepted; a hand-edited workflow with two success edges from one step is read but refused on apply.
+
 The CLI half — `plugins/maestro/scripts/maestro-workflow-spec.cjs`, invoked by the `create-workflow`/
 `update-workflow` skills — is the one part of this mechanism that touches the filesystem: it does its
 own `readConfig` → `applyWorkflowSpec` → `writeConfig` → re-render cycle against

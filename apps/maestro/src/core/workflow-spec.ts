@@ -19,7 +19,7 @@ import { BASE_STEP, PER_SKILL_STEP, sideTracker } from "./seed.js";
 import { bareAgentName } from "./success-path.js";
 import { duplicateAgentTypes } from "./config-validate.js";
 import { baseOfGenerated, generatedAgentName } from "./step-names.js";
-import type { ApplyWorkflowSpecResult, WorkflowSpec } from "./contracts.js";
+import type { ApplyWorkflowSpecResult, ConfigIssue, WorkflowSpec, WorkflowSpecRoute } from "./contracts.js";
 import type { MaestroConfigV3, MaestroEdgeV3, MaestroInstanceV3, MaestroNodeV3, MaestroWorkflowV3 } from "./types.js";
 
 /** Off-path nodes (a condition endpoint not on the success path) get their own column. */
@@ -79,6 +79,84 @@ const succ = (from: string, to: string): MaestroEdgeV3 => ({
   targetHandle: "top",
 });
 
+/** The step token that names one of `wf`'s nodes (the inverse of `parseStep`); an unknown id is its own token. */
+function tokenFor(wf: MaestroWorkflowV3, nodeId: string): string {
+  const node = wf.nodes.find((n) => n.id === nodeId);
+  if (!node) return nodeId;
+  if (node.type === "human_review" || node.type === "manager_review") return node.id;
+  if (node.type === "skill") return `skill:${node.skill ?? node.id}`;
+  return node.instance ?? node.id;
+}
+
+/** The success chain from `main-session`: its edges in order, stopping before a node it already reached. */
+function successChain(wf: MaestroWorkflowV3): MaestroEdgeV3[] {
+  const chain: MaestroEdgeV3[] = [];
+  const seen = new Set<string>(["main-session"]);
+  let cur = "main-session";
+  for (;;) {
+    const next = wf.edges.find((e) => e.from === cur && e.kind === "success");
+    if (!next || seen.has(next.to)) return chain;
+    chain.push(next);
+    seen.add(next.to);
+    cur = next.to;
+  }
+}
+
+/**
+ * The node id a step token gets in an update of `wf`. A skill step already in `wf` keeps its stored id,
+ * which can differ from the skill id (the canvas stores `skill-1`): a new id would lose its position and
+ * rename its routes.
+ */
+function stepId(token: string, wf: MaestroWorkflowV3 | undefined): string {
+  const parsed = parseStep(token);
+  if (parsed.type !== "skill") return parsed.id;
+  return wf?.nodes.find((n) => n.type === "skill" && (n.skill ?? n.id) === parsed.skill)?.id ?? parsed.id;
+}
+
+/** A stored edge's endpoints as the node ids an update of `wf` gives them. */
+function appliedEnds(wf: MaestroWorkflowV3, e: MaestroEdgeV3): { from: string; to: string } {
+  return { from: stepId(tokenFor(wf, e.from), wf), to: stepId(tokenFor(wf, e.to), wf) };
+}
+
+/**
+ * What is wrong with `spec.conditions` as routes, before any node is built: an unknown `kind`, a
+ * condition route with no label, or a second success route from one step (`417`).
+ */
+function routeErrors(spec: WorkflowSpec): string[] {
+  const errors: string[] = [];
+  const chain = ["main-session", ...spec.steps.map((s) => parseStep(s).id)];
+  const nextOf = new Map<string, string>();
+  for (let i = 0; i < chain.length - 1; i++) nextOf.set(chain[i], chain[i + 1]);
+
+  for (const c of spec.conditions ?? []) {
+    const route = `Route "${c.from}" to "${c.to}"`;
+    // The spec comes from a JSON file, so `kind` can hold anything.
+    const kind: unknown = c.kind;
+    if (kind !== undefined && kind !== "success") {
+      errors.push(
+        `${route} has an unknown kind ${JSON.stringify(kind)}: use "success" for a pass route, or leave kind out for a condition route.`
+      );
+      continue;
+    }
+    if (c.kind !== "success") {
+      if (!c.label?.trim()) {
+        errors.push(`${route} is a condition route and needs a label (only a route of kind "success" can omit it).`);
+      }
+      continue;
+    }
+    const from = parseStep(c.from).id;
+    const next = nextOf.get(from);
+    if (next !== undefined) {
+      errors.push(
+        `${route} is a second success route: "${c.from}" already goes to "${next}" on success, and a step has one next step on success.`
+      );
+      continue;
+    }
+    nextOf.set(from, parseStep(c.to).id);
+  }
+  return errors;
+}
+
 /**
  * Build (or update) one workflow in `cfg` from a `WorkflowSpec`. Pure: returns a new config and
  * workflow, writes nothing anywhere. See `ApplyWorkflowSpecResult`'s own doc for the result shape.
@@ -99,6 +177,9 @@ const succ = (from: string, to: string): MaestroEdgeV3 => ({
  * (`x: 0`, success-path order) or a side column (`x: 360`, everything else) using the same
  * `BASE_STEP`/`PER_SKILL_STEP` vertical rhythm `seed.ts` seeds with. Condition-label offsets are
  * always recomputed via `placeConditionLabels`, in every mode.
+ *
+ * A `conditions` entry of `kind: "success"` becomes a success edge outside the chain (`417`). Leaving out
+ * one the workflow has removes it, and `issues` names it (`removedPassRoutes`).
  */
 export function applyWorkflowSpec(
   cfg: MaestroConfigV3,
@@ -114,6 +195,7 @@ export function applyWorkflowSpec(
   if (mode === "update" && !existingWorkflow) {
     errors.push(`No workflow named "${spec.name}" exists to update. Use create mode, or check the name.`);
   }
+  errors.push(...routeErrors(spec));
   if (errors.length > 0) {
     return {
       config: cfg,
@@ -123,6 +205,8 @@ export function applyWorkflowSpec(
       errors,
     };
   }
+
+  const idOf = (token: string): string => stepId(token, existingWorkflow);
 
   // Every node id already present in the workflow being updated keeps its stored position.
   const existingPositions = new Map<string, { x: number; y: number }>();
@@ -189,7 +273,7 @@ export function applyWorkflowSpec(
   const placedBareAgents = new Map<string, string>();
 
   function buildNode(token: string, x: number, y: number): MaestroNodeV3 | null {
-    const parsed = parseStep(token);
+    const parsed = { ...parseStep(token), id: idOf(token) };
     if (parsed.unusableStep !== undefined) {
       errors.push(
         `Step "${token}": the step name "${parsed.unusableStep}" has no letters or digits, so it cannot name an agent.`
@@ -271,7 +355,7 @@ export function applyWorkflowSpec(
   let sideY = BASE_STEP;
   for (const c of spec.conditions ?? []) {
     for (const token of [c.from, c.to]) {
-      const id = parseStep(token).id;
+      const id = idOf(token);
       if (nodeById.has(id)) continue;
       const node = buildNode(token, SIDE_COLUMN_X, sideY);
       if (node) sideY += BASE_STEP + (node.type === "agent" ? skillCount(node.instance as string) : 0) * PER_SKILL_STEP;
@@ -288,7 +372,7 @@ export function applyWorkflowSpec(
     };
   }
 
-  const seq = ["main-session", ...spec.steps.map((s) => parseStep(s).id)];
+  const seq = ["main-session", ...spec.steps.map(idOf)];
   const edges: MaestroEdgeV3[] = [];
   for (let i = 0; i < seq.length - 1; i++) edges.push(succ(seq[i], seq[i + 1]));
 
@@ -304,17 +388,33 @@ export function applyWorkflowSpec(
   // `sideTracker` computes. `side()` is still called for every route, existing or new, purely to
   // keep its alternation counter advancing the way it would if every route had been placed fresh,
   // so a route added alongside several existing ones on the same source still alternates sensibly.
+  // A pass route keeps both its handles, matched by its endpoints alone: a step has one, so its label
+  // identifies nothing. It never calls `side()`, so it does not move the condition routes' sides.
   const existingConditionSide = new Map<string, string>();
+  const existingSuccess = new Map<string, MaestroEdgeV3>();
   if (existingWorkflow) {
     for (const e of existingWorkflow.edges) {
-      if (e.kind === "condition" && e.sourceHandle)
+      if (e.kind === "success") {
+        const ends = appliedEnds(existingWorkflow, e);
+        existingSuccess.set(`${ends.from}|${ends.to}`, e);
+      } else if (e.sourceHandle) {
         existingConditionSide.set(`${e.from}|${e.to}|${e.label ?? ""}`, e.sourceHandle);
+      }
     }
   }
   const side = sideTracker(nodes);
   for (const c of spec.conditions ?? []) {
-    const from = parseStep(c.from).id;
-    const to = parseStep(c.to).id;
+    const from = idOf(c.from);
+    const to = idOf(c.to);
+    if (c.kind === "success") {
+      const edge = succ(from, to);
+      const stored = existingSuccess.get(`${from}|${to}`);
+      if (stored?.sourceHandle) edge.sourceHandle = stored.sourceHandle;
+      if (stored?.targetHandle) edge.targetHandle = stored.targetHandle;
+      if (c.label) edge.label = c.label;
+      edges.push(edge);
+      continue;
+    }
     const computedSide = side(from, to);
     const sourceHandle = existingConditionSide.get(`${from}|${to}|${c.label}`) ?? computedSide;
     edges.push({ from, to, kind: "condition", label: c.label, sourceHandle, targetHandle: "top" });
@@ -333,8 +433,33 @@ export function applyWorkflowSpec(
   // Reported alongside the result, never used to repair or refuse the write — see this file's own
   // header and `config-validate.ts`'s.
   const issues = duplicateAgentTypes(config);
+  if (existingWorkflow) issues.push(...removedPassRoutes(existingWorkflow, workflow));
 
   return { config, workflow, createdInstances, issues, errors: [] };
+}
+
+/**
+ * One issue per pass route outside `before`'s success chain that `after` no longer has (`417`). Silent
+ * when one of its steps left the workflow, or when the same route is now part of the chain.
+ */
+function removedPassRoutes(before: MaestroWorkflowV3, after: MaestroWorkflowV3): ConfigIssue[] {
+  const chain = new Set(successChain(before));
+  const issues: ConfigIssue[] = [];
+  for (const e of before.edges) {
+    if (e.kind !== "success" || chain.has(e)) continue;
+    const { from, to } = appliedEnds(before, e);
+    if (!after.nodes.some((n) => n.id === from) || !after.nodes.some((n) => n.id === to)) continue;
+    if (after.edges.some((a) => a.kind === "success" && a.from === from && a.to === to)) continue;
+    issues.push({
+      kind: "removed-pass-route",
+      workflow: after.name,
+      detail:
+        `The update removed the pass route from "${tokenFor(before, e.from)}" to "${tokenFor(before, e.to)}" ` +
+        `of workflow "${after.name}": the spec left it out. To keep it, add ` +
+        `${JSON.stringify({ from: tokenFor(before, e.from), to: tokenFor(before, e.to), kind: "success", label: e.label || undefined })} to its conditions.`,
+    });
+  }
+  return issues;
 }
 
 /**
@@ -343,35 +468,25 @@ export function applyWorkflowSpec(
  * not the display labels `successPathSteps` in `success-path.ts` produces — those read `"@backend"`,
  * which isn't a step token). `conditions` is every labeled condition edge; an unlabeled one is
  * dropped, matching the HANDOFF contract's own rule that an unlabeled condition edge isn't routable.
+ * It also holds every success edge outside that path, as `kind: "success"` (`417`), in edge order.
  */
 export function workflowToSpec(wf: MaestroWorkflowV3, _instances: MaestroInstanceV3[]): WorkflowSpec {
   // `_instances` is part of the signature for symmetry with `applyWorkflowSpec`'s inputs and
   // because a future step-token vocabulary addition may need it; today a node's own `instance`
   // field already carries the name a step token resolves to, so nothing here reads the array.
-  const nodeById = new Map(wf.nodes.map((n) => [n.id, n]));
+  const chain = successChain(wf);
+  const onChain = new Set(chain);
+  const steps = chain.map((e) => tokenFor(wf, e.to));
 
-  function tokenFor(nodeId: string): string {
-    const node = nodeById.get(nodeId);
-    if (!node) return nodeId;
-    if (node.type === "human_review" || node.type === "manager_review") return node.id;
-    if (node.type === "skill") return `skill:${node.skill ?? node.id}`;
-    return node.instance ?? node.id;
+  const conditions: WorkflowSpecRoute[] = [];
+  for (const e of wf.edges) {
+    const ends = { from: tokenFor(wf, e.from), to: tokenFor(wf, e.to) };
+    if (e.kind === "success") {
+      if (!onChain.has(e)) conditions.push({ ...ends, kind: "success", ...(e.label ? { label: e.label } : {}) });
+    } else if (e.label) {
+      conditions.push({ ...ends, label: e.label });
+    }
   }
-
-  const steps: string[] = [];
-  const seen = new Set<string>(["main-session"]);
-  let cur = "main-session";
-  for (;;) {
-    const next = wf.edges.find((e) => e.from === cur && e.kind === "success");
-    if (!next || seen.has(next.to)) break;
-    steps.push(tokenFor(next.to));
-    seen.add(next.to);
-    cur = next.to;
-  }
-
-  const conditions = wf.edges
-    .filter((e) => e.kind === "condition" && e.label)
-    .map((e) => ({ from: tokenFor(e.from), to: tokenFor(e.to), label: e.label as string }));
 
   return { name: wf.name, steps, conditions: conditions.length > 0 ? conditions : undefined };
 }
