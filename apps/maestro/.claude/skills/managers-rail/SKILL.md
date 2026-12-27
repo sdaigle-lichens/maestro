@@ -3,8 +3,8 @@ name: managers-rail
 description: "The desktop app's managers rail and manager page: the herdr client, avatars, badges, Not running group, reply box, menu buttons, review file. Use when editing herdr-client.ts, managers.ts or manager-*.ts, or when an avatar, badge, start command, reply or menu button misbehaves."
 metadata:
   type: concept-skill
-  version: "1.3"
-  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
+  version: "1.4"
+  last-update: 5216f47aec409277ca77c4fe539dc0319a2aebb8
 ---
 
 # Managers rail
@@ -21,9 +21,10 @@ only reads herdr and copies a line; it never launches a manager. Task `267`.
 
 | File | What it owns |
 | --- | --- |
-| `core/herdr-client.ts` | The app's one herdr client: `HerdrPort`, `nodeHerdr()`, `herdrOver()`, `parsePaneList()`. |
+| `core/herdr-client.ts` | The app's one herdr client: `HerdrPort`, `nodeHerdr()`, `herdrOver()`, `parsePaneList()`, and the event subscription (`nodeHerdrEvents`, `herdrEventsOver`, `parseHerdrEvent`, `parseSocketPath`). |
+| `core/managers-live-updates.ts` | The event driver's timing: the 250 ms debounce, the 15 s backstop poll, the reconnect backoff, `refreshPanes`, `managerKeysForPanes` (`363`). |
 | `core/managers.ts` | The pure rules: key, initials, colour, git-root join, transcript facts, seen record, snapshot, Not running, start line. |
-| `main/managers-rail.ts` | The app-wide poll, the cached snapshot, the transcript cache, the seen file, the IPC handlers' bodies. |
+| `main/managers-rail.ts` | The app-wide event driver's wiring, the cached snapshot, the transcript cache, the seen file, the IPC handlers' bodies. |
 | `renderer/src/components/managers-rail.tsx` | The rail: avatars, tooltip, badges, herdr-absent state, Not running group. |
 | `renderer/src/utils/managers-context.tsx` | `ManagersProvider`: subscribes to pushes, seeds once, wraps `markSeen` and `copyStartLine`. |
 | `renderer/src/utils/managers.ts` | Pure renderer helpers: tooltip lines, start-line toasts, readable text on a colour. |
@@ -54,7 +55,10 @@ The rail sits at the far right of the root layout (`__root.tsx`), beside the ses
   `null` (reads) or `{ok: false, error}` (actions).
 - **Calls:** `listPanes` (`pane list`), `readPane` (`agent read`), `promptAgent` (`agent prompt`, refused by
   herdr for a blocked agent), `sendKeys` (`agent send-keys`), `focusPane` (`agent focus`).
-- **Isolation.** The module imports `child_process`, so it is on the reviewed list in
+- **Event subscription** (`363`, `nodeHerdrEvents`, `herdrEventsOver`). One long-lived unix socket (a named pipe on Windows), path from the `socket:` line of `herdr status server`, read at each connection. The app sends `events.subscribe` with one `pane.agent_status_changed` entry per watched manager pane and waits for `subscription_started` (5 s, else unavailable). The stream is newline-delimited JSON; a line over 1 MiB ends it. A changed pane set replaces the connection; the same set does not.
+- **Event parse** (`parseHerdrEvent`). Accepts the name with dots or underscores, needs an explicit pane id, ignores other fields, and never throws. Other events are dropped.
+- **Version record.** `HERDR_EVENTS_BUILT_AGAINST = "0.9.5 / protocol 22"` (live check PASS, 2026-12-26).
+- **Isolation.** The module imports `child_process` and `node:net`, so it is on the reviewed list in
   `test/isolation.test.ts` (see [`claude-session-bridge`](../claude-session-bridge/SKILL.md)).
   `worker-delivery.ts` keeps its own `herdr pane run` / `pane close` on the plugin side and is unchanged.
 
@@ -125,9 +129,11 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 
 ## main/managers-rail.ts: poll, cache, seen file
 
-- **One app-wide poll**, not one per window: `MANAGERS_POLL_MS = 5000`. `startManagersPoller` takes a getter
-  for the open project root and reads it at each poll.
-- **One in-flight poll.** Concurrent `refreshManagers()` calls share it.
+- **One app-wide driver**, not one per window. `startManagersPoller` starts `managersLiveUpdates` with `nodeHerdrEvents`, and takes a getter for the open project root that is read at each refresh.
+- **Events.** An event for a watched manager pane starts one fixed 250 ms window (`EVENT_DEBOUNCE_MS`) from the first event; later events in it are not extended. Its panes go to `refreshPanes`, which drops their cached transcripts and refreshes. An event for any other pane is dropped before a read.
+- **Backstop poll.** `MANAGERS_POLL_MS = MANAGERS_FALLBACK_POLL_MS = 15_000`, in both modes. With no subscription it is the whole rail.
+- **Reconnect.** A drop or refusal waits 1 s, 2 s, 4 s … capped at 30 s (`RECONNECT_BASE_MS`, `RECONNECT_MAX_MS`); going live resets it. Going live refreshes every watched pane once, because changes during the gap were never delivered. A drop never stops the rail.
+- **One in-flight refresh.** Concurrent `refreshManagers()` calls share it; an event refresh waits for it, then reads herdr again.
 - **Push only on change.** `publish` compares the JSON text and sends `managers:changed` to every window only
   when it differs.
 - **Survives a project switch.** The snapshot is main-owned and is **not** retargeted on `project:changed`,
@@ -135,11 +141,11 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
   Only `notRunning` follows the open project, because the getter is read each poll.
 - **Transcript throttle.** `TRANSCRIPT_MAX_AGE_MS = 30_000`. A cached transcript fact is reused while the
   pane's session id, status and title are unchanged and the entry is younger than 30 s (`267` q002). Entries
-  for keys with no avatar are pruned.
+  for keys with no avatar are pruned. An event refresh drops its panes' cached transcripts first, so a fast turn still reads its transcript.
 - **Handlers.** `managers:copyStartLine` acts only on a key in the cached `notRunning` list and writes the
   clipboard here. `managers:markSeen` acts only on a cached avatar key, records its newest message, and pushes
   the snapshot with the dot cleared. Unknown keys change nothing.
-- **IPC:** `managers:snapshot`, `managers:copyStartLine`, `managers:markSeen` and the event `managers:changed`. The manager page adds `managers:page`, `managers:reply`, `managers:focus`, `managers:completions`, `managers:answer` and `managers:openReview` (below).
+- **IPC:** `managers:snapshot`, `managers:copyStartLine`, `managers:markSeen` and the events `managers:changed` and `managers:activity` (the manager keys to reload; sent after every event-driven refresh, even when the snapshot is unchanged). The manager page adds `managers:page`, `managers:reply`, `managers:focus`, `managers:completions`, `managers:answer` and `managers:openReview` (below).
 
 ## The manager page (`268`)
 
@@ -154,7 +160,7 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 - **Plain-questions hint:** `plainQuestionsOff` when the project's `manager_plain_questions` is off.
 - **Any project:** the page reads its own epic, transcript and pane, not the open project's.
 
-The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on each rail push and after a reply. `components/manager-reply-box.tsx` calls `managers.reply`. "Open in herdr" calls `managers.focus` (`herdr agent focus`).
+The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on each rail push, after a reply, and on each `managers:activity` push that names its key (`managers.onActivity`). `components/manager-reply-box.tsx` calls `managers.reply`. "Open in herdr" calls `managers.focus` (`herdr agent focus`).
 
 ## The reply box's completions and draft (`270`)
 
@@ -209,6 +215,7 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 
 - **Adding a herdr call** means adding it to `HerdrPort` and `herdrOver`, with an explicit pane id and
   the same tolerant parse. Do not call `herdr` from anywhere else in the app.
+- **Changing the subscription** means editing `herdrEventsOver` or `parseHerdrEvent`. Only `pane.agent_status_changed` is subscribed; a herdr upgrade re-checks `HERDR_EVENTS_BUILT_AGAINST`.
 - **Adding a field to the snapshot** means changing the `ManagersSnapshot` type in `contracts.ts`; the push and the seed share it.
 - **Building the start command again** in the rail, the poll or a test fixture is the failure this design
   forbids. Call `startLine` or `openManagerPlan`.
@@ -220,6 +227,8 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 
 ## Tests
 
+- `test/core/herdr-events-363.test.ts`, `herdr-events-363-gaps.test.ts`: `parseHerdrEvent`, `parseSocketPath`, and `herdrEventsOver` over a fake socket (handshake, timeout, framing, pane-set replacement, unavailable answers).
+- `test/core/managers-live-updates-363.test.ts`, `managers-live-updates-363-gaps.test.ts`: the debounce, the unrelated-pane filter, the 15 s poll, reconnect backoff, the going-live refresh and `refreshPanes`, with a fake event source and fake timers.
 - `test/core/herdr-client.test.ts`: `parsePaneList` tolerance, explicit pane ids (no focused or current pane), refused session ids, and the argv each `herdrOver` call sends.
 - `test/core/managers.test.ts`: listing across projects, subfolder and linked-worktree cwds, the id join and the title fallback with `rerunSetManager`, initials and colour. Runs over tmp dirs and a fake herdr port; no live herdr.
 - `test/renderer/managers-rail-267.test.ts`: `readableTextOn`, `avatarTooltipLines` and `startLineToasts`.

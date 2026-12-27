@@ -1,0 +1,211 @@
+// `363`: keeps the managers rail fresh from herdr's agent-status events, with a backstop poll. One driver for the
+// whole app (main/managers-rail.ts wires it). Everything about timing lives here: the debounce of an event burst,
+// the 15 s backstop poll (in both modes), the reconnect backoff and the refresh when the subscription goes live.
+// The socket, framing and handshake are herdr-client.ts's (`HerdrEventSource`); refreshing and notifying are the
+// caller's (`refresh`, `refreshPanes`). Timers are injected so tests run on fake ones.
+
+import type { ManagersSnapshot } from "./contracts.js";
+import type { HerdrEventHandlers, HerdrEventSource } from "./herdr-client.js";
+import type { TranscriptCache } from "./managers.js";
+
+/** Events for watched panes inside this window after the first one give one refresh. */
+export const EVENT_DEBOUNCE_MS = 250;
+/** The backstop poll, live or not (`363` q004): it finds new managers, and keeps the rail updating when down. */
+export const MANAGERS_FALLBACK_POLL_MS = 15_000;
+/** Reconnect waits: 1 s, 2 s, 4 s, ... capped at 30 s, reset when the subscription goes live. */
+export const RECONNECT_BASE_MS = 1000;
+export const RECONNECT_MAX_MS = 30_000;
+
+export interface LiveTimers {
+  setTimeout(fn: () => void, ms: number): unknown;
+  clearTimeout(handle: unknown): void;
+}
+
+const realTimers: LiveTimers = {
+  setTimeout: (fn, ms) => setTimeout(fn, ms),
+  clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
+
+export interface ManagersLiveUpdatesOptions {
+  /** Opens the event source with the driver's handlers (`nodeHerdrEvents` in the app, a fake in tests). */
+  connect(handlers: HerdrEventHandlers): HerdrEventSource;
+  /**
+   * One refresh. `null`: the backstop poll. A pane list: herdr reported (or may have missed) a change for those
+   * manager panes, so their cached transcripts are stale and an open page should reload (`refreshPanes`).
+   */
+  refresh(paneIds: string[] | null): Promise<unknown>;
+  /** The panes of the managers the rail shows now; read after every refresh. */
+  managerPanes(): string[];
+  timers?: LiveTimers;
+}
+
+export interface ManagersLiveUpdates {
+  start(): void;
+  stop(): void;
+}
+
+function sameSet(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((x, i) => x === b[i]);
+}
+
+export function managersLiveUpdates(opts: ManagersLiveUpdatesOptions): ManagersLiveUpdates {
+  const timers = opts.timers ?? realTimers;
+  let source: HerdrEventSource | null = null;
+  let running = false;
+  /** The set last handed to `source.watch` (sorted, unique). */
+  let watched: string[] = [];
+  let mode: "idle" | "connecting" | "live" | "down" = "idle";
+  let backoff = RECONNECT_BASE_MS;
+  let pollTimer: unknown = null;
+  let reconnectTimer: unknown = null;
+  let debounceTimer: unknown = null;
+  const pending = new Set<string>();
+
+  const clear = (handle: unknown): null => {
+    if (handle !== null) timers.clearTimeout(handle);
+    return null;
+  };
+
+  /** After every refresh: hand herdr the current manager panes. The same set changes nothing (no reconnect). */
+  const syncWatch = (): void => {
+    if (!running || !source) return;
+    let next: string[];
+    try {
+      next = [...new Set(opts.managerPanes())].sort();
+    } catch {
+      return;
+    }
+    if (next.length === 0) {
+      reconnectTimer = clear(reconnectTimer);
+      backoff = RECONNECT_BASE_MS;
+      if (watched.length > 0 || mode !== "idle") source.watch([]);
+      watched = [];
+      mode = "idle";
+      return;
+    }
+    if (sameSet(next, watched) && mode !== "idle") return;
+    watched = next;
+    if (mode === "down" && reconnectTimer !== null) return; // the backoff timer connects with the new set
+    mode = "connecting";
+    source.watch(watched);
+  };
+
+  const run = (paneIds: string[] | null): void => {
+    if (!running) return;
+    let p: Promise<unknown>;
+    try {
+      p = opts.refresh(paneIds);
+    } catch (err) {
+      p = Promise.reject(err);
+    }
+    void p.catch(() => undefined).then(syncWatch);
+  };
+
+  const schedulePoll = (): void => {
+    pollTimer = clear(pollTimer);
+    if (!running) return;
+    pollTimer = timers.setTimeout(() => {
+      pollTimer = null;
+      run(null);
+      schedulePoll();
+    }, MANAGERS_FALLBACK_POLL_MS);
+  };
+
+  const flush = (): void => {
+    debounceTimer = null;
+    const panes = [...pending].sort();
+    pending.clear();
+    if (panes.length > 0) run(panes);
+  };
+
+  const handlers: HerdrEventHandlers = {
+    onEvent(event) {
+      if (!running || !watched.includes(event.paneId)) return; // not a known manager: dropped before any read
+      pending.add(event.paneId);
+      if (debounceTimer === null) debounceTimer = timers.setTimeout(flush, EVENT_DEBOUNCE_MS);
+    },
+    onState(state) {
+      if (!running || mode === "idle") return;
+      if (state === "live") {
+        reconnectTimer = clear(reconnectTimer);
+        backoff = RECONNECT_BASE_MS;
+        mode = "live";
+        // Changes made while the stream was down or being replaced were never delivered: refresh every watched
+        // pane once. Its syncWatch sees the same set and does not reconnect.
+        run([...watched]);
+        return;
+      }
+      mode = "down";
+      reconnectTimer = clear(reconnectTimer);
+      const wait = backoff;
+      backoff = Math.min(backoff * 2, RECONNECT_MAX_MS);
+      reconnectTimer = timers.setTimeout(() => {
+        reconnectTimer = null;
+        if (!running || !source || mode !== "down" || watched.length === 0) return;
+        mode = "connecting";
+        source.watch(watched);
+      }, wait);
+    },
+  };
+
+  return {
+    start() {
+      if (running) return;
+      running = true;
+      try {
+        source = opts.connect(handlers);
+      } catch {
+        source = null; // no subscription at all: the backstop poll alone keeps the rail updating
+      }
+      run(null);
+      schedulePoll();
+    },
+    stop() {
+      running = false;
+      pollTimer = clear(pollTimer);
+      reconnectTimer = clear(reconnectTimer);
+      debounceTimer = clear(debounceTimer);
+      pending.clear();
+      try {
+        source?.close();
+      } catch {
+        // closing never matters more than stopping
+      }
+      source = null;
+      watched = [];
+      mode = "idle";
+      backoff = RECONNECT_BASE_MS;
+    },
+  };
+}
+
+/** The keys of the managers whose panes are in `paneIds`. */
+export function managerKeysForPanes(snapshot: ManagersSnapshot | null, paneIds: string[]): string[] {
+  if (!snapshot) return [];
+  const panes = new Set(paneIds);
+  return snapshot.avatars.filter((a) => panes.has(a.paneId)).map((a) => a.key);
+}
+
+export interface RefreshPanesDeps {
+  /** The snapshot before this refresh (main's cache), or null. */
+  current(): ManagersSnapshot | null;
+  transcripts: TranscriptCache;
+  /** A refresh that starts after any one in flight (so it reads herdr after the event). */
+  refresh(): Promise<ManagersSnapshot>;
+  /** The open manager pages for these keys should reload. */
+  notify(keys: string[]): void;
+}
+
+/**
+ * An event-driven refresh for some manager panes. Drops their cached transcripts first, so a fast turn (idle,
+ * working, idle inside one debounce window: the status and title end where they started) still re-reads the
+ * transcript, then refreshes and names the managers to `notify` whether or not the snapshot changed: a page whose
+ * snapshot looks the same still has a new message to show.
+ */
+export async function refreshPanes(paneIds: string[], deps: RefreshPanesDeps): Promise<ManagersSnapshot> {
+  for (const key of managerKeysForPanes(deps.current(), paneIds)) deps.transcripts.delete(key);
+  const next = await deps.refresh();
+  const keys = managerKeysForPanes(next, paneIds);
+  if (keys.length > 0) deps.notify(keys);
+  return next;
+}

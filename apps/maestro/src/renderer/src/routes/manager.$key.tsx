@@ -3,7 +3,9 @@
 // manager's own project, epic, transcript and herdr pane for the key.
 //
 // It reads `managers.page(key)` on mount, again on every rail push (`useManagers().snapshot` changes only when
-// main's poll saw a change) and after a reply. It shows the conversation (manager text, the user's replies,
+// main published a changed snapshot), on every `managers:activity` push naming this key (`363`: main sends it
+// after a herdr event's refresh even when the snapshot did not change, e.g. a fast idle -> working -> idle turn)
+// and after a reply. It shows the conversation (manager text, the user's replies,
 // other input, tool activity collapsed), the newest unanswered marked question pinned above the reply box, a
 // blocked manager's screen read-only plus "answer this in herdr", "Open in herdr", and the plain-questions hint.
 
@@ -77,6 +79,16 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
   useEffect(() => {
     void refresh();
   }, [refresh, snapshot]);
+
+  // `363`: a herdr event for this manager. A fast turn can end in the same state, so no rail push follows; this
+  // push does. The request counter above drops the older read when both pushes arrive for one event.
+  useEffect(
+    () =>
+      window.maestro.managers.onActivity((keys) => {
+        if (keys.includes(managerKey)) void refresh();
+      }),
+    [managerKey, refresh]
+  );
 
   const openInHerdr = async (): Promise<void> => {
     setFocusError(null);
