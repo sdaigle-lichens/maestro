@@ -169,13 +169,13 @@ describe("a code-graph:… id in loaded_skills through the SubagentStart hook", 
   const cfg: MaestroConfigV3 = {
     version: 3,
     agents_available: ["scribe"],
-    skills_available: ["code-graph:scribe", "code-graph:explore-concept-skills", DESIGN],
+    skills_available: ["code-graph:scribe", "code-graph:update-concept-skills", DESIGN],
     workflow_instances: [
       {
         name: "scribe",
         agent: "scribe",
         loaded_skills: ["code-graph:scribe", DESIGN],
-        referenced_skills: ["code-graph:explore-concept-skills"],
+        referenced_skills: ["code-graph:update-concept-skills"],
       },
     ],
     workflows: [
@@ -211,7 +211,7 @@ describe("a code-graph:… id in loaded_skills through the SubagentStart hook", 
     await install(root);
     const ctx = contextOf(hook(path.join(root, ".claude", "scripts", "maestro-inject-agent-context.cjs"), root));
     expectPassedThrough(ctx);
-    expect(ctx).toContain("code-graph:explore-concept-skills");
+    expect(ctx).toContain("code-graph:update-concept-skills");
   });
 
   it("plugin copy: the same", () => {
