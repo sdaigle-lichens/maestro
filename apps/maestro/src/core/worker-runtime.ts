@@ -2825,11 +2825,14 @@ export function secretFileDenyRules(): string[] {
  */
 export const GUARDRAILS_RULE_EXCLUDE = "**/.claude/rules/guardrails.md";
 
+/** The guardrails' worktree-install rule, kept out of a container for the same reason as {@link GUARDRAILS_RULE_EXCLUDE}. */
+export const GUARDRAILS_WORKTREE_INSTALL_RULE_EXCLUDE = "**/.claude/rules/guardrails-worktree-install.md";
+
 /** The one definition behind {@link managedSettingsJson} and `containerSettingsOverride`. */
 function managedSettings() {
   return {
     sandbox: { enabled: false },
-    claudeMdExcludes: [GUARDRAILS_RULE_EXCLUDE],
+    claudeMdExcludes: [GUARDRAILS_RULE_EXCLUDE, GUARDRAILS_WORKTREE_INSTALL_RULE_EXCLUDE],
     permissions: { deny: secretFileDenyRules() },
   };
 }

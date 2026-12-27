@@ -498,7 +498,10 @@ describe("image tag inputs (175)", () => {
 
   it("managed settings exclude the guardrails rule, keep the sandbox off and the deny rules, and the tag follows (272)", () => {
     const settings = JSON.parse(managedSettingsJson());
-    expect(settings.claudeMdExcludes).toEqual(["**/.claude/rules/guardrails.md"]);
+    expect(settings.claudeMdExcludes).toEqual([
+      "**/.claude/rules/guardrails.md",
+      "**/.claude/rules/guardrails-worktree-install.md",
+    ]);
     expect(settings.sandbox).toEqual({ enabled: false });
     expect(settings.permissions.deny).toEqual(secretFileDenyRules());
     const without = { ...settings };

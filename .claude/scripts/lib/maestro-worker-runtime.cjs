@@ -2215,10 +2215,11 @@ function secretFileDenyRules() {
   );
 }
 var GUARDRAILS_RULE_EXCLUDE = "**/.claude/rules/guardrails.md";
+var GUARDRAILS_WORKTREE_INSTALL_RULE_EXCLUDE = "**/.claude/rules/guardrails-worktree-install.md";
 function managedSettings() {
   return {
     sandbox: { enabled: false },
-    claudeMdExcludes: [GUARDRAILS_RULE_EXCLUDE],
+    claudeMdExcludes: [GUARDRAILS_RULE_EXCLUDE, GUARDRAILS_WORKTREE_INSTALL_RULE_EXCLUDE],
     permissions: { deny: secretFileDenyRules() }
   };
 }

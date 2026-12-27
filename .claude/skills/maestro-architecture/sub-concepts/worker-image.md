@@ -38,7 +38,7 @@ Launch refusals (each ends "the worker was not started", never a value):
 
 `setup-claude-guardrails` installs a rule (`.claude/rules/guardrails.md`) and a PreToolUse hook (`.claude/hooks/guardrails.mjs`), both written for a sandboxed host session. In a container they only cost context, hand-offs and blocked calls.
 
-- **The rule:** `managedSettingsJson()` adds `claudeMdExcludes: ["**/.claude/rules/guardrails.md"]` (`GUARDRAILS_RULE_EXCLUDE`), in the managed settings and the launch's `--settings` override alike (`406`). Not verified in a live container. Every deny rule and the secret guard stay.
+- **The rules:** `managedSettingsJson()` adds `claudeMdExcludes` for `**/.claude/rules/guardrails.md` (`GUARDRAILS_RULE_EXCLUDE`) and `**/.claude/rules/guardrails-worktree-install.md` (`GUARDRAILS_WORKTREE_INSTALL_RULE_EXCLUDE`), in the managed settings and the launch's `--settings` override alike (`406`). Not verified in a live container. Every deny rule and the secret guard stay.
 - **The hook:** `workerRunArgs()` passes `-e CLAUDE_GUARDRAILS=off`, honoured by `guardrails.mjs` from claude-tools 0.11.4. A project's hook is a COPY, so an older copy ignores the variable until `setup-claude-guardrails` refreshes it. A hook registered in `settings.local.json` is already dropped by the container copy (`186`); the switch matters for one in the shared `settings.json`.
 
 ## Image tag
