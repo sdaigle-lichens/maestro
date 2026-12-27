@@ -5,7 +5,7 @@
 // It reads `managers.page(key)` on mount, again on every rail push (`useManagers().snapshot` changes only when
 // main published a changed snapshot), on every `managers:activity` push naming this key (`363`: main sends it
 // after a herdr event's refresh even when the snapshot did not change, e.g. a fast idle -> working -> idle turn)
-// and after a reply. It shows the conversation (manager text, the user's replies,
+// and after a reply. It shows the conversation (manager text as markdown, the user's replies,
 // other input, tool activity collapsed), the newest unanswered marked question pinned above the reply box (`362`:
 // its numbered options, when parsed, as a pick list answered through the same reply path), a
 // blocked manager's screen read-only plus "answer this in herdr", "Open in herdr", and the plain-questions hint.
@@ -15,6 +15,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowSquareOutIcon, QuestionIcon, WarningIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import TopNav from "../components/top-nav";
+import ManagerMarkdown from "../components/manager-markdown";
 import ManagerMenuCard from "../components/manager-menu-card";
 import ManagerQuestionOptions from "../components/manager-question-options";
 import ManagerReplyBox, { type ReplyCompletions } from "../components/manager-reply-box";
@@ -266,9 +267,11 @@ function ManagerPageBody({
                 <QuestionIcon size={13} aria-hidden />
                 Open question
               </span>
-              <p className="m-0 whitespace-pre-wrap text-[13px] leading-relaxed text-maestro">
-                {page.pinnedQuestion.options.length > 0 ? page.pinnedQuestion.displayText : page.pinnedQuestion.text}
-              </p>
+              <ManagerMarkdown
+                text={
+                  page.pinnedQuestion.options.length > 0 ? page.pinnedQuestion.displayText : page.pinnedQuestion.text
+                }
+              />
               {page.pinnedQuestion.options.length > 0 ? (
                 <ManagerQuestionOptions
                   key={page.pinnedQuestion.id}
@@ -299,7 +302,7 @@ function ConversationRow({ entry, pinnedId }: { entry: ManagerConversationEntry;
             entry.id === pinnedId ? "border-amber-500/60 bg-amber-500/5" : "border-maestro bg-maestro-elevated"
           }`}
         >
-          <p className="m-0 whitespace-pre-wrap text-[13px] leading-relaxed text-maestro">{entry.text}</p>
+          <ManagerMarkdown text={entry.text} />
         </div>
       );
     case "user":
