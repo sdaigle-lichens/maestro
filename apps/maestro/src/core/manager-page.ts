@@ -16,6 +16,7 @@ import type {
   ManagerOpenReviewResult,
   ManagerPage,
   ManagerPageResult,
+  ManagerPinnedQuestion,
   ManagerReplyResult,
   ManagerToolCall,
 } from "./contracts.js";
@@ -37,6 +38,8 @@ import {
   isManagerText,
   isMarkedQuestion,
   isUserReply,
+  markedQuestionOptions,
+  questionTextWithoutOptions,
   messageId,
   openQuestionIndex,
   parseManagerKey,
@@ -131,6 +134,18 @@ export function conversationEntries(messages: ManagerMessage[]): ManagerConversa
   return entries;
 }
 
+/** `268`/`362`: the pinned question for the open marked question at `index`: its id, text and parsed options. */
+function pinnedQuestion(m: ManagerMessage, index: number): ManagerPinnedQuestion {
+  const text = textOf(m.message).trim();
+  const options = markedQuestionOptions(text);
+  return {
+    id: messageId(m, index),
+    text,
+    options,
+    displayText: options.length ? questionTextWithoutOptions(text) : text,
+  };
+}
+
 // ── the page ─────────────────────────────────────────────────────────────────────────────────────
 
 export interface ManagerPageOptions {
@@ -222,8 +237,7 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
     replyBlockedReason: refusal?.message ?? null,
     entries: all.slice(-MANAGER_PAGE_MAX_ENTRIES),
     omittedEntries: Math.max(0, all.length - MANAGER_PAGE_MAX_ENTRIES),
-    pinnedQuestion:
-      open >= 0 ? { id: messageId(messages[open], open), text: textOf(messages[open].message).trim() } : null,
+    pinnedQuestion: open >= 0 ? pinnedQuestion(messages[open], open) : null,
     screen,
     plainQuestionsOff: plainQuestionsOff(projectRoot),
     menu: screen === null ? null : pageMenu(recogniseMenu(screen, messages), projectRoot),

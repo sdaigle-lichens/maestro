@@ -1,0 +1,99 @@
+// `362`: the pinned open question's numbered options as a pick list, the way a Claude Code menu is answered.
+// Up/Down move the highlight and Enter picks, but only while the list itself has focus: the key handler sits on the
+// listbox element, never on the window, so arrow keys typed in the reply box below never move it. A click picks.
+// A pick sends the option's `reply` (`<number>. <text>`) through `managers.reply`, the reply box's own path, so
+// main applies the same refusal rule and answers the same message (refused while the manager is not waiting).
+// While the page already says the manager can't take a reply, the list is disabled, like the reply box.
+//
+// The route keys this component by the pinned question's id, so a new question starts at its first option.
+
+import { useState, type KeyboardEvent } from "react";
+import { callMain } from "../utils/call-main";
+import { canPickOption, highlightedOption, moveOptionHighlight, replyOutcome } from "../utils/manager-page";
+import type { ManagerPage, ManagerQuestionOption } from "../../../shared/ipc";
+
+export default function ManagerQuestionOptions({
+  page,
+  options,
+  onSent,
+}: {
+  page: ManagerPage;
+  options: ManagerQuestionOption[];
+  onSent: () => void;
+}) {
+  const [highlight, setHighlight] = useState<number | null>(null);
+  const [sending, setSending] = useState(false);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const current = highlightedOption(options, highlight);
+  const enabled = canPickOption(page, sending);
+  const listId = "manager-question-options";
+
+  const pick = async (option: ManagerQuestionOption): Promise<void> => {
+    if (!canPickOption(page, sending)) return;
+    setHighlight(option.number);
+    setSending(true);
+    setRefusal(null);
+    const res = await callMain(() => window.maestro.managers.reply(page.key, option.reply));
+    const outcome = replyOutcome(res.ok ? res.value : res);
+    setSending(false);
+    if (outcome.sent) onSent();
+    else setRefusal(outcome.message);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLUListElement>): void => {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlight(moveOptionHighlight(options, highlight, e.key));
+      return;
+    }
+    if (e.key === "Enter" && current) {
+      e.preventDefault();
+      void pick(current);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-1">
+      <ul
+        id={listId}
+        role="listbox"
+        tabIndex={0}
+        data-testid="manager-question-options"
+        aria-label="Answer options: Up and Down to move, Enter to pick"
+        aria-disabled={!enabled}
+        aria-activedescendant={current ? `${listId}-${current.number}` : undefined}
+        title={enabled ? undefined : (page.replyBlockedReason ?? undefined)}
+        onKeyDown={onKeyDown}
+        className="m-0 flex list-none flex-col gap-0.5 rounded-md p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
+      >
+        {options.map((option) => {
+          const selected = option.number === current?.number;
+          return (
+            <li
+              key={option.number}
+              id={`${listId}-${option.number}`}
+              role="option"
+              aria-selected={selected}
+              aria-disabled={!enabled}
+              data-number={option.number}
+              onClick={() => void pick(option)}
+              onMouseEnter={() => setHighlight(option.number)}
+              className={`flex items-baseline gap-2 rounded-md px-2 py-1 text-[13px] leading-relaxed text-maestro ${
+                enabled ? "cursor-pointer" : "cursor-not-allowed opacity-60"
+              } ${selected ? "bg-amber-500/20" : ""}`}
+            >
+              <span className="shrink-0 font-mono text-[12px] text-amber-500">{option.number}.</span>
+              <span className="min-w-0 whitespace-pre-wrap break-words">{option.text}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {refusal ? (
+        <p data-testid="manager-question-options-refusal" role="status" className="m-0 text-xs text-maestro-danger">
+          {refusal}
+        </p>
+      ) : null}
+    </div>
+  );
+}

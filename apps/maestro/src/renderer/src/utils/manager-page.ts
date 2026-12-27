@@ -6,6 +6,7 @@ import type {
   ManagerMenuButton,
   ManagerOpenReviewResult,
   ManagerPage,
+  ManagerQuestionOption,
   ManagerReplyResult,
   ManagerToolCall,
 } from "../../../shared/ipc";
@@ -93,4 +94,37 @@ export function openReviewOutcome(result: ManagerOpenReviewResult | { ok: false;
   if (result.ok) return null;
   if ("error" in result) return `Could not open the review file: ${result.error}`;
   return result.message;
+}
+
+/**
+ * `362`: the option the pinned question's list highlights. The highlight is kept as an option number, since the
+ * page reloads on every rail push with fresh option objects; a number the options no longer hold falls back to
+ * the first option. Null when there are no options.
+ */
+export function highlightedOption(
+  options: ManagerQuestionOption[],
+  highlight: number | null
+): ManagerQuestionOption | null {
+  return options.find((o) => o.number === highlight) ?? options[0] ?? null;
+}
+
+/**
+ * `362`: the option number the highlight moves to on Up or Down in the list: one step, stopping at the ends (no
+ * wrap, as a Claude Code menu). Any other key leaves it where it is. Null when there are no options.
+ */
+export function moveOptionHighlight(
+  options: ManagerQuestionOption[],
+  highlight: number | null,
+  key: string
+): number | null {
+  const current = highlightedOption(options, highlight);
+  if (!current) return null;
+  const at = options.indexOf(current);
+  const step = key === "ArrowDown" ? 1 : key === "ArrowUp" ? -1 : 0;
+  return options[Math.min(options.length - 1, Math.max(0, at + step))].number;
+}
+
+/** `362`: whether an option pick may be sent: the same rule as the reply box's send, without the text check. */
+export function canPickOption(page: ManagerPage | null, sending: boolean): boolean {
+  return !!page && page.canReply && !sending;
 }

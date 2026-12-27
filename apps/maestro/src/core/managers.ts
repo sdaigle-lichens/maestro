@@ -15,7 +15,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import type { ClosedManager, ManagerAvatar, ManagerStartLine, ManagersSnapshot } from "./contracts.js";
+import type {
+  ClosedManager,
+  ManagerAvatar,
+  ManagerQuestionOption,
+  ManagerStartLine,
+  ManagersSnapshot,
+} from "./contracts.js";
 import {
   isManagerSessionLive,
   listEpics,
@@ -180,6 +186,112 @@ export function openQuestionIndex(messages: ManagerMessage[]): number {
     else if (isUserReply(m)) lastReply = i;
   });
   return lastQuestion > lastReply ? lastQuestion : -1;
+}
+
+/** An option line: optional indent, a 1-2 digit number, `.`, whitespace, then text. */
+const OPTION_LINE = /^\s*(\d{1,2})\.\s+(\S.*)$/;
+/** A Markdown code fence: its lines are never options, and a fence ends a run. */
+const FENCE_LINE = /^\s*(```|~~~)/;
+
+/**
+ * `362`: the numbered options of a marked plain question in the maestro-manager skill's format (the
+ * `[maestro-question]` line, the question, options `1.`, `2.`, ..., then a line inviting an answer).
+ *
+ * Only text after the marker is read. A run starts at an option line numbered 1 and goes on while each
+ * next option line carries the next number. An indented non-blank line continues the current option; blank
+ * lines inside a run are skipped. Anything else (an unindented prose line such as the invitation, a code
+ * fence, an option line out of sequence) ends the run. The LAST run of two or more options is the answer, so a
+ * numbered list inside the question body before the real options is passed over. No such run: `[]`, and the
+ * page shows the question as plain text.
+ */
+export function markedQuestionOptions(text: string): ManagerQuestionOption[] {
+  return parseMarkedQuestion(text).options;
+}
+
+/**
+ * `362`: the question as the page shows it above the option list: `text` without the parsed option run (its
+ * option lines, continuation lines and the blank lines between them), so the question and the closing
+ * invitation stay. A run of blank lines left where the options were becomes one. With no options parsed it is
+ * `text` trimmed, unchanged.
+ */
+export function questionTextWithoutOptions(text: string): string {
+  const { lines, range } = parseMarkedQuestion(text);
+  if (!range) return text.trim();
+  return [...lines.slice(0, range.first), ...lines.slice(range.last + 1)]
+    .join("\n")
+    .replace(/\n[ \t]*\n(?:[ \t]*\n)+/g, "\n\n")
+    .trim();
+}
+
+type OptionRun = { number: number; parts: string[] }[];
+
+/** The parser behind both: the options and the line range (inclusive, into `lines`) their run spans. */
+function parseMarkedQuestion(text: string): {
+  lines: string[];
+  options: ManagerQuestionOption[];
+  range: { first: number; last: number } | null;
+} {
+  const lines = text.split(/\r?\n/);
+  const markerLine = lines.findIndex((l) => l.includes(MANAGER_QUESTION_MARKER));
+  if (markerLine < 0) return { lines, options: [], range: null };
+  let best: OptionRun = [];
+  let bestRange: { first: number; last: number } | null = null;
+  let run: OptionRun = [];
+  let first = -1;
+  let last = -1;
+  let inFence = false;
+  const close = () => {
+    if (run.length >= 2) {
+      best = run;
+      bestRange = { first, last };
+    }
+    run = [];
+  };
+  for (let i = markerLine; i < lines.length; i++) {
+    const full = lines[i] as string;
+    // On the marker's own line, only the text after the marker is read.
+    const line =
+      i === markerLine ? full.slice(full.indexOf(MANAGER_QUESTION_MARKER) + MANAGER_QUESTION_MARKER.length) : full;
+    if (FENCE_LINE.test(line)) {
+      close();
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    const m = OPTION_LINE.exec(line);
+    if (m) {
+      const n = Number(m[1]);
+      if (n === 1) {
+        close();
+        run = [{ number: 1, parts: [(m[2] as string).trim()] }];
+        first = i;
+        last = i;
+        continue;
+      }
+      if (run.length > 0 && n === run.length + 1) {
+        run.push({ number: n, parts: [(m[2] as string).trim()] });
+        last = i;
+        continue;
+      }
+      close();
+      continue;
+    }
+    if (line.trim() === "") continue;
+    if (run.length > 0 && /^\s/.test(line)) {
+      (run[run.length - 1] as { parts: string[] }).parts.push(line.trim());
+      last = i;
+      continue;
+    }
+    close();
+  }
+  close();
+  const options = best.map(({ number, parts }) => {
+    const option = parts.join(" ");
+    return { number, text: option, reply: `${number}. ${option}` };
+  });
+  // A run on the marker's own line would drop the marker with it: keep the full text then.
+  const range = bestRange as { first: number; last: number } | null;
+  return { lines, options, range: range && range.first > markerLine ? range : null };
 }
 
 /** A message's id: its uuid, else `#<index>`. */

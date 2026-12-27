@@ -22,6 +22,8 @@ import {
   managerInitials,
   managerKey,
   markSeen,
+  markedQuestionOptions,
+  questionTextWithoutOptions,
   parseManagerKey,
   readSeen,
   snapshotManagers,
@@ -821,7 +823,12 @@ describe("the manager page (268)", () => {
     const h = recordingHerdr([pane({ cwd: root, sessionId: SID_A })]);
     const r = await loadManagerPage(managerKey(root, "billing"), { herdr: h.port, readMessages: t.read });
     if (!r.ok) throw new Error(r.message);
-    expect(r.page.pinnedQuestion).toEqual({ id: "a2", text: `${MANAGER_QUESTION_MARKER}\nShip 13?` });
+    expect(r.page.pinnedQuestion).toEqual({
+      id: "a2",
+      text: `${MANAGER_QUESTION_MARKER}\nShip 13?`,
+      options: [],
+      displayText: `${MANAGER_QUESTION_MARKER}\nShip 13?`,
+    });
     expect(r.page.entries.map((e) => e.kind)).toEqual(["manager", "user", "manager", "input", "manager"]);
     expect(r.page).toMatchObject({ live: true, state: "waiting", canReply: true, screen: null });
   });
@@ -969,7 +976,12 @@ describe("the manager page: pin, reply and herdr edges (268)", () => {
     });
     expect(r.ok && r.page).toMatchObject({ entries: expect.any(Array), omittedEntries: 51 });
     expect(r.ok && r.page.entries).toHaveLength(400);
-    expect(r.ok && r.page.pinnedQuestion).toEqual({ id: "q0", text: `${MANAGER_QUESTION_MARKER}\nOld?` });
+    expect(r.ok && r.page.pinnedQuestion).toEqual({
+      id: "q0",
+      text: `${MANAGER_QUESTION_MARKER}\nOld?`,
+      options: [],
+      displayText: `${MANAGER_QUESTION_MARKER}\nOld?`,
+    });
   });
 
   it("does not pin a question from a subagent", async () => {
@@ -1083,5 +1095,130 @@ describe("the manager page: pin, reply and herdr edges (268)", () => {
       readMessages: none,
     });
     expect(r.ok && r.page.plainQuestionsOff).toBe(true);
+  });
+});
+
+// ── the marked question's numbered options (362) ────────────────────────────────────────────────
+
+describe("markedQuestionOptions and questionTextWithoutOptions (362)", () => {
+  const Q = MANAGER_QUESTION_MARKER;
+  it("parses the options of a question in the skill's format, with the reply each pick sends", () => {
+    const text = `${Q}\nShip 12?\n1. Yes, merge it\n2. No, wait\nAnswer with a number or in your own words.`;
+    expect(markedQuestionOptions(text)).toEqual([
+      { number: 1, text: "Yes, merge it", reply: "1. Yes, merge it" },
+      { number: 2, text: "No, wait", reply: "2. No, wait" },
+    ]);
+  });
+
+  it("returns none for a question without a numbered list, and for a single option", () => {
+    expect(markedQuestionOptions(`${Q}\nShould I ship 12? Answer yes or no.`)).toEqual([]);
+    expect(markedQuestionOptions(`${Q}\nShip?\n1. Only one\nAnswer.`)).toEqual([]);
+    expect(markedQuestionOptions("Ship 12?\n1. Yes\n2. No")).toEqual([]);
+  });
+
+  it("takes the last list of two or more options when the body has a numbered list before the options", () => {
+    const text = `${Q}\nWhich file?\n1. the first body item\n2. the second body item\nNow pick:\n1. Ship\n2. Hold\nAnswer with a number.`;
+    expect(markedQuestionOptions(text).map((o) => o.text)).toEqual(["Ship", "Hold"]);
+  });
+
+  it("joins a multi-line option's continuation lines with one space", () => {
+    const text = `${Q}\nShip?\n1. Ship it now\n   and tell Bob\n2. Hold\n   until Friday\nAnswer below.`;
+    expect(markedQuestionOptions(text)).toEqual([
+      { number: 1, text: "Ship it now and tell Bob", reply: "1. Ship it now and tell Bob" },
+      { number: 2, text: "Hold until Friday", reply: "2. Hold until Friday" },
+    ]);
+  });
+
+  it("stops the run at a gap in the numbering, and never counts a run that does not start at 1", () => {
+    expect(markedQuestionOptions(`${Q}\nQ?\n1. a\n3. c`)).toEqual([]);
+    expect(markedQuestionOptions(`${Q}\nQ?\n1. a\n2. b\n4. d`).map((o) => o.number)).toEqual([1, 2]);
+    expect(markedQuestionOptions(`${Q}\nQ?\n2. b\n3. c`)).toEqual([]);
+  });
+
+  it("ignores a numbered list inside a code fence, and a fence ends a run", () => {
+    expect(
+      markedQuestionOptions(`${Q}\nQ?\n\`\`\`\n1. not an option\n2. nope\n\`\`\`\n1. Yes\n2. No`).map((o) => o.text)
+    ).toEqual(["Yes", "No"]);
+    expect(markedQuestionOptions(`${Q}\nQ?\n1. a\n\`\`\`\n2. b\n\`\`\``)).toEqual([]);
+  });
+
+  it("reads CRLF line endings and trims the option text", () => {
+    const text = `${Q}\r\nQ?\r\n1.   Yes  \r\n2. No\r\nAnswer.`;
+    expect(markedQuestionOptions(text)).toEqual([
+      { number: 1, text: "Yes", reply: "1. Yes" },
+      { number: 2, text: "No", reply: "2. No" },
+    ]);
+  });
+
+  it("rejects other numbering forms and empty option text", () => {
+    expect(markedQuestionOptions(`${Q}\nQ?\n1) Yes\n2) No`)).toEqual([]);
+    expect(markedQuestionOptions(`${Q}\nQ?\n1. Yes\n2.`)).toEqual([]);
+    expect(markedQuestionOptions(`${Q}\nQ?\n1. Yes\n100. No`)).toEqual([]);
+  });
+
+  it("reads up to two-digit numbers in sequence", () => {
+    const text = `${Q}\nQ?\n${Array.from({ length: 10 }, (_, i) => `${i + 1}. opt${i + 1}`).join("\n")}`;
+    expect(markedQuestionOptions(text).map((o) => o.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  it("strips the option lines and keeps the question, the body list and the invitation", () => {
+    expect(
+      questionTextWithoutOptions(
+        `${Q}\nShip 12?\n1. Yes, merge it\n2. No, wait\nAnswer with a number or in your own words.`
+      )
+    ).toBe(`${Q}\nShip 12?\nAnswer with a number or in your own words.`);
+    expect(questionTextWithoutOptions(`${Q}\nWhich?\n1. body a\n2. body b\nNow pick:\n1. Ship\n2. Hold\nAnswer.`)).toBe(
+      `${Q}\nWhich?\n1. body a\n2. body b\nNow pick:\nAnswer.`
+    );
+  });
+
+  it("removes a multi-line option's continuation lines and collapses the blank lines left behind", () => {
+    const text = `${Q}\nQ?\n\n1. Ship it\n   now\n\n2. Hold\n\nAnswer.`;
+    expect(questionTextWithoutOptions(text)).toBe(`${Q}\nQ?\n\nAnswer.`);
+  });
+
+  it("returns the trimmed text unchanged when no options are parsed", () => {
+    expect(questionTextWithoutOptions(`  ${Q}\nShould I ship 12? Answer yes or no.  `)).toBe(
+      `${Q}\nShould I ship 12? Answer yes or no.`
+    );
+    expect(questionTextWithoutOptions(`${Q}\nShip?\n1. Only one`)).toBe(`${Q}\nShip?\n1. Only one`);
+  });
+
+  it("drops CRLF option lines and keeps the question and invitation", () => {
+    expect(questionTextWithoutOptions(`${Q}\r\nQ?\r\n1. Yes\r\n2. No\r\nAnswer.`)).toBe(`${Q}\nQ?\nAnswer.`);
+  });
+});
+
+describe("the manager page pins the parsed options (362)", () => {
+  it("carries the options and the display text of an open question with a numbered list", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const text = `${MANAGER_QUESTION_MARKER}\nShip 12?\n1. Yes, merge it\n2. No, wait\nAnswer with a number or in your own words.`;
+    const t = transcripts({ [SID_A]: [asst("a1", text)] });
+    const h = recordingHerdr([pane({ cwd: root, sessionId: SID_A })]);
+    const r = await loadManagerPage(managerKey(root, "billing"), { herdr: h.port, readMessages: t.read });
+    if (!r.ok) throw new Error(r.message);
+    expect(r.page.pinnedQuestion).toEqual({
+      id: "a1",
+      text,
+      options: [
+        { number: 1, text: "Yes, merge it", reply: "1. Yes, merge it" },
+        { number: 2, text: "No, wait", reply: "2. No, wait" },
+      ],
+      displayText: `${MANAGER_QUESTION_MARKER}\nShip 12?\nAnswer with a number or in your own words.`,
+    });
+  });
+
+  it("carries no options and the full text for an open question without a list", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const t = transcripts({ [SID_A]: [question("a1", "Should I ship 12? Answer yes or no.")] });
+    const h = recordingHerdr([pane({ cwd: root, sessionId: SID_A })]);
+    const r = await loadManagerPage(managerKey(root, "billing"), { herdr: h.port, readMessages: t.read });
+    if (!r.ok) throw new Error(r.message);
+    expect(r.page.pinnedQuestion).toMatchObject({
+      options: [],
+      displayText: `${MANAGER_QUESTION_MARKER}\nShould I ship 12? Answer yes or no.`,
+    });
   });
 });
