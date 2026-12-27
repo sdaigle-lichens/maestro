@@ -2782,7 +2782,11 @@
       "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "4e4a263d4acd0264ceb62ed955d5d642fc586d6d",
+      "at": "2026-12-27T00:46:51.117Z"
+    }
   },
   "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md": {
     "status": "done",
@@ -3278,6 +3282,13 @@
   "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md": {
     "status": "ready",
     "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md"
+    ],
     "epic": "token-saving"
   }
 }

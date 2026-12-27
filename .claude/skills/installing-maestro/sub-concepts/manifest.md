@@ -1,300 +1,176 @@
 # The manifest
 
-What an install writes, in two lists that both implementations mirror by hand: `STATIC_ASSETS`
-(the files) and `HOOK_REGISTRATIONS` (the settings entries). Since `033` there is no second file
-list — `handoffAssets()` is deleted and `runtimeAssets()` returns `STATIC_ASSETS` alone.
+What an install writes. Both implementations mirror two lists by hand: `STATIC_ASSETS` (files;
+`runtimeAssets()` returns it) and `HOOK_REGISTRATIONS` (settings entries, used only in the project form:
+[hook delivery](hook-delivery.md)). `install.test.ts` and `parity.test.ts` pin the set; count from the
+source, not from here.
 
-## Files — `runtimeAssets()`
+## Files
 
-Everything lands under `<project>/.claude/`. Three groups: scripts, libs (with `maestro-session-cleanup.cjs` beside them), and the
-`HOOK_SCRIPTS` renamed `.cjs`. (`351` added `maestro-agent-step-guard` and `scripts/lib/maestro-generated-agents.cjs`; `084` added
-`scripts/maestro-epic.cjs` and `scripts/lib/maestro-epic.cjs`; `113` added `maestro-session-name`, and
-the post-mortem hook joined the same list; `121` added `maestro-channel-write-guard`; `130`
-`maestro-human-review-gate`; `141` `maestro-session-heartbeat`; `194` `maestro-approval-guard`; `162` `scripts/maestro-workflow-drift.cjs`
-and `scripts/lib/maestro-seed.cjs`; `175` `scripts/maestro-worker-runtime.cjs` and `scripts/lib/maestro-worker-runtime.cjs`; `193` `scripts/lib/maestro-skill-availability.cjs` in `STATIC_ASSETS` of both installers; `340` `scripts/maestro-report-reconcile.cjs` and `scripts/lib/maestro-report-reconcile.cjs`.) `test/core/install.test.ts` and `parity.test.ts` pin the
-set; count from `STATIC_ASSETS` in `install.ts`, not from here.
+Everything lands in `<project>/.claude/scripts/`, libs in `scripts/lib/`.
 
-| Group                                               | Destination                        | Note                                                                                                          |
-| --------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Scripts the orchestrator, a hook, or the app invokes | `.claude/scripts/*.cjs`           | `maestro-set-session-workflow`, `maestro-render-orchestrator`, `maestro-task-status`, `maestro-check-runtime` (`require`d by the `maestro-step0` hook), `maestro-agent-forks` (`031`), `maestro-step1-gates` (`032`), `maestro-end-skills` (`089`), `maestro-step4-gate` (`046`), `maestro-resume-target` (`039`), `maestro-resolve-skill-path` (`061`), `maestro-workflow-spec` (`063` — the `create-workflow`/`update-workflow` skills' CLI), `maestro-epic` (`084` — epics and the report inbox), `maestro-worker-runtime` (`175` — the containerized worker launcher, `image`/`run`), `maestro-report-reconcile` (`340` — the `/maestro-update` reconcile offer's `list`/`apply`) |
-| Shared libs the copied scripts `require("./lib/…")` | `.claude/scripts/lib/*.cjs`        | `maestro-session`, `maestro-tasks`, `maestro-skill-regions`, `maestro-agent-sync` (`031`), `maestro-report-defaults` + `maestro-handoff-defaults` (`035`), `maestro-workflow-spec` (`063`), `maestro-epic` (`084`), `maestro-skill-lists` (`089`), `maestro-worker-runtime` (`175`), `maestro-report-reconcile` (`340`), `maestro-generated-agents` (`351`) |
-| Hook scripts                                        | `.claude/scripts/*.cjs`            | **renamed from `.js`** — see below                                                                            |
+| Script | What it is for |
+| --- | --- |
+| `maestro-step1-gates.cjs` | Harness-injected at Step 1: one line naming the start skills (`start_skills`; `--for to_maestro_tasks` picks the other list). In a Docker worker it first asks `startStepRefusal` for Maestro's start mark; without it the line is a STOP line (`406`) |
+| `maestro-step4-gate.cjs` | Harness-injected at Step 4: resolves `use_maestro_tasks`; names `/to-maestro-tasks` when on, a neutral line when off |
+| `maestro-end-skills.cjs` | Harness-injected at Step 7: the `end_skills.maestro` list as one line |
+| `maestro-set-session-workflow.cjs`, `maestro-task-status.cjs`, `maestro-render-orchestrator.cjs`, `maestro-resume-target.cjs`, `maestro-epic.cjs` | Invoked by the orchestrator or a skill |
+| `maestro-check-runtime.cjs` | Readiness check, required by the `maestro-step0` hook. Its CLI prints the same JSON for a **person**; the orchestrator never runs it |
+| `maestro-agent-forks.cjs` | `list`/`diff`/`update`/`keep`/`detach` over forked agents, driven by `/maestro-update`. `list` and `diff` write nothing. The Step 0 hook calls `computeAgentSync` directly |
+| `maestro-workflow-spec.cjs` | CLI of `create-workflow` / `update-workflow` |
+| `maestro-workflow-drift.cjs` | Backed by `lib/maestro-seed.cjs` |
+| `maestro-report-reconcile.cjs` | `/maestro-update`'s reconcile offer |
+| `maestro-resolve-skill-path.cjs` | [Skill resolution](skill-discovery.md) |
+| `maestro-worker-runtime.cjs` | Container worker launcher (`workers-and-landing`) |
+| `maestro-session-cleanup.cjs` | The `SessionEnd` hook's project twin. Node, not the plugin's `.sh`, because that shells out to `python3`, which a project may lack |
+| the `HOOK_SCRIPTS` | renamed `.js` → `.cjs`, table below |
 
-**The shared-libs group is a DEPENDENCY LIST, and it fails silently when it is wrong (`035`).** The
-rule it answers to: *every* `require("./lib/…")` reachable from a copied script must resolve from
-`.claude/scripts/` — including the ones written inside a try/catch, which is all of the sqlite ones
-(`node` < 22.5 has no `node:sqlite`). A lib the manifest forgets throws MODULE_NOT_FOUND, the catch
-swallows it, and the tier that require backed just stops existing: nothing logs, nothing fails, and
-the **plugin's** copy of the same hook — running from the marketplace cache with the whole `lib/`
-beside it — goes on answering, so which copy won the arbitration decides what an agent is told. That
-is how `lib/maestro-report-defaults.cjs` was missing for two releases: a project-local
-`maestro-inject-agent-context` resolved **no** output format at all for an agent whose report is
-only global (reports have no seed tier). `lib/maestro-handoff-defaults.cjs` was missing the same
-way, but degraded to `SEED_HANDOFFS` rather than to nothing; it is copied all the same, because the
-global row is the tier `/templates`' Handoffs tab writes and a route wired **after** the last
-install has no materialized project file to answer from — degrading to the seed there discards the
-user's customization.
+Libs: `maestro-session`, `-tasks`, `-skill-regions`, `-agent-sync`, `-workflow-spec`, `-epic`,
+`-worker-runtime`, `-seed`, `-skill-lists` (backs step1-gates and end-skills), `-skill-availability` (the
+PR plan and hook delivery), `-stop-instructions` (`maestro-task-status.cjs stop`), `-generated-agents`,
+`-report-defaults`, `-report-reconcile`, `-handoff-defaults`.
 
-The audit is now enforced rather than written down: `test/core/install.test.ts` › `installRuntime` ›
-*"copies every lib a copied script requires, including the ones inside a try/catch"* reads every
-`runtimeAssets()` entry's source, regex-scans for relative `require()` specifiers, resolves each
-against the asset's **destination** (the copied layout, not the plugin's), and asserts a manifest
-entry copies it. Static rather than a spawn, precisely because the failing branch sits behind a
-caught exception.
+**Harness-injected scripts exit 0 with no stderr on every input.** They are run by `!`-prefixed command
+injection in the orchestrator template, and a non-zero exit aborts the whole `/maestro` invocation. A
+missing file does the same, which is why the readiness check looks for them ([staleness](staleness.md)).
+Their permission is granted in the template's frontmatter, not in settings:
+`allowed-tools: Bash(node .claude/scripts/maestro-step1-gates.cjs)`. `allowed-tools` is a **grant, not a
+restriction**, and it leaves with the skill file on purge. Only a fresh copy delivers a new grant
+(`updating-maestro`'s frontmatter trap).
 
-**The `.js` → `.cjs` rename is load-bearing.** The `HOOK_SCRIPTS`
-(among them `maestro-inject-agent-context`, `maestro-subagent-log`, `maestro-session-log`,
-`maestro-validate-tasks`, `maestro-step0`, `maestro-enable-task-routing` (`047`),
-`maestro-post-mortem-context`, `maestro-session-name` (`113`), `maestro-channel-write-guard` (`121`),
-`maestro-human-review-gate` (`130`), `maestro-session-heartbeat` (`141`), `maestro-approval-guard` (`194`)) keep `.js` in the plugin, whose directory has no `package.json` declaring
-a module type. Inside a project the same file may sit under `"type": "module"`, which makes node
-parse their `require()` as ESM and fail the hook **on every tool call**. Scripts already named
-`.cjs` in the plugin are copied under their existing names. Add a hook script to the wrong list and
-it breaks only in projects that happen to be ESM.
+**The libs are a DEPENDENCY LIST that fails silently when wrong (`035`).** Every `require("./lib/…")`
+reachable from a copied script must resolve from `.claude/scripts/`, including those inside a try/catch
+(all the sqlite ones: node < 22.5 has no `node:sqlite`). A forgotten lib throws MODULE_NOT_FOUND, the catch
+swallows it, and that tier stops existing, while the plugin's copy, with the whole `lib/` beside it, keeps
+answering. `lib/maestro-report-defaults.cjs` was missing this way for two releases, leaving agents with no
+output format. `maestro-handoff-defaults` is needed because a route wired **after** the last install has
+only the global row to answer from. The test *"copies every lib a copied script requires, including the
+ones inside a try/catch"* enforces it, statically, against the copied layout.
 
-**Handoff protocols left the manifest in `033`.** They used to be a fourth group — the ~23
-`templates/handoffs/**.md` files walked off disk into `.claude/templates/handoffs/`, where the
-injector's fallback looked. Both the source directory and the destination are gone. What replaces
-them is not an asset copy but a **sync**: `syncProjectHandoffs()` materialises
+`lib/maestro-generated-agents.cjs` (`351`) is required by the step guard and by the renderer, which writes,
+refreshes and prunes the named steps' agents before it renders HANDOFFS. A project copy without it skips
+that part.
+
+**Handoffs are a sync, not assets (`033`).** `syncProjectHandoffs()` materialises
 `.claude/handoffs/<sender>/<receiver>.md` for exactly the routes the workflows wire, records
-`syncedFrom{version,hash}` in `maestro.json`'s `handoffs` slice, and leaves an edited file alone.
-The shipped floor is `SEED_HANDOFFS`, a constant bundled into `lib/maestro-session.cjs`, so it
-needs no file on disk to answer. Consequence for this manifest: an install's file count dropped
-from ~37 to 17 (31 today after later additions), and adding a handoff pair no longer touches
-`shippedRuntimeId` — it is a seed edit plus a `build:plugin-libs`.
+`syncedFrom{version,hash}` in `maestro.json`'s `handoffs` slice, and leaves an edited file alone. The floor
+is `SEED_HANDOFFS`, bundled in `lib/maestro-session.cjs`, so adding a pair is a seed edit plus
+`build:plugin-libs` and does not move `shippedRuntimeId`. `.claude/templates/handoffs/` is dead.
 
-**`032` added one more `STATIC_ASSET`: `maestro-step1-gates.cjs`.** It is the only copied asset run
-by the **harness** rather than by a hook or by the model — the orchestrator's Step 1 names it in a
-the `!`-prefixed command-injection syntax line, and Claude Code substitutes its stdout into the skill body before the model
-reads it. Two manifest consequences: `shippedRuntimeId` moved again, so every installed project
-reported stale once and re-copied; and a project **missing** it does not degrade but loses
-`/maestro` outright (`node` on an absent file exits 1, and a non-zero exit aborts the invocation),
-which is why `maestro-check-runtime.cjs` grew a presence check over it — see the staleness
-sub-concept.
+## Hooks
 
-**`046` added a sibling, `maestro-step4-gate.cjs`, same shape.** Same harness-invoked,
-exit-0-unconditional, one-line-of-stdout contract, resolving `use_maestro_tasks` instead of `gates`
-and injected by Step 4 instead of Step 1. `maestro-check-runtime.cjs`'s `SKILL_INVOKED_SCRIPTS`
-gained it too, for the same fatal-if-missing reason. (That list is five names: the three gates scripts, `maestro-set-session-workflow.cjs` and `maestro-task-status.cjs`.)
+They mirror the plugin's `hooks.json` one-for-one. Each command runs
+`<git toplevel, else $CLAUDE_PROJECT_DIR>/.claude/scripts/<script>.cjs`, so it also works when Claude Code
+starts in a monorepo subfolder.
 
-**`089` added a script + lib pair, both `STATIC_ASSET`s: `maestro-end-skills.cjs` and
-`lib/maestro-skill-lists.cjs`** (the lib backs it and `maestro-step1-gates.cjs`). The end-skills
-script is harness-invoked like the Step 1 one, so it is in `SKILL_INVOKED_SCRIPTS` and fatal if
-missing. The template's `allowed-tools` also gained its grant, which only a fresh copy delivers —
-see `updating-maestro`'s frontmatter trap.
+| Script (`maestro-…`) | Event (matcher) | Role |
+| --- | --- | --- |
+| `step0` | `UserPromptExpansion` (`maestro`), `PreToolUse` (`Skill`) | Step 0: readiness and agent-fork checks. `install` exits 2 and blocks the invocation. Finds the project from any folder in it (`projectDirFor`) |
+| `enable-task-routing` | `UserPromptExpansion` (`to-maestro-tasks`), `PreToolUse` (`Skill`) | Injects nothing; sets `use_maestro_tasks: true` on the first `/to-maestro-tasks` |
+| `post-mortem-context` | `UserPromptExpansion` (`maestro-post-mortem`), `PreToolUse` (`Skill`) | Post-mortem context (`task-queue`) |
+| `session-name` | `UserPromptExpansion` (`SESSION_NAME_EXPANSION_MATCHER`), `PreToolUse` (`Skill`), `UserPromptSubmit`, `SessionStart` | Session names (`maestro-architecture`) |
+| `next-action` | `UserPromptSubmit` | `348`: judges a subagent report arriving as a prompt, settles its run once (`session.json` `settled_runs`, shared with SubagentStop) and prints the next action. Fails open. `core/next-action.ts`, `handback-judge.ts`, `plan.ts` |
+| `session-heartbeat` | `SessionStart` | Detached watcher keeping the claim `heartbeat` fresh. In a Docker worker it also writes `start-mark.json` (`writeStartMark`) before returning; the start step and commit stop check it (`worker-hook-proof.ts`) |
+| `inject-agent-context` | `SubagentStart` (`.*`) | Skills and handoffs for the subagent |
+| `subagent-log` | `SubagentStart`, `SubagentStop` (`.*`) | Without `SubagentStop` the session log has dispatches with no matching handoff |
+| `session-log` | `PreToolUse` (`.*`) | Session log |
+| `validate-tasks` | `PostToolUse` (`TaskCreate`) | Task validation |
+| `channel-write-guard` | `PreToolUse` (`CHANNEL_GUARD_MATCHER`) | Confines reviewer/refactor writes to their own `.claude/channels/<scope>/` |
+| `approval-guard` | `PreToolUse` (`APPROVAL_GUARD_MATCHER`) | `194`: denies any touch of the approval records and signing key except the manager's own calls. `core/approval-guard.ts`, `shell-commands.ts` |
+| `secret-guard` | `PreToolUse` (`SECRET_GUARD_MATCHER`) | `233`: acts only when `MAESTRO_WORKER_RUNTIME=docker` |
+| `agent-step-guard` | `PreToolUse` (`Agent\|Task`) | `351`: refuses a named step whose generated agent file (`<base>--<step slug>`) this checkout lacks (`agentStepDenial`). With its lib missing it refuses only a plain `a--b` type with no project or user agent file |
+| `human-review-gate` | `PreToolUse` (`AskUserQuestion\|SendMessage`), `PostToolUse` (`AskUserQuestion`) | Review stop; asks the user when it cannot tell whether one applies. An install moves an entry on the old `AskUserQuestion` matcher (`updateHookMatchers`) |
+| `worker-question-gate` | `PreToolUse` (`AskUserQuestion`) | `250`, `core/worker-question-gate.ts` |
+| `manager-question-gate` | `PreToolUse` (`AskUserQuestion`) | `266`, `core/manager-question-gate.ts` |
+| `handback-gate` | `PreToolUse` (`SubagentHandback\|SendMessage`) | `275`: refuses an unroutable hand-back, up to 3 refusals a run (`395`). Fails open. `core/handback-gate.ts` |
+| `session-cleanup` | `SessionEnd` | Removes the ending session's state |
 
-**`063` added a script + lib pair rather than a lone script: `maestro-workflow-spec.cjs` and
-`lib/maestro-workflow-spec.cjs`.** Backs the `create-workflow`/`update-workflow` skills, which invoke
-the CLI directly (not a hook, not harness-injected) to add or change a workflow in
-`.claude/maestro.json` from a compact spec instead of hand-written graph JSON — same
-read/mutate/write/re-render shape as `maestro-render-orchestrator.cjs` above. The lib is generated
-from `apps/maestro/src/core/workflow-spec.ts` like the other `lib/*.cjs` entries in the row above.
+Which plugin copies stand down: [hook arbitration](hook-arbitration.md).
 
-**`047` added a second dual-registered hook, `maestro-enable-task-routing`, same shape as
-`maestro-step0`.** It is the writer `046` left unbuilt: fires on `UserPromptExpansion` (matcher
-`to-maestro-tasks`) and `PreToolUse` (matcher `Skill`, alongside `maestro-step0`'s own registration
-on that same matcher — two commands under one matcher block, like `SubagentStop`'s two-hook shape),
-and flips `use_maestro_tasks` to `true` in `.claude/maestro.json` on first invocation. It is a
-`HOOK_SCRIPTS` entry (the `.js` → `.cjs` rename applies), not a `STATIC_ASSET`, and adds no new
-`STATIC_ASSETS` entry of its own — `shippedRuntimeId` still moves, because the manifest's hook
-registrations are part of what it hashes.
+- **A registration is keyed on event + script** (`id` = `<Event>:<script>`; `hasHook`, `addMissingHooks`).
+  A second entry for the same event and script reads as already registered and is **never written**: add an
+  entrance by widening the matcher (as `SESSION_NAME_EXPANSION_MATCHER` does), never by adding a row.
+- **An existing entry for the same matcher is reused**, so a user's own hook and Maestro's sit under one
+  matcher.
+- **A typed slash command and a `Skill` tool call are two entrances**: no prompt expansion happens on the
+  second, hence the paired registrations.
 
-**Both of `031`'s additions are `STATIC_ASSETS`, not `HOOK_SCRIPTS`** — they are already `.cjs` in
-the plugin and are not hooks, so they are copied under their existing names with no rename. They are
-what the fork check is made of: the `maestro-step0` hook `require`s `lib/maestro-agent-sync.cjs`
-directly, and `maestro-agent-forks.cjs` is the user-facing CLI `/maestro-update` drives. Adding them
-moved `shippedRuntimeId`, so every
-already-installed project reports stale once and re-copies; see the staleness sub-concept.
+## Other `settings.json` / `settings.local.json` entries
 
-**`maestro-session-cleanup.cjs`, not the plugin's `.sh` of the same name.** The two now do the same
-thing — the `.sh`'s container teardown was removed with M5. The project copy is node because the
-`.sh` shells out to `python3` to parse the hook payload, which a project cannot assume is installed.
-It is also the one hook script with **no arbitration guard**: since `064` both copies call the same
-`resolveSessionId` + `removeSessionState` out of `lib/maestro-session.cjs` (the `.sh` shells into
-`node -e` to do it), so a double fire is unobservable (see the hook-arbitration sub-concept).
+A permissions entry is a claim on the user's project-wide configuration, so there are only these. Both
+installers merge them, report additions as `permissionsAdded`, and both uninstallers remove exactly them,
+dropping a container key only where they emptied it.
 
-## Hooks — `HOOK_REGISTRATIONS`
+| Entry | File | Why |
+| --- | --- | --- |
+| allow `Edit(/.claude/channels/**)` | `settings.json` | Subagents write handoff payloads there and the auto-mode classifier intermittently denied it; `allowed-tools` on a skill does not cover a subagent's calls |
+| allow `Edit(//<main checkout real path>/.claude/channels/**)` (`channelLocalAllowRule`) | `settings.local.json` | The same for a worktree run writing into the main checkout; a single slash anchors at the session's primary directory |
+| deny `Read` + `Edit` on `~/.config/maestro/keys/**`, `Edit` on `~/.config/maestro/approvals/**` (`APPROVAL_DENY_RULES`, `194`) | `settings.json` | Also stops a sandboxed command writing a record, which is why the manager's approval commands are sandbox-excluded. Permission-level protection, not a container's isolation |
+| sandbox `allowRead` + `allowWrite` on `~/.cache/maestro/workers/<project>-<hash8>` and `…/worker-modules/<project>-<hash8>` (`workerSandboxEntries`, `248`, `271`) | `settings.local.json` | `finish-worker` deletes there, and a recursive delete must read first; without it `EPERM`. One entry per main-checkout path, plus the path as given when it differs |
+| sandbox `allowRead` on `~/.config/maestro/launches`, or `MAESTRO_LAUNCHES_DIR` at install time (`launchesAllowReadEntries`, `327`) | `settings.local.json` | `close-worker` reads the launch record to tell a Docker worker's task from a host one. **Never `allowWrite`** (a session must not forge one) and never the whole `~/.config/maestro` |
 
-Seventeen entries (`121`), written into the project's `.claude/settings.json`. They mirror the
-plugin's `hooks.json` one-for-one. `maestro-channel-write-guard` (`PreToolUse`,
-`CHANNEL_GUARD_MATCHER` = `Write|Edit|MultiEdit|NotebookEdit`, `078`/`082`) was missing until `121`:
-a project running a forked or user-tier `reviewer` with the plugin disabled had nothing confining
-its writes, since those agents carry no `disallowedTools`. It is now in `HOOK_SCRIPTS` too; unlike
-the other hooks here the plugin copy does **not** stand down for it (`122`, see hook-arbitration):
+- `Write(...)` allow rules never match (file rules are checked as `Edit`); install drops the legacy one and
+  migrates a leftover absolute rule out of `settings.json`. Known gap: the ignored-mode terminal install
+  does not do that migration.
+- `addChannelAllowRules` leaves `permissions` or `allow` alone when it has the wrong shape.
+- The allow rule stays unscoped although lanes are per-scope (`144`): confining an agent to its own lane is
+  the channel write guard's job.
 
-| Event                 | Matcher      | Script                             |
-| --------------------- | ------------ | ---------------------------------- |
-| `UserPromptExpansion` | `maestro`    | `maestro-step0.cjs`                |
-| `PreToolUse`          | `Skill`      | `maestro-step0.cjs`                |
-| `UserPromptExpansion` | `to-maestro-tasks` | `maestro-enable-task-routing.cjs` (`047`) |
-| `PreToolUse`          | `Skill`      | `maestro-enable-task-routing.cjs` (`047`) |
-| `UserPromptExpansion` | `maestro-post-mortem` | `maestro-post-mortem-context.cjs` |
-| `PreToolUse`          | `Skill`      | `maestro-post-mortem-context.cjs`  |
-| `UserPromptExpansion` | `^(maestro\|(maestro:)?maestro-manager)$` | `maestro-session-name.cjs` (`113`) |
-| `PreToolUse`          | `Skill`      | `maestro-session-name.cjs` (`113`) |
-| `UserPromptSubmit`    | _(none)_     | `maestro-session-name.cjs` (`113`) |
-| `SessionStart`        | _(none)_     | `maestro-session-name.cjs` (`113`) |
-| `SessionStart`        | _(none)_     | `maestro-session-heartbeat.cjs` (`141`) |
-| `SubagentStart` | `.*`         | `maestro-inject-agent-context.cjs` |
-| `SubagentStart` | `.*`         | `maestro-subagent-log.cjs`         |
-| `SubagentStop`  | `.*`         | `maestro-subagent-log.cjs`         |
-| `PreToolUse`    | `.*`         | `maestro-session-log.cjs`          |
-| `PostToolUse`   | `TaskCreate` | `maestro-validate-tasks.cjs`       |
-| `PreToolUse`    | `Write\|Edit\|MultiEdit\|NotebookEdit\|REPL` | `maestro-channel-write-guard.cjs` (`121`, `REPL` `187`) |
-| `PreToolUse`    | `Write\|Edit\|MultiEdit\|NotebookEdit\|Bash\|Monitor\|REPL` | `maestro-approval-guard.cjs` (`194`, `REPL` `187`, `APPROVAL_GUARD_MATCHER`) |
-| `PreToolUse`    | `AskUserQuestion\|SendMessage` | `maestro-human-review-gate.cjs` (`130`, `132`) |
-| `PostToolUse`   | `AskUserQuestion` | `maestro-human-review-gate.cjs` (`177`) |
-| `SessionEnd`    | _(none)_     | `maestro-session-cleanup.cjs`      |
+## Ignore files
 
-`id` is `<Event>:<script>`, unique because a script is registered at most once per event
-(`maestro-session-name` on four events since `113`). Several scripts sit on two events each:
-(`maestro-subagent-log` on SubagentStart/Stop, `maestro-step0` and, since `047`,
-`maestro-enable-task-routing` on the two entrances to a skill invocation — a typed slash command, and
-a `Skill` tool call — each keyed by its own matcher on `UserPromptExpansion` but **sharing** the
-`Skill` matcher on `PreToolUse` with `maestro-step0`, two commands under one matcher block). **`SubagentStop`
-is included even though the plan lists four events** — without it the session log has dispatch
-entries with no matching handoff and `/session-log` renders half a conversation.
+**Root `.gitignore`** (`git rev-parse --show-toplevel`) gets a `# Maestro` block, `GITIGNORE_ENTRIES`: the
+session files and folder, `channels/`, `maestro-tasks/claims/`, `maestro-tasks/views/`,
+`maestro-metrics/`, `settings.local.json` and `logs/`, each as `**/.claude/…` so a monorepo needs no
+per-package file. A test checks the two mirrored lists are equal. A re-install appends missing lines.
+Uninstall never removes the block.
 
-**`maestro-session-name` has ONE `UserPromptExpansion` entry with a regex matcher** (`113`,
-`SESSION_NAME_EXPANSION_MATCHER`), not one per command: `hasHook` keys on event + script, so a
-second `UserPromptExpansion` entry for the same script reads as already registered and is never
-written. Add another entrance by widening the regex, never by adding a row.
+> **`GITIGNORE_ENTRIES` is not what protects ephemeral directories.** It only reaches a project on
+> re-install. `ensureSessionsRoot()` (`session-paths.ts`) and `ensureClaimsDir()` (`claims.ts`, mirrored in
+> `maestro-task-status.cjs`) write a `*` `.gitignore` into the directory **as they create it**. Any new
+> ephemeral directory should do the same.
 
-Two properties of how they are written:
+**`--ignore-mode committed|ignored|maestro-only` (terminal only).** Absent = `excludeModeOf` decides from
+the exclude file, else `committed`. The other two skip the `.gitignore` block, write to
+`git rev-parse --git-path info/exclude` (right for worktrees and submodules; created if missing) as the
+run's first write, and put the hooks and channel rules in `settings.local.json`, leaving the tracked
+`settings.json` alone.
 
-- **Idempotency keys on the basename**, not the exact command: users re-quote paths, and a second
-  entry differing only by quoting fires the hook twice.
-- **An existing entry for the same matcher is reused** rather than a second one added, so a user's
-  own `Bash` hook and Maestro's live side by side under one matcher.
+| Mode | Writes |
+| --- | --- |
+| `ignored` | `.claude/` under a `# Maestro (added by maestro-install)` marker, unless `git check-ignore -q -- .claude/` already says yes or the line is present |
+| `maestro-only` | a `# Maestro begin (…)` / `# Maestro end` block, rewritten whole every run, of only Maestro's paths (`MAESTRO_OWNED_PATHS`, plus `agents/<name>.md` for each `agent-forks.json` key), anchored at the project's path below the git toplevel, so the project's own `.claude/` files stay committable |
 
-**Retired hooks are removed, not just no longer added.** `RETIRED_HOOK_SCRIPTS` (in both
-`install.ts` and `maestro-install.js`) names scripts earlier releases registered; every install
-strips their `settings.json` entries and deletes the file, and uninstall/purge still match them.
-Today that is `bash-validation.sh`.
+A hand-made layout (marker, `/.claude/`, `!/.claude/`) reads as `maestro-only`;
+`rewriteExcludeForMaestroOnly` migrates it, keeping lines the block does not hold (`gitExcludeMigrated`). An
+unknown value, or either mode outside a git repo, is refused before any write
+(`{ok:false, refused:"ignore-mode", reason}`). Summary: `ignoreMode`, `wroteGitExclude`, `gitExcludePath`.
+Only a purge removes these lines ([uninstall](uninstall-and-purge.md)).
 
-**`hooks` is the only key either implementation writes into `settings.json`, save the `permissions` rules
-below (one `permissions.allow` rule and, since `194`, three `permissions.deny` rules).** No other `permissions` entry, no `env`, no `model` — and `032` is the change that had the strongest reason to break that
-and did not. It needed a permission grant for the command Step 1 injects (an injected command whose
-check answers anything but `allow` aborts the invocation), and put it in the orchestrator
-**template's frontmatter** instead:
+## `maestro.json`
 
-```
-allowed-tools: Bash(node .claude/scripts/maestro-step1-gates.cjs)
-```
+**Seeded only when absent**, from `defaultV3Config(implAgents, skillMap)`, the same function the app seeds a
+canvas with. The app intersects detected agents with the live Project Tags catalog and derives the skill map
+from the tag store; the terminal takes `--impl-agents`, `--skill-map` and `--project-tags`. **These flags
+only affect a fresh seed.**
 
-`allowed-tools` is a **grant, not a restriction** (`disallowed-tools` is the restriction field), so
-it does not narrow the orchestrator's own access to `Task`/`TaskCreate`/`Skill`/`Read`. Two things
-follow, and both are why it was chosen: the installer stays out of a block users hand-edit and reason
-about, and **uninstall gains no new removal logic** — the grant lives in the skill file and leaves
-with it under `--purge`. See the uninstall sub-concept for what that removal list is.
+**Detected categories missing from the tag catalog (`055`).** Detection never reads the catalog.
 
-Keep it that way: a permissions entry is a claim on the user's project-wide configuration that a hook
-registration is not.
+- Terminal: the skill's step 3 names the detected catalog entries as the recommended answer and offers to
+  add a missing category (`addProjectTag`, `project-tags.ts`) before the install; `maestro-install.js` only
+  intersects.
+- App: `InstallReport.configSeeded` reports `projectTags` and `uncatalogedProjectTags`; afterwards
+  `UncatalogedTagsCard` (`renderer/routes/maestro.tsx`) offers each through
+  `install:accept-uncataloged-project-tag`, which adds it to the machine-wide catalog **and** the project's
+  `project_tags` (`applyProjectTagsSet`, shared with `project:tags:set`). Declining changes nothing.
 
-**The one exception (`139`, corrected by `197`): `permissions.allow` gets the channel rules.** A worktree
-run's subagents write handoff payloads into the main checkout's `.claude/channels/`, and the auto-mode
-classifier intermittently denied it; an allow rule is evaluated first, and `allowed-tools` on a skill
-does not cover a subagent's tool calls, so only settings can carry it. Two rules, one per file:
-`Edit(/.claude/channels/**)` in `settings.json` (the leading slash anchors to the project root, so it is
-portable) and `Edit(//<main checkout real path>/.claude/channels/**)` in the gitignored
-`settings.local.json` (`channelLocalAllowRule`, machine-specific). `Write(...)` never matched: file rules
-are checked as `Edit`, and a single slash anchors at the session's primary working directory, not the
-main checkout. Both installers add them through `addChannelAllowRules` (merged into an existing `allow`
-list, skipped when present, left alone when `permissions` or `allow` has the wrong shape), drop the
-legacy `Write` rule, migrate a leftover absolute rule out of `settings.json`, and report the additions as
-`permissionsAdded`. Both uninstallers remove the rules from both files (`removeChannelAllowRule`),
-dropping `allow`/`permissions` only where they emptied them. Known gap: the ignored-mode plugin install
-does not migrate a leftover absolute rule out of `settings.json`.
+**Repairs to an existing config** (`seedMissingSkillLists`, `seed.ts`; a raw parse, not `readConfig`;
+rewritten only if something changed; reported as `skillListsSeeded`, `null` when nothing was):
 
-**`194` adds three `permissions.deny` rules (`APPROVAL_DENY_RULES`, `core/install.ts`).** `Read` and
-`Edit` on `~/.config/maestro/keys/**` (the signing key) and `Edit` on `~/.config/maestro/approvals/**`
-(the records). They sit under the user's home, so they are not project-scoped, and `addApprovalDenyRules`
-merges them into `deny` without touching other entries. Both installers add them and both uninstallers
-remove them (`removeApprovalDenyRules`). The `Edit` deny also keeps a sandboxed command from writing a record,
-which is why the sandbox allow-list excludes the manager's approval commands. This is permission-level
-protection on the host, not the isolation a worker container gives.
-
-**`248` and `271` add sandbox allowed reads and writes, not a permission rule.** `sandbox.filesystem.allowRead` and `sandbox.filesystem.allowWrite` both get this project's workers cache folder, `~/.cache/maestro/workers/<project>-<hash8>` (one entry per main-checkout path, plus the path as given when it differs), and both get the worker-modules folder, `~/.cache/maestro/worker-modules/<project>-<hash8>` (`workersCacheAllowEntries`, `workerModulesAllowEntries`, `workerSandboxEntries`). `finish-worker` deletes under it (`prune` removes images and containers only, never a folder here), and a sandboxed manager gets `EPERM` from `finish-worker` without it. It goes in the gitignored `settings.local.json`, since it names this machine's cache. Both installers add them through `addSandboxReadWrite` (`install.ts`, mirrored in `maestro-install.js`), report them in `permissionsAdded`, and both uninstallers remove exactly those entries (`removeSandboxReadWrite`), dropping `sandbox` only where they emptied it. The read entry is needed because a recursive delete (`finish-worker`) must read the tree first.
-
-**`327` adds one read-only entry, never a write.** `sandbox.filesystem.allowRead` gets the host launch-record folder, `~/.config/maestro/launches` (or the folder `MAESTRO_LAUNCHES_DIR` names, when set at install time, verbatim). `launchesAllowReadEntries` (`install.ts`, mirrored in `maestro-install.js`) builds it, and `addSandboxAllowRead` adds it to `settings.local.json` only, reporting it in `permissionsAdded`. The sandboxed manager needs it so `close-worker` can read the launch record that tells a Docker worker's task from a host one. It is never `allowWrite` (a sandboxed session must not forge a launch record) and never the whole `~/.config/maestro` (the signing keys and approvals stay denied). Uninstall removes exactly this entry from `allowRead` (`removeSandboxAllowRead`) and keeps the user's own `allowWrite` entries.
-
-## The other two writes
-
-**`.gitignore` at the repo root** (found via `git rev-parse --show-toplevel`) gets a `# Maestro`
-section (`GITIGNORE_ENTRIES`, exported from `install.ts`) with three flat `**/.claude/maestro_session*` entries,
-`**/.claude/channels/` since `036`, `**/.claude/maestro_sessions/` since `064`,
-`**/.claude/maestro-tasks/claims/` since `066`, `**/.claude/maestro-tasks/views/` since `172` (the
-generated plan pages `/to-maestro-tasks` writes), `**/.claude/maestro-metrics/` since `080`,
-`**/.claude/settings.local.json` since `197` and `**/.claude/logs/` since `204` (the channel-write
-guard's log from `202`, which a Maestro-installed project must not show as untracked).
-`maestro-install.js` mirrors the list as its own `GITIGNORE_ENTRIES` (exported; a test checks the two
-lists are equal). A re-install appends a missing glob to an existing block; the
-update flow does the same for the views glob, and ignored mode never writes the block.
-
-> **`GITIGNORE_ENTRIES` is not the mechanism that git-ignores `maestro_sessions/`, and must not be
-> read as one.** This list is only ever *appended at install time*, so the new entry reaches a
-> project only when someone re-installs — every project installed before `064` would leak the
-> directory into git in the meantime. What actually covers them is `ensureSessionsRoot()` in
-> `session-paths.ts` writing a `.gitignore` containing `*` into `maestro_sessions/` **as it creates
-> the directory**: it ignores the directory's contents and itself, needs no re-install, and works on
-> a project that has never heard of this release. The manifest entry is belt-and-braces for new
-> installs, in the other direction. Any future ephemeral *directory* should follow this shape rather
-> than relying on the manifest alone.
-
-**`066`'s task claims are exactly that next instance.** `**/.claude/maestro-tasks/claims/` joins
-`GITIGNORE_ENTRIES` the same way, and `ensureClaimsDir()` (in `claims.ts`, mirrored in
-`maestro-task-status.cjs`) writes the directory's own `*` `.gitignore` on first create, the same
-mechanism as `ensureSessionsRoot()`. The one difference: it nests under `.claude/maestro-tasks/` —
-user-authored, committed content — rather than sitting flush under `.claude/`, which is why
-`uninstall.ts`'s removal of it can't just be another `SESSION_FILES` entry; see the
-uninstall-and-purge sub-concept.
-
-**`--ignore-mode ignored` (terminal path only) replaces that block.** `maestro-install.js` skips
-`ensureRepoRootGitignore` and instead `ensureGitExclude()` appends `.claude/` to the file
-`git rev-parse --git-path info/exclude` names (right for worktrees and submodules; created if
-missing). It is the run's first write, and is skipped if `git check-ignore -q -- .claude/` already
-says yes or the line is present. Refusals happen before any write: an unknown value, or `ignored`
-outside a git repo, gives `{ok:false, refused:"ignore-mode", reason}`. Summary adds `ignoreMode`,
-`wroteGitExclude`, `gitExcludePath`. Absent flag = `committed`. The line is written under a
-`# Maestro (added by maestro-install)` marker. `maestro-uninstall.js --purge` (not a plain
-uninstall) removes that marker+line pair and reports `removedGitExclude`; a user's own `.claude/`
-line, or one with no marker above it, is never touched. The `.gitignore` block is never removed. The `maestro-install` skill's new step 1 asks the
-question (skipped when `.claude/` is already ignored, or outside git).
-
-The leading recursive wildcard matches `.claude/` at **any** depth including the root, so a
-monorepo needs no per-package `.gitignore`. Entries are appended only when missing, under a header
-added only when missing. The header itself changed wording in `036`, from "removed at SessionEnd"
-to "recreated as needed, never committed" — no longer everything under the block is deleted outright
-at `SessionEnd`: a channel lane file is only *swept* (retired or aged out), and can survive a
-`SessionEnd` on purpose. See `maestro-architecture`'s HANDOFF contract section for why.
-
-**`maestro.json` is seeded only when absent**, from `defaultV3Config(implAgents, skillMap)` — the
-_same_ function the app seeds a fresh canvas with, so both paths produce a byte-identical starting
-config. The app's version additionally intersects detected impl agents with the live Project Tags
-catalog and derives the skill map from the global tag store; the terminal path takes those as
-`--impl-agents`, `--skill-map` and `--project-tags` flags, which its skill fills in from a repo
-analysis. **All three flags only affect a fresh seed.**
-
-**`--project-tags` is no longer freely-picked (`055`).** The `maestro-install` skill's Step 3
-(Step 2 before the committed-or-ignored step was added) computes which of step 2's detected `implAgents` are already catalog entries and pre-selects
-exactly those — the question only has to be answered to *remove* one, not to re-derive the set from
-scratch — and, when a detected category has no matching catalog entry at all, offers to add it via
-`addProjectTag` (a new export off `project-tags.ts`, alongside the pre-existing `readAllProjectTags`
-read) before assembling the flag. `maestro-install.js` itself still only reads and intersects the
-catalog — unchanged. **The app's own `installRuntime()` path closes the equivalent gap differently**,
-because it has no interactive skill in front of it to ask mid-install: the seed reports both
-`projectTags` (recorded) and `uncatalogedProjectTags` (detected but not in the catalog) on
-`InstallReport.configSeeded`, instead of silently dropping the uncataloged ones. Consent happens
-*after* the seed, through a dedicated IPC round trip, `install:accept-uncataloged-project-tag`
-(`main/ipc.ts` / `preload/index.ts` / `shared/ipc.ts`), which a renderer `UncatalogedTagsCard`
-(`renderer/routes/maestro.tsx`) offers once an install reports uncataloged categories. Accepting
-does two writes — adds the tag to the machine-wide catalog **and** unions it into the project's
-`project_tags` — through `applyProjectTagsSet`, a helper factored out of the existing
-`project:tags:set` handler so both call sites share one writer. Declining or not answering leaves
-`project_tags` exactly as seeded. Detection still never reads the catalog either way.
+- `092`: a missing `start_skills`/`end_skills` gets the fresh-install defaults and a leftover `gates` key
+  goes. A list already present, even empty, is left alone.
+- `192`: `maestro:land-the-task` in `end_skills.maestro` moves to `landing_skill` (`landingSkillMigrated`);
+  when `landing_skill` is already set the listed copy is only dropped. A config that never listed it gets
+  none. The other landing skill, `maestro:land-the-task-with-pr`, and `pr_skill` (default `git:create-pr`)
+  are never seeded or migrated; the `/maestro` route edits them.
 
 `runtimeVersion` is stamped **last**, after the files it describes are current on disk.
-
-Files: `apps/maestro/src/core/install.ts` (`STATIC_ASSETS`, `HOOK_SCRIPTS`, `runtimeAssets`,
-`HOOK_REGISTRATIONS`), `apps/maestro/src/core/handoff-sync.ts` (the handoff half, which is a sync
-rather than a manifest entry), `plugins/maestro/scripts/maestro-install.js` (the mirror of both).

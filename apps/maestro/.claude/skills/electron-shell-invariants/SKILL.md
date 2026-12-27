@@ -3,8 +3,8 @@ name: electron-shell-invariants
 description: "Invariants of the Electron shell: hash history, CSP without inline script, asar packaging, the settingSources lockstep in agent-sdk.ts, project-switch keying, code splitting, isolation. Use when changing Electron or Vite config, state across project switches, or a route blank only when packaged."
 metadata:
   type: concept-skill
-  version: "2.24"
-  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
+  version: "2.26"
+  last-update: 418a7b3a591844e0ab242448a19e4c80daaa4cbe
 ---
 
 # Electron shell invariants
@@ -74,6 +74,19 @@ is why the policy has to be satisfied there and not in a route component.
   handed over rather than resolved) belong to `claude-session-bridge`** — see its `agent-sdk.md`
   sub-concept. This skill owns only the general externalize/bundle mechanics above.
 
+## App name and icon
+
+- **`userData` is pinned before `app.setName("Maestro")`** in `src/main/index.ts`, at module load. Electron
+  derives the `userData` path from the name, so on a case-sensitive disk renaming without
+  `app.setPath("userData", …)` loses the recent projects silently. Keep the three lines in that order.
+- **macOS takes the Dock label, Dock icon and menu-bar name from the running `.app` bundle**, never from
+  runtime calls. `brandedElectron` (`scripts/branded-electron.ts`) keeps a renamed copy of Electron.app in
+  `node_modules/.cache/branded-electron`, and `electron.vite.config.ts` passes it to electron-vite as
+  `ELECTRON_EXEC_PATH` (a value already set wins). It returns null off macOS or when the copy fails, and
+  the stock Electron runs. Never modify `node_modules/electron`: pnpm shares its files with other checkouts.
+- Linux and Windows use the `BrowserWindow` `icon` (`resources/icon.png`). Re-exporting the icons after a
+  logo change: `apps/maestro/docs/build-app.md`.
+
 ## `settingSources: []` appears FOUR times in `agent-sdk.ts`, and they must stay in lockstep
 
 The smoke query, the run's own session, the pane session, and `resolveEffectiveSettings(cwd)` — the
@@ -136,7 +149,7 @@ derived state by `projectRoot` so the re-run can't clobber an edit.
 - `log-view`'s worktree tabs (`075`) are keyed by their own worktree root, live in a main-side registry
   (`worktreeTabs` in `src/main/ipc.ts`) and a provider (`WorktreeLogProvider`) that a project switch never
   touches, and the provider's list-fold only adds tabs.
-- The managers rail (`267`) is cross-project: main owns one herdr poller (`startManagersPoller` in
+- The managers rail (`267`) is cross-project: main owns one herdr driver (`startManagersPoller`: herdr status events plus a 15 s backstop poll, started in
   `registerIpc`, stopped in `disposeIpc`) and pushes `managersChanged` to every window; `ManagersProvider`
   in `__root.tsx` holds it. A project switch (`announce`) only calls `refreshManagers()`, which updates the
   "Not running" group for the new project, and never clears the snapshot. Its handlers take a manager
@@ -212,7 +225,8 @@ guarantees) — that half belongs to `claude-session-bridge`'s own "invariants a
 | --- | --- |
 | `apps/maestro/src/renderer/index.html` | The CSP, the theme-bootstrap `<script src>`, the document `__root.tsx` doesn't own. |
 | `apps/maestro/src/renderer/public/theme-bootstrap.js` | The pre-paint theme script, kept out of the CSP's way. |
-| `apps/maestro/electron.vite.config.ts` | `externalizeDepsPlugin`, the hand-derived `EXTERNAL` list, `base: "./"`. |
+| `apps/maestro/electron.vite.config.ts` | `externalizeDepsPlugin`, the hand-derived `EXTERNAL` list, `base: "./"`, `ELECTRON_EXEC_PATH`. |
+| `apps/maestro/scripts/branded-electron.ts` | `brandedElectron`: the renamed Electron.app copy macOS runs in `dev` and `start`. |
 | `apps/maestro/src/main/project-store.ts` | `getState()`, `currentRoot()`, the read-once pruning rule. |
 | `apps/maestro/src/renderer/src/utils/call-main.ts` | `callMain()` — the one place a fallible IPC call is supposed to go through. |
 | `apps/maestro/src/renderer/src/utils/session-log-context.tsx`, `.../session-context.tsx` | Single-owner subscribers each retargeted on project switch — a `log-view`/`claude-session-bridge` concern, cited here as an instance of the keying pattern. (`.../worktree-log-context.tsx` and `.../managers-context.tsx` are the opposite case: state that deliberately survives a switch.) |
@@ -231,7 +245,7 @@ guarantees) — that half belongs to `claude-session-bridge`'s own "invariants a
   tail-retargeting instance of the same pattern, for a poll-based live view
   instead of a loader.
 - [`managers-rail`](../managers-rail/SKILL.md) — the cross-project counter-instance: main-owned herdr
-  poll and push that a project switch does not reset.
+  events, poll and push that a project switch does not reset.
 - [`docs-view`](../docs-view/SKILL.md) — the two markdown readers, and what the hash-history
   corollary above costs a route that wants to address a heading.
 - [`test-maestro`](../test-maestro/SKILL.md) — how to verify a packaged-build-only claim (code

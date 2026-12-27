@@ -463,6 +463,7 @@ describe("the claude bridge across the process boundary", () => {
       "src/core/epic-boundary.ts", // read-only `git rev-parse` / `git diff --name-only` for an epic's scope
       "src/core/git.ts", //         `git init` + first commit for a new marketplace
       "src/core/herdr-client.ts", // the app's herdr client (`267`): `herdr pane list` and the agent calls, explicit pane ids only
+      "src/core/herdr-events.ts", // the herdr event subscription (`363`): `herdr status server` for the socket path, app-only, never bundled
       "src/core/install.ts", //     `git` during an install
       "src/core/rules.ts", //       `vibe-rules load`
       "src/core/worker-delivery.ts", // `herdr pane run` typing the manager's message into a worker's pane (`221`)

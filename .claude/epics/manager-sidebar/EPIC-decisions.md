@@ -1,0 +1,30 @@
+# Settled decisions: manager-sidebar
+
+Moved from `EPIC.md` once every task they name had merged.
+
+## Decisions
+
+- **A picked option sends `<number>. <option text>`** (user decision, 2026-12-18, task 362).
+- **Worker clean-up needed the user until task 271 landed** (containerized-workers epic). No longer
+  true: after 362's merge on 2026-12-26 the manager closed the worker, removed its worktree and
+  branch, and ran the prune itself.
+
+- 362 and 363 were blocked by 361 (token-saving epic; user decision 2026-12-18: that refactor landed
+  first). Neither changed a plugin file, so neither bumped the plugin version.
+- **herdr event code lives in the app-only `core/herdr-events.ts`** (manager, 2026-12-26, task 363):
+  the plugin bundles `core/herdr-client.ts` into `maestro-epic.cjs`, so event code there would change
+  the plugin. The cost is about 20 duplicated lines that find the herdr binary.
+- **The backstop poll is 15 s in both modes** (manager, 2026-12-26, task 363, q004): a new manager can
+  take up to 15 s to appear in the rail, 5 s before.
+
+## Merged rows of the merge plan
+
+| Order | Task | Base | Shared surfaces with siblings |
+| --- | --- | --- | --- |
+| 1 | 266 plain-question setting + hook | main | marker constant (owner); plugin.json, generated libs, `.claude/scripts` mirrors (other epics: 212, 213, 217); IPC files |
+| 2 | 267 managers rail | main after 266 merged | herdr module (owner); `agent-sdk.ts`; IPC files; `__root.tsx`; isolation test |
+| 3 | 268 manager page | main after 267 merged | managers + herdr modules; IPC files; route tree |
+| 4 | 269 approval/permission buttons | main after 268 merged | manager page; managers + herdr modules; IPC files — merges before 270 |
+| 5 | 270 reply-box easy wins | main after 268 merged | reply box component; IPC files — merges after 269, rebases onto it |
+| 6 | 362 arrow-key options for a plain question | main | `managers.ts`; manager page; page payload types — merged 2026-12-26 as `429458ec` |
+| 7 | 363 herdr events instead of the 5 s poll | main after 362 merged | herdr module; `managers-rail.ts`; manager page; page payload types — merged 2026-12-26 as `4e4a263d` |

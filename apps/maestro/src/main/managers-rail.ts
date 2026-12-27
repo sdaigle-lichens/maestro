@@ -1,6 +1,8 @@
-// `267`: the managers rail's main-process half. One poll for the whole app (not per window): herdr's pane
-// list every POLL_MS, the snapshot cached here so it survives a project switch (like the worktree log
-// tabs, it is not following the open project; only its "Not running" group is), the transcript cache that
+// `267`: the managers rail's main-process half. One driver for the whole app (not per window): herdr's
+// agent-status events refresh a manager within about a second, and herdr's pane list is read every
+// MANAGERS_POLL_MS as a backstop (`363`, core/managers-live-updates.ts). The snapshot is cached here so it
+// survives a project switch (like the worktree log tabs, it is not following the open project; only its
+// "Not running" group is), the transcript cache that
 // keeps transcript reads to a changed pane or once per TRANSCRIPT_MAX_AGE_MS, and the seen record under
 // userData. Every decision is in core/managers.ts; this file supplies state and side effects only.
 
@@ -18,6 +20,7 @@ import type {
   ManagersSnapshot,
 } from "../core/contracts.js";
 import { nodeHerdr } from "../core/herdr-client.js";
+import { nodeHerdrEvents } from "../core/herdr-events.js";
 import { readStoredMessages } from "../core/index.js";
 import { loadManagerCompletions } from "../core/manager-completions.js";
 import {
@@ -27,19 +30,28 @@ import {
   openManagerReview,
   replyToManager,
 } from "../core/manager-page.js";
+import {
+  MANAGERS_FALLBACK_POLL_MS,
+  managersLiveUpdates,
+  refreshPanes,
+  type ManagersLiveUpdates,
+} from "../core/managers-live-updates.js";
 import { markSeen, readSeen, snapshotManagers, startLine, type TranscriptCache } from "../core/managers.js";
 import { IPC_EVENTS } from "../shared/ipc.js";
 import { bundledAgentsDir } from "./bundled-assets.js";
 
-/** How often herdr's pane list is read while the app is open (`267` q002). */
-export const MANAGERS_POLL_MS = 5000;
+/**
+ * How often herdr's pane list is read while the app is open: the 15 s backstop, with the event subscription live or
+ * not (`363` q004; it was 5 s before events, `267` q002). An event refreshes its manager within about a second.
+ */
+export const MANAGERS_POLL_MS = MANAGERS_FALLBACK_POLL_MS;
 
 const herdr = nodeHerdr();
 const transcripts: TranscriptCache = new Map();
 let snapshot: ManagersSnapshot | null = null;
 let lastSent = "";
 let inFlight: Promise<ManagersSnapshot> | null = null;
-let timer: ReturnType<typeof setInterval> | null = null;
+let live: ManagersLiveUpdates | null = null;
 let openRoot: () => string | null = () => null;
 
 function seenFile(): string {
@@ -76,17 +88,40 @@ export function refreshManagers(): Promise<ManagersSnapshot> {
   return inFlight;
 }
 
-/** Starts the app-wide poll. `getOpenRoot` answers the open project (or null) at each poll. */
+/** `363`: names the managers whose open page should reload (an event, or the gap refresh after a reconnect). */
+function notifyActivity(keys: string[]): void {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.webContents.isDestroyed()) win.webContents.send(IPC_EVENTS.managersActivity, keys);
+  }
+}
+
+/**
+ * Starts the app-wide driver: herdr's agent-status events for the shown managers' panes, the backstop poll and
+ * the reconnects. `getOpenRoot` answers the open project (or null) at each refresh.
+ */
 export function startManagersPoller(getOpenRoot: () => string | null): void {
   openRoot = getOpenRoot;
-  if (timer) return;
-  void refreshManagers().catch(() => undefined);
-  timer = setInterval(() => void refreshManagers().catch(() => undefined), MANAGERS_POLL_MS);
+  if (live) return;
+  live = managersLiveUpdates({
+    connect: (handlers) => nodeHerdrEvents({}, handlers),
+    refresh: (paneIds) =>
+      paneIds
+        ? refreshPanes(paneIds, {
+            current: () => snapshot,
+            transcripts,
+            inFlight: () => inFlight,
+            refresh: refreshManagers,
+            notify: notifyActivity,
+          })
+        : refreshManagers(),
+    managerPanes: () => snapshot?.avatars.map((a) => a.paneId) ?? [],
+  });
+  live.start();
 }
 
 export function stopManagersPoller(): void {
-  if (timer) clearInterval(timer);
-  timer = null;
+  live?.stop();
+  live = null;
 }
 
 /** The cached snapshot, or the first poll's when none ran yet. */

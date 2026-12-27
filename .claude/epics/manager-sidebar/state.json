@@ -70,12 +70,12 @@
     {
       "name": "manager-sidebar-363",
       "task": ".claude/maestro-tasks/363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
-      "pane": "w1:pV",
       "added_at": "2026-12-26T23:54:03.947Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-27T00:46:59.906Z"
     }
   ],
   "log": [
@@ -791,6 +791,96 @@
       "file": "inbox/r027-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
       "at": "2026-12-27T00:30:22.449Z",
       "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r028",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "file": "inbox/r028-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:30:55.828Z",
+      "from": "manager-sidebar-363"
+    },
+    {
+      "kind": "ack",
+      "id": "r028",
+      "file": "inbox/r028-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:32:39.675Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "report",
+      "id": "r029",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "file": "inbox/r029-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:32:59.892Z",
+      "from": "manager-sidebar-363"
+    },
+    {
+      "kind": "ack",
+      "id": "r029",
+      "file": "inbox/r029-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:33:11.948Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "report",
+      "id": "r030",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "file": "inbox/r030-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:33:19.289Z",
+      "from": "manager-sidebar-363"
+    },
+    {
+      "kind": "ack",
+      "id": "r030",
+      "file": "inbox/r030-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:34:13.109Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "report",
+      "id": "r031",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "file": "inbox/r031-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:37:01.466Z",
+      "from": "manager-sidebar-363"
+    },
+    {
+      "kind": "ack",
+      "id": "r031",
+      "file": "inbox/r031-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:37:29.712Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "report",
+      "id": "r032",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "file": "inbox/r032-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:41:49.834Z",
+      "from": "manager-sidebar-363"
+    },
+    {
+      "kind": "ack",
+      "id": "r032",
+      "file": "inbox/r032-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:42:17.555Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "report",
+      "id": "r033",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "file": "inbox/r033-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:44:44.378Z",
+      "from": "manager-sidebar-363"
+    },
+    {
+      "kind": "ack",
+      "id": "r033",
+      "file": "inbox/r033-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:46:08.328Z",
+      "by": "maestro-mgr-0ffd88ee"
     }
   ],
   "boundaries": {
@@ -800,9 +890,9 @@
     }
   },
   "merge_turn": {
-    "task": "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
-    "base": "48bff5e62d4a37e7b228ef850a9cd11c97d61026",
-    "at": "2026-12-27T00:09:01.797Z"
+    "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+    "base": "cc747af77519aaeb19d683064ca10bae710f3712",
+    "at": "2026-12-27T00:33:12.126Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -834,6 +924,18 @@
       "base": "48bff5e62d4a37e7b228ef850a9cd11c97d61026",
       "result": "green",
       "at": "2026-12-27T00:14:17.050Z"
+    },
+    "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": {
+      "commit": "5bf8544bcf865a615bffff86ef32faa2e723eb1d",
+      "base": "cc747af77519aaeb19d683064ca10bae710f3712",
+      "result": "green",
+      "at": "2026-12-27T00:44:34.998Z"
     }
+  },
+  "suite_attempts": {
+    "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": 1
+  },
+  "suite_routes": {
+    "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": "worker"
   }
 }

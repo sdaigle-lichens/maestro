@@ -646,6 +646,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-26T22:06:36.534Z"
+    },
+    {
+      "name": "token-saving-410",
+      "task": ".claude/maestro-tasks/410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "pane": "w1:pW",
+      "added_at": "2026-12-27T00:32:32.653Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -8351,6 +8361,25 @@
       "file": "inbox/r345-409-the-context-report-names-the-files-behind-shell-reads-counts-skill-loads-and-says-what-queued-messages-are.md",
       "at": "2026-12-26T22:05:55.144Z",
       "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "review",
+      "id": "m056",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.review.md",
+      "at": "2026-12-27T00:46:06.197Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "verdict",
+      "id": "m056",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-27T00:46:22.090Z",
+      "by": "maestro-mgr-c569ec5f",
+      "note": "1. Yes, approve --merge-turn is the entry point wanted. 2. Yes, @test writes the acceptance tests as its normal next step. Give it the block and its reason. Fixtures spell every git command out in full, never assembled from pieces: that was the objection. If auto mode blocks the write again, do not rephrase, split or move it to get it through: stop and send me a question with the exact block text, and the user decides. No commit request without these tests."
     }
   ],
   "boundaries": {
