@@ -3307,15 +3307,17 @@
     }
   },
   "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   }
 }

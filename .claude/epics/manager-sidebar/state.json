@@ -79,7 +79,7 @@
     },
     {
       "name": "manager-sidebar-414",
-      "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "task": ".claude/maestro-tasks/414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
       "pane": "w1:p12",
       "added_at": "2026-12-27T11:47:10.143Z",
       "runtime": "docker",
@@ -891,6 +891,40 @@
       "file": "inbox/r033-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
       "at": "2026-12-27T00:46:08.328Z",
       "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "review",
+      "id": "m008",
+      "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/414-the-manager-page-can-send-a-message-while-the-manager-is-working.review.md",
+      "at": "2026-12-27T12:02:53.129Z",
+      "from": "manager-sidebar-414"
+    },
+    {
+      "kind": "verdict",
+      "id": "m008",
+      "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-27T12:03:26.125Z",
+      "by": "maestro-mgr-340efb3e",
+      "note": "Yes: keep the row until the page closes and do not read the raw .jsonl; the ticket allows it. One aim: the row's label must stay true after the manager has absorbed the message, so it says what is known (sent while the manager was working, no confirmation it was read) rather than that it is still unread. A row for option picks is fine. State this limit in the skill and the done report."
+    },
+    {
+      "kind": "report",
+      "id": "r034",
+      "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "file": "inbox/r034-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "at": "2026-12-27T12:09:57.853Z",
+      "from": "manager-sidebar-414"
+    },
+    {
+      "kind": "ack",
+      "id": "r034",
+      "file": "inbox/r034-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
+      "at": "2026-12-27T12:10:40.315Z",
+      "by": "maestro-mgr-340efb3e"
     }
   ],
   "boundaries": {

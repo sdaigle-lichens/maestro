@@ -676,6 +676,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-27T11:48:00.402Z"
+    },
+    {
+      "name": "token-saving-413",
+      "task": ".claude/maestro-tasks/413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "pane": "w1:p13",
+      "added_at": "2026-12-27T11:48:20.198Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -8765,6 +8775,79 @@
       "file": "inbox/r358-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
       "at": "2026-12-27T11:47:50.164Z",
       "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "review",
+      "id": "m058",
+      "task": "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.review.md",
+      "at": "2026-12-27T11:54:55.283Z",
+      "from": "token-saving-413"
+    },
+    {
+      "kind": "verdict",
+      "id": "m058",
+      "task": "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-27T11:55:02.043Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "question",
+      "id": "q086",
+      "task": "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "file": "inbox/q086-413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "source": ".claude/maestro-tasks/notes/413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.question.md",
+      "at": "2026-12-27T12:05:37.824Z",
+      "from": "token-saving-413"
+    },
+    {
+      "kind": "answer",
+      "id": "q086",
+      "task": "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "text": "The user has run pnpm refresh:runtime for your worktree. On the host, .claude/scripts/lib/maestro-epic.cjs is now identical to the plugin lib. Rerun the parity test and the affected tests, then request the commit approval.",
+      "at": "2026-12-27T12:10:51.890Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r359",
+      "task": "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "file": "inbox/r359-413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "at": "2026-12-27T12:11:31.172Z",
+      "from": "token-saving-413"
+    },
+    {
+      "kind": "ack",
+      "id": "r359",
+      "file": "inbox/r359-413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "at": "2026-12-27T12:11:50.864Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r360",
+      "task": "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "file": "inbox/r360-413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "at": "2026-12-27T12:12:26.969Z",
+      "from": "token-saving-413"
+    },
+    {
+      "kind": "ack",
+      "id": "r360",
+      "file": "inbox/r360-413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "at": "2026-12-27T12:12:41.225Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r361",
+      "task": "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "file": "inbox/r361-413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+      "at": "2026-12-27T12:15:06.768Z",
+      "from": "token-saving-413"
     }
   ],
   "boundaries": {
@@ -8772,6 +8855,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md",
+    "base": "549fc7ab126d22eb46c16ae64b8ef05774ba5010",
+    "at": "2026-12-27T12:12:41.367Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -9133,6 +9221,12 @@
       "base": "080200e4e62d02f70e38076da4d169398cacb495",
       "result": "green",
       "at": "2026-12-27T11:46:59.217Z"
+    },
+    "413-a-manager-started-with-the-channel-flag-skips-the-doorbell-test.md": {
+      "commit": "23bf5bab2ef2373a8c7555986edaf018ae042721",
+      "base": "549fc7ab126d22eb46c16ae64b8ef05774ba5010",
+      "result": "green",
+      "at": "2026-12-27T12:14:57.423Z"
     }
   },
   "suite_attempts": {

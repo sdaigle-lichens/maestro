@@ -150,6 +150,19 @@
       "topic": "app-only task edits a file bundled into the plugin",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p012",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-340efb3e"
+      },
+      "at": "2026-12-27T12:10:40.351Z",
+      "description": "Task 414 reached its commit request without the cold review, although it changes a guarded file. The manager found it by hand; nothing in the commit request or the gate said the step was missing.",
+      "evidence": "Report r034; the worker session plan lists manager review then @test, no cold review; manager-page.ts is on line 114 of guarded-files.txt",
+      "topic": "cold review skipped",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }
