@@ -66,6 +66,8 @@ apps/maestro/src/core/worker-image-inputs.ts
 apps/maestro/src/core/worktree-footprint.ts
 apps/maestro/src/core/no-follow-fs.ts
 apps/maestro/src/core/shared-stamp.ts
+# 416 (row 45): the finished-task channel clean, an unsandboxed host deletion in .claude/channels/
+apps/maestro/src/core/finished-scopes.ts
 plugins/maestro/scripts/maestro-worker-runtime.cjs
 
 # Landing and rebase refusals

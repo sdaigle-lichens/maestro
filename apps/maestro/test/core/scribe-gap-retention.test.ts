@@ -216,7 +216,7 @@ describe("the 111 sequence: a gap survives a scribe that did not act on it (112)
     expect(filesIn(laneDir(root, "scribe"))).toContain(gap);
   });
 
-  it("an unacknowledged, delivered gap sits in the live lane, so sweep ages it out past CHANNEL_AGE_CAP_MS", async () => {
+  it("an unacknowledged, delivered gap sits in the live lane, and sweep keeps it past CHANNEL_AGE_CAP_MS (416)", async () => {
     const root = await installed();
     const gap = backendReportsGap(root, S1, "GAP-AGE-TOKEN");
     start(root, S1, "scribe", "s1");
@@ -226,8 +226,8 @@ describe("the 111 sequence: a gap survives a scribe that did not act on it (112)
     expect(sweep(root, { now: Date.now() + CHANNEL_AGE_CAP_MS - 60_000 }).removed).not.toContain(live);
     expect(fs.existsSync(live)).toBe(true);
 
-    expect(sweep(root, { now: Date.now() + CHANNEL_AGE_CAP_MS + 60_000 }).removed).toContain(live);
-    expect(fs.existsSync(live)).toBe(false);
+    expect(sweep(root, { now: Date.now() + CHANNEL_AGE_CAP_MS + 60_000 }).removed).not.toContain(live);
+    expect(fs.existsSync(live)).toBe(true);
   });
 });
 

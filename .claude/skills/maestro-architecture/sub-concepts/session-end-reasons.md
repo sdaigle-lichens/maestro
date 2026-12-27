@@ -20,7 +20,7 @@ call it (the .sh passes `reason` through verbatim from python3-parsed JSON), so 
 | anything else, or no `reason` | final — remove | allow-list on purpose: an unknown value must not start leaking directories, and an older Claude Code sends none |
 
 A final end removes only that session's directory plus the legacy flat files; a resumable end removes
-nothing (the legacy files stay too). Channels are swept either way, differently: `channels.md`.
+nothing (the legacy files stay too). Channels are swept either way, differently: `channels.md`. A finished task's folder is cleaned on any reason (`416`), since a resumable end alone would keep it.
 
 ## What a resumable end writes (`159`)
 

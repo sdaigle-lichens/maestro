@@ -98,7 +98,7 @@ changes._
 | 4 · Briefing hook | `plugins/maestro/scripts/maestro-inject-agent-context.js`, `apps/maestro/src/core/handoff-payload.ts` |
 | 5 · Agent | `.claude/agents/` |
 | 6 · Next-action hook | `plugins/maestro/scripts/maestro-next-action.js`, `apps/maestro/src/core/next-action.ts`, `apps/maestro/src/core/handback-judge.ts` |
-| 7 · Channel files | `apps/maestro/src/core/handoff-channels.ts` |
+| 7 · Channel files | `apps/maestro/src/core/handoff-channels.ts`; finished tasks' folders: `apps/maestro/src/core/finished-scopes.ts` |
 | 8 · Session state | `apps/maestro/src/core/session-runtime.ts`, `apps/maestro/src/core/plan.ts` |
 
 All hook registrations are in `plugins/maestro/hooks/hooks.json`.

@@ -265,7 +265,34 @@ const {
   teardownConfigRef,
   afterFailedRemoval,
   commitStopRefusal,
+  cleanFinishedScopes,
+  gapReportNotice,
 } = require("./lib/maestro-session.cjs");
+
+// `416`: the one line naming unhandled skill-gap reports no session will deliver, or "". Printed by
+// finish-worker and the epic end boundary; `maestro-task-status.cjs gap-reports` lists and drops them.
+function gapNoticeLine() {
+  try {
+    const line = gapReportNotice(projectDir, path.join(__dirname, "maestro-task-status.cjs"));
+    return line ? `${line}\n` : "";
+  } catch {
+    return "";
+  }
+}
+
+// `416`: clean the finished task's channel folder (its worker was just stopped, so that worker's
+// session does not hold it). Silent; the notice line follows when gap reports are left anywhere.
+function cleanTaskChannels(task) {
+  const num = (/^(\d+)-/.exec(path.basename(task || "")) || [])[1];
+  if (num) {
+    try {
+      cleanFinishedScopes(projectDir, { onlyScope: `task-${num}`, ignoreWorkerOf: `task-${num}` });
+    } catch {
+      // never blocks the finish
+    }
+  }
+  return gapNoticeLine();
+}
 
 // `289`: `approve`, `approval-escalate` and `approval-check` are sandbox exclusions, written as
 // `node <installed plugin>/scripts/maestro-epic.cjs --project <main> <command> *`. The pinned form drops the
@@ -996,9 +1023,12 @@ try {
       // no longer active.
       const slug = need(positional[0], "finish-worker <slug> <name>");
       const name = need(positional[1], "finish-worker <slug> <name>");
-      // `330`: the pinned form is the sandbox exclusion: git only, nothing else (see `exemptFinish`).
+      // `330`: the pinned form is the sandbox exclusion: git only, nothing else (see `exemptFinish`). `416`:
+      // it removes no channel file (the next SessionStart or SessionEnd hook cleans the finished task's folder);
+      // it only prints the read-only notice line once it succeeds.
       if (pinnedRun.pinned) {
         process.exitCode = exemptFinish(slug, name);
+        if (process.exitCode === 0) process.stdout.write(gapNoticeLine());
         break;
       }
       const recorded =
@@ -1017,6 +1047,7 @@ try {
           removeTaskCheckout(task, recorded.runtime === "docker" ? exemptFinishCommand(slug, name) : null)
         );
       process.stdout.write(commitEpicState(slug, name));
+      process.stdout.write(cleanTaskChannels(task));
       break;
     }
     case "remove-worker": {
@@ -1696,6 +1727,7 @@ try {
       if (phase !== "start" && phase !== "end") fail(`"${phase}" is not a boundary. Usage: ${usage}`);
       const result = epics.runEpicBoundary(projectDir, slug, phase, { force: flags.force === true });
       process.stdout.write(`${epics.formatBoundary(result)}\n`);
+      if (phase === "end") process.stdout.write(gapNoticeLine());
       break;
     }
     default:

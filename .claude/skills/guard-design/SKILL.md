@@ -23,7 +23,7 @@ Bypass row numbers are stable across files; code comments and other skills cite 
 | How a shell's script, stdin, globs, wrappers, `env` or program text is judged; a shell refusal and its workaround | [`shell-scripts.md`](sub-concepts/shell-scripts.md) | 10-18, 34-36 |
 | A sandbox-excluded helper, git hardening, wrappers before git, the pinned image build, scratch objects | [`pinned-runs.md`](sub-concepts/pinned-runs.md) | 6, 7, 19-26, 37, 43, 44 |
 | Which config or checkout a gate trusts; hook delivery and stand-down; a Docker worker's settings | [`gate-config-and-hooks.md`](sub-concepts/gate-config-and-hooks.md) | 27-33 |
-| An unsandboxed write, copy, removal or open in a worker-writable folder | [`unsandboxed-writes.md`](sub-concepts/unsandboxed-writes.md) | 8, 38, 40-42 |
+| An unsandboxed write, copy, removal or open in a worker-writable folder | [`unsandboxed-writes.md`](sub-concepts/unsandboxed-writes.md) | 8, 38, 40-42, 45 |
 | The one merge judged as a commit stop (`297`), merge-turn files | [`merge-turn-gate.md`](sub-concepts/merge-turn-gate.md) | |
 | What a host worker can reach (probe record, 2026-12-11): it is **not isolated** from the main checkout | [`host-worker-probe.md`](sub-concepts/host-worker-probe.md) | |
 
