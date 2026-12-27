@@ -1,4 +1,4 @@
-// `270`: pure helpers behind the manager reply box's completions, drop and preview line. No React, no IPC, no
+// `270`: pure helpers behind the manager reply box's completions and drop. No React, no IPC, no
 // node: the renderer imports this directly. The lists come from `managers.completions(key)`.
 //
 // Grammar (what counts as a token):
@@ -6,9 +6,7 @@
 //   as the prompt's first word). Elsewhere (`see /usr/lib`) it is plain text.
 // - `@name`: at the start of the text or after whitespace (an e-mail's `a@b` is not one). `name` runs to the next
 //   whitespace, or is a double-quoted path (`@"my file.md"`) when it holds whitespace.
-// - The preview colours `/name` only when `name` is a listed skill or command; `@agent-<name>` is an agent when
-//   `<name>` is listed as one (the form Claude Code's own @ typeahead inserts), any other `@name` a file (never
-//   checked on disk). A quoted `@"..."` is always a file, whatever it holds. Trailing `, ; : ! ? ) ] .` after an `@` token are prose, not the token.
+// - `@agent-<name>` names an agent (the form Claude Code's own @ typeahead inserts), any other `@name` a file.
 
 /** What the user is typing at the cursor: a `/` or `@` word, its text after the trigger, and where it starts. */
 export interface ActiveTrigger {
@@ -22,13 +20,6 @@ export interface ActiveTrigger {
 export interface TextEdit {
   text: string;
   cursor: number;
-}
-
-export type ReplySegmentKind = "text" | "skill" | "agent" | "file";
-
-export interface ReplySegment {
-  text: string;
-  kind: ReplySegmentKind;
 }
 
 const WS = /\s/;
@@ -113,63 +104,4 @@ export function matchNames(names: readonly string[], query: string, limit = 50):
     if (prefix.length >= limit) break;
   }
   return [...prefix, ...segment, ...inside].slice(0, limit);
-}
-
-const TRAILING_PROSE = /[,;:!?)\].]+$/;
-
-/**
- * The preview line's pieces, in order, joined back they are `text` exactly. `slash` and `agents` are the
- * names the completion lists hold (see the grammar above).
- */
-export function segmentReply(
-  text: string,
-  known: { slash: ReadonlySet<string>; agents: ReadonlySet<string> }
-): ReplySegment[] {
-  const out: ReplySegment[] = [];
-  const push = (piece: string, kind: ReplySegmentKind): void => {
-    if (!piece) return;
-    const last = out[out.length - 1];
-    if (last && last.kind === "text" && kind === "text") last.text += piece;
-    else out.push({ text: piece, kind });
-  };
-  let i = 0;
-  while (i < text.length) {
-    const ch = text[i];
-    const wordStart = i === 0 || WS.test(text[i - 1]);
-    if (wordStart && ch === "/" && i === 0) {
-      let end = 1;
-      while (end < text.length && !WS.test(text[end])) end++;
-      push(text.slice(0, end), known.slash.has(text.slice(1, end)) ? "skill" : "text");
-      i = end;
-      continue;
-    }
-    if (wordStart && ch === "@") {
-      let end: number;
-      let name: string;
-      const quoted = text[i + 1] === '"' && text.indexOf('"', i + 2) > i + 2;
-      if (quoted) {
-        end = text.indexOf('"', i + 2) + 1;
-        name = text.slice(i + 2, end - 1);
-      } else {
-        end = i + 1;
-        while (end < text.length && !WS.test(text[end])) end++;
-        const prose = text.slice(i + 1, end).match(TRAILING_PROSE)?.[0].length ?? 0;
-        end -= prose;
-        name = text.slice(i + 1, end);
-      }
-      if (name) {
-        push(
-          text.slice(i, end),
-          !quoted && name.startsWith(AGENT_TOKEN_PREFIX) && known.agents.has(name.slice(AGENT_TOKEN_PREFIX.length))
-            ? "agent"
-            : "file"
-        );
-        i = end;
-        continue;
-      }
-    }
-    push(ch, "text");
-    i++;
-  }
-  return out;
 }
