@@ -1811,5 +1811,6 @@
   "worker_runtime": "docker",
   "manager_approval": true,
   "worker_code_mode": true,
-  "manager_channels": true
+  "manager_channels": true,
+  "manager_plain_questions": true
 }
