@@ -9,6 +9,7 @@
 | 401 | a97f042e | Plugin 0.16.157. Docker worker; green full run on 39a3b6b6. |
 | 402 | e9000df6 | Plugin 0.16.158. Docker worker; green full run on 47aae1eb. |
 | 407 | 580cdd6e | Plugin 0.16.160. Docker worker; green full run on 770bd627, after one red run (a test from 324 expected `Docker` to be read as the host). |
+| 408 | eec8f8e3 | Plugin 0.16.162. Docker worker; green full run on bbc45850. |
 
 ## 406
 
@@ -29,6 +30,8 @@
 
 ## 408
 
+- Added 2026-12-26 (the user said yes): the gap found while running 407 (p018).
+- Its test reads the wrapper list from the module's export (fe190829), so an added wrapper is covered. Open, non-blocking, no ticket yet: the tests do not assert the refusal reasons.
 - Its plan had two independent reviews (2026-12-26). All findings (5, then 6) were reproduced on main at 0.16.159, taken and settled; none was disputed.
 - Accepted false refusals: a command ending in a shell name (`find . -name bash`), a wrapped script that sets a variable, and `docker compose -f x.yml exec` with such a script behind a wrapper.
 - Accepted limits, to be named in the guard-design catalogue: a program missing from the planner's list, `env -i pnpm verify`, and `parallel --tmpdir /tmp` fed from input.

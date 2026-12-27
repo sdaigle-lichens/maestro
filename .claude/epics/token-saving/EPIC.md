@@ -22,6 +22,9 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Context measurement (user, 2026-12-25), 403 to 405, plan-reviewed: measure on demand first. No session-end hook, no stored records and no change to `metrics.json` until the user has seen 405's output on a real manager and worker session and decides whether automatic recording is worth building. Further trims are chosen from that output.
 - 403, 404 and 405 (merged 2026-12-26), their overlap with 407, and the finished hold of 2026-12-25: see EPIC-decisions.md. On a later plugin update, update both the user-scope and project-scope installs before rebuilding the image.
 - Context follow-ups (user, 2026-12-26), plan-reviewed, F1 to F10 agreed: 409 written first and merged 2026-12-26 (see EPIC-decisions.md). Its follow-ups, no ticket: move the command parser out of `scripts/context-report.mjs`; the report prints a project script's lowercase subcommand (from before 409). The `maestro-manager` core split is agreed but its ticket is held: the user wants to explore another idea before it is written. Compaction keeps the first 5,000 tokens of a skill (official skills docs).
+- Fewer approval turns (user, 2026-12-26), plan-reviewed, F1 to F12 agreed: 410 has the merge turn hand-over record the commit approval on the host, also when the branch touches skills, plugin files or rules (user: yes); the merge stop is unchanged. 411 evaluates script-computed approval requests later, as a safety fix.
+- Not built (2026-12-26): automatic commit approval. At most 12 of this epic's 129 commit requests were followed by a clean commit, since most tasks touch sensitive paths. Reopen only if clean commit stops exceed one third in another project's epic, counted the same way.
+- Deferred (user, 2026-12-26), no ticket: filing a subagent's question straight to the manager without the worker's main session.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -30,6 +33,7 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| - | none open | - | 409 merged 2026-12-26: see EPIC-decisions.md. |
+| 1 | 410 | maestro-epic.cjs, manager-approval.ts, merge-turn-gate.ts, manager and landing skills, plugin.json, libs | Guard change: cold review. Needs a live check by the user from a real manager session. |
+| 2 | 411 | a note, one line here | Not blocked; better after 410. No code, no version bump. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

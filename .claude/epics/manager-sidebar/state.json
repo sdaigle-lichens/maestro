@@ -2,9 +2,9 @@
   "slug": "manager-sidebar",
   "created_at": "2026-12-08T01:57:52.291Z",
   "manager": {
-    "name": "maestro-mgr-e50e937d",
-    "set_at": "2026-12-19T01:02:45.396Z",
-    "session_id": "e50e937d-9d91-47de-8267-221e49069524"
+    "name": "maestro-mgr-0ffd88ee",
+    "set_at": "2026-12-26T23:38:33.745Z",
+    "session_id": "0ffd88ee-031f-46ea-9c81-c6d761af89ca"
   },
   "workers": [
     {
@@ -56,6 +56,26 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-18T16:35:23.879Z"
+    },
+    {
+      "name": "manager-sidebar-362",
+      "task": ".claude/maestro-tasks/362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "pane": "w1:pT",
+      "added_at": "2026-12-26T23:50:17.487Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "manager-sidebar-363",
+      "task": ".claude/maestro-tasks/363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "pane": "w1:pV",
+      "added_at": "2026-12-26T23:54:03.947Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -626,6 +646,144 @@
       "file": "inbox/f001-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
       "at": "2026-12-19T01:10:37.837Z",
       "by": "maestro-mgr-e50e937d"
+    },
+    {
+      "kind": "review",
+      "id": "m006",
+      "task": "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.review.md",
+      "at": "2026-12-26T23:55:53.241Z",
+      "from": "manager-sidebar-362"
+    },
+    {
+      "kind": "question",
+      "id": "q004",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "file": "inbox/q004-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "source": ".claude/maestro-tasks/notes/363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.question.md",
+      "at": "2026-12-26T23:55:57.896Z",
+      "from": "manager-sidebar-363"
+    },
+    {
+      "kind": "verdict",
+      "id": "m006",
+      "task": "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-26T23:56:21.061Z",
+      "by": "maestro-mgr-0ffd88ee",
+      "note": "Answer to your question: the list replaces the options in the displayed text, since the ticket asks for it to feel like a Claude Code menu. When the list is shown, show the question and the closing invitation line without the parsed options. When nothing is parsed, show the full text as today. Everything else in the brief is on track."
+    },
+    {
+      "kind": "answer",
+      "id": "q004",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "text": "Go ahead with the design as written. Backstop poll: your default, 15 s in both modes. Finding a new manager within 15 s is acceptable.\n\nTwo behaviours the design must also cover, both from the first acceptance criterion:\n1. A fast turn. If a manager goes idle, working, idle inside one debounce window, the status ends where it started, so the snapshot may not change and no push may fire. The open page must still show the new message within about a second. \"Every event changes the snapshot\" does not hold there; cover this case and give it a unit test. How is your choice.\n2. The gap around a connection. Status changes that happen while the stream is down, or while the watched set is being replaced, are never delivered. Refresh once each time the subscription becomes live, so they do not wait for the 15 s poll. Take care that this refresh does not itself cause another reconnect when the pane set is unchanged.\n\nNot required: the schema lists pane.agent_detected with no pane_id, which could find new managers sooner. It was not tested live, so do not depend on it.",
+      "at": "2026-12-26T23:56:24.434Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "review",
+      "id": "m007",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.review.md",
+      "at": "2026-12-27T00:03:47.736Z",
+      "from": "manager-sidebar-363"
+    },
+    {
+      "kind": "verdict",
+      "id": "m007",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-27T00:04:00.086Z",
+      "by": "maestro-mgr-0ffd88ee",
+      "note": "Answer to your question: yes, one shared debounce window is fine. It starts at the first event and is not extended, so a busy pane cannot delay another manager. Both q004 points are covered. 362 merges first and also changes shared/ipc.ts and routes/manager.$key.tsx, so expect to resolve those in your merge turn."
+    },
+    {
+      "kind": "report",
+      "id": "r022",
+      "task": "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "file": "inbox/r022-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-27T00:06:46.151Z",
+      "from": "manager-sidebar-362"
+    },
+    {
+      "kind": "ack",
+      "id": "r022",
+      "file": "inbox/r022-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-27T00:08:26.650Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "report",
+      "id": "r023",
+      "task": "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "file": "inbox/r023-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-27T00:08:48.217Z",
+      "from": "manager-sidebar-362"
+    },
+    {
+      "kind": "ack",
+      "id": "r023",
+      "file": "inbox/r023-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-27T00:09:01.624Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "report",
+      "id": "r024",
+      "task": "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "file": "inbox/r024-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-27T00:09:07.825Z",
+      "from": "manager-sidebar-362"
+    },
+    {
+      "kind": "ack",
+      "id": "r024",
+      "file": "inbox/r024-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-27T00:12:09.069Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "report",
+      "id": "r025",
+      "task": "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "file": "inbox/r025-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:12:13.024Z",
+      "from": "manager-sidebar-363"
+    },
+    {
+      "kind": "report",
+      "id": "r026",
+      "task": "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "file": "inbox/r026-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-27T00:14:24.549Z",
+      "from": "manager-sidebar-362"
+    },
+    {
+      "kind": "ack",
+      "id": "r025",
+      "file": "inbox/r025-363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
+      "at": "2026-12-27T00:27:38.410Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "ack",
+      "id": "r026",
+      "file": "inbox/r026-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-27T00:29:26.046Z",
+      "by": "maestro-mgr-0ffd88ee"
+    },
+    {
+      "kind": "report",
+      "id": "r027",
+      "task": "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "file": "inbox/r027-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-27T00:29:47.328Z",
+      "from": "manager-sidebar-362"
     }
   ],
   "boundaries": {
@@ -635,9 +793,9 @@
     }
   },
   "merge_turn": {
-    "task": "270-the-manager-reply-box-completes-skills-agents-and-files-and-keeps-a-draft.md",
-    "base": "72eb5e66d8d3a1373847bb424f9ffa47ac5b1c69",
-    "at": "2026-12-18T16:25:38.455Z"
+    "task": "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+    "base": "48bff5e62d4a37e7b228ef850a9cd11c97d61026",
+    "at": "2026-12-27T00:09:01.797Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -663,6 +821,12 @@
       "base": "72eb5e66d8d3a1373847bb424f9ffa47ac5b1c69",
       "result": "green",
       "at": "2026-12-18T16:34:00.192Z"
+    },
+    "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md": {
+      "commit": "5ee833e9850dfbd803fd395130799a957a6b08c5",
+      "base": "48bff5e62d4a37e7b228ef850a9cd11c97d61026",
+      "result": "green",
+      "at": "2026-12-27T00:14:17.050Z"
     }
   }
 }
