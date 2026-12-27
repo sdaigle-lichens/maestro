@@ -1844,7 +1844,7 @@
     },
     {
       "_key": "54dea01d0824d41638a18e2b2c4436d0",
-      "purpose": "Builds the required-payload instruction injected into a subagent for its outgoing routes: with shapes on a first or cold run (routes sharing one protocol grouped under one copy since 336), or just the file names per route on a resumed run; null when no route needs a payload.",
+      "purpose": "Builds the required-payload instruction injected into a subagent for its outgoing routes: with shapes on a first or cold run (routes sharing one protocol grouped under one copy since 336), or just the file names per route on a resumed run or when the shapes moved to a file; it also limits the payload to facts missing from the diff and task file, and allows it in the final message only when the channel write is denied (415). Null when no route needs a payload.",
       "inputs": [
         "routes",
         "opts.withShapes",
@@ -1860,7 +1860,7 @@
         "channel-delivery"
       ],
       "sig_seen": "function payloadRequirement(routes: PayloadRoute[], opts: { withShapes: boolean; tail?: string }): string | null",
-      "hash_seen": "1f4a854830f729a147187d3e7be8f4db00f7c3466efad5b5f3da33d7e5bb372f"
+      "hash_seen": "7fe6b0164c7fb3f90f9e16e266ad9f4790f2507ff04215280ffa699d2f94877f"
     },
     {
       "_key": "551a31a9b89e8a253433c191c821bcda",
@@ -6637,6 +6637,10 @@
       "reason": "Lists the receiver lanes inside the scope folder."
     },
     {
+      "_key": "40f3e598b5f1eabe17f0d04f6fc4bbf2",
+      "reason": "Prints the channel file path the agent must write in each route's heading when shapes are inlined."
+    },
+    {
       "_key": "40f630de3e4ba1cb8c163bd206463ef3",
       "reason": "findStaleSkillRefs calls collectSkillRefs to gather every reference in the config."
     },
@@ -8173,6 +8177,10 @@
       "reason": "syncProjectHandoffs calls handoffPairs at line 72 to turn the routes into handoff pair ids."
     },
     {
+      "_key": "af4c3380a5adc9f1b36493269a07e8af",
+      "reason": "Prints the channel file path per route in the file-names-only form."
+    },
+    {
       "_key": "af9b3422df2b6b2316e715a66d456258",
       "reason": "testHintRequirement shows each route's file path through shown in the file-names-only form."
     },
@@ -9131,6 +9139,10 @@
     {
       "_key": "f2a249faf3bafbcad6aee0f8a0318801",
       "reason": "unsafeWriteTarget calls linkOnPath to refuse a target reached through a symbolic link."
+    },
+    {
+      "_key": "f3590491fbec642baa41daafd33d19c9",
+      "reason": "Takes the resolved payload routes, whose label, receiver, file and protocol make up the instruction."
     },
     {
       "_key": "f35cff67c427e0f6af520a2bbf970a09",
