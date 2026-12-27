@@ -650,12 +650,12 @@
     {
       "name": "token-saving-410",
       "task": ".claude/maestro-tasks/410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
-      "pane": "w1:pW",
       "added_at": "2026-12-27T00:32:32.653Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-27T03:00:11.069Z"
     }
   ],
   "log": [
@@ -8550,6 +8550,13 @@
       "file": "inbox/r350-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
       "at": "2026-12-27T02:19:57.226Z",
       "from": "token-saving-410"
+    },
+    {
+      "kind": "ack",
+      "id": "r350",
+      "file": "inbox/r350-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "at": "2026-12-27T02:21:56.867Z",
+      "by": "maestro-mgr-c569ec5f"
     }
   ],
   "boundaries": {
@@ -8557,11 +8564,6 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
-  },
-  "merge_turn": {
-    "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
-    "base": "82d904caf04788dbec68782c4f2104c8eaa17458",
-    "at": "2026-12-27T02:15:26.726Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
