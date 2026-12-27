@@ -8703,6 +8703,61 @@
       "file": "inbox/r355-411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md",
       "at": "2026-12-27T11:26:16.205Z",
       "by": "host merge"
+    },
+    {
+      "kind": "question",
+      "id": "q085",
+      "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "file": "inbox/q085-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "source": ".claude/maestro-tasks/notes/412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.question.md",
+      "at": "2026-12-27T11:31:52.517Z",
+      "from": "token-saving-412"
+    },
+    {
+      "kind": "answer",
+      "id": "q085",
+      "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "text": "The user has run pnpm refresh:runtime for your worktree. On the host, the .claude/scripts copies of maestro-epic.cjs and maestro-task-status.cjs are now identical to the plugin sources. Rerun the parity test, worktree-merge.test.ts and the affected tests, then request the commit approval. Your version note is right: main is still at 0.16.163, so 0.16.164 stands for now.",
+      "at": "2026-12-27T11:34:24.914Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r356",
+      "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "file": "inbox/r356-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "at": "2026-12-27T11:35:03.300Z",
+      "from": "token-saving-412"
+    },
+    {
+      "kind": "ack",
+      "id": "r356",
+      "file": "inbox/r356-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "at": "2026-12-27T11:43:48.143Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r357",
+      "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "file": "inbox/r357-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "at": "2026-12-27T11:44:28.099Z",
+      "from": "token-saving-412"
+    },
+    {
+      "kind": "ack",
+      "id": "r357",
+      "file": "inbox/r357-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "at": "2026-12-27T11:44:42.810Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r358",
+      "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "file": "inbox/r358-412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+      "at": "2026-12-27T11:47:06.388Z",
+      "from": "token-saving-412"
     }
   ],
   "boundaries": {
@@ -8710,6 +8765,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+    "base": "080200e4e62d02f70e38076da4d169398cacb495",
+    "at": "2026-12-27T11:44:49.188Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -9065,6 +9125,12 @@
       "base": "9f580d2cdfd246ba78e2b0a0c5b10f3b2cbec4f8",
       "result": "green",
       "at": "2026-12-27T03:32:18.641Z"
+    },
+    "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md": {
+      "commit": "fccc84e1590437f56d4a25c53b6c7ff2c0022731",
+      "base": "080200e4e62d02f70e38076da4d169398cacb495",
+      "result": "green",
+      "at": "2026-12-27T11:46:59.217Z"
     }
   },
   "suite_attempts": {

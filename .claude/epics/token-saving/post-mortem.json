@@ -725,6 +725,20 @@
       "topic": "agent recipe access",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p151",
+      "source": {
+        "kind": "worker",
+        "task": "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md",
+        "session": "token-saving-412"
+      },
+      "at": "2026-12-27T11:31:37.577Z",
+      "description": "After the user stopped the @test agent with TaskStop, `maestro-task-status.cjs next` still printed 'WAIT: @test still running' for the killed agent, so the next step had to be resumed by hand",
+      "evidence": "next printed: WAIT: @test still running (agent af12078b0eefa7932) after TaskStop reported it killed",
+      "topic": "killed agent left as running",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
