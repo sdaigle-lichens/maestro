@@ -30,3 +30,10 @@ Proposed message: `fix(channels): clean finished task channel folders from hooks
 Base 0b5f3f2b. It stages the task's own files only: the 33 paths in `git status` of the 416 worktree. That covers the code, the 5 new test files, the rebuilt lib, the refreshed `.claude/scripts` copies, the `pluginVersion` follow-ups in `.claude/agent-forks.json` and `.claude/maestro.json`, plugin.json 0.16.169, and the skill and doc notes.
 Verified on this tree: 12 affected test files including parity.test.ts, 296/296 pass after the host refresh. The type check, lint and format were clean at the final review. Full verification left to the landing.
 Needs the user, not only the manager: the commit changes skills (`.claude/skills/guard-design`, `maestro-architecture`) and `.claude/maestro.json`.
+
+## Merge request
+
+Merge task-416 at 6e2d4bb5e7cd into the default branch. This is b1b12d04 plus the merge of the handed f07f420a, which had no conflicts.
+Verified: `pnpm verify` (tested --base f07f420a) exited 0 on 6e2d4bb5e7cd, recorded GREEN. Full verification green on it. Log: /Users/samuel-d/Documents/gits/maestro/.claude/logs/verify-20261227T192306.log
+Note: after the merge commit, git printed `Unable to create .../.git/packed-refs.lock: Read-only file system`. The merge itself exited 0 and the tree is clean, so it looks like housekeeping that ran afterwards.
+Needs the user: the branch changes files the host runs (`.claude/scripts/**`, `.claude/skills/**`, `.claude/maestro.json`), so the host-run-change rule applies.

@@ -9013,6 +9013,28 @@
       "file": "inbox/r366-416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
       "at": "2026-12-27T19:13:40.871Z",
       "from": "token-saving-416"
+    },
+    {
+      "kind": "ack",
+      "id": "r366",
+      "file": "inbox/r366-416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "at": "2026-12-27T19:20:46.104Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r367",
+      "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "file": "inbox/r367-416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "at": "2026-12-27T19:23:13.267Z",
+      "from": "token-saving-416"
+    },
+    {
+      "kind": "ack",
+      "id": "r367",
+      "file": "inbox/r367-416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+      "at": "2026-12-27T19:31:43.250Z",
+      "by": "maestro-mgr-c569ec5f"
     }
   ],
   "boundaries": {
@@ -9022,9 +9044,9 @@
     }
   },
   "merge_turn": {
-    "task": "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md",
-    "base": "fbd14f39b7cf3d778dcb1495ca5cb8b742d72383",
-    "at": "2026-12-27T13:43:39.410Z"
+    "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
+    "base": "f07f420a22c6200682ff99b70348064778f7128e",
+    "at": "2026-12-27T19:20:46.272Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -9398,6 +9420,12 @@
       "base": "fbd14f39b7cf3d778dcb1495ca5cb8b742d72383",
       "result": "green",
       "at": "2026-12-27T13:46:22.348Z"
+    },
+    "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md": {
+      "commit": "6e2d4bb5e7cd4ff651f310321999f5546b932e77",
+      "base": "f07f420a22c6200682ff99b70348064778f7128e",
+      "result": "green",
+      "at": "2026-12-27T19:23:06.127Z"
     }
   },
   "suite_attempts": {
