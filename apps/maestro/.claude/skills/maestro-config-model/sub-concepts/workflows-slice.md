@@ -1,9 +1,8 @@
 # Workflows slice
 
 `MaestroWorkflowsSlice` carries `agents_available`, `skills_available`, `workflow_instances` and
-`workflows` — written as one unit by the `/workflows` route — and, since the `/agents` redesign, by `/agents`
-too, which edits one instance's `loaded_skills` / `referenced_skills` and therefore re-reads the
-config immediately before writing (the merge replaces the whole block).
+`workflows`, written as one unit. It has several writers: the `SKILL.md`'s slice-merge section lists them
+and the read-before-write rule they owe.
 
 A **`MaestroInstanceV3`** is a reusable agent+skills pairing; it keys off the agent's frontmatter
 `name`, not a fixed roster, which is what lets Maestro dispatch to any agent on the machine. A
@@ -11,11 +10,10 @@ A **`MaestroInstanceV3`** is a reusable agent+skills pairing; it keys off the ag
 success and condition paths between them). `success-path.ts` turns that graph into the ordered
 agent→skill sequence the orchestrator renders as its HANDOFFS list.
 
-## A third writer, and a fourth representation
+## The declarative spec
 
-**`workflow-spec.ts`'s `applyWorkflowSpec`/`workflowToSpec` add a fourth way to produce a workflow**,
-alongside a canvas save, an `/agents` skill edit, and a hand-edited `maestro.json` — and the only one
-that runs outside the app process. `WorkflowSpec` (`{ name, steps, conditions? }`, in `contracts.ts`)
+`workflow-spec.ts`'s `applyWorkflowSpec`/`workflowToSpec` produce a workflow without the canvas.
+`WorkflowSpec` (`{ name, steps, conditions? }`, in `contracts.ts`)
 is a compact, declarative alternative to hand-written `MaestroNodeV3`/`MaestroEdgeV3` graph JSON:
 `steps` is the success chain as step tokens in `seed.ts`'s own vocabulary (`"human_review-1"`, `"manager_review-1"`,
 `"skill:<id>"`, or a bare `workflow_instances` name), `conditions` are `{from, to, label}` edges, on
@@ -28,8 +26,7 @@ showing a workflow's current spec back to a user before an `update`.
 The CLI half — `plugins/maestro/scripts/maestro-workflow-spec.cjs`, invoked by the `create-workflow`/
 `update-workflow` skills — is the one part of this mechanism that touches the filesystem: it does its
 own `readConfig` → `applyWorkflowSpec` → `writeConfig` → re-render cycle against
-`.claude/maestro.json`, entirely outside the app and its `mergeSlice`/IPC path. See this skill's own
-`## Slice merges` section for how that makes it the `workflows` slice's third writer.
+`.claude/maestro.json`, entirely outside the app and its `mergeSlice`/IPC path.
 
 Its `delete --name <wf>` command runs `workflow-spec.ts`'s pure `deleteWorkflow`. It refuses to delete
 the only workflow, because every reader assumes at least one exists. It keeps the workflow's

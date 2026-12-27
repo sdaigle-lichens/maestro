@@ -3,16 +3,14 @@
 `MaestroSkillListsSlice` is `{ start_skills: { maestro: string[]; to_maestro_tasks: string[]; maestro_manager: string[] }; end_skills: { maestro: string[]; maestro_manager: string[] } }`
 (`089`, `158`) — the ordered skills the orchestrator runs at **Step 1** (start), the ones `/to-maestro-tasks`
 runs before it sizes work, and the ones the orchestrator runs at **Step 7** (end). `maestro_manager` (`158`)
-is the list a maestro-manager runs once at an epic's start (`start_skills`) and once at its end (`end_skills`). It replaced the
-`gates` slice and its two checkboxes (`032`); `sliceType` is `"skill-lists"`, the card is
+is the list a maestro-manager runs once at an epic's start (`start_skills`) and once at its end (`end_skills`). The card is
 `SkillListsCard`, the channels are `data:skill-lists` / `project:skill-lists:set`.
 
 ## `resolveSkillLists` is the only reader
 
 `src/core/skill-lists.ts` takes `unknown`, never throws, and returns `{ maestroStart,
 toMaestroTasksStart, maestroEnd, managerStart, managerEnd }`. The same function runs in the app and (bundled as
-`lib/maestro-skill-lists.cjs`) in the runtime scripts, so the two cannot disagree — unlike the old
-`resolveGates`, which had a hand-duplicated twin in the script.
+`lib/maestro-skill-lists.cjs`) in the runtime scripts, so the two cannot disagree.
 
 | Input                             | Result                                                                                                                                      |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -46,13 +44,15 @@ through `resolveSkillLists` before saving, the same don't-trust-the-renderer dis
 `resolveSkillLists` returns it as `landingSkill` and keeps it out of `maestroEnd`, so it runs once, last.
 With no key, it resolves to `maestro:land-the-task` only when `end_skills.maestro` lists that skill.
 
-`193`: `pr_skill` is the second field the slice carries, returned as `prSkill` (default `git:create-pr`;
-`prSkillOf` drops an unusable value). `mergeSlice` writes it only when the slice carries it (`config.ts`).
-`BUILT_IN_LANDING_SKILLS` lists both landing skills, and both are kept out of `maestroEnd`. The `/maestro`
-page's `PrSkillPicker` (`withPrSkill` in `utils/landing-skill.ts`) offers the same skill catalog.
-`mergeSlice`'s `skill-lists` arm writes the key only when the slice carries it. The `/maestro` page shows
-it as one dropdown (`LandingSkillPicker`, choices from the same skill catalog as the end-skills rows, plus
-none), so two landing skills cannot be picked.
+The `/maestro` page shows it as one dropdown (`LandingSkillPicker`, choices from the same skill catalog as
+the end-skills rows, plus none), so two landing skills cannot be picked.
+
+`193`: `maestro:land-the-task-with-pr` is the other built-in choice (`BUILT_IN_LANDING_SKILLS` lists both,
+and both are kept out of `maestroEnd`). `pr_skill` is the skill it pushes and opens its pull request with,
+returned as `prSkill` (default `git:create-pr`; `prSkillOf` drops an unusable value) and picked in
+`PrSkillPicker` (`withPrSkill` in `utils/landing-skill.ts`).
+
+`mergeSlice`'s `skill-lists` arm writes each of the two keys only when the slice carries it.
 
 ## The barrel rule bites here
 

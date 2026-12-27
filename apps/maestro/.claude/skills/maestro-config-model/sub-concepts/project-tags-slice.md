@@ -10,9 +10,9 @@ same as "belongs to no tags".
 **Two writers now share `applyProjectTagsSet`** (`main/ipc.ts`): the plain `project:tags:set`
 handler behind the `/maestro` checkbox editor, and `install:accept-uncataloged-project-tag`, the
 consent step for a category `installRuntime` detected but found absent from the catalog (see the
-`installing-maestro` skill's manifest sub-concept). Both calls do the same two writes — add the tag
-to the global catalog, union it into this project's `project_tags` — which is why the write moved
-into a shared helper instead of staying inlined in the checkbox handler.
+`installing-maestro` skill's manifest sub-concept), which first adds the tag to the global catalog (`addProjectTag`). The helper sets `project_tags`, then adds bundled
+agents matching a **newly added** tag to `agents_available` through the `workflows` slice, from a fresh
+read. An already-recorded tag adds nothing, and removing a tag never removes an agent.
 
 Files: `src/core/types.ts`, `src/core/project-tags.ts`, `src/core/detect.ts`, `src/core/repo.ts`,
 `src/main/ipc.ts`.
