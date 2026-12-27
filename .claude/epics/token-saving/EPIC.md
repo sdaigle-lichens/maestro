@@ -26,7 +26,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Not built (2026-12-26): automatic commit approval. At most 12 of this epic's 129 commit requests were followed by a clean commit, since most tasks touch sensitive paths. Reopen only if clean commit stops exceed one third in another project's epic, counted the same way.
 - Deferred (user, 2026-12-26), no ticket: filing a subagent's question straight to the manager without the worker's main session.
 - 412 (merged 2026-12-27): see EPIC-decisions.md. Still open, for the user after updating the plugin to 0.16.164: check in a real manager session that the core survives /compact (steps in report r357).
-- Doorbell test (user, 2026-12-27): 413 drops it when the server sees the channel flag and no organization block is recorded. The user accepted the risk that an unrecorded block drops events silently.
+- 413 (doorbell test skipped with the channel flag, merged 2026-12-27): see EPIC-decisions.md. Still open: the user's live check after updating the plugin to 0.16.165 (steps in report r360), and a one-line correction in the manager skill's references/opening.md (the fallback section lists a recorded organization block as a reason to arm `watch`, while the server tests first in that case); it waits for the user's yes.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -35,6 +35,5 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 413 | maestro-manager skill (core and opening.md), channel server, epics.ts, plugin.json, libs, mirrors | After 412, which has merged. Bumps the patch version (0.16.165 if nothing lands first). |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
