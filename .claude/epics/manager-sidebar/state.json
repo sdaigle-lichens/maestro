@@ -80,12 +80,12 @@
     {
       "name": "manager-sidebar-414",
       "task": ".claude/maestro-tasks/414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
-      "pane": "w1:p12",
       "added_at": "2026-12-27T11:47:10.143Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-27T12:27:12.797Z"
     }
   ],
   "log": [
