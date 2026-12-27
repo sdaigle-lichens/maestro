@@ -1,7 +1,7 @@
 // `268`: the manager page the rail links to. One manager's conversation (through the SDK's getSessionMessages,
 // the injected `readMessages`), its open marked question, its herdr state and screen, and the two actions
-// the page takes in herdr: a reply (`herdr agent prompt`, only while the manager waits) and "Open in herdr"
-// (`herdr agent focus`). Everything goes through managers.ts (the join, the transcript rules) and the
+// the page takes in herdr: a reply (`herdr agent prompt`, while the manager waits or works; `414`), a pick of
+// the pinned question's option (only while it waits) and "Open in herdr" (`herdr agent focus`). Everything goes through managers.ts (the join, the transcript rules) and the
 // injected `HerdrPort` (herdr-client.ts); nothing here spawns, and nothing follows the project open in the app.
 
 import path from "node:path";
@@ -9,6 +9,7 @@ import path from "node:path";
 import { readConfig, resolveManagerPlainQuestions } from "./config.js";
 import type {
   ManagerAnswerResult,
+  ManagerPickResult,
   ManagerAvatar,
   ManagerConversationEntry,
   ManagerFocusResult,
@@ -58,27 +59,40 @@ const DETAIL_MAX = 160;
 
 // ── the reply rule ───────────────────────────────────────────────────────────────────────────────
 
-type RefusalReason = "working" | "blocked" | "not-live";
-
 const NOT_LIVE = { reason: "not-live", message: "This manager is not running in herdr. Nothing was sent." } as const;
 
+const BLOCKED = {
+  reason: "blocked",
+  message: "The manager is blocked on a prompt in herdr. Nothing was sent: answer this in herdr.",
+} as const;
+
 /**
- * Whether a reply may be typed into a manager in `state` (null: not live in herdr). Only a waiting manager
- * (herdr idle or done) takes one; working and blocked are refused with the reason, and nothing is typed.
+ * Whether a reply may be typed into a manager in `state` (null: not live in herdr). A waiting manager (herdr idle
+ * or done) and, since `414`, a working one take it: Claude Code holds a message typed mid-turn and reads it during
+ * or after the turn. Blocked and not live are refused with the reason, and nothing is typed.
  */
-export function replyRefusal(state: ManagerAvatar["state"] | null): { reason: RefusalReason; message: string } | null {
-  if (state === "waiting") return null;
+export function replyRefusal(
+  state: ManagerAvatar["state"] | null
+): { reason: "blocked" | "not-live"; message: string } | null {
+  if (state === "waiting" || state === "working") return null;
+  if (state === "blocked") return BLOCKED;
+  return NOT_LIVE;
+}
+
+/**
+ * `414`: whether the pinned question's option may be picked in `state`. Only a waiting manager: a pick is an
+ * answer to the question on screen, and a working manager may have moved past it. Working, blocked and not live
+ * are refused with the reason, and nothing is typed.
+ */
+export function pickRefusal(
+  state: ManagerAvatar["state"] | null
+): { reason: "working" | "blocked" | "not-live"; message: string } | null {
   if (state === "working")
     return {
       reason: "working",
-      message: "The manager is working. Nothing was sent: reply once it has finished its turn.",
+      message: "The manager is working. Nothing was sent: pick an option once it has finished its turn.",
     };
-  if (state === "blocked")
-    return {
-      reason: "blocked",
-      message: "The manager is blocked on a prompt in herdr. Nothing was sent: answer this in herdr.",
-    };
-  return NOT_LIVE;
+  return replyRefusal(state);
 }
 
 // ── the conversation ─────────────────────────────────────────────────────────────────────────────
@@ -129,7 +143,13 @@ export function conversationEntries(messages: ManagerMessage[]): ManagerConversa
     if (m.type !== "user") return;
     const text = textOf(m.message).trim();
     if (!text) return; // a tool result: its call is already in a tools row
-    entries.push(isUserReply(m) ? { kind: "user", id, text } : { kind: "input", id, text });
+    if (!isUserReply(m)) {
+      entries.push({ kind: "input", id, text });
+      return;
+    }
+    // `414`: when the transcript recorded it, so the page can match the row it showed for a reply it just sent.
+    const at = typeof m.timestamp === "string" && m.timestamp ? m.timestamp : null;
+    entries.push(at ? { kind: "user", id, text, at } : { kind: "user", id, text });
   });
   return entries;
 }
@@ -224,6 +244,7 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
     }
   }
   const refusal = replyRefusal(state);
+  const pickRefused = pickRefusal(state);
   const page: ManagerPage = {
     key: key as string,
     slug,
@@ -235,6 +256,8 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
     state,
     canReply: refusal === null,
     replyBlockedReason: refusal?.message ?? null,
+    canPickOption: pickRefused === null,
+    pickBlockedReason: pickRefused?.message ?? null,
     entries: all.slice(-MANAGER_PAGE_MAX_ENTRIES),
     omittedEntries: Math.max(0, all.length - MANAGER_PAGE_MAX_ENTRIES),
     pinnedQuestion: open >= 0 ? pinnedQuestion(messages[open], open) : null,
@@ -246,22 +269,81 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
 }
 
 /**
- * Sends `text` to the manager's pane verbatim (`herdr agent prompt <pane id>`), only while it waits. The
- * state is read fresh from herdr at send time, never from a cached snapshot. Working, blocked, not live or
+ * Sends `text` to the manager's pane verbatim (`herdr agent prompt <pane id>`) while it waits or works (`414`).
+ * The state is read fresh from herdr at send time, never from a cached snapshot or the page. Blocked, not live or
  * blank text: refused with the reason, nothing typed. herdr's own refusal (it rejects a blocked agent) is `failed`.
+ * `ok` carries the state at send time and `sentAt` (taken before the send), which the page uses to match the
+ * row it shows at once against the transcript's later `user` row.
  */
-export async function replyToManager(key: unknown, text: unknown, herdr: HerdrPort): Promise<ManagerReplyResult> {
+export async function replyToManager(
+  key: unknown,
+  text: unknown,
+  herdr: HerdrPort,
+  now: () => Date = () => new Date()
+): Promise<ManagerReplyResult> {
   const at = resolveManagerKey(key);
   if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
   if (typeof text !== "string" || text.trim() === "")
     return { ok: false, reason: "empty", message: "Type a reply first. Nothing was sent." };
   const live = await liveManager(herdr, at.projectRoot, at.slug);
-  const refusal = replyRefusal(live ? stateOf(live.pane.agentStatus) : null);
-  if (refusal || !live) return { ok: false, ...(refusal ?? NOT_LIVE) };
+  const state = live ? stateOf(live.pane.agentStatus) : null;
+  const refusal = replyRefusal(state);
+  if (refusal || !live || (state !== "waiting" && state !== "working")) return { ok: false, ...(refusal ?? NOT_LIVE) };
+  const sentAt = now().toISOString();
   const sent = await herdr.promptAgent(live.pane.paneId, text);
   return sent.ok
-    ? { ok: true }
+    ? { ok: true, state, sentAt }
     : { ok: false, reason: "failed", message: `herdr did not send the reply: ${sent.error}` };
+}
+
+const QUESTION_CHANGED = {
+  ok: false,
+  reason: "changed",
+  message: "The manager's question changed since the page read it. Nothing was sent: check the new question.",
+} as const;
+
+/**
+ * `414`: picks option `number` of the pinned question `questionId`: types that option's `reply` verbatim, only
+ * while the manager waits. Everything is judged again here, from a fresh pane lookup and a fresh transcript read,
+ * and the pane is looked up once more as the last step before typing: working, blocked or not live is refused
+ * (`pickRefusal`); `changed` when the open question is no longer `questionId`, has no option `number`, or the
+ * pane is no longer the one whose transcript was read. Nothing is typed on any refusal; herdr's own refusal is
+ * `failed`.
+ */
+export async function pickManagerOption(
+  key: unknown,
+  questionId: unknown,
+  number: unknown,
+  opts: ManagerPageOptions,
+  now: () => Date = () => new Date()
+): Promise<ManagerPickResult> {
+  const at = resolveManagerKey(key);
+  if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
+  const live = await liveManager(opts.herdr, at.projectRoot, at.slug);
+  const refusal = pickRefusal(live ? stateOf(live.pane.agentStatus) : null);
+  if (refusal || !live) return { ok: false, ...(refusal ?? NOT_LIVE) };
+  const messages = live.pane.sessionId
+    ? await readManagerTranscript(opts.readMessages, live.pane.sessionId, [live.pane.cwd, at.projectRoot])
+    : [];
+  const open = openQuestionIndex(messages);
+  const question = open >= 0 ? pinnedQuestion(messages[open], open) : null;
+  const option =
+    question && typeof questionId === "string" && question.id === questionId
+      ? question.options.find((o) => o.number === number)
+      : undefined;
+  if (!option) return QUESTION_CHANGED;
+  // The state is judged again as the last step before typing: the manager may have started working (or been
+  // blocked, or left herdr) while the transcript was read, and herdr refuses only a blocked agent. A pane that
+  // is no longer the one whose transcript was read is `changed`. The window left is the lookup itself.
+  const fresh = await liveManager(opts.herdr, at.projectRoot, at.slug);
+  const lastRefusal = pickRefusal(fresh ? stateOf(fresh.pane.agentStatus) : null);
+  if (lastRefusal || !fresh) return { ok: false, ...(lastRefusal ?? NOT_LIVE) };
+  if (fresh.pane.paneId !== live.pane.paneId || fresh.pane.sessionId !== live.pane.sessionId) return QUESTION_CHANGED;
+  const sentAt = now().toISOString();
+  const sent = await opts.herdr.promptAgent(fresh.pane.paneId, option.reply);
+  return sent.ok
+    ? { ok: true, reply: option.reply, sentAt }
+    : { ok: false, reason: "failed", message: `herdr did not send the pick: ${sent.error}` };
 }
 
 /** "Open in herdr": focuses the manager's pane (`herdr agent focus <pane id>`), found fresh by the join. */

@@ -50,6 +50,7 @@ import type {
   ManagerStartLine,
   ManagerPage,
   ManagerPageResult,
+  ManagerPickResult,
   ManagerReplyResult,
   ManagerFocusResult,
   ManagerCompletions,
@@ -218,6 +219,7 @@ export type {
   ManagerStartLine,
   ManagerPage,
   ManagerPageResult,
+  ManagerPickResult,
   ManagerReplyResult,
   ManagerFocusResult,
   ManagerCompletions,
@@ -880,10 +882,12 @@ export const IPC = {
   managersCopyStartLine: "managers:copyStartLine",
   managersMarkSeen: "managers:markSeen",
   // `268`: the manager page. `page` = one manager's conversation, pinned question, herdr state and (blocked)
-  // screen, read fresh for that key; `reply` types the user's text into its pane verbatim, only while it
-  // waits; `focus` = "Open in herdr". Any project's manager, not the open project's.
+  // screen, read fresh for that key; `reply` types the user's text into its pane verbatim while it waits or
+  // works (`414`); `focus` = "Open in herdr". Any project's manager, not the open project's.
+  // `414`: `pick` types the pinned question's option, only while the manager waits and the question is still open.
   managersPage: "managers:page",
   managersReply: "managers:reply",
+  managersPick: "managers:pick",
   managersFocus: "managers:focus",
   // `270`: the reply box's completion lists (skills and commands, agents, git-tracked files) for the manager's
   // own project, resolved from the key like `page`. The renderer never sends a path.
@@ -1562,10 +1566,16 @@ export interface MaestroApi {
      */
     page(key: string): Promise<ManagerPageResult>;
     /**
-     * `268`: sends `text` verbatim to the manager's herdr pane, only while it waits (idle/done). Working,
-     * blocked, not live or blank: refused with `message`, nothing typed.
+     * `268`: sends `text` verbatim to the manager's herdr pane while it waits (idle/done) or, since `414`, works.
+     * Blocked, not live or blank: refused with `message`, nothing typed. Judged by main at send time.
      */
     reply(key: string, text: string): Promise<ManagerReplyResult>;
+    /**
+     * `414`: picks option `number` of the pinned question `questionId` (`page.pinnedQuestion.id`): main types that
+     * option's `reply`, only while the manager waits and that question is still the open one. Working, blocked,
+     * not live or a changed question: refused with `message`, nothing typed.
+     */
+    pick(key: string, questionId: string, number: number): Promise<ManagerPickResult>;
     /** `268`: "Open in herdr": herdr jumps to the manager's pane. */
     focus(key: string): Promise<ManagerFocusResult>;
     /**

@@ -214,6 +214,7 @@ const api: MaestroApi = {
     markSeen: (key) => ipcRenderer.invoke(IPC.managersMarkSeen, key),
     page: (key) => ipcRenderer.invoke(IPC.managersPage, key),
     reply: (key, text) => ipcRenderer.invoke(IPC.managersReply, key, text),
+    pick: (key, questionId, number) => ipcRenderer.invoke(IPC.managersPick, key, questionId, number),
     focus: (key) => ipcRenderer.invoke(IPC.managersFocus, key),
     completions: (key) => ipcRenderer.invoke(IPC.managersCompletions, key),
     answer: (key, button, seenScreen) => ipcRenderer.invoke(IPC.managersAnswer, key, button, seenScreen),

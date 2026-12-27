@@ -1,26 +1,37 @@
 // `362`: the pinned open question's numbered options as a pick list, the way a Claude Code menu is answered.
 // Up/Down move the highlight and Enter picks, but only while the list itself has focus: the key handler sits on the
 // listbox element, never on the window, so arrow keys typed in the reply box below never move it. A click picks.
-// A pick sends the option's `reply` (`<number>. <text>`) through `managers.reply`, the reply box's own path, so
-// main applies the same refusal rule and answers the same message (refused while the manager is not waiting).
-// While the page already says the manager can't take a reply, the list is disabled, like the reply box.
+// `414`: a pick goes through `managers.pick(key, questionId, number)`, never the reply path, and has its own rule
+// (`page.canPickOption`): only while the manager waits, so a click never answers an outdated question. Main judges it
+// again at send time and types the option's `reply` (`<number>. <text>`) only while the manager still waits and the
+// question is still the open one; otherwise nothing is typed and its sentence shows. While the page already says a
+// pick can't be taken, the list is disabled with `pickHint`.
 //
 // The route keys this component by the pinned question's id, so a new question starts at its first option.
 
 import { useState, type KeyboardEvent } from "react";
 import { callMain } from "../utils/call-main";
-import { canPickOption, highlightedOption, moveOptionHighlight, replyHint, replyOutcome } from "../utils/manager-page";
-import type { ManagerPage, ManagerQuestionOption } from "../../../shared/ipc";
+import {
+  canPickOption,
+  highlightedOption,
+  moveOptionHighlight,
+  pickHint,
+  pickOutcome,
+  type SentText,
+} from "../utils/manager-page";
+import type { ManagerPage, ManagerPinnedQuestion, ManagerQuestionOption } from "../../../shared/ipc";
 
 export default function ManagerQuestionOptions({
   page,
-  options,
+  question,
   onSent,
 }: {
   page: ManagerPage;
-  options: ManagerQuestionOption[];
-  onSent: () => void;
+  question: ManagerPinnedQuestion;
+  /** After a pick: the reply main typed (the route adds its waiting row), or null after a refusal (reload only). */
+  onSent: (sent: SentText | null) => void;
 }) {
+  const options = question.options;
   const [highlight, setHighlight] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -33,11 +44,15 @@ export default function ManagerQuestionOptions({
     setHighlight(option.number);
     setSending(true);
     setRefusal(null);
-    const res = await callMain(() => window.maestro.managers.reply(page.key, option.reply));
-    const outcome = replyOutcome(res.ok ? res.value : res);
+    const res = await callMain(() => window.maestro.managers.pick(page.key, question.id, option.number));
+    const outcome = pickOutcome(res.ok ? res.value : res);
     setSending(false);
-    if (outcome.sent) onSent();
-    else setRefusal(outcome.message);
+    if (outcome.sent) {
+      onSent({ text: outcome.reply, state: "waiting", sentAt: outcome.sentAt });
+    } else {
+      setRefusal(outcome.message);
+      onSent(null);
+    }
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLUListElement>): void => {
@@ -63,7 +78,7 @@ export default function ManagerQuestionOptions({
         aria-label="Answer options: Up and Down to move, Enter to pick"
         aria-disabled={!enabled}
         aria-activedescendant={current ? `${listId}-${current.number}` : undefined}
-        title={enabled ? undefined : (replyHint(page) ?? undefined)}
+        title={enabled ? undefined : (pickHint(page) ?? undefined)}
         onKeyDown={onKeyDown}
         className="m-0 flex list-none flex-col gap-0.5 rounded-md p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
       >

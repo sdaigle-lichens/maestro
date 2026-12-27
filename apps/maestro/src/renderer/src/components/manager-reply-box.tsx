@@ -1,6 +1,8 @@
-// `268`: the manager page's reply box. The text goes to the manager's herdr pane verbatim, only while the
-// manager waits; while it is working, blocked or not live the box is disabled with a hint (`replyHint`), and a
-// send main refuses (the state changed since the page loaded) keeps the draft and shows why. Nothing is typed then.
+// `268`: the manager page's reply box. The text goes to the manager's herdr pane verbatim. `414`: it sends while
+// the manager waits or works (main's `page.canReply`); while it works the hint says the message is read during or
+// after the current turn. While it is blocked or not live the box is disabled with a hint (`replyHint`), and a send
+// main refuses (the state changed since the page loaded) keeps the draft and shows why. Nothing is typed then.
+// A sent text goes to the route (`onSent`), which shows it as a waiting row until the transcript holds it.
 //
 // `270`: `/` lists the manager's project's skills and commands, `@` its agents and git-tracked files (the lists come
 // from `managers.completions(key)`, read once per page open by the route); click, Enter or Tab picks, arrows move,
@@ -13,7 +15,7 @@ import { PaperPlaneRightIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import { Textarea } from "@repo/ui/field";
 import { callMain } from "../utils/call-main";
-import { canSendReply, replyHint, replyOutcome } from "../utils/manager-page";
+import { canSendReply, replyHint, replyOutcome, type SentText } from "../utils/manager-page";
 import { clearDraft, completionOptions, readDraft, saveDraft, type CompletionOption } from "../utils/reply-box";
 import { activeTrigger, applyCompletion, dropToken, insertToken } from "../utils/reply-tokens";
 import type { ManagerCompletions, ManagerPage } from "../../../shared/ipc";
@@ -44,7 +46,8 @@ export default function ManagerReplyBox({
   completions: ReplyCompletions | null;
   /** `269`: the page shows buttons for the menu the manager is blocked on, so the hint points at them, not herdr. */
   menuShown?: boolean;
-  onSent: () => void;
+  /** After a send: the text main typed (the route adds its waiting row), or null after a refusal (reload only). */
+  onSent: (sent: SentText | null) => void;
 }) {
   const [text, setTextState] = useState(() => readDraft(page.key));
   const [cursor, setCursor] = useState(() => readDraft(page.key).length);
@@ -101,16 +104,19 @@ export default function ManagerReplyBox({
     if (!canSendReply(page, text, sending)) return;
     setSending(true);
     setRefusal(null);
-    const res = await callMain(() => window.maestro.managers.reply(page.key, text));
+    const sentText = text;
+    const res = await callMain(() => window.maestro.managers.reply(page.key, sentText));
     const outcome = replyOutcome(res.ok ? res.value : res);
     setSending(false);
     if (outcome.sent) {
       clearDraft(page.key);
       setTextState("");
       setCursor(0);
-      onSent();
+      onSent({ text: sentText, state: outcome.state, sentAt: outcome.sentAt });
     } else {
+      // The draft stays; the reload shows the state main judged at send time (e.g. blocked since the page loaded).
       setRefusal(outcome.message);
+      onSent(null);
     }
   };
 

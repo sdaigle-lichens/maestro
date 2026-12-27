@@ -15,6 +15,7 @@ import type {
   ManagerFocusResult,
   ManagerOpenReviewResult,
   ManagerPageResult,
+  ManagerPickResult,
   ManagerReplyResult,
   ManagerStartLine,
   ManagersSnapshot,
@@ -28,6 +29,7 @@ import {
   focusManager,
   loadManagerPage,
   openManagerReview,
+  pickManagerOption,
   replyToManager,
 } from "../core/manager-page.js";
 import {
@@ -169,11 +171,29 @@ export function managerPage(key: unknown): Promise<ManagerPageResult> {
 }
 
 /**
- * `268` `managers:reply`: types the text into the manager's pane verbatim, only while it waits (decided in
- * core from herdr's state at send time). A sent reply triggers a poll so the rail's badge catches up.
+ * `268` `managers:reply`: types the text into the manager's pane verbatim while it waits or works (`414`; decided
+ * in core from herdr's state at send time). A sent reply triggers a poll so the rail's badge catches up.
  */
 export async function replyToManagerPane(key: unknown, text: unknown): Promise<ManagerReplyResult> {
   const result = await replyToManager(key, text, herdr);
+  if (result.ok) {
+    if (typeof key === "string") transcripts.delete(key);
+    void refreshManagers().catch(() => undefined);
+  }
+  return result;
+}
+
+/**
+ * `414` `managers:pick`: types the pinned question's option into the manager's pane, only while it waits and only
+ * while that question is still the open one (decided in core from a fresh pane lookup and transcript read). A sent
+ * pick triggers a poll like a reply.
+ */
+export async function pickManagerOptionPane(
+  key: unknown,
+  questionId: unknown,
+  number: unknown
+): Promise<ManagerPickResult> {
+  const result = await pickManagerOption(key, questionId, number, { herdr, readMessages: readStoredMessages });
   if (result.ok) {
     if (typeof key === "string") transcripts.delete(key);
     void refreshManagers().catch(() => undefined);

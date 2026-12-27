@@ -245,6 +245,7 @@ import {
   markManagerSeen,
   openManagerReviewFile,
   refreshManagers,
+  pickManagerOptionPane,
   replyToManagerPane,
   startManagersPoller,
   stopManagersPoller,
@@ -1386,6 +1387,10 @@ export function registerIpc(): void {
   // never names a pane id.
   ipcMain.handle(IPC.managersPage, (_e, key: unknown) => managerPage(key));
   ipcMain.handle(IPC.managersReply, (_e, key: unknown, text: unknown) => replyToManagerPane(key, text));
+  // `414`: a pick of the pinned question's option, by question id and option number; core re-judges both.
+  ipcMain.handle(IPC.managersPick, (_e, key: unknown, questionId: unknown, number: unknown) =>
+    pickManagerOptionPane(key, questionId, number)
+  );
   ipcMain.handle(IPC.managersFocus, (_e, key: unknown) => focusManagerPane(key));
   ipcMain.handle(IPC.managersCompletions, (_e, key: unknown) => managerCompletions(key));
   // `269`: a recognised menu's button (core re-reads the screen and refuses a changed one) and "Open review
