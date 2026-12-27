@@ -384,24 +384,21 @@
     },
     {
       "_key": "0cf6dcc0c3ce7de3e9e07b5cc8b82159",
-      "purpose": "Builds the manager page for a key: live pane state, conversation entries, open question, reply refusal, blocked screen, plain-questions hint and the recognised menu; never throws for herdr or a transcript.",
+      "purpose": "Builds the manager page for a key: live pane state, conversation entries, pinned question with its parsed options, reply refusal, blocked screen, plain-questions hint and the recognised menu; never throws for herdr or a transcript.",
       "inputs": [
-        "key: manager key",
-        "opts: herdr port and transcript reader"
+        "key: <main checkout root>#<epic slug>",
+        "opts: injected herdr port and transcript reader"
       ],
       "outputs": [
-        "ManagerPageResult"
+        "ManagerPageResult: the page, or an unknown-key refusal"
       ],
-      "cross_concept_refs": [
-        "managers-rail"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager-page",
-        "never-throws"
+        "manager-page"
       ],
       "sig_seen": "function loadManagerPage(key: unknown, opts: ManagerPageOptions): Promise<ManagerPageResult>",
-      "hash_seen": "1db62e7d0c968865d38c22e59cae609c5ce616695fdb5770bd42ce4ebbc5d6f6"
+      "hash_seen": "bdbbd37569c39df7a1c22aa44fb909f5984dc7841ce8bc00f1317e8f38dc8774"
     },
     {
       "_key": "0f7d31016beab3578282f204f03441e5",
@@ -765,21 +762,21 @@
     },
     {
       "_key": "1c33020103be29b1d806eae711db9687",
-      "purpose": "Tells whether the process runs in a Docker worker, from MAESTRO_WORKER_RUNTIME. The hook-proof checks do nothing on the host.",
+      "purpose": "Tells whether the process runs in a Docker worker, through isContainerWorker; the hook-proof checks do nothing on the host.",
       "inputs": [
-        "env: the environment to read"
+        "env: the injected environment"
       ],
       "outputs": [
-        "true when the runtime variable says docker"
+        "boolean"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "hook-proof",
-        "docker-worker"
+        "docker-worker-marker"
       ],
       "sig_seen": "function inContainer(env: HookProofDeps[\"env\"]): boolean",
-      "hash_seen": "f44093666bb49baf55ec91994b701b4ed79455471cc0a612ef27e33c726867e8"
+      "hash_seen": "9a3d1da3cf1759c20cf8a7932e9529aa09a1226ad4a2f7fb92b182183c7fa46a"
     },
     {
       "_key": "1c7782c008403a156cc623c79703d60b",
@@ -1764,6 +1761,22 @@
       ],
       "sig_seen": "function filedQuestionsReason(task: string, ids: string[]): string",
       "hash_seen": "6b633b80c3f94a61f38ebfae3108eda1842462209fc3c7cf4b7780359235d1fb"
+    },
+    {
+      "_key": "3ca6416b9da4f01e725d58ccdffa7570",
+      "purpose": "Returns the POSIX sh reference-transaction hook that, only in a Docker worker, rejects updates to refs other than its own task branch and the rebase, stash, bisect and worktree refs, and removes leftover pseudo-refs after an aborted transaction.",
+      "inputs": [],
+      "outputs": [
+        "the hook script text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ref-guard",
+        "docker-worker-marker"
+      ],
+      "sig_seen": "function refGuardScript(): string",
+      "hash_seen": "3a0ba0ef35c636695498f9d48b4a603f64cf0006ae81ce1cc7a1eaf9879f97d0"
     },
     {
       "_key": "3f400f919b9ba99ce977a4b15817cd67",
@@ -2800,6 +2813,22 @@
       "hash_seen": "259171cf3e261f5b1dca815c471fe652bc6f98934f6d5a5a6685c4edf3ed3359"
     },
     {
+      "_key": "5d869f36c77b4267105d4f0692f7ae1a",
+      "purpose": "The one definition of the container's settings: Claude Code's own sandbox off, the guardrails rule excluded, and deny rules for secret files; shared by the baked managed settings and the launch's --settings override.",
+      "inputs": [],
+      "outputs": [
+        "the settings object"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "managed-settings",
+        "worker-secrets"
+      ],
+      "sig_seen": "function managedSettings(): { sandbox: { enabled: boolean; }; claudeMdExcludes: string[]; permissions: { deny: string[]; }; }",
+      "hash_seen": "754b66606560d7357e4fb48638273284a5e243258be33d5413fb8be940297a10"
+    },
+    {
       "_key": "5ed3d235b1d98102bcbbd6761ee4966a",
       "purpose": "Decides whether two commit ids name the same commit. Each is trimmed and lowercased, both must then be at least seven hex characters, and one must be a prefix of the other, so a short sha matches its full form.",
       "inputs": [
@@ -3671,6 +3700,24 @@
       "hash_seen": "6b58dd474d2260c4d6cef8be7ceb6e4ffcb03a36230d965878d23a6d6be90dee"
     },
     {
+      "_key": "78d0b0795a47dea511c3b44285ca2c80",
+      "purpose": "Returns the first start mark in the session directories that belongs to this container's claude, or null.",
+      "inputs": [
+        "dirs: session directories",
+        "deps: process and boot facts"
+      ],
+      "outputs": [
+        "StartMark or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-proof"
+      ],
+      "sig_seen": "function ownMark(dirs: string[], deps: HookProofDeps): StartMark | null",
+      "hash_seen": "1c76cc5ada3866c13f14fecd95fc6eb0546d61d38a80e815def89a59ef1c15fa"
+    },
+    {
       "_key": "78e961b9453cc0f99b2455319b450c9d",
       "purpose": "Builds the report for a prune run that changed nothing: no removals, zero bytes, unknown usage, and the lag note. The docker state it records shows why nothing ran, such as missing, not-running, or ready.",
       "inputs": [
@@ -3722,6 +3769,46 @@
       ],
       "sig_seen": "function isHerdrPaneId(pane: string): boolean",
       "hash_seen": "8378565eea6a3b380b25f6979e96fa8005d20a0a646e02a808f670b0636e441d"
+    },
+    {
+      "_key": "7c1aa9733435cdd31c879d194483b5a5",
+      "purpose": "Builds the manager page's pinned question from an open marked message: id, trimmed text, parsed numbered options, and the display text without the option lines when any were parsed.",
+      "inputs": [
+        "m: the manager message holding the question",
+        "index: its position in the transcript, used for the id"
+      ],
+      "outputs": [
+        "ManagerPinnedQuestion"
+      ],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function pinnedQuestion(m: ManagerMessage, index: number): ManagerPinnedQuestion",
+      "hash_seen": "59f01e1c338506178debe119b94037d051c68ce814499e5738074cff9555f345"
+    },
+    {
+      "_key": "7cc50d74681e617640e95d353e5c7373",
+      "purpose": "Tells whether any session log holds a tool-call line timed between two instants; an unreadable log counts as none.",
+      "inputs": [
+        "dirs: session directories",
+        "from: earliest epoch ms",
+        "until: latest epoch ms"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-proof",
+        "fail-closed"
+      ],
+      "sig_seen": "function hasToolCallSince(dirs: string[], from: number, until: number): boolean",
+      "hash_seen": "20712c597cb5362f978ca380e7939ecb5c117c9ec58a5abab4e48390c1753e28"
     },
     {
       "_key": "7e3917d66f7561e75cfb35d35a211142",
@@ -4598,6 +4685,19 @@
       "hash_seen": "903941d05f6ad75bf5f5565ec7666bce9adc647c43be7ad9fae11a3244761fcd"
     },
     {
+      "_key": "9a78bdc92f72763b2c12f4bc025ea2fc",
+      "purpose": "The process, clock and environment facts the hook-proof checks read, injectable so tests can replace them.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-proof"
+      ],
+      "sig_seen": "export interface HookProofDeps {",
+      "hash_seen": "c69f71c6c1563a617ca0fcb82bd710a65c4faa0bcbb2d2031d448b3d0ed2f6a4"
+    },
+    {
       "_key": "9ba1c7615614001740295e2f7298cac6",
       "purpose": "Builds the arguments that make docker compose print the resolved config as JSON, with no daemon.",
       "inputs": [
@@ -5091,6 +5191,25 @@
       "hash_seen": "b15ca7036b67d4502cdb3840eb12c447f4568c1c0b31ededbe06e6fe5be99505"
     },
     {
+      "_key": "a8a648682b2dd0919cc1e92772631b6b",
+      "purpose": "Checks that a start mark belongs to this container's claude: same boot id and pid 1 start time, and an ancestor process with the mark's pid and start time.",
+      "inputs": [
+        "mark: the mark read from disk",
+        "deps: process and boot facts"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-proof",
+        "fail-closed"
+      ],
+      "sig_seen": "function isOwnMark(mark: StartMark, deps: HookProofDeps): boolean",
+      "hash_seen": "c2466e5f8d8c95e3263fefeeb9a83ef8289a0b6908ffef17b98515fc8ab7431c"
+    },
+    {
       "_key": "a8aa9b3fc88ec8396cfed37c2495f3b3",
       "purpose": "Returns the managed settings JSON baked into the image: Claude Code's sandbox off, the guardrails rule excluded from CLAUDE.md loading, and deny rules for secret files. The launch's --settings override carries the same object.",
       "inputs": [],
@@ -5270,6 +5389,24 @@
       "hash_seen": "d7eed29c5a9d29a644c7fc161ff3a4ebcd086e6e821ef7aa4a74ea0286560ef7"
     },
     {
+      "_key": "add6ccb477d07b74317f0afd5a0051c7",
+      "purpose": "Builds the shell-quoted `!` line for a plain git rebase in a checkout, which git runs only when that checkout is clean.",
+      "inputs": [
+        "checkout: path passed to git -C",
+        "onto: ref to rebase onto"
+      ],
+      "outputs": [
+        "the command line to print"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "rebase"
+      ],
+      "sig_seen": "function rawRebaseCommand(checkout: string, onto: string): string",
+      "hash_seen": "92fe6bb4c4192ba810a6355ed6fcecab015eac097d9d712b634966b1460e6f66"
+    },
+    {
       "_key": "afa49288dd572a6086ba11584e8a7d8a",
       "purpose": "The two hook moments that may trigger a herdr resume: SessionStart and UserPromptSubmit.",
       "inputs": [],
@@ -5390,6 +5527,23 @@
       ],
       "sig_seen": "function herdrError(output: string): string | null",
       "hash_seen": "0bcb61b05ec2525d2f5295e6bcc59a9167d4853e2b3b2734ecdba7197dd4531f"
+    },
+    {
+      "_key": "b38d5f8d488510972ed809fdedce1648",
+      "purpose": "Finds the claude process above a hook: the first ancestor that is not a shell, with its start time; null when a process fact cannot be read.",
+      "inputs": [
+        "deps: parent pid and process lookup"
+      ],
+      "outputs": [
+        "pid and startTime, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-proof"
+      ],
+      "sig_seen": "function claudeAbove(deps: HookProofDeps): { pid: number; startTime: string; } | null",
+      "hash_seen": "ac9727ca03c157a0365fa5e8238cfdd3d337b1140cd2803a56f5fa483bd57a02"
     },
     {
       "_key": "b39a474bf51572d1ee0e4823a2cffe68",
@@ -5578,6 +5732,24 @@
       "hash_seen": "b22837661fd67c5c1654a1a637069a2fe59fe5e69843626d5c5f2639c5316923"
     },
     {
+      "_key": "ba9666f167ae338f9c83c1d9262325b9",
+      "purpose": "Reads and shape-checks the start mark in a session directory; a missing, unparseable or incomplete mark is null.",
+      "inputs": [
+        "dir: a session directory"
+      ],
+      "outputs": [
+        "StartMark or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-proof",
+        "fail-closed"
+      ],
+      "sig_seen": "function readMark(dir: string): StartMark | null",
+      "hash_seen": "4cf7c12f8a906b27e37fa10ebda7075726f0ff04778f1a5b30ec8eda6c7a0c24"
+    },
+    {
       "_key": "bbf73ebe682179ccb10c4514093f4554",
       "purpose": "Reads the tracked-file status entries of a checkout from NUL-separated git status output, leaving out untracked files.",
       "inputs": [
@@ -5612,6 +5784,23 @@
       ],
       "sig_seen": "function pluginParts(id: string): { name: string; marketplace: string; }",
       "hash_seen": "c7fc496e29a3e82179deef502458263731c0f6c1791f62f587173492a5350095"
+    },
+    {
+      "_key": "beebacc5f7c4a93d385b866232c0c8f7",
+      "purpose": "Words the one-line Step 1 STOP for a Docker worker whose hooks are not proven to run, telling it to report to its manager and wait.",
+      "inputs": [
+        "why: the reason, folded to one line"
+      ],
+      "outputs": [
+        "the refusal line"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "hook-proof"
+      ],
+      "sig_seen": "function startStepRefusalLine(why: string): string",
+      "hash_seen": "5e5315c7fe382214ec19e3463232bfacabd896b03a7b4460bf5436cb98bd1678"
     },
     {
       "_key": "bf0998f5971bd65a616df23188ad2e5a",
@@ -5659,6 +5848,21 @@
       ],
       "sig_seen": "type RefusalReason = \"working\" | \"blocked\" | \"not-live\";",
       "hash_seen": "cb5f1bb14d4b5ba05cbac4eb8a3f414785503825dac333332e93d53102da27ae"
+    },
+    {
+      "_key": "bffc56058b2b0a90aff457b4fa2e3b8f",
+      "purpose": "Builds the hooks block of the container's --settings JSON, running the herdr state script on every event in HERDR_HOOK_EVENTS.",
+      "inputs": [],
+      "outputs": [
+        "hook registrations keyed by event name"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "herdr-relay"
+      ],
+      "sig_seen": "function herdrHookSettings(): Record<string, unknown[]>",
+      "hash_seen": "31772ed7637f28abf7707bfba896a0f547b09ae4cce96ddc05b3b88f291729cb"
     },
     {
       "_key": "c0b8662abafe2e74aae972c2db7fb10f",
@@ -6878,6 +7082,26 @@
       "hash_seen": "9b0f088a55edcb55c2e17354fb71c9b9279f5b8e145652542f287d47886464a1"
     },
     {
+      "_key": "ec5e8eafd0955b6dd8d917b8e0e1105c",
+      "purpose": "Lists every directory that may hold this session's state, seen from the working directory and CLAUDE_PROJECT_DIR; empty when no session id resolves.",
+      "inputs": [
+        "cwd: the caller's working directory",
+        "deps: the environment"
+      ],
+      "outputs": [
+        "unique session directory paths"
+      ],
+      "cross_concept_refs": [
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "hook-proof"
+      ],
+      "sig_seen": "function sessionDirs(cwd: string, deps: HookProofDeps): string[]",
+      "hash_seen": "fa747070a4555e61e4da1332d4a326d7387dbdeb5724e2d4b8d111337423607e"
+    },
+    {
       "_key": "ecd9b188e3050cd7fecbd30cb54fd626",
       "purpose": "Returns the plugin ids a settings object enables: only entries in enabledPlugins whose value is exactly true. Returns an empty list when the input is not an object or has no enabledPlugins map, so a missing or malformed settings file enables nothing.",
       "inputs": [
@@ -7557,9 +7781,9 @@
     },
     {
       "_key": "fb5eaf1f2d244ad5e59ee409624b5edf",
-      "purpose": "True when MAESTRO_WORKER_RUNTIME, trimmed and lower-cased, is docker. Duplicates isContainerWorker's rule because worker-runtime imports this module.",
+      "purpose": "True inside a Docker worker; delegates to isContainerWorker, the one reader of the MAESTRO_WORKER_RUNTIME marker.",
       "inputs": [
-        "env: environment map, defaults to process.env"
+        "env: environment to read, process.env by default"
       ],
       "outputs": [
         "boolean"
@@ -7567,11 +7791,10 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "container",
-        "docker-worker"
+        "docker-worker-marker"
       ],
       "sig_seen": "function isContainerView(env: Record<string, string | undefined> = process.env): boolean",
-      "hash_seen": "816a0481fc1e9dd96bbaeb7d44dff143e72bec4e582a41a4565f9c5fbe30eff4"
+      "hash_seen": "f469a543f04b91bc314bd0dd1fa53b7b161258e75762bffde1b69522b3d4d7ca"
     },
     {
       "_key": "fc7e4e2676f0a9bcd7fad80e893ca46c",
@@ -7756,6 +7979,10 @@
       "reason": "Cleans the auto-commit globs."
     },
     {
+      "_key": "0076508217409c0ceeb395dce4db2c4a",
+      "reason": "Recognises an approval or permission menu on a blocked manager's screen."
+    },
+    {
       "_key": "00bb6ace378412a4d9f1c77790ac5e99",
       "reason": "Writes the released tombstone as the next numbered file."
     },
@@ -7818,6 +8045,10 @@
     {
       "_key": "03df4536b627e832b62a052e58d68230",
       "reason": "Its key parameter is typed ApprovalKey."
+    },
+    {
+      "_key": "0429edecc162e2ba76d39dcb878fa2a5",
+      "reason": "Gets each log line's time when the line is a tool call, to test it against the window."
     },
     {
       "_key": "045c47585b4a2afdf5b621e8d2f8882f",
@@ -8156,6 +8387,10 @@
       "reason": "The return type shows that planPrune returns the prune plan."
     },
     {
+      "_key": "1745463c79eada2978511fe34d065e08",
+      "reason": "Compares the given mark with the running processes."
+    },
+    {
       "_key": "176c486d580b2c8b51a3807e273caea9",
       "reason": "Runs the launcher's prune subcommand with build-cache and JSON flags, and waits for its result before the output is split."
     },
@@ -8354,6 +8589,10 @@
     {
       "_key": "222e39b1a4c8f4d4e2fb4767290fb2b8",
       "reason": "Types the word map keyed by change kind, which gives each change its printed label such as SET-ASIDE or REMOVE-COPY."
+    },
+    {
+      "_key": "224b0c951e9d1f4ce22d613039255d14",
+      "reason": "Words the refusal for a key that names no known epic manager."
     },
     {
       "_key": "225808fa349b696f73347e93db0ede27",
@@ -8828,6 +9067,10 @@
       "reason": "Shapes the recognised menu for the page's buttons."
     },
     {
+      "_key": "393dcd0168f9b67023d2d6e30d7886d0",
+      "reason": "Reads the parent pid and process lookup from the injected dependencies."
+    },
+    {
       "_key": "39e05f275d8acd330671de02b281d4ae",
       "reason": "startWorkerServices refuses the launch when the installed compose version is too old."
     },
@@ -8858,6 +9101,10 @@
     {
       "_key": "3b2bd31578896fbf7cc2faa54bf3b7d9",
       "reason": "Fills every fact the caller did not override."
+    },
+    {
+      "_key": "3b478cecf3821d5c234aa979f4ad5735",
+      "reason": "Resolves the key to a project root and existing epic slug before anything is read."
     },
     {
       "_key": "3bdda35371744aa357169f0c2e29c3bc",
@@ -9348,6 +9595,10 @@
       "reason": "Compares the recorded test commit with the branch tip, allowing an abbreviated commit, so the test is only trusted for this exact code."
     },
     {
+      "_key": "555cb8198cdfe6b3a56f98f589a48bbe",
+      "reason": "Falls back to the epic's recorded manager session when the live pane gives no session id."
+    },
+    {
       "_key": "55789b477863ba259e9000dd9473a8ef",
       "reason": "The docker parameter is typed DockerRun."
     },
@@ -9490,6 +9741,10 @@
     {
       "_key": "5c766be15a7ab3ac4ec4bdd44bd0a3bb",
       "reason": "Declares the evidence passed in: the host launch record and the epic's recorded runtime."
+    },
+    {
+      "_key": "5c8af03cc58b10f9cc1f9ae7706829a6",
+      "reason": "Casts the parsed JSON to the mark's shape before validating it."
     },
     {
       "_key": "5c99b1e31aea6a19efe4fcd9893e41e7",
@@ -9760,6 +10015,10 @@
       "reason": "Refuses a value that is not one of the four menu buttons."
     },
     {
+      "_key": "68410d9e9df2b588141c88f755a26145",
+      "reason": "Reads the session id and CLAUDE_PROJECT_DIR from the injected environment."
+    },
+    {
       "_key": "68628621886077e7868f2152304d48b8",
       "reason": "Registers Maestro's hooks from the main checkout when a hooks root is given."
     },
@@ -9814,6 +10073,10 @@
     {
       "_key": "69f19e9fed6d1c4cc2a28fb4b86c2d30",
       "reason": "Adds the hook registrations by absolute path when projectHooks is on."
+    },
+    {
+      "_key": "6a2005f3be1a69f46a9cbe1fe80a7a57",
+      "reason": "Returns the matching mark."
     },
     {
       "_key": "6a2be7b61d251889451d06fa96071ed7",
@@ -10164,6 +10427,10 @@
       "reason": "Types the record built inside the function."
     },
     {
+      "_key": "7d6dc5b68b2f800c23cfdc23eddf8ae9",
+      "reason": "Passes the injected facts on to the ownership check."
+    },
+    {
       "_key": "7dbc2bb9cac7b0492b450ad77ce7d747",
       "reason": "Lets an approval prompt through as an allowed stop, so a covered worker can still ask for approval."
     },
@@ -10460,6 +10727,10 @@
       "reason": "workerRuntimeView reads the manager approval flag through resolveManagerApproval."
     },
     {
+      "_key": "8af548be2a17f94059d6e54120ed85d7",
+      "reason": "Takes the herdr port and transcript reader as injected options."
+    },
+    {
       "_key": "8afa85fa191bd92ab0ba04cef5db4a20",
       "reason": "Casts the state's value to the pending escalation type."
     },
@@ -10700,6 +10971,10 @@
       "reason": "Drops any leading manager marker so the message is never doubled."
     },
     {
+      "_key": "977c015e7ac254c3d5d92b4ae1a9724b",
+      "reason": "Turns the transcript messages into the entries the page draws."
+    },
+    {
       "_key": "97f7d301dc907d4981782ca5b7e3762a",
       "reason": "runEpicBoundary calls buildScope to compute the entries written to the scope file for this run."
     },
@@ -10766,6 +11041,10 @@
     {
       "_key": "9c93fdaf8a0b36871f1a4175c918d976",
       "reason": "detectToolchain calls readJsonFile on each package folder's package.json to find that package's playwright dependency."
+    },
+    {
+      "_key": "9d84a318bea8019c87cf9ba2ea9b593e",
+      "reason": "Supplies the Read and Edit deny rules that protect secret files and the credentials folder."
     },
     {
       "_key": "9de7bcfcea17c3133ec208754329582d",
@@ -10968,6 +11247,10 @@
       "reason": "Gives the numbered approval folder to read from."
     },
     {
+      "_key": "a9cda1182e1c09c458d4a6b004f8368c",
+      "reason": "Reads the boot id and process facts from the injected dependencies."
+    },
+    {
       "_key": "a9d0f27f1ef46fdf87d35b942ac4ad21",
       "reason": "Words the refusal for a mark that never appeared."
     },
@@ -11134,6 +11417,10 @@
     {
       "_key": "b29ed208965b05eead9231e45fcc84ad",
       "reason": "Keeps the sha on a merged record only when it is a non-blank string, so a blank sha is dropped rather than stored."
+    },
+    {
+      "_key": "b35182d86c1dbbd343596316958517e4",
+      "reason": "Its parameter is the env field of the injected dependencies."
     },
     {
       "_key": "b3914dfd1d24c26ece835cc3c5066609",
@@ -11336,6 +11623,10 @@
       "reason": "checkEnvFileText defaults its reserved-name list to launcherEnvNames()."
     },
     {
+      "_key": "bc7870a1600e5c49cde0cae5dacb1828",
+      "reason": "Decides from the pane state whether the user can reply, and why not."
+    },
+    {
       "_key": "bcdee5b36d5e0ad960062c5d1d74ad2c",
       "reason": "When compose up fails, startWorkerServices stops the services it started so nothing is left running."
     },
@@ -11386,6 +11677,10 @@
     {
       "_key": "bf11cf58b11172c547974d92e65f2479",
       "reason": "Picks the folder claude starts in, the task worktree or the main checkout."
+    },
+    {
+      "_key": "bf26960540e9a470783dead34714e3af",
+      "reason": "Fills the hint shown when manager_plain_questions is off for the project."
     },
     {
       "_key": "c0155b2bf648af3ba5063dbd67a09ca1",
@@ -11462,6 +11757,10 @@
     {
       "_key": "c327ff5eeec8764d09fde9493bce38bb",
       "reason": "The returned list holds Mount records."
+    },
+    {
+      "_key": "c34a698cc486d165ae2eb168be88e843",
+      "reason": "Keeps only a mark left by this container's claude process."
     },
     {
       "_key": "c3537131ba801663c16509869ddf3d4a",
@@ -11660,6 +11959,10 @@
       "reason": "Reads the -e names off the prepare step's docker run arguments."
     },
     {
+      "_key": "cc68e5f814affc5111fc614e752924f5",
+      "reason": "Converts the recognised menu into the page's menu field."
+    },
+    {
       "_key": "ccaa7912a86c923c84ffb218c001fc25",
       "reason": "runEpicBoundary calls mainCheckoutRoot so that the config and task tracker are read from the main checkout, not from a worktree."
     },
@@ -11682,6 +11985,10 @@
     {
       "_key": "cdd2287525318b708c6033ec6d988ca1",
       "reason": "Refuses an invalid session id before anything else is checked."
+    },
+    {
+      "_key": "cdd5da6473370827ef5d9cb23f67529d",
+      "reason": "Builds the pinned question and its options from the open marked message."
     },
     {
       "_key": "cdfccd9dadb2609b6f2685dadfef469c",
@@ -11750,6 +12057,10 @@
     {
       "_key": "d0dd02e1740cf99d1ec4771af03e455e",
       "reason": "Reads the tracker to list the epic's tasks and judge whether the boundary is due."
+    },
+    {
+      "_key": "d11966ec8ef2bfcd4dcc468f4436dad9",
+      "reason": "Narrows the found value to a non-null mark in the type predicate."
     },
     {
       "_key": "d12d9791c3b9ef3ad144297f39a0bcdd",
@@ -11846,6 +12157,10 @@
     {
       "_key": "d46a821d4d9c5e3a2b5fa9391e7216ea",
       "reason": "Describes why the PR skill is unavailable inside the missing-skill message, so the user knows whether to install it or change the configured skill."
+    },
+    {
+      "_key": "d4cffdffd28d0fedce2ec3588dc34dd7",
+      "reason": "Lists herdr's panes, with null when herdr is unavailable, to find the live manager."
     },
     {
       "_key": "d522ee7f620bb4b593e3c2de51dc6306",
@@ -12158,6 +12473,10 @@
     {
       "_key": "e8804a95ede3180d14e492f42de76895",
       "reason": "Resolves the main checkout, where the config, tracker and git HEAD are read."
+    },
+    {
+      "_key": "e89f9f5e41256ede02c9f46a668e1b92",
+      "reason": "Returns the validated mark."
     },
     {
       "_key": "e8b3fa279c61d1fc992d9ff01cdc4567",

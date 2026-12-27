@@ -196,17 +196,18 @@
     },
     {
       "_key": "504798e63994fa669878f05bc6918ffb",
-      "purpose": "The typed shape of window.maestro, the preload-exposed namespace; every renderer-to-main call is a named method here with no generic invoke, including the cross-project managers rail and manager page.",
+      "purpose": "The typed shape of window.maestro, the preload-exposed namespace; every renderer-to-main call is a named method here with no generic invoke, and main's pushes, such as the managers rail's onChanged and onActivity, are subscriptions that return their unsubscribe.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
-        "ipc",
-        "isolation"
+        "process-boundary"
       ],
       "sig_seen": "export interface MaestroApi {",
-      "hash_seen": "4f2a38ce70242a8687a69128fa23f3b6b72acabf0a1a1ae923b418b5e43c1648"
+      "hash_seen": "c82a329ab1a2fd7a5ccde1e3418c476cd2a169ce9fa721d6c8902e332f354703"
     },
     {
       "_key": "53e8de802fe1e44c53828c10cb6c4854",
@@ -455,6 +456,23 @@
       ],
       "sig_seen": "export interface WorkerPruneResult extends WorkerLauncherResult {",
       "hash_seen": "d2d592c75245e936d55bd4b664f78c7570f9307dddb38362c273ff14eb4a979c"
+    },
+    {
+      "_key": "a6813945eda68ee8a19c674aff0ddfd7",
+      "purpose": "Creates the app window with node integration off and context isolation on, sends external links to the user's browser, and loads the dev server URL when set, else the built renderer over file://.",
+      "inputs": [],
+      "outputs": [
+        "BrowserWindow"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "process-boundary",
+        "file-protocol",
+        "app-icon"
+      ],
+      "sig_seen": "function createWindow(): BrowserWindow",
+      "hash_seen": "95dba8ff55bc684978a3321eb2ed1347641552c980eada8e67370ee2ccc15a3e"
     },
     {
       "_key": "ba28ad85d72109d691aedf79e406e808",

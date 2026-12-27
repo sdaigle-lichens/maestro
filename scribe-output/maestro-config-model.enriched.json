@@ -780,18 +780,14 @@
     },
     {
       "_key": "87f6a73166f6402614a76c9ac3f4ed3c",
-      "purpose": "The newest marked plain question with no later user reply, pinned above the manager page's reply box.",
+      "purpose": "The newest marked plain question with no later user reply, pinned above the manager page's reply box, with its parsed options for the pick list and the text to show above them.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [
-        "managers-rail"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "renderer-contract"
-      ],
+      "tags": [],
       "sig_seen": "export interface ManagerPinnedQuestion {",
-      "hash_seen": "3a64dcb4f4913b9d87222309ca90410adc60a86c5f189fa4743aee87bdd31cd2"
+      "hash_seen": "2ca6d58e3c645d3cbaa5e057831e25659c2e96213b924ae682a967430ae218d2"
     },
     {
       "_key": "8934739e0d84ccbb02a5564ee6c05e51",
@@ -1276,6 +1272,17 @@
       ],
       "sig_seen": "export interface CompletionEntry {",
       "hash_seen": "bfb5c7bc2e2038cd79204bc5638abab6999ed6aaeb8af9ced9e2d4aea4b419fa"
+    },
+    {
+      "_key": "db87e3ded6e569030c421dab01b88bfa",
+      "purpose": "One numbered option parsed from a manager's marked plain question: its number, its text, and the `<number>. <text>` reply a pick sends.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export interface ManagerQuestionOption {",
+      "hash_seen": "5e8fd5879393cd38aee49f243e8d9f17a18a9a62d9e2d31b87bbd8ed21354590"
     },
     {
       "_key": "dc8b2a5b5827f10716ba152db27344ff",
