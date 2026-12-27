@@ -7,8 +7,14 @@
 // after a herdr event's refresh even when the snapshot did not change, e.g. a fast idle -> working -> idle turn)
 // and after a reply. It shows the conversation (manager text as markdown, the user's replies,
 // other input, tool activity collapsed), the newest unanswered marked question pinned above the reply box (`362`:
-// its numbered options, when parsed, as a pick list answered through the same reply path), a
-// blocked manager's screen read-only plus "answer this in herdr", "Open in herdr", and the plain-questions hint.
+// its numbered options, when parsed, as a pick list; `414`: answered through `managers.pick`, only while the manager
+// waits), a blocked manager's screen read-only plus "answer this in herdr", "Open in herdr", and the plain-questions
+// hint.
+//
+// `414`: a text the page sent (a reply, also while the manager works, or a pick) shows at once as a waiting row
+// after the conversation. The rows live in this view's state, so they are kept for this manager only while its page
+// is open. Each turns into the transcript's own `user` row once one matches it (`unmatchedPendingReplies`), so it
+// is never shown twice; a message the manager absorbed mid-turn never gets one, and its row stays "sent".
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -21,7 +27,16 @@ import ManagerQuestionOptions from "../components/manager-question-options";
 import ManagerReplyBox, { type ReplyCompletions } from "../components/manager-reply-box";
 import { callMain } from "../utils/call-main";
 import { useManagers } from "../utils/managers-context";
-import { PLAIN_QUESTIONS_OFF_HINT, managerStateLabel, menuCard, toolActivitySummary } from "../utils/manager-page";
+import {
+  PLAIN_QUESTIONS_OFF_HINT,
+  managerStateLabel,
+  menuCard,
+  pendingReplyLabel,
+  toolActivitySummary,
+  unmatchedPendingReplies,
+  type PendingReply,
+  type SentText,
+} from "../utils/manager-page";
 import type { ManagerConversationEntry, ManagerPage } from "../../../shared/ipc";
 
 export const Route = createFileRoute("/manager/$key")({
@@ -49,6 +64,9 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
   const { snapshot } = useManagers();
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [focusError, setFocusError] = useState<string | null>(null);
+  // `414`: texts this page sent that the transcript does not show yet. Lost when the page closes (remount per key).
+  const [pending, setPending] = useState<PendingReply[]>([]);
+  const pendingSeq = useRef(0);
   const request = useRef(0);
 
   const refresh = useCallback(async (): Promise<void> => {
@@ -101,6 +119,25 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
   };
 
   const page = load.status === "ready" ? load.page : null;
+
+  // `414`: drop the waiting rows the transcript now shows. Keeping a matched one would show it again once its
+  // transcript row falls out of the newest entries, or match it against a later identical message.
+  useEffect(() => {
+    if (!page) return;
+    setPending((prev) => {
+      const next = unmatchedPendingReplies(page.entries, prev);
+      return next.length === prev.length ? prev : next;
+    });
+  }, [page]);
+
+  const onSent = useCallback(
+    (sent: SentText | null): void => {
+      if (sent) setPending((prev) => [...prev, { ...sent, id: `pending-${++pendingSeq.current}` }]);
+      void refresh();
+    },
+    [refresh]
+  );
+
   const names = fallbackNames(managerKey);
   const slug = page?.slug ?? names.slug;
   const project = page?.projectName ?? names.project;
@@ -166,7 +203,12 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
             {load.message}
           </p>
         ) : (
-          <ManagerPageBody page={load.page} completions={completions} onSent={() => void refresh()} />
+          <ManagerPageBody
+            page={load.page}
+            pending={unmatchedPendingReplies(load.page.entries, pending)}
+            completions={completions}
+            onSent={onSent}
+          />
         )}
       </div>
     </div>
@@ -175,15 +217,18 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
 
 function ManagerPageBody({
   page,
+  pending,
   completions,
   onSent,
 }: {
   page: ManagerPage;
+  /** `414`: the waiting rows still unmatched by the transcript, oldest first. */
+  pending: PendingReply[];
   completions: ReplyCompletions | null;
-  onSent: () => void;
+  onSent: (sent: SentText | null) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
-  const last = page.entries.at(-1)?.id;
+  const last = pending.at(-1)?.id ?? page.entries.at(-1)?.id;
   // `269`: the line after a menu button (pressed, or why it was refused). Kept across the reload it triggers.
   const [menuNotice, setMenuNotice] = useState<{ pressed: boolean; message: string } | null>(null);
   const hasMenu = menuCard(page) !== null;
@@ -203,7 +248,7 @@ function ManagerPageBody({
               {page.omittedEntries} older {page.omittedEntries === 1 ? "message" : "messages"} not shown
             </p>
           ) : null}
-          {page.entries.length === 0 ? (
+          {page.entries.length === 0 && pending.length === 0 ? (
             <p data-testid="manager-conversation-empty" className="m-0 text-[13px] text-maestro-muted">
               No conversation recorded for this manager yet.
             </p>
@@ -212,6 +257,9 @@ function ManagerPageBody({
               <ConversationRow key={entry.id} entry={entry} pinnedId={page.pinnedQuestion?.id} />
             ))
           )}
+          {pending.map((p) => (
+            <PendingRow key={p.id} reply={p} />
+          ))}
         </div>
       </div>
 
@@ -243,7 +291,7 @@ function ManagerPageBody({
             page={page}
             onAnswered={(notice) => {
               setMenuNotice(notice);
-              onSent();
+              onSent(null);
             }}
           />
           {menuNotice ? (
@@ -276,7 +324,7 @@ function ManagerPageBody({
                 <ManagerQuestionOptions
                   key={page.pinnedQuestion.id}
                   page={page}
-                  options={page.pinnedQuestion.options}
+                  question={page.pinnedQuestion}
                   onSent={onSent}
                 />
               ) : null}
@@ -287,6 +335,25 @@ function ManagerPageBody({
         </div>
       </div>
     </>
+  );
+}
+
+/** `414`: a text the page sent that the transcript does not show yet. It never says the manager read it. */
+function PendingRow({ reply }: { reply: PendingReply }) {
+  return (
+    <div
+      data-testid="manager-entry"
+      data-kind="pending"
+      data-state={reply.state}
+      className="flex flex-col items-end gap-0.5"
+    >
+      <p className="m-0 max-w-[85%] whitespace-pre-wrap rounded-lg border border-dashed border-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-maestro">
+        {reply.text}
+      </p>
+      <span data-testid="manager-pending-label" className="text-[11px] text-maestro-muted">
+        {pendingReplyLabel(reply)}
+      </span>
+    </div>
   );
 }
 

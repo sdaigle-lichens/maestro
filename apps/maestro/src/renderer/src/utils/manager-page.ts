@@ -5,7 +5,9 @@ import type {
   ManagerMenu,
   ManagerMenuButton,
   ManagerOpenReviewResult,
+  ManagerConversationEntry,
   ManagerPage,
+  ManagerPickResult,
   ManagerQuestionOption,
   ManagerReplyResult,
   ManagerToolCall,
@@ -30,26 +32,112 @@ export const PLAIN_QUESTIONS_OFF_HINT =
   "This project's manager_plain_questions is off: this manager's questions may open menus this page cannot answer. Answer those in herdr.";
 
 /**
- * What the reply box says after a send. `ok`: the text was typed into the pane (the draft is cleared). A
- * refusal or a failed call keeps the draft and shows main's ready-made sentence.
+ * `414`: a message the page itself sent and herdr typed, shown as a waiting row until the transcript holds it.
+ * Kept by the route in memory for its manager only while the page is open; main never stores it.
+ */
+export interface PendingReply {
+  id: string;
+  text: string;
+  /** main's ISO time taken just before herdr typed it. */
+  sentAt: string;
+  /** The manager's state at send time: `working` means Claude Code holds the message until it reads it. */
+  state: "waiting" | "working";
+}
+
+/**
+ * What the reply box says after a send. `ok`: the text was typed into the pane (the draft is cleared), with the
+ * state and time main sent it at, for the waiting row. A refusal or a failed call keeps the draft and shows main's
+ * ready-made sentence: only here does "Nothing was sent" appear.
  */
 export function replyOutcome(
   result: ManagerReplyResult | { ok: false; error: string }
-): { sent: true } | { sent: false; message: string } {
-  if (result.ok) return { sent: true };
+): { sent: true; state: "waiting" | "working"; sentAt: string } | { sent: false; message: string } {
+  if (result.ok) return { sent: true, state: result.state, sentAt: result.sentAt };
   if ("error" in result) return { sent: false, message: `Nothing was sent: ${result.error}` };
   return { sent: false, message: result.message };
 }
 
 /**
- * Why the reply box is disabled, or null when it is usable. Not `page.replyBlockedReason`: those are the words of a
- * refused send ("Nothing was sent"), which read as a failure right after a reply that did go through.
+ * `414`: what the pick list says after a pick. `ok`: main typed the option's `reply`. A refusal or a failed call
+ * shows main's sentence (`changed`: the question moved on; the page reloads either way).
+ */
+export function pickOutcome(
+  result: ManagerPickResult | { ok: false; error: string }
+): { sent: true; reply: string; sentAt: string } | { sent: false; message: string } {
+  if (result.ok) return { sent: true, reply: result.reply, sentAt: result.sentAt };
+  if ("error" in result) return { sent: false, message: `Nothing was sent: ${result.error}` };
+  return { sent: false, message: result.message };
+}
+
+/** `414`: the reply box's line while the manager works: the box stays usable. */
+export const WORKING_REPLY_HINT = "The manager is working: it reads your message during or after its current turn.";
+
+/**
+ * The reply box's state line, or null when there is nothing to say (the manager waits). While the manager works
+ * the box is usable and this says when the message is read; otherwise it says why the box is disabled. Never
+ * `page.replyBlockedReason`: those are the words of a refused send ("Nothing was sent"), which read as a failure
+ * when nothing was tried. "Nothing was sent" appears only after a send that failed or was refused (`replyOutcome`).
  */
 export function replyHint(page: ManagerPage): string | null {
+  if (page.live && page.state === "working") return WORKING_REPLY_HINT;
   if (page.canReply) return null;
-  if (page.state === "working") return "The manager is working. You can reply once it has finished its turn.";
   if (page.state === "blocked") return "The manager is blocked on a prompt: answer it in herdr.";
-  return "This manager is not running in herdr.";
+  if (!page.live || page.state === null) return "This manager is not running in herdr.";
+  return "The manager can't take a reply right now.";
+}
+
+/**
+ * `414`: why the pinned question's options can't be picked right now, or null when they can. Like `replyHint`,
+ * never `page.pickBlockedReason` (a refused pick's words).
+ */
+export function pickHint(page: ManagerPage): string | null {
+  if (page.canPickOption) return null;
+  if (page.live && page.state === "working")
+    return "The manager is working: pick an option once it has finished its turn.";
+  if (page.state === "blocked") return "The manager is blocked on a prompt: answer it in herdr.";
+  if (!page.live || page.state === null) return "This manager is not running in herdr.";
+  return "The options can't be picked right now.";
+}
+
+/**
+ * `414`: the waiting rows still to show. Each pending reply is matched, oldest send first and one to one, with the
+ * first transcript `user` row not yet matched whose trimmed text equals its trimmed text and whose `at` is not
+ * before its `sentAt`; a matched reply is shown by that row and dropped here, so a message never shows twice.
+ * A row with no `at` matches nothing: it could be an older identical message. A message the manager absorbed
+ * mid-turn never gets such a row (the transcript reader leaves it out), so its waiting row stays: it is never
+ * shown as read without a transcript row.
+ */
+export function unmatchedPendingReplies(entries: ManagerConversationEntry[], pending: PendingReply[]): PendingReply[] {
+  const used = new Set<number>();
+  const order = [...pending].sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
+  const matched = new Set<string>();
+  for (const p of order) {
+    const sent = Date.parse(p.sentAt);
+    const want = p.text.trim();
+    const at = entries.findIndex(
+      (e, i) =>
+        !used.has(i) && e.kind === "user" && e.at !== undefined && Date.parse(e.at) >= sent && e.text.trim() === want
+    );
+    if (at >= 0) {
+      used.add(at);
+      matched.add(p.id);
+    }
+  }
+  return pending.filter((p) => !matched.has(p.id));
+}
+
+/** `414`: what a reply box or pick list hands the route after main typed it: the route adds the waiting row. */
+export type SentText = Omit<PendingReply, "id">;
+
+/**
+ * `414`: the label under a waiting row: only what is known. It says the message was sent (and that the manager was
+ * working then), and that nothing has confirmed it was read yet. It never says the manager read it, and never that
+ * it is still unread: a message absorbed mid-turn may have been read with no transcript row to show it.
+ */
+export function pendingReplyLabel(p: PendingReply): string {
+  return p.state === "working"
+    ? "Sent while the manager was working · no confirmation yet that it was read"
+    : "Sent · no confirmation yet that it was read";
 }
 
 /** Whether the send button is usable: the manager can take a reply and there is something to send. */
@@ -135,7 +223,11 @@ export function moveOptionHighlight(
   return options[Math.min(options.length - 1, Math.max(0, at + step))].number;
 }
 
-/** `362`: whether an option pick may be sent: the same rule as the reply box's send, without the text check. */
+/**
+ * `362`: whether an option pick may be sent. `414`: its own rule, `page.canPickOption` (live and waiting only), not
+ * the reply box's, so a click never answers a question that may be outdated while the manager works. Main judges
+ * it again at send time.
+ */
 export function canPickOption(page: ManagerPage | null, sending: boolean): boolean {
-  return !!page && page.canReply && !sending;
+  return !!page && page.canPickOption && !sending;
 }

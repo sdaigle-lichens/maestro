@@ -109,6 +109,8 @@ export interface ManagerMessage {
   message: unknown;
   uuid?: unknown;
   parent_tool_use_id?: unknown;
+  /** `414`: when the transcript recorded it (an ISO string from the SDK); read only for the page's user rows. */
+  timestamp?: unknown;
 }
 
 /** Reads one session's messages, given the folder the session ran in. Never throws (`[]` when unreadable). */

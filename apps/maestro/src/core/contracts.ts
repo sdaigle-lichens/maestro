@@ -2714,7 +2714,13 @@ export interface ManagerToolCall {
  */
 export type ManagerConversationEntry =
   | { kind: "manager"; id: string; text: string; question: boolean }
-  | { kind: "user"; id: string; text: string }
+  | {
+      kind: "user";
+      id: string;
+      text: string;
+      /** `414`: when the transcript recorded it (the SDK's `timestamp`); absent when the entry has none. */
+      at?: string;
+    }
   | { kind: "input"; id: string; text: string }
   | { kind: "tools"; id: string; calls: ManagerToolCall[] };
 
@@ -2735,7 +2741,8 @@ export interface ManagerPinnedQuestion {
   text: string;
   /**
    * `362`: its numbered options, in order, for the pick list; empty when none could be parsed (then the page
-   * shows `text` only, as before). A pick goes through `managers:reply` with the option's `reply`.
+   * shows `text` only, as before). `414`: a pick goes through `managers:pick` with this question's `id` and the
+   * option's `number`; main types the option's `reply`.
    */
   options: ManagerQuestionOption[];
   /**
@@ -2759,10 +2766,14 @@ export interface ManagerPage {
   paneId: string | null;
   /** As on the avatar; null when not live. */
   state: ManagerAvatar["state"] | null;
-  /** The reply box is usable: live and waiting (herdr idle or done). */
+  /** The reply box can send: live and waiting (herdr idle or done) or, since `414`, working. */
   canReply: boolean;
   /** Why the reply box is refused right now (the same words a refused send returns), or null when `canReply`. */
   replyBlockedReason: string | null;
+  /** `414`: the pinned question's options can be picked: live and waiting only. */
+  canPickOption: boolean;
+  /** `414`: why a pick is refused right now (the same words a refused pick returns), or null when `canPickOption`. */
+  pickBlockedReason: string | null;
   /** The conversation's newest rows (at most `MANAGER_PAGE_MAX_ENTRIES`), oldest first. */
   entries: ManagerConversationEntry[];
   /** How many older rows were left out of `entries`. */
@@ -2827,13 +2838,23 @@ export type ManagerOpenReviewResult =
 export type ManagerPageResult = { ok: true; page: ManagerPage } | { ok: false; reason: "unknown"; message: string };
 
 /**
- * `268`: a reply from the page. `ok`: herdr typed it into the pane, verbatim. Refused, nothing typed: `working`,
- * `blocked`, `not-live`, `empty`, `unknown`. `failed`: herdr itself refused or could not be reached
- * (`message` carries its words).
+ * `268`: a reply from the page. `ok`: herdr typed it into the pane, verbatim; `state` is the manager's state at
+ * send time (`414`: `working` means Claude Code holds it and reads it during or after the turn) and `sentAt` an
+ * ISO time taken just before the send. Refused, nothing typed: `blocked`, `not-live`, `empty`, `unknown`.
+ * `failed`: herdr itself refused or could not be reached (`message` carries its words).
  */
 export type ManagerReplyResult =
-  | { ok: true }
-  | { ok: false; reason: "working" | "blocked" | "not-live" | "empty" | "unknown" | "failed"; message: string };
+  | { ok: true; state: "waiting" | "working"; sentAt: string }
+  | { ok: false; reason: "blocked" | "not-live" | "empty" | "unknown" | "failed"; message: string };
+
+/**
+ * `414`: a pick of the pinned question's option. `ok`: herdr typed the option's `reply` verbatim; `sentAt` as for
+ * a reply. Refused, nothing typed: `working`, `blocked`, `not-live` (judged at send time), `changed` (the open
+ * question is no longer the one picked from, or has no such option), `unknown`. `failed`: herdr refused.
+ */
+export type ManagerPickResult =
+  | { ok: true; reply: string; sentAt: string }
+  | { ok: false; reason: "working" | "blocked" | "not-live" | "changed" | "unknown" | "failed"; message: string };
 
 /**
  * `270`: one row of the manager reply box's completion list. `kind` says which list it came from: `skill`

@@ -35,7 +35,14 @@ import {
   type TranscriptCache,
 } from "../../src/core/managers.js";
 import type { HerdrPane, HerdrPort } from "../../src/core/herdr-client.js";
-import { focusManager, loadManagerPage, replyRefusal, replyToManager } from "../../src/core/manager-page.js";
+import {
+  focusManager,
+  loadManagerPage,
+  pickManagerOption,
+  pickRefusal,
+  replyRefusal,
+  replyToManager,
+} from "../../src/core/manager-page.js";
 import { defaultish } from "./fixtures/configs.js";
 
 const SID_A = "0b5e1d3a-9c2f-4a77-8d10-0123456789ab";
@@ -761,34 +768,86 @@ describe("a reply starting with < answers the open question (268)", () => {
   });
 });
 
-describe("the reply rule (268)", () => {
-  it("only a waiting manager takes a reply", () => {
+describe("the reply rule (268, 414)", () => {
+  it("a waiting or working manager takes a reply; blocked and not live are refused", () => {
     expect(replyRefusal("waiting")).toBeNull();
-    expect(replyRefusal("working")?.reason).toBe("working");
-    expect(replyRefusal("blocked")?.message).toContain("answer this in herdr");
-    expect(replyRefusal(null)?.reason).toBe("not-live");
+    expect(replyRefusal("working")).toBeNull();
+    expect(replyRefusal("blocked")).toEqual({
+      reason: "blocked",
+      message: "The manager is blocked on a prompt in herdr. Nothing was sent: answer this in herdr.",
+    });
+    expect(replyRefusal(null)).toEqual({
+      reason: "not-live",
+      message: "This manager is not running in herdr. Nothing was sent.",
+    });
   });
 
-  it.each([
-    ["working", "working"],
-    ["blocked", "blocked"],
-  ])("refuses while %s and types nothing", async (status, reason) => {
+  it("refuses while blocked and types nothing", async () => {
     const root = project("alpha");
     epic(root, "billing", { name: "bill-mgr", sid: SID_A });
-    const h = recordingHerdr([pane({ cwd: root, sessionId: SID_A, agentStatus: status })]);
+    const h = recordingHerdr([pane({ cwd: root, sessionId: SID_A, agentStatus: "blocked" })]);
     const r = await replyToManager(managerKey(root, "billing"), "2", h.port);
-    expect(r).toMatchObject({ ok: false, reason });
+    expect(r).toMatchObject({ ok: false, reason: "blocked", message: expect.stringContaining("Nothing was sent") });
     expect(h.calls).toEqual([]);
   });
 
-  it.each(["idle", "done"])("sends the text verbatim while %s", async (status) => {
+  it.each([
+    ["idle", "waiting"],
+    ["done", "waiting"],
+    ["working", "working"],
+  ])("sends the text verbatim, exactly once, while %s", async (status, state) => {
     const root = project("alpha");
     epic(root, "billing", { name: "bill-mgr", sid: SID_A });
     const p = pane({ cwd: root, sessionId: SID_A, agentStatus: status });
     const h = recordingHerdr([p]);
     const text = "  <2> ship it\n'quoted' $HOME ";
-    expect(await replyToManager(managerKey(root, "billing"), text, h.port)).toEqual({ ok: true });
+    const now = () => new Date("2026-12-27T10:00:00.000Z");
+    expect(await replyToManager(managerKey(root, "billing"), text, h.port, now)).toEqual({
+      ok: true,
+      state,
+      sentAt: "2026-12-27T10:00:00.000Z",
+    });
     expect(h.calls).toEqual([["prompt", p.paneId, text]]);
+  });
+
+  it.each(["idle", "working"])(
+    "judges the state again at send time: a page loaded while %s, then herdr turns blocked, types nothing",
+    async (status) => {
+      const root = project("alpha");
+      epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+      const p = pane({ cwd: root, sessionId: SID_A, agentStatus: status });
+      const h = recordingHerdr([p]);
+      const key = managerKey(root, "billing");
+      const page = await loadManagerPage(key, { herdr: h.port, readMessages: none });
+      expect(page.ok && page.page.canReply).toBe(true);
+      p.agentStatus = "blocked";
+      expect(await replyToManager(key, "go on", h.port)).toMatchObject({ ok: false, reason: "blocked" });
+      expect(h.calls.filter((c) => c[0] === "prompt")).toEqual([]);
+    }
+  );
+
+  it("a page loaded while working, then the pane gone from herdr, is refused not-live", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const panes = [pane({ cwd: root, sessionId: SID_A, agentStatus: "working" })];
+    const h = recordingHerdr(panes);
+    const key = managerKey(root, "billing");
+    expect((await loadManagerPage(key, { herdr: h.port, readMessages: none })).ok).toBe(true);
+    panes.length = 0;
+    expect(await replyToManager(key, "go on", h.port)).toMatchObject({ ok: false, reason: "not-live" });
+    expect(h.calls).toEqual([]);
+  });
+
+  it("says herdr's own refusal is failed", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const h = recordingHerdr([pane({ cwd: root, sessionId: SID_A, agentStatus: "working" })]);
+    h.port.promptAgent = async () => ({ ok: false, error: "agent is busy" });
+    expect(await replyToManager(managerKey(root, "billing"), "x", h.port)).toEqual({
+      ok: false,
+      reason: "failed",
+      message: "herdr did not send the reply: agent is busy",
+    });
   });
 
   it("refuses a blank reply, a manager not in herdr and an unknown key, typing nothing", async () => {
@@ -799,6 +858,274 @@ describe("the reply rule (268)", () => {
     expect(await replyToManager(managerKey(root, "billing"), "2", h.port)).toMatchObject({ reason: "not-live" });
     expect(await replyToManager(managerKey(root, "nope"), "2", h.port)).toMatchObject({ reason: "unknown" });
     expect(h.calls).toEqual([]);
+  });
+});
+
+describe("picking the pinned question's option (414)", () => {
+  const Q = MANAGER_QUESTION_MARKER;
+  const options = (uuid: string) => asst(uuid, `${Q}\nShip 12?\n1. Yes, merge it\n2. No, wait\nAnswer with a number.`);
+
+  it("only a waiting manager takes a pick", () => {
+    expect(pickRefusal("waiting")).toBeNull();
+    expect(pickRefusal("working")).toEqual({
+      reason: "working",
+      message: "The manager is working. Nothing was sent: pick an option once it has finished its turn.",
+    });
+    expect(pickRefusal("blocked")).toEqual(replyRefusal("blocked"));
+    expect(pickRefusal(null)).toEqual(replyRefusal(null));
+  });
+
+  it("types the option's reply verbatim, once, while the manager waits", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const p = pane({ cwd: root, sessionId: SID_A });
+    const h = recordingHerdr([p]);
+    const t = transcripts({ [SID_A]: [options("a1")] });
+    const now = () => new Date("2026-12-27T10:00:00.000Z");
+    const r = await pickManagerOption(
+      managerKey(root, "billing"),
+      "a1",
+      2,
+      { herdr: h.port, readMessages: t.read },
+      now
+    );
+    expect(r).toEqual({ ok: true, reply: "2. No, wait", sentAt: "2026-12-27T10:00:00.000Z" });
+    expect(h.calls).toEqual([["prompt", p.paneId, "2. No, wait"]]);
+  });
+
+  it.each([
+    ["working", "working"],
+    ["blocked", "blocked"],
+  ])("refuses a pick while %s and types nothing", async (status, reason) => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const h = recordingHerdr([pane({ cwd: root, sessionId: SID_A, agentStatus: status })]);
+    const t = transcripts({ [SID_A]: [options("a1")] });
+    const r = await pickManagerOption(managerKey(root, "billing"), "a1", 1, { herdr: h.port, readMessages: t.read });
+    expect(r).toMatchObject({ ok: false, reason });
+    expect(h.calls).toEqual([]);
+  });
+
+  it("refuses a pick from a page loaded while waiting once herdr says working, typing nothing", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const p = pane({ cwd: root, sessionId: SID_A });
+    const h = recordingHerdr([p]);
+    const t = transcripts({ [SID_A]: [options("a1")] });
+    const key = managerKey(root, "billing");
+    const page = await loadManagerPage(key, { herdr: h.port, readMessages: t.read });
+    expect(page.ok && page.page.canPickOption).toBe(true);
+    p.agentStatus = "working";
+    const r = await pickManagerOption(key, "a1", 1, { herdr: h.port, readMessages: t.read });
+    expect(r).toMatchObject({ ok: false, reason: "working" });
+    expect(h.calls).toEqual([]);
+  });
+
+  it.each([
+    ["working", "working"],
+    ["blocked", "blocked"],
+  ])("refuses a pick when herdr turns %s during the transcript read, typing nothing", async (status, reason) => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const p = pane({ cwd: root, sessionId: SID_A });
+    const h = recordingHerdr([p]);
+    const readMessages: ReadMessages = async () => {
+      p.agentStatus = status; // the manager starts its turn while main reads the transcript
+      return [options("a1")];
+    };
+    const r = await pickManagerOption(managerKey(root, "billing"), "a1", 1, { herdr: h.port, readMessages });
+    expect(r).toMatchObject({ ok: false, reason });
+    expect(h.calls).toEqual([]);
+  });
+
+  it("refuses a pick when the pane leaves herdr or is replaced during the transcript read, typing nothing", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const panes = [pane({ cwd: root, sessionId: SID_A })];
+    const h = recordingHerdr(panes);
+    const key = managerKey(root, "billing");
+    const gone: ReadMessages = async () => {
+      panes.length = 0;
+      return [options("a1")];
+    };
+    expect(await pickManagerOption(key, "a1", 1, { herdr: h.port, readMessages: gone })).toMatchObject({
+      ok: false,
+      reason: "not-live",
+    });
+    panes.push(pane({ cwd: root, sessionId: SID_A }));
+    const replaced: ReadMessages = async () => {
+      panes[0] = pane({ cwd: root, sessionId: SID_A });
+      return [options("a1")];
+    };
+    expect(await pickManagerOption(key, "a1", 1, { herdr: h.port, readMessages: replaced })).toMatchObject({
+      ok: false,
+      reason: "changed",
+    });
+    expect(h.calls).toEqual([]);
+  });
+
+  it("refuses a pick when the same pane id runs a different session during the transcript read, typing nothing", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const panes = [pane({ cwd: root, sessionId: SID_A, title: "bill-mgr" })];
+    const h = recordingHerdr(panes);
+    const key = managerKey(root, "billing");
+    const swapped: ReadMessages = async () => {
+      panes[0] = { ...panes[0], sessionId: SID_B };
+      return [options("a1")];
+    };
+    expect(await pickManagerOption(key, "a1", 1, { herdr: h.port, readMessages: swapped })).toMatchObject({
+      ok: false,
+      reason: "changed",
+    });
+    expect(h.calls).toEqual([]);
+  });
+
+  it("a pick from a page loaded while waiting, once herdr says blocked, types nothing", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const p = pane({ cwd: root, sessionId: SID_A });
+    const h = recordingHerdr([p]);
+    const t = transcripts({ [SID_A]: [options("a1")] });
+    const key = managerKey(root, "billing");
+    expect((await loadManagerPage(key, { herdr: h.port, readMessages: t.read })).ok).toBe(true);
+    p.agentStatus = "blocked";
+    expect(await pickManagerOption(key, "a1", 2, { herdr: h.port, readMessages: t.read })).toMatchObject({
+      ok: false,
+      reason: "blocked",
+    });
+    expect(h.calls).toEqual([]);
+  });
+
+  it("a pick from a page loaded while waiting, then the pane gone from herdr, is refused not-live", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const panes = [pane({ cwd: root, sessionId: SID_A })];
+    const h = recordingHerdr(panes);
+    const t = transcripts({ [SID_A]: [options("a1")] });
+    const key = managerKey(root, "billing");
+    expect((await loadManagerPage(key, { herdr: h.port, readMessages: t.read })).ok).toBe(true);
+    panes.length = 0;
+    expect(await pickManagerOption(key, "a1", 1, { herdr: h.port, readMessages: t.read })).toMatchObject({
+      ok: false,
+      reason: "not-live",
+    });
+    expect(h.calls).toEqual([]);
+  });
+
+  it("refuses a stale question id, a missing option, an answered question, not live and an unknown key", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const h = recordingHerdr([pane({ cwd: root, sessionId: SID_A })]);
+    const key = managerKey(root, "billing");
+    const open = {
+      herdr: h.port,
+      readMessages: transcripts({ [SID_A]: [options("a1"), reply("u2"), options("a3")] }).read,
+    };
+    expect(await pickManagerOption(key, "a1", 1, open)).toMatchObject({ ok: false, reason: "changed" });
+    expect(await pickManagerOption(key, "a3", 3, open)).toMatchObject({ ok: false, reason: "changed" });
+    expect(await pickManagerOption(key, "a3", "1", open)).toMatchObject({ ok: false, reason: "changed" });
+    const answered = {
+      herdr: h.port,
+      readMessages: transcripts({ [SID_A]: [options("a1"), reply("u2", "yes")] }).read,
+    };
+    expect(await pickManagerOption(key, "a1", 1, answered)).toMatchObject({ ok: false, reason: "changed" });
+    const gone = { herdr: recordingHerdr([]).port, readMessages: open.readMessages };
+    expect(await pickManagerOption(key, "a3", 1, gone)).toMatchObject({ ok: false, reason: "not-live" });
+    expect(await pickManagerOption(managerKey(root, "nope"), "a3", 1, open)).toMatchObject({ reason: "unknown" });
+    expect(h.calls).toEqual([]);
+  });
+
+  it.each([
+    ["idle", true, null, true, null],
+    [
+      "working",
+      true,
+      null,
+      false,
+      "The manager is working. Nothing was sent: pick an option once it has finished its turn.",
+    ],
+    [
+      "blocked",
+      false,
+      "The manager is blocked on a prompt in herdr. Nothing was sent: answer this in herdr.",
+      false,
+      "The manager is blocked on a prompt in herdr. Nothing was sent: answer this in herdr.",
+    ],
+  ])("the page's send and pick conditions while %s", async (status, canReply, replyWhy, canPick, pickWhy) => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const h = recordingHerdr([pane({ cwd: root, sessionId: SID_A, agentStatus: status })]);
+    const r = await loadManagerPage(managerKey(root, "billing"), { herdr: h.port, readMessages: none });
+    expect(r.ok && r.page).toMatchObject({
+      canReply,
+      replyBlockedReason: replyWhy,
+      canPickOption: canPick,
+      pickBlockedReason: pickWhy,
+    });
+  });
+
+  it("a manager not in herdr can neither send nor pick", async () => {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const r = await loadManagerPage(managerKey(root, "billing"), {
+      herdr: recordingHerdr([]).port,
+      readMessages: none,
+    });
+    const notLive = "This manager is not running in herdr. Nothing was sent.";
+    expect(r.ok && r.page).toMatchObject({
+      canReply: false,
+      replyBlockedReason: notLive,
+      canPickOption: false,
+      pickBlockedReason: notLive,
+    });
+  });
+});
+
+describe("a message sent mid-turn, as the transcript reader returns it (414)", () => {
+  // Recorded shapes (notes/414-mid-turn-transcript.md): while queued, the .jsonl holds only a
+  // queue-operation line, and an absorbed message becomes a queued_command attachment. The SDK reader
+  // returns neither, so the page sees no row for it. Once dequeued and submitted, it is an ordinary user
+  // message with the SDK's timestamp.
+  const sentText = "also check the 13 branch";
+  const userAt = (uuid: string, text: string, timestamp: string): ManagerMessage => ({
+    type: "user",
+    uuid,
+    timestamp,
+    message: { role: "user", content: text },
+  });
+
+  async function entriesFor(msgs: ManagerMessage[]) {
+    const root = project("alpha");
+    epic(root, "billing", { name: "bill-mgr", sid: SID_A });
+    const h = recordingHerdr([pane({ cwd: root, sessionId: SID_A, agentStatus: "working" })]);
+    const t = transcripts({ [SID_A]: msgs });
+    const r = await loadManagerPage(managerKey(root, "billing"), { herdr: h.port, readMessages: t.read });
+    if (!r.ok) throw new Error(r.message);
+    return r.page.entries;
+  }
+
+  it("before it is read (queued or absorbed): no row for it, so nothing claims it was read", async () => {
+    const before = [asst("a1", "Merging 12 now.")];
+    const entries = await entriesFor(before);
+    expect(entries).toEqual([{ kind: "manager", id: "a1", text: "Merging 12 now.", question: false }]);
+    expect(entries.some((e) => e.kind === "user")).toBe(false);
+  });
+
+  it("after it is submitted as the next prompt: one user row, with the transcript's time", async () => {
+    const entries = await entriesFor([
+      asst("a1", "Merging 12 now."),
+      userAt("u2", sentText, "2026-12-27T10:00:03.120Z"),
+      asst("a3", "Checked 13."),
+    ]);
+    expect(entries.filter((e) => e.kind === "user")).toEqual([
+      { kind: "user", id: "u2", text: sentText, at: "2026-12-27T10:00:03.120Z" },
+    ]);
+  });
+
+  it("a user message with no string timestamp has no at", async () => {
+    const entries = await entriesFor([{ type: "user", uuid: "u1", timestamp: 7, message: { content: sentText } }]);
+    expect(entries).toEqual([{ kind: "user", id: "u1", text: sentText }]);
   });
 });
 
