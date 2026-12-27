@@ -629,6 +629,102 @@
       "topic": "finish-worker leaves worker listed",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p144",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c569ec5f"
+      },
+      "at": "2026-12-27T00:54:36.842Z",
+      "description": "Two checks contradict each other on guard test fixtures: auto mode refused a test file whose git commands were built from pieces (guard-design testing rule 2), and the landing gate refused the same file written through a REPL script with the commands in full, judging text written to a file as a command being run. The manager's m056 note also told the worker to spell them out, against rule 2.",
+      "evidence": "token-saving q079, m056 note",
+      "topic": "gate judges file text as a command",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p145",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c569ec5f"
+      },
+      "at": "2026-12-27T01:00:11.523Z",
+      "description": "The landing gate also refuses a Code Mode script that writes a test file whose git fixtures are built from pieces: it joins the literals and reads them as real commands, so guard-design testing rule 2 does not work for a Code Mode worker. Consider judging a literal tools.Write inside a script by its target path, or documenting the supported way.",
+      "evidence": "token-saving q080",
+      "topic": "gate judges file text as a command",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p146",
+      "source": {
+        "kind": "worker",
+        "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+        "session": "token-saving-410"
+      },
+      "at": "2026-12-27T01:52:50.077Z",
+      "description": "A test file with git merge/commit fixtures could not be written by any agent: auto mode refused the pieces form (@backend), the Maestro landing gate refused the spelled-out form and then the pieces form too (@test, twice), because it judges the REPL script text including content being written to a file. The user had to save the 497-line file by hand from the pane; guard-design testing rule 2 (pieces) and the q079 direction conflicted.",
+      "evidence": "@test: \"PreToolUse:REPL hook error: Maestro landing gate: No matching approval ... The script did not run\"; questions q079, q080, q081",
+      "topic": "landing gate judges file content",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p147",
+      "source": {
+        "kind": "worker",
+        "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+        "session": "token-saving-410"
+      },
+      "at": "2026-12-27T01:52:50.177Z",
+      "description": "Main session has only REPL/Poll, so the manager's plan (q080: @test returns text, the main session saves it with a direct Write call) could not work; a REPL-wrapped Write meets the same PreToolUse:REPL gate. One extra manager round trip (q081).",
+      "evidence": "q080 answer step 3; q081 question",
+      "topic": "REPL-only orchestrator",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p148",
+      "source": {
+        "kind": "worker",
+        "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+        "session": "token-saving-410"
+      },
+      "at": "2026-12-27T01:52:50.276Z",
+      "description": "I resumed @backend for the round-3 reference sentence while the cold re-review of round 2 was still running; the review then failed on the gap already being fixed, costing one extra @backend and one extra cold-review round.",
+      "evidence": "cold review round 2 FAIL on maestro-manager references/containerized-worker.md line 495 assertion; @backend round 4 \"changed nothing this round\"",
+      "topic": "parallel fix during review",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p149",
+      "source": {
+        "kind": "worker",
+        "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+        "session": "token-saving-410"
+      },
+      "at": "2026-12-27T01:52:50.372Z",
+      "description": "@scribe could not refresh the code graph: extract refused because ast.json was written by code-graph@0.3.78 while the container has 0.3.75; the stamp for workers-and-landing is still due.",
+      "evidence": "scribe: \"written by code-graph@0.3.78, newer than the running code-graph@0.3.75\"",
+      "topic": "container plugin version skew",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p150",
+      "source": {
+        "kind": "worker",
+        "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+        "session": "token-saving-410"
+      },
+      "at": "2026-12-27T01:52:50.466Z",
+      "description": "@reviewer (maestro:reviewer) is refused `just lint-file`, so it cited @test's lint result instead of running it; @test also first looked for `just format-file` in apps/maestro instead of the root justfile.",
+      "evidence": "reviewer: \"just lint-file is refused to this agent\"; test: \"just format-file (no such recipe in apps/maestro; not run)\"",
+      "topic": "agent recipe access",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

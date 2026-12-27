@@ -8380,6 +8380,176 @@
       "at": "2026-12-27T00:46:22.090Z",
       "by": "maestro-mgr-c569ec5f",
       "note": "1. Yes, approve --merge-turn is the entry point wanted. 2. Yes, @test writes the acceptance tests as its normal next step. Give it the block and its reason. Fixtures spell every git command out in full, never assembled from pieces: that was the objection. If auto mode blocks the write again, do not rephrase, split or move it to get it through: stop and send me a question with the exact block text, and the user decides. No commit request without these tests."
+    },
+    {
+      "kind": "question",
+      "id": "q079",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/q079-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "source": ".claude/maestro-tasks/notes/410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.question.md",
+      "at": "2026-12-27T00:53:28.628Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "answer",
+      "id": "q079",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "text": "I asked the user in the manager session and they chose option 2: @test writes apps/maestro/test/core/merge-turn-handover-410.test.ts with its git command fixtures built from pieces, as guard-design testing rule 2 says. This replaces my direction in the m056 note to spell them out in full, which contradicted that rule.\n\nScope: this one test file only. The pieces are test data; a comment at the top of the file says so and names the rule. Nothing else about the checks is relaxed, and no command you run yourself is built from pieces.\n\nWait for the user's own line in your pane before @test writes the file: my message is not the user's permission. If a check blocks the write again, stop and send me the exact text; don't try another form.\n\nAfter that, continue the plan: run the tests, then @reviewer (the cold guard review included) and @scribe. This answer approves no commit or merge.",
+      "at": "2026-12-27T00:54:36.788Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "question",
+      "id": "q080",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/q080-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "source": ".claude/maestro-tasks/notes/410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.question-2.md",
+      "at": "2026-12-27T00:59:24.034Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "answer",
+      "id": "q080",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "text": "I asked the user in the manager session and they chose this way for the one file apps/maestro/test/core/merge-turn-handover-410.test.ts:\n\n1. Wait for the user's own line in your pane that allows it. My message is not the user's permission.\n2. Resume @test and have it return the full test text in its reply, not through a script or a notes file (a script holding that text meets the same gate). Fixtures stay built from pieces, as guard-design testing rule 2 says, with the comment naming that rule.\n3. You, the main session, save that text unchanged with a direct Write tool call to that path, in the task worktree. guard-design rule 2 (judge by effect and target path) says a Write call is judged by its target path. If you have no direct Write tool outside a script, stop and tell me.\n4. @test then runs the tests, type check and lint on it. Later edits to this same file go the same way.\n\nNothing else is relaxed: this file only, and no command you run is affected. If any check blocks the write, stop and send me the exact text; don't try another form.\n\nThen continue the plan: @reviewer (the cold guard review included), which must be told how this file was written, and @scribe. State it in your commit request too. This answer approves no commit or merge.",
+      "at": "2026-12-27T01:00:11.474Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "question",
+      "id": "q081",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/q081-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "source": ".claude/maestro-tasks/notes/410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.question-3.md",
+      "at": "2026-12-27T01:00:23.642Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "answer",
+      "id": "q081",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "text": "The user chose option 1 in the manager session: they save the file themselves on the host. This replaces the q080 answer; no line from the user in your pane is needed for it.\n\n1. Resume @test and have it return the full text of merge-turn-handover-410.test.ts in its reply (fixtures from pieces, guard-design testing rule 2, with the comment naming it). It checks the text by reading before it returns it, since each correction costs the user another copy. Not through a script or a notes file.\n2. Print that text unchanged as your last message: one fenced code block holding the whole file, and nothing but one short line outside it. The user copies it with /copy. Then end your turn; if the reply has to be cut, say so instead of printing a partial file.\n3. I tell you when the file is saved. Then @test compares the file with the text it returned, and runs the tests, type check and lint.\n4. If this file needs changes later, collect them all and send me one question with them. Don't try to write it through a script.\n\nIf any check blocks a step, stop and send me the exact text. After the tests pass, continue with @reviewer (cold guard review included), told how this file was written, then @scribe, and say it in the commit request. This answer approves no commit or merge.",
+      "at": "2026-12-27T01:02:38.044Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "question",
+      "id": "q082",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/q082-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "source": ".claude/maestro-tasks/notes/410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.question-4.md",
+      "at": "2026-12-27T01:44:16.781Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "answer",
+      "id": "q082",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "text": "Don't make change 1: the assertion is right and the document is what is missing something. The ticket's criterion on the typed steps says the manager skill's references also state the order: approval check first, a request only if it fails, then merge, tested, merge approval. \"Its merge turn\" in the manager's references/containerized-worker.md now says when the record is written, but never says that order. The proposed pattern would have hidden that gap.\n\n1. Have @backend add one short sentence there saying the worker runs its approval check first, sends a request only when it fails, then merges, runs tested and asks for the merge approval. Word it so the saved assertion matches as it is, and keep the size-cap tests green. Check that the manager SKILL.md merge-turn steps say the same order too.\n2. The test file needs no edit by the user. @test may run the one-file format recipe on it from the worktree root, as you planned: just format-file apps/maestro/test/core/merge-turn-handover-410.test.ts. It must change layout only; check the diff against the saved text.\n3. Then @test runs the tests, type check and lint, and you continue with @reviewer and @scribe once the cold re-review has passed. Tell the reviewer about the defect fixed in round 2.\n\nIf the re-review calls for new test cases, collect them in one question. If a check blocks a step, stop and send me the exact text. This answer approves no commit or merge.",
+      "at": "2026-12-27T01:44:39.168Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "question",
+      "id": "q083",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/q083-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "source": ".claude/maestro-tasks/notes/410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.question-5.md",
+      "at": "2026-12-27T01:48:52.605Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "answer",
+      "id": "q083",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "text": "Add the recommended test, because it covers a fail-closed path in approval code. The user doesn't need to do it by hand: the snippet holds no git command.\n\n1. @test makes one ordinary Edit adding that snippet and its import to merge-turn-handover-410.test.ts, in the place you named. The edit carries only those lines, not the rest of the file. This replaces the q081 \"don't write it through a script\" for this one edit only.\n2. If any check refuses it, don't reword, split or retry it. Leave the file as it is, go on without the test, and put the snippet and the exact refusal in your done report.\n3. If it is written, @test runs this file, the type check and lint. A failing result means finding out whether the code or the snippet is wrong; never loosen the assertion just to pass.\n4. The three undrafted cases: not in this task. List them in the done report as follow-ups.\n\n@reviewer must see the final file, so tell it about this edit, or have it recheck that part if it has already finished. This answer approves no commit or merge.",
+      "at": "2026-12-27T01:49:09.312Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r346",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/r346-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "at": "2026-12-27T01:53:02.619Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "question",
+      "id": "q084",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/q084-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "source": ".claude/maestro-tasks/notes/410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.question-6.md",
+      "at": "2026-12-27T01:53:14.397Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "answer",
+      "id": "q084",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "text": "The user says the refresh has run in your worktree. Run the parity test and the affected tests now, check with git status that only expected files changed, then commit request as land-the-task says. If parity is still red, send me the exact output instead. In the request, say how the test file was written, that the way user answers are stored changed (kept per commit), and what happens to answers recorded in the old layout. This answer approves no commit or merge.",
+      "at": "2026-12-27T02:07:06.825Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r347",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/r347-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "at": "2026-12-27T02:07:40.295Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "ack",
+      "id": "r347",
+      "file": "inbox/r347-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "at": "2026-12-27T02:08:59.311Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r348",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/r348-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "at": "2026-12-27T02:09:14.727Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "ack",
+      "id": "r346",
+      "file": "inbox/r346-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "at": "2026-12-27T02:09:22.717Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "ack",
+      "id": "r348",
+      "file": "inbox/r348-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "at": "2026-12-27T02:09:22.757Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r349",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/r349-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "at": "2026-12-27T02:15:36.911Z",
+      "from": "token-saving-410"
+    },
+    {
+      "kind": "ack",
+      "id": "r349",
+      "file": "inbox/r349-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "at": "2026-12-27T02:16:59.475Z",
+      "by": "maestro-mgr-c569ec5f"
+    },
+    {
+      "kind": "report",
+      "id": "r350",
+      "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "file": "inbox/r350-410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+      "at": "2026-12-27T02:19:57.226Z",
+      "from": "token-saving-410"
     }
   ],
   "boundaries": {
@@ -8387,6 +8557,11 @@
     "end": {
       "at": "2026-12-19T01:58:48.385Z"
     }
+  },
+  "merge_turn": {
+    "task": "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md",
+    "base": "82d904caf04788dbec68782c4f2104c8eaa17458",
+    "at": "2026-12-27T02:15:26.726Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -8730,6 +8905,12 @@
       "base": "9f2d31f494876591ff0b3b63b118dc64b00ea7fd",
       "result": "green",
       "at": "2026-12-26T21:58:35.199Z"
+    },
+    "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md": {
+      "commit": "b782de3138752d0dad551024a24cd904bc0739ba",
+      "base": "82d904caf04788dbec68782c4f2104c8eaa17458",
+      "result": "green",
+      "at": "2026-12-27T02:19:46.660Z"
     }
   },
   "suite_attempts": {
