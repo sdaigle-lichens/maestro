@@ -15,6 +15,10 @@ const SKILL = path.join(SKILL_DIR, "SKILL.md");
 const SMALL = path.join(SKILL_DIR, "references/small-fixes.md");
 const POST_MORTEM = path.join(SKILL_DIR, "references/post-mortem-review.md");
 const CONTAINER = path.join(SKILL_DIR, "references/containerized-worker.md");
+// 412: the procedures left the core; each section is read from the reference that now holds it.
+const REPORTS = path.join(SKILL_DIR, "references/reports.md");
+const MERGING = path.join(SKILL_DIR, "references/merging.md");
+const REVIEW = path.join(SKILL_DIR, "references/manager-review.md");
 const PLUGIN_JSON = path.join(REPO, "plugins/maestro/.claude-plugin/plugin.json");
 
 const norm = (s: string) => s.replace(/\s+/g, " ");
@@ -35,9 +39,14 @@ const small = norm(fs.readFileSync(SMALL, "utf8"));
 const postMortem = norm(fs.readFileSync(POST_MORTEM, "utf8"));
 const container = norm(fs.readFileSync(CONTAINER, "utf8"));
 const smallSection = section(skillRaw, "## Small fixes");
-const mergeTurn = section(skillRaw, "### The merge turn (Docker workers `288`, host workers `315`)");
-const reviewRequests = section(skillRaw, "## Manager review requests");
-const postMortemSection = section(skillRaw, "## Post-mortem items");
+const reportsRaw = fs.readFileSync(REPORTS, "utf8");
+const reports = norm(reportsRaw);
+const mergeTurn = section(
+  fs.readFileSync(MERGING, "utf8"),
+  "### The merge turn (Docker workers `288`, host workers `315`)"
+);
+const reviewRequests = section(fs.readFileSync(REVIEW, "utf8"), "## Manager review requests");
+const postMortemSection = section(fs.readFileSync(POST_MORTEM, "utf8"), "## Post-mortem items");
 const notDo = section(skillRaw, "## What you do not do");
 
 describe("maestro-manager: small fixes (397) - the reference and its pointers", () => {
@@ -48,13 +57,17 @@ describe("maestro-manager: small fixes (397) - the reference and its pointers", 
 
   it("SKILL.md has a Small fixes section placed before Post-mortem items and linking the file", () => {
     expect(smallSection).not.toBe("");
-    expect(skillRaw.indexOf("## Small fixes")).toBeLessThan(skillRaw.indexOf("## Post-mortem items"));
+    // 412: the core keeps Small fixes; Post-mortem items moved to post-mortem-review.md, which the table names.
+    expect(skillRaw).not.toContain("## Post-mortem items");
+    expect(skillRaw).toContain("| post-mortem-review.md |");
+    expect(postMortemSection).not.toBe("");
     expect(smallSection).toMatch(/\[references\/small-fixes\.md\]\(references\/small-fixes\.md\)/);
   });
 
   it("The loop step 3 points a small fix at the Small fixes section", () => {
-    expect(skill).toMatch(/\*\*A small fix\*\* \(known cause, one obvious fix/);
-    expect(skill).toMatch(/make it yourself, without a ticket and without asking the user \(\*\*Small fixes\*\*\)/);
+    expect(reports).toMatch(/\*\*A small fix\*\* \(known cause, one obvious fix/);
+    expect(reports).toMatch(/make it yourself, without a ticket and without asking the user \(\*\*Small fixes\*\*\)/);
+    expect(section(skillRaw, "## The loop")).toMatch(/a small fix yourself \(\*\*Small fixes\*\*\)/);
   });
 
   it("the post-mortem review reference points to small-fixes.md in its intro and step 4", () => {
@@ -74,7 +87,7 @@ describe("maestro-manager: small fixes (397) - the reference and its pointers", 
     expect(reviewRequests).toMatch(
       /The one exception is a small fix outside the worker's own change \(\*\*Small fixes\*\*\)/
     );
-    expect(section(skillRaw, "## A worker's blocked report")).toMatch(/\(\*\*Small fixes\*\* aside\)/);
+    expect(section(reportsRaw, "## A worker's blocked report")).toMatch(/\(\*\*Small fixes\*\* aside\)/);
     expect(postMortemSection).toMatch(/\*\*Small fixes\*\*/);
   });
 
@@ -83,7 +96,7 @@ describe("maestro-manager: small fixes (397) - the reference and its pointers", 
     expect(postMortemSection).toMatch(/\*\*Review on request only\*\*: never unprompted, and never at a task's end/);
     expect(postMortemSection).toMatch(/The one exception is a small\s+fix, made as soon as its item is recorded/);
     expect(postMortemSection).toMatch(/every other item waits/);
-    expect(skill).toMatch(
+    expect(reports).toMatch(
       /Fix the small ones yourself now \(\*\*Small fixes\*\*\); the others wait until the user asks/
     );
     expect(postMortem).toMatch(/Never review unprompted, and never at a task's end/);

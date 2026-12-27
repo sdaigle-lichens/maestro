@@ -14,6 +14,8 @@ const SKILL = path.join(REPO, "plugins/maestro/skills/maestro-manager/SKILL.md")
 const TEMPLATE = path.join(REPO, "plugins/maestro/templates/maestro/SKILL.md");
 // 374: a covered Docker worker's question handling moved to the containerized-worker reference.
 const CONTAINER = path.join(REPO, "plugins/maestro/skills/maestro-manager/references/containerized-worker.md");
+// 412: the loop and the blocked-report section moved to the reports reference.
+const REPORTS = path.join(REPO, "plugins/maestro/skills/maestro-manager/references/reports.md");
 const PLUGIN_JSON = path.join(REPO, "plugins/maestro/.claude-plugin/plugin.json");
 
 const norm = (s: string) => s.replace(/\s+/g, " ");
@@ -30,16 +32,18 @@ function section(md: string, heading: string): string {
 
 const skill = fs.readFileSync(SKILL, "utf8");
 const template = norm(withStops(fs.readFileSync(TEMPLATE, "utf8"))); // 373: the blocked stop's output
-const blocked = section(skill, "## A worker's blocked report");
-const loop = section(skill, "## The loop");
+const reports = fs.readFileSync(REPORTS, "utf8");
+const blocked = section(reports, "## A worker's blocked report");
+const loop = section(reports, "## The loop");
 const question = section(fs.readFileSync(CONTAINER, "utf8"), "## A worker's question (`question`, `qNNN`)");
 
 describe("manager skill: a worker's blocked report (304)", () => {
-  it("has the section, placed before the question section", () => {
+  it("has the section, which the core's event table names apart from the question's file", () => {
     expect(blocked).not.toBe("");
-    expect(skill.indexOf("## A worker's blocked report")).toBeLessThan(
-      skill.indexOf("## A worker's question (`question`, `qNNN`)")
-    );
+    // 412: the blocked report is a report (reports.md); a question is the containerized reference's.
+    expect(skill).toMatch(/\| A report \(done, blocked, `switch-back`\); settled decisions \| reports\.md \|/);
+    expect(skill).toMatch(/\| A worker's question \(`qNNN`\) \| containerized-worker\.md \|/);
+    expect(question).not.toBe("");
   });
 
   it("recognises the report by content, with no prefix", () => {
@@ -98,7 +102,7 @@ describe("manager skill: the loop's done-report rule exempts a blocked report (3
     expect(loop).toMatch(/This does not apply to a blocked report: never ask a blocked worker for a commit or results/);
     expect(loop).toMatch(/\*\*A worker's blocked report\*\*/);
     // The pointer must resolve to a real heading.
-    expect(skill).toMatch(/^## A worker's blocked report$/m);
+    expect(reports).toMatch(/^## A worker's blocked report$/m);
   });
 
   it("keeps the done-report rule itself", () => {

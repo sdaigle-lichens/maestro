@@ -8,25 +8,29 @@ import path from "node:path";
 
 import { deliveryWords, watchEndLine } from "../../src/core/epics.js";
 
+// `412` moved the opening, doorbell and watch procedures from SKILL.md to references/opening.md; the words are unchanged.
 const skill = fs
-  .readFileSync(path.resolve(__dirname, "../../../../plugins/maestro/skills/maestro-manager/SKILL.md"), "utf8")
+  .readFileSync(
+    path.resolve(__dirname, "../../../../plugins/maestro/skills/maestro-manager/references/opening.md"),
+    "utf8"
+  )
   .replace(/\s+/g, " ");
 
-/** The skill's text from one heading up to the next one given. */
-function section(from: string, to: string): string {
+/** The text from one heading (or phrase) up to the next one given, or to the end of the file when none is given. */
+function section(from: string, to?: string): string {
   const start = skill.indexOf(from);
-  const end = skill.indexOf(to, start + from.length);
   expect(start, from).toBeGreaterThan(-1);
-  expect(end, to).toBeGreaterThan(start);
+  const end = to === undefined ? skill.length : skill.indexOf(to, start + from.length);
+  expect(end, to ?? "end of file").toBeGreaterThan(start);
   return skill.slice(start, end);
 }
 
 describe("manager skill: the doorbell replaces the armed watch (247)", () => {
   const doorbell = section("### The doorbell channel", "### How a worker reaches you");
-  const fallback = section("### The fallback: `watch`", "## Docker workers");
+  const fallback = section("### The fallback: `watch`");
 
   it("opening an epic rings the doorbell and arms no watch", () => {
-    const opening = section("Read the unacknowledged reports", "Run **Spawning workers** below");
+    const opening = section("Read the unacknowledged reports", "5. Run **Spawning workers**");
     expect(opening).toContain("The doorbell channel");
     expect(opening).not.toMatch(/\barm\b|Monitor|`watch`/);
   });

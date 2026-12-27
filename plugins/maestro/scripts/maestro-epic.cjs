@@ -1090,7 +1090,7 @@ try {
         `Maestro epic: note ${r.id}${flags.needsReply === true ? " (needs a reply)" : ""} from "${fromEpic}" to "${r.epic}" written to ${r.file}\n` +
           epics.deliveryWords("note", r, { fromEpic }, epics.isContainerWorker()) +
           (flags.needsReply === true
-            ? `  This note needs a reply. If "${r.epic}"'s manager is not live (no ListAgents entry), run \`open-policy ${r.epic}\` and follow the maestro-manager skill's "A manager that is closed" section; a plain note never opens a manager.\n`
+            ? `  This note needs a reply. If "${r.epic}"'s manager is not live (no ListAgents entry), run \`open-policy ${r.epic}\` and follow "Opening another epic's closed manager" in the maestro-manager skill's references/closed-manager.md; a plain note never opens a manager.\n`
             : "")
       );
       break;

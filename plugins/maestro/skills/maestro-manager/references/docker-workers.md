@@ -1,6 +1,6 @@
 # Docker workers: setup, settings and the container's view
 
-Read from the manager skill's **Docker runtime** paragraph: before you run a launch line `ready` prints as
+Read from the **Docker runtime** paragraph of [spawning.md](spawning.md): before you run a launch line `ready` prints as
 `node .claude/scripts/maestro-worker-runtime.cjs run ...`, when the launcher prints a setup, image or
 `maestro worker:` message, when the user sets up or asks about the Docker runtime or one of the settings
 below, or when a container command refuses with `out of date in this container`. Replying to, merging,

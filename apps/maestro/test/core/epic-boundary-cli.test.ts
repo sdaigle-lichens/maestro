@@ -828,6 +828,7 @@ describe("boundary: the mechanism names no skill", () => {
   });
 
   it("the manager skill calls the boundary command for start and end", () => {
+    // 412: the core's event table names both commands.
     const skill = fs.readFileSync(path.join(PLUGIN_ROOT, "skills", "maestro-manager", "SKILL.md"), "utf8");
     expect(skill).toContain("boundary <slug> start");
     expect(skill).toContain("boundary <slug> end");

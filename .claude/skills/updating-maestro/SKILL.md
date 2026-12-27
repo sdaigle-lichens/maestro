@@ -240,13 +240,17 @@ import graph needs the rebuild **and** a `git diff plugins/maestro/scripts/lib/`
 
 ## The maestro-manager SKILL.md size caps
 
-`plugins/maestro/skills/maestro-manager/SKILL.md` may not grow. `launch-failed-355.test.ts` caps its characters
-against the `characters` base, and `containerized-merge-wording-189.test.ts` caps its words against the `words`
-base, both read from `apps/maestro/test/core/maestro-manager-size-bases.json` (`381`, `390`). `.claude/rules/maestro-manager-size-caps.md`, which loads when a session or subagent reads
-the skill, has a one-line command that prints both headrooms before an edit and the command that runs the two
-tests by name after it; each failure names the cap, the current size and the headroom.
-Too little headroom: move an edge case or a host-only or Docker-only passage to the skill's `references/` with a
-pointer, keeping every rule (`374`). The base commits move only with the user's agreement.
+`plugins/maestro/skills/maestro-manager/SKILL.md` is a core of at most 14,000 characters (`412`), so a compaction,
+which keeps the first 5,000 tokens of each invoked skill (25,000 shared), keeps it whole and the manager needs no
+reload. Every procedure lives in `references/`, read when the core's event table names it.
+`maestro-manager-core-412.test.ts` checks the limit, the links, the event table and the section-name pointers;
+`launch-failed-355.test.ts` and `containerized-merge-wording-189.test.ts` still cap characters and words against the
+bases in `apps/maestro/test/core/maestro-manager-size-bases.json` (`381`, `390`). `.claude/rules/maestro-manager-size-caps.md`, which loads when a session or subagent reads
+the skill or a reference, has a one-line command that prints the three headrooms before an edit and the command that
+runs the tests after it. Too little headroom: move a procedure, edge case or host-only or Docker-only passage to the
+matching reference with a row or pointer, keeping every rule (`374`). References never write `${CLAUDE_SKILL_DIR}`
+(only SKILL.md gets it substituted); they write `<manager skill dir>`. The base commits and the 14,000 limit move
+only with the user's agreement.
 
 ## Diagnosing "my hook/script change isn't taking effect"
 

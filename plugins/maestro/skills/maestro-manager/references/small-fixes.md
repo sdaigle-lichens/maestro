@@ -1,8 +1,8 @@
 # Making a small fix yourself
 
 Read from the manager skill's **Small fixes** before you make one. `maestro-epic.cjs <args>` means
-`node "<manager skill dir>/../../scripts/maestro-epic.cjs" <args>`. Sections named in bold that are not
-in this file are the manager skill's.
+`node "<manager skill dir>/../../scripts/maestro-epic.cjs" <args>`. A section named in bold that is not
+in this file is the manager skill's (SKILL.md) unless a file is named beside it.
 
 A small fix is a change you make in the main checkout, without a ticket and without asking the user, and
 then name in one line. It is the one exception to "you never implement a task", "you never read code"
@@ -20,10 +20,10 @@ design choice is involved, and a quick check can prove it.
 | Case | What you do |
 | --- | --- |
 | Anything on the **user-only list** (**Rules that never bend**), a change to agents, skills, workflows, rules or settings included | Ask the user first. After a yes, a small one is still done here, without a ticket. A post-mortem item is not asked about now: it waits for its review (below). |
-| A test already failing on the default branch | The user, with a proposed ticket: the failure table in **The merge turn** wins. |
+| A test already failing on the default branch | The user, with a proposed ticket: the failure table in **The merge turn** ([merging.md](merging.md)) wins. |
 | Not small, or any guard or approval code (also after a yes from the user) | A ticket, with `to-maestro-tasks`. |
 | It outgrows small midway | Undo your own edits first, then a ticket. |
-| It touches a file listed in the touched surfaces or merge plan of a started task that is not merged, in any epic | Do not fix it directly. When the fix belongs to that work, tell its worker, or for another epic its manager (**Other epics**); otherwise a ticket. |
+| It touches a file listed in the touched surfaces or merge plan of a started task that is not merged, in any epic | Do not fix it directly. When the fix belongs to that work, tell its worker, or for another epic its manager (**Other epics**, [other-epics.md](other-epics.md)); otherwise a ticket. |
 | It touches a file that already has uncommitted changes (`git status --short`) | Do not fix it directly: a ticket. |
 
 - **Finding the started tasks:** `maestro-epic.cjs list`, then `show <slug>` for each epic. `list` leaves out
@@ -35,7 +35,7 @@ design choice is involved, and a quick check can prove it.
   version file (such as `plugin.json`) and generated files do not count as overlap; the sources behind a
   generated file do.
 - **A post-mortem item that is not a small fix waits.** Leave it `unreviewed` until the user asks for a review
-  (**Post-mortem items**). That includes an item on the user-only list: do not ask about it now.
+  (**Post-mortem items**, [post-mortem-review.md](post-mortem-review.md)). That includes an item on the user-only list: do not ask about it now.
 
 ## Before you edit
 

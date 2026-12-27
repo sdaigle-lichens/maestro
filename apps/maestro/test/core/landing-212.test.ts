@@ -644,8 +644,10 @@ describe("container rebase wording agrees across template, land-the-task and mae
   });
 
   it("maestro-manager's containerized section follows the host merge sequence, not its own", () => {
-    const mgr = readPlugin(MANAGER);
+    // 412: the merge procedure moved to the manager skill's references/merging.md.
+    const mgr = readPlugin("skills/maestro-manager/references/merging.md");
     const section = mgr.slice(mgr.indexOf("## Merging a worker's task"));
+    expect(mgr.indexOf("## Merging a worker's task")).toBeGreaterThan(-1);
     expect(section).toMatch(/merge-plan/);
     expect(section).toMatch(/land-the-task/);
   });

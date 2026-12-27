@@ -1,6 +1,6 @@
 # Opening another epic's closed manager
 
-Read from the manager skill's **Other epics** only after you sent a `--needs-reply` note and the receiving epic's manager has no entry in `ListAgents`. A plain note never opens a manager: it waits in the inbox. `maestro-epic.cjs <args>` means `node "<manager skill dir>/../../scripts/maestro-epic.cjs" <args>`.
+Read from **Other epics** in [other-epics.md](other-epics.md) only after you sent a `--needs-reply` note and the receiving epic's manager has no entry in `ListAgents`. A plain note never opens a manager: it waits in the inbox. `maestro-epic.cjs <args>` means `node "<manager skill dir>/../../scripts/maestro-epic.cjs" <args>`.
 
 **Which action.** Run `maestro-epic.cjs open-policy <other-slug>`. It reads the project's
 `open_closed_managers` (`ask` by default; an unknown value reads as `ask`) and `open_closed_managers_always`, both
@@ -26,7 +26,7 @@ approval rules changes.
 **Opening it.** `maestro-epic.cjs open-manager <other-slug>` prints the launch directory (the main
 checkout), a tab label and one command: `claude --resume <recorded session id>`, or, when the epic records no session id, a fresh
 `claude -n <recorded name> '/maestro-manager <other-slug>'`. It refuses when that manager is live. Then start it the way
-**Spawning workers** starts a worker, including its herdr checks: `herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd <launch
+**Spawning workers** ([spawning.md](spawning.md)) starts a worker, including its herdr checks: `herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd <launch
 directory> --label <tab label> --no-focus`, then `herdr pane run <pane id> "<command>"`. Without herdr, or not inside herdr, print the
 command and the directory for the user to run. Do not add the pane to the other epic: that manager records itself. The opened manager resumes
 normally and handles everything waiting in its inbox, not only your note. Do not message it until it appears in `ListAgents`.

@@ -225,14 +225,21 @@ describe("workers cache sandbox entry (248)", () => {
   });
 
   it("the manager skill hands one ! command for finish-worker, worktree remove and prune", () => {
-    const text = fs.readFileSync(path.join(PLUGIN_ROOT, "skills", "maestro-manager", "SKILL.md"), "utf8");
+    // 412: the cleanup procedure moved to the manager skill's references/cleanup.md.
+    const text = fs.readFileSync(
+      path.join(PLUGIN_ROOT, "skills", "maestro-manager", "references", "cleanup.md"),
+      "utf8"
+    );
     expect(text).toContain("A sandbox error is not retried");
     expect(text).toContain("ONE `!` command");
     expect(text).toContain("worktree remove");
   });
 
   it("the manager skill's prune step does not forbid the manager from running prune (acceptance 1)", () => {
-    const text = fs.readFileSync(path.join(PLUGIN_ROOT, "skills", "maestro-manager", "SKILL.md"), "utf8");
+    const text = fs.readFileSync(
+      path.join(PLUGIN_ROOT, "skills", "maestro-manager", "references", "cleanup.md"),
+      "utf8"
+    );
     const start = text.indexOf("3. **Then prune:**");
     const end = text.indexOf("4. **Prune again");
     expect(start).toBeGreaterThan(-1);
