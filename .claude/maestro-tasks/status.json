@@ -3278,7 +3278,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "b459623ec6404af26e6352f1dc2136bb3bfe09df",
+      "at": "2026-12-27T02:21:42.596Z"
+    }
   },
   "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md": {
     "status": "ready",
@@ -3286,7 +3290,7 @@
     "epic": "token-saving"
   },
   "412-the-manager-skill-is-a-core-of-at-most-14-000-characters-that-survives-compaction-with-its-procedures-in-reference-files.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md"
     ],
