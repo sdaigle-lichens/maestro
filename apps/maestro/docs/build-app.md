@@ -30,6 +30,16 @@ This loads `out/main/index.js`, which in turn loads the renderer from `out/rende
 behaviour — window interactions, canvas drags, the CDP probes `CLAUDE.md` describes under "Driving
 the window" — since `dev` never touches this path.
 
+## Name and icon
+
+The logo is `src/renderer/src/assets/logo.svg`. `resources/icon.png` (Linux, Windows) and
+`resources/icon.icns` (macOS) are rendered from it and committed: export
+both again after changing it (`iconutil -c icns` builds the `.icns` from a folder of PNG sizes).
+
+macOS reads the Dock and menu-bar name from the `.app` bundle, so `just dev` and `just start` run a
+renamed copy of Electron kept in `node_modules/.cache/branded-electron` (`scripts/branded-electron.ts`).
+Launching `electron .` directly still shows "Electron" there.
+
 ## No installer (electron-builder) yet
 
 This repo has no `electron-builder` (or equivalent) configuration, so there's no `.dmg`/`.exe`/
