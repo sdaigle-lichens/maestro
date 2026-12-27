@@ -27,7 +27,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Deferred (user, 2026-12-26), no ticket: filing a subagent's question straight to the manager without the worker's main session.
 - 412 (merged 2026-12-27): see EPIC-decisions.md. Live check passed 2026-12-27 (0.16.166): after a `/compact` in a real manager session the whole core was still in context, first line to last, with no truncation notice and no reload.
 - 413 (doorbell test skipped with the channel flag, merged 2026-12-27): see EPIC-decisions.md. The fallback wording in opening.md was corrected in dd6660a9 (0.16.166). Live check 2026-12-27: with the flag on, the first `watch_epic` after a relaunch sent no test event and asked for no timer, and 415's review request m059 woke the manager by itself: passed. `/reload-plugins` seems to leave the old doorbell server running: relaunch after a plugin update.
-- 415 (user, 2026-12-27), plan-reviewed, F1 to F11 agreed: the reader decides the style (short agent style, plain user style for what the user reads); new text only. Compact wording, shared text at most 400 characters instead of 600 (user, 2026-12-27; texts in the ticket). After its merge: delete `.claude/rules/explain-simply.md` (user agreed), and the manager runs 415's live size check on the next worker run.
+- 415 (writing rules by reader, merged 2026-12-27): see EPIC-decisions.md. Still open: the manager runs its live size check on the next worker run with plugin 0.16.168 or later (steps and today's medians: `.claude/maestro-tasks/notes/415-baseline.md`) and records it here.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -36,7 +36,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 415 (writing rules by reader) | manager core and references, orchestrator template, inject hook, stop instructions, plugin.json, generated libs and mirrors | No sibling running. |
-| 2 | 416 (channel folders cleaned by hooks, no Claude call; user, 2026-12-27) | plugin.json, generated libs and mirrors, maestro-epic.cjs, maestro-task-status.cjs | After 415, which measures from the old channel files: nobody deletes them before it merges. |
+| 2 | 416 (channel folders cleaned by hooks, no Claude call; user, 2026-12-27) | plugin.json, generated libs and mirrors, maestro-epic.cjs, maestro-task-status.cjs | 415 merged, so the old channel files may go. Its worker run is also 415's live size check: read its message sizes before its channel folder is cleaned. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
