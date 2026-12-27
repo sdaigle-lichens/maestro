@@ -3344,7 +3344,11 @@
       "415-agent-messages-and-working-files-are-short-and-complete-and-the-manager-tells-the-user-only-what-they-need-in-plain-language.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "a24cc34b3a8ca5170b7e0dbfdf69d57001ac46e0",
+      "at": "2026-12-27T19:31:46.883Z"
+    }
   },
   "417-updating-a-workflow-through-its-spec-keeps-the-pass-routes-of-steps-off-the-normal-path.md": {
     "status": "ready",
