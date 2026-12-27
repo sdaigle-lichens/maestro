@@ -12,7 +12,7 @@ import {
   type HerdrEvent,
   type HerdrEventState,
   type HerdrSocket,
-} from "../../src/core/herdr-client.js";
+} from "../../src/core/herdr-events.js";
 
 class FakeSocket extends EventEmitter implements HerdrSocket {
   written: string[] = [];

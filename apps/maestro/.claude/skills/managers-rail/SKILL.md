@@ -3,8 +3,8 @@ name: managers-rail
 description: "The desktop app's managers rail and manager page: the herdr client, avatars, badges, Not running group, reply box, menu buttons, review file. Use when editing herdr-client.ts, managers.ts or manager-*.ts, or when an avatar, badge, start command, reply or menu button misbehaves."
 metadata:
   type: concept-skill
-  version: "1.5"
-  last-update: 122dc977ed623d7f9fcbdcd26544047d521befad
+  version: "1.6"
+  last-update: 6204a58a995b28b9b1bdb4a1525fe72582f43d90
 ---
 
 # Managers rail
@@ -21,7 +21,8 @@ only reads herdr and copies a line; it never launches a manager. Task `267`.
 
 | File | What it owns |
 | --- | --- |
-| `core/herdr-client.ts` | The app's one herdr client: `HerdrPort`, `nodeHerdr()`, `herdrOver()`, `parsePaneList()`, and the event subscription (`nodeHerdrEvents`, `herdrEventsOver`, `parseHerdrEvent`, `parseSocketPath`). |
+| `core/herdr-client.ts` | The app's one herdr client: `HerdrPort`, `nodeHerdr()`, `herdrOver()`, `parsePaneList()`. Bundled into the plugin's `maestro-epic.cjs`, so a change here bumps the plugin. |
+| `core/herdr-events.ts` | The event subscription (app-only, `363`): `HerdrEventSource`, `herdrEventsOver`, `nodeHerdrEvents`, `parseHerdrEvent`, `parseSocketPath`, `HERDR_EVENTS_BUILT_AGAINST`. Never bundled into the plugin. |
 | `core/managers-live-updates.ts` | The event driver's timing: the 250 ms debounce, the 15 s backstop poll, the reconnect backoff, `refreshPanes`, `managerKeysForPanes` (`363`). |
 | `core/managers.ts` | The pure rules: key, initials, colour, git-root join, transcript facts, seen record, snapshot, Not running, start line, the marked-question option parser (`markedQuestionOptions`, `questionTextWithoutOptions`, `362`). |
 | `main/managers-rail.ts` | The app-wide event driver's wiring, the cached snapshot, the transcript cache, the seen file, the IPC handlers' bodies. |
@@ -41,7 +42,7 @@ only reads herdr and copies a line; it never launches a manager. Task `267`.
 
 The rail sits at the far right of the root layout (`__root.tsx`), beside the session pane.
 
-## herdr-client.ts: the only herdr caller for this epic
+## herdr-client.ts and herdr-events.ts: the herdr callers for this epic
 
 - **Explicit pane ids only.** Every call names `w<id>:p<id>` (`HERDR_PANE_ID`). Never `--current`, never a
   focused-pane default: the app is not inside a pane, so "current" is whatever the user touched last. A
@@ -56,12 +57,16 @@ The rail sits at the far right of the root layout (`__root.tsx`), beside the ses
   `null` (reads) or `{ok: false, error}` (actions).
 - **Calls:** `listPanes` (`pane list`), `readPane` (`agent read`), `promptAgent` (`agent prompt`, refused by
   herdr for a blocked agent), `sendKeys` (`agent send-keys`), `focusPane` (`agent focus`).
-- **Event subscription** (`363`, `nodeHerdrEvents`, `herdrEventsOver`). One long-lived unix socket (a named pipe on Windows), path from the `socket:` line of `herdr status server`, read at each connection. The app sends `events.subscribe` with one `pane.agent_status_changed` entry per watched manager pane and waits for `subscription_started` (5 s, else unavailable). The stream is newline-delimited JSON; a line over 1 MiB ends it. A changed pane set replaces the connection; the same set does not.
-- **Event parse** (`parseHerdrEvent`). Accepts the name with dots or underscores, needs an explicit pane id, ignores other fields, and never throws. Other events are dropped.
-- **Version record.** `HERDR_EVENTS_BUILT_AGAINST = "0.9.5 / protocol 22"` (live check PASS, 2026-12-26).
-- **Isolation.** The module imports `child_process` and `node:net`, so it is on the reviewed list in
+- **Isolation.** The module imports `child_process`, so it is on the reviewed list in
   `test/isolation.test.ts` (see [`claude-session-bridge`](../claude-session-bridge/SKILL.md)).
   `worker-delivery.ts` keeps its own `herdr pane run` / `pane close` on the plugin side and is unchanged.
+
+## herdr-events.ts: the subscription (`363`)
+
+- **Event subscription** (`nodeHerdrEvents`, `herdrEventsOver`). One long-lived unix socket (a named pipe on Windows), path from the `socket:` line of `herdr status server`, read at each connection. The app sends `events.subscribe` with one `pane.agent_status_changed` entry per watched manager pane and waits for `subscription_started` (5 s, else unavailable). The stream is newline-delimited JSON; a line over 1 MiB ends it. A changed pane set replaces the connection; the same set does not.
+- **Event parse** (`parseHerdrEvent`). Accepts the name with dots or underscores, needs an explicit pane id, ignores other fields, and never throws. Other events are dropped.
+- **Version record.** `HERDR_EVENTS_BUILT_AGAINST = "0.9.5 / protocol 22"` (live check PASS, 2026-12-26).
+- **Isolation.** The module imports `child_process` and `node:net`, so it is on the reviewed list in `test/isolation.test.ts`.
 
 ## managers.ts: the join, the badge, the lists
 
@@ -216,8 +221,9 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 ## Things that bite
 
 - **Adding a herdr call** means adding it to `HerdrPort` and `herdrOver`, with an explicit pane id and
-  the same tolerant parse. Do not call `herdr` from anywhere else in the app.
-- **Changing the subscription** means editing `herdrEventsOver` or `parseHerdrEvent`. Only `pane.agent_status_changed` is subscribed; a herdr upgrade re-checks `HERDR_EVENTS_BUILT_AGAINST`.
+  the same tolerant parse. Do not call `herdr` from anywhere else in the app; `herdr-events.ts` is the one exception (`herdr status server` and the socket).
+- **Changing the subscription** means editing `herdrEventsOver` or `parseHerdrEvent` in `herdr-events.ts`.
+- **Plugin graph.** Nothing in the plugin-entries import graph may import `herdr-events.ts`: `herdr-client.ts` is bundled into `maestro-epic.cjs`, and a change to a bundled file needs a plugin version bump. `herdr-events.ts` imports `isHerdrPaneId` from `herdr-client.ts` (one way only) and keeps its own `herdrNames` and PATH lookup, so a change to how herdr is found must be made in both files. Only `pane.agent_status_changed` is subscribed; a herdr upgrade re-checks `HERDR_EVENTS_BUILT_AGAINST`.
 - **Refresh must start at once.** `refreshPanes` drops the transcripts and calls `refreshManagers` in one synchronous step, after any in-flight refresh has ended. Pass `refreshManagers` directly; a wrapper that awaits first lets a read in between put an older transcript back.
 - **Adding a field to the snapshot** means changing the `ManagersSnapshot` type in `contracts.ts`; the push and the seed share it.
 - **Building the start command again** in the rail, the poll or a test fixture is the failure this design

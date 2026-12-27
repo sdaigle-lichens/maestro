@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 import type { ManagersSnapshot } from "../../src/core/contracts.js";
-import type { HerdrEventHandlers, HerdrEventSource } from "../../src/core/herdr-client.js";
+import type { HerdrEventHandlers, HerdrEventSource } from "../../src/core/herdr-events.js";
 import {
   EVENT_DEBOUNCE_MS,
   MANAGERS_FALLBACK_POLL_MS,

@@ -19,7 +19,8 @@ import type {
   ManagerStartLine,
   ManagersSnapshot,
 } from "../core/contracts.js";
-import { nodeHerdr, nodeHerdrEvents } from "../core/herdr-client.js";
+import { nodeHerdr } from "../core/herdr-client.js";
+import { nodeHerdrEvents } from "../core/herdr-events.js";
 import { readStoredMessages } from "../core/index.js";
 import { loadManagerCompletions } from "../core/manager-completions.js";
 import {

@@ -1,4 +1,4 @@
-// `363`: herdr's agent-status event subscription in herdr-client.ts: `parseHerdrEvent` tolerance, the socket path
+// `363`: herdr's agent-status event subscription in herdr-events.ts: `parseHerdrEvent` tolerance, the socket path
 // from `herdr status server`, and `herdrEventsOver`'s handshake, framing and unavailable answers. One test runs the
 // adapter over a real unix socket served from a tmp dir (a stand-in server, not herdr). No herdr runs. Unit only.
 
@@ -17,7 +17,7 @@ import {
   type HerdrEvent,
   type HerdrEventState,
   type HerdrSocket,
-} from "../../src/core/herdr-client.js";
+} from "../../src/core/herdr-events.js";
 
 /** The live check's event line (2026-12-26, herdr 0.9.5). */
 const LIVE_EVENT = JSON.stringify({

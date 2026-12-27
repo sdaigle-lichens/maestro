@@ -1,11 +1,11 @@
 // `363`: keeps the managers rail fresh from herdr's agent-status events, with a backstop poll. One driver for the
 // whole app (main/managers-rail.ts wires it). Everything about timing lives here: the debounce of an event burst,
 // the 15 s backstop poll (in both modes), the reconnect backoff and the refresh when the subscription goes live.
-// The socket, framing and handshake are herdr-client.ts's (`HerdrEventSource`); refreshing and notifying are the
+// The socket, framing and handshake are herdr-events.ts's (`HerdrEventSource`); refreshing and notifying are the
 // caller's (`refresh`, `refreshPanes`). Timers are injected so tests run on fake ones.
 
 import type { ManagersSnapshot } from "./contracts.js";
-import type { HerdrEventHandlers, HerdrEventSource } from "./herdr-client.js";
+import type { HerdrEventHandlers, HerdrEventSource } from "./herdr-events.js";
 import type { TranscriptCache } from "./managers.js";
 
 /** Events for watched panes inside this window after the first one give one refresh. */
