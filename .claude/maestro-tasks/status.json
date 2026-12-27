@@ -3363,6 +3363,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "67e341defddcae34e7c0838f6d9e18505de846ea",
+      "at": "2026-12-27T22:36:28.477Z"
+    }
   }
 }
