@@ -60,12 +60,12 @@
     {
       "name": "manager-sidebar-362",
       "task": ".claude/maestro-tasks/362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
-      "pane": "w1:pT",
       "added_at": "2026-12-26T23:50:17.487Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-27T00:30:32.614Z"
     },
     {
       "name": "manager-sidebar-363",
@@ -784,6 +784,13 @@
       "file": "inbox/r027-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
       "at": "2026-12-27T00:29:47.328Z",
       "from": "manager-sidebar-362"
+    },
+    {
+      "kind": "ack",
+      "id": "r027",
+      "file": "inbox/r027-362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md",
+      "at": "2026-12-27T00:30:22.449Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
