@@ -1718,25 +1718,26 @@
     },
     {
       "_key": "4970841467aaca2eb43dae36252b8755",
-      "purpose": "Removes the files of one folder that are older than the age cap, or every file when all is set, and records each removed path. An optional keep test spares an aged file, but is not consulted with all; a failed removal is ignored.",
+      "purpose": "Removes the regular files of one folder that are older than the age cap, or all of them when all is set, through no-follow acts, and records each removed path. An optional keep test spares an aged file, but is not consulted with all; age is checked again on a fresh stat, and a refused removal is ignored.",
       "inputs": [
+        "root: channels root",
         "dir: folder to sweep",
-        "now and ageCapMs: age test",
+        "now: current time",
+        "ageCapMs: age cap",
         "all: remove regardless of age",
-        "removed: list appended to",
-        "keep: spares an aged file"
+        "removed: collects removed paths",
+        "keep: optional test that spares a file"
       ],
-      "outputs": [
-        "none; appends to removed"
+      "outputs": [],
+      "cross_concept_refs": [
+        "task-queue"
       ],
-      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "channels",
-        "session-end"
+        "channels"
       ],
-      "sig_seen": "function sweepFiles(dir: string, now: number, ageCapMs: number, all: boolean, removed: string[], keep?: (filePath: string) => boolean): void",
-      "hash_seen": "94216493bdc4f4a6520566e09a39008f754588760ffd7406f7e58e6534aa7627"
+      "sig_seen": "function sweepFiles(root: string, dir: string, now: number, ageCapMs: number, all: boolean, removed: string[], keep?: (filePath: string) => boolean): void",
+      "hash_seen": "9738252ab05f948a36022873ef83abfc708890d2e5c07030d8ab457c82111c6d"
     },
     {
       "_key": "49d0309e42a404e3dff7cec6b18ba65d",
@@ -2188,21 +2189,24 @@
     },
     {
       "_key": "5d2c390154e2e0b9f45631f7162864c7",
-      "purpose": "Tells the sweep whether a scribe-lane file is a skill-gap report, which must never age out; an unreadable file counts as one, so it is kept.",
+      "purpose": "Tells the sweep whether a scribe-lane file is a skill-gap report, which must never age out; a file that cannot be read or that the no-follow read refuses counts as one, so it is kept.",
       "inputs": [
-        "filePath: a scribe-lane file"
+        "root: channels root",
+        "filePath: scribe-lane file"
       ],
       "outputs": [
-        "boolean"
+        "whether to keep the file"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
       "tags": [
         "channels",
-        "scribe-lane"
+        "skill-gap"
       ],
-      "sig_seen": "function isGapReportFile(filePath: string): boolean",
-      "hash_seen": "e7ed881c9f64f3138d84947386b591d79aeb63d8bf2d7dfa5093dc73ccd081a9"
+      "sig_seen": "function isGapReportFile(root: string, filePath: string): boolean",
+      "hash_seen": "de86f60ae83cf32c720ed5a27733b52b2dc09d645ac23d82a52fd807f01633b7"
     },
     {
       "_key": "5e34714bff56ec6703d40a8e8cf62099",
@@ -2634,6 +2638,24 @@
       "hash_seen": "977a428e3dca00b775bc62bdb219f58817363485259ccaeffd1e2712546ec85d"
     },
     {
+      "_key": "6e635a4cdba15b42c9e20df9a9e79b9a",
+      "purpose": "Runs an act and returns its result, or the fallback when it throws, so a refused link or failed file act never fails the hook that sweeps.",
+      "inputs": [
+        "act: function to run",
+        "fallback: value used when it throws"
+      ],
+      "outputs": [
+        "the act's result or the fallback"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "channels"
+      ],
+      "sig_seen": "function attempt(act: () => T, fallback: T): T",
+      "hash_seen": "de8edc3856359d5ad37f1d493e01f35ab001d54310510f867fbcbe0725c78387"
+    },
+    {
       "_key": "6e855c56dd1b395e3f61773b3fac3242",
       "purpose": "Tells whether a label is a fail label: it starts with fail, failure or failed as a whole word, ignoring case and surrounding spaces.",
       "inputs": [
@@ -2818,26 +2840,25 @@
     },
     {
       "_key": "79c251936af124848f0d3f24d7d1c4b3",
-      "purpose": "Sweeps one scope's .context folder: removes each agent's aged or (when the run is over) all moved starting-context parts, then removes emptied folders.",
+      "purpose": "Sweeps one scope's .context folder without following links: removes each agent's aged or (when the run is over) all moved starting-context parts, then removes emptied folders, at once with all, otherwise after the grace period.",
       "inputs": [
-        "contextRoot: the scope's .context folder",
-        "now: current time in ms",
-        "ageCapMs: age past which files are removed",
-        "all: true when the run is over and everything goes now",
-        "removed: array that collects removed paths"
+        "root: channels root",
+        "contextRoot: .context folder",
+        "now: current time",
+        "ageCapMs: age cap",
+        "all: the run is over",
+        "removed: collects removed paths"
       ],
-      "outputs": [
-        "none (mutates the filesystem and the removed array)"
+      "outputs": [],
+      "cross_concept_refs": [
+        "task-queue"
       ],
-      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "channels",
-        "context-budget",
-        "session-end"
+        "channels"
       ],
-      "sig_seen": "function sweepContext(contextRoot: string, now: number, ageCapMs: number, all: boolean, removed: string[]): void",
-      "hash_seen": "7d2ebcc55c7df4a0c7e9e810a617733f702b54e1bda849a39257920fa57a7fae"
+      "sig_seen": "function sweepContext(root: string, contextRoot: string, now: number, ageCapMs: number, all: boolean, removed: string[]): void",
+      "hash_seen": "0ee73d05b4413533170ed68e5a708d5bc427be88e5ece276135f5880d92e6fc4"
     },
     {
       "_key": "7a7b03141e78cb1733400c453a2f2e8f",
@@ -3054,21 +3075,22 @@
     },
     {
       "_key": "7f6b071a0a5579070aec46a6b58bcce2",
-      "purpose": "Removes a folder with rmdir only when it is empty and has been untouched for the empty-folder grace period; it is never recursive and leaves the folder alone on any error.",
+      "purpose": "Removes a folder through a no-follow rmdir only when it is empty and untouched for the empty-folder grace period; never recursive, and it leaves the folder alone on any error.",
       "inputs": [
-        "dir: the folder",
-        "now: the current time in ms"
+        "root: channels root",
+        "dir: folder to prune",
+        "now: current time"
       ],
-      "outputs": [
-        "none"
+      "outputs": [],
+      "cross_concept_refs": [
+        "task-queue"
       ],
-      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "channels"
       ],
-      "sig_seen": "function pruneEmptyDir(dir: string, now: number): void",
-      "hash_seen": "db4e89aba4a36ed630f1d24f939f04423edc103dd2d15e51fb96e17296c7e964"
+      "sig_seen": "function pruneEmptyDir(root: string, dir: string, now: number): void",
+      "hash_seen": "f0f780946658ac7231b4a731333cab2c2e2f07e8afd82e1a3764b7fae445c3ed"
     },
     {
       "_key": "81535212ec7126b863aadbcc87ca05bb",
@@ -3169,23 +3191,26 @@
     },
     {
       "_key": "863a789fea013a060867670258d9eabb",
-      "purpose": "Retires the named gap reports in the scribe lane of a scope to that scope's consumed folder. Names that are path-shaped, gone, not gap reports, or in another scope are skipped silently; a failed move leaves the report for the next scribe.",
+      "purpose": "Retires the named gap reports in a scope's scribe lane to its consumed folder, listing, reading and moving them only through no-follow acts. Names that are path-shaped, gone, not gap reports or in another scope are skipped silently; a refused or failed move leaves the report for the next scribe.",
       "inputs": [
-        "projectDir: the project folder",
-        "scope: the channel scope",
-        "fileNames: file names the scribe acknowledged"
+        "projectDir: project folder",
+        "scope: channel scope",
+        "fileNames: names the scribe acknowledged"
       ],
       "outputs": [
-        "array of the entries that were retired"
+        "the retired ChannelEntry list"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue",
+        "guard-design"
+      ],
       "document_ref": null,
       "tags": [
-        "gap-report",
-        "channel-scope"
+        "channels",
+        "skill-gap"
       ],
       "sig_seen": "function acknowledgeGaps(projectDir: string, scope: string, fileNames: readonly string[]): ChannelEntry[]",
-      "hash_seen": "2b3397b231ccd1ba96bb348fd79ef34e7e558457dc79a9ac58504794f0b442db"
+      "hash_seen": "7a6969256d005f1a0c4d46495b14a8b9828097083d0135df8e8abbc594d5ed51"
     },
     {
       "_key": "88de41b114785c0a817d6edd115c0501",
@@ -3782,42 +3807,40 @@
     },
     {
       "_key": "9cb63817418ae48d730cd19d13ddee0c",
-      "purpose": "SessionEnd cleanup of the channel directory: clears the ending session's own consumed and context folders outright unless the end reason is resumable, ages out old files in every scope (loose files in the scope folder included) and in the legacy layout, keeps scribe-lane skill-gap reports, and prunes folders left empty.",
+      "purpose": "SessionEnd cleanup of the channel directory, never following a link: clears the ending session's own consumed and context folders outright unless the end reason is resumable, ages out old files in every scope (loose files included) and in the legacy layout, keeps scribe-lane skill-gap reports, and prunes folders left empty.",
       "inputs": [
         "projectDir: project folder",
-        "opts: now, ageCapMs, scope of the ending session, end reason"
+        "opts: now, ageCapMs, the ending session's scope and end reason"
       ],
       "outputs": [
-        "SweepResult: the removed paths"
+        "SweepResult with the removed paths"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "channels",
-        "session-end"
+        "channels"
       ],
       "sig_seen": "function sweep(projectDir: string, opts: { now?: number; ageCapMs?: number; scope?: string | null; reason?: unknown } = {}): SweepResult",
-      "hash_seen": "b06f10cd23fd65fd42e3dbfa4d20d3416476af409743adb3d74018b552a3a9f5"
+      "hash_seen": "ad5854fa9a1abe154e4794e1b018bba41eec675b50d6bd11fbcea412379f1ecb"
     },
     {
       "_key": "9d125993d78fee3293f3d81d5b63c332",
-      "purpose": "Moves the undelivered lane files of a scope the session is leaving into .consumed, keeping skill-gap reports in place, and moves nothing when another live session still owns the scope.",
+      "purpose": "Moves the undelivered lane files of a scope the session is leaving into .consumed, keeping skill-gap reports in place, and removes the scope's moved context parts; does nothing when another live session still owns the scope.",
       "inputs": [
-        "projectDir: project root",
-        "scope: the channel scope being left",
-        "ownSessionId: the leaving session's id"
+        "projectDir: project folder",
+        "scope: scope being left",
+        "ownSessionId: session that leaves it"
       ],
       "outputs": [
-        "array of retired file paths"
+        "retired and removed paths"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "channels",
-        "session"
+        "channels"
       ],
       "sig_seen": "function retireScope(projectDir: string, scope: string, ownSessionId: unknown): string[]",
-      "hash_seen": "f22457f3686fa09aaf9c3ff3dd23e14a0d3ae74b6dece5e5091926f3c413fa31"
+      "hash_seen": "3a85ae70636d7cd4c614de6529bd31c7a4b9eee8caf5e9d955796f1e30c80bf7"
     },
     {
       "_key": "9d87c8d04f5a6d44bf470d05c51b2a51",
@@ -4840,24 +4863,23 @@
     },
     {
       "_key": "c75ca50f99e01165f9638636ee63090c",
-      "purpose": "Sweeps a consumed root: every receiver's folder is swept with sweepFiles and then pruned when empty, and the root is pruned last.",
+      "purpose": "Sweeps a consumed root without following links: every receiver's folder is swept with sweepFiles and then pruned when empty, and the root is pruned last.",
       "inputs": [
-        "consumedRoot: the consumed folder",
-        "now: the current time in ms",
-        "ageCapMs: the age limit in ms",
-        "all: whether to remove every file",
-        "removed: the list that receives removed paths"
+        "root: channels root",
+        "consumedRoot: .consumed folder",
+        "now: current time",
+        "ageCapMs: age cap",
+        "all: remove regardless of age",
+        "removed: collects removed paths"
       ],
-      "outputs": [
-        "none; pushes removed paths onto removed"
-      ],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "handback-recovery"
+        "channels"
       ],
-      "sig_seen": "function sweepConsumed(consumedRoot: string, now: number, ageCapMs: number, all: boolean, removed: string[]): void",
-      "hash_seen": "95447a1142ab7ef3e78da7c4e3ee8f77a6813b8a9bf7bdf2a568f8d92ad5a0e4"
+      "sig_seen": "function sweepConsumed(root: string, consumedRoot: string, now: number, ageCapMs: number, all: boolean, removed: string[]): void",
+      "hash_seen": "85f1bd96639a01275ed524d074323b4bd55dfbe0af0dfdae0581e878440db8a8"
     },
     {
       "_key": "c77e3184094732555c2b89a76c68a379",
@@ -5143,6 +5165,26 @@
       ],
       "sig_seen": "function hasHandbackCall(transcript: string, sinceMs: number | null = null, refusedIds: Iterable<string> = []): boolean",
       "hash_seen": "c7c2b4ba3862795bf3261ca314ef44859c074ca66e437df16e9965ef0f2ea246"
+    },
+    {
+      "_key": "d57c1e3647d83286cc90ff6a336cc39f",
+      "purpose": "Lists the real subfolders a sweep walks through a no-follow read, leaving out links, .consumed and .context; returns an empty list when the folder is missing or refused.",
+      "inputs": [
+        "root: channels root",
+        "dir: folder to list"
+      ],
+      "outputs": [
+        "subfolder names"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "channels"
+      ],
+      "sig_seen": "function sweepDirs(root: string, dir: string): string[]",
+      "hash_seen": "80868d6b272ebccf99822c67799698410cdceb9129b31d40d058b3b1e45d53d6"
     },
     {
       "_key": "d5b04fc03da4e21694a508a78b6bc877",
@@ -6139,6 +6181,10 @@
       "reason": "resolvedEdgeLabel is generic over RouteRef, the same minimum a route needs."
     },
     {
+      "_key": "08b79dd6c4676846df7079c64edd70eb",
+      "reason": "Lists the folder's regular files with their ages, without following a link."
+    },
+    {
       "_key": "093c6a679e09a51270f87334248c3158",
       "reason": "Builds the hashes of the current report default and its prior seeds for adoption by content."
     },
@@ -6175,6 +6221,10 @@
       "reason": "missingLoopbackPayload's latest parameter is typed as LatestHandoff."
     },
     {
+      "_key": "0cae669c29ebc618d1f7b012b1ee3dec",
+      "reason": "Only a file with a gap block may be acknowledged."
+    },
+    {
       "_key": "0ccbff8b4a2bebc0b8835fff8a0e6f60",
       "reason": "tally calls sameChange to merge a proposal into an existing row when the change is identical."
     },
@@ -6201,6 +6251,10 @@
     {
       "_key": "0e57f998a4ecba190ae3948860923e71",
       "reason": "sweep calls isChannelScope to test a directory name before treating it as a scope."
+    },
+    {
+      "_key": "0f493ed94fa1cbf249c36429700278ec",
+      "reason": "Gives the no-follow acts the folder they must stay inside."
     },
     {
       "_key": "0f64b6164dc7bee3d85a9ce00ef1fa23",
@@ -6307,6 +6361,10 @@
       "reason": "resolveHandoffRoute returns a RouteResolution."
     },
     {
+      "_key": "1746c64a83c81e863c0292abacd46176",
+      "reason": "Finds the receiver folders to sweep."
+    },
+    {
       "_key": "17f38a6f72fa405fbef8ccdb4bce8d86",
       "reason": "Resolves each step token to a node id, keeping a skill node's stored id."
     },
@@ -6407,6 +6465,14 @@
       "reason": "currentReviewStop types each plan step as PlanStepLike at line 109 for the open-step check."
     },
     {
+      "_key": "1e3d4633d52811e1954f4f6b8871be0a",
+      "reason": "Gives the context sweep the folder its no-follow acts must stay inside."
+    },
+    {
+      "_key": "1e5a2196adf9887474c16b0e302bb461",
+      "reason": "Makes a refused or failed read count as a gap report, so the file is kept."
+    },
+    {
       "_key": "1eba11b2616e3cfc105c3c37ba20655d",
       "reason": "testHintRequirement's routes parameter is typed as PayloadRoute."
     },
@@ -6433,6 +6499,10 @@
     {
       "_key": "2051214dba0890f10a548bfbef3162d3",
       "reason": "whyUnavailableRaw calls skillDisabledReason for a plugin:skill id that is switched off, so the disable decision is the same one lists use."
+    },
+    {
+      "_key": "2145ec2ca3beb7269a72aea6822b234c",
+      "reason": "Tells a scope folder from a legacy unscoped lane."
     },
     {
       "_key": "21609f658d590dece2fc818f1d95a8c8",
@@ -6469,6 +6539,14 @@
     {
       "_key": "2386391853f7f6be5c96abd5c33db46e",
       "reason": "syncProjectHandoffs calls decideSync at line 103 to choose the sync action for each handoff file."
+    },
+    {
+      "_key": "2416c6f8a1e4e15390a1a07f6bd30d36",
+      "reason": "Ages out each lane's files, sparing scribe-lane gap reports."
+    },
+    {
+      "_key": "247ac7a181136122fbd8bf4e64f7af46",
+      "reason": "Names the consumed folder the report moves to."
     },
     {
       "_key": "247d069e147f5dffe3dce4107b063de8",
@@ -6523,6 +6601,10 @@
       "reason": "sweep calls sweepFiles to age out files in each scope's lane folder."
     },
     {
+      "_key": "285edde60adfa413e4ace7bbf8bb1bfa",
+      "reason": "Locates the scope's .context folder."
+    },
+    {
       "_key": "286e30e65ab8a449caeca38b206c3909",
       "reason": "Adds plugin suggestions such as enabling code-graph when scribe.config.json exists."
     },
@@ -6557,6 +6639,10 @@
     {
       "_key": "2bc0c4b3decfd06d08e3b11ed985a65a",
       "reason": "It casts the plan's steps to PlanStepLike so the step scan can read each label and status."
+    },
+    {
+      "_key": "2bf7c08c2573a933d576b15975146c19",
+      "reason": "Returns nothing for an invalid scope."
     },
     {
       "_key": "2c25346169fa39ce7d03524bbeb234ff",
@@ -6629,6 +6715,10 @@
     {
       "_key": "302c1f7f382dd44338a6a9595c47c3c0",
       "reason": "A sender's moved gap report counts as its payload."
+    },
+    {
+      "_key": "30b91bd4bd87b41e171cc6b591e90ac4",
+      "reason": "Fills the retired entry's sender from its file name."
     },
     {
       "_key": "30d4a8901cba54d45a889f3d7071a89e",
@@ -6743,6 +6833,10 @@
       "reason": "collectSkillRefs calls isObject to check that a workflow instance is an object before reading it."
     },
     {
+      "_key": "3bf118f683f156337a09e114adffa63a",
+      "reason": "Accepts only a valid scope as the ending session's own."
+    },
+    {
       "_key": "3c918f263cfe506d8281a8adf5ef426f",
       "reason": "It reduces the target to its bare type to match the route receiver."
     },
@@ -6809,6 +6903,10 @@
     {
       "_key": "40189f3ab1ddc5162ea9564fd8557c8a",
       "reason": "findStaleSkillRefs calls missingListsSuggestions to add the suggestions for missing start or end lists."
+    },
+    {
+      "_key": "4080934732508ecbdbfe0fe0eb841584",
+      "reason": "Ages out the files of a legacy unscoped lane."
     },
     {
       "_key": "408984bf61e2480dfc7144bc139983c9",
@@ -7055,6 +7153,10 @@
       "reason": "readProjectTextFile calls linkOnPath at line 246 to refuse a file whose path contains a link."
     },
     {
+      "_key": "4f9ed191ecd8652a7c8aa210dc02c053",
+      "reason": "Clears or ages out each scope's consumed folder."
+    },
+    {
       "_key": "503e5a0b8245f358e8f263873a9594b5",
       "reason": "Maps a linked worktree to the main checkout, where the shared lanes live."
     },
@@ -7189,6 +7291,10 @@
     {
       "_key": "58fd748c7e51487698d50c6709544f4e",
       "reason": "refusedCallIds calls resultText to read a tool_result's text before checking it for the refusal marker."
+    },
+    {
+      "_key": "591e06ff489fa07f2f1ed86cc776b5de",
+      "reason": "Ignores a folder that cannot be removed when the run is over."
     },
     {
       "_key": "5af20ac87e32f39dfc02a335348eaadd",
@@ -7347,6 +7453,14 @@
       "reason": "payloadWrittenSince calls roundFileOf at line 282 to read the round number from a lane file name."
     },
     {
+      "_key": "63912b87cc7c1ea40c9fe5ff48298751",
+      "reason": "Finds the lanes inside a scope folder."
+    },
+    {
+      "_key": "63ce4630af8c37df2522ffca78119ca8",
+      "reason": "Prunes a receiver folder left empty."
+    },
+    {
       "_key": "643d225ff6ebcb41c981777abd8ff501",
       "reason": "Builds each role-swapped id that the candidate list adds."
     },
@@ -7487,6 +7601,10 @@
       "reason": "Reads the files waiting in each receiver's lane."
     },
     {
+      "_key": "6ab03420ac5688fb8f3376e881e23ae9",
+      "reason": "Moves each undelivered lane file to the consumed folder."
+    },
+    {
       "_key": "6b04066daf6de71f015f1dcfb9567ca6",
       "reason": "readReconcileManifest reads the manifest file through readProjectTextFile."
     },
@@ -7525,6 +7643,10 @@
     {
       "_key": "6d762e0f08e40a34c8789d06634bf766",
       "reason": "Skips an agent name or report id that is not a bare name, since it becomes a path."
+    },
+    {
+      "_key": "6d8fd1a2332fc1e16753b9b12d2855c2",
+      "reason": "Removes the empty folder once its grace period has passed."
     },
     {
       "_key": "6e2d1a76fc744a12ff2709665a77ac22",
@@ -7575,6 +7697,10 @@
       "reason": "scanRun casts each parsed transcript line to Entry."
     },
     {
+      "_key": "7242adaf0ff5d5459eb01d9b92bd7e02",
+      "reason": "Unlinks a due file after checking its age again on a fresh stat."
+    },
+    {
       "_key": "729681cbe126f2e44752e33ff0cfe6e4",
       "reason": "Lists only the regular files of the folder to sweep."
     },
@@ -7621,6 +7747,10 @@
     {
       "_key": "74e2bb08fcf77a62527477dffc45e5dd",
       "reason": "sweep removes aged files from the legacy unscoped consumed or lane folders through sweepFiles."
+    },
+    {
+      "_key": "751b08e74952814dd07b0a2d179abb2f",
+      "reason": "Removes the scope's moved starting-context parts with its run."
     },
     {
       "_key": "7591c351dfaa67fda46ee19b0ed2ac7a",
@@ -7687,6 +7817,10 @@
       "reason": "locateSessions calls sessionsRoot to build the path of the worktree pointer for each session."
     },
     {
+      "_key": "796e3c82a9d0eadb1d2d9e4ee2b0de0e",
+      "reason": "Keeps the own scope's consumed files when the session may come back."
+    },
+    {
       "_key": "797505c40899ad8e68d6234c31674f3c",
       "reason": "Its state parameter is typed as the parsed session state the review gate reads."
     },
@@ -7719,6 +7853,10 @@
       "reason": "Checks that the .git exists and is a real folder."
     },
     {
+      "_key": "7b401188b7e8f0dc76b2df48c28a3c69",
+      "reason": "Moves the report to the consumed folder without following a link."
+    },
+    {
       "_key": "7b470f82d81c3387aeb0b7befab88525",
       "reason": "hasHandbackCall returns the sawCall field of scanHandbacks' current-run scan."
     },
@@ -7745,6 +7883,10 @@
     {
       "_key": "7bc383da37ad00ca45c7b15e66c76136",
       "reason": "tally calls tierOf to give an unblocked proposal its tier."
+    },
+    {
+      "_key": "7bf12964689eb53aa9c5c7eb0679ca58",
+      "reason": "Finds the agent folders under .context."
     },
     {
       "_key": "7c4a74fed34cd9c601f69e292a4cbf62",
@@ -7809,6 +7951,10 @@
     {
       "_key": "7f723a3c0178d1d677ce76241a6be816",
       "reason": "tally calls blockReason to decide whether a proposal is blocked and why."
+    },
+    {
+      "_key": "7fa297d31a462a86725d60a1b9d44a83",
+      "reason": "Finds the other sessions that may still own the scope."
     },
     {
       "_key": "7fbd55b854505cda08d3afb5df6e5dde",
@@ -7895,6 +8041,10 @@
       "reason": "findStaleSkillRefs calls whyUnavailableRaw to test each reference."
     },
     {
+      "_key": "8401c4841a72ca14751dad1299e51db5",
+      "reason": "Leaves the folder in place when the removal is refused or fails."
+    },
+    {
       "_key": "8457616d22c8a3ea66022a5b3e20bb2b",
       "reason": "readSkillSettings declares its result as SkillSettings."
     },
@@ -7925,6 +8075,10 @@
     {
       "_key": "85d50e742ab4b2cd5ae2757ec56de76e",
       "reason": "readDirEntries calls parseStampedContent to split each file into its run_id and body."
+    },
+    {
+      "_key": "868e63adfe1927deb405fd066a1f88d8",
+      "reason": "Detects a skill-gap block in the file's text."
     },
     {
       "_key": "86ad0f276d01a5f53e9febcf1d3a2763",
@@ -8007,6 +8161,10 @@
       "reason": "routesFrom reduces the agent name to its bare form by calling bareAgentName before matching senders."
     },
     {
+      "_key": "8b85c1a53c6695e3c46dbbe1b7c5a726",
+      "reason": "Decides which scribe-lane files never age out."
+    },
+    {
       "_key": "8c292ae4d69494c2050e1fdddb3180fa",
       "reason": "Builds each success edge of the steps chain."
     },
@@ -8017,6 +8175,10 @@
     {
       "_key": "8cc8cda421144a5f68c7e5c8f2c706b2",
       "reason": "findConflicts builds its conflict list typed as Conflict."
+    },
+    {
+      "_key": "8d3b45e9b59896c912bdfca781bcb889",
+      "reason": "Ignores a removal that is refused or fails."
     },
     {
       "_key": "8d77e7d9d0a55d10b83cba54f7fda6b0",
@@ -8055,6 +8217,10 @@
       "reason": "readReconcileManifest reads each merged file named in the manifest through readProjectTextFile."
     },
     {
+      "_key": "9083a4ce96cc70cdbce28ba4729769d8",
+      "reason": "Prunes the consumed root when it is empty."
+    },
+    {
       "_key": "90aaec49865b88c9609ac2e262105c9e",
       "reason": "resolveHandoffRoute calls isWordPrefix so a route whose label starts with the written text on a word boundary can match."
     },
@@ -8079,6 +8245,10 @@
       "reason": "It declares the return type as channel entries."
     },
     {
+      "_key": "915c1804ebecc38525b7991153bed496",
+      "reason": "Returns the removed paths as a SweepResult."
+    },
+    {
       "_key": "917e7f81232218990da573b0b529eb04",
       "reason": "currentReviewStop takes its plan parameter typed as PlanLike at line 105."
     },
@@ -8093,6 +8263,10 @@
     {
       "_key": "929c1cc9349be7954ac2be1b2ebfaaa4",
       "reason": "Reads the session's worktree pointer and reports a pointer that leads nowhere as unreadable."
+    },
+    {
+      "_key": "92f7ea9fa031be63f1877263ec356554",
+      "reason": "Reads another session's state to resolve its scope."
     },
     {
       "_key": "932f5ae3abe5145ccf3d50b1a3da87e9",
@@ -8195,6 +8369,14 @@
       "reason": "sweepConsumed calls listDirs to get each receiver's folder under the consumed root."
     },
     {
+      "_key": "9782343abf8c1d03b61c89fcd606bcd9",
+      "reason": "Ages out loose files directly in a scope folder."
+    },
+    {
+      "_key": "978df61ea51e6a849866f3cfecefb1e9",
+      "reason": "Reads the report without following a link."
+    },
+    {
       "_key": "983c2194b8b86ea9f93635397bda59a8",
       "reason": "Is the write callback writeAndRecord uses to put the report default on disk."
     },
@@ -8205,6 +8387,10 @@
     {
       "_key": "98b408dc8624ecf91142333135e6ba30",
       "reason": "The root is canonicalised first so case-variant spellings compare as the same folder."
+    },
+    {
+      "_key": "98c5a6bdc5058ba7c564e78678448e82",
+      "reason": "Clears or ages out each scope's moved context parts."
     },
     {
       "_key": "98e5e1e8701866244a50a5f7aa33c388",
@@ -8243,6 +8429,10 @@
       "reason": "checkRoute calls resolveHandoffRoute to decide whether the label is exact, a near-miss, or ambiguous."
     },
     {
+      "_key": "9bf538422b5ef473a127d92ffb6568d9",
+      "reason": "Treats a refused lane listing as empty."
+    },
+    {
       "_key": "9c198124a179097a85b50474de9982e1",
       "reason": "It reduces the agent type to its bare name before comparing it with the listed agents."
     },
@@ -8261,6 +8451,10 @@
     {
       "_key": "9dece7207eede18c40927493a8fdaece",
       "reason": "readDisableRules calls namesWhere to extract the disabled plugin names from the merged plugin map."
+    },
+    {
+      "_key": "9e4f4aafcd60502b322120c00b307648",
+      "reason": "Returns the retired reports as channel entries."
     },
     {
       "_key": "9e59bea633717dc3657feca64a58e32b",
@@ -8295,6 +8489,14 @@
       "reason": "currentReviewStop calls isReviewStop at line 117 to find a review stop between the next step and the forward route target."
     },
     {
+      "_key": "a194410b2175beabccd604a2c8dbdd1a",
+      "reason": "Ages out the legacy root consumed folder."
+    },
+    {
+      "_key": "a1e420039367997554178d9b973bba72",
+      "reason": "Reads the file without following a link."
+    },
+    {
       "_key": "a230fae8a5e299ef02f6cdb51cb1c783",
       "reason": "unconfirmedNote takes a list of UnreadableFile records as its input."
     },
@@ -8313,6 +8515,10 @@
     {
       "_key": "a2ea3b04af2c4c9e0bf8418c09702b00",
       "reason": "It reduces the agent type to its bare name for the round file name in the notice."
+    },
+    {
+      "_key": "a2fa0f7437fea70c28b3092400733490",
+      "reason": "Applies the usual grace period when the run is not over."
     },
     {
       "_key": "a3c03038670487d250e960357ba30fe8",
@@ -8343,6 +8549,14 @@
       "reason": "handbackHandoff returns the text field of scanHandbacks' current-run scan."
     },
     {
+      "_key": "a615b3e8c671fe4c4f4655eb2e28039c",
+      "reason": "Finds the scope and legacy folders under the channels root."
+    },
+    {
+      "_key": "a628c21f8ce9ececbde1c679c7f736a4",
+      "reason": "Resolves another session's scope to see whether it is this one."
+    },
+    {
       "_key": "a698735fcb8dea4c5629c9e68ccc111f",
       "reason": "Meeting leftovers are skipped by path, mtime and size."
     },
@@ -8363,6 +8577,10 @@
       "reason": "payloadRequirement calls shown to name the file in the list form without shapes."
     },
     {
+      "_key": "a7e6b671abe33d6b4340a2754370a150",
+      "reason": "Reads the folder's entries without following a link."
+    },
+    {
       "_key": "a80f65aeb4aebb355224e442c99bdc04",
       "reason": "readDisableRules returns the DisableRules type, the narrow result a list filter needs."
     },
@@ -8377,6 +8595,10 @@
     {
       "_key": "a8be63965546018726981581cbb31f0c",
       "reason": "retireScope skips skill-gap reports with isGapReport so they stay in place."
+    },
+    {
+      "_key": "a8c456b397f650de246b4a03b1c5b541",
+      "reason": "Locates the scope folder whose lanes are retired."
     },
     {
       "_key": "a9f64cbc65e7f50cfa33f00c4ceafff9",
@@ -8395,8 +8617,16 @@
       "reason": "findStaleSkillRefs calls unconfirmedNote to build the note for references it could not confirm."
     },
     {
+      "_key": "aa9cc3f666361124dd1758b1f722f801",
+      "reason": "Finds the lanes of the scope."
+    },
+    {
       "_key": "ab2171e51e7c7ffe39502e81edfc0560",
       "reason": "findStaleSkillRefs returns a StaleRefsReport."
+    },
+    {
+      "_key": "abcf607d83b4bbfb9974ea4b9ee39267",
+      "reason": "Does nothing for an invalid scope."
     },
     {
       "_key": "abe4731f7c281374b12d76b611e3d464",
@@ -8519,6 +8749,10 @@
       "reason": "scanRun calls isHandbackCall to decide whether a tool call counts as a hand-back."
     },
     {
+      "_key": "b25c46cc2d0ff10fd41810794f8bde7d",
+      "reason": "Keeps skill-gap reports in their lane."
+    },
+    {
       "_key": "b266d02322b39773bdd706d76ac8412b",
       "reason": "retireResumeDeliveries collects its lane entries typed as ChannelEntry."
     },
@@ -8607,6 +8841,10 @@
       "reason": "testHintRoutes calls handoffRoutes at line 129 to collect the directly wired pairs it must skip."
     },
     {
+      "_key": "b75dc5049525b91e19ab0218cc777c63",
+      "reason": "Types the list that collects retired reports."
+    },
+    {
       "_key": "b7f167f5461cca364ecfaf5b12f86e6b",
       "reason": "readReconcileManifest builds its merges list typed as ReportReconcileMerge."
     },
@@ -8681,6 +8919,10 @@
     {
       "_key": "bb7d8e04aefc84e466d5da1cf61e5611",
       "reason": "renderDecision calls cell so that target, change and note cannot break the markdown table."
+    },
+    {
+      "_key": "bb7ec643651461d82f543e80f10d8293",
+      "reason": "Reads the entries of each lane to retire."
     },
     {
       "_key": "bc083ef9cda325c961404626dcfdd2bd",
@@ -8831,12 +9073,20 @@
       "reason": "handoffRoutes calls nodeById at line 74 to follow a success edge through a non-agent node."
     },
     {
+      "_key": "c655df62115a12807a17ea57fa1ece2d",
+      "reason": "Treats a refused folder as having no subfolders."
+    },
+    {
       "_key": "c65a4c58bf6e86986090f969b37e04d8",
       "reason": "Gets the instance's bare agent name before the named-step base rule applies."
     },
     {
       "_key": "c68aa2c2be1634796a33c070e70ee44f",
       "reason": "The manager-review denial includes the summary placement text, which depends on the review file path."
+    },
+    {
+      "_key": "c68ad09f1a0c4dfe61ad769835ec22bf",
+      "reason": "Lists the scribe lane's regular files without following a link."
     },
     {
       "_key": "c6a448be4df7a95ce955014556b6e833",
@@ -8855,6 +9105,10 @@
       "reason": "checkoutRootOf calls ancestorsOf to search upward from dir for the nearest .git entry."
     },
     {
+      "_key": "c70d42b0e80bf06b521b3327ebceb939",
+      "reason": "Locates the main checkout's channels folder."
+    },
+    {
       "_key": "c7557489a988910fe52160041958ff59",
       "reason": "refusedCallIds types each parsed transcript line as an Entry."
     },
@@ -8865,6 +9119,14 @@
     {
       "_key": "c7a18d973bad45a88726c400ea5e0a5e",
       "reason": "resolveAgentInstance compares agent names without their plugin prefix, so a prefixed and a bare name match."
+    },
+    {
+      "_key": "c815f7c8715957daf40719a8db01cac8",
+      "reason": "Removes each receiver's aged or finished files."
+    },
+    {
+      "_key": "c8b0752ae992353be1a862aaf4d1f6cc",
+      "reason": "Prunes a lane folder left empty."
     },
     {
       "_key": "c8b8d6cc8b4d4df9fe912bf578f3dd9b",
@@ -9055,6 +9317,10 @@
       "reason": "testHintRoutes calls nodeAgent at line 144 to read the agent reached by a success edge."
     },
     {
+      "_key": "d5b581af2a0c5fb2d537982c2cfb6816",
+      "reason": "Treats a refused listing as empty."
+    },
+    {
       "_key": "d64000e11382f125008aa1c37205c4d7",
       "reason": "Gets the ids of the steps chain."
     },
@@ -9169,6 +9435,10 @@
     {
       "_key": "ddb08ff3a594a994b039e8a05ede5b15",
       "reason": "readSkillSources returns a SkillSources snapshot."
+    },
+    {
+      "_key": "ddc6a78a3aa63ed8933dfd8abdd03c7c",
+      "reason": "Splits the run stamp from the report body."
     },
     {
       "_key": "de46857563671097bc48b50574f52710",
@@ -9371,6 +9641,10 @@
       "reason": "Computes the layout main for each ancestor when checking for a posing folder."
     },
     {
+      "_key": "ecbb687be4c3056834720760e147a75a",
+      "reason": "Removes an emptied folder at once when the run is over."
+    },
+    {
       "_key": "ecdeb1f87d17323318280a2ceee81d62",
       "reason": "It builds each lane entry's scoped path to match against the recorded paths."
     },
@@ -9459,6 +9733,10 @@
       "reason": "unsafeWriteTarget calls linkOnPath to refuse a target reached through a symbolic link."
     },
     {
+      "_key": "f344407816880c59e0b64b6d75b9b185",
+      "reason": "Removes each agent's aged or finished context parts."
+    },
+    {
       "_key": "f3590491fbec642baa41daafd33d19c9",
       "reason": "Takes the resolved payload routes, whose label, receiver, file and protocol make up the instruction."
     },
@@ -9539,6 +9817,10 @@
       "reason": "tally builds each decision row typed as TallyRow."
     },
     {
+      "_key": "f9ae42130613fbbf68770f70b007037d",
+      "reason": "Prunes a scope or legacy folder left empty."
+    },
+    {
       "_key": "faa84f6d4e1559867fe87edb60e5e908",
       "reason": "When the manager is unknown and the review file is absent, the message may be the review request, so it returns cannot-tell."
     },
@@ -9577,6 +9859,10 @@
     {
       "_key": "fc8d31db7711fb7a313b8e100c8cb1e6",
       "reason": "walkProjectSkillIds returns a list typed as ProjectSkillEntry."
+    },
+    {
+      "_key": "fc8eca2c4fe4cb6b55ac80f31b9fead1",
+      "reason": "Locates the scope's scribe lane."
     },
     {
       "_key": "fcfcc07b129af57838673dd7eae96e70",

@@ -3,23 +3,20 @@
   "vertices": [
     {
       "_key": "020fc6c6681edf6af31c87de1cf4c94a",
-      "purpose": "Confirms that an open file descriptor is the expected path inside the worktree and is reached through no link; uses /proc/self/fd where available, else a no-follow walk plus an inode comparison.",
+      "purpose": "Refuses unless an open descriptor is the expected path inside root, reached through no symlink: by its /proc/self/fd path on Linux, else by refusing a root that is itself a link (418), walking for links and comparing device and inode.",
       "inputs": [
-        "root: string: the worktree folder",
-        "p: string: the expected path",
-        "fd: number: the open descriptor"
+        "root: folder the acts stay inside",
+        "p: expected path",
+        "fd: open descriptor"
       ],
-      "outputs": [
-        "void: throws WorktreeLinkRefusal if the descriptor does not match"
+      "outputs": [],
+      "cross_concept_refs": [
+        "guard-design"
       ],
-      "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "worktree",
-        "filesystem-safety"
-      ],
+      "tags": [],
       "sig_seen": "function confirmFd(root: string, p: string, fd: number): void",
-      "hash_seen": "6409916c9794339d17ce05ff8ced2d5d0363132b48ba25fbf71c5772f01d2207"
+      "hash_seen": "dc984fd6b32b8e9823cd28050ddda774f5bc878468ec7f764ff05d95bd2b43ec"
     },
     {
       "_key": "050a79d9ae4dd1049bc76ded5985b218",
@@ -43,22 +40,19 @@
     },
     {
       "_key": "06bacbd7c64aab2a45599a3d13ba7155",
-      "purpose": "Creates a directory and its missing parents below the worktree one folder at a time, each inside its confirmed parent, refusing any symlink.",
+      "purpose": "Creates a folder and its missing parents under root one component at a time, each inside its confirmed parent that is confirmed again right before the mkdir; refuses a symlink.",
       "inputs": [
-        "root: string: the worktree folder",
-        "dir: string: the directory to create below root"
+        "root: folder the acts stay inside",
+        "dir: folder to create"
       ],
-      "outputs": [
-        "void: throws on a symlink, a non-folder, or an error"
+      "outputs": [],
+      "cross_concept_refs": [
+        "guard-design"
       ],
-      "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "worktree",
-        "filesystem-safety"
-      ],
+      "tags": [],
       "sig_seen": "function mkdirNoFollow(root: string, dir: string): void",
-      "hash_seen": "39ef11a3f635c1ee3060537f9f639b074c4848b784cec023bd115ed0faabab95"
+      "hash_seen": "4d25ce4416352926530e9afe627fd9ef5aadd55d33409a0357ccec1fb39d81ff"
     },
     {
       "_key": "078d5d876dcef22029b208dedb29a212",
@@ -625,6 +619,24 @@
       "hash_seen": "b89add12ea39e9a5c1f638055bb7dc4dd94858a091da77a3b04f90d5dea69053"
     },
     {
+      "_key": "2c3116b3094b817d6fc3ba5041af85a0",
+      "purpose": "Moves a regular file between two confirmed folders below root by rename, creating the target's folders; an entry already at the target is replaced, never written through.",
+      "inputs": [
+        "root: folder the acts stay inside",
+        "from: source file",
+        "to: target path"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [
+        "guard-design",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function moveFileNoFollow(root: string, from: string, to: string): void",
+      "hash_seen": "7bf4258c62405ade1b49587329be4dca13b152c8153c3242489c3012821efd5e"
+    },
+    {
       "_key": "2fb68c02e449330c45e2a40bab629f03",
       "purpose": "Extracts the resumable workflow agent runs from session-log handoff entries, dropping meeting turns, owner runs and every run of an agent id that had one.",
       "inputs": [
@@ -801,6 +813,26 @@
       ],
       "sig_seen": "function buildInstances(entries: SessionLogEntry[]): Instance[]",
       "hash_seen": "bd6f31f9a0251a2adb0773bd120d93890f9d92fa7f03a24e29ab23169905c32c"
+    },
+    {
+      "_key": "3d6a1bd8d6fd0aae224b63560315a468",
+      "purpose": "Unlinks a regular file inside its confirmed folder when an optional test of its fresh stat allows it, leaving a link or any other entry alone.",
+      "inputs": [
+        "root: folder the acts stay inside",
+        "file: file to remove",
+        "when: optional test of the fresh stat"
+      ],
+      "outputs": [
+        "whether the file was removed"
+      ],
+      "cross_concept_refs": [
+        "guard-design",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function unlinkFileNoFollow(root: string, file: string, when?: (st: fs.Stats) => boolean): boolean",
+      "hash_seen": "ee7488c5c69aa5689178dd2f5175115ea5089c7290059d88dbee8095b280a46a"
     },
     {
       "_key": "3d953374d0d87c4fec570c477e5469de",
@@ -1158,22 +1190,21 @@
     },
     {
       "_key": "55e089f63043a8d316bb4c10b7d72a56",
-      "purpose": "Reads a UTF-8 file below root through a confirmed no-follow descriptor, returning null when the file or its folder is missing.",
+      "purpose": "Reads a file below root through a confirmed descriptor, returning null when it or its folder is absent; refuses a symlink, a hard link and a non-regular file, and opens non-blocking so a named pipe cannot hang it.",
       "inputs": [
-        "root: confinement root",
-        "file: path below root to read"
+        "root: folder the acts stay inside",
+        "file: file to read"
       ],
       "outputs": [
-        "file contents as string, or null when absent"
+        "file text, or null when missing"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "guard-design"
+      ],
       "document_ref": null,
-      "tags": [
-        "worktree",
-        "no-follow-fs"
-      ],
+      "tags": [],
       "sig_seen": "function readFileNoFollow(root: string, file: string): string | null",
-      "hash_seen": "3f246accffaee2577d25b48a77021f55003eb1437c645f9db0e33f0fad2463a8"
+      "hash_seen": "0830ed83b27f645f2b3e24fd2992ec1232d052461dc31aee3690088b85f3906e"
     },
     {
       "_key": "5982c31647ca6370d3f1295b393d2d8c",
@@ -1643,6 +1674,17 @@
       "hash_seen": "d2f6281d8cb676c3178e0db5b0ffce83567e90697c30259d4cc0da00d784d421"
     },
     {
+      "_key": "94686c70eb1815f30f719712fbb9562f",
+      "purpose": "Describes one regular file of a no-follow folder listing: its name and modification time.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export interface ListedFile {",
+      "hash_seen": "7ca15ffa2f5939158ad38a721f0390426d60244f1de7c28bc394770c3d7f7936"
+    },
+    {
       "_key": "96c77398f0775d8e2f7364103ad5d271",
       "purpose": "Says whether a path is a .claude entry nested below the repo root (such as apps/web/.claude), as opposed to the root's own .claude folder.",
       "inputs": [
@@ -1858,6 +1900,25 @@
       ],
       "sig_seen": "function SessionLogCards({ instances, activeId, onSelect }: SessionLogCardsProps): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "3f7604c0bec99217dfbe32e5436b81fad0507652d1fad3778fc6091ac10afafc"
+    },
+    {
+      "_key": "a31f8fa858c22cb566bf865d61426bcf",
+      "purpose": "Lists the regular files of a folder below root with their modification times, leaving out links and other entries; returns an empty list when the folder is missing.",
+      "inputs": [
+        "root: folder the acts stay inside",
+        "dir: folder to list"
+      ],
+      "outputs": [
+        "ListedFile[]"
+      ],
+      "cross_concept_refs": [
+        "guard-design",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function listFilesNoFollow(root: string, dir: string): ListedFile[]",
+      "hash_seen": "72b72c09b5ab075f3929458a7eca7436d7675b366ecb3db32b3343aab481adf4"
     },
     {
       "_key": "a3edb67fa8841b135149e7cf529a5d22",
@@ -2197,6 +2258,26 @@
       ],
       "sig_seen": "function withLinkAdvice(act: () => T, verb: \"written\" | \"read\" = \"written\"): T",
       "hash_seen": "d5a451f8983d43152a73609cd19b22a0986c58b72247cb63a818fcecb80c0cf3"
+    },
+    {
+      "_key": "c94b105cc1fd491dd099cad15a87765d",
+      "purpose": "Removes an empty folder inside its confirmed parent when an optional test of its fresh stat allows it; throws when the folder is not empty and never follows a link.",
+      "inputs": [
+        "root: folder the acts stay inside",
+        "dir: folder to remove",
+        "when: optional test of the fresh stat"
+      ],
+      "outputs": [
+        "whether the folder was removed"
+      ],
+      "cross_concept_refs": [
+        "guard-design",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function rmdirNoFollow(root: string, dir: string, when?: (st: fs.Stats) => boolean): boolean",
+      "hash_seen": "5b7d2ec3d0cd7f1948258ecbe83f6987ef96542ca678f1d9d2d47f9bedafe0af"
     },
     {
       "_key": "ce35ba50b82c4b6761a2484cf0404c1a",
@@ -2839,6 +2920,10 @@
       "reason": "mkdirNoFollow refuses a symlink on the path to the target before creating anything."
     },
     {
+      "_key": "0c720bcd3df8af086681d78290539282",
+      "reason": "Stats and removes the folder through its confirmed parent."
+    },
+    {
       "_key": "0d85540b61c669e54eb0b77a77c29af4",
       "reason": "Gets each tab's title from the session and its stored title."
     },
@@ -2885,6 +2970,10 @@
     {
       "_key": "13274497e7a831f808252039cc9b4054",
       "reason": "Skips Maestro's own per-session bookkeeping paths."
+    },
+    {
+      "_key": "13295a60acbfbfe22a84b81a5832c18e",
+      "reason": "Without /proc/self/fd, refuses a symlink between root and the path."
     },
     {
       "_key": "1367e944c54a3cc471294a926ce68b28",
@@ -3367,6 +3456,10 @@
       "reason": "Builds the variables the command runs with."
     },
     {
+      "_key": "5c7840f377cc6ee0ecc40288c96860b8",
+      "reason": "Holds the source folder open and confirmed during the rename."
+    },
+    {
       "_key": "5d1e3ce55b043b4f3c145ba0bddc1728",
       "reason": "Finds the session receiving an entry."
     },
@@ -3467,6 +3560,10 @@
       "reason": "Maps keys to session records."
     },
     {
+      "_key": "6ccfd704b4b68e28ec20bba6731f7ee6",
+      "reason": "Creates each component inside its opened and confirmed parent."
+    },
+    {
       "_key": "6cf54c5142f85f5156280531f2588a46",
       "reason": "Reuses the main session fold for a worktree tab's sessions."
     },
@@ -3511,6 +3608,10 @@
       "reason": "copyTreeNoFollow recreates source symlinks with symlinkNoFollow, keeping their text."
     },
     {
+      "_key": "73310373605e6402d315e6f7e388d90c",
+      "reason": "Chooses between the /proc/self/fd check and the path-walk fallback."
+    },
+    {
       "_key": "73944c51e3fd236f3f3236fbdd988622",
       "reason": "Resolves the target path to its real location before the containment checks."
     },
@@ -3549,6 +3650,10 @@
     {
       "_key": "78b85aa59529b7019c99eb5d5ceae5ee",
       "reason": "copyTreeNoFollow writes regular files with writeConfirmed in create-only mode."
+    },
+    {
+      "_key": "790d869ac64074fa6cb455969d7cce64",
+      "reason": "Opens the file through its confirmed folder, refusing links and non-regular files."
     },
     {
       "_key": "79cde3363cca98f4ef2bb9db1c4dcb2f",
@@ -3635,6 +3740,10 @@
       "reason": "missingDependenciesNotice calls dependencyStatus to decide whether anything is missing before it writes the message."
     },
     {
+      "_key": "81fa8ed5a3f886bc5465f3904bf5c33f",
+      "reason": "Holds the target folder open and confirmed during the rename."
+    },
+    {
       "_key": "825e5d5da7b86c7ba740bfcb820fa08d",
       "reason": "Reads whether dependencies are missing and which install command and lockfile detection apply."
     },
@@ -3651,6 +3760,10 @@
       "reason": "Lists the paths that were not copied inline, capped at 20, through the shared shortener."
     },
     {
+      "_key": "83be769850db01f2a18c92a0f91e252e",
+      "reason": "Returns the listing as ListedFile entries."
+    },
+    {
       "_key": "83d512b387f01bd7fae7afb6d00e4975",
       "reason": "Collects the agent ids that had a side run."
     },
@@ -3665,6 +3778,10 @@
     {
       "_key": "861cb2ce6db00f304fdb4c72bc25d1f3",
       "reason": "copyIgnored calls pathPresent to tell whether the destination already exists, including dangling links."
+    },
+    {
+      "_key": "869b607372cccba0021c5814ae86dd3a",
+      "reason": "Types the array that collects the regular files."
     },
     {
       "_key": "871d3a52c7e99f9f32fcb15515000c7f",
@@ -3843,6 +3960,10 @@
       "reason": "Returns an accept or reject result."
     },
     {
+      "_key": "a2bd69c991fdff32f4b5ea84a749f7ad",
+      "reason": "Stats and unlinks the file through its confirmed folder."
+    },
+    {
       "_key": "a2d6e3367f6c6c2eb5de7faef5e30a75",
       "reason": "The Output section."
     },
@@ -3911,6 +4032,10 @@
       "reason": "Lists the copied paths inline, capped at 40, through the shared shortener."
     },
     {
+      "_key": "ab02f7c468c19b365395d268712381a4",
+      "reason": "Builds the expected real path that the descriptor's own path must equal."
+    },
+    {
       "_key": "abd44c7525ebc7f210fa6123e5588903",
       "reason": "Shell-quotes a path in a recovery command."
     },
@@ -3977,6 +4102,10 @@
     {
       "_key": "b7d279aff6e530cf55bdd7d60c032a27",
       "reason": "Returns a SkillsTriage value."
+    },
+    {
+      "_key": "b96f4d70c5f05e8b78a63dc4144d2134",
+      "reason": "Reads the mkdir error code to handle a component that already exists."
     },
     {
       "_key": "b9b16357bf1ac57a415061ea82dd729b",
@@ -4115,6 +4244,10 @@
       "reason": "Reads the error code to map a missing folder to null."
     },
     {
+      "_key": "d0ddbe87efb14e1c2a5770b413f9cc07",
+      "reason": "Turns a missing folder (ENOENT) into an empty list."
+    },
+    {
       "_key": "d29be1069c7379b171cc0beb29263f00",
       "reason": "Keeps secret dot-env files out of the copy."
     },
@@ -4155,6 +4288,10 @@
       "reason": "copyTreeNoFollow uses errCode to tolerate EEXIST on file writes."
     },
     {
+      "_key": "d87fa21034d396315b286b43a598f93a",
+      "reason": "Creates the target's folders before the move."
+    },
+    {
       "_key": "d93ac357824347292eb9c59a17f91294",
       "reason": "On the non-Linux fallback path, confirmFd refuses any link above the file via refuseLinkOnTheWay."
     },
@@ -4169,6 +4306,10 @@
     {
       "_key": "daa9efea8babe874624751904d14cb3a",
       "reason": "repointLink calls inFolder to replace the link inside its confirmed folder without following it."
+    },
+    {
+      "_key": "db43497e33b3efadebf820400f01cc71",
+      "reason": "Refuses a symlink on the way before creating anything."
     },
     {
       "_key": "dba43576593d788e2d05c62bdafbc7dc",
@@ -4271,6 +4412,10 @@
       "reason": "Shows the pending or no-log notice as the empty state."
     },
     {
+      "_key": "e8fd673d1fe16015decf3f23819dcbe6",
+      "reason": "Turns a missing file or folder (ENOENT) into null."
+    },
+    {
       "_key": "ea9677d956305326143f3dca6a5c9d57",
       "reason": "mergeSettingsLocal calls mergeMissing to add the main checkout's keys the worktree lacks."
     },
@@ -4341,6 +4486,10 @@
     {
       "_key": "f53d1aff99184a215899eea90cf2cef9",
       "reason": "ignoredPaths takes a GitRunner as its git argument so it can run git ls-files through the injected runner."
+    },
+    {
+      "_key": "f60caf776b7cdd0323772274a76e175e",
+      "reason": "Lists and stats entries through the confirmed folder."
     },
     {
       "_key": "f69ca6a071c0874696d21e5bfd08ecfe",

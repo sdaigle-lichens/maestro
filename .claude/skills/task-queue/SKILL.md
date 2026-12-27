@@ -3,8 +3,8 @@ name: task-queue
 description: "The Maestro task queue: numbered prompt files in .claude/maestro-tasks/, the blockedBy cascade and status.json, the TaskCreate validation hook, and claims. Use when working on /to-maestro-tasks, /maestro-tasks or the hook, a task won't unblock, closes disagree, or two sessions may grab one task."
 metadata:
   type: concept-skill
-  version: "5.40"
-  last-update: 1588d7a9f62dede8306fe2043bcc7966343eb4f6
+  version: "5.41"
+  last-update: 4f6ff980b198b1ccbf6344b833553ce73a6e1974
   cleaned-size: 15872
   cleaned-sub-size: 92256
 ---
@@ -64,7 +64,7 @@ In `apps/maestro/src/core/` (worker, landing, merge and approval modules are map
 | `epic-boundary.ts` | The `boundary` command. |
 | `epic-overview.ts` | `236`: the app's read-only `epics:list`. Kept out of `epics.ts` so the plugin libs do not change. |
 | `worktree.ts`, `worktree-deps.ts`, `worktree-adoption.ts`, `worktree-footprint.ts` | Worktree naming and broken registrations; the missing-dependencies notice; adoption (`188`); what is copied in. |
-| `no-follow-fs.ts` | `387`: the one home of the no-follow file helpers, for any host write into a folder a worker can write. They act through a folder descriptor confirmed via `/proc/self/fd` (narrowed, not closed, without it) and throw `WorktreeLinkRefusal` for a symlink at the path or above it, or a hard-linked file. Never replace one with a plain `fs` call. See `guard-design` (rows 8 and 41). |
+| `no-follow-fs.ts` | `387`: the one home of the no-follow file helpers, for any host act in a folder a worker can write (`418`: the channel cleanups list, move and remove through it too). They act through a folder descriptor confirmed via `/proc/self/fd` (narrowed, not closed, without it) and throw `WorktreeLinkRefusal` for a symlink above the path; a read or write also refuses a symlink, hard link or non-regular file at the path. Never replace one with a plain `fs` call. See `guard-design` (rows 8, 41 and 45). |
 | `approval-guard.ts`, `shell-commands.ts` | The approval guard's decision logic and Bash matching. See `guard-design` and [Epics](sub-concepts/epics.md#user-answered-approvals-194). |
 | `human-review-gate.ts` | `130`'s gate logic and the review-file pattern. |
 | `gate-project.ts` | `190`: the one project-root walk, for gates and writers, shared with `session-name.ts` and `hook-arbitration.ts`. |

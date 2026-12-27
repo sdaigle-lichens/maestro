@@ -698,25 +698,21 @@
     },
     {
       "_key": "190f2f304c59b00f46d69972c5318ee2",
-      "purpose": "Creates a folder and its missing parents under root one component at a time through inFolder, refusing when a component is a symlink; an existing real folder is fine (310).",
+      "purpose": "Creates a folder and its missing parents under root one component at a time, each inside its confirmed parent that is confirmed again right before the mkdir; refuses a symlink and accepts an existing real folder.",
       "inputs": [
-        "root",
-        "dir: folder to create under root"
+        "root: folder the acts stay inside",
+        "dir: folder to create"
       ],
-      "outputs": [
-        "nothing; throws WorktreeLinkRefusal on a link"
-      ],
+      "outputs": [],
       "cross_concept_refs": [
         "guard-design"
       ],
       "document_ref": null,
       "tags": [
-        "worktree-footprint",
-        "no-follow",
-        "310"
+        "no-follow"
       ],
       "sig_seen": "function mkdirNoFollow(root: string, dir: string): void",
-      "hash_seen": "39ef11a3f635c1ee3060537f9f639b074c4848b784cec023bd115ed0faabab95"
+      "hash_seen": "4d25ce4416352926530e9afe627fd9ef5aadd55d33409a0357ccec1fb39d81ff"
     },
     {
       "_key": "1929c2d449f7d09599914516bcdc33a6",
@@ -1699,25 +1695,23 @@
     },
     {
       "_key": "43913581ffc063c590e10e208eacc592",
-      "purpose": "Reads a file below the worktree root through the same confirmed descriptor, returning null when it or its folder is absent.",
+      "purpose": "Reads a file below root through a confirmed descriptor, returning null when it or its folder is absent; refuses a symlink, a hard link and a non-regular file, and opens non-blocking so a named pipe cannot hang it.",
       "inputs": [
-        "root: worktree root that bounds the read",
-        "file: absolute path of the file to read below root"
+        "root: folder the acts stay inside",
+        "file: file to read"
       ],
       "outputs": [
-        "file contents as utf8 string, or null when the file does not exist"
+        "file text, or null when missing"
       ],
       "cross_concept_refs": [
         "guard-design"
       ],
       "document_ref": null,
       "tags": [
-        "worktree",
-        "no-follow",
-        "symlink-guard"
+        "no-follow"
       ],
       "sig_seen": "function readFileNoFollow(root: string, file: string): string | null",
-      "hash_seen": "3f246accffaee2577d25b48a77021f55003eb1437c645f9db0e33f0fad2463a8"
+      "hash_seen": "0830ed83b27f645f2b3e24fd2992ec1232d052461dc31aee3690088b85f3906e"
     },
     {
       "_key": "448be8a1f8bd23c178d06bec66b57fa6",
@@ -2588,6 +2582,19 @@
       "hash_seen": "4dbb6e62ac7ad9a34d62c7716ea7124a438e1700c204eb274e53122097edc98d"
     },
     {
+      "_key": "5a88f1952cbc2f6898afd2b700bb5e36",
+      "purpose": "Describes one regular file of a no-follow folder listing: its name and modification time.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-follow"
+      ],
+      "sig_seen": "export interface ListedFile {",
+      "hash_seen": "7ca15ffa2f5939158ad38a721f0390426d60244f1de7c28bc394770c3d7f7936"
+    },
+    {
       "_key": "5b7d6d1f42dfe05d592f925d6761615a",
       "purpose": "Describes the result of copying git-excluded nested .claude directories into a new worktree: what was copied, what was only warned about, and any links refused.",
       "inputs": [],
@@ -3182,6 +3189,26 @@
       ],
       "sig_seen": "function TaskRow({ task, active = false, onSelect }: TaskRowProps): import(\"react/jsx-runtime\").JSX.Element",
       "hash_seen": "1a43c55eb39f1603400a576f9f2bbb83f8ff4c70133dc5ef35d0a168346fdc01"
+    },
+    {
+      "_key": "753552667c01b5d90a6a71f78a15d07c",
+      "purpose": "Moves a regular file between two confirmed folders below root by rename, creating the target's folders; an entry already at the target is replaced, never written through.",
+      "inputs": [
+        "root: folder the acts stay inside",
+        "from: source file",
+        "to: target path"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [
+        "guard-design",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow"
+      ],
+      "sig_seen": "function moveFileNoFollow(root: string, from: string, to: string): void",
+      "hash_seen": "7bf4258c62405ade1b49587329be4dca13b152c8153c3242489c3012821efd5e"
     },
     {
       "_key": "754ed380bfe0850263d2dee0f3331374",
@@ -5300,6 +5327,28 @@
       "hash_seen": "c095ae9fda121a5e3777c95405ac4e2a9b66078cc769202515691379c7d039ff"
     },
     {
+      "_key": "c203db4ba32e4c6118f131340e182df7",
+      "purpose": "Unlinks a regular file inside its confirmed folder when an optional test of its fresh stat allows it, leaving a link or any other entry alone.",
+      "inputs": [
+        "root: folder the acts stay inside",
+        "file: file to remove",
+        "when: optional test of the fresh stat"
+      ],
+      "outputs": [
+        "whether the file was removed"
+      ],
+      "cross_concept_refs": [
+        "guard-design",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow"
+      ],
+      "sig_seen": "function unlinkFileNoFollow(root: string, file: string, when?: (st: fs.Stats) => boolean): boolean",
+      "hash_seen": "ee7488c5c69aa5689178dd2f5175115ea5089c7290059d88dbee8095b280a46a"
+    },
+    {
       "_key": "c2c9902ece96999d78d112e7c02d8158",
       "purpose": "Marks a worker finished in the epic state, keeping the first finish time, drops its pane id and tombstones its merge-turn file (385); for a docker worker it also removes its transcripts and (216) its container-only node_modules. Throws for an unknown epic or worker.",
       "inputs": [
@@ -5374,6 +5423,28 @@
       ],
       "sig_seen": "function statusMapOf(text: string | null): StatusMap",
       "hash_seen": "4973b58370a360714ee9a240ff62ccc19698a0a19840b849578ec25ddf8e25d7"
+    },
+    {
+      "_key": "c430dbc085a7bc75ef679067793cad95",
+      "purpose": "Removes an empty folder inside its confirmed parent when an optional test of its fresh stat allows it; throws when the folder is not empty and never follows a link.",
+      "inputs": [
+        "root: folder the acts stay inside",
+        "dir: folder to remove",
+        "when: optional test of the fresh stat"
+      ],
+      "outputs": [
+        "whether the folder was removed"
+      ],
+      "cross_concept_refs": [
+        "guard-design",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow"
+      ],
+      "sig_seen": "function rmdirNoFollow(root: string, dir: string, when?: (st: fs.Stats) => boolean): boolean",
+      "hash_seen": "5b7d2ec3d0cd7f1948258ecbe83f6987ef96542ca678f1d9d2d47f9bedafe0af"
     },
     {
       "_key": "c4c0cab32aea359d85dbfaaf6e292404",
@@ -5510,26 +5581,22 @@
     },
     {
       "_key": "c8efbc175ae0e46bb04eb7eef0e62140",
-      "purpose": "Refuses unless an open file descriptor is the expected file inside the worktree reached through no symlink, so a swapped link cannot receive a write.",
+      "purpose": "Refuses unless an open descriptor is the expected path inside root, reached through no symlink: by its /proc/self/fd path on Linux, else by refusing a root that is itself a link (418), walking for links and comparing device and inode.",
       "inputs": [
-        "root: worktree folder path",
-        "p: target file path",
-        "fd: open file descriptor to confirm"
+        "root: folder the acts stay inside",
+        "p: expected path",
+        "fd: open descriptor"
       ],
-      "outputs": [
-        "void; throws WorktreeLinkRefusal when the descriptor does not match"
-      ],
+      "outputs": [],
       "cross_concept_refs": [
         "guard-design"
       ],
       "document_ref": null,
       "tags": [
-        "worktree",
-        "safety",
-        "symlink"
+        "no-follow"
       ],
       "sig_seen": "function confirmFd(root: string, p: string, fd: number): void",
-      "hash_seen": "6409916c9794339d17ce05ff8ced2d5d0363132b48ba25fbf71c5772f01d2207"
+      "hash_seen": "dc984fd6b32b8e9823cd28050ddda774f5bc878468ec7f764ff05d95bd2b43ec"
     },
     {
       "_key": "c9fdf89e49bcbde19934027535c77055",
@@ -5762,6 +5829,27 @@
       ],
       "sig_seen": "function formatPostMortemShow(shown: PostMortemShown[]): string",
       "hash_seen": "566427b9bde14cce946609fdde50501e582e6018eb45ccf779195538a6d49a5a"
+    },
+    {
+      "_key": "d1bf000144f7948c1ebd6878a8ef3f30",
+      "purpose": "Lists the regular files of a folder below root with their modification times, leaving out links and other entries; returns an empty list when the folder is missing and throws when a link is on the way.",
+      "inputs": [
+        "root: folder the acts stay inside",
+        "dir: folder to list"
+      ],
+      "outputs": [
+        "ListedFile[]"
+      ],
+      "cross_concept_refs": [
+        "guard-design",
+        "maestro-architecture"
+      ],
+      "document_ref": null,
+      "tags": [
+        "no-follow"
+      ],
+      "sig_seen": "function listFilesNoFollow(root: string, dir: string): ListedFile[]",
+      "hash_seen": "72b72c09b5ab075f3929458a7eca7436d7675b366ecb3db32b3343aab481adf4"
     },
     {
       "_key": "d35854ae40fa52d09decbb1b4c9fb688",
@@ -7123,6 +7211,10 @@
       "reason": "Takes the injected git runner for the ignored-file listing."
     },
     {
+      "_key": "11e5c9db7db0912978eb2a8476fbddc4",
+      "reason": "Stats and removes the folder through its confirmed parent."
+    },
+    {
       "_key": "123454fdcdd6161e984cb3aacae7c8ca",
       "reason": "Names the link that made the folder open fail, for the refusal."
     },
@@ -7363,6 +7455,10 @@
       "reason": "decidePostMortem takes the user's decision as a PostMortemDecision value and checks it before recording it."
     },
     {
+      "_key": "213a7a5fc5423d326f95eb0b21237099",
+      "reason": "Returns the listing as ListedFile entries."
+    },
+    {
       "_key": "2159767c935ab79579993da86821f5a2",
       "reason": "Confirms the parent folder stays below the root before the exclusive mkdir."
     },
@@ -7393,6 +7489,10 @@
     {
       "_key": "2296d4b1d3910143625d59386d59ce26",
       "reason": "ackedEntries returns a set of EpicInboxEntry values."
+    },
+    {
+      "_key": "22a9903a1838d810b9d6cf243123836e",
+      "reason": "Turns a missing file or folder (ENOENT) into null."
     },
     {
       "_key": "22d2470e2a69ab98ffef777c900979e1",
@@ -7535,6 +7635,10 @@
       "reason": "TabEmptyState declares TabEmptyStateProps as its props type."
     },
     {
+      "_key": "29bf8da097c5d662140b9ba78520b912",
+      "reason": "Holds the target folder open and confirmed during the rename."
+    },
+    {
       "_key": "2a13e85a1fbf44c267d0aa3432d1428b",
       "reason": "Reads the owner token on exit to check that the lock is still its own."
     },
@@ -7585,6 +7689,10 @@
     {
       "_key": "2d4be11a06bc9743650fe890f42e2161",
       "reason": "openTask sets the status filter from the task's open state, so the list contains the task being opened."
+    },
+    {
+      "_key": "2dc09e8240291a465e6316b55a977db1",
+      "reason": "Turns a missing folder (ENOENT) into an empty list."
     },
     {
       "_key": "2ded5452b029834a3e94b441884615dd",
@@ -7687,6 +7795,10 @@
       "reason": "rebuildAndList returns the task list built by tasksFromFiles from the rebuilt tracker."
     },
     {
+      "_key": "334bab448a25432a99482027fb677f15",
+      "reason": "Creates each component inside its opened and confirmed parent."
+    },
+    {
       "_key": "33a42f2e567ab0093a0ec8d7467827ba",
       "reason": "When the filename is not a known task file, deleteTask returns the unchanged queue via tasksFromFiles."
     },
@@ -7717,6 +7829,10 @@
     {
       "_key": "3686e7b7e47130f98943e2c3665bfb87",
       "reason": "Claims a never-reused rNNN id."
+    },
+    {
+      "_key": "36a3a4d4146293ce9dff8abe4317e5d8",
+      "reason": "Refuses a symlink on the way before creating anything."
     },
     {
       "_key": "370721ed33b84653caaa211d628e4bd6",
@@ -8527,6 +8643,10 @@
       "reason": "Decides between state.json and the separate .tested file."
     },
     {
+      "_key": "66bdc266ac3879218532eb2b07795b0a",
+      "reason": "Lists and stats entries through the confirmed folder."
+    },
+    {
       "_key": "673df3c656f479751b1b7c4f077fa11c",
       "reason": "Renames the new content into place without following a link."
     },
@@ -8751,6 +8871,10 @@
       "reason": "ClaimBadge calls ago to show how long ago the claim was made."
     },
     {
+      "_key": "7685361dcb663250e4cd6688dbb44461",
+      "reason": "Reads the mkdir error code to handle a component that already exists."
+    },
+    {
       "_key": "76cebeaa56b3543318a2d315ffdaf6f6",
       "reason": "Keeps two writers from taking the same id."
     },
@@ -8853,6 +8977,10 @@
     {
       "_key": "7bf54a2cb774870081ec0e9fb0a498e0",
       "reason": "The output record being built."
+    },
+    {
+      "_key": "7c2abb83cee935c7b85f319c924313a9",
+      "reason": "Types the array that collects the regular files."
     },
     {
       "_key": "7c6be8041b27173b273325517b49afa7",
@@ -9403,6 +9531,14 @@
       "reason": "221: the task's epic is read from the tracker without a freshness check."
     },
     {
+      "_key": "99b8436e9b341e88c5888798472bc98b",
+      "reason": "Holds the source folder open and confirmed during the rename."
+    },
+    {
+      "_key": "9a2f9c3b2a085ac62b7937510ff64ce6",
+      "reason": "Creates the target's folders before the move."
+    },
+    {
       "_key": "9a4461b3cdcb51de579bf4a5a677008a",
       "reason": "Finds the epic folder where the tombstone is written."
     },
@@ -9835,6 +9971,10 @@
       "reason": "The acknowledgements are written under the lock."
     },
     {
+      "_key": "b1877db894a9b3eab5c540f334f6813c",
+      "reason": "Opens the file through its confirmed folder, refusing links and non-regular files."
+    },
+    {
       "_key": "b1a4cb99db2ee9f640b4b205c809563f",
       "reason": "showEpic calls epicDirFor to find the epic folder for the view."
     },
@@ -9885,6 +10025,10 @@
     {
       "_key": "b6f886d66ead7f72d7b5656a86610960",
       "reason": "stampTaskBodies stamps each listed task body through stampExisting."
+    },
+    {
+      "_key": "b7374c993469a5beb947ec1b279ef2d5",
+      "reason": "Builds the expected real path that the descriptor's own path must equal."
     },
     {
       "_key": "b788f7d32c687636e6bc62d088a4fca7",
@@ -10031,6 +10175,10 @@
       "reason": "Writes the record file through the confirmed folder, refusing links."
     },
     {
+      "_key": "c16e7efefd3af32d3c5a47ada7f784ce",
+      "reason": "Chooses between the /proc/self/fd check and the path-walk fallback."
+    },
+    {
       "_key": "c17132bbb298cc466d104fca736350c4",
       "reason": "Only a valid recorded session id may go into a claude --resume command."
     },
@@ -10065,6 +10213,10 @@
     {
       "_key": "c323dbdc2b640b31a78153917b6572df",
       "reason": "Reads the epic to refuse an unknown epic or worker."
+    },
+    {
+      "_key": "c3527367e1d1264599403a435a58e1d5",
+      "reason": "Without /proc/self/fd, refuses a symlink between root and the path."
     },
     {
       "_key": "c3709911115cb4e8d5b2781c664a57bd",
@@ -10549,6 +10701,10 @@
     {
       "_key": "dfbf60f12099e06d8377bfe51d760760",
       "reason": "Gets the entries still waiting for the manager."
+    },
+    {
+      "_key": "e0159a542b54feb830e517b9b25308f5",
+      "reason": "Stats and unlinks the file through its confirmed folder."
     },
     {
       "_key": "e0a6301d1040ed8b13b3d3cabe4823bf",
