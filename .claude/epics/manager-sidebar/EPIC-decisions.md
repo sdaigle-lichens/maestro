@@ -9,6 +9,14 @@ Moved from `EPIC.md` once every task they name had merged.
   true: after 362's merge on 2026-12-26 the manager closed the worker, removed its worktree and
   branch, and ran the prune itself.
 
+- 362 and 363 were blocked by 361 (token-saving epic; user decision 2026-12-18: that refactor landed
+  first). Neither changed a plugin file, so neither bumped the plugin version.
+- **herdr event code lives in the app-only `core/herdr-events.ts`** (manager, 2026-12-26, task 363):
+  the plugin bundles `core/herdr-client.ts` into `maestro-epic.cjs`, so event code there would change
+  the plugin. The cost is about 20 duplicated lines that find the herdr binary.
+- **The backstop poll is 15 s in both modes** (manager, 2026-12-26, task 363, q004): a new manager can
+  take up to 15 s to appear in the rail, 5 s before.
+
 ## Merged rows of the merge plan
 
 | Order | Task | Base | Shared surfaces with siblings |
@@ -19,3 +27,4 @@ Moved from `EPIC.md` once every task they name had merged.
 | 4 | 269 approval/permission buttons | main after 268 merged | manager page; managers + herdr modules; IPC files — merges before 270 |
 | 5 | 270 reply-box easy wins | main after 268 merged | reply box component; IPC files — merges after 269, rebases onto it |
 | 6 | 362 arrow-key options for a plain question | main | `managers.ts`; manager page; page payload types — merged 2026-12-26 as `429458ec` |
+| 7 | 363 herdr events instead of the 5 s poll | main after 362 merged | herdr module; `managers-rail.ts`; manager page; page payload types — merged 2026-12-26 as `4e4a263d` |

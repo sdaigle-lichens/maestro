@@ -69,12 +69,4 @@ Base branch for every task: `main` (origin/HEAD). Workers never bump `plugins/ma
 except task 266, which owns this epic's only plugin bump; if another epic's plugin task merged first, 266
 rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-bumps.
 
-| Order | Task | Base | Shared surfaces with siblings |
-| --- | --- | --- | --- |
-| 7 | 363 herdr events instead of the 5 s poll | main | herdr module (owner); `managers-rail.ts`; manager page; page payload types — 362 has merged; merges main into its branch |
-
-Merged rows (266 to 270, 362): see EPIC-decisions.md.
-
-362 and 363 are blocked by 361 (token-saving epic; user decision 2026-12-18: that refactor lands
-first). 362 and 363 change no plugin file: no plugin version bump. 363's live precondition
-passed on 2026-12-26 (the user's run; result, message format and limits are in the task file).
+No task is left to merge. Merged rows (266 to 270, 362, 363): see EPIC-decisions.md.
