@@ -144,7 +144,7 @@ Project-local, not in the plugin; it stops a loop where each fix patches one rul
 
 - `.claude/handoffs/test/backend.md` carries `defectClass` and `sameClassProbes`; @backend fixes the whole class in one round.
 - `.claude/handoffs/backend/test.md` carries `grammar` (accepted forms, rejected forms, one example of each) when the change classifies free text; @backend writes it before coding.
-- A `test -> refactor` condition edge fires when the new `defectClass` equals that of the previous two backend rounds. @test records it in its own ledger, `.claude/channels/<scope>/defect-classes.md` (`round <n> | <defectClass>`), and quotes the three values; not in `.consumed/`, which `SessionEnd` can sweep. The pair has no handoff file, so no payload is required.
+- A `test -> refactor` condition edge fires when the new `defectClass` equals that of the previous two backend rounds. @test records it in its own ledger, `.claude/channels/<scope>/defect-classes.md` (`round <n> | <defectClass>`), and quotes the three values; not in `.consumed/`, which `SessionEnd` can sweep. `416`: the ledger ages out after 14 days and goes with its task's folder once the task is finished (`channels.md`). The pair has no handoff file, so no payload is required.
 
 ## Things that bite
 

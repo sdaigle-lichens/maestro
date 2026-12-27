@@ -82,7 +82,8 @@ SessionEnd → maestro-session-cleanup.sh (plugin) / .cjs (project copy)
   • a FINAL end deletes only the ending session's directory; a resumable `reason` keeps it and logs one
     `session_end` line (`077`, `159`)
   • channels sweep: a final end retires the own scope's .consumed/ and .context/ outright (`300`), a
-    resumable one only ages them; everything else goes after 14 days (`144`)
+    resumable one only ages them; everything else goes after 14 days (`144`), skill-gap reports excepted
+  • a finished task's folder is cleaned on any reason, and again at SessionStart (`416`, channels.md)
 ```
 
 ## Where the detail lives

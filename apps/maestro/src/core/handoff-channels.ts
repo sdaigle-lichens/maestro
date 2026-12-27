@@ -77,11 +77,11 @@ export const HEARTBEAT_STALE_MS = 3 * 60 * 1000;
 export const HEARTBEAT_INTERVAL_ENV = "MAESTRO_HEARTBEAT_INTERVAL_MS";
 
 const CHANNELS_DIR_NAME = "channels";
-const CONSUMED_DIR_NAME = ".consumed";
+export const CONSUMED_DIR_NAME = ".consumed";
 /** `300`: where SubagentStart writes the context parts it moved out to stay under the cap. */
-const CONTEXT_DIR_NAME = ".context";
+export const CONTEXT_DIR_NAME = ".context";
 /** The scribe's lane — the only one whose skill-gap reports outlive their delivery (`112`). */
-const SCRIBE_LANE = "scribe";
+export const SCRIBE_LANE = "scribe";
 
 /**
  * The scope of a session with no resolvable session id. Such a session has no `run_id` either, so
@@ -133,7 +133,7 @@ function assertScope(scope: string): void {
  * STARTED in its task worktree) still writes, stamps, reads and retires in the main checkout. Resolved
  * here, once, rather than by each caller.
  */
-function channelsRoot(projectDir: string): string {
+export function channelsRoot(projectDir: string): string {
   return path.join(mainCheckoutRoot(projectDir), ".claude", CHANNELS_DIR_NAME);
 }
 
@@ -447,7 +447,7 @@ const FENCED_JSON_RE = /```json[^\n]*\n([\s\S]*?)```/g;
  * payload. The gap format is maestro's own: nothing here reads the entries themselves — in
  * particular never a gap's `missing` text, which another tool writes.
  */
-function hasGapBlock(body: string): boolean {
+export function hasGapBlock(body: string): boolean {
   for (const m of body.matchAll(FENCED_JSON_RE)) {
     let parsed: unknown;
     try {
@@ -628,6 +628,15 @@ export function retire(projectDir: string, scope: string, receiver: string, entr
   fs.renameSync(entry.path, path.join(dest, entry.fileName));
 }
 
+/** `416`: whether the scribe-lane file at `filePath` is a skill-gap report. Unreadable counts as one: keep. */
+function isGapReportFile(filePath: string): boolean {
+  try {
+    return hasGapBlock(fs.readFileSync(filePath, "utf8"));
+  } catch {
+    return true;
+  }
+}
+
 export interface SweepResult {
   removed: string[];
 }
@@ -638,18 +647,30 @@ export interface SweepResult {
  */
 const EMPTY_DIR_GRACE_MS = 60 * 60 * 1000;
 
-/** Remove every file in `dir` older than the cap (or every file, with `all`), pushing to `removed`. */
-function sweepFiles(dir: string, now: number, ageCapMs: number, all: boolean, removed: string[]): void {
+/**
+ * Remove every file in `dir` older than the cap (or every file, with `all`), pushing to `removed`.
+ * `keep` (`416`) spares an aged file it answers true for. Only regular files are listed, so a
+ * symbolic link is never followed or removed.
+ */
+function sweepFiles(
+  dir: string,
+  now: number,
+  ageCapMs: number,
+  all: boolean,
+  removed: string[],
+  keep?: (filePath: string) => boolean
+): void {
   for (const fileName of listFiles(dir)) {
     const filePath = path.join(dir, fileName);
     if (!all) {
       let stat: fs.Stats;
       try {
-        stat = fs.statSync(filePath);
+        stat = fs.lstatSync(filePath);
       } catch {
         continue;
       }
       if (now - stat.mtimeMs <= ageCapMs) continue;
+      if (keep?.(filePath)) continue;
     }
     try {
       fs.rmSync(filePath, { force: true });
@@ -710,6 +731,10 @@ function sweepContext(contextRoot: string, now: number, ageCapMs: number, all: b
  * nothing has ever drained, the scribe's when no scribe ran) or in a `.consumed/`. Age-out is safe
  * across scopes because it depends on nothing but the file's age. Never touches a lane file inside
  * the cap, delivered or not. Directories emptied long enough ago are pruned.
+ *
+ * `416`: loose files directly in a scope folder (the defect ledger) age out with the rest, and a
+ * scribe-lane skill-gap report never ages out. Removing a FINISHED task's folder is
+ * {@link cleanFinishedScopes} in `finished-scopes.ts`, which the hooks call beside this.
  */
 export function sweep(
   projectDir: string,
@@ -729,9 +754,14 @@ export function sweep(
       sweepContext(path.join(dir, CONTEXT_DIR_NAME), now, ageCapMs, name === own, removed);
       for (const receiver of listDirs(dir)) {
         const laneDir = path.join(dir, receiver);
-        sweepFiles(laneDir, now, ageCapMs, false, removed);
+        // `416`: an unhandled skill-gap report is never aged out: only a scribe's acknowledgement or
+        // `maestro-task-status.cjs gap-reports --drop` removes it.
+        sweepFiles(laneDir, now, ageCapMs, false, removed, receiver === SCRIBE_LANE ? isGapReportFile : undefined);
         pruneEmptyDir(laneDir, now);
       }
+      // `416`: loose files directly in the scope folder (the test agent's defect ledger, a stray
+      // review file) age out like every other file.
+      sweepFiles(dir, now, ageCapMs, false, removed);
     } else {
       // Legacy (pre-`144`) unscoped `<receiver>/` lane: never delivered, only aged out.
       sweepFiles(dir, now, ageCapMs, false, removed);
@@ -749,7 +779,7 @@ export function sweep(
  * checkout's (followed through their worktree pointers) and, when `projectDir` is a linked worktree,
  * those started there that have no pointer yet.
  */
-function laneOwnerStates(projectDir: string): { id: string; state: string | null }[] {
+export function laneOwnerStates(projectDir: string): { id: string; state: string | null }[] {
   const out: { id: string; state: string | null }[] = [];
   for (const root of new Set([mainCheckoutRoot(projectDir), projectDir])) {
     const claudeDir = path.join(root, ".claude");

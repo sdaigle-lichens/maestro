@@ -42,6 +42,7 @@ const {
   processInfo,
   parsePsLine,
   writeStartMark,
+  cleanFinishedScopes,
 } = require("./lib/maestro-session.cjs");
 
 // `/proc` where it exists (Linux), else one `ps` call (macOS) — used only to skip a wrapping shell
@@ -171,6 +172,16 @@ async function runHook() {
   );
   child.on("error", () => {});
   child.unref();
+
+  // `416`: remove finished tasks' channel folders (delivered messages, context parts, loose files),
+  // silently. This session counts as live, so a resumed session keeps its own task's folder. An older
+  // lib has no such function; any failure is ignored.
+  try {
+    if (typeof cleanFinishedScopes === "function")
+      cleanFinishedScopes(root, { self: { id: sessionId, ending: false } });
+  } catch {
+    // never blocks the session
+  }
 }
 
 const args = process.argv.slice(2);

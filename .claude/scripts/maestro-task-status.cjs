@@ -415,6 +415,9 @@ const {
   runKey,
   channelScopeOf,
   resolveSessionId,
+  orphanGapReports,
+  gapReportNotice,
+  dropGapReports,
 } = require("./lib/maestro-session.cjs");
 
 // `289`: every sandbox exclusion runs this script from the protected plugin copy as
@@ -3743,6 +3746,47 @@ function fail(message) {
   return 1;
 }
 
+// `416`: `gap-reports [--drop <path>...]`: the skill-gap reports no live session will deliver to a scribe,
+// which outlive the channel cleanup and the 14-day age-out. `--drop` retires the named ones to their
+// scope's `.consumed/scribe/` (aged out like any delivered file).
+function gapReportsCommand(args) {
+  const at = args.indexOf("--drop");
+  if (at !== -1) {
+    const wanted = args.slice(at + 1).filter((a) => !a.startsWith("--"));
+    if (!wanted.length) return fail("gap-reports --drop needs one or more report paths, as gap-reports lists them");
+    const dropped = dropGapReports(projectDir, wanted);
+    const left = wanted.filter((p) => !dropped.some((d) => path.basename(d) === path.basename(p)));
+    process.stdout.write(
+      `Maestro channels: dropped ${dropped.length} skill-gap report(s)` +
+        (left.length ? `; not an unhandled gap report, left alone: ${left.join(", ")}` : "") +
+        "\n"
+    );
+    return left.length ? 1 : 0;
+  }
+  const reports = orphanGapReports(projectDir);
+  if (!reports.length) {
+    process.stdout.write("Maestro channels: no unhandled skill-gap report.\n");
+    return 0;
+  }
+  const days = (ms) => Math.floor(ms / 86400000);
+  process.stdout.write(
+    `Maestro channels: ${reports.length} unhandled skill-gap report(s):\n` +
+      reports.map((r) => `  ${r.path} (${r.scope}, ${days(r.ageMs)} day(s) old)\n`).join("") +
+      `Hand each to a scribe, then drop it: node ${__filename} gap-reports --drop <path>...\n`
+  );
+  return 0;
+}
+
+// `416`: the one-line gap-report notice, or "".
+function gapNoticeLine() {
+  try {
+    const line = gapReportNotice(projectDir, __filename);
+    return line ? `${line}\n` : "";
+  } catch {
+    return "";
+  }
+}
+
 // `191`: in a container a stale tracker refuses (assertFreshStatus) instead of answering from old content.
 const statusEntry = (filename) => {
   assertFreshStatus(projectDir);
@@ -4819,6 +4863,8 @@ try {
       }
     }
     process.stdout.write(epicReportCommand(filename, claimedName));
+    // `416`: outside an epic nothing else finishes the task, so the gap-report notice goes here.
+    if (!(map && map[filename] && map[filename].epic)) process.stdout.write(gapNoticeLine());
     process.exit(0);
   }
 
@@ -4978,6 +5024,10 @@ try {
     process.exit(0);
   }
 
+  if (command === "gap-reports") {
+    process.exit(gapReportsCommand(process.argv.slice(3)));
+  }
+
   if (command === "user-settings") {
     // `309`: read-only; maestro-sandbox-allow.cjs reads this rather than keeping a second copy of the rule.
     const { sandboxed, files } = readUserSettings();
@@ -5094,7 +5144,7 @@ try {
   }
 
   process.stderr.write(
-    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs tested <filename|NNN> --base <sha>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs user-settings\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|skipped|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs next\n  maestro-task-status.cjs handoff-issues\n  maestro-task-status.cjs stop <manager-review|human-review|approval|handoff-issues|blocked|question> [--full]\n"
+    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs tested <filename|NNN> --base <sha>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs user-settings\n  maestro-task-status.cjs gap-reports [--drop <path>...]\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|skipped|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs next\n  maestro-task-status.cjs handoff-issues\n  maestro-task-status.cjs stop <manager-review|human-review|approval|handoff-issues|blocked|question> [--full]\n"
   );
   process.exit(1);
 } catch (err) {

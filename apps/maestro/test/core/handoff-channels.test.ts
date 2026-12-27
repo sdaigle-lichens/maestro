@@ -521,19 +521,23 @@ describe("scribe gap reports (112)", () => {
     });
   });
 
-  describe("sweep still bounds a never-acknowledged gap", () => {
-    it("keeps a stamped gap inside CHANNEL_AGE_CAP_MS and removes it past the cap", () => {
+  // `416`: a never-acknowledged gap is no longer aged out; only a scribe's acknowledgement or
+  // `gap-reports --drop` removes it.
+  describe("sweep never ages out a never-acknowledged gap (416)", () => {
+    it("keeps a stamped gap inside and past CHANNEL_AGE_CAP_MS", () => {
       const p = put("scribe", "backend.2.md", formatStampedContent(GAP, "run-1"));
       expect(sweep(projectDir, { scope: S, now: Date.now() + CHANNEL_AGE_CAP_MS - 60_000 }).removed).toEqual([]);
       expect(fs.existsSync(p)).toBe(true);
-      expect(sweep(projectDir, { scope: S, now: Date.now() + CHANNEL_AGE_CAP_MS + 60_000 }).removed).toEqual([p]);
-      expect(fs.existsSync(p)).toBe(false);
+      expect(sweep(projectDir, { scope: S, now: Date.now() + CHANNEL_AGE_CAP_MS + 60_000 }).removed).toEqual([]);
+      expect(fs.existsSync(p)).toBe(true);
     });
 
-    it("honours an injected ageCapMs", () => {
+    it("keeps it past an injected ageCapMs, while a no-gap scribe payload beside it ages out", () => {
       const p = put("scribe", "backend.2.md", formatStampedContent(GAP, "run-1"));
+      const plain = put("scribe", "reviewer.1.md", formatStampedContent("no gaps here", "run-1"));
       expect(sweep(projectDir, { now: Date.now() + 10_000, ageCapMs: 60_000 }).removed).toEqual([]);
-      expect(sweep(projectDir, { now: Date.now() + 120_000, ageCapMs: 60_000 }).removed).toEqual([p]);
+      expect(sweep(projectDir, { now: Date.now() + 120_000, ageCapMs: 60_000 }).removed).toEqual([plain]);
+      expect(fs.existsSync(p)).toBe(true);
     });
   });
 

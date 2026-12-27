@@ -18,6 +18,8 @@
 #      anything past the cap in every scope and in the legacy unscoped layout, via the SAME
 #      `sweep()` every other channel operation goes through — see
 #      apps/maestro/src/core/handoff-channels.ts.
+#   3. `416`: before that sweep, `cleanFinishedScopes` (finished-scopes.ts) removes every finished
+#      task's channel folder except its undelivered lane files, whatever the `reason`.
 #
 # It used to also tear down a per-project ai-tools-manager container, reference-counted across
 # live sessions via marker files under /tmp. There is no container: the desktop app
@@ -67,6 +69,8 @@ if [[ -n "$cwd" ]]; then
     let scope = null;
     try { scope = lib.channelScopeOf(cwd, sid); } catch {}
     try { lib.endSessionState(path.join(cwd, ".claude"), sid, reason || null); } catch {}
+    // `416`: the channel folders of finished tasks, the same call as the .cjs twin.
+    try { if (typeof lib.cleanFinishedScopes === "function") lib.cleanFinishedScopes(cwd, { self: { id: sid, ending: true, scope } }); } catch {}
     lib.sweep(cwd, { scope, reason: reason || null });
   ' "$script_dir/lib/maestro-session.cjs" "$cwd" "$session_id" "$reason" "$script_dir/$(basename "${BASH_SOURCE[0]}")" 2>/dev/null || true
 fi

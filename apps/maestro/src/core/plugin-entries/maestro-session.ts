@@ -145,6 +145,18 @@ export {
   type SweepResult,
 } from "../handoff-channels.js";
 
+// `416`: a finished task's channel folder, cleaned by the SessionStart and SessionEnd hooks and by
+// `finish-worker`; the skill-gap reports left behind, listed and dropped by `gap-reports`.
+export {
+  cleanFinishedScopes,
+  orphanGapReports,
+  gapReportNotice,
+  dropGapReports,
+  type CleanFinishedOptions,
+  type CleanFinishedResult,
+  type GapReportRef,
+} from "../finished-scopes.js";
+
 // Handoff protocols (`033`), the parts that must reach the hook WITHOUT `node:sqlite`.
 //
 // `handoffRoutes` is the route walk the hook used to carry inline — lifted so the injector and the
