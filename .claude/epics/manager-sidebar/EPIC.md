@@ -60,6 +60,8 @@ Expansion: now.
 - **Task-scope managers (`task:NNN`) are out of this epic** (manager, 2026-12-18, review m002): the
   rail, page and reply box cover `.claude/epics/*` managers only. A later ticket can add them.
 - 362 picked-option reply format: see EPIC-decisions.md.
+- **A reply can be sent while the manager works** (user decision, 2026-12-27, task 414). It reverses 268's
+  rule. Blocked and not-live managers still refuse; a numbered option pick still needs a waiting manager.
 - Plan review: 12 findings (F1–F12), all agreed or settled by the user; no disputes left.
 - 271 worker clean-up (the manager now runs it itself): see EPIC-decisions.md.
 
@@ -69,4 +71,8 @@ Base branch for every task: `main` (origin/HEAD). Workers never bump `plugins/ma
 except task 266, which owns this epic's only plugin bump; if another epic's plugin task merged first, 266
 rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-bumps.
 
-No task is left to merge. Merged rows (266 to 270, 362, 363): see EPIC-decisions.md.
+| Order | Task | Base | Shared surfaces | Version bump |
+| --- | --- | --- | --- | --- |
+| 1 | 414 send while the manager works | `main` | none with 412 (token-saving, the manager skill); `core/manager-page.ts` is guarded, so it gets the cold review | none: nothing under `plugins/` changes |
+
+Merged rows (266 to 270, 362, 363): see EPIC-decisions.md.
