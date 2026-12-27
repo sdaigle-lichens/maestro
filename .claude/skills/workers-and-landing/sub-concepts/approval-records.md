@@ -41,6 +41,10 @@ grammar; `manager-approval.ts` reads and writes through it.
 
 Do not add a reader that falls back to an older numbered name or to the legacy file in a container.
 
+## Merge turn hand-over (`410`)
+
+`approve --merge-turn <task> --base <sha>` gives a Docker worker its merge turn and may write one manager-source commit record for the task branch's tip (`handOverCommitApproval`). Written only when: the worker is a recorded, unfinished Docker worker (launch record) on the `manager-judges` route; the caller is the recorded manager; the newest commit-stop record is a valid approval (a user record must verify); no escalation is pending; and the tip is the single commit directly on top of the approved one (one parent). A tip equal to the approved commit is `covered`; a user record at the tip is never replaced, even when a newer record for another commit sits above it: every user answer is also kept as `<keyDir>/<stop>.user-answers/<commit>.json` (written by `writeApproval`, never pruned), and `userRecordFor` reads the newest record and those kept answers, failing closed (a throw) on one it cannot read. `approveStop` and `escalateStop` use the same check. The record keeps the approval's suite when approvable and notes it came from the hand-over. It is written for a branch touching skills, plugin files or rules too (user decision 2026-12-26): the merge stop still escalates those. Any unread fact writes nothing (`not-written`); a throwing write is `failed`. Both leave the turn given and tell the worker to request the approval as before.
+
 ## Reopening a stop
 
 `escalateStop` deletes the stop's old record. At the same commit, only a rejection by the user can be

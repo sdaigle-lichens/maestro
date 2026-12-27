@@ -10,6 +10,7 @@ import { spawnSync } from "node:child_process";
 
 import { handedMergeCommand, mergeTurnSteps, parseHandedMerge } from "../../src/core/merge-turn-gate.js";
 import { approvalRouteForTask, isHostTaskWorker } from "../../src/core/epics.js";
+import { handOverWorkerLead, plainMergeTurnHandOver } from "../../src/core/manager-approval.js";
 import { sessionPathsFor } from "../../src/core/session-paths.js";
 import { stampExisting } from "../../src/core/shared-stamp.js";
 import { pinnedEnv } from "../helpers/env.js";
@@ -403,7 +404,10 @@ describe("merge-turn hands over the one command the gate accepts (297)", () => {
       const r = cli(["merge-turn", TASK, "--base", "main"]);
       expect(r.status, r.stderr).toBe(0);
       const steps = mergeTurnSteps(TASK, wt, handed);
-      expect(r.stdout).toContain(`Your merge turn. ${steps}`);
+      // `410`: the plain merge-turn records no approval, so the worker's line says it requests it as before.
+      expect(r.stdout).toContain(
+        `Your merge turn. ${handOverWorkerLead(plainMergeTurnHandOver(TASK, handed), TASK)} ${steps}`
+      );
       const command = handedMergeCommand(wt, handed);
       expect(steps).toContain(command);
       expect(parseHandedMerge("Bash", { command })).toEqual({ dir: wt, sha: handed });

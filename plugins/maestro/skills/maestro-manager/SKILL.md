@@ -544,11 +544,11 @@ The turn starts when you acknowledge a done report that leaves the full verifica
 or, for a host worker, when `merge-plan` says its branch conflicts with the default branch. One worker
 lands at a time. Give it the turn with `maestro-epic.cjs merge-turn <task> --base <sha>`, where `<sha>`
 is the host's current default-branch commit (it refuses while another task holds the turn; `--release`
-ends it). Send the worker the printed `[manager message]` as it is (a Docker worker gets it through its
+ends it); a Docker worker's turn is given with the pinned `approve --merge-turn` form instead (`410`, **Its merge turn** in [references/containerized-worker.md](references/containerized-worker.md)). Send the worker the printed `[manager message]` as it is (a Docker worker gets it through its
 pane, a host worker by `SendMessage`, with the detach and advance-branch steps in it). It gives the one
 order:
 
-1. The worker asks for the commit approval for its branch's current commit. Under manager_approval you give it to a Docker worker; a host worker's approvals are always the user's, so escalate them (`approval-escalate ... --reason user-approval`) and never approve them yourself.
+1. The worker runs the approval check for its branch's current commit and requests the commit approval only when the check fails. A Docker worker's turn usually records it; otherwise, under manager_approval, you judge its request. A host worker's approvals are always the user's, so escalate them (`approval-escalate ... --reason user-approval`) and never approve them yourself.
 2. It merges the handed commit, never a rebase, with exactly `git -C <its worktree> merge <sha>`, alone in one call. On a conflict it resolves the files in its worktree and runs `git commit`, covered by the same commit approval: ask for no new one. A host worker first detaches HEAD at its branch's tip (`git -C <its worktree> switch --detach`), merges there, then moves its branch to the merge commit with its advance-branch command (`218`), alone in its call. A conflict in generated plugin libs or their mirrors is resolved by the user's `!` line `pnpm --dir <its worktree> refresh:runtime`.
 3. It runs `maestro-task-status.cjs tested <task> --base <sha>`.
 4. Only once that run is green, it asks for the merge approval for the new commit (`--suite green`) and sends its `Merge request:`. The merge approval stays single, and the new commit needs no commit approval of its own.

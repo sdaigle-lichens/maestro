@@ -36,7 +36,7 @@ approval. Never run `herdr pane run` with a message yourself: the approval guard
   **Verdict notes** in the review steps.
 - Your **ack reply and direction note** go this way. A **review verdict** (its note included), an
   **answer**, an **approve** decision, a **merge outcome** and a **merge turn** do not: `review-verdict`,
-  `answer`, `approve`, `merge` and `merge-turn` type their own line into the worker's pane. The worker only confirms what is already recorded and acts on it.
+  `answer`, `approve`, `merge` and `merge-turn` (or `approve --merge-turn`) type their own line into the worker's pane. The worker only confirms what is already recorded and acts on it.
 - **It is never silent.** `Delivered` (exit 0) is the only success. Anything else prints `NOT sent`, names
   the worker and exits 1: a host worker (send it by `SendMessage` instead), no recorded pane, an invalid
   pane, your own pane, a pane recorded for another worker, or herdr not reachable. Then hand the user
@@ -90,6 +90,17 @@ In **Merging a worker's task**, step 3: A Docker worker's merge (`288`) is the `
 For a Docker worker's task the host's `merge` runs only git: no verify_command, no landing.regenerate, no project command except the default branch's own `landing.worktree_teardown` when one is set, hooks and fsmonitor off. It refuses and prints the next step when the record is missing, red, for another commit, or the default branch moved in anything but bookkeeping. When git shows the branch changes a host-run file (settings, scripts, hooks, skills, agents, rules, maestro.json, .mcp.json, CLAUDE.md, a git hooks folder, plugin source, and, with a `landing.worktree_teardown` set, a file it could run: a justfile, Makefile, `package.json`, compose file or script), ask the user with `approval-escalate --task <task> --stop merge --commit <sha> --reason host-run-change`; only the user's answer counts. The test record is the worker's claim: a false one can put broken code on the default branch, never make the host run code. A Docker task in no epic has nowhere to record its run: `merge` refuses and prints the steps (`create <epic>` if none, `link <epic> <task>`, then `merge-turn`).
 
 ## Its merge turn
+
+Give a Docker worker its turn with the pinned approve form (`410`): run the line
+`node .claude/scripts/maestro-task-status.cjs excluded approve --merge-turn <task> --base <sha>` prints, alone
+in its call (the plain `merge-turn` gives the turn but records nothing, and names this form). Besides the turn
+it records the commit approval for the worker's branch tip, so the worker sends no commit approval request
+before it merges, when every fact holds: a recorded Docker worker whose stops you judge, you as the epic's
+recorded manager, the last commit-stop record an approval with no pending escalation, and the tip either that
+approved commit or the single commit made directly on top of it. A branch that touches skills, plugin files or
+rules is recorded too; the merge stop for it is unchanged. Otherwise, or when the write fails, the turn is
+still given, nothing is recorded, and the output says so: the worker requests the commit approval as before,
+and you judge it as usual. The turn alone never counts as an approval. The worker's order is the same either way: it runs its approval check for the commit stop first, sends a commit approval request only when it fails, then merges the handed commit, runs `tested` and asks for the merge approval.
 
 A Docker worker launched with an older plugin version keeps the older gate, which asks for a merge
 approval at step 2: after you give the turn, stop it and relaunch it with `--resume` (the turn stays

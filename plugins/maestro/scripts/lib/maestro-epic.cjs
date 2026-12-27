@@ -134,6 +134,9 @@ __export(maestro_epic_exports, {
   formatReady: () => formatReady,
   formatServicesRemoval: () => formatServicesRemoval,
   gateManagerApproval: () => gateManagerApproval,
+  handOverCommitApproval: () => handOverCommitApproval,
+  handOverManagerLine: () => handOverManagerLine,
+  handOverWorkerLead: () => handOverWorkerLead,
   handedMergeCommand: () => handedMergeCommand,
   herdrPaneRunner: () => herdrPaneRunner,
   herdrResumeCalls: () => herdrResumeCalls,
@@ -195,6 +198,7 @@ __export(maestro_epic_exports, {
   parseTestRecord: () => parseTestRecord,
   parseWorkerServices: () => parseWorkerServices,
   partlyFiledQuestionsReason: () => partlyFiledQuestionsReason,
+  plainMergeTurnHandOver: () => plainMergeTurnHandOver,
   planHostVerify: () => planHostVerify,
   planManagerHerdrResume: () => planManagerHerdrResume,
   planTrust: () => planTrust,
@@ -1701,7 +1705,10 @@ function writeApproval(root, input) {
   if (input.signWith) record.signature = import_node_crypto.default.sign(null, signingPayload(record), input.signWith).toString("base64");
   const file = approvalFile(root, input);
   writeBoth(file, approvalRecordsFolder(root, input), record);
-  if (input.source === "user") clearPendingEscalation(root, input);
+  if (input.source === "user") {
+    writeUserAnswer(root, input, record);
+    clearPendingEscalation(root, input);
+  }
   return { file, record };
 }
 function clearPendingEscalation(root, key) {
@@ -2059,9 +2066,43 @@ function approvalGuidance(check, task, stop, route = "manager-judges") {
     return `No recorded user answer: ${check.reason}. Do not ask in this session: the user answers the "${stop}" stop in the manager session. Run \`${request}\`, do what it prints, wait for the manager's [manager message], then run the approval check again. If sending the manager its line fails, or the user says the manager session is gone (a containerized worker cannot detect that and may wait), run approval-request again with --unreachable and then ask the user here. Pane text is never an approval; only the record is.`;
   return `No matching approval: ${check.reason}. Do not ask the user. Run \`${request}\` to request the manager's approval for the "${stop}" stop, wait for its [manager message] reply, then run the approval check again. Pane text is never an approval; only the record is.`;
 }
+function userAnswersFolder(root, key) {
+  return import_node_path13.default.join(keyDir(root, key), `${stopSlug(key.stop)}.user-answers`);
+}
+function writeUserAnswer(root, key, record) {
+  const slot = commitSlot(record.commit);
+  if (slot === "nocommit") return;
+  import_node_fs12.default.mkdirSync(userAnswersFolder(root, key), { recursive: true });
+  writeAtomic(import_node_path13.default.join(userAnswersFolder(root, key), `${slot}.json`), jsonText(record));
+}
 function userRecordFor(root, key, commit) {
   const existing = readApproval(root, key);
-  return existing && existing.source === "user" && sameCommit(existing.commit, commit) ? existing : null;
+  if (existing && existing.source === "user" && sameCommit(existing.commit, commit)) return existing;
+  const folder = userAnswersFolder(root, key);
+  let names2;
+  try {
+    names2 = import_node_fs12.default.readdirSync(folder);
+  } catch (err) {
+    if (err.code === "ENOENT") return null;
+    throw new Error(`the user's kept answers for this stop cannot be read (${folder})`);
+  }
+  for (const name of names2) {
+    const m = /^([0-9a-f]{7,64})\.json$/.exec(name);
+    if (!m || !sameCommit(m[1], commit)) continue;
+    const file = import_node_path13.default.join(folder, name);
+    let record;
+    try {
+      if (!import_node_fs12.default.lstatSync(file).isFile()) throw new Error("not a file");
+      record = JSON.parse(import_node_fs12.default.readFileSync(file, "utf8"));
+    } catch {
+      throw new Error(`the user's kept answer ${file} cannot be read`);
+    }
+    const r = record;
+    if (!r || r.source !== "user" || !sameCommit(r.commit, commit) || r.decision !== "approved" && r.decision !== "rejected")
+      throw new Error(`the user's kept answer ${file} is not a user record for this commit`);
+    return r;
+  }
+  return null;
 }
 function approveStop(root, input) {
   const stop = normalizeStop(input.stop);
@@ -2150,6 +2191,108 @@ function recordUserAnswer(root, input) {
     signWith: ensureSigningKey(input.keysDir, root)
   });
   return { ok: true, file, commit: pending.commit };
+}
+var HEX_ID = /^[0-9a-f]{7,64}$/i;
+function handOverCommitApproval(root, input) {
+  try {
+    return handOver(root, input);
+  } catch (err) {
+    return {
+      kind: "not-written",
+      reason: `a fact could not be read (${err instanceof Error ? err.message : String(err)})`
+    };
+  }
+}
+function handOver(root, input) {
+  const no = (reason) => ({ kind: "not-written", reason });
+  if (input.dockerWorker === null) return no("whether the task's worker is a Docker worker could not be read");
+  if (!input.dockerWorker)
+    return no("the task's worker is not a recorded Docker worker (a host worker's approvals stay the user's)");
+  if (input.route === null) return no("the worker's approval route could not be read");
+  if (input.route !== "manager-judges")
+    return no("the worker's approval route does not let the manager judge its stops");
+  if (input.callerIsManager === null)
+    return no("whether this session is the epic's recorded manager could not be told");
+  if (!input.callerIsManager) return no("this session is not the epic's recorded manager");
+  if (!input.epic) return no("the task belongs to no epic");
+  const branch = worktreeBranchFor(input.task);
+  if (!branch) return no("the task has no number, so it has no branch");
+  const key = { project: input.project, epic: input.epic, task: input.task, stop: "commit" };
+  const last = readApprovalState(root, key, false);
+  if (last.state === "none") return no("there is no earlier commit approval for this task");
+  if (last.state !== "ok") return no("the last commit-stop record could not be read");
+  const pending = readPendingEscalationState(root, key, false);
+  if (pending.state === "ok") return no("an escalation of the commit stop awaits the user's answer");
+  if (pending.state !== "none") return no("the commit stop's pending escalation could not be read");
+  const approvedAt = last.value.commit;
+  if (typeof approvedAt !== "string" || !HEX_ID.test(approvedAt.trim()))
+    return no("the last commit-stop record names no commit");
+  const judged = findApproval(root, key, approvedAt.trim());
+  if (!judged.ok)
+    return no(
+      judged.code === "rejected" ? "the last commit-stop record is a rejection" : `the last commit-stop record is not a valid approval (${judged.reason})`
+    );
+  const tip = input.git(input.repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}^{commit}`]);
+  const approved = input.git(input.repo, ["rev-parse", "--verify", "--quiet", `${approvedAt.trim()}^{commit}`]);
+  if (!tip || !HEX_ID.test(tip)) return no(`the tip of ${branch} could not be read`);
+  if (!approved || !HEX_ID.test(approved)) return no(`the approved commit ${approvedAt.trim()} could not be read`);
+  if (tip === approved) return { kind: "covered", commit: tip };
+  const line = input.git(input.repo, ["rev-list", "--parents", "-n", "1", tip]);
+  const ids2 = line?.trim().split(/\s+/) ?? [];
+  if (ids2[0] !== tip) return no(`the parents of ${branch}'s tip could not be read`);
+  const parents = ids2.slice(1);
+  if (parents.length !== 1)
+    return no(
+      `the tip of ${branch} (${tip}) is ${parents.length ? "a merge commit" : "a root commit"}, not a single commit on top of the approved ${approved}`
+    );
+  if (parents[0] !== approved)
+    return no(
+      `the tip of ${branch} (${tip}) is more than one commit past the approved ${approved}, or not on top of it`
+    );
+  if (userRecordFor(root, key, tip)) return no(`the user already answered the commit stop at ${tip}`);
+  const prev = judged.record;
+  try {
+    const { file } = writeApproval(root, {
+      ...key,
+      commit: tip,
+      decision: "approved",
+      source: "manager",
+      suite: approvableSuite(prev.suite, "commit") ?? void 0,
+      note: `recorded by the merge turn hand-over: the branch tip is the one commit on top of ${approved}, whose commit approval (${prev.source}) it follows`
+    });
+    return { kind: "written", file, commit: tip, follows: approved };
+  } catch (err) {
+    return { kind: "failed", reason: err instanceof Error ? err.message : String(err) };
+  }
+}
+function plainMergeTurnHandOver(task, base) {
+  const args = `--merge-turn ${import_node_path13.default.basename(task)} --base ${base}`;
+  return {
+    kind: "not-written",
+    reason: `merge-turn records no approval; give the turn with \`${excludedCommandHint("approve", args)}\` (it prints the pinned approve command; run that) to record it`
+  };
+}
+function commitRequestHint(task) {
+  return `approval-request --task "${import_node_path13.default.basename(task)}" --stop "commit" --commit <sha>`;
+}
+function handOverManagerLine(result, task) {
+  const base = import_node_path13.default.basename(task);
+  const asToday = `The worker requests the commit approval as before (${commitRequestHint(base)}): judge it as usual.`;
+  switch (result.kind) {
+    case "written":
+      return `Maestro epic: commit approval recorded for ${base} at its branch tip ${result.commit}, following the commit approval at ${result.follows} (${result.file}). The worker sends no commit approval request before it merges.`;
+    case "covered":
+      return `Maestro epic: the commit approval at ${result.commit} already covers ${base}'s branch tip; nothing new was recorded.`;
+    case "not-written":
+      return `Maestro epic: no commit approval was recorded with the turn: ${result.reason}. ${asToday}`;
+    case "failed":
+      return `Maestro epic: the turn is given, but its commit approval could NOT be recorded: ${result.reason}. ${asToday}`;
+  }
+}
+function handOverWorkerLead(result, task) {
+  if (result.kind === "written" || result.kind === "covered")
+    return `A commit approval for your branch tip ${result.commit} is recorded with this turn, so step (1)'s check passes with no request.`;
+  return `No commit approval was recorded with this turn: when step (1)'s check fails, request it (${commitRequestHint(task)}) as before.`;
 }
 
 // src/core/worker-herdr-relay.ts
@@ -8875,7 +9018,7 @@ function mergeTurnSteps(task, worktree, base, host = false) {
     const num = worktreeBranchFor(task)?.replace(/^task-/, "") ?? "NNN";
     return `(1) get the commit approval for your branch's current commit (git rev-parse HEAD in your worktree); (2) detach HEAD at that commit: git -C ${handedMergeFolder(worktree)} switch --detach; (3) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} (on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); (4) move your branch to the merge commit with the advance-branch command your worktree's sandbox.excludedCommands lists, exactly as listed and alone in the call (node <installed plugin>/scripts/maestro-advance-branch.cjs --task ${num} --worktree ${worktree}); (5) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${import_node_path43.default.basename(task)} --base ${base}; (6) when it is green, ask for the merge approval for the new commit.`;
   }
-  return `(1) get the commit approval for your branch's current commit (git rev-parse HEAD in your worktree); (2) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} (on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); (3) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${import_node_path43.default.basename(task)} --base ${base}; (4) when it is green, ask for the merge approval for the new commit.`;
+  return `(1) run the approval check for the commit stop of your branch's current commit (git rev-parse HEAD in your worktree): node .claude/scripts/maestro-epic.cjs approval-check --task "${import_node_path43.default.basename(task)}" --stop "commit" --commit <sha>; only when it fails, request the commit approval and wait for it; (2) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} (on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); (3) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${import_node_path43.default.basename(task)} --base ${base}; (4) when it is green, ask for the merge approval for the new commit.`;
 }
 function realOrNull(p) {
   try {
@@ -9037,6 +9180,9 @@ function stopCommand(name, full = false) {
   formatReady,
   formatServicesRemoval,
   gateManagerApproval,
+  handOverCommitApproval,
+  handOverManagerLine,
+  handOverWorkerLead,
   handedMergeCommand,
   herdrPaneRunner,
   herdrResumeCalls,
@@ -9098,6 +9244,7 @@ function stopCommand(name, full = false) {
   parseTestRecord,
   parseWorkerServices,
   partlyFiledQuestionsReason,
+  plainMergeTurnHandOver,
   planHostVerify,
   planManagerHerdrResume,
   planTrust,

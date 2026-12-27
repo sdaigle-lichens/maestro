@@ -284,6 +284,11 @@ export {
   isEscalationQuestion,
   prefilledMarkedAnswer,
   classifyApprovalPrompt,
+  // `410`: the merge turn's hand-over records the worker's commit approval.
+  handOverCommitApproval,
+  handOverManagerLine,
+  handOverWorkerLead,
+  plainMergeTurnHandOver,
 } from "../manager-approval.js";
 
 // `288`: what a merge may trust: the launch record, the test record, host-run files, failure routing.

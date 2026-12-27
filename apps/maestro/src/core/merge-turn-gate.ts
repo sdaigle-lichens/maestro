@@ -166,8 +166,10 @@ function handedMergeFolder(worktree: string): string {
 
 /**
  * The worker's steps in its merge turn, in the one order every text gives: commit approval, merge of the
- * handed commit, `tested`, merge approval. `315`: a host worker merges on a HEAD detached at its branch's
- * tip, then moves the branch with the `218` advance-branch command its prepare step granted, before `tested`.
+ * handed commit, `tested`, merge approval. `410`: a Docker worker first runs the approval check for the commit
+ * stop and requests the approval only when the check fails, since the manager's hand-over may have recorded it.
+ * `315`: a host worker merges on a HEAD detached at its branch's tip, then moves the branch with the `218`
+ * advance-branch command its prepare step granted, before `tested`.
  */
 export function mergeTurnSteps(task: string, worktree: string, base: string, host = false): string {
   if (host) {
@@ -184,7 +186,9 @@ export function mergeTurnSteps(task: string, worktree: string, base: string, hos
     );
   }
   return (
-    "(1) get the commit approval for your branch's current commit (git rev-parse HEAD in your worktree); " +
+    "(1) run the approval check for the commit stop of your branch's current commit (git rev-parse HEAD in your worktree): " +
+    `node .claude/scripts/maestro-epic.cjs approval-check --task "${path.basename(task)}" --stop "commit" --commit <sha>; ` +
+    "only when it fails, request the commit approval and wait for it; " +
     `(2) merge the handed commit, never rebase, with exactly this command, alone in the call: ${handedMergeCommand(worktree, base)} ` +
     "(on a conflict, resolve it in your worktree and run git commit: the same commit approval covers it, so ask for nothing new); " +
     `(3) run the project's full suite: node .claude/scripts/maestro-task-status.cjs tested ${path.basename(task)} --base ${base}; ` +
