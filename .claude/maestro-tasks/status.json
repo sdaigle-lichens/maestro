@@ -2782,7 +2782,11 @@
       "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "4e4a263d4acd0264ceb62ed955d5d642fc586d6d",
+      "at": "2026-12-27T00:46:51.117Z"
+    }
   },
   "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md": {
     "status": "done",
