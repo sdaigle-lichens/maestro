@@ -6,6 +6,12 @@ import { maybeRunAgentSdkSmoke } from "./agent-sdk-smoke.js";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// The name in the menus ("About Maestro", "Quit Maestro"). userData is derived from the name, so it is
+// pinned first: on a case-sensitive disk the capital M would otherwise lose the recent projects.
+const userData = app.getPath("userData");
+app.setName("Maestro");
+app.setPath("userData", userData);
+
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1440,
@@ -16,6 +22,8 @@ function createWindow(): BrowserWindow {
     autoHideMenuBar: true,
     backgroundColor: "#0b0b0c",
     title: "Maestro",
+    // Linux and Windows. macOS ignores it and uses the bundle's icon (scripts/branded-electron.ts).
+    icon: path.join(dirname, "../../resources/icon.png"),
     webPreferences: {
       preload: path.join(dirname, "../preload/index.js"),
       // The renderer is a plain SPA with no node access — every filesystem touch goes through

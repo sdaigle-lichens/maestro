@@ -82,5 +82,5 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 | 7 | 363 herdr events instead of the 5 s poll | main | herdr module (owner); `managers-rail.ts`; manager page; page payload types — merges after 362, merges main into its branch |
 
 362 and 363 are blocked by 361 (token-saving epic; user decision 2026-12-18: that refactor lands
-first). 362 and 363 change no plugin file: no plugin version bump. 363 waits for its live precondition
-(the user confirms a socket `events.subscribe` delivers `pane_agent_status_changed`) before it is spawned.
+first). 362 and 363 change no plugin file: no plugin version bump. 363's live precondition
+passed on 2026-12-26 (the user's run; result, message format and limits are in the task file).

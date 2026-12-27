@@ -2765,18 +2765,24 @@
     }
   },
   "362-a-manager-s-plain-question-shows-its-numbered-options-as-a-list-picked-with-the-arrow-keys.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "landing": {
+      "result": "merged",
+      "sha": "429458ecd986381df33cc79fe3e1ee3cfebaa1e3",
+      "at": "2026-12-27T00:30:22.038Z"
+    }
   },
   "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "361-a-sender-s-later-round-writes-its-own-numbered-message-file-so-an-earlier-round-s-file-is-never-overwritten.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "364-the-guards-share-one-descriptor-check-one-write-tool-list-and-path-key-map-and-one-workflow-node-to-agent-lookup-with-no-change-in-what-they-allow-or-refuse.md": {
     "status": "done",
@@ -3263,5 +3269,15 @@
       "sha": "b0bd28c90ff92a93508413288bdd58aa026974f4",
       "at": "2026-12-26T22:01:24.203Z"
     }
+  },
+  "410-giving-a-docker-worker-the-merge-turn-also-records-its-commit-approval-so-it-asks-for-none-before-bringing-in-main.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "411-evaluation-are-approval-requests-with-facts-computed-by-a-script-worth-building-as-a-safety-fix.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }

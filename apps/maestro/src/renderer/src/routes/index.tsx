@@ -5,6 +5,7 @@ import { useProject } from "../utils/project-context";
 import { installBadge, useInstall } from "../utils/install-context";
 import HamburgerMenu from "../components/hamburger-menu";
 import { NAV_LINK } from "../components/top-nav";
+import logo from "../assets/logo.svg";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -57,6 +58,7 @@ function Home() {
 
       <div className="flex-1 flex flex-col items-center justify-center gap-8 p-8">
         <div className="text-center">
+          <img src={logo} alt="" className="mx-auto mb-2 w-24 h-24" />
           <h1 className="mb-1 text-2xl font-semibold">Maestro</h1>
           <p className="text-[13px] text-maestro-muted m-0">
             {current ? (

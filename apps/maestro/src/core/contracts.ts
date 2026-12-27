@@ -2718,11 +2718,31 @@ export type ManagerConversationEntry =
   | { kind: "input"; id: string; text: string }
   | { kind: "tools"; id: string; calls: ManagerToolCall[] };
 
+/** `362`: one numbered option of a marked plain question, as `markedQuestionOptions` parsed it. */
+export interface ManagerQuestionOption {
+  /** The option's number as written (`1`, `2`, ...). */
+  number: number;
+  /** The option's text, its continuation lines joined with one space, trimmed. */
+  text: string;
+  /** What a pick sends as the reply: `<number>. <text>` (user decision, 2026-12-18). */
+  reply: string;
+}
+
 /** `268`: the question pinned above the reply box: the newest marked plain question with no later user reply. */
 export interface ManagerPinnedQuestion {
   /** The `manager` entry it is (it may be outside `entries` when the conversation was cut to the newest rows). */
   id: string;
   text: string;
+  /**
+   * `362`: its numbered options, in order, for the pick list; empty when none could be parsed (then the page
+   * shows `text` only, as before). A pick goes through `managers:reply` with the option's `reply`.
+   */
+  options: ManagerQuestionOption[];
+  /**
+   * `362`: what the page shows above the option list: `text` without the parsed option lines (question and
+   * closing invitation kept). Equal to `text` when `options` is empty.
+   */
+  displayText: string;
 }
 
 /** `268`: everything the manager page draws for one manager. Not tied to the project open in the app. */

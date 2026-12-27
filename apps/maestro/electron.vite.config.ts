@@ -4,6 +4,7 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { brandedElectron } from "./scripts/branded-electron.js";
 
 /**
  * `electron` must be externalized explicitly, via `rollupOptions.external`.
@@ -53,6 +54,10 @@ const EXTERNAL = [
   ...RUNTIME_DEPS,
   ...(RUNTIME_DEPS.length ? [new RegExp(`^(${RUNTIME_DEPS.map(escape).join("|")})/`)] : []),
 ];
+
+// electron-vite reads this when it launches the app (`dev` and `preview`); see the script for why.
+const electronExecutable = process.env.ELECTRON_EXEC_PATH || brandedElectron(__dirname);
+if (electronExecutable) process.env.ELECTRON_EXEC_PATH = electronExecutable;
 
 export default defineConfig({
   main: {
