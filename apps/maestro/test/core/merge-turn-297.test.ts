@@ -495,7 +495,10 @@ describe("every merge-turn text gives the same order and command (297)", () => {
       "landing skill",
       section(read("plugins/maestro/skills/land-the-task/references/containerized-worker.md"), "## The merge turn"),
     ],
-    ["manager skill", section(read("plugins/maestro/skills/maestro-manager/SKILL.md"), "### The merge turn")],
+    [
+      "manager skill",
+      section(read("plugins/maestro/skills/maestro-manager/references/merging.md"), "### The merge turn"),
+    ],
   ];
 
   it("commit approval, merge of the handed commit, tested, merge approval; never a rebase", () => {

@@ -13,6 +13,8 @@ const flat = (text: string) => text.replace(/\s+/g, " ");
 
 const ROUTE = read("../../src/renderer/src/routes/maestro.tsx");
 const MANAGER_SKILL = read("../../../../plugins/maestro/skills/maestro-manager/SKILL.md");
+// 412: the full approvals_in_manager rule lives in the manager skill's references/approvals.md; the core keeps it short.
+const MANAGER_APPROVALS = read("../../../../plugins/maestro/skills/maestro-manager/references/approvals.md");
 const TEMPLATE = read("../../../../plugins/maestro/templates/maestro/SKILL.md");
 
 const HOST_CAVEAT = "permission-level protection (a deny rule and a hook), not the isolation a Docker worker has";
@@ -38,7 +40,9 @@ describe("the approvals_in_manager setting on /maestro (194)", () => {
 
 describe("the shipped manager skill and orchestrator template state the same host caveat (194)", () => {
   it("the manager skill names the host caveat and the Docker unblock command", () => {
-    expect(flat(MANAGER_SKILL)).toContain("permission-level protection, not the isolation a Docker worker has");
+    expect(flat(MANAGER_APPROVALS)).toContain("permission-level protection, not the isolation a Docker worker has");
+    expect(MANAGER_APPROVALS).toContain(DOCKER_UNBLOCK);
+    expect(flat(MANAGER_SKILL)).toContain("Host guards are permission-level, not isolation.");
     expect(MANAGER_SKILL).toContain(DOCKER_UNBLOCK);
   });
 

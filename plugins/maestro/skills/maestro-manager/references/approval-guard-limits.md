@@ -1,6 +1,6 @@
 # Limits of the approval guard on the host
 
-Read from the manager skill's **Answering an approval request** when the user asks how far to trust the
+Read from **Answering an approval request** in [approvals.md](approvals.md) when the user asks how far to trust the
 approval records or the guard on a host session. Say plainly: on the host this is permission-level
 protection, not the isolation a Docker worker has. The guard reads the command; it does not confine the
 process, so a session set on getting round it still can:

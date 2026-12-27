@@ -1,6 +1,6 @@
 # Host worker worktree: the prepare step's branches
 
-Read from **Spawning workers** step 4.0 of the manager skill, when the prepare command's output is not
+Read from **Spawning workers** step 4.0 ([spawning.md](spawning.md)), when the prepare command's output is not
 clean, a host worker's commit fails on its branch ref, or the user asks what the grant contains. The
 rules of step 4.0 still apply: run the prepare command exactly as printed, alone in its call; a line
 starting `! ` is the user's to run, never yours.
@@ -73,6 +73,6 @@ A worker whose commit fails because its branch ref cannot be updated (Linux bubb
 `couldn't set 'refs/heads/task-NNN'`, or `Read-only file system` on `refs/heads/task-NNN.lock`) commits on
 a detached HEAD, then runs the advance-branch command as its own call, which moves only branch
 `task-NNN`, fast-forward only (`218`). A rebase inside the sandbox still cannot move the branch, so a host
-worker in an epic brings the default branch in through its merge turn (**The merge turn** in the manager
-skill): it merges on a detached HEAD, then runs that command, which moves the branch to the merge commit
+worker in an epic brings the default branch in through its merge turn (**The merge turn** in
+[merging.md](merging.md)): it merges on a detached HEAD, then runs that command, which moves the branch to the merge commit
 as a fast-forward (`315`).

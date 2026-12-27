@@ -13,6 +13,11 @@ import { renderRuntime } from "../../src/core/runtime-instructions.js";
 const TASK = "201-foo.md";
 const EPIC = "e201";
 const MANAGER_SKILL = path.resolve(__dirname, "../../../../plugins/maestro/skills/maestro-manager/SKILL.md");
+const MANAGER_REF = (f: string) =>
+  path.resolve(__dirname, "../../../../plugins/maestro/skills/maestro-manager/references", f);
+const MANAGER_REPORTS = MANAGER_REF("reports.md");
+const MANAGER_SPAWNING = MANAGER_REF("spawning.md");
+const MANAGER_REVIEW = MANAGER_REF("manager-review.md");
 // 374: the Docker worker passages moved to the manager's containerized-worker reference.
 const MANAGER_CONTAINER = path.resolve(
   __dirname,
@@ -96,7 +101,8 @@ describe("settled-decisions wording (370)", () => {
   );
 
   it("the manager skill has a Settled decisions rule: when a line or row moves, what stays, the pointer form", () => {
-    const skill = fs.readFileSync(MANAGER_SKILL, "utf8");
+    // 412: the settled-decisions rule moved to references/reports.md.
+    const skill = fs.readFileSync(MANAGER_REPORTS, "utf8");
     expect(skill).toMatch(/## Settled decisions/);
     expect(skill).toMatch(/every task a decision line or merge-plan row\s+names has merged/);
     expect(skill).toMatch(/\.claude\/epics\/<slug>\/EPIC-decisions\.md/);
@@ -106,16 +112,18 @@ describe("settled-decisions wording (370)", () => {
   });
 
   it("the merge plan holds one row per unmerged task; a remaining row citing a moved task is not stale", () => {
-    const skill = fs.readFileSync(MANAGER_SKILL, "utf8");
+    // 412: the merge plan moved to references/spawning.md.
+    const skill = fs.readFileSync(MANAGER_SPAWNING, "utf8");
     expect(skill).toMatch(/one row\s+per task not merged yet \(merged rows: `EPIC-decisions\.md`\)/);
     expect(skill).toMatch(/a remaining row citing a moved task\s+is not\s+stale/);
     expect(skill).toMatch(
-      /Order each overlap \(`blockedBy` edge or merge order\), run the \*\*Epic boundaries\*\* start step,\s+then spawn in the table's order\./
+      /Order each overlap \(`blockedBy` edge or merge order\), run the \*\*Epic boundaries\*\* \(epic-boundaries\.md\) start step,\s+then spawn in the table's order\./
     );
   });
 
   it("the reading rules name EPIC-decisions.md for moved points (Answer from what you have, direction review)", () => {
-    const skill = fs.readFileSync(MANAGER_SKILL, "utf8");
+    // 412: the direction review moved to references/manager-review.md.
+    const skill = fs.readFileSync(MANAGER_REVIEW, "utf8");
     expect(skill).toMatch(/\(`EPIC-decisions\.md` for moved\s+points\)/);
     expect(skill).toMatch(/decisions \(`EPIC-decisions\.md` for moved points\)/);
   });

@@ -16,6 +16,7 @@ const PLUGIN = findUpPluginRoot(here)!;
 const SKILL = path.join(PLUGIN, "skills", "maestro-manager", "SKILL.md");
 // 374: replying to and resuming a Docker worker moved to this reference.
 const CONTAINER = path.join(PLUGIN, "skills", "maestro-manager", "references", "containerized-worker.md");
+const SPAWNING = path.join(PLUGIN, "skills", "maestro-manager", "references", "spawning.md");
 const EPIC_SCRIPT = path.join(PLUGIN, "scripts", "maestro-epic.cjs");
 const EPIC_LIB = path.join(PLUGIN, "scripts", "lib", "maestro-epic.cjs");
 
@@ -49,13 +50,17 @@ describe("no manager instruction runs herdr pane run with a manager message (326
     const skill = fs.readFileSync(CONTAINER, "utf8");
     const section = skill.slice(skill.indexOf("## Replying to a containerized worker"));
     const body = section.slice(0, section.indexOf("\n## ", 5));
-    expect(body).toContain('maestro-epic.cjs" send --task <task.md> --file <message file>');
+    // 412: references write the epic CLI in the core's command form, never with the skill-folder variable.
+    expect(body).toContain("`maestro-epic.cjs send --task <task.md> --file <message file>`");
+    expect(skill).not.toContain("CLAUDE_SKILL_DIR");
     expect(body).toContain("Never run `herdr pane run` with a message yourself");
     expect(body).not.toMatch(/herdr pane run <pane id> "\[manager message\]/);
   });
 
   it("the launch and resume steps keep their herdr pane run lines", () => {
-    const skill = fs.readFileSync(SKILL, "utf8") + fs.readFileSync(CONTAINER, "utf8");
+    // 412: the launch steps moved to references/spawning.md, which the core's event table names.
+    expect(fs.readFileSync(SKILL, "utf8")).toContain("| spawning.md;");
+    const skill = fs.readFileSync(SPAWNING, "utf8") + fs.readFileSync(CONTAINER, "utf8");
     expect(skill).toContain('`herdr pane run <pane id> "<launch command>"`');
     expect(skill).toContain('`herdr pane run <pane id> "<resume command>"`');
   });

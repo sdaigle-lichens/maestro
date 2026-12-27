@@ -11,10 +11,18 @@ const SKILL = readFileSync(
   "utf8"
 );
 const flat = (text: string) => text.replace(/\s+/g, " ");
+// 412: spawning and the loop's details moved from the core to the skill's references.
+const ref = (name: string) =>
+  readFileSync(
+    fileURLToPath(new URL(`../../../../plugins/maestro/skills/maestro-manager/references/${name}`, import.meta.url)),
+    "utf8"
+  );
+const SPAWNING = ref("spawning.md");
+const REPORTS = ref("reports.md");
 
 /** The text of "Spawning workers" step 3, from its line to the start of step 4. */
 function step3(): string {
-  const text = flat(SKILL);
+  const text = flat(SPAWNING);
   const start = text.indexOf("3. **Ask once, or start without asking.**");
   const end = text.indexOf("4. **For each task you start**", start);
   expect(start).toBeGreaterThan(-1);
@@ -59,7 +67,9 @@ describe("maestro-manager skill: spawning workers branches on auto_spawn_workers
   });
 
   it("the loop's offer step starts [spawn] tasks without asking when the setting is on, and still offers when off", () => {
-    const text = flat(SKILL);
+    // The core's loop keeps the rule in short.
+    expect(flat(SKILL)).toContain("(`auto_spawn_workers` on: without asking; off: never without the user's yes)");
+    const text = flat(REPORTS);
     const start = text.indexOf("5. **Offer the next task.**");
     const end = text.indexOf("6. **Clean up after a verified merge.**", start);
     expect(start).toBeGreaterThan(-1);
@@ -70,7 +80,7 @@ describe("maestro-manager skill: spawning workers branches on auto_spawn_workers
   });
 
   it("the ready step's default cap is the project's max_parallel_workers, and --cap still wins", () => {
-    const text = flat(SKILL);
+    const text = flat(SPAWNING);
     expect(text).toContain("`max_parallel_workers` in `.claude/maestro.json`, default 5");
     expect(text).toContain("add `--cap <n>` only when the user asked for a different limit");
   });

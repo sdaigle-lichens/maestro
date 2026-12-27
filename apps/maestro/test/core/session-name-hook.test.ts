@@ -814,5 +814,12 @@ describe("the maestro-manager skill tells a renamed manager to re-run set-manage
       "a renamed manager asks the user to confirm, then re-runs `set-manager <slug>` to update it"
     );
     expect(flat).toContain("a typed name wins over the generated one, never over a name the user gave");
+    // 412: the full rule (a name never looked up or typed) lives in references/opening.md.
+    const opening = fs
+      .readFileSync(path.join(PLUGIN_ROOT, "skills", "maestro-manager", "references", "opening.md"), "utf8")
+      .replace(/\s+/g, " ");
+    expect(opening).toContain(
+      "a renamed manager asks the user to confirm, then re-runs `set-manager <slug>` to update it"
+    );
   });
 });

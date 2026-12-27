@@ -30,7 +30,8 @@ const SAFETY =
 
 const INSTRUCTIONS =
   'Epic inbox events arrive as <channel source="epic" kind="report|note|review|question|launch-failed" entry_id file>: run `reports <epic>` (maestro-epic.cjs) and handle it with the maestro-manager skill text already in this conversation. ' +
-  "Invoke that skill again only when its text is no longer in context (a new session, or a compaction that dropped it or kept it cut short), never once per event. " +
+  "Before you act, read the file under its references/ folder that the skill's event table names for that event, and read it again after a compaction. " +
+  "Invoke that skill again only when its text is no longer in context (a new session, or a compaction that dropped it or kept it cut short; one that kept its whole core needs no reload), never once per event. " +
   SAFETY +
   ' kind="test" (no file) only proves delivery: nothing to read or acknowledge.';
 

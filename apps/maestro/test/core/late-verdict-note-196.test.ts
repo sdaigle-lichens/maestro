@@ -47,6 +47,9 @@ describe("late manager verdict over a fallback human review (196)", () => {
     expect(template).toContain("## Fallback to human review");
     expect(template).toContain("replaces the pending human review");
     expect(template).toContain("the manager's verdict id");
-    expect(read("skills", "maestro-manager", "SKILL.md")).toContain("replaces that pending human review");
+    // 412: manager review requests moved to the manager skill's references/manager-review.md.
+    expect(read("skills", "maestro-manager", "references", "manager-review.md")).toContain(
+      "replaces that pending human review"
+    );
   });
 });
