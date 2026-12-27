@@ -3,8 +3,8 @@ name: electron-shell-invariants
 description: "Invariants of the Electron shell: hash history, CSP without inline script, asar packaging, the settingSources lockstep in agent-sdk.ts, project-switch keying, code splitting, isolation. Use when changing Electron or Vite config, state across project switches, or a route blank only when packaged."
 metadata:
   type: concept-skill
-  version: "2.24"
-  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
+  version: "2.25"
+  last-update: 5216f47aec409277ca77c4fe539dc0319a2aebb8
 ---
 
 # Electron shell invariants
@@ -136,7 +136,7 @@ derived state by `projectRoot` so the re-run can't clobber an edit.
 - `log-view`'s worktree tabs (`075`) are keyed by their own worktree root, live in a main-side registry
   (`worktreeTabs` in `src/main/ipc.ts`) and a provider (`WorktreeLogProvider`) that a project switch never
   touches, and the provider's list-fold only adds tabs.
-- The managers rail (`267`) is cross-project: main owns one herdr poller (`startManagersPoller` in
+- The managers rail (`267`) is cross-project: main owns one herdr driver (`startManagersPoller`: herdr status events plus a 15 s backstop poll, started in
   `registerIpc`, stopped in `disposeIpc`) and pushes `managersChanged` to every window; `ManagersProvider`
   in `__root.tsx` holds it. A project switch (`announce`) only calls `refreshManagers()`, which updates the
   "Not running" group for the new project, and never clears the snapshot. Its handlers take a manager

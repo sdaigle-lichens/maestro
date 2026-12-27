@@ -873,7 +873,7 @@ export const IPC = {
   tasksUnsubscribe: "tasks:unsubscribe",
   // `236`: the open project's epics for the Epics tab of /maestro-tasks. Never writes epic state.
   epicsList: "epics:list",
-  // `267`: the managers rail. `snapshot` = the cached cross-project snapshot (main polls herdr every 5 s);
+  // `267`: the managers rail. `snapshot` = the cached cross-project snapshot (main follows herdr's agent-status events, with a 15 s backstop poll: `363`);
   // `copyStartLine` writes a "Not running" manager's start line to the clipboard in MAIN and returns it;
   // `markSeen` records that the user opened a manager (clears its unread dot, survives a restart).
   managersSnapshot: "managers:snapshot",
@@ -1013,6 +1013,9 @@ export const IPC_EVENTS = {
   configChanged: "config:changed",
   // `267`: the managers rail's snapshot, pushed to every window whenever it changed. NOT cleared by a project switch.
   managersChanged: "managers:changed",
+  // `363`: the manager keys herdr reported activity for (after their event-driven refresh), sent whether or not the
+  // snapshot changed: a fast turn can leave the snapshot as it was while the manager's page has a new message.
+  managersActivity: "managers:activity",
 } as const;
 
 // `065`. One tab per live session across every project the app knows about, so every push off
@@ -1542,8 +1545,17 @@ export interface MaestroApi {
     copyStartLine(key: string): Promise<ManagerStartLine>;
     /** The user opened this avatar's manager: clears its unread dot (persisted). Returns the updated snapshot. */
     markSeen(key: string): Promise<ManagersSnapshot>;
-    /** Every new snapshot main polls (about every 5 s, only when it changed). Returns the unsubscribe. */
+    /**
+     * Every new snapshot main publishes, only when it changed: within about a second of a herdr agent-status event,
+     * else from the 15 s backstop poll. Returns the unsubscribe.
+     */
     onChanged(cb: (snapshot: ManagersSnapshot) => void): () => void;
+    /**
+     * `363`: the keys of managers herdr reported activity for, after main refreshed them. Fires even when the
+     * snapshot did not change (a fast turn), so an open page for one of these keys should re-read `page(key)`.
+     * Returns the unsubscribe.
+     */
+    onActivity(cb: (keys: string[]) => void): () => void;
     /**
      * `268`: one manager's page (conversation, pinned question, state, a blocked manager's screen, the
      * plain-questions hint), read fresh. Not cached or pushed: re-call it (e.g. on `onChanged`) to refresh.

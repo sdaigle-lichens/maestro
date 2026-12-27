@@ -223,6 +223,13 @@ const api: MaestroApi = {
       ipcRenderer.on(IPC_EVENTS.managersChanged, listener);
       return () => ipcRenderer.removeListener(IPC_EVENTS.managersChanged, listener);
     },
+    onActivity: (cb) => {
+      const listener = (_e: unknown, keys: unknown) => {
+        if (Array.isArray(keys)) cb(keys.filter((k): k is string => typeof k === "string"));
+      };
+      ipcRenderer.on(IPC_EVENTS.managersActivity, listener);
+      return () => ipcRenderer.removeListener(IPC_EVENTS.managersActivity, listener);
+    },
   },
   create: {
     options: () => ipcRenderer.invoke(IPC.createOptions),
