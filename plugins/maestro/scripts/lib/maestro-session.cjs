@@ -1228,16 +1228,16 @@ function pluginCopyStandsDown(scriptPath, where, event, env = process.env) {
 }
 
 // src/core/worker-hook-proof.ts
+var import_node_fs12 = __toESM(require("node:fs"), 1);
+var import_node_path10 = __toESM(require("node:path"), 1);
+
+// src/core/session-heartbeat.ts
 var import_node_fs11 = __toESM(require("node:fs"), 1);
 var import_node_path9 = __toESM(require("node:path"), 1);
 
-// src/core/session-heartbeat.ts
+// src/core/handoff-channels.ts
 var import_node_fs10 = __toESM(require("node:fs"), 1);
 var import_node_path8 = __toESM(require("node:path"), 1);
-
-// src/core/handoff-channels.ts
-var import_node_fs9 = __toESM(require("node:fs"), 1);
-var import_node_path7 = __toESM(require("node:path"), 1);
 
 // src/core/session-runtime.ts
 var import_node_fs8 = __toESM(require("node:fs"), 1);
@@ -1380,6 +1380,348 @@ function appendSessionLog(claudeDir, entry, payload) {
   import_node_fs8.default.appendFileSync(paths.log, JSON.stringify(stamped) + "\n");
 }
 
+// src/core/no-follow-fs.ts
+var import_node_fs9 = __toESM(require("node:fs"), 1);
+var import_node_path7 = __toESM(require("node:path"), 1);
+var WorktreeLinkRefusal = class extends Error {
+  link;
+  /** What sits at `link` ("a symlink", "a hard link", "not a regular file"). */
+  what;
+  constructor(link, what = "a symlink") {
+    super(`${link} is ${what}, so nothing was written through it`);
+    this.name = "WorktreeLinkRefusal";
+    this.link = link;
+    this.what = what;
+  }
+};
+function isLinkRefusal(err) {
+  return !!err && typeof err === "object" && err.name === "WorktreeLinkRefusal";
+}
+function linkOnTheWay(root, target) {
+  const rel = import_node_path7.default.relative(root, target);
+  if (rel === "") return null;
+  if (rel === ".." || rel.startsWith(`..${import_node_path7.default.sep}`) || import_node_path7.default.isAbsolute(rel)) return target;
+  let cur = root;
+  for (const part of rel.split(import_node_path7.default.sep)) {
+    cur = import_node_path7.default.join(cur, part);
+    let st;
+    try {
+      st = import_node_fs9.default.lstatSync(cur);
+    } catch {
+      return null;
+    }
+    if (st.isSymbolicLink()) return cur;
+  }
+  return null;
+}
+function refuseLinkOnTheWay(root, target) {
+  const link = linkOnTheWay(root, target);
+  if (link) throw new WorktreeLinkRefusal(link);
+}
+var procFdCache;
+function procFd() {
+  if (procFdCache === void 0) {
+    try {
+      procFdCache = process.platform === "linux" && import_node_fs9.default.statSync("/proc/self/fd").isDirectory();
+    } catch {
+      procFdCache = false;
+    }
+  }
+  return procFdCache;
+}
+function rootReal(root) {
+  return import_node_path7.default.join(import_node_fs9.default.realpathSync(import_node_path7.default.dirname(root)), import_node_path7.default.basename(root));
+}
+var afterFolderCheck = null;
+var errCode = (err) => err?.code;
+function unlinkEntry(p) {
+  try {
+    import_node_fs9.default.unlinkSync(p);
+  } catch (err) {
+    if (errCode(err) !== "ENOENT") throw err;
+  }
+}
+function confirmFd(root, p, fd) {
+  if (procFd()) {
+    let actual = null;
+    try {
+      actual = import_node_fs9.default.readlinkSync(`/proc/self/fd/${fd}`);
+    } catch {
+    }
+    if (actual !== import_node_path7.default.join(rootReal(root), import_node_path7.default.relative(root, p))) throw new WorktreeLinkRefusal(p);
+    return;
+  }
+  if (import_node_fs9.default.lstatSync(root, { throwIfNoEntry: false })?.isSymbolicLink()) throw new WorktreeLinkRefusal(root);
+  refuseLinkOnTheWay(root, p);
+  const open = import_node_fs9.default.fstatSync(fd);
+  const now = import_node_fs9.default.lstatSync(p);
+  if (open.dev !== now.dev || open.ino !== now.ino) throw new WorktreeLinkRefusal(p);
+}
+function confirmEntryFd(root, file, fd, open, at, recheck) {
+  if (!procFd()) return confirmFd(root, file, fd);
+  recheck();
+  const now = import_node_fs9.default.lstatSync(at(import_node_path7.default.basename(file)), { throwIfNoEntry: false });
+  if (!now || !now.isFile() || now.dev !== open.dev || now.ino !== open.ino) throw new WorktreeLinkRefusal(file);
+}
+function inFolder(root, dir, act) {
+  refuseLinkOnTheWay(root, dir);
+  let fd;
+  try {
+    fd = import_node_fs9.default.openSync(dir, import_node_fs9.default.constants.O_RDONLY | (import_node_fs9.default.constants.O_DIRECTORY ?? 0) | (import_node_fs9.default.constants.O_NOFOLLOW ?? 0));
+  } catch (err) {
+    const isLink = () => linkOnTheWay(root, dir) !== null || import_node_fs9.default.lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink();
+    if (errCode(err) === "ELOOP" || errCode(err) === "ENOTDIR" && isLink()) throw new WorktreeLinkRefusal(dir);
+    throw err;
+  }
+  try {
+    confirmFd(root, dir, fd);
+    if (afterFolderCheck) afterFolderCheck(dir);
+    const pinned = fd;
+    return act(
+      procFd() ? (name) => `/proc/self/fd/${pinned}/${name}` : (name) => import_node_path7.default.join(dir, name),
+      () => confirmFd(root, dir, pinned)
+    );
+  } finally {
+    import_node_fs9.default.closeSync(fd);
+  }
+}
+function openConfirmed(root, file, flags) {
+  return inFolder(root, import_node_path7.default.dirname(file), (at, recheck) => {
+    let fd;
+    try {
+      fd = import_node_fs9.default.openSync(at(import_node_path7.default.basename(file)), flags | (import_node_fs9.default.constants.O_NOFOLLOW ?? 0), 420);
+    } catch (err) {
+      if (errCode(err) === "ELOOP") throw new WorktreeLinkRefusal(file);
+      throw err;
+    }
+    try {
+      const st = import_node_fs9.default.fstatSync(fd);
+      if (!st.isFile()) throw new WorktreeLinkRefusal(file, "not a regular file");
+      if (st.nlink > 1) throw new WorktreeLinkRefusal(file, "a hard link");
+      confirmEntryFd(root, file, fd, st, at, recheck);
+      return fd;
+    } catch (err) {
+      import_node_fs9.default.closeSync(fd);
+      throw err;
+    }
+  });
+}
+function mkdirNoFollow(root, dir) {
+  refuseLinkOnTheWay(root, dir);
+  const rel = import_node_path7.default.relative(root, dir);
+  if (rel === "") return;
+  let cur = root;
+  for (const part of rel.split(import_node_path7.default.sep)) {
+    inFolder(root, cur, (at, recheck) => {
+      recheck();
+      try {
+        import_node_fs9.default.mkdirSync(at(part));
+      } catch (err) {
+        if (errCode(err) !== "EEXIST") throw err;
+      }
+    });
+    cur = import_node_path7.default.join(cur, part);
+    const st = import_node_fs9.default.lstatSync(cur);
+    if (st.isSymbolicLink()) throw new WorktreeLinkRefusal(cur);
+    if (!st.isDirectory()) throw new Error(`${cur} is not a folder`);
+  }
+}
+function writeFileNoFollow(root, file, data, mode) {
+  writeConfirmed(root, file, data, mode, false);
+}
+function writeConfirmed(root, file, data, mode, onlyNew) {
+  mkdirNoFollow(root, import_node_path7.default.dirname(file));
+  const fd = openConfirmed(
+    root,
+    file,
+    import_node_fs9.default.constants.O_WRONLY | import_node_fs9.default.constants.O_CREAT | (onlyNew ? import_node_fs9.default.constants.O_EXCL : 0)
+  );
+  try {
+    import_node_fs9.default.ftruncateSync(fd, 0);
+    import_node_fs9.default.writeFileSync(fd, data);
+    if (mode !== void 0) import_node_fs9.default.fchmodSync(fd, mode);
+  } finally {
+    import_node_fs9.default.closeSync(fd);
+  }
+}
+function readFileNoFollow(root, file) {
+  let fd;
+  try {
+    fd = openConfirmed(root, file, import_node_fs9.default.constants.O_RDONLY | (import_node_fs9.default.constants.O_NONBLOCK ?? 0));
+  } catch (err) {
+    if (errCode(err) === "ENOENT") return null;
+    throw err;
+  }
+  try {
+    return import_node_fs9.default.readFileSync(fd, "utf8");
+  } finally {
+    import_node_fs9.default.closeSync(fd);
+  }
+}
+function copyFileNoFollow(root, src, dest) {
+  const data = import_node_fs9.default.readFileSync(src);
+  writeFileNoFollow(root, dest, data, import_node_fs9.default.statSync(src).mode & 4095);
+}
+function symlinkNoFollow(root, text2, dest) {
+  mkdirNoFollow(root, import_node_path7.default.dirname(dest));
+  inFolder(root, import_node_path7.default.dirname(dest), (at) => import_node_fs9.default.symlinkSync(text2, at(import_node_path7.default.basename(dest))));
+}
+function removeNoFollow(root, p) {
+  try {
+    removeEntry(root, p);
+  } catch (err) {
+    if (errCode(err) !== "ENOENT") throw err;
+  }
+}
+function removeEntry(root, p) {
+  const name = import_node_path7.default.basename(p);
+  inFolder(root, import_node_path7.default.dirname(p), (at) => {
+    let st;
+    try {
+      st = import_node_fs9.default.lstatSync(at(name));
+    } catch (err) {
+      if (errCode(err) === "ENOENT") return;
+      throw err;
+    }
+    if (!st.isDirectory()) {
+      unlinkEntry(at(name));
+      return;
+    }
+    removeContents(root, p);
+    try {
+      import_node_fs9.default.rmdirSync(at(name));
+    } catch (err) {
+      if (errCode(err) === "ENOTDIR") import_node_fs9.default.unlinkSync(at(name));
+      else if (errCode(err) !== "ENOENT") throw err;
+    }
+  });
+}
+function removeContents(root, dir) {
+  inFolder(root, dir, (at) => {
+    for (const child of import_node_fs9.default.readdirSync(at("."))) removeNoFollow(root, import_node_path7.default.join(dir, child));
+  });
+}
+function copyTreeNoFollow(root, src, dest) {
+  const st = import_node_fs9.default.lstatSync(src);
+  if (st.isSymbolicLink()) {
+    try {
+      symlinkNoFollow(root, import_node_fs9.default.readlinkSync(src), dest);
+    } catch (err) {
+      if (errCode(err) !== "EEXIST") throw err;
+    }
+  } else if (st.isDirectory()) {
+    mkdirNoFollow(root, dest);
+    for (const child of import_node_fs9.default.readdirSync(src)) copyTreeNoFollow(root, import_node_path7.default.join(src, child), import_node_path7.default.join(dest, child));
+  } else if (st.isFile()) {
+    try {
+      writeConfirmed(root, dest, import_node_fs9.default.readFileSync(src), st.mode & 4095, true);
+    } catch (err) {
+      if (errCode(err) !== "EEXIST") throw err;
+    }
+  }
+}
+function writeAtomicNoFollow(root, file, data) {
+  mkdirNoFollow(root, import_node_path7.default.dirname(file));
+  const name = import_node_path7.default.basename(file);
+  const tmp = `${name}.${process.pid}.tmp`;
+  inFolder(root, import_node_path7.default.dirname(file), (at, recheck) => {
+    unlinkEntry(at(tmp));
+    const fd = import_node_fs9.default.openSync(
+      at(tmp),
+      import_node_fs9.default.constants.O_WRONLY | import_node_fs9.default.constants.O_CREAT | import_node_fs9.default.constants.O_EXCL | (import_node_fs9.default.constants.O_NOFOLLOW ?? 0),
+      438
+    );
+    try {
+      try {
+        import_node_fs9.default.writeFileSync(fd, data);
+      } finally {
+        import_node_fs9.default.closeSync(fd);
+      }
+      recheck();
+      import_node_fs9.default.renameSync(at(tmp), at(name));
+    } catch (err) {
+      unlinkEntry(at(tmp));
+      throw err;
+    }
+  });
+}
+function readDirNoFollow(root, dir) {
+  try {
+    return inFolder(root, dir, (at) => import_node_fs9.default.readdirSync(at("."), { withFileTypes: true }));
+  } catch (err) {
+    if (errCode(err) === "ENOENT") return null;
+    throw err;
+  }
+}
+function listFilesNoFollow(root, dir) {
+  try {
+    return inFolder(root, dir, (at, recheck) => {
+      const files = [];
+      for (const d of import_node_fs9.default.readdirSync(at("."), { withFileTypes: true })) {
+        if (!d.isFile()) continue;
+        const st = import_node_fs9.default.lstatSync(at(d.name), { throwIfNoEntry: false });
+        if (st?.isFile()) files.push({ name: d.name, mtimeMs: st.mtimeMs });
+      }
+      recheck();
+      return files;
+    });
+  } catch (err) {
+    if (errCode(err) === "ENOENT") return [];
+    throw err;
+  }
+}
+function unlinkFileNoFollow(root, file, when) {
+  const name = import_node_path7.default.basename(file);
+  return inFolder(root, import_node_path7.default.dirname(file), (at, recheck) => {
+    const st = import_node_fs9.default.lstatSync(at(name));
+    if (!st.isFile() || when && !when(st)) return false;
+    recheck();
+    import_node_fs9.default.unlinkSync(at(name));
+    return true;
+  });
+}
+function rmdirNoFollow(root, dir, when) {
+  const name = import_node_path7.default.basename(dir);
+  return inFolder(root, import_node_path7.default.dirname(dir), (at, recheck) => {
+    const st = import_node_fs9.default.lstatSync(at(name));
+    if (!st.isDirectory() || when && !when(st)) return false;
+    recheck();
+    import_node_fs9.default.rmdirSync(at(name));
+    return true;
+  });
+}
+function moveFileNoFollow(root, from, to) {
+  mkdirNoFollow(root, import_node_path7.default.dirname(to));
+  inFolder(
+    root,
+    import_node_path7.default.dirname(from),
+    (atFrom, recheckFrom) => inFolder(root, import_node_path7.default.dirname(to), (atTo, recheckTo) => {
+      if (!import_node_fs9.default.lstatSync(atFrom(import_node_path7.default.basename(from))).isFile())
+        throw new WorktreeLinkRefusal(from, "not a regular file");
+      recheckFrom();
+      recheckTo();
+      import_node_fs9.default.renameSync(atFrom(import_node_path7.default.basename(from)), atTo(import_node_path7.default.basename(to)));
+    })
+  );
+}
+function ensureIgnoredFolderNoFollow(root, dir) {
+  mkdirNoFollow(root, dir);
+  const present = inFolder(root, dir, (at) => import_node_fs9.default.lstatSync(at(".gitignore"), { throwIfNoEntry: false }));
+  if (present?.isFile() && present.nlink === 1) return;
+  writeFileNoFollow(root, import_node_path7.default.join(dir, ".gitignore"), "*\n");
+}
+function withLinkAdvice(act, verb = "written") {
+  try {
+    return act();
+  } catch (err) {
+    if (isLinkRefusal(err)) {
+      const what = err.what ?? "a symlink";
+      err.message = `${err.link} is ${what}, so nothing was ${verb} through it. A worker may have planted it: remove ${err.link} (it is not Maestro's), then run the command again`;
+    }
+    throw err;
+  }
+}
+
 // src/core/handoff-channels.ts
 var CHANNEL_AGE_CAP_MS = 14 * 24 * 60 * 60 * 1e3;
 var CLAIM_IDLE_CAP_MS = 15 * 60 * 1e3;
@@ -1399,34 +1741,34 @@ function isChannelScope(name) {
 function channelScopeFromState(state, sessionId) {
   const task = state && typeof state === "object" ? state.active_task : void 0;
   if (typeof task === "string") {
-    const m = TASK_PREFIX_RE.exec(import_node_path7.default.basename(task));
+    const m = TASK_PREFIX_RE.exec(import_node_path8.default.basename(task));
     if (m) return `task-${m[1]}`;
   }
   return isValidSessionId(sessionId) ? `session-${sessionId.slice(0, 8)}` : NO_SESSION_SCOPE;
 }
 function channelScopeOf(projectDir, sessionId) {
-  const paths = sessionPathsFor(import_node_path7.default.join(projectDir, ".claude"), sessionId);
+  const paths = sessionPathsFor(import_node_path8.default.join(projectDir, ".claude"), sessionId);
   return channelScopeFromState(paths ? readSession(paths.state) : null, sessionId);
 }
 function assertScope(scope) {
   if (!isChannelScope(scope)) throw new Error(`not a channel scope: ${JSON.stringify(scope)}`);
 }
 function channelsRoot(projectDir) {
-  return import_node_path7.default.join(mainCheckoutRoot(projectDir), ".claude", CHANNELS_DIR_NAME);
+  return import_node_path8.default.join(mainCheckoutRoot(projectDir), ".claude", CHANNELS_DIR_NAME);
 }
 function scopeRoot(projectDir, scope) {
   assertScope(scope);
-  return import_node_path7.default.join(channelsRoot(projectDir), scope);
+  return import_node_path8.default.join(channelsRoot(projectDir), scope);
 }
 function channelDir(projectDir, scope, receiver) {
-  return import_node_path7.default.join(scopeRoot(projectDir, scope), receiver);
+  return import_node_path8.default.join(scopeRoot(projectDir, scope), receiver);
 }
 function consumedDir(projectDir, scope, receiver) {
-  return import_node_path7.default.join(scopeRoot(projectDir, scope), CONSUMED_DIR_NAME, receiver);
+  return import_node_path8.default.join(scopeRoot(projectDir, scope), CONSUMED_DIR_NAME, receiver);
 }
 function contextDir(projectDir, scope, agentId) {
   const id = String(agentId || "").replace(/[^A-Za-z0-9_-]/g, "_") || "no-agent-id";
-  return import_node_path7.default.resolve(scopeRoot(projectDir, scope), CONTEXT_DIR_NAME, id);
+  return import_node_path8.default.resolve(scopeRoot(projectDir, scope), CONTEXT_DIR_NAME, id);
 }
 function channelRelPath(scope, receiver, fileName) {
   return `.claude/${CHANNELS_DIR_NAME}/${scope}/${receiver}/${fileName}`;
@@ -1443,10 +1785,10 @@ function channelRootRef(projectDir, worktree) {
   return main === projectDir ? null : { main_root: main };
 }
 function channelAbsPath(projectDir, rel) {
-  return import_node_path7.default.join(mainCheckoutRoot(projectDir), ...rel.split("/"));
+  return import_node_path8.default.join(mainCheckoutRoot(projectDir), ...rel.split("/"));
 }
 function laneFor(projectDir, scope, sender, receiver) {
-  return import_node_path7.default.join(channelDir(projectDir, scope, receiver), `${sender}.1.md`);
+  return import_node_path8.default.join(channelDir(projectDir, scope, receiver), `${sender}.1.md`);
 }
 var ROUND_FILE_RE = /^(.+)\.(\d+)\.md$/;
 function roundFileOf(fileName) {
@@ -1497,7 +1839,7 @@ function newestRounds(items, nameOf, receiver) {
 function highestLaneRound(projectDir, scope) {
   if (!isChannelScope(scope)) return 0;
   const root = scopeRoot(projectDir, scope);
-  const receivers = /* @__PURE__ */ new Set([...listDirs(root), ...listDirs(import_node_path7.default.join(root, ".consumed"))]);
+  const receivers = /* @__PURE__ */ new Set([...listDirs(root), ...listDirs(import_node_path8.default.join(root, ".consumed"))]);
   let top = 0;
   for (const receiver of receivers) {
     if (receiver === SCRIBE_LANE) continue;
@@ -1525,14 +1867,14 @@ function senderOf(fileName) {
 }
 function listDirs(dir) {
   try {
-    return import_node_fs9.default.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== CONSUMED_DIR_NAME && d.name !== CONTEXT_DIR_NAME).map((d) => d.name);
+    return import_node_fs10.default.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== CONSUMED_DIR_NAME && d.name !== CONTEXT_DIR_NAME).map((d) => d.name);
   } catch {
     return [];
   }
 }
 function listFiles(dir) {
   try {
-    return import_node_fs9.default.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name);
+    return import_node_fs10.default.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name);
   } catch {
     return [];
   }
@@ -1545,24 +1887,24 @@ function writeStamp(projectDir, scope, sender, runId, opts = {}) {
     const dir = channelDir(projectDir, scope, receiver);
     for (const fileName of listFiles(dir)) {
       if (senderOf(fileName) !== sender) continue;
-      const filePath = import_node_path7.default.join(dir, fileName);
+      const filePath = import_node_path8.default.join(dir, fileName);
       let content;
       try {
         const before = skip.get(filePath);
         if (before) {
-          const st = import_node_fs9.default.statSync(filePath);
+          const st = import_node_fs10.default.statSync(filePath);
           if (st.mtimeMs === before.mtimeMs && st.size === before.size) continue;
         }
-        content = import_node_fs9.default.readFileSync(filePath, "utf8");
+        content = import_node_fs10.default.readFileSync(filePath, "utf8");
       } catch {
         continue;
       }
       if (STAMP_RE.test(content)) continue;
-      import_node_fs9.default.writeFileSync(filePath, formatStampedContent(content, runId));
+      import_node_fs10.default.writeFileSync(filePath, formatStampedContent(content, runId));
       if (receiver === SCRIBE_LANE && hasGapBlock(content)) {
         const dest = nextFreeLanePath(dir, sender);
         try {
-          import_node_fs9.default.renameSync(filePath, dest);
+          import_node_fs10.default.renameSync(filePath, dest);
           stamped.push(dest);
           continue;
         } catch {
@@ -1575,8 +1917,8 @@ function writeStamp(projectDir, scope, sender, runId, opts = {}) {
 }
 function nextFreeLanePath(dir, sender) {
   for (let n = 2; ; n++) {
-    const candidate = import_node_path7.default.join(dir, `${sender}.${n}.md`);
-    if (!import_node_fs9.default.existsSync(candidate)) return candidate;
+    const candidate = import_node_path8.default.join(dir, `${sender}.${n}.md`);
+    if (!import_node_fs10.default.existsSync(candidate)) return candidate;
   }
 }
 var FENCED_JSON_RE = /```json[^\n]*\n([\s\S]*?)```/g;
@@ -1598,7 +1940,7 @@ function isNonEmptyArray(value) {
   return Array.isArray(value) && value.length > 0;
 }
 function isGapReport(entry) {
-  return import_node_path7.default.basename(import_node_path7.default.dirname(entry.path)) === SCRIBE_LANE && hasGapBlock(entry.body);
+  return import_node_path8.default.basename(import_node_path8.default.dirname(entry.path)) === SCRIBE_LANE && hasGapBlock(entry.body);
 }
 var GAPS_HANDLED_RE = /^[ \t]*SKILL_GAPS_HANDLED:(.*)$/gm;
 function parseGapsHandled(finalMessage) {
@@ -1614,15 +1956,21 @@ function parseGapsHandled(finalMessage) {
 function acknowledgeGaps(projectDir, scope, fileNames) {
   if (!isChannelScope(scope)) return [];
   const wanted = new Set(
-    fileNames.filter((n) => n && n === import_node_path7.default.basename(n) && !n.includes("\\") && n !== "." && n !== "..")
+    fileNames.filter((n) => n && n === import_node_path8.default.basename(n) && !n.includes("\\") && n !== "." && n !== "..")
   );
   if (wanted.size === 0) return [];
   const retired = [];
-  for (const entry of readLane(projectDir, scope, SCRIBE_LANE)) {
-    if (!wanted.has(entry.fileName) || !isGapReport(entry)) continue;
+  const root = channelsRoot(projectDir);
+  const lane = channelDir(projectDir, scope, SCRIBE_LANE);
+  const now = Date.now();
+  for (const { name, mtimeMs } of attempt(() => listFilesNoFollow(root, lane), [])) {
+    if (!wanted.has(name)) continue;
+    const filePath = import_node_path8.default.join(lane, name);
     try {
-      retire(projectDir, scope, SCRIBE_LANE, entry);
-      retired.push(entry);
+      const { runId, body } = parseStampedContent(readFileNoFollow(root, filePath) ?? "");
+      if (!hasGapBlock(body)) continue;
+      moveFileNoFollow(root, filePath, import_node_path8.default.join(consumedDir(projectDir, scope, SCRIBE_LANE), name));
+      retired.push({ sender: senderOf(name), fileName: name, path: filePath, runId, ageMs: now - mtimeMs, body });
     } catch {
     }
   }
@@ -1635,10 +1983,10 @@ function unstampedFilesOf(projectDir, scope, sender) {
     const dir = channelDir(projectDir, scope, receiver);
     for (const fileName of listFiles(dir)) {
       if (senderOf(fileName) !== sender) continue;
-      const filePath = import_node_path7.default.join(dir, fileName);
+      const filePath = import_node_path8.default.join(dir, fileName);
       try {
-        const st = import_node_fs9.default.statSync(filePath);
-        if (STAMP_RE.test(import_node_fs9.default.readFileSync(filePath, "utf8"))) continue;
+        const st = import_node_fs10.default.statSync(filePath);
+        if (STAMP_RE.test(import_node_fs10.default.readFileSync(filePath, "utf8"))) continue;
         out.push({ path: filePath, mtimeMs: st.mtimeMs, size: st.size });
       } catch {
       }
@@ -1649,12 +1997,12 @@ function unstampedFilesOf(projectDir, scope, sender) {
 function readDirEntries(dir, now) {
   const out = [];
   for (const fileName of listFiles(dir)) {
-    const filePath = import_node_path7.default.join(dir, fileName);
+    const filePath = import_node_path8.default.join(dir, fileName);
     let stat;
     let content;
     try {
-      stat = import_node_fs9.default.statSync(filePath);
-      content = import_node_fs9.default.readFileSync(filePath, "utf8");
+      stat = import_node_fs10.default.statSync(filePath);
+      content = import_node_fs10.default.readFileSync(filePath, "utf8");
     } catch {
       continue;
     }
@@ -1672,72 +2020,62 @@ function readConsumed(projectDir, scope, receiver, now = Date.now()) {
   return readDirEntries(consumedDir(projectDir, scope, receiver), now);
 }
 function unretire(projectDir, scope, receiver, entry) {
-  const dest = import_node_path7.default.join(channelDir(projectDir, scope, receiver), entry.fileName);
-  if (import_node_fs9.default.existsSync(dest)) return false;
-  import_node_fs9.default.mkdirSync(import_node_path7.default.dirname(dest), { recursive: true });
-  import_node_fs9.default.renameSync(entry.path, dest);
+  const dest = import_node_path8.default.join(channelDir(projectDir, scope, receiver), entry.fileName);
+  if (import_node_fs10.default.existsSync(dest)) return false;
+  import_node_fs10.default.mkdirSync(import_node_path8.default.dirname(dest), { recursive: true });
+  import_node_fs10.default.renameSync(entry.path, dest);
   return true;
 }
 function retire(projectDir, scope, receiver, entry) {
   const dest = consumedDir(projectDir, scope, receiver);
-  import_node_fs9.default.mkdirSync(dest, { recursive: true });
-  import_node_fs9.default.renameSync(entry.path, import_node_path7.default.join(dest, entry.fileName));
+  import_node_fs10.default.mkdirSync(dest, { recursive: true });
+  import_node_fs10.default.renameSync(entry.path, import_node_path8.default.join(dest, entry.fileName));
 }
-function isGapReportFile(filePath) {
+function isGapReportFile(root, filePath) {
+  return attempt(() => {
+    const text2 = readFileNoFollow(root, filePath);
+    return text2 === null || hasGapBlock(text2);
+  }, true);
+}
+function attempt(act, fallback) {
   try {
-    return hasGapBlock(import_node_fs9.default.readFileSync(filePath, "utf8"));
+    return act();
   } catch {
-    return true;
+    return fallback;
   }
+}
+function sweepDirs(root, dir) {
+  return attempt(() => readDirNoFollow(root, dir) ?? [], []).filter((d) => d.isDirectory() && d.name !== CONSUMED_DIR_NAME && d.name !== CONTEXT_DIR_NAME).map((d) => d.name);
 }
 var EMPTY_DIR_GRACE_MS = 60 * 60 * 1e3;
-function sweepFiles(dir, now, ageCapMs, all, removed, keep) {
-  for (const fileName of listFiles(dir)) {
-    const filePath = import_node_path7.default.join(dir, fileName);
-    if (!all) {
-      let stat;
-      try {
-        stat = import_node_fs9.default.lstatSync(filePath);
-      } catch {
-        continue;
-      }
-      if (now - stat.mtimeMs <= ageCapMs) continue;
-      if (keep?.(filePath)) continue;
-    }
-    try {
-      import_node_fs9.default.rmSync(filePath, { force: true });
-      removed.push(filePath);
-    } catch {
-    }
+function sweepFiles(root, dir, now, ageCapMs, all, removed, keep) {
+  const due = (file) => all || now - file.mtimeMs > ageCapMs;
+  for (const file of attempt(() => listFilesNoFollow(root, dir), [])) {
+    if (!due(file)) continue;
+    const filePath = import_node_path8.default.join(dir, file.name);
+    if (!all && keep?.(filePath)) continue;
+    if (attempt(() => unlinkFileNoFollow(root, filePath, due), false)) removed.push(filePath);
   }
 }
-function pruneEmptyDir(dir, now) {
-  try {
-    if (import_node_fs9.default.readdirSync(dir).length > 0) return;
-    if (now - import_node_fs9.default.statSync(dir).mtimeMs <= EMPTY_DIR_GRACE_MS) return;
-    import_node_fs9.default.rmdirSync(dir);
-  } catch {
-  }
+function pruneEmptyDir(root, dir, now) {
+  attempt(() => rmdirNoFollow(root, dir, (st) => now - st.mtimeMs > EMPTY_DIR_GRACE_MS), false);
 }
-function sweepConsumed(consumedRoot, now, ageCapMs, all, removed) {
-  for (const receiver of listDirs(consumedRoot)) {
-    const dir = import_node_path7.default.join(consumedRoot, receiver);
-    sweepFiles(dir, now, ageCapMs, all, removed);
-    pruneEmptyDir(dir, now);
+function sweepConsumed(root, consumedRoot, now, ageCapMs, all, removed) {
+  for (const receiver of sweepDirs(root, consumedRoot)) {
+    const dir = import_node_path8.default.join(consumedRoot, receiver);
+    sweepFiles(root, dir, now, ageCapMs, all, removed);
+    pruneEmptyDir(root, dir, now);
   }
-  pruneEmptyDir(consumedRoot, now);
+  pruneEmptyDir(root, consumedRoot, now);
 }
-function sweepContext(contextRoot, now, ageCapMs, all, removed) {
+function sweepContext(root, contextRoot, now, ageCapMs, all, removed) {
   const drop = (dir) => {
-    if (!all) return pruneEmptyDir(dir, now);
-    try {
-      import_node_fs9.default.rmdirSync(dir);
-    } catch {
-    }
+    if (!all) return pruneEmptyDir(root, dir, now);
+    attempt(() => rmdirNoFollow(root, dir), false);
   };
-  for (const agent of listDirs(contextRoot)) {
-    const dir = import_node_path7.default.join(contextRoot, agent);
-    sweepFiles(dir, now, ageCapMs, all, removed);
+  for (const agent of sweepDirs(root, contextRoot)) {
+    const dir = import_node_path8.default.join(contextRoot, agent);
+    sweepFiles(root, dir, now, ageCapMs, all, removed);
     drop(dir);
   }
   drop(contextRoot);
@@ -1748,29 +2086,30 @@ function sweep(projectDir, opts = {}) {
   const removed = [];
   const root = channelsRoot(projectDir);
   const own2 = isChannelScope(opts.scope) && !isResumableEnd(opts.reason) ? opts.scope : null;
-  for (const name of listDirs(root)) {
-    const dir = import_node_path7.default.join(root, name);
+  for (const name of sweepDirs(root, root)) {
+    const dir = import_node_path8.default.join(root, name);
     if (isChannelScope(name)) {
-      sweepConsumed(import_node_path7.default.join(dir, CONSUMED_DIR_NAME), now, ageCapMs, name === own2, removed);
-      sweepContext(import_node_path7.default.join(dir, CONTEXT_DIR_NAME), now, ageCapMs, name === own2, removed);
-      for (const receiver of listDirs(dir)) {
-        const laneDir = import_node_path7.default.join(dir, receiver);
-        sweepFiles(laneDir, now, ageCapMs, false, removed, receiver === SCRIBE_LANE ? isGapReportFile : void 0);
-        pruneEmptyDir(laneDir, now);
+      sweepConsumed(root, import_node_path8.default.join(dir, CONSUMED_DIR_NAME), now, ageCapMs, name === own2, removed);
+      sweepContext(root, import_node_path8.default.join(dir, CONTEXT_DIR_NAME), now, ageCapMs, name === own2, removed);
+      for (const receiver of sweepDirs(root, dir)) {
+        const laneDir = import_node_path8.default.join(dir, receiver);
+        const keep = receiver === SCRIBE_LANE ? (p) => isGapReportFile(root, p) : void 0;
+        sweepFiles(root, laneDir, now, ageCapMs, false, removed, keep);
+        pruneEmptyDir(root, laneDir, now);
       }
-      sweepFiles(dir, now, ageCapMs, false, removed);
+      sweepFiles(root, dir, now, ageCapMs, false, removed);
     } else {
-      sweepFiles(dir, now, ageCapMs, false, removed);
+      sweepFiles(root, dir, now, ageCapMs, false, removed);
     }
-    pruneEmptyDir(dir, now);
+    pruneEmptyDir(root, dir, now);
   }
-  sweepConsumed(import_node_path7.default.join(root, CONSUMED_DIR_NAME), now, ageCapMs, false, removed);
+  sweepConsumed(root, import_node_path8.default.join(root, CONSUMED_DIR_NAME), now, ageCapMs, false, removed);
   return { removed };
 }
 function laneOwnerStates(projectDir) {
   const out = [];
   for (const root of /* @__PURE__ */ new Set([mainCheckoutRoot(projectDir), projectDir])) {
-    const claudeDir = import_node_path7.default.join(root, ".claude");
+    const claudeDir = import_node_path8.default.join(root, ".claude");
     for (const id of listSessionIds(claudeDir)) out.push({ id, state: sessionPathsFor(claudeDir, id)?.state ?? null });
   }
   return out;
@@ -1792,15 +2131,16 @@ function retireScope(projectDir, scope, ownSessionId) {
       }
     }
   }
-  sweepContext(import_node_path7.default.join(scopeRoot(projectDir, scope), CONTEXT_DIR_NAME), Date.now(), 0, true, retired);
+  const contextRoot = import_node_path8.default.join(scopeRoot(projectDir, scope), CONTEXT_DIR_NAME);
+  sweepContext(channelsRoot(projectDir), contextRoot, Date.now(), 0, true, retired);
   return retired;
 }
 function recordActiveTask(projectDir, sessionId, task) {
-  const paths = sessionPathsFor(import_node_path7.default.join(projectDir, ".claude"), sessionId);
+  const paths = sessionPathsFor(import_node_path8.default.join(projectDir, ".claude"), sessionId);
   if (!paths) return null;
   const prior = readJsonObject(paths.state);
   const priorScope = channelScopeFromState(prior, sessionId);
-  const next = { ...prior, active_task: import_node_path7.default.basename(task) };
+  const next = { ...prior, active_task: import_node_path8.default.basename(task) };
   writeAtomic(paths.state, JSON.stringify(next, null, 2));
   const scope = channelScopeFromState(next, sessionId);
   const retired = scope === priorScope ? [] : retireScope(projectDir, priorScope, sessionId);
@@ -1808,7 +2148,7 @@ function recordActiveTask(projectDir, sessionId, task) {
 }
 function readJsonObject(p) {
   try {
-    const raw = JSON.parse(import_node_fs9.default.readFileSync(p, "utf8"));
+    const raw = JSON.parse(import_node_fs10.default.readFileSync(p, "utf8"));
     return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   } catch {
     return {};
@@ -1841,12 +2181,12 @@ function pendingLanes(projectDir, now = Date.now(), opts = {}) {
   for (const name of listDirs(root)) {
     if (isChannelScope(name)) {
       if (only !== null && name !== only) continue;
-      for (const receiver of listDirs(import_node_path7.default.join(root, name))) {
+      for (const receiver of listDirs(import_node_path8.default.join(root, name))) {
         const entries2 = readLane(projectDir, name, receiver, now);
         push(name, receiver, entries2, entries2.filter((e) => e.runId != null && runIds.has(e.runId)).length);
       }
     } else if (only === null) {
-      push(null, name, readDirEntries(import_node_path7.default.join(root, name), now), 0);
+      push(null, name, readDirEntries(import_node_path8.default.join(root, name), now), 0);
     }
   }
   return lanes;
@@ -1879,7 +2219,7 @@ function isShellProgram(name) {
 function heartbeatVerdict(dir, now = Date.now()) {
   let mtimeMs;
   try {
-    mtimeMs = import_node_fs10.default.statSync(import_node_path8.default.join(dir, SESSION_HEARTBEAT_NAME)).mtimeMs;
+    mtimeMs = import_node_fs11.default.statSync(import_node_path9.default.join(dir, SESSION_HEARTBEAT_NAME)).mtimeMs;
   } catch {
     return null;
   }
@@ -1892,13 +2232,13 @@ function heartbeatIntervalMs(env = process.env) {
 function heartbeatTargets(claudeDir, sessionId) {
   const paths = sessionPathsFor(claudeDir, sessionId);
   return {
-    pidFile: paths ? import_node_path8.default.join(paths.dir, SESSION_HEARTBEAT_PID_NAME) : null,
+    pidFile: paths ? import_node_path9.default.join(paths.dir, SESSION_HEARTBEAT_PID_NAME) : null,
     sessionDirs: sessionDirsFor(claudeDir, sessionId)
   };
 }
 function writeHeartbeatPid(pidFile, pid) {
   try {
-    import_node_fs10.default.writeFileSync(pidFile, `${pid}
+    import_node_fs11.default.writeFileSync(pidFile, `${pid}
 `);
     return true;
   } catch {
@@ -1907,17 +2247,17 @@ function writeHeartbeatPid(pidFile, pid) {
 }
 function isDir(p) {
   try {
-    return import_node_fs10.default.statSync(p).isDirectory();
+    return import_node_fs11.default.statSync(p).isDirectory();
   } catch {
     return false;
   }
 }
 function stamp(dir, atMs) {
-  const file = import_node_path8.default.join(dir, SESSION_HEARTBEAT_NAME);
+  const file = import_node_path9.default.join(dir, SESSION_HEARTBEAT_NAME);
   try {
-    import_node_fs10.default.closeSync(import_node_fs10.default.openSync(file, "a"));
+    import_node_fs11.default.closeSync(import_node_fs11.default.openSync(file, "a"));
     const t = new Date(atMs);
-    import_node_fs10.default.utimesSync(file, t, t);
+    import_node_fs11.default.utimesSync(file, t, t);
   } catch {
   }
 }
@@ -1927,7 +2267,7 @@ function heartbeatTick(input) {
   if (input.pidFile) {
     let owner = null;
     try {
-      owner = Number.parseInt(import_node_fs10.default.readFileSync(input.pidFile, "utf8").trim(), 10);
+      owner = Number.parseInt(import_node_fs11.default.readFileSync(input.pidFile, "utf8").trim(), 10);
     } catch {
       owner = null;
     }
@@ -1942,7 +2282,7 @@ function heartbeatTick(input) {
 }
 function processInfo(pid) {
   try {
-    const stat = import_node_fs10.default.readFileSync(`/proc/${pid}/stat`, "utf8");
+    const stat = import_node_fs11.default.readFileSync(`/proc/${pid}/stat`, "utf8");
     const open = stat.indexOf("(");
     const close = stat.lastIndexOf(")");
     if (open < 0 || close < open) return null;
@@ -1954,7 +2294,7 @@ function processInfo(pid) {
 }
 function parsePsLine(out) {
   const m = /^\s*(\d+)\s+(.+?)\s*$/.exec(out);
-  return m ? { ppid: Number(m[1]), name: import_node_path8.default.basename(m[2]), startTime: null } : null;
+  return m ? { ppid: Number(m[1]), name: import_node_path9.default.basename(m[2]), startTime: null } : null;
 }
 function isShellName(name) {
   return isShellProgram(name) || name === BUSYBOX;
@@ -1986,7 +2326,7 @@ var START_MARK_POLL_MS = 100;
 var MAX_ANCESTORS = 32;
 function readBootId() {
   try {
-    return import_node_fs11.default.readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim() || null;
+    return import_node_fs12.default.readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim() || null;
   } catch {
     return null;
   }
@@ -2023,7 +2363,7 @@ function writeStartMark(sessionDir, overrides = {}) {
     const bootId = deps.bootId();
     if (!claude || !initStartTime || !bootId) return false;
     const mark = { ...claude, initStartTime, bootId, at: deps.now() };
-    writeAtomic(import_node_path9.default.join(sessionDir, SESSION_START_MARK_NAME), `${JSON.stringify(mark)}
+    writeAtomic(import_node_path10.default.join(sessionDir, SESSION_START_MARK_NAME), `${JSON.stringify(mark)}
 `);
     return true;
   } catch {
@@ -2032,7 +2372,7 @@ function writeStartMark(sessionDir, overrides = {}) {
 }
 function readMark(dir) {
   try {
-    const m = JSON.parse(import_node_fs11.default.readFileSync(import_node_path9.default.join(dir, SESSION_START_MARK_NAME), "utf8"));
+    const m = JSON.parse(import_node_fs12.default.readFileSync(import_node_path10.default.join(dir, SESSION_START_MARK_NAME), "utf8"));
     const valid = !!m && Number.isInteger(m.pid) && Number.isFinite(m.at) && [m.startTime, m.initStartTime, m.bootId].every((v) => typeof v === "string" && v !== "");
     return valid ? m : null;
   } catch {
@@ -2054,7 +2394,7 @@ function sessionDirs(cwd, deps) {
   const id = resolveSessionId(null, deps.env);
   if (!id) return [];
   const roots = maestroProjectDirs(cwd, deps.env.CLAUDE_PROJECT_DIR);
-  return [...new Set(roots.flatMap((root) => sessionDirsFor(import_node_path9.default.join(root, ".claude"), id)))];
+  return [...new Set(roots.flatMap((root) => sessionDirsFor(import_node_path10.default.join(root, ".claude"), id)))];
 }
 function ownMark(dirs, deps) {
   return dirs.map(readMark).find((m) => m !== null && isOwnMark(m, deps)) ?? null;
@@ -2074,7 +2414,7 @@ function hasToolCallSince(dirs, from, until) {
   return dirs.some((dir) => {
     let text2;
     try {
-      text2 = import_node_fs11.default.readFileSync(import_node_path9.default.join(dir, SESSION_LOG_NAME), "utf8");
+      text2 = import_node_fs12.default.readFileSync(import_node_path10.default.join(dir, SESSION_LOG_NAME), "utf8");
     } catch {
       return false;
     }
@@ -2125,23 +2465,23 @@ var import_node_fs15 = __toESM(require("node:fs"), 1);
 var import_node_path13 = __toESM(require("node:path"), 1);
 
 // src/core/claims.ts
-var import_node_fs12 = __toESM(require("node:fs"), 1);
-var import_node_path10 = __toESM(require("node:path"), 1);
+var import_node_fs13 = __toESM(require("node:fs"), 1);
+var import_node_path11 = __toESM(require("node:path"), 1);
 var CLAIMS_DIR_NAME = "claims";
 function claimsDirFor(tasksDir) {
-  return import_node_path10.default.join(tasksDir, CLAIMS_DIR_NAME);
+  return import_node_path11.default.join(tasksDir, CLAIMS_DIR_NAME);
 }
 function claimPathFor(tasksDir, filename) {
-  return import_node_path10.default.join(claimsDirFor(tasksDir), `${import_node_path10.default.basename(filename)}.json`);
+  return import_node_path11.default.join(claimsDirFor(tasksDir), `${import_node_path11.default.basename(filename)}.json`);
 }
 function isSessionLive(claudeDir, sessionId, now = Date.now()) {
   const paths = sessionPathsFor(claudeDir, sessionId);
   if (!paths) return false;
-  if (!import_node_fs12.default.existsSync(paths.dir)) return false;
+  if (!import_node_fs13.default.existsSync(paths.dir)) return false;
   const heartbeat = heartbeatVerdict(paths.dir, now);
   if (heartbeat !== null) return heartbeat;
   try {
-    const stat = import_node_fs12.default.statSync(paths.log);
+    const stat = import_node_fs13.default.statSync(paths.log);
     return now - stat.mtimeMs <= CLAIM_IDLE_CAP_MS;
   } catch {
     return false;
@@ -2169,298 +2509,9 @@ function newestLanding(a, b) {
 }
 
 // src/core/session-sweep.ts
-var import_node_fs13 = __toESM(require("node:fs"), 1);
-var import_node_path11 = __toESM(require("node:path"), 1);
-var SESSION_SWEEP_IDLE_CAP_MS = 24 * 60 * 60 * 1e3;
-
-// src/core/no-follow-fs.ts
 var import_node_fs14 = __toESM(require("node:fs"), 1);
 var import_node_path12 = __toESM(require("node:path"), 1);
-var WorktreeLinkRefusal = class extends Error {
-  link;
-  /** What sits at `link` ("a symlink", "a hard link", "not a regular file"). */
-  what;
-  constructor(link, what = "a symlink") {
-    super(`${link} is ${what}, so nothing was written through it`);
-    this.name = "WorktreeLinkRefusal";
-    this.link = link;
-    this.what = what;
-  }
-};
-function isLinkRefusal(err) {
-  return !!err && typeof err === "object" && err.name === "WorktreeLinkRefusal";
-}
-function linkOnTheWay(root, target) {
-  const rel = import_node_path12.default.relative(root, target);
-  if (rel === "") return null;
-  if (rel === ".." || rel.startsWith(`..${import_node_path12.default.sep}`) || import_node_path12.default.isAbsolute(rel)) return target;
-  let cur = root;
-  for (const part of rel.split(import_node_path12.default.sep)) {
-    cur = import_node_path12.default.join(cur, part);
-    let st;
-    try {
-      st = import_node_fs14.default.lstatSync(cur);
-    } catch {
-      return null;
-    }
-    if (st.isSymbolicLink()) return cur;
-  }
-  return null;
-}
-function refuseLinkOnTheWay(root, target) {
-  const link = linkOnTheWay(root, target);
-  if (link) throw new WorktreeLinkRefusal(link);
-}
-var procFdCache;
-function procFd() {
-  if (procFdCache === void 0) {
-    try {
-      procFdCache = process.platform === "linux" && import_node_fs14.default.statSync("/proc/self/fd").isDirectory();
-    } catch {
-      procFdCache = false;
-    }
-  }
-  return procFdCache;
-}
-function rootReal(root) {
-  return import_node_path12.default.join(import_node_fs14.default.realpathSync(import_node_path12.default.dirname(root)), import_node_path12.default.basename(root));
-}
-var afterFolderCheck = null;
-var errCode = (err) => err?.code;
-function unlinkEntry(p) {
-  try {
-    import_node_fs14.default.unlinkSync(p);
-  } catch (err) {
-    if (errCode(err) !== "ENOENT") throw err;
-  }
-}
-function confirmFd(root, p, fd) {
-  if (procFd()) {
-    let actual = null;
-    try {
-      actual = import_node_fs14.default.readlinkSync(`/proc/self/fd/${fd}`);
-    } catch {
-    }
-    if (actual !== import_node_path12.default.join(rootReal(root), import_node_path12.default.relative(root, p))) throw new WorktreeLinkRefusal(p);
-    return;
-  }
-  refuseLinkOnTheWay(root, p);
-  const open = import_node_fs14.default.fstatSync(fd);
-  const now = import_node_fs14.default.lstatSync(p);
-  if (open.dev !== now.dev || open.ino !== now.ino) throw new WorktreeLinkRefusal(p);
-}
-function confirmEntryFd(root, file, fd, open, at, recheck) {
-  if (!procFd()) return confirmFd(root, file, fd);
-  recheck();
-  const now = import_node_fs14.default.lstatSync(at(import_node_path12.default.basename(file)), { throwIfNoEntry: false });
-  if (!now || !now.isFile() || now.dev !== open.dev || now.ino !== open.ino) throw new WorktreeLinkRefusal(file);
-}
-function inFolder(root, dir, act) {
-  refuseLinkOnTheWay(root, dir);
-  let fd;
-  try {
-    fd = import_node_fs14.default.openSync(dir, import_node_fs14.default.constants.O_RDONLY | (import_node_fs14.default.constants.O_DIRECTORY ?? 0) | (import_node_fs14.default.constants.O_NOFOLLOW ?? 0));
-  } catch (err) {
-    const isLink = () => linkOnTheWay(root, dir) !== null || import_node_fs14.default.lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink();
-    if (errCode(err) === "ELOOP" || errCode(err) === "ENOTDIR" && isLink()) throw new WorktreeLinkRefusal(dir);
-    throw err;
-  }
-  try {
-    confirmFd(root, dir, fd);
-    if (afterFolderCheck) afterFolderCheck(dir);
-    const pinned = fd;
-    return act(
-      procFd() ? (name) => `/proc/self/fd/${pinned}/${name}` : (name) => import_node_path12.default.join(dir, name),
-      () => confirmFd(root, dir, pinned)
-    );
-  } finally {
-    import_node_fs14.default.closeSync(fd);
-  }
-}
-function openConfirmed(root, file, flags) {
-  return inFolder(root, import_node_path12.default.dirname(file), (at, recheck) => {
-    let fd;
-    try {
-      fd = import_node_fs14.default.openSync(at(import_node_path12.default.basename(file)), flags | (import_node_fs14.default.constants.O_NOFOLLOW ?? 0), 420);
-    } catch (err) {
-      if (errCode(err) === "ELOOP") throw new WorktreeLinkRefusal(file);
-      throw err;
-    }
-    try {
-      const st = import_node_fs14.default.fstatSync(fd);
-      if (!st.isFile()) throw new WorktreeLinkRefusal(file, "not a regular file");
-      if (st.nlink > 1) throw new WorktreeLinkRefusal(file, "a hard link");
-      confirmEntryFd(root, file, fd, st, at, recheck);
-      return fd;
-    } catch (err) {
-      import_node_fs14.default.closeSync(fd);
-      throw err;
-    }
-  });
-}
-function mkdirNoFollow(root, dir) {
-  refuseLinkOnTheWay(root, dir);
-  const rel = import_node_path12.default.relative(root, dir);
-  if (rel === "") return;
-  let cur = root;
-  for (const part of rel.split(import_node_path12.default.sep)) {
-    inFolder(root, cur, (at) => {
-      try {
-        import_node_fs14.default.mkdirSync(at(part));
-      } catch (err) {
-        if (errCode(err) !== "EEXIST") throw err;
-      }
-    });
-    cur = import_node_path12.default.join(cur, part);
-    const st = import_node_fs14.default.lstatSync(cur);
-    if (st.isSymbolicLink()) throw new WorktreeLinkRefusal(cur);
-    if (!st.isDirectory()) throw new Error(`${cur} is not a folder`);
-  }
-}
-function writeFileNoFollow(root, file, data, mode) {
-  writeConfirmed(root, file, data, mode, false);
-}
-function writeConfirmed(root, file, data, mode, onlyNew) {
-  mkdirNoFollow(root, import_node_path12.default.dirname(file));
-  const fd = openConfirmed(
-    root,
-    file,
-    import_node_fs14.default.constants.O_WRONLY | import_node_fs14.default.constants.O_CREAT | (onlyNew ? import_node_fs14.default.constants.O_EXCL : 0)
-  );
-  try {
-    import_node_fs14.default.ftruncateSync(fd, 0);
-    import_node_fs14.default.writeFileSync(fd, data);
-    if (mode !== void 0) import_node_fs14.default.fchmodSync(fd, mode);
-  } finally {
-    import_node_fs14.default.closeSync(fd);
-  }
-}
-function readFileNoFollow(root, file) {
-  let fd;
-  try {
-    fd = openConfirmed(root, file, import_node_fs14.default.constants.O_RDONLY);
-  } catch (err) {
-    if (errCode(err) === "ENOENT") return null;
-    throw err;
-  }
-  try {
-    return import_node_fs14.default.readFileSync(fd, "utf8");
-  } finally {
-    import_node_fs14.default.closeSync(fd);
-  }
-}
-function copyFileNoFollow(root, src, dest) {
-  const data = import_node_fs14.default.readFileSync(src);
-  writeFileNoFollow(root, dest, data, import_node_fs14.default.statSync(src).mode & 4095);
-}
-function symlinkNoFollow(root, text2, dest) {
-  mkdirNoFollow(root, import_node_path12.default.dirname(dest));
-  inFolder(root, import_node_path12.default.dirname(dest), (at) => import_node_fs14.default.symlinkSync(text2, at(import_node_path12.default.basename(dest))));
-}
-function removeNoFollow(root, p) {
-  try {
-    removeEntry(root, p);
-  } catch (err) {
-    if (errCode(err) !== "ENOENT") throw err;
-  }
-}
-function removeEntry(root, p) {
-  const name = import_node_path12.default.basename(p);
-  inFolder(root, import_node_path12.default.dirname(p), (at) => {
-    let st;
-    try {
-      st = import_node_fs14.default.lstatSync(at(name));
-    } catch (err) {
-      if (errCode(err) === "ENOENT") return;
-      throw err;
-    }
-    if (!st.isDirectory()) {
-      unlinkEntry(at(name));
-      return;
-    }
-    removeContents(root, p);
-    try {
-      import_node_fs14.default.rmdirSync(at(name));
-    } catch (err) {
-      if (errCode(err) === "ENOTDIR") import_node_fs14.default.unlinkSync(at(name));
-      else if (errCode(err) !== "ENOENT") throw err;
-    }
-  });
-}
-function removeContents(root, dir) {
-  inFolder(root, dir, (at) => {
-    for (const child of import_node_fs14.default.readdirSync(at("."))) removeNoFollow(root, import_node_path12.default.join(dir, child));
-  });
-}
-function copyTreeNoFollow(root, src, dest) {
-  const st = import_node_fs14.default.lstatSync(src);
-  if (st.isSymbolicLink()) {
-    try {
-      symlinkNoFollow(root, import_node_fs14.default.readlinkSync(src), dest);
-    } catch (err) {
-      if (errCode(err) !== "EEXIST") throw err;
-    }
-  } else if (st.isDirectory()) {
-    mkdirNoFollow(root, dest);
-    for (const child of import_node_fs14.default.readdirSync(src)) copyTreeNoFollow(root, import_node_path12.default.join(src, child), import_node_path12.default.join(dest, child));
-  } else if (st.isFile()) {
-    try {
-      writeConfirmed(root, dest, import_node_fs14.default.readFileSync(src), st.mode & 4095, true);
-    } catch (err) {
-      if (errCode(err) !== "EEXIST") throw err;
-    }
-  }
-}
-function writeAtomicNoFollow(root, file, data) {
-  mkdirNoFollow(root, import_node_path12.default.dirname(file));
-  const name = import_node_path12.default.basename(file);
-  const tmp = `${name}.${process.pid}.tmp`;
-  inFolder(root, import_node_path12.default.dirname(file), (at, recheck) => {
-    unlinkEntry(at(tmp));
-    const fd = import_node_fs14.default.openSync(
-      at(tmp),
-      import_node_fs14.default.constants.O_WRONLY | import_node_fs14.default.constants.O_CREAT | import_node_fs14.default.constants.O_EXCL | (import_node_fs14.default.constants.O_NOFOLLOW ?? 0),
-      438
-    );
-    try {
-      try {
-        import_node_fs14.default.writeFileSync(fd, data);
-      } finally {
-        import_node_fs14.default.closeSync(fd);
-      }
-      recheck();
-      import_node_fs14.default.renameSync(at(tmp), at(name));
-    } catch (err) {
-      unlinkEntry(at(tmp));
-      throw err;
-    }
-  });
-}
-function readDirNoFollow(root, dir) {
-  try {
-    return inFolder(root, dir, (at) => import_node_fs14.default.readdirSync(at("."), { withFileTypes: true }));
-  } catch (err) {
-    if (errCode(err) === "ENOENT") return null;
-    throw err;
-  }
-}
-function ensureIgnoredFolderNoFollow(root, dir) {
-  mkdirNoFollow(root, dir);
-  const present = inFolder(root, dir, (at) => import_node_fs14.default.lstatSync(at(".gitignore"), { throwIfNoEntry: false }));
-  if (present?.isFile() && present.nlink === 1) return;
-  writeFileNoFollow(root, import_node_path12.default.join(dir, ".gitignore"), "*\n");
-}
-function withLinkAdvice(act, verb = "written") {
-  try {
-    return act();
-  } catch (err) {
-    if (isLinkRefusal(err)) {
-      const what = err.what ?? "a symlink";
-      err.message = `${err.link} is ${what}, so nothing was ${verb} through it. A worker may have planted it: remove ${err.link} (it is not Maestro's), then run the command again`;
-    }
-    throw err;
-  }
-}
+var SESSION_SWEEP_IDLE_CAP_MS = 24 * 60 * 60 * 1e3;
 
 // src/core/finished-scopes.ts
 var TASK_SCOPE_RE = /^task-(\d+)$/;
@@ -2616,26 +2667,10 @@ function listNoFollow(root, dir) {
   return guarded(() => readDirNoFollow(root, dir) ?? [], []);
 }
 function unlink(root, p, removed) {
-  const name = import_node_path13.default.basename(p);
-  const done = guarded(
-    () => inFolder(root, import_node_path13.default.dirname(p), (at) => {
-      if (!import_node_fs15.default.lstatSync(at(name)).isFile()) return false;
-      import_node_fs15.default.unlinkSync(at(name));
-      return true;
-    }),
-    false
-  );
-  if (done) removed.push(p);
+  if (guarded(() => unlinkFileNoFollow(root, p), false)) removed.push(p);
 }
 function rmdir(root, p, removed) {
-  const done = guarded(
-    () => inFolder(root, import_node_path13.default.dirname(p), (at) => {
-      import_node_fs15.default.rmdirSync(at(import_node_path13.default.basename(p)));
-      return true;
-    }),
-    false
-  );
-  if (done) removed.push(p);
+  if (guarded(() => rmdirNoFollow(root, p), false)) removed.push(p);
 }
 function removeTree(root, dir, removed) {
   for (const d of listNoFollow(root, dir)) {
@@ -2729,12 +2764,11 @@ function orphanGapReports(projectDir, now = Date.now()) {
     const reports = [];
     for (const scope of scopes) {
       const lane = import_node_path13.default.join(root, scope, SCRIBE_LANE);
-      for (const d of entries(lane)) {
-        if (!d.isFile()) continue;
-        const p = import_node_path13.default.join(lane, d.name);
+      for (const { name, mtimeMs } of laneFiles(root, lane)) {
+        const p = import_node_path13.default.join(lane, name);
         try {
-          if (!hasGapBlock(import_node_fs15.default.readFileSync(p, "utf8"))) continue;
-          reports.push({ scope, fileName: d.name, path: p, ageMs: now - import_node_fs15.default.lstatSync(p).mtimeMs });
+          if (!hasGapBlock(readFileNoFollow(root, p) ?? "")) continue;
+          reports.push({ scope, fileName: name, path: p, ageMs: now - mtimeMs });
         } catch {
         }
       }
@@ -2745,6 +2779,14 @@ function orphanGapReports(projectDir, now = Date.now()) {
     return reports.filter((r) => !held.has(r.scope));
   } catch {
     return [];
+  }
+}
+function laneFiles(root, lane) {
+  try {
+    return listFilesNoFollow(root, lane);
+  } catch (err) {
+    if (isLinkRefusal(err)) return [];
+    throw err;
   }
 }
 function gapReportNotice(projectDir, statusScript, now = Date.now()) {
@@ -2758,7 +2800,7 @@ function dropGapReports(projectDir, paths, now = Date.now()) {
   for (const p of paths) {
     const ref = listed.get(import_node_path13.default.resolve(p));
     if (!ref) continue;
-    for (const entry of acknowledgeGaps(projectDir, ref.scope, [ref.fileName])) dropped.push(entry.path);
+    for (const entry of acknowledgeGaps(projectDir, ref.scope, [ref.fileName])) dropped.push(import_node_path13.default.resolve(entry.path));
   }
   return dropped;
 }
@@ -4823,23 +4865,23 @@ function isChannelPath(target, cwd) {
   const parts = import_node_path20.default.resolve(cwd || "/", target).split(import_node_path20.default.sep);
   return parts.some((part, i) => part === CHANNEL_SEGMENTS[0] && parts[i + 1] === CHANNEL_SEGMENTS[1]);
 }
-function worthLogging(attempt) {
-  return !!attempt.path && isChannelPath(attempt.path, attempt.cwd);
+function worthLogging(attempt2) {
+  return !!attempt2.path && isChannelPath(attempt2.path, attempt2.cwd);
 }
-function logChannelWriteAttempt(attempt, now = /* @__PURE__ */ new Date()) {
+function logChannelWriteAttempt(attempt2, now = /* @__PURE__ */ new Date()) {
   try {
-    if (!attempt.projectDir || !worthLogging(attempt)) return false;
-    const file = channelWriteLogPath(attempt.projectDir);
+    if (!attempt2.projectDir || !worthLogging(attempt2)) return false;
+    const file = channelWriteLogPath(attempt2.projectDir);
     import_node_fs21.default.mkdirSync(import_node_path20.default.dirname(file), { recursive: true });
     const line = {
       ts: now.toISOString(),
-      path: attempt.path,
-      cwd: attempt.cwd,
-      decision: attempt.allow ? "allow" : "deny",
-      ...attempt.reason ? { reason: attempt.reason } : {},
-      tool: attempt.toolName ?? null,
-      agent: attempt.agentType ?? null,
-      session: attempt.sessionId ?? null
+      path: attempt2.path,
+      cwd: attempt2.cwd,
+      decision: attempt2.allow ? "allow" : "deny",
+      ...attempt2.reason ? { reason: attempt2.reason } : {},
+      tool: attempt2.toolName ?? null,
+      agent: attempt2.agentType ?? null,
+      session: attempt2.sessionId ?? null
     };
     import_node_fs21.default.appendFileSync(file, JSON.stringify(line) + "\n");
     return true;

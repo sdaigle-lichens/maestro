@@ -3755,7 +3755,9 @@ function gapReportsCommand(args) {
     const wanted = args.slice(at + 1).filter((a) => !a.startsWith("--"));
     if (!wanted.length) return fail("gap-reports --drop needs one or more report paths, as gap-reports lists them");
     const dropped = dropGapReports(projectDir, wanted);
-    const left = wanted.filter((p) => !dropped.some((d) => path.basename(d) === path.basename(p)));
+    // `418`: by full path. File names such as `reviewer.2.md` repeat across scopes.
+    const gone = new Set(dropped.map((d) => path.resolve(d)));
+    const left = wanted.filter((p) => !gone.has(path.resolve(p)));
     process.stdout.write(
       `Maestro channels: dropped ${dropped.length} skill-gap report(s)` +
         (left.length ? `; not an unhandled gap report, left alone: ${left.join(", ")}` : "") +

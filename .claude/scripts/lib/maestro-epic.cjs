@@ -2858,6 +2858,7 @@ function confirmFd(root, p, fd) {
     if (actual !== import_node_path20.default.join(rootReal(root), import_node_path20.default.relative(root, p))) throw new WorktreeLinkRefusal(p);
     return;
   }
+  if (import_node_fs19.default.lstatSync(root, { throwIfNoEntry: false })?.isSymbolicLink()) throw new WorktreeLinkRefusal(root);
   refuseLinkOnTheWay(root, p);
   const open = import_node_fs19.default.fstatSync(fd);
   const now2 = import_node_fs19.default.lstatSync(p);
@@ -2918,7 +2919,8 @@ function mkdirNoFollow(root, dir) {
   if (rel === "") return;
   let cur = root;
   for (const part of rel.split(import_node_path20.default.sep)) {
-    inFolder(root, cur, (at) => {
+    inFolder(root, cur, (at, recheck) => {
+      recheck();
       try {
         import_node_fs19.default.mkdirSync(at(part));
       } catch (err) {
@@ -2952,7 +2954,7 @@ function writeConfirmed(root, file, data, mode, onlyNew) {
 function readFileNoFollow(root, file) {
   let fd;
   try {
-    fd = openConfirmed(root, file, import_node_fs19.default.constants.O_RDONLY);
+    fd = openConfirmed(root, file, import_node_fs19.default.constants.O_RDONLY | (import_node_fs19.default.constants.O_NONBLOCK ?? 0));
   } catch (err) {
     if (errCode(err) === "ENOENT") return null;
     throw err;

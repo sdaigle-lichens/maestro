@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.33"
-  last-update: 2521d435ca2480976986faec10bda897ec7e3db8
+  version: "2.34"
+  last-update: 7dd398b752ab9d75f18deff09930640acbaa09e8
   cleaned-size: 17498
   cleaned-sub-size: 46474
 ---
@@ -47,7 +47,7 @@ The approval guard reads Bash text through `shell-commands.ts`, which splits it 
 ## Shared guard helpers (`364`)
 
 - **One descriptor check.** `openCheckedFile` (`descriptor-check.ts`) opens no-follow and confirms by `fstat` (regular file, one link). Callers keep their own path walk, size cap and result shape. `gate-project`'s `readOwnConfigText` and `worktree-footprint` do not use it.
-- **One no-follow file module.** `no-follow-fs.ts` (`310`, `387`): `inFolder`, `writeAtomicNoFollow`, `createFileNoFollow`, `readFileNoFollow`, `readDirNoFollow`, `unlinkEntry`. `worktree-footprint.ts` re-exports the old names. A refusal is `WorktreeLinkRefusal`, shown with `withLinkAdvice`. Do not add a second no-follow walk.
+- **One no-follow file module.** `no-follow-fs.ts` (`310`, `387`): `inFolder`, `writeAtomicNoFollow`, `createFileNoFollow`, `readFileNoFollow`, `readDirNoFollow`, `unlinkEntry`, and for the channel cleanups (`418`) `listFilesNoFollow`, `unlinkFileNoFollow`, `rmdirNoFollow`, `moveFileNoFollow`. `worktree-footprint.ts` re-exports the old names. A refusal is `WorktreeLinkRefusal`, shown with `withLinkAdvice`. Do not add a second no-follow walk.
 - **One write-tool list.** `WRITE_TOOLS` and `WRITE_TOOL_PATH_KEYS` (`write-tools.ts`). Add a write tool there, never in a guard. The module imports nothing, so every hook bundle carries it without a new import.
 - **One shell-name set.** `SHELL_NAMES` (`shell-names.ts`, `407`).
 - **One writable-roots list.** `sandboxWritableRoots` (`protected-plugin.ts`, `331`) serves `protectedPluginCopy` and `sessionWritableRoots`.

@@ -42,6 +42,14 @@ import { writeAtomic } from "./runtime-helpers.js";
 import { readSession } from "./session-runtime.js";
 import { isResumableEnd, isValidSessionId, listSessionIds, sessionPathsFor } from "./session-paths.js";
 import { mainCheckoutRoot } from "./worktree.js";
+import {
+  listFilesNoFollow,
+  moveFileNoFollow,
+  readDirNoFollow,
+  readFileNoFollow,
+  rmdirNoFollow,
+  unlinkFileNoFollow,
+} from "./no-follow-fs.js";
 import type { PendingLane } from "./contracts.js";
 
 /** How long a lane file may sit unconsumed before `sweep` removes it. */
@@ -498,6 +506,10 @@ export function parseGapsHandled(finalMessage: string): string[] {
  * was retired. A name that is path-shaped, no longer in the lane, not a gap report, or only present
  * in another scope's lane is skipped silently — a scribe repeating its ack, or naming an ordinary
  * payload, is not an error.
+ *
+ * `418`: a host act in a folder a worker writes, so the lane is listed and read, and the report moved, only
+ * through `no-follow-fs.ts` with the channels root as root (guard-design row 45). A link on the way to the
+ * report or to `.consumed/scribe/` leaves the report where it is.
  */
 export function acknowledgeGaps(projectDir: string, scope: string, fileNames: readonly string[]): ChannelEntry[] {
   if (!isChannelScope(scope)) return [];
@@ -506,11 +518,17 @@ export function acknowledgeGaps(projectDir: string, scope: string, fileNames: re
   );
   if (wanted.size === 0) return [];
   const retired: ChannelEntry[] = [];
-  for (const entry of readLane(projectDir, scope, SCRIBE_LANE)) {
-    if (!wanted.has(entry.fileName) || !isGapReport(entry)) continue;
+  const root = channelsRoot(projectDir);
+  const lane = channelDir(projectDir, scope, SCRIBE_LANE);
+  const now = Date.now();
+  for (const { name, mtimeMs } of attempt(() => listFilesNoFollow(root, lane), [])) {
+    if (!wanted.has(name)) continue;
+    const filePath = path.join(lane, name);
     try {
-      retire(projectDir, scope, SCRIBE_LANE, entry);
-      retired.push(entry);
+      const { runId, body } = parseStampedContent(readFileNoFollow(root, filePath) ?? "");
+      if (!hasGapBlock(body)) continue;
+      moveFileNoFollow(root, filePath, path.join(consumedDir(projectDir, scope, SCRIBE_LANE), name));
+      retired.push({ sender: senderOf(name), fileName: name, path: filePath, runId, ageMs: now - mtimeMs, body });
     } catch {
       // Left in the lane: delivered again to the next scribe, which can acknowledge it then.
     }
@@ -628,13 +646,36 @@ export function retire(projectDir: string, scope: string, receiver: string, entr
   fs.renameSync(entry.path, path.join(dest, entry.fileName));
 }
 
-/** `416`: whether the scribe-lane file at `filePath` is a skill-gap report. Unreadable counts as one: keep. */
-function isGapReportFile(filePath: string): boolean {
+/**
+ * `416`: whether the scribe-lane file at `filePath` is a skill-gap report. Unreadable, or refused by the
+ * no-follow read (a hard link included), counts as one: keep.
+ */
+function isGapReportFile(root: string, filePath: string): boolean {
+  return attempt(() => {
+    const text = readFileNoFollow(root, filePath);
+    return text === null || hasGapBlock(text);
+  }, true);
+}
+
+// `418`: `sweep` runs unsandboxed on the host (the SessionEnd hooks) in a folder a worker writes, so every
+// listing, read, unlink and rmdir below goes through `no-follow-fs.ts` with the channels root as root
+// (guard-design row 45). A folder that is a link, was swapped for one, or cannot be read is left alone and
+// the sweep goes on with the next: one planted link must not switch the age-out off.
+
+/** `act`'s result, or `fallback` when it is refused or fails: a sweep never fails its hook. */
+function attempt<T>(act: () => T, fallback: T): T {
   try {
-    return hasGapBlock(fs.readFileSync(filePath, "utf8"));
+    return act();
   } catch {
-    return true;
+    return fallback;
   }
+}
+
+/** The real subfolders of `dir` a sweep walks, as {@link listDirs} names them. */
+function sweepDirs(root: string, dir: string): string[] {
+  return attempt(() => readDirNoFollow(root, dir) ?? [], [])
+    .filter((d) => d.isDirectory() && d.name !== CONSUMED_DIR_NAME && d.name !== CONTEXT_DIR_NAME)
+    .map((d) => d.name);
 }
 
 export interface SweepResult {
@@ -653,6 +694,7 @@ const EMPTY_DIR_GRACE_MS = 60 * 60 * 1000;
  * symbolic link is never followed or removed.
  */
 function sweepFiles(
+  root: string,
   dir: string,
   now: number,
   ageCapMs: number,
@@ -660,62 +702,57 @@ function sweepFiles(
   removed: string[],
   keep?: (filePath: string) => boolean
 ): void {
-  for (const fileName of listFiles(dir)) {
-    const filePath = path.join(dir, fileName);
-    if (!all) {
-      let stat: fs.Stats;
-      try {
-        stat = fs.lstatSync(filePath);
-      } catch {
-        continue;
-      }
-      if (now - stat.mtimeMs <= ageCapMs) continue;
-      if (keep?.(filePath)) continue;
-    }
-    try {
-      fs.rmSync(filePath, { force: true });
-      removed.push(filePath);
-    } catch {
-      // Not worth failing SessionEnd over.
-    }
+  const due = (file: { mtimeMs: number }) => all || now - file.mtimeMs > ageCapMs;
+  for (const file of attempt(() => listFilesNoFollow(root, dir), [])) {
+    if (!due(file)) continue;
+    const filePath = path.join(dir, file.name);
+    if (!all && keep?.(filePath)) continue;
+    // `due` again on the fresh stat: a file rewritten since the listing is not aged.
+    if (attempt(() => unlinkFileNoFollow(root, filePath, due), false)) removed.push(filePath);
   }
 }
 
 /** `rmdir` `dir` when it is empty and untouched for {@link EMPTY_DIR_GRACE_MS}. Never recursive. */
-function pruneEmptyDir(dir: string, now: number): void {
-  try {
-    if (fs.readdirSync(dir).length > 0) return;
-    if (now - fs.statSync(dir).mtimeMs <= EMPTY_DIR_GRACE_MS) return;
-    fs.rmdirSync(dir);
-  } catch {
-    // Not empty after all, gone, or unreadable — leave it.
-  }
+function pruneEmptyDir(root: string, dir: string, now: number): void {
+  // rmdir itself refuses a folder that is not empty.
+  attempt(() => rmdirNoFollow(root, dir, (st) => now - st.mtimeMs > EMPTY_DIR_GRACE_MS), false);
 }
 
 /** Sweep a `<…>/.consumed/` dir: every receiver's files (all, or aged), then prune emptied dirs. */
-function sweepConsumed(consumedRoot: string, now: number, ageCapMs: number, all: boolean, removed: string[]): void {
-  for (const receiver of listDirs(consumedRoot)) {
+function sweepConsumed(
+  root: string,
+  consumedRoot: string,
+  now: number,
+  ageCapMs: number,
+  all: boolean,
+  removed: string[]
+): void {
+  for (const receiver of sweepDirs(root, consumedRoot)) {
     const dir = path.join(consumedRoot, receiver);
-    sweepFiles(dir, now, ageCapMs, all, removed);
-    pruneEmptyDir(dir, now);
+    sweepFiles(root, dir, now, ageCapMs, all, removed);
+    pruneEmptyDir(root, dir, now);
   }
-  pruneEmptyDir(consumedRoot, now);
+  pruneEmptyDir(root, consumedRoot, now);
 }
 
 /** `300`: a scope's `.context/`: every agent's moved parts (all, or aged), then remove emptied dirs. */
-function sweepContext(contextRoot: string, now: number, ageCapMs: number, all: boolean, removed: string[]): void {
+function sweepContext(
+  root: string,
+  contextRoot: string,
+  now: number,
+  ageCapMs: number,
+  all: boolean,
+  removed: string[]
+): void {
   // With `all` the folders go now (the run is over); otherwise only after the usual grace.
   const drop = (dir: string) => {
-    if (!all) return pruneEmptyDir(dir, now);
-    try {
-      fs.rmdirSync(dir);
-    } catch {
-      // Not empty after all, gone, or never made: the age-out reaches it later.
-    }
+    if (!all) return pruneEmptyDir(root, dir, now);
+    // Not empty after all, gone, or never made: the age-out reaches it later.
+    attempt(() => rmdirNoFollow(root, dir), false);
   };
-  for (const agent of listDirs(contextRoot)) {
+  for (const agent of sweepDirs(root, contextRoot)) {
     const dir = path.join(contextRoot, agent);
-    sweepFiles(dir, now, ageCapMs, all, removed);
+    sweepFiles(root, dir, now, ageCapMs, all, removed);
     drop(dir);
   }
   drop(contextRoot);
@@ -746,30 +783,31 @@ export function sweep(
   const root = channelsRoot(projectDir);
   const own = isChannelScope(opts.scope) && !isResumableEnd(opts.reason) ? opts.scope : null;
 
-  for (const name of listDirs(root)) {
+  for (const name of sweepDirs(root, root)) {
     const dir = path.join(root, name);
     if (isChannelScope(name)) {
-      sweepConsumed(path.join(dir, CONSUMED_DIR_NAME), now, ageCapMs, name === own, removed);
+      sweepConsumed(root, path.join(dir, CONSUMED_DIR_NAME), now, ageCapMs, name === own, removed);
       // `300`: the run's moved context parts end with the run, like its `.consumed/`.
-      sweepContext(path.join(dir, CONTEXT_DIR_NAME), now, ageCapMs, name === own, removed);
-      for (const receiver of listDirs(dir)) {
+      sweepContext(root, path.join(dir, CONTEXT_DIR_NAME), now, ageCapMs, name === own, removed);
+      for (const receiver of sweepDirs(root, dir)) {
         const laneDir = path.join(dir, receiver);
         // `416`: an unhandled skill-gap report is never aged out: only a scribe's acknowledgement or
         // `maestro-task-status.cjs gap-reports --drop` removes it.
-        sweepFiles(laneDir, now, ageCapMs, false, removed, receiver === SCRIBE_LANE ? isGapReportFile : undefined);
-        pruneEmptyDir(laneDir, now);
+        const keep = receiver === SCRIBE_LANE ? (p: string) => isGapReportFile(root, p) : undefined;
+        sweepFiles(root, laneDir, now, ageCapMs, false, removed, keep);
+        pruneEmptyDir(root, laneDir, now);
       }
       // `416`: loose files directly in the scope folder (the test agent's defect ledger, a stray
       // review file) age out like every other file.
-      sweepFiles(dir, now, ageCapMs, false, removed);
+      sweepFiles(root, dir, now, ageCapMs, false, removed);
     } else {
       // Legacy (pre-`144`) unscoped `<receiver>/` lane: never delivered, only aged out.
-      sweepFiles(dir, now, ageCapMs, false, removed);
+      sweepFiles(root, dir, now, ageCapMs, false, removed);
     }
-    pruneEmptyDir(dir, now);
+    pruneEmptyDir(root, dir, now);
   }
   // Legacy root `.consumed/`: aged out like a lane — no session owns it any more.
-  sweepConsumed(path.join(root, CONSUMED_DIR_NAME), now, ageCapMs, false, removed);
+  sweepConsumed(root, path.join(root, CONSUMED_DIR_NAME), now, ageCapMs, false, removed);
 
   return { removed };
 }
@@ -817,7 +855,8 @@ export function retireScope(projectDir: string, scope: string, ownSessionId: unk
     }
   }
   // `300`: the moved starting-context parts of the scope's agents end with its run.
-  sweepContext(path.join(scopeRoot(projectDir, scope), CONTEXT_DIR_NAME), Date.now(), 0, true, retired);
+  const contextRoot = path.join(scopeRoot(projectDir, scope), CONTEXT_DIR_NAME);
+  sweepContext(channelsRoot(projectDir), contextRoot, Date.now(), 0, true, retired);
   return retired;
 }
 
