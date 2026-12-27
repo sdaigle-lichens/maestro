@@ -43,7 +43,15 @@ import { isContainerWorker } from "./docker-worker.js";
 import { parseLandingRecord } from "./landing-record.js";
 import { SESSION_SWEEP_IDLE_CAP_MS } from "./session-sweep.js";
 import { SESSION_WORKTREE_NAME, isValidSessionId, sessionPathsFor, sessionsRoot } from "./session-paths.js";
-import { inFolder, isLinkRefusal, readDirNoFollow } from "./no-follow-fs.js";
+import {
+  type ListedFile,
+  isLinkRefusal,
+  listFilesNoFollow,
+  readDirNoFollow,
+  readFileNoFollow,
+  rmdirNoFollow,
+  unlinkFileNoFollow,
+} from "./no-follow-fs.js";
 import { mainCheckoutRoot, worktreePathFor } from "./worktree.js";
 
 const TASK_SCOPE_RE = /^task-(\d+)$/;
@@ -291,30 +299,12 @@ function listNoFollow(root: string, dir: string): fs.Dirent[] {
 
 /** Unlink the regular file `p` (a link or anything else is left alone), inside its confirmed folder. */
 function unlink(root: string, p: string, removed: string[]): void {
-  const name = path.basename(p);
-  const done = guarded(
-    () =>
-      inFolder(root, path.dirname(p), (at) => {
-        if (!fs.lstatSync(at(name)).isFile()) return false;
-        fs.unlinkSync(at(name));
-        return true;
-      }),
-    false
-  );
-  if (done) removed.push(p);
+  if (guarded(() => unlinkFileNoFollow(root, p), false)) removed.push(p);
 }
 
 /** Remove the empty folder `p` inside its confirmed parent; rmdir never follows a link (ENOTDIR). */
 function rmdir(root: string, p: string, removed: string[]): void {
-  const done = guarded(
-    () =>
-      inFolder(root, path.dirname(p), (at) => {
-        fs.rmdirSync(at(path.basename(p)));
-        return true;
-      }),
-    false
-  );
-  if (done) removed.push(p);
+  if (guarded(() => rmdirNoFollow(root, p), false)) removed.push(p);
 }
 
 /** Remove the regular files under `dir` (links left alone), then each folder it emptied. */
@@ -423,6 +413,7 @@ export interface GapReportRef {
 /**
  * The skill-gap reports in a scope no live session holds: nothing will deliver them to a scribe, so
  * they wait for {@link dropGapReports} or a scribe run in that scope. Empty when anything cannot be read.
+ * `418`: listed and read no-follow; a lane reached through a link, or a hard-linked report, is not listed.
  */
 export function orphanGapReports(projectDir: string, now: number = Date.now()): GapReportRef[] {
   try {
@@ -433,12 +424,11 @@ export function orphanGapReports(projectDir: string, now: number = Date.now()): 
     const reports: GapReportRef[] = [];
     for (const scope of scopes) {
       const lane = path.join(root, scope, SCRIBE_LANE);
-      for (const d of entries(lane)) {
-        if (!d.isFile()) continue;
-        const p = path.join(lane, d.name);
+      for (const { name, mtimeMs } of laneFiles(root, lane)) {
+        const p = path.join(lane, name);
         try {
-          if (!hasGapBlock(fs.readFileSync(p, "utf8"))) continue;
-          reports.push({ scope, fileName: d.name, path: p, ageMs: now - fs.lstatSync(p).mtimeMs });
+          if (!hasGapBlock(readFileNoFollow(root, p) ?? "")) continue;
+          reports.push({ scope, fileName: name, path: p, ageMs: now - mtimeMs });
         } catch {
           // Unreadable: not listed.
         }
@@ -450,6 +440,16 @@ export function orphanGapReports(projectDir: string, now: number = Date.now()): 
     return reports.filter((r) => !held.has(r.scope));
   } catch {
     return [];
+  }
+}
+
+/** The regular files of a lane; none when a link is on the way to it. Any other error throws. */
+function laneFiles(root: string, lane: string): ListedFile[] {
+  try {
+    return listFilesNoFollow(root, lane);
+  } catch (err) {
+    if (isLinkRefusal(err)) return [];
+    throw err;
   }
 }
 
@@ -466,7 +466,8 @@ export function gapReportNotice(projectDir: string, statusScript: string, now: n
 
 /**
  * Retire the named orphaned gap reports (absolute paths, as {@link orphanGapReports} lists them) to
- * their scope's `.consumed/scribe/`. A path that is not such a report is skipped. Returns the paths retired.
+ * their scope's `.consumed/scribe/`. A path that is not such a report, or that a link stands in the way of, is
+ * skipped. Returns the full resolved paths retired: file names repeat across scopes, so compare those.
  */
 export function dropGapReports(projectDir: string, paths: readonly string[], now: number = Date.now()): string[] {
   const listed = new Map(orphanGapReports(projectDir, now).map((r) => [path.resolve(r.path), r]));
@@ -474,7 +475,7 @@ export function dropGapReports(projectDir: string, paths: readonly string[], now
   for (const p of paths) {
     const ref = listed.get(path.resolve(p));
     if (!ref) continue;
-    for (const entry of acknowledgeGaps(projectDir, ref.scope, [ref.fileName])) dropped.push(entry.path);
+    for (const entry of acknowledgeGaps(projectDir, ref.scope, [ref.fileName])) dropped.push(path.resolve(entry.path));
   }
   return dropped;
 }

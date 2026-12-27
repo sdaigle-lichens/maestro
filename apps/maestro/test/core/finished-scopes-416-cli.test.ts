@@ -211,6 +211,92 @@ describe("maestro-task-status.cjs gap-reports lists and drops orphan reports (41
     expect(fs.readFileSync(outsideFile, "utf8")).toBe(GAP_BLOCK);
   });
 
+  // `418`: file names repeat across scopes, so the report compares full paths.
+  it("two same-named paths, one valid and one not: drops the valid one, names only the other, exits 1", () => {
+    const good = chan("task-777", "scribe", "reviewer.2.md");
+    const bad = chan("task-778", "scribe", "reviewer.2.md");
+    put(bad, "plain\n");
+    for (const order of [
+      [good, bad],
+      [bad, good],
+    ]) {
+      put(good, GAP_BLOCK);
+      const r = status("gap-reports", "--drop", ...order);
+      expect(r.code, r.out).toBe(1);
+      expect(r.out).toBe(
+        `Maestro channels: dropped 1 skill-gap report(s); not an unhandled gap report, left alone: ${bad}\n`
+      );
+      expect(fs.existsSync(good)).toBe(false);
+      expect(fs.readFileSync(bad, "utf8")).toBe("plain\n");
+    }
+  });
+
+  it("two same-named valid paths, one given relative: drops both, exits 0", () => {
+    const one = chan("task-777", "scribe", "reviewer.2.md");
+    const two = chan("task-778", "scribe", "reviewer.2.md");
+    put(one, GAP_BLOCK);
+    put(two, GAP_BLOCK);
+    const r = status("gap-reports", "--drop", one, path.relative(main, two));
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toBe("Maestro channels: dropped 2 skill-gap report(s)\n");
+    expect(fs.existsSync(one) || fs.existsSync(two)).toBe(false);
+  });
+
+  it("the same valid path named twice counts once and exits 0", () => {
+    const gap = chan("task-777", "scribe", "reviewer.2.md");
+    put(gap, GAP_BLOCK);
+    const r = status("gap-reports", "--drop", gap, gap);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toBe("Maestro channels: dropped 1 skill-gap report(s)\n");
+  });
+
+  // `418`: a link on the way to the delivered folder through the real command: nothing moves, nothing is written outside.
+  for (const [label, rel] of [
+    ["the scope's .consumed", [".consumed"]],
+    ["the scope's .consumed/scribe", [".consumed", "scribe"]],
+  ] as const) {
+    it(`${label} is a link: the report is left alone, named as left alone, exit 1, nothing written outside`, () => {
+      const gap = chan("task-777", "scribe", "gap.md");
+      put(gap, GAP_BLOCK);
+      const outsideDir = path.join(tmp, "outside");
+      fs.mkdirSync(outsideDir, { recursive: true });
+      fs.mkdirSync(chan("task-777", ...rel.slice(0, -1)), { recursive: true });
+      fs.symlinkSync(outsideDir, chan("task-777", ...rel));
+      const r = status("gap-reports", "--drop", gap);
+      expect(r.code, r.out).toBe(1);
+      expect(r.out).toBe(
+        `Maestro channels: dropped 0 skill-gap report(s); not an unhandled gap report, left alone: ${gap}\n`
+      );
+      expect(fs.readFileSync(gap, "utf8")).toBe(GAP_BLOCK);
+      expect(fs.readdirSync(outsideDir)).toEqual([]);
+    });
+  }
+
+  // `418`: the same call again after a drop names the path as left alone (the consumers table's repeat branch).
+  it("the same drop repeated after it succeeded: dropped 0, the path named as left alone, exit 1", () => {
+    const gap = chan("task-777", "scribe", "gap.md");
+    put(gap, GAP_BLOCK);
+    expect(status("gap-reports", "--drop", gap).code).toBe(0);
+    const again = status("gap-reports", "--drop", gap);
+    expect(again.code, again.out).toBe(1);
+    expect(again.out).toBe(
+      `Maestro channels: dropped 0 skill-gap report(s); not an unhandled gap report, left alone: ${gap}\n`
+    );
+  });
+
+  // `418`: the consumers table prints the paths as given, so a relative left-alone path is named as typed.
+  it("a left-alone path given relative is named as typed, exit 1", () => {
+    const note = chan("task-777", "scribe", "note.md");
+    put(note, "plain\n");
+    const rel = path.relative(main, note);
+    const r = status("gap-reports", "--drop", rel);
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toBe(
+      `Maestro channels: dropped 0 skill-gap report(s); not an unhandled gap report, left alone: ${rel}\n`
+    );
+    expect(fs.readFileSync(note, "utf8")).toBe("plain\n");
+  });
+
   it("exits 1 for --drop with no path", () => {
     expect(status("gap-reports", "--drop").code).toBe(1);
   });

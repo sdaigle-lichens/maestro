@@ -129,6 +129,8 @@ function confirmFd(root: string, p: string, fd: number): void {
     if (actual !== path.join(rootReal(root), path.relative(root, p))) throw new WorktreeLinkRefusal(p);
     return;
   }
+  // `418`: `linkOnTheWay` starts below `root`, so a root that is itself a link is refused here, as Linux does.
+  if (fs.lstatSync(root, { throwIfNoEntry: false })?.isSymbolicLink()) throw new WorktreeLinkRefusal(root);
   refuseLinkOnTheWay(root, p);
   const open = fs.fstatSync(fd);
   const now = fs.lstatSync(p);
@@ -222,7 +224,8 @@ export function mkdirNoFollow(root: string, dir: string): void {
   if (rel === "") return;
   let cur = root;
   for (const part of rel.split(path.sep)) {
-    inFolder(root, cur, (at) => {
+    inFolder(root, cur, (at, recheck) => {
+      recheck();
       try {
         fs.mkdirSync(at(part));
       } catch (err) {
@@ -265,12 +268,13 @@ function writeConfirmed(root: string, file: string, data: string | Buffer, mode:
 
 /**
  * Read `file` below `root` through the same confirmed descriptor; null when it (or its folder) does not
- * exist. A symlink at the file or above it, or a hard link, is refused, so nothing outside is read.
+ * exist. A symlink at the file or above it, or a hard link, is refused, so nothing outside is read. A named
+ * pipe is refused too: `O_NONBLOCK` keeps its open from waiting for a writer (`418`).
  */
 export function readFileNoFollow(root: string, file: string): string | null {
   let fd: number;
   try {
-    fd = openConfirmed(root, file, fs.constants.O_RDONLY);
+    fd = openConfirmed(root, file, fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK ?? 0));
   } catch (err) {
     if (errCode(err) === "ENOENT") return null;
     throw err;
@@ -428,6 +432,83 @@ export function readDirNoFollow(root: string, dir: string): fs.Dirent[] | null {
     if (errCode(err) === "ENOENT") return null;
     throw err;
   }
+}
+
+// `416` / `418`: the acts of the channel cleanups (`finished-scopes.ts`, `sweep` and `acknowledgeGaps` in
+// `handoff-channels.ts`; guard-design row 45). Each confirms its folder again right before it acts, which is
+// what refuses a swapped folder where the act goes by path (macOS). They throw on a refusal or a failed act;
+// the caller decides whether that stops its run.
+
+/** A regular file of a listed folder. */
+export interface ListedFile {
+  name: string;
+  mtimeMs: number;
+}
+
+/** The regular files (links and other entries left out) of the folder `dir` below `root`; [] when it does not exist. */
+export function listFilesNoFollow(root: string, dir: string): ListedFile[] {
+  try {
+    return inFolder(root, dir, (at, recheck) => {
+      const files: ListedFile[] = [];
+      for (const d of fs.readdirSync(at("."), { withFileTypes: true })) {
+        if (!d.isFile()) continue;
+        const st = fs.lstatSync(at(d.name), { throwIfNoEntry: false });
+        if (st?.isFile()) files.push({ name: d.name, mtimeMs: st.mtimeMs });
+      }
+      recheck();
+      return files;
+    });
+  } catch (err) {
+    if (errCode(err) === "ENOENT") return [];
+    throw err;
+  }
+}
+
+/**
+ * Unlink the regular file `file` below `root` when `when` (given its fresh stat) allows it. A link or any
+ * other entry is left alone. Returns whether it was removed.
+ */
+export function unlinkFileNoFollow(root: string, file: string, when?: (st: fs.Stats) => boolean): boolean {
+  const name = path.basename(file);
+  return inFolder(root, path.dirname(file), (at, recheck) => {
+    const st = fs.lstatSync(at(name));
+    if (!st.isFile() || (when && !when(st))) return false;
+    recheck();
+    fs.unlinkSync(at(name));
+    return true;
+  });
+}
+
+/**
+ * Remove the EMPTY folder `dir` below `root` when `when` (given its fresh stat) allows it; one that is not
+ * empty throws, and rmdir never follows a link. Returns whether it was removed.
+ */
+export function rmdirNoFollow(root: string, dir: string, when?: (st: fs.Stats) => boolean): boolean {
+  const name = path.basename(dir);
+  return inFolder(root, path.dirname(dir), (at, recheck) => {
+    const st = fs.lstatSync(at(name));
+    if (!st.isDirectory() || (when && !when(st))) return false;
+    recheck();
+    fs.rmdirSync(at(name));
+    return true;
+  });
+}
+
+/**
+ * Move the regular file `from` to `to`, both below `root`, creating the target's folders: a rename from one
+ * confirmed folder into another. A file or link already at `to` is replaced, never written through.
+ */
+export function moveFileNoFollow(root: string, from: string, to: string): void {
+  mkdirNoFollow(root, path.dirname(to));
+  inFolder(root, path.dirname(from), (atFrom, recheckFrom) =>
+    inFolder(root, path.dirname(to), (atTo, recheckTo) => {
+      if (!fs.lstatSync(atFrom(path.basename(from))).isFile())
+        throw new WorktreeLinkRefusal(from, "not a regular file");
+      recheckFrom();
+      recheckTo();
+      fs.renameSync(atFrom(path.basename(from)), atTo(path.basename(to)));
+    })
+  );
 }
 
 /**
