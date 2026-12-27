@@ -70,12 +70,12 @@
     {
       "name": "manager-sidebar-363",
       "task": ".claude/maestro-tasks/363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md",
-      "pane": "w1:pV",
       "added_at": "2026-12-26T23:54:03.947Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-27T00:46:59.906Z"
     }
   ],
   "log": [
