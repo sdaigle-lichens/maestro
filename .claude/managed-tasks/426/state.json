@@ -1,0 +1,179 @@
+{
+  "slug": "task:426",
+  "created_at": "2026-12-28T16:35:37.488Z",
+  "manager": {
+    "name": "maestro-mgr-d07df4be",
+    "set_at": "2026-12-28T16:35:37.488Z",
+    "session_id": "d07df4be-a31a-4d58-a27d-2836cff35fe5"
+  },
+  "workers": [
+    {
+      "name": "task-426",
+      "task": ".claude/maestro-tasks/426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "pane": "w1:p1S",
+      "added_at": "2026-12-28T16:39:47.764Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    }
+  ],
+  "log": [
+    {
+      "kind": "launch-failed",
+      "id": "f001",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "file": "inbox/f001-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "reason": "setup",
+      "worker": "task-426",
+      "at": "2026-12-28T16:35:53.309Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f001",
+      "file": "inbox/f001-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T16:40:35.249Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "round": 1,
+      "file": "/Users/samuel-d/Documents/gits/maestro-task-426/.claude/maestro-tasks/426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.review.md",
+      "at": "2026-12-28T16:52:49.465Z",
+      "from": "task-426"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-28T16:53:03.670Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "file": "inbox/r001-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T17:11:14.012Z",
+      "from": "task-426"
+    },
+    {
+      "kind": "question",
+      "id": "q001",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "file": "inbox/q001-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "source": ".claude/maestro-tasks/notes/426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.question.md",
+      "at": "2026-12-28T17:11:34.482Z",
+      "from": "task-426"
+    },
+    {
+      "kind": "answer",
+      "id": "q001",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "text": "The user ran the refresh on the host in your worktree (the CLI mirror now matches the plugin source). Run parity.test.ts and the affected tests. If green, file the commit approval request. The hold is lifted: the bindSessionToWorktree symlink finding is NOT fixed in this task, it becomes a follow-up; do not change that code. Keep the .review.md brief out of the commit. If anything is red, report it instead of requesting the commit.",
+      "at": "2026-12-28T17:41:23.489Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "file": "inbox/r002-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T17:41:55.472Z",
+      "from": "task-426"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T17:44:31.530Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T17:44:31.574Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "file": "inbox/r003-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T17:44:57.029Z",
+      "from": "task-426"
+    },
+    {
+      "kind": "ack",
+      "id": "r003",
+      "file": "inbox/r003-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T17:45:21.801Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "report",
+      "id": "r004",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "file": "inbox/r004-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T17:48:07.447Z",
+      "from": "task-426"
+    },
+    {
+      "kind": "ack",
+      "id": "r004",
+      "file": "inbox/r004-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T17:48:18.268Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "question",
+      "id": "q002",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "file": "inbox/q002-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "source": ".claude/maestro-tasks/notes/426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.question-2.md",
+      "at": "2026-12-28T17:50:40.596Z",
+      "from": "task-426"
+    },
+    {
+      "kind": "answer",
+      "id": "q002",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "text": "The user ran the refresh in your worktree; the CLI mirror matches the source. The host run of the six sandbox-skipped files passed on this code: 144 passed, 3 skipped. Run parity and the mirror-check file, and wait for the reviewer and cold-review re-check. All clean: file the commit approval request and name the review verdicts in it. If a review needs a code change, or anything is red, report that instead.",
+      "at": "2026-12-28T17:51:53.859Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "report",
+      "id": "r005",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "file": "inbox/r005-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T17:54:46.244Z",
+      "from": "task-426"
+    }
+  ],
+  "merge_turn": {
+    "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+    "base": "5c90a4b84716fc22c5540a0c605d98faecf4dc64",
+    "at": "2026-12-28T17:45:18.054Z"
+  },
+  "tested": {
+    "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md": {
+      "commit": "248844a551d497fabb0c5826c97b0f22b1b06b04",
+      "base": "5c90a4b84716fc22c5540a0c605d98faecf4dc64",
+      "result": "green",
+      "at": "2026-12-28T17:54:36.562Z"
+    }
+  },
+  "suite_attempts": {
+    "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md": 1
+  },
+  "suite_routes": {
+    "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md": "worker"
+  },
+  "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md"
+}

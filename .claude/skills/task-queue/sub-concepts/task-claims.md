@@ -58,7 +58,7 @@ tests, not by `parity.test.ts`.
 
 > Separation, not isolation. A worktree keeps the sessions' state apart; a host worker can still write the main checkout (`guard-design`'s probe record).
 
-When `claim` succeeds but **another live session is active** (a claim, or a live freeform session), the orchestrator runs
+When `claim` succeeds, the orchestrator runs
 `maestro-task-status.cjs worktree <filename>`: a sibling worktree `<parent>/<repo>-task-NNN` on branch `task-NNN`, with
 the session's state moved into it. `worktree.ts` holds the naming and pointer helpers; the CLI does the `git`.
 
@@ -67,7 +67,7 @@ the session's state moved into it. `worktree.ts` holds the naming and pointer he
   `install.ts`'s `realMainCheckoutRoot` differs on purpose (`213`: asks git, resolves symlinks). Do not merge the two.
 - **Always a worktree for an epic task or a container (`184`)**, `freeform-check` included: the epic manager never claims a
   task, and it and the user share the main checkout.
-- Otherwise it prints "no worktree needed" when no other session is live, and **refuses, never reuses or overwrites**, an
+- Every run gets one: a lone run stays in the main checkout only when no worktree can be made (not git, no commit, `origin/HEAD` unset with no remote, below the git top level, a task file with no number). The command **refuses, never reuses or overwrites**, an
   existing path or branch. The orchestrator must not fall back to the main checkout. The one exception is adoption of the
   task's own registered worktree with no live holder (`188`, [Docker workers](docker-workers.md#resuming-a-stopped-worker-188)).
 - **Start point (`182`).** What `origin/HEAD` points at (`defaultBranch` in `landing-guards.ts`), never what the main checkout has
@@ -106,8 +106,7 @@ A freeform `/maestro` run claims nothing. Its presence is its own `session.json`
 twin). Nothing goes to `claims/` or `status.json`, so it never appears as a task.
 
 - `worktree` checks claims, then freeform sessions, so a task session isolates itself from a live freeform one.
-- `freeform-check` is the freeform side, run after recording the workflow. The first session never moves; with another live
-  session it creates branch `freeform-<8 chars of the id>` at `<parent>/<repo>-freeform-<id>` (`103`), sharing
+- `freeform-check` is the freeform side, run after recording the workflow. Every freeform run creates branch `freeform-<8 chars of the id>` at `<parent>/<repo>-freeform-<id>` (`103`), sharing
   `provisionWorktree` and its refusals with `worktree`.
 - `merge freeform-<id>` is the task merge minus the "task is done" check.
 - **`active_task` also sets the channel scope (`144`)**: `task-<NNN>`, else `session-<id8>`. `claim` and

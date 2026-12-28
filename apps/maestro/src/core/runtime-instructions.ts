@@ -56,7 +56,7 @@ const HOST_MERGE = `Host session (\`MAESTRO_WORKER_RUNTIME\` is not \`docker\`):
 /** Step 2, a request with no task file (`419`, moved from the template). */
 const FREEFORM = `Freeform request (Step 2, no task file).
 
-**A freeform request (no task file)** runs the command \`node .claude/scripts/maestro-task-status.cjs excluded freeform-check\` prints, alone in its call with nothing chained or prefixed (a printed \`! \` line is the user's to run: hand it over and wait), and follows its output: with no other live session you work in the main checkout; with another live session{{CONTAINER}}, it creates a worktree \`freeform-<id>\`, handled exactly like a task worktree (absolute path in every dispatch prompt, Step 8 to merge). Never edit the main checkout alongside that session.`;
+**A freeform request (no task file)** runs the command \`node .claude/scripts/maestro-task-status.cjs excluded freeform-check\` prints, alone in its call with nothing chained or prefixed (a printed \`! \` line is the user's to run: hand it over and wait), and follows its output: every run gets its own worktree \`freeform-<id>\`, handled exactly like a task worktree (absolute path in every dispatch prompt, Step 8 to merge). Only a lone host run where no worktree can be made stays in the main checkout, as the output says{{CONTAINER}}.`;
 
 /** Step 3, the action lines and the plan by hand (`419`, moved from the template). */
 const ROUTING = `Routing rules (Step 3), for the rest of this run.
@@ -109,7 +109,7 @@ const MERGE_STEPS = `**A pull request instead of a merge.** \`land-the-task-with
 const TEXT: Record<RuntimePart, { docker: string; host: string }> = {
   worker: { docker: DOCKER_WORKER, host: HOST_WORKER },
   freeform: {
-    docker: FREEFORM.replace("{{CONTAINER}}", ", or in a worker container"),
+    docker: FREEFORM.replace("{{CONTAINER}}", "; a worker container never does"),
     host: FREEFORM.replace("{{CONTAINER}}", ""),
   },
   routing: { docker: ROUTING, host: ROUTING },

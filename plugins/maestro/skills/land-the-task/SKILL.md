@@ -70,7 +70,8 @@ script: give the user one `!` line chaining the steps:
 
 `<file>...` are step 2's; `<message file>`, in the session's temp directory, holds the message;
 `<rebase>` is what `<STATUS> excluded rebase "<TASK>"` prints minus its `! `, left out for a task with
-a recorded worker. Run the approval check first; on `NOT APPROVED (rejected)` stop. A manager-held
+a recorded worker. A freeform run (`freeform-<id>`) uses the same line with its worktree for `<WT>`;
+its `<rebase>` is what `<STATUS> excluded rebase "freeform-<id>"` prints. Run the approval check first; on `NOT APPROVED (rejected)` stop. A manager-held
 approval comes first; the line only carries it out. Asking the user here: show the message and files
 with the line; running it is the approval. A bump or rebuild after the rebase (steps 4, 5) needs a
 second line. In the main checkout git works: commit after the approval.

@@ -270,7 +270,9 @@ describe.each([
     expect(ctx).toContain(`${root}/.claude/channels/${SCOPE}/`);
     // `292`: the project folder is the worktree, so the stamping tool needs no `--root`
     expect(ctx).not.toContain(`--root ${wt}`);
-    expect(ctx).toContain("pass no `--root`");
+    // `426`: only the scribe, which runs the stamping tool, is told about it; a backend is not
+    expect(ctx).not.toContain("skill-stamping");
+    expect(ctx).not.toContain("--root");
     expect(ctx).not.toContain("Your shell does NOT start in the worktree");
     expect(ctx).not.toContain("because another Maestro session is working in the main checkout");
   });

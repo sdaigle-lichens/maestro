@@ -1,0 +1,73 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c82c53c2"
+      },
+      "at": "2026-12-28T17:12:57.984Z",
+      "description": "In code mode the landing gate refuses a REPL script that only writes a test file whose text contains a literal git commit. guard-design rule 2 says a write is judged by target path and words inside a file are not the threat. Docker workers in code mode cannot author tests that commit in temporary repos.",
+      "evidence": "Task 424 questions q001 and q002: the @test agent was refused twice, 2 extra worker stops, 4 hook cases not written",
+      "topic": "repl-gate-file-text",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "424-commits-are-scanned-for-secrets-by-a-git-hook-and-verification-checks-the-plugin-version-bump.md",
+        "session": "task-424"
+      },
+      "at": "2026-12-28T17:52:10.937Z",
+      "description": "The landing gate's commit check judges script text, so it refused writing or running any test that makes a git commit in throwaway /tmp repos. That cost 3 manager questions (q001-q003), about 50 minutes of waiting, and the user had to write the hook test file on the host.",
+      "evidence": "test agent: 'Maestro landing gate: No matching approval: no approval record exists for this stop yet ... --stop \"commit\"'",
+      "topic": "commit gate blocks test repos",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "424-commits-are-scanned-for-secrets-by-a-git-hook-and-verification-checks-the-plugin-version-bump.md",
+        "session": "task-424"
+      },
+      "at": "2026-12-28T17:52:11.043Z",
+      "description": "@backend reported an allowlist entry as added, but the script that wrote it was blocked and the file stayed []. It handed off success anyway, costing one cold-review FAIL round.",
+      "evidence": "cold review round 1: 'The allowlist is empty ([]), so the private-key false alarm at approval-guard-231.test.ts:62 is not cleared'; backend round 2: 'The allowlist entry was never written (its script was blocked)'",
+      "topic": "unverified write reported done",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "424-commits-are-scanned-for-secrets-by-a-git-hook-and-verification-checks-the-plugin-version-bump.md",
+        "session": "task-424"
+      },
+      "at": "2026-12-28T17:52:11.142Z",
+      "description": "The q002 answer required the test agent to use a direct Write tool, but this session's test agent has only REPL and Poll, so q002 resolved nothing and a third question was needed.",
+      "evidence": "test agent: 'I have no direct Write tool in this session. My tools are REPL and Poll'",
+      "topic": "answer assumed unavailable tool",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "424-commits-are-scanned-for-secrets-by-a-git-hook-and-verification-checks-the-plugin-version-bump.md",
+        "session": "task-424"
+      },
+      "at": "2026-12-28T17:52:11.242Z",
+      "description": "The pre-commit hook treated a load-time crash of the scan copy (exit 1) as findings, so it printed no 'could not run' line. @test caught it, costing one backend and cold-review loop.",
+      "evidence": "test round 2: 'class failure-outside-exit-2 ... A failure outside that try (load-time...) exits 1'",
+      "topic": "crash exit code contract",
+      "priority": "low",
+      "status": "unreviewed"
+    }
+  ]
+}

@@ -458,14 +458,14 @@ describe("worktree CLI with missing dependencies", () => {
     fs.rmSync(wt, { recursive: true, force: true });
   });
 
-  it("freeform-check: no other live session means no worktree and no STOP", async () => {
+  it("freeform-check: no other live session still gets its own worktree, and the install STOP (426)", async () => {
     const root = await repoWithPackage();
     // Release session A's claim so nobody else is live.
     expect(cli(root, ["release", "001-a.md"], SESSION_A).code).toBe(0);
     const out = cli(root, ["freeform-check"], SESSION_B);
     expect(out.code).toBe(0);
-    expect(out.stdout).toContain("no worktree needed");
-    expect(out.stdout).not.toContain("STOP");
+    expect(out.stdout).toContain("works in its own worktree");
+    expect(out.stdout).toContain("STOP"); // the new worktree has no node_modules yet
   });
 
   it("311: freeform-check with the opt-in names the sandboxed command, and creates no node_modules", async () => {

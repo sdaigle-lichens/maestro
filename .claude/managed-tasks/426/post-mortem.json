@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-d07df4be"
+      },
+      "at": "2026-12-28T17:55:23.838Z",
+      "description": "After a red merge-turn suite, the worker committed its fix (248844a5) with no new commit approval: the commit approval recorded with the merge turn for 99df23ac also matched the fix commit. The manager had told the user they would approve that commit.",
+      "evidence": "r005 and notes/426-merge-request.md: approval-check APPROVED on 99df23ac",
+      "topic": "merge-turn commit approval reused for a fix commit",
+      "priority": "normal",
+      "status": "unreviewed"
+    }
+  ]
+}

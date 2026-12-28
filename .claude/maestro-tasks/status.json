@@ -3421,8 +3421,9 @@
     }
   },
   "424-commits-are-scanned-for-secrets-by-a-git-hook-and-verification-checks-the-plugin-version-bump.md": {
-    "status": "ready",
-    "blockedBy": []
+    "status": "done",
+    "blockedBy": [],
+    "unmerged": true
   },
   "425-agents-answer-the-main-session-in-at-most-500-characters.md": {
     "status": "done",
@@ -3432,6 +3433,17 @@
       "result": "merged",
       "sha": "a320725079facab2946419c8993edccbbb150247",
       "at": "2026-12-28T16:29:44.594Z"
+    }
+  },
+  "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md": {
+    "status": "done",
+    "blockedBy": [
+      "425-agents-answer-the-main-session-in-at-most-500-characters.md"
+    ],
+    "landing": {
+      "result": "merged",
+      "sha": "a58f25eb5afb8581e94f9057db0520d9f16e02e1",
+      "at": "2026-12-28T18:02:40.690Z"
     }
   }
 }
