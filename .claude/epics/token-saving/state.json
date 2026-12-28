@@ -726,6 +726,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-28T13:28:05.307Z"
+    },
+    {
+      "name": "token-saving-421",
+      "task": ".claude/maestro-tasks/421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "pane": "w1:p1G",
+      "added_at": "2026-12-28T13:42:45.117Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -9327,6 +9337,51 @@
       "file": "inbox/f011-421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
       "at": "2026-12-28T13:42:41.999Z",
       "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r377",
+      "task": "421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "file": "inbox/r377-421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "at": "2026-12-28T13:46:05.750Z",
+      "from": "token-saving-421"
+    },
+    {
+      "kind": "ack",
+      "id": "r377",
+      "file": "inbox/r377-421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "at": "2026-12-28T13:46:32.910Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r378",
+      "task": "421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "file": "inbox/r378-421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "at": "2026-12-28T13:46:42.379Z",
+      "from": "token-saving-421"
+    },
+    {
+      "kind": "ack",
+      "id": "r378",
+      "file": "inbox/r378-421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "at": "2026-12-28T13:47:02.166Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r379",
+      "task": "421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "file": "inbox/r379-421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "at": "2026-12-28T13:49:27.428Z",
+      "from": "token-saving-421"
+    },
+    {
+      "kind": "ack",
+      "id": "r379",
+      "file": "inbox/r379-421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "at": "2026-12-28T13:49:44.756Z",
+      "by": "maestro-mgr-9fd8e550"
     }
   ],
   "boundaries": {
@@ -9336,9 +9391,9 @@
     }
   },
   "merge_turn": {
-    "task": "420-a-landing-in-a-sandboxed-session-verifies-once-and-needs-no-improvised-script.md",
-    "base": "68a2ec9b2ac1060f01759074c265ed4116e7d7e9",
-    "at": "2026-12-28T13:24:29.595Z"
+    "task": "421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+    "base": "4549010093065658972313892051a650a92bf2c2",
+    "at": "2026-12-28T13:47:00.207Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -9736,6 +9791,12 @@
       "base": "68a2ec9b2ac1060f01759074c265ed4116e7d7e9",
       "result": "green",
       "at": "2026-12-28T13:26:41.640Z"
+    },
+    "421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md": {
+      "commit": "452e2ca7923694556316c34e5becbf51417de60b",
+      "base": "4549010093065658972313892051a650a92bf2c2",
+      "result": "green",
+      "at": "2026-12-28T13:49:21.524Z"
     }
   },
   "suite_attempts": {

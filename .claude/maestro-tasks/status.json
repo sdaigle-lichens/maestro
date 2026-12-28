@@ -3392,8 +3392,9 @@
     }
   },
   "421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   }
 }
