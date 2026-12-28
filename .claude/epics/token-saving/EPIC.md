@@ -34,7 +34,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 421 (merged 2026-12-28): see EPIC-decisions.md.
 - 422 (merged 2026-12-28): see EPIC-decisions.md. Larger cuts wait for context reports on real worker, landing and manager sessions run after 419 and 420.
 - Hold (user, 2026-12-28, after 422): lifted by the user 2026-12-28; 422's worker closed and finished, 425 starts.
-- 425 (merged 2026-12-28): see EPIC-decisions.md. Open check: reply sizes in the next task run on 0.16.176 or later, against 423 (5,925 to 12,168 characters).
+- 425 (merged 2026-12-28): see EPIC-decisions.md. Reply size check passed 2026-12-28: 426 averaged 661 characters over 14 replies (largest 1,189) and 424 averaged 799 over 13 (largest 1,317), against 5,925 to 12,168 in 423.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
