@@ -3,8 +3,8 @@ name: global-stores
 description: "Maestro's machine-wide node:sqlite stores under ~/.claude: skill tags, agent types and project tags, report and handoff defaults, avatars, and why each is global. Use when adding a store, or asking where a tag or default comes from, why it survives a project switch, or why agent-fork.ts was split."
 metadata:
   type: concept-skill
-  version: "2.15"
-  last-update: 14a6d3253566b0456978887a8e15f01050cfe336
+  version: "2.16"
+  last-update: a5961a4fc54d2d3be2bc9286849e5807e1c3d715
 ---
 
 # Global stores
@@ -94,6 +94,23 @@ the user's global row for a handoff. So a store these hooks read must keep a bun
 bare, possibly old `node`, and `require`ing a *third* store from the hook means adding its bundle to
 `STATIC_ASSETS` in **both** install implementations. See `installing-maestro`'s manifest
 sub-concept.
+
+## Seeded reports are a short plain-text reply (`425`)
+
+`SEED_REPORTS` (`report-defaults.ts`) no longer asks for a JSON report. Every body starts with
+`replyFormat()`: a plain-text reply of at most 500 characters (`verdict:`, `result:`, `checks:`,
+`not run or failed:`, `doubts:`, `more:`, then `HANDOFF:` last). The scribe's has no `verdict:` and adds
+`SKILL_GAPS_HANDLED:` just before `HANDOFF:`. Detail a later agent needs goes in the handoff file.
+
+- `builderReport()` builds frontend, mobile and infra; `BACKEND_REPORT`, `TEST_REPORT` and
+  `SCRIBE_REPORT` add their own rules.
+- There is no `skillsTriage` field: the SubagentStop hook records the skills a run loaded (see
+  [`log-view`](../log-view/SKILL.md)).
+- **When you change a body, move its old text to `PRIOR_SEEDS` verbatim and drop the oldest past two**,
+  or the change silently never reaches an existing store. The JSON bodies survive only there
+  (`backendReportV8`, `BACKEND_REPORT_V9`, `backendLikeV5`/`V6`, `SCRIBE_REPORT_V6`/`V7`,
+  `TEST_REPORT_V10`/`V11`). [Report defaults](sub-concepts/report-defaults.md)'s history names older
+  bodies that are gone from the code, or (`TEST_REPORT_V8`, `V9`) kept only to build V10.
 
 ## `handoff-defaults.ts` is not a copy of `report-defaults.ts` (`033`)
 

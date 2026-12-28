@@ -1031,6 +1031,22 @@
       "hash_seen": "6d42439086b173f77d38005233de3ee6c4090799644ad46181f2c20cf16ae8e0"
     },
     {
+      "_key": "af3c6753a68fb0cac8ebb318e79249d5",
+      "purpose": "Compact declarative description of a workflow (name, ordered success steps without the implicit main-session entry, and condition or pass routes) that applyWorkflowSpec consumes and workflowToSpec produces, so nobody hand-writes node and edge JSON.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workflow-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "workflows-slice",
+        "workflow-spec"
+      ],
+      "sig_seen": "export interface WorkflowSpec {",
+      "hash_seen": "f2c7c7b8a64b9c97cdb75f5af6e3d792207f0aa9ba59c66bacf77acb133ff825"
+    },
+    {
       "_key": "b0b1a8cf1c309ff83de6eed7691b2dbe",
       "purpose": "Per-session runtime state the hooks write (session-scoped, not maestro.json config): active workflow, plan, channel scope, run ids, path deliveries, the channel round each agent run was given (payload_rounds, 361), interim stops, hand-back refusals, settled runs (348) and the session name.",
       "inputs": [],
@@ -1140,7 +1156,7 @@
     },
     {
       "_key": "bf3475926dbeab90754e8f28b9874086",
-      "purpose": "One line of a session's log.jsonl: a dispatch, handoff, transition, channel delivery (via resume or ack), phase marker or interim_settled record (169), with per-kind fields, an optional judged handoff_issue, and best-effort context fill (ctx_pct, ctx_model).",
+      "purpose": "One line of a session's log.jsonl: a dispatch, handoff, transition, channel delivery (via resume or ack), phase marker or interim_settled record (169), with per-kind fields, the skills a run really loaded (loaded_skills, 425, \"unknown\" when its transcript was unreadable or incomplete), an optional judged handoff_issue, and best-effort context fill (ctx_pct, ctx_model).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -1148,12 +1164,10 @@
       ],
       "document_ref": null,
       "tags": [
-        "types",
-        "session-log",
-        "contracts"
+        "session-log"
       ],
       "sig_seen": "export interface SessionLogEntry {",
-      "hash_seen": "6cd1344e520dab93d16d30c5835a6a44ce0c1666818b8cdf930bd0be5bb45f82"
+      "hash_seen": "595084e8fe1ed06c8a780d2069d501e7d8e483fc98d9e3023d77c71f61b61f39"
     },
     {
       "_key": "c26bbb1fa92b328e8638c0981424635a",

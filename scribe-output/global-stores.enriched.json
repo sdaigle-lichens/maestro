@@ -3,21 +3,21 @@
   "vertices": [
     {
       "_key": "000b764420468a7b6b7d6fbb08c8f8a4",
-      "purpose": "Keeps the back-end report seed as it was before its testTargets section was added, delegating to the current back-end report builder.",
+      "purpose": "Rebuilds the JSON report body that frontend, mobile and infra were seeded with before 425 replaced it with the short reply, so PRIOR_SEEDS can recognise an untouched copy and upgrade it.",
       "inputs": [
-        "subagent: the subagent name"
+        "subagent: agent name written into the body and its gap-file path"
       ],
       "outputs": [
-        "the back-end report text"
+        "the superseded report body, verbatim"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "prior-seed",
-        "report-defaults"
+        "report-defaults",
+        "prior-seed"
       ],
       "sig_seen": "function backendLikeV6(subagent: string): string",
-      "hash_seen": "094286b63143cbc0a8f32875195a62233a08004ceb36878ee44f6def1f98c345"
+      "hash_seen": "5dfaf876287022c678a8d8e62e85d96965b6e1b4b4c523dfce255e93eac8dede"
     },
     {
       "_key": "0387739a797064f4d4da9d3b90764e33",
@@ -253,6 +253,24 @@
       "hash_seen": "009ea5e84378c4b0db38051e3eca566faf7e567b8820fed1e3f76bdee2aee76d"
     },
     {
+      "_key": "2b8570b6b55c5c4cd46f46875323e0d6",
+      "purpose": "Builds the current seeded report body for frontend, mobile and infra: the short reply format, the skill-gap note and the rule that the verdict and HANDOFF lines agree.",
+      "inputs": [
+        "subagent: agent name used in the skill-gap note"
+      ],
+      "outputs": [
+        "the agent's current report body"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-defaults",
+        "current-seed"
+      ],
+      "sig_seen": "function builderReport(subagent: string): string",
+      "hash_seen": "d30caaca23d2fcffffd6ab44d86cd580df9b96baa61a3a43207bbdd1ef9cb3b4"
+    },
+    {
       "_key": "2cde0210b94abe72951968d10073d26b",
       "purpose": "Builds the scribe report's ending rule, an optional SKILL_GAPS_HANDLED line followed by the final HANDOFF line, for a given gap-channel path so the scoped and unscoped bodies share one text.",
       "inputs": [
@@ -482,6 +500,25 @@
       ],
       "sig_seen": "function read(): ProjectState",
       "hash_seen": "3a5658b3de4a9c8aaacb76908b73b3ba0ed2a961954bef28428f4a4754dc0dbb"
+    },
+    {
+      "_key": "7e5f66bfc2fe48b5ddf95e091612cb4d",
+      "purpose": "Builds the plain-text reply format (at most 500 characters, ending in a HANDOFF line) shared by every seeded report since 425, with the three cases allowed to run longer.",
+      "inputs": [
+        "opts.verdict: include the verdict line (builders and test, not scribe)",
+        "opts.gapsLine: include the SKILL_GAPS_HANDLED line (scribe only)"
+      ],
+      "outputs": [
+        "the reply-format section of a report body"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "report-defaults",
+        "current-seed"
+      ],
+      "sig_seen": "function replyFormat(opts: { verdict: boolean; gapsLine: boolean }): string",
+      "hash_seen": "d348ed5482f5879d6581d555a3af3c13f837395dea6d8aca8228560090f3411a"
     },
     {
       "_key": "85d237bba846b57ac1b2dba480863915",
@@ -972,6 +1009,10 @@
       "reason": "Avatar validation checks the eye and hair colour fields with the shared colour validator."
     },
     {
+      "_key": "03b13d24210c2cc90706c104a363fd1f",
+      "reason": "The superseded body starts from the shared JSON report text that backendLikeBody builds."
+    },
+    {
       "_key": "121d0d2de2c4047206bbce8aa291a278",
       "reason": "The stored-shape view is built from the resolved lists."
     },
@@ -1004,8 +1045,16 @@
       "reason": "Seeding only fills an empty store, so each open also moves rows still on an old seed body to the current one."
     },
     {
+      "_key": "302756ceb7e7f94db8117416b9d0dda6",
+      "reason": "Each builder's report tells that agent where to write a skill gap."
+    },
+    {
       "_key": "385c34c73ac41703a3bfad6ba105ab6d",
       "reason": "backendLikeV4 builds its body by calling backendLikeBody, the shared body builder, with the concept-gaps note as its gap section."
+    },
+    {
+      "_key": "417b9336c9d8b46f7e738711a74d1a1c",
+      "reason": "The superseded body carried the scoped skill-gap channel note, which must be reproduced verbatim to match."
     },
     {
       "_key": "432669a9e1820887de8705a004221d37",
