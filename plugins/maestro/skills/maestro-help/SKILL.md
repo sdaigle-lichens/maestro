@@ -1,6 +1,6 @@
 ---
 name: maestro-help
-description: "Answers questions about the Maestro desktop app (projects, workflows canvas, rules, session pane and log, tools dashboard, Create flows, runtime install) and sends general Claude Code questions to the official docs. Use when the user asks how Maestro or its Claude Code tooling works."
+description: "Explains the Maestro desktop app and its Claude Code tooling; sends general Claude Code questions to the docs. Use when the user asks how Maestro works."
 ---
 
 # Maestro Help

@@ -1,6 +1,6 @@
 ---
 name: create-marketplace
-description: "Creates or finishes a Claude Code plugin marketplace: marketplace.json, the plugins/ layout, README and CLAUDE.md, local testing, remote and private-repo setup, and auto-update. Use when the user asks to create, scaffold or set up a plugin marketplace."
+description: "Creates or finishes a plugin marketplace. Use when the user asks to create, scaffold or set up a plugin marketplace."
 ---
 
 # Create Marketplace

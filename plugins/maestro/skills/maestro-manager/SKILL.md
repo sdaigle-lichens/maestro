@@ -1,6 +1,6 @@
 ---
 name: maestro-manager
-description: "Coordinates one epic of related Maestro tasks, or one lone task, that other /maestro sessions work on: spawns and tracks the workers, handles their reports, approvals, questions and merges, and keeps other epics' managers informed. Use when the user wants to manage, coordinate, open or resume an epic, manage a lone task by its number or file, or asks a session to manage a set of tasks; when a worker session sends a report or a manager review request; or when another epic's manager sends a note. Load it once per session; later events use its text in context."
+description: "Coordinates an epic of Maestro tasks, or a lone task, run by other sessions. Use to manage, open or resume an epic or lone task; on a worker's report or manager review request; or on a note from another epic's manager. Load once per session."
 ---
 
 # Maestro Manager

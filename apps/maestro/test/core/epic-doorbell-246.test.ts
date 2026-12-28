@@ -214,6 +214,8 @@ describe("epic doorbell channel server (246)", () => {
     await wait(300); // several polls: the test event is sent by the call, never by the poll
     expect(new Set(ids).size).toBe(2);
     expect(s.tests().map((e) => e.params.meta)).toEqual(ids.map((id) => ({ epic: "e1", kind: "test", entry_id: id })));
+    // `422`: the initialize instructions no longer say it; the test event itself does
+    for (const e of s.tests()) expect(e.params.content).toContain("Nothing to read or acknowledge.");
     expect(s.events()).toEqual([]);
   });
 

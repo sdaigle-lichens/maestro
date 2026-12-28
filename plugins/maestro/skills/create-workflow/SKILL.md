@@ -1,6 +1,6 @@
 ---
 name: create-workflow
-description: "Adds a new workflow to this project's .claude/maestro.json from a compact declarative spec, grounding a vague need in the project's actual agents and skills. Use when the user asks to add, create or design a Maestro workflow, wants one for a kind of task no existing workflow covers, or the orchestrator finds no workflow that fits."
+description: "Adds a workflow to maestro.json. Use when the user asks to add, create or design a Maestro workflow, or the orchestrator finds none that fits."
 ---
 
 # Create Workflow

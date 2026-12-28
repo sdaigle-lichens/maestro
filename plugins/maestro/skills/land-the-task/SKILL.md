@@ -1,6 +1,6 @@
 ---
 name: land-the-task
-description: "Lands a finished Maestro task: commits on the task branch with the user's approval, brings in the default branch, applies the version rule, regenerates, verifies, reports to the epic, and merges only after the user approves. Use as a project's /maestro landing skill (landing_skill), or when the user asks to commit, land, finish or merge a done task."
+description: "Lands a finished Maestro task by merging, after the user approves. Use as a project's landing skill (landing_skill), or when the user asks to commit, land, finish or merge a done task."
 ---
 
 # Land the task

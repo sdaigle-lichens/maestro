@@ -1,6 +1,6 @@
 ---
 name: create-plugin
-description: "Creates or finishes a plugin in a local marketplace: plugin.json, the skills/ and agents/ layout, its README, and its registration in marketplace.json. Use when the user asks to add or create a plugin, write a plugin README, or register a plugin in a marketplace."
+description: "Creates or finishes a plugin in a local marketplace. Use when the user asks to add, create or register a plugin, or write its README."
 ---
 
 # Create Plugin

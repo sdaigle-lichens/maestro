@@ -1,6 +1,6 @@
 ---
 name: land-the-task-with-pr
-description: "Lands a finished Maestro task through a pull request: runs land-the-task up to the epic report, then hands the push and PR to the project's pr_skill (default git:create-pr) and records pr-opened <url>; it never merges. Use as a project's /maestro landing skill (landing_skill) for a team that reviews through pull requests, or when the user asks to open a PR for a done task."
+description: "Lands a finished Maestro task through a pull request, never merging. Use as a project's landing skill (landing_skill) for review by pull request, or when the user asks to open a PR for a done task."
 ---
 
 # Land the task with a pull request
@@ -31,7 +31,7 @@ below. Nothing in this skill merges `<BRANCH>`.
 
 | It prints | Do |
 | --- | --- |
-| `PR-READY skill=<id> base=<branch> args=base: <branch>` | Carry on; `<PR_SKILL>` is `<id>` and the base is `<branch>` (it equals `<DEFAULT>`) |
+| `PR-READY skill=<id> base=<branch> args=base: <branch>` | Carry on; `<PR_SKILL>` is `<id>` and the base is `<branch>` (it equals `<DEFAULT>`). The skill is the project's `pr_skill`, `git:create-pr` by default |
 | `PR-STOPPED (missing-skill): ...` | Stop and relay it (it names the missing skill and the `pr_skill` setting, on the /maestro page, that selects another). Push nothing |
 | `PR-STOPPED (missing-base): ...` | Stop: `origin/HEAD` is unset. Relay the `git remote set-head` fix it names. Push nothing |
 

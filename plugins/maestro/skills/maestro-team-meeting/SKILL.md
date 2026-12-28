@@ -1,6 +1,6 @@
 ---
 name: maestro-team-meeting
-description: "Holds a team meeting where the project's Maestro subagents review the setup from their roles and propose improvements; nothing changes until the user approves one batch. Use when the user asks for a team meeting, an agent review of the Maestro setup, or a retro after a run."
+description: "The project's Maestro subagents review its setup and propose changes. Use when the user asks for a team meeting, an agent review of the setup, or a retro after a run."
 ---
 
 # Maestro Team Meeting

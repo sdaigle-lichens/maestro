@@ -1,6 +1,6 @@
 ---
 name: maestro-update
-description: "Refreshes the project's Maestro runtime scripts from the plugin, re-renders the orchestrator skill from .claude/maestro.json, and reviews forked agents behind their global template. Use after hand-editing maestro.json, when the handoff table looks out of date, to pull scripts from a newer plugin, or to see which forked agents differ from their template."
+description: "Refreshes the project's Maestro runtime and orchestrator. Use after hand-editing maestro.json, when the runtime or handoff table is outdated, or to check forked agents."
 ---
 
 # Maestro Update

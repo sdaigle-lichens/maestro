@@ -1,6 +1,6 @@
 ---
 name: create-subagent
-description: "Authors a Claude Code subagent: finishes one the Maestro app scaffolded, or creates one in a marketplace plugin or the project's .claude/agents/. Use when the user asks to add a subagent, create an agent, write an AGENTS.md, or scaffold a subagent in a marketplace."
+description: "Creates a Claude Code subagent or finishes a scaffolded one. Use when the user asks to add, create or scaffold an agent or subagent, or write an AGENTS.md."
 ---
 
 # Create Subagent

@@ -1,6 +1,6 @@
 ---
 name: update-workflow
-description: "Changes an existing workflow in this project's .claude/maestro.json through its compact declarative spec, read first so the request applies as a diff. Use when the user asks to change, edit, rewire, or add or remove a step in an existing Maestro workflow."
+description: "Changes an existing workflow in maestro.json. Use when the user asks to change, edit or rewire a Maestro workflow, or add or remove a step."
 ---
 
 # Update Workflow
