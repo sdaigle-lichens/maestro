@@ -3370,9 +3370,10 @@
     }
   },
   "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "420-a-landing-in-a-sandboxed-session-verifies-once-and-needs-no-improvised-script.md": {
     "status": "blocked",

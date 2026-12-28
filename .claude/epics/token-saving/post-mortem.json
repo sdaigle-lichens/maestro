@@ -851,6 +851,60 @@
       "topic": "order of state teardown",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p160",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-9fd8e550"
+      },
+      "at": "2026-12-28T01:36:43.592Z",
+      "description": "The worker image build had to be handed to the user: the excluded worker-image form starts with '! ', so the manager could not build the missing image itself before launching 419.",
+      "evidence": "f010: image maestro-worker-maestro:cc48685428fa does not exist; excluded worker-image printed a '! ' line for plugin 0.16.172",
+      "topic": "worker-image-handed-to-user",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p161",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-9fd8e550"
+      },
+      "at": "2026-12-28T02:09:10.739Z",
+      "description": "The mirror refresh in a Docker worker's worktree had to be handed to the user with '!': the container and the sandboxed manager cannot write .claude/scripts. Same step as 412, 413, 415 and 416.",
+      "evidence": "q089: 6 parity and affected tests fail on stale copies only; reviewer step waits",
+      "topic": "worktree-refresh-handed-to-user",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p162",
+      "source": {
+        "kind": "worker",
+        "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+        "session": "token-saving-419"
+      },
+      "at": "2026-12-28T02:47:37.406Z",
+      "description": "A containerized worker's plugin change leaves parity and rendered-copy tests red until the host runs pnpm refresh:runtime, and the never-approve-a-red-suite rule blocks the reviewer step: about 34 min waiting on a manager question (q089).",
+      "evidence": "q089 filed at 02:08, answered 02:42; 6 failing tests, all stale .claude/skills/maestro/SKILL.md and .claude/scripts mirrors",
+      "topic": "container refresh:runtime gap",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p163",
+      "source": {
+        "kind": "worker",
+        "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+        "session": "token-saving-419"
+      },
+      "at": "2026-12-28T02:47:37.510Z",
+      "description": "The @scribe dispatch prompt listed the developer skills to update but left out workers-and-landing, which also names the runtime parts: one extra scribe resume.",
+      "evidence": "scribe report: known gap .claude/skills/workers-and-landing/SKILL.md:48 lists runtime <worker|merge>",
+      "topic": "under-scoped dispatch",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

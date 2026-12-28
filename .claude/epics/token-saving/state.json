@@ -2,9 +2,9 @@
   "slug": "token-saving",
   "created_at": "2026-12-17T18:19:06.009Z",
   "manager": {
-    "name": "maestro-mgr-c569ec5f",
-    "set_at": "2026-12-27T11:25:09.608Z",
-    "session_id": "c569ec5f-e165-40a8-9041-3809f3362f8e"
+    "name": "maestro-mgr-9fd8e550",
+    "set_at": "2026-12-28T01:35:17.179Z",
+    "session_id": "9fd8e550-2bf9-4589-bbb9-4cd7cfc8e652"
   },
   "workers": [
     {
@@ -706,6 +706,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-27T19:32:22.332Z"
+    },
+    {
+      "name": "token-saving-419",
+      "task": ".claude/maestro-tasks/419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "pane": "w1:p1C",
+      "added_at": "2026-12-28T01:47:14.835Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -9052,6 +9062,118 @@
       "file": "inbox/r368-418-the-channel-age-out-and-gap-reports-drop-never-follow-a-link-out-of-the-channels-folder-and-drop-reports-each-path-exactly.md",
       "at": "2026-12-27T22:32:31.853Z",
       "from": "maestro-c8f7eace"
+    },
+    {
+      "kind": "ack",
+      "id": "r368",
+      "file": "inbox/r368-418-the-channel-age-out-and-gap-reports-drop-never-follow-a-link-out-of-the-channels-folder-and-drop-reports-each-path-exactly.md",
+      "at": "2026-12-28T01:36:04.323Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "verdict",
+      "id": "m061",
+      "task": "418-the-channel-age-out-and-gap-reports-drop-never-follow-a-link-out-of-the-channels-folder-and-drop-reports-each-path-exactly.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-28T01:36:04.487Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f010",
+      "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "file": "inbox/f010-419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "reason": "image",
+      "worker": "token-saving-419",
+      "at": "2026-12-28T01:36:10.926Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f010",
+      "file": "inbox/f010-419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "at": "2026-12-28T01:36:43.430Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "review",
+      "id": "m062",
+      "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.review.md",
+      "at": "2026-12-28T01:59:58.474Z",
+      "from": "token-saving-419"
+    },
+    {
+      "kind": "verdict",
+      "id": "m062",
+      "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-28T02:00:09.988Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "question",
+      "id": "q089",
+      "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "file": "inbox/q089-419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "source": ".claude/maestro-tasks/notes/419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.question.md",
+      "at": "2026-12-28T02:08:49.550Z",
+      "from": "token-saving-419"
+    },
+    {
+      "kind": "answer",
+      "id": "q089",
+      "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "text": "Option 1: the user ran `pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-419 refresh:runtime` on the host. All 49 .claude/scripts mirrors match their plugin sources byte for byte, and every template STEPS and PRINCIPLES line is in the rendered .claude/skills/maestro/SKILL.md. Rerun the parity test and the affected tests, then dispatch @reviewer on a green run. If a lib, script or the template changes again, ask for another refresh. For the done report: the opening lines outside the managed regions of the rendered skill keep their old text (an update never rewrites them), so give the before/after characters for an existing install as well as for the template.",
+      "at": "2026-12-28T02:42:32.217Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r369",
+      "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "file": "inbox/r369-419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "at": "2026-12-28T02:47:55.616Z",
+      "from": "token-saving-419"
+    },
+    {
+      "kind": "ack",
+      "id": "r369",
+      "file": "inbox/r369-419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "at": "2026-12-28T02:48:53.636Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r370",
+      "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "file": "inbox/r370-419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "at": "2026-12-28T02:49:23.600Z",
+      "from": "token-saving-419"
+    },
+    {
+      "kind": "ack",
+      "id": "r370",
+      "file": "inbox/r370-419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "at": "2026-12-28T02:49:39.265Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r371",
+      "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "file": "inbox/r371-419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "at": "2026-12-28T02:51:51.763Z",
+      "from": "token-saving-419"
+    },
+    {
+      "kind": "ack",
+      "id": "r371",
+      "file": "inbox/r371-419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+      "at": "2026-12-28T02:53:47.529Z",
+      "by": "maestro-mgr-9fd8e550"
     }
   ],
   "boundaries": {
@@ -9061,9 +9183,9 @@
     }
   },
   "merge_turn": {
-    "task": "416-a-finished-task-s-channel-folder-is-cleaned-up-by-hooks-with-no-claude-call-and-unread-messages-are-never-lost-silently.md",
-    "base": "f07f420a22c6200682ff99b70348064778f7128e",
-    "at": "2026-12-27T19:20:46.272Z"
+    "task": "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
+    "base": "7689c4854c264dbd691e10e38acda8399fd8638f",
+    "at": "2026-12-28T02:49:39.414Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -9449,6 +9571,12 @@
       "base": "81d9299a4630d6ea687af81f64b5bb30ca3eb4fa",
       "result": "green",
       "at": "2026-12-27T22:31:42.456Z"
+    },
+    "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md": {
+      "commit": "45fdb9d791661fbdde78122afe90978e9753bb14",
+      "base": "7689c4854c264dbd691e10e38acda8399fd8638f",
+      "result": "green",
+      "at": "2026-12-28T02:51:45.048Z"
     }
   },
   "suite_attempts": {
