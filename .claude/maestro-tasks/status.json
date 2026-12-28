@@ -3400,5 +3400,10 @@
       "sha": "a6da41e39b703c6d8cbc73758def1ffd4a65857f",
       "at": "2026-12-28T13:49:57.212Z"
     }
+  },
+  "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }

@@ -31,6 +31,8 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Hold of 2026-12-27 (no ticket after 416): lifted by the user 2026-12-27. Auto-spawn applies again.
 - 418 and 419 (merged 2026-12-27): see EPIC-decisions.md. 419's live host check is open: Part 1 is not proven yet.
 - 420 (merged 2026-12-28): see EPIC-decisions.md. Open: measure the next comparable landing against 418.
+- 421 (merged 2026-12-28): see EPIC-decisions.md.
+- 422 (shorter skill descriptions and channel instructions; user, 2026-12-28), plan-reviewed, F1 to F7 closed: keep the plan although the gain is small (about 700 tokens per session, about 150 more in managed projects, estimates), and hide no skill, since hiding would save little more and hiding maestro-update would break an automatic step. Larger cuts wait for context reports on real worker, landing and manager sessions run after 419 and 420.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -39,6 +41,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 421 (stale-plugin refresh test passes in the sandbox) | none (one test file) | Test code only, no version bump. After the merge the manager runs `just verify` in its sandboxed session: closes 420's open criterion. |
+| 1 | 422 (shorter skill descriptions and channel instructions) | plugin.json, maestro-epic-channel.cjs (guarded), skill frontmatter | Patch bump. Cold review (guarded file). Before the merge the user runs the task's one check command; its output goes in the merge request. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
