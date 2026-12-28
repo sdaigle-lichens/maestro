@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.54"
-  last-update: 7dd398b752ab9d75f18deff09930640acbaa09e8
+  version: "3.55"
+  last-update: 7689c4854c264dbd691e10e38acda8399fd8638f
   cleaned-size: 15185
   cleaned-sub-size: 43985
 ---
@@ -45,7 +45,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `worker-prune.ts`, `worker-prune-plan.ts` | The docker side of `prune`, and its pure planning. |
 | `worker-lock.ts` | One lock per project for an image build and a real prune. |
 | `worker-status-line.ts` | `hostStatusLine`: the host user's `statusLine`, read at every launch and put in `--settings`. Rules: `maestro-architecture`. |
-| `runtime-instructions.ts` | The orchestrator's runtime-specific rules, printed by `maestro-task-status.cjs runtime <worker\|merge>`. Text only. |
+| `runtime-instructions.ts` | The orchestrator's runtime-specific rules, printed by `maestro-task-status.cjs runtime <part>`, one of six parts: `worker`, `freeform`, `routing`, `post-mortem`, `report` and `merge` (`419`). Text only. |
 | `worker-readiness.ts` | Is the daemon reachable, does the token file exist. |
 | `worker-launcher.ts` | The app's spawns of docker and the launcher script. |
 | `worker-herdr-relay.ts` | `startHerdrRelay` (host) and `herdrStateScript` (container), which share one state file. |
@@ -147,7 +147,8 @@ skill covers the code: where things are, what must stay true, and what breaks qu
   files (the manager's `containerized-worker.md`; `land-the-task`'s `containerized-worker.md` and
   `host-merge-turn.md`), chosen by each worker's recorded runtime (`show` and `reports` print
   `worker runtime: docker|host|not recorded`), never the live `worker_runtime`. A move keeps every rule; a
-  reference a runtime reads alone must stand on its own.
+  reference a runtime reads alone must stand on its own. The orchestrator's own Step 8 merge text is printed by
+  `runtime merge` (`runtime-instructions.ts`, `DOCKER_MERGE`, `HOST_MERGE`, `MERGE_STEPS`), not read from these files.
 
 ## Task scopes (`235`)
 

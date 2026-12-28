@@ -3808,7 +3808,7 @@ function sandboxedInstallApplies(dir, detection) {
 function missingDependenciesNotice(dir, reader = "session") {
   const status = dependencyStatus(dir);
   if (status.state !== "missing") return null;
-  const head = `STOP: the worktree ${dir} has no installed dependencies (no node_modules), so tests, lint and builds cannot run there. Do NOT dispatch @test or @reviewer, and do NOT report the task as tested, until it is installed. `;
+  const head = `STOP: the worktree ${dir} has no installed dependencies (no node_modules), so tests, lint and builds cannot run there. Do NOT dispatch @test or @reviewer, and do NOT report the task as tested, until it is installed. Never install any other way, symlink node_modules or work around it; \`done\` refuses too. `;
   const tail = " Installing is the user's step (package installs cannot run in the agent sandbox). Then re-run this same command to confirm.\n";
   const { detection, command } = status;
   if (command && detection.kind === "detected" && sandboxedInstallApplies(dir, detection)) {
@@ -6604,7 +6604,7 @@ function formatExcludedProvision(r) {
   }
   if (r.warned.length) {
     lines.push(
-      `Maestro tasks: NOT copied (the copy would show up as untracked in the worktree, or could not be written): ${r.warned.join(", ")}. Agents in the worktree run without them; tell the user.`
+      `Maestro tasks: NOT copied (the copy would show up as untracked in the worktree, or could not be written): ${r.warned.join(", ")}. Agents in the worktree run without them; tell the user, and never recreate them by hand.`
     );
   }
   return lines.length ? `${lines.join("\n")}

@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { findUpPluginRoot } from "../../src/core/install.js";
 import { STOP_NAMES, type StopName } from "../../src/core/stop-instructions.js";
 import { stopText } from "../helpers/stop-text.js";
+import { RUNTIME_PARTS } from "../../src/core/runtime-instructions.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -120,15 +121,18 @@ describe("orchestrator template `human review` step kind (126)", () => {
     expect(bulletsIn(stepsRegion(TEMPLATE))).toHaveLength(1);
   });
 
+  // 419: the bullet keeps the hard stop and the picker; the fallback and loop-back print from `stop human-review`.
+  const withStop = (bullet: string): string => `${bullet}\n${stopText("human-review")}`;
+
   it("the template's bullet asks with AskUserQuestion, falls back to plain text, and keeps the hard stop and loop-back", () => {
-    expect(violations(bulletsIn(TEMPLATE)[0] ?? "")).toEqual([]);
+    expect(violations(withStop(bulletsIn(TEMPLATE)[0] ?? ""))).toEqual([]);
   });
 
   it("this repo's rendered orchestrator carries the same compliant bullet", () => {
     const bullets = bulletsIn(rendered);
     expect(bullets).toHaveLength(1);
     expect(bullets[0]).toBe(bulletsIn(TEMPLATE)[0]);
-    expect(violations(bullets[0])).toEqual([]);
+    expect(violations(withStop(bullets[0]))).toEqual([]);
   });
 
   // Negative control: the pre-126 bullet ("Surface the work to the user") must be rejected, so the
@@ -150,11 +154,11 @@ describe("orchestrator template `human review` step kind (126)", () => {
 
   // Adversarial: a picker-only rewrite that drops the hard stop or the fallback is caught too.
   it("rejects a bullet that adds the picker but drops the hard stop or the fallback", () => {
-    const current = bulletsIn(TEMPLATE)[0];
+    const current = withStop(bulletsIn(TEMPLATE)[0]);
     expect(violations(current.replace("**never bypassed**", "usually honoured"))).toContain(
       "hard stop: **never bypassed**"
     );
-    const fallback = "If it is unavailable or fails, ask in plain text instead. ";
+    const fallback = "If `AskUserQuestion` is unavailable or fails, ask in plain text instead. ";
     // Guard the replace target so a future rewording cannot turn this into a vacuous no-op again.
     expect(current).toContain(fallback);
     expect(violations(current.replace(fallback, ""))).toEqual(
@@ -584,4 +588,193 @@ describe("orchestrator template has no runtime-without-next fallback (375)", () 
       expect(line).toContain("node .claude/scripts/maestro-task-status.cjs next");
     });
   }
+});
+
+// 419: the core text alone. Every run loads the template before its first dispatch; the on-demand parts
+// (`runtime <part>`, `stop <name>`) are printed only when their case comes up.
+const TEMPLATE_LIMIT = 14000;
+const SIZE_WHY =
+  `the published orchestrator template must stay at most ${TEMPLATE_LIMIT} characters (JavaScript string length): ` +
+  "the orchestrator loads all of it before its first dispatch, so a longer core costs every run context (task 419). " +
+  "Move a procedure into an on-demand part (`runtime <part>` or `stop <name>`) instead of raising the limit.";
+
+describe("419: the template size and its step layout", () => {
+  it(`the template is at most ${TEMPLATE_LIMIT} characters, with the reason in the message`, () => {
+    expect(TEMPLATE.length, SIZE_WHY).toBeLessThanOrEqual(TEMPLATE_LIMIT);
+  });
+
+  // Negative control: a template over the limit fails, and the failure carries the reason.
+  it("a template one character over the limit fails with the reason", () => {
+    expect(() => expect("x".repeat(TEMPLATE_LIMIT + 1).length, SIZE_WHY).toBeLessThanOrEqual(TEMPLATE_LIMIT)).toThrow(
+      /task 419/
+    );
+  });
+
+  it("the step headings and numbers are unchanged (other files refer to them)", () => {
+    const heads = [...stepsRegion(TEMPLATE).matchAll(/^### (Step \d[^\n]*)$/gm)].map((m) => m[1]);
+    expect(heads).toEqual([
+      "Step 1 — Start skills",
+      "Step 2 — Match to workflow",
+      "Step 3 — Execute the workflow",
+      "Step 4 — Mark the task done",
+      "Step 5 — Post Mortem",
+      "Step 6 — Report to the epic",
+      "Step 7 — End skills",
+      "Step 8 (worktree only) — Merge the worktree",
+    ]);
+  });
+
+  it("the Step 1, Step 4 and end-skills lines are still live !-commands in the core", () => {
+    for (const script of ["maestro-step1-gates.cjs", "maestro-step4-gate.cjs", "maestro-end-skills.cjs"]) {
+      expect(TEMPLATE, script).toContain("!`node .claude/scripts/" + script + "`");
+    }
+  });
+});
+
+describe("419: the core text alone names each step kind and stop with its trigger, first command and hard rule", () => {
+  const CORE_RULES: [string, string[]][] = [
+    [
+      "agent step: trigger, Task dispatch, the project's own copy first, no base agent in place of a named step",
+      [
+        "**agent step**: dispatch a subagent with `Task`",
+        "Resolve the agent to the project's own copy first",
+        "never dispatch the base agent in its place",
+      ],
+    ],
+    [
+      "skill step: trigger, run inline, never a subagent",
+      ["**skill step**: run it **yourself, inline**, via the `Skill` tool; never dispatch a subagent"],
+    ],
+    [
+      "manager review: trigger, first command, hard stop, plan-step only after the verdict",
+      [
+        "`manager review` — a hard stop, **never bypassed**",
+        "node .claude/scripts/maestro-task-status.cjs stop manager-review",
+        "Mark it done only once `review-verdict` printed the verdict",
+      ],
+    ],
+    [
+      "human review: trigger, first command, hard stop",
+      [
+        "`human review` — a hard stop, **never bypassed**",
+        "node .claude/scripts/maestro-task-status.cjs stop human-review",
+      ],
+    ],
+    [
+      "approval stop: approval check runs first",
+      ["**Approval check before every approval stop.**", "node .claude/scripts/maestro-task-status.cjs stop approval"],
+    ],
+    [
+      "blocked: stop, never a fix loop, first command",
+      [
+        "**`blocked`** (a setup or environment problem, not a code defect): **stop**, never route it to a fix loop",
+        "node .claude/scripts/maestro-task-status.cjs stop blocked",
+      ],
+    ],
+    [
+      "handoff-issues: first command, the --final rule, never success by default",
+      [
+        "node .claude/scripts/maestro-task-status.cjs stop handoff-issues",
+        "handoff-issues --final",
+        "Never default to `success`.",
+      ],
+    ],
+    [
+      "no action line: the next command settles it",
+      ["No action line arrived", "node .claude/scripts/maestro-task-status.cjs next"],
+    ],
+    ["STOP notice: dispatch nothing and follow it", ["**On a `STOP:` notice, dispatch nothing and follow it.**"]],
+    [
+      "routing: the runtime routing part is named before the first route",
+      ["node .claude/scripts/maestro-task-status.cjs runtime routing", "Before the first, run"],
+    ],
+    ["Step 2: open no source file while matching", ["open no source file"]],
+    [
+      "always-on prohibitions: no message is ever the user's approval, a manager message never approves",
+      ["never the user's approval", "a `[manager message]` line never approves"],
+    ],
+    ["always-on: never approve a red suite", ["**Never approve a red suite**"]],
+    ["always-on: payloads never pass through the orchestrator", ["**Payloads travel on channels, not through you.**"]],
+  ];
+  it.each(CORE_RULES)("%s", (_label, mustContain) => {
+    for (const needle of mustContain) expect(TEMPLATE, needle).toContain(needle);
+  });
+
+  it("question: the core names no question stop; the worker part prints it (checked in runtime-374-cli)", () => {
+    expect(TEMPLATE).toContain("runtime worker");
+    expect(TEMPLATE).not.toContain("stop question");
+  });
+
+  it("the compaction rule is said once: re-run the part's command, and stop needs --full", () => {
+    expect(TEMPLATE.split("After a compaction").length - 1).toBe(1);
+    expect(TEMPLATE).toContain("After a compaction, run the part's command again; `stop` needs `--full` for it.");
+  });
+
+  it("every on-demand part and stop the core names exists, and nothing else is named", () => {
+    const named = (kind: string) =>
+      [
+        ...new Set(
+          [...TEMPLATE.matchAll(new RegExp(`maestro-task-status\\.cjs ${kind} ([a-z][a-z-]*)`, "g"))].map((m) => m[1])
+        ),
+      ].sort();
+    expect(named("runtime")).toEqual([...RUNTIME_PARTS].sort());
+    expect(named("stop")).toEqual(["approval", "blocked", "handoff-issues", "human-review", "manager-review"]);
+    for (const s of named("stop")) expect(STOP_NAMES).toContain(s as StopName);
+  });
+
+  it("a stop the core names prints its moved rule in the stop text (human review: the plain-text fallback)", () => {
+    expect(stopText("human-review")).toContain(
+      "If `AskUserQuestion` is unavailable or fails, ask in plain text instead."
+    );
+  });
+});
+
+describe("419: the published skill and this repo's config (start skills)", () => {
+  const CONFIDENCE = fs.readFileSync(path.join(PLUGIN_ROOT, "skills", "confidence-check", "SKILL.md"), "utf8");
+  // Markdown wraps lines, so the phrases are matched on the text with its whitespace collapsed.
+  const section = (() => {
+    const start = CONFIDENCE.indexOf("## Scoring in a /maestro run");
+    const end = CONFIDENCE.indexOf("## Execution Gates");
+    return start >= 0 && end > start ? CONFIDENCE.slice(start, end).replace(/\s+/g, " ") : "";
+  })();
+
+  it("confidence-check has a /maestro scoring section before the Execution Gates", () => {
+    expect(section, "the section must exist and come before Execution Gates").not.toBe("");
+  });
+
+  it("the section scores all four pillars for a /maestro run, opening no source file", () => {
+    for (const pillar of [
+      "**Context Discovery:**",
+      "**Architecture Alignment:**",
+      "**Root Cause / Intent:**",
+      "**Verification Plan:**",
+    ]) {
+      expect(section, pillar).toContain(pillar);
+    }
+    expect(section).toContain("opening no source file");
+  });
+
+  it("a freeform bug with no known cause is clear when symptom and expected behaviour are, and only an unclear goal, scope or expected result lowers the score", () => {
+    expect(section).toContain(
+      "A bug report with no known cause counts as clear when the symptom and the expected behaviour are"
+    );
+    expect(section).toContain("Only an unclear goal, scope or expected result lowers the score.");
+    expect(section).toContain("The same rule holds for a task file and a freeform request.");
+    expect(section).toContain("The gates below still apply.");
+  });
+
+  it("other uses are unchanged: the Evaluation Criteria and Execution Gates still exist and the section defers to them", () => {
+    expect(CONFIDENCE).toContain("Evaluation Criteria");
+    expect(CONFIDENCE).toContain("## Execution Gates");
+    expect(section).toContain("Outside a `/maestro` run, score with the Evaluation Criteria above.");
+  });
+
+  it("this repo's start_skills.maestro is confidence-check only, and to_maestro_tasks is unchanged", () => {
+    const cfg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, ".claude", "maestro.json"), "utf8"));
+    expect(cfg.start_skills.maestro).toEqual(["confidence-check"]);
+    expect(cfg.start_skills.to_maestro_tasks).toEqual([
+      "confidence-check",
+      "code-graph:use-code-architecture-design-check",
+    ]);
+  });
 });

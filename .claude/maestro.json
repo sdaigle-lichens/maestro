@@ -1639,8 +1639,7 @@
   "rules": [],
   "start_skills": {
     "maestro": [
-      "confidence-check",
-      "code-graph:use-code-architecture-design-check"
+      "confidence-check"
     ],
     "to_maestro_tasks": [
       "confidence-check",
@@ -1684,7 +1683,7 @@
     "backend",
     "frontend"
   ],
-  "runtimeVersion": "0.16.172",
+  "runtimeVersion": "0.16.173",
   "reports": {
     "backend": {
       "id": "backend",

@@ -136,6 +136,17 @@ describe("dependencyStatus / missingDependenciesNotice", () => {
     expect(notice).not.toMatch(/! (pnpm|npm|yarn|bun)/);
   });
 
+  // 419: the shortened rule is in the STOP head, so every lockfile case carries it.
+  it("419: every missing-dependencies STOP says never to install another way or work around it", () => {
+    const RULE = "Never install any other way, symlink node_modules or work around it; `done` refuses too. ";
+    touch(tmp, "package.json", "pnpm-lock.yaml");
+    expect(missingDependenciesNotice(tmp)).toContain(RULE);
+    fs.rmSync(path.join(tmp, "pnpm-lock.yaml"));
+    expect(missingDependenciesNotice(tmp)).toContain(RULE);
+    touch(tmp, "package-lock.json", "yarn.lock");
+    expect(missingDependenciesNotice(tmp)).toContain(RULE);
+  });
+
   it("missing with conflicting lockfiles: guidance naming them, no command", () => {
     touch(tmp, "package.json", "package-lock.json", "yarn.lock");
     const notice = missingDependenciesNotice(tmp)!;
@@ -220,6 +231,7 @@ describe("GUARDRAILS_PNPM_STORE sandboxed install (311)", () => {
     const today =
       `STOP: the worktree ${tmp} has no installed dependencies (no node_modules), so tests, lint and builds cannot run there. ` +
       "Do NOT dispatch @test or @reviewer, and do NOT report the task as tested, until it is installed. " +
+      "Never install any other way, symlink node_modules or work around it; `done` refuses too. " +
       `Ask the user to run this (pnpm, from pnpm-lock.yaml):\n  ! pnpm --dir "${tmp}" install\n` +
       " Installing is the user's step (package installs cannot run in the agent sandbox). Then re-run this same command to confirm.\n";
     expect(noticeWith({ GUARDRAILS_PNPM_STORE: undefined })).toBe(today);

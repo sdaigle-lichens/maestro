@@ -4949,7 +4949,7 @@ try {
       ? `${result.claim.sessionId}, named "${result.claim.sessionName}"`
       : result.claim.sessionId;
     process.stdout.write(
-      `Maestro tasks: "${filename}" is already claimed by an active session (${holder}, since ${result.claim.claimedAt}) — take the next ready task instead\n`
+      `Maestro tasks: "${filename}" is already claimed by an active session (${holder}, since ${result.claim.claimedAt}) — take the next ready task instead: claim another \`ready\` task from .claude/maestro-tasks/status.json and re-run Step 2 from the claim; if every \`ready\` task is claimed, tell the user; never work a claimed or \`blocked\` one\n`
     );
     process.exit(0);
   }

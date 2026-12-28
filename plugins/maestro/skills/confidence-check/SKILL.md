@@ -21,6 +21,22 @@ Four pillars, +0.25 each:
 
 > **Skills before source.** For Context Discovery and Architecture Alignment, check the available skills list first: if a project skill documents the file or logic you are about to open, read it before the source — don't rediscover from code what a skill already explains.
 
+## Scoring in a /maestro run
+
+In a `/maestro` run the main session only routes: the agents of the chosen workflow read the code. Score
+each pillar from the request or the task file and the skill list, opening no source file:
+
+1.  **Context Discovery:** the files, modules or areas the work touches are named, or a skill covers them.
+2.  **Architecture Alignment:** a workflow's agents, and the skills they get, can make every change asked for.
+3.  **Root Cause / Intent:** the goal, the scope and the expected result are clear. A bug report with no
+    known cause counts as clear when the symptom and the expected behaviour are: finding the cause is
+    the agents' work.
+4.  **Verification Plan:** the task names how success is shown (a test, a command, an acceptance
+    criterion), or the workflow has a test or review step.
+
+Only an unclear goal, scope or expected result lowers the score. The gates below still apply. The same
+rule holds for a task file and a freeform request. Outside a `/maestro` run, score with the Evaluation Criteria above.
+
 ## Execution Gates
 
 - **Score >= 0.9:** Proceed. Output a brief "Reasoning Chain" and the score, then start.

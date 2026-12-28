@@ -174,7 +174,8 @@ export function missingDependenciesNotice(dir: string, reader: NoticeReader = "s
   if (status.state !== "missing") return null;
   const head =
     `STOP: the worktree ${dir} has no installed dependencies (no node_modules), so tests, lint and builds cannot run there. ` +
-    "Do NOT dispatch @test or @reviewer, and do NOT report the task as tested, until it is installed. ";
+    "Do NOT dispatch @test or @reviewer, and do NOT report the task as tested, until it is installed. " +
+    "Never install any other way, symlink node_modules or work around it; `done` refuses too. ";
   const tail =
     " Installing is the user's step (package installs cannot run in the agent sandbox). Then re-run this same command to confirm.\n";
   const { detection, command } = status;

@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.100"
-  last-update: 59a79023520ee9e6e427f7ed59c504e8f447413a
+  version: "3.101"
+  last-update: 7689c4854c264dbd691e10e38acda8399fd8638f
   cleaned-size: 14224
   cleaned-sub-size: 38319
 ---
@@ -102,7 +102,7 @@ third-party dependency makes the entry unbuildable, or worse, makes it fail at h
 | `maestro-seed` | yes | no | install, `maestro-workflow-drift.cjs` |
 | `maestro-skill-lists` | yes | no | Step 1 and end-skills scripts |
 | `maestro-workflow-spec` | yes | no (incidental) | `maestro-workflow-spec.cjs` |
-| `maestro-stop-instructions` | yes | no | `maestro-task-status.cjs stop` and `runtime` |
+| `maestro-stop-instructions` | yes | no | `maestro-task-status.cjs stop` and `runtime` (text: `stop-instructions.ts`, `runtime-instructions.ts`) |
 | `maestro-generated-agents` | yes | no | `maestro-agent-step-guard.js`, render script |
 | `maestro-report-defaults` | yes | yes | report seeds |
 | `maestro-report-reconcile` | yes | yes | `maestro-report-reconcile.cjs` |

@@ -9,7 +9,7 @@ The template body holds a `!`-prefixed command line; Claude Code runs it and sub
 - **Exactly one line, however long.** `install.test.ts` pins the properties (one line, only the configured skills named, in order, always on to Step 2, four distinct answers), not the wording.
 - **A missing script kills `/maestro`**: `node` on an absent file exits 1 and there is no `|| true`. So `maestro-check-runtime.cjs` checks the presence of `SKILL_INVOKED_SCRIPTS` (`maestro-step1-gates.cjs`, `maestro-end-skills.cjs`, `maestro-step4-gate.cjs`, `maestro-set-session-workflow.cjs`, `maestro-task-status.cjs`) and answers `update` when one is absent. That nag is the only thing between a half-installed project and an aborted invocation.
 - **Commands use the plain relative form** `node .claude/scripts/<script>`, in the body, the `!` lines and the `allowed-tools` grants (`094`, `101`): permission checks can't resolve a braced `CLAUDE_PROJECT_DIR`, so that form prompts even with a grant. Only the frontmatter change needs a purge and reinstall to reach an existing project. Pinned by `orchestrator-template-commands.test.ts`.
-- **`disableSkillShellExecution: true`** replaces the line with `[shell command execution disabled by policy]`. The script cannot speak to that, so the template must keep its own sentence: a missing, empty or policy-replaced line means this project has no Step 1, go to Step 2.
+- **`disableSkillShellExecution: true`** replaces the line with `[shell command execution disabled by policy]`. The script cannot speak to that, so the template keeps its own sentence: "If the text below is missing, empty, or reads `[shell command execution disabled by policy]`, this project has no Step 1: go to Step 2."
 
 ## A covered Docker worker's Step 1 line (`398`)
 
@@ -19,7 +19,7 @@ For a containerized worker whose launch is covered (the `questionsGoToManager` r
 
 `maestro.json`'s `start_skills.maestro`, an ordered list of skill ids, is resolved at invocation time through `resolveSkillLists` (bundled as `lib/maestro-skill-lists.cjs`, shared with the desktop app, whose `/maestro` page has the pickers). An empty list, no config, corrupt JSON, `version !== 3`, a non-array and any throw all resolve quietly to the continue-to-Step-2 line.
 
-- **A project with no `start_skills` runs none**: the old `gates` booleans are no longer read (`090`); re-install to get the seeded lists.
+- **A project with no `start_skills` runs none**: the old `gates` booleans are no longer read (`090`); re-install to get the seeded lists. This repo's `start_skills.maestro` is `confidence-check` only: the design check is not in it.
 - `/confidence-check` is bundled in `plugins/maestro/skills/`; the design check ships in the opt-in `code-graph` plugin. If a named skill isn't installed, the orchestrator says so rather than inventing one.
 - **`/to-maestro-tasks` runs the plugin's own copy**: `node "${CLAUDE_PLUGIN_ROOT}/scripts/maestro-step1-gates.cjs" --for to_maestro_tasks`, selecting `start_skills.to_maestro_tasks`. A plugin skill must not depend on a project copy. With no `start_skills` it defaults to both gate skills.
 
