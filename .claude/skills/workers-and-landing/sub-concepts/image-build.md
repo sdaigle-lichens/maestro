@@ -35,7 +35,8 @@ ENV, ARG and `COPY --from=<image>` lines. Every other `worker_image` key stays a
 - `checkDockerfileFragment` is the one checker, run at gather time and again in `dockerfileFor` (as
   `parseWorkerImage`'s values are); it checks exactly what is emitted. Keep both checks.
 - The fragment goes after maestro's root toolchain layers and before the user creation, so everything that
-  protects the session still follows it. Rules: `maestro-architecture`'s hooks sub-concept.
+  protects the session still follows it. Rules: `maestro-architecture`'s hooks sub-concept. The image's `USER` is the
+  host user's uid and gid, not root: see [Container](container.md).
 - **The checker mirrors buildkit's parser.** `buildkitLines` and `BUILDKIT_CONTINUATION` copy its
   line-continuation and comment rules, and a final re-read refuses anything Docker would join into maestro's next
   line. A change to how lines are joined, trimmed or split must keep that agreement; the heredoc rule

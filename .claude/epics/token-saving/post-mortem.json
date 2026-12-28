@@ -918,6 +918,19 @@
       "topic": "worktree-refresh-handed-to-user",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p165",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-9fd8e550"
+      },
+      "at": "2026-12-28T14:43:24.913Z",
+      "description": "The user had to run refresh:runtime by hand for a Docker worker's worktree before its commit request",
+      "evidence": "422, q094: .claude/scripts is read-only in the container; same step for 419 and 420",
+      "topic": "docker-refresh-runtime",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

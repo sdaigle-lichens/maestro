@@ -19,8 +19,12 @@
 //   describe the Docker machine, not the host.
 // - Whether Turborepo really ran the maestro package's `test` task: its local cache gets a new
 //   `<hash>-meta.json` only when a task executes and is saved, and that hash's manifest lists
-//   `apps/maestro/.turbo/turbo-test.log`. A replay writes no meta. Nothing is added to the command, so
-//   its output and git status stay as they were (TURBO_RUN_SUMMARY and TURBO_LOG_FILE each print a line).
+//   `apps/maestro/.turbo/turbo-test.log`. A replay writes no meta. But an executed task leaves none either
+//   when the cache cannot be written: in a worker container turbo uses the main checkout's cache, which is
+//   mounted read-only, and only prints a warning (423). So the test log itself, in the run's own checkout,
+//   is watched too: an executed task empties it when it starts and writes it when it ends, while a replay
+//   leaves it alone or puts it back in one go. Nothing is added to the command, so its output and git
+//   status stay as they were (TURBO_RUN_SUMMARY and TURBO_LOG_FILE each print a line).
 //
 // Workers write this log too, so nothing read from it is trusted: a symbolic link is refused, reads are
 // bounded, every field is checked and every printed text is one bounded line.
@@ -38,6 +42,12 @@ const USER_HZ = 100;
 const UNKNOWN = "unknown";
 const TEST_LOG = "apps/maestro/.turbo/turbo-test.log";
 const MB = 1024 * 1024;
+// Two writes of the test log at least this far apart are an executed task: a replay restores it in
+// milliseconds. A shorter task into a cache that cannot be written stays "cache unknown".
+const LOG_SPAN_MS = 2000;
+// Written on every line since 423. Without it, a Docker line's "cached" says nothing: see `judge`.
+const CACHE_RULE = 2;
+const OLD_DOCKER_MARK = "marked cached by the old Docker rule";
 
 /** Text from a shared file or an error, as one bounded line with no control or direction characters. */
 export function oneLine(text, max = 160) {
@@ -224,14 +234,63 @@ function cacheMetas(dirs, { missingIsEmpty = false } = {}) {
   return readable ? metas : null;
 }
 
+/** The test log's date and size, or null when there is no such plain file. Never throws. */
+function logStamp(file) {
+  try {
+    const st = fs.lstatSync(file);
+    return st.isFile() ? { mtimeMs: st.mtimeMs, size: st.size } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Watch the test log from now on. `end()` gives its last `size`, whether it is `untouched`, and
+ * `writtenForMs`: the time between the first and the last write seen, from the file's own dates only, so
+ * two clocks (a container's and the host's) are never compared.
+ */
+function watchLog(file) {
+  const same = (a, b) => a?.mtimeMs === b?.mtimeMs && a?.size === b?.size;
+  const before = logStamp(file);
+  let first = null;
+  const look = () => {
+    const now = logStamp(file);
+    if (now && !first && !same(now, before)) first = now;
+    if (first) clearInterval(timer);
+    return now;
+  };
+  const timer = setInterval(look, SAMPLE_MS);
+  timer.unref();
+  return function end() {
+    const after = look();
+    clearInterval(timer);
+    return {
+      size: after?.size ?? null,
+      untouched: after !== null && same(after, before),
+      writtenForMs: after && first ? after.mtimeMs - first.mtimeMs : 0,
+    };
+  };
+}
+
+/** Whether turbo could save a result in `dir`. It creates a missing one, or fails the run. */
+function canSaveIn(dir) {
+  try {
+    fs.accessSync(dir, fs.constants.W_OK);
+    return true;
+  } catch (err) {
+    return err.code === "ENOENT";
+  }
+}
+
 /** Whether `cmd args` runs Turborepo. */
 const usesTurbo = (command) => command.some((word) => path.basename(word) === "turbo");
 
 /**
  * Start measuring a command that was just spawned as `pid`. Returns `finish({ code, signal })`, which
  * gives the record's measured fields. Nothing here throws: what cannot be measured is "unknown".
+ * `checkout` is the one the command runs in, where turbo writes the test log.
  */
-export function measure(pid, { command, cacheDirs }) {
+export function measure(pid, { command, cacheDirs, checkout }) {
   const startedAt = new Date();
   const t0 = performance.now();
   const cpu0 = process.cpuUsage();
@@ -265,7 +324,9 @@ export function measure(pid, { command, cacheDirs }) {
 
   const turbo = usesTurbo(command);
   let before = null;
+  let endLog = null;
   if (turbo) {
+    if (checkout) endLog = watchLog(path.join(checkout, TEST_LOG));
     const s = performance.now();
     before = cacheMetas(cacheDirs, { missingIsEmpty: true });
     overhead.cacheScanMs += performance.now() - s;
@@ -278,7 +339,13 @@ export function measure(pid, { command, cacheDirs }) {
     let cache = "not cached";
     if (turbo) {
       const s = performance.now();
-      cache = cacheResult(before, cacheMetas(cacheDirs), code === 0 && !signal);
+      cache = cacheResult({
+        before,
+        after: cacheMetas(cacheDirs),
+        cacheDirs,
+        log: endLog?.() ?? null,
+        succeeded: code === 0 && !signal,
+      });
       overhead.cacheScanMs += performance.now() - s;
     }
     const cpu = process.cpuUsage(cpu0);
@@ -294,6 +361,7 @@ export function measure(pid, { command, cacheDirs }) {
       peakRamMb: peakKb === null ? UNKNOWN : Math.round(peakKb / 1024),
       averageCores: cpuMs === null || durationMs <= 0 ? UNKNOWN : round(cpuMs / durationMs, 2),
       cache,
+      cacheRule: CACHE_RULE,
       atStart: machine,
       cgroupMemoryPeakMb: cgroupMemoryPeakMb(),
       sampleIntervalMs: isLinux ? SAMPLE_MS : UNKNOWN,
@@ -302,21 +370,33 @@ export function measure(pid, { command, cacheDirs }) {
   };
 }
 
-/** "ran", "cached" or "cache unknown", from the cache's meta files before and after a turbo run. */
-function cacheResult(before, after, succeeded) {
-  if (!before || !after) return "cache unknown";
-  for (const [meta, mtime] of after) {
-    if (before.get(meta) === mtime) continue;
-    try {
-      const manifest = JSON.parse(readSmall(meta.replace(/-meta\.json$/, "-manifest.json"), 256 * 1024));
-      if (manifest && typeof manifest.files === "object" && Object.hasOwn(manifest.files ?? {}, TEST_LOG)) return "ran";
-    } catch {
-      /* not this one, or unreadable */
-    }
+/** What the cache entry of `meta` says about the test log it holds, or null when it holds none. */
+function savedLog(meta) {
+  try {
+    const files = JSON.parse(readSmall(meta.replace(/-meta\.json$/, "-manifest.json"), 256 * 1024))?.files;
+    return files && Object.hasOwn(files, TEST_LOG) ? (files[TEST_LOG] ?? {}) : null;
+  } catch {
+    return null; // unreadable
   }
-  // A successful run that saved no `test` artifact replayed it (or had no `test` to run). A failed one
-  // may have stopped anywhere.
-  return succeeded ? "cached" : "cache unknown";
+}
+
+/**
+ * "ran", "cached" or "cache unknown", from the cache's meta files before and after a turbo run and from
+ * what happened to the test log (`watchLog`, null when it was not watched).
+ */
+function cacheResult({ before, after, cacheDirs, log, succeeded }) {
+  if (before && after)
+    for (const [meta, mtime] of after) if (before.get(meta) !== mtime && savedLog(meta)) return "ran";
+  if (!succeeded) return "cache unknown"; // it may have stopped anywhere
+  if (log?.writtenForMs >= LOG_SPAN_MS) return "ran";
+  if (!before || !after) return "cache unknown";
+  // An executed `test` would have been saved, so this one was replayed (or there was none to run).
+  if (cacheDirs.every(canSaveIn)) return "cached";
+  // Nothing could be saved, so a missing entry proves nothing. An executed task always rewrites the log.
+  if (log?.untouched) return "cached";
+  // Rewritten in one go: a replay, if an entry holds a log of that very size.
+  if (log?.size && [...after.keys()].some((meta) => savedLog(meta)?.size === log.size)) return "cached";
+  return "cache unknown";
 }
 
 /** Whether a run counts in the summary, and why not. Computed again on reading: the mark is not trusted. */
@@ -324,6 +404,10 @@ export function judge(run) {
   if (run.signal) return { counted: false, reason: "interrupted" };
   if (run.exitCode !== 0) return { counted: false, reason: "failed" };
   if (run.queuedAlone !== true) return { counted: false, reason: "possibly overlapping" };
+  // Before 423 every successful run in a container was marked cached, executed or not. Nothing else on such
+  // a line tells the two apart for certain, so it is named, not counted.
+  if (run.cache === "cached" && run.environment === "docker" && run.cacheRule !== CACHE_RULE)
+    return { counted: false, reason: OLD_DOCKER_MARK };
   if (run.cache === "cached") return { counted: false, reason: "cached" };
   if (run.cache !== "ran" && run.cache !== "not cached") return { counted: false, reason: "cache unknown" };
   return { counted: true, reason: null };
@@ -388,6 +472,7 @@ export function parseRun(text) {
     signal: typeof raw.signal === "string" ? oneLine(raw.signal, 20) : null,
     queuedAlone: raw.queuedAlone === true,
     cache: typeof raw.cache === "string" ? raw.cache : UNKNOWN,
+    cacheRule: raw.cacheRule === CACHE_RULE ? CACHE_RULE : null,
   };
   return { ...run, ...judge(run) };
 }
@@ -474,6 +559,8 @@ export function summarise(logsDir) {
   const reasons = [...leftOut].map(([reason, n]) => `${n} ${reason}`);
   if (unreadable) reasons.push(`${unreadable} unreadable line${unreadable > 1 ? "s" : ""}`);
   if (reasons.length) out.push(`Left out: ${reasons.join(", ")}.`);
+  if (leftOut.has(OLD_DOCKER_MARK))
+    out.push("The old Docker rule is unreliable: it also marked runs cached that really ran the tests.");
   return out.join("\n");
 }
 

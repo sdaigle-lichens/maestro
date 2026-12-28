@@ -7,7 +7,7 @@
 // The Linux sampling (/proc) runs only on Linux: those tests are skipped on a macOS host, which records
 // "unknown" for RAM and cores instead. Nothing in this file proves the Linux figures on macOS.
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -29,6 +29,10 @@ const WAITING = "another full run is using the machine";
 const STALE_MS = 3000;
 const SLOW = 120_000;
 const linux = process.platform === "linux";
+// As root, access(2) lets the process write into a folder with mode 555 or 000, so a cache "that cannot be
+// written" is not reproduced and the tests that rely on it are skipped as root. A worker container runs as the
+// host user's uid (worker-runtime.ts, `USER ${spec.uid}:${spec.gid}`), so it is root only when the host is.
+const asRoot = process.getuid?.() === 0;
 const hasJust = spawnSync("just", ["--version"]).status === 0;
 const hasTurbo = fs.existsSync(TURBO);
 const TURBO_ENV = { TURBO_TELEMETRY_DISABLED: "1", DO_NOT_TRACK: "1", TURBO_NO_UPDATE_NOTIFIER: "1" };
@@ -256,6 +260,60 @@ describe("verify-runs.mjs: judging a run", () => {
   });
 });
 
+describe("verify-runs.mjs: the old Docker mark (423)", () => {
+  const OLD = "marked cached by the old Docker rule";
+  const base = { exitCode: 0, signal: null, queuedAlone: true };
+  it.each([
+    [
+      "a Docker cached line without cacheRule",
+      { environment: "docker", cache: "cached" },
+      { counted: false, reason: OLD },
+    ],
+    [
+      "a Docker cached line with cacheRule 1",
+      { environment: "docker", cache: "cached", cacheRule: 1 },
+      { counted: false, reason: OLD },
+    ],
+    [
+      "a Docker cached line with cacheRule as text",
+      { environment: "docker", cache: "cached", cacheRule: "2" },
+      { counted: false, reason: OLD },
+    ],
+    [
+      "a Docker cached line with cacheRule 2",
+      { environment: "docker", cache: "cached", cacheRule: 2 },
+      { counted: false, reason: "cached" },
+    ],
+    [
+      "a host cached line without cacheRule",
+      { environment: "host", cache: "cached" },
+      { counted: false, reason: "cached" },
+    ],
+    [
+      "a failed old Docker line keeps the failure",
+      { environment: "docker", cache: "cached", exitCode: 1 },
+      { counted: false, reason: "failed" },
+    ],
+    [
+      "an interrupted old Docker line keeps the interruption",
+      { environment: "docker", cache: "cached", signal: "SIGINT", exitCode: "unknown" },
+      { counted: false, reason: "interrupted" },
+    ],
+    [
+      "an unqueued old Docker line keeps the overlap reason",
+      { environment: "docker", cache: "cached", queuedAlone: false },
+      { counted: false, reason: "possibly overlapping" },
+    ],
+    [
+      "a Docker run that ran, with no cacheRule, is still counted",
+      { environment: "docker", cache: "ran" },
+      { counted: true, reason: null },
+    ],
+  ])("%s", (_label, over, want) => {
+    expect(judge({ ...base, ...over })).toEqual(want);
+  });
+});
+
 describe("verify-runs.mjs: text from a shared file", () => {
   it("replaces control and direction characters with ? and keeps the end of a long text within the limit", () => {
     expect(oneLine("a\u001b[2Jb‮c\nd")).toBe("a?[2Jb?c?d");
@@ -358,6 +416,54 @@ describe("verify-runs.mjs: the summary", () => {
     expect(text).toMatch(/^host\s+node a \(in apps\/maestro\)\s+2\s+2s \/ 3s\s+unknown\s+unknown$/m);
     expect(text).toMatch(/^docker\s+node a \(in apps\/maestro\)\s+1\s+4s \/ 4s\s+2000 MB \/ 2000 MB\s+3\.5 \/ 3\.5$/m);
     expect(text).toContain("Left out: 1 failed, 1 cached, 1 cache unknown, 1 possibly overlapping, 1 interrupted.");
+  });
+
+  it("names the Docker cached marks written before 423 as unreliable, and keeps the later ones as cached", () => {
+    const dir = path.join(tmp, "old-docker-logs");
+    fs.mkdirSync(dir);
+    const old = { cache: "cached", counted: false, reason: "cached" };
+    const lines = [
+      sample({ ...old, environment: "docker", averageCores: 5.3, durationMs: 109_000 }),
+      sample({ ...old, environment: "docker", cacheRule: 2 }),
+      sample({ ...old, environment: "host" }),
+    ].map((run) => JSON.stringify(run));
+    const text = `${lines.join("\n")}\n`;
+    fs.writeFileSync(path.join(dir, LOG_NAME), text);
+    const summary = summarise(dir);
+    expect(validRunCount(summary, "docker")).toBe("0");
+    expect(summary).toContain("Left out: 1 marked cached by the old Docker rule, 2 cached.");
+    expect(summary).toContain("The old Docker rule is unreliable");
+    expect(fs.readFileSync(path.join(dir, LOG_NAME), "utf8")).toBe(text);
+  });
+
+  it("says nothing about the old Docker rule when no old Docker mark is recorded", () => {
+    const dir = path.join(tmp, "no-old-docker-logs");
+    fs.mkdirSync(dir);
+    const lines = [
+      sample({ environment: "docker", cache: "ran", cacheRule: 2, durationMs: 109_000, averageCores: 5.3 }),
+      sample({ environment: "host", cache: "cached" }),
+    ].map((run) => JSON.stringify(run));
+    fs.writeFileSync(path.join(dir, LOG_NAME), `${lines.join("\n")}\n`);
+    const summary = summarise(dir);
+    expect(summary).toContain("Left out: 1 cached.");
+    expect(summary).not.toContain("old Docker rule");
+    expect(summary).not.toContain("unreliable");
+  });
+
+  it("counts an old Docker mark in the rotated .old log as left out and named", () => {
+    const dir = path.join(tmp, "old-docker-rotated");
+    fs.mkdirSync(dir);
+    fs.writeFileSync(
+      path.join(dir, `${LOG_NAME}.old`),
+      `${JSON.stringify(sample({ environment: "docker", cache: "cached" }))}\n`
+    );
+    fs.writeFileSync(
+      path.join(dir, LOG_NAME),
+      `${JSON.stringify(sample({ environment: "docker", cache: "ran", cacheRule: 2 }))}\n`
+    );
+    const summary = summarise(dir);
+    expect(summary).toContain("Left out: 1 marked cached by the old Docker rule.");
+    expect(summary).toContain("The old Docker rule is unreliable");
   });
 
   it("prints an untrusted line's command as one bounded line, never counts a forged mark, and flags unreadable lines", () => {
@@ -502,6 +608,162 @@ describe("verify-runs.mjs: measuring", () => {
     expect(finish({ code: 0, signal: null }).cache).toBe("cached");
   });
 
+  it("every record carries cacheRule 2, so a later reader can tell it from a line the old Docker rule marked", () => {
+    const finish = measure(undefined, { command: ["node", "x"], cacheDirs: [] });
+    expect(finish({ code: 0, signal: null }).cacheRule).toBe(2);
+  });
+
+  // 423: a cache that cannot be written, as the main checkout's is in a worker container.
+  describe.skipIf(asRoot)("into a cache that cannot be written (skipped as root, see asRoot)", () => {
+    let checkout = "";
+    let cache = "";
+    let log = "";
+    const put = (text: string) => {
+      fs.mkdirSync(path.dirname(log), { recursive: true });
+      fs.writeFileSync(log, text);
+    };
+    const cacheOf = (during: () => void) => {
+      fs.chmodSync(cache, 0o555);
+      const finish = measure(undefined, { command: turboRun, cacheDirs: [cache], checkout });
+      during();
+      return finish({ code: 0, signal: null }).cache;
+    };
+    // Fake timers drive the watcher's sampling, so a write is seen by advancing the clock, never by waiting.
+    // `writes` are (text, seconds after the first write) pairs; the test log's date moves with them.
+    const timedRun = (code: number, writes: [string, number][], { prepare = () => {} } = {}) => {
+      fs.chmodSync(cache, 0o555);
+      prepare();
+      vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+      try {
+        const finish = measure(undefined, { command: turboRun, cacheDirs: [cache], checkout });
+        let first = 0;
+        writes.forEach(([text, at], i) => {
+          put(text);
+          if (i === 0) {
+            first = Date.now();
+            vi.advanceTimersByTime(runs.SAMPLE_MS); // the watcher samples the first write
+          }
+          const when = new Date(first + at * 1000);
+          fs.utimesSync(log, when, when);
+        });
+        return finish({ code, signal: null }).cache;
+      } finally {
+        vi.useRealTimers();
+      }
+    };
+
+    beforeEach(() => {
+      checkout = path.join(tmp, "ro");
+      cache = path.join(tmp, "ro-main", ".turbo", "cache");
+      log = path.join(checkout, "apps", "maestro", ".turbo", "turbo-test.log");
+      fs.mkdirSync(cache, { recursive: true });
+    });
+    afterEach(() => fs.chmodSync(cache, 0o755));
+
+    it("a log left alone is a replay: cached", () => {
+      put("old");
+      expect(cacheOf(() => {})).toBe("cached");
+    });
+
+    it("a log restored in one go from an entry of its size is a replay: cached", () => {
+      writeTurboResult(cache);
+      fs.writeFileSync(
+        path.join(cache, "abcdef12-manifest.json"),
+        JSON.stringify({ files: { "apps/maestro/.turbo/turbo-test.log": { size: 8 } } })
+      );
+      expect(cacheOf(() => put("restored"))).toBe("cached");
+    });
+
+    it("a log written in one go that no entry explains, or no log at all, is cache unknown", () => {
+      expect(cacheOf(() => {})).toBe("cache unknown");
+      expect(cacheOf(() => put("new"))).toBe("cache unknown");
+    });
+
+    it("two writes of the log 2 s or more apart are an executed task: ran, even into a cache that cannot be written", () => {
+      expect(
+        timedRun(0, [
+          ["first", 0],
+          ["second", 3],
+        ])
+      ).toBe("ran");
+    });
+
+    it("two writes less than 2 s apart into a cache that cannot be written: cache unknown", () => {
+      expect(
+        timedRun(0, [
+          ["first", 0],
+          ["second", 1],
+        ])
+      ).toBe("cache unknown");
+    });
+
+    it("a failed run with a long span of writes is cache unknown, never ran", () => {
+      expect(
+        timedRun(1, [
+          ["first", 0],
+          ["second", 3],
+        ])
+      ).toBe("cache unknown");
+    });
+
+    it("a test log that is a symbolic link is treated as absent: cache unknown", () => {
+      const target = path.join(tmp, "elsewhere.log");
+      expect(
+        timedRun(0, [], {
+          prepare: () => {
+            fs.writeFileSync(target, "linked");
+            fs.mkdirSync(path.dirname(log), { recursive: true });
+            fs.symlinkSync(target, log);
+          },
+        })
+      ).toBe("cache unknown");
+    });
+
+    it("a test log that is a folder is treated as absent: cache unknown", () => {
+      expect(timedRun(0, [], { prepare: () => fs.mkdirSync(log, { recursive: true }) })).toBe("cache unknown");
+    });
+
+    it("a cache folder that cannot even be read, with a log written over 2 s: ran", () => {
+      expect(
+        timedRun(
+          0,
+          [
+            ["first", 0],
+            ["second", 3],
+          ],
+          { prepare: () => fs.chmodSync(cache, 0o000) }
+        )
+      ).toBe("ran");
+    });
+
+    it("one of two cache folders that cannot be written, with the log left alone: cached", () => {
+      const other = path.join(tmp, "ro-other", ".turbo", "cache");
+      fs.mkdirSync(other, { recursive: true });
+      put("old");
+      fs.chmodSync(cache, 0o555);
+      const finish = measure(undefined, { command: turboRun, cacheDirs: [other, cache], checkout });
+      expect(finish({ code: 0, signal: null }).cache).toBe("cached");
+    });
+
+    it("an empty log restored in one go cannot be told from a replay: cache unknown", () => {
+      writeTurboResult(cache);
+      fs.writeFileSync(
+        path.join(cache, "abcdef12-manifest.json"),
+        JSON.stringify({ files: { "apps/maestro/.turbo/turbo-test.log": { size: 0 } } })
+      );
+      expect(cacheOf(() => put(""))).toBe("cache unknown");
+    });
+
+    it.each([
+      ["has no size", JSON.stringify({ files: { "apps/maestro/.turbo/turbo-test.log": {} } })],
+      ["cannot be read", "{ not json"],
+    ])("a log restored in one go is cache unknown when the entry's manifest %s", (_label, manifest) => {
+      writeTurboResult(cache);
+      fs.writeFileSync(path.join(cache, "abcdef12-manifest.json"), manifest);
+      expect(cacheOf(() => put("restored"))).toBe("cache unknown");
+    });
+  });
+
   it.skipIf(!linux)("the Linux tree sum reads this process's own /proc", () => {
     expect(treeRssKb(process.pid)).toBeGreaterThan(0);
   });
@@ -628,6 +890,21 @@ describe("with-verify-slot.mjs: one line per run", { timeout: SLOW }, () => {
       exitCode: "unknown",
     });
     expect(fs.readdirSync(queue)).toEqual([]);
+  });
+
+  it("a log that cannot be written leaves the run's output, exit code and git status as they were", () => {
+    const logsDir = path.join(main, ".claude", "logs");
+    fs.mkdirSync(logsDir, { recursive: true });
+    const target = path.join(tmp, "elsewhere-log.jsonl");
+    fs.writeFileSync(target, "");
+    fs.symlinkSync(target, path.join(logsDir, LOG_NAME));
+    const before = git(main, "status", "--porcelain");
+    const r = runSync(nodeCmd("console.log('the command output'); process.exit(3)"));
+    expect(r.status).toBe(3);
+    expect(r.out).toBe("the command output\n");
+    expect(r.err).toContain("this run is not recorded");
+    expect(fs.readFileSync(target, "utf8")).toBe("");
+    expect(git(main, "status", "--porcelain")).toBe(before);
   });
 
   it("a run interrupted while still waiting writes no line: its command never started", async () => {
@@ -807,6 +1084,54 @@ describe("with-verify-slot.mjs: the cache result of Turborepo", { timeout: SLOW 
     expect(r.out).toContain("FULL TURBO");
     expect(records()[1]).toMatchObject({ cache: "cached", counted: false, reason: "cached" });
   });
+
+  // 423: a worker container mounts the main checkout read-only, turbo's shared cache with it. Skipped as root
+  // (see asRoot): the read-only cache would be writable for root, and the run would save its result.
+  it.skipIf(!hasTurbo || asRoot)(
+    "from a worktree whose main cache is read-only, an executed run is ran and counted, and a replay is cached",
+    () => {
+      fs.writeFileSync(
+        path.join(main, "apps", "maestro", "package.json"),
+        JSON.stringify({
+          name: "maestro",
+          private: true,
+          scripts: { test: "node -e \"console.log('tests ran'); setTimeout(() => {}, 4000)\"" },
+        })
+      );
+      git(main, "commit", "-q", "-am", "a longer test");
+      const wt = worktree("container");
+      const cache = path.join(main, ".turbo", "cache");
+      fs.mkdirSync(cache, { recursive: true });
+      const turboIn = (from: string) =>
+        runSync([TURBO, "run", "test"], { cwd: from, from, env: { ...TURBO_ENV, MAESTRO_WORKER_RUNTIME: "docker" } });
+
+      fs.chmodSync(cache, 0o555);
+      try {
+        const r = turboIn(wt);
+        expect(r.status).toBe(0);
+        expect(r.out).toContain("cache miss, executing");
+        expect(fs.readdirSync(cache)).toEqual([]);
+        expect(records()[0]).toMatchObject({ environment: "docker", cache: "ran", counted: true, reason: null });
+        expect(git(wt, "status", "--porcelain")).toBe("");
+
+        // A run that can write saves the same result: a container can then replay it.
+        fs.chmodSync(cache, 0o755);
+        expect(turboIn(wt).out).toContain("cache miss, executing");
+        fs.chmodSync(cache, 0o555);
+        expect(turboIn(wt).out).toContain("FULL TURBO"); // the log is already there
+        expect(turboIn(worktree("container-2")).out).toContain("FULL TURBO"); // the log is restored
+        for (const i of [2, 3])
+          expect(records()[i]).toMatchObject({
+            environment: "docker",
+            cache: "cached",
+            counted: false,
+            reason: "cached",
+          });
+      } finally {
+        fs.chmodSync(cache, 0o755);
+      }
+    }
+  );
 
   it.skipIf(!hasTurbo)("turbo --force runs the task again: recorded ran and counted", () => {
     turbo();
