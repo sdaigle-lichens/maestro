@@ -98,7 +98,8 @@ design-studio:
 design-studio-down:
     PROJECT_DIR="{{ justfile_directory() }}" docker compose -f "{{ design_studio_dir }}/docker-compose.yml" -p design-maestro down
 
-# Run a command quietly: only a summary on success, the tail of the output and the log path on failure.
+# Run a command quietly: only a summary on success (with the SANDBOX SKIPS line, if the run printed one),
+# the tail of the output and the log path on failure.
 # The fifo carries with-verify-slot.mjs's status lines ("waiting for ...") past the log to the caller.
 # Its reader ends by itself when this shell does, so a killed recipe leaves no process behind.
 # Not a shebang recipe: just writes those under XDG_RUNTIME_DIR, which Claude's sandbox can't write.
@@ -117,6 +118,7 @@ _quiet label cmd:
     if [ "$status" -eq 0 ]; then \
         echo "ok: {{label}} passed ($(wc -l <"$log" | tr -d ' ') lines of output hidden). Last lines:"; \
         tail -n 3 "$log"; \
+        grep -aoE 'SANDBOX SKIPS [0-9]+.*' "$log" || true; \
         rm -f "$log"; \
     else \
         echo "FAILED: {{label}} (exit $status). Last 80 lines of output:"; \
