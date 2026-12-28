@@ -74,6 +74,24 @@
       }
     },
     {
+      "_key": "03f0931f581acdb6acbc085758f48b6c",
+      "displayKey": "maestro-architecture::function::replyFormat",
+      "concept": "maestro-architecture",
+      "type": "function",
+      "name": "replyFormat",
+      "filepath": "apps/maestro/src/core/report-defaults.ts",
+      "start_line": 473,
+      "end_line": 494,
+      "signature": "function replyFormat(opts: { verdict: boolean; gapsLine: boolean }): string",
+      "contentHash": "d348ed5482f5879d6581d555a3af3c13f837395dea6d8aca8228560090f3411a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "04a9bd82bf7e902744e7ea7f79589def",
       "displayKey": "maestro-architecture::function::isMissing",
       "concept": "maestro-architecture",
@@ -116,8 +134,8 @@
       "type": "function",
       "name": "writeAgentReportDefault",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 754,
-      "end_line": 783,
+      "start_line": 776,
+      "end_line": 805,
       "signature": "function writeAgentReportDefault(agentName: string, content: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportDefault",
       "contentHash": "829cb20f3fe4728cfa922e83ea9dd4d5f9ee336d5ee227065205f5882868b8f3",
       "status": "live",
@@ -620,8 +638,8 @@
       "type": "function",
       "name": "readAgentReportDefault",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 690,
-      "end_line": 707,
+      "start_line": 712,
+      "end_line": 729,
       "signature": "function readAgentReportDefault(agentName: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportDefault | null",
       "contentHash": "404130549ec80594a7cc93da3303d821b41c883c4fbdac9e7d5131d91de8221b",
       "status": "live",
@@ -710,8 +728,8 @@
       "type": "function",
       "name": "scribeEndingNote",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 286,
-      "end_line": 300,
+      "start_line": 214,
+      "end_line": 228,
       "signature": "function scribeEndingNote(gapsDir: string, unfinished: string): string",
       "contentHash": "383289719868cd62efc4b2ba3f218ff23b6536e1aff27125ee377e3200a96e7e",
       "status": "live",
@@ -980,8 +998,8 @@
       "type": "function",
       "name": "refreshSupersededSeeds",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 626,
-      "end_line": 646,
+      "start_line": 648,
+      "end_line": 668,
       "signature": "function refreshSupersededSeeds(db: DatabaseSync): void",
       "contentHash": "ac87bd78960c69460dac628eab740f370e1529ab3cbc1e684765cc4101ab7d30",
       "status": "live",
@@ -1028,32 +1046,14 @@
       }
     },
     {
-      "_key": "25fe6718f376ac5d7626d352f3cd2015",
-      "displayKey": "maestro-architecture::function::backendLikeReport",
-      "concept": "maestro-architecture",
-      "type": "function",
-      "name": "backendLikeReport",
-      "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 100,
-      "end_line": 102,
-      "signature": "function backendLikeReport(subagent: string): string",
-      "contentHash": "7d832c6df3027e6beca38a6907fbafebaaa7e7cbc9b09224806ab63721deeaca",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "262f2e6ec072f1963663466ac60a6b42",
       "displayKey": "maestro-architecture::function::seedIfEmpty",
       "concept": "maestro-architecture",
       "type": "function",
       "name": "seedIfEmpty",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 649,
-      "end_line": 665,
+      "start_line": 671,
+      "end_line": 687,
       "signature": "function seedIfEmpty(db: DatabaseSync): void",
       "contentHash": "fa8a4033627ff804de4406b99965dae2a4efa2a986959b75db76a0ce2d2fd68a",
       "status": "live",
@@ -1394,8 +1394,8 @@
       "type": "function",
       "name": "backendLikeBody",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 245,
-      "end_line": 260,
+      "start_line": 179,
+      "end_line": 194,
       "signature": "function backendLikeBody(subagent: string, gapsNote: string): string",
       "contentHash": "8ae991163a33c80ed6a28f574764c58cfd0d4dce147a9bb77379c41dab6b0c19",
       "status": "live",
@@ -1430,8 +1430,8 @@
       "type": "function",
       "name": "skillGapsNote",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 201,
-      "end_line": 209,
+      "start_line": 134,
+      "end_line": 142,
       "signature": "function skillGapsNote(subagent: string): string",
       "contentHash": "f5c8252c36d3002b916371b04166f8309ebe98582e5aa8d8b93240fb63a188be",
       "status": "live",
@@ -2168,8 +2168,8 @@
       "type": "function",
       "name": "openDb",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 594,
-      "end_line": 616,
+      "start_line": 616,
+      "end_line": 638,
       "signature": "function openDb(dbPath: string): DatabaseSync",
       "contentHash": "59294e58b393814b3dbf96d498575b143119872b3903f622815a19f78d695040",
       "status": "live",
@@ -2420,8 +2420,8 @@
       "type": "function",
       "name": "readReportById",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 710,
-      "end_line": 722,
+      "start_line": 732,
+      "end_line": 744,
       "signature": "function readReportById(reportId: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): { content: string; version: number; } | null",
       "contentHash": "1069e9a6b7f4d2b25592861ddefd7f8c7680561ae1f0aeee9b63df18f555f4e6",
       "status": "live",
@@ -3296,24 +3296,6 @@
       }
     },
     {
-      "_key": "72c4f55d9b77c56667d4cb514d480ef6",
-      "displayKey": "maestro-architecture::function::conceptGapsChannelNote",
-      "concept": "maestro-architecture",
-      "type": "function",
-      "name": "conceptGapsChannelNote",
-      "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 84,
-      "end_line": 91,
-      "signature": "function conceptGapsChannelNote(subagent: string): string",
-      "contentHash": "00aa1e1c5134486d7827a6f824f59e7983190e26b062e5e8285a516a7b16ddd1",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "735ff091bb85a219f51be4e0303e4f41",
       "displayKey": "maestro-architecture::function::channelAbsPath",
       "concept": "maestro-architecture",
@@ -3396,6 +3378,24 @@
       "end_line": 134,
       "signature": "function appendSessionLog(claudeDir: string, entry: unknown, payload?: SessionIdSource & { transcript_path?: string }): void",
       "contentHash": "45b6f9f4dcaada8e5d8a8b5ab6fafa07095e5a9a43f805eb322fd7ffc64dbc71",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "78600971a86568a0f199044efd998eb4",
+      "displayKey": "maestro-architecture::function::backendLikeV6",
+      "concept": "maestro-architecture",
+      "type": "function",
+      "name": "backendLikeV6",
+      "filepath": "apps/maestro/src/core/report-defaults.ts",
+      "start_line": 84,
+      "end_line": 86,
+      "signature": "function backendLikeV6(subagent: string): string",
+      "contentHash": "5dfaf876287022c678a8d8e62e85d96965b6e1b4b4c523dfce255e93eac8dede",
       "status": "live",
       "ast": {},
       "agent": {
@@ -4052,32 +4052,14 @@
       }
     },
     {
-      "_key": "8dcac655a875295c02d715e954023e7d",
-      "displayKey": "maestro-architecture::function::backendLikeV4",
-      "concept": "maestro-architecture",
-      "type": "function",
-      "name": "backendLikeV4",
-      "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 105,
-      "end_line": 107,
-      "signature": "function backendLikeV4(subagent: string): string",
-      "contentHash": "f6715a1b704f162bee52d570e1c2b7d37a319107e1307c30953c961fdf193577",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
       "_key": "8e9ac38d65fad17ab8e26227c41a5ca8",
       "displayKey": "maestro-architecture::function::backendReportV8",
       "concept": "maestro-architecture",
       "type": "function",
       "name": "backendReportV8",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 177,
-      "end_line": 198,
+      "start_line": 110,
+      "end_line": 131,
       "signature": "function backendReportV8(): string",
       "contentHash": "ee956ff113b95dac101921d7f1a30faf612b81f2c7a599bb90e7b11920597702",
       "status": "live",
@@ -4292,8 +4274,8 @@
       "type": "function",
       "name": "priorReportSeeds",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 675,
-      "end_line": 677,
+      "start_line": 697,
+      "end_line": 699,
       "signature": "function priorReportSeeds(agentName: string): string[]",
       "contentHash": "bfa857a6232820bb529079d116f0e60205f3e863c41a14d9a78db0c216d25ec9",
       "status": "live",
@@ -4490,8 +4472,8 @@
       "type": "function",
       "name": "backendLikeV5",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 110,
-      "end_line": 112,
+      "start_line": 89,
+      "end_line": 91,
       "signature": "function backendLikeV5(subagent: string): string",
       "contentHash": "712d3ad747ad294cd41785f87b4956e1c722f19baf1e33ed867b0b87606af912",
       "status": "live",
@@ -4778,8 +4760,8 @@
       "type": "function",
       "name": "scribeReport",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 304,
-      "end_line": 341,
+      "start_line": 232,
+      "end_line": 269,
       "signature": "scribeReport(unfinished: string): string",
       "contentHash": "1fad7dbd640e0ab5c4adaf69bc0bc3df13cdc8ef8266e16a5adaacca37986043",
       "status": "live",
@@ -5232,24 +5214,6 @@
       "end_line": 161,
       "signature": "function consumedDir(projectDir: string, scope: string, receiver: string): string",
       "contentHash": "e8add7aa4dc9de821574737c7e373dbd0f80522a29609f88b6ed1f114e1eb088",
-      "status": "live",
-      "ast": {},
-      "agent": {
-        "authored_by": null,
-        "stale": false
-      }
-    },
-    {
-      "_key": "b1b9f4c87a56fe00d11879023c561265",
-      "displayKey": "maestro-architecture::function::backendReportV7",
-      "concept": "maestro-architecture",
-      "type": "function",
-      "name": "backendReportV7",
-      "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 127,
-      "end_line": 158,
-      "signature": "function backendReportV7(): string",
-      "contentHash": "cf8f61157219a6d73306a9bfcf214633adce2261e041d860df442d988f8499e1",
       "status": "live",
       "ast": {},
       "agent": {
@@ -6038,8 +6002,8 @@
       "type": "function",
       "name": "readAllAgentReportDefaults",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 725,
-      "end_line": 742,
+      "start_line": 747,
+      "end_line": 764,
       "signature": "function readAllAgentReportDefaults(dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): Record<string, ReportDefault>",
       "contentHash": "d41921d770d423cfe8edb95afc7ee3e4d917068b34b3d0a156872e375efec315",
       "status": "live",
@@ -6590,6 +6554,24 @@
       }
     },
     {
+      "_key": "e5b3732a4bd28fa07b6180231dfa8559",
+      "displayKey": "maestro-architecture::function::builderReport",
+      "concept": "maestro-architecture",
+      "type": "function",
+      "name": "builderReport",
+      "filepath": "apps/maestro/src/core/report-defaults.ts",
+      "start_line": 502,
+      "end_line": 504,
+      "signature": "function builderReport(subagent: string): string",
+      "contentHash": "d30caaca23d2fcffffd6ab44d86cd580df9b96baa61a3a43207bbdd1ef9cb3b4",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "e600db8223bb1a44798560053d43dadd",
       "displayKey": "maestro-architecture::function::readDirEntries",
       "concept": "maestro-architecture",
@@ -7064,8 +7046,8 @@
       "type": "function",
       "name": "seededReportDefault",
       "filepath": "apps/maestro/src/core/report-defaults.ts",
-      "start_line": 685,
-      "end_line": 687,
+      "start_line": 707,
+      "end_line": 709,
       "signature": "function seededReportDefault(agentName: string): string | null",
       "contentHash": "8a7ccb8e305a070b912b029ff154069ba9b7f8b443ce0d3f51331707d4a2726b",
       "status": "live",
@@ -8092,19 +8074,6 @@
       }
     },
     {
-      "_key": "144bdc95938c3924a979ed57e4f5d12b",
-      "_from": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
-      "_to": "vertices/22e0c11826fba23391708525b667fc27",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 614,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "1462716638a256e8c37559a53aa88db6",
       "_from": "vertices/05e22510b581346013311d0ff3f2137d",
       "_to": "vertices/57fd4a749f5684171240d8e773703bbd",
@@ -8365,19 +8334,6 @@
       }
     },
     {
-      "_key": "188f7ef775ab0f468ae66ce917eeac09",
-      "_from": "vertices/05b1f7b1c95dbb3ace8cd0d86318ed36",
-      "_to": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 759,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "189f584af8568662e284b1db0f029468",
       "_from": "vertices/93930fe3e90fa1bfa3f63c65842ada1b",
       "_to": "vertices/fd81fb115884562d8e3dc9b38d65adad",
@@ -8385,19 +8341,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 168,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "18d753f69e0f06722c6c075afe438ef4",
-      "_from": "vertices/cf6b72115a9773a71a329095caf3557b",
-      "_to": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 728,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -9275,19 +9218,6 @@
       }
     },
     {
-      "_key": "2f68fefb8aaa26e11060c8ca569a1e2b",
-      "_from": "vertices/98d621e87a7de9b8555af6649cb43f91",
-      "_to": "vertices/33af346fa4b69e1f5d7941d5116f43bd",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 111,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "2f6a90e5cf34b3dbaa00accb7a2d55c2",
       "_from": "vertices/81535212ec7126b863aadbcc87ca05bb",
       "_to": "vertices/96c95cf0989b23817389173c1420615a",
@@ -9431,6 +9361,19 @@
       }
     },
     {
+      "_key": "32fcac6b4ddafb71b0807cf5f89935ca",
+      "_from": "vertices/cf6b72115a9773a71a329095caf3557b",
+      "_to": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 750,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "331478ac153d006afabfc287b9a459d0",
       "_from": "vertices/93930fe3e90fa1bfa3f63c65842ada1b",
       "_to": "vertices/41c7f81cdd222c88f31674008613fa42",
@@ -9561,19 +9504,6 @@
       }
     },
     {
-      "_key": "3737507d940ad3a9feea78c27536db78",
-      "_from": "vertices/8dcac655a875295c02d715e954023e7d",
-      "_to": "vertices/72c4f55d9b77c56667d4cb514d480ef6",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 106,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "393fea162781f4100f9c4b6b03f8035e",
       "_from": "vertices/003bb8352a6e6cdf5d67a388c7adebd8",
       "_to": "vertices/c07ddd04a62cc5c0142ceec42f7c1c44",
@@ -9633,19 +9563,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 904,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3a664e234a5cb8795111bcd161d14f6d",
-      "_from": "vertices/16392c2398b71c8f480e7086b03b11b6",
-      "_to": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 694,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -9724,19 +9641,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 320,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3da0e188c4d1b82cd74d5d9ef4320d29",
-      "_from": "vertices/56f5c3bbc65e759084f21389c814587d",
-      "_to": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 714,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -9828,6 +9732,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 112,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4052dbd454ff3f58884f4eb1bfe53d8e",
+      "_from": "vertices/16392c2398b71c8f480e7086b03b11b6",
+      "_to": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 716,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10010,6 +9927,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 319,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "447f1a05aefee13b0c45a77411d9072d",
+      "_from": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
+      "_to": "vertices/22e0c11826fba23391708525b667fc27",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 636,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10484,19 +10414,6 @@
       }
     },
     {
-      "_key": "54d6dbed55bf7598077c3e7e6deb65ef",
-      "_from": "vertices/9f1329fef9a7aef5b6a4f8694812a697",
-      "_to": "vertices/18634fe1945c6356943f3c51297d7502",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 338,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "558058b854392d2c6c7f59466a7c5f40",
       "_from": "vertices/8c5e7edba7e66ad72bd69d979d1b6ec2",
       "_to": "vertices/e632e971b86dcbd2f2d6655fc70797e4",
@@ -10718,19 +10635,6 @@
       }
     },
     {
-      "_key": "5b9043ac71eaf9989aec689185d91606",
-      "_from": "vertices/8e9ac38d65fad17ab8e26227c41a5ca8",
-      "_to": "vertices/f3dbe29229b1d8d9fabf226acde81d26",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 194,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "5ba653bc428d5bd6923fe817414ac6a4",
       "_from": "vertices/fe568468efe23b2f1bae778df344a610",
       "_to": "vertices/e2ba87cdc8c57e744f66290826dbed86",
@@ -10803,19 +10707,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 237,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5eca2bbf478a00d863322155f715f44c",
-      "_from": "vertices/b1b9f4c87a56fe00d11879023c561265",
-      "_to": "vertices/f3dbe29229b1d8d9fabf226acde81d26",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 154,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -11420,19 +11311,6 @@
       }
     },
     {
-      "_key": "701e883ed5cccdd318346b6d37dc74de",
-      "_from": "vertices/25fe6718f376ac5d7626d352f3cd2015",
-      "_to": "vertices/f3dbe29229b1d8d9fabf226acde81d26",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 101,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "71157b29cc0bfa97c7aac7aae3fb0756",
       "_from": "vertices/46cf57e297ca7eb63929b8613a907d26",
       "_to": "vertices/d17c25a5d2a5824d628b1af40a4c0716",
@@ -11999,6 +11877,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 323,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "7f0d7a7dc88929e71ee689906ca4ae9a",
+      "_from": "vertices/78600971a86568a0f199044efd998eb4",
+      "_to": "vertices/33af346fa4b69e1f5d7941d5116f43bd",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 85,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -12902,6 +12793,19 @@
       }
     },
     {
+      "_key": "932bf4df43a5ed931ac626103d581012",
+      "_from": "vertices/56f5c3bbc65e759084f21389c814587d",
+      "_to": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 736,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "932c0b86e9b27d06796d129ef2f7516a",
       "_from": "vertices/b55eba7071c0a4dda52de26f1b8d4bcf",
       "_to": "vertices/0e1ad35f1356ecc5084fea0ed9a72034",
@@ -13214,19 +13118,6 @@
       }
     },
     {
-      "_key": "99838e87110e27d7f3d487a18df84052",
-      "_from": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
-      "_to": "vertices/262f2e6ec072f1963663466ac60a6b42",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 613,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "9a082fbd81ae8d08beec2260ef48e6ca",
       "_from": "vertices/06c08609ffff58adec63580da1dbbeda",
       "_to": "vertices/d2f4dfe01cc9ede4a2788e9fe6de9e61",
@@ -13234,6 +13125,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 929,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9a2000f50b81dd311bd3a6b94a65204d",
+      "_from": "vertices/9f1329fef9a7aef5b6a4f8694812a697",
+      "_to": "vertices/18634fe1945c6356943f3c51297d7502",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 266,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -13578,6 +13482,19 @@
       }
     },
     {
+      "_key": "a4c39aa8c06fbb37d09cd623a8799488",
+      "_from": "vertices/8e9ac38d65fad17ab8e26227c41a5ca8",
+      "_to": "vertices/f3dbe29229b1d8d9fabf226acde81d26",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 127,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "a4df9890d95b0901a9e4c513f70bdb8e",
       "_from": "vertices/08a355a8c9c746e0100642c0cccb6944",
       "_to": "vertices/6188ce08c98764537251f63970dd2a9c",
@@ -13721,19 +13638,6 @@
       }
     },
     {
-      "_key": "a765bc532eb79ca39e30170a443c3460",
-      "_from": "vertices/25fe6718f376ac5d7626d352f3cd2015",
-      "_to": "vertices/33af346fa4b69e1f5d7941d5116f43bd",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 101,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "a79783b1ac6c0165f51e55c2eb10d181",
       "_from": "vertices/22b1e6999b5c4d57702aa29d013751c2",
       "_to": "vertices/4f366ac43f093e521c5a451c50ef1015",
@@ -13741,6 +13645,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 89,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "a7bed55ff58456fb6107f06f1b848224",
+      "_from": "vertices/98d621e87a7de9b8555af6649cb43f91",
+      "_to": "vertices/33af346fa4b69e1f5d7941d5116f43bd",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 90,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -14469,19 +14386,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 353,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "b7183eab44882f0c3282dd23a8849b37",
-      "_from": "vertices/8dcac655a875295c02d715e954023e7d",
-      "_to": "vertices/33af346fa4b69e1f5d7941d5116f43bd",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 106,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -15580,6 +15484,19 @@
       }
     },
     {
+      "_key": "cca5b13db2642e354663b36864dd7e3c",
+      "_from": "vertices/e5b3732a4bd28fa07b6180231dfa8559",
+      "_to": "vertices/35422b11b10b5f07bac0be1a61c8e8b2",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 503,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ccf0a4bbb8a2712991467b07e5fb4a82",
       "_from": "vertices/595dd723719a2bc559c13391b717158f",
       "_to": "vertices/7ae25cd60cb7bde13173b21b44abc877",
@@ -16029,19 +15946,6 @@
       "concept": "maestro-architecture",
       "crosses_concept": true,
       "line": 121,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d9bdee795181226c23d28f5639270cc7",
-      "_from": "vertices/98d621e87a7de9b8555af6649cb43f91",
-      "_to": "vertices/f5f2885e6186a210884a39b22a66384f",
-      "type": "calls",
-      "concept": "maestro-architecture",
-      "crosses_concept": false,
-      "line": 111,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -17413,6 +17317,19 @@
       }
     },
     {
+      "_key": "fb41903d989c782d3090c551ef530259",
+      "_from": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
+      "_to": "vertices/262f2e6ec072f1963663466ac60a6b42",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 635,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "fb92b006c157feebb908ea5a828609e4",
       "_from": "vertices/07c1c3793b7c7c33a84fc172cedacdad",
       "_to": "vertices/a6c89c61459988769ef8916fa8639f06",
@@ -17433,6 +17350,19 @@
       "concept": "maestro-architecture",
       "crosses_concept": false,
       "line": 49,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "fbddd5b19838d722797497f521b9803a",
+      "_from": "vertices/78600971a86568a0f199044efd998eb4",
+      "_to": "vertices/f3dbe29229b1d8d9fabf226acde81d26",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 85,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -17621,6 +17551,32 @@
       }
     },
     {
+      "_key": "ff72d400490bf6a9a8765f19bfa2e0c4",
+      "_from": "vertices/98d621e87a7de9b8555af6649cb43f91",
+      "_to": "vertices/f5f2885e6186a210884a39b22a66384f",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 90,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ff950ca52967063912ddafefd25ab616",
+      "_from": "vertices/05b1f7b1c95dbb3ace8cd0d86318ed36",
+      "_to": "vertices/4e301673bc15f4e2d6cac4124d7c02de",
+      "type": "calls",
+      "concept": "maestro-architecture",
+      "crosses_concept": false,
+      "line": 781,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ffd42153cc09262027d70c362e8ebb50",
       "_from": "vertices/9c3cf5de1d97d2e6a5a791e3d3f0eac7",
       "_to": "vertices/65820ae75edb56d64c816bcf936e4c21",
@@ -17636,12 +17592,12 @@
   ],
   "skill": {
     "path": ".claude/skills/maestro-architecture/SKILL.md",
-    "body": "---\nname: maestro-architecture\ndescription: \"How the Maestro runtime works: maestro.json to orchestrator, hooks and Step 0, skill and handoff injection, channels and run_id, session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative.\"\nmetadata:\n  type: concept-skill\n  version: \"2.67\"\n  last-update: a830b85aeefb21a46e2a766a6ad9008046f7468d\n  cleaned-size: 18964\n  cleaned-sub-size: 144951\n---\n\n# Maestro Runtime Architecture\n\nThe user invokes **`/maestro`**, which classifies the request, runs the Step 1 gates the project turned on (none by default), picks a configured workflow and dispatches subagents whose skills and handoff rules hooks inject at runtime from `.claude/maestro.json`.\n\nThis skill covers the **runtime** half, which exists only inside a Claude session. The **authoring** half is the desktop app (`apps/maestro`; skills `workflow-view`, `rule-view`): deterministic node code that needs no model. They meet at `.claude/maestro.json` and nowhere else; there is no transport between them.\n\n```\nauthoring (apps/maestro, no session)     runtime (session only)\n  /workflows + /rules canvas      ──▶    .claude/maestro.json   ──▶   orchestrator + hooks\n        saveConfig() writes it              (source of truth)          read it every session\n```\n\nHow the files get into a project (app `/maestro` route, `/maestro-install`, `/maestro-update`, uninstall and purge, staleness): the `installing-maestro` skill. An install seeds a graph only when `maestro.json` is absent and never authors one; the `rules` slice starts empty, since placing rule files is `maestro-apply-rules.js`'s job.\n\nBackticked numbers (`348`) are task ids, used across the project's skills.\n\n## Runtime lifecycle (one session)\n\n```\nUser invokes /maestro\n  ▼\nUserPromptExpansion (matcher \"maestro\") → maestro-step0.js\n  • Step 0, before the prompt reaches the model: runtime readiness + forked agents. Healthy ⇒ silent.\n    Behind ⇒ one instruction. Not installed ⇒ exit 2, the invocation never happens. A project NEWER\n    than the plugin is not behind (`087`): one notice (\"update the plugin\"), session continues.\n  ▼\nOrchestrator (.claude/skills/maestro/SKILL.md); it has no Step 0 of its own\n  Step 1  optional gates: do what the injected `maestro-step1-gates.cjs` line says\n  Step 2  classify → maestro-set-session-workflow.cjs \"<workflow>\": writes workflow,\n          generated_instances and the plan (`348`) to this session's session.json; ends any team meeting\n  Step 3  run the success path. No TaskCreate (`083`): `plan-step` marks steps in session.json.\n          Agent choice (`203`): the project's .claude/agents/<name>.md first, `maestro:<name>` only when\n          the plugin ships it; built-in and other plugins' agents keep their name.\n          A denied agent channel write is not retried by resuming: the orchestrator writes the file\n          from the returned payload (`104`, channels.md)\n  Step 4  `done` (does not commit). Refuses while a planned step, reviews included, is unfinished, or\n          a workflow agent's stop is still unflagged in `pending_interim` (`203`). In a worktree it\n          offers a user-approved commit before any merge; every command handed to the user carries\n          absolute paths (the session's cwd IS the worktree). Then the optional task-routing nudge (`046`)\n  Step 5  post mortem: notes in the task file, the always-on /maestro-post-mortem question (`049`);\n          in an epic the worker records its own items before Step 6 (`252`)\n  Step 6  epic report, only when `done` printed the command (`084`). A done report is REFUSED unless it\n          names an existing commit on the task branch (`170`), and always while `origin/HEAD` is unset\n          (`182`); a non-done report on a done task needs no findable commit (`221`)\n  Step 7  end skills (injected `maestro-end-skills.cjs` line, `089`), the `landing_skill` last (`192`);\n          `land-the-task-with-pr` ends in a PR, so no merge step (`193`)\n  Step 8  merge. A main-checkout task merges the same way after `switch-back`. `merge` verifies (`170`);\n          a containerized worker never merges, the host does (`189`). Detail: task-queue's landing\n  ▼ (each Task → subagent)\nSubagentStart (matcher \".*\") → maestro-inject-agent-context.js\n  • first run of an agent_id: skills + condition-edge routing + payload protocol + report format, and\n    this run's lane files inlined, then retired\n  • resumed run: Claude Code DROPS the whole additionalContext (`088`); lane files go by path in the\n    orchestrator's SendMessage (agent-resume.md)\n  • workflow not resolvable ⇒ ⚠️ warning prepended, skills may be a union\n  • everything fits the 8,500-character starting-context budget (`300`, hooks.md)\n  ▼\nSubagent runs, writes its payload, ends with a HANDOFF: line (final text, or inside a\nSubagentHandback/SendMessage call, recovered from the transcript)\n  • SubagentStop judges it; a stop with no hand-back call yet is an INTERIM stop (`160`), held in\n    `pending_interim` and judged by `handoff-issues`\n  • UserPromptSubmit (maestro-next-action.js, `348`), in no fixed order with it, settles the run once\n    and prints one NEXT / STOP / RUN / WAIT / ASK line (next-action.md)\n  ▼\nOrchestrator follows that line. `handoff-issues` lists judged problems (missing label, unknown route,\nmissing payload); `handoff-issues --final` after the path's last agent step also flags that stop (`203`)\n\nevery tool call, all agents: PreToolUse (\".*\") → maestro-session-log.js → one line in log.jsonl\n\nSessionEnd → maestro-session-cleanup.sh (plugin) / .cjs (project copy)\n  • a FINAL end deletes only the ending session's directory; a resumable `reason` keeps it and logs one\n    `session_end` line (`077`, `159`)\n  • channels sweep: a final end retires the own scope's .consumed/ and .context/ outright (`300`), a\n    resumable one only ages them; everything else goes after 14 days (`144`), skill-gap reports excepted\n  • a finished task's folder is cleaned on any reason, and again at SessionStart (`416`, channels.md)\n```\n\n## Where the detail lives\n\n| Sub-concept | Covers |\n| --- | --- |\n| [`next-action.md`](sub-concepts/next-action.md) | The computed next action (`348`): the printed lines, how the plan is built and kept, when a report settles, loop-backs and forward edges, the `stop` and `runtime` text commands |\n| [`review-gate.md`](sub-concepts/review-gate.md) | The human-review gate, the **Manager review** (brief, request, verdict, redirect cap, fallback), test results at a review |\n| [`epics-and-workers.md`](sub-concepts/epics-and-workers.md) | Sessions in an epic: authority and approval routes, messages to workers, the doorbell (`246`, its test rule `413`) and the channel-flag bullet (`249`), Docker status line (`283`), plain container commands (`324`), Prune; pointers to the owning skills |\n| [`hooks.md`](sub-concepts/hooks.md) | Every hook: event, matcher, script, effect. The two copies of every script and which wins. Step 0 traps. Refusals per run. The starting-context budget (`300`) |\n| [`worker-image.md`](sub-concepts/worker-image.md) | Docker worker only: secret denials, worker secrets, the project's own image and its rebuild rule |\n| [`session-state.md`](sub-concepts/session-state.md) | `maestro.json` and the per-session directory (`064`), `log.jsonl` entry kinds, which session am I |\n| [`session-end-reasons.md`](sub-concepts/session-end-reasons.md) | Which SessionEnd `reason` values are resumable, and the rule both cleanup twins share (`077`) |\n| [`handoff-contract.md`](sub-concepts/handoff-contract.md) | The injected blocks, `handoff_details` resolution, what happens with a `HANDOFF:` line, near-miss labels (`198`), always-inline parts |\n| [`channels.md`](sub-concepts/channels.md) | `.claude/channels/`: scope (`144`), `run_id`, retirement, the scribe lane (`112`), restore after a restart (`159`), worktree paths (`163`), `.context/` spill |\n| [`step-gates.md`](sub-concepts/step-gates.md) | Text injected into the orchestrator: Step 1 gates (`032`), the task-routing nudge (`046`), the post-mortem prompt (`049`) |\n| [`agent-resume.md`](sub-concepts/agent-resume.md) | Why a loop-back resumes an agent (`039`), its short injection (`040`), payload by path (`088`) |\n| [`herdr-relay.md`](sub-concepts/herdr-relay.md) | Docker workers in the herdr sidebar (`217`); a manager's stored resume command (`394`) |\n| [`team-meeting.md`](sub-concepts/team-meeting.md) | The `meeting` flag, what participants get, the write guard's meeting dir, how a meeting ends |\n\n## Common questions\n\n| Question | Look at |\n| --- | --- |\n| Why didn't a subagent get its skills? | the workflow in this session's `maestro_sessions/<id>/session.json` (was `maestro-set-session-workflow.cjs` run?); the instance's `agent` must equal the subagent's `name`; the skill must be a real project skill |\n| Why are the wrong skills injected? | no or mismatched active workflow → union across workflows (the injected `⚠️ warning` says so) |\n| Why does a confined agent (reviewer, refactor) get SKILL.md paths instead of skill names? (`358`) | `skillReadPaths` in `skill-resolve.ts`; `tools.Skill` stays refused, see `guard-design` |\n| Why does a renamed fork (`reviewer--cold-review`) get its template's handoffs, scribe lane or test hints? (`350`) | `roleOf` / `roleResolver(roleRoots(...))` in `fork-template.ts` reads the project's and the main checkout's `agent-forks.json`; pair fallback in `handoff-contract.md` |\n| Where does a node's agent type come from? (`364`) | `nodeAgent` in `success-path.ts`, the one lookup `handoff-routes.ts` and `handback-judge.ts` use. A dangling instance falls back to `node.instance`; `laterSuccessSteps` and `plan.ts` keep their own lookups |\n| How do I change the orchestrator, or why did my edit to its steps disappear? | edit `.claude/skills/maestro/SKILL.md` **outside** the `Maestro:*` markers; the regions are re-synced on every install/update. To change those, edit `templates/maestro/SKILL.md` in the plugin |\n| The HANDOFFS list is stale | `/maestro-update` (re-renders from `maestro.json`) |\n| An entry names a skill that no longer exists | `/maestro-update` step 5 runs `maestro-stale-refs.cjs`; see \"Dangling and unconfirmed skills\" below |\n| How do I turn Maestro off? | `/maestro-uninstall`; `--purge` also removes the orchestrator skill, scripts and `maestro.json` |\n| How did this session go? | `/maestro-post-mortem`; see \"Post-mortem digest\" below |\n| How do I edit the graph without a session? | the desktop app: `/workflows`, `/rules`. A save renders the orchestrator and applies rules in the same call |\n| A payload wasn't delivered, or looks stale | `.claude/channels/<scope>/<receiver>/<sender>.<n>.md`: still there = undelivered; under `<scope>/.consumed/<receiver>/` = read. A file in another scope (`144`: `task-<NNN>` from `active_task`, else `session-<id8>`) is never delivered. A `run_id` (first line) that differs from this session's is mentioned, not inlined. Scribe gap reports are the exception (`112`). See `channels.md` |\n| Why did a condition edge resume an agent, or spawn a fresh one? (`039`) | `maestro-resume-target.cjs` prints the `agent_id` of a completed run of that type this session. It prints nothing (cold `Task`) with no completed run, or when the workflow maps that type to more than one instance |\n| A resumed agent got little context, or says its channel file doesn't exist (`040`, `088`) | Expected: a resume sees no injected context. The orchestrator must name every `deliver: <file>` line in its `SendMessage`; a `missing:` line means the sender never wrote it. See `agent-resume.md` |\n| A \"team meeting in progress\" notice, or a write blocked outside `meeting/` | `session.json` has a `meeting` listing that agent type. Starting a workflow or `maestro-team-meeting.cjs end` removes it |\n| A duplicate-agent banner or warning (`041`), or a generated-step issue (`351`) | `duplicateAgentTypes` and `generatedStepIssues` in `config-validate.ts`: they report, never repair. Call sites: `maestro-config-model` |\n| A gate denies with \"cannot be confirmed\" / \"no maestro.json is trusted\" (`289`) | `gateProjectConfig` returned `refused`: \"Things that bite\", first bullet |\n\n### Dangling and unconfirmed skills\n\n`maestro-stale-refs.cjs` (backed by `lib/maestro-skill-availability.cjs`) reports dangling ids.\n\n- **Switched-off skills count too (`142`)**: `skill-disabled` / `bundled-skills-disabled`, from `skillOverrides` \"off\", `enabledPlugins` false or `disableBundledSkills`, merged user < project `settings.json` < `settings.local.json`. One shared decision, `skillDisabledReason` in `skill-availability.ts`, also used by the app's skill lists; there, unreadable settings fall back to \"listed\".\n- **An unreadable settings file gives `unconfirmed`, not dangling (`226`)**, plus `unconfirmedNote`, because a plugin may be enabled in that file. `whyUnavailable` returns `null` for such an id, and the strict seed check `firstAvailableSkill` does not seed it.\n- **Inside the Linux Bash sandbox a user plugin's skill reads `unconfirmed` (`306`), as expected.** The sandbox hides `~/.claude/settings.json`, so it looks missing; `SANDBOX_RUNTIME=1` is the only signal. Only plugins with a `scope: \"user\"` record in `installed_plugins.json` get this; one with no record stays `dangling`. The note's `! node …` command re-runs the check outside the sandbox and settles it.\n- **Plugin hints**: a root `scribe.config.json` or a legacy `.claude/concept-skills.json` without `code-graph` enabled gets an enable or install hint. The seeded design check comes from `seedSkillsFor` over `DESIGN_CHECK_CANDIDATES` (first available wins), so a project without the plugin seeds none.\n\n### Post-mortem digest\n\n`maestro-post-mortem.js` reads the invoking session's `log.jsonl` (read-only). **Run it mid-session: the log is wiped at `SessionEnd`.** `--session <id>` picks another; with no id resolvable it lists the sessions rather than digest an arbitrary one.\n\n- One row per `agent_id`: a resume's dispatch is folded in, the last handoff wins.\n- A judged final stop is tallied under its issue kind (`contradiction`, `blocked`, `unrouted`, `missing_payload`, `missing HANDOFF`) and every non-success outcome is a Problem, so a `success` without its route payload reads `missing_payload` (`169`).\n- An unfinished interim stop is read from its `interim_settled` record; a missing HANDOFF is inferred from the log only when there is no such record (`160`).\n- An agent on no workflow (dispatch without `offered_skills`, `172`) is a helper: `helper (no HANDOFF expected)`, not a Problem, unless it never stopped (`no-return`).\n\n## Things that bite\n\nThese cut across the sub-concepts, which carry their own traps.\n\n- **Excluded commands run the protected installed copy, and gates trust only a provable `maestro.json` (`289`).** A sandbox exclusion names the absolute copy recorded in `installed_plugins.json`. The approval guard, the human-review gate and the worker-question gate read their config only through `gateProjectConfig` (`gate-project.ts`), never `<cwd>/.claude/maestro.json`:\n\n  | Where the project root is | Config read |\n  | --- | --- |\n  | a main checkout, or no git checkout | its own `.claude/maestro.json` |\n  | a Maestro worktree whose main is confirmed | main's file at the same relative path, never the worktree's own (its worker writes it); it must exist, be `version: 3`, and hold `approvals_in_manager`/`manager_approval` only as booleans |\n  | anything it cannot prove | `{ refused }`, and the gate **denies** |\n\n  Main is proven only from Maestro's layout (`<repo>-task-<N>` or `<repo>-freeform-<id>` next to `<repo>`) plus the `.git` file → `.git/worktrees/<name>` → `commondir` chain back to main's own `.git` folder, never from what the worktree says. Refused also: a root under a `.claude` or `.git` folder, a checkout built inside a linked worktree or posing in the layout, a link anywhere from the checkout down to the file, a hard-linked or special file, and any filesystem error other than \"missing\" (`UncheckablePath`). Names compare case- and Unicode-folded (`foldName`). Only the Docker-worker merge stays excluded; the host merge is a `!` line. Details: `installing-maestro`, `workers-and-landing`, `guard-design`.\n- **An excluded run never depends on the current folder (`344`).** A `!` shell can sit in a deleted folder, where `process.cwd()` throws `ENOENT: uv_cwd`. `applyExcludedRun` (`protected-plugin.ts`) passes `\"\"` on failure; `hardenExcludedRun` then finds the checkout from `CLAUDE_PROJECT_DIR`, else the cwd, else main (the absolute `--project`), and `chdir`s into it. Rule for any script the `maestro-update` flow runs: an absolute `--project` decides the run, and nothing calls `process.cwd()` before that is settled.\n- **Linux bubblewrap blocks a worker's commit on its branch (`218`).** The granted ref is its own bind mount, so git cannot rename its lock over it: `couldn't set 'refs/heads/task-NNN'` (`293`), or `Read-only file system` where `refs/heads/` is read-only. Workaround: commit detached, then the sandbox-excluded `maestro-advance-branch.cjs`, run from the installed plugin, moves the branch (fast-forward only). The exclusion is granted only when no folder the worker can write holds the helper. The grant is not a boundary: Claude Code grants the whole shared `.git` anyway. Limits: `task-queue`'s `sub-concepts/task-claims.md`.\n- **The orchestrator opens no source file before its first dispatch (`419`).** Steps 1–3 route from the request, the task file and the skill list. The published template is capped at 14,000 characters (`orchestrator-template-commands.test.ts`), so the late-step procedures live in `runtime-instructions.ts`, printed by `runtime <part>`.\n- **`maestro.json` is the single source of truth.** After a hand-edit, run `/maestro-update` to re-render the orchestrator.\n- **Managed regions of `maestro/SKILL.md` get overwritten.** `Maestro:STEPS` and `Maestro:PRINCIPLES` are re-synced from `templates/maestro/SKILL.md` by `/maestro-install` and `/maestro-update`; `Maestro:HANDOFFS` is rendered from `maestro.json` and carried across a sync. Everything outside the markers is the user's and never touched, so content the template adds outside a region reaches new installs only. Region list: `MANAGED_REGIONS` in `scripts/lib/maestro-skill-regions.cjs`; add a region rather than widen one, which shrinks the user's space.\n- **A `SKILL.md` with no `Maestro:STEPS` marker is migrated, not synced**: backed up to `SKILL.md.bak`, replaced by the template, reported as `orchestratorSkill.action === \"migrated\"`. Both install skills surface that and offer to re-apply prose from the `.bak`.\n- **A task's `Skills to use` can name a skill outside the root `.claude/skills`, which the Skill tool won't find (`061`).** On \"Unknown skill\", Step 3 runs `node .claude/scripts/maestro-resolve-skill-path.cjs \"<name>\"`: it prints a `SKILL.md` path to `Read`, or nothing when the id is no project skill (a typo, a plugin skill), which is not an error.\n- **A hook's `additionalContext` over 10,000 characters is not delivered whole (`300`).** The agent gets a 2,000-character preview plus a path the sandbox cannot read. Never raise the 8,500 budget; `MAESTRO_CONTEXT_BUDGET` can only lower it.\n- **One stop can fire the stop hook twice (`152`).** Append to `handoff_issues` only through `appendHandoffIssue`, which lists an issue once per `kind|agent_id|files`.\n- **Observed in live runs:** Claude Code honours a PreToolUse deny on both `SendMessage` and `AskUserQuestion` (`137`, `154`). A subagent's channel write from a worktree is denied only intermittently, so one clean write proves nothing. A resumed agent asked only to re-verify may re-send its old report as a second handoff entry, which then is its latest record.\n",
-    "contentHash": "sha256:5d8d385359d288a61addcf273a8b4498ab8334387df9a01e43ec6622b44d6e8e"
+    "body": "---\nname: maestro-architecture\ndescription: \"How the Maestro runtime works: maestro.json to orchestrator, hooks and Step 0, skill and handoff injection, channels and run_id, session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative.\"\nmetadata:\n  type: concept-skill\n  version: \"2.67\"\n  last-update: a830b85aeefb21a46e2a766a6ad9008046f7468d\n  cleaned-size: 18964\n  cleaned-sub-size: 144951\n---\n\n# Maestro Runtime Architecture\n\nThe user invokes **`/maestro`**, which classifies the request, runs the Step 1 gates the project turned on (none by default), picks a configured workflow and dispatches subagents whose skills and handoff rules hooks inject at runtime from `.claude/maestro.json`.\n\nThis skill covers the **runtime** half, which exists only inside a Claude session. The **authoring** half is the desktop app (`apps/maestro`; skills `workflow-view`, `rule-view`): deterministic node code that needs no model. They meet at `.claude/maestro.json` and nowhere else; there is no transport between them.\n\n```\nauthoring (apps/maestro, no session)     runtime (session only)\n  /workflows + /rules canvas      ──▶    .claude/maestro.json   ──▶   orchestrator + hooks\n        saveConfig() writes it              (source of truth)          read it every session\n```\n\nHow the files get into a project (app `/maestro` route, `/maestro-install`, `/maestro-update`, uninstall and purge, staleness): the `installing-maestro` skill. An install seeds a graph only when `maestro.json` is absent and never authors one; the `rules` slice starts empty, since placing rule files is `maestro-apply-rules.js`'s job.\n\nBackticked numbers (`348`) are task ids, used across the project's skills.\n\n## Runtime lifecycle (one session)\n\n```\nUser invokes /maestro\n  ▼\nUserPromptExpansion (matcher \"maestro\") → maestro-step0.js\n  • Step 0, before the prompt reaches the model: runtime readiness + forked agents. Healthy ⇒ silent.\n    Behind ⇒ one instruction. Not installed ⇒ exit 2, the invocation never happens. A project NEWER\n    than the plugin is not behind (`087`): one notice (\"update the plugin\"), session continues.\n  ▼\nOrchestrator (.claude/skills/maestro/SKILL.md); it has no Step 0 of its own\n  Step 1  optional gates: do what the injected `maestro-step1-gates.cjs` line says\n  Step 2  classify → maestro-set-session-workflow.cjs \"<workflow>\": writes workflow,\n          generated_instances and the plan (`348`) to this session's session.json; ends any team meeting\n  Step 3  run the success path. No TaskCreate (`083`): `plan-step` marks steps in session.json.\n          Agent choice (`203`): the project's .claude/agents/<name>.md first, `maestro:<name>` only when\n          the plugin ships it; built-in and other plugins' agents keep their name.\n          A denied agent channel write is not retried by resuming: the orchestrator writes the file\n          from the returned payload (`104`, channels.md)\n  Step 4  `done` (does not commit). Refuses while a planned step, reviews included, is unfinished, or\n          a workflow agent's stop is still unflagged in `pending_interim` (`203`). In a worktree it\n          offers a user-approved commit before any merge; every command handed to the user carries\n          absolute paths (the session's cwd IS the worktree). Then the optional task-routing nudge (`046`)\n  Step 5  post mortem: notes in the task file, the always-on /maestro-post-mortem question (`049`);\n          in an epic the worker records its own items before Step 6 (`252`)\n  Step 6  epic report, only when `done` printed the command (`084`). A done report is REFUSED unless it\n          names an existing commit on the task branch (`170`), and always while `origin/HEAD` is unset\n          (`182`); a non-done report on a done task needs no findable commit (`221`)\n  Step 7  end skills (injected `maestro-end-skills.cjs` line, `089`), the `landing_skill` last (`192`);\n          `land-the-task-with-pr` ends in a PR, so no merge step (`193`)\n  Step 8  merge. A main-checkout task merges the same way after `switch-back`. `merge` verifies (`170`);\n          a containerized worker never merges, the host does (`189`). Detail: task-queue's landing\n  ▼ (each Task → subagent)\nSubagentStart (matcher \".*\") → maestro-inject-agent-context.js\n  • first run of an agent_id: skills + condition-edge routing + payload protocol + reply format, and\n    this run's lane files inlined, then retired\n  • resumed run: Claude Code DROPS the whole additionalContext (`088`); lane files go by path in the\n    orchestrator's SendMessage (agent-resume.md)\n  • workflow not resolvable ⇒ ⚠️ warning prepended, skills may be a union\n  • everything fits the 8,500-character starting-context budget (`300`, hooks.md)\n  ▼\nSubagent runs, writes its payload, ends with a HANDOFF: line (final text, or inside a\nSubagentHandback/SendMessage call, recovered from the transcript)\n  • SubagentStop judges it; a stop with no hand-back call yet is an INTERIM stop (`160`), held in\n    `pending_interim` and judged by `handoff-issues`\n  • UserPromptSubmit (maestro-next-action.js, `348`), in no fixed order with it, settles the run once\n    and prints one NEXT / STOP / RUN / WAIT / ASK line (next-action.md)\n  ▼\nOrchestrator follows that line. `handoff-issues` lists judged problems (missing label, unknown route,\nmissing payload); `handoff-issues --final` after the path's last agent step also flags that stop (`203`)\n\nevery tool call, all agents: PreToolUse (\".*\") → maestro-session-log.js → one line in log.jsonl\n\nSessionEnd → maestro-session-cleanup.sh (plugin) / .cjs (project copy)\n  • a FINAL end deletes only the ending session's directory; a resumable `reason` keeps it and logs one\n    `session_end` line (`077`, `159`)\n  • channels sweep: a final end retires the own scope's .consumed/ and .context/ outright (`300`), a\n    resumable one only ages them; everything else goes after 14 days (`144`), skill-gap reports excepted\n  • a finished task's folder is cleaned on any reason, and again at SessionStart (`416`, channels.md)\n```\n\n## Where the detail lives\n\n| Sub-concept | Covers |\n| --- | --- |\n| [`next-action.md`](sub-concepts/next-action.md) | The computed next action (`348`): the printed lines, how the plan is built and kept, when a report settles, loop-backs and forward edges, the `stop` and `runtime` text commands |\n| [`review-gate.md`](sub-concepts/review-gate.md) | The human-review gate, the **Manager review** (brief, request, verdict, redirect cap, fallback), test results at a review |\n| [`epics-and-workers.md`](sub-concepts/epics-and-workers.md) | Sessions in an epic: authority and approval routes, messages to workers, the doorbell (`246`, its test rule `413`) and the channel-flag bullet (`249`), Docker status line (`283`), plain container commands (`324`), Prune; pointers to the owning skills |\n| [`hooks.md`](sub-concepts/hooks.md) | Every hook: event, matcher, script, effect. The two copies of every script and which wins. Step 0 traps. Refusals per run. The starting-context budget (`300`) |\n| [`worker-image.md`](sub-concepts/worker-image.md) | Docker worker only: secret denials, worker secrets, the project's own image and its rebuild rule |\n| [`session-state.md`](sub-concepts/session-state.md) | `maestro.json` and the per-session directory (`064`), `log.jsonl` entry kinds, which session am I |\n| [`session-end-reasons.md`](sub-concepts/session-end-reasons.md) | Which SessionEnd `reason` values are resumable, and the rule both cleanup twins share (`077`) |\n| [`handoff-contract.md`](sub-concepts/handoff-contract.md) | The injected blocks, `handoff_details` resolution, what happens with a `HANDOFF:` line, near-miss labels (`198`), always-inline parts |\n| [`channels.md`](sub-concepts/channels.md) | `.claude/channels/`: scope (`144`), `run_id`, retirement, the scribe lane (`112`), restore after a restart (`159`), worktree paths (`163`), `.context/` spill |\n| [`step-gates.md`](sub-concepts/step-gates.md) | Text injected into the orchestrator: Step 1 gates (`032`), the task-routing nudge (`046`), the post-mortem prompt (`049`) |\n| [`agent-resume.md`](sub-concepts/agent-resume.md) | Why a loop-back resumes an agent (`039`), its short injection (`040`), payload by path (`088`) |\n| [`herdr-relay.md`](sub-concepts/herdr-relay.md) | Docker workers in the herdr sidebar (`217`); a manager's stored resume command (`394`) |\n| [`team-meeting.md`](sub-concepts/team-meeting.md) | The `meeting` flag, what participants get, the write guard's meeting dir, how a meeting ends |\n\n## Common questions\n\n| Question | Look at |\n| --- | --- |\n| Why didn't a subagent get its skills? | the workflow in this session's `maestro_sessions/<id>/session.json` (was `maestro-set-session-workflow.cjs` run?); the instance's `agent` must equal the subagent's `name`; the skill must be a real project skill |\n| Why are the wrong skills injected? | no or mismatched active workflow → union across workflows (the injected `⚠️ warning` says so) |\n| Why does a confined agent (reviewer, refactor) get SKILL.md paths instead of skill names? (`358`) | `skillReadPaths` in `skill-resolve.ts`; `tools.Skill` stays refused, see `guard-design` |\n| Why does a renamed fork (`reviewer--cold-review`) get its template's handoffs, scribe lane or test hints? (`350`) | `roleOf` / `roleResolver(roleRoots(...))` in `fork-template.ts` reads the project's and the main checkout's `agent-forks.json`; pair fallback in `handoff-contract.md` |\n| Where does a node's agent type come from? (`364`) | `nodeAgent` in `success-path.ts`, the one lookup `handoff-routes.ts` and `handback-judge.ts` use. A dangling instance falls back to `node.instance`; `laterSuccessSteps` and `plan.ts` keep their own lookups |\n| How do I change the orchestrator, or why did my edit to its steps disappear? | edit `.claude/skills/maestro/SKILL.md` **outside** the `Maestro:*` markers; the regions are re-synced on every install/update. To change those, edit `templates/maestro/SKILL.md` in the plugin |\n| The HANDOFFS list is stale | `/maestro-update` (re-renders from `maestro.json`) |\n| An entry names a skill that no longer exists | `/maestro-update` step 5 runs `maestro-stale-refs.cjs`; see \"Dangling and unconfirmed skills\" below |\n| How do I turn Maestro off? | `/maestro-uninstall`; `--purge` also removes the orchestrator skill, scripts and `maestro.json` |\n| How did this session go? | `/maestro-post-mortem`; see \"Post-mortem digest\" below |\n| How do I edit the graph without a session? | the desktop app: `/workflows`, `/rules`. A save renders the orchestrator and applies rules in the same call |\n| A payload wasn't delivered, or looks stale | `.claude/channels/<scope>/<receiver>/<sender>.<n>.md`: still there = undelivered; under `<scope>/.consumed/<receiver>/` = read. A file in another scope (`144`: `task-<NNN>` from `active_task`, else `session-<id8>`) is never delivered. A `run_id` (first line) that differs from this session's is mentioned, not inlined. Scribe gap reports are the exception (`112`). See `channels.md` |\n| Why did a condition edge resume an agent, or spawn a fresh one? (`039`) | `maestro-resume-target.cjs` prints the `agent_id` of a completed run of that type this session. It prints nothing (cold `Task`) with no completed run, or when the workflow maps that type to more than one instance |\n| A resumed agent got little context, or says its channel file doesn't exist (`040`, `088`) | Expected: a resume sees no injected context. The orchestrator must name every `deliver: <file>` line in its `SendMessage`; a `missing:` line means the sender never wrote it. See `agent-resume.md` |\n| A \"team meeting in progress\" notice, or a write blocked outside `meeting/` | `session.json` has a `meeting` listing that agent type. Starting a workflow or `maestro-team-meeting.cjs end` removes it |\n| A duplicate-agent banner or warning (`041`), or a generated-step issue (`351`) | `duplicateAgentTypes` and `generatedStepIssues` in `config-validate.ts`: they report, never repair. Call sites: `maestro-config-model` |\n| A gate denies with \"cannot be confirmed\" / \"no maestro.json is trusted\" (`289`) | `gateProjectConfig` returned `refused`: \"Things that bite\", first bullet |\n\n### Dangling and unconfirmed skills\n\n`maestro-stale-refs.cjs` (backed by `lib/maestro-skill-availability.cjs`) reports dangling ids.\n\n- **Switched-off skills count too (`142`)**: `skill-disabled` / `bundled-skills-disabled`, from `skillOverrides` \"off\", `enabledPlugins` false or `disableBundledSkills`, merged user < project `settings.json` < `settings.local.json`. One shared decision, `skillDisabledReason` in `skill-availability.ts`, also used by the app's skill lists; there, unreadable settings fall back to \"listed\".\n- **An unreadable settings file gives `unconfirmed`, not dangling (`226`)**, plus `unconfirmedNote`, because a plugin may be enabled in that file. `whyUnavailable` returns `null` for such an id, and the strict seed check `firstAvailableSkill` does not seed it.\n- **Inside the Linux Bash sandbox a user plugin's skill reads `unconfirmed` (`306`), as expected.** The sandbox hides `~/.claude/settings.json`, so it looks missing; `SANDBOX_RUNTIME=1` is the only signal. Only plugins with a `scope: \"user\"` record in `installed_plugins.json` get this; one with no record stays `dangling`. The note's `! node …` command re-runs the check outside the sandbox and settles it.\n- **Plugin hints**: a root `scribe.config.json` or a legacy `.claude/concept-skills.json` without `code-graph` enabled gets an enable or install hint. The seeded design check comes from `seedSkillsFor` over `DESIGN_CHECK_CANDIDATES` (first available wins), so a project without the plugin seeds none.\n\n### Post-mortem digest\n\n`maestro-post-mortem.js` reads the invoking session's `log.jsonl` (read-only). **Run it mid-session: the log is wiped at `SessionEnd`.** `--session <id>` picks another; with no id resolvable it lists the sessions rather than digest an arbitrary one.\n\n- One row per `agent_id`: a resume's dispatch is folded in, the last handoff wins.\n- A judged final stop is tallied under its issue kind (`contradiction`, `blocked`, `unrouted`, `missing_payload`, `missing HANDOFF`) and every non-success outcome is a Problem, so a `success` without its route payload reads `missing_payload` (`169`).\n- An unfinished interim stop is read from its `interim_settled` record; a missing HANDOFF is inferred from the log only when there is no such record (`160`).\n- An agent on no workflow (dispatch without `offered_skills`, `172`) is a helper: `helper (no HANDOFF expected)`, not a Problem, unless it never stopped (`no-return`).\n\n## Things that bite\n\nThese cut across the sub-concepts, which carry their own traps.\n\n- **Excluded commands run the protected installed copy, and gates trust only a provable `maestro.json` (`289`).** A sandbox exclusion names the absolute copy recorded in `installed_plugins.json`. The approval guard, the human-review gate and the worker-question gate read their config only through `gateProjectConfig` (`gate-project.ts`), never `<cwd>/.claude/maestro.json`:\n\n  | Where the project root is | Config read |\n  | --- | --- |\n  | a main checkout, or no git checkout | its own `.claude/maestro.json` |\n  | a Maestro worktree whose main is confirmed | main's file at the same relative path, never the worktree's own (its worker writes it); it must exist, be `version: 3`, and hold `approvals_in_manager`/`manager_approval` only as booleans |\n  | anything it cannot prove | `{ refused }`, and the gate **denies** |\n\n  Main is proven only from Maestro's layout (`<repo>-task-<N>` or `<repo>-freeform-<id>` next to `<repo>`) plus the `.git` file → `.git/worktrees/<name>` → `commondir` chain back to main's own `.git` folder, never from what the worktree says. Refused also: a root under a `.claude` or `.git` folder, a checkout built inside a linked worktree or posing in the layout, a link anywhere from the checkout down to the file, a hard-linked or special file, and any filesystem error other than \"missing\" (`UncheckablePath`). Names compare case- and Unicode-folded (`foldName`). Only the Docker-worker merge stays excluded; the host merge is a `!` line. Details: `installing-maestro`, `workers-and-landing`, `guard-design`.\n- **An excluded run never depends on the current folder (`344`).** A `!` shell can sit in a deleted folder, where `process.cwd()` throws `ENOENT: uv_cwd`. `applyExcludedRun` (`protected-plugin.ts`) passes `\"\"` on failure; `hardenExcludedRun` then finds the checkout from `CLAUDE_PROJECT_DIR`, else the cwd, else main (the absolute `--project`), and `chdir`s into it. Rule for any script the `maestro-update` flow runs: an absolute `--project` decides the run, and nothing calls `process.cwd()` before that is settled.\n- **Linux bubblewrap blocks a worker's commit on its branch (`218`).** The granted ref is its own bind mount, so git cannot rename its lock over it: `couldn't set 'refs/heads/task-NNN'` (`293`), or `Read-only file system` where `refs/heads/` is read-only. Workaround: commit detached, then the sandbox-excluded `maestro-advance-branch.cjs`, run from the installed plugin, moves the branch (fast-forward only). The exclusion is granted only when no folder the worker can write holds the helper. The grant is not a boundary: Claude Code grants the whole shared `.git` anyway. Limits: `task-queue`'s `sub-concepts/task-claims.md`.\n- **The orchestrator opens no source file before its first dispatch (`419`).** Steps 1–3 route from the request, the task file and the skill list. The published template is capped at 14,000 characters (`orchestrator-template-commands.test.ts`), so the late-step procedures live in `runtime-instructions.ts`, printed by `runtime <part>`.\n- **`maestro.json` is the single source of truth.** After a hand-edit, run `/maestro-update` to re-render the orchestrator.\n- **Managed regions of `maestro/SKILL.md` get overwritten.** `Maestro:STEPS` and `Maestro:PRINCIPLES` are re-synced from `templates/maestro/SKILL.md` by `/maestro-install` and `/maestro-update`; `Maestro:HANDOFFS` is rendered from `maestro.json` and carried across a sync. Everything outside the markers is the user's and never touched, so content the template adds outside a region reaches new installs only. Region list: `MANAGED_REGIONS` in `scripts/lib/maestro-skill-regions.cjs`; add a region rather than widen one, which shrinks the user's space.\n- **A `SKILL.md` with no `Maestro:STEPS` marker is migrated, not synced**: backed up to `SKILL.md.bak`, replaced by the template, reported as `orchestratorSkill.action === \"migrated\"`. Both install skills surface that and offer to re-apply prose from the `.bak`.\n- **A task's `Skills to use` can name a skill outside the root `.claude/skills`, which the Skill tool won't find (`061`).** On \"Unknown skill\", Step 3 runs `node .claude/scripts/maestro-resolve-skill-path.cjs \"<name>\"`: it prints a `SKILL.md` path to `Read`, or nothing when the id is no project skill (a typo, a plugin skill), which is not an error.\n- **A hook's `additionalContext` over 10,000 characters is not delivered whole (`300`).** The agent gets a 2,000-character preview plus a path the sandbox cannot read. Never raise the 8,500 budget; `MAESTRO_CONTEXT_BUDGET` can only lower it.\n- **One stop can fire the stop hook twice (`152`).** Append to `handoff_issues` only through `appendHandoffIssue`, which lists an issue once per `kind|agent_id|files`.\n- **Observed in live runs:** Claude Code honours a PreToolUse deny on both `SendMessage` and `AskUserQuestion` (`137`, `154`). A subagent's channel write from a worktree is denied only intermittently, so one clean write proves nothing. A resumed agent asked only to re-verify may re-send its old report as a second handoff entry, which then is its latest record.\n",
+    "contentHash": "sha256:e958ff07a197a2390e288bc561283774e426b04d6f3afdd38396038fe8033751"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.79",
-    "extracted_at": "2026-12-28T13:31:05.433Z",
+    "extracted_at": "2026-12-28T16:09:55.689Z",
     "files": {
       "apps/maestro/src/core/channel-write-log.ts": "sha256:795efbfdc42251e0e6182481c7fade250ef74400a3524c14be4b00e94dc16932",
       "apps/maestro/src/core/gate-project.ts": "sha256:0584ba3a6de7eb825a3dd3c8a45b9d283920152ff455877055f6a146493a2c13",
@@ -17671,7 +17627,7 @@
       "apps/maestro/src/core/plugin-entries/maestro-report-reconcile.ts": "sha256:680b64ad2f6b488bb122076af0b069cc84bfea589632c21ed4ec1c7047d2df90",
       "apps/maestro/src/core/plugin-entries/maestro-rule-move.ts": "sha256:6414183f2d2db0709b0b7a40a0ed016d0951e9f9cfd50f7a6f9b75ca8a0a4f9d",
       "apps/maestro/src/core/plugin-entries/maestro-seed.ts": "sha256:6d6972ecfbf9afebbb57f2499028eaf939591507bfad3d149a3d09854e1a5e6e",
-      "apps/maestro/src/core/plugin-entries/maestro-session.ts": "sha256:782a3d88bafd6d6a60119e485eb0011f25cc3221bf39241a8155cef967a7574d",
+      "apps/maestro/src/core/plugin-entries/maestro-session.ts": "sha256:ead1653ecdbbaca95cea6ccbe30ae3a314eb8e81b408a80d28c4a850c60b3634",
       "apps/maestro/src/core/plugin-entries/maestro-skill-availability.ts": "sha256:d1ef3576fa7061e1c9dd9339609a3c3ca238bfe2c7cbb9b57405a144a0543d33",
       "apps/maestro/src/core/plugin-entries/maestro-skill-lists.ts": "sha256:062e78c7cdc4fc49153e2124ed5cdb54a264cf240533b654f4fc8e69ebe748fb",
       "apps/maestro/src/core/plugin-entries/maestro-skill-regions.ts": "sha256:bab649d4b6255a7e0390cd153b31f36ee3b62cd910a9e0ca10033b3addac178f",
@@ -17681,7 +17637,7 @@
       "apps/maestro/src/core/plugin-entries/maestro-worker-runtime.ts": "sha256:2aacf8e58f911ed789c070394eccaf590973ed13bd7d7f4c2cd2668b64f98daa",
       "apps/maestro/src/core/plugin-entries/maestro-workflow-spec.ts": "sha256:e06f42af73c8d5b4c3db76edbe5391fed4094804242d64495fb5ec7764694431",
       "apps/maestro/src/core/render.ts": "sha256:f4eb99bb6b842326429cfc25cae1deba723d661f382d537d06dfb441a59ef811",
-      "apps/maestro/src/core/report-defaults.ts": "sha256:80ffc1fb1a21510cd31691b15ce0234302e02a1ce22492a3e967e3262ba1e814",
+      "apps/maestro/src/core/report-defaults.ts": "sha256:b1181a9a3666adda4e18d8b928181b6c53e1d36554679f99a3f84780624a56be",
       "apps/maestro/src/core/report-reconcile.ts": "sha256:2e30112fe098f78537d2bd86d0aa7153c1e9d3a004bc6666fcd9ef2e85b9f0ed",
       "apps/maestro/src/core/report-resolution.ts": "sha256:624ea83e07d606c4df6cc06e24015bad8e887aa71c4eaadf05663d664d611a64",
       "apps/maestro/src/core/report-sync.ts": "sha256:2667a3a0ccd4e3038e0faf458c1fac55f2ac3e1d2cfa323dc743e74e84c3ecb0",

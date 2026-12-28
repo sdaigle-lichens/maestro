@@ -95,6 +95,7 @@ __export(maestro_session_exports, {
   appendHandoffIssue: () => appendHandoffIssue,
   appendSessionLog: () => appendSessionLog,
   awaitHandback: () => awaitHandback,
+  awaitLoadedSkills: () => awaitLoadedSkills,
   bareAgentName: () => bareAgentName,
   bookkeepingChanges: () => bookkeepingChanges,
   bookkeepingSubject: () => bookkeepingSubject,
@@ -247,6 +248,7 @@ __export(maestro_session_exports, {
   latestWorkflowHandoff: () => latestWorkflowHandoff,
   linkOnTheWay: () => linkOnTheWay,
   listSessionIds: () => listSessionIds,
+  loadedSkillsFromTranscript: () => loadedSkillsFromTranscript,
   locallyModifiedPaths: () => locallyModifiedPaths,
   locateSessions: () => locateSessions,
   lockHolder: () => lockHolder,
@@ -558,7 +560,7 @@ function readGlobalHandoff(handoffId2) {
 }
 
 // src/core/writing-style.ts
-var AGENT_STYLE = "Agent-only text: result, facts, required fields. Fragments fine, no story or recap, each fact once, clear to a reader without today's context. Keep verbatim: commands, paths, errors, commit ids, and anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit failed or skipped checks, doubts or assumptions. Required formats win.";
+var AGENT_STYLE = "Agent-only text: result, facts, required fields. Fragments fine, no story or recap, each fact once, clear without today's context. Keep verbatim: commands, paths, errors, commit ids, anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit failed or skipped checks, doubts or assumptions. Subagent final reply: at most 500 characters. Required formats win.";
 var USER_STYLE = "Talking to the user directly: answer first, short plain sentences, only what was asked plus what changes their decision (risk, failure, skipped step).";
 
 // src/core/hook-arbitration.ts
@@ -9685,6 +9687,105 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   if (Array.isArray(f.handoff_issues) && f.handoff_issues.length === 0) delete f.handoff_issues;
   return f;
 }
+
+// src/core/loaded-skills.ts
+var SKILL_MD_RE = /([A-Za-z0-9_.@-]+)\/SKILL\.md\b/g;
+var SNIPPET_SKILL_RE = /\bSkill\s*\(\s*\{[^}]*?\bskill\s*:\s*["'`]([^"'`]+)["'`]/g;
+function blocksOf(e) {
+  const c = e?.message?.content ?? e?.content;
+  return Array.isArray(c) ? c.filter((b) => b && typeof b === "object") : [];
+}
+function offeredFor(dir, offered) {
+  for (const id of offered) {
+    if (id === dir || id.slice(id.lastIndexOf(":") + 1) === dir) return id;
+  }
+  return null;
+}
+function pathLoads(text2, offered) {
+  const out = [];
+  for (const m of text2.matchAll(SKILL_MD_RE)) {
+    const id = offeredFor(m[1], offered);
+    if (id) out.push(id);
+  }
+  return out;
+}
+function callLoads(block, offered) {
+  const input = block.input && typeof block.input === "object" ? block.input : {};
+  const str = (k) => typeof input[k] === "string" ? input[k] : "";
+  switch (block.name) {
+    case "Skill":
+      return str("skill").trim() ? [str("skill").trim()] : [];
+    case "Read":
+      return str("file_path").endsWith("/SKILL.md") ? pathLoads(str("file_path"), offered) : [];
+    case "Bash":
+      return pathLoads(str("command"), offered);
+    case "REPL": {
+      const code = str("code");
+      const direct = [...code.matchAll(SNIPPET_SKILL_RE)].map((m) => m[1].trim()).filter(Boolean);
+      return [...direct, ...pathLoads(code, offered)];
+    }
+    default:
+      return [];
+  }
+}
+function lastAssistantText(entries2) {
+  for (let i = entries2.length - 1; i >= 0; i--) {
+    const e = entries2[i];
+    if (e.type !== "assistant" && e.message?.role !== "assistant") continue;
+    const texts = blocksOf(e).filter((b) => b.type === "text" && typeof b.text === "string");
+    if (texts.length > 0) return String(texts[texts.length - 1].text).trim();
+  }
+  return "";
+}
+function isComplete(transcript, entries2, finalText, sinceMs, refusedIds) {
+  if (hasHandbackCall(transcript, sinceMs, refusedIds)) return true;
+  const final = typeof finalText === "string" ? finalText.trim() : "";
+  const last = lastAssistantText(entries2);
+  return final !== "" && last !== "" && (last === final || final.endsWith(last));
+}
+function loadedSkillsFromTranscript(transcript, offered, finalText, sinceMs = null, refusedIds = []) {
+  if (typeof transcript !== "string") return "unknown";
+  const entries2 = [];
+  for (const line of transcript.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const e = JSON.parse(line);
+      if (e && typeof e === "object") entries2.push(e);
+    } catch {
+    }
+  }
+  if (entries2.length === 0) return "unknown";
+  if (!isComplete(transcript, entries2, finalText, sinceMs, refusedIds)) return "unknown";
+  const failed = /* @__PURE__ */ new Set();
+  for (const e of entries2)
+    for (const b of blocksOf(e))
+      if (b.type === "tool_result" && b.is_error === true && typeof b.tool_use_id === "string")
+        failed.add(b.tool_use_id);
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const e of entries2)
+    for (const b of blocksOf(e)) {
+      if (b.type !== "tool_use" || typeof b.id === "string" && failed.has(b.id)) continue;
+      for (const id of callLoads(b, offered)) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        out.push(id);
+      }
+    }
+  return out;
+}
+async function awaitLoadedSkills(read2, sleep, offered, finalText, waitMs = 3e3, pollMs = 100, sinceMs = null, refusedIds = []) {
+  const attempts = Math.max(1, Math.ceil(waitMs / pollMs) + 1);
+  let result = "unknown";
+  for (let i = 0; i < attempts; i++) {
+    const transcript = read2();
+    if (transcript === null) return "unknown";
+    result = loadedSkillsFromTranscript(transcript, offered, finalText, sinceMs, refusedIds);
+    if (result !== "unknown") return result;
+    if (i < attempts - 1) await sleep(pollMs);
+  }
+  return result;
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   AGENT_STYLE,
@@ -9749,6 +9850,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   appendHandoffIssue,
   appendSessionLog,
   awaitHandback,
+  awaitLoadedSkills,
   bareAgentName,
   bookkeepingChanges,
   bookkeepingSubject,
@@ -9901,6 +10003,7 @@ function mergeSettledWrite(fresh2, before, after, settledAgents) {
   latestWorkflowHandoff,
   linkOnTheWay,
   listSessionIds,
+  loadedSkillsFromTranscript,
   locallyModifiedPaths,
   locateSessions,
   lockHolder,

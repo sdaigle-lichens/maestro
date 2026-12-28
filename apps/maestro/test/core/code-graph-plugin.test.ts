@@ -319,7 +319,7 @@ describe("Maestro names no concept skill (acceptance: grep finds nothing left)",
       expect(row.content, agent).not.toContain("conceptSkillsUpdated");
       expect(row.content, agent).not.toContain("conceptSkillGaps");
     }
-    expect(fresh.scribe.content).toContain("claudeFilesUpdated");
+    expect(fresh.scribe.content).toContain("SKILL_GAPS_HANDLED");
     expect(fresh.backend.content).toContain('"skill_gaps"');
 
     // The plugin's scribe agent has no Trigger 5 and the orchestrator template no explore line.

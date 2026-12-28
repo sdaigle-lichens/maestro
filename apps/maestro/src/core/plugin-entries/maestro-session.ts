@@ -685,3 +685,6 @@ export {
 
 // `407`: the one reading of the Docker worker marker, for the plugin scripts that load this bundle.
 export { isContainerWorker } from "../docker-worker.js";
+
+// `425`: the skills a run loaded, read from its transcript by the stop hook (maestro-subagent-log.js).
+export { loadedSkillsFromTranscript, awaitLoadedSkills } from "../loaded-skills.js";

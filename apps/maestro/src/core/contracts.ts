@@ -623,6 +623,12 @@ export interface SessionLogEntry {
    * on an `interim_settled` record whose late hand-back was judged wrong (`169`). Absent when fine.
    */
   handoff_issue?: SessionLogHandoffIssue;
+  /**
+   * handoff only (`425`): the skill ids the run really loaded, read from its own transcript at
+   * SubagentStop, in first-load order. `"unknown"` when the transcript was unreadable or not complete,
+   * never `[]`. Absent on helper agents and on logs written before it existed.
+   */
+  loaded_skills?: string[] | "unknown";
   /** Best-effort context-window fill percentage at write time. Absent means unknown, never 0. */
   ctx_pct?: number;
   /** Model id `ctx_pct` was computed against. Only meaningful alongside `ctx_pct`. */

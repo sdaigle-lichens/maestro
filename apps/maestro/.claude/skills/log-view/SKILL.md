@@ -3,8 +3,8 @@ name: log-view
 description: "How the /session-log view works: per-session tabs across projects and worktrees, its three panes, card derivation, channel deliveries, and the hooks writing each log.jsonl. Use when the log or a tab is empty or greyed, a status or delivery is missing, or a card is wrong."
 metadata:
   type: concept-skill
-  version: "3.28"
-  last-update: f6e33764079fad7a537574850f87d9e280538a01
+  version: "3.29"
+  last-update: e9cdeeb7d9ff8f96f1366901cb5fc2d80db341b0
   cleaned-size: 7308
   cleaned-sub-size: 26433
 ---
@@ -21,7 +21,7 @@ Related: `maestro-architecture` (HANDOFF routing, channel file lifecycle), `work
 
 | Sub-concept | Covers |
 | --- | --- |
-| [`log-entry-schema.md`](sub-concepts/log-entry-schema.md) | `SessionLogEntry` per `kind`, the derived `Instance`, the skills-triage audit. |
+| [`log-entry-schema.md`](sub-concepts/log-entry-schema.md) | `SessionLogEntry` per `kind`, the derived `Instance`, the loaded-skills field (`425`). |
 | [`instance-correlation.md`](sub-concepts/instance-correlation.md) | How `buildInstances` segments by `origin` and attaches `input`/`offeredSkills`/`delivered` by `agent_id` within a `(p, h)` log window. |
 | [`hook-writers.md`](sub-concepts/hook-writers.md) | The write side: each script's entries, registration, interim stops, SessionEnd cleanup. |
 | [`tailing-and-tabs.md`](sub-concepts/tailing-and-tabs.md) | `tailSessionLogs`, `tails` vs `logSubscribers`, `reset` vs `end`, the renderer fold, worktree tabs. |
@@ -63,7 +63,7 @@ Relative to `apps/maestro/src/`.
 | Tab bars; Clean up button | `renderer/src/components/{session-log-tabs,worktree-tab-bar,clean-sessions-button}.tsx` |
 | Left / center / right pane | `renderer/src/components/session-log-{cards,view,detail}.tsx` |
 | Context badge; interim-settled row | `renderer/src/components/{context-usage,interim-settled-row}.tsx` |
-| Pure transforms: `buildInstances`, `humanizeLog`, `logRows`, `parseSkillsTriage`, `unaccountedSkills`, `receivedCount` | `renderer/src/utils/session-log.ts` |
+| Pure transforms: `buildInstances`, `humanizeLog`, `logRows`, `notLoadedSkills`, `parseSkillsTriage` (old-log fallback), `receivedCount` | `renderer/src/utils/session-log.ts` |
 | Main-stream state: provider, `reduceSessionLog`, `pickSelection`, titles, ordering | `renderer/src/utils/session-log-context.tsx` |
 | Worktree state: `WorktreeLogProvider`, `reduceWorktreeTabs` | `renderer/src/utils/worktree-log-context.tsx` |
 | Tails, subscribers, IPC handlers (`startTail`, `retargetTails`, `allowedProjectRoots`) | `main/ipc.ts` |
@@ -75,9 +75,10 @@ Relative to `apps/maestro/src/`.
 | Sweep and delete rules; their IPC decisions (`070`; `main/ipc.ts` only injects state and the retarget callback) | `core/session-sweep.ts`; `core/session-ipc.ts` |
 | Worktree listing and the viewing-root gate; per-(window, tab) tail registry | `core/worktree-list.ts`; `core/worktree-tabs.ts` |
 | Loop-back resume target read from the log (`039`; skips `meeting`/`owner_run` entries) | `core/agent-runs.ts` |
+| Run's loaded skills (`loaded_skills`, `425`) | `core/loaded-skills.ts` |
 | Writers | `plugins/maestro/scripts/` (repo root), see `hook-writers.md` |
 
-Tests: `test/core/{session-log,session-ipc,worktree-tabs,worktree-isolation}.test.ts`, `test/renderer/worktree-log-context.test.ts`. Not log concerns despite the name: `core/worktree.ts`, `worktree-adoption.ts` and `worktree-write-guard.ts` (see `task-queue`).
+Tests: `test/core/{session-log,session-ipc,worktree-tabs,worktree-isolation}.test.ts`, `test/renderer/worktree-log-context.test.ts`, `test/core/loaded-skills-425.test.ts`. Not log concerns despite the name: `core/worktree.ts`, `worktree-adoption.ts` and `worktree-write-guard.ts` (see `task-queue`).
 
 ## Things that bite
 

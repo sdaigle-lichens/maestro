@@ -5,14 +5,10 @@ import type { SessionLogEntry, SessionLogHandoffIssue, ChannelDelivery } from ".
 export type { ChannelDelivery };
 
 /**
- * An agent's account of which injected skills it loaded vs deliberately skipped,
- * parsed from the `skillsTriage` field of its final JSON report. All agents that
- * receive skills emit this (see plugins/maestro/agents/*.md).
+ * The skills a run loaded: the ids, `"unknown"` when the stop hook could not read the run's
+ * transcript, or null when nothing says (a helper agent, or an old log with no JSON report).
  */
-export interface SkillsTriage {
-  loaded: string[];
-  skipped: { id: string; reason: string }[];
-}
+export type LoadedSkills = string[] | "unknown" | null;
 
 export interface Instance {
   id: number;
@@ -33,8 +29,11 @@ export interface Instance {
   input: string | null;
   /** Full final message the agent sent back (from the handoff entry of this segment). */
   output: string | null;
-  /** Parsed skills triage from the agent's final report, null when absent/unparseable. */
-  skillsTriage: SkillsTriage | null;
+  /**
+   * Skills the run loaded: the latest handoff entry's `loaded_skills` (`425`), else, for a log written
+   * before it, the `loaded` list of the old JSON report's `skillsTriage`. See `LoadedSkills`.
+   */
+  loadedSkills: LoadedSkills;
   /** Skills the SubagentStart hook offered (from the dispatch entry), null when absent. */
   offeredSkills: { loaded: string[]; referenced: string[] } | null;
   /**
@@ -77,7 +76,7 @@ export function buildInstances(entries: SessionLogEntry[]): Instance[] {
         label: null,
         input: null,
         output: null,
-        skillsTriage: null,
+        loadedSkills: null,
         offeredSkills: null,
         delivered: [],
       };
@@ -92,6 +91,9 @@ export function buildInstances(entries: SessionLogEntry[]): Instance[] {
       current.status = entry.status ?? "unknown";
       current.label = entry.label ?? null;
       current.output = entry.output ?? null;
+      // The last handoff wins: a resumed run's entry already covers its earlier runs. Old-log
+      // fallback (`skillsTriage` in the output) is applied once the segment is complete, below.
+      current.loadedSkills = loadedSkillsField(entry.loaded_skills);
       handoffIndexByInstance[current.id] = i;
     } else if (entry.kind === "transition") {
       // A non-workflow boundary — keep its message for the detail panel but
@@ -208,8 +210,8 @@ export function buildInstances(entries: SessionLogEntry[]): Instance[] {
       ? (deliveriesByAgentId.get(deliveryKey) ?? []).filter((d) => d.index > p && d.index < h).map((d) => d.delivery)
       : [];
 
-    // Parse the skills triage out of the agent's final report.
-    inst.skillsTriage = parseSkillsTriage(inst.output);
+    // An old log has no `loaded_skills`: fall back to the JSON report's `skillsTriage`.
+    if (inst.loadedSkills === null) inst.loadedSkills = parseSkillsTriage(inst.output);
 
     lastEndByOrigin.set(inst.origin, h);
   }
@@ -226,26 +228,33 @@ export function receivedCount(inst: Instance): number {
   return inst.delivered.filter((d) => d.via !== "ack").length;
 }
 
-/**
- * Skills the SubagentStart hook offered the agent but its report neither loaded
- * nor explicitly skipped — i.e. silently dropped. Empty unless both the offered
- * list (dispatch entry) and a parsed triage (final report) are present, since a
- * diff is only meaningful when we know both sides.
- */
-export function unaccountedSkills(inst: Instance): string[] {
-  if (!inst.offeredSkills || !inst.skillsTriage) return [];
-  const offered = [...inst.offeredSkills.loaded, ...inst.offeredSkills.referenced];
-  const accounted = new Set([...inst.skillsTriage.loaded, ...inst.skillsTriage.skipped.map((s) => s.id)]);
-  return offered.filter((id) => !accounted.has(id));
+/** A handoff entry's `loaded_skills`, checked: anything but `"unknown"` or a string list reads as absent. */
+function loadedSkillsField(value: unknown): LoadedSkills {
+  if (value === "unknown") return "unknown";
+  if (Array.isArray(value)) return value.filter((x): x is string => typeof x === "string");
+  return null;
 }
 
 /**
- * Extract the `skillsTriage` block from an agent's final message. The report is
- * a fenced ```json block (the last one wins, since the report concludes the
- * message). Tolerant: any parse/shape failure yields null so the UI simply
- * omits the section — backward compatible with agents that don't emit it.
+ * Skills the SubagentStart hook offered the agent that the run did not load, in offered order.
+ * Empty unless both the offered list (dispatch entry) and a known loaded list are present: with
+ * `"unknown"` or no record, nothing can be called missing. A loaded skill that was never offered is
+ * not an omission and is not listed here.
  */
-export function parseSkillsTriage(output: string | null): SkillsTriage | null {
+export function notLoadedSkills(inst: Instance): string[] {
+  if (!inst.offeredSkills || !Array.isArray(inst.loadedSkills)) return [];
+  const loaded = new Set(inst.loadedSkills);
+  const offered = [...new Set([...inst.offeredSkills.loaded, ...inst.offeredSkills.referenced])];
+  return offered.filter((id) => !loaded.has(id));
+}
+
+/**
+ * The loaded skills of an old log: the `loaded` list of the `skillsTriage` field in an agent's final
+ * JSON report, a fenced ```json block (the last one wins, since the report concludes the message).
+ * Its `skipped` reasons are no longer read. Tolerant: any parse or shape failure, or a triage naming no
+ * skill at all, yields null so the UI omits the section.
+ */
+export function parseSkillsTriage(output: string | null): string[] | null {
   if (!output) return null;
 
   const blocks: string[] = [];
@@ -261,7 +270,7 @@ export function parseSkillsTriage(output: string | null): SkillsTriage | null {
   return null;
 }
 
-function extractTriage(raw: string): SkillsTriage | null {
+function extractTriage(raw: string): string[] | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw.trim());
@@ -274,25 +283,10 @@ function extractTriage(raw: string): SkillsTriage | null {
   const obj = t as Record<string, unknown>;
 
   const loaded = Array.isArray(obj.loaded) ? obj.loaded.filter((x): x is string => typeof x === "string") : [];
-
-  const skipped = Array.isArray(obj.skipped)
-    ? obj.skipped
-        .map((s) => {
-          if (typeof s === "string") return { id: s, reason: "" };
-          if (s && typeof s === "object") {
-            const so = s as Record<string, unknown>;
-            return {
-              id: typeof so.id === "string" ? so.id : "",
-              reason: typeof so.reason === "string" ? so.reason : "",
-            };
-          }
-          return null;
-        })
-        .filter((x): x is { id: string; reason: string } => x !== null && x.id !== "")
-    : [];
-
-  if (loaded.length === 0 && skipped.length === 0) return null;
-  return { loaded, skipped };
+  // A triage that loaded nothing but skipped some still says the run loaded nothing.
+  const skipped = Array.isArray(obj.skipped) ? obj.skipped.length : 0;
+  if (loaded.length === 0 && skipped === 0) return null;
+  return loaded;
 }
 
 /**

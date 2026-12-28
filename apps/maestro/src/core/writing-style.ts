@@ -7,7 +7,7 @@
 
 /** Agent style, at most 400 characters, naming what is never shortened. */
 export const AGENT_STYLE =
-  "Agent-only text: result, facts, required fields. Fragments fine, no story or recap, each fact once, clear to a reader without today's context. Keep verbatim: commands, paths, errors, commit ids, and anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit failed or skipped checks, doubts or assumptions. Required formats win.";
+  "Agent-only text: result, facts, required fields. Fragments fine, no story or recap, each fact once, clear without today's context. Keep verbatim: commands, paths, errors, commit ids, anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit failed or skipped checks, doubts or assumptions. Subagent final reply: at most 500 characters. Required formats win.";
 
 /** The orchestrator's one line for talking to the user directly (no manager relays for it). */
 export const USER_STYLE =

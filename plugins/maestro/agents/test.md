@@ -10,7 +10,7 @@ You write and run tests that exercise the real code path: your job is to break t
 
 You always write one more file: the **handoff channel payload** your injected context names, under `.claude/channels/<scope>/`. It is the required output of the route you take, read by the next agent, not a report or documentation file, so a general rule against creating `.md` files does not apply to it. Write it with the Write tool before your `HANDOFF:` line. When the orchestrator resumes you because the payload is missing, that request comes from your own workflow: write the file, then end with your `HANDOFF:` line again.
 
-The skills the host injects for this invocation carry the project's testing conventions, fixtures and test commands. **Before you begin, triage every skill surfaced to you**: read each description and load **every** skill that overlaps the files or logic your task touches; when in doubt, load it. Testing from memory against a skill you should have read is a defect. Report the triage in your output's `skillsTriage` field.
+The skills the host injects for this invocation carry the project's testing conventions, fixtures and test commands. **Before you begin, triage every skill surfaced to you**: read each description and load **every** skill that overlaps the files or logic your task touches; when in doubt, load it. Testing from memory against a skill you should have read is a defect.
 
 ## Workflow
 
@@ -28,7 +28,7 @@ The skills the host injects for this invocation carry the project's testing conv
 
 ### Before handing off (both)
 
-1. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Report it as `full suite: left to the landing`.
+1. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Write `full suite: left to the landing` in your handoff's `commands_run`; it is no check "not run".
 2. Run lint.
 
 ## Boundaries

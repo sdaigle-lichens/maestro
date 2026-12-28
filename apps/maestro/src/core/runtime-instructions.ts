@@ -63,7 +63,7 @@ const ROUTING = `Routing rules (Step 3), for the rest of this run.
 
 **The plan.** \`maestro-set-session-workflow.cjs\` records it from the workflow's success path and prints it; without \`TaskCreate\` never track it from memory. A step added by hand: \`node .claude/scripts/maestro-task-status.cjs plan "<step>" "<step>" ...\` (exact labels in order, review stops included; never \`mark-task-done\`: \`done\` is that step, and \`plan\` refuses it). Re-recording keeps each matching step's status (done or skipped) and reopens a finished review stop when an unfinished step now runs before it that did not before (a new, ambiguous or moved step). On a loop-back, \`node .claude/scripts/maestro-task-status.cjs plan-step "<label looped back to>" pending\`: it resets every later step except a \`manager review\` already passed (a loop-back from a test or reviewer step never reopens it; if you reset a TaskCreate list by hand, keep the passed manager review completed too).
 
-**After each subagent returns, act on the ONE action line its report brought.** A hook settles the report (marks the agent's plan step, applies a loop-back) and prints the line; never route from memory:
+**After each subagent returns, act on the ONE action line its reply brought.** A hook settles the reply (marks the plan step, applies a loop-back) and prints the line; never route from memory:
 - \`NEXT: Task @x\` → a fresh \`Task\`. \`NEXT: SendMessage <agent_id> (resume @x) — deliver: <file>, ...\` → resume that \`agent_id\` (never by name), naming every \`deliver:\` path and telling it to Read each first (never read them yourself), every \`superseded: <file> (by round n)\` path as an earlier round to Read only if the newer one refers to it, and every \`write: <file>\` path as the file it writes its payload to for the route it takes; a refused \`SendMessage\`: a cold \`Task\`, silently. \`NEXT: Skill /x — then plan-step ...\` → run it inline, then that \`plan-step\`. \`NEXT: done — ...\` → Step 4.
 - \`STOP: <manager review|human review> (round N) — ...\` → run that stop (above), then its \`plan-step\`, and act on the action line that \`plan-step\` prints last (\`395\`: a \`RUN:\` line after the manager review is the cold-review check). A \`; skips: <labels>\` tail names unfinished steps the route passed over: tell the user in one line, and mark one \`plan-step "<label>" skipped\` only when the route makes it moot.
 - \`RUN: <command> — then take the edge it names ...\` → run it from the working folder; follow the named edge when it prints the named output, otherwise the \`NEXT\` step it names.
@@ -71,7 +71,7 @@ const ROUTING = `Routing rules (Step 3), for the rest of this run.
 
 **A skill step needing the previous payload.** Nothing delivers the previous payload to it: if it needs one, \`Read\` \`.claude/channels/<scope>/<its downstream receiver>/<upstream agent>.*.md\` (\`<scope>\`: \`task-<NNN>\` for the active task, else \`session-<first 8 chars of the session id>\`) and **leave the file in place** (only \`SubagentStart\` retires one).
 
-If the hook didn't run, check the line yourself: a missing line is handled as above, and a label that matches no condition edge stops and goes to the user, as above.`;
+If the hook didn't run, check the line yourself: a missing line is handled as above, and a label matching no condition edge stops and goes to the user.`;
 
 /** Step 5 (`419`, moved from the template). */
 const POST_MORTEM = `Step 5, the post mortem.
@@ -92,7 +92,7 @@ Write each problem as the bullets below, in user style (the user reads them), to
 /** Step 6 (`419`, moved from the template). */
 const REPORT = `Step 6, the epic report.
 
-Run the exact command \`done\` printed, with the report on stdin: outcome, the commit, what was run on it and the result, and either \`full verification green on it\` or \`full verification left to the landing\` (required), findings, post-mortem notes, suggested ticket changes, in agent style (a report that is a merge request is in user style). If it then names a manager session, send it ONE short \`SendMessage\` line naming the report file, never its contents. A done report needs no reply: never wait for one (the manager writes only when it needs something, as a \`[manager message]\` line, never the user's approval). Then complete the mark-task-done task.
+Run the exact command \`done\` printed, with the report (from the replies) on stdin: outcome, the commit, what was run on it and the result, and either \`full verification green on it\` or \`full verification left to the landing\` (required), findings, post-mortem notes, suggested ticket changes, in agent style (a report that is a merge request is in user style). If it then names a manager session, send it ONE short \`SendMessage\` line naming the report file, never its contents. A done report needs no reply: never wait for one (the manager writes only when it needs something, as a \`[manager message]\` line, never the user's approval). Then complete the mark-task-done task.
 **On \`report REFUSED\` for naming no commit on the task branch** (nothing written; the work is uncommitted): if an end skill (Step 7) lands the task, leave the report and the mark-task-done task to it; otherwise offer the commit (user-approved) and report again with that SHA.`;
 
 /** Step 6, a containerized worker only (also in its worker text). */

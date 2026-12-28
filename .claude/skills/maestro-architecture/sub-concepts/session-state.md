@@ -71,7 +71,7 @@ Every `session.json` writer spreads the existing object and removes only keys it
 | --- | --- | --- |
 | plain tool call | `{ts, origin, log}` | PreToolUse |
 | `dispatch` | `{ts, origin:"main_session", agent, agent_id, input, offered_skills?, log}` | SubagentStart |
-| `handoff` | `{ts, origin, agent_id, status, label, output, interim?, handoff_issue?, log}` | SubagentStop **with** an `agent_type`. `interim: true` (`160`) only when a workflow agent's final message had no `HANDOFF:` line, its transcript was readable, and the run holds no real hand-back call; such an entry carries no `handoff_issue`, and `settles_in_log: true` (`169`) says a later `interim_settled` line will settle it |
+| `handoff` | `{ts, origin, agent_id, status, label, output, interim?, handoff_issue?, loaded_skills?, log}` | SubagentStop **with** an `agent_type`. `interim: true` (`160`) only when a workflow agent's final message had no `HANDOFF:` line, its transcript was readable, and the run holds no real hand-back call; such an entry carries no `handoff_issue`, and `settles_in_log: true` (`169`) says a later `interim_settled` line will settle it; `loaded_skills?` (`425`) is the run's loaded skills, `string[]` or `"unknown"` (`hooks.md`) |
 | `transition` | `{ts, origin:"transition", output, log}` | SubagentStop with **no** `agent_type`: not a workflow handoff |
 | `channel_delivery` (`036`) | `{ts, origin:"main_session", agent_id, sender, receiver, content, log}` | When a channel payload is delivered (`via` marks the ones not simply inlined, `channels.md`). `agent_id`, not `origin`, names the receiving instance |
 | `phase` (`064`) | phase marker | Step 1 / Step 4 gate resolution |

@@ -3,7 +3,12 @@
 // per run, so name-matching would misattribute the second run's deliveries to the first).
 
 import { describe, it, expect } from "vitest";
-import { buildInstances, receivedCount } from "../../src/renderer/src/utils/session-log.js";
+import {
+  buildInstances,
+  notLoadedSkills,
+  parseSkillsTriage,
+  receivedCount,
+} from "../../src/renderer/src/utils/session-log.js";
 import type { SessionLogEntry } from "../../src/renderer/src/utils/maestro-session-log.js";
 
 const ts = "2026-01-01T00:00:00.000Z";
@@ -700,5 +705,138 @@ describe("latestContextUsage", () => {
     const entries = [e("maestro:backend", { ctx_pct: 5, ctx_model: "m" }), e("test", { ctx_pct: 9, ctx_model: "m" })];
     expect(latestContextUsage(entries, "backend")?.pct).toBe(5);
     expect(latestContextUsage(entries, "reviewer")).toBeNull();
+  });
+});
+
+// `425`: the card and detail read the skills a run loaded from its handoff entry's `loaded_skills`, and fall back to the
+// old JSON report's `skillsTriage` for a log written before it. Pure readers only: the React markup is not rendered here.
+describe("buildInstances and the loaded skills of a run (425)", () => {
+  const ev = (o: Record<string, unknown>) => ({ ts, ...o }) as unknown as SessionLogEntry;
+  const dispatch = (offered?: { loaded: string[]; referenced: string[] }) =>
+    ev({
+      origin: "main_session",
+      kind: "dispatch",
+      agent: "test",
+      agent_id: "a1",
+      input: "run",
+      log: "→ test",
+      ...(offered ? { offered_skills: offered } : {}),
+    });
+  const runOf = (es: SessionLogEntry[]) => buildInstances(es).find((i) => i.origin === "test")!;
+  const handoff = (o: Record<string, unknown>) =>
+    ev({ origin: "test", kind: "handoff", agent_id: "a1", status: "success", label: "success", ...o });
+
+  it("the handoff's loaded_skills list is the run's loaded skills, in its order", () => {
+    const inst = runOf([
+      dispatch(),
+      handoff({ output: "done", loaded_skills: ["task-queue", "maestro-architecture"] }),
+    ]);
+    expect(inst.loadedSkills).toEqual(["task-queue", "maestro-architecture"]);
+  });
+
+  it('[] stays [] (the run loaded nothing), and "unknown" stays "unknown", never turned into []', () => {
+    const none = runOf([dispatch(), handoff({ loaded_skills: [] })]);
+    expect(none.loadedSkills).toEqual([]);
+    const unk = runOf([dispatch(), handoff({ loaded_skills: "unknown" })]);
+    expect(unk.loadedSkills).toBe("unknown");
+  });
+
+  it("a resumed run: the last handoff of the segment wins", () => {
+    const inst = runOf([
+      dispatch(),
+      handoff({ loaded_skills: ["x-skill"] }),
+      handoff({ loaded_skills: ["task-queue"] }),
+    ]);
+    expect(inst.loadedSkills).toEqual(["task-queue"]);
+  });
+
+  it("malformed loaded_skills (a number, an object) reads as absent: the old-log fallback applies", () => {
+    const num = runOf([dispatch(), handoff({ loaded_skills: 3, output: "no json" })]);
+    expect(num.loadedSkills).toBeNull();
+    const obj = runOf([dispatch(), handoff({ loaded_skills: { a: 1 }, output: "no json" })]);
+    expect(obj.loadedSkills).toBeNull();
+  });
+
+  it("non-string items of loaded_skills are filtered out", () => {
+    const inst = runOf([dispatch(), handoff({ loaded_skills: ["task-queue", 4, null, "maestro-architecture"] })]);
+    expect(inst.loadedSkills).toEqual(["task-queue", "maestro-architecture"]);
+  });
+
+  it("an old log (no loaded_skills) falls back to the JSON report's skillsTriage loaded list", () => {
+    const out = '```json\n{ "verdict": "SUCCESS", "skillsTriage": { "loaded": ["task-queue"], "skipped": [] } }\n```';
+    const inst = runOf([dispatch(), handoff({ output: out })]);
+    expect(inst.loadedSkills).toEqual(["task-queue"]);
+  });
+
+  it("loaded_skills wins over an old JSON report that is also in the output", () => {
+    const out = '```json\n{ "skillsTriage": { "loaded": ["old-one"], "skipped": [] } }\n```';
+    const inst = runOf([dispatch(), handoff({ output: out, loaded_skills: ["task-queue"] })]);
+    expect(inst.loadedSkills).toEqual(["task-queue"]);
+  });
+});
+
+describe("parseSkillsTriage (425): old logs only", () => {
+  it("no fenced JSON, invalid JSON or no output reads as null: the section is hidden, not 'none loaded'", () => {
+    expect(parseSkillsTriage(null)).toBeNull();
+    expect(parseSkillsTriage("plain reply, no json")).toBeNull();
+    expect(parseSkillsTriage("```json\n{ broken\n```")).toBeNull();
+  });
+
+  it("a triage with no skillsTriage field reads as null", () => {
+    expect(parseSkillsTriage('```json\n{ "verdict": "SUCCESS" }\n```')).toBeNull();
+  });
+
+  it("a triage that lists only skipped skills reads as [] (none loaded), not null", () => {
+    const out = '```json\n{ "skillsTriage": { "loaded": [], "skipped": [{ "id": "x", "reason": "r" }] } }\n```';
+    expect(parseSkillsTriage(out)).toEqual([]);
+  });
+});
+
+describe("notLoadedSkills (425): offered and not loaded", () => {
+  const inst = (loadedSkills: unknown, offeredSkills: unknown) =>
+    ({ loadedSkills, offeredSkills }) as unknown as Parameters<typeof notLoadedSkills>[0];
+
+  it("lists offered skills, loaded or referenced, that the run did not load, deduplicated, in offered order", () => {
+    const i = inst(["task-queue"], {
+      loaded: ["task-queue", "code-graph:scribe"],
+      referenced: ["maestro-architecture", "code-graph:scribe"],
+    });
+    expect(notLoadedSkills(i)).toEqual(["code-graph:scribe", "maestro-architecture"]);
+  });
+
+  it("a loaded skill that was never offered is not an omission", () => {
+    const i = inst(["task-queue", "stray"], { loaded: ["task-queue"], referenced: [] });
+    expect(notLoadedSkills(i)).toEqual([]);
+  });
+
+  it("with an 'unknown' loaded list, or no offered record, nothing is called missing", () => {
+    expect(notLoadedSkills(inst("unknown", { loaded: ["task-queue"], referenced: [] }))).toEqual([]);
+    expect(notLoadedSkills(inst(["task-queue"], null))).toEqual([]);
+  });
+
+  it("the dispatch entry's offered_skills reaches the instance and feeds the list", () => {
+    const i = buildInstances([
+      {
+        ts,
+        origin: "main_session",
+        kind: "dispatch",
+        agent: "test",
+        agent_id: "a1",
+        input: "run",
+        log: "→ test",
+        offered_skills: { loaded: ["task-queue"], referenced: ["maestro-architecture"] },
+      } as unknown as SessionLogEntry,
+      {
+        ts,
+        origin: "test",
+        kind: "handoff",
+        agent_id: "a1",
+        status: "success",
+        label: "success",
+        output: "x",
+        loaded_skills: ["task-queue"],
+      } as unknown as SessionLogEntry,
+    ]).find((x) => x.origin === "test")!;
+    expect(notLoadedSkills(i)).toEqual(["maestro-architecture"]);
   });
 });

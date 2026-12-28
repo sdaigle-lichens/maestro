@@ -91,9 +91,10 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "known-gaps-"));
     try {
       const t = readAgentReportDefault("test", path.join(dir, "r.sqlite"))!.content;
-      expect(t).toContain('"knownGaps"');
-      expect(t).toContain("Two things are never a FAIL");
-      expect(t).toContain('"notCaught"'); // the insert kept the field after it
+      // `425`: known gaps go to the reviewer handoff's `known_gaps` (or the reply without one).
+      expect(t).toContain("`known_gaps`");
+      expect(t).toContain("Never a FAIL, a known gap instead");
+      expect(t).not.toContain('"notCaught"');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -120,14 +121,12 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "left-to-landing-"));
     try {
       const t = readAgentReportDefault("test", path.join(dir, "r.sqlite"))!.content;
-      expect(t).toContain(reason);
+      expect(t).toContain('The full suite left to the landing is no check "not run"'); // `425`
       expect(t).toContain("the tests you wrote plus those affected by the change");
       expect(t).not.toContain("the project test suite");
       const priors = priorReportSeeds("test");
       expect(priors).not.toContain(t);
-      const before = priors.find((b) => b.includes('"knownGaps"'));
-      expect(before).toContain("the project test suite");
-      expect(before).not.toContain(reason);
+      expect(priors.every((b) => b.includes(reason))).toBe(true); // both kept priors carry the 298 reason
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

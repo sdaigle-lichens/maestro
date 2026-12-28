@@ -1,14 +1,17 @@
-Always return a JSON report at the end of your work. Output it as a fenced `json` code block:
+End with a plain-text reply of at most 500 characters, resumed runs too. No JSON, no list of files read or changed, nothing your handoff file, the task file or the diff already holds:
 
-```json
-{
-  "subagent": "frontend",
-  "verdict": "SUCCESS | FAIL",
-  "skillsTriage": { "loaded": ["<skill-id>"], "skipped": [{ "id": "<skill-id>", "reason": "<why skipped>" }] },
-  "description": "<summary of what was implemented>"
-}
+```
+verdict: SUCCESS | FAIL
+result: <one line>
+checks: <each command and its result, and the commit or tree they ran on>
+not run or failed: <check and reason, or "none">
+doubts: <deviations, assumptions, untested criteria, known gaps: what could change a decision; or "none">
+more: <handoff file path, only when something important did not fit>
+HANDOFF: <label>
 ```
 
-If a skill you loaded was missing something you had to work out from the code yourself, write `.claude/channels/<scope>/scribe/frontend.1.md` (`<scope>` is the channel scope named in your injected context) with a fenced `json` block: `{ "skill_gaps": [{ "skill": "<skill-id>", "missing": "<what it did not tell you>" }] }`. Leave it unwritten when nothing was missing — do not write a gap just to fill the file.
+The full suite left to the landing is no check "not run". Only three cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, skipped checks, doubts or findings with no handoff file to hold them.
 
-Your `"verdict"` and your final `HANDOFF:` line must agree. A real defect must end with the matching condition-edge label when the workflow has one. A verdict of FAIL with `HANDOFF: success` is invalid, and so is ending with no `HANDOFF:` line — the orchestrator is told about both and never treats either as success.
+If a skill you loaded lacked something you had to work out from the code, write `.claude/channels/<scope>/scribe/frontend.1.md` (`<scope>` is the channel scope named in your injected context) with a fenced `json` block: `{ "skill_gaps": [{ "skill": "<skill-id>", "missing": "<what it did not tell you>" }] }`. Leave it unwritten when nothing was missing; never write a gap just to fill the file.
+
+Your `verdict:` and `HANDOFF:` lines must agree: a real defect ends with the matching condition-edge label when the workflow has one. FAIL with `HANDOFF: success`, or no `HANDOFF:` line, is never read as success.

@@ -17,7 +17,7 @@ Status colors (tokens in `packages/styles/theme.inputs.css`, both modes generate
 
 - Click → `setActiveId(id)` + `scrollIntoView` on the matching center section. The active step gets a
   status-colored underline.
-- **Skills badge** (only with `skillsTriage`): `<loaded>` green, `/<skipped>` yellow, `/<unaccounted>` red.
+- **Skills badge** (only with `loadedSkills`): `<loaded>` green, `/<not loaded>` yellow; `?` yellow when `unknown`.
 - **Delivery count** (`037`): `TrayIcon` + `receivedCount(inst)` when non-zero. That is `delivered` minus
   `via:"ack"` entries, which are acknowledgements (`112`).
 - **Context badge** (`ContextUsageBadge`): `~NN%` from the latest stamped `ctx_pct`; warning from 75%,
@@ -27,7 +27,7 @@ Status colors (tokens in `packages/styles/theme.inputs.css`, both modes generate
 
 Header "Agents Flow" + `● live` / `reconnecting…` (`connecting…` in the empty state), then one bordered
 frame per instance; clicking a frame selects the step. The section header shows `displayName`, a
-`<N> loaded · <N> skipped · <N> unaccounted` badge (non-zero parts only) and the delivery count. The body is
+`<N> loaded · <N> not loaded` badge (non-zero parts only; `skills unknown` when the transcript could not be read) and the delivery count. The body is
 `humanizeLog` lines.
 
 **Interim-settled row** (`174`): `interimSettledRow` builds it and `logRows` feeds it to both the center and
@@ -45,8 +45,7 @@ falls back to a plain `humanizeLog` line.
   ("channel · resume" for `via:"resume"`), or "Acknowledged gap report from @`<sender>`" with
   "gap · acknowledged" for `via:"ack"`.
 - **Process**: the same lines as the center section.
-- **Skills Triage** (only with `skillsTriage`): loaded as green chips, unaccounted as red chips, skipped as
-  `id — reason`, the id in warning color when the reason is hollow (under 8 characters).
+- **Skills** (only with `loadedSkills`): loaded as green chips; offered but not loaded as warning chips under "Offered, not loaded"; `Unknown: the run's transcript could not be read.` when `unknown`.
 - **Output**: the full final message including the HANDOFF line, else "No output captured".
 
 `input`/`output` can be several kilobytes (injected skills, handoff templates). The log stores them whole on

@@ -10,7 +10,7 @@ The rest depends on `kind`:
 | --- | --- | --- |
 | absent | PreToolUse | none: a plain tool call |
 | `dispatch` | SubagentStart | `agent`, `agent_id`, `input` (full spawning message), `offered_skills? {loaded[], referenced[]}` |
-| `handoff` | SubagentStop with an `agent_type` | `agent_id` (same as its dispatch), `status` `success\|condition\|unknown`, `label` (null for success), `output` (full final message), `handoff_issue?` (`108`) |
+| `handoff` | SubagentStop with an `agent_type` | `agent_id` (same as its dispatch), `status` `success\|condition\|unknown`, `label` (null for success), `output` (full final message), `loaded_skills?` (`425`, `string[]` or `"unknown"`), `handoff_issue?` (`108`) |
 | `transition` | SubagentStop with NO `agent_type` | `output`; `origin` is `"transition"` |
 | `channel_delivery` | SubagentStart, or SubagentStop when `via` is set | `agent_id` (the RECEIVER's, not a fresh id), `sender`, `receiver`, `content` (verbatim, stamp stripped), `via?` `"resume"` (`088`) or `"ack"` (`112`, an acknowledgement, not a delivery) |
 | `phase` | a pre-coding orchestration marker | `phase`, e.g. `step1_gates` |
@@ -31,16 +31,13 @@ rules in `instance-correlation.md`):
 - `id`: position in the list, the stable key for all three panes. `startIndex`: index of its first entry.
 - `status`: a handoff status, `"transition"`, or `null` (main session, or no handoff seen).
 - `label`, `input`, `output`: null when absent.
-- `skillsTriage`: parsed `{ loaded[], skipped[{id,reason}] }`, or null.
+- `loadedSkills`: the handoff's `loaded_skills` (`string[]`, or `"unknown"`); for an old log, the `loaded` list of the JSON report's `skillsTriage` (`parseSkillsTriage`); null when neither exists.
 - `offeredSkills`: from the dispatch entry, or null.
 - `delivered`: `ChannelDelivery[]` (`{ sender, receiver, agent_id, content, via? }`), `[]` rather than omitted.
 
-## The skills-triage audit
+## The loaded-skills field (`425`)
 
-- `parseSkillsTriage` reads the `skillsTriage` field of the last fenced ` ```json ` block in `output`, which
-  every skill-receiving agent emits in its final report. Any parse or shape failure yields `null` and the
-  section is omitted.
-- `offeredSkills` is the other side: what the SubagentStart hook actually surfaced.
-- `unaccountedSkills(inst)` = offered but in neither `loaded` nor `skipped`, i.e. **silently dropped**. It
-  returns `[]` unless both sides are present. A hollow *reason* flags a lazy skip; this catches a skill the
-  report omitted, so the triage is audited rather than self-reported.
+- `loaded_skills` on a handoff entry is written by the SubagentStop hook from the run's own transcript (`core/loaded-skills.ts`): a `Skill` call, a read of an offered `SKILL.md`, or a read inside a Code Mode snippet. A call that errored is not counted. A resumed run lists what its earlier stops loaded.
+- `"unknown"` when the transcript cannot be read or is not complete yet. It is never an empty list, which would say the agent loaded nothing.
+- `notLoadedSkills(inst)` = offered (`offeredSkills`) but not loaded. It returns `[]` unless both sides are present.
+- Old logs have no `loaded_skills`; the view falls back to the JSON report's `skillsTriage` (`parseSkillsTriage`). Reasons for skipping a skill are no longer collected.

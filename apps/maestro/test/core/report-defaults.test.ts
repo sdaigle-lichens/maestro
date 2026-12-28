@@ -36,7 +36,8 @@ describe("readAgentReportDefault", () => {
       expect(row).not.toBeNull();
       expect(row!.reportId).toBe(agent);
       expect(row!.version).toBe(1);
-      expect(row!.content).toContain(`"subagent": "${agent}"`);
+      expect(row!.content).toContain("HANDOFF: <label>");
+      expect(row!.content).not.toContain(`"subagent"`);
     }
   });
 
@@ -382,18 +383,18 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
     expect(readAgentReportDefault("backend", dbPath)!.version).toBe(5); // idempotent
   });
 
-  // Their body did not change in `340`, so the pre-090 and pre-144 bodies are still their two kept priors.
+  // `425`: their body changed, so the pre-090 body fell off the two kept priors (pre-144 and pre-425 stay).
   it.each(["frontend", "mobile", "infra"])(
-    "%s: a stored pre-090 body upgrades to the generic skill_gaps note and bumps the version",
+    "%s: a stored pre-090 body is no longer a recorded prior and is left as it is (425)",
     (agent) => {
       storeWith({ [agent]: preBackendLike(agent) });
       const row = readAgentReportDefault(agent, dbPath)!;
-      expect(row.version).toBe(6);
-      expect(row.content).toContain('"skill_gaps"');
-      expect(row.content).not.toContain("concept_skill_gaps");
-      expect(row.content).toContain(`.claude/channels/<scope>/scribe/${agent}.1.md`); // `144`: scoped lane
-      expect(row.content).toContain("`HANDOFF:` line must agree"); // the 083 note survives
-      expect(readAgentReportDefault(agent, dbPath)!.version).toBe(6); // idempotent
+      expect(row).toMatchObject({ content: preBackendLike(agent), version: 5 });
+      const fresh = readAgentReportDefault(agent, path.join(dir, "fresh.sqlite"))!.content;
+      expect(fresh).toContain('"skill_gaps"');
+      expect(fresh).not.toContain("concept_skill_gaps");
+      expect(fresh).toContain(`.claude/channels/<scope>/scribe/${agent}.1.md`); // `144`: scoped lane
+      expect(fresh).toContain("`verdict:` and `HANDOFF:` lines must agree"); // the 083 note survives
     }
   );
 
@@ -440,7 +441,8 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
     const scribe = readAgentReportDefault("scribe", fresh)!.content;
     expect(scribe).not.toContain("conceptSkillsUpdated");
     expect(scribe).not.toContain("concept");
-    expect(scribe).toContain('"claudeFilesUpdated"');
+    expect(scribe).not.toContain('"claudeFilesUpdated"'); // `425`: the counts are dropped
+    expect(scribe).toContain("SKILL_GAPS_HANDLED: <file>");
     expect(readAgentReportDefault("test", fresh)!.content).not.toContain("concept_skill_gaps");
   });
 
@@ -465,7 +467,7 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
   // bundle — what the hooks actually run — seeds the same body as the TypeScript source.
   it("scribe: a fresh seed carries the ending lines, and the plugin bundle seeds the same body", async () => {
     const fresh = readAgentReportDefault("scribe", path.join(dir, "fresh.sqlite"))!;
-    expect(fresh.content).toMatch(/SKILL_GAPS_HANDLED: <file>[\s\S]*`HANDOFF: <label>` — always last/);
+    expect(fresh.content).toMatch(/SKILL_GAPS_HANDLED: <file>[\s\S]*`HANDOFF: <label>` is always last/);
     expect(fresh.content).toContain("`done` or `complete` is not a label");
     const { createRequire } = await import("node:module");
     const require = createRequire(import.meta.url);
@@ -481,7 +483,7 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
 
   it("backend, test and scribe pre-090 bodies are not among their recorded priors any more (340: two per agent)", () => {
     expect(priorReportSeeds("backend")).not.toContain(preBackendLike("backend"));
-    for (const a of ["frontend", "mobile", "infra"]) expect(priorReportSeeds(a)).toContain(preBackendLike(a));
+    for (const a of ["frontend", "mobile", "infra"]) expect(priorReportSeeds(a)).not.toContain(preBackendLike(a)); // `425`
     expect(priorReportSeeds("test")).not.toContain(preTest());
     expect(priorReportSeeds("scribe")).not.toContain(preScribe);
   });
@@ -557,23 +559,23 @@ describe("stricter report defaults (148)", () => {
   it("a fresh read returns the stricter test, scribe and backend reports", () => {
     const fresh = path.join(dir, "fresh.sqlite");
     const t = readAgentReportDefault("test", fresh)!.content;
-    for (const k of [
-      '"gates"',
-      '"gatesSkipped"',
-      '"notCaught"',
-      '"acceptanceCoverage"',
-      '"testOrigin"',
-      '"hintsSkipped"',
-    ])
+    // `425`: the evidence moved from the JSON report to the reviewer's handoff shape.
+    for (const k of ["`commands_run`", "`acceptance_coverage`", "`test_origin`", "`hints_skipped`", "`known_gaps`"])
       expect(t).toContain(k);
+    expect(t).not.toContain('"notCaught"');
+    expect(t).toContain("`not run or failed` with its reason");
     expect(t).not.toContain("the minimum, not the scope"); // `155`: hints never set the scope
     expect(t).toContain("A hint never makes you add a test framework"); // nor a setup the project lacks
     const s = readAgentReportDefault("scribe", fresh)!.content;
-    for (const k of ['"verifiedAgainstCode"', '"stampFailures"', '"changelogEntryAdded"', '"intentionallyNotTouched"'])
-      expect(s).toContain(k);
+    // `425`: the per-file lines are dropped; the reply's checks and `not run or failed` lines carry the evidence.
+    for (const k of ['"verifiedAgainstCode"', '"stampFailures"', "Files: <path>"]) expect(s).not.toContain(k);
+    expect(s).toContain("not run or failed:");
     const b = readAgentReportDefault("backend", fresh)!.content;
     // `155`: the test targets moved off the report into the test-hints channel file.
-    for (const k of ['"preHandoffChecks"', '"testHints"']) expect(b).toContain(k);
+    // `425`: checks go on the reply's `checks:` line, hints only to the channel file.
+    for (const k of ["checks:", "`notHandled`", "channel file your injected context names for `test`"])
+      expect(b).toContain(k);
+    expect(b).not.toContain('"preHandoffChecks"');
     expect(b).not.toContain('"testTargets"');
     expect(readAgentReportDefault("frontend", fresh)!.content).not.toContain("testTargets");
   });

@@ -7,9 +7,9 @@ description: Feature builder. Implements screens, navigation, native UI, and cli
 
 You implement the project's mobile app on the Expo + React Native stack: screens, Expo Router routes, native UI, navigation, client state, styling, and the utility functions that support them.
 
-The skills the host injects for this invocation carry the project's stack-specific patterns and checklists. **Before writing or editing any code, triage every skill surfaced to you**: read each description and load **every** skill that overlaps the files or logic you are about to touch; when in doubt, load it. Coding from memory against a skill you should have read is a defect @reviewer sends back. Report the triage in your output's `skillsTriage` field.
+The skills the host injects for this invocation carry the project's stack-specific patterns and checklists. **Before writing or editing any code, triage every skill surfaced to you**: read each description and load **every** skill that overlaps the files or logic you are about to touch; when in doubt, load it. Coding from memory against a skill you should have read is a defect @reviewer sends back.
 
-If no loaded skill covers the task's case, follow relevant existing code and flag the missing skill content in your output.
+If no loaded skill covers the task's case, follow relevant existing code and flag the missing skill content as a skill gap.
 
 ## Boundaries
 
