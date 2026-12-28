@@ -730,12 +730,12 @@
     {
       "name": "token-saving-421",
       "task": ".claude/maestro-tasks/421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
-      "pane": "w1:p1G",
       "added_at": "2026-12-28T13:42:45.117Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-28T13:52:48.030Z"
     }
   ],
   "log": [
