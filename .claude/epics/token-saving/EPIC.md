@@ -30,6 +30,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 415 (writing rules by reader) and 416 (channel folders cleaned by hooks), merged 2026-12-27: see EPIC-decisions.md.
 - Hold of 2026-12-27 (no ticket after 416): lifted by the user 2026-12-27. Auto-spawn applies again.
 - 418 and 419 (merged 2026-12-27): see EPIC-decisions.md. 419's live host check is open: Part 1 is not proven yet.
+- 420 (merged 2026-12-28): see EPIC-decisions.md. Open: measure the next comparable landing against 418.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -38,6 +39,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 420 (sandboxed landing verifies once, no improvised script) | plugin.json, generated libs and mirrors, maestro-task-status.cjs | 419 is merged: can start. Changes published skills: approvals on the user-only list go to the user. |
+| 1 | 421 (stale-plugin refresh test passes in the sandbox) | none (one test file) | Test code only, no version bump. After the merge the manager runs `just verify` in its sandboxed session: closes 420's open criterion. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

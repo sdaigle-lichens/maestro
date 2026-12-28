@@ -3390,5 +3390,10 @@
       "sha": "0c7167cbf4bb31e7ec722e40123edc9ab6aa5565",
       "at": "2026-12-28T13:27:26.743Z"
     }
+  },
+  "421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }

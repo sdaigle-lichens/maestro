@@ -9311,6 +9311,22 @@
       "file": "inbox/r376-420-a-landing-in-a-sandboxed-session-verifies-once-and-needs-no-improvised-script.md",
       "at": "2026-12-28T13:27:23.287Z",
       "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f011",
+      "task": "421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "file": "inbox/f011-421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "reason": "setup",
+      "worker": "token-saving-421",
+      "at": "2026-12-28T13:42:03.016Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f011",
+      "file": "inbox/f011-421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
+      "at": "2026-12-28T13:42:41.999Z",
+      "by": "maestro-mgr-9fd8e550"
     }
   ],
   "boundaries": {
