@@ -746,6 +746,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-28T15:32:41.391Z"
+    },
+    {
+      "name": "token-saving-425",
+      "task": ".claude/maestro-tasks/425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "pane": "w1:p1Q",
+      "added_at": "2026-12-28T15:35:20.018Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -9568,6 +9578,94 @@
       "file": "inbox/r385-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
       "at": "2026-12-28T15:02:36.103Z",
       "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "review",
+      "id": "m065",
+      "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/notes/425-agents-answer-the-main-session-in-at-most-500-characters.review.md",
+      "at": "2026-12-28T15:56:56.275Z",
+      "from": "token-saving-425"
+    },
+    {
+      "kind": "verdict",
+      "id": "m065",
+      "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-28T15:57:07.364Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r386",
+      "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "file": "inbox/r386-425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "at": "2026-12-28T16:10:59.137Z",
+      "from": "token-saving-425"
+    },
+    {
+      "kind": "ack",
+      "id": "r386",
+      "file": "inbox/r386-425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "at": "2026-12-28T16:11:09.546Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "question",
+      "id": "q096",
+      "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "file": "inbox/q096-425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "source": ".claude/maestro-tasks/notes/425-agents-answer-the-main-session-in-at-most-500-characters.question.md",
+      "at": "2026-12-28T16:11:22.326Z",
+      "from": "token-saving-425"
+    },
+    {
+      "kind": "answer",
+      "id": "q096",
+      "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "text": "The user ran `pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-425 refresh:runtime` on the host and says it is done. Check the resulting tree yourself, rerun the parity test and the affected tests, then file the commit approval request with their results.",
+      "at": "2026-12-28T16:14:35.686Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r387",
+      "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "file": "inbox/r387-425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "at": "2026-12-28T16:15:13.015Z",
+      "from": "token-saving-425"
+    },
+    {
+      "kind": "ack",
+      "id": "r387",
+      "file": "inbox/r387-425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "at": "2026-12-28T16:25:07.335Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r388",
+      "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "file": "inbox/r388-425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "at": "2026-12-28T16:25:37.599Z",
+      "from": "token-saving-425"
+    },
+    {
+      "kind": "ack",
+      "id": "r388",
+      "file": "inbox/r388-425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "at": "2026-12-28T16:25:50.601Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r389",
+      "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "file": "inbox/r389-425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "at": "2026-12-28T16:28:15.068Z",
+      "from": "token-saving-425"
     }
   ],
   "boundaries": {
@@ -9577,9 +9675,9 @@
     }
   },
   "merge_turn": {
-    "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
-    "base": "6ad0f9a97d8ec04666af45eb21f0713b0f0c432d",
-    "at": "2026-12-28T14:58:31.905Z"
+    "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
+    "base": "e9cdeeb7d9ff8f96f1366901cb5fc2d80db341b0",
+    "at": "2026-12-28T16:25:50.362Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -9989,6 +10087,12 @@
       "base": "6ad0f9a97d8ec04666af45eb21f0713b0f0c432d",
       "result": "green",
       "at": "2026-12-28T15:00:58.576Z"
+    },
+    "425-agents-answer-the-main-session-in-at-most-500-characters.md": {
+      "commit": "e09a33e6affe496b602c0988c35dc113d17dadd5",
+      "base": "e9cdeeb7d9ff8f96f1366901cb5fc2d80db341b0",
+      "result": "green",
+      "at": "2026-12-28T16:28:07.359Z"
     }
   },
   "suite_attempts": {

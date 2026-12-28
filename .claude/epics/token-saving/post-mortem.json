@@ -931,6 +931,20 @@
       "topic": "docker-refresh-runtime",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p166",
+      "source": {
+        "kind": "worker",
+        "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
+        "session": "token-saving-425"
+      },
+      "at": "2026-12-28T16:10:49.815Z",
+      "description": "@backend ran pnpm refresh:runtime inside the container, which the worker rules forbid; it failed half-way (EBUSY on .claude/settings.local.json), leaving .claude/scripts mirrors and the rendered SKILL.md hand-synced until the host refresh at landing",
+      "evidence": "backend round-1 report: 'pnpm refresh:runtime failed: EBUSY renaming .claude/settings.local.json ... settings hook strip and HANDOFFS steps were skipped'",
+      "topic": "container rule not in builder prompt",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
