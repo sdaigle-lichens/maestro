@@ -36,7 +36,7 @@ message that spawned the agent. `offered_skills` is present only when the hook s
 team-meeting participant (`083`) or an owner run (`081`) also gets `meeting: true` / `owner_run: true`,
 which keeps the run out of `agentRunsFromLog` (never a resume target).
 
-**SubagentStop with an `agent_type` → `handoff`.** `output` is the agent's entire final message.
+**SubagentStop with an `agent_type` → `handoff`.** `output` is the agent's entire final message. `loaded_skills` (`425`) is set from the run's transcript, see `log-entry-schema.md`.
 `parseHandoff` takes the last `HANDOFF:` match (tolerates surrounding backticks/asterisks): `success`
 (case-insensitive) → `status:"success"`, another label → `"condition"`, no match → `"unknown"`. The same stop also:
 

@@ -227,12 +227,13 @@ describe("maestro-report-reconcile.cjs refusals", () => {
 });
 
 // `340`: the two verdict-bearing bodies still carry the hand-off note verbatim, and the three bodies kept every
-// field a subagent acts on. Character ceilings are the before counts from the done report (2055, 4449, 3048).
+// rule a subagent acts on. Character ceilings are the before counts from the done report (2055, 4449, 3048).
+// `425`: the JSON report became a short plain-text reply; the fields moved to the reply lines and handoff shapes.
 describe("340 shorter report bodies", () => {
   const VERDICT_NOTE =
-    'Your `"verdict"` and your final `HANDOFF:` line must agree. A real defect must end with the matching ' +
-    "condition-edge label when the workflow has one. A verdict of FAIL with `HANDOFF: success` is invalid, " +
-    "and so is ending with no `HANDOFF:` line — the orchestrator is told about both and never treats either as success.";
+    "Your `verdict:` and `HANDOFF:` lines must agree: a real defect ends with the matching condition-edge label " +
+    "when the workflow has one. FAIL with `HANDOFF: success`, or no `HANDOFF:` line, is never read as success.";
+  const REPLY_LINES = ["result: <one line>", "checks:", "not run or failed:", "doubts:", "more:", "HANDOFF: <label>"];
 
   it("each body is shorter than before", () => {
     expect(seededReportDefault("backend").length).toBeLessThanOrEqual(2055);
@@ -245,55 +246,37 @@ describe("340 shorter report bodies", () => {
     expect(seededReportDefault("test")).toContain(VERDICT_NOTE);
   });
 
-  it("backend keeps its report fields and the channel and hint instructions", () => {
+  it("backend keeps its reply lines and the channel and hint instructions", () => {
     const b = seededReportDefault("backend");
-    for (const field of [
-      "subagent",
-      "verdict",
-      "skillsTriage",
-      "description",
-      "preHandoffChecks",
-      "testHints",
-      "notHandled",
-      "skill_gaps",
-    ])
+    for (const field of ["verdict: SUCCESS | FAIL", ...REPLY_LINES, "notHandled", "skill_gaps", "static check"])
       expect(b, field).toContain(field);
+    for (const gone of ["skillsTriage", "preHandoffChecks", '"subagent"']) expect(b, gone).not.toContain(gone);
   });
 
-  it("test keeps every gate, coverage, origin and note field", () => {
+  it("test keeps its checks, plan, FAIL and gap rules, and points the detail at the reviewer handoff", () => {
     const t = seededReportDefault("test");
     for (const field of [
-      "testResult",
-      "gates",
-      "gatesSkipped",
-      "acceptanceCoverage",
-      "testOrigin",
-      "fromHints",
-      "independent",
-      "hintsSkipped",
-      "knownGaps",
-      "notCaught",
-      "full suite: left to the landing",
+      "verdict: SUCCESS | FAIL",
+      ...REPLY_LINES,
+      "commands_run",
+      "acceptance_coverage",
+      "test_origin",
+      "hints_skipped",
+      "known_gaps",
+      'The full suite left to the landing is no check "not run"',
+      "FAIL only for a defect in the code or tests this task changed",
       "skill_gaps",
     ])
       expect(t, field).toContain(field);
+    for (const gone of ["skillsTriage", "notCaught", "gatesSkipped"]) expect(t, gone).not.toContain(gone);
   });
 
-  it("scribe keeps its counts, file records, ending lines and label choices, with SKILL_GAPS_HANDLED before HANDOFF last", () => {
+  it("scribe keeps its ending lines and label choices, with SKILL_GAPS_HANDLED before HANDOFF last, and no verdict", () => {
     const sc = seededReportDefault("scribe");
-    for (const field of [
-      "agentsMdUpdated",
-      "docsUpdated",
-      "claudeFilesUpdated",
-      "changelogEntryAdded",
-      "intentionallyNotTouched",
-      "stampFailures",
-      "Verified against code",
-      "CHANGELOG entry added",
-      "Stamp failures",
-      "Intentionally NOT touched",
-    ])
-      expect(sc, field).toContain(field);
+    for (const field of REPLY_LINES) expect(sc, field).toContain(field);
+    expect(sc).not.toContain("verdict:");
+    for (const gone of ["agentsMdUpdated", "claudeFilesUpdated", "Verified against code", "Stamp failures"])
+      expect(sc, gone).not.toContain(gone);
     for (const label of [
       "HANDOFF: test change needed that scribe cannot make",
       "HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make",

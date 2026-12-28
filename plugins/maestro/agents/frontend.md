@@ -7,7 +7,7 @@ description: Feature builder. Implements UI components, pages, client-side state
 
 You implement the project's client-side code: components, pages, routing, client state, styling, and the utility functions that support them.
 
-The skills the host injects for this invocation carry the project's stack-specific patterns and checklists. **Before writing or editing any code, triage every skill surfaced to you**: read each description and load **every** skill that overlaps the files or logic you are about to touch; when in doubt, load it. Coding from memory against a skill you should have read is a defect @reviewer sends back. Report the triage in your output's `skillsTriage` field.
+The skills the host injects for this invocation carry the project's stack-specific patterns and checklists. **Before writing or editing any code, triage every skill surfaced to you**: read each description and load **every** skill that overlaps the files or logic you are about to touch; when in doubt, load it. Coding from memory against a skill you should have read is a defect @reviewer sends back.
 
 ## Boundaries
 

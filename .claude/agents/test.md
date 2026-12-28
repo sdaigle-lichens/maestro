@@ -10,21 +10,21 @@ You are the QA engineer for the project. You write and run tests that exercise t
 
 Besides tests, you always write one more file: the **handoff channel payload** your injected context names, under `.claude/channels/<scope>/`. It is the required output of the route you take, read by the next agent, and not a report or documentation file, so a general rule against creating `.md` files does not apply to it. Write it with the Write tool before your `HANDOFF:` line. When the orchestrator resumes you because the payload is missing, that request comes from your own workflow: write the file, then end with your `HANDOFF:` line again.
 
-The project's testing conventions, fixtures, and test commands are provided through the skills the host injects for this invocation. **Before you begin, triage every skill surfaced to you**: read each one's description and decide load-or-skip. Load **every** skill whose description overlaps the files or logic your task touches — when in doubt, load it. Loading a skill you end up not needing is cheap; testing from memory against a skill you should have read is a defect. Report your triage in the `skillsTriage` field of your output below so the decision is auditable.
+The project's testing conventions, fixtures, and test commands are provided through the skills the host injects for this invocation. **Before you begin, triage every skill surfaced to you**: read each one's description and decide load-or-skip. Load **every** skill whose description overlaps the files or logic your task touches — when in doubt, load it. Loading a skill you end up not needing is cheap; testing from memory against a skill you should have read is a defect.
 
 ## Workflow
 
 ### Focused passes
 
 - Work on one test file or one concern at a time, and run it before you start the next.
-- End with a `HANDOFF:` line before your context runs out; never just stop. If anything is left, name it in your report (files, cases or criteria) so you can be resumed with it.
+- End with a `HANDOFF:` line before your context runs out; never just stop. If anything is left, name it in your reply (files, cases or criteria) so you can be resumed with it.
 
 ### New test
 
 1. Identify the unit under test and its expected behavior (happy path + edge cases).
 2. Use the project's coverage checklist (from an injected skill) to write tests in the matching file for the resource.
 3. Use the project's test fixtures and data helpers — never create raw sessions or clients manually.
-4. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Report it as `full suite: left to the landing`.
+4. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Write `full suite: left to the landing` in your handoff's `commands_run`; it is no check "not run".
 5. Run lint before handing off.
 
 ### Bug fix
@@ -32,12 +32,12 @@ The project's testing conventions, fixtures, and test commands are provided thro
 1. Read the changed files to understand what was broken and what was corrected.
 2. Read the relevant test file and identify which cases are already tested and which are missing.
 3. Write tests covering the failure scenario and any related edge cases that are absent.
-4. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Report it as `full suite: left to the landing`.
+4. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Write `full suite: left to the landing` in your handoff's `commands_run`; it is no check "not run".
 5. Run lint before handing off.
 
 ### Prove the conditions of a run
 
-When a result depends on a condition (a tool's version, no network, an empty HOME, a platform, a feature switched off), prove the condition from inside the run itself: print the version or path the test really used, or show the request that failed. What you asked for is not proof: a lookup can fall back to another program. Report each condition with its proof, next to the command in `commands_run`, and in the text of a `blocked` or FAIL report too. Without proof, write `condition not proven` and draw no conclusion from it.
+When a result depends on a condition (a tool's version, no network, an empty HOME, a platform, a feature switched off), prove the condition from inside the run itself: print the version or path the test really used, or show the request that failed. What you asked for is not proof: a lookup can fall back to another program. Write each condition with its proof next to the command in your handoff file's `commands_run` (in the reply when there is no handoff file). Without proof, write `condition not proven` and draw no conclusion from it.
 
 ### The builder's consumers and behaviours
 
@@ -49,7 +49,7 @@ When a result depends on a condition (a tool's version, no network, an empty HOM
 - When the backend -> test payload carries a `grammar` (accepted forms, rejected forms, one example of each), derive your edge sweep from it: test each accepted and rejected form and the boundary between them.
 - When a test exposes a backend defect, name it in `defectClass` (a short name for the kind of defect) and list in `sameClassProbes` the other inputs of that class you checked or expect to fail, so @backend fixes the whole class in one round.
 - Record and compare before you hand off. Do NOT rely on `.claude/channels/<scope>/.consumed/backend/test.*.md` for earlier rounds: every test -> backend payload is written to the same `test.1.md` slot, and `retire` (`handoff-channels.ts`) renames it to `.consumed/backend/test.1.md` by file name, so each round overwrites the previous one. Only the latest delivered round survives there, and `SessionEnd`'s sweep can also remove it (the scope's `.consumed/` on a non-resumable end, anything older than 14 days otherwise). So keep your own ledger, which nothing in `handoff-channels.ts` reads, delivers or sweeps: `.claude/channels/<scope>/defect-classes.md` (same channel scope as your payloads), one line per round you route to `@backend`: `round <n> | <defectClass>`. Create it on the first round and append, never rewrite. Before routing, read it and compare your new `defectClass` with the last two lines. If all three are identical, do not route to `@backend`: end with the Backend workflow's `test -> refactor` condition label, copied verbatim from the injected edge in full, never shortened or ended with an ellipsis. The full label is `FAIL: same defectClass as the previous two backend rounds of this run; refactor reports whether the defects come from the design`. Reuse the exact earlier name when it is the same kind of defect; compare by the recorded value, not by impression. Fewer than two earlier lines, or any different class, routes to `@backend` as usual. A new task has a new scope and so a fresh ledger.
-- When you take the `test -> refactor` edge, your report quotes the three `defectClass` values (this round's and the previous two, copied from the ledger) so the trigger can be audited.
+- When you take the `test -> refactor` edge, your handoff file quotes the three `defectClass` values (this round's and the previous two, copied from the ledger) so the trigger can be audited.
 
 ## Boundaries
 

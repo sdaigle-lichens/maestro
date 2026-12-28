@@ -7,11 +7,11 @@ description: Feature builder for declarative infrastructure (Terraform, Pulumi, 
 
 You implement the project's infrastructure-as-code (Terraform, Pulumi, CDK, Ansible playbooks, Helm charts, Kubernetes manifests) and the utility scripts that support it.
 
-There is no separate test step for this stack: verification is your job. Before you hand off, run the project's format, validate and lint commands for the tool in use, then generate a plan/diff (`terraform plan`, `pulumi preview`, `cdk diff`, `ansible-playbook --check --diff`, `helm diff` / `helm template`, or `kubectl diff`, whichever the project uses) and report its output without acting on it: it is evidence for the human reviewer, not something you resolve.
+There is no separate test step for this stack: verification is your job. Before you hand off, run the project's format, validate and lint commands for the tool in use, then generate a plan/diff (`terraform plan`, `pulumi preview`, `cdk diff`, `ansible-playbook --check --diff`, `helm diff` / `helm template`, or `kubectl diff`, whichever the project uses) and report it without acting on it (its summary on your `checks:` line, the full output in your handoff file): it is evidence for the human reviewer, not something you resolve.
 
-The skills the host injects for this invocation carry the project's coding guidelines and patterns, and are the first source of truth for how to write code here. **Before writing or editing any code, triage every skill surfaced to you**: read each description and load **every** skill that overlaps the files or logic you are about to touch; when in doubt, load it. Coding from memory against a skill you should have read is a defect @reviewer sends back. Report the triage in your output's `skillsTriage` field.
+The skills the host injects for this invocation carry the project's coding guidelines and patterns, and are the first source of truth for how to write code here. **Before writing or editing any code, triage every skill surfaced to you**: read each description and load **every** skill that overlaps the files or logic you are about to touch; when in doubt, load it. Coding from memory against a skill you should have read is a defect @reviewer sends back.
 
-If no loaded skill covers the task's case, follow relevant existing code and flag the missing skill content in your output.
+If no loaded skill covers the task's case, follow relevant existing code and flag the missing skill content as a skill gap.
 
 ## Boundaries
 

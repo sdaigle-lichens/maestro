@@ -1,5 +1,5 @@
 import { CheckCircleIcon, CircleIcon, TrayIcon, WarningIcon, XCircleIcon } from "@phosphor-icons/react";
-import { receivedCount, unaccountedSkills } from "../utils/session-log";
+import { notLoadedSkills, receivedCount } from "../utils/session-log";
 import type { Instance } from "../utils/session-log";
 import { ContextUsageBadge } from "./context-usage";
 
@@ -45,16 +45,19 @@ export default function SessionLogCards({ instances, activeId, onSelect }: Sessi
             <StatusIcon status={inst.status} />
             <span className="text-[13px] text-maestro truncate">{inst.displayName}</span>
             <span className="ml-auto shrink-0 flex items-center gap-1.5">
-              {inst.skillsTriage && (
-                <span className="text-[10px] font-mono" title="skills loaded / skipped / unaccounted">
-                  <span className="text-maestro-success">{inst.skillsTriage.loaded.length}</span>
-                  {inst.skillsTriage.skipped.length > 0 && (
-                    <span className="text-maestro-warning">/{inst.skillsTriage.skipped.length}</span>
-                  )}
-                  {unaccountedSkills(inst).length > 0 && (
-                    <span className="text-maestro-danger">/{unaccountedSkills(inst).length}</span>
-                  )}
+              {inst.loadedSkills === "unknown" ? (
+                <span className="text-[10px] font-mono text-maestro-warning" title="skills loaded: unknown">
+                  ?
                 </span>
+              ) : (
+                inst.loadedSkills && (
+                  <span className="text-[10px] font-mono" title="skills loaded / offered but not loaded">
+                    <span className="text-maestro-success">{inst.loadedSkills.length}</span>
+                    {notLoadedSkills(inst).length > 0 && (
+                      <span className="text-maestro-warning">/{notLoadedSkills(inst).length}</span>
+                    )}
+                  </span>
+                )
               )}
               <ContextUsageBadge instance={inst} />
               {receivedCount(inst) > 0 && (

@@ -73,23 +73,6 @@ function skillGapsChannelNote(subagent: string): string {
   );
 }
 
-// `036`: a concept-skill gap no longer travels as a `conceptSkillGaps` field in the JSON report —
-// it goes on the scribe's own channel, unconditionally, whether or not this run's workflow wires a
-// route to `@scribe` at all. That is what makes a gap reachable even from an agent with no scribe
-// edge: `SubagentStart` delivers whatever is waiting in the scribe lane (since `144`,
-// `.claude/channels/<scope>/scribe/`) the next time `@scribe` is invoked in the same scope. `filesChanged` is dropped outright rather than
-// moved — `grep` found it had zero consumers, and the files-changed information a *receiving*
-// agent actually needs already travels per-route, inside the `handoff-seeds.ts` shapes that most
-// routes already carry as `files_added_removed_renamed`.
-function conceptGapsChannelNote(subagent: string): string {
-  return (
-    "If a concept skill you loaded was missing something you had to work out from the code " +
-    `yourself, write \`.claude/channels/scribe/${subagent}.1.md\` with a fenced \`json\` block: ` +
-    '`{ "concept_skill_gaps": [{ "skill": "<concept-skill-id>", "missing": "<what it did not tell you>" }] }`. ' +
-    "Leave it unwritten when nothing was missing — do not write a gap just to fill the file."
-  );
-}
-
 // `083`: the report's verdict and the terminal HANDOFF line must agree. Appended to the reports
 // that carry a verdict (everything but scribe); the previous bodies are the V3 prior seeds below.
 const VERDICT_HANDOFF_NOTE =
@@ -97,64 +80,14 @@ const VERDICT_HANDOFF_NOTE =
   "condition-edge label when the workflow has one. A verdict of FAIL with `HANDOFF: success` is invalid, " +
   "and so is ending with no `HANDOFF:` line — the orchestrator is told about both and never treats either as success.";
 
-function backendLikeReport(subagent: string): string {
+// The body before `425` replaced the JSON report with the short reply.
+function backendLikeV6(subagent: string): string {
   return backendLikeBody(subagent, skillGapsChannelNote(subagent)) + "\n\n" + VERDICT_HANDOFF_NOTE;
-}
-
-// The body before `090` made the gap note generic: the concept-skill gap note plus the verdict/HANDOFF note.
-function backendLikeV4(subagent: string): string {
-  return backendLikeBody(subagent, conceptGapsChannelNote(subagent)) + "\n\n" + VERDICT_HANDOFF_NOTE;
 }
 
 // The body before `144` scoped the gap note's channel path.
 function backendLikeV5(subagent: string): string {
   return backendLikeBody(subagent, skillGapsChannelNoteUnscoped(subagent)) + "\n\n" + VERDICT_HANDOFF_NOTE;
-}
-
-// `148`: the backend report feeds the backend -> test handoff, so it names what the tests must
-// cover and which checks already ran. Project-neutral: no command is named, the agent copies the
-// ones it actually ran.
-const BACKEND_TEST_TARGETS_NOTE =
-  "## Test targets (mandatory)\n" +
-  "\n" +
-  "The report feeds the backend -> test handoff, so the `testTargets` section is required, never omitted. " +
-  "For each behavior you changed, name the failure mode to test (empty or closed input, missing file, stale generated copy, edge input) " +
-  "and the files the tests must touch. List every pre-handoff check you ran, copied verbatim with its result, " +
-  "and mark one `n/a` only when it does not apply to your change. You must run the project's own " +
-  "static check yourself before handing off; do not leave it to the test agent.";
-
-// The body before `155` moved the test targets off the report into the test-hints channel file.
-function backendReportV7(): string {
-  return (
-    "Always return a JSON report at the end of your work. Output it as a fenced `json` code block:\n" +
-    "\n" +
-    "```json\n" +
-    "{\n" +
-    '  "subagent": "backend",\n' +
-    '  "verdict": "SUCCESS | FAIL",\n' +
-    '  "skillsTriage": { "loaded": ["<skill-id>"], "skipped": [{ "id": "<skill-id>", "reason": "<why skipped>" }] },\n' +
-    '  "description": "<summary of what was implemented>",\n' +
-    '  "testTargets": {\n' +
-    '    "behaviors": [\n' +
-    "      {\n" +
-    '        "behavior": "<behavior you changed>",\n' +
-    '        "failureModes": ["<empty/closed input | missing file | stale generated copy | edge input | ...>"],\n' +
-    '        "files": ["<files the tests must touch>"]\n' +
-    "      }\n" +
-    "    ],\n" +
-    '    "preHandoffChecks": [\n' +
-    '      { "command": "<exact command run>", "result": "pass | fail | n/a" }\n' +
-    "    ]\n" +
-    "  }\n" +
-    "}\n" +
-    "```\n" +
-    "\n" +
-    BACKEND_TEST_TARGETS_NOTE +
-    "\n\n" +
-    skillGapsChannelNote("backend") +
-    "\n\n" +
-    VERDICT_HANDOFF_NOTE
-  );
 }
 
 // `155`: the orchestrator never forwards a report, so `testTargets` never reached @test. Test hints
@@ -213,7 +146,8 @@ const REPORT_INTRO = "Always end your work with a JSON report in a fenced `json`
 
 // `340`: shorter wording, the same fields and rules. The gap and verdict notes stay verbatim (shared with
 // the frontend, mobile and infra bodies).
-const BACKEND_REPORT =
+// The body before `425`.
+const BACKEND_REPORT_V9 =
   REPORT_INTRO +
   "\n" +
   "```json\n" +
@@ -264,13 +198,7 @@ function backendLikeBody(subagent: string, gapsNote: string): string {
 // `112`'s acknowledgement line lived only in the SubagentStart block, which a RESUMED scribe never
 // gets. Both rules travel here (and in plugins/maestro/agents/scribe.md), in the order
 // `parseGapsHandled` and `lastHandoffLabel` read them: the gap line first, the HANDOFF line last.
-//
-// `239` (from 254): an unfinished scribe picks its label by which files must still change. A prior body
-// must stay character-for-character what shipped, so the sentence it had is kept as `_V1`.
-const SCRIBE_UNFINISHED_V1 =
-  "When you could not finish, end with a condition label from your injected routes when one fits, " +
-  "else `HANDOFF: partial` with the reason in the body: the orchestrator's unrouted check stops there and asks the user.";
-
+// `239` (from 254): an unfinished scribe picks its label by which files must still change.
 const SCRIBE_UNFINISHED =
   "When an edit you may not make is left, pick the label by the files that must still change:\n" +
   `   - Every remaining edit is in a test file (a pin to widen or update): \`HANDOFF: ${SCRIBE_TEST_FOLLOWUP_LABEL}\`.\n` +
@@ -340,15 +268,13 @@ const scribeReport = (unfinished: string): string =>
   '"Claude files" covers any file under `.claude/agents/`, `.claude/rules/`, or `.claude/skills/`. ' +
   "Use the counts to keep the handoff message small — do not list individual file names unless the caller asks.";
 
-// The body before `239` split the unfinished rule by the files that must still change.
-const SCRIBE_REPORT_V5 = scribeReport(SCRIBE_UNFINISHED_V1);
-
 // The body before `340` shortened it.
 const SCRIBE_REPORT_V6 = scribeReport(SCRIBE_UNFINISHED);
 
 // `340`: shorter wording, the same fields, lines and ending rule. The ending note keeps the order
 // `parseGapsHandled` and `lastHandoffLabel` read: the gap line first, the HANDOFF line last.
-const SCRIBE_REPORT =
+// The body before `425`.
+const SCRIBE_REPORT_V7 =
   REPORT_INTRO +
   "\n" +
   "```json\n" +
@@ -486,7 +412,8 @@ const TEST_REPORT_V10 = TEST_REPORT_V9.replace(
 );
 
 // `340`: shorter wording, the same fields and rules. The gap and verdict notes stay verbatim.
-const TEST_REPORT =
+// The body before `425`.
+const TEST_REPORT_V11 =
   REPORT_INTRO +
   "\n" +
   "```json\n" +
@@ -541,6 +468,101 @@ const TEST_REPORT =
   "\n\n" +
   VERDICT_HANDOFF_NOTE;
 
+// `425`: one short plain-text reply replaces the JSON report. Detail a later agent needs lives in the
+// handoff file's shape; the main session reads a reply, and opens a handoff file only on a `more:` line.
+function replyFormat(opts: { verdict: boolean; gapsLine: boolean }): string {
+  return (
+    "End with a plain-text reply of at most 500 characters, resumed runs too. No JSON, no list of files read or " +
+    "changed, nothing your handoff file, the task file or the diff already holds:\n" +
+    "\n" +
+    "```\n" +
+    (opts.verdict ? "verdict: SUCCESS | FAIL\n" : "") +
+    "result: <one line>\n" +
+    "checks: <each command and its result, and the commit or tree they ran on>\n" +
+    'not run or failed: <check and reason, or "none">\n' +
+    'doubts: <deviations, assumptions, untested criteria, known gaps: what could change a decision; or "none">\n' +
+    "more: <handoff file path, only when something important did not fit>\n" +
+    (opts.gapsLine ? "SKILL_GAPS_HANDLED: <file>, <file>, … (only when it applies)\n" : "") +
+    "HANDOFF: <label>\n" +
+    "```\n" +
+    "\n" +
+    'The full suite left to the landing is no check "not run". Only three cases may pass 500 characters, and no ' +
+    "fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or " +
+    "unrouted `partial` ending (say exactly what the user must do or what change is left); failures, skipped " +
+    "checks, doubts or findings with no handoff file to hold them."
+  );
+}
+
+const VERDICT_LINE_NOTE =
+  "Your `verdict:` and `HANDOFF:` lines must agree: a real defect ends with the matching condition-edge label " +
+  "when the workflow has one. FAIL with `HANDOFF: success`, or no `HANDOFF:` line, is never read as success.";
+
+const BUILDER_REPLY = replyFormat({ verdict: true, gapsLine: false });
+
+function builderReport(subagent: string): string {
+  return BUILDER_REPLY + "\n\n" + skillGapsNote(subagent) + "\n\n" + VERDICT_LINE_NOTE;
+}
+
+const BACKEND_REPORT =
+  BUILDER_REPLY +
+  "\n\n" +
+  "Test hints go only to the channel file your injected context names for `test`, in its shape; list in " +
+  "`notHandled` every case you deliberately left open. Run the project's own static check yourself, through its " +
+  "recipe; never leave it to the test agent.\n" +
+  "\n" +
+  skillGapsNote("backend") +
+  "\n\n" +
+  VERDICT_LINE_NOTE;
+
+const SCRIBE_REPORT =
+  replyFormat({ verdict: false, gapsLine: true }) +
+  "\n\n" +
+  "Never edit application code or published or generated files.\n" +
+  "\n" +
+  "`SKILL_GAPS_HANDLED` names every gap file from `.claude/channels/<scope>/scribe/` you acted on (enrichment " +
+  "only, a remainder left to enrich, or no graph to enrich included); one you do not name stays for the next " +
+  "scribe run. `HANDOFF: <label>` is always last. `HANDOFF: success` when the documentation is done, even with a " +
+  "step skipped (a graph refresh with no tsconfig, targets left to enrich): put skipped steps on `not run or " +
+  "failed`, never in the label. `done` or `complete` is not a label. When an edit you may not make is left, pick " +
+  "the label by the files that must still change:\n" +
+  `   - Every remaining edit is in a test file (a pin to widen or update): \`HANDOFF: ${SCRIBE_TEST_FOLLOWUP_LABEL}\`.\n` +
+  "   - Any other file must change too, even when the test edit follows from it: " +
+  `\`HANDOFF: ${SCRIBE_BUILDER_PARTIAL_LABEL}\`; when your injected routes hold one such label per builder, ` +
+  "copy the one naming the builder of those files.\n" +
+  "   - Your injected routes have no such label: `HANDOFF: partial` with the reason in the reply; the " +
+  "orchestrator's unrouted check stops there and asks the user. Only then write the bare word: where the label " +
+  "above exists, `partial` is read as that label.\n" +
+  "   Use each of the first two labels at most once per task: report a second need on `doubts` as a known gap and " +
+  "end with `HANDOFF: success`.";
+
+const TEST_REPORT =
+  BUILDER_REPLY +
+  "\n\n" +
+  "Checks: the tests you wrote plus those affected by the change, lint, static check or typecheck, and any parity " +
+  "or generated-artifact check the change touches, each run after your last edit. One not run goes on `not run or " +
+  "failed` with its reason; SUCCESS is invalid if one was skipped without a reason. The full suite runs once, at " +
+  "the landing, unless the orchestrator asked for it.\n" +
+  "\n" +
+  "Plan from the ticket's acceptance criteria and the code (the diff and the modules it touches) before reading the " +
+  "implementer hints in your channel: hints are neither the minimum nor the scope and never narrow the plan. Then " +
+  "add a hint naming a real behavior, failure mode or `notHandled` case you missed. Run tests through the " +
+  "project's own recipe or script (the hints' `howToRun`), never the raw tool under it. A hint never makes you add " +
+  "a test framework, runner, config, folder structure or kind of test the project does not have yet: skip it, " +
+  "for the user to decide.\n" +
+  "\n" +
+  "The reviewer's handoff carries the detail: `commands_run`, `acceptance_coverage` (every criterion to its " +
+  "tests, or why none), `test_origin` (hint-suggested vs self-found, with sources), `hints_skipped` (each with its " +
+  "reason) and `known_gaps`. With no reviewer handoff, failures, untested criteria and known gaps go in the reply.\n" +
+  "\n" +
+  "FAIL only for a defect in the code or tests this task changed. Never a FAIL, a known gap instead: work a LATER " +
+  "step on the success path owns (docs when @scribe runs after you; a review finding when @reviewer does), and a " +
+  "check that can only pass once the work is committed (a generated-file diff against HEAD: compare the " +
+  "regenerated files to the working tree instead).\n" +
+  "\n" +
+  skillGapsNote("test") +
+  "\n\n" +
+  VERDICT_LINE_NOTE;
+
 /**
  * The exact bodies stripped from
  * `plugins/maestro/agents/{backend,frontend,mobile,infra,scribe,test}.md` — one row per agent,
@@ -553,9 +575,9 @@ const TEST_REPORT =
  */
 const SEED_REPORTS: Record<string, string> = {
   backend: BACKEND_REPORT,
-  frontend: backendLikeReport("frontend"),
-  mobile: backendLikeReport("mobile"),
-  infra: backendLikeReport("infra"),
+  frontend: builderReport("frontend"),
+  mobile: builderReport("mobile"),
+  infra: builderReport("infra"),
   scribe: SCRIBE_REPORT,
   test: TEST_REPORT,
 };
@@ -583,12 +605,12 @@ const SEED_REPORTS: Record<string, string> = {
  * entry past two. A body changed without being recorded here simply stops propagating — silently.
  */
 const PRIOR_SEEDS: Record<string, string[]> = {
-  backend: [backendReportV7(), backendReportV8()],
-  frontend: [backendLikeV4("frontend"), backendLikeV5("frontend")],
-  mobile: [backendLikeV4("mobile"), backendLikeV5("mobile")],
-  infra: [backendLikeV4("infra"), backendLikeV5("infra")],
-  scribe: [SCRIBE_REPORT_V5, SCRIBE_REPORT_V6],
-  test: [TEST_REPORT_V9, TEST_REPORT_V10],
+  backend: [backendReportV8(), BACKEND_REPORT_V9],
+  frontend: [backendLikeV5("frontend"), backendLikeV6("frontend")],
+  mobile: [backendLikeV5("mobile"), backendLikeV6("mobile")],
+  infra: [backendLikeV5("infra"), backendLikeV6("infra")],
+  scribe: [SCRIBE_REPORT_V6, SCRIBE_REPORT_V7],
+  test: [TEST_REPORT_V10, TEST_REPORT_V11],
 };
 
 function openDb(dbPath: string): DatabaseSync {

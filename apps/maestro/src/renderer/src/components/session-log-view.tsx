@@ -1,4 +1,4 @@
-import { logRows, receivedCount, unaccountedSkills } from "../utils/session-log";
+import { logRows, notLoadedSkills, receivedCount } from "../utils/session-log";
 import type { Instance } from "../utils/session-log";
 import InterimSettledRow from "./interim-settled-row";
 
@@ -63,22 +63,20 @@ export default function SessionLogView({
                   {inst.displayName}
                 </span>
                 <span className="flex items-center gap-2">
-                  {inst.skillsTriage && (
-                    <span className="text-[10px] font-mono">
-                      <span className="text-maestro-success">{inst.skillsTriage.loaded.length} loaded</span>
-                      {inst.skillsTriage.skipped.length > 0 && (
-                        <span className="text-maestro-warning">
-                          {" · "}
-                          {inst.skillsTriage.skipped.length} skipped
-                        </span>
-                      )}
-                      {unaccountedSkills(inst).length > 0 && (
-                        <span className="text-maestro-danger">
-                          {" · "}
-                          {unaccountedSkills(inst).length} unaccounted
-                        </span>
-                      )}
-                    </span>
+                  {inst.loadedSkills === "unknown" ? (
+                    <span className="text-[10px] font-mono text-maestro-warning">skills unknown</span>
+                  ) : (
+                    inst.loadedSkills && (
+                      <span className="text-[10px] font-mono">
+                        <span className="text-maestro-success">{inst.loadedSkills.length} loaded</span>
+                        {notLoadedSkills(inst).length > 0 && (
+                          <span className="text-maestro-warning">
+                            {" · "}
+                            {notLoadedSkills(inst).length} not loaded
+                          </span>
+                        )}
+                      </span>
+                    )
                   )}
                   {receivedCount(inst) > 0 && (
                     <span className="text-[10px] font-mono text-maestro-muted">{receivedCount(inst)} delivered</span>

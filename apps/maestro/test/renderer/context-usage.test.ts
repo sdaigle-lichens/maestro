@@ -25,7 +25,7 @@ function inst(entries: SessionLogEntry[], displayName = "Backend"): Instance {
     label: null,
     input: null,
     output: null,
-    skillsTriage: null,
+    loadedSkills: null,
     offeredSkills: null,
     delivered: [],
   } as unknown as Instance;

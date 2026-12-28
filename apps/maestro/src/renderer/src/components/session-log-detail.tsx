@@ -1,4 +1,4 @@
-import { logRows, unaccountedSkills } from "../utils/session-log";
+import { logRows, notLoadedSkills } from "../utils/session-log";
 import { stripNamespace } from "../utils/text";
 import type { Instance } from "../utils/session-log";
 import { ContextUsageLine } from "./context-usage";
@@ -29,7 +29,7 @@ export default function SessionLogDetail({ instance, cwd }: SessionLogDetailProp
 
   const processLines = logRows(instance.entries, cwd);
 
-  const unaccounted = unaccountedSkills(instance);
+  const notLoaded = notLoadedSkills(instance);
 
   return (
     <div className="border-l border-maestro flex flex-col min-h-0 overflow-hidden">
@@ -90,57 +90,45 @@ export default function SessionLogDetail({ instance, cwd }: SessionLogDetailProp
           )}
         </Section>
 
-        {instance.skillsTriage && (
-          <Section title="Skills Triage">
-            {instance.skillsTriage.loaded.length > 0 && (
-              <div className="mb-2">
-                <div className="text-[11px] text-maestro-muted mb-1">Loaded</div>
-                <div className="flex flex-wrap gap-1">
-                  {instance.skillsTriage.loaded.map((id) => (
-                    <span
-                      key={id}
-                      className="inline-flex items-center rounded-full border border-maestro-success-strong text-maestro-success px-2 py-0.5 text-[11px] font-mono"
-                    >
-                      {stripNamespace(id)}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-            {unaccounted.length > 0 && (
-              <div className="mb-2">
-                <div className="text-[11px] text-maestro-danger mb-1">Unaccounted — offered but not reported</div>
-                <div className="flex flex-wrap gap-1">
-                  {unaccounted.map((id) => (
-                    <span
-                      key={id}
-                      className="inline-flex items-center rounded-full border border-maestro-danger-strong text-maestro-danger px-2 py-0.5 text-[11px] font-mono"
-                    >
-                      {stripNamespace(id)}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-            {instance.skillsTriage.skipped.length > 0 && (
-              <div>
-                <div className="text-[11px] text-maestro-muted mb-1">Skipped</div>
-                <ul className="m-0 list-none p-0 flex flex-col gap-1">
-                  {instance.skillsTriage.skipped.map((s) => {
-                    // A hollow reason (empty or barely there) reads as a lazy skip —
-                    // flag it yellow so it stands out from a justified skip.
-                    const hollow = s.reason.trim().length < 8;
-                    return (
-                      <li key={s.id} className="font-mono text-[11px]">
-                        <span className={hollow ? "text-maestro-warning" : "text-maestro-muted"}>
-                          {stripNamespace(s.id)}
+        {instance.loadedSkills && (
+          <Section title="Skills">
+            {instance.loadedSkills === "unknown" ? (
+              <span className="text-maestro-warning">Unknown: the run's transcript could not be read.</span>
+            ) : (
+              <>
+                <div className="mb-2">
+                  <div className="text-[11px] text-maestro-muted mb-1">Loaded</div>
+                  {instance.loadedSkills.length > 0 ? (
+                    <div className="flex flex-wrap gap-1">
+                      {instance.loadedSkills.map((id) => (
+                        <span
+                          key={id}
+                          className="inline-flex items-center rounded-full border border-maestro-success-strong text-maestro-success px-2 py-0.5 text-[11px] font-mono"
+                        >
+                          {stripNamespace(id)}
                         </span>
-                        <span className="text-maestro-muted"> — {s.reason.trim() || "no reason given"}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="italic">None</span>
+                  )}
+                </div>
+                {notLoaded.length > 0 && (
+                  <div className="mb-2">
+                    <div className="text-[11px] text-maestro-warning mb-1">Offered, not loaded</div>
+                    <div className="flex flex-wrap gap-1">
+                      {notLoaded.map((id) => (
+                        <span
+                          key={id}
+                          className="inline-flex items-center rounded-full border border-maestro-warning-strong text-maestro-warning px-2 py-0.5 text-[11px] font-mono"
+                        >
+                          {stripNamespace(id)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </Section>
         )}

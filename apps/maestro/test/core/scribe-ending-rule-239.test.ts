@@ -47,10 +47,12 @@ describe("239: the report seed's ending note carries the three-way rule", () => 
     expect(note).not.toContain("at most once per run");
   });
 
-  it("a body of the pre-239 ending (the bare partial sentence) is kept as a prior seed", () => {
+  // `425`: two newer bodies replaced it, so the pre-239 ending fell off the two kept priors (`340`).
+  it("the kept prior seeds carry the three-way rule too, and none is the current body", () => {
     const priors = priorReportSeeds("scribe");
-    expect(priors.length).toBeGreaterThan(0);
-    expect(priors.some((p) => p.includes("When you could not finish, end with a condition label"))).toBe(true);
+    expect(priors.length).toBe(2);
+    for (const p of priors) expect(p).toContain(NO_ROUTE_RULE);
+    expect(priors.some((p) => p.includes("When you could not finish, end with a condition label"))).toBe(false);
     expect(priors).not.toContain(note);
   });
 });

@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to orchestrator, hooks and Step 0, skill and handoff injection, channels and run_id, session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.67"
-  last-update: a830b85aeefb21a46e2a766a6ad9008046f7468d
+  version: "2.68"
+  last-update: e9cdeeb7d9ff8f96f1366901cb5fc2d80db341b0
   cleaned-size: 18964
   cleaned-sub-size: 144951
 ---
@@ -59,7 +59,7 @@ Orchestrator (.claude/skills/maestro/SKILL.md); it has no Step 0 of its own
           a containerized worker never merges, the host does (`189`). Detail: task-queue's landing
   ▼ (each Task → subagent)
 SubagentStart (matcher ".*") → maestro-inject-agent-context.js
-  • first run of an agent_id: skills + condition-edge routing + payload protocol + report format, and
+  • first run of an agent_id: skills + condition-edge routing + payload protocol + reply format, and
     this run's lane files inlined, then retired
   • resumed run: Claude Code DROPS the whole additionalContext (`088`); lane files go by path in the
     orchestrator's SendMessage (agent-resume.md)

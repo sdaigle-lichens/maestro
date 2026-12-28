@@ -9,7 +9,7 @@ const text = readFileSync(REVIEWER, "utf8");
 
 describe("the reviewer ends BLOCKED when a check could not run (223)", () => {
   it("the verdict set includes BLOCKED next to SUCCESS and FAIL", () => {
-    expect(text).toContain('"verdict": "SUCCESS | FAIL | BLOCKED"');
+    expect(text).toContain("verdict: SUCCESS | FAIL | BLOCKED"); // `425`: the plain-text reply's verdict line
   });
 
   it("a BLOCKED verdict is defined as a check that could not run, and it ends with HANDOFF: blocked", () => {
