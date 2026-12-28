@@ -720,12 +720,12 @@
     {
       "name": "token-saving-420",
       "task": ".claude/maestro-tasks/420-a-landing-in-a-sandboxed-session-verifies-once-and-needs-no-improvised-script.md",
-      "pane": "w1:p1D",
       "added_at": "2026-12-28T02:54:47.087Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-28T13:28:05.307Z"
     }
   ],
   "log": [
