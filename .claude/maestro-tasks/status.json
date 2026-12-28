@@ -3423,7 +3423,11 @@
   "424-commits-are-scanned-for-secrets-by-a-git-hook-and-verification-checks-the-plugin-version-bump.md": {
     "status": "done",
     "blockedBy": [],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "6326240ecc54007ad3eb3221473df8bbb0de7959",
+      "at": "2026-12-28T18:37:50.179Z"
+    }
   },
   "425-agents-answer-the-main-session-in-at-most-500-characters.md": {
     "status": "done",
