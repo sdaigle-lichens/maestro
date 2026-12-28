@@ -3385,6 +3385,10 @@
       "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "0c7167cbf4bb31e7ec722e40123edc9ab6aa5565",
+      "at": "2026-12-28T13:27:26.743Z"
+    }
   }
 }
