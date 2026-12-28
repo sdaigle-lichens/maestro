@@ -235,14 +235,11 @@ describe("maestro-task-status.cjs worktree decision honours the heartbeat (141)"
       const run = cli(root, ["worktree", "002-b.md"], B);
 
       expect(run.code).toBe(0);
-      if (s.live) {
-        expect(run.stdout).not.toContain("no other live session");
-        expect(run.stdout).toContain("worktree");
-        expect(fs.existsSync(path.join(sessionDir(root, B), "worktree.json"))).toBe(true);
-      } else {
-        expect(run.stdout).toContain("no other live session");
-        expect(fs.existsSync(path.join(sessionDir(root, B), "worktree.json"))).toBe(false);
-      }
+      // `426`: every run gets its own worktree; a live holder only changes the reason given.
+      if (s.live) expect(run.stdout).toContain("another live session");
+      else expect(run.stdout).toContain("works in its own worktree");
+      expect(run.stdout).not.toContain("no other live session");
+      expect(fs.existsSync(path.join(sessionDir(root, B), "worktree.json"))).toBe(true);
     });
   }
 
@@ -255,16 +252,16 @@ describe("maestro-task-status.cjs worktree decision honours the heartbeat (141)"
 
     const run = cli(root, ["freeform-check"], B);
     expect(run.code).toBe(0);
-    expect(run.stdout).not.toContain("no other live session");
+    expect(run.stdout).toContain(A);
 
     // Zero A's heartbeat (its process ended): a fresh freeform-check from a third session sees nobody.
     setMtime(hbFile(root, A), 0);
     const C = "sess-ccc-141";
     fs.mkdirSync(sessionDir(root, C), { recursive: true });
     const again = cli(root, ["freeform-check"], C);
-    // A is dead, and B (moved into a worktree above) recorded no workflow and holds no claim, so C
-    // works in the main checkout.
-    expect(again.stdout).toContain("no other live session");
+    // A is dead: C is not told about A, and gets its own worktree all the same (426).
+    expect(again.stdout).not.toContain(A);
+    expect(again.stdout).toContain("works in its own worktree");
   });
 });
 

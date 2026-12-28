@@ -166,21 +166,25 @@ describe("worktree naming and root resolution (pure)", () => {
 });
 
 describe("maestro-task-status.cjs worktree (074)", () => {
-  it("solo session: no worktree is created and nothing moves", async () => {
+  it("solo session: its own worktree is created on the task branch, with its session state moved there (426)", async () => {
     const root = await installed();
     makeLiveSession(root, SESSION_A);
     expect(cli(root, ["claim", "001-a.md"], SESSION_A).code).toBe(0);
 
     const run = cli(root, ["worktree", "001-a.md"], SESSION_A);
 
+    const wt = wtPathFor(root, "001");
     expect(run.code).toBe(0);
-    expect(run.stdout).toContain("no worktree needed");
-    expect(fs.existsSync(wtPathFor(root, "001"))).toBe(false);
-    expect(git(root, "branch", "--list", "task-001")).toBe("");
-    expect(fs.existsSync(path.join(sessionDir(root, SESSION_A), "worktree.json"))).toBe(false);
+    expect(run.stdout).toContain("works in its own worktree");
+    expect(run.stdout).not.toContain("no worktree needed");
+    expect(run.stdout).toContain(wt);
+    expect(fs.existsSync(wt)).toBe(true);
+    expect(git(wt, "rev-parse", "--abbrev-ref", "HEAD")).toBe("task-001");
+    expect(fs.existsSync(path.join(wt, ".claude", "maestro.json"))).toBe(true);
+    expect(readWorktreePointer(path.join(root, ".claude"), SESSION_A)).toMatchObject({ path: wt, branch: "task-001" });
   });
 
-  it("a dead foreign claim does not trigger a worktree", async () => {
+  it("a dead foreign claim does not block: the session still gets its own worktree (426)", async () => {
     const root = await twoSessions();
     const stale = new Date(Date.now() - 20 * 60 * 1000);
     fs.utimesSync(path.join(sessionDir(root, SESSION_A), "log.jsonl"), stale, stale);
@@ -188,8 +192,9 @@ describe("maestro-task-status.cjs worktree (074)", () => {
 
     const run = cli(root, ["worktree", "002-b.md"], SESSION_B);
 
-    expect(run.stdout).toContain("no worktree needed");
-    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+    expect(run.stdout).toContain("works in its own worktree");
+    expect(run.stdout).not.toContain("REFUSED");
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(true);
   });
 
   it("live foreign claim: creates sibling worktree on task-NNN with the install and its own state", async () => {
@@ -304,8 +309,8 @@ describe("maestro-task-status.cjs worktree (074)", () => {
     const run = cli(root, ["worktree", "003-c.md"], SESSION_C);
 
     expect(claim.stdout).toContain("claimed");
-    expect(run.stdout).toContain("no worktree needed"); // dead claims are not "live foreign"
-    expect(fs.existsSync(wtPathFor(root, "003"))).toBe(false);
+    expect(run.stdout).toContain("works in its own worktree"); // dead claims are not "live foreign"
+    expect(fs.existsSync(wtPathFor(root, "003"))).toBe(true);
     // The dead session's claim was reaped when C looked; its worktree is untouched.
     expect(fs.existsSync(path.join(wt, "work.txt"))).toBe(true);
     expect(git(root, "branch", "--list", "task-002")).toContain("task-002");
@@ -462,11 +467,11 @@ describe("freeform /maestro session presence (098)", () => {
     expect(cli(root, ["freeform-check"], SESSION_B).stdout).toContain("already works in worktree");
   });
 
-  it("freeform after freeform: the second one gets a worktree, the first stays in the main checkout", async () => {
+  it("freeform after freeform: each gets its own worktree; the first is left as it is (426)", async () => {
     const root = await installed();
     fs.mkdirSync(path.join(tasksDir(root), "claims"), { recursive: true });
     makeFreeformSession(root, SESSION_A);
-    expect(cli(root, ["freeform-check"], SESSION_A).stdout).toContain("no worktree needed");
+    expect(cli(root, ["freeform-check"], SESSION_A).stdout).toContain("works in its own worktree");
     makeFreeformSession(root, SESSION_B);
 
     const run = cli(root, ["freeform-check"], SESSION_B);
@@ -475,8 +480,8 @@ describe("freeform /maestro session presence (098)", () => {
     expect(run.stdout).toContain(SESSION_A);
     expect(run.stdout).toContain(wt);
     expect(git(wt, "rev-parse", "--abbrev-ref", "HEAD")).toBe(freeformBranch(SESSION_B));
-    expect(fs.existsSync(freeformWtPath(root, SESSION_A))).toBe(false);
-    expect(fs.existsSync(path.join(sessionDir(root, SESSION_A), "worktree.json"))).toBe(false);
+    expect(fs.existsSync(freeformWtPath(root, SESSION_A))).toBe(true);
+    expect(git(freeformWtPath(root, SESSION_A), "rev-parse", "--abbrev-ref", "HEAD")).toBe(freeformBranch(SESSION_A));
   });
 
   // liveForeignClaim must still reach liveFreeformSession when claims/ does not exist yet.
@@ -490,15 +495,16 @@ describe("freeform /maestro session presence (098)", () => {
     expect(fs.existsSync(freeformWtPath(root, SESSION_B))).toBe(true);
   });
 
-  it("alone: freeform-check says no worktree needed and creates nothing", async () => {
+  it("alone: freeform-check creates the freeform worktree and binds the session (426)", async () => {
     const root = await installed();
     makeFreeformSession(root, SESSION_A);
     const run = cli(root, ["freeform-check"], SESSION_A);
     expect(run.code).toBe(0);
-    expect(run.stdout).toContain("no worktree needed");
-    expect(fs.existsSync(freeformWtPath(root, SESSION_A))).toBe(false);
-    expect(git(root, "branch", "--list", "freeform-*")).toBe("");
-    expect(fs.existsSync(path.join(sessionDir(root, SESSION_A), "worktree.json"))).toBe(false);
+    expect(run.stdout).toContain("works in its own worktree");
+    expect(run.stdout).not.toContain("no worktree needed");
+    expect(fs.existsSync(freeformWtPath(root, SESSION_A))).toBe(true);
+    expect(git(root, "branch", "--list", freeformBranch(SESSION_A))).toContain(freeformBranch(SESSION_A));
+    expect(readWorktreePointer(path.join(root, ".claude"), SESSION_A)).toMatchObject({ freeform: true });
   });
 
   it("an existing freeform worktree path or branch is reported, never reused or overwritten", async () => {
@@ -526,7 +532,9 @@ describe("freeform /maestro session presence (098)", () => {
       JSON.stringify({ workflow: "feature", active_task: "001-a.md" })
     );
     makeLiveSession(root, SESSION_B);
-    expect(cli(root, ["freeform-check"], SESSION_B).stdout).toContain("no worktree needed");
+    const run = cli(root, ["freeform-check"], SESSION_B);
+    expect(run.stdout).not.toContain(SESSION_A);
+    expect(run.stdout).toContain("works in its own worktree");
   });
 
   it("stale presence is ignored: an idle log (20 min) or a removed session dir", async () => {
@@ -536,10 +544,10 @@ describe("freeform /maestro session presence (098)", () => {
     const stale = new Date(Date.now() - 20 * 60 * 1000);
     fs.utimesSync(path.join(sessionDir(root, SESSION_A), "log.jsonl"), stale, stale);
 
-    expect(cli(root, ["freeform-check"], SESSION_B).stdout).toContain("no worktree needed");
+    expect(cli(root, ["freeform-check"], SESSION_B).stdout).not.toContain(SESSION_A);
     cli(root, ["claim", "001-a.md"], SESSION_B);
-    expect(cli(root, ["worktree", "001-a.md"], SESSION_B).stdout).toContain("no worktree needed");
-    expect(fs.existsSync(wtPathFor(root, "001"))).toBe(false);
+    expect(cli(root, ["worktree", "001-a.md"], SESSION_B).stdout).toContain("works in its own worktree");
+    expect(fs.existsSync(wtPathFor(root, "001"))).toBe(true);
   });
 
   it("a removed session dir (SessionEnd) clears the presence", async () => {
@@ -547,8 +555,8 @@ describe("freeform /maestro session presence (098)", () => {
     makeFreeformSession(root, SESSION_C);
     makeFreeformSession(root, SESSION_D);
     fs.rmSync(sessionDir(root, SESSION_C), { recursive: true, force: true });
-    expect(cli(root, ["freeform-check"], SESSION_D).stdout).toContain("no worktree needed");
-    expect(fs.existsSync(freeformWtPath(root, SESSION_D))).toBe(false);
+    expect(cli(root, ["freeform-check"], SESSION_D).stdout).not.toContain(SESSION_C);
+    expect(fs.existsSync(freeformWtPath(root, SESSION_D))).toBe(true);
   });
 
   it("never appears in claims/, status.json, the task list, or maestro-epic show", async () => {
@@ -692,6 +700,30 @@ describe("agent context injection in a worktree session (074)", () => {
     expect(inWt.stdout).not.toMatch(/isolated/i);
     expect(solo.status).toBe(0);
     expect(solo.stdout).not.toContain("Git worktree");
+
+    // `426`: the note for a session in the main checkout keeps its items, drops the stamping line for a
+    // non-scribe agent, and is at most half the old note's size (1406 characters at this repo's paths).
+    expect(inWt.stdout).toContain("Your shell starts in the main checkout");
+    expect(inWt.stdout).toContain("Your channel folder is");
+    expect(inWt.stdout).not.toContain("--root");
+    expect(inWt.stdout).not.toContain("skill-stamping");
+    const note = inWt.stdout.slice(
+      inWt.stdout.indexOf("Git worktree:"),
+      inWt.stdout.indexOf("Do not merge, push, or remove the worktree or branch.") + 60
+    );
+    expect(note.length).toBeLessThanOrEqual(703);
+    const scribe = runScript([script], {
+      encoding: "utf8",
+      env: hookEnv(root, SESSION_B),
+      input: JSON.stringify({
+        hook_event_name: "SubagentStart",
+        session_id: SESSION_B,
+        agent_type: "scribe",
+        agent_id: "agent-2",
+        cwd: root,
+      }),
+    });
+    expect(scribe.stdout).toContain(`--root ${wt}`);
   });
 });
 
@@ -722,7 +754,7 @@ describe("worktree for an epic task or a containerized worker, with no other ses
     expect(git(root, "branch", "--list", "task-001")).toContain("task-001");
   });
 
-  it("a non-epic task keeps the old rule: solo means no worktree", async () => {
+  it("a non-epic task alone gets its own worktree too: the rule no longer depends on the epic (426)", async () => {
     const root = await installed();
     setTaskEpic(root, ["001-a.md"], "my-epic");
     makeLiveSession(root, SESSION_A);
@@ -730,8 +762,9 @@ describe("worktree for an epic task or a containerized worker, with no other ses
 
     const run = cli(root, ["worktree", "002-b.md"], SESSION_A);
 
-    expect(run.stdout).toContain("no worktree needed");
-    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+    expect(run.stdout).toContain("works in its own worktree");
+    expect(run.stdout).not.toContain("belongs to epic");
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(true);
   });
 
   it("any task run inside a worker container gets a worktree, with no claim by anyone else", async () => {
@@ -750,14 +783,18 @@ describe("worktree for an epic task or a containerized worker, with no other ses
     makeLiveSession(root, SESSION_A);
     expect(cli(root, ["claim", "002-b.md"], SESSION_A).code).toBe(0);
     const run = cliEnv(root, SESSION_A, { args: "worktree 002-b.md", runtime: "host" });
-    expect(run.stdout).toContain("no worktree needed");
+    expect(run.stdout).toContain("works in its own worktree");
+    expect(run.stdout).not.toContain("containerized worker");
   });
 
   it("a freeform run in a container gets a freeform worktree alone; on a host it does not", async () => {
     const root = await installed();
     makeFreeformSession(root, SESSION_A);
-    const host = cli(root, ["freeform-check"], SESSION_A);
-    expect(host.stdout).toContain("no worktree needed");
+    const hostRoot = await installed("repo-host");
+    makeFreeformSession(hostRoot, SESSION_A);
+    const host = cli(hostRoot, ["freeform-check"], SESSION_A);
+    expect(host.stdout).toContain("works in its own worktree");
+    expect(host.stdout).not.toContain("containerized worker");
 
     const run = cliEnv(root, SESSION_A, { args: "freeform-check", runtime: "docker" });
 
@@ -765,7 +802,7 @@ describe("worktree for an epic task or a containerized worker, with no other ses
     expect(fs.existsSync(freeformWtPath(root, SESSION_A))).toBe(true);
   });
 
-  it("a malformed or missing status.json does not make a task an epic task: the old rule holds", async () => {
+  it("a malformed or missing status.json does not make a task an epic task: no epic line, a worktree is still made (426)", async () => {
     const root = await installed();
     makeLiveSession(root, SESSION_A);
     expect(cli(root, ["claim", "002-b.md"], SESSION_A).code).toBe(0);
@@ -774,17 +811,23 @@ describe("worktree for an epic task or a containerized worker, with no other ses
     fs.writeFileSync(statusPath, "{ not json");
     const malformed = cli(root, ["worktree", "002-b.md"], SESSION_A);
     expect(malformed.code).toBe(0);
-    expect(malformed.stdout).toContain("no worktree needed");
-    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+    expect(malformed.stdout).toContain("works in its own worktree");
+    expect(malformed.stdout).not.toContain("belongs to epic");
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(true);
 
-    fs.rmSync(statusPath, { force: true });
-    const missing = cli(root, ["worktree", "002-b.md"], SESSION_A);
+    // Second case on a fresh repo: a missing status.json.
+    const root2 = await installed("repo2");
+    makeLiveSession(root2, SESSION_A);
+    expect(cli(root2, ["claim", "002-b.md"], SESSION_A).code).toBe(0);
+    fs.rmSync(path.join(tasksDir(root2), "status.json"), { force: true });
+    const missing = cli(root2, ["worktree", "002-b.md"], SESSION_A);
     expect(missing.code).toBe(0);
-    expect(missing.stdout).toContain("no worktree needed");
-    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+    expect(missing.stdout).toContain("works in its own worktree");
+    expect(missing.stdout).not.toContain("belongs to epic");
+    expect(fs.existsSync(wtPathFor(root2, "002"))).toBe(true);
   });
 
-  it("a blank epic name is not an epic: the old rule holds", async () => {
+  it("a blank epic name is not an epic: no epic line, a worktree is still made (426)", async () => {
     const root = await installed();
     makeLiveSession(root, SESSION_A);
     expect(cli(root, ["claim", "002-b.md"], SESSION_A).code).toBe(0);
@@ -796,9 +839,9 @@ describe("worktree for an epic task or a containerized worker, with no other ses
     const run = cli(root, ["worktree", "002-b.md"], SESSION_A);
 
     expect(run.code).toBe(0);
-    expect(run.stdout).toContain("no worktree needed");
+    expect(run.stdout).toContain("works in its own worktree");
     expect(run.stdout).not.toContain("belongs to epic");
-    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(true);
   });
 
   it("a containerized worker with another session's claim still gets its own worktree, and the message names that session", async () => {
@@ -920,5 +963,348 @@ describe("a containerized worker's worktree on the launcher's mount point (186)"
     expect(run.stdout).toContain("runs in its own worktree");
     expect(git(wt, "rev-parse", "--abbrev-ref", "HEAD")).toBe("task-002");
     expect(fs.readFileSync(config, "utf8")).toBe(before);
+  });
+});
+
+describe("every run's worktree: fallback, --session, adoption and notice (426)", () => {
+  const wtOf = (root: string, n: string) => wtPathFor(root, n);
+  const worktreeCount = (root: string) =>
+    git(root, "worktree", "list", "--porcelain")
+      .split("\n")
+      .filter((l) => l.startsWith("worktree ")).length;
+  const freshNoCommit = async (name: string) => {
+    const root = await installed(name);
+    fs.rmSync(path.join(root, ".git"), { recursive: true, force: true });
+    git(root, "init", "-q", "-b", "main");
+    makeLiveSession(root, SESSION_A);
+    return root;
+  };
+
+  // Part 2: each case of the fallback, and the two that never fall back.
+  it("no git repository: a lone task stays in the main checkout, with the reason (426)", async () => {
+    const root = await installed("nogit");
+    fs.rmSync(path.join(root, ".git"), { recursive: true, force: true });
+    makeLiveSession(root, SESSION_A);
+    const run = cli(root, ["worktree", "001-a.md"], SESSION_A);
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("works in the main checkout: the project is not a git repository");
+    expect(fs.existsSync(wtOf(root, "001"))).toBe(false);
+  });
+
+  it("no commit yet: a lone task stays in the main checkout, with the reason (426)", async () => {
+    const root = await freshNoCommit("nocommit");
+    const run = cli(root, ["worktree", "001-a.md"], SESSION_A);
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("the repository has no commit yet");
+    expect(fs.existsSync(wtOf(root, "001"))).toBe(false);
+  });
+
+  it("below the git top level: a lone task stays in the main checkout, with the reason (426)", async () => {
+    const root = await installed("below");
+    const sub = path.join(root, "pkg");
+    fs.mkdirSync(sub, { recursive: true });
+    fs.cpSync(path.join(root, ".claude"), path.join(sub, ".claude"), { recursive: true });
+    makeLiveSession(sub, SESSION_A);
+    const run = cli(sub, ["worktree", "001-a.md"], SESSION_A);
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("the project sits below the git top level");
+    expect(fs.existsSync(wtOf(root, "001"))).toBe(false);
+  });
+
+  it("origin/HEAD unset and no remote: a lone task stays in the main checkout, with the reason (426)", async () => {
+    const root = await installed("nohead");
+    git(root, "update-ref", "-d", "--no-deref", "refs/remotes/origin/HEAD");
+    makeLiveSession(root, SESSION_A);
+    const run = cli(root, ["worktree", "001-a.md"], SESSION_A);
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("origin/HEAD is unset and the repository has no remote");
+
+    expect(fs.existsSync(wtOf(root, "001"))).toBe(false);
+  });
+
+  it("origin/HEAD unset with a remote: refused alone too, with the one-line fix (426)", async () => {
+    const root = await installed("remote-nohead");
+    git(root, "update-ref", "-d", "--no-deref", "refs/remotes/origin/HEAD");
+    git(root, "remote", "add", "origin", root);
+    makeLiveSession(root, SESSION_A);
+    const run = cli(root, ["worktree", "001-a.md"], SESSION_A);
+    expect(run.stdout).not.toContain("works in its own worktree");
+    expect(fs.existsSync(wtOf(root, "001"))).toBe(false);
+    expect(run.stdout + run.stderr).toContain("origin/HEAD");
+  });
+
+  it("no task number: a lone task stays in the main checkout, with the reason (426)", async () => {
+    const root = await installed("nonumber");
+    writeTask(root, "notes.md", "Notes");
+    makeLiveSession(root, SESSION_A);
+    const run = cli(root, ["worktree", "notes.md"], SESSION_A);
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("has no task number");
+    expect(run.stdout).toContain("works in the main checkout");
+  });
+
+  it("an epic task never falls back to the main checkout: refused where a lone task would stay (426)", async () => {
+    const root = await freshNoCommit("epic-nocommit");
+    setTaskEpic(root, ["001-a.md"], "my-epic");
+    const run = cli(root, ["worktree", "001-a.md"], SESSION_A);
+    expect(run.stdout).toContain("REFUSED");
+    expect(run.stdout).toContain("belongs to epic my-epic");
+    expect(run.stdout).not.toContain("works in the main checkout");
+    expect(worktreeCount(root)).toBe(1);
+  });
+
+  it("a container worker never falls back to the main checkout: refused where a lone host run would stay (426)", async () => {
+    const root = await freshNoCommit("docker-nocommit");
+    const run = cli(root, ["worktree", "001-a.md"], SESSION_A, { MAESTRO_WORKER_RUNTIME: "docker" });
+    expect(run.stdout).toContain("REFUSED");
+    expect(run.stdout).toContain("containerized worker");
+    expect(run.stdout).not.toContain("works in the main checkout");
+    expect(worktreeCount(root)).toBe(1);
+  });
+
+  // Part 3: --session with the environment unset, and its refusals.
+  it("--session binds the session with CLAUDE_CODE_SESSION_ID unset (426)", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    const run = cli(root, ["worktree", "001-a.md", "--session", SESSION_A], null);
+    const wt = wtOf(root, "001");
+    expect(run.code, run.stderr).toBe(0);
+    expect(run.stdout).toContain(wt);
+    expect(readWorktreePointer(path.join(root, ".claude"), SESSION_A)).toMatchObject({ path: wt, branch: "task-001" });
+  });
+
+  it("--session refusals (malformed, unknown, mismatched) exit 1, say nothing was changed, and create nothing (426)", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    makeLiveSession(root, SESSION_B);
+    const before = worktreeCount(root);
+    const malformed = cli(root, ["worktree", "001-a.md", "--session", "bad id!"], null);
+    const unknown = cli(root, ["worktree", "001-a.md", "--session", "sess-unknown-999"], null);
+    const mismatch = cli(root, ["worktree", "001-a.md", "--session", SESSION_B], SESSION_A);
+    for (const r of [malformed, unknown, mismatch]) {
+      expect(r.code).toBe(1);
+      expect(r.stdout + r.stderr).toContain("Nothing was changed");
+    }
+    expect(mismatch.stdout + mismatch.stderr).toContain(`is not this session (${SESSION_A})`);
+    expect(worktreeCount(root)).toBe(before);
+    expect(fs.existsSync(wtOf(root, "001"))).toBe(false);
+    expect(fs.existsSync(path.join(sessionDir(root, SESSION_B), "worktree.json"))).toBe(false);
+  });
+
+  it("excluded worktree and freeform-check print the session id after the task file, only when the environment has one (426)", async () => {
+    const root = await installed();
+    const withEnv = cli(root, ["excluded", "worktree", "001-a.md"], SESSION_A).stdout;
+    expect(withEnv).toContain(`worktree '001-a.md' --session '${SESSION_A}'`);
+    const noEnv = cli(root, ["excluded", "worktree", "001-a.md"], null).stdout;
+    expect(noEnv).not.toContain("--session");
+    expect(cli(root, ["excluded", "freeform-check"], SESSION_B).stdout).toContain(
+      `freeform-check --session '${SESSION_B}'`
+    );
+  });
+
+  it("the printed line, run in the session's worktree with the environment unset, binds that session (426)", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["worktree", "001-a.md"], SESSION_A).code).toBe(0);
+    const wt = wtOf(root, "001");
+    const again = cli(wt, ["worktree", "001-a.md", "--session", SESSION_A], null);
+    expect(again.code, again.stdout + again.stderr).toBe(0);
+    expect(again.stdout).toContain(wt);
+    expect(readWorktreePointer(path.join(root, ".claude"), SESSION_A)).toMatchObject({ path: wt });
+  });
+
+  // Part 4: a worktree the user made after a sandbox block is adopted by the rerun.
+  it("the rerun adopts the user's worktree, copies .worktreeinclude files and excluded .claude folders, and overwrites nothing (426)", async () => {
+    const root = await installed("adopt");
+    fs.writeFileSync(path.join(root, ".worktreeinclude"), "local.env\n");
+    fs.writeFileSync(path.join(root, "local.env"), "LOCAL=1\n");
+    fs.mkdirSync(path.join(root, "pkg", ".claude"), { recursive: true });
+    fs.writeFileSync(path.join(root, "pkg", ".claude", "cfg.json"), "{}\n");
+    fs.appendFileSync(path.join(root, ".git", "info", "exclude"), "pkg/.claude/\n");
+    makeLiveSession(root, SESSION_A);
+    const wt = wtOf(root, "001");
+    git(root, "worktree", "add", "-q", "-b", "task-001", wt);
+    fs.writeFileSync(path.join(wt, "local.env"), "MINE\n");
+
+    const run = cli(root, ["worktree", "001-a.md", "--session", SESSION_A], null);
+
+    expect(run.code, run.stdout + run.stderr).toBe(0);
+    expect(run.stdout).toContain(wt);
+    expect(fs.readFileSync(path.join(wt, "local.env"), "utf8")).toBe("MINE\n");
+    expect(fs.readFileSync(path.join(wt, "pkg", ".claude", "cfg.json"), "utf8")).toBe("{}\n");
+    expect(readWorktreePointer(path.join(root, ".claude"), SESSION_A)).toMatchObject({ path: wt, branch: "task-001" });
+  });
+
+  it("the rerun adopts a freeform worktree made by the user on the session's own freeform branch (426)", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    const wt = freeformWtPath(root, SESSION_A);
+    git(root, "worktree", "add", "-q", "-b", freeformBranch(SESSION_A), wt);
+    const run = cli(root, ["freeform-check", "--session", SESSION_A], null);
+    expect(run.code, run.stdout + run.stderr).toBe(0);
+    expect(run.stdout).toContain(wt);
+    expect(readWorktreePointer(path.join(root, ".claude"), SESSION_A)).toMatchObject({ path: wt, freeform: true });
+  });
+
+  it("a worktree held by a live session is refused for another session (426)", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    makeLiveSession(root, SESSION_B);
+    expect(cli(root, ["worktree", "001-a.md"], SESSION_A).code).toBe(0);
+    const run = cli(root, ["worktree", "001-a.md"], SESSION_B);
+    expect(run.stdout).toContain("held by a live session");
+    expect(run.stdout).not.toContain("already has its registered worktree");
+    expect(fs.existsSync(path.join(sessionDir(root, SESSION_B), "worktree.json"))).toBe(false);
+  });
+
+  // Part 1: one session, several pieces of work.
+  it("task A then task B in one session: each gets its own worktree and branch, A is left as it is (426)", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["worktree", "001-a.md"], SESSION_A).code).toBe(0);
+    const second = cli(root, ["worktree", "002-b.md"], SESSION_A);
+    expect(second.code).toBe(0);
+    expect(git(wtOf(root, "002"), "rev-parse", "--abbrev-ref", "HEAD")).toBe("task-002");
+    expect(git(wtOf(root, "001"), "rev-parse", "--abbrev-ref", "HEAD")).toBe("task-001");
+  });
+
+  it("a freeform run then a task in one session: separate worktrees, both kept (426)", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["freeform-check"], SESSION_A).code).toBe(0);
+    expect(cli(root, ["worktree", "001-a.md"], SESSION_A).code).toBe(0);
+    expect(fs.existsSync(freeformWtPath(root, SESSION_A))).toBe(true);
+    expect(fs.existsSync(wtOf(root, "001"))).toBe(true);
+  });
+
+  it("a session started inside task A's worktree is refused for task B and told to open a new session (426)", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    expect(cli(root, ["worktree", "001-a.md"], SESSION_A).code).toBe(0);
+    const wt = wtOf(root, "001");
+    const run = cli(wt, ["worktree", "002-b.md"], SESSION_A);
+    expect(run.stdout).toContain("REFUSED");
+    expect(run.stdout).toContain("open a new session in the main checkout");
+    expect(fs.existsSync(wtOf(root, "002"))).toBe(false);
+  });
+
+  // Part 5: the notice for work left in the main checkout.
+  it("the notice appears for uncommitted tracked changes and for a non-default branch, not for a clean checkout (426)", async () => {
+    const clean = await installed("clean");
+    makeLiveSession(clean, SESSION_A);
+    expect(cli(clean, ["worktree", "001-a.md"], SESSION_A).stdout).not.toContain("NOTE:");
+
+    const dirty = await installed("dirty");
+    makeLiveSession(dirty, SESSION_A);
+    fs.appendFileSync(path.join(dirty, "app.txt"), "edit\n");
+    const dirtyRun = cli(dirty, ["worktree", "001-a.md"], SESSION_A);
+    expect(dirtyRun.stdout).toContain("that work is not in the worktree");
+
+    const branch = await installed("branch");
+    makeLiveSession(branch, SESSION_A);
+    git(branch, "switch", "-q", "-c", "side");
+    expect(cli(branch, ["worktree", "001-a.md"], SESSION_A).stdout).toContain("that work is not in the worktree");
+  });
+
+  it("untracked Maestro state (.claude/channels) does not trigger the notice (426)", async () => {
+    const root = await installed();
+    makeLiveSession(root, SESSION_A);
+    fs.mkdirSync(path.join(root, ".claude", "channels", "task-x"), { recursive: true });
+    fs.writeFileSync(path.join(root, ".claude", "channels", "task-x", "a.md"), "x\n");
+    expect(cli(root, ["worktree", "001-a.md"], SESSION_A).stdout).not.toContain("NOTE:");
+  });
+});
+
+describe("texts and sizes of the orchestrator and the agent note (426)", () => {
+  it("the orchestrator templates do not grow: at most their size at HEAD (13900 and 14698 bytes)", () => {
+    expect(fs.statSync(path.join(PLUGIN_ROOT, "templates", "maestro", "SKILL.md")).size).toBeLessThanOrEqual(13900);
+    expect(
+      fs.statSync(path.join(PLUGIN_ROOT, "..", "..", ".claude", "skills", "maestro", "SKILL.md")).size
+    ).toBeLessThanOrEqual(14698);
+  });
+
+  it("no shipped text still says a lone session works in the main checkout, or uses the old reasons (426)", () => {
+    // Files the backend's notHandled list leaves to @scribe (part 8) are skipped here, named in the handoff.
+    const skipped = new Set([
+      "plugins/maestro/skills/maestro-install/references/sandbox.md",
+      ".claude/skills/task-queue/sub-concepts/task-claims.md",
+    ]);
+    const repo = path.resolve(PLUGIN_ROOT, "..", "..");
+    const roots = [
+      path.join(PLUGIN_ROOT, "skills"),
+      path.join(PLUGIN_ROOT, "templates"),
+      path.join(PLUGIN_ROOT, "scripts"),
+      path.join(repo, ".claude", "skills"),
+    ];
+    const bad = /no worktree needed|no other live session|another Maestro session is working in the main checkout/;
+    const hits: string[] = [];
+    const walk = (dir: string) => {
+      for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = path.join(dir, ent.name);
+        if (ent.isDirectory()) walk(p);
+        else if (
+          /\.(md|cjs|js)$/.test(ent.name) &&
+          !skipped.has(path.relative(repo, p)) &&
+          bad.test(fs.readFileSync(p, "utf8"))
+        )
+          hits.push(path.relative(repo, p));
+      }
+    };
+    for (const r of roots) if (fs.existsSync(r)) walk(r);
+    expect(hits).toEqual([]);
+  });
+});
+
+describe("sub-folder projects and nested worktrees (426 round 2)", () => {
+  async function subFolder(name: string) {
+    const root = await installed(name);
+    const sub = path.join(root, "pkg");
+    fs.mkdirSync(sub, { recursive: true });
+    fs.cpSync(path.join(root, ".claude"), path.join(sub, ".claude"), { recursive: true });
+    return { root, sub };
+  }
+
+  it("freeform-check from a sub-folder project gets the below-top-level reason, not 'started inside' (426 round 2)", async () => {
+    const { root, sub } = await subFolder("sub-ff");
+    makeFreeformSession(sub, SESSION_A);
+    const run = cli(sub, ["freeform-check"], SESSION_A);
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("the project sits below the git top level");
+    expect(run.stdout).not.toContain("started inside");
+    expect(run.stdout).not.toContain("REFUSED");
+    expect(git(root, "branch", "--list", "freeform-*")).toBe("");
+  });
+
+  it("a sub-folder project with a live foreign claim is refused with the below-top-level reason (426 round 2)", async () => {
+    const { root, sub } = await subFolder("sub-foreign");
+    makeLiveSession(sub, SESSION_A);
+    makeLiveSession(sub, SESSION_B);
+    expect(cli(sub, ["claim", "001-a.md"], SESSION_B).stdout).toContain("claimed");
+    const run = cli(sub, ["worktree", "002-b.md"], SESSION_A);
+    expect(run.stdout).toContain("REFUSED");
+    expect(run.stdout).toContain("the project sits below the git top level");
+    expect(run.stdout).not.toContain("started inside");
+    expect(git(root, "branch", "--list", "task-002")).toBe("");
+  });
+
+  it("--session from a sub-folder with the environment unset refuses a folder that exists only at the repo top (426 round 2)", async () => {
+    const { root, sub } = await subFolder("sub-session");
+    makeLiveSession(root, SESSION_A);
+    const run = cli(sub, ["worktree", "001-a.md", "--session", SESSION_A], null);
+    expect(run.code).toBe(1);
+    expect(run.stdout + run.stderr).toContain("Nothing was changed");
+    expect(fs.existsSync(path.join(sub, "..", "pkg-task-001"))).toBe(false);
+  });
+
+  it("a linked worktree nested inside the main folder is still recognised as this session's worktree (426 round 2)", async () => {
+    const root = await installed("nested");
+    makeLiveSession(root, SESSION_A);
+    const nested = path.join(root, "nest-009");
+    git(root, "worktree", "add", "-q", "-b", "task-009", nested);
+    fs.mkdirSync(path.join(nested, ".claude", "maestro_sessions", SESSION_A), { recursive: true });
+    const run = cli(nested, ["worktree", "002-b.md"], SESSION_A);
+    expect(run.stdout).toContain("REFUSED");
+    expect(run.stdout).toContain("started inside the worktree");
+    expect(fs.existsSync(wtPathFor(root, "002"))).toBe(false);
   });
 });

@@ -212,7 +212,7 @@ describe("419: the moved rules stay in their part, for both runtimes", () => {
 
   it("freeform: the worker-container clause is in the Docker text only", () => {
     both("freeform", "excluded freeform-check");
-    only("freeform", "or in a worker container", true);
+    only("freeform", "a worker container never does", true);
   });
 
   it("routing: the hook-did-not-run line and the plan-step rule are in both runtimes", () => {
