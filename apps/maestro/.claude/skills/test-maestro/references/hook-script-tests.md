@@ -112,7 +112,7 @@ The measuring code is `scripts/verify-runs.mjs`; its test is `test/core/verify-r
 - Content is untrusted (workers can write to it): symbolic links to the folder, the log or `.old` are refused,
   reads are bounded, and the summary recomputes `counted` and `reason` instead of trusting the stored mark.
 - Fields: checkout, dir, command, environment (`host` | `docker`), platform, waitMs, queuedAlone, queue, start,
-  durationMs, exitCode, signal, peakRamMb, averageCores, cache, atStart (totalRamMb, availableRamMb, cores,
+  durationMs, exitCode, signal, peakRamMb, averageCores, cache, cacheRule (`2` from `423`), atStart (totalRamMb, availableRamMb, cores,
   loadAverage), cgroupMemoryPeakMb, sampleIntervalMs, overhead (samples, samplingMs, cacheScanMs, wrapperCpuMs),
   counted, reason.
 - Runs that never started write no line: a duplicate refusal (exit 75), or an interrupt while waiting.
@@ -134,10 +134,14 @@ The measuring code is `scripts/verify-runs.mjs`; its test is `test/core/verify-r
   and it is a peak since the container started. It is an **extra labelled field, never the peak RAM**.
 - **macOS host:** duration is recorded; `peakRamMb`, `averageCores`, `availableRamMb` and `cgroupMemoryPeakMb` are
   `unknown`, never `0`. A Docker worker on a Mac is Linux, so it is measured.
-- **Cache result** (`cache`) compares the `<hash>-meta.json` names and mtimes in the Turborepo cache folders before
-  and after the run (`TURBO_CACHE_DIR`, else the main checkout's and the checkout's `.turbo/cache`). A new meta whose
-  manifest lists `apps/maestro/.turbo/turbo-test.log` is `ran`. A successful run with no such meta is `cached`.
-  An unreadable folder, or a failed run with no such meta, is `cache unknown`. A command without `turbo` is `not cached`.
+- **Cache result** (`cache`) uses three things: the `<hash>-meta.json` names and mtimes in the Turborepo cache folders
+  before and after the run (`TURBO_CACHE_DIR`, else the main checkout's and the checkout's `.turbo/cache`); whether
+  the run's own `apps/maestro/.turbo/turbo-test.log` was rewritten, watched from start to end (`423`); and whether
+  those folders can be written. A new meta whose manifest lists the test log is `ran`, whatever the exit code. A
+  failed run with no such meta is `cache unknown`. A successful run whose log was written at least 2 s apart is `ran`, even with no new meta: a
+  container's cache is read-only, so turbo saves nothing (`workers-and-landing`, Container). Otherwise a successful run
+  is `cached` when the folders can be written, or when the log stays untouched, or when it was rewritten in one go
+  with the size of a saved log; else `cache unknown`. A command without `turbo` is `not cached`.
   `TURBO_RUN_SUMMARY` was not used: it prints a line into the caller's output, and this must change nothing visible.
 
 **What `just verify-stats` counts:**
@@ -145,6 +149,9 @@ The measuring code is `scripts/verify-runs.mjs`; its test is `test/core/verify-r
 - Counted: exit `0`, no signal, queued alone (queue `alone`), and cache `ran` or `not cached`.
 - Left out, listed by reason: `interrupted`, `failed`, `possibly overlapping` (queue `N slots`, `off`, `not queued`
   or `lost its turn`), `cached`, `cache unknown`. Unreadable lines are counted too.
+- **Old Docker marks (`423`).** Before `423` every successful Docker run was marked `cached`, executed or not. A Docker
+  line marked `cached` with no `cacheRule: 2` is left out as `marked cached by the old Docker rule`, and the summary
+  says those marks are unreliable. The log is not rewritten. Lines from `423` on are judged by the rule above.
 - Grouped by environment, folder and command. Each cell gives median / highest over the counted runs, and their number.
 
 ## The `CLAUDE_CODE_SESSION_ID` rule, because nothing about a green run reveals a violation
