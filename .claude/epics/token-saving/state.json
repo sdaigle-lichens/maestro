@@ -710,12 +710,12 @@
     {
       "name": "token-saving-419",
       "task": ".claude/maestro-tasks/419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md",
-      "pane": "w1:p1C",
       "added_at": "2026-12-28T01:47:14.835Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-28T02:54:20.364Z"
     }
   ],
   "log": [
