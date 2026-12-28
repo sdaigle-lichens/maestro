@@ -160,7 +160,10 @@ function staleCopy(): string {
   fs.mkdirSync(cache, { recursive: true });
   const dir = fs.mkdtempSync(path.join(cache, "maestro-353-stale-plugin-"));
   dirsToClean.push(dir);
-  fs.cpSync(PLUGIN_ROOT, dir, { recursive: true });
+  // .mcp.json stays out: Claude Code's sandbox refuses to write a file of that name inside the project (EPERM),
+  // and the installer and the hook-delivery check do not read it from the installed copy.
+  const mcp = path.join(PLUGIN_ROOT, ".mcp.json");
+  fs.cpSync(PLUGIN_ROOT, dir, { recursive: true, filter: (src) => path.resolve(src) !== mcp });
   const file = path.join(dir, "hooks", "hooks.json");
   const hooks = JSON.parse(fs.readFileSync(file, "utf8"));
   for (const event of Object.keys(hooks.hooks)) {
