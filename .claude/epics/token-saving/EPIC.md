@@ -32,8 +32,8 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 418 and 419 (merged 2026-12-27): see EPIC-decisions.md. 419's live host check passed 2026-12-28.
 - 420 (merged 2026-12-28): see EPIC-decisions.md. Open: measure the next comparable landing against 418.
 - 421 (merged 2026-12-28): see EPIC-decisions.md.
-- 422 (shorter skill descriptions and channel instructions; user, 2026-12-28), plan-reviewed, F1 to F7 closed: keep the plan although the gain is small (about 700 tokens per session, about 150 more in managed projects, estimates), and hide no skill, since hiding would save little more and hiding maestro-update would break an automatic step. Larger cuts wait for context reports on real worker, landing and manager sessions run after 419 and 420.
-- Hold (user, 2026-12-28): 422 goes through review, approvals and merge as usual; once it is merged and recorded, tell the user and wait; the user runs context metrics then. Until the user says go: start no new task, and do not close 422's pane, run its finish-worker or prune (finish-worker deletes its kept conversation, which the metrics need).
+- 422 (merged 2026-12-28): see EPIC-decisions.md. Larger cuts wait for context reports on real worker, landing and manager sessions run after 419 and 420.
+- Hold (user, 2026-12-28), in force since 422's merge: the user runs context metrics now. Until the user says go: start no new task, and do not close 422's pane, run its finish-worker or prune (finish-worker deletes its kept conversation, which the metrics need).
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -42,6 +42,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 422 (shorter skill descriptions and channel instructions) | plugin.json, maestro-epic-channel.cjs (guarded), skill frontmatter | Patch bump. Cold review (guarded file). Before the merge the user runs the task's one check command; its output goes in the merge request. |
+| merged | 422 (shorter skill descriptions and channel instructions) | plugin.json, maestro-epic-channel.cjs (guarded), skill frontmatter | Patch bump. Cold review (guarded file). Before the merge the user runs the task's one check command; its output goes in the merge request. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
