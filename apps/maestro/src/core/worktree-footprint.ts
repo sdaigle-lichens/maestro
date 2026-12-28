@@ -524,7 +524,7 @@ export function formatExcludedProvision(r: { copied: string[]; warned: string[] 
   if (r.warned.length) {
     lines.push(
       `Maestro tasks: NOT copied (the copy would show up as untracked in the worktree, or could not be written): ${r.warned.join(", ")}. ` +
-        "Agents in the worktree run without them; tell the user."
+        "Agents in the worktree run without them; tell the user, and never recreate them by hand."
     );
   }
   return lines.length ? `${lines.join("\n")}\n` : "";

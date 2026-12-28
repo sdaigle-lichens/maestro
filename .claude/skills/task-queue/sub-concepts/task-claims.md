@@ -24,6 +24,8 @@ Claims give two concurrent sessions asking for "the next ready task" two **diffe
 - `claims/` is git-ignored through the same manifest as `maestro_sessions/`; see `installing-maestro` for that and for
   why removing it is not just another `SESSION_FILES` entry.
 
+- **A lost claim prints its next steps (`419`).** When `claim` finds the task held by a live session, it says: claim another `ready` task from `.claude/maestro-tasks/status.json` and re-run Step 2 from the claim; when every `ready` task is claimed, tell the user; never work a claimed or `blocked` one.
+
 ## The session heartbeat (`141`)
 
 The log is written only by tool calls, so a session waiting on the user looked dead. Two constraints shape the fix:

@@ -373,3 +373,53 @@ describe("after the manager answers a pre-claim question, the worker goes on wit
     expect(fs.existsSync(path.join(tmp, "proj-task-398"))).toBe(true);
   });
 });
+
+describe("the Step 1 line variants (419)", () => {
+  const SENTENCE =
+    "While running them and choosing the workflow, open no source file: use the request or the task file and the skill list. A skill step of the workflow itself follows its own skill.";
+  const cfgWith = (maestro: string[], to_maestro_tasks: string[]) => ({
+    version: 3,
+    start_skills: { maestro, to_maestro_tasks },
+  });
+
+  it("the /maestro line with start skills carries the no-source-file sentence before Step 2, and names only the configured skills", () => {
+    setup({ config: cfgWith(["confidence-check"], []) });
+    const host = step1({});
+    expectContract(host);
+    expect(host.stdout).toContain(SENTENCE);
+    expect(host.stdout.indexOf(SENTENCE)).toBeLessThan(host.stdout.indexOf(" Then continue to Step 2."));
+    expect(host.stdout).not.toContain("code-graph");
+    expect(host.stdout).not.toContain("design-check");
+  });
+
+  it("the /to-maestro-tasks line is unchanged, byte for byte", () => {
+    setup({ config: cfgWith([], ["confidence-check"]) });
+    const res = step1({}, ["--for", "to_maestro_tasks"]);
+    expectContract(res);
+    expect(res.stdout).toBe(
+      "Run these start skills now, in this order, and no others: /confidence-check. Use the Skill tool for each, in your own context. If a start skill says to stop or asks the user something, do that before the next step. Then continue with the next step.\n"
+    );
+    expect(res.stdout).not.toContain("open no source file");
+  });
+
+  it("no start skills: both lines print their none text, byte for byte", () => {
+    setup({ config: cfgWith([], []) });
+    expect(step1({}).stdout).toBe(
+      "Step 1 — no start skills are configured for this project. Do nothing here; continue straight to Step 2.\n"
+    );
+    expect(step1({}, ["--for", "to_maestro_tasks"]).stdout).toBe(
+      "No start skills are configured for this project. Do nothing here; continue with the next step.\n"
+    );
+  });
+
+  it("a covered Docker worker's /maestro line carries both the sentence and the manager note, in that order", () => {
+    setup({ config: cfgWith(["confidence-check"], []) });
+    const covered = step1(CONTAINER);
+    expectContract(covered);
+    const note = step1ManagerQuestionNote(TASK);
+    const at = covered.stdout.indexOf(SENTENCE);
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(covered.stdout.indexOf(note)).toBeGreaterThan(at);
+    expect(covered.stdout.indexOf(" Then continue to Step 2.")).toBeGreaterThan(covered.stdout.indexOf(note));
+  });
+});

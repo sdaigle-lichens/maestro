@@ -35,18 +35,28 @@ const cfg = {
 const SCRIPT = ".claude/scripts/maestro-task-status.cjs";
 
 describe("374: runtime text, pure", () => {
-  it("the parts are worker and merge, and the project-copy command names each", () => {
-    expect([...RUNTIME_PARTS]).toEqual(["worker", "merge"]);
+  it("the parts are worker, freeform, routing, post-mortem, report and merge, and the project-copy command names each", () => {
+    // 419: the late steps' and special cases' procedures joined worker and merge.
+    expect([...RUNTIME_PARTS]).toEqual(["worker", "freeform", "routing", "post-mortem", "report", "merge"]);
     expect(runtimeCommand("worker")).toBe("node .claude/scripts/maestro-task-status.cjs runtime worker");
     expect(runtimeCommand("merge")).toBe("node .claude/scripts/maestro-task-status.cjs runtime merge");
   });
 
-  it.each(RUNTIME_PARTS)("%s: the docker and host texts are different and non-empty", (part) => {
-    const docker = renderRuntime(part, true);
-    const host = renderRuntime(part, false);
-    expect(docker.length).toBeGreaterThan(200);
-    expect(host.length).toBeGreaterThan(50);
-    expect(docker).not.toBe(host);
+  // 419: `routing` has no runtime-specific rule, so both runtimes print the same text.
+  it.each(RUNTIME_PARTS.filter((p) => p !== "routing"))(
+    "%s: the docker and host texts are different and non-empty",
+    (part) => {
+      const docker = renderRuntime(part, true);
+      const host = renderRuntime(part, false);
+      expect(docker.length).toBeGreaterThan(200);
+      expect(host.length).toBeGreaterThan(50);
+      expect(docker).not.toBe(host);
+    }
+  );
+
+  it("routing: one non-empty text for both runtimes", () => {
+    expect(renderRuntime("routing", true).length).toBeGreaterThan(200);
+    expect(renderRuntime("routing", true)).toBe(renderRuntime("routing", false));
   });
 
   it("a Docker worker's rules keep the container-only passages (refresh, Docker absence, question routing)", () => {
@@ -95,15 +105,15 @@ describe("374: runtime text, pure", () => {
   it("runRuntime refuses an unknown part and a missing one, naming the two parts", () => {
     expect(runRuntime({ env: {}, part: "stop" })).toEqual({
       ok: false,
-      error: '"stop" is not a runtime part: one of worker, merge',
+      error: '"stop" is not a runtime part: one of worker, freeform, routing, post-mortem, report, merge',
     });
     expect(runRuntime({ env: {}, part: undefined })).toEqual({
       ok: false,
-      error: "runtime needs a part: one of worker, merge",
+      error: "runtime needs a part: one of worker, freeform, routing, post-mortem, report, merge",
     });
     expect(runRuntime({ env: {}, part: "" })).toEqual({
       ok: false,
-      error: "runtime needs a part: one of worker, merge",
+      error: "runtime needs a part: one of worker, freeform, routing, post-mortem, report, merge",
     });
   });
 });
@@ -167,13 +177,66 @@ describe("374: maestro-task-status.cjs runtime, through the installed project co
       const unknown = runtime(root, ["stop"], "docker");
       expect(unknown.code).toBe(1);
       expect(unknown.stdout).toBe("");
-      expect(unknown.stderr).toContain('"stop" is not a runtime part: one of worker, merge');
+      expect(unknown.stderr).toContain(
+        '"stop" is not a runtime part: one of worker, freeform, routing, post-mortem, report, merge'
+      );
       const missing = runtime(root, [], "docker");
       expect(missing.code).toBe(1);
       expect(missing.stdout).toBe("");
-      expect(missing.stderr).toContain("runtime needs a part: one of worker, merge");
+      expect(missing.stderr).toContain(
+        "runtime needs a part: one of worker, freeform, routing, post-mortem, report, merge"
+      );
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  });
+});
+
+// 419: the rules moved out of the core stay in their part, for a host and for a Docker worker.
+describe("419: the moved rules stay in their part, for both runtimes", () => {
+  const both = (part: Parameters<typeof renderRuntime>[0], needle: string) => {
+    expect(renderRuntime(part, true), `${part} (docker)`).toContain(needle);
+    expect(renderRuntime(part, false), `${part} (host)`).toContain(needle);
+  };
+  const only = (part: Parameters<typeof renderRuntime>[0], needle: string, docker: boolean) => {
+    expect(renderRuntime(part, docker), `${part} (${docker ? "docker" : "host"})`).toContain(needle);
+    expect(renderRuntime(part, !docker), `${part} (${docker ? "host" : "docker"}) must not carry it`).not.toContain(
+      needle
+    );
+  };
+
+  it("worker: the check rule and the STOP-free routing of questions are in each runtime's worker text", () => {
+    both("worker", "**Which checks run before the landing.**");
+    only("worker", "node .claude/scripts/maestro-task-status.cjs stop question", true);
+  });
+
+  it("freeform: the worker-container clause is in the Docker text only", () => {
+    both("freeform", "excluded freeform-check");
+    only("freeform", "or in a worker container", true);
+  });
+
+  it("routing: the hook-did-not-run line and the plan-step rule are in both runtimes", () => {
+    both("routing", "If the hook didn't run, check the line yourself");
+    both("routing", "never `mark-task-done`");
+  });
+
+  it("post-mortem: the never-Edit-in-a-container clause is in the Docker text only", () => {
+    only("post-mortem", "never `Edit` the task file in a container", true);
+  });
+
+  it("report: the no-message rule is in both, and the Docker no-SendMessage note in the Docker text only", () => {
+    both("report", "never wait for one");
+    only("report", "call neither `SendMessage` nor `ListAgents`", true);
+  });
+
+  it("merge: the --accept-ignored, git add -f and SANDBOX-BLOCKED prohibitions are in both runtimes", () => {
+    both("merge", "Never pass `--accept-ignored`, `git add -f` or delete on your own.");
+    both("merge", "On `SANDBOX-BLOCKED`");
+    both("merge", "never call an unverified merge passing".replace("never", "never"));
+  });
+
+  it("merge: the Docker text sends the merge to the host, the host text runs the steps as written", () => {
+    only("merge", "the merge runs on the host", true);
+    only("merge", "Step 8's steps 1 to 3 apply as written.", false);
   });
 });

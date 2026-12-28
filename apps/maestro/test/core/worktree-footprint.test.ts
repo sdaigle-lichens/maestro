@@ -314,3 +314,13 @@ describe("a new worktree gets the git-excluded nested .claude directories (163)"
     expect(fs.existsSync(path.join(wt, "apps", "web", ".claude", "skills"))).toBe(false);
   });
 });
+
+// 419: the NOT-copied line tells the user, and never to recreate the files by hand.
+describe("419: the NOT-copied line of the worktree's excluded provision", () => {
+  it("names each warned file and says never to recreate them by hand", () => {
+    const out = formatExcludedProvision({ copied: [], warned: [".claude/maestro-tasks/a.md"] });
+    expect(out).toContain("Maestro tasks: NOT copied");
+    expect(out).toContain(".claude/maestro-tasks/a.md");
+    expect(out).toContain("Agents in the worktree run without them; tell the user, and never recreate them by hand.");
+  });
+});

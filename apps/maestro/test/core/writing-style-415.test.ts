@@ -329,7 +329,10 @@ describe("the orchestrator template and its rendered copy (415)", () => {
   it("the side-note, epic-report and merge-request rules are on their lines", () => {
     const t = flat(tpl);
     expect(t).toContain("A side note puts its findings first; a message passes on its path, never its content.");
-    expect(t).toContain("in agent style (a report that is a merge request is in user style)");
+    // 419: Step 6 prints from `runtime report`.
+    expect(flat(renderRuntime("report", false))).toContain(
+      "in agent style (a report that is a merge request is in user style)"
+    );
   });
 });
 

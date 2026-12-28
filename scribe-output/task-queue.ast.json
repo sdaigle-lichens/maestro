@@ -4745,7 +4745,7 @@
       "start_line": 517,
       "end_line": 531,
       "signature": "function formatExcludedProvision(r: { copied: string[]; warned: string[] }): string",
-      "contentHash": "be8e6baf35e5af52b084c1b62541df75fc4b94889541194bd697d74703194f1a",
+      "contentHash": "7ea9b766a565462ececc2e820b6bde533973519beeb8625f03c09b2c4b77667c",
       "status": "live",
       "ast": {},
       "agent": {
@@ -20590,7 +20590,7 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.79",
-    "extracted_at": "2026-12-27T23:42:20.473Z",
+    "extracted_at": "2026-12-28T02:46:00.513Z",
     "files": {
       "apps/maestro/src/core/claims.ts": "sha256:a88b5f2b9a6f9f3996f1e4d2dfca7389c7ca49c1ca2741632f66b4fc0c61aeb1",
       "apps/maestro/src/core/epic-overview.ts": "sha256:aa041a66be8599cbbc7a6c63ef9a56ab0163f1eacc17457676f7bcb6ca8dde1d",
@@ -20599,7 +20599,7 @@
       "apps/maestro/src/core/shared-stamp.ts": "sha256:c68bd51d3a499e6821ba42579f2a5deacbfff8054f287fa15ff131a0de915236",
       "apps/maestro/src/core/success-path.ts": "sha256:5ecd3e70492e11e1b90ba9dbf001caafb447d2af2c39529636418d84259b6b66",
       "apps/maestro/src/core/tasks.ts": "sha256:f0b69f88013d8da3c9b4c52ab137cb5670aa0c3edf284a50ec75b7ac487f7da9",
-      "apps/maestro/src/core/worktree-footprint.ts": "sha256:f40d01dd7688a705062ee1012a3ec59572c859af1af6cadd194f2c37b8ef080b",
+      "apps/maestro/src/core/worktree-footprint.ts": "sha256:e4725cc37ff801a82bfc2f983d2d96700ada81e9624366e3665441c44549a6a7",
       "apps/maestro/src/renderer/src/components/epic-badge.tsx": "sha256:0b8010b89e3c02eae475435b5d39b2a9df3a04d0cd0f708d71a21f29e6253c3f",
       "apps/maestro/src/renderer/src/components/maestro-tasks/epics-tab.tsx": "sha256:e905f379e4f66890408b6a23fa12bad6104755854c2e0fe14da3b2e7f1263a53",
       "apps/maestro/src/renderer/src/components/maestro-tasks/tab-empty-state.tsx": "sha256:d606868e161fcc8521b59465c9e8098debd32fd041df71042d2165ade455a2b7",

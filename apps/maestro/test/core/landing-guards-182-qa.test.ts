@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { defaultBranch, type GitRunner } from "../../src/core/landing-guards.js";
+import { renderRuntime } from "../../src/core/runtime-instructions.js";
 import { defaultish } from "./fixtures/configs.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
@@ -366,8 +367,12 @@ describe("skill and template prose on the default branch (182 QA)", () => {
 
   it("the maestro-manager merge plan and the orchestrator template name the set-head fix and no fallback", () => {
     // 412: the merge plan moved to the manager skill's references/spawning.md.
+    // 419: the template's Step 8 steps print from `runtime merge`, read here in both runtimes.
     for (const rel of ["skills/maestro-manager/references/spawning.md", "templates/maestro/SKILL.md"]) {
-      const text = read(rel);
+      const text =
+        rel === "templates/maestro/SKILL.md"
+          ? [read(rel), renderRuntime("merge", false), renderRuntime("merge", true)].join("\n")
+          : read(rel);
       expect(text, rel).toContain(AUTO);
       expect(text, rel).not.toMatch(/\belse\s+`?(main|master)`?\b/i);
     }

@@ -124,6 +124,11 @@ describe("maestro-task-status.cjs claim/release/done, through the installed CLI 
     expect(loser.code).toBe(0); // "take the next ready task instead" — never a thrown/nonzero EEXIST
     expect(loser.stdout).toContain("already claimed");
     expect(loser.stdout).toContain(SESSION_A);
+    // 419: the lost-claim output says what to do next, and never a claimed or blocked task.
+    expect(loser.stdout).toContain(
+      "claim another `ready` task from .claude/maestro-tasks/status.json and re-run Step 2 from the claim"
+    );
+    expect(loser.stdout).toContain("never work a claimed or `blocked` one");
     expect(JSON.parse(fs.readFileSync(claimPath(root, "001-a.md"), "utf8")).session_id).toBe(SESSION_A);
   });
 
