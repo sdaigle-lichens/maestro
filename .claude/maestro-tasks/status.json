@@ -3423,5 +3423,10 @@
   "424-commits-are-scanned-for-secrets-by-a-git-hook-and-verification-checks-the-plugin-version-bump.md": {
     "status": "ready",
     "blockedBy": []
+  },
+  "425-agents-answer-the-main-session-in-at-most-500-characters.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }

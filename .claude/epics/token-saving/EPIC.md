@@ -33,7 +33,8 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 420 (merged 2026-12-28): see EPIC-decisions.md. Open: measure the next comparable landing against 418.
 - 421 (merged 2026-12-28): see EPIC-decisions.md.
 - 422 (merged 2026-12-28): see EPIC-decisions.md. Larger cuts wait for context reports on real worker, landing and manager sessions run after 419 and 420.
-- Hold (user, 2026-12-28), in force since 422's merge: the user runs context metrics now. Until the user says go: start no new task, and do not close 422's pane, run its finish-worker or prune (finish-worker deletes its kept conversation, which the metrics need).
+- Hold (user, 2026-12-28, after 422): lifted by the user 2026-12-28; 422's worker closed and finished, 425 starts.
+- 425 (user, 2026-12-28): agents' final replies are plain lines, at most 500 characters (a target, never refused). The user chose no separate report file: details stay in the handoff files. After it merges: compare reply sizes on the next task with 423's (5,925 to 12,168 characters).
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -42,6 +43,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| merged | 422 (shorter skill descriptions and channel instructions) | plugin.json, maestro-epic-channel.cjs (guarded), skill frontmatter | Patch bump. Cold review (guarded file). Before the merge the user runs the task's one check command; its output goes in the merge request. |
+| 1 | 425 (agent replies in at most 500 characters) | plugin.json, plugin libs, report defaults, agent files, orchestrator template | Patch bump. Shares no file with 424 (outside the epic). |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
