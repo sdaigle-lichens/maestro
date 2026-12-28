@@ -3402,11 +3402,17 @@
     }
   },
   "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "423-just-verify-stats-counts-the-full-test-runs-of-docker-workers.md": {
+    "status": "done",
+    "blockedBy": [],
+    "unmerged": true
+  },
+  "424-commits-are-scanned-for-secrets-by-a-git-hook-and-verification-checks-the-plugin-version-bump.md": {
     "status": "ready",
     "blockedBy": []
   }

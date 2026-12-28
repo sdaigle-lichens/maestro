@@ -736,6 +736,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-28T13:52:48.030Z"
+    },
+    {
+      "name": "token-saving-422",
+      "task": ".claude/maestro-tasks/422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "pane": "w1:p1J",
+      "added_at": "2026-12-28T13:59:30.468Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -9382,6 +9392,153 @@
       "file": "inbox/r379-421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
       "at": "2026-12-28T13:49:44.756Z",
       "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "review",
+      "id": "m064",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.review.md",
+      "at": "2026-12-28T14:09:23.239Z",
+      "from": "token-saving-422"
+    },
+    {
+      "kind": "verdict",
+      "id": "m064",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-28T14:09:37.508Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "question",
+      "id": "q092",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "file": "inbox/q092-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "source": ".claude/maestro-tasks/notes/422-check-command-run.question.md",
+      "at": "2026-12-28T14:16:34.445Z",
+      "from": "token-saving-422"
+    },
+    {
+      "kind": "answer",
+      "id": "q092",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "text": "The user ran the check: rows 0 to 22 gave the expected skill with old and new text, near-miss pairs included. Row 23 (ordinary coding request, expected none) printed \"error (not logged in, or the API refused)\" on both sides, so the \"none\" criterion is not proven. stderr was empty. Condensed output: .claude/maestro-tasks/notes/422-check-output.md in the main checkout.\nThe login worked for the other 46 runs, so a login failure is unlikely. Possible cause, unverified: the script reports a run that ends without a Skill call as an error. Find the cause; do not just map the error to none: a real API or login failure must still print error.\nThen: (1) fix the script and test the no-skill result and a real failure separately; (2) make an error cell show the actual reason from the run; (3) add a way to run only chosen rows, so the user repeats row 23 alone (2 calls). Rows 0 to 22 stay valid if the requests, flags, hook and SKILL.md descriptions do not change for them; say so if they do. (4) Run the review steps the script change needs, then send a new question with the exact command for row 23. No commit request before that result.",
+      "at": "2026-12-28T14:17:46.057Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "question",
+      "id": "q093",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "file": "inbox/q093-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "source": ".claude/maestro-tasks/notes/422-check-row23.question.md",
+      "at": "2026-12-28T14:27:04.007Z",
+      "from": "token-saving-422"
+    },
+    {
+      "kind": "answer",
+      "id": "q093",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "text": "The user ran the row 23 command: old none, new none, same yes, new ok yes, stderr empty. With rows 0 to 22 from the first run, all 24 requests match: the check criterion is met as long as no request, flag, hook or SKILL.md description changes. Output of both runs: .claude/maestro-tasks/notes/422-check-output.md in the main checkout; put it in the merge request, with the reason row 23 was rerun. Continue to the landing: send your commit approval request.",
+      "at": "2026-12-28T14:28:48.027Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "question",
+      "id": "q094",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "file": "inbox/q094-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "source": ".claude/maestro-tasks/notes/422-refresh-runtime.question.md",
+      "at": "2026-12-28T14:29:01.417Z",
+      "from": "token-saving-422"
+    },
+    {
+      "kind": "answer",
+      "id": "q094",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "text": "The user says the refresh command has been run on the host in your worktree (output not shown to me). Check its result yourself: git status, then the parity test and the affected tests. If the generated files or mirrors are not at 0.16.175, send a new question with what is missing. If all is green, send the commit approval request, with the details on the two out-of-scope files asked for in my last message.",
+      "at": "2026-12-28T14:31:03.029Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r380",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "file": "inbox/r380-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T14:31:36.345Z",
+      "from": "token-saving-422"
+    },
+    {
+      "kind": "ack",
+      "id": "r380",
+      "file": "inbox/r380-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T14:42:39.873Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r381",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "file": "inbox/r381-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T14:43:05.623Z",
+      "from": "token-saving-422"
+    },
+    {
+      "kind": "ack",
+      "id": "r381",
+      "file": "inbox/r381-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T14:43:24.866Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r382",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "file": "inbox/r382-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T14:45:55.570Z",
+      "from": "token-saving-422"
+    },
+    {
+      "kind": "ack",
+      "id": "r382",
+      "file": "inbox/r382-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T14:46:12.464Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r383",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "file": "inbox/r383-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T14:52:10.343Z",
+      "from": "token-saving-422"
+    },
+    {
+      "kind": "question",
+      "id": "q095",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "file": "inbox/q095-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "source": ".claude/maestro-tasks/notes/422-check-rows-21-24.question.md",
+      "at": "2026-12-28T14:52:10.547Z",
+      "from": "token-saving-422"
+    },
+    {
+      "kind": "answer",
+      "id": "q095",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "text": "The user ran rows 21 and 24: both to-maestro-tasks with old and new text, stderr empty. All 25 requests now match. Output added to .claude/maestro-tasks/notes/422-check-output.md. Do not commit yet: the commit answer is separate and still open.",
+      "at": "2026-12-28T14:53:12.107Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r384",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "file": "inbox/r384-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T14:53:14.562Z",
+      "from": "token-saving-422"
     }
   ],
   "boundaries": {
@@ -9391,9 +9548,9 @@
     }
   },
   "merge_turn": {
-    "task": "421-the-stale-plugin-refresh-test-passes-inside-claude-code-s-sandbox.md",
-    "base": "4549010093065658972313892051a650a92bf2c2",
-    "at": "2026-12-28T13:47:00.207Z"
+    "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+    "base": "31dab24d713b87575d04c0da3c75b676516454ef",
+    "at": "2026-12-28T14:43:25.073Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -9797,6 +9954,12 @@
       "base": "4549010093065658972313892051a650a92bf2c2",
       "result": "green",
       "at": "2026-12-28T13:49:21.524Z"
+    },
+    "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": {
+      "commit": "00432836db196bf88049c244b4a2b27932feaa0b",
+      "base": "31dab24d713b87575d04c0da3c75b676516454ef",
+      "result": "red",
+      "at": "2026-12-28T14:45:39.732Z"
     }
   },
   "suite_attempts": {
@@ -9810,7 +9973,8 @@
     "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": 1,
     "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": 1,
     "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": 1,
-    "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": 1
+    "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": 1,
+    "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
@@ -9823,6 +9987,7 @@
     "385-a-running-docker-worker-can-take-the-merge-turn-the-manager-gives-it-on-the-host-without-a-restart.md": "worker",
     "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": "rerun",
     "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": "rerun",
-    "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": "worker"
+    "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": "worker",
+    "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": "worker"
   }
 }
