@@ -33,7 +33,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 420 (merged 2026-12-28): see EPIC-decisions.md. Open: measure the next comparable landing against 418.
 - 421 (merged 2026-12-28): see EPIC-decisions.md.
 - 422 (shorter skill descriptions and channel instructions; user, 2026-12-28), plan-reviewed, F1 to F7 closed: keep the plan although the gain is small (about 700 tokens per session, about 150 more in managed projects, estimates), and hide no skill, since hiding would save little more and hiding maestro-update would break an automatic step. Larger cuts wait for context reports on real worker, landing and manager sessions run after 419 and 420.
-- Hold (user, 2026-12-28): once 422 is done, wait; the user runs context metrics. Until the user says go: start no new task, and do not close 422's pane, run its finish-worker or prune (finish-worker deletes its kept conversation, which the metrics need).
+- Hold (user, 2026-12-28): 422 goes through review, approvals and merge as usual; once it is merged and recorded, tell the user and wait; the user runs context metrics then. Until the user says go: start no new task, and do not close 422's pane, run its finish-worker or prune (finish-worker deletes its kept conversation, which the metrics need).
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
