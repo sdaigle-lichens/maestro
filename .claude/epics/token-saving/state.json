@@ -740,12 +740,12 @@
     {
       "name": "token-saving-422",
       "task": ".claude/maestro-tasks/422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
-      "pane": "w1:p1J",
       "added_at": "2026-12-28T13:59:30.468Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-28T15:32:41.391Z"
     }
   ],
   "log": [
