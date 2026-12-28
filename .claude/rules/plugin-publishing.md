@@ -11,9 +11,9 @@ paths:
 
 - `plugins/<name>/` ships to **end users**: no `.claude/` directory, developer skill or architecture notes
   there. Those go in this repo's own `.claude/skills/`.
-- **Every change under `plugins/<name>/` bumps its `.claude-plugin/plugin.json` `version`**, no exceptions:
-  **minor** only for a new skill, agent, command or hook event, **patch** for everything else, `feat:`
-  commits included. Table and examples: the `updating-maestro` skill.
+- `scripts/plugin-version-check.mjs` (in `just lint`, `just verify` and CI) fails a plugin change without a
+  `plugin.json` version bump. Pick **minor** only for a new skill, agent, command or hook event, **patch**
+  for everything else, `feat:` commits included. Table and examples: the `updating-maestro` skill.
 - `plugins/maestro/scripts/lib/*.cjs` (except `maestro-tasks.cjs`) are **generated** from
   `apps/maestro/src/core/plugin-entries/*.ts` and what they import. Edit the TypeScript, then run
   `just plugin-libs`, or the hooks silently run stale code.

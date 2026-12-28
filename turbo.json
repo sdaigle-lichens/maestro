@@ -23,6 +23,7 @@
     "test": {
       "dependsOn": ["^build"],
       "env": ["SANDBOX_RUNTIME", "TMPDIR"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.githooks/**", "$TURBO_ROOT$/scripts/**"],
       "outputs": []
     },
     "dev": {

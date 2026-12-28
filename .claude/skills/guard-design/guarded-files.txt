@@ -113,6 +113,15 @@ plugins/maestro/scripts/maestro-*-gate*.cjs
 plugins/maestro/scripts/maestro-epic.cjs
 plugins/maestro/scripts/maestro-epic-channel.cjs
 
+# Secret scan at commit and the plugin version check (424): the scan the pre-commit hook runs a copy of,
+# its allowlist, the installer that writes into the git hooks folder, and the checks verification runs
+.githooks/secret-scan.mjs
+.githooks/secret-scan-allowlist.json
+.githooks/install-git-hooks.mjs
+scripts/verify-base.mjs
+scripts/plugin-version-check.mjs
+scripts/secret-scan-verify.mjs
+
 # Manager page menu answers (269): presses Approve / Reject keys of an approval-escalation menu through herdr
 apps/maestro/src/core/manager-menu.ts
 apps/maestro/src/core/manager-page.ts
