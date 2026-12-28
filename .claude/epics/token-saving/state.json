@@ -9539,6 +9539,28 @@
       "file": "inbox/r384-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
       "at": "2026-12-28T14:53:14.562Z",
       "from": "token-saving-422"
+    },
+    {
+      "kind": "ack",
+      "id": "r383",
+      "file": "inbox/r383-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T14:57:49.429Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "ack",
+      "id": "r384",
+      "file": "inbox/r384-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T14:57:49.481Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r385",
+      "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "file": "inbox/r385-422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
+      "at": "2026-12-28T15:01:09.946Z",
+      "from": "token-saving-422"
     }
   ],
   "boundaries": {
@@ -9549,8 +9571,8 @@
   },
   "merge_turn": {
     "task": "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md",
-    "base": "31dab24d713b87575d04c0da3c75b676516454ef",
-    "at": "2026-12-28T14:43:25.073Z"
+    "base": "6ad0f9a97d8ec04666af45eb21f0713b0f0c432d",
+    "at": "2026-12-28T14:58:31.905Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -9956,10 +9978,10 @@
       "at": "2026-12-28T13:49:21.524Z"
     },
     "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": {
-      "commit": "00432836db196bf88049c244b4a2b27932feaa0b",
-      "base": "31dab24d713b87575d04c0da3c75b676516454ef",
-      "result": "red",
-      "at": "2026-12-28T14:45:39.732Z"
+      "commit": "ef64a1c392ff8ec79869b09eb4a4e07a86c0c6f4",
+      "base": "6ad0f9a97d8ec04666af45eb21f0713b0f0c432d",
+      "result": "green",
+      "at": "2026-12-28T15:00:58.576Z"
     }
   },
   "suite_attempts": {

@@ -76,3 +76,48 @@ What ran on it:
 
 Full verification is left to the landing: `tested --base 31dab24d` after this commit.
 No new version bump (still 0.16.175, one bump for the whole change). No runtime refresh needed.
+
+
+## Merge request: merge task-422 into main
+
+Branch task-422 is at ef64a1c3: e0788709 (the change), f578d1c0 (the "visualize" fix), and merges of main 31dab24d and 6ad0f9a9. The merges had no conflicts.
+
+**Full verification green on it:** `tested --base 6ad0f9a9` ran `pnpm verify` on ef64a1c3: 531 of 531 test files passed; 12,205 tests passed, 13 expected fail, 22 skipped, 0 failed. Log: .claude/logs/verify-20261228T150058.log. An earlier run on the base 31dab24d was stopped when the new merge turn arrived, before it finished, so it has no result.
+
+**Version rule:** the plugin is at 0.16.175 against main's 0.16.174, one patch bump for the whole change. Main changed nothing under plugins/ or apps/maestro/src since 31dab24d.
+
+**Merge step:** the manager's docker-merge exclusion on the host (`node .claude/scripts/maestro-task-status.cjs excluded docker-merge '422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md'`, from the main checkout).
+
+**The user's skill-choice check (all three runs):** all 25 requests pick the same skill with the old and the new descriptions.
+
+Command: node <task-422 worktree>/scripts/skill-choice-check.mjs --old 35f425958bda4ef6395ae285273b635df8646642 (no --model). 48 runs, stderr empty.
+
+Condensed from the printed table (old choice = new choice = expected, same yes, new ok yes, unless said otherwise):
+
+- rows 0-6: maestro-manager
+- row 7: land-the-task
+- row 8: land-the-task-with-pr
+- row 9: create-workflow
+- row 10: update-workflow
+- rows 11-13: maestro-update
+- row 14: create-marketplace
+- row 15: create-plugin
+- row 16: create-skill
+- row 17: create-subagent
+- row 18: maestro-help
+- row 19: maestro-post-mortem
+- row 20: maestro-team-meeting
+- row 21: to-maestro-tasks
+- row 22: confidence-check
+- row 23 ('Fix the off-by-one error in pageCount in src/pagination.ts.', expected none): old 'error (not logged in, or the API refused)', new the same error, same yes, new ok NO
+
+## Rerun of row 23, by the user on the host, 2026-12-28, after the script fix
+
+Same command plus `--rows 23`. 2 runs, stderr empty. Row 23: expected none, old none, new none, same yes, new ok yes.
+
+## Rows 21 and 24, by the user on the host, 2026-12-28, after "visualize" was put back in the to-maestro-tasks description
+
+Same command plus `--rows 21,24`. 4 runs, stderr empty. Row 21 and row 24 ('Show me task 087 as a diagram: visualize its plan.'): expected to-maestro-tasks, old and new to-maestro-tasks, same yes, new ok yes.
+
+- Row 23 was run again because the first run showed an error on both sides. The cause was a bug in the script, not the descriptions: it searched for the text "api_error", which is in every result message. Fixed in rounds 3 and 4, and the rerun gave none and none.
+- Rows 21 and 24 were run after "visualize" was put back, the fix for the first failed full suite (plan-reviewer-157).
