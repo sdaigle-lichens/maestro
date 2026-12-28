@@ -905,6 +905,19 @@
       "topic": "under-scoped dispatch",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p164",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-9fd8e550"
+      },
+      "at": "2026-12-28T13:03:10.129Z",
+      "description": "The mirror refresh in Docker worker 420's worktree was handed to the user with '!': the container and the sandboxed manager cannot write .claude/scripts. Same step as 419.",
+      "evidence": "r372: 2 parity tests fail on stale mirrors only; the commit waits",
+      "topic": "worktree-refresh-handed-to-user",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

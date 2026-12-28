@@ -3380,10 +3380,11 @@
     }
   },
   "420-a-landing-in-a-sandboxed-session-verifies-once-and-needs-no-improvised-script.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   }
 }

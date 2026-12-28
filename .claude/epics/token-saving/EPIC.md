@@ -29,7 +29,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 413 (doorbell test skipped with the channel flag, merged 2026-12-27): see EPIC-decisions.md. The fallback wording in opening.md was corrected in dd6660a9 (0.16.166). Live check 2026-12-27: with the flag on, the first `watch_epic` after a relaunch sent no test event and asked for no timer, and 415's review request m059 woke the manager by itself: passed. `/reload-plugins` seems to leave the old doorbell server running: relaunch after a plugin update.
 - 415 (writing rules by reader) and 416 (channel folders cleaned by hooks), merged 2026-12-27: see EPIC-decisions.md.
 - Hold of 2026-12-27 (no ticket after 416): lifted by the user 2026-12-27. Auto-spawn applies again.
-- 418 (merged 2026-12-27): see EPIC-decisions.md.
+- 418 and 419 (merged 2026-12-27): see EPIC-decisions.md. 419's live host check is open: Part 1 is not proven yet.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -38,7 +38,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 419 (worker reaches its first agent without reading source; maestro skill at most 14,000 characters) | plugin.json, generated libs and mirrors, maestro-task-status.cjs | No blocker. Changes published skills and `.claude/maestro.json`: approvals on the user-only list go to the user. |
-| 2 | 420 (sandboxed landing verifies once, no improvised script) | plugin.json, generated libs and mirrors, maestro-task-status.cjs | Blocked by 419: starts after 419 is merged. |
+| 1 | 420 (sandboxed landing verifies once, no improvised script) | plugin.json, generated libs and mirrors, maestro-task-status.cjs | 419 is merged: can start. Changes published skills: approvals on the user-only list go to the user. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
