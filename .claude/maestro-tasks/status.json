@@ -3433,5 +3433,11 @@
       "sha": "a320725079facab2946419c8993edccbbb150247",
       "at": "2026-12-28T16:29:44.594Z"
     }
+  },
+  "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md": {
+    "status": "ready",
+    "blockedBy": [
+      "425-agents-answer-the-main-session-in-at-most-500-characters.md"
+    ]
   }
 }
