@@ -11,7 +11,7 @@
 //
 // It needs your Claude login, so it runs with your real HOME. Run it yourself, not from an agent:
 //   ! node scripts/skill-choice-check.mjs
-// Claude calls: one `claude -p` per request and copy, 2 x REQUESTS.length (48 with the 24 requests below); each is one
+// Claude calls: one `claude -p` per request and copy, 2 x REQUESTS.length (50 with the 25 requests below); each is one
 // model turn. Files outside the project it may write: the scratch folder (removed at the end), and what Claude Code
 // writes on every start under HOME: ~/.claude.json (and its backups under ~/.claude/backups/), ~/.claude/plugins/
 // store/, ~/.claude/session-env/<session>/, ~/.claude/debug/ and ~/.cache/claude-cli-nodejs/<scratch-folder key>/.
@@ -60,6 +60,8 @@ const REQUESTS = [
   ["Turn this plan into Maestro tasks: add CSV export, then a download button, then docs.", "to-maestro-tasks"],
   [`${STEP1}\n\nTask: add a --json flag to the status command.`, "confidence-check"],
   ["Fix the off-by-one error in pageCount in src/pagination.ts.", "none"],
+  // `422` round 5: appended, so rows 0 to 23 keep their numbers.
+  ["Show me task 087 as a diagram: visualize its plan.", "to-maestro-tasks"],
 ];
 
 const args = process.argv.slice(2);

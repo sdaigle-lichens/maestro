@@ -106,3 +106,12 @@ describe("who can start each skill is unchanged (422)", () => {
     ).toEqual([["confidence-check", "false"]]);
   });
 });
+
+describe("the request words that start a changed skill stay in its description (422)", () => {
+  it("to-maestro-tasks keeps 'show' and 'visualize' among its request words", () => {
+    const toTasks = skills.find((s) => s.name === "to-maestro-tasks");
+    expect(toTasks).toBeDefined();
+    expect(toTasks!.description).toMatch(/\bshow\b/);
+    expect(toTasks!.description).toMatch(/\bvisualize\b/);
+  });
+});
