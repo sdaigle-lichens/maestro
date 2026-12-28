@@ -1,6 +1,6 @@
 ---
 name: to-maestro-tasks
-description: "Turns a plan, spec or idea into Maestro task files, split into epics when large. Use when the user wants to create Maestro tasks, plan or expand an epic, or explain, show or visualize a plan or task."
+description: "Turns a plan, spec or idea into Maestro tasks and epics. Use when the user wants to create Maestro tasks, plan or expand an epic, or explain or show a plan or task."
 allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/maestro-step1-gates.cjs" *)
 ---
 

@@ -92,10 +92,11 @@ describe("maestro-manager skill loads once per session (378)", () => {
 
   it("the frontmatter description keeps every Use-when trigger and says load once per session", () => {
     expect(description).not.toBe("");
-    expect(description).toContain("Use when the user wants to manage, coordinate, open or resume an epic");
-    expect(description).toContain("when a worker session sends a report or a manager review request");
-    expect(description).toContain("or when another epic's manager sends a note");
-    expect(description).toContain("Load it once per session; later events use its text in context.");
+    // `422`: shortened; that later events use the text in context is the body's load rule (next test)
+    expect(description).toContain("Use to manage, open or resume an epic or lone task");
+    expect(description).toContain("on a worker's report or manager review request");
+    expect(description).toContain("or on a note from another epic's manager");
+    expect(description).toContain("Load once per session.");
     expect(description.length).toBeLessThanOrEqual(1024);
   });
 

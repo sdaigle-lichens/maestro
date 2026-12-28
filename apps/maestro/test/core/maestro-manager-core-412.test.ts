@@ -230,10 +230,10 @@ describe("every section named in bold is under that name in the file named (412)
 
   it("the doorbell instruction carries the load rule", () => {
     const channel = fs.readFileSync(path.join(SCRIPTS, "maestro-epic-channel.cjs"), "utf8");
-    expect(channel).toContain(
-      "read the file under its references/ folder that the skill's event table names for that event"
-    );
-    expect(channel).toContain("read it again after a compaction");
-    expect(channel).toContain("one that kept its whole core needs no reload");
+    expect(channel).toContain("after reading the references/ file its event table names");
+    expect(channel).toContain("read that file again after a compaction");
+    // `422`: the doorbell says "gone or cut short"; that a compaction keeping the whole core needs no reload is the
+    // core's own rule, asserted against the core above ("A compaction that keeps this whole core needs no reload.")
+    expect(channel).toContain("Invoke the skill again only when its text is gone or cut short");
   });
 });

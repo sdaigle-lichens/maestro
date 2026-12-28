@@ -1,6 +1,6 @@
 ---
 name: confidence-check
-description: "Scores confidence before implementing, with a rubric and go/no-go gates. Use when a workflow's start skills call for a confidence check before work begins."
+description: "Scores confidence before implementing, with go/no-go gates. Use when a workflow's start skills call for it."
 allowed-tools: Read, Grep, Glob
 user-invocable: false
 ---

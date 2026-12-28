@@ -1,6 +1,6 @@
 ---
 name: create-skill
-description: "Authors a Claude Code skill: finishes one the Maestro app scaffolded, or creates one in a marketplace plugin or the project's .claude/skills/. Use when the user asks to add or create a skill, write a SKILL.md, or scaffold a skill in a marketplace."
+description: "Creates a Claude Code skill or finishes a scaffolded one. Use when the user asks to add, create or scaffold a skill, or write a SKILL.md."
 ---
 
 # Create Skill

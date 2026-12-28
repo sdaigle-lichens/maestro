@@ -1,6 +1,6 @@
 ---
 name: maestro-post-mortem
-description: "Runs a retrospective on the current Maestro session from its session log and this session's context, flagging what could have gone better, then offers fixes. Use when the user asks for a post-mortem, retro or session review, what went wrong or could have gone better, or to tighten their Maestro setup after a run."
+description: "Reviews the current Maestro session from its log and offers fixes. Use when the user asks for a post-mortem, retro or session review, what went wrong, or to tighten their setup after a run."
 ---
 
 # Maestro Post-Mortem
