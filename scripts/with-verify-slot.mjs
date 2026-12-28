@@ -368,7 +368,7 @@ const cacheDirs = process.env.TURBO_CACHE_DIR
   : [...new Set([main, checkout].filter(Boolean).map((dir) => path.join(dir, ".turbo", "cache")))];
 let finishMeasure = null;
 try {
-  finishMeasure = measure(child.pid, { command: [cmd, ...args], cacheDirs });
+  finishMeasure = measure(child.pid, { command: [cmd, ...args], cacheDirs, checkout });
 } catch (err) {
   notice(`this run is not measured: ${oneLine(err.message, 300)}`);
 }

@@ -36,6 +36,14 @@ A later mount wins over an earlier one, so moving a line in `workerMounts` chang
 - **The `reference-transaction` hook** lets a worker move only its own branch, plus the stash, rewritten,
   bisect and worktree refs. It never replaces a user's own hook; in that case other branches are not
   protected. A "Read-only file system" message about `packed-refs.lock` is expected.
+- **Turborepo saves nothing in a container (`423`).** The main checkout is mounted read-only, and turbo's
+  `.turbo/cache` for a linked worktree is in it. A run that executes the tests therefore leaves no new cache entry
+  there. Reproduced on the host, not in a live container. With the folder present, the run succeeds and the backend
+  report says it prints `WARNING IO error` (not in any note). With it missing, turbo fails with `failed to create
+  directory .../.turbo/cache` (`notes/351-suite-red.md`). `verify-runs.mjs` reads the test log for this (`cacheRule` 2).
+- **The container user is the host user's uid and gid (`423`).** The image runs `USER ${uid}:${gid}`
+  (`worker-runtime.ts`, the Dockerfile fragment), so the worker is root only when the host user is root. A test that
+  depends on root (chmod-based cache checks) must check the ids first.
 
 ## Launch is up to three containers
 
