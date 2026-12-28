@@ -21,7 +21,14 @@ build: (_quiet "build" "pnpm build")
 plugin-libs:
     pnpm --filter maestro build:plugin-libs
 
+# ESLint, then the secret scan (tree and range) and the plugin version check, outside Turbo's cache
 lint: (_quiet "lint" "pnpm lint")
+
+# Install or refresh the secret scan's pre-commit hook in this repository's git hooks folder. The scan is
+# copied from the default branch's committed content, never from this worktree; a pre-commit hook of your
+# own and the reference-transaction hook are left as they are.
+install-git-hooks:
+    @node .githooks/install-git-hooks.mjs
 
 # Prettier check across the repo
 check: (_quiet "check" "pnpm check")

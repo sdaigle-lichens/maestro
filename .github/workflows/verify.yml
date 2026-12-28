@@ -23,7 +23,11 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
+      # Full history: the plugin version check and the secret scan's range mode compare with the pull
+      # request's base branch, or on a push with the commit the branch had before it.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
 
@@ -39,6 +43,8 @@ jobs:
       # check + typecheck + test. `check` is first on purpose: formatting is the cheapest thing to
       # get wrong and the cheapest to fix, and `prettier --check` names every offending file.
       - run: pnpm verify
+        env:
+          MAESTRO_VERIFY_PUSH_BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
 
       # The generated half of the plugin. plugins/maestro/scripts/lib/*.cjs is bundled from
       # apps/maestro/src/core, and nothing in verify would notice it going stale -- the plugin's
