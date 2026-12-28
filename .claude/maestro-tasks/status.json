@@ -3410,7 +3410,11 @@
   "423-just-verify-stats-counts-the-full-test-runs-of-docker-workers.md": {
     "status": "done",
     "blockedBy": [],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "a1dcbd41944c1ef9fd34fb4981cee83160641b32",
+      "at": "2026-12-28T14:57:30.263Z"
+    }
   },
   "424-commits-are-scanned-for-secrets-by-a-git-hook-and-verification-checks-the-plugin-version-bump.md": {
     "status": "ready",
