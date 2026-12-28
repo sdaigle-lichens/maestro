@@ -34,7 +34,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 421 (merged 2026-12-28): see EPIC-decisions.md.
 - 422 (merged 2026-12-28): see EPIC-decisions.md. Larger cuts wait for context reports on real worker, landing and manager sessions run after 419 and 420.
 - Hold (user, 2026-12-28, after 422): lifted by the user 2026-12-28; 422's worker closed and finished, 425 starts.
-- 425 (user, 2026-12-28): agents' final replies are plain lines, at most 500 characters (a target, never refused). The user chose no separate report file: details stay in the handoff files. After it merges: compare reply sizes on the next task with 423's (5,925 to 12,168 characters).
+- 425 (merged 2026-12-28): see EPIC-decisions.md. Open check: reply sizes in the next task run on 0.16.176 or later, against 423 (5,925 to 12,168 characters).
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -43,6 +43,5 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 425 (agent replies in at most 500 characters) | plugin.json, plugin libs, report defaults, agent files, orchestrator template | Patch bump. Shares no file with 424 (outside the epic). |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
