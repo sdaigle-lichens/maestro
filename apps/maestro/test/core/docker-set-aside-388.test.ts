@@ -17,6 +17,10 @@ import { protectedCommandFor } from "../../src/core/protected-plugin.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { runScript } from "../helpers/run-script.js";
 import { PLUGIN_ROOT, recordInstalledPlugin } from "../helpers/protected-copy.js";
+import { skipInSandbox } from "../helpers/sandbox-skip.js";
+
+// 420: skipped only where it breaks, with this reason (.claude/rules/sandbox-skipped-tests.md).
+const IN_SANDBOX = skipInSandbox("the sandbox does not let it make the XDG_RUNTIME_DIR folder in /var/tmp");
 
 const TASK_STATUS = path.join(PLUGIN_ROOT, "scripts", "maestro-task-status.cjs");
 const TASK = "001-a.md";
@@ -395,28 +399,31 @@ describe("a second stash with the same name made by the push is refused, and nei
 });
 
 describe("the exempt run keeps the separate set-aside step when the base moved under the branch (388)", () => {
-  it("merge-plan with a conflicting merge into the base prints SET-ASIDE, merge and restore as separate steps", () => {
-    const f = repo(CLEAN, { exclusion: true });
-    write(f.root, "app.txt", "ONE-main\ntwo\nthree\n");
-    git(f.root, "add", "-A");
-    git(f.root, "commit", "-q", "-m", "main moves line 1");
-    write(f.root, "app.txt", "ONE-main\ntwo\nTHREE\n");
-    const xdg = fs.mkdtempSync("/var/tmp/maestro-388-xdg-");
-    dirs.push(xdg);
-    fs.chmodSync(xdg, 0o700);
-    const text = out(scriptWith(f, ["merge-plan", TASK], { XDG_RUNTIME_DIR: xdg }));
-    const steps = text.split("\n").flatMap((l) => {
-      const m = STEP.exec(l);
-      return m ? [{ kind: m[2]!, command: m[5]! }] : [];
-    });
-    // the base moved under the branch and the merge conflicts: the preview's own count, not the fold, decides
-    expect(text).toContain("BEHIND 1 main merges=conflicts");
-    expect(text).toContain("CONFLICT app.txt");
-    expect(steps.map((s) => s.kind)).toEqual(["set-aside"]);
-    expect(steps[0]!.command).toBe(`git -C ${f.root} stash push -m ${STASH} -- app.txt`);
-    expect(text).not.toContain("docker-merge");
-    expect(text).not.toContain("--set-aside");
-  });
+  IN_SANDBOX(
+    "merge-plan with a conflicting merge into the base prints SET-ASIDE, merge and restore as separate steps",
+    () => {
+      const f = repo(CLEAN, { exclusion: true });
+      write(f.root, "app.txt", "ONE-main\ntwo\nthree\n");
+      git(f.root, "add", "-A");
+      git(f.root, "commit", "-q", "-m", "main moves line 1");
+      write(f.root, "app.txt", "ONE-main\ntwo\nTHREE\n");
+      const xdg = fs.mkdtempSync("/var/tmp/maestro-388-xdg-");
+      dirs.push(xdg);
+      fs.chmodSync(xdg, 0o700);
+      const text = out(scriptWith(f, ["merge-plan", TASK], { XDG_RUNTIME_DIR: xdg }));
+      const steps = text.split("\n").flatMap((l) => {
+        const m = STEP.exec(l);
+        return m ? [{ kind: m[2]!, command: m[5]! }] : [];
+      });
+      // the base moved under the branch and the merge conflicts: the preview's own count, not the fold, decides
+      expect(text).toContain("BEHIND 1 main merges=conflicts");
+      expect(text).toContain("CONFLICT app.txt");
+      expect(steps.map((s) => s.kind)).toEqual(["set-aside"]);
+      expect(steps[0]!.command).toBe(`git -C ${f.root} stash push -m ${STASH} -- app.txt`);
+      expect(text).not.toContain("docker-merge");
+      expect(text).not.toContain("--set-aside");
+    }
+  );
 });
 
 describe("a set-aside refused before its push names every kept stash and its restore command (388, q060)", () => {

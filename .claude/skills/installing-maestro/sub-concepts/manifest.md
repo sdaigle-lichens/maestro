@@ -119,7 +119,7 @@ dropping a container key only where they emptied it.
 ## Ignore files
 
 **Root `.gitignore`** (`git rev-parse --show-toplevel`) gets a `# Maestro` block, `GITIGNORE_ENTRIES`: the
-session files and folder, `channels/`, `maestro-tasks/claims/`, `maestro-tasks/views/`,
+session files and folder, `channels/`, `maestro-tasks/claims/`, `maestro-tasks/tested/`, `maestro-tasks/views/`,
 `maestro-metrics/`, `settings.local.json` and `logs/`, each as `**/.claude/…` so a monorepo needs no
 per-package file. A test checks the two mirrored lists are equal. A re-install appends missing lines.
 Uninstall never removes the block.

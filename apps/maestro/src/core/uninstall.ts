@@ -400,6 +400,13 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
     fs.rmSync(claimsAbs, { recursive: true, force: true });
     sessionFilesRemoved.push(claimsRel);
   }
+  // `420`: the test records of tasks in no epic (lone-test-record.ts): derived, git-ignored, removed like claims/.
+  const testedRel = `${TASKS_SUBDIR}/tested`;
+  const testedAbs = projectPath(projectRoot, testedRel);
+  if (fs.existsSync(testedAbs)) {
+    fs.rmSync(testedAbs, { recursive: true, force: true });
+    sessionFilesRemoved.push(testedRel);
+  }
 
   const purged: string[] = [];
   for (const target of targets) {

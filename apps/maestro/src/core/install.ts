@@ -856,6 +856,8 @@ export const GITIGNORE_ENTRIES = [
   // maestro-tasks/ (user-authored, committed content) rather than directly under .claude/, so it
   // needs its own line here rather than reusing that directory's ignore rules.
   "**/.claude/maestro-tasks/claims/",
+  // `420`: the test record of a task in no epic (lone-test-record.ts), which writes its own `*` .gitignore too.
+  "**/.claude/maestro-tasks/tested/",
   // `172`: the generated HTML plan pages /to-maestro-tasks writes. Regenerated on demand, never
   // committed; a re-install appends it to an existing block (appendGitignoreEntries is idempotent).
   "**/.claude/maestro-tasks/views/",

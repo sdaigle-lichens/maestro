@@ -21,6 +21,12 @@ import { fromTemplate } from "../helpers/template.js";
 import { runScript } from "../helpers/run-script.js";
 import { CONFIG_CASES, expectedFiles, pinnedWithConfig, type ConfigCase } from "../helpers/user-settings-cases.js";
 import { userConfigDirs, userSettingsFiles } from "../../src/core/user-settings-files.js";
+import { skipInClaudeTemp } from "../helpers/sandbox-skip.js";
+
+// 420: skipped only where it breaks, with this reason (.claude/rules/sandbox-skipped-tests.md).
+const CLAUDE_TEMP = skipInClaudeTemp(
+  "advanceHelperFor refuses a plugin copy under it (a folder a sandboxed session can write), and these fixtures put the plugin there"
+);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -145,7 +151,7 @@ describe("worker-worktree prepare with the user settings files hidden or granted
     expect(res.out).toMatch(/advance-branch|advance/i);
   });
 
-  it("opt-in applied and settings.local.json absent: the advance-branch entry is written", async () => {
+  CLAUDE_TEMP("opt-in applied and settings.local.json absent: the advance-branch entry is written", async () => {
     const root = await fixture("absent");
     optIn(root);
     // settings.json is also absent; both are covered by the opt-in, so both are really absent.
@@ -170,17 +176,20 @@ describe("worker-worktree prepare with the user settings files hidden or granted
     expect(res.out).toContain("host workers");
   });
 
-  it("outside the sandbox the same missing files are absent and the helper is granted, with no hidden-file reason", async () => {
-    const root = await fixture("outside");
-    const res = prepare(root, false);
-    expect(res.out).toContain("is ready");
-    expect(res.out).not.toContain("hides");
-    expect(res.out).not.toContain("--user-settings");
-    expect(
-      excludedOf(wtOf(root)).some((c) => c.includes(HELPER)),
-      res.out
-    ).toBe(true);
-  });
+  CLAUDE_TEMP(
+    "outside the sandbox the same missing files are absent and the helper is granted, with no hidden-file reason",
+    async () => {
+      const root = await fixture("outside");
+      const res = prepare(root, false);
+      expect(res.out).toContain("is ready");
+      expect(res.out).not.toContain("hides");
+      expect(res.out).not.toContain("--user-settings");
+      expect(
+        excludedOf(wtOf(root)).some((c) => c.includes(HELPER)),
+        res.out
+      ).toBe(true);
+    }
+  );
 });
 
 describe("maestro-task-status.cjs user-settings: the per-file rule and its output (309)", () => {
@@ -398,7 +407,7 @@ describe("advanceHelperFor reads installed_plugins.json from CLAUDE_CONFIG_DIR w
     return { code: res.status ?? -1, out: res.stdout ?? "", err: res.stderr ?? "" };
   }
 
-  it("the install is only in CLAUDE_CONFIG_DIR: the helper is granted from there", async () => {
+  CLAUDE_TEMP("the install is only in CLAUDE_CONFIG_DIR: the helper is granted from there", async () => {
     const root = await fixture("advance-alt-hit");
     const alt = path.join(tmp, "alt-config-312");
     fs.mkdirSync(path.join(alt, "plugins"), { recursive: true });

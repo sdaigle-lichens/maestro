@@ -73,6 +73,7 @@ Before the landing, agents run the type check and the affected tests only.
 | Docker worker, merge | `tested` in its merge turn |
 | Docker worker, pull request | `land-the-task` step 6, in the container (no merge turn) |
 | Host worker, merge | `land-the-task` step 6 through `tested <task> --base <sha>`, then `merge` skips its own |
+| Host task in no epic, merge | the same `tested` and `merge` pair; the record is `.claude/maestro-tasks/tested/<task>.json` (`420`) |
 | Host worker, pull request | `land-the-task` step 6, before the push |
 | `merge` with no landing skill | the run `merge` does after the merge |
 | No landing | once, before `done` (orchestrator template, Step 4) |
@@ -82,7 +83,8 @@ Before the landing, agents run the type check and the affected tests only.
 - **The host skip (`hostVerifySkip`).** A green record and no difference outside bookkeeping between the recorded and merged commit
   prints `VERIFY SKIPPED: ...`. Anything else runs the verification. A false record can only skip a test run, never make the host
   run anything.
-- **No epic:** `tested` has nowhere to record, so such a host task is verified in step 6 and again by `merge`.
+- **No epic (`420`).** `tested` writes `.claude/maestro-tasks/tested/<task>.json`: git-ignored, one file per task, never the tracked `status.json`. `merge` reads it under the same rule as an epic's task and prints `VERIFY SKIPPED` when that rule holds. Any doubt runs the suite.
+- **Sandbox skips (`420`).** A green run that skipped tests inside the sandbox prints `SANDBOX SKIPS <n>`; `merge`'s short output keeps that line. The skipped files and the line that runs them outside the sandbox: `.claude/rules/sandbox-skipped-tests.md`.
 
 ## Docker worker's merge (`288`)
 
@@ -117,7 +119,7 @@ Code: `merge-trust.ts`, `epics.ts`, `maestro-task-status.cjs` (`merge`, `tested`
   In a sandboxed session the folder is hidden unless `allowRead` lists it; install and update add that entry (`327`).
   **Remaining gap:** a worker with no launch record (launched before `288`) that also forges its epic worker record takes the host
   path. Remedy: `run --resume`, which writes the record.
-- **A Docker task in no epic** has nowhere to record its suite run, so `merge` refuses and prints the steps: `create <epic>` if none,
+- **A Docker task in no epic** is refused whatever record exists (the no-epic record is read for host tasks only), and `merge` prints the steps: `create <epic>` if none,
   `link <epic> <task>`, `merge-turn`, `tested`.
 - **The test record is the worker's claim.** A false one can put broken code on the default branch, never make the host run code.
   `approve` still refuses any non-green merge.
@@ -231,6 +233,7 @@ So keep every file the teardown executes under `scripts/` or `bin/`, or as a `.s
 The `landing_skill` setting, not an `end_skills` entry (see `maestro-config-model`), run last. Built-ins:
 `maestro:land-the-task` (merges) and `maestro:land-the-task-with-pr`; `resolveSkillLists` keeps both out of the end list. They
 call the guarded commands here rather than repeating their checks.
+- **Blocked git, one line (`420`).** When the sandbox blocks git (a task in a separate worktree), the skill gives one `!` line: stage the listed files, commit from a message file, then the pinned rebase, joined with `&&`. The rebase is left out for a task with a recorded worker. Its approval check runs first; a manager-held approval comes first; asked in this session, running the line is the approval. A bump or rebuild after the rebase needs a second line. Source: `plugins/maestro/skills/land-the-task/SKILL.md`, the blocked-git line.
 
 ## Pull-request landing (`193`)
 

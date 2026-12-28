@@ -7,7 +7,7 @@ deletes files the _user_ may have hours of work in.
 
 | | Default | `--purge` adds |
 | --- | --- | --- |
-| Removes | Maestro's hook registrations, permission and sandbox entries, session state, `maestro-tasks/claims/`, a legacy `agent: "maestro"` key | the orchestrator skill (and a `SKILL.md.bak`), the copied scripts, `maestro.json`, the git-exclude lines (terminal) |
+| Removes | Maestro's hook registrations, permission and sandbox entries, session state, `maestro-tasks/claims/`, `maestro-tasks/tested/`, a legacy `agent: "maestro"` key | the orchestrator skill (and a `SKILL.md.bak`), the copied scripts, `maestro.json`, the git-exclude lines (terminal) |
 | Keeps | `maestro.json`, `.claude/scripts/` | `.claude/handoffs/`, `.claude/reports/`, `.claude/maestro-tasks/`, the `.gitignore` block |
 
 Collapsing the two, or making purge the default, turns "stop the hooks" into silent data loss.

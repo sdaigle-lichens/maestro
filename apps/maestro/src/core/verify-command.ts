@@ -81,12 +81,15 @@ export function formatVerifyResult(verify: VerifyCommand, exitCode: number | nul
 
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[A-Za-z]`, "g");
 const SUMMARY_LINE = /^\s*(?:Test Files|Tests|Test Suites|Snapshots|Duration|Time)\b/;
+/** `420`: the count of tests skipped inside Claude Code's sandbox (the app's vitest reporter); not anchored, so a turbo prefix keeps it. */
+const SANDBOX_SKIP_LINE = /\bSANDBOX SKIPS \d+/;
 
 /**
  * `212`: the short form of a verification run's full output, which `merge` prints beside the path of
  * the log file that holds all of it: the runner's own counts and duration lines (vitest's "Test Files",
  * "Tests", "Duration"; jest's "Test Suites", "Time"), else the last lines. A failed run adds the last
- * lines, where the failure is.
+ * lines, where the failure is. A `SANDBOX SKIPS <n>` line (`420`) is always kept, so a green run with tests skipped
+ * inside the sandbox never reads as a complete one.
  */
 export function summarizeVerifyOutput(output: string, exitCode: number | null): string {
   const lines = output
@@ -98,5 +101,6 @@ export function summarizeVerifyOutput(output: string, exitCode: number | null): 
   const failed = exitCode !== 0;
   const tail = nonEmpty.slice(-(failed ? 25 : 8));
   const picked = failed ? [...counts.filter((l) => !tail.includes(l)), ...tail] : counts.length ? counts : tail;
-  return picked.map((l) => (l.length > 240 ? `${l.slice(0, 240)}...` : l)).join("\n");
+  const skips = nonEmpty.filter((l) => SANDBOX_SKIP_LINE.test(l) && !picked.includes(l)).slice(0, 2);
+  return [...picked, ...skips].map((l) => (l.length > 240 ? `${l.slice(0, 240)}...` : l)).join("\n");
 }

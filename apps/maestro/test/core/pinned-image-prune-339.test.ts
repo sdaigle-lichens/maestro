@@ -16,6 +16,12 @@ import { projectLabelFor } from "../../src/core/worker-runtime.js";
 import { PLUGIN_ROOT, recordInstalledPlugin } from "../helpers/protected-copy.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { runScript } from "../helpers/run-script.js";
+import { skipInClaudeTemp } from "../helpers/sandbox-skip.js";
+
+// 420: skipped only where it breaks, with this reason (.claude/rules/sandbox-skipped-tests.md).
+const CLAUDE_TEMP = skipInClaudeTemp(
+  "the pinned run counts it as session-writable and refuses the checkout and the tools these fixtures put there"
+);
 
 const RUNTIME = path.join(PLUGIN_ROOT, "scripts", "maestro-worker-runtime.cjs");
 const uid = process.getuid?.() ?? 0;
@@ -247,7 +253,7 @@ describe("committedImageInputs: the pinned build reads the default branch's comm
 });
 
 describe("pinned image and prune forms through the protected copy (339)", () => {
-  it("image refuses when run from a task worktree, not the main checkout", () => {
+  CLAUDE_TEMP("image refuses when run from a task worktree, not the main checkout", () => {
     const wt = path.join(tmp, "proj", "repo-task-1");
     git(main, "worktree", "add", "-q", "-b", "task-1", wt, "main");
     const r = pinned(wt, ["image"]);
@@ -264,7 +270,7 @@ describe("pinned image and prune forms through the protected copy (339)", () => 
     expect(r.out).toContain("refused");
   });
 
-  it("image refuses an uncommitted worker_image edit before any docker call, naming the file", () => {
+  CLAUDE_TEMP("image refuses an uncommitted worker_image edit before any docker call, naming the file", () => {
     fs.writeFileSync(
       path.join(main, ".claude", "maestro.json"),
       JSON.stringify({ worker_image: { apt: ["jq", "vim"] } })
@@ -351,25 +357,28 @@ describe("pinned prune through the protected copy removes only this project's wo
     fs.writeFileSync(fixturePath, JSON.stringify(fx));
   });
 
-  it("a real run removes the stopped container and the superseded image, and nothing else", () => {
+  CLAUDE_TEMP("a real run removes the stopped container and the superseded image, and nothing else", () => {
     const r = pinned(main, ["prune"]);
     expect(r.code, r.out).toBe(0);
     expect(calls("rm")).toEqual(["maestro-worker-stopped"]);
     expect(calls("image-rm")).toEqual([`${REPO}:old-tag`]);
   });
 
-  it("never removes an image a running container uses, nor the current, another project's, or an unlabelled one", () => {
-    const r = pinned(main, ["prune"]);
-    expect(r.code, r.out).toBe(0);
-    const removed = [...calls("rm"), ...calls("image-rm")].join("\n");
-    expect(removed).not.toContain("inuse-tag");
-    expect(removed).not.toContain("other-tag");
-    expect(removed).not.toContain("nolabel-tag");
-    expect(removed).not.toContain(CURRENT.split(":")[1]);
-    expect(removed).not.toContain("maestro-worker-running");
-  });
+  CLAUDE_TEMP(
+    "never removes an image a running container uses, nor the current, another project's, or an unlabelled one",
+    () => {
+      const r = pinned(main, ["prune"]);
+      expect(r.code, r.out).toBe(0);
+      const removed = [...calls("rm"), ...calls("image-rm")].join("\n");
+      expect(removed).not.toContain("inuse-tag");
+      expect(removed).not.toContain("other-tag");
+      expect(removed).not.toContain("nolabel-tag");
+      expect(removed).not.toContain(CURRENT.split(":")[1]);
+      expect(removed).not.toContain("maestro-worker-running");
+    }
+  );
 
-  it("a dry run through the pinned form removes nothing and says so", () => {
+  CLAUDE_TEMP("a dry run through the pinned form removes nothing and says so", () => {
     const r = pinned(main, ["prune", "--dry-run"]);
     expect(r.code, r.out).toBe(0);
     expect(calls("rm")).toEqual([]);

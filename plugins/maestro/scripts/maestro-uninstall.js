@@ -360,6 +360,8 @@ try {
   // array. Independent of the maestroTasks purge option below: claims/ is never user content the
   // way the task .md files and status.json are, so it goes even on a default (non-purge) uninstall.
   const removedClaims = removeIfPresent(path.join(claudeDir, "maestro-tasks", "claims"));
+  // `420`: the test records of tasks in no epic, derived and git-ignored like claims/: removed at every level too.
+  const removedTested = removeIfPresent(path.join(claudeDir, "maestro-tasks", "tested"));
 
   const purged = [];
   // Purge only: a default uninstall keeps maestro.json and the orchestrator skill, which the
@@ -415,7 +417,7 @@ try {
       ok: true,
       removedAgentSetting,
       removedHooks,
-      removedSession: removedSession || removedClaims,
+      removedSession: removedSession || removedClaims || removedTested,
       purged: purge ? purged : null,
       removedGitExclude,
       maestroTasks,
