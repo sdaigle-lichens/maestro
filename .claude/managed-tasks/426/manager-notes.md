@@ -17,3 +17,5 @@
 - Host run of the sandbox-skipped tests on 99df23ac: 144 passed, 3 skipped. Before the fix commit; the fix touches maestro-task-status.cjs, so run again on the new commit.
 - 424 manager (maestro-mgr-c82c53c2) confirmed no cleanup/prune. Before 426 merges: tell it (SendMessage). 424 does not touch plugins/; it will tell me before it merges.
 - Second host run of the sandbox-skipped tests, on the fix (uncommitted, after refresh): 144 passed, 3 skipped.
+- MERGED 2026-12-28: a58f25eb, main eb57561e, not pushed. 424 manager told. Lone-run friction cannot be judged from 426 itself: its worker was a Docker worker on the old runtime (0.16.176).
+- 424 holds the merge turn on 3eb4c229: commit nothing on main until its manager (maestro-mgr-c82c53c2) says it merged.

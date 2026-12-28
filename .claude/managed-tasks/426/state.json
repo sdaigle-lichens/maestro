@@ -154,6 +154,28 @@
       "file": "inbox/r005-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
       "at": "2026-12-28T17:54:46.244Z",
       "from": "task-426"
+    },
+    {
+      "kind": "report",
+      "id": "r006",
+      "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "file": "inbox/r006-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T18:03:06.913Z",
+      "from": "task-426"
+    },
+    {
+      "kind": "ack",
+      "id": "r005",
+      "file": "inbox/r005-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T18:09:17.065Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "ack",
+      "id": "r006",
+      "file": "inbox/r006-426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+      "at": "2026-12-28T18:09:26.305Z",
+      "by": "maestro-mgr-d07df4be"
     }
   ],
   "merge_turn": {

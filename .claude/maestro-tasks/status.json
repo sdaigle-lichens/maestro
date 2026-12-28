@@ -3445,5 +3445,9 @@
       "sha": "a58f25eb5afb8581e94f9057db0520d9f16e02e1",
       "at": "2026-12-28T18:02:40.690Z"
     }
+  },
+  "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }

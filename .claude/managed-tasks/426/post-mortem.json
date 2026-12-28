@@ -12,6 +12,62 @@
       "topic": "merge-turn commit approval reused for a fix commit",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+        "session": "task-426"
+      },
+      "at": "2026-12-28T18:02:58.394Z",
+      "description": "@backend left 23 tests broken by its own rule change for @test, against the dispatch's rule that a builder fixes the tests it breaks; this cost an extra test round.",
+      "evidence": "backend reply: \"I didn't fix 23 tests the rule change breaks: tests belong to @test\"",
+      "topic": "builder-test-ownership",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+        "session": "task-426"
+      },
+      "at": "2026-12-28T18:02:58.493Z",
+      "description": "The affected-test lists of @backend, @test and @reviewer missed both landing-guards-182 files covering the origin/HEAD-unset refusal; the full suite went red at the landing, costing one fix round, two re-reviews and a second host refresh.",
+      "evidence": "verify-20261228T174743.log: Test Files 2 failed | 531 passed; landing-guards-182.test.ts:206 expected 'git remote set-head origin --auto'",
+      "topic": "affected-test-selection",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+        "session": "task-426"
+      },
+      "at": "2026-12-28T18:02:58.593Z",
+      "description": "@backend's orchestrator size baseline was wrong (13870 instead of 13900 at HEAD), so its 'does not grow' figure was measured against the wrong number until @test re-measured it.",
+      "evidence": "test reply: \"Orchestrator size bound uses HEAD sizes (13900, 14698); backend's 13870 baseline was wrong\"",
+      "topic": "size-measurement",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
+        "session": "task-426"
+      },
+      "at": "2026-12-28T18:02:58.688Z",
+      "description": "The cold reviewer, resumed for an off-plan re-review after the landing fix, wrote no payload file; the hook flagged missing_payload, costing one more resume.",
+      "evidence": "hook: \"@reviewer--cold-review missing_payload ... reviewer--cold-review.2.md\"",
+      "topic": "handoff-payload",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
