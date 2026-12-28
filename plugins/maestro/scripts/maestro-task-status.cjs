@@ -864,6 +864,7 @@ function freeformCheck(sessionId) {
 }
 
 const EVERY_RUN = "every Maestro run works in its own worktree";
+const NO_DEFAULT_REASON = "origin/HEAD is unset and the repository has no remote";
 
 // `426`: why no worktree can be made for this project at all, or null. A lone run then stays in the main
 // checkout; with another live session, an epic task or a container worker it is refused.
@@ -874,8 +875,7 @@ function noWorktreeReason() {
     return `the project sits below the git top level (${top.out}), where Maestro makes no worktree`;
   if (!gitTry(projectDir, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]).ok)
     return "the repository has no commit yet";
-  if (!defaultBranch(gitTry, projectDir) && !gitTry(projectDir, ["remote"]).out)
-    return "origin/HEAD is unset and the repository has no remote";
+  if (!defaultBranch(gitTry, projectDir) && !gitTry(projectDir, ["remote"]).out) return NO_DEFAULT_REASON;
   return null;
 }
 
@@ -884,7 +884,10 @@ function noWorktreeReason() {
 // task with no number, else it is refused.
 function noWorktreeOutcome({ subject, reason, foreign, forced, why, askUser }) {
   let text;
-  if (forced)
+  // `182`: refused for an unset origin/HEAD, the refusal keeps naming the commands that fix it.
+  if ((forced || foreign) && reason === NO_DEFAULT_REASON)
+    text = `worktree for ${subject} REFUSED — ${originHeadUnsetMessage(projectDir)}. Nothing was created. Tell the user; do not start the work in the main checkout.`;
+  else if (forced)
     text = `worktree for ${subject} REFUSED — ${forced}, but ${reason}. Nothing was created. Tell the user; do not start the work in the main checkout.`;
   else if (foreign && askUser)
     text = `${reason} — tell the user ${why} and work in the main checkout only if they agree`;
