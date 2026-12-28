@@ -1,3 +1,14 @@
+---
+paths:
+  - "apps/maestro/test/helpers/sandbox-skip*.ts"
+  - "apps/maestro/test/core/advance-branch-218.test.ts"
+  - "apps/maestro/test/core/docker-set-aside-388.test.ts"
+  - "apps/maestro/test/core/herdr-events-363.test.ts"
+  - "apps/maestro/test/core/pinned-image-prune-339.test.ts"
+  - "apps/maestro/test/core/pinned-tools-339.test.ts"
+  - "apps/maestro/test/core/user-settings-hidden-309.test.ts"
+---
+
 # Sandbox-skipped tests
 
 Inside Claude Code's sandbox (`SANDBOX_RUNTIME=1`, or `TMPDIR` under `/tmp/claude*`), 22 unit tests skip

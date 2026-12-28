@@ -1,6 +1,6 @@
 ---
 name: test-maestro-desktop
-description: "Drive the Maestro desktop app (apps/maestro) in a real Electron window over the Chrome DevTools Protocol to test things no unit test can reach — React Flow canvas layout, node drags, modals, first-paint timing, theme, and save/reopen round trips. Use when verifying UI behaviour in a running window, reproducing a canvas or rendering bug, checking a change actually works in the packaged build, or when a claim about the app can only be settled by looking at a rendered window. Also carries the rules for where fixture projects may live, the conventions of the OTHER harness — the test/core/ tests that spawn the real installed hook scripts against temp projects, including the rule that HOME and CLAUDE_CODE_SESSION_ID must be pinned or deleted per spawn and never inherited (`064`) or the test writes into the developer's own session directory and behaves differently inside a Claude Code session than outside one — and the scribe handoff that closes out a task from .claude/maestro-tasks/."
+description: "Drives the Maestro desktop app in a real Electron window over the Chrome DevTools Protocol. Use when checking UI behaviour, canvas layout, rendering or save/reopen in a running window or the packaged build, or when writing test/core/ tests that spawn the installed hook scripts."
 ---
 
 # Test the Maestro desktop app in a real window
