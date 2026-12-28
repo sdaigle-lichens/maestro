@@ -3368,5 +3368,17 @@
       "sha": "67e341defddcae34e7c0838f6d9e18505de846ea",
       "at": "2026-12-27T22:36:28.477Z"
     }
+  },
+  "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "420-a-landing-in-a-sandboxed-session-verifies-once-and-needs-no-improvised-script.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md"
+    ],
+    "epic": "token-saving"
   }
 }
