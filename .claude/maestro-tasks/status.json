@@ -3405,7 +3405,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "b6d53074c547ad8ca502ace9e96407582cf6b13d",
+      "at": "2026-12-28T15:02:31.973Z"
+    }
   },
   "423-just-verify-stats-counts-the-full-test-runs-of-docker-workers.md": {
     "status": "done",
