@@ -11,6 +11,14 @@
 // `355`: `ready`'s "image state unknown" line when the launcher's image check cannot answer.
 export { unknownImageCheck } from "../worker-image-record.js";
 
+// `420`: the test record of a task in no epic, read and written by maestro-task-status.cjs tested and merge.
+export {
+  LONE_TEST_RECORD_REL,
+  loneTestRecordPath,
+  readLoneTestRecord,
+  recordLoneTestRecord,
+} from "../lone-test-record.js";
+
 // `339`: the pinned finish-worker treats a task folder holding only these OS junk files like a missing one.
 export { OS_JUNK_FILES } from "../worktree-footprint.js";
 

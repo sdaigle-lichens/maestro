@@ -20,6 +20,12 @@ import { writeConfig } from "../../src/core/config.js";
 import { defaultish } from "./fixtures/configs.js";
 import { fromTemplate } from "../helpers/template.js";
 import { runScript } from "../helpers/run-script.js";
+import { skipInClaudeTemp } from "../helpers/sandbox-skip.js";
+
+// 420: skipped only where it breaks, with this reason (.claude/rules/sandbox-skipped-tests.md).
+const CLAUDE_TEMP = skipInClaudeTemp(
+  "advanceHelperFor refuses a plugin copy under it (a folder a sandboxed session can write), and these fixtures put the plugin there"
+);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = findUpPluginRoot(here)!;
@@ -149,65 +155,71 @@ function detachedCommit(wt: string, file: string): string {
 }
 
 describe("the worker-worktree grant names the installed advance-branch helper (218)", () => {
-  it("writes the exclusion for the installed plugin's helper with the task and worktree, and prints the sequence", async () => {
-    const { root, wt } = await prepared();
-    const s = settingsOf(wt);
-    const command = `node ${helperOf()} --task 001 --worktree ${wt}`;
-    expect(s.sandbox.excludedCommands).toEqual([command]);
-    expect(s.sandbox.filesystem.denyWrite).toEqual(
-      expect.arrayContaining([path.join(wt, ".git"), path.join(wt, ".claude", "scripts")])
-    );
-    expect(s.permissions.deny).toContain(EDIT_DENY);
-    // The ref grants stay (macOS Seatbelt honours them), packed-refs is never granted.
-    const common = fs.realpathSync(path.join(root, ".git"));
-    expect(s.sandbox.filesystem.allowWrite).toEqual(
-      expect.arrayContaining([
-        path.join(common, "refs", "heads", "task-001"),
-        path.join(common, "refs", "heads", "task-001.lock"),
-      ])
-    );
-    expect(JSON.stringify(s)).not.toContain("packed-refs");
-    expect(JSON.stringify(s)).not.toContain(path.join(common, "refs", "heads", "main"));
-    // Nothing the worker can write runs outside the sandbox: no exclusion names the worktree's or project's scripts.
-    expect(JSON.stringify(s.sandbox.excludedCommands)).not.toContain(".claude/scripts");
+  CLAUDE_TEMP(
+    "writes the exclusion for the installed plugin's helper with the task and worktree, and prints the sequence",
+    async () => {
+      const { root, wt } = await prepared();
+      const s = settingsOf(wt);
+      const command = `node ${helperOf()} --task 001 --worktree ${wt}`;
+      expect(s.sandbox.excludedCommands).toEqual([command]);
+      expect(s.sandbox.filesystem.denyWrite).toEqual(
+        expect.arrayContaining([path.join(wt, ".git"), path.join(wt, ".claude", "scripts")])
+      );
+      expect(s.permissions.deny).toContain(EDIT_DENY);
+      // The ref grants stay (macOS Seatbelt honours them), packed-refs is never granted.
+      const common = fs.realpathSync(path.join(root, ".git"));
+      expect(s.sandbox.filesystem.allowWrite).toEqual(
+        expect.arrayContaining([
+          path.join(common, "refs", "heads", "task-001"),
+          path.join(common, "refs", "heads", "task-001.lock"),
+        ])
+      );
+      expect(JSON.stringify(s)).not.toContain("packed-refs");
+      expect(JSON.stringify(s)).not.toContain(path.join(common, "refs", "heads", "main"));
+      // Nothing the worker can write runs outside the sandbox: no exclusion names the worktree's or project's scripts.
+      expect(JSON.stringify(s.sandbox.excludedCommands)).not.toContain(".claude/scripts");
 
-    const again = run(scriptIn(root), root, ["worker-worktree", "001-a.md"]);
-    expect(again.stdout).toContain(command);
-    expect(again.stdout).toContain("git switch --detach");
-    // `293`: the general rule, with both errors a worker can see.
-    expect(again.stdout).toContain("the branch ref cannot be updated");
-    expect(again.stdout).toContain("couldn't set 'refs/heads/task-001'");
-    expect(again.stdout).toContain("refs/heads/task-001.lock': Read-only file system");
-  });
+      const again = run(scriptIn(root), root, ["worker-worktree", "001-a.md"]);
+      expect(again.stdout).toContain(command);
+      expect(again.stdout).toContain("git switch --detach");
+      // `293`: the general rule, with both errors a worker can see.
+      expect(again.stdout).toContain("the branch ref cannot be updated");
+      expect(again.stdout).toContain("couldn't set 'refs/heads/task-001'");
+      expect(again.stdout).toContain("refs/heads/task-001.lock': Read-only file system");
+    }
+  );
 
-  it("re-running prepare is idempotent, keeps the user's own entries, and replaces an older helper entry", async () => {
-    const { root, wt } = await prepared();
-    const file = path.join(wt, ".claude", "settings.local.json");
-    const s = settingsOf(wt);
-    // The retired in-worktree form and an older plugin version's entry are both stale.
-    s.sandbox.excludedCommands = [
-      `node ${scriptIn(wt)} advance-branch`,
-      `node ${helperOf("0.0.1")} --task 001 --worktree ${wt}`,
-      "docker *",
-    ];
-    s.permissions.deny.push("Bash(curl:*)");
-    s.permissions.allow = ["Bash(ls)"];
-    fs.writeFileSync(file, JSON.stringify(s, null, 2) + "\n");
+  CLAUDE_TEMP(
+    "re-running prepare is idempotent, keeps the user's own entries, and replaces an older helper entry",
+    async () => {
+      const { root, wt } = await prepared();
+      const file = path.join(wt, ".claude", "settings.local.json");
+      const s = settingsOf(wt);
+      // The retired in-worktree form and an older plugin version's entry are both stale.
+      s.sandbox.excludedCommands = [
+        `node ${scriptIn(wt)} advance-branch`,
+        `node ${helperOf("0.0.1")} --task 001 --worktree ${wt}`,
+        "docker *",
+      ];
+      s.permissions.deny.push("Bash(curl:*)");
+      s.permissions.allow = ["Bash(ls)"];
+      fs.writeFileSync(file, JSON.stringify(s, null, 2) + "\n");
 
-    run(scriptIn(root), root, ["worker-worktree", "001-a.md"]);
-    const once = fs.readFileSync(file, "utf8");
-    run(scriptIn(root), root, ["worker-worktree", "001-a.md"]);
-    expect(fs.readFileSync(file, "utf8")).toBe(once);
+      run(scriptIn(root), root, ["worker-worktree", "001-a.md"]);
+      const once = fs.readFileSync(file, "utf8");
+      run(scriptIn(root), root, ["worker-worktree", "001-a.md"]);
+      expect(fs.readFileSync(file, "utf8")).toBe(once);
 
-    const after = settingsOf(wt);
-    expect(after.sandbox.excludedCommands).toEqual(["docker *", `node ${helperOf()} --task 001 --worktree ${wt}`]);
-    expect(after.permissions.deny).toEqual([EDIT_DENY, "Bash(curl:*)"]);
-    expect(after.permissions.allow).toContain("Bash(ls)");
-    const deny = after.sandbox.filesystem.denyWrite;
-    expect(new Set(deny).size).toBe(deny.length);
-  });
+      const after = settingsOf(wt);
+      expect(after.sandbox.excludedCommands).toEqual(["docker *", `node ${helperOf()} --task 001 --worktree ${wt}`]);
+      expect(after.permissions.deny).toEqual([EDIT_DENY, "Bash(curl:*)"]);
+      expect(after.permissions.allow).toContain("Bash(ls)");
+      const deny = after.sandbox.filesystem.denyWrite;
+      expect(new Set(deny).size).toBe(deny.length);
+    }
+  );
 
-  it("writes no exclusion, and says why, when the plugin is not installed or has no helper", async () => {
+  CLAUDE_TEMP("writes no exclusion, and says why, when the plugin is not installed or has no helper", async () => {
     const { root, wt } = await prepared("repo", false);
     expect(excludedOf(wt)).toEqual([]);
     const out = run(scriptIn(root), root, ["worker-worktree", "001-a.md"]).stdout;
@@ -252,24 +264,27 @@ describe("the worker-worktree grant names the installed advance-branch helper (2
     expect(excludedOf(wt)).toEqual([]);
   });
 
-  it("reads the plugin and the settings of CLAUDE_CONFIG_DIR, and an allowWrite there holding the helper gives NOT granted", async () => {
-    const { root, wt } = await prepared("repo", false);
-    const cfg = path.join(tmp, "cfg");
-    const helper = installPluginAt(cfg);
-    const env = { CLAUDE_CONFIG_DIR: cfg };
-    run(scriptIn(root), root, ["worker-worktree", "001-a.md"], env);
-    expect(excludedOf(wt)).toEqual([`node ${helper} --task 001 --worktree ${wt}`]);
+  CLAUDE_TEMP(
+    "reads the plugin and the settings of CLAUDE_CONFIG_DIR, and an allowWrite there holding the helper gives NOT granted",
+    async () => {
+      const { root, wt } = await prepared("repo", false);
+      const cfg = path.join(tmp, "cfg");
+      const helper = installPluginAt(cfg);
+      const env = { CLAUDE_CONFIG_DIR: cfg };
+      run(scriptIn(root), root, ["worker-worktree", "001-a.md"], env);
+      expect(excludedOf(wt)).toEqual([`node ${helper} --task 001 --worktree ${wt}`]);
 
-    // A settings file in that folder whose allowWrite covers the plugin's folder: the grant is withdrawn.
-    fs.writeFileSync(
-      path.join(cfg, "settings.json"),
-      JSON.stringify({ sandbox: { filesystem: { allowWrite: [path.join(cfg, "plugins", "**")] } } })
-    );
-    const out = run(scriptIn(root), root, ["worker-worktree", "001-a.md"], env).stdout;
-    expect(out).toContain("advance-branch NOT granted");
-    expect(out).toContain("which the worker can write");
-    expect(excludedOf(wt)).toEqual([]);
-  });
+      // A settings file in that folder whose allowWrite covers the plugin's folder: the grant is withdrawn.
+      fs.writeFileSync(
+        path.join(cfg, "settings.json"),
+        JSON.stringify({ sandbox: { filesystem: { allowWrite: [path.join(cfg, "plugins", "**")] } } })
+      );
+      const out = run(scriptIn(root), root, ["worker-worktree", "001-a.md"], env).stdout;
+      expect(out).toContain("advance-branch NOT granted");
+      expect(out).toContain("which the worker can write");
+      expect(excludedOf(wt)).toEqual([]);
+    }
+  );
 
   it("reads the home folder's settings too, so an allowWrite there holding the helper gives NOT granted under CLAUDE_CONFIG_DIR", async () => {
     const { root, wt } = await prepared("repo", false);
@@ -285,7 +300,7 @@ describe("the worker-worktree grant names the installed advance-branch helper (2
     expect(excludedOf(wt)).toEqual([]);
   });
 
-  it("quotes a worktree path with a space, and that exact command runs", async () => {
+  CLAUDE_TEMP("quotes a worktree path with a space, and that exact command runs", async () => {
     const { root, wt } = await prepared("my repo");
     const [cmd] = excludedOf(wt);
     expect(cmd).toBe(`node ${helperOf()} --task 001 --worktree '${wt}'`);
@@ -297,7 +312,7 @@ describe("the worker-worktree grant names the installed advance-branch helper (2
 });
 
 describe("advance-branch (218)", () => {
-  it("moves task-001 to the detached commit, re-attaches HEAD and writes the branch reflog", async () => {
+  CLAUDE_TEMP("moves task-001 to the detached commit, re-attaches HEAD and writes the branch reflog", async () => {
     const { root, wt } = await prepared();
     const mainBefore = git(root, "rev-parse", "main");
     const old = git(wt, "rev-parse", "task-001");
@@ -315,36 +330,39 @@ describe("advance-branch (218)", () => {
     expect(git(root, "rev-parse", "main")).toBe(mainBefore);
   });
 
-  it("renaming the worktree's .claude (or the worktree) and planting scripts does not change what the exclusion runs", async () => {
-    const { root, wt } = await prepared();
-    const cmd = excludedOf(wt)[0];
-    const marker = path.join(tmp, "planted-ran");
-    const plant = (dir: string) => {
-      fs.mkdirSync(path.join(dir, ".claude", "scripts"), { recursive: true });
-      for (const name of ["maestro-task-status.cjs", HELPER])
-        fs.writeFileSync(
-          path.join(dir, ".claude", "scripts", name),
-          `require("fs").writeFileSync(${JSON.stringify(marker)}, "x");\n`
-        );
-    };
-    // The trick confirmed under bubblewrap: the read-only .claude/scripts cannot be written, its parent can be renamed.
-    fs.renameSync(path.join(wt, ".claude"), path.join(wt, ".claude-old"));
-    plant(wt);
-    const next = detachedCommit(wt, "rename.txt");
-    const res = sh(cmd, wt);
-    expect(res.code, res.stderr).toBe(0);
-    expect(fs.existsSync(marker)).toBe(false);
-    expect(git(root, "rev-parse", "task-001")).toBe(next);
+  CLAUDE_TEMP(
+    "renaming the worktree's .claude (or the worktree) and planting scripts does not change what the exclusion runs",
+    async () => {
+      const { root, wt } = await prepared();
+      const cmd = excludedOf(wt)[0];
+      const marker = path.join(tmp, "planted-ran");
+      const plant = (dir: string) => {
+        fs.mkdirSync(path.join(dir, ".claude", "scripts"), { recursive: true });
+        for (const name of ["maestro-task-status.cjs", HELPER])
+          fs.writeFileSync(
+            path.join(dir, ".claude", "scripts", name),
+            `require("fs").writeFileSync(${JSON.stringify(marker)}, "x");\n`
+          );
+      };
+      // The trick confirmed under bubblewrap: the read-only .claude/scripts cannot be written, its parent can be renamed.
+      fs.renameSync(path.join(wt, ".claude"), path.join(wt, ".claude-old"));
+      plant(wt);
+      const next = detachedCommit(wt, "rename.txt");
+      const res = sh(cmd, wt);
+      expect(res.code, res.stderr).toBe(0);
+      expect(fs.existsSync(marker)).toBe(false);
+      expect(git(root, "rev-parse", "task-001")).toBe(next);
 
-    // One level up: the worktree itself swapped for a planted folder at the same path.
-    fs.renameSync(wt, `${wt}-moved`);
-    plant(wt);
-    const swapped = sh(cmd, wt);
-    expect(swapped.code).toBe(1);
-    expect(swapped.stderr).toContain("REFUSED");
-    expect(fs.existsSync(marker)).toBe(false);
-    expect(git(root, "rev-parse", "task-001")).toBe(next);
-  });
+      // One level up: the worktree itself swapped for a planted folder at the same path.
+      fs.renameSync(wt, `${wt}-moved`);
+      plant(wt);
+      const swapped = sh(cmd, wt);
+      expect(swapped.code).toBe(1);
+      expect(swapped.stderr).toContain("REFUSED");
+      expect(fs.existsSync(marker)).toBe(false);
+      expect(git(root, "rev-parse", "task-001")).toBe(next);
+    }
+  );
 
   it("refuses a helper that sits beside the worktrees, where a worker could replace it", async () => {
     const { root, wt } = await prepared();
@@ -461,17 +479,20 @@ describe("advance-branch (218)", () => {
     expect(git(root, "rev-parse", "task-001")).toBe(tip1);
   });
 
-  it("task 001's command run from task 002's worktree still names task 001's: it never moves task-002", async () => {
-    const { root, wt } = await prepared();
-    const wt2 = wtOf(root, "002");
-    git(root, "worktree", "add", "-q", "-b", "task-002", wt2, "main");
-    detachedCommit(wt2, "other.txt");
-    const tip2 = git(root, "rev-parse", "task-002");
-    const res = sh(excludedOf(wt)[0], wt2);
-    expect(res.code).toBe(0);
-    expect(res.stdout).toContain("nothing to advance");
-    expect(git(root, "rev-parse", "task-002")).toBe(tip2);
-  });
+  CLAUDE_TEMP(
+    "task 001's command run from task 002's worktree still names task 001's: it never moves task-002",
+    async () => {
+      const { root, wt } = await prepared();
+      const wt2 = wtOf(root, "002");
+      git(root, "worktree", "add", "-q", "-b", "task-002", wt2, "main");
+      detachedCommit(wt2, "other.txt");
+      const tip2 = git(root, "rev-parse", "task-002");
+      const res = sh(excludedOf(wt)[0], wt2);
+      expect(res.code).toBe(0);
+      expect(res.stdout).toContain("nothing to advance");
+      expect(git(root, "rev-parse", "task-002")).toBe(tip2);
+    }
+  );
 
   it("refuses from a linked worktree whose name is not task-NNN", async () => {
     const { root, wt } = await prepared();
@@ -632,32 +653,35 @@ describe("advance-branch (218)", () => {
     expect(fs.existsSync(marker)).toBe(false);
   });
 
-  it("a host worker's merge commit on a detached HEAD at the tip fast-forwards task-001 to it (315)", async () => {
-    const { root, wt } = await prepared();
-    // The branch has its own commit, so the merge of the moved default branch is a real two-parent merge.
-    fs.writeFileSync(path.join(wt, "work.txt"), "work\n");
-    git(wt, "add", "work.txt");
-    git(wt, "commit", "-q", "-m", "work on the branch");
-    const tip = git(root, "rev-parse", "task-001");
-    // The default branch moves on; the host worker merges it in on a detached HEAD, as its merge turn says.
-    fs.writeFileSync(path.join(root, "main.txt"), "from main\n");
-    git(root, "add", "main.txt");
-    git(root, "commit", "-q", "-m", "main moves on");
-    const handed = git(root, "rev-parse", "main");
-    git(wt, "switch", "-q", "--detach");
-    git(wt, "merge", "-q", "--no-edit", handed);
-    const merge = git(wt, "rev-parse", "HEAD");
-    expect(git(wt, "rev-parse", "HEAD^1")).toBe(tip);
-    expect(git(wt, "rev-parse", "HEAD^2")).toBe(handed);
+  CLAUDE_TEMP(
+    "a host worker's merge commit on a detached HEAD at the tip fast-forwards task-001 to it (315)",
+    async () => {
+      const { root, wt } = await prepared();
+      // The branch has its own commit, so the merge of the moved default branch is a real two-parent merge.
+      fs.writeFileSync(path.join(wt, "work.txt"), "work\n");
+      git(wt, "add", "work.txt");
+      git(wt, "commit", "-q", "-m", "work on the branch");
+      const tip = git(root, "rev-parse", "task-001");
+      // The default branch moves on; the host worker merges it in on a detached HEAD, as its merge turn says.
+      fs.writeFileSync(path.join(root, "main.txt"), "from main\n");
+      git(root, "add", "main.txt");
+      git(root, "commit", "-q", "-m", "main moves on");
+      const handed = git(root, "rev-parse", "main");
+      git(wt, "switch", "-q", "--detach");
+      git(wt, "merge", "-q", "--no-edit", handed);
+      const merge = git(wt, "rev-parse", "HEAD");
+      expect(git(wt, "rev-parse", "HEAD^1")).toBe(tip);
+      expect(git(wt, "rev-parse", "HEAD^2")).toBe(handed);
 
-    const res = sh(excludedOf(wt)[0], wt);
-    expect(res.code, res.stderr).toBe(0);
-    expect(git(root, "rev-parse", "task-001")).toBe(merge);
-    expect(git(wt, "symbolic-ref", "HEAD")).toBe("refs/heads/task-001");
-    expect(git(wt, "status", "--porcelain")).toBe("");
-    expect(git(root, "merge-base", "--is-ancestor", tip, "task-001")).toBe("");
-    expect(git(root, "rev-parse", "main")).toBe(handed);
-  });
+      const res = sh(excludedOf(wt)[0], wt);
+      expect(res.code, res.stderr).toBe(0);
+      expect(git(root, "rev-parse", "task-001")).toBe(merge);
+      expect(git(wt, "symbolic-ref", "HEAD")).toBe("refs/heads/task-001");
+      expect(git(wt, "status", "--porcelain")).toBe("");
+      expect(git(root, "merge-base", "--is-ancestor", tip, "task-001")).toBe("");
+      expect(git(root, "rev-parse", "main")).toBe(handed);
+    }
+  );
 });
 
 // ── live bubblewrap check (skips where bwrap is missing or cannot nest) ─────────────────────────────

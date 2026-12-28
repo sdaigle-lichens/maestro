@@ -8536,6 +8536,7 @@ function formatVerifyResult(verify, exitCode) {
 }
 var ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[A-Za-z]`, "g");
 var SUMMARY_LINE = /^\s*(?:Test Files|Tests|Test Suites|Snapshots|Duration|Time)\b/;
+var SANDBOX_SKIP_LINE = /\bSANDBOX SKIPS \d+/;
 function summarizeVerifyOutput(output, exitCode) {
   const lines = output.replace(ANSI, "").split("\n").map((l) => l.trimEnd());
   const nonEmpty = lines.filter((l) => l.trim() !== "");
@@ -8543,7 +8544,8 @@ function summarizeVerifyOutput(output, exitCode) {
   const failed = exitCode !== 0;
   const tail = nonEmpty.slice(-(failed ? 25 : 8));
   const picked = failed ? [...counts.filter((l) => !tail.includes(l)), ...tail] : counts.length ? counts : tail;
-  return picked.map((l) => l.length > 240 ? `${l.slice(0, 240)}...` : l).join("\n");
+  const skips = nonEmpty.filter((l) => SANDBOX_SKIP_LINE.test(l) && !picked.includes(l)).slice(0, 2);
+  return [...picked, ...skips].map((l) => l.length > 240 ? `${l.slice(0, 240)}...` : l).join("\n");
 }
 
 // src/core/run-metrics.ts

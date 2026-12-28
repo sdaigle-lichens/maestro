@@ -81,6 +81,7 @@ vite.config.ts.timestamp-*
 **/.claude/maestro_channels_blocked.json
 **/.claude/maestro_sessions/
 **/.claude/maestro-tasks/claims/
+**/.claude/maestro-tasks/tested/
 **/.claude/maestro-tasks/views/
 **/.claude/maestro-metrics/
 **/.claude/logs/

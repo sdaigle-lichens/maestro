@@ -226,6 +226,8 @@ const GITIGNORE_ENTRIES = [
   // rules. `ensureClaimsDir()`'s own `*` .gitignore, written into the directory as it's created,
   // is the mechanism for a project installed before this line existed.
   "**/.claude/maestro-tasks/claims/",
+  // `420`: the test record of a task in no epic (lone-test-record.ts), which writes its own `*` .gitignore too.
+  "**/.claude/maestro-tasks/tested/",
   // `172`: the generated HTML plan pages /to-maestro-tasks writes (plan-view.md). Regenerated on
   // demand, so never committed. Appended on a re-install too (`/maestro-update`), idempotently.
   "**/.claude/maestro-tasks/views/",

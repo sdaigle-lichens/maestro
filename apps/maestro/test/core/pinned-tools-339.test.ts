@@ -12,6 +12,12 @@ import path from "node:path";
 import { pinnedToolCheck } from "../../src/core/protected-plugin.js";
 import { recordInstalledPlugin } from "../helpers/protected-copy.js";
 import { pinnedEnv } from "../helpers/env.js";
+import { skipInClaudeTemp } from "../helpers/sandbox-skip.js";
+
+// 420: skipped only where it breaks, with this reason (.claude/rules/sandbox-skipped-tests.md).
+const CLAUDE_TEMP = skipInClaudeTemp(
+  "pinnedToolCheck counts it as writable, and these fixtures put the accepted tools there"
+);
 
 const uid = process.getuid?.() ?? 0;
 
@@ -106,7 +112,7 @@ describe("pinnedToolCheck refuses a tool found through PATH in a writable folder
     expect((r as { refused?: string }).refused).toContain(file);
   });
 
-  it("a name not found on PATH is not refused: its spawn fails on its own", () => {
+  CLAUDE_TEMP("a name not found on PATH is not refused: its spawn fails on its own", () => {
     const r = pinnedToolCheck(main, ["docker"], { ...env(), PATH: sysbin }, tmp);
     expect(r).not.toHaveProperty("refused", expect.any(String));
     expect((r as { path: string }).path).toBe(sysbin);
@@ -120,7 +126,7 @@ describe("pinnedToolCheck accepts tools outside writable folders and filters PAT
     expect(r).not.toHaveProperty("refused", expect.any(String));
   });
 
-  it("a real git in a system-like folder is accepted (a negative control for the refusals above)", () => {
+  CLAUDE_TEMP("a real git in a system-like folder is accepted (a negative control for the refusals above)", () => {
     fakeExe(sysbin, "git");
     const r = pinnedToolCheck(main, ["git"], { ...env(), PATH: sysbin }, tmp);
     expect({ main, sysbin, refused: (r as { refused?: string }).refused }).toEqual({
@@ -130,7 +136,7 @@ describe("pinnedToolCheck accepts tools outside writable folders and filters PAT
     });
   });
 
-  it("on success the PATH keeps only absolute entries outside writable folders, in order", () => {
+  CLAUDE_TEMP("on success the PATH keeps only absolute entries outside writable folders, in order", () => {
     fakeExe(sysbin, "git");
     fakeExe(writable, "tool-planted-later");
     const PATH = [writable, "relative/dir", "", sysbin].join(path.delimiter);

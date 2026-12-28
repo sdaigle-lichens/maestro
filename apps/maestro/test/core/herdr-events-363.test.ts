@@ -18,6 +18,10 @@ import {
   type HerdrEventState,
   type HerdrSocket,
 } from "../../src/core/herdr-events.js";
+import { skipInSandbox } from "../helpers/sandbox-skip.js";
+
+// 420: skipped only where it breaks, with this reason (.claude/rules/sandbox-skipped-tests.md).
+const IN_SANDBOX = skipInSandbox("the sandbox does not let it listen on a unix socket");
 
 /** The live check's event line (2026-12-26, herdr 0.9.5). */
 const LIVE_EVENT = JSON.stringify({
@@ -243,7 +247,7 @@ describe("herdrEventsOver over a real unix socket (363)", () => {
     if (dir) fs.rmSync(dir, { recursive: true, force: true });
   });
 
-  it.skipIf(process.platform === "win32")("frames newline-delimited JSON both ways", async () => {
+  (process.platform === "win32" ? it.skip : IN_SANDBOX)("frames newline-delimited JSON both ways", async () => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-363-"));
     const sock = path.join(dir, "h.sock");
     const received: string[] = [];

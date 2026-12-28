@@ -12,6 +12,7 @@ cases are often spread over several task numbers.
   with `pinnedEnv` (`test/helpers/env.ts`). `test/helpers/worker-epic-189.ts` sets up a whole worker and
   epic this way.
 - Run plugin scripts with `runScript` (`test/helpers/run-script.ts`), not a Node process per call.
+- A test that cannot run in Claude Code's sandbox or under its temp folder skips itself with `skipInSandbox` or `skipInClaudeTemp` (`test/helpers/sandbox-skip.ts`): one test at a time, its reason named, never a whole file. Its file joins `.claude/rules/sandbox-skipped-tests.md`.
 - A new spawn in `src/core` fails `test/isolation.test.ts` until it is on the allow-list. Inject a runner
   instead when you can.
 - For each gate, test the fact that can't be read, not only the wrong one.

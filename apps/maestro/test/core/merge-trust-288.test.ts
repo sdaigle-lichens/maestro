@@ -26,6 +26,7 @@ import {
   type TestRecord,
 } from "../../src/core/merge-trust.js";
 import { recordTestRecord, mergeTurnOf } from "../../src/core/epics.js";
+import { recordLoneTestRecord } from "../../src/core/lone-test-record.js";
 import { approveStop, escalateStop, projectKeyFor, recordUserAnswer } from "../../src/core/manager-approval.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
@@ -820,5 +821,150 @@ describe("failure routing keeps its count per task and never makes a red suite a
       facts: {},
     });
     expect(none).toMatchObject({ ok: false, code: "escalation" });
+  });
+});
+
+// ------------------------------------------------------------------------------- a task in no epic (420)
+
+describe("a task in no epic records its run, and its merge skips the run only on the same code (420)", () => {
+  const SKIP = "VERIFY SKIPPED";
+  const LONE = "002-b.md";
+  const loneRecord = (root: string) => path.join(root, ".claude", "maestro-tasks", "tested", "002-b.md.json");
+  const loneTested = (root: string, base: string, extra: NodeJS.ProcessEnv = {}) =>
+    script(root, "maestro-task-status.cjs", ["tested", LONE, "--base", base], extra);
+
+  /** Task 002 unlinked from its epic (committed on main), then committed on task-002 in the main checkout. */
+  function loneOnMain(root: string) {
+    expect(epic(root, "unlink", LONE).code).toBe(0);
+    commitAll(root, "unlink 002");
+    git(root, "checkout", "-q", "-b", "task-002");
+    write(root, "lone.txt", "l\n");
+    commitAll(root, "lone work");
+    return { tip: head(root), base: git(root, "rev-parse", "main") };
+  }
+  /** Task 002 unlinked from its epic, then committed on task-002 in its own worktree and marked done. */
+  function loneInWorktree(root: string) {
+    expect(epic(root, "unlink", LONE).code).toBe(0);
+    commitAll(root, "unlink 002");
+    const wt = path.join(tmp, "wt-lone");
+    git(root, "worktree", "add", "-q", "-b", "task-002", wt, "main");
+    write(wt, "lone.txt", "l\n");
+    commitAll(wt, "lone work");
+    expect(status(root, "done", LONE).code).toBe(0);
+    return { wt, tip: git(root, "rev-parse", "task-002"), base: git(root, "rev-parse", "main") };
+  }
+
+  it("main checkout: tested records the run git-ignored and leaves the tracked state alone; the merge after switching back prints VERIFY SKIPPED", async () => {
+    const root = await repo();
+    const { tip, base } = loneOnMain(root);
+    const stateBefore = read(root, ".claude/maestro-tasks/status.json");
+    const run = loneTested(root, base);
+    expect(run.code, run.out).toBe(0);
+    expect(run.out).toContain("recorded GREEN");
+    expect(run.out).toContain("the task is in no epic");
+    expect(trace("verify")).toBe(true);
+    expect(JSON.parse(fs.readFileSync(loneRecord(root), "utf8"))).toMatchObject({ commit: tip, base, result: "green" });
+    expect(read(root, ".claude/maestro-tasks/status.json")).toBe(stateBefore);
+    expect(git(root, "status", "--porcelain")).not.toContain("tested");
+    git(root, "checkout", "-q", "main");
+    expect(status(root, "done", LONE).code).toBe(0);
+    fs.rmSync(TRACES(), { recursive: true, force: true });
+    fs.mkdirSync(TRACES(), { recursive: true });
+    const r = status(root, "merge", LONE);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain(SKIP);
+    expect(r.out).toContain(tip);
+    expect(trace("verify")).toBe(false);
+  });
+
+  it("worktree: tested records the run and the merge skips the suite; bookkeeping moved on main since does not void it", async () => {
+    const root = await repo();
+    const { tip, base } = loneInWorktree(root);
+    const run = loneTested(root, base);
+    expect(run.code, run.out).toBe(0);
+    expect(run.out).toContain("recorded GREEN");
+    expect(trace("verify")).toBe(true);
+    write(root, "scribe-output/notes.md", "notes\n");
+    commitAll(root, "scribe output");
+    fs.rmSync(TRACES(), { recursive: true, force: true });
+    fs.mkdirSync(TRACES(), { recursive: true });
+    const r = status(root, "merge", LONE);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain(SKIP);
+    expect(r.out).toContain(tip);
+    expect(trace("verify")).toBe(false);
+    expect(r.out).not.toContain("only git runs");
+  });
+
+  it("a red record runs the suite after the merge", async () => {
+    const root = await repo();
+    const { tip, base } = loneInWorktree(root);
+    recordLoneTestRecord(root, LONE, { commit: tip, base, result: "red", at: new Date().toISOString() });
+    fs.rmSync(TRACES(), { recursive: true, force: true });
+    fs.mkdirSync(TRACES(), { recursive: true });
+    const r = status(root, "merge", LONE);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).not.toContain(SKIP);
+    expect(trace("verify")).toBe(true);
+  });
+
+  it("a moved default branch (code, not bookkeeping) since the green record runs the suite after the merge", async () => {
+    const root = await repo();
+    const { base } = loneInWorktree(root);
+    expect(loneTested(root, base).code).toBe(0);
+    write(root, "src/moved.txt", "m\n");
+    commitAll(root, "code on main");
+    fs.rmSync(TRACES(), { recursive: true, force: true });
+    fs.mkdirSync(TRACES(), { recursive: true });
+    const r = status(root, "merge", LONE);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).not.toContain(SKIP);
+    expect(trace("verify")).toBe(true);
+  });
+
+  it("a missing record, and a record file that is not a record, run the suite after the merge", async () => {
+    const root = await repo();
+    loneInWorktree(root);
+    fs.rmSync(TRACES(), { recursive: true, force: true });
+    fs.mkdirSync(TRACES(), { recursive: true });
+    const missing = status(root, "merge", LONE);
+    expect(missing.code, missing.out).toBe(0);
+    expect(missing.out).not.toContain(SKIP);
+    expect(trace("verify")).toBe(true);
+  });
+
+  it("a corrupt record file never skips the suite", async () => {
+    const root = await repo();
+    const { tip, base } = loneInWorktree(root);
+    recordLoneTestRecord(root, LONE, { commit: tip, base, result: "green", at: new Date().toISOString() });
+    fs.writeFileSync(loneRecord(root), "{ not json");
+    fs.rmSync(TRACES(), { recursive: true, force: true });
+    fs.mkdirSync(TRACES(), { recursive: true });
+    const r = status(root, "merge", LONE);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).not.toContain(SKIP);
+    expect(trace("verify")).toBe(true);
+  });
+
+  it("a Docker task in no epic is still refused with a green lone record, and nothing runs", async () => {
+    const root = await repo();
+    const { tip, base } = loneInWorktree(root);
+    writeLaunchRecord(launchesDir(tmp, envFor(root)), projectKeyFor(root), LONE, "docker");
+    recordLoneTestRecord(root, LONE, { commit: tip, base, result: "green", at: new Date().toISOString() });
+    const r = status(root, "merge", LONE);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("is in no epic");
+    expect(r.out).not.toContain(SKIP);
+    expect(noTraces()).toEqual([]);
+  });
+
+  it("a container refuses to record a run for a task in no epic, and writes no record", async () => {
+    const root = await repo();
+    const { base } = loneInWorktree(root);
+    const run = loneTested(root, base, { MAESTRO_WORKER_RUNTIME: "docker" });
+    expect(run.code).toBe(1);
+    expect(run.out).toContain("belongs to no epic");
+    expect(trace("verify")).toBe(false);
+    expect(fs.existsSync(loneRecord(root))).toBe(false);
   });
 });

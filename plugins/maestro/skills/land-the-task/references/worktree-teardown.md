@@ -2,6 +2,12 @@
 
 Read when a project sets, changes or asks about its teardown command, or a teardown note, or a merge asking about files it could run, needs explaining.
 
+When the project sets `landing.worktree_teardown` in `<ROOT>/.claude/maestro.json`, `merge`,
+`mark-merged` and the epic's `finish-worker` run it before removing the worktree; inside a worker
+container it never runs (the worktree and branch are kept and the host commands printed, in order). A
+failure never blocks the merge: give the user the exact `!` rerun command the note names (resources
+may be left behind).
+
 One shell command in `<ROOT>/.claude/maestro.json` that removes a task's own resources (a database, a compose project, containers) before Maestro removes the worktree:
 
 ```json

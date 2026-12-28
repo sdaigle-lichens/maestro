@@ -53,6 +53,8 @@ realPnpm();
 // run in a real browser through the Storybook addon (the MCP's `test-run` tool, a11y included).
 export default defineConfig({
   test: {
+    // 420: the default output, then the count of tests the sandbox skip helper skipped (test/helpers/sandbox-skip.ts).
+    reporters: ["default", "./test/helpers/sandbox-skip-reporter.ts"],
     projects: [
       {
         test: {

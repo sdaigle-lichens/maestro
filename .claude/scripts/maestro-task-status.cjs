@@ -2627,7 +2627,11 @@ function mergeWorktreeTask(arg) {
 function hostVerifySkip(filename, top, prefix, mergeSha) {
   try {
     const lib = epicLibFor288();
-    const record = lib.readTestRecord(projectDir, filename);
+    // `420`: a task in no epic reads its own git-ignored record. This runs only for a merge that runs as a host
+    // task; a Docker task's merge never gets here (`trustPlanFor` reads `readTestRecord`, none without an epic).
+    const record = lib.epicSlugForTask(projectDir, filename)
+      ? lib.readTestRecord(projectDir, filename)
+      : lib.readLoneTestRecord(projectDir, filename);
     if (!record) return null;
     const plan = lib.planHostVerify(record, codeMovedBetween(top, record.commit, mergeSha, prefix));
     return plan.skip ? { line: plan.line } : { why: plan.why };
@@ -3142,15 +3146,17 @@ function testedCommand(args) {
   const filename = path.basename(named);
   const lib = epicLibFor288();
   const slug = lib.epicSlugForTask(projectDir, filename);
-  if (!slug)
+  // `420`: a task in no epic records its run too, in its own git-ignored file (`recordLoneTestRecord`), which only
+  // a merge that runs as a host task reads. A container still refuses: a Docker task in no epic has no merge turn.
+  if (!slug && lib.isContainerWorker())
     return refuseTested(
       `"${filename}" belongs to no epic, so there is nowhere to record the run. Ask the user or the manager to add it to an epic (maestro-epic.cjs create <epic> if there is none, then link <epic> ${filename}) and to give you the merge turn`
     );
   // `385`: a container with an old view of the epic's state reads the turn from the host's turn files and
   // records the run as its own `.tested/` file, never in state.json. With no turn file for this task (a
   // host on an older plugin writes none) it still refuses before the suite runs, with the `297` words.
-  const stale = lib.staleEpicStateMessage(projectDir, slug);
-  const turn = lib.mergeTurnOf(projectDir, slug);
+  const stale = slug ? lib.staleEpicStateMessage(projectDir, slug) : null;
+  const turn = slug ? lib.mergeTurnOf(projectDir, slug) : null;
   const given = turn && turn.task === filename ? turn.base : "";
   if (stale && !given) return refuseTested(stale.replace(/\.$/, ""));
   const wanted = baseFlag || given;
@@ -3224,19 +3230,17 @@ function testedCommand(args) {
   if (logged) process.stdout.write(`Maestro tasks: the full output is in ${logPath}\n`);
   if (gitTry(tree, ["rev-parse", "HEAD"]).out !== commit)
     return refuseTested("HEAD moved while the suite ran, so the run is not about one commit");
-  const asFile = lib.testRecordGoesToFile(projectDir, slug);
-  lib.recordTestRecord(projectDir, slug, filename, {
-    commit,
-    base,
-    result: code === 0 ? "green" : "red",
-    at: new Date().toISOString(),
-  });
+  const record = { commit, base, result: code === 0 ? "green" : "red", at: new Date().toISOString() };
+  const asFile = slug ? lib.testRecordGoesToFile(projectDir, slug) : false;
+  if (slug) lib.recordTestRecord(projectDir, slug, filename, record);
+  else lib.recordLoneTestRecord(projectDir, filename, record);
   process.stdout.write(
     `Maestro tasks: ${formatVerifyResult(verify, code)}\n` +
       `Maestro tasks: recorded ${code === 0 ? "GREEN" : "RED"} for ${commit.slice(0, 12)} containing ${base.slice(0, 12)}` +
       (asFile
         ? ` (as .tested/${filename}.json: this container's copy of the epic state is out of date, so it was left alone)`
         : "") +
+      (slug ? "" : ` (in ${lib.LONE_TEST_RECORD_REL}/${filename}.json, git-ignored: the task is in no epic)`) +
       ". It is your own claim: " +
       (given
         ? "the host checks it against git and its own records, and runs no project command.\n"
