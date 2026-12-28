@@ -60,13 +60,21 @@
 //       by a DIFFERENT session, live or dead — that check is the whole point.
 //       With no filename, falls back to `active_task` the same way `done` does.
 //
-//   node maestro-task-status.cjs worktree <filename>
-//       Run right after a successful `claim` (`074`). If ANOTHER live session holds a claim, create a
+//   node maestro-task-status.cjs worktree <filename> [--session <id>]
+//       Run right after a successful `claim` (`074`). `426`: every run works in its own worktree: create a
 //       sibling git worktree (<parent>/<repo>-task-NNN) on branch task-NNN for this session and
 //       redirect this session's per-session state into it (a worktree.json pointer in the main
-//       checkout's session directory). `184`: it also creates one, claim or no claim, for a task whose
-//       status.json entry has an epic and for any containerized worker (MAESTRO_WORKER_RUNTIME=docker).
-//       Otherwise, with no live foreign claim it does nothing and says so. The
+//       checkout's session directory). A lone run stays in the main checkout, with one line saying why,
+//       only when the project is no git repository, has no commit, has origin/HEAD unset and no remote,
+//       sits below the git top level, or the task file has no number; an epic task (`184`) or a
+//       containerized worker is refused there instead, and with another live session it is refused (no
+//       number: the user is asked). A session keeps its bound worktree only for the same task; other work
+//       gets a new worktree and the first stays as it is. A session started inside a worktree is refused
+//       for other work (open a new session). `--session <id>` (printed by `excluded`) names the asking
+//       session when the environment has none; refused when malformed, different from the environment's,
+//       or without a session folder. A sandbox-blocked `git worktree add` prints the `!` command, then
+//       this command again, which adopts the worktree. After a new or adopted worktree, one NOTE line says
+//       when the main checkout has uncommitted tracked changes or another branch (nothing is moved). The
 //       queue (status.json, claims/) stays in the main checkout either way. A worktree path or branch
 //       that already exists is reported, never reused or overwritten. Never merges, pushes or removes.
 //       `186`: in a containerized worker an EMPTY directory at the path (the launcher's mount point) is
@@ -75,6 +83,7 @@
 //       session when no live session holds it (a live session's worktree pointer names the path, or a live
 //       session claims the task), so a stopped worker started again as a new session continues on the same
 //       branch. A worktree held by a live session is never adopted: it is reported as before, naming the holder.
+//       `426`: adoption also copies the excluded nested .claude folders and the .worktreeinclude files.
 //
 //       `135`: both `worktree` and `freeform-check` then check the worktree for installed dependencies
 //       (a package.json with no node_modules). When missing they print a STOP notice with the exact
@@ -115,11 +124,10 @@
 //       The worker's session then starts with the worktree as its working folder; its `worktree` run
 //       adopts it (no second worktree). Any command run from such a session first leaves the
 //       worktree.json pointer in the main checkout's session directory (`bindStartedInWorktree`).
-//   node maestro-task-status.cjs freeform-check
-//       The same decision for a freeform /maestro run (no task file) (`098`, `103`). Another live session
-//       (a task claim, or a freeform run) means THIS session gets its own worktree
-//       <parent>/<repo>-freeform-<short session id> on branch freeform-<short session id>, created exactly
-//       like a task worktree; nobody else live means "no worktree needed". Writes nothing to claims/ or
+//   node maestro-task-status.cjs freeform-check [--session <id>]
+//       The same decision for a freeform /maestro run (no task file) (`098`, `103`, `426`): the session gets
+//       its own worktree <parent>/<repo>-freeform-<short session id> on branch freeform-<short session id>,
+//       created (or adopted) exactly like a task worktree, with the same fallback. Writes nothing to claims/ or
 //       status.json, so a freeform worktree never shows up as a task.
 //
 //   node maestro-task-status.cjs mark-merged <filename|NNN>   (`146`)
@@ -144,6 +152,7 @@
 //       docker-merge, agent-forks-update, report-reconcile, approve, approval-escalate, approval-check, finish-worker, worker-image, worker-prune, install) or of `merge`
 //       (the host merge, never excluded): the installed plugin's copy of the script, pinned with
 //       `--project <main>`. Append the arguments. A line starting `! ` is for the user to run on the host.
+//       `426`: `worktree <task>` and `freeform-check` also append `--session <this session's id>`: the line is complete.
 //       `324`: in a Docker worker (MAESTRO_WORKER_RUNTIME=docker), `worktree` and `freeform-check` print the
 //       main checkout's own .claude/scripts copy instead, pinned the same way and never with `! `: the worker
 //       runs it itself.
@@ -415,6 +424,8 @@ const {
   runKey,
   channelScopeOf,
   resolveSessionId,
+  isValidSessionId,
+  SESSION_ID_ENV,
   orphanGapReports,
   gapReportNotice,
   dropGapReports,
@@ -456,7 +467,76 @@ if (setAsideAt !== -1) process.argv.splice(setAsideAt);
 const projectDir = pinnedRun.pinned
   ? pinnedRun.main
   : mainCheckoutRoot(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+
+// `426`: `worktree <task> --session <id>` and `freeform-check --session <id>` carry the id of the session asking
+// (`excluded` prints it into the line), so a `!` line the user runs, whose environment has no session id, still
+// acts for that session. Used only when the environment has none. Refused, changing nothing, when malformed, when
+// it differs from the environment's, or when no session folder has it (main's, or the one in the registered
+// worktree this runs from). Applied before `bindStartedInWorktree`, so every session lookup sees it.
+const sessionArgRefusal = applySessionArg();
+if (sessionArgRefusal) {
+  process.stderr.write(`maestro-task-status: refused: ${sessionArgRefusal}. Nothing was changed.\n`);
+  process.exit(1);
+}
 const [command, arg] = process.argv.slice(2);
+
+function applySessionArg() {
+  const sub = process.argv[2];
+  if (sub !== "worktree" && sub !== "freeform-check") return null;
+  const at = process.argv.indexOf("--session", 3);
+  if (at === -1) return null;
+  const id = process.argv[at + 1];
+  process.argv.splice(at, 2);
+  if (!isValidSessionId(id)) return "--session needs a session id (1 to 128 letters, digits, - or _)";
+  const fromEnv = resolveSessionId();
+  if (fromEnv) return fromEnv === id ? null : `--session ${id} is not this session (${fromEnv})`;
+  if (!hasSessionFolder(id))
+    return `no session folder for ${id} in ${path.join(projectDir, ".claude", "maestro_sessions")} or in the registered worktree this runs from`;
+  process.env[SESSION_ID_ENV] = id;
+  return null;
+}
+
+function hasSessionFolder(id) {
+  const isDir = (p) => {
+    try {
+      return fs.lstatSync(p).isDirectory();
+    } catch {
+      return false;
+    }
+  };
+  if (isDir(path.join(projectDir, ".claude", "maestro_sessions", id))) return true;
+  const here = registeredWorktreeHere();
+  return Boolean(here && isDir(path.join(here, ".claude", "maestro_sessions", id)));
+}
+
+// `426`: the registered linked worktree (not git's main worktree) that holds CLAUDE_PROJECT_DIR (else the cwd), as a
+// real path, or null (main, or no worktree git lists). A pinned run already settled it.
+function registeredWorktreeHere() {
+  if (pinnedRun.pinned) return pinnedRun.checkout !== pinnedRun.main ? pinnedRun.checkout : null;
+  let here;
+  try {
+    here = fs.realpathSync(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+  } catch {
+    return null;
+  }
+  const listed = gitTry(projectDir, ["worktree", "list", "--porcelain"]);
+  if (!listed.ok) return null;
+  // git lists its main worktree first: that, never projectDir, is main. A project in a sub-folder of
+  // the repository sits inside main's top level, which is no linked worktree.
+  let main = null;
+  let hit = null;
+  for (const line of listed.out.split("\n")) {
+    if (!line.startsWith("worktree ")) continue;
+    const root = realPathOr(line.slice("worktree ".length));
+    if (main === null) {
+      main = root;
+      continue;
+    }
+    if (root === main || !(here === root || here.startsWith(root + path.sep))) continue;
+    if (!hit || root.length > hit.length) hit = root;
+  }
+  return hit;
+}
 
 // `084`: `claim <filename> --name <session name>` records the session's name so a manager can
 // message the session running a task. `113`: the name the session-name hook stored in session.json
@@ -739,34 +819,36 @@ function epicTaskReason(filename) {
 }
 
 // `freeform-check`: the worktree decision for a run with no task file (`098`, `103`). There is no task
-// number to name a worktree after, so the name comes from the session id (freeform-<short id>). The
-// rule is the same as for a task session: nobody else live means the main checkout; another live
-// session means THIS (second) session works in its own worktree. The first session never moves.
+// number to name a worktree after, so the name comes from the session id (freeform-<short id>). `426`: the
+// same rule as a task session: every run gets its own worktree, unless `noWorktreeReason` keeps a lone one in
+// the main checkout. A session already bound to a task's worktree gets a new one; that worktree stays as it is.
 function freeformCheck(sessionId) {
   const existing = readWorktreePointer(path.join(projectDir, ".claude"), sessionId);
-  if (existing) {
+  if (existing && existing.freeform) {
     process.stdout.write(
       `Maestro tasks: this session already works in worktree ${existing.path} (branch ${existing.branch}) — keep using it\n` +
         existingWorktreeNotice(existing.path)
     );
     return;
   }
-  const foreign = liveForeignClaim(sessionId, Date.now());
-  // `184`: a containerized worker always gets its own worktree, claim or no claim.
-  const forced = containerWorkerReason();
-  if (!foreign && !forced) {
-    process.stdout.write(
-      "Maestro tasks: no other live session is working — no worktree needed, work in the main checkout\n"
-    );
-    return;
-  }
-  const why = foreign ? `another session (${foreign.sessionId}) is active` : forced;
+  const subject = "this freeform run";
   const branch = freeformBranchFor(sessionId);
   const wtPath = freeformWorktreePathFor(projectDir, sessionId);
-  if (!branch || !wtPath) {
-    process.stdout.write(
-      `Maestro tasks: ${why} but this session id has no usable characters to name a worktree — tell the user and work in the main checkout only if they agree\n`
-    );
+  if (refusedInsideOtherWorktree(wtPath, subject)) return;
+  const foreign = liveForeignClaim(sessionId, Date.now());
+  // `184`: a containerized worker never stays in the main checkout.
+  const forced = containerWorkerReason();
+  const why = foreign ? `another session (${foreign.sessionId}) is active` : forced || EVERY_RUN;
+  const fallback = noWorktreeReason();
+  if (fallback || !branch || !wtPath) {
+    noWorktreeOutcome({
+      subject,
+      reason: fallback || "this session id has no usable characters to name a worktree",
+      foreign,
+      forced,
+      why,
+      askUser: !fallback,
+    });
     return;
   }
   provisionWorktree({
@@ -774,10 +856,56 @@ function freeformCheck(sessionId) {
     why,
     branch,
     wtPath,
-    subject: "this freeform run",
+    subject,
     pointerTask: branch,
     freeform: true,
+    previous: existing,
   });
+}
+
+const EVERY_RUN = "every Maestro run works in its own worktree";
+const NO_DEFAULT_REASON = "origin/HEAD is unset and the repository has no remote";
+
+// `426`: why no worktree can be made for this project at all, or null. A lone run then stays in the main
+// checkout; with another live session, an epic task or a container worker it is refused.
+function noWorktreeReason() {
+  const top = gitTry(projectDir, ["rev-parse", "--show-toplevel"]);
+  if (!top.ok || !top.out) return "the project is not a git repository";
+  if (realPathOr(top.out) !== realPathOr(projectDir))
+    return `the project sits below the git top level (${top.out}), where Maestro makes no worktree`;
+  if (!gitTry(projectDir, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]).ok)
+    return "the repository has no commit yet";
+  if (!defaultBranch(gitTry, projectDir) && !gitTry(projectDir, ["remote"]).out) return NO_DEFAULT_REASON;
+  return null;
+}
+
+// `426`: the answer when `reason` means no worktree: a lone run stays in the main checkout (one line); an
+// epic task or container worker is refused; with another live session, `askUser` keeps the question of a
+// task with no number, else it is refused.
+function noWorktreeOutcome({ subject, reason, foreign, forced, why, askUser }) {
+  let text;
+  // `182`: refused for an unset origin/HEAD, the refusal keeps naming the commands that fix it.
+  if ((forced || foreign) && reason === NO_DEFAULT_REASON)
+    text = `worktree for ${subject} REFUSED — ${originHeadUnsetMessage(projectDir)}. Nothing was created. Tell the user; do not start the work in the main checkout.`;
+  else if (forced)
+    text = `worktree for ${subject} REFUSED — ${forced}, but ${reason}. Nothing was created. Tell the user; do not start the work in the main checkout.`;
+  else if (foreign && askUser)
+    text = `${reason} — tell the user ${why} and work in the main checkout only if they agree`;
+  else if (foreign)
+    text = `worktree for ${subject} REFUSED — ${why}, but ${reason}. Nothing was created. Tell the user; do not start the work in the main checkout while another session is active.`;
+  else text = `${subject} works in the main checkout: ${reason}, so no worktree can be made.`;
+  process.stdout.write(`Maestro tasks: ${text}\n`);
+}
+
+// `426`: a session started inside a worktree keeps it for that work only; other work needs a new session.
+function refusedInsideOtherWorktree(wtPath, subject) {
+  const here = registeredWorktreeHere();
+  if (!here || (wtPath && realPathOr(wtPath) === here)) return false;
+  process.stdout.write(
+    `Maestro tasks: worktree for ${subject} REFUSED — this session was started inside the worktree ${here}, which holds other work. ` +
+      `Nothing was changed. Tell the user to open a new session in the main checkout (${projectDir}) for ${subject}.\n`
+  );
+  return true;
 }
 
 // `189`: the default branch's commit on the host at launch, passed by the worker launcher; "" without it.
@@ -831,7 +959,8 @@ function setupWorktree(filename, sessionId) {
   reportBrokenRegistrations(); // `281`
   const claudeDir = path.join(projectDir, ".claude");
   const existing = readWorktreePointer(claudeDir, sessionId);
-  if (existing) {
+  // `426`: a session keeps its bound worktree only for the same task.
+  if (existing && !existing.freeform && existing.task === filename) {
     // `294`: with the instructions, since a session started in its worktree is bound by its claim and
     // reads them nowhere else.
     process.stdout.write(
@@ -841,23 +970,25 @@ function setupWorktree(filename, sessionId) {
     );
     return;
   }
-  const foreign = liveForeignClaim(sessionId, Date.now());
-  // `184`: an epic task and any containerized worker always get their own worktree, because the
-  // manager and the user share the main checkout; only other tasks keep the claim-based rule.
-  const forced = containerWorkerReason() || epicTaskReason(filename);
-  if (!foreign && !forced) {
-    process.stdout.write(
-      "Maestro tasks: no other live session is working — no worktree needed, work in the main checkout\n"
-    );
-    return;
-  }
-  const why = foreign ? `another live session (${foreign.sessionId}) is active` : forced;
+  const subject = `"${filename}"`;
   const branch = worktreeBranchFor(filename);
   const wtPath = worktreePathFor(projectDir, filename);
-  if (!branch || !wtPath) {
-    process.stdout.write(
-      `Maestro tasks: "${filename}" has no task number, so no worktree can be named for it — tell the user ${why} and work in the main checkout only if they agree\n`
-    );
+  if (refusedInsideOtherWorktree(wtPath, subject)) return;
+  const foreign = liveForeignClaim(sessionId, Date.now());
+  // `184`: an epic task and any containerized worker never stay in the main checkout, which the manager and
+  // the user share.
+  const forced = containerWorkerReason() || epicTaskReason(filename);
+  const why = foreign ? `another live session (${foreign.sessionId}) is active` : forced || EVERY_RUN;
+  const fallback = noWorktreeReason();
+  if (fallback || !branch || !wtPath) {
+    noWorktreeOutcome({
+      subject,
+      reason: fallback || `"${filename}" has no task number, so no worktree can be named for it`,
+      foreign,
+      forced,
+      why,
+      askUser: !fallback,
+    });
     return;
   }
   provisionWorktree({
@@ -865,9 +996,10 @@ function setupWorktree(filename, sessionId) {
     why,
     branch,
     wtPath,
-    subject: `"${filename}"`,
+    subject,
     pointerTask: filename,
     freeform: false,
+    previous: existing,
   });
 }
 
@@ -898,7 +1030,7 @@ function setupWorkerWorktree(filename) {
 // Create `wtPath` on `branch` and move this session's state into it. Shared by a task session
 // (`worktree`) and a freeform run (`freeform-check`, `103`): same git commands, same pointer, same
 // refusals. `subject` is how the messages name the work.
-function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTask, freeform, prepare }) {
+function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTask, freeform, prepare, previous }) {
   const claudeDir = path.join(projectDir, ".claude");
   // `204`: `prepare` is the manager making a host worker's worktree BEFORE the worker's session exists:
   // no session is bound, a worktree that is already registered on the branch is simply confirmed.
@@ -912,19 +1044,27 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
   const pathTaken = fs.existsSync(wtPath) && !(inContainer && isEmptyDirectory(wtPath));
   const branchTaken = branchExists(branch);
   // `188`: a task's own worktree that a previous session left behind (a stopped containerized worker
-  // started again as a new session) is taken over when no live session holds it. Never for a freeform run.
+  // started again as a new session) is taken over when no live session holds it. `426`: a freeform run's too
+  // (its branch and path come from its own session id), and one made by `worker-worktree` or by the user's
+  // `git worktree add` after a sandbox block.
   let heldNotice = "";
-  if (pathTaken && branchTaken && !freeform) {
+  if (pathTaken && branchTaken && sessionId) {
     const holders = worktreeHolders(claudeDir, wtPath, pointerTask, sessionId, (id) => isSessionLive(id, Date.now()));
     const verdict = adoptionVerdict({ registered: isRegisteredWorktree(wtPath, branch), holders });
     if (verdict.adopt) {
       copyProjectConfig(claudeDir, wtPath); // `204`: an adopted worktree may have no maestro.json of its own
-      bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform });
+      const provisioned = provisionAdopted(wtPath);
+      bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform, previous });
+      const whose = verdict.replaces.length
+        ? `already has its own worktree from an earlier session that is no longer live (${verdict.replaces.join(", ")})`
+        : "already has its registered worktree, which no session holds";
       process.stdout.write(
-        `Maestro tasks: ${why}, and ${subject} already has its own worktree from an earlier session that is no longer live` +
-          `${verdict.replaces.length ? ` (${verdict.replaces.join(", ")})` : ""}, so this session ADOPTED it.\n` +
+        `Maestro tasks: ${why}, and ${subject} ${whose}, so this session ADOPTED it.\n` +
           `  worktree: ${wtPath}\n  branch:   ${branch} (continue from the commits already on it; nothing was reset or recreated)\n` +
-          worktreeInstructions()
+          leftAsItIs(previous) +
+          worktreeInstructions() +
+          provisioned +
+          mainCheckoutWorkNotice()
       );
       const adoptedNotice = missingDependenciesNotice(wtPath);
       if (adoptedNotice) process.stdout.write(adoptedNotice);
@@ -951,7 +1091,7 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
   const def = defaultBranch(gitTry, projectDir);
   if (!def) {
     process.stdout.write(
-      `Maestro tasks: worktree for ${subject} REFUSED — ${originHeadUnsetMessage(projectDir)}. Nothing was created. Tell the user; do not start the work in the main checkout while another session is active.\n`
+      `Maestro tasks: worktree for ${subject} REFUSED — ${originHeadUnsetMessage(projectDir)}. Nothing was created. Tell the user; do not start the work in the main checkout.\n`
     );
     return;
   }
@@ -1050,12 +1190,12 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
           `  ! git -C ${shellQuote(projectDir)} worktree add${tracking} -b ${shellQuote(branch)} ${shellQuote(wtPath)} ${shellQuote(startPoint)}\n` +
           (prepare
             ? `Nothing else was changed. Once it ran, run \`${prepareRerunCommand(pointerTask)}\` again, exactly as printed and alone in the call: it finds the worktree, writes its commit grant and prints the folder to launch the worker from. Launch the worker only after that.\n`
-            : `Nothing else was changed: once it ran, work in that directory (the worktree and branch it creates are the ones this command would have made).\n`)
+            : `Nothing else was changed. Once it ran, run \`${worktreeRerunCommand(sessionId, freeform, pointerTask)}\` again, exactly as printed and alone in the call (a printed \`! \` line is the user's to run): it adopts that worktree and binds this session to it. Do not work in it before that.\n`)
       );
       return;
     }
     process.stdout.write(
-      `Maestro tasks: could not create worktree ${wtPath} on branch ${branch} (${detail}). Tell the user; do not start the work in the main checkout while another session is active.\n`
+      `Maestro tasks: could not create worktree ${wtPath} on branch ${branch} (${detail}). Tell the user; do not start the work in the main checkout.\n`
     );
     return;
   }
@@ -1101,19 +1241,80 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
     return;
   }
 
-  bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform });
+  bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform, previous });
 
   process.stdout.write(
-    `Maestro tasks: ${why}, so ${subject} runs in its own worktree.\n` +
+    (why === EVERY_RUN
+      ? `Maestro tasks: ${subject} works in its own worktree (${EVERY_RUN}).\n`
+      : `Maestro tasks: ${why}, so ${subject} runs in its own worktree.\n`) +
       `  worktree: ${wtPath}\n  branch:   ${branch} (${startedFrom})\n` +
+      leftAsItIs(previous) +
       worktreeInstructions()
   );
   if (excludedNotice) process.stdout.write(excludedNotice);
   if (includeNotice) process.stdout.write(includeNotice);
+  process.stdout.write(mainCheckoutWorkNotice());
   // `135`: a fresh checkout has no installed dependencies; stop with the install command (`311`: the
   // user's `!` command, or the sandboxed pnpm command under the guardrails opt-in).
   const notice = missingDependenciesNotice(wtPath);
   if (notice) process.stdout.write(notice);
+}
+
+// `426`: the line saying this session's earlier worktree (another task, or another run) was not touched.
+function leftAsItIs(previous) {
+  return previous ? `  this session's earlier worktree ${previous.path} (${previous.task}) was left as it is.\n` : "";
+}
+
+// `426`: what a new worktree gets, for an adopted one: the excluded nested .claude folders and the
+// .worktreeinclude files, never overwriting and refusing a symlink, every git call through the git folder the
+// main checkout names (`310`). Returns the notices; nothing when its git folders cannot be confirmed.
+function provisionAdopted(wtPath) {
+  const admin = worktreeAdminFor(wtPath);
+  if (!admin || !admin.adminDir) return "";
+  const wtGit = worktreeGitRunner(wtPath, admin);
+  let out = "";
+  try {
+    out += formatExcludedProvision(provisionExcludedDirs(wtGit, projectDir, wtPath));
+  } catch {
+    // best effort, as for a new worktree
+  }
+  try {
+    out += formatWorktreeInclude(provisionWorktreeInclude(wtGit, projectDir, wtPath));
+  } catch {
+    // best effort
+  }
+  return out;
+}
+
+// `426`: the command that adopts the worktree the user made after a sandbox block, as `excluded` prints it.
+function worktreeRerunCommand(sessionId, freeform, taskFile) {
+  const session = `--session ${shellQuote(sessionId)}`;
+  return freeform
+    ? protectedCommand("freeform-check", session)
+    : protectedCommand("worktree", `${shellQuote(path.basename(taskFile))} ${session}`);
+}
+
+// `426`: one line when the main checkout holds work the new worktree lacks: uncommitted tracked changes outside
+// Maestro's state, or a branch other than the default. Nothing is moved. Empty in a container.
+function mainCheckoutWorkNotice() {
+  if (containerWorkerReason()) return "";
+  const dirty = (dirtyTrackedPaths(gitTry, projectDir) || []).filter(
+    (rel) => !/(?:^|\/)\.claude\/channels\//.test(rel)
+  );
+  const branch = currentBranch(gitTry, projectDir);
+  const def = defaultBranch(gitTry, projectDir);
+  const what = [];
+  if (dirty.length)
+    what.push(
+      `has uncommitted changes (${dirty.slice(0, 5).join(", ")}${dirty.length > 5 ? `, ${dirty.length - 5} more` : ""})`
+    );
+  if (def && branch !== def)
+    what.push(branch ? `is on branch ${branch}, not ${def}` : `is on a detached HEAD, not ${def}`);
+  if (!what.length) return "";
+  return (
+    `NOTE: the main checkout (${projectDir}) ${what.join(" and ")}: that work is not in the worktree. ` +
+    "Ask the user before continuing only if this request depends on it. Nothing was moved.\n"
+  );
 }
 
 // The committed project-local install travels with the checkout; maestro.json may be untracked. A
@@ -1702,14 +1903,16 @@ function isRegisteredWorktree(wtPath, branch) {
 // Move this session's gitignored state (session.json, log.jsonl, tasks.json) into the worktree,
 // recording where the main checkout is, then leave only the pointer behind in main. Shared by a new
 // worktree and an adopted one (`188`).
-function bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform }) {
+function bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform, previous }) {
   const claudeDir = path.join(projectDir, ".claude");
   const mainSessionDir = path.join(claudeDir, "maestro_sessions", sessionId);
+  // `426`: a session bound to another worktree brings its state from there; that copy stays.
+  const fromDir = previous ? path.join(previous.path, ".claude", "maestro_sessions", sessionId) : mainSessionDir;
   const wtClaudeDir = path.join(wtPath, ".claude");
   ensureSessionsRoot(wtClaudeDir);
   const wtSessionDir = path.join(wtClaudeDir, "maestro_sessions", sessionId);
   // `204`: the pointer file stays in main; a copy in the worktree would point the worktree at itself.
-  if (fs.existsSync(mainSessionDir)) copyDir(mainSessionDir, wtSessionDir, new Set([SESSION_WORKTREE_NAME]));
+  if (fs.existsSync(fromDir)) copyDir(fromDir, wtSessionDir, new Set([SESSION_WORKTREE_NAME]));
   else fs.mkdirSync(wtSessionDir, { recursive: true });
   const stateFile = path.join(wtSessionDir, "session.json");
   let state = {};
@@ -5022,10 +5225,12 @@ try {
       process.exit(1);
     }
     // Arguments after the id are appended, quoted (a task file name, `--accept-ignored`).
-    const extra = process.argv
-      .slice(4)
-      .map((a) => (/^--[a-z-]+$/.test(a) ? a : shellQuote(a)))
-      .join(" ");
+    // `426`: `worktree` and `freeform-check` also carry the asking session's id, so the line acts for it wherever it runs.
+    const words = process.argv.slice(4);
+    const ownId = resolveSessionId();
+    if ((arg === "worktree" || arg === "freeform-check") && ownId && !words.includes("--session"))
+      words.push("--session", ownId);
+    const extra = words.map((a) => (/^--[a-z-]+$/.test(a) ? a : shellQuote(a))).join(" ");
     process.stdout.write(`${protectedCommand(arg, extra)}\n`);
     process.exit(0);
   }
@@ -5150,7 +5355,7 @@ try {
   }
 
   process.stderr.write(
-    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename>\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs tested <filename|NNN> --base <sha>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs user-settings\n  maestro-task-status.cjs gap-reports [--drop <path>...]\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|skipped|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs next\n  maestro-task-status.cjs handoff-issues\n  maestro-task-status.cjs stop <manager-review|human-review|approval|handoff-issues|blocked|question> [--full]\n"
+    "maestro-task-status: unknown command. Usage:\n  maestro-task-status.cjs sync\n  maestro-task-status.cjs done <filename>\n  maestro-task-status.cjs claim <filename>\n  maestro-task-status.cjs release <filename>\n  maestro-task-status.cjs worktree <filename> [--session <id>]\n  maestro-task-status.cjs rebase <filename|NNN>\n  maestro-task-status.cjs merge-plan <filename|NNN>\n  maestro-task-status.cjs merge <filename|NNN>\n  maestro-task-status.cjs tested <filename|NNN> --base <sha>\n  maestro-task-status.cjs land-result <filename|NNN> pr-opened <url> --head <sha> [--commit-record]\n  maestro-task-status.cjs pr-plan\n  maestro-task-status.cjs user-settings\n  maestro-task-status.cjs gap-reports [--drop <path>...]\n  maestro-task-status.cjs mark-merged <filename|NNN> [--merged-as <sha>]\n  maestro-task-status.cjs switch-back\n  maestro-task-status.cjs plan <step>...\n  maestro-task-status.cjs plan-step <step> <done|skipped|pending>\n  maestro-task-status.cjs plan-show\n  maestro-task-status.cjs next\n  maestro-task-status.cjs handoff-issues\n  maestro-task-status.cjs stop <manager-review|human-review|approval|handoff-issues|blocked|question> [--full]\n"
   );
   process.exit(1);
 } catch (err) {

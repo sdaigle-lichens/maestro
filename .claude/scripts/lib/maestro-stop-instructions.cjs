@@ -720,7 +720,7 @@ Steps 1 to 3 below run on the host, never in this container.`;
 var HOST_MERGE = `Host session (\`MAESTRO_WORKER_RUNTIME\` is not \`docker\`): Step 8's steps 1 to 3 apply as written.`;
 var FREEFORM = `Freeform request (Step 2, no task file).
 
-**A freeform request (no task file)** runs the command \`node .claude/scripts/maestro-task-status.cjs excluded freeform-check\` prints, alone in its call with nothing chained or prefixed (a printed \`! \` line is the user's to run: hand it over and wait), and follows its output: with no other live session you work in the main checkout; with another live session{{CONTAINER}}, it creates a worktree \`freeform-<id>\`, handled exactly like a task worktree (absolute path in every dispatch prompt, Step 8 to merge). Never edit the main checkout alongside that session.`;
+**A freeform request (no task file)** runs the command \`node .claude/scripts/maestro-task-status.cjs excluded freeform-check\` prints, alone in its call with nothing chained or prefixed (a printed \`! \` line is the user's to run: hand it over and wait), and follows its output: every run gets its own worktree \`freeform-<id>\`, handled exactly like a task worktree (absolute path in every dispatch prompt, Step 8 to merge). Only a lone host run where no worktree can be made stays in the main checkout, as the output says{{CONTAINER}}.`;
 var ROUTING = `Routing rules (Step 3), for the rest of this run.
 
 **The plan.** \`maestro-set-session-workflow.cjs\` records it from the workflow's success path and prints it; without \`TaskCreate\` never track it from memory. A step added by hand: \`node .claude/scripts/maestro-task-status.cjs plan "<step>" "<step>" ...\` (exact labels in order, review stops included; never \`mark-task-done\`: \`done\` is that step, and \`plan\` refuses it). Re-recording keeps each matching step's status (done or skipped) and reopens a finished review stop when an unfinished step now runs before it that did not before (a new, ambiguous or moved step). On a loop-back, \`node .claude/scripts/maestro-task-status.cjs plan-step "<label looped back to>" pending\`: it resets every later step except a \`manager review\` already passed (a loop-back from a test or reviewer step never reopens it; if you reset a TaskCreate list by hand, keep the passed manager review completed too).
@@ -762,7 +762,7 @@ var MERGE_STEPS = `**A pull request instead of a merge.** \`land-the-task-with-p
 var TEXT = {
   worker: { docker: DOCKER_WORKER, host: HOST_WORKER },
   freeform: {
-    docker: FREEFORM.replace("{{CONTAINER}}", ", or in a worker container"),
+    docker: FREEFORM.replace("{{CONTAINER}}", "; a worker container never does"),
     host: FREEFORM.replace("{{CONTAINER}}", "")
   },
   routing: { docker: ROUTING, host: ROUTING },

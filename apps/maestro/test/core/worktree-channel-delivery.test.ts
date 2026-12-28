@@ -153,14 +153,14 @@ describe("handoff-issues worktree note (104)", () => {
 });
 
 describe("SubagentStart worktree block (104)", () => {
-  function startHook(root: string, sessionId: string) {
+  function startHook(root: string, sessionId: string, agentType = "backend") {
     return runScript([path.join(root, ".claude", "scripts", "maestro-inject-agent-context.cjs")], {
       encoding: "utf8",
       env: hookEnv(root, sessionId),
       input: JSON.stringify({
         hook_event_name: "SubagentStart",
         session_id: sessionId,
-        agent_type: "backend",
+        agent_type: agentType,
         agent_id: "agent-1",
         cwd: root,
       }),
@@ -172,17 +172,24 @@ describe("SubagentStart worktree block (104)", () => {
     const run = startHook(root, SESSION_B);
     expect(run.status).toBe(0);
     const out = run.stdout;
-    expect(out).toContain("Your shell does NOT start in the worktree");
-    expect(out).toContain(`pnpm --dir ${wt}`);
-    expect(out).toContain(`git -C ${wt}`);
-    expect(out).toContain("Never `cd`");
-    // `292`: a session that moved into the worktree from main still names the worktree with `--root`
-    expect(out).toContain(`--root ${wt}`);
+    // `426`: the shell starts in the main checkout here; the note aims every command at the worktree.
+    expect(out).toContain(`work only in ${wt}`);
+    expect(out).toContain("Your shell starts in the main checkout");
+    expect(out).toContain("aim every command at the worktree");
+    // `426`: a backend agent runs no skill-stamping tool, so the note names no `--root`.
+    expect(out).not.toContain("--root");
+    expect(out).not.toContain("skill-stamping");
     // `147`: B's own scoped lane. The claim of 002 records `active_task`, so B's scope is `task-002`.
-    expect(out).toContain(`${root}/.claude/channels/${B_SCOPE}/ is denied`);
-    expect(out).toContain("include the full payload");
-    expect(out).toContain("before your HANDOFF: line");
-    expect(out).toContain("The orchestrator writes the channel file for you");
+    expect(out).toContain(`${root}/.claude/channels/${B_SCOPE}/ (Write tool)`);
+    expect(out).toContain("put the full payload in your final message, before your HANDOFF: line");
+  });
+
+  it("a scribe in the worktree is told to aim the skill-stamping tool with --root", async () => {
+    const { root, wt } = await setup();
+    const run = startHook(root, SESSION_B, "scribe");
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain(`--root ${wt}`);
+    expect(run.stdout).toContain("skill-stamping");
   });
 
   it("a non-worktree session gets neither bullet", async () => {

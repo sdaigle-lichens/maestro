@@ -208,7 +208,7 @@ describe("the printed worktree line, run in a Docker worker, adopts its worktree
     expect(printed.code, printed.out).toBe(0);
     const line = printed.out.trim();
     expect(line.startsWith("! ")).toBe(false);
-    expect(line).toBe(`node ${status} --project ${root} worktree '002-b.md'`);
+    expect(line).toBe(`node ${status} --project ${root} worktree '002-b.md' --session '${session}'`);
 
     // No word here needs the shell: only the appended task file is quoted.
     const [node, ...args] = line.split(" ").map((w) => w.replace(/^'(.*)'$/, "$1"));
