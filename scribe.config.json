@@ -29,7 +29,8 @@
         "apps/maestro/src/core/manager-*.ts",
         "apps/maestro/src/core/approval-record-files.ts",
         "apps/maestro/src/core/epic-boundary.ts",
-        "apps/maestro/src/core/verify-command.ts"
+        "apps/maestro/src/core/verify-command.ts",
+        "apps/maestro/src/core/lone-test-record.ts"
       ],
       "skill": ".claude/skills/workers-and-landing/SKILL.md"
     },
@@ -274,8 +275,8 @@
     }
   },
   "skills": {
-    "version": "1.150",
-    "last_update": "f6e33764079fad7a537574850f87d9e280538a01",
+    "version": "1.151",
+    "last_update": "a830b85aeefb21a46e2a766a6ad9008046f7468d",
     "agents": [
       "backend",
       "frontend",

@@ -2221,6 +2221,26 @@
       "hash_seen": "b3f961132a014bda730ae4a165bd3269e60cbba7dd4f7d481e8c2451c06d263f"
     },
     {
+      "_key": "47144c223cde9b4eb139bd754aa3400b",
+      "purpose": "Writes the test record of a task in no epic, replacing an older one with a single rename. It creates the folder with its own * .gitignore when they are missing.",
+      "inputs": [
+        "projectRoot",
+        "task: a task file name or a path to one",
+        "record: the TestRecord to store"
+      ],
+      "outputs": [
+        "the path of the written file"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "test-record",
+        "merge"
+      ],
+      "sig_seen": "function recordLoneTestRecord(projectRoot: string, task: string, record: TestRecord): string",
+      "hash_seen": "1b4568352070678887be75bd36facfa4c93d49fd9c814c5b6258c94a3603e577"
+    },
+    {
       "_key": "4781b871b6a8b84bcf5df0e1ec0bc40d",
       "purpose": "Builds the /maestro page's read-only view of worker_image (apt, rust, dockerfile path); never throws, returning empty fields plus the parse message in invalid when the stored value is bad.",
       "inputs": [
@@ -2622,7 +2642,7 @@
     },
     {
       "_key": "52645403adc148c670f2bc50ab7346a3",
-      "purpose": "Shortens a verification run's full output for the merge's console. It keeps the runner's count and duration lines when present, otherwise the last 8 lines. A failed run adds the last 25 lines, where the failure is, and every line is cut at 240 characters.",
+      "purpose": "Shortens a verification run's full output for the merge's console. It keeps the runner's count and duration lines when present, otherwise the last 8 lines, and a failed run adds the last 25 lines. Up to two SANDBOX SKIPS lines are always kept, so a green run with skipped tests does not read as complete, and every line is cut at 240 characters.",
       "inputs": [
         "output: the full text of the run",
         "exitCode: the command's exit status, or null"
@@ -2637,7 +2657,7 @@
         "merge"
       ],
       "sig_seen": "function summarizeVerifyOutput(output: string, exitCode: number | null): string",
-      "hash_seen": "85427710607f1616296e901802dced2fdb444feb1fc4b09c827c447b1c2551ec"
+      "hash_seen": "a8a326d8a976cbe56bd2b29bb0f5771891b0369d60a68354f6b3fc652304ab8f"
     },
     {
       "_key": "5351c36c737f1a73b97bc9f301e648d9",
@@ -3433,6 +3453,27 @@
       ],
       "sig_seen": "function managerMessageLine(text: string): string",
       "hash_seen": "cb85c208727c84be63d702dbcba633b6b83c4aae438d1d579c379161f59cf2c8"
+    },
+    {
+      "_key": "701dfc1ad340fefecc48c92524b5c94a",
+      "purpose": "Gives the path of the test record file of a task in no epic: .claude/maestro-tasks/tested/<task>.json under the project root, using only the task's file name.",
+      "inputs": [
+        "projectRoot",
+        "task: a task file name or a path to one"
+      ],
+      "outputs": [
+        "the record file's path"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "test-record",
+        "merge"
+      ],
+      "sig_seen": "function loneTestRecordPath(projectRoot: string, task: string): string",
+      "hash_seen": "086d19c754315e1ddec084a2226484a49c051dd81e5caf013780fe680a69913e"
     },
     {
       "_key": "704cb45046bd98d24a2e4e6d36002526",
@@ -6862,6 +6903,25 @@
       "hash_seen": "d26272b6505eae701532c50da352b15c1ada5f2d62f368056811a43377de4762"
     },
     {
+      "_key": "e5031bf623532c0a2e25b83ce1c54ade",
+      "purpose": "Reads the test record of a task in no epic. A missing file, a link, a folder or content that is not a record gives null, so the merge runs the suite.",
+      "inputs": [
+        "projectRoot",
+        "task: a task file name or a path to one"
+      ],
+      "outputs": [
+        "the TestRecord, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "test-record",
+        "merge"
+      ],
+      "sig_seen": "function readLoneTestRecord(projectRoot: string, task: string): TestRecord | null",
+      "hash_seen": "ee41cef78f8285a2628e8f2a9c031e27fc513f7f372987a809d133c35d146bf9"
+    },
+    {
       "_key": "e5b7a72813b5d1c0f6182be42d0ff0e8",
       "purpose": "Result of pruneWorkerServices: the text prune prints and its exit code.",
       "inputs": [],
@@ -8435,6 +8495,10 @@
       "reason": "planPrune uses sameImage to leave images used by running containers out of the skipped list."
     },
     {
+      "_key": "0f5c18e40fcf11f025ad4c474debbe3e",
+      "reason": "Finds the record file to write, and its folder."
+    },
+    {
       "_key": "0f8105e1703ae638da18902cc23da413",
       "reason": "Collects each marked question's answer text from the tool response."
     },
@@ -8461,6 +8525,10 @@
     {
       "_key": "101cd8b7ece3987d766f111de928919e",
       "reason": "Validates worker_skip_plugins and throws its message before any plugin is gathered."
+    },
+    {
+      "_key": "10aaf3d021574b2d8de7b74be907d625",
+      "reason": "Finds the record file to read."
     },
     {
       "_key": "10d986e1ee796ce265df5b8e4d1d4059",
@@ -9963,6 +10031,10 @@
       "reason": "Reads the current content of each path through workingCopy, so the copy saved under `saved` is what the user had before the reset."
     },
     {
+      "_key": "5be0f70ae23ae2316df5b70853f59f48",
+      "reason": "Returns the same record shape an epic's task uses."
+    },
+    {
       "_key": "5c766be15a7ab3ac4ec4bdd44bd0a3bb",
       "reason": "Declares the evidence passed in: the host launch record and the epic's recorded runtime."
     },
@@ -11011,6 +11083,10 @@
       "reason": "The guard narrows an unknown value to the launch directory type."
     },
     {
+      "_key": "8d4b936aa61da6a4921f523a79c36131",
+      "reason": "Takes the record to store in the shape an epic's task uses."
+    },
+    {
       "_key": "8e2b08d87aedc760f734cca586d039d4",
       "reason": "Writes the install lines for the project's package manager."
     },
@@ -12021,6 +12097,10 @@
     {
       "_key": "c304109e8b7628dec6bdda4ba6fc991e",
       "reason": "The return type is RemoveServicesOutcome."
+    },
+    {
+      "_key": "c310e50a728dae037c84601e69dd7aca",
+      "reason": "Validates the parsed JSON, so a hand-edited file is not taken for a record."
     },
     {
       "_key": "c32712965cf8d082e6e3f3448993bf75",

@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.55"
-  last-update: 7689c4854c264dbd691e10e38acda8399fd8638f
+  version: "3.56"
+  last-update: a830b85aeefb21a46e2a766a6ad9008046f7468d
   cleaned-size: 15185
   cleaned-sub-size: 43985
 ---
@@ -82,7 +82,8 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `merge-trust.ts` | `planTrust`, `planHostVerify`, `resolveMergeRuntime`, `classifyHostRun`, `decideFailure`. |
 | `merge-turn-gate.ts` | `judgeHandedMerge`: the one merge the landing gate judges as a commit stop, for a Docker or host worker (whose HEAD may be detached at its branch's tip). `mergeTurnSteps` prints the order (`410`: a Docker worker checks its commit approval first and requests it only when the check fails). |
 | `merge-turn-files.ts` | The merge turn and test record as files, for a stale container. |
-| `verify-command.ts` | `resolveVerifyCommand`: picks the check a merge runs, from `maestro.json` or a detected `verify` or `test` script. |
+| `lone-test-record.ts` | `recordLoneTestRecord`, `readLoneTestRecord`: the test record of a task in no epic (`420`), `.claude/maestro-tasks/tested/<task>.json`, git-ignored. Read only for a merge that runs as a host task, under `planHostVerify`; never for a Docker task, whose `planTrust` still finds no record and refuses. An unreadable one is `null`, so the suite runs. |
+| `verify-command.ts` | `resolveVerifyCommand`: picks the check a merge runs, from `maestro.json` or a detected `verify` or `test` script. `summarizeVerifyOutput`: its short output, which always keeps a `SANDBOX SKIPS <n>` line (`420`), so a green run with skipped tests never reads as complete. |
 | `rebase-guard.ts` | `checkRebaseWritable`, `snapshotForRebase`, `restoreAfterFailedRebase`. |
 
 ## Rules that hold across these files

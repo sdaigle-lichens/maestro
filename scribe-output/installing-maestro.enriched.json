@@ -1393,7 +1393,7 @@
     },
     {
       "_key": "8b1a2ef4a1a7765dccbe0f9070b3a90e",
-      "purpose": "Removes Maestro's runtime from a project, idempotently and as a no-op when nothing is installed: the manifest and settings are read before the first deletion, then hooks, the legacy agent setting and the channel allow rule are removed, with purge deleting runtime files (and optionally maestro-tasks).",
+      "purpose": "Removes Maestro's runtime from a project, idempotently and as a no-op when nothing is installed. The manifest and settings are read before the first deletion; then hooks, the legacy agent setting, Maestro's permission and sandbox entries, session files, task claims and no-epic test records are removed. Purge also deletes runtime files, and maestro-tasks only when asked.",
       "inputs": [
         "projectRoot",
         "options: purge, deleteMaestroTasks, pluginRoot"
@@ -1401,7 +1401,9 @@
       "outputs": [
         "Promise<UninstallReport>"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
       "document_ref": null,
       "tags": [
         "preflight-before-write",
@@ -1410,7 +1412,7 @@
         "idempotent"
       ],
       "sig_seen": "function uninstallRuntime(projectRoot: string, options: UninstallOptions = {}): Promise<UninstallReport>",
-      "hash_seen": "d08ffab8a06c8ed436acd189adfbb957030d4724be19113f8498d8f280395f56"
+      "hash_seen": "dde35b1a9052f5271c052c94cb1205df26ef36b55372b6c9847d5f57f825b2b0"
     },
     {
       "_key": "8e2ba44cb055cf837db88805597184af",
@@ -2629,6 +2631,14 @@
       "reason": "The stand-down needs the session's own project to register the twin on the event."
     },
     {
+      "_key": "04e49abd146827494752b70063128c12",
+      "reason": "Drops the channel allow rule from settings.local.json."
+    },
+    {
+      "_key": "0528d5301a6af07470cb3d30fe125d8e",
+      "reason": "Lists the files a purge deletes, before the first deletion."
+    },
+    {
       "_key": "057200af1ea6bd34c6ff195b4838a59e",
       "reason": "Finds the git toplevel so the root .gitignore gets its managed block."
     },
@@ -2657,12 +2667,24 @@
       "reason": "The outcome state holds an Outcome, the install or uninstall result shown on the page."
     },
     {
+      "_key": "0b0da7bd9260dd644366f8a665c1102b",
+      "reason": "Drops Maestro's approval deny rules from settings.json."
+    },
+    {
       "_key": "0b68b23507bd3d38e88519882c76dafc",
       "reason": "Each picker's onChange builds the next slice with withList and saves it."
     },
     {
       "_key": "0bea6c365979b260545aea887b15c690",
       "reason": "installRuntime builds the default v3 config that a first install seeds."
+    },
+    {
+      "_key": "0c1303e75cddba9be83aa9773640060b",
+      "reason": "Saves settings.local.json when an entry was removed from it."
+    },
+    {
+      "_key": "0c26ffbc1f2f4b931c7aa23faf6f8ec9",
+      "reason": "Resolves each session file's path inside the project."
     },
     {
       "_key": "0d34df12064caa531b5548979aaedac7",
@@ -2691,6 +2713,10 @@
     {
       "_key": "0f64001c77916dd83abdc2ddfcda6aa5",
       "reason": "It builds the maestro.json path near the end (line 429) so the report can say whether the config file was kept."
+    },
+    {
+      "_key": "0fc266a4f8c3bb6dc3c48c4ffff78c4d",
+      "reason": "Locates the project's settings.json."
     },
     {
       "_key": "1155dfa46d4df1ed6c56bbe290d32ec5",
@@ -2785,6 +2811,10 @@
       "reason": "discoverAgents reads the bundled Maestro agents from the directory the caller passed in, and only when one was given."
     },
     {
+      "_key": "22bfe3c59900f2373350447961bab322",
+      "reason": "Removes the folders left empty by the deletions."
+    },
+    {
       "_key": "22dcc6b0e1e482e4cc77072b37ada675",
       "reason": "projectOwnsHook computes the project-local twin name by calling projectTwinName."
     },
@@ -2811,6 +2841,10 @@
     {
       "_key": "28a08246e40611c31c6959702bde43f7",
       "reason": "uninstallRuntime calls findMaterializedFiles at line 457 to report report files left behind in the result."
+    },
+    {
+      "_key": "29efa1eceeac0db042d583938666cbb7",
+      "reason": "Resolves the folder of no-epic test records, removed at every uninstall level."
     },
     {
       "_key": "2a8a30c6e600d998408b502a83a96d2d",
@@ -2955,6 +2989,10 @@
     {
       "_key": "3a638cce45c9ddac596d52213e77fc54",
       "reason": "installRuntime calls projectPath to resolve each asset's destination inside the project."
+    },
+    {
+      "_key": "3b57fc8afe4adf74606e04b2bd3f9e68",
+      "reason": "Drops the worker folders' sandbox entries from settings.json, in case they were moved there by hand."
     },
     {
       "_key": "3ba870e82e98cfeae7a7894bdae9c2da",
@@ -3253,6 +3291,10 @@
       "reason": "discoverVibeRules turns the CLI's list output into rule ids."
     },
     {
+      "_key": "62c09f399ba233d6c42f74cf6917af34",
+      "reason": "Reports whether maestro.json is still there after the uninstall."
+    },
+    {
       "_key": "63283a4f599719f93a3d212d1ea0eabd",
       "reason": "Loads the pending lanes through callMain, keeping the card hidden on failure."
     },
@@ -3261,12 +3303,20 @@
       "reason": "installRuntime locates the orchestrator skill path it installs into."
     },
     {
+      "_key": "6444bdc19a86eef1da4e3c3ae706d752",
+      "reason": "Removes hooks that an ignored-mode install registered in settings.local.json."
+    },
+    {
       "_key": "649316db9813f60514e3365bb7662a2c",
       "reason": "installStatus locates the project's orchestrator skill file."
     },
     {
       "_key": "659c7b8e970a3c4b398d2a6bfcf88304",
       "reason": "installRuntime stamps the shipped runtimeVersion into maestro.json last, after the files it describes are on disk."
+    },
+    {
+      "_key": "676c3d88bda2e7fba3e422c7d6c5dd49",
+      "reason": "Reads the settings before any deletion, so an unparseable file refuses the uninstall."
     },
     {
       "_key": "6833abfc971711b9b17cf81b30037bea",
@@ -3303,6 +3353,10 @@
     {
       "_key": "6c278c035bbd8286e49825bf8a13c330",
       "reason": "Checks that an existing maestro.json is a parseable version-3 config, and refuses the install otherwise."
+    },
+    {
+      "_key": "6ce142091b09303094c91316b1df1929",
+      "reason": "Resolves the task claims folder, removed at every uninstall level."
     },
     {
       "_key": "6cf8eb73594016a05657429b9820cfa6",
@@ -3437,6 +3491,10 @@
       "reason": "Reads saved agent types, to give each seeded agent its type (developer by default)."
     },
     {
+      "_key": "7a9a3eb8732d699b809bb995b1a78408",
+      "reason": "Drops the launch-record read entry from settings.json."
+    },
+    {
       "_key": "7ace2e1115e4e1d809983935feec44d7",
       "reason": "Turns the saved slice into the per-row id lists the pickers show."
     },
@@ -3477,6 +3535,10 @@
       "reason": "installRuntime calls channelLocalAllowRule to get the machine-local channel rule for settings.local.json."
     },
     {
+      "_key": "813ca14975c773fcc458531bf07425b0",
+      "reason": "Lists the project's report files for the uninstall report."
+    },
+    {
       "_key": "81ade1ad912e766d4f8d74c08186f730",
       "reason": "Builds the default version-3 config from the detected agents and the skill map."
     },
@@ -3485,8 +3547,16 @@
       "reason": "discoverSkills loads the manually set project tags and agent types, keyed by skill id, to attach to each listed skill."
     },
     {
+      "_key": "827c119af53bd2ae4a9eba4c41daf8a5",
+      "reason": "Resolves each purge target's path inside the project."
+    },
+    {
       "_key": "83499afd373818f9468991476d99e653",
       "reason": "workerSandboxEntries calls workerModulesAllowEntries to include the worker-modules folder among its entries."
+    },
+    {
+      "_key": "8454788b33802d7f969b6be0160d8b30",
+      "reason": "Takes the purge, task deletion and plugin root options."
     },
     {
       "_key": "85af0435d12c3ec3cbd48fad74f99043",
@@ -3545,6 +3615,10 @@
       "reason": "It flattens the saved slice with listsOf so the pickers can show each list's ids."
     },
     {
+      "_key": "8e5d20fe42238d4c1dffbb121189d868",
+      "reason": "Reads the install status after the removal, for the report and its warning."
+    },
+    {
       "_key": "8e854ff9bc5a63a5a68635fa1cdf96af",
       "reason": "refreshStaleRuntime calls shippedRuntimeVersion at line 1051 to get the version this app ships to compare against."
     },
@@ -3567,6 +3641,10 @@
     {
       "_key": "9174072f551e2c6fa7c33128b3bad96f",
       "reason": "The parsed managed-settings file is read as a Settings hooks map."
+    },
+    {
+      "_key": "91c20c274893a97240165efe77d21574",
+      "reason": "Names the maestro.json file a purge could not delete."
     },
     {
       "_key": "92cc90c88e898c47644f79757b399809",
@@ -3603,6 +3681,10 @@
     {
       "_key": "978f824e7858124ee6763bc4b9be0063",
       "reason": "refreshStaleRuntime calls requirePluginRoot at line 1042 to refuse when no plugin root is available."
+    },
+    {
+      "_key": "97fe20c9c3cc27b948742157ca6c6321",
+      "reason": "Gives the launch-record read entries to remove."
     },
     {
       "_key": "9a2f227915b2280bfa96cf8193f4dda3",
@@ -3757,6 +3839,10 @@
       "reason": "installStatus computes the shipped runtime digest over the manifest."
     },
     {
+      "_key": "a8f72f2d77cc3fbb5e132c95cf70f00d",
+      "reason": "Gives the worker folders' sandbox entries to remove."
+    },
+    {
       "_key": "a99a6ef63a9f38ab1d7f92f6f20efe8f",
       "reason": "It builds the path of the maestro-tasks directory before the optional delete."
     },
@@ -3853,12 +3939,20 @@
       "reason": "installRuntime fetches the seed skill list for the project to seed or fill skill lists."
     },
     {
+      "_key": "b927fff21d50c89776c2e9de728350c5",
+      "reason": "Resolves the maestro-tasks folder, deleted only by a purge that asked for it."
+    },
+    {
       "_key": "bab090bf228a824ee2b3d1da65a5df23",
       "reason": "installStatus reads maestro.json safely to get its runtimeVersion stamp."
     },
     {
       "_key": "bb2be36c5a800aaa741147805b3604bf",
       "reason": "installRuntime resolves the maestro.json path to check, read and write it."
+    },
+    {
+      "_key": "bc94866317a4bc3d18dba86b2e53eb17",
+      "reason": "Lists the project's handoff files for the uninstall report."
     },
     {
       "_key": "bcd40dad24ffd6174721582443a8fa89",
@@ -3929,6 +4023,10 @@
       "reason": "Creates the destination folder before writing a runtime asset."
     },
     {
+      "_key": "c4c437989c4541315691ababae12d92f",
+      "reason": "Drops the channel allow rule from settings.json."
+    },
+    {
       "_key": "c4c6d77346efebe3d7f2957c80ca442d",
       "reason": "Each checked tag is added through callMain so a failed IPC call becomes an error toast instead of a throw."
     },
@@ -3953,6 +4051,10 @@
       "reason": "The refused report still carries the project's current install status."
     },
     {
+      "_key": "c781b5588aa1e0648190a1b62c683b20",
+      "reason": "Locates the project's settings.local.json."
+    },
+    {
       "_key": "c7b841893b2673564dde1ebd6ab984ed",
       "reason": "installStatus reads the version the shipped runtime stamps, for the app-behind comparison."
     },
@@ -3971,6 +4073,10 @@
     {
       "_key": "ca5ee42129a9a8b4420af15bf11d7f4f",
       "reason": "installRuntime calls updateHookCommands to rewrite hook commands still using the legacy form."
+    },
+    {
+      "_key": "ca80f1977bf3129256757123a529d47f",
+      "reason": "Drops the worker folders' sandbox entries from settings.local.json, where the install puts them."
     },
     {
       "_key": "cb222c312679e3d1f60e3bb713143251",
@@ -4023,6 +4129,10 @@
     {
       "_key": "d14a67ec4c3e8e5fdc8c876f11562224",
       "reason": "installRuntime computes the final installed status to return in its report."
+    },
+    {
+      "_key": "d30e14d502460d161c5c6deb0f9eb7c6",
+      "reason": "Finds the plugin root before any deletion, since the purge targets and the closing status need its manifest."
     },
     {
       "_key": "d37b12ace1ad6218b1a36576b7c3bf87",
@@ -4093,6 +4203,10 @@
       "reason": "It renders the project tags card, which reloads when the tags refresh key changes."
     },
     {
+      "_key": "e1100df9c52662edf63a911c06eb534b",
+      "reason": "Drops the launch-record read entry from settings.local.json."
+    },
+    {
       "_key": "e132e060e76340668d84532b5f9f0e86",
       "reason": "uninstallPlan is annotated to use the Settings type from hook-arbitration.ts at line 324."
     },
@@ -4111,6 +4225,10 @@
     {
       "_key": "e29ad478ea84275c0d506cfdbdbcfb4e",
       "reason": "Parses the existing maestro.json raw so a corrupt file is never written back."
+    },
+    {
+      "_key": "e2ab1203352bea089de3299327c436c3",
+      "reason": "Saves settings.json when an entry was removed from it."
     },
     {
       "_key": "e366ca67cef637d77df56d5415b98bcd",
@@ -4251,6 +4369,10 @@
     {
       "_key": "f1c867b45f66c678ba7296b90c59a92d",
       "reason": "It renders the status card that shows the install status."
+    },
+    {
+      "_key": "f303a159f8373ca71b9cdb128ba65466",
+      "reason": "Removes Maestro's hook registrations from settings.json."
     },
     {
       "_key": "f39613692a75a5ba9946b37db0ffb27d",
