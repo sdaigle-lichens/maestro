@@ -750,12 +750,12 @@
     {
       "name": "token-saving-425",
       "task": ".claude/maestro-tasks/425-agents-answer-the-main-session-in-at-most-500-characters.md",
-      "pane": "w1:p1Q",
       "added_at": "2026-12-28T15:35:20.018Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-28T16:29:58.679Z"
     }
   ],
   "log": [
@@ -9666,6 +9666,13 @@
       "file": "inbox/r389-425-agents-answer-the-main-session-in-at-most-500-characters.md",
       "at": "2026-12-28T16:28:15.068Z",
       "from": "token-saving-425"
+    },
+    {
+      "kind": "ack",
+      "id": "r389",
+      "file": "inbox/r389-425-agents-answer-the-main-session-in-at-most-500-characters.md",
+      "at": "2026-12-28T16:29:57.996Z",
+      "by": "maestro-mgr-9fd8e550"
     }
   ],
   "boundaries": {
