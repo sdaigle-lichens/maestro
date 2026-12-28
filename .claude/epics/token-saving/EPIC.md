@@ -35,6 +35,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 422 (merged 2026-12-28): see EPIC-decisions.md. Larger cuts wait for context reports on real worker, landing and manager sessions run after 419 and 420.
 - Hold (user, 2026-12-28, after 422): lifted by the user 2026-12-28; 422's worker closed and finished, 425 starts.
 - 425 (merged 2026-12-28): see EPIC-decisions.md; its live check of reply sizes passed.
+- After 428 merges: tell manager `maestro-mgr-d07df4be` (lone tasks 426 and 429); its 429 is blocked by 428 (their message, 2026-12-28).
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
