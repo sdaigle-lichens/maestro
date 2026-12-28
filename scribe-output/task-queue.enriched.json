@@ -4429,7 +4429,7 @@
     },
     {
       "_key": "9ec8ec87936555eb9059055ac69a5df8",
-      "purpose": "Formats the outcome of copying git-excluded nested .claude directories for the command line: a line naming the copied directories and a warning naming the ones that were not copied; empty when it did nothing.",
+      "purpose": "Formats the outcome of copying git-excluded nested .claude directories for the command line: a line naming the copied directories, and a warning naming the ones not copied that says to tell the user and never recreate them by hand; empty when it did nothing.",
       "inputs": [
         "r: the copied and warned paths"
       ],
@@ -4442,7 +4442,7 @@
         "worktree-provision"
       ],
       "sig_seen": "function formatExcludedProvision(r: { copied: string[]; warned: string[] }): string",
-      "hash_seen": "be8e6baf35e5af52b084c1b62541df75fc4b94889541194bd697d74703194f1a"
+      "hash_seen": "7ea9b766a565462ececc2e820b6bde533973519beeb8625f03c09b2c4b77667c"
     },
     {
       "_key": "9f227024aefada6a231df819fb087b92",

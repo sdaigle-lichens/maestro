@@ -1620,7 +1620,7 @@
     },
     {
       "_key": "8bbe09bdcc11c85b66128523b02c8baa",
-      "purpose": "Turns the copied and warned lists from provisionExcludedDirs into the CLI text: which directories were copied (ignored in the worktree too), and which were not copied and must be reported to the user. Returns an empty string when both lists are empty.",
+      "purpose": "Turns the copied and warned lists from provisionExcludedDirs into the CLI text: which directories were copied (ignored in the worktree too), and which were not copied, to be reported to the user and never recreated by hand. Returns an empty string when both lists are empty.",
       "inputs": [
         "r: the copied and warned lists"
       ],
@@ -1633,7 +1633,7 @@
         "worktree-footprint"
       ],
       "sig_seen": "function formatExcludedProvision(r: { copied: string[]; warned: string[] }): string",
-      "hash_seen": "be8e6baf35e5af52b084c1b62541df75fc4b94889541194bd697d74703194f1a"
+      "hash_seen": "7ea9b766a565462ececc2e820b6bde533973519beeb8625f03c09b2c4b77667c"
     },
     {
       "_key": "8ddeb9e44e21d6ed01c086dae38806ae",
@@ -2628,13 +2628,13 @@
     },
     {
       "_key": "ec3110f9e43b38629220d249827115d0",
-      "purpose": "Builds the STOP message for a worktree with missing dependencies, or null when nothing is missing: under the GUARDRAILS_PNPM_STORE opt-in it tells the agent to run the sandboxed pnpm install itself once (a manager preparing a host worker only if its sandbox can write that worktree), on a non-zero exit to hand the user the plain ! command, and names the known macOS ERR_PNPM_INVALID_NODE_VERSION cause (an unreadable node folder earlier on PATH) so that fallback reads as expected; otherwise it asks the user to run the detected install command, or with an unknown or ambiguous lockfile setup asks which package manager to use instead of guessing.",
+      "purpose": "Builds the STOP message for a worktree with missing dependencies, or null when nothing is missing. It always forbids dispatching test or review and any other install or node_modules symlink workaround, and says `done` refuses too. Under the GUARDRAILS_PNPM_STORE opt-in it gives the agent the sandboxed pnpm install to run once (a manager preparing a host worker only if its sandbox can write that worktree), with the user's plain ! command as the fallback and the known macOS ERR_PNPM_INVALID_NODE_VERSION cause; otherwise it asks the user to run the detected install command, or which package manager to use when the lockfile is unknown or ambiguous.",
       "inputs": [
         "dir: the worktree to check",
         "reader: 'session' or 'worker-worktree' (a manager preparing a host worker)"
       ],
       "outputs": [
-        "the STOP notice text, or null when dependencies are installed"
+        "the STOP notice text, or null when dependencies are installed or do not apply"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
@@ -2643,7 +2643,7 @@
         "missing-dependencies"
       ],
       "sig_seen": "function missingDependenciesNotice(dir: string, reader: NoticeReader = \"session\"): string | null",
-      "hash_seen": "6c462980f44b9629aa305b7a0eac36f13864027617e5b34cf568d3147a7f1cc2"
+      "hash_seen": "ca0119e1d206032265a797b1c95fafb8c27d2ae901b7a5f50ddd498e59c1eb03"
     },
     {
       "_key": "ec77dcb000cb61e4d20af678bc9219b1",
@@ -3082,6 +3082,10 @@
     {
       "_key": "1fee7d9cccdb4f73fa00bbd42bf69ad4",
       "reason": "Takes the lockfile detection to check that pnpm is the one detected package manager before allowing the sandboxed install."
+    },
+    {
+      "_key": "1ffdf62190ebab196858197fa8220c01",
+      "reason": "Decides whether the notice offers the agent the sandboxed pnpm install or leaves installing to the user."
     },
     {
       "_key": "22cf990ee2b58b792262de1f604a3aae",
@@ -3530,6 +3534,10 @@
     {
       "_key": "695467e5e07b8bf31777809892cc26c7",
       "reason": "tailSessionLog parses the whole file with parseLogLines to build the initial snapshot."
+    },
+    {
+      "_key": "696a9cc1564d0b5de6a298c9cb3f8b2a",
+      "reason": "Checks whether the worktree's dependencies are missing and gets the detected package manager and install command."
     },
     {
       "_key": "697e91bf3c11ed2950f59e308bb4416a",
@@ -4360,6 +4368,10 @@
       "reason": "Reads the error code of a failed folder open to tell a link from other failures."
     },
     {
+      "_key": "e136557b0da2b0c1e9ab9ad798f484fc",
+      "reason": "Types the reader parameter, which adds the sandbox-write condition for a manager preparing a host worker."
+    },
+    {
       "_key": "e13ad574905fda371c362485e472eb64",
       "reason": "Returns the chosen session's key."
     },
@@ -4546,6 +4558,10 @@
     {
       "_key": "fdcf324ce161544b569a045a4cb0c37a",
       "reason": "copyIgnored calls repointLink to re-point a link an earlier prepare copied into the worktree."
+    },
+    {
+      "_key": "fdd5c3bbfea1e8460a83c5a8b27d7f20",
+      "reason": "Supplies the exact sandboxed install command printed when the opt-in applies."
     },
     {
       "_key": "fe2082e0692e633b1c06fb8e989a4b87",

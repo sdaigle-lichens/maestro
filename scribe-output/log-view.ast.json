@@ -1991,7 +1991,7 @@
       "start_line": 517,
       "end_line": 531,
       "signature": "function formatExcludedProvision(r: { copied: string[]; warned: string[] }): string",
-      "contentHash": "be8e6baf35e5af52b084c1b62541df75fc4b94889541194bd697d74703194f1a",
+      "contentHash": "7ea9b766a565462ececc2e820b6bde533973519beeb8625f03c09b2c4b77667c",
       "status": "live",
       "ast": {},
       "agent": {
@@ -3393,9 +3393,9 @@
       "name": "missingDependenciesNotice",
       "filepath": "apps/maestro/src/core/worktree-deps.ts",
       "start_line": 172,
-      "end_line": 207,
+      "end_line": 208,
       "signature": "function missingDependenciesNotice(dir: string, reader: NoticeReader = \"session\"): string | null",
-      "contentHash": "6c462980f44b9629aa305b7a0eac36f13864027617e5b34cf568d3147a7f1cc2",
+      "contentHash": "ca0119e1d206032265a797b1c95fafb8c27d2ae901b7a5f50ddd498e59c1eb03",
       "status": "live",
       "ast": {},
       "agent": {
@@ -4346,6 +4346,19 @@
       "concept": "log-view",
       "crosses_concept": false,
       "line": 83,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1ffdf62190ebab196858197fa8220c01",
+      "_from": "vertices/ec3110f9e43b38629220d249827115d0",
+      "_to": "vertices/b013e2c2a7c5f7bed978dc8cc118f494",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 182,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -5308,19 +5321,6 @@
       "concept": "log-view",
       "crosses_concept": true,
       "line": 119,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5fabe823a50e24fb604353f24ad7633f",
-      "_from": "vertices/ec3110f9e43b38629220d249827115d0",
-      "_to": "vertices/b013e2c2a7c5f7bed978dc8cc118f494",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 181,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -6848,19 +6848,6 @@
       }
     },
     {
-      "_key": "b3884a9b47970416d90026cf34ca3eac",
-      "_from": "vertices/ec3110f9e43b38629220d249827115d0",
-      "_to": "vertices/16bdef4a2740b55399c1e2046cbd5e10",
-      "type": "calls",
-      "concept": "log-view",
-      "crosses_concept": false,
-      "line": 191,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b3bba26194b16603ddd1a0ecc2e36ca3",
       "_from": "vertices/5f84b075f8e2162bf6b57426aaad49d5",
       "_to": "vertices/53bdd05b9f4e4ab3dd78e64d39f368c4",
@@ -8226,6 +8213,19 @@
       }
     },
     {
+      "_key": "fdd5c3bbfea1e8460a83c5a8b27d7f20",
+      "_from": "vertices/ec3110f9e43b38629220d249827115d0",
+      "_to": "vertices/16bdef4a2740b55399c1e2046cbd5e10",
+      "type": "calls",
+      "concept": "log-view",
+      "crosses_concept": false,
+      "line": 192,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "ff8c67512ff692cf946e6247ee4bb106",
       "_from": "vertices/a979de64cadf26cbc36ec52aaacde22c",
       "_to": "vertices/9dad1ea9c6a641f96e80d73de89da76d",
@@ -8241,19 +8241,19 @@
   ],
   "skill": {
     "path": "apps/maestro/.claude/skills/log-view/SKILL.md",
-    "body": "---\nname: log-view\ndescription: \"How the /session-log view works: per-session tabs across projects and worktrees, its three panes, card derivation, channel deliveries, and the hooks writing each log.jsonl. Use when the log or a tab is empty or greyed, a status or delivery is missing, or a card is wrong.\"\nmetadata:\n  type: concept-skill\n  version: \"3.27\"\n  last-update: 4f6ff980b198b1ccbf6344b833553ce73a6e1974\n  cleaned-size: 7308\n  cleaned-sub-size: 26433\n---\n\n# Log View\n\n`/session-log` is a **read-only debugger** for Maestro sessions: it renders what the runtime's hooks append to `<projectRoot>/.claude/maestro_sessions/<session_id>/log.jsonl` (one append-only file per Claude Code session, `064`, subagents included). Top to bottom:\n\n1. **View switch** (`WorktreeTabBar`, `075`): \"Main checkout\" plus one tab per linked git worktree of the open project that has a session log.\n2. **Session tabs** (`SessionLogTabs`, `065`): one per session. Main checkout covers the current project **plus all recents**, not just the open one; a worktree view covers only that worktree.\n3. **Three panes** for the selected session: left step list, center framed log, right Input/Process/Output detail. Selecting a step in the list or log selects it everywhere.\n\nRelated: `maestro-architecture` (HANDOFF routing, channel file lifecycle), `workflow-view` (the `/workflows` authoring view).\n\n| Sub-concept | Covers |\n| --- | --- |\n| [`log-entry-schema.md`](sub-concepts/log-entry-schema.md) | `SessionLogEntry` per `kind`, the derived `Instance`, the skills-triage audit. |\n| [`instance-correlation.md`](sub-concepts/instance-correlation.md) | How `buildInstances` segments by `origin` and attaches `input`/`offeredSkills`/`delivered` by `agent_id` within a `(p, h)` log window. |\n| [`hook-writers.md`](sub-concepts/hook-writers.md) | The write side: each script's entries, registration, interim stops, SessionEnd cleanup. |\n| [`tailing-and-tabs.md`](sub-concepts/tailing-and-tabs.md) | `tailSessionLogs`, `tails` vs `logSubscribers`, `reset` vs `end`, the renderer fold, worktree tabs. |\n| [`panes.md`](sub-concepts/panes.md) | What each pane renders: icons, colors, badges, detail sections. |\n| [`deleting-sessions.md`](sub-concepts/deleting-sessions.md) | The stale-session sweep, the tab ✕ and Clean up button, the liveness rule (`068`). |\n\n## Data flow\n\n```\nhooks append → log.jsonl\nMAIN (main/ipc.ts startTail): one tailSessionLogs(allowedProjectRoots()) poll loop per window\n  → log:init / log:entry / log:end, tagged {projectRoot, sessionId}; log:reset is untagged = \"drop everything\"\nRENDERER SessionLogProvider (mounted in __root.tsx, so live on every page)\n  → reduceSessionLog → Map<`${projectRoot}::${sessionId}`, SessionRecord>\nSessionLogPage (routes/session-log.tsx): project state, `deletable` + `titles` (30s polls), handleDelete,\n  `view` (\"main\" | worktree path). Does NOT own selection.\nSessionLogPanes (one instance per view, so its state is per view): selectedKey via pickSelection,\n  buildInstances(selected.entries) → Instance[], activeId (reset to null when the tab changes),\n  cwd = the selected TAB's projectRoot, not the open project\n```\n\nWorktree views use a separate stream (`worktree-log:*`, `WorktreeLogProvider`) feeding the same `SessionLogPanes`.\n\n## Session tabs\n\n- Order (`orderSessions`): current project, then recents in `project:get` order, then start time.\n- Label: project name, start date + time, and a title. Title priority: (1) the H1 of `session.json`'s `active_task` file, else its filename; (2) the `claude --resume` title from the transcript (user rename > AI title > summary); (3) derived in the renderer by `sessionTitle` (first dispatch's message, else agent, else origin, else `Session <id8>`). (1) and (2) come from `core/session-title.ts` via `sessions:titles`.\n- An ended session's tab stays, dimmed \"(ended)\". The ✕ shows on any tab that is **not running**: ended, or listed by `sessions:deletable` (a crashed session never emits `end`, so its tab looks live). It **deletes the session directory**, not just the tab. Worktree views pass no `onDelete`, so never show ✕.\n- No sessions: `SessionLogPanes` renders its `empty` node instead of the panes (\"No live sessions in any known project\" for main, a removed / no-log notice for a worktree).\n\n## File map\n\nRelative to `apps/maestro/src/`.\n\n| Concern | File |\n| --- | --- |\n| Route: view switch, delete confirm, polling, empty state, `WorktreeView` | `renderer/src/routes/session-log.tsx` |\n| Tab selection, resizable panes, scroll-sync | `renderer/src/components/session-log-panes.tsx` |\n| Tab bars; Clean up button | `renderer/src/components/{session-log-tabs,worktree-tab-bar,clean-sessions-button}.tsx` |\n| Left / center / right pane | `renderer/src/components/session-log-{cards,view,detail}.tsx` |\n| Context badge; interim-settled row | `renderer/src/components/{context-usage,interim-settled-row}.tsx` |\n| Pure transforms: `buildInstances`, `humanizeLog`, `logRows`, `parseSkillsTriage`, `unaccountedSkills`, `receivedCount` | `renderer/src/utils/session-log.ts` |\n| Main-stream state: provider, `reduceSessionLog`, `pickSelection`, titles, ordering | `renderer/src/utils/session-log-context.tsx` |\n| Worktree state: `WorktreeLogProvider`, `reduceWorktreeTabs` | `renderer/src/utils/worktree-log-context.tsx` |\n| Tails, subscribers, IPC handlers (`startTail`, `retargetTails`, `allowedProjectRoots`) | `main/ipc.ts` |\n| Channel contract (`log:*`, `worktree-log:*`) | `shared/ipc.ts` |\n| `tailSessionLogs`, `parseLogLines`, `dedupeProjectRoots`, legacy `tailSessionLog`/`sessionLogFileFor` | `core/session-log.ts` |\n| Session paths and id validation | `core/session-paths.ts` |\n| `SessionLogEntry`, `ChannelDelivery` types | `core/contracts.ts` |\n| Tab titles | `core/session-title.ts` |\n| Sweep and delete rules; their IPC decisions (`070`; `main/ipc.ts` only injects state and the retarget callback) | `core/session-sweep.ts`; `core/session-ipc.ts` |\n| Worktree listing and the viewing-root gate; per-(window, tab) tail registry | `core/worktree-list.ts`; `core/worktree-tabs.ts` |\n| Loop-back resume target read from the log (`039`; skips `meeting`/`owner_run` entries) | `core/agent-runs.ts` |\n| Writers | `plugins/maestro/scripts/` (repo root), see `hook-writers.md` |\n\nTests: `test/core/{session-log,session-ipc,worktree-tabs,worktree-isolation}.test.ts`, `test/renderer/worktree-log-context.test.ts`. Not log concerns despite the name: `core/worktree.ts`, `worktree-adoption.ts` and `worktree-write-guard.ts` (see `task-queue`).\n\n## Things that bite\n\n- **An empty page is the normal between-sessions state.** The log is deleted at SessionEnd, but only on a *final* end: a resumable `reason` (`prompt_input_exit`, `other`, `resume`; `077`) keeps the directory, so that tab stays \"live\" until swept or deleted. A crash or kill skips SessionEnd and also leaves the directory.\n- **An ended tab is capped.** At most `MAX_RETAINED_ENDED` (3) ended sessions are kept across all projects, the oldest evicted first. A project switch or forget drops everything through `log:reset` instead of ending sessions one by one.\n- **Status comes only from the SubagentStop handoff entry** (`maestro-subagent-log.js`; tool-call entries carry no outcome). If that hook is not registered, every step has `status: null` and shows a green check. An agent that exits without a parseable `HANDOFF:` line is `\"unknown\"` (yellow). A stop with **no `agent_type`** is a `transition` (neutral grey), not a failure.\n- **`/maestro`'s backlog (`channels:pending`, `pendingLanes()` in `core/handoff-channels.ts`) is a different read.** It lists undelivered files still in `.claude/channels/`; this route shows deliveries already made, from the log. Neither reads the other's source.\n",
-    "contentHash": "sha256:73cad8e10dd25dbf2ea5947a84db138526b67b236735f1f8ff5725ba745a9b78"
+    "body": "---\nname: log-view\ndescription: \"How the /session-log view works: per-session tabs across projects and worktrees, its three panes, card derivation, channel deliveries, and the hooks writing each log.jsonl. Use when the log or a tab is empty or greyed, a status or delivery is missing, or a card is wrong.\"\nmetadata:\n  type: concept-skill\n  version: \"3.28\"\n  last-update: f6e33764079fad7a537574850f87d9e280538a01\n  cleaned-size: 7308\n  cleaned-sub-size: 26433\n---\n\n# Log View\n\n`/session-log` is a **read-only debugger** for Maestro sessions: it renders what the runtime's hooks append to `<projectRoot>/.claude/maestro_sessions/<session_id>/log.jsonl` (one append-only file per Claude Code session, `064`, subagents included). Top to bottom:\n\n1. **View switch** (`WorktreeTabBar`, `075`): \"Main checkout\" plus one tab per linked git worktree of the open project that has a session log.\n2. **Session tabs** (`SessionLogTabs`, `065`): one per session. Main checkout covers the current project **plus all recents**, not just the open one; a worktree view covers only that worktree.\n3. **Three panes** for the selected session: left step list, center framed log, right Input/Process/Output detail. Selecting a step in the list or log selects it everywhere.\n\nRelated: `maestro-architecture` (HANDOFF routing, channel file lifecycle), `workflow-view` (the `/workflows` authoring view).\n\n| Sub-concept | Covers |\n| --- | --- |\n| [`log-entry-schema.md`](sub-concepts/log-entry-schema.md) | `SessionLogEntry` per `kind`, the derived `Instance`, the skills-triage audit. |\n| [`instance-correlation.md`](sub-concepts/instance-correlation.md) | How `buildInstances` segments by `origin` and attaches `input`/`offeredSkills`/`delivered` by `agent_id` within a `(p, h)` log window. |\n| [`hook-writers.md`](sub-concepts/hook-writers.md) | The write side: each script's entries, registration, interim stops, SessionEnd cleanup. |\n| [`tailing-and-tabs.md`](sub-concepts/tailing-and-tabs.md) | `tailSessionLogs`, `tails` vs `logSubscribers`, `reset` vs `end`, the renderer fold, worktree tabs. |\n| [`panes.md`](sub-concepts/panes.md) | What each pane renders: icons, colors, badges, detail sections. |\n| [`deleting-sessions.md`](sub-concepts/deleting-sessions.md) | The stale-session sweep, the tab ✕ and Clean up button, the liveness rule (`068`). |\n\n## Data flow\n\n```\nhooks append → log.jsonl\nMAIN (main/ipc.ts startTail): one tailSessionLogs(allowedProjectRoots()) poll loop per window\n  → log:init / log:entry / log:end, tagged {projectRoot, sessionId}; log:reset is untagged = \"drop everything\"\nRENDERER SessionLogProvider (mounted in __root.tsx, so live on every page)\n  → reduceSessionLog → Map<`${projectRoot}::${sessionId}`, SessionRecord>\nSessionLogPage (routes/session-log.tsx): project state, `deletable` + `titles` (30s polls), handleDelete,\n  `view` (\"main\" | worktree path). Does NOT own selection.\nSessionLogPanes (one instance per view, so its state is per view): selectedKey via pickSelection,\n  buildInstances(selected.entries) → Instance[], activeId (reset to null when the tab changes),\n  cwd = the selected TAB's projectRoot, not the open project\n```\n\nWorktree views use a separate stream (`worktree-log:*`, `WorktreeLogProvider`) feeding the same `SessionLogPanes`.\n\n## Session tabs\n\n- Order (`orderSessions`): current project, then recents in `project:get` order, then start time.\n- Label: project name, start date + time, and a title. Title priority: (1) the H1 of `session.json`'s `active_task` file, else its filename; (2) the `claude --resume` title from the transcript (user rename > AI title > summary); (3) derived in the renderer by `sessionTitle` (first dispatch's message, else agent, else origin, else `Session <id8>`). (1) and (2) come from `core/session-title.ts` via `sessions:titles`.\n- An ended session's tab stays, dimmed \"(ended)\". The ✕ shows on any tab that is **not running**: ended, or listed by `sessions:deletable` (a crashed session never emits `end`, so its tab looks live). It **deletes the session directory**, not just the tab. Worktree views pass no `onDelete`, so never show ✕.\n- No sessions: `SessionLogPanes` renders its `empty` node instead of the panes (\"No live sessions in any known project\" for main, a removed / no-log notice for a worktree).\n\n## File map\n\nRelative to `apps/maestro/src/`.\n\n| Concern | File |\n| --- | --- |\n| Route: view switch, delete confirm, polling, empty state, `WorktreeView` | `renderer/src/routes/session-log.tsx` |\n| Tab selection, resizable panes, scroll-sync | `renderer/src/components/session-log-panes.tsx` |\n| Tab bars; Clean up button | `renderer/src/components/{session-log-tabs,worktree-tab-bar,clean-sessions-button}.tsx` |\n| Left / center / right pane | `renderer/src/components/session-log-{cards,view,detail}.tsx` |\n| Context badge; interim-settled row | `renderer/src/components/{context-usage,interim-settled-row}.tsx` |\n| Pure transforms: `buildInstances`, `humanizeLog`, `logRows`, `parseSkillsTriage`, `unaccountedSkills`, `receivedCount` | `renderer/src/utils/session-log.ts` |\n| Main-stream state: provider, `reduceSessionLog`, `pickSelection`, titles, ordering | `renderer/src/utils/session-log-context.tsx` |\n| Worktree state: `WorktreeLogProvider`, `reduceWorktreeTabs` | `renderer/src/utils/worktree-log-context.tsx` |\n| Tails, subscribers, IPC handlers (`startTail`, `retargetTails`, `allowedProjectRoots`) | `main/ipc.ts` |\n| Channel contract (`log:*`, `worktree-log:*`) | `shared/ipc.ts` |\n| `tailSessionLogs`, `parseLogLines`, `dedupeProjectRoots`, legacy `tailSessionLog`/`sessionLogFileFor` | `core/session-log.ts` |\n| Session paths and id validation | `core/session-paths.ts` |\n| `SessionLogEntry`, `ChannelDelivery` types | `core/contracts.ts` |\n| Tab titles | `core/session-title.ts` |\n| Sweep and delete rules; their IPC decisions (`070`; `main/ipc.ts` only injects state and the retarget callback) | `core/session-sweep.ts`; `core/session-ipc.ts` |\n| Worktree listing and the viewing-root gate; per-(window, tab) tail registry | `core/worktree-list.ts`; `core/worktree-tabs.ts` |\n| Loop-back resume target read from the log (`039`; skips `meeting`/`owner_run` entries) | `core/agent-runs.ts` |\n| Writers | `plugins/maestro/scripts/` (repo root), see `hook-writers.md` |\n\nTests: `test/core/{session-log,session-ipc,worktree-tabs,worktree-isolation}.test.ts`, `test/renderer/worktree-log-context.test.ts`. Not log concerns despite the name: `core/worktree.ts`, `worktree-adoption.ts` and `worktree-write-guard.ts` (see `task-queue`).\n\n## Things that bite\n\n- **An empty page is the normal between-sessions state.** The log is deleted at SessionEnd, but only on a *final* end: a resumable `reason` (`prompt_input_exit`, `other`, `resume`; `077`) keeps the directory, so that tab stays \"live\" until swept or deleted. A crash or kill skips SessionEnd and also leaves the directory.\n- **An ended tab is capped.** At most `MAX_RETAINED_ENDED` (3) ended sessions are kept across all projects, the oldest evicted first. A project switch or forget drops everything through `log:reset` instead of ending sessions one by one.\n- **Status comes only from the SubagentStop handoff entry** (`maestro-subagent-log.js`; tool-call entries carry no outcome). If that hook is not registered, every step has `status: null` and shows a green check. An agent that exits without a parseable `HANDOFF:` line is `\"unknown\"` (yellow). A stop with **no `agent_type`** is a `transition` (neutral grey), not a failure.\n- **`/maestro`'s backlog (`channels:pending`, `pendingLanes()` in `core/handoff-channels.ts`) is a different read.** It lists undelivered files still in `.claude/channels/`; this route shows deliveries already made, from the log. Neither reads the other's source.\n",
+    "contentHash": "sha256:72391ab79d63fb1f4674d95486702dc10abc009147d73e65b6cef2b555bba9f6"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.79",
-    "extracted_at": "2026-12-27T23:42:21.260Z",
+    "extracted_at": "2026-12-28T02:56:48.128Z",
     "files": {
       "apps/maestro/src/core/agent-runs.ts": "sha256:3d88951ed3d496e0224e3426f717f00fc3b0ccfb894ec37a1ee4faa3ad4712c5",
       "apps/maestro/src/core/no-follow-fs.ts": "sha256:6f09678b95bc6c78c6553c586efa569233212939c39ea20bf6b4708cff082e29",
       "apps/maestro/src/core/session-log.ts": "sha256:c22b6f39c7718f2741310e7efe87f2f65598f68c24c2433a025c07e8e4154cd2",
       "apps/maestro/src/core/worktree-adoption.ts": "sha256:c59c33d466a92c8edc1bbbe6f0e6b7e343af2221619b155194a0e53c1ab31212",
-      "apps/maestro/src/core/worktree-deps.ts": "sha256:9a18f7bf1282f8716b241dc2f5b83388805daab77b4961732be49e50f7a3c04c",
-      "apps/maestro/src/core/worktree-footprint.ts": "sha256:f40d01dd7688a705062ee1012a3ec59572c859af1af6cadd194f2c37b8ef080b",
+      "apps/maestro/src/core/worktree-deps.ts": "sha256:1c7127f42e0dc37a9d16400f6404ba27f882cd00d80b7b6208802cf91fe5846b",
+      "apps/maestro/src/core/worktree-footprint.ts": "sha256:e4725cc37ff801a82bfc2f983d2d96700ada81e9624366e3665441c44549a6a7",
       "apps/maestro/src/core/worktree-list.ts": "sha256:5e4aa1dacafaa74f86a8c3809ce4829ea013eda81c340a9997b20af83f1c00d7",
       "apps/maestro/src/core/worktree-tabs.ts": "sha256:e33af3101a134931a598533da6ec9b18435649a02990061dd3da51936d4d6796",
       "apps/maestro/src/core/worktree-teardown.ts": "sha256:a8b55f2a1faaba8c3423b7cd7093c11215b8ee2a17d3a9b3f0479d6319121f65",
