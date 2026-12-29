@@ -3451,12 +3451,28 @@
     }
   },
   "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md": {
-    "status": "ready",
-    "blockedBy": []
+    "status": "done",
+    "blockedBy": [],
+    "unmerged": true
   },
   "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
+    "epic": "token-saving",
+    "unmerged": true
+  },
+  "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md": {
+    "status": "ready",
+    "blockedBy": [
+      "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md"
+    ]
+  },
+  "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md": {
+    "status": "ready",
+    "blockedBy": [
+      "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md"
+    ],
     "epic": "token-saving"
   }
 }
