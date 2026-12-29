@@ -78,7 +78,7 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
 | 13 | 441 messages sent mid-turn show in the chat (core, guarded: cold review) | main | 440: renderer manager-page.ts, managers-rail skill; blocked by 440, starts after its merge (user, 2026-12-29). Skill edits: commit and merge stops go to the user |
-| 13b | 445 Approve and Reject buttons under a numbered list (guarded: cold review) | main | 442: managers-rail skill, manager-page sub-concept, manager page tests; parallel OK, order 445 then 442, whoever is ready first merges first. 444 (token-saving): guard-design, managers-rail, workers-and-landing skills, second one merges main. Skill edits: commit and merge stops go to the user |
+| 13b | 445 Approve and Reject buttons under a numbered list (guarded: cold review) | main | 442: managers-rail skill, manager-page sub-concept, manager page tests; also manager-page.ts, managers.ts, the manager route and its utils (added 2026-12-29); parallel OK, 442 started first, whoever is ready first merges first, the other merges main. 444 (token-saving): guard-design, managers-rail, workers-and-landing skills, second one merges main. Skill edits: commit and merge stops go to the user |
 | 14 | 442 worker tabs with read-only chats (guarded: cold review) | main | 441: core/manager-page.ts, managers-rail skill; blocked by 441. Skill edits: commit and merge stops go to the user |
 | 15 | 443 Chat / Log switch, Other sessions, log page removed, closed logs 7 days | main | 442: manager route, shared chat components, ipc, managers-rail skill; blocked by 442. Bumps plugin.json (whoever merges bumps). Skill edits: commit and merge stops go to the user |
 
@@ -139,3 +139,10 @@ Approve button, 441 commit menu recorded (2026-12-29, Claude Code 2.1.358, herdr
 - A rule line with the session name follows the menu's footer: 445's "nothing but blank lines after the footer" is wrong.
 - At 441's merge stop, run the same script (now logs the status every second until the menu closes) as menu-441-merge.
 - 445's text needs an edit after that (user's approval, it is not running). Hold 445 until then.
+
+441 merged 2026-12-29 (f35f313c, not pushed). CLEANUP HOLD still on. 442's worker started (pane w1:p2B), direction sent.
+
+445 corrected (user approved 2026-12-29), replaces the 445 paragraphs above: both causes recorded at 441's merge menu, herdr
+`idle` for all 179 readings and two `1.` runs on the screen. Note written: `.claude/maestro-tasks/notes/approval-menu-screen.md`.
+WORKER HOLD on 445 (user, 2026-12-29: "don't start another worker yet"): start no worker, 445 included, even when `ready` says
+[spawn] and `auto_spawn_workers` is on, until the user says so. 442 keeps running.
