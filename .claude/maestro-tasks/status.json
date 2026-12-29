@@ -3514,7 +3514,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "13d5912aeddbe1a27926ec7d19ad5f3218e2be3d",
+      "at": "2026-12-29T16:03:15.345Z"
+    }
   },
   "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md": {
     "status": "done",
