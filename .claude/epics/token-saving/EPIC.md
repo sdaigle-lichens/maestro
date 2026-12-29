@@ -35,10 +35,10 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 422 (merged 2026-12-28): see EPIC-decisions.md. Larger cuts wait for context reports on real worker, landing and manager sessions run after 419 and 420.
 - Hold (user, 2026-12-28, after 422): lifted by the user 2026-12-28; 422's worker closed and finished, 425 starts.
 - 425 (merged 2026-12-28): see EPIC-decisions.md; its live check of reply sizes passed.
-- 428 (merged 2026-12-28): see EPIC-decisions.md. Open check: the next Docker task on 0.16.178 or later: average reply size against 424 (799), 426 (661) and 428 (627), one done report only, main session growth after the scribe reply.
+- 428 (merged 2026-12-28): see EPIC-decisions.md. Its open check, done on 430: one done report only, yes; reply size and main session growth, no gain shown (figures under 430 there).
 - Landing cost against 418: measured by lone task 431 (manager `maestro-mgr-c82c53c2`), not here.
 - No worker-prune until 431 is done or `maestro-mgr-c82c53c2` says so: the 424 and 427 worktrees and transcripts are kept for the user's metrics and 431 (their message, 2026-12-28).
-- After 430 merges: tell `maestro-mgr-c82c53c2` and session "Maestro worker context bloat". Live check of 430's reply rule (reply size, doubts missing from replies): the portable secret scan task (lone, `maestro-mgr-c82c53c2`, not written yet), in Docker after 430, or an earlier Docker task of this epic; not 431, which runs now on the host (user's choice, relayed 2026-12-28). Keep the checked task's worktree, session log and handoff files (`.consumed/` included) until that session has compared them.
+- 430 is merged (d25abcc18914, 0.16.180); `maestro-mgr-c82c53c2`, `maestro-mgr-d07df4be` and session "Maestro worker context bloat" are told. Live check of its reply rule: 432 (secret scan for every Maestro project; `maestro-mgr-c82c53c2`), in Docker on 0.16.180 or later; not 431. Compare the average reply size with 424 (799), 426 (661), 428 (627), 430 (796), and look for a doubt in a handoff file that could change a decision but is missing from the reply. Keep 432's worktree, session log and handoff files (`.consumed/` included) until "Maestro worker context bloat" has compared them.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -47,6 +47,5 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 430 (doubts, failures, skipped checks outside the 500-character limit) | plugin.json, plugin libs, report defaults, writing style, agent files, orchestrator template | Patch bump. After 427 (lone, manager `maestro-mgr-c82c53c2`); overlaps 429 (lone): whoever merges second bumps and rebuilds. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
