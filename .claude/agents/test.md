@@ -24,15 +24,15 @@ The project's testing conventions, fixtures, and test commands are provided thro
 1. Identify the unit under test and its expected behavior (happy path + edge cases).
 2. Use the project's coverage checklist (from an injected skill) to write tests in the matching file for the resource.
 3. Use the project's test fixtures and data helpers — never create raw sessions or clients manually.
-4. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Write `full suite: left to the landing` in your handoff's `commands_run`; it is no check "not run".
+4. Run the tests you wrote plus those affected by the change. Run them with `just affected-tests` (imports, changed message or command text, a fixed list of guard tests): its count and result go in your reply, the exact command in `commands_run`, never the test list. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Write `full suite: left to the landing` in your handoff's `commands_run`; it is no check "not run".
 5. Run lint before handing off.
 
 ### Bug fix
 
 1. Read the changed files to understand what was broken and what was corrected.
 2. Read the relevant test file and identify which cases are already tested and which are missing.
-3. Write tests covering the failure scenario and any related edge cases that are absent.
-4. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Write `full suite: left to the landing` in your handoff's `commands_run`; it is no check "not run".
+3. Write tests covering the failure scenario and any related edge cases that are absent. When the ticket asks for a failing test first, show that the new tests fail on the old code (the base commit, in a scratch checkout) and give that run in `commands_run`.
+4. Run the tests you wrote plus those affected by the change. Run them with `just affected-tests` (imports, changed message or command text, a fixed list of guard tests): its count and result go in your reply, the exact command in `commands_run`, never the test list. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Write `full suite: left to the landing` in your handoff's `commands_run`; it is no check "not run".
 5. Run lint before handing off.
 
 ### Prove the conditions of a run

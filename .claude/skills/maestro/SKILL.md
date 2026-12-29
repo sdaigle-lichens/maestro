@@ -73,7 +73,7 @@ Step kinds:
 
 **Approval check before every approval stop.** With an `active_task`, before you ask the user for a `human review`, a commit or a merge (here, in Step 7, Step 8 or an end skill), first run `node .claude/scripts/maestro-task-status.cjs stop approval` and do what it prints.
 
-Each dispatch prompt passes the `active_task` file's `Skills to use` and names the known failures and open doubts; a builder's adds that fixing a test its change breaks is its job. For an "Unknown skill", `node .claude/scripts/maestro-resolve-skill-path.cjs "<name>"` prints a `SKILL.md` path for the subagent to `Read`, or nothing.
+Each dispatch prompt passes the `active_task` file's `Skills to use` and names the known failures and open doubts; with no test step, a builder's says it fixes the tests it breaks. For an "Unknown skill", `node .claude/scripts/maestro-resolve-skill-path.cjs "<name>"` prints a `SKILL.md` path for the subagent to `Read`, or nothing.
 
 **After each subagent returns, act on the ONE action line its reply brought** (`NEXT:`, `STOP:`, `RUN:`, `WAIT:`, `ASK:`, `NO PLAN:`); never route from memory. Before the first, run `node .claude/scripts/maestro-task-status.cjs runtime routing`.
 

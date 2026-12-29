@@ -57,6 +57,14 @@ context-report +transcripts:
 verify-stats:
     @node scripts/verify-runs.mjs summary
 
+# The tests the current change affects (imports, changed message or command text, a fixed guard list), run once:
+# counts, failures and a log path; exit 2 INCOMPLETE when it can't work out the selection. Not the full run,
+# which stays at the landing. --base <rev>, --range <a>..<b> (a replay), --list (select only, run nothing).
+[no-exit-message]
+[positional-arguments]
+affected-tests *args:
+    @node scripts/affected-tests.mjs "$@"
+
 # Write prettier formatting
 format: (_quiet "format" "pnpm format")
 

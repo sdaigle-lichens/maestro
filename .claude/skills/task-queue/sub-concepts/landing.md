@@ -66,7 +66,7 @@ Docker worker landed, once the default branch had moved in code, with no user st
 
 ## One full verification per task (`298`)
 
-Before the landing, agents run the type check and the affected tests only.
+Before the landing, agents run the type check and the affected tests only: `just affected-tests` (task `438`) selects them by imports, changed message or command text and a fixed guard list, and exits 2 `INCOMPLETE` when it can't work out the selection.
 
 | Landing | The one full run |
 | --- | --- |

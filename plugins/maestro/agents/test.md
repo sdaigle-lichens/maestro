@@ -26,7 +26,13 @@ The skills the host injects for this invocation carry the project's testing conv
 2. Read the relevant test file and identify which cases are already tested and which are missing.
 3. Write tests covering the failure scenario and any related edge cases that are absent.
 
+### Tests the change breaks
+
+You own every test. Adapt each test the builder's `brokenTests` lists to the new behavior, and any other test the change breaks; a failure that looks like a code defect goes back to the builder, not into the test.
+
 ### Before handing off (both)
+
+When the ticket asks for a failing test first, show that your new tests fail on the old code (the base commit, in a scratch checkout), and give that run in `commands_run`.
 
 1. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Write `full suite: left to the landing` in your handoff's `commands_run`; it is no check "not run".
 2. Run lint.

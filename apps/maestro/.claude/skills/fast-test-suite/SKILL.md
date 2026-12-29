@@ -94,5 +94,7 @@ is task 214 (`.claude/maestro-tasks/214-cut-the-unit-suite-s-wall-time-by-testin
 5. **Report in your handoff**: the durations before and after of the files you added or changed (the
    suite's wall time only in a suite-speed task), and each removed test with the reason.
 
+**Before the landing (`438`).** `just affected-tests` runs the tests a change affects (imports, changed message or command text, a fixed guard list) and prints counts, failures and a log path. It exits 2 `INCOMPLETE` when it cannot work out the selection. It lowers the misses; the full run at the landing stays.
+
 Not covered here: how to split work into passes (the test agent's own file) and the Electron CDP
 harness (`test-maestro-desktop`).
