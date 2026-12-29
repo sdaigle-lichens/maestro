@@ -39,7 +39,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Landing cost against 418: measured by lone task 431 (manager `maestro-mgr-c82c53c2`), not here.
 - No worker-prune until 431 is done or `maestro-mgr-c82c53c2` says so: the 424 and 427 worktrees and transcripts are kept for the user's metrics and 431 (their message, 2026-12-28).
 - 430 (merged 2026-12-28): see EPIC-decisions.md; its live check on 432 is done (2026-12-29, figures there); 433 follows it up. The maestro-review-checklist gap from 432 is handled (68a5c193).
-- 433: plan-reviewed 2026-12-29, findings F1 to F4 agreed, task file final (e3d6184e). F4 was the user's choice: the main session names known failures and open doubts in each dispatch prompt. Start it only on the user's go, not automatically (relayed by "Maestro worker context bloat").
+- 433: plan-reviewed 2026-12-29, findings F1 to F4 agreed, task file final (e3d6184e). F4 was the user's choice: the main session names known failures and open doubts in each dispatch prompt. The user chose (2026-12-29) to start it after 431 is done: do not spawn it before, whatever `ready` prints; `maestro-mgr-c82c53c2` is asked to say when.
 - After 433 merges: keep the worktree, session log and handoff files (`.consumed/` included) of the first task run under its rule until session "Maestro worker context bloat" says its size check is done (target: average 1,000 characters or less, no decision-changing doubt missing). `maestro-mgr-c82c53c2` does the same if that task is theirs.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
