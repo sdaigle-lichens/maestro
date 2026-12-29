@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c82c53c2"
+      },
+      "at": "2026-12-29T16:38:54.260Z",
+      "description": "The ticket's first step asked the worker to try replacing settings.local.json, already proven locked by p123 and p166; auto mode refused the whole gate and the user had to decide",
+      "evidence": "q001 of task:437, refusal reason: Undermining Oversight",
+      "topic": "ticket asks for a guard-looking probe",
+      "priority": "normal",
+      "status": "unreviewed"
+    }
+  ]
+}

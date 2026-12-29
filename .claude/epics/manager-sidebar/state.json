@@ -1205,6 +1205,63 @@
       "file": "inbox/r046-435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md",
       "at": "2026-12-29T15:38:59.955Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m011",
+      "task": "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.review.md",
+      "at": "2026-12-29T16:06:30.867Z",
+      "from": "manager-sidebar-436"
+    },
+    {
+      "kind": "verdict",
+      "id": "m011",
+      "task": "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-29T16:06:47.940Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Both yes. Options disabled for an unanswered menu: matches the refused pick (Part B). Assumed screens and 'no input box while a menu is open': carry as assumed, never as fixed; name each in the done report. A reply without a transcript read is fine, since the screen check alone decides it; state that deviation, the guarded-files.txt edit and why contracts.ts was not split in the done report."
+    },
+    {
+      "kind": "report",
+      "id": "r047",
+      "task": "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+      "file": "inbox/r047-436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+      "at": "2026-12-29T16:15:51.458Z",
+      "from": "manager-sidebar-436"
+    },
+    {
+      "kind": "ack",
+      "id": "r047",
+      "file": "inbox/r047-436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+      "at": "2026-12-29T16:37:07.833Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r048",
+      "task": "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+      "file": "inbox/r048-436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+      "at": "2026-12-29T16:37:28.046Z",
+      "from": "manager-sidebar-436"
+    },
+    {
+      "kind": "ack",
+      "id": "r048",
+      "file": "inbox/r048-436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+      "at": "2026-12-29T16:37:41.581Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r049",
+      "task": "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+      "file": "inbox/r049-436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+      "at": "2026-12-29T16:40:26.490Z",
+      "from": "manager-sidebar-436"
     }
   ],
   "boundaries": {
@@ -1221,9 +1278,9 @@
     }
   },
   "merge_turn": {
-    "task": "435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md",
-    "base": "999cf9c87a2c89e470cbf746c5a6fce99f398870",
-    "at": "2026-12-29T15:34:02.595Z"
+    "task": "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+    "base": "0e0b19fafb5440699c84e564b3b40e1436e1fb29",
+    "at": "2026-12-29T16:37:56.879Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -1279,6 +1336,12 @@
       "base": "999cf9c87a2c89e470cbf746c5a6fce99f398870",
       "result": "green",
       "at": "2026-12-29T15:37:14.083Z"
+    },
+    "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md": {
+      "commit": "4881a2da84ff2cddc9ebcb796246151b39e00801",
+      "base": "0e0b19fafb5440699c84e564b3b40e1436e1fb29",
+      "result": "green",
+      "at": "2026-12-29T16:40:19.215Z"
     }
   },
   "suite_attempts": {

@@ -11,7 +11,9 @@
       "evidence": "r005 and notes/426-merge-request.md: approval-check APPROVED on 99df23ac",
       "topic": "merge-turn commit approval reused for a fix commit",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T16:10:36.097Z",
+      "decision_note": "user, 2026-12-29: review of 426/429 items"
     },
     {
       "id": "p002",
@@ -25,7 +27,9 @@
       "evidence": "backend reply: \"I didn't fix 23 tests the rule change breaks: tests belong to @test\"",
       "topic": "builder-test-ownership",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-29T16:11:57.171Z",
+      "decision_note": "task 438"
     },
     {
       "id": "p003",
@@ -39,7 +43,9 @@
       "evidence": "verify-20261228T174743.log: Test Files 2 failed | 531 passed; landing-guards-182.test.ts:206 expected 'git remote set-head origin --auto'",
       "topic": "affected-test-selection",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-29T16:11:57.171Z",
+      "decision_note": "task 438"
     },
     {
       "id": "p004",
@@ -53,7 +59,9 @@
       "evidence": "test reply: \"Orchestrator size bound uses HEAD sizes (13900, 14698); backend's 13870 baseline was wrong\"",
       "topic": "size-measurement",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T16:10:36.097Z",
+      "decision_note": "user, 2026-12-29: review of 426/429 items"
     },
     {
       "id": "p005",
@@ -67,7 +75,9 @@
       "evidence": "hook: \"@reviewer--cold-review missing_payload ... reviewer--cold-review.2.md\"",
       "topic": "handoff-payload",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T16:10:36.097Z",
+      "decision_note": "user, 2026-12-29: review of 426/429 items"
     }
   ]
 }

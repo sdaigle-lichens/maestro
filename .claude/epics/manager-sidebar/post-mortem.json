@@ -229,6 +229,20 @@
       "topic": "main moved during merge turn",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p018",
+      "source": {
+        "kind": "worker",
+        "task": "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
+        "session": "manager-sidebar-436"
+      },
+      "at": "2026-12-29T16:15:24.689Z",
+      "description": "Menu check read a menu cursor line right under the input box's top rule as the input box (no-menu); backend's first pass missed it and the cold review rated it unlikely; cost one loop-back round (backend, frontend, cold re-review, test).",
+      "evidence": "test round 1 HANDOFF: FAIL: backend code; channels/task-436/backend/test.1.md; fix in inputBoxIsLast (manager-menu.ts)",
+      "topic": "screen-parser edge case",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

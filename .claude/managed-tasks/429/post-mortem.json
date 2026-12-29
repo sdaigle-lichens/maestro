@@ -12,7 +12,9 @@
       "evidence": "cold review round 1 FAIL: maestro-task-status.cjs:1977 writePointer deletes main's session folder before the main .gitignore link check",
       "topic": "check-before-destroy ordering",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T16:10:36.136Z",
+      "decision_note": "user, 2026-12-29: review of 426/429 items"
     },
     {
       "id": "p002",
@@ -26,7 +28,9 @@
       "evidence": "backend reply: 'no new tests yet (@test's job)'; task file: 'start with a test that shows it on the current code'",
       "topic": "test-first not followed",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-29T16:11:57.222Z",
+      "decision_note": "task 438"
     },
     {
       "id": "p003",
@@ -40,7 +44,9 @@
       "evidence": "digest: test 189x Read back-to-back; test reply: '1 FIFO case hangs on base and was skipped there'",
       "topic": "slow test step",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T16:10:36.136Z",
+      "decision_note": "user, 2026-12-29: review of 426/429 items"
     }
   ]
 }

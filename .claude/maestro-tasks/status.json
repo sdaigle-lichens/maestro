@@ -3541,10 +3541,22 @@
     }
   },
   "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
+  },
+  "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md": {
+    "status": "ready",
+    "blockedBy": [
+      "384-exploration-a-trusted-host-refresh-of-a-docker-worker-s-runtime-mirrors-so-the-user-no-longer-types-refresh-runtime.md",
+      "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md"
+    ]
+  },
+  "438-the-test-agent-owns-every-test-and-one-command-finds-and-runs-the-tests-a-change-affects.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }

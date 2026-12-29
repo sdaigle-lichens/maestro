@@ -11,7 +11,9 @@
       "evidence": "m001 written 22:16 on Dec 28; the channel event arrived only right after watch_epic was called",
       "topic": "doorbell not rung for a new task scope",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "fix",
+      "decided_at": "2026-12-29T16:04:41.622Z",
+      "decision_note": "6ab20eff: lone-task.md says to call watch_epic after manage-task"
     },
     {
       "id": "p002",
