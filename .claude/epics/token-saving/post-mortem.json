@@ -1028,6 +1028,20 @@
       "topic": "stale .claude/scripts mirrors in worker",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p173",
+      "source": {
+        "kind": "worker",
+        "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+        "session": "token-saving-439"
+      },
+      "at": "2026-12-29T18:53:28.461Z",
+      "description": "The first rule and checklist wording named the reviewed tree by a git stash create id, which leaves out untracked files. The reviewer flagged it only as a doubt and passed, so the manager sent it back after the commit request: a second backend, test, reviewer and scribe round plus a second approval request.",
+      "evidence": "reviewer round 1 doubts: 'that id leaves out untracked files such as a new test'; manager message after r402; r403",
+      "topic": "tree id wording",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

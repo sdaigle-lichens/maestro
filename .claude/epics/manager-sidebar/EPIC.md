@@ -77,6 +77,8 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
+| 12 | 440 working row, no jumping, keyboard answers (renderer and two skills); plus 440-direction-layout.md (compact header, wider chat, user 2026-12-29) | main | none with open tasks (437, 439); no plugin bump. Skill edits: commit and merge stops go to the user |
+| 13 | 441 messages sent mid-turn show in the chat (core, guarded: cold review) | main | 440: renderer manager-page.ts, managers-rail skill; blocked by 440, starts after its merge (user, 2026-12-29). Skill edits: commit and merge stops go to the user |
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
@@ -84,4 +86,18 @@ merge, its worktree, session log, kept conversation and handoff files (.consumed
 
 Merged rows (266 to 270, 362, 363, 414, 434 to 436) and their decisions: see EPIC-decisions.md.
 
-Live checks still open (user): 435 and 436 in the app; list in EPIC-decisions.md.
+Idea only (user, 2026-12-29; no task, don't plan unasked): a "play" button beside the copy button on shell code blocks of the
+manager page. Proposed shape: confirm in the app (exact command and folder, odd characters flagged), then run in a new herdr tab
+in the manager's project folder; main re-checks that the command is in the manager's message; leading `!` dropped; the manager
+does not see the output. Runs with the user's full rights, outside the sandbox: needs a plan review.
+
+Open bug (user, 2026-12-29): the app showed no Approve/Reject for the 440 commit stop (its AskUserQuestion menu was open in
+the pane). Suspected, not confirmed: `menuOptions` refuses a screen with a second `1.` line, and an open plain question with
+numbered options was probably still among the lines `herdr agent read` returns (80 in a later read). Also unchecked: the menu
+format on the current Claude Code (recorded precondition: v2.1.352). Capture the pane during the next approval menu (440
+merge), then propose a ticket (guarded approval code, never a small fix).
+
+Merge order: 440 waits for 439 (token-saving) to merge; its report r051 stays unacknowledged until its merge turn is given.
+
+Cleanup hold lifted (`maestro-mgr-9fd8e550`, 2026-12-29): the size check was done on 438, so 440 is cleaned up as usual. This
+replaces the hold noted above.
