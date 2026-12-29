@@ -50,5 +50,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
+| 1 | 444 (developer skills: the 19 waiting skill-gap reports) | root and app developer skills; managers-rail and manager-page.md shared with 441 to 443 | Docs only, no version bump. Whoever merges second takes main in. After the merge the manager drops the 19 reports (`gap-reports --drop`). |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

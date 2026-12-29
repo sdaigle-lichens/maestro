@@ -3608,5 +3608,10 @@
       "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md"
     ],
     "epic": "manager-sidebar"
+  },
+  "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }
