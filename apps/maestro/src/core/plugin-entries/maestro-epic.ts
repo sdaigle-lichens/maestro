@@ -328,6 +328,7 @@ export {
   renamedManagerHint,
   containerProtections,
   landingStops,
+  landingRefusalNote,
   textChecksNote,
 } from "../approval-guard.js";
 // `297`: the one merge judged as a commit stop, a Docker worker's in its merge turn (`315`: a host worker's too).

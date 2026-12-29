@@ -691,7 +691,13 @@ const VALUE_GLOBALS = new Set([
   "parseFloat",
   "isNaN",
 ]);
-/** Tools a snippet may call: a Write or Edit is judged by the Write guard, the rest only read. */
+/**
+ * Tools a snippet may call: a Write or Edit is judged by the Write guard, the rest only read.
+ * `427`: this allow-list (with HELPER_CALLS, NAMESPACES, NEW_OK and the read-only Bash templates) also
+ * decides when the approval guard's landing gate stays quiet: `landingStops` reports no commit or merge
+ * for a snippet `confinedReplRefusal` admits. Never admit a name here that starts a process directly or
+ * runs a commit: the landing gate would stop seeing it (a test pins this).
+ */
 const TOOL_NAMES = new Set(["Bash", "Write", "Edit", "MultiEdit", "Read", "Grep", "Glob", "Poll"]);
 /** Harmless REPL helpers, callable only. */
 const HELPER_CALLS = new Set(["log", "preview", "sleep"]);

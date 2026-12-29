@@ -164,6 +164,7 @@ __export(maestro_epic_exports, {
   judgeHandedMerge: () => judgeHandedMerge,
   keysDir: () => keysDir,
   landingRecordLine: () => landingRecordLine,
+  landingRefusalNote: () => landingRefusalNote,
   landingStops: () => landingStops,
   lastScriptRefusal: () => lastScriptRefusal,
   launchCommandFor: () => launchCommandFor,
@@ -1226,8 +1227,8 @@ function protectedCommandWithWhy(projectDir, id, args = "", opts = {}) {
   let text2;
   let why = null;
   try {
-    const own = workerRunsItself(projectDir, id, opts.env ?? process.env);
-    if (own !== null) return { text: args ? `${own} ${args}` : own, why: null };
+    const own2 = workerRunsItself(projectDir, id, opts.env ?? process.env);
+    if (own2 !== null) return { text: args ? `${own2} ${args}` : own2, why: null };
     const found = excludedCommandText(projectDir, id, opts);
     if (found.text === null) why = found.why;
     text2 = found.text ?? unprotectedCommandText(id, projectDir);
@@ -2488,24 +2489,24 @@ function lstatOrNull(p) {
 var GATE_BOOLEAN_KEYS = ["approvals_in_manager", "manager_approval"];
 function confirmedWorktreeConfig(main, rel) {
   const file = import_node_path16.default.join(main, rel, ".claude", "maestro.json");
-  const refuse = (why) => ({
+  const refuse2 = (why) => ({
     refused: `the main checkout's ${file} ${why}, so this worktree's approval settings cannot be read and the stop is refused.`
   });
   const read2 = readOwnConfigText(main, rel);
-  if ("missing" in read2) return refuse("is missing");
-  if ("bad" in read2) return refuse(read2.bad);
+  if ("missing" in read2) return refuse2("is missing");
+  if ("bad" in read2) return refuse2(read2.bad);
   const text2 = read2.text;
   let parsed;
   try {
     parsed = JSON.parse(text2);
   } catch {
-    return refuse("is not valid JSON");
+    return refuse2("is not valid JSON");
   }
-  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return refuse("is not a JSON object");
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return refuse2("is not a JSON object");
   const cfg = parsed;
-  if (cfg.version !== 3) return refuse("is not a version 3 Maestro config");
+  if (cfg.version !== 3) return refuse2("is not a version 3 Maestro config");
   const bad = GATE_BOOLEAN_KEYS.find((k) => cfg[k] !== void 0 && typeof cfg[k] !== "boolean");
-  if (bad !== void 0) return refuse(`holds a ${bad} that is not true or false`);
+  if (bad !== void 0) return refuse2(`holds a ${bad} that is not true or false`);
   return { config: cfg };
 }
 function ownProjectConfig(realRoot) {
@@ -3811,13 +3812,13 @@ function checkReportCommit(git2, root, input) {
   const base = import_node_path29.default.basename(input.task);
   const done = declaresDone(input.body);
   if (!done && !isMergeRequestReport(input.body)) return { ok: true, checked: false };
-  const refuse = (missing, why) => ({
+  const refuse2 = (missing, why) => ({
     ok: false,
     missing,
     message: `report REFUSED \u2014 "${base}" ${done ? "is done" : "has a merge request"}, but ${why}. A done report and a merge request must name the commit holding the task's work. Commit it on the task branch first (the user approves the commit), put that commit's SHA in the report, then run this again. If this report is only a note, an interim or a post-mortem, leave out its \`Outcome: done\` line and its \`Merge request:\` start: it needs no commit. If the host already merged this task, the merge request is moot: wait for the host's outcome line instead. Nothing was written.`
   });
   const candidates = shaCandidates(input.body);
-  if (candidates.length === 0) return refuse("no-sha", "the report names no commit SHA");
+  if (candidates.length === 0) return refuse2("no-sha", "the report names no commit SHA");
   const resolved = [];
   for (const c of candidates) {
     const r = git2(root, ["rev-parse", "--verify", "--quiet", `${c}^{commit}`]);
@@ -3825,19 +3826,19 @@ function checkReportCommit(git2, root, input) {
   }
   if (resolved.length === 0) {
     const shown = candidates.slice(0, 3).join(", ");
-    return refuse("no-such-commit", `no commit named in it exists in this repository (checked: ${shown})`);
+    return refuse2("no-such-commit", `no commit named in it exists in this repository (checked: ${shown})`);
   }
   const branch = worktreeBranchFor(base);
   const def = defaultBranch(git2, root);
   const hasBranch = branch !== null && branchExists(git2, root, branch);
   const exclude = def === null || !hasBranch ? null : exclusionsFor(git2, root, def, branch, input.defaultRef);
-  const own = exclude === null ? [] : ownCommitsOf(git2, root, exclude, branch);
-  const ownCommits = own.length > 0;
+  const own2 = exclude === null ? [] : ownCommitsOf(git2, root, exclude, branch);
+  const ownCommits = own2.length > 0;
   let onDefaultOnly = null;
   for (const { short, sha } of resolved) {
     if (ownCommits) {
       if (!isAncestor(git2, root, sha, branch)) continue;
-      if (!own.includes(sha)) {
+      if (!own2.includes(sha)) {
         onDefaultOnly = onDefaultOnly ?? short;
         continue;
       }
@@ -3848,19 +3849,19 @@ function checkReportCommit(git2, root, input) {
   }
   const named = resolved.map((r) => r.short).join(", ");
   if (onDefaultOnly)
-    return refuse(
+    return refuse2(
       "not-on-branch",
       `commit ${onDefaultOnly} is already on ${def} (origin/HEAD), so it is what ${branch} started from, not a commit with the task's work`
     );
-  if (ownCommits) return refuse("not-on-branch", `commit ${named} is not on the task branch ${branch}`);
+  if (ownCommits) return refuse2("not-on-branch", `commit ${named} is not on the task branch ${branch}`);
   if (def === null)
-    return refuse(
+    return refuse2(
       "not-on-branch",
       hasBranch ? `the task branch ${branch} exists, but there is no default branch to measure it against: ${originHeadUnsetMessage(root)}` : `there is no task branch ${branch ?? "(the task has no number)"} and no default branch to look on: ${originHeadUnsetMessage(root)}`
     );
   const where = hasBranch ? `the task branch ${branch} has no commits of its own beyond ${def} (origin/HEAD)` : `there is no task branch ${branch ?? "(the task has no number)"}`;
   const proof = branch ? `the \`Merge ${branch}\` commit or a commit whose message names ${branch} or ${base}` : `a commit whose message names ${base}`;
-  return refuse(
+  return refuse2(
     "not-on-branch",
     `${where}, and commit ${named} is not ${proof} on ${def} (origin/HEAD; it could be the commit the task started from)`
   );
@@ -5656,8 +5657,8 @@ function readyTasks(projectRoot, slug, capArg = void 0, home = import_node_os5.d
     ),
     slots: 0
   };
-  const own = Object.keys(tracker).filter((f) => member(f) && tracker[f].status !== "done").sort((a, b) => a.localeCompare(b));
-  for (const filename of own) {
+  const own2 = Object.keys(tracker).filter((f) => member(f) && tracker[f].status !== "done").sort((a, b) => a.localeCompare(b));
+  for (const filename of own2) {
     const claim = claims.get(filename);
     if (claim?.live) {
       view.running.push({ filename, sessionName: claim.sessionName ?? null });
@@ -7203,6 +7204,69 @@ function replCannotBeJudged(code) {
   const folded = joinLiterals(code).replace(/\s*\+\s*/g, "");
   return [...folded.matchAll(/\bgit\b/g)].some((m) => !SAFE_GIT.test(folded.slice((m.index ?? 0) + 3)));
 }
+var HARMLESS_REDIRECT = /(?:\d?>\s*\/dev\/null|&>\s*\/dev\/null|\d>&\d)(?![\w/.])/y;
+var CONSOLE_REPORTERS = /* @__PURE__ */ new Set(["default", "verbose", "dot", "tap", "basic"]);
+var VALUE = {
+  path: (v) => pathOk(v),
+  num: (v) => /^\d+$/.test(v),
+  word: (v) => /^[\w@.:,/+=%-]+$/.test(v) && !v.startsWith("-"),
+  text: (v) => !v.startsWith("-"),
+  glob: (v) => /^[\w@.+%,*?-]+$/.test(v) && !v.startsWith("-"),
+  range: (v) => /^\d+(?:,\d+)?$/.test(v),
+  vreporter: (v) => v.split(",").every((r) => CONSOLE_REPORTERS.has(r) || r === "json"),
+  reporter: (v) => v.split(",").every((r) => CONSOLE_REPORTERS.has(r)),
+  fmt: (v) => ["stylish", "compact", "unix", "json"].includes(v)
+};
+var own = (o, k) => o !== void 0 && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : void 0;
+var LANE = /(?:^|\/)\.claude(?!\/(?:skills|rules|agents|commands|maestro-tasks)(?:\/|$)|\/maestro\.json$)/i;
+var noLane = (p) => !LANE.test(p) && p.split("/").every((s) => !/[*?]/.test(s) || !s.startsWith("."));
+function pathOk(p) {
+  return /^[\w@/.+=%,:*?-]+$/.test(p) && !p.startsWith("-") && !p.split("/").includes("..") && noLane(p);
+}
+function operandOk(ops, a) {
+  if (Array.isArray(ops)) return ops.includes(a);
+  if (ops === "paths") return pathOk(a);
+  if (ops === "text") return !a.startsWith("-") && !/[[\]{}]/.test(a) && noLane(a);
+  return ops === "any";
+}
+function fits(tpl, args) {
+  let pattern = tpl.pattern === true;
+  let operands = 0;
+  let afterDashes = false;
+  for (let k = 0; k < args.length; k += 1) {
+    const a = args[k];
+    if (!afterDashes) {
+      if (a === "--") {
+        if (!tpl.dashdash) return false;
+        afterDashes = true;
+        continue;
+      }
+      if (tpl.flags?.includes(a) || tpl.flags?.includes("-N") && /^-\d+$/.test(a)) continue;
+      const eq = a.indexOf("=");
+      const named = eq > 2 && a.startsWith("--") ? a.slice(0, eq) : a;
+      const kind = own(tpl.values, named);
+      if (kind !== void 0) {
+        const v = named === a ? args[k += 1] : a.slice(eq + 1);
+        if (v === void 0 || !VALUE[kind](v)) return false;
+        if (named === "-e") pattern = false;
+        continue;
+      }
+      const glued = /^(-[A-Za-z])(\d+)$/.exec(a);
+      if (glued && own(tpl.values, glued[1]) === "num") continue;
+      const letters = /^-[A-Za-z]{2,}$/.test(a) ? a.slice(1).split("") : [];
+      if (letters.length > 0 && letters.every((l) => tpl.flags?.includes("-".concat(l)))) continue;
+      if (a.startsWith("-") && tpl.ops !== "any") return false;
+    }
+    operands += 1;
+    if (pattern && !afterDashes) {
+      pattern = false;
+      if (a.startsWith("-")) return false;
+    } else if (!operandOk(tpl.ops, a)) return false;
+  }
+  if (tpl.max !== void 0 && operands > tpl.max) return false;
+  if (tpl.need && !tpl.need.some((f) => args.includes(f))) return false;
+  return !(tpl.listOnly && operands > 0 && !args.some((a) => a === "--list" || a === "-l"));
+}
 var CHECK_RECIPES = ["test", "lint", "typecheck", "check", "verify"];
 var SCRIPTS = new Set(CHECK_RECIPES);
 var TOOLS = {
@@ -7228,6 +7292,17 @@ var TOOLS = {
     ops: []
   },
   turbo: { values: { "--filter": "word" }, ops: ["run", ...CHECK_RECIPES] }
+};
+var JUST = {
+  flags: ["--list", "-l", "--summary", "--dry-run", "-n", "--evaluate"],
+  values: { "--justfile": "path", "-f": "path", "--working-directory": "path", "-d": "path" },
+  ops: CHECK_RECIPES
+};
+var PKG_SCRIPT = { ops: "paths" };
+var PKG_AFTER = {
+  flags: ["--silent", "--no-color", "--run", "--quiet"],
+  values: { "--reporter": "reporter" },
+  ops: "paths"
 };
 var GIT_REV = [
   "--stat",
@@ -7364,6 +7439,21 @@ var GIT = {
   "worktree list": { flags: ["--porcelain"], ops: [] },
   remote: { flags: ["-v"], ops: [] }
 };
+function gitFits(args) {
+  let i = 0;
+  while (args[i]?.startsWith("-")) {
+    const a = args[i];
+    if (a === "-C" && args[i + 1] !== void 0 && pathOk(args[i + 1])) i += 2;
+    else if (a === "--no-pager" || a === "--no-optional-locks" || a === "-P") i += 1;
+    else return false;
+  }
+  const sub = args[i];
+  if (!sub) return false;
+  const two = own(GIT, sub.concat(" ", args[i + 1] ?? ""));
+  if (two) return fits(two, args.slice(i + 2));
+  const one = own(GIT, sub);
+  return one !== void 0 && fits(one, args.slice(i + 1));
+}
 var GREP_FLAGS = ["-n", "-i", "-c", "-l", "-L", "-w", "-v", "-F", "-H", "-h", "-o", "-q", "-s", "-x", "-I"];
 var GREP = {
   flags: [...GREP_FLAGS, "-E", "-r", "-R"],
@@ -7448,9 +7538,328 @@ var READ = {
   du: { flags: ["-h", "-s", "-a", "-c", "-k"], values: { "-d": "num", "--max-depth": "num" }, ops: "paths" },
   df: { flags: ["-h", "-k", "-T"], ops: "paths" }
 };
+function toolFits(program, args) {
+  const bare = program?.startsWith("node_modules/.bin/") ? program.slice(18) : program;
+  const tpl = bare === void 0 || bare.includes("/") ? void 0 : own(TOOLS, bare);
+  return tpl !== void 0 && fits(tpl, args);
+}
+function packageRunFits(args) {
+  let i = 0;
+  while (args[i]?.startsWith("-")) {
+    const a = args[i];
+    const v = args[i + 1];
+    if ((a === "--filter" || a === "-F") && v !== void 0 && VALUE.word?.(v)) i += 2;
+    else if ((a === "--dir" || a === "-C") && v !== void 0 && pathOk(v)) i += 2;
+    else return false;
+  }
+  let sub = args[i];
+  if (sub === "run" || sub === "run-script") sub = args[i += 1];
+  if (sub === "exec") return toolFits(args[i + 1], args.slice(i + 2));
+  if (sub === void 0) return false;
+  if (!SCRIPTS.has(sub)) return toolFits(sub, args.slice(i + 1));
+  const rest = args.slice(i + 1);
+  const cut = rest.indexOf("--");
+  const after = cut < 0 ? [] : rest.slice(cut + 1);
+  return fits(PKG_SCRIPT, rest.slice(0, cut < 0 ? rest.length : cut)) && fits(PKG_AFTER, after);
+}
+function sedFits(args) {
+  let k = 0;
+  let quiet = false;
+  for (; k < args.length; k += 1) {
+    const a = args[k];
+    if (a === "-n" || a === "--quiet" || a === "--silent") quiet = true;
+    else if (a !== "-s") break;
+  }
+  return quiet && /^(?:\d+|\$)(?:,(?:\d+|\$))?p$/.test(args[k] ?? "") && args.slice(k + 1).every(pathOk);
+}
+function commandFits(program, args) {
+  if (program === "git") return gitFits(args);
+  if (program === "pnpm" || program === "npm" || program === "yarn") return packageRunFits(args);
+  if (program === "just") return fits(JUST, args);
+  if (program === "sed") return sedFits(args);
+  if (program.startsWith("node_modules/.bin/") || own(TOOLS, program)) return toolFits(program, args);
+  const tpl = own(READ, program);
+  return tpl !== void 0 && fits(tpl, args);
+}
+function shellSegments(cmd) {
+  const segs = [];
+  let words = [];
+  let cur = null;
+  const endWord = () => {
+    if (cur !== null) words.push(cur);
+    cur = null;
+  };
+  const endSeg = () => {
+    endWord();
+    if (words.length > 0) segs.push(words);
+    words = [];
+  };
+  let i = 0;
+  while (i < cmd.length) {
+    const c = cmd.charAt(i);
+    HARMLESS_REDIRECT.lastIndex = i;
+    if (cur === null && HARMLESS_REDIRECT.test(cmd)) {
+      i = HARMLESS_REDIRECT.lastIndex;
+    } else if (c === "'") {
+      const j = cmd.indexOf("'", i + 1);
+      if (j < 0) return null;
+      cur = (cur ?? "").concat(cmd.slice(i + 1, j));
+      i = j + 1;
+    } else if (c === '"') {
+      let j = i + 1;
+      let s = "";
+      while (j < cmd.length && cmd.charAt(j) !== '"') {
+        const d = cmd.charAt(j);
+        if (d === BACKSLASH || d === "$" || d === TICK) return null;
+        s = s.concat(d);
+        j += 1;
+      }
+      if (j >= cmd.length) return null;
+      cur = (cur ?? "").concat(s);
+      i = j + 1;
+    } else if (c === " " || c === "	") {
+      endWord();
+      i += 1;
+    } else if (c === NEWLINE || c === ";" || c === "|" || c === "&") {
+      endSeg();
+      i += 1;
+    } else {
+      if (c < " " || "<>(){}$".includes(c) || c === TICK || c === BACKSLASH || c === "#" && cur === null) return null;
+      cur = (cur ?? "").concat(c);
+      i += 1;
+    }
+  }
+  endSeg();
+  return segs;
+}
+function shellCommandIsReadOnly(command) {
+  const segs = shellSegments(command);
+  if (!segs || segs.length === 0) return false;
+  return segs.every(([program, ...args]) => program !== void 0 && commandFits(program, args));
+}
+var Unreadable = class extends Error {
+};
 var TICK = String.fromCharCode(96);
 var BACKSLASH = String.fromCharCode(92);
 var NEWLINE = String.fromCharCode(10);
+var PUNCT = "(){}[];:,.?!~%^&|*<>=+-";
+var KEYWORDS = /* @__PURE__ */ new Set([
+  "const",
+  "let",
+  "await",
+  "async",
+  "return",
+  "if",
+  "else",
+  "for",
+  "of",
+  "in",
+  "while",
+  "do",
+  "break",
+  "continue",
+  "try",
+  "catch",
+  "finally",
+  "throw",
+  "typeof",
+  "void",
+  "true",
+  "false",
+  "null"
+]);
+var VALUE_GLOBALS = /* @__PURE__ */ new Set([
+  "undefined",
+  "NaN",
+  "Infinity",
+  "Number",
+  "String",
+  "Boolean",
+  "parseInt",
+  "parseFloat",
+  "isNaN"
+]);
+var TOOL_NAMES = /* @__PURE__ */ new Set(["Bash", "Write", "Edit", "MultiEdit", "Read", "Grep", "Glob", "Poll"]);
+var HELPER_CALLS = /* @__PURE__ */ new Set(["log", "preview", "sleep"]);
+var NAMESPACES = {
+  Object: ["keys", "values", "entries", "fromEntries", "assign"],
+  Array: ["isArray", "from", "of"],
+  JSON: ["parse", "stringify"],
+  Promise: ["all", "allSettled", "race", "resolve", "reject"],
+  Math: ["abs", "ceil", "floor", "max", "min", "round", "pow", "sign", "sqrt", "trunc"],
+  console: ["log", "error", "warn", "info"],
+  Date: ["now"],
+  fs: ["readFileSync", "readdirSync", "existsSync", "statSync"]
+};
+var NEW_OK = /* @__PURE__ */ new Set(["Date", "Set", "Map", "Array", "Error"]);
+var REFLECTIVE = /* @__PURE__ */ new Set(["constructor", "prototype", "call", "apply", "bind", "caller", "callee", "arguments"]);
+var BASH_KEYS = /* @__PURE__ */ new Set(["command", "description", "timeout"]);
+var REFUSE_TEMPLATE = "it uses <WHAT>, which a channel-only snippet may not reach, since it can reach code that writes a file or starts a process no guard judges. Use tools.Bash with a literal read-only command, tools.Write for your own channel file, or plain code on data";
+function refuse(what) {
+  return REFUSE_TEMPLATE.replace("<WHAT>", () => JSON.stringify(what));
+}
+var isIdStart = (c) => /[A-Za-z_$]/.test(c) || c.charCodeAt(0) > 127;
+var isIdPart = (c) => /[0-9A-Za-z_$]/.test(c) || c.charCodeAt(0) > 127;
+var isDigit = (c) => c >= "0" && c <= "9";
+function tokenize(code) {
+  let i = 0;
+  const scan = (out2, inExpr) => {
+    let depth = 0;
+    while (i < code.length) {
+      const c = code.charAt(i);
+      const next = code.charAt(i + 1);
+      if (c === " " || c === NEWLINE || c === "	" || c === "\r") {
+        i += 1;
+      } else if (c === "/" && next === "/") {
+        const end = code.indexOf(NEWLINE, i);
+        i = end < 0 ? code.length : end;
+      } else if (c === "/" && next === "*") {
+        const end = code.indexOf("*/", i + 2);
+        if (end < 0) throw new Unreadable("it has an unterminated comment");
+        i = end + 2;
+      } else if (c === "/") {
+        const prev = out2[out2.length - 1];
+        const isWord = prev?.k === "id" && !KEYWORDS.has(prev.v);
+        const isLiteral = prev?.k === "id" && ["true", "false", "null"].includes(prev.v);
+        if (prev && (prev.k === "num" || prev.k === "str" || isWord || isLiteral || prev.v === "]")) {
+          out2.push({ k: "p", v: "/" });
+          i += 1;
+        } else if (!prev || prev.k === "id" || prev.k === "p" && ("(,=:[{!&|?;*%<>^~".includes(prev.v) || prev.v === "=>")) {
+          let j = i + 1;
+          let inClass = false;
+          for (; ; ) {
+            const ch = code.charAt(j);
+            if (j >= code.length || ch === NEWLINE || ch === "\r" || ch.charCodeAt(0) > 8231) {
+              throw new Unreadable("it has an unterminated regex literal");
+            }
+            if (ch === BACKSLASH) j += 1;
+            else if (ch === "[") inClass = true;
+            else if (ch === "]") inClass = false;
+            else if (ch === "/" && !inClass) break;
+            j += 1;
+          }
+          let k = j + 1;
+          while (k < code.length && isIdPart(code.charAt(k))) k += 1;
+          if (code.slice(j + 1, k).includes("v")) throw new Unreadable("it has a regex with the v flag");
+          out2.push({ k: "num", v: "/regex/" });
+          i = k;
+        } else {
+          throw new Unreadable(
+            "it has a slash after a bracket or sign that could be a regex or a division; put the value in a variable first"
+          );
+        }
+      } else if (c === "'" || c === '"') {
+        let j = i + 1;
+        while (j < code.length && code.charAt(j) !== c) {
+          if (code.charAt(j) === NEWLINE) throw new Unreadable("it has an unterminated string");
+          j += code.charAt(j) === BACKSLASH ? 2 : 1;
+        }
+        if (j >= code.length) throw new Unreadable("it has an unterminated string");
+        out2.push({ k: "str", v: code.slice(i + 1, j) });
+        i = j + 1;
+      } else if (c === TICK) {
+        const inner = [];
+        let dynamic = false;
+        let j = i + 1;
+        const start = j;
+        for (; ; ) {
+          if (j >= code.length) throw new Unreadable("it has an unterminated template string");
+          const ch = code.charAt(j);
+          if (ch === TICK) break;
+          if (ch === "$" && code.charAt(j + 1) === "{") {
+            dynamic = true;
+            i = j + 2;
+            inner.push({ k: "p", v: "(" });
+            scan(inner, true);
+            inner.push({ k: "p", v: ")" });
+            j = i;
+          } else {
+            j += ch === BACKSLASH ? 2 : 1;
+          }
+        }
+        out2.push({ k: "str", v: code.slice(start, j), dynamic }, ...inner);
+        i = j + 1;
+      } else if (isIdStart(c)) {
+        let j = i + 1;
+        while (j < code.length && isIdPart(code.charAt(j))) j += 1;
+        out2.push({ k: "id", v: code.slice(i, j) });
+        i = j;
+      } else if (isDigit(c) || c === "." && isDigit(next)) {
+        let j = i + 1;
+        while (j < code.length && (isIdPart(code.charAt(j)) || code.charAt(j) === ".")) j += 1;
+        out2.push({ k: "num", v: code.slice(i, j) });
+        i = j;
+      } else if (c === "." && next === "." && code.charAt(i + 2) === ".") {
+        out2.push({ k: "p", v: "..." });
+        i += 3;
+      } else if (c === "?" && next === "." && !isDigit(code.charAt(i + 2))) {
+        out2.push({ k: "p", v: "?." });
+        i += 2;
+      } else if (c === "=" && next === ">") {
+        out2.push({ k: "p", v: "=>" });
+        i += 2;
+      } else if (PUNCT.includes(c)) {
+        if (c === "}" && inExpr && depth === 0) {
+          i += 1;
+          return;
+        }
+        if (c === "{") depth += 1;
+        if (c === "}") depth -= 1;
+        out2.push({ k: "p", v: c });
+        i += 1;
+      } else {
+        throw new Unreadable("it has a character the guard cannot read");
+      }
+    }
+    if (inExpr) throw new Unreadable("it has an unterminated template expression");
+  };
+  const out = [];
+  scan(out, false);
+  return out;
+}
+var OPENERS = "([{";
+var CLOSERS = ")]}";
+function closeOf(toks, open) {
+  let depth = 0;
+  for (let k = open; k < toks.length; k += 1) {
+    const t = toks[k];
+    if (t.k !== "p") continue;
+    if (OPENERS.includes(t.v)) depth += 1;
+    if (CLOSERS.includes(t.v)) depth -= 1;
+    if (depth === 0) return k;
+  }
+  return -1;
+}
+function declaredNames(toks) {
+  const names2 = /* @__PURE__ */ new Set();
+  const bindings = (from, to) => {
+    for (let m = from; m < to; m += 1) {
+      const t = toks[m];
+      const before = toks[m - 1]?.v;
+      const after = toks[m + 1]?.v;
+      const bindsHere = before !== void 0 && ["(", ",", "{", "[", ":", "..."].includes(before);
+      if (t.k === "id" && bindsHere && ![":", ".", "(", "["].includes(after ?? "")) names2.add(t.v);
+    }
+  };
+  toks.forEach((t, k) => {
+    const nextTok = toks[k + 1];
+    if (t.k === "id" && (t.v === "const" || t.v === "let") && nextTok) {
+      if (nextTok.k === "id") names2.add(nextTok.v);
+      else if (nextTok.v === "{" || nextTok.v === "[") bindings(k + 2, closeOf(toks, k + 1));
+    } else if (t.v === "=>" && t.k === "p") {
+      const prev = toks[k - 1];
+      if (prev?.k === "id") names2.add(prev.v);
+      else if (prev?.v === ")") {
+        let open = k - 1;
+        while (open >= 0 && closeOf(toks, open) !== k - 1) open -= 1;
+        if (open >= 0) bindings(open + 1, k - 1);
+      }
+    } else if (t.k === "id" && t.v === "catch" && nextTok?.v === "(") {
+      bindings(k + 2, closeOf(toks, k + 1));
+    }
+  });
+  return names2;
+}
 var JS_ESCAPES = {
   n: NEWLINE,
   t: "	",
@@ -7464,6 +7873,105 @@ var JS_ESCAPES = {
   $: "$"
 };
 JS_ESCAPES[TICK] = TICK;
+function plainCommand(raw) {
+  let out = "";
+  for (let j = 0; j < raw.length; j += 1) {
+    const c = raw.charAt(j);
+    if (c !== BACKSLASH) {
+      out = out.concat(c);
+      continue;
+    }
+    j += 1;
+    const e = raw.charAt(j);
+    if (e === "" || "0123456789xu\r\n".includes(e)) return null;
+    out = out.concat(own(JS_ESCAPES, e) ?? e);
+  }
+  return Array.from(out).some((ch) => ch.charCodeAt(0) === 0 || ch.charCodeAt(0) > 126) ? null : out;
+}
+function bashRefusal(toks, at) {
+  const bad = 'it calls Bash without naming the command as a literal object. Write tools.Bash({ command: "<one literal command>" })';
+  if (toks[at + 1]?.v !== "(" || toks[at + 2]?.v !== "{") return bad;
+  let command = null;
+  let k = at + 3;
+  while (toks[k] && toks[k]?.v !== "}") {
+    const key = toks[k];
+    const value = toks[k + 2];
+    const literal2 = value && (value.k === "num" || value.k === "str" && !value.dynamic || ["true", "false", "null"].includes(value.v));
+    if (key.k !== "id" && key.k !== "str" || toks[k + 1]?.v !== ":" || !literal2 || !BASH_KEYS.has(key.v)) return bad;
+    if (key.v === "command") command = value.k === "str" ? plainCommand(value.v) : null;
+    k += 3;
+    if (toks[k]?.v === ",") k += 1;
+  }
+  if (toks[k]?.v !== "}" || toks[k + 1]?.v !== ")") return bad;
+  if (command === null)
+    return "the command has an escape the guard does not decode (hex, unicode, a digit) or a non-ASCII character; write it as plain text";
+  if (shellCommandIsReadOnly(command)) return null;
+  const shown = command.replace(/\s/g, " ").trim().slice(0, 120);
+  return "the shell command <CMD> is not a read-only check".replace("<CMD>", () => JSON.stringify(shown));
+}
+function checkTokens(toks) {
+  const declared = declaredNames(toks);
+  const open = [];
+  for (let i = 0; i < toks.length; i += 1) {
+    const t = toks[i];
+    const prev = toks[i - 1];
+    const next = toks[i + 1];
+    if (t.k === "p") {
+      if (OPENERS.includes(t.v)) {
+        if (t.v === "[") {
+          const afterValue = prev !== void 0 && (prev.k === "id" && !KEYWORDS.has(prev.v) || prev.k === "str" || prev.k === "num" || [")", "]", "?."].includes(prev.v));
+          const asKey = (prev?.v === "{" || prev?.v === ",") && open[open.length - 1] === "{";
+          const numIndex = next?.k === "num" && toks[i + 2]?.v === "]";
+          if (afterValue && !numIndex || asKey)
+            return "it computes a property name. Use a plain name, a numeric index like lines[0], or .at(-1)";
+        }
+        open.push(t.v);
+      } else if (CLOSERS.includes(t.v)) {
+        open.pop();
+      }
+      continue;
+    }
+    if (t.k !== "id") continue;
+    if (REFLECTIVE.has(t.v) || t.v.startsWith("__")) return refuse(t.v);
+    const isProperty = prev?.v === "." || prev?.v === "?.";
+    const isKey = next?.v === ":" && (prev?.v === "{" || prev?.v === ",") && open[open.length - 1] === "{";
+    if (t.v === "new" && !isProperty && !isKey) {
+      if (next?.k !== "id" || !NEW_OK.has(next.v) || toks[i + 2]?.v !== "(") return refuse("new " + (next?.v ?? ""));
+      i += 1;
+      continue;
+    }
+    if (t.v === "Bash" && !isKey) {
+      const why = bashRefusal(toks, i);
+      if (why) return why;
+      continue;
+    }
+    if (isProperty || isKey) continue;
+    if (t.v === "tools") {
+      const member = toks[i + 2];
+      const dotted = next?.v === "." || next?.v === "?.";
+      if (!dotted || member?.k !== "id" || !TOOL_NAMES.has(member.v) || toks[i + 3]?.v !== "(") {
+        return refuse(member?.k === "id" && dotted ? "tools." + member.v : "tools");
+      }
+    } else if (TOOL_NAMES.has(t.v) || HELPER_CALLS.has(t.v)) {
+      if (next?.v !== "(") return refuse(t.v);
+    } else if (NAMESPACES[t.v]) {
+      const member = toks[i + 2];
+      const ok = next?.v === "." && member?.k === "id" && NAMESPACES[t.v].includes(member.v);
+      if (!ok) return refuse(member?.k === "id" && next?.v === "." ? t.v + "." + member.v : t.v);
+    } else if (!KEYWORDS.has(t.v) && !VALUE_GLOBALS.has(t.v) && !declared.has(t.v)) {
+      return refuse(t.v);
+    }
+  }
+  return null;
+}
+function confinedReplRefusal(code) {
+  try {
+    return checkTokens(tokenize(code));
+  } catch (e) {
+    if (e instanceof Unreadable) return "it cannot be read as plain code (" + e.message + ")";
+    throw e;
+  }
+}
 
 // src/core/shell-commands.ts
 var PARAMETER = /[A-Za-z_{0-9@*#?$!-]/;
@@ -7733,8 +8241,8 @@ var readingFiles = [];
 var lineRunsFirst = false;
 function runsFirst(text2) {
   const commands = shellCommands(text2);
-  const own = commands.filter((c) => !commands.some((o) => o.piped.includes(c)));
-  return own.length > 1 || />/.test(quietOf(text2.replace(/'[^']*'|"(?:[^"\\]|\\[\s\S])*"/g, " ")));
+  const own2 = commands.filter((c) => !commands.some((o) => o.piped.includes(c)));
+  return own2.length > 1 || />/.test(quietOf(text2.replace(/'[^']*'|"(?:[^"\\]|\\[\s\S])*"/g, " ")));
 }
 var lineFed = false;
 function feedsInput(text2) {
@@ -8429,17 +8937,17 @@ function producerFed(producer, depth) {
   return unread(`it reads the output of \`${name}\`, which the guard cannot read before it runs`);
 }
 function shellStdin(command, depth = 0, contents = true, unknown = false) {
-  const own = [...command.heredocs];
+  const own2 = [...command.heredocs];
   const unread = [];
   if (contents) {
     const decodedInputs = command.inputs.filter((f) => command.decodedWords?.includes(f));
     unread.push(builtText("", command, [...command.heredocs, ...decodedInputs]));
   }
   for (const file of command.inputs) {
-    own.push(file);
+    own2.push(file);
     if (!contents || STDIN_PATH.test(file)) continue;
     const fed2 = scriptFiles(file, true);
-    own.push(...fed2.texts);
+    own2.push(...fed2.texts);
     unread.push(fed2.unread);
   }
   const fed = command.piped.flatMap((p) => [...p.words.filter((w) => /\s/.test(w)), ...p.heredocs]);
@@ -8455,9 +8963,9 @@ function shellStdin(command, depth = 0, contents = true, unknown = false) {
       fix: FIX.input,
       kind: "input"
     });
-  const all = [...own, ...fed];
+  const all = [...own2, ...fed];
   return {
-    texts: [.../* @__PURE__ */ new Set([...all, own.join("\n"), all.join("\n"), [...fed, ...own].join("\n")])],
+    texts: [.../* @__PURE__ */ new Set([...all, own2.join("\n"), all.join("\n"), [...fed, ...own2].join("\n")])],
     unread: unread.find((u) => u) ?? null
   };
 }
@@ -8804,8 +9312,8 @@ function judgeShell(text2, whole, depth = 0, reach = LINE) {
   try {
     let found = null;
     for (const run of shellRuns(text2, JUDGE_WALK, depth)) {
-      const own = judgeCommand(run, whole, reach);
-      const hit = refusedForAll(own) ? own : strongest([own, judgeLater(run, whole)]);
+      const own2 = judgeCommand(run, whole, reach);
+      const hit = refusedForAll(own2) ? own2 : strongest([own2, judgeLater(run, whole)]);
       if (refusedForAll(hit)) return hit;
       found ??= hit;
     }
@@ -8928,6 +9436,7 @@ function landingInText(text2, into) {
 }
 function landingInRepl(code, into) {
   if (!replStartsProcess(code)) return;
+  if (confinedReplRefusal(code) === null) return;
   landingInText(foldRepl(code, ""), into);
 }
 function gitLanding(args, into) {
@@ -8965,6 +9474,10 @@ function landingStops(toolName, toolInput) {
   else if (typeof toolName === "string" && SHELL_TOOLS.has(toolName) && typeof input.command === "string")
     landingShell(input.command, into);
   return [...into];
+}
+function landingRefusalNote(toolName) {
+  if (toolName !== "REPL") return "";
+  return "To save a file whose text contains a git commit or merge command, call tools.Write or tools.Edit in a script that starts no process; to test real commits, put them in a test file and run it with the test command.";
 }
 var GUARD_REASONS = {
   key: "the approval signing key is the recording hook's alone: no session reads or writes it",
@@ -9246,6 +9759,7 @@ function stopCommand(name, full = false) {
   judgeHandedMerge,
   keysDir,
   landingRecordLine,
+  landingRefusalNote,
   landingStops,
   lastScriptRefusal,
   launchCommandFor,
