@@ -3,8 +3,8 @@ name: global-stores
 description: "Maestro's machine-wide node:sqlite stores under ~/.claude: skill tags, agent types and project tags, report and handoff defaults, avatars, and why each is global. Use when adding a store, or asking where a tag or default comes from, why it survives a project switch, or why agent-fork.ts was split."
 metadata:
   type: concept-skill
-  version: "2.17"
-  last-update: 753b15e3febba852b3098ae4a059b016ac23cfef
+  version: "2.18"
+  last-update: b06cb242081c1800bc21f41a499e2b70517a277a
 ---
 
 # Global stores
@@ -111,7 +111,7 @@ sub-concept.
   [`log-view`](../log-view/SKILL.md)).
 - **When you change a body, move its old text to `PRIOR_SEEDS` verbatim and drop the oldest past two**,
   or the change silently never reaches an existing store. A change to a shared part (`replyFormat`)
-  supersedes every agent's body, so keep the old part as its own function (`replyFormatV1`) and rebuild
+  supersedes every agent's body, so keep the old part as its own function (`replyFormatV3`) and rebuild
   each prior from it. Delete a dropped body and its helpers from the code.
 - The two priors are now the pre-`430` reply (`BACKEND_REPORT_V11`, `builderReportV2`, `SCRIBE_REPORT_V9`,
   `TEST_REPORT_V13`) and the pre-`433` reply (`BACKEND_REPORT_V12`, `builderReportV3`, `SCRIBE_REPORT_V10`,
@@ -131,7 +131,13 @@ labelled with `SCRIBE_TEST_FOLLOWUP_LABEL` (`scribe-test-label.ts`). The body as
 once per task, which is what bounds the scribe → test → … → scribe cycle the seeded workflows form; its
 pre-`239` "once per run" body is `SCRIBE_TO_TEST_V1`, a `PRIOR_SEEDS` entry. `239` also added
 `infra/test` and `scribe/backend|frontend|infra|mobile`, and the builder routes (`builder-followup-routes.ts`).
-`336`: the four builder→test seeds (backend, frontend, mobile, infra) shortened their `howToRun` placeholder. Each previous body is `*_TO_TEST_V4` (infra: `INFRA_TO_TEST_V1`) and sits first in `PRIOR_SEEDS`, so a store row or project file holding the old text upgrades to the new one. `infra/test` got its first `PRIOR_SEEDS` entry this way. The module still imports nothing.
+
+**The four builder→test seeds (backend, frontend, mobile, infra) change together.** `336` shortened their
+`howToRun` placeholder; `438` added the `brokenTests` field (`BROKEN_TESTS_FIELD`: the tests the change
+breaks, grouped by reason, never a failure the builder can't explain). The pre-`438` body is `*_TO_TEST_V5`
+(infra: `INFRA_TO_TEST_V2`) and sits first in `PRIOR_SEEDS`, the pre-`336` one (`*_TO_TEST_V4`, infra `V1`)
+next, so a store row or project file holding either text upgrades to the new one. Unlike the reports, no
+prior is dropped. The module still imports nothing.
 
 ## The exception: a description is not a store
 
