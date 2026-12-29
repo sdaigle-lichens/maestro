@@ -38,7 +38,8 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 428 (merged 2026-12-28): see EPIC-decisions.md. Its open check, done on 430: one done report only, yes; reply size and main session growth, no gain shown (figures under 430 there).
 - Landing cost against 418: measured by lone task 431 (manager `maestro-mgr-c82c53c2`), not here.
 - No worker-prune until 431 is done or `maestro-mgr-c82c53c2` says so: the 424 and 427 worktrees and transcripts are kept for the user's metrics and 431 (their message, 2026-12-28).
-- 430 (merged 2026-12-28): see EPIC-decisions.md; its live check on 432 is done (2026-12-29, figures there). No ticket written. Open: the maestro-review-checklist gap from 432 (check that new report fields are also shown by the app's cards).
+- 430 (merged 2026-12-28): see EPIC-decisions.md; its live check on 432 is done (2026-12-29, figures there); 433 follows it up. The maestro-review-checklist gap from 432 is handled (68a5c193).
+- After 433 merges: keep the worktree, session log and handoff files (`.consumed/` included) of the first task run under its rule until session "Maestro worker context bloat" says its size check is done (target: average 1,000 characters or less, no decision-changing doubt missing). `maestro-mgr-c82c53c2` does the same if that task is theirs.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -47,5 +48,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
+| 1 | 433 (replies carry only new, relevant facts) | report defaults, writing style, agent files, own reports and forks, plugin.json, plugin libs, handoff-contract.md | Patch bump. No overlap with 431 (changes no reply rule). |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
