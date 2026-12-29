@@ -3,8 +3,8 @@ name: managers-rail
 description: "The desktop app's managers rail and manager page: the herdr client, avatars, badges, Not running group, reply box, menu buttons, review file. Use when editing herdr-client.ts, managers.ts or manager-*.ts, or when an avatar, badge, start command, reply or menu button misbehaves."
 metadata:
   type: concept-skill
-  version: "1.7"
-  last-update: e82e2fe9a9b81ee6b49420ed6cc0dea701443e02
+  version: "1.8"
+  last-update: 58e841304b090216a30dc8d467e5620c3ccde917
 ---
 
 # Managers rail
@@ -34,6 +34,7 @@ session given the manager role with no task) also has one avatar per session, se
 | `renderer/src/components/manager-reply-box.tsx` | The reply box: usable while the manager waits or works; disabled with main's reason when blocked or not live. |
 | `renderer/src/components/manager-question-options.tsx` | The pinned question's pick list (`362`): the numbered options as a listbox; Up/Down, Enter or click sends `<number>. <text>` through `managers:pick`. |
 | `renderer/src/utils/manager-page.ts` | Pure page helpers: state label, tool-activity summary, reply and pick outcomes, send gates, the hints, the waiting rows (`unmatchedPendingReplies`, `pendingReplyLabel`), and for the pick list `highlightedOption`, `moveOptionHighlight`, `canPickOption` (`362`), and for the open question's display `QUESTION_INFO_CLASSES`, `QUESTION_OPTION_SELECTED_CLASS`, `conversationEntryText`, `isPinnedQuestionEntry` and `pinnedQuestionTextAboveBox` (`434`). |
+| `core/manager-question-memory.ts` | `436`: the open-question memory per manager key and session id (`createQuestionMemory`, `QuestionTracker`), shared by the badge, the page and the pick. Guarded (`guard-design`). |
 | `core/manager-completions.ts` | The reply box's lists for the manager's project: skills, commands, agents, git-tracked files (`270`). |
 | `renderer/src/utils/reply-tokens.ts` | Pure token grammar: `/name`, `@agent-<name>`, `@path`, quoted `@"path"`; matching, insertion, preview segments (`270`). |
 | `renderer/src/utils/reply-box.ts` | The per-manager in-memory draft store and the completion options for the reply box (`270`). |
@@ -187,13 +188,13 @@ A manager that belongs to no epic gets an avatar too: one per session, across al
 `core/manager-page.ts` builds the page for `managers:page`, `managers:reply`, `managers:pick` and `managers:focus`. It takes the injected `HerdrPort` and `readMessages`; nothing here spawns.
 
 - **Key only.** The renderer sends `<main checkout root>#<slug>`. `resolveKey` checks the epic exists in that project. Each call re-derives the pane with `findLiveManager` (the same join); the renderer never names a pane id.
-- **Reply rule** (`replyRefusal`): `waiting` (herdr idle or done) and `working` take a reply; Claude Code holds a message typed mid-turn and reads it during or after the turn. `blocked` and not-live are refused with a reason and nothing is typed. The state is read from herdr at send time, not from the cached snapshot. Blank text is `empty`; herdr refusing the prompt is `failed`. A success returns the state and `sentAt`.
+- **Reply rule** (`replyRefusal`): `waiting` (herdr idle or done) and `working` take a reply; Claude Code holds a message typed mid-turn and reads it during or after the turn. `blocked` and not-live are refused with a reason and nothing is typed. The state is read from herdr at send time, not from the cached snapshot. `436`: the screen is checked for a menu before typing (see below). Blank text is `empty`; herdr refusing the prompt is `failed`. A success returns the state and `sentAt`.
 - **Pick rule** (`pickRefusal`, `managers:pick`): only `waiting`. A pick answers the question on screen, so `working` is refused, as are blocked and not-live. `pickManagerOption` re-reads the pane and the transcript, then looks the pane up once more as the last step before typing: `working`, blocked and not-live are refused again. `changed` when the open question is no longer the one the page showed, has no such option, or the pane or session differs from the one whose transcript was read. The window left is that last lookup. Nothing is typed on any refusal. The page's `canPickOption` and `pickBlockedReason` carry this rule; the pick list is disabled with `pickHint`.
 - **Waiting row** (`414`): each send (a reply or a pick) adds one `PendingReply` to the route's state for that manager, kept only while its page is open. `unmatchedPendingReplies` drops it when a transcript `user` row has the same trimmed text and an `at` not before `sentAt`, one row per send, oldest first, so it never shows twice. A row with no `at` matches nothing. Its label (`pendingReplyLabel`) says only that it was sent (and that the manager was working then) with no confirmation yet that it was read.
 - **Limit:** a message the manager absorbs mid-turn is a `queued_command` attachment, and `getSessionMessages` never returns attachments, so no transcript row appears for it. Its waiting row stays until the page closes, and the app never says it was read. The exact on-disk shape of a human-typed mid-turn message is not yet observed on a live host.
 - **Verbatim send:** `herdr.promptAgent(paneId, text)`. A sent reply drops that key's transcript cache and triggers a poll, so the badge catches up.
 - **Conversation** (`conversationEntries`): manager text (marked questions flagged), the person's replies, other user-turn input, and consecutive tool calls merged into one `tools` row. Subagent messages and tool results are left out. The newest `MANAGER_PAGE_MAX_ENTRIES` (400) rows are kept; the rest are counted in `omittedEntries`.
-- **Pinned question:** `openQuestionIndex`, the same rule as the badge. It can be outside `entries` when the list is cut.
+- **Pinned question:** `openQuestionIndex`, the same rule as the badge, read through the question memory (`436`, below). It can be outside `entries` when the list is cut.
 - **Pinned question display** (`434`): its message is a normal conversation row in the info style `QUESTION_INFO_CLASSES` (primary tokens, never amber). While it has options, `conversationEntryText` leaves the option lines out of that row (`displayText`). Above the reply box sits only the pick list (`ManagerQuestionOptions`), with no heading; the selected row uses `QUESTION_OPTION_SELECTED_CLASS`, which must differ from the box background. `pinnedQuestionTextAboveBox` puts the question text above the box only when its message is not among `entries`, and then shows `displayText` (or the full text with no options). Once answered it is no longer pinned and the message shows its full text again.
 - **Pinned question options** (`362`): `pinnedQuestion` adds `options` (`{number, text, reply}`) and `displayText`. Only text after the `[maestro-question]` marker is read. A run starts at option `1.` and goes on while the numbers are consecutive; an indented line continues the current option, and a blank line is skipped; an unindented line, an option out of sequence or a code fence ends the run. The LAST run of two or more wins, so a numbered list in the question body is passed over. With no run, `options` is empty and the page shows `text` as before. With a run, `displayText` is the question without the option lines, so the invitation line stays. The renderer keys the list by the question id, so a new question starts at its first option. A pick sends `reply` through `managers:pick`, under its own rule (above).
 - **Blocked screen:** a blocked manager's `herdr agent read` output is returned read-only; the reply box says to answer in herdr.
@@ -201,6 +202,27 @@ A manager that belongs to no epic gets an avatar too: one per session, across al
 - **Any project:** the page reads its own epic, transcript and pane, not the open project's.
 
 The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on each rail push, after a reply or pick, and on each `managers:activity` push that names its key (`managers.onActivity`). `components/manager-reply-box.tsx` calls `managers.reply`. "Open in herdr" calls `managers.focus` (`herdr agent focus`).
+
+## Open question, menu check and the older view (`436`)
+
+- **Closing rule** (`closingIndexes`, `managers.ts`). A marked question closes only on a typed reply (`isTypedReply`) or on the manager's own `AskUserQuestion` answered with free text (`menuAnswerKind` reads the tool result's text). Never closing: a listed option; a dismissed, errored or refused menu; a multi-select or unreadable answer (`unknown`); a worker or channel message; a compaction summary (`This session is being continued from a previous conversation`); an interruption line (`[Request interrupted by user`).
+- **Older view** (`manager-question-memory.ts`). Right after a channel event, `getSessionMessages` returns an older view for a few seconds. Reproduced with the real SDK (0.3.241). Why it happens is assumed, not traced: a channel event is an `isMeta` entry that the reader drops with the leaf, so an older branch wins until the next non-meta entry. In that view the newest question can be missing, an earlier reply can look newest, or an old question can look open again.
+- **Question memory.** One `QuestionTracker` in main, keyed by manager key and session id. It keeps the newest marked question and whether it closed. A question missing from a read stays open. It closes only on closing evidence timed after it, or when a newer marked question replaces it. A new session id starts empty. Memory only: lost on restart.
+- **Early re-read** (`olderViewRereads`, `managers-live-updates.ts`). A read that looks older than the previous one schedules a re-read of that manager after `OLDER_VIEW_REREAD_MS` (1500), at most `OLDER_VIEW_MAX_REREADS` (3) in a row, one pending per manager. A read that is not older cancels it and resets the count. `rereadManager` waits for a running refresh, drops the cached transcript, refreshes and notifies the page.
+- **Menu check before typing** (`screenMenuCheck`, `manager-menu.ts`). `no-menu`: the input box is the last line on the screen. `menu`: a `menuOptions` run, or any numbered line with a cursor. `cannot-tell`: anything else. Only `no-menu` lets text through. A failed screen read is refused too.
+- **Reply order** (`replyToManager`): state from herdr, screen check, last pane lookup. A reply never reads the transcript; the screen check alone decides it. Refusals: `menu` ("A menu is open"), `menu` ("cannot tell", `cannot-tell` or unread).
+- **Pick order** (`pickManagerOption`): state (`working`, blocked, not live; `status-unknown` unless herdr says `idle` or `done`), transcript read, memory must hold the question in the fresh read (else `changed`, "try again"), a pending `AskUserQuestion` in that read refuses (`menu`), screen check, last pane lookup and state check again. Nothing is typed on any refusal.
+- **Remaining window.** A menu can open between the last lookup and the typing. The window is reduced, not closed.
+- **Accepted limits**
+  - A typed rejection reason closes a question (it is a typed reply).
+  - A reply absorbed mid-turn may leave the question on screen (it is a `queued_command` attachment, not a transcript row).
+  - A question asked before a compaction is lost to an app opened later (no transcript evidence, no memory).
+  - An app opened during the older-view seconds has no memory yet, so the question can be missing until the next read.
+- **Accepted deviations**
+  - Options are disabled for an unanswered menu question (a pending `AskUserQuestion` in the transcript) and for an unknown herdr status: the pick refuses with the same reason.
+  - A reply never reads the transcript (see reply order).
+  - A numbered-list draft with its cursor on a numbered line is refused as a menu (fails closed).
+- **Tests and fixtures.** `test/core/manager-question-436.test.ts`, `manager-actions-436.test.ts`, `manager-cold-436.test.ts`, `managers-live-updates-436.test.ts`; `test/core/manager-screens-436.ts` (assumed screen fixtures, not captured from a live herdr); `test/core/fixtures/436-samples.json`; `test/renderer/manager-page-436.test.ts`.
 
 ## The reply box's completions and draft (`270`)
 

@@ -26,8 +26,10 @@ import type {
 import { listEpics, readEpicState } from "./epics.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
 import { parseEscalationAnswers } from "./manager-approval.js";
+import { createQuestionMemory } from "./manager-question-memory.js";
 import {
   MENU_BUTTONS,
+  hasPendingQuestionMenu,
   keysFor,
   copyReviewFile,
   latestReviewFile,
@@ -35,6 +37,7 @@ import {
   pendingToolUses,
   recogniseMenu,
   sameScreen,
+  screenMenuCheck,
 } from "./manager-menu.js";
 import {
   findLiveManager,
@@ -53,13 +56,13 @@ import {
   markedQuestionOptions,
   questionTextWithoutOptions,
   messageId,
-  openQuestionIndex,
   parseManagerKey,
   readManagerTranscript,
   stateOf,
   textOf,
   type LoneTaskScope,
   type ManagerMessage,
+  type QuestionTracker,
   type ReadMessages,
   type SessionMatch,
 } from "./managers.js";
@@ -92,20 +95,61 @@ export function replyRefusal(
   return NOT_LIVE;
 }
 
+/** `436`: the herdr statuses that say the manager waits for the person (`stateOf` maps them to `waiting`). */
+export const WAITING_STATUSES: readonly string[] = ["idle", "done"];
+
+const STATUS_UNKNOWN = {
+  reason: "status-unknown",
+  message: "herdr does not say whether the manager is waiting. Nothing was sent: answer in herdr.",
+} as const;
+
 /**
  * `414`: whether the pinned question's option may be picked in `state`. Only a waiting manager: a pick is an
  * answer to the question on screen, and a working manager may have moved past it. Working, blocked and not live
- * are refused with the reason, and nothing is typed.
+ * are refused with the reason, and nothing is typed. `436`: `waiting` counts only for a status herdr names
+ * (`WAITING_STATUSES`, from `agentStatus`): a missing or unknown status, which `stateOf` also calls waiting,
+ * refuses a pick (a typed reply still goes through the menu check). The page disables the options by this rule.
  */
 export function pickRefusal(
-  state: ManagerAvatar["state"] | null
-): { reason: "working" | "blocked" | "not-live"; message: string } | null {
+  state: ManagerAvatar["state"] | null,
+  agentStatus: string | null
+): { reason: "working" | "blocked" | "not-live" | "status-unknown"; message: string } | null {
   if (state === "working")
     return {
       reason: "working",
       message: "The manager is working. Nothing was sent: pick an option once it has finished its turn.",
     };
+  if (state === "waiting" && (agentStatus === null || !WAITING_STATUSES.includes(agentStatus))) return STATUS_UNKNOWN;
   return replyRefusal(state);
+}
+
+// ── 436: never type into an open menu ───────────────────────────────────────────────────────────
+
+const MENU_OPEN = {
+  reason: "menu",
+  message: "A menu is open in the manager's pane. Nothing was sent: answer it in herdr.",
+} as const;
+
+const SCREEN_UNCLEAR = {
+  reason: "menu",
+  message: "The page cannot tell whether a menu is open in the manager's pane. Nothing was sent: answer in herdr.",
+} as const;
+
+const SCREEN_UNREAD = {
+  reason: "menu",
+  message: "The manager's screen could not be read. Nothing was sent: answer in herdr.",
+} as const;
+
+const PENDING_MENU = {
+  reason: "menu",
+  message: "The manager is asking through a menu. Nothing was sent: answer it in herdr.",
+} as const;
+
+/** The refusal for a screen that is not clearly free of a menu (`screenMenuCheck`), or null for `no-menu`. */
+function screenRefusal(screen: string | null): { reason: "menu"; message: string } | null {
+  if (screen === null) return SCREEN_UNREAD;
+  const check = screenMenuCheck(screen);
+  return check === "no-menu" ? null : check === "menu" ? MENU_OPEN : SCREEN_UNCLEAR;
 }
 
 // ── the conversation ─────────────────────────────────────────────────────────────────────────────
@@ -167,12 +211,12 @@ export function conversationEntries(messages: ManagerMessage[]): ManagerConversa
   return entries;
 }
 
-/** `268`/`362`: the pinned question for the open marked question at `index`: its id, text and parsed options. */
-function pinnedQuestion(m: ManagerMessage, index: number): ManagerPinnedQuestion {
+/** `268`/`362`: the pinned question for the open marked question `m` (its `messageId`): text and parsed options. */
+function pinnedQuestion(m: ManagerMessage, id: string): ManagerPinnedQuestion {
   const text = textOf(m.message).trim();
   const options = markedQuestionOptions(text);
   return {
-    id: messageId(m, index),
+    id,
     text,
     options,
     displayText: options.length ? questionTextWithoutOptions(text) : text,
@@ -184,6 +228,11 @@ function pinnedQuestion(m: ManagerMessage, index: number): ManagerPinnedQuestion
 export interface ManagerPageOptions {
   herdr: HerdrPort;
   readMessages: ReadMessages;
+  /**
+   * `436` A2: main's open-question memory, shared with the rail badge. Omitted, each call judges its own read alone
+   * (a fresh memory).
+   */
+  questions?: QuestionTracker;
 }
 
 /**
@@ -331,7 +380,9 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
     : [];
   const who = identityOf(target, livePane);
   const all = conversationEntries(messages);
-  const open = openQuestionIndex(messages);
+  // `436` A2: the open question comes from the session's memory (shared with the badge), never this read alone.
+  const seen = sessionId ? (opts.questions ?? createQuestionMemory()).observe(target.key, sessionId, messages) : null;
+  const open = seen?.question ?? null;
   let screen: string | null = null;
   if (live && state === "blocked") {
     try {
@@ -341,7 +392,10 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
     }
   }
   const refusal = replyRefusal(state);
-  const pickRefused = pickRefusal(state);
+  // `436`: options are disabled by the pick's own rules: an unknown herdr status, or a menu the manager asked
+  // through still waiting in this read.
+  const pickRefused =
+    pickRefusal(state, live?.pane.agentStatus ?? null) ?? (hasPendingQuestionMenu(messages) ? PENDING_MENU : null);
   const page: ManagerPage = {
     key: target.key,
     kind: target.kind,
@@ -360,7 +414,7 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
     pickBlockedReason: pickRefused?.message ?? null,
     entries: all.slice(-MANAGER_PAGE_MAX_ENTRIES),
     omittedEntries: Math.max(0, all.length - MANAGER_PAGE_MAX_ENTRIES),
-    pinnedQuestion: open >= 0 ? pinnedQuestion(messages[open], open) : null,
+    pinnedQuestion: open ? pinnedQuestion(open.message, open.id) : null,
     screen,
     plainQuestionsOff: plainQuestionsOff(projectRoot),
     plainQuestionsUngated: target.kind === "session" && target.scopes.length === 0,
@@ -369,12 +423,25 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
   return { ok: true, page };
 }
 
+const PANE_CHANGED = {
+  reason: "changed",
+  message: "The manager's pane changed while the reply was checked. Nothing was sent: check the page and send again.",
+} as const;
+
 /**
  * Sends `text` to the manager's pane verbatim (`herdr agent prompt <pane id>`) while it waits or works (`414`).
  * The state is read fresh from herdr at send time, never from a cached snapshot or the page. Blocked, not live or
  * blank text: refused with the reason, nothing typed. herdr's own refusal (it rejects a blocked agent) is `failed`.
  * `ok` carries the state at send time and `sentAt` (taken before the send), which the page uses to match the
  * row it shows at once against the transcript's later `user` row.
+ *
+ * `436` Part B: never typed into an open menu. The screen is read and must clearly show no menu
+ * (`screenMenuCheck` `no-menu`); `menu`, `cannot-tell` and a failed read are refused (`menu`, "answer in
+ * herdr"). The rule "a pending `AskUserQuestion` refuses a reply unless the screen clearly shows no menu" needs no
+ * transcript read here: its one exception is the only screen that lets a reply through. Then the pane is looked
+ * up once more: another pane or session is `changed`; a fresh blocked or not live is refused; a move between
+ * waiting and working is not, and `ok` carries the fresh state. A menu can still open between this last lookup
+ * and the typing: the window is reduced, not closed.
  */
 export async function replyToManager(
   key: unknown,
@@ -389,11 +456,20 @@ export async function replyToManager(
   const live = found.pane;
   const state = live ? stateOf(live.agentStatus) : null;
   const refusal = replyRefusal(state);
-  if (refusal || !live || (state !== "waiting" && state !== "working")) return { ok: false, ...(refusal ?? NOT_LIVE) };
+  if (refusal || !live) return { ok: false, ...(refusal ?? NOT_LIVE) };
+  const menu = screenRefusal(await readScreen(herdr, live.paneId));
+  if (menu) return { ok: false, ...menu };
+  const fresh = await livePane(found.target, herdr);
+  if (!fresh) return { ok: false, ...NOT_LIVE };
+  if (fresh.paneId !== live.paneId || fresh.sessionId !== live.sessionId) return { ok: false, ...PANE_CHANGED };
+  const freshState = stateOf(fresh.agentStatus);
+  const lastRefusal = replyRefusal(freshState);
+  if (lastRefusal || (freshState !== "waiting" && freshState !== "working"))
+    return { ok: false, ...(lastRefusal ?? NOT_LIVE) };
   const sentAt = now().toISOString();
-  const sent = await herdr.promptAgent(live.paneId, text);
+  const sent = await herdr.promptAgent(fresh.paneId, text);
   return sent.ok
-    ? { ok: true, state, sentAt }
+    ? { ok: true, state: freshState, sentAt }
     : { ok: false, reason: "failed", message: `herdr did not send the reply: ${sent.error}` };
 }
 
@@ -403,13 +479,25 @@ const QUESTION_CHANGED = {
   message: "The manager's question changed since the page read it. Nothing was sent: check the new question.",
 } as const;
 
+const QUESTION_NOT_READ = {
+  ok: false,
+  reason: "changed",
+  message: "The manager's transcript did not show this question just now. Nothing was sent: try again in a moment.",
+} as const;
+
 /**
  * `414`: picks option `number` of the pinned question `questionId`: types that option's `reply` verbatim, only
  * while the manager waits. Everything is judged again here, from a fresh pane lookup and a fresh transcript read,
- * and the pane is looked up once more as the last step before typing: working, blocked or not live is refused
- * (`pickRefusal`); `changed` when the open question is no longer `questionId`, has no option `number`, or the
- * pane is no longer the one whose transcript was read. Nothing is typed on any refusal; herdr's own refusal is
- * `failed`.
+ * and the pane is looked up once more as the last step before typing: working, blocked, not live or (`436`) a
+ * missing or unknown herdr status is refused (`pickRefusal`); `changed` when the open question is no longer
+ * `questionId`, has no option `number`, or the pane is no longer the one whose transcript was read. Nothing is
+ * typed on any refusal; herdr's own refusal is `failed`.
+ *
+ * `436`: the open question is the session's memory's (`opts.questions`), but the fresh read must contain it: a
+ * question shown from memory alone is `changed` with "try again", so memory never weakens a check. A pending
+ * `AskUserQuestion` in the fresh read refuses (`menu`), and so does a screen that does not clearly show no menu
+ * (`screenMenuCheck`) or cannot be read. Order: transcript read, screen read, last pane lookup. A menu can still
+ * open between the last lookup and the typing: the window is reduced, not closed.
  */
 export async function pickManagerOption(
   key: unknown,
@@ -421,23 +509,24 @@ export async function pickManagerOption(
   const found = await lookUp(key, opts.herdr);
   if (!found) return { ok: false, reason: "unknown", message: unknownKey(key) };
   const { target, pane: live } = found;
-  const refusal = pickRefusal(live ? stateOf(live.agentStatus) : null);
+  const refusal = pickRefusal(live ? stateOf(live.agentStatus) : null, live?.agentStatus ?? null);
   if (refusal || !live) return { ok: false, ...(refusal ?? NOT_LIVE) };
-  const messages = live.sessionId
-    ? await readManagerTranscript(opts.readMessages, live.sessionId, [live.cwd, target.projectRoot])
-    : [];
-  const open = openQuestionIndex(messages);
-  const question = open >= 0 ? pinnedQuestion(messages[open], open) : null;
-  const option =
-    question && typeof questionId === "string" && question.id === questionId
-      ? question.options.find((o) => o.number === number)
-      : undefined;
+  if (!live.sessionId) return QUESTION_CHANGED;
+  const messages = await readManagerTranscript(opts.readMessages, live.sessionId, [live.cwd, target.projectRoot]);
+  const seen = (opts.questions ?? createQuestionMemory()).observe(target.key, live.sessionId, messages);
+  if (!seen.question || typeof questionId !== "string" || seen.question.id !== questionId) return QUESTION_CHANGED;
+  if (seen.inView < 0) return QUESTION_NOT_READ;
+  const question = pinnedQuestion(messages[seen.inView] as ManagerMessage, seen.question.id);
+  const option = question.options.find((o) => o.number === number);
   if (!option) return QUESTION_CHANGED;
+  if (hasPendingQuestionMenu(messages)) return { ok: false, ...PENDING_MENU };
+  const menu = screenRefusal(await readScreen(opts.herdr, live.paneId));
+  if (menu) return { ok: false, ...menu };
   // The state is judged again as the last step before typing: the manager may have started working (or been
   // blocked, or left herdr) while the transcript was read, and herdr refuses only a blocked agent. A pane that
   // is no longer the one whose transcript was read is `changed`. The window left is the lookup itself.
   const fresh = await livePane(target, opts.herdr);
-  const lastRefusal = pickRefusal(fresh ? stateOf(fresh.agentStatus) : null);
+  const lastRefusal = pickRefusal(fresh ? stateOf(fresh.agentStatus) : null, fresh?.agentStatus ?? null);
   if (lastRefusal || !fresh) return { ok: false, ...(lastRefusal ?? NOT_LIVE) };
   if (fresh.paneId !== live.paneId || fresh.sessionId !== live.sessionId) return QUESTION_CHANGED;
   const sentAt = now().toISOString();

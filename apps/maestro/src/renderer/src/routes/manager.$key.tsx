@@ -22,6 +22,11 @@
 // after the conversation. The rows live in this view's state, so they are kept for this manager only while its page
 // is open. Each turns into the transcript's own `user` row once one matches it (`unmatchedPendingReplies`), so it
 // is never shown twice; a message the manager absorbed mid-turn never gets one, and its row stays "sent".
+//
+// `436`: the pinned question is main's session memory's (shared with the rail badge), so it can be one the latest
+// read left out (shown above the box, `pinnedQuestionTextAboveBox`). The options show only for that question
+// (`pinnedOptions`), disabled by `page.canPickOption` (working, an unknown herdr status, a menu waiting in the
+// transcript; `pickHint` says why). A refused reply or pick shows main's sentence as is.
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -43,6 +48,7 @@ import {
   managerPageHeading,
   managerStateLabel,
   nextPageLoad,
+  pinnedOptions,
   pinnedQuestionTextAboveBox,
   plainQuestionsHint,
   type ManagerPageLoad,
@@ -281,7 +287,12 @@ function ManagerPageBody({
   // `269`: the line after a menu button (pressed, or why it was refused). Kept across the reload it triggers.
   const [menuNotice, setMenuNotice] = useState<{ pressed: boolean; message: string } | null>(null);
   const hasMenu = menuCard(page) !== null;
+  // `436`: a refused pick's sentence (answer in herdr, try again). Kept here, not in the keyed pick list, so it stays
+  // when the reload after the refusal brings a new question, one with no options, or none.
+  const [pickNotice, setPickNotice] = useState<string | null>(null);
   const pinned = page.pinnedQuestion;
+  // `436`: only the pinned question's own options: a newer question with none shows none, never an earlier one's.
+  const options = pinnedOptions(page);
   // `434`: the question text above the pick list only when the conversation does not show its message.
   const textAboveBox = pinnedQuestionTextAboveBox(page);
 
@@ -355,17 +366,28 @@ function ManagerPageBody({
             </p>
           ) : null}
 
-          {pinned && (textAboveBox !== null || pinned.options.length > 0) ? (
+          {pinned && (textAboveBox !== null || options.length > 0) ? (
             <section
               data-testid="manager-pinned-question"
               data-id={pinned.id}
               className={`flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg border px-3 py-2 ${QUESTION_INFO_CLASSES}`}
             >
               {textAboveBox !== null ? <ManagerMarkdown text={textAboveBox} /> : null}
-              {pinned.options.length > 0 ? (
-                <ManagerQuestionOptions key={pinned.id} page={page} question={pinned} onSent={onSent} />
+              {options.length > 0 ? (
+                <ManagerQuestionOptions
+                  key={pinned.id}
+                  page={page}
+                  question={pinned}
+                  onSent={onSent}
+                  onRefused={setPickNotice}
+                />
               ) : null}
             </section>
+          ) : null}
+          {pickNotice ? (
+            <p data-testid="manager-question-options-refusal" role="status" className="m-0 text-xs text-maestro-danger">
+              {pickNotice}
+            </p>
           ) : null}
 
           <ManagerReplyBox page={page} completions={completions} menuShown={hasMenu} onSent={onSent} />

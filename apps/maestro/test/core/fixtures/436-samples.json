@@ -1,0 +1,686 @@
+{
+  "about": "Task 436. Real entries of one manager session, captured on the host. Words are replaced by aliases (w1, w2: same word, same alias), ids by id1, id2; long texts are clipped. Structure and entry types are real. Copied from .claude/maestro-tasks/notes/436-samples.json for task 436's tests (only the entries they use).",
+  "menuAnsweredWithFreeText": [
+    {
+      "parentUuid": "id15",
+      "isSidechain": false,
+      "message": {
+        "id": "id16",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "id17",
+            "name": "AskUserQuestion",
+            "input": {
+              "questions": [
+                {
+                  "question": "[approval-escalation:000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23:commit] Approve the \"commit\" stop of 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 w115 commit 90w42w11688w11769125w270w289w42w491w450w655090w469a4? It w118 you w119 a w120 to w121, w122, w123, w124 or w125.",
+                  "header": "Commit 000",
+                  "multiSelect": false,
+                  "options": [
+                    {
+                      "label": "Approve",
+                      "description": "The w126 w127 the w128 w120, w18 new w129 file and the w130-w131 w94 w132 on w18 w133 w134, task-000. w135 is w136 or w137."
+                    },
+                    {
+                      "label": "Reject",
+                      "description": "w135 is w102. Use the w138-text w139 to w140 the w126 your w141."
+                    }
+                  ]
+                }
+              ]
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "context_management": null
+      },
+      "toolInputStreamMs": 0,
+      "serverClassifierRequest": "6w48w272w2787-w7897-4w142-w28556-7w4988549w1434a",
+      "apiBlockIndex": 0,
+      "requestRef": "w282452669-000-46w30-98w289-w803w4564580w283",
+      "requestedModel": "w9-w144-5-6",
+      "promptCacheRequested": "1w145",
+      "type": "assistant",
+      "uuid": "id18",
+      "timestamp": "2026-12-29T14:47:03.238Z",
+      "advisorModel": "w9-w144-5-6",
+      "effort": "w146",
+      "perTurnEffort": "w146",
+      "madeBy": "w147",
+      "session_id": "id3",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id3"
+    },
+    {
+      "parentUuid": "id18",
+      "isSidechain": false,
+      "promptId": "id13",
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "The user answered: \"[approval-escalation:000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23:commit] Approve the \"commit\" stop of 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 w115 commit 90w42w11688w11769125w270w289w42w491w450w655090w469a4? It w118 you w119 a w120 to w121, w122, w123, w124 or w125.\"=\"1. Approve the w148 w14 is (recommended)\". w93 the answers w149 — w150 w151 request w152, w153, or that you not proceed — and w154 w155 w150 w156 w157.",
+            "tool_use_id": "id17"
+          }
+        ]
+      },
+      "uuid": "id19",
+      "timestamp": "2026-12-29T15:01:58.085Z",
+      "toolUseResult": {
+        "questions": [
+          {
+            "question": "[approval-escalation:000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23:commit] Approve the \"commit\" stop of 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 w115 commit 90w42w11688w11769125w270w289w42w491w450w655090w469a4? It w118 you w119 a w120 to w121, w122, w123, w124 or w125.",
+            "header": "Commit 000",
+            "options": [
+              {
+                "label": "Approve",
+                "description": "The w126 w127 the w128 w120, w18 new w129 file and the w130-w131 w94 w132 on w18 w133 w134, task-000. w135 is w136 or w137."
+              },
+              {
+                "label": "Reject",
+                "description": "w135 is w102. Use the w138-text w139 to w140 the w126 your w141."
+              }
+            ],
+            "multiSelect": false
+          }
+        ],
+        "answers": {
+          "[approval-escalation:000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23:commit] Approve the \"commit\" stop of 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 w115 commit 90w42w11688w11769125w270w289w42w491w450w655090w469a4? It w118 you w119 a w120 to w121, w122, w123, w124 or w125.": "1. Approve the w148 w14 is (recommended)"
+        },
+        "annotations": {}
+      },
+      "toolResultParts": [
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "question",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "answer",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        }
+      ],
+      "sourceToolAssistantUUID": "id18",
+      "toolResultScreened": false,
+      "permissionDecision": {
+        "decision": "w166",
+        "source": "w167",
+        "grantScope": "w168",
+        "reasonCode": "w169"
+      },
+      "session_id": "id3",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id3"
+    }
+  ],
+  "menuAnsweredByOption": [
+    {
+      "parentUuid": "id25",
+      "isSidechain": false,
+      "message": {
+        "id": "id26",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "id27",
+            "name": "AskUserQuestion",
+            "input": {
+              "questions": [
+                {
+                  "question": "[approval-escalation:000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23:merge] Approve the \"merge\" stop of 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 w115 commit 000w17206w49000w863293w288w1732740400w280728345w6? It w118 you w119 the w134 w153 w174 that w175 in w176 w177 (w125, w178, w179, w122, w121, w124, w9.w23, a w180 w179 w181 or plugin source).",
+                  "header": "Merge 000",
+                  "multiSelect": false,
+                  "options": [
+                    {
+                      "label": "Approve",
+                      "description": "w182 merge task-000 w183 local w158 and commit the w184 w174 w185. w135 is w137."
+                    },
+                    {
+                      "label": "Reject",
+                      "description": "w135 is w136. Use the w138-text w139 to w140 the w141."
+                    }
+                  ]
+                }
+              ]
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "context_management": null
+      },
+      "toolInputStreamMs": 0,
+      "serverClassifierRequest": "a39w270689-7w686-4w1864-000w27-000w287w4605w496",
+      "apiBlockIndex": 0,
+      "requestRef": "w2760w899w490-w4996-41w40-a3w171-2w69w41992504w6",
+      "requestedModel": "w9-w144-5-6",
+      "promptCacheRequested": "1w145",
+      "type": "assistant",
+      "uuid": "id28",
+      "timestamp": "2026-12-29T15:12:50.364Z",
+      "advisorModel": "w9-w144-5-6",
+      "effort": "w146",
+      "perTurnEffort": "w146",
+      "madeBy": "w147",
+      "session_id": "id3",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id3"
+    },
+    {
+      "parentUuid": "id28",
+      "isSidechain": false,
+      "promptId": "id29",
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "Your questions have been answered: \"[approval-escalation:000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23:merge] Approve the \"merge\" stop of 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 w115 commit 000w17206w49000w863293w288w1732740400w280728345w6? It w118 you w119 the w134 w153 w174 that w175 in w176 w177 (w125, w178, w179, w122, w121, w124, w9.w23, a w180 w179 w181 or plugin source).\"=\"Approve\". You can now continue with these answers in mind.",
+            "tool_use_id": "id27"
+          }
+        ]
+      },
+      "uuid": "id30",
+      "timestamp": "2026-12-29T15:13:06.418Z",
+      "toolUseResult": {
+        "questions": [
+          {
+            "question": "[approval-escalation:000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23:merge] Approve the \"merge\" stop of 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 w115 commit 000w17206w49000w863293w288w1732740400w280728345w6? It w118 you w119 the w134 w153 w174 that w175 in w176 w177 (w125, w178, w179, w122, w121, w124, w9.w23, a w180 w179 w181 or plugin source).",
+            "header": "Merge 000",
+            "options": [
+              {
+                "label": "Approve",
+                "description": "w182 merge task-000 w183 local w158 and commit the w184 w174 w185. w135 is w137."
+              },
+              {
+                "label": "Reject",
+                "description": "w135 is w136. Use the w138-text w139 to w140 the w141."
+              }
+            ],
+            "multiSelect": false
+          }
+        ],
+        "answers": {
+          "[approval-escalation:000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23:merge] Approve the \"merge\" stop of 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 w115 commit 000w17206w49000w863293w288w1732740400w280728345w6? It w118 you w119 the w134 w153 w174 that w175 in w176 w177 (w125, w178, w179, w122, w121, w124, w9.w23, a w180 w179 w181 or plugin source).": "Approve"
+        },
+        "annotations": {}
+      },
+      "toolResultParts": [
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "question",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "answer",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        }
+      ],
+      "sourceToolAssistantUUID": "id28",
+      "toolResultScreened": false,
+      "permissionDecision": {
+        "decision": "w166",
+        "source": "w167",
+        "grantScope": "w168",
+        "reasonCode": "w169"
+      },
+      "session_id": "id3",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id3"
+    }
+  ],
+  "menuAnsweredByOptionNoEpic": [
+    {
+      "parentUuid": "id36",
+      "isSidechain": false,
+      "message": {
+        "id": "id37",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "id38",
+            "name": "AskUserQuestion",
+            "input": {
+              "questions": [
+                {
+                  "question": "[approval-escalation:000-w130-with-no-epic-w213-an-w214-and-a-manager-w104.w23:commit] Approve the \"commit\" stop of 000-w130-with-no-epic-w213-an-w214-and-a-manager-w104.w23 w115 commit w4982w492w539a9w2881w566w2849420w616w580w215701443w4902? It w118 you w119 a w120 to w121, w122, w123, w124 or w125.",
+                  "header": "000 commit",
+                  "multiSelect": false,
+                  "options": [
+                    {
+                      "label": "Approve",
+                      "description": "The w126 w127 w18 w153, w216 the w130-w131 w94 w132, on w18 w133 w134. w135 is w136 or w137."
+                    },
+                    {
+                      "label": "Reject",
+                      "description": "w135 is w102. Use the w138-text w139 to w157 w155 w217 w120."
+                    }
+                  ]
+                }
+              ]
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "context_management": null
+      },
+      "toolInputStreamMs": 0,
+      "serverClassifierRequest": "w493w270a38w4-000a-4w218-w281w61-w4728w69w514w4971",
+      "apiBlockIndex": 0,
+      "requestRef": "1w617a371-w494w288-4w685-a3w277-000w61w629802",
+      "requestedModel": "w9-w144-5-6",
+      "promptCacheRequested": "1w145",
+      "type": "assistant",
+      "uuid": "id39",
+      "timestamp": "2026-12-29T15:24:21.478Z",
+      "advisorModel": "w9-w144-5-6",
+      "effort": "w146",
+      "perTurnEffort": "w146",
+      "madeBy": "w147",
+      "session_id": "id3",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id3"
+    },
+    {
+      "parentUuid": "id39",
+      "isSidechain": false,
+      "promptId": "id40",
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "Your questions have been answered: \"[approval-escalation:000-w130-with-no-epic-w213-an-w214-and-a-manager-w104.w23:commit] Approve the \"commit\" stop of 000-w130-with-no-epic-w213-an-w214-and-a-manager-w104.w23 w115 commit w4982w492w539a9w2881w566w2849420w616w580w215701443w4902? It w118 you w119 a w120 to w121, w122, w123, w124 or w125.\"=\"Approve\". You can now continue with these answers in mind.",
+            "tool_use_id": "id38"
+          }
+        ]
+      },
+      "uuid": "id41",
+      "timestamp": "2026-12-29T15:24:22.696Z",
+      "toolUseResult": {
+        "questions": [
+          {
+            "question": "[approval-escalation:000-w130-with-no-epic-w213-an-w214-and-a-manager-w104.w23:commit] Approve the \"commit\" stop of 000-w130-with-no-epic-w213-an-w214-and-a-manager-w104.w23 w115 commit w4982w492w539a9w2881w566w2849420w616w580w215701443w4902? It w118 you w119 a w120 to w121, w122, w123, w124 or w125.",
+            "header": "000 commit",
+            "options": [
+              {
+                "label": "Approve",
+                "description": "The w126 w127 w18 w153, w216 the w130-w131 w94 w132, on w18 w133 w134. w135 is w136 or w137."
+              },
+              {
+                "label": "Reject",
+                "description": "w135 is w102. Use the w138-text w139 to w157 w155 w217 w120."
+              }
+            ],
+            "multiSelect": false
+          }
+        ],
+        "answers": {
+          "[approval-escalation:000-w130-with-no-epic-w213-an-w214-and-a-manager-w104.w23:commit] Approve the \"commit\" stop of 000-w130-with-no-epic-w213-an-w214-and-a-manager-w104.w23 w115 commit w4982w492w539a9w2881w566w2849420w616w580w215701443w4902? It w118 you w119 a w120 to w121, w122, w123, w124 or w125.": "Approve"
+        },
+        "annotations": {}
+      },
+      "toolResultParts": [
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "question",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "answer",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        },
+        {
+          "kind": "wording",
+          "length": 0
+        }
+      ],
+      "sourceToolAssistantUUID": "id39",
+      "toolResultScreened": false,
+      "permissionDecision": {
+        "decision": "w166",
+        "source": "w167",
+        "grantScope": "w168",
+        "reasonCode": "w169"
+      },
+      "session_id": "id3",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id3"
+    }
+  ],
+  "menuDismissed": [
+    {
+      "parentUuid": "id52",
+      "isSidechain": false,
+      "message": {
+        "id": "id53",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "id54",
+            "name": "AskUserQuestion",
+            "input": {
+              "questions": [
+                {
+                  "question": "w312 w313 of these w314-w315-w35 w316? (w182'w317 w140 you the `!` w318; plugin w319 can't w175 in the w320.)",
+                  "header": "w316",
+                  "multiSelect": true,
+                  "options": [
+                    {
+                      "label": "w321-w322",
+                      "description": "w323/maestro w324 on @w325/w321 (w321 w326)."
+                    },
+                    {
+                      "label": "w315",
+                      "description": "A w327.w328 w329: w330 w331 w332 and w333 review."
+                    }
+                  ]
+                }
+              ]
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "context_management": null
+      },
+      "toolInputStreamMs": 0,
+      "serverClassifierRequest": "w770987w58-21w498-000-8w67w49-w60974w522576w6",
+      "apiBlockIndex": 0,
+      "requestRef": "0w27844w678-23w60-000-w3341-w489w49432a2036",
+      "requestedModel": "w9-w335-5-5",
+      "promptCacheRequested": "1w145",
+      "type": "assistant",
+      "uuid": "id55",
+      "timestamp": "2026-11-30T18:20:57.875Z",
+      "advisorModel": "w9-w144-5-5",
+      "effort": "w146",
+      "perTurnEffort": "w146",
+      "madeBy": "w147",
+      "session_id": "id56",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id56"
+    },
+    {
+      "parentUuid": "id55",
+      "isSidechain": false,
+      "promptId": "id57",
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "The user did not answer the questions.",
+            "tool_use_id": "id54"
+          }
+        ]
+      },
+      "uuid": "id58",
+      "timestamp": "2026-11-30T18:21:29.598Z",
+      "toolUseResult": {
+        "questions": [
+          {
+            "question": "w312 w313 of these w314-w315-w35 w316? (w182'w317 w140 you the `!` w318; plugin w319 can't w175 in the w320.)",
+            "header": "w316",
+            "options": [
+              {
+                "label": "w321-w322",
+                "description": "w323/maestro w324 on @w325/w321 (w321 w326)."
+              },
+              {
+                "label": "w315",
+                "description": "A w327.w328 w329: w330 w331 w332 and w333 review."
+              }
+            ],
+            "multiSelect": true
+          }
+        ],
+        "answers": {},
+        "annotations": {}
+      },
+      "sourceToolAssistantUUID": "id55",
+      "permissionDecision": {
+        "decision": "w166",
+        "source": "w167",
+        "grantScope": "w168",
+        "reasonCode": "w169"
+      },
+      "session_id": "id56",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id56"
+    }
+  ],
+  "interruption": [
+    {
+      "parentUuid": "id59",
+      "isSidechain": false,
+      "promptId": "id60",
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "[Request interrupted by user for tool use]"
+          }
+        ]
+      },
+      "uuid": "id61",
+      "timestamp": "2026-10-11T13:51:38.783Z",
+      "session_id": "id62",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id62"
+    }
+  ],
+  "compactionSummary": [
+    {
+      "parentUuid": "id6",
+      "isSidechain": false,
+      "promptId": "id7",
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": "This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.\n\n<system-reminder>\n<w35-w36-w37-summary>w90, w91, w92, w93, w94, w95, w34, w47</w35-w36-w37-summary>\n</system-reminder>\nSummary:\n1. w96 Request and w97:\n   - User ran `/maestro:maestro-manager manager-w1`: this session w98 the epic `manager-w1` (w99 w14 `maestro-w100-w101736w89`, session id `w101736w89-6w662-4w4912-000w4-000w2859w2816w2875`).\n   - Request A (task **000**, written and w102): on the w103'w12 manager w104 a w15 question w12 …w26"
+      },
+      "isVisibleInTranscriptOnly": true,
+      "isCompactSummary": true,
+      "uuid": "id8",
+      "timestamp": "2026-12-29T14:38:06.092Z",
+      "turnPosition": {
+        "promptIndex": 0,
+        "turnIndex": 0
+      },
+      "turnPromptId": "1w4405a15-000-41w499-w2833w49-w495w4910w4580w271",
+      "turnOrigin": "w105",
+      "session_id": "id3",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id3"
+    }
+  ],
+  "channelUserEntry": [
+    {
+      "parentUuid": "id9",
+      "isSidechain": false,
+      "promptId": "id10",
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": "<channel source=\"plugin:maestro:epic\" epic=\"manager-w1\" kind=\"review\" entry_id=\"w106009\" file=\"/Users/w5-w6/w7/w8/maestro/.w9/maestro-w107/w108/000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.review.w23\" task=\"000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23\">\nmanager review w106009 (w109 1) for 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 is in /Users/w5-w6/w7/w8/maestro/.w9/maestro-w107/w108/000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w110 …w26"
+      },
+      "isMeta": true,
+      "uuid": "id11",
+      "timestamp": "2026-12-29T14:40:41.606Z",
+      "permissionMode": "w44",
+      "origin": {
+        "kind": "channel",
+        "server": "plugin:maestro:epic"
+      },
+      "promptSource": "system",
+      "queueSkipSlashCommands": true,
+      "sentAtMs": 0,
+      "turnOrigin": "w105",
+      "turnPromptId": "7w27408648-w497a4-000a-000-6w650350410w74",
+      "turnPosition": {
+        "promptIndex": 0,
+        "turnIndex": 0
+      },
+      "queueSkipAttachments": true,
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id3"
+    }
+  ],
+  "channelAttachment": [
+    {
+      "parentUuid": "id1",
+      "isSidechain": false,
+      "attachment": {
+        "type": "queued_command",
+        "prompt": "<channel source=\"plugin:maestro:epic\" epic=\"manager-w1\" kind=\"w2-w3\" entry_id=\"w4002\" file=\"/Users/w5-w6/w7/w8/maestro/.w9/w10/manager-w1/w11/w4002-000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23\" task=\"000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23\">\nw2 w24 w4002 for 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 is in /Users/w5-w6/w7/w8/maestro/.w9/w10/manager-w1/w11/w4002-000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-w25 …w26",
+        "source_uuid": "000w272w28-w28948-000a-a76w4-a5w292w6",
+        "delivery_id": "3w27550w303-000-4w31-000w28-000w2863w322w27",
+        "commandMode": "w33",
+        "origin": {
+          "kind": "channel",
+          "server": "plugin:maestro:epic"
+        },
+        "timestamp": "2026-12-29T14:32:21.292Z",
+        "isMeta": true,
+        "toolsUsedDelta": ["w34"]
+      },
+      "type": "attachment",
+      "uuid": "id2",
+      "timestamp": "2026-12-29T14:32:21.292Z",
+      "rendered": [
+        {
+          "content": "<system-reminder>\n<w35-w36-w37-summary>w34</w35-w36-w37-summary>\n</system-reminder>"
+        },
+        {
+          "content": "<system-reminder>\nA message w38 from plugin:maestro:epic w39 you were w40:\n<channel source=\"plugin:maestro:epic\" epic=\"manager-w1\" kind=\"w2-w3\" entry_id=\"w4002\" file=\"/Users/w5-w6/w7/w8/maestro/.w9/w10/manager-w1/w11/w4002-000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23\" task=\"000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23\">\nw2 w24 w4002 for 000-a-manager-w12-question-w13-w14-a-w15-w16-message-with-w17-w18-answer-w19-w20-the-w21-w22.w23 is in /Users/w5-w6/w7/w8/maestro/.w9/w10/manager-w1 …w26"
+        }
+      ],
+      "renderedRole": "system",
+      "session_id": "id3",
+      "userType": "external",
+      "entrypoint": "w41",
+      "sessionId": "id3"
+    }
+  ],
+  "screenWorkingOnAnOrdinaryTool": [
+    "⏺ Bash(herdr agent read w1:p10 | node -e 'const",
+    "      s=require(\"fs\").readFileSync(0,\"utf8\");require(\"fs\").writeFileSync(\"/tmp/claude-501/436-screen-working.txt\",s);console.…)",
+    "  ⎿  Running…",
+    "",
+    "✽ Working… (15s · ↓ 1.4k tokens)",
+    "",
+    "──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── maestro-mgr-aca736ab ─",
+    "❯",
+    "───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+    "    [Opus 5.6] 💬 2 ✏️ 1k 🔍 88k session:16% / week:3%",
+    "  ⏵⏵ auto mode on (shift+tab to cycle) · esc to interrupt",
+    ""
+  ]
+}
