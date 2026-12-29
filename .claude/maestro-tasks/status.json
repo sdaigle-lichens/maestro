@@ -3529,11 +3529,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-sidebar",
-    "unmerged": true,
     "landing": {
-      "result": "refused",
-      "reason": "the default branch changed since the tested commit 432ea2c0bb88 outside Maestro's bookkeeping: .claude/maestro-tasks/notes/431-landing-cost-report.md",
-      "at": "2026-12-29T15:33:54.503Z"
+      "result": "merged",
+      "sha": "4f0313225829f1126273f6c4653df97b267dbffd",
+      "at": "2026-12-29T15:38:56.491Z"
     }
   }
 }
