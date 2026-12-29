@@ -79,7 +79,7 @@ upstream fails the refresh loudly instead of quietly shipping fewer faces than t
 `getComputedStyle(el).fontFamily` only echoes the CSS back; it says nothing about whether the file
 loaded, and reads identically when everything has fallen back to a system font. The real check is
 which fonts the engine _painted with_ — CDP's `CSS.getPlatformFontsForNode`, driven through the
-`test-maestro-desktop` skill's harness. That is how this change was verified in both a packaged
+`test-maestro` skill's harness. That is how this change was verified in both a packaged
 `file://` window and an HTTP-served one.
 
 `apps/maestro/test/isolation.test.ts` pins the cheap half: the built renderer CSS references
