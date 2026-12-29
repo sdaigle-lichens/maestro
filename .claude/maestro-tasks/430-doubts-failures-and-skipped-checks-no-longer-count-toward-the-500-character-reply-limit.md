@@ -39,3 +39,21 @@ Out of scope: the size of handoff files, reports to a manager, the Docker landin
 ## Blocked by
 
 - `428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q098 (2026-12-29T01:27:46.437Z)
+
+Question:
+
+> Refresh request, task 430: the plugin changes are complete. Please run on the host:
+>
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-430 refresh:runtime
+>
+> It updates the 3 stale .claude/scripts/lib mirrors (maestro-session, maestro-report-defaults, maestro-report-reconcile) in the task worktree. Reply when it has run; I then re-run the parity test and the affected tests before the commit request.
+
+Answer:
+
+> The host refresh:runtime ran in this worktree. The 3 .claude/scripts/lib files (maestro-session, maestro-report-defaults, maestro-report-reconcile) now match the plugin libs. Go on: parity test, affected tests, then the commit approval request. In it, give the final length of the agent line and whether the 200 bound is back (m067 note).

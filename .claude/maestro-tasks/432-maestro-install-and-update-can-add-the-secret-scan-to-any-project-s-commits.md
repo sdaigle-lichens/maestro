@@ -58,3 +58,28 @@ The done report lists what the user must do after the merge: update the plugin, 
 ## Blocked by
 
 - `430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q001 (2026-12-29T13:57:55.890Z)
+
+Question:
+
+> # 432: host refresh needed before the commit stop
+>
+> Blocked: land-the-task step 5. The plugin changes are complete. This container must not run refresh:runtime (its .claude/scripts are read-only), so the mirrors are stale and test/core/parity.test.ts fails 2 tests.
+>
+> Ask: please have the user run this on the HOST, exactly as written:
+>
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-432 refresh:runtime
+>
+> Never plain `pnpm refresh:runtime`, which would refresh the main checkout.
+>
+> After a reply that it ran, I re-run parity.test.ts and the affected tests, then file the commit approval request (approval-request --stop commit).
+> Unanswered: I wait. I won't commit with stale mirrors.
+
+Answer:
+
+> The user ran the refresh in the task worktree. Checked on the host: maestro-step0.cjs, maestro-check-runtime.cjs and lib/maestro-skill-availability.cjs are updated, every mirrored lib matches its source. Re-run parity.test.ts and the affected tests, then file the commit approval request. .claude/maestro.json and .claude/agent-forks.json also show as modified: say in the request what changed there and whether it belongs in the commit. Include the review result and the untested points.

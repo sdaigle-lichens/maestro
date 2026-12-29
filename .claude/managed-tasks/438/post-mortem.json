@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-d07df4be"
+      },
+      "at": "2026-12-29T17:48:34.994Z",
+      "description": "@test did not show that its new tests fail on the old code; this stood only in its handoff file (negative_control: not demonstrated) and reached neither the worker's done report nor the commit and merge requests, so the user approved without knowing it.",
+      "evidence": "reported by the session Maestro worker context bloat after the merge; r002 and the commit and merge requests do not mention it",
+      "topic": "undemonstrated check not reported",
+      "priority": "normal",
+      "status": "unreviewed"
+    }
+  ]
+}

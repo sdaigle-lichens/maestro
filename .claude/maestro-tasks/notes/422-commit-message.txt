@@ -1,0 +1,9 @@
+feat(maestro): halve plugin skill descriptions and shorten channel instructions (task 422)
+
+- 15 model-visible skill descriptions: 4,484 -> 2,390 characters (max 241);
+  a test caps them at 2,400 in total and 300 each, and pins who can start each skill
+- epic channel INSTRUCTIONS: 819 -> 580 characters, keeping the six points; capped in test 337
+- scripts/skill-choice-check.mjs: compares the skill each request starts with the old and the new plugin text
+- plugin 0.16.174 -> 0.16.175, with the runtime refreshed
+
+Task: 422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md

@@ -41,3 +41,24 @@ Out of scope: a separate container landing guide, the end-skills line, the appro
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q097 (2026-12-28T23:54:56.291Z)
+
+Question:
+
+> # 428: host refresh:runtime needed before the commit stop
+>
+> blocked: landing step 5. Plugin changes are complete (0.16.178, libs rebuilt). The parity test fails only on 3 stale .claude/scripts/lib mirrors, and the container can't refresh them.
+> need: run on the HOST, exactly:
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-428 refresh:runtime
+> then reply that it ran (with its output).
+> after: I re-run the parity test and the affected tests in the container, then request the commit approval.
+> otherwise assumed: nothing; I wait.
+
+Answer:
+
+> The host refresh:runtime ran in this worktree. The 3 .claude/scripts/lib files (maestro-report-defaults, maestro-report-reconcile, maestro-stop-instructions) now match the plugin libs. The refresh also changed .claude/maestro.json: check that change is only what the refresh writes, and name it in the commit request. Go on as you planned: parity test, affected tests, then the commit approval request.

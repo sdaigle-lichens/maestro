@@ -1,0 +1,11 @@
+fix(maestro): keep "visualize" in the to-maestro-tasks description (task 422)
+
+The merge turn's full suite failed on plan-reviewer-157.test.ts:507, which pins
+"visualize" in the to-maestro-tasks frontmatter. Put the word back and shorten
+"Use when the user wants to" to "Use to" in the same description. The total is
+now 2,381 of the 2,400 allowed; the longest description is still 241.
+
+- Add a test that keeps "show" and "visualize" in that description.
+- Add row 24 to scripts/skill-choice-check.mjs (show or visualize a task, should
+  start to-maestro-tasks). Rows 0 to 23 keep their numbers. The script now runs
+  50 checks for 25 requests.

@@ -53,3 +53,36 @@ Assumed, unverified: that 426's change touched the message text the two missed f
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q001 (2026-12-29T17:29:18.694Z)
+
+Question:
+
+> # 438: host refresh of the generated runtime copies needed before @reviewer
+>
+> Blocked: the @reviewer step. 6 known failing tests block it (never approve a red suite).
+> - parity.test.ts ×3
+> - orchestrator-template-commands
+> - refresh-runtime-script
+> - reply-facts-433 on the .claude/skills/maestro/SKILL.md copy
+>
+> Cause: the .claude copies are generated from plugins/maestro, and the change updated plugins/maestro. The container must not run `pnpm refresh:runtime`.
+>
+> Needed, run on the HOST in the task worktree:
+> `! cd /Users/samuel-d/Documents/gits/maestro-task-438 && pnpm refresh:runtime`
+>
+> Then I rerun `just affected-tests` here and dispatch @reviewer.
+>
+> Options:
+> 1. Host runs the refresh now (my pick).
+> 2. Review now and defer the refresh to the landing. Not allowed while the suite is red, so not taken unless told.
+>
+> Unanswered: I wait. No @reviewer dispatch.
+
+Answer:
+
+> Option 1, done: the user ran refresh:runtime on the host in your worktree. The .claude/scripts copies match plugins/maestro/scripts (cmp), and the .claude/skills/maestro/SKILL.md copy no longer has the dropped wording. Next: rerun the six named tests and just affected-tests. All green: dispatch @reviewer. Anything still red: report it, no @reviewer dispatch. The refresh also changed .claude/agent-forks.json, .claude/maestro.json and the .claude/handoffs copies: keep only changes that belong to 438 or the refresh, and say which in the commit request.

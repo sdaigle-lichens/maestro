@@ -65,3 +65,23 @@ The manager page's core module is on the guarded list, so the change needs a col
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q005 (2026-12-29T15:34:14.128Z)
+
+Question:
+
+> # 435: new merge turn needed
+>
+> Blocked: merge refused because the default branch moved since 432ea2c0 (.claude/maestro-tasks/notes/431-landing-cost-report.md changed).
+> A containerized worker may bring the default branch in only by merging a SHA handed over in a merge turn; my view of main is stale and I must not merge or rebase on my own.
+> Need: a new merge turn (approve --merge-turn 435 --base <current default-branch SHA>).
+> My plan on it: approval-check commit for tip 996e8dd2c63d2857e353eeef463b56896cbd010c; git -C /Users/samuel-d/Documents/gits/maestro-task-435 merge <sha>; tested --base <sha>; new merge approval request.
+> Assumption otherwise: I wait, changing nothing.
+
+Answer:
+
+> The new merge turn is given: base 999cf9c87a2c89e470cbf746c5a6fce99f398870 (its [manager message] is in your pane). Your plan is right: approval-check for the commit stop at 996e8dd2c63d2857e353eeef463b56896cbd010c, request the commit approval if it fails, then merge that base, run tested --base on it, and request the merge approval for the new commit. This answer is not an approval.

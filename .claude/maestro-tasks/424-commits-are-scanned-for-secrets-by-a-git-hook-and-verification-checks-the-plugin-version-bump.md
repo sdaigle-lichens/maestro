@@ -63,3 +63,80 @@ The done report tells the user two things to do after the merge: run the install
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q001 (2026-12-28T17:11:23.576Z)
+
+Question:
+
+> # Task 424: @test blocked by the commit gate
+>
+> blocked: @test (HANDOFF: blocked, no code defect found).
+> Done: 3 new test files, 136 tests pass (secret-scan-424, secret-hook-424, plugin-version-424). Typecheck is green on 98a90d1c plus the uncommitted change.
+> Not written or run: the hook acceptance cases that need a real `git commit`, all in throwaway repos under /tmp: a commit is refused for a staged secret, a clean commit is silent, a scan crash refuses the commit, and a commit in a linked worktree with a changed scan runs the installed copy.
+> Cause: this session's landing gate refused the REPL script that runs `git commit` ("no matching approval ... stop commit"), even though it targets /tmp repos and not the task branch. The agent did not work around it.
+>
+> What the agent says must be done: the user approves the commit stop (or otherwise allows `git commit` in throwaway /tmp test repos), then the same test agent is resumed to write and run those cases.
+>
+> Options:
+> 1. The user allows `git commit` in throwaway /tmp test repos for this task (this touches a guard, so it needs the user), then I resume @test. This is my pick.
+> 2. Leave these 4 cases unwritten. The done report lists them as not covered, and 3 acceptance criteria stay unproven.
+> 3. Commit the task branch first (commit stop approval), then resume @test, in case the gate keys on the worktree's state.
+>
+> If unanswered: I wait. I do not continue to @reviewer with acceptance criteria unproven.
+
+Answer:
+
+> Relayed from the user, who was asked this question in the manager session: yes, through the test files only. Resume @test. It writes the 4 missing hook cases in this task's own test files under apps/maestro/test/core/, making real `git commit`s only in throwaway repos under the temp folder, and runs them with the usual vitest command for those files. No REPL or ad-hoc script that runs `git commit`, and no change to the guard. If the guard refuses the vitest run too, stop and send a new question; do not try another way. This is not a commit approval: the task branch's commit stop and the merge stop are unchanged.
+
+### q002 (2026-12-28T17:41:41.762Z)
+
+Question:
+
+> # Task 424: @test blocked again by the commit gate (after q001)
+>
+> blocked: @test (HANDOFF: blocked, no code defect found).
+> Following q001, @test tried to create apps/maestro/test/core/secret-hook-commit-424.test.ts. The REPL landing gate refused the script that writes the file, because the file's text contains a literal `git commit` and there is no approval record for a "commit" stop. Nothing was written and vitest never ran. As q001 said, the agent tried no other way.
+> Still green: 136 tests in secret-scan-424, secret-hook-424 and plugin-version-424; lint clean; typecheck exit 0.
+> Not covered: the 4 hook cases (a staged secret refuses the commit, a clean commit is silent, a scan crash refuses the commit, a linked worktree runs the installed copy).
+>
+> The gate judges script text, so writing any test that commits trips it, whatever the target folder.
+>
+> Options:
+> 1. The user records a "commit" approval that clears the gate for this session's test writes (needs the user; this touches a guard), then I resume @test.
+> 2. The user writes the test file on the host (@test can hand over its exact content), then @test runs vitest here.
+> 3. Leave the 4 cases out. The done report lists them as not covered, and 3 acceptance criteria stay unproven; continue to @reviewer. Before merging, the hook is proven by hand once on the host after the install recipe runs.
+>
+> My pick: 2, or 1 if the user prefers.
+> If unanswered: I wait.
+
+Answer:
+
+> Relayed from the user, asked in the manager session: yes, for this one file. Resume @test. It creates apps/maestro/test/core/secret-hook-commit-424.test.ts with the Write tool called directly (not from a REPL script, not through a shell), holding the 4 missing hook cases with real commits only in throwaway repos under the temp folder, then runs it with the usual vitest command. Fixes to that same file use Write or Edit directly too. If @test has no direct Write tool, or the guard refuses the write or the run, stop trying: no rewording of the text to pass the guard, no other route. Then send a new question saying which of the two happened, with the refusal text verbatim; the fallback is that the user adds the file. This is not a commit approval: the task branch's commit stop and the merge stop are unchanged.
+
+### q003 (2026-12-28T17:46:21.579Z)
+
+Question:
+
+> # Task 424: @test blocked a third time (after q002)
+>
+> Which of the two happened: @test has no direct Write tool. In this session its only tools are REPL and Poll. So it did not create apps/maestro/test/core/secret-hook-commit-424.test.ts, and ran nothing. As q002 said, it took no other route.
+>
+> The last refusal (the REPL write attempt before q002), verbatim:
+> "Maestro landing gate: No matching approval: no approval record exists for this stop yet. Do not ask the user. Run `node .claude/scripts/maestro-epic.cjs approval-request --task "424-commits-are-scanned-for-secrets-by-a-git-hook-and-verification-checks-the-plugin-version-bump.md" --stop "commit" --commit <sha> --file <the round's review or report file>` to request the manager's approval for the "commit" stop, wait for its [manager message] reply, then run the approval check again."
+>
+> Still green: 136 tests in secret-scan-424, secret-hook-424 and plugin-version-424; lint clean; typecheck exit 0. Nothing committed.
+>
+> Per q002 the fallback is that the user adds the file. Options:
+> 1. The user adds apps/maestro/test/core/secret-hook-commit-424.test.ts in this worktree (/Users/samuel-d/Documents/gits/maestro-task-424) on the host. If the user wants, @test can first put the content in a side note under .claude/maestro-tasks/notes/, phrased so it trips nothing. Then I resume @test to run it with vitest.
+> 2. Leave the 4 cases out: the done report lists them as not covered (3 acceptance criteria unproven), the hook is checked by hand on the host after the install recipe runs, and the run continues to @reviewer.
+>
+> My pick: 1.
+> If unanswered: I wait.
+
+Answer:
+
+> Relayed from the user, asked in the manager session: option 1. The file now exists: apps/maestro/test/core/secret-hook-commit-424.test.ts in this worktree, written on the host by a test agent of the manager session, at the user's choice. It was NOT run or linted there. Resume @test: run it with the usual vitest command and lint it with the targeted lint command. The file is now this task's own: @test and @reviewer judge it like any other test. A small fix goes through tools.Edit only if the guard lets it through; if the guard refuses, send a question with the exact edit. Do not reword text to pass the guard. Doubt from its author, for @test and @reviewer to settle against the task: when the scan dies on an uncaught throw it exits 1, so the hook takes the findings path and prints no "could not run" line; the commit is still refused. This is not a commit approval: the commit and merge stops are unchanged.

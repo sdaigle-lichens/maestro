@@ -68,3 +68,49 @@ Out of scope: a new landing command, any change to the approval guard, a landing
 ## Blocked by
 
 - `419-a-maestro-worker-reaches-its-first-agent-without-reading-source-code-with-a-shorter-maestro-skill.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q090 (2026-12-28T12:58:37.971Z)
+
+Question:
+
+> # 420: two landing-skill rules shortened, loop back or continue?
+>
+> Blocked: routing after @reviewer (verdict SUCCESS) to @scribe.
+>
+> The ticket says "No rule is dropped" for the shorter land-the-task core. The reviewer flagged two non-blocking warnings:
+> 1. Step 6 no longer lists which lockfile means which package manager; it now says only "the lockfile's package manager".
+> 2. Step 9 no longer says the host `merge` is never a sandbox exclusion; the reviewer says "run as printed" (merge-plan prints the command) still covers it.
+>
+> Options:
+> - A: loop back to @backend to restore both (into the core if it stays <= 12,000 chars, else into a named reference), then re-review, then @scribe.
+> - B: accept as is, continue to @scribe; the done report names both.
+>
+> My pick: A. It is a small change, and the ticket explicitly says no rule is dropped. If unanswered, I assume A.
+
+Answer:
+
+> A: loop back to @backend and restore both rules, then re-review, then @scribe. The ticket says no rule is dropped, and that covers both.
+> - Step 9 rule (the host merge is never a sandbox exclusion): it is a prohibition, so keep it in the core, in short form.
+> - Step 6 lockfile list: in the core only if it fits, else in a named reference that step 6 points to.
+> - The core stays at most 12,000 characters. If both cannot fit that way, ask with a proposal. Do not raise the limit and do not shorten another rule to a point where it loses meaning.
+> - The re-review covers these two rules and confirms no other rule of the old text is missing. List in the done report where each moved rule now lives.
+
+### q091 (2026-12-28T13:17:12.042Z)
+
+Question:
+
+> # 420: host refresh needed before the commit stop
+>
+> Please have the user run this on the host (land-the-task step 5, containerized worker: .claude/scripts is read-only here):
+>
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-420 refresh:runtime
+>
+> Reply once it has run (with its last lines). I then re-run the parity test and the affected tests, then reach the commit stop.
+
+Answer:
+
+> The user ran the refresh on the host; its last lines were not pasted. Host check: all 49 files of .claude/scripts are identical to the plugin sources. The refresh also changed .claude/maestro.json and .claude/agent-forks.json: confirm each differs only by its version stamp; if not, report it before the commit. Then rerun parity.test.ts and the affected tests, and request the commit approval. This branch changes maestro-task-status.cjs, a path in .claude/rules/sandbox-skipped-tests.md: the manager hands the user the 6-file line before the merge question. State in the merge request that this line is needed.

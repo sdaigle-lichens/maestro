@@ -60,3 +60,22 @@ This changes source code (the default reply formats, with the format shipped by 
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q099 (2026-12-29T15:47:33.273Z)
+
+Question:
+
+> # 433: host refresh:runtime needed before the commit request
+>
+> Blocked: 2 parity.test.ts mirror tests fail because .claude/scripts/lib in the worktree is stale. The container may not run the refresh.
+> Needed: run on the HOST: `! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-433 refresh:runtime`, then reply that it ran.
+> After the reply: rerun parity.test.ts and the affected tests, then send the commit request.
+> Without a reply: wait; the commit request does not go out while parity is red.
+
+Answer:
+
+> The host refresh:runtime ran in this worktree and the changed plugin libs now match .claude/scripts/lib. Go on: parity test, affected tests, every test file that uses priorReportSeeds or the PRIOR bodies (m068), then the commit approval request, with its file in .claude/maestro-tasks/notes/ (the host cannot open the container's /tmp). In it, give the growth per agent (cap 300).

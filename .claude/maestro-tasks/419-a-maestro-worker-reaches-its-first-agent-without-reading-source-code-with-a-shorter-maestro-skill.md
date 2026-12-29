@@ -63,3 +63,26 @@ Out of scope: a landing or setup subagent, a single setup script, the manager's 
 ## Blocked by
 
 None — can start immediately
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q089 (2026-12-28T02:42:32.217Z)
+
+Question:
+
+> # 419 — question: refresh:runtime before the reviewer step
+>
+> Blocked: the @reviewer step. Rule: any known failing test blocks a reviewer step. 3 affected tests and 3 parity tests fail. All 6 are stale rendered or mirror copies (.claude/skills/maestro/SKILL.md STEPS/PRINCIPLES, .claude/scripts/lib, .claude/scripts assets). Only `pnpm refresh:runtime` fixes them, and a containerized worker never runs it.
+>
+> Options:
+> 1. The host runs, in this task's worktree: `! cd /Users/samuel-d/Documents/gits/maestro-task-419 && pnpm refresh:runtime`. I re-run the parity test and the affected tests, then dispatch @reviewer with a green run. (My pick.)
+> 2. Accept these 6 known parity failures as pending landing and dispatch @reviewer now.
+>
+> Unanswered: I wait on option 1 and dispatch nothing.
+> Work is uncommitted (base 7689c485). Full verification left to the landing.
+
+Answer:
+
+> Option 1: the user ran `pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-419 refresh:runtime` on the host. All 49 .claude/scripts mirrors match their plugin sources byte for byte, and every template STEPS and PRINCIPLES line is in the rendered .claude/skills/maestro/SKILL.md. Rerun the parity test and the affected tests, then dispatch @reviewer on a green run. If a lib, script or the template changes again, ask for another refresh. For the done report: the opening lines outside the managed regions of the rendered skill keep their old text (an update never rewrites them), so give the before/after characters for an existing install as well as for the template.

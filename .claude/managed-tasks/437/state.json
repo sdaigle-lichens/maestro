@@ -6,18 +6,7 @@
     "set_at": "2026-12-29T16:10:39.560Z",
     "session_id": "c82c53c2-9968-47fe-a8fb-8a5afdc367fd"
   },
-  "workers": [
-    {
-      "name": "task-437",
-      "task": ".claude/maestro-tasks/437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
-      "pane": "w1:p25",
-      "added_at": "2026-12-29T16:11:00.107Z",
-      "runtime": "docker",
-      "manager_approval": true,
-      "approvals_in_manager": true,
-      "code_mode": true
-    }
-  ],
+  "workers": [],
   "log": [
     {
       "kind": "question",
