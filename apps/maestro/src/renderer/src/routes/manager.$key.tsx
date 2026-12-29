@@ -27,16 +27,23 @@
 // read left out (shown above the box, `pinnedQuestionTextAboveBox`). The options show only for that question
 // (`pinnedOptions`), disabled by `page.canPickOption` (working, an unknown herdr status, a menu waiting in the
 // transcript; `pickHint` says why). A refused reply or pick shows main's sentence as is.
+//
+// `440`: a "Working…" row closes the conversation while the page is live and `working` (`showWorkingRow`), with a
+// polite announcement once per working period. New rows scroll only when the user was at the bottom; otherwise a
+// "New messages" button goes there (`scrollAfterChange`). A refused pick's sentence survives the reload the refusal
+// causes and clears on a later question change or a successful send or pick (`pickNoticeAfterLoad`). Up or Down from
+// an empty reply box reaches the options; Escape there comes back. Compact one-row header, wide chat column
+// (`PAGE_COLUMN`) shared by the header, notices and reply box.
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowSquareOutIcon, WarningIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowSquareOutIcon, WarningIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import TopNav from "../components/top-nav";
 import ManagerMarkdown from "../components/manager-markdown";
 import ManagerMenuCard from "../components/manager-menu-card";
-import ManagerQuestionOptions from "../components/manager-question-options";
-import ManagerReplyBox, { type ReplyCompletions } from "../components/manager-reply-box";
+import ManagerQuestionOptions, { type OptionListHandle } from "../components/manager-question-options";
+import ManagerReplyBox, { type ReplyBoxHandle, type ReplyCompletions } from "../components/manager-reply-box";
 import { callMain } from "../utils/call-main";
 import { useManagers } from "../utils/managers-context";
 import { managerTitle } from "../utils/managers";
@@ -59,7 +66,22 @@ import {
   type PendingReply,
   type SentText,
 } from "../utils/manager-page";
+import {
+  WORKING_ROW_TEXT,
+  isAtBottom,
+  pickNoticeAfterLoad,
+  rowChangeCause,
+  scrollAfterChange,
+  showWorkingRow,
+  workingAnnouncement,
+  type ConversationRowIds,
+  type PickNotice,
+  type ScrollCause,
+} from "../utils/manager-page-view";
 import type { ManagerConversationEntry, ManagerPage, ManagerPinnedQuestion } from "../../../shared/ipc";
+
+/** `440`: the page's one column: a wide cap (72rem) with small side padding, shared by every section. */
+const PAGE_COLUMN = "mx-auto w-full max-w-6xl px-3";
 
 export const Route = createFileRoute("/manager/$key")({
   component: ManagerPageRoute,
@@ -182,35 +204,50 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
     <div className="w-full h-screen bg-maestro font-sans text-maestro overflow-hidden flex flex-col">
       <TopNav />
       <div data-testid="manager-page" data-key={managerKey} className="flex min-h-0 flex-1 flex-col">
-        <header className="mx-auto flex w-full max-w-3xl items-start justify-between gap-4 px-6 pb-3 pt-6">
-          <div className="min-w-0">
-            <span data-testid="manager-page-label" className="section-label mb-2 inline-block">
-              {heading.label}
-            </span>
-            <h1 data-testid="manager-page-title" className="m-0 mb-0.5 text-2xl font-semibold text-maestro">
-              {heading.title}
-            </h1>
-            {heading.taskLines.map((line) => (
-              <p key={line} data-testid="manager-page-task" className="m-0 text-[13px] text-maestro">
-                {line}
+        {/* `440`: one compact row (two with a session manager's tasks); long text is cut, full on hover. */}
+        <header className={`${PAGE_COLUMN} flex items-center justify-between gap-3 py-1.5`}>
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 items-baseline gap-2">
+              <span data-testid="manager-page-label" className="section-label shrink-0">
+                {heading.label}
+              </span>
+              <h1
+                data-testid="manager-page-title"
+                title={heading.title}
+                className="m-0 min-w-0 truncate text-[15px] font-semibold text-maestro"
+              >
+                {heading.title}
+              </h1>
+              <p
+                title={page ? `${project}${project ? " · " : ""}${managerStateLabel(page)}` : project}
+                className="m-0 min-w-0 truncate text-[12px] text-maestro-muted"
+              >
+                {project}
+                {page ? (
+                  <>
+                    {project ? " · " : ""}
+                    <span data-testid="manager-page-state" data-state={page.state ?? "none"}>
+                      {managerStateLabel(page)}
+                    </span>
+                  </>
+                ) : null}
               </p>
-            ))}
-            <p className="m-0 text-[13px] text-maestro-muted">
-              {project}
-              {page ? (
-                <>
-                  {project ? " · " : ""}
-                  <span data-testid="manager-page-state" data-state={page.state ?? "none"}>
-                    {managerStateLabel(page)}
-                  </span>
-                </>
-              ) : null}
-            </p>
+            </div>
+            {heading.taskLines.length > 0 ? (
+              <p
+                data-testid="manager-page-task"
+                title={heading.taskLines.join("\n")}
+                className="m-0 truncate text-[11px] text-maestro"
+              >
+                {heading.taskLines.join(" · ")}
+              </p>
+            ) : null}
           </div>
           {page?.live ? (
             <div className="flex shrink-0 flex-col items-end gap-1">
               <Button
                 variant="secondary"
+                className="h-7! px-2.5! text-[12px]!"
                 icon={<ArrowSquareOutIcon size={14} aria-hidden />}
                 onClick={() => void openInHerdr()}
               >
@@ -232,7 +269,7 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
         {plainHint ? (
           <p
             data-testid="manager-plain-questions-hint"
-            className="mx-auto m-0 w-full max-w-3xl px-6 pb-2 text-xs text-maestro-muted"
+            className={`${PAGE_COLUMN} m-0 pb-2 text-xs text-maestro-muted`}
           >
             {plainHint}
           </p>
@@ -241,7 +278,7 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
           <p
             data-testid="manager-page-gone"
             role="status"
-            className="mx-auto m-0 w-full max-w-3xl px-6 pb-2 text-xs text-maestro-muted"
+            className={`${PAGE_COLUMN} m-0 pb-2 text-xs text-maestro-muted`}
           >
             This manager is not running and no task records it any more: its last conversation is shown, and nothing can
             be sent.
@@ -249,12 +286,9 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
         ) : null}
 
         {load.status === "loading" ? (
-          <p className="mx-auto m-0 w-full max-w-3xl px-6 text-[13px] text-maestro-muted">Loading the conversation…</p>
+          <p className={`${PAGE_COLUMN} m-0 text-[13px] text-maestro-muted`}>Loading the conversation…</p>
         ) : load.status === "error" ? (
-          <p
-            data-testid="manager-page-error"
-            className="mx-auto m-0 w-full max-w-3xl px-6 text-[13px] text-maestro-danger"
-          >
+          <p data-testid="manager-page-error" className={`${PAGE_COLUMN} m-0 text-[13px] text-maestro-danger`}>
             {load.message}
           </p>
         ) : (
@@ -283,49 +317,152 @@ function ManagerPageBody({
   onSent: (sent: SentText | null) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
-  const last = pending.at(-1)?.id ?? page.entries.at(-1)?.id;
+  // `440`: the rows shown, as one dependency string; the effect below compares the ids themselves.
+  const rowKey = JSON.stringify([page.entries.map((e) => e.id), pending.map((p) => p.id)]);
+  const shownRows = useRef<ConversationRowIds | null>(null);
+  // `440`: whether the user was at (or near) the bottom before the latest change, kept up to date by the scroll
+  // handler and by every move to the bottom.
+  const atBottom = useRef(true);
+  const opened = useRef(false);
+  // The next new row comes from the user's own send or pick: it always goes to the bottom.
+  const ownSend = useRef(false);
+  const [newMessages, setNewMessages] = useState(false);
+  const working = showWorkingRow(page);
+  const replyBox = useRef<ReplyBoxHandle>(null);
+  const optionList = useRef<OptionListHandle>(null);
   // `269`: the line after a menu button (pressed, or why it was refused). Kept across the reload it triggers.
   const [menuNotice, setMenuNotice] = useState<{ pressed: boolean; message: string } | null>(null);
   const hasMenu = menuCard(page) !== null;
   // `436`: a refused pick's sentence (answer in herdr, try again). Kept here, not in the keyed pick list, so it stays
   // when the reload after the refusal brings a new question, one with no options, or none.
-  const [pickNotice, setPickNotice] = useState<string | null>(null);
+  // `440`: compared with the question of the first page loaded after the refusal (`pickNoticeAfterLoad`).
+  const [pickNotice, setPickNotice] = useState<PickNotice<ManagerPage> | null>(null);
+  // The page on screen, read when a refusal arrives (after an await, so the render's `page` may be older).
+  const latestPage = useRef(page);
   const pinned = page.pinnedQuestion;
   // `436`: only the pinned question's own options: a newer question with none shows none, never an earlier one's.
   const options = pinnedOptions(page);
   // `434`: the question text above the pick list only when the conversation does not show its message.
   const textAboveBox = pinnedQuestionTextAboveBox(page);
 
-  // Follow the newest message: scroll to the bottom when a new row arrives (not on every refresh).
   useEffect(() => {
+    latestPage.current = page;
+    setPickNotice((prev) => pickNoticeAfterLoad(prev, page));
+  }, [page]);
+
+  const onRefused = useCallback((message: string | null): void => {
+    setPickNotice(message === null ? null : { message, refusedOn: latestPage.current });
+  }, []);
+
+  // A send or pick from this page: its row goes to the bottom, and a refusal shown earlier is cleared.
+  const onSentHere = useCallback(
+    (sent: SentText | null): void => {
+      if (sent) {
+        ownSend.current = true;
+        setPickNotice(null);
+      }
+      onSent(sent);
+    },
+    [onSent]
+  );
+
+  const toBottom = useCallback((): void => {
     const el = scroller.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [last]);
+    atBottom.current = true;
+    setNewMessages(false);
+  }, []);
+
+  const afterChange = useCallback(
+    (cause: ScrollCause): void => {
+      const next = scrollAfterChange(cause, atBottom.current);
+      if (next === "bottom") toBottom();
+      else if (next === "keep-and-flag") setNewMessages(true);
+    },
+    [toBottom]
+  );
+
+  // `440`: the working row appearing or disappearing keeps the bottom in view for a reader there, and never raises
+  // the button. Declared before the new-row effect so the page's first render counts as `open` there.
+  useEffect(() => {
+    if (opened.current) afterChange("working-row");
+  }, [working, afterChange]);
+
+  // The rows changed (not every refresh): open and own send go to the bottom; a new row follows only a reader there;
+  // a waiting row replaced by its transcript row is not new (`rowChangeCause`).
+  useEffect(() => {
+    const [entries, pendingIds] = JSON.parse(rowKey) as [string[], string[]];
+    const next = { entries, pending: pendingIds };
+    const cause = rowChangeCause(shownRows.current, next, ownSend.current);
+    shownRows.current = next;
+    opened.current = true;
+    ownSend.current = false;
+    afterChange(cause);
+  }, [rowKey, afterChange]);
+
+  const onScroll = (): void => {
+    const el = scroller.current;
+    if (!el) return;
+    atBottom.current = isAtBottom(el);
+    if (atBottom.current) setNewMessages(false);
+  };
 
   return (
     <>
-      <div ref={scroller} data-testid="manager-conversation" className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex max-w-3xl flex-col gap-3 px-6 py-4">
-          {page.omittedEntries > 0 ? (
-            <p className="m-0 text-center text-xs text-maestro-muted">
-              {page.omittedEntries} older {page.omittedEntries === 1 ? "message" : "messages"} not shown
-            </p>
-          ) : null}
-          {page.entries.length === 0 && pending.length === 0 ? (
-            <p data-testid="manager-conversation-empty" className="m-0 text-[13px] text-maestro-muted">
-              No conversation recorded for this manager yet.
-            </p>
-          ) : (
-            page.entries.map((entry) => <ConversationRow key={entry.id} entry={entry} pinned={pinned} />)
-          )}
-          {pending.map((p) => (
-            <PendingRow key={p.id} reply={p} />
-          ))}
+      <div className="relative min-h-0 flex-1">
+        <div
+          ref={scroller}
+          data-testid="manager-conversation"
+          tabIndex={-1}
+          onScroll={onScroll}
+          className="h-full overflow-y-auto overflow-x-hidden outline-none"
+        >
+          <div className={`${PAGE_COLUMN} flex flex-col gap-3 py-3`}>
+            {page.omittedEntries > 0 ? (
+              <p className="m-0 text-center text-xs text-maestro-muted">
+                {page.omittedEntries} older {page.omittedEntries === 1 ? "message" : "messages"} not shown
+              </p>
+            ) : null}
+            {page.entries.length === 0 && pending.length === 0 ? (
+              <p data-testid="manager-conversation-empty" className="m-0 text-[13px] text-maestro-muted">
+                No conversation recorded for this manager yet.
+              </p>
+            ) : (
+              page.entries.map((entry) => <ConversationRow key={entry.id} entry={entry} pinned={pinned} />)
+            )}
+            {pending.map((p) => (
+              <PendingRow key={p.id} reply={p} />
+            ))}
+            {working ? <WorkingRow /> : null}
+          </div>
         </div>
+        {newMessages ? (
+          <div
+            data-testid="manager-new-messages"
+            className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center"
+          >
+            <Button
+              variant="secondary"
+              className="pointer-events-auto h-7! px-2.5! text-[12px]! shadow-md"
+              icon={<ArrowDownIcon size={14} aria-hidden />}
+              onClick={() => {
+                toBottom();
+                // The button goes away: keep keyboard focus in the conversation, not lost to the page.
+                scroller.current?.focus({ preventScroll: true });
+              }}
+            >
+              New messages
+            </Button>
+          </div>
+        ) : null}
       </div>
+      {/* `440`: polite, and its text changes only when a working period starts or ends. */}
+      <p data-testid="manager-working-announcement" role="status" aria-live="polite" className="sr-only">
+        {workingAnnouncement(page)}
+      </p>
 
       <div className="border-t border-maestro bg-maestro">
-        <div className="mx-auto flex max-w-3xl flex-col gap-3 px-6 py-3">
+        <div className={`${PAGE_COLUMN} flex flex-col gap-3 py-2`}>
           {page.state === "blocked" ? (
             <section data-testid="manager-blocked" className="flex flex-col gap-1.5">
               <p className="m-0 flex items-center gap-1.5 text-[13px] font-semibold text-maestro">
@@ -378,22 +515,52 @@ function ManagerPageBody({
                   key={pinned.id}
                   page={page}
                   question={pinned}
-                  onSent={onSent}
-                  onRefused={setPickNotice}
+                  onSent={onSentHere}
+                  onRefused={onRefused}
+                  onEscape={() => replyBox.current?.focus()}
+                  handle={optionList}
                 />
               ) : null}
             </section>
           ) : null}
           {pickNotice ? (
             <p data-testid="manager-question-options-refusal" role="status" className="m-0 text-xs text-maestro-danger">
-              {pickNotice}
+              {pickNotice.message}
             </p>
           ) : null}
 
-          <ManagerReplyBox page={page} completions={completions} menuShown={hasMenu} onSent={onSent} />
+          <ManagerReplyBox
+            page={page}
+            completions={completions}
+            menuShown={hasMenu}
+            onSent={onSentHere}
+            optionsShown={!!pinned && options.length > 0}
+            onArrowToOptions={(entry) => optionList.current?.focus(entry)}
+            handle={replyBox}
+          />
         </div>
       </div>
     </>
+  );
+}
+
+/** `440`: the manager works: a row on its side after the conversation. Not a conversation entry, and it names no
+ * tool. The dots only decorate (still under reduced motion); the word carries the meaning. Hidden from assistive
+ * technology, which hears the live region instead, once per working period. */
+function WorkingRow() {
+  return (
+    <div
+      data-testid="manager-working"
+      aria-hidden
+      className="flex items-center gap-2 self-start rounded-lg border border-maestro bg-maestro-elevated px-3 py-1.5 text-[12px] text-maestro-muted"
+    >
+      <span className="flex items-center gap-0.5">
+        <span className="size-1.5 rounded-full bg-current motion-safe:animate-bounce" />
+        <span className="size-1.5 rounded-full bg-current motion-safe:animate-bounce motion-safe:[animation-delay:150ms]" />
+        <span className="size-1.5 rounded-full bg-current motion-safe:animate-bounce motion-safe:[animation-delay:300ms]" />
+      </span>
+      <span>{WORKING_ROW_TEXT}</span>
+    </div>
   );
 }
 
@@ -406,7 +573,7 @@ function PendingRow({ reply }: { reply: PendingReply }) {
       data-state={reply.state}
       className="flex flex-col items-end gap-0.5"
     >
-      <p className="m-0 max-w-[85%] whitespace-pre-wrap rounded-lg border border-dashed border-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-maestro">
+      <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg border border-dashed border-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-maestro">
         {reply.text}
       </p>
       <span data-testid="manager-pending-label" className="text-[11px] text-maestro-muted">
@@ -425,7 +592,7 @@ function ConversationRow({ entry, pinned }: { entry: ManagerConversationEntry; p
           data-kind="manager"
           data-question={entry.question}
           data-pinned={isPinnedQuestionEntry(entry, pinned)}
-          className={`rounded-lg border px-3 py-2 ${
+          className={`min-w-0 overflow-x-auto rounded-lg border px-3 py-2 ${
             isPinnedQuestionEntry(entry, pinned) ? QUESTION_INFO_CLASSES : "border-maestro bg-maestro-elevated"
           }`}
         >
@@ -435,7 +602,7 @@ function ConversationRow({ entry, pinned }: { entry: ManagerConversationEntry; p
     case "user":
       return (
         <div data-testid="manager-entry" data-kind="user" className="flex justify-end">
-          <p className="m-0 max-w-[85%] whitespace-pre-wrap rounded-lg bg-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-white">
+          <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg bg-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-white">
             {entry.text}
           </p>
         </div>
@@ -443,7 +610,7 @@ function ConversationRow({ entry, pinned }: { entry: ManagerConversationEntry; p
     case "input":
       return (
         <div data-testid="manager-entry" data-kind="input" className="flex justify-end">
-          <p className="m-0 max-w-[85%] whitespace-pre-wrap rounded-lg border border-dashed border-maestro px-3 py-1.5 font-mono text-[11px] leading-snug text-maestro-muted">
+          <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg border border-dashed border-maestro px-3 py-1.5 font-mono text-[11px] leading-snug text-maestro-muted">
             {entry.text}
           </p>
         </div>

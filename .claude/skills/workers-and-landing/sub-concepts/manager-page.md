@@ -10,8 +10,10 @@ Code side of the desktop app's manager page (`268`-`270`). Not part of the worke
 | `manager-completions.ts` | The reply box's completion lists for the manager's own project: skills, project and user `.claude/commands`, agents, tracked files up to `COMPLETION_FILES_MAX`. Read-only, never throws. |
 
 - **A reply is typed into the manager's pane while it waits or works** (`414`, `replyRefusal`); a pick of the pinned
-  question's option only while it waits (`pickRefusal`), and is refused (`changed`) when the open question or the
-  pane is no longer the one the page showed. Blocked or not live refuses both. That text is never an approval.
+  question's option only while it waits (`pickRefusal`), and only when herdr names that status `idle` or `done`
+  (`WAITING_STATUSES`, `436`: a missing or other status is refused as `status-unknown`). A pick is also refused while the
+  manager has a menu (`AskUserQuestion`) open in the transcript read (`menu`), and is refused (`changed`) when the open
+  question or the pane is no longer the one the page showed. Blocked or not live refuses both. That text is never an approval.
 - **The page never writes an approval record.** Approve/Reject and Allow/Deny press real menu keys in the
   manager's pane; the human-review-gate hook signs the record from that pick, as when the user picks in herdr.
 - **`recogniseMenu` fails closed**: exactly one pending tool call, exactly one `1.` run with one cursor

@@ -136,17 +136,13 @@ export function pickOutcome(
   return { sent: false, message: result.message };
 }
 
-/** `414`: the reply box's line while the manager works: the box stays usable. */
-export const WORKING_REPLY_HINT = "The manager is working: it reads your message during or after its current turn.";
-
 /**
- * The reply box's state line, or null when there is nothing to say (the manager waits). While the manager works
- * the box is usable and this says when the message is read; otherwise it says why the box is disabled. Never
+ * The reply box's state line, or null when there is nothing to say (the manager waits or works: `440`, a working
+ * manager is shown by the conversation's "Working…" row instead). Otherwise it says why the box is disabled. Never
  * `page.replyBlockedReason`: those are the words of a refused send ("Nothing was sent"), which read as a failure
  * when nothing was tried. "Nothing was sent" appears only after a send that failed or was refused (`replyOutcome`).
  */
 export function replyHint(page: ManagerPage): string | null {
-  if (page.live && page.state === "working") return WORKING_REPLY_HINT;
   if (page.canReply) return null;
   if (page.state === "blocked") return "The manager is blocked on a prompt: answer it in herdr.";
   if (!page.live || page.state === null) return "This manager is not running in herdr.";
@@ -222,15 +218,16 @@ export function unmatchedPendingReplies(entries: ManagerConversationEntry[], pen
 export type SentText = Omit<PendingReply, "id">;
 
 /**
- * `414`: the label under a waiting row: only what is known. It says the message was sent (and that the manager was
- * working then), and that nothing has confirmed it was read yet. It never says the manager read it, and never that
+ * `414`: the label under a waiting row: only what is known. `440`: one short label whatever the state at send time:
+ * the message was sent, and nothing has confirmed it was read yet. It never says the manager read it, and never that
  * it is still unread: a message absorbed mid-turn may have been read with no transcript row to show it.
  */
-export function pendingReplyLabel(p: PendingReply): string {
-  return p.state === "working"
-    ? "Sent while the manager was working · no confirmation yet that it was read"
-    : "Sent · no confirmation yet that it was read";
+export function pendingReplyLabel(_p: PendingReply): string {
+  return PENDING_REPLY_LABEL;
 }
+
+/** `440`: the waiting row's label. */
+export const PENDING_REPLY_LABEL = "Sent · not confirmed as read";
 
 /** Whether the send button is usable: the manager can take a reply and there is something to send. */
 export function canSendReply(page: ManagerPage | null, text: string, sending: boolean): boolean {

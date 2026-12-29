@@ -1,6 +1,6 @@
 // `268`: the manager page's reply box. The text goes to the manager's herdr pane verbatim. `414`: it sends while
-// the manager waits or works (main's `page.canReply`); while it works the hint says the message is read during or
-// after the current turn. While it is blocked or not live the box is disabled with a hint (`replyHint`), and a send
+// the manager waits or works (main's `page.canReply`); `440`: no hint while it works (the conversation's "Working…"
+// row says so). While it is blocked or not live the box is disabled with a hint (`replyHint`), and a send
 // main refuses (the state changed since the page loaded) keeps the draft and shows why. Nothing is typed then.
 // A sent text goes to the route (`onSent`), which shows it as a waiting row until the transcript holds it.
 //
@@ -9,13 +9,27 @@
 // Escape closes. A dropped file becomes `@path` (relative to the manager's project when inside it). Enter sends,
 // Shift+Enter adds a line. The unsent draft is kept per manager key while the app is open (`reply-box.ts`), cleared
 // on send.
+//
+// `440`: Up or Down in an empty box, with its `/` and `@` list closed and answer options shown, moves focus to the
+// options (`replyBoxArrowTarget`); with any text or the list open, the arrows behave as before. The route moves focus
+// back here through `handle` (Escape in the options).
 
-import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+  type KeyboardEvent,
+  type Ref,
+} from "react";
 import { PaperPlaneRightIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import { Textarea } from "@repo/ui/field";
 import { callMain } from "../utils/call-main";
 import { canSendReply, replyBoxLabel, replyHint, replyOutcome, type SentText } from "../utils/manager-page";
+import { replyBoxArrowTarget, type OptionEntry } from "../utils/manager-page-view";
 import { clearDraft, completionOptions, readDraft, saveDraft, type CompletionOption } from "../utils/reply-box";
 import { activeTrigger, applyCompletion, dropToken, insertToken } from "../utils/reply-tokens";
 import type { ManagerCompletions, ManagerPage } from "../../../shared/ipc";
@@ -41,6 +55,9 @@ export default function ManagerReplyBox({
   completions,
   menuShown = false,
   onSent,
+  optionsShown = false,
+  onArrowToOptions,
+  handle,
 }: {
   page: ManagerPage;
   completions: ReplyCompletions | null;
@@ -48,6 +65,12 @@ export default function ManagerReplyBox({
   menuShown?: boolean;
   /** After a send: the text main typed (the route adds its waiting row), or null after a refusal (reload only). */
   onSent: (sent: SentText | null) => void;
+  /** `440`: the pinned question's answer options are shown above the box. */
+  optionsShown?: boolean;
+  /** `440`: Up or Down from the empty box: the route moves focus to the options, on that end. */
+  onArrowToOptions?: (entry: OptionEntry) => void;
+  /** `440`: lets the route move focus back to the box (Escape in the options). */
+  handle?: Ref<ReplyBoxHandle>;
 }) {
   const [text, setTextState] = useState(() => readDraft(page.key));
   const [cursor, setCursor] = useState(() => readDraft(page.key).length);
@@ -59,6 +82,8 @@ export default function ManagerReplyBox({
   const textarea = useRef<HTMLTextAreaElement>(null);
   // Where to put the caret after a programmatic edit (a pick or a drop), applied once React rendered the text.
   const pendingCaret = useRef<number | null>(null);
+
+  useImperativeHandle(handle, () => ({ focus: () => textarea.current?.focus() }), []);
 
   const setText = (next: string): void => {
     setTextState(next);
@@ -127,6 +152,14 @@ export default function ManagerReplyBox({
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>): void => {
     if (e.nativeEvent.isComposing) return;
+    const toOptions = onArrowToOptions
+      ? replyBoxArrowTarget(e, { text, completionListOpen: listOpen, optionsShown })
+      : null;
+    if (toOptions && onArrowToOptions) {
+      e.preventDefault();
+      onArrowToOptions(toOptions);
+      return;
+    }
     if (listOpen) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
@@ -274,4 +307,9 @@ export default function ManagerReplyBox({
       </div>
     </form>
   );
+}
+
+/** `440`: what the route can do with the reply box: move focus to it. */
+export interface ReplyBoxHandle {
+  focus: () => void;
 }

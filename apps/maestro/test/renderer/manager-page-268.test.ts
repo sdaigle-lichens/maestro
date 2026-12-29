@@ -6,7 +6,6 @@ import { describe, it, expect } from "vitest";
 
 import type { ManagerConversationEntry, ManagerPage } from "../../src/shared/ipc";
 import {
-  WORKING_REPLY_HINT,
   canPickOption,
   canSendReply,
   highlightedOption,
@@ -95,11 +94,10 @@ describe("replyHint", () => {
     expect(replyHint(page({ ...busy, live: false, state: null }))).toBe("This manager is not running in herdr.");
   });
 
-  it("(414) says the manager is working and that the message is read during or after the current turn", () => {
+  it("(440) shows no text while the manager works: the conversation's working row says so", () => {
     const working = page({ state: "working", canReply: true, canPickOption: false });
-    expect(replyHint(working)).toBe(WORKING_REPLY_HINT);
-    expect(WORKING_REPLY_HINT).toMatch(/working/);
-    expect(WORKING_REPLY_HINT).toMatch(/during or after its current turn/);
+    expect(replyHint(working)).toBeNull();
+    expect(canSendReply(working, "go on", false)).toBe(true);
   });
 
   it("(414) never holds 'Nothing was sent' in any state, even when main's refusal words do", () => {
@@ -285,11 +283,9 @@ describe("unmatchedPendingReplies and pendingReplyLabel (414)", () => {
     expect(unmatchedPendingReplies([input, mine], pending)).toEqual(pending);
   });
 
-  it("labels a waiting row with only what is known: sent, no confirmation it was read", () => {
-    expect(pendingReplyLabel(sent("x"))).toBe(
-      "Sent while the manager was working · no confirmation yet that it was read"
-    );
-    expect(pendingReplyLabel(sent("x", "p", sentAt, "waiting"))).toBe("Sent · no confirmation yet that it was read");
+  it("(440) labels a waiting row with only what is known, in both states: sent, not confirmed as read", () => {
+    expect(pendingReplyLabel(sent("x"))).toBe("Sent · not confirmed as read");
+    expect(pendingReplyLabel(sent("x", "p", sentAt, "waiting"))).toBe("Sent · not confirmed as read");
     for (const s of ["working", "waiting"] as const) {
       const label = pendingReplyLabel(sent("x", "p", sentAt, s));
       expect(label).toMatch(/^Sent/);
