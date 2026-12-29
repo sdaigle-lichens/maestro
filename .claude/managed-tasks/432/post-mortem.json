@@ -82,6 +82,19 @@
       "topic": "stale runtime mirrors",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p007",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c82c53c2"
+      },
+      "at": "2026-12-29T14:08:35.856Z",
+      "description": "Skill gap not handled: maestro-review-checklist should make the reviewer check that new InstallReport/UninstallReport fields are also shown by the app's cards.",
+      "evidence": "Reported by the session 'Maestro worker context bloat' after comparing 432: .claude/channels/task-432/.consumed/scribe/reviewer.1.md; the scribe reported it as not handled, and that session did not find it in the checklist on main. The manager has not read the file itself (auto mode blocked the command).",
+      "topic": "skill gaps not handled",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

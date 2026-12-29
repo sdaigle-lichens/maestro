@@ -776,6 +776,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-29T02:56:43.183Z"
+    },
+    {
+      "name": "token-saving-433",
+      "task": ".claude/maestro-tasks/433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "pane": "w1:p23",
+      "added_at": "2026-12-29T15:19:59.890Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [

@@ -2,9 +2,9 @@
   "slug": "manager-sidebar",
   "created_at": "2026-12-08T01:57:52.291Z",
   "manager": {
-    "name": "maestro-mgr-0e492097",
-    "set_at": "2026-12-28T14:18:18.823Z",
-    "session_id": "0e492097-c51a-4041-b2aa-4250f075d9a4"
+    "name": "maestro-mgr-aca736ab",
+    "set_at": "2026-12-29T14:27:30.980Z",
+    "session_id": "aca736ab-6d62-4e12-895f-288b59b16b75"
   },
   "workers": [
     {
@@ -86,6 +86,26 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-27T12:27:12.797Z"
+    },
+    {
+      "name": "manager-sidebar-434",
+      "task": ".claude/maestro-tasks/434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "added_at": "2026-12-29T14:37:46.370Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-29T15:13:22.944Z"
+    },
+    {
+      "name": "manager-sidebar-435",
+      "task": ".claude/maestro-tasks/435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md",
+      "pane": "w1:p22",
+      "added_at": "2026-12-29T15:02:39.265Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -985,6 +1005,85 @@
       "file": "inbox/r038-414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
       "at": "2026-12-27T12:26:26.775Z",
       "by": "maestro-mgr-340efb3e"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f002",
+      "task": "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "file": "inbox/f002-434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "reason": "setup",
+      "worker": "manager-sidebar-434",
+      "at": "2026-12-29T14:32:19.885Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f002",
+      "file": "inbox/f002-434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "at": "2026-12-29T14:39:15.225Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m009",
+      "task": "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/notes/434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.review.md",
+      "at": "2026-12-29T14:40:38.621Z",
+      "from": "manager-sidebar-434"
+    },
+    {
+      "kind": "verdict",
+      "id": "m009",
+      "task": "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-29T14:40:47.623Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r039",
+      "task": "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "file": "inbox/r039-434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "at": "2026-12-29T14:46:40.797Z",
+      "from": "manager-sidebar-434"
+    },
+    {
+      "kind": "report",
+      "id": "r040",
+      "task": "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "file": "inbox/r040-434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "at": "2026-12-29T15:06:00.802Z",
+      "from": "manager-sidebar-434"
+    },
+    {
+      "kind": "ack",
+      "id": "r039",
+      "file": "inbox/r039-434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "at": "2026-12-29T15:06:18.632Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "ack",
+      "id": "r040",
+      "file": "inbox/r040-434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "at": "2026-12-29T15:06:18.669Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r041",
+      "task": "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "file": "inbox/r041-434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "at": "2026-12-29T15:12:35.167Z",
+      "from": "manager-sidebar-434"
+    },
+    {
+      "kind": "ack",
+      "id": "r041",
+      "file": "inbox/r041-434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "at": "2026-12-29T15:13:15.300Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
@@ -993,10 +1092,17 @@
       "at": "2026-12-18T16:35:33.222Z"
     }
   },
+  "unreachable": {
+    "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md": {
+      "manager": "maestro-mgr-aca736ab",
+      "at": "2026-12-29T15:05:11.760Z",
+      "escalated": true
+    }
+  },
   "merge_turn": {
-    "task": "414-the-manager-page-can-send-a-message-while-the-manager-is-working.md",
-    "base": "39aee39f723815ae2f74c3b741c5194afb9c8e30",
-    "at": "2026-12-27T12:18:07.025Z"
+    "task": "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+    "base": "e82e2fe9a9b81ee6b49420ed6cc0dea701443e02",
+    "at": "2026-12-29T15:06:18.809Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -1040,6 +1146,12 @@
       "base": "39aee39f723815ae2f74c3b741c5194afb9c8e30",
       "result": "green",
       "at": "2026-12-27T12:20:18.018Z"
+    },
+    "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md": {
+      "commit": "26088ada06e000bb3293b8ce2740400b0728345d",
+      "base": "e82e2fe9a9b81ee6b49420ed6cc0dea701443e02",
+      "result": "green",
+      "at": "2026-12-29T15:09:11.867Z"
     }
   },
   "suite_attempts": {
