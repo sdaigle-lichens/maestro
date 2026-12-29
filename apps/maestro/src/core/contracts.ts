@@ -2827,7 +2827,11 @@ export interface ManagerQuestionOption {
   reply: string;
 }
 
-/** `268`: the question pinned above the reply box: the newest marked plain question with no later user reply. */
+/**
+ * `268`: the question pinned above the reply box: the newest marked plain question nothing has closed. `436`:
+ * closed by a typed reply or a free-text menu answer, never by a listed option, and kept by the session's memory
+ * when a read leaves it out (it may then be absent from `entries`).
+ */
 export interface ManagerPinnedQuestion {
   /** The `manager` entry it is (it may be outside `entries` when the conversation was cut to the newest rows). */
   id: string;
@@ -2873,7 +2877,11 @@ export interface ManagerPage {
   canReply: boolean;
   /** Why the reply box is refused right now (the same words a refused send returns), or null when `canReply`. */
   replyBlockedReason: string | null;
-  /** `414`: the pinned question's options can be picked: live and waiting only. */
+  /**
+   * `414`: the pinned question's options can be picked: live and waiting only. `436`: and herdr names the waiting
+   * status (`idle` or `done`; a missing or unknown status disables them), and the manager has no menu
+   * (`AskUserQuestion`) waiting in the transcript read. A pick re-checks everything at send time.
+   */
   canPickOption: boolean;
   /** `414`: why a pick is refused right now (the same words a refused pick returns), or null when `canPickOption`. */
   pickBlockedReason: string | null;
@@ -2952,21 +2960,34 @@ export type ManagerPageResult = { ok: true; page: ManagerPage } | { ok: false; r
 /**
  * `268`: a reply from the page. `ok`: herdr typed it into the pane, verbatim; `state` is the manager's state at
  * send time (`414`: `working` means Claude Code holds it and reads it during or after the turn) and `sentAt` an
- * ISO time taken just before the send. Refused, nothing typed: `blocked`, `not-live`, `empty`, `unknown`.
- * `failed`: herdr itself refused or could not be reached (`message` carries its words).
+ * ISO time taken just before the send. Refused, nothing typed: `blocked`, `not-live`, `empty`, `unknown`;
+ * `436`: `menu` (a menu is open on the screen, the screen cannot be judged or read: answer in herdr), `changed`
+ * (another pane or session took the manager's place during the checks). `failed`: herdr itself refused or could
+ * not be reached (`message` carries its words).
  */
 export type ManagerReplyResult =
   | { ok: true; state: "waiting" | "working"; sentAt: string }
-  | { ok: false; reason: "blocked" | "not-live" | "empty" | "unknown" | "failed"; message: string };
+  | {
+      ok: false;
+      reason: "blocked" | "not-live" | "empty" | "unknown" | "menu" | "changed" | "failed";
+      message: string;
+    };
 
 /**
  * `414`: a pick of the pinned question's option. `ok`: herdr typed the option's `reply` verbatim; `sentAt` as for
  * a reply. Refused, nothing typed: `working`, `blocked`, `not-live` (judged at send time), `changed` (the open
- * question is no longer the one picked from, or has no such option), `unknown`. `failed`: herdr refused.
+ * question is no longer the one picked from, has no such option, or `436` the fresh read did not contain it: try
+ * again), `unknown`; `436`: `menu` (a menu is waiting in the transcript or open on the screen, or the screen
+ * cannot be judged or read: answer in herdr), `status-unknown` (herdr's status is missing or not one that says the
+ * manager waits). `failed`: herdr refused.
  */
 export type ManagerPickResult =
   | { ok: true; reply: string; sentAt: string }
-  | { ok: false; reason: "working" | "blocked" | "not-live" | "changed" | "unknown" | "failed"; message: string };
+  | {
+      ok: false;
+      reason: "working" | "blocked" | "not-live" | "changed" | "unknown" | "menu" | "status-unknown" | "failed";
+      message: string;
+    };
 
 /**
  * `270`: one row of the manager reply box's completion list. `kind` says which list it came from: `skill`

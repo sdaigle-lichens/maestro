@@ -34,6 +34,7 @@ import {
   type SnapshotOptions,
   type TranscriptCache,
 } from "../../src/core/managers.js";
+import { IDLE_WITH_A_NUMBERED_QUESTION } from "./manager-screens-436.js";
 import type { HerdrPane, HerdrPort } from "../../src/core/herdr-client.js";
 import {
   focusManager,
@@ -726,7 +727,7 @@ describe("startLine: the copied start command (267)", () => {
 // ── 268: the manager page ──────────────────────────────────────────────────────────────────────────
 
 /** A fake herdr that records the actions the page takes; `screen` is what `agent read` answers. */
-function recordingHerdr(panes: HerdrPane[] | null, screen: string | null = null) {
+function recordingHerdr(panes: HerdrPane[] | null, screen: string | null = IDLE_WITH_A_NUMBERED_QUESTION) {
   const calls: string[][] = [];
   const port: HerdrPort = {
     listPanes: async () => panes,
@@ -746,6 +747,9 @@ function recordingHerdr(panes: HerdrPane[] | null, screen: string | null = null)
   };
   return { port, calls };
 }
+
+/** `436`: the calls that type or focus, without the screen reads the menu check now makes before typing. */
+const typedCalls = (calls: string[][]) => calls.filter((c) => c[0] !== "read");
 
 describe("a reply starting with < answers the open question (268)", () => {
   it("clears the needs-you badge", async () => {
@@ -807,7 +811,7 @@ describe("the reply rule (268, 414)", () => {
       state,
       sentAt: "2026-12-27T10:00:00.000Z",
     });
-    expect(h.calls).toEqual([["prompt", p.paneId, text]]);
+    expect(typedCalls(h.calls)).toEqual([["prompt", p.paneId, text]]);
   });
 
   it.each(["idle", "working"])(
@@ -835,7 +839,7 @@ describe("the reply rule (268, 414)", () => {
     expect((await loadManagerPage(key, { herdr: h.port, readMessages: none })).ok).toBe(true);
     panes.length = 0;
     expect(await replyToManager(key, "go on", h.port)).toMatchObject({ ok: false, reason: "not-live" });
-    expect(h.calls).toEqual([]);
+    expect(typedCalls(h.calls)).toEqual([]);
   });
 
   it("says herdr's own refusal is failed", async () => {
@@ -857,7 +861,7 @@ describe("the reply rule (268, 414)", () => {
     expect(await replyToManager(managerKey(root, "billing"), "  ", h.port)).toMatchObject({ reason: "empty" });
     expect(await replyToManager(managerKey(root, "billing"), "2", h.port)).toMatchObject({ reason: "not-live" });
     expect(await replyToManager(managerKey(root, "nope"), "2", h.port)).toMatchObject({ reason: "unknown" });
-    expect(h.calls).toEqual([]);
+    expect(typedCalls(h.calls)).toEqual([]);
   });
 });
 
@@ -866,13 +870,14 @@ describe("picking the pinned question's option (414)", () => {
   const options = (uuid: string) => asst(uuid, `${Q}\nShip 12?\n1. Yes, merge it\n2. No, wait\nAnswer with a number.`);
 
   it("only a waiting manager takes a pick", () => {
-    expect(pickRefusal("waiting")).toBeNull();
-    expect(pickRefusal("working")).toEqual({
+    expect(pickRefusal("waiting", "idle")).toBeNull();
+    expect(pickRefusal("waiting", "done")).toBeNull();
+    expect(pickRefusal("working", "working")).toEqual({
       reason: "working",
       message: "The manager is working. Nothing was sent: pick an option once it has finished its turn.",
     });
-    expect(pickRefusal("blocked")).toEqual(replyRefusal("blocked"));
-    expect(pickRefusal(null)).toEqual(replyRefusal(null));
+    expect(pickRefusal("blocked", "blocked")).toEqual(replyRefusal("blocked"));
+    expect(pickRefusal(null, null)).toEqual(replyRefusal(null));
   });
 
   it("types the option's reply verbatim, once, while the manager waits", async () => {
@@ -890,7 +895,7 @@ describe("picking the pinned question's option (414)", () => {
       now
     );
     expect(r).toEqual({ ok: true, reply: "2. No, wait", sentAt: "2026-12-27T10:00:00.000Z" });
-    expect(h.calls).toEqual([["prompt", p.paneId, "2. No, wait"]]);
+    expect(typedCalls(h.calls)).toEqual([["prompt", p.paneId, "2. No, wait"]]);
   });
 
   it.each([
@@ -903,7 +908,7 @@ describe("picking the pinned question's option (414)", () => {
     const t = transcripts({ [SID_A]: [options("a1")] });
     const r = await pickManagerOption(managerKey(root, "billing"), "a1", 1, { herdr: h.port, readMessages: t.read });
     expect(r).toMatchObject({ ok: false, reason });
-    expect(h.calls).toEqual([]);
+    expect(typedCalls(h.calls)).toEqual([]);
   });
 
   it("refuses a pick from a page loaded while waiting once herdr says working, typing nothing", async () => {
@@ -918,7 +923,7 @@ describe("picking the pinned question's option (414)", () => {
     p.agentStatus = "working";
     const r = await pickManagerOption(key, "a1", 1, { herdr: h.port, readMessages: t.read });
     expect(r).toMatchObject({ ok: false, reason: "working" });
-    expect(h.calls).toEqual([]);
+    expect(typedCalls(h.calls)).toEqual([]);
   });
 
   it.each([
@@ -935,7 +940,7 @@ describe("picking the pinned question's option (414)", () => {
     };
     const r = await pickManagerOption(managerKey(root, "billing"), "a1", 1, { herdr: h.port, readMessages });
     expect(r).toMatchObject({ ok: false, reason });
-    expect(h.calls).toEqual([]);
+    expect(typedCalls(h.calls)).toEqual([]);
   });
 
   it("refuses a pick when the pane leaves herdr or is replaced during the transcript read, typing nothing", async () => {
@@ -961,7 +966,7 @@ describe("picking the pinned question's option (414)", () => {
       ok: false,
       reason: "changed",
     });
-    expect(h.calls).toEqual([]);
+    expect(typedCalls(h.calls)).toEqual([]);
   });
 
   it("refuses a pick when the same pane id runs a different session during the transcript read, typing nothing", async () => {
@@ -978,7 +983,7 @@ describe("picking the pinned question's option (414)", () => {
       ok: false,
       reason: "changed",
     });
-    expect(h.calls).toEqual([]);
+    expect(typedCalls(h.calls)).toEqual([]);
   });
 
   it("a pick from a page loaded while waiting, once herdr says blocked, types nothing", async () => {
@@ -994,7 +999,7 @@ describe("picking the pinned question's option (414)", () => {
       ok: false,
       reason: "blocked",
     });
-    expect(h.calls).toEqual([]);
+    expect(typedCalls(h.calls)).toEqual([]);
   });
 
   it("a pick from a page loaded while waiting, then the pane gone from herdr, is refused not-live", async () => {
@@ -1274,7 +1279,7 @@ function portWith(
     },
     readPane: async (id) => {
       calls.push(["read", id]);
-      return null;
+      return IDLE_WITH_A_NUMBERED_QUESTION;
     },
     promptAgent: async (id, text) => {
       calls.push(["prompt", id, text]);

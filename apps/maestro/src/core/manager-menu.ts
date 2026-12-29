@@ -81,6 +81,67 @@ export function menuOptions(screen: string): MenuOption[] | null {
   return run.some((o) => o.cursor) ? run : null;
 }
 
+/** `436`: what the menu check before a typed reply or pick found on the screen. */
+export type ScreenMenuCheck = "menu" | "no-menu" | "cannot-tell";
+
+/** A horizontal rule line of Claude Code's input box, plain or with a title (`──── maestro-mgr ─`). */
+const RULE_LINE = /^\s*─{3,}(?:\s+\S.*?\s+─+)?\s*$/;
+/** The input box's prompt line: the prompt mark alone or before draft text. */
+const PROMPT_LINE = /^\s*[❯›](?:\s.*)?$/;
+/** The most lines below the input box (Claude Code's status lines) that still count as the box being last. */
+const STATUS_LINES_MAX = 4;
+/** The most draft lines inside the input box. */
+const BOX_LINES_MAX = 12;
+
+/**
+ * Whether the LAST thing on the screen is Claude Code's input box: a rule, a prompt line, any draft lines, a rule,
+ * then at most a few non-empty status lines, none of them numbered. Claude Code draws no input box while a menu
+ * (an `AskUserQuestion` or a permission prompt) is open: the menu takes its place.
+ */
+function inputBoxIsLast(lines: string[]): boolean {
+  let end = lines.length - 1;
+  let below = 0;
+  while (end >= 0 && !RULE_LINE.test(lines[end] as string)) {
+    const line = lines[end] as string;
+    if (line.trim() !== "") {
+      below += 1;
+      if (below > STATUS_LINES_MAX || OPTION_LINE.test(line)) return false;
+    }
+    end -= 1;
+  }
+  if (end < 2) return false;
+  for (let top = end - 1; top >= 0 && end - top <= BOX_LINES_MAX + 1; top -= 1) {
+    const line = lines[top] as string;
+    if (!RULE_LINE.test(line)) continue;
+    if (top + 1 >= end || !PROMPT_LINE.test(lines[top + 1] as string)) return false;
+    // A menu drawn between two rules (its cursor option right under the top rule) is not the box: what sits
+    // between the rules must not read as a menu. A lone draft such as "❯ 2. No, wait" is no menu (`menuOptions`
+    // needs a `1.` run of two or more); a draft typed as a numbered list with the mark on `1.` is refused (fails
+    // closed).
+    return menuOptions(lines.slice(top + 1, end).join("\n")) === null;
+  }
+  return false;
+}
+
+/**
+ * `436` Part B: whether a menu is open on `screen`, judged before the page types a reply or a pick. Three results,
+ * failing closed:
+ *
+ * - `no-menu`: the input box is the last thing on the screen (`inputBoxIsLast`); a numbered pick echoed above it
+ *   or a numbered question in the conversation does not matter;
+ * - `menu`: otherwise, a menu `menuOptions` reads, or any numbered line with a selection cursor;
+ * - `cannot-tell`: anything else. The page types nothing on `menu` or `cannot-tell`.
+ *
+ * `menuOptions` and `recogniseMenu` (the approval and permission buttons) are unchanged. A menu can still open
+ * between this check and the typing: the window is reduced, not closed.
+ */
+export function screenMenuCheck(screen: string): ScreenMenuCheck {
+  const lines = screen.split(/\r?\n/);
+  if (inputBoxIsLast(lines)) return "no-menu";
+  if (menuOptions(screen) !== null) return "menu";
+  return lines.some((line) => OPTION_LINE.exec(line)?.[1] !== undefined) ? "menu" : "cannot-tell";
+}
+
 /** A tool call of the manager itself, from its transcript. */
 export interface PendingToolUse {
   id: string;
@@ -117,6 +178,11 @@ export function pendingToolUses(messages: ManagerMessage[]): PendingToolUse[] {
     }
   }
   return pending;
+}
+
+/** `436`: the manager's own `AskUserQuestion` waits for its answer in this read (a menu it asked through). */
+export function hasPendingQuestionMenu(messages: ManagerMessage[]): boolean {
+  return pendingToolUses(messages).some((p) => p.name === "AskUserQuestion");
 }
 
 /**

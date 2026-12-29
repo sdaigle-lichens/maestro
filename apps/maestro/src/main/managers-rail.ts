@@ -24,6 +24,7 @@ import { nodeHerdr } from "../core/herdr-client.js";
 import { nodeHerdrEvents } from "../core/herdr-events.js";
 import { readStoredMessages } from "../core/index.js";
 import { loadManagerCompletions } from "../core/manager-completions.js";
+import { createQuestionMemory } from "../core/manager-question-memory.js";
 import {
   answerManagerMenu,
   focusManager,
@@ -35,7 +36,9 @@ import {
 import {
   MANAGERS_FALLBACK_POLL_MS,
   managersLiveUpdates,
+  olderViewRereads,
   refreshPanes,
+  rereadManager,
   type ManagersLiveUpdates,
 } from "../core/managers-live-updates.js";
 import { markSeen, readSeen, snapshotManagers, startLine, type TranscriptCache } from "../core/managers.js";
@@ -55,6 +58,15 @@ let lastSent = "";
 let inFlight: Promise<ManagersSnapshot> | null = null;
 let live: ManagersLiveUpdates | null = null;
 let openRoot: () => string | null = () => null;
+/**
+ * `436` A2: the early re-read after an older view of a transcript, and the one open-question memory per manager
+ * session that the badge (`snapshotManagers`), the page and a pick share. Memory only: gone when the app quits.
+ */
+const rereads = olderViewRereads({
+  reread: (key) =>
+    rereadManager(key, { transcripts, inFlight: () => inFlight, refresh: refreshManagers, notify: notifyActivity }),
+});
+const questions = createQuestionMemory({ onView: (key, older) => rereads.report(key, older) });
 
 function seenFile(): string {
   return path.join(app.getPath("userData"), "managers-seen.json");
@@ -79,6 +91,7 @@ export function refreshManagers(): Promise<ManagersSnapshot> {
     readMessages: readStoredMessages,
     seen: readSeen(seenFile()),
     transcripts,
+    questions,
   })
     .then((next) => {
       publish(next);
@@ -123,6 +136,7 @@ export function startManagersPoller(getOpenRoot: () => string | null): void {
 
 export function stopManagersPoller(): void {
   live?.stop();
+  rereads.stop();
   live = null;
 }
 
@@ -167,7 +181,7 @@ export async function markManagerSeen(key: unknown): Promise<ManagersSnapshot> {
  * screen). Any project's manager, not only the open project's; an unknown key answers `unknown`.
  */
 export function managerPage(key: unknown): Promise<ManagerPageResult> {
-  return loadManagerPage(key, { herdr, readMessages: readStoredMessages });
+  return loadManagerPage(key, { herdr, readMessages: readStoredMessages, questions });
 }
 
 /**
@@ -193,7 +207,11 @@ export async function pickManagerOptionPane(
   questionId: unknown,
   number: unknown
 ): Promise<ManagerPickResult> {
-  const result = await pickManagerOption(key, questionId, number, { herdr, readMessages: readStoredMessages });
+  const result = await pickManagerOption(key, questionId, number, {
+    herdr,
+    readMessages: readStoredMessages,
+    questions,
+  });
   if (result.ok) {
     if (typeof key === "string") transcripts.delete(key);
     void refreshManagers().catch(() => undefined);

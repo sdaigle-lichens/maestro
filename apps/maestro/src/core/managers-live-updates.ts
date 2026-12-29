@@ -179,6 +179,86 @@ export function managersLiveUpdates(opts: ManagersLiveUpdatesOptions): ManagersL
   };
 }
 
+// ── 436 A2: the early re-read after an older view ───────────────────────────────────────────────────
+
+/** How long after an older view of a transcript (`manager-question-memory.ts`) the manager is read again. */
+export const OLDER_VIEW_REREAD_MS = 1500;
+/** The most early re-reads in a row for one manager; a read that is not older resets the count. */
+export const OLDER_VIEW_MAX_REREADS = 3;
+
+export interface OlderViewRereadsOptions {
+  /** Reads the manager again (main: drop its cached transcript, refresh, notify its page). */
+  reread(key: string): Promise<unknown>;
+  timers?: LiveTimers;
+}
+
+export interface OlderViewRereads {
+  /** Each read's verdict, from the question memory's `onView`. */
+  report(key: string, olderView: boolean): void;
+  stop(): void;
+}
+
+/**
+ * `436` A2: right after a channel event, the SDK's reader returns an older view of the transcript for a few
+ * seconds. When a read looks older than the previous one, the manager is read again OLDER_VIEW_REREAD_MS later
+ * instead of at the next refresh, at most OLDER_VIEW_MAX_REREADS times in a row; one re-read is pending at a time
+ * per manager. A read that is not older cancels a pending re-read and resets the count.
+ */
+export function olderViewRereads(opts: OlderViewRereadsOptions): OlderViewRereads {
+  const timers = opts.timers ?? realTimers;
+  const state = new Map<string, { count: number; timer: unknown }>();
+  let running = true;
+  return {
+    report(key, olderView) {
+      const current = state.get(key);
+      if (!olderView) {
+        if (current?.timer != null) timers.clearTimeout(current.timer);
+        state.delete(key);
+        return;
+      }
+      if (!running || current?.timer != null) return;
+      const count = current?.count ?? 0;
+      if (count >= OLDER_VIEW_MAX_REREADS) return;
+      const entry: { count: number; timer: unknown } = { count: count + 1, timer: null };
+      entry.timer = timers.setTimeout(() => {
+        entry.timer = null;
+        if (!running) return;
+        let p: Promise<unknown>;
+        try {
+          p = opts.reread(key);
+        } catch (err) {
+          p = Promise.reject(err);
+        }
+        void p.catch(() => undefined);
+      }, OLDER_VIEW_REREAD_MS);
+      state.set(key, entry);
+    },
+    stop() {
+      running = false;
+      for (const entry of state.values()) if (entry.timer != null) timers.clearTimeout(entry.timer);
+      state.clear();
+    },
+  };
+}
+
+/**
+ * `436` A2: the early re-read of one manager. Waits for any refresh already running (it may hold the older read),
+ * drops the manager's cached transcript and starts a refresh in the same step, then names the manager to `notify`
+ * so an open page reads again too.
+ */
+export async function rereadManager(
+  key: string,
+  deps: Pick<RefreshPanesDeps, "transcripts" | "inFlight" | "refresh" | "notify">
+): Promise<ManagersSnapshot> {
+  for (let running = deps.inFlight?.() ?? null; running; running = deps.inFlight?.() ?? null) {
+    await running.catch(() => undefined);
+  }
+  deps.transcripts.delete(key);
+  const next = await deps.refresh();
+  deps.notify([key]);
+  return next;
+}
+
 /** The keys of the managers whose panes are in `paneIds`. */
 export function managerKeysForPanes(snapshot: ManagersSnapshot | null, paneIds: string[]): string[] {
   if (!snapshot) return [];

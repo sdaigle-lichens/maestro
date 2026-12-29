@@ -163,7 +163,32 @@ export function pickHint(page: ManagerPage): string | null {
     return "The manager is working: pick an option once it has finished its turn.";
   if (page.state === "blocked") return "The manager is blocked on a prompt: answer it in herdr.";
   if (!page.live || page.state === null) return "This manager is not running in herdr.";
-  return "The options can't be picked right now.";
+  // `436`: a waiting manager whose options main still disables (herdr names no waiting status, or a menu waits in
+  // the transcript): main's reason, without the "Nothing was sent" of a refused send.
+  return (
+    (page.pickBlockedReason && hintFromRefusal(page.pickBlockedReason)) || "The options can't be picked right now."
+  );
+}
+
+/**
+ * `436`: a refusal sentence read as a hint: "Nothing was sent" (and its colon or full stop) is dropped and the word
+ * after it capitalised, so "herdr does not say whether the manager is waiting. Nothing was sent: answer in herdr."
+ * reads "herdr does not say whether the manager is waiting. Answer in herdr." (the first word keeps its case: herdr
+ * is lower case). Empty when nothing else is left.
+ */
+export function hintFromRefusal(message: string): string {
+  return message
+    .replace(/\s*Nothing was sent[:.]?\s*/g, " ")
+    .trim()
+    .replace(/([.!?]\s+)([a-z])/g, (_m, lead: string, c: string) => lead + c.toUpperCase());
+}
+
+/**
+ * `436`: the options the pick list shows: only the pinned question's own. A newer marked question with no options
+ * shows none, never an earlier question's (the list is also keyed by the question id). Empty with no pinned question.
+ */
+export function pinnedOptions(page: Pick<ManagerPage, "pinnedQuestion">): ManagerQuestionOption[] {
+  return page.pinnedQuestion?.options ?? [];
 }
 
 /**

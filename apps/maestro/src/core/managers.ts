@@ -198,19 +198,165 @@ export function isMarkedQuestion(m: ManagerMessage): boolean {
   return isManagerText(m) && textOf(m.message).includes(MANAGER_QUESTION_MARKER);
 }
 
+// ── 436: what closes a marked question ──────────────────────────────────────────────────────────────
+
+/** `436`: the start of the user entry Claude Code writes after a compaction: its summary, never typed. */
+export const COMPACTION_SUMMARY_PREFIX = "This session is being continued from a previous conversation";
+/** `436`: the line Claude Code records when the person interrupts a turn: not text the person typed. */
+export const INTERRUPTION_PREFIX = "[Request interrupted by user";
+
 /**
- * The index of the open marked question: the newest marked question with no user reply after it, else -1.
- * Reports, channel lines and the manager's own status text in between do not close it (`268`: the page pins
- * it); only a reply from the person does. The badge (`transcriptFacts`) and the page share this one rule.
+ * `436`: a reply the person typed into the chat: `isUserReply`, minus the two user entries Claude Code writes
+ * itself (a compaction summary and an interruption line). `isUserReply` stays as it was for
+ * `pendingToolUses` (`manager-menu.ts`): which pending menu is recognised does not change.
+ */
+export function isTypedReply(m: ManagerMessage): boolean {
+  if (!isUserReply(m)) return false;
+  const text = textOf(m.message).trim();
+  return !text.startsWith(COMPACTION_SUMMARY_PREFIX) && !text.startsWith(INTERRUPTION_PREFIX);
+}
+
+function contentBlocks(message: unknown): Record<string, unknown>[] {
+  if (!message || typeof message !== "object") return [];
+  const content = (message as Record<string, unknown>).content;
+  return Array.isArray(content)
+    ? content.filter((b): b is Record<string, unknown> => !!b && typeof b === "object")
+    : [];
+}
+
+/** A tool result's text: its string content, or its `text` blocks joined; null when it has neither. */
+function toolResultText(content: unknown): string | null {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return null;
+  const texts = content.flatMap((b) =>
+    b && typeof b === "object" && (b as Record<string, unknown>).type === "text"
+      ? [(b as Record<string, unknown>).text]
+      : []
+  );
+  return texts.length > 0 && texts.every((t): t is string => typeof t === "string") ? texts.join("\n") : null;
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * `436`: how one answered `AskUserQuestion` was answered, from its tool result's text alone (the SDK's
+ * `getSessionMessages` drops the entry's `toolUseResult`). Claude Code writes each answer as
+ * `"<question>"="<answer>"`, quotes unescaped:
+ *
+ * - `free-text`: some question's answer is not one of that question's own option labels (the person typed it);
+ * - `option`: every answered question was answered by one of its listed labels (Approve, Reject, ...);
+ * - `none`: an errored or refused result, or a dismissed menu (`The user did not answer the questions.`);
+ * - `unknown`: the text cannot tell free text from a listed option (a multi-select question, an input or a
+ *   result of another shape). An `unknown` answer never closes a question.
+ */
+export type MenuAnswerKind = "free-text" | "option" | "none" | "unknown";
+
+export function menuAnswerKind(input: unknown, result: Record<string, unknown>): MenuAnswerKind {
+  if (result.is_error === true) return "none";
+  const text = toolResultText(result.content);
+  const questions = (input as { questions?: unknown } | null | undefined)?.questions;
+  if (text === null || !Array.isArray(questions) || questions.length === 0) return "unknown";
+  const kinds = questions.map((raw): MenuAnswerKind => {
+    const q = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
+    if (!q || typeof q.question !== "string" || q.question === "") return "unknown";
+    const head = `"${q.question}"="`;
+    const at = text.indexOf(head);
+    if (at < 0) return "none";
+    if (q.multiSelect === true) return "unknown";
+    const options = Array.isArray(q.options) ? q.options : [];
+    const labels = options.map((o) =>
+      typeof o === "string" ? o : o && typeof o === "object" ? (o as Record<string, unknown>).label : null
+    );
+    if (labels.length === 0 || !labels.every((l): l is string => typeof l === "string" && l !== "")) return "unknown";
+    const rest = text.slice(at + head.length);
+    const listed = labels.some((l) => new RegExp(`^${escapeRegExp(l)}"(?:$|[.,;\\s])`).test(rest));
+    return listed ? "option" : "free-text";
+  });
+  if (kinds.includes("free-text")) return "free-text";
+  if (kinds.includes("unknown")) return "unknown";
+  return kinds.includes("option") ? "option" : "none";
+}
+
+/**
+ * `436`: the indexes after `after` of the entries that close a marked question asked at `after`: a typed reply
+ * (`isTypedReply`), or the result of one of the manager's own `AskUserQuestion` calls, paired by tool-use id,
+ * answered with free text (`menuAnswerKind`). A listed option, a dismissed, errored or refused menu, a worker's
+ * or channel's message, a compaction summary and an interruption line never close it. `after` = -1 scans all.
+ */
+export function closingIndexes(messages: ManagerMessage[], after: number): number[] {
+  const asks = new Map<string, unknown>();
+  const closing: number[] = [];
+  messages.forEach((m, i) => {
+    if (m.parent_tool_use_id) return;
+    if (m.type === "assistant") {
+      for (const b of contentBlocks(m.message))
+        if (b.type === "tool_use" && b.name === "AskUserQuestion" && typeof b.id === "string") asks.set(b.id, b.input);
+      return;
+    }
+    if (i <= after || m.type !== "user") return;
+    if (isTypedReply(m)) {
+      closing.push(i);
+      return;
+    }
+    const answered = contentBlocks(m.message).some(
+      (b) =>
+        b.type === "tool_result" &&
+        typeof b.tool_use_id === "string" &&
+        asks.has(b.tool_use_id) &&
+        menuAnswerKind(asks.get(b.tool_use_id), b) === "free-text"
+    );
+    if (answered) closing.push(i);
+  });
+  return closing;
+}
+
+/** `436`: the index of the newest marked question, open or not, else -1. */
+export function newestQuestionIndex(messages: ManagerMessage[]): number {
+  return messages.findLastIndex((m) => isMarkedQuestion(m));
+}
+
+/**
+ * The index of the open marked question in one read: the newest marked question with nothing after it that
+ * closes it (`closingIndexes`, `436`), else -1. Reports, channel lines and the manager's own status text in
+ * between do not close it (`268`: the page pins it). A newer marked question replaces an older one. Over
+ * several reads of one session the badge and the page go through `QuestionTracker` (`436` A2), which keeps a
+ * question an older view of the transcript leaves out.
  */
 export function openQuestionIndex(messages: ManagerMessage[]): number {
-  let lastQuestion = -1;
-  let lastReply = -1;
-  messages.forEach((m, i) => {
-    if (isMarkedQuestion(m)) lastQuestion = i;
-    else if (isUserReply(m)) lastReply = i;
-  });
-  return lastQuestion > lastReply ? lastQuestion : -1;
+  const question = newestQuestionIndex(messages);
+  return question >= 0 && closingIndexes(messages, question).length === 0 ? question : -1;
+}
+
+/** `436` A2: the open question a `QuestionTracker` remembers for one manager session. */
+export interface RememberedQuestion {
+  /** `messageId` of the marked question. */
+  id: string;
+  /** The marked question's entry as last read. */
+  message: ManagerMessage;
+  /** Its `timestamp` in ms, or null when it has none. */
+  at: number | null;
+}
+
+/** `436` A2: what one read of a session's transcript showed, folded into the memory. */
+export interface QuestionObservation {
+  /** The open question after this read (from the read or remembered), or null. */
+  question: RememberedQuestion | null;
+  /** Its index in this read, or -1 when this read does not contain it (shown from memory). */
+  inView: number;
+  /** This read looks older than one seen before (its newest entry is older, or it is empty). */
+  olderView: boolean;
+}
+
+/**
+ * `436` A2: the one open-question memory per manager session, shared by the rail badge and the page
+ * (`createQuestionMemory`, `manager-question-memory.ts`). Keys are manager keys.
+ */
+export interface QuestionTracker {
+  observe(key: string, sessionId: string, messages: ManagerMessage[]): QuestionObservation;
+  /** The open question remembered for `key` in `sessionId`, without a new read. */
+  open(key: string, sessionId: string): RememberedQuestion | null;
 }
 
 /** An option line: optional indent, a 1-2 digit number, `.`, whitespace, then text. */
@@ -397,6 +543,11 @@ export interface SnapshotOptions {
   now?: number;
   /** Main's cache; omitted, every transcript is read. */
   transcripts?: TranscriptCache;
+  /**
+   * `436` A2: main's open-question memory, shared with the page. Each transcript read is folded into it, and the
+   * badge shows its open question (also on a cached read). Omitted, the badge judges each read alone.
+   */
+  questions?: QuestionTracker;
 }
 
 export function stateOf(agentStatus: string | null): ManagerAvatar["state"] {
@@ -722,6 +873,7 @@ async function factsFor(
     return cached.facts;
   const messages = await readManagerTranscript(opts.readMessages, pane.sessionId, [pane.cwd, match.root]);
   const facts = transcriptFacts(messages);
+  opts.questions?.observe(key, pane.sessionId, messages);
   opts.transcripts?.set(key, {
     sessionId: pane.sessionId,
     agentStatus: pane.agentStatus,
@@ -785,7 +937,12 @@ export async function snapshotManagers(opts: SnapshotOptions): Promise<ManagersS
   ) => {
     const facts = await factsFor(match, key, opts, now);
     const state = stateOf(match.pane.agentStatus);
-    const needsYou = state === "blocked" || facts.openQuestion;
+    // `436` A2: with the shared memory, the badge's open question is the memory's (the page shows the same one).
+    const sessionId = match.pane.sessionId;
+    const openQuestion = opts.questions
+      ? sessionId !== null && opts.questions.open(key, sessionId) !== null
+      : facts.openQuestion;
+    const needsYou = state === "blocked" || openQuestion;
     const seenId = opts.seen[key]?.lastMessageId ?? null;
     avatars.push({
       key,

@@ -18,6 +18,7 @@ import {
   type ManagerMessage,
   type ReadMessages,
 } from "../../src/core/managers.js";
+import { IDLE_WITH_A_NUMBERED_QUESTION } from "./manager-screens-436.js";
 import type { HerdrPane, HerdrPort } from "../../src/core/herdr-client.js";
 import {
   answerManagerMenu,
@@ -83,7 +84,7 @@ function recordingHerdr(panes: HerdrPane[]) {
   const calls: unknown[][] = [];
   const port: HerdrPort = {
     listPanes: async () => panes,
-    readPane: async () => "screen",
+    readPane: async () => IDLE_WITH_A_NUMBERED_QUESTION,
     promptAgent: async (id, text) => {
       calls.push(["prompt", id, text]);
       return { ok: true };
@@ -339,7 +340,7 @@ describe("pick, menu answer and review file with a session key (435)", () => {
   it("types the pinned option's reply to a waiting session manager, found again by its session", async () => {
     const root = project();
     scope(root, "101", { name: "mgr", sid: SID_A, at: "2026-12-01T10:00:00.000Z" }, "Do it");
-    const p = pane({ cwd: root, sessionId: SID_A, title: "mgr", agentStatus: "waiting" });
+    const p = pane({ cwd: root, sessionId: SID_A, title: "mgr", agentStatus: "idle" });
     const h = recordingHerdr([p]);
     const key = sessionManagerKey(root, SID_A);
     const now = () => new Date("2026-12-27T10:00:00.000Z");
@@ -351,7 +352,7 @@ describe("pick, menu answer and review file with a session key (435)", () => {
   it("a manager with no task can take a pick while it waits", async () => {
     const root = project();
     stored(root, SID_B, "Release Captain", "manager");
-    const p = pane({ cwd: root, sessionId: SID_B, agentStatus: "waiting" });
+    const p = pane({ cwd: root, sessionId: SID_B, agentStatus: "idle" });
     const h = recordingHerdr([p]);
     const opts = {
       herdr: h.port,
@@ -371,7 +372,7 @@ describe("pick, menu answer and review file with a session key (435)", () => {
       ok: false,
       reason: "working",
     });
-    const waiting = recordingHerdr([pane({ cwd: root, sessionId: SID_A, agentStatus: "waiting" })]);
+    const waiting = recordingHerdr([pane({ cwd: root, sessionId: SID_A, agentStatus: "idle" })]);
     const opts = sessionOpts(waiting.port, [optionsMsg("a1")]);
     expect(await pickManagerOption(key, "a9", 1, opts)).toMatchObject({ ok: false, reason: "changed" });
     expect(await pickManagerOption(key, "a1", 3, opts)).toMatchObject({ ok: false, reason: "changed" });
@@ -382,7 +383,7 @@ describe("pick, menu answer and review file with a session key (435)", () => {
   it("refuses a pick with a session key when the session leaves its pane during the transcript read, typing nothing", async () => {
     const root = project();
     scope(root, "101", { name: "mgr", sid: SID_A, at: "2026-12-01T10:00:00.000Z" });
-    const panes = [pane({ cwd: root, sessionId: SID_A, agentStatus: "waiting" })];
+    const panes = [pane({ cwd: root, sessionId: SID_A, agentStatus: "idle" })];
     const h = recordingHerdr(panes);
     const swapped = async () => {
       panes[0] = { ...panes[0], sessionId: SID_B };
