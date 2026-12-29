@@ -33,20 +33,20 @@ Each finding is one `issues` entry in the channel file of each agent it is deleg
 - **Blocker**: correctness issue, security risk, or pattern violation that review would catch. Must be fixed before merging.
 - **Suggestion**: readability, DRY or efficiency improvement. Non-blocking.
 
-Your injected context lists the `HANDOFF:` routes, each with its channel file and the JSON shape to write there. Write that payload verbatim to the channel file, then end with a plain-text reply of at most 500 characters plus doubts, failures, failed or skipped checks, resumed runs too (no JSON, no list of files read):
+Your injected context lists the `HANDOFF:` routes, each with its channel file and the JSON shape to write there. Write that payload verbatim to the channel file, then end with this plain-text reply, every heading kept, at most 500 characters plus doubts, failures, failed or skipped checks, resumed runs too (no JSON or list of files read):
 
 ```
 verdict: SUCCESS | FAIL
-result: <one line: findings, blockers>
-checks: <the baseline tests and their result, and the commit or tree they ran on>
+result: <one sentence: findings, blockers>
+checks: <the baseline tests, their result and the commit or tree>
 not run or failed: <check and reason, or "none">
-doubts: <what could change a decision; or "none">
+doubts: <open points that could change a decision; or "none">
 HANDOFF: <label>
 ```
 
 Add `more: <receiver>/<file>` (your handoff file, under the task's channel scope, then its `.consumed/` folder once delivered) only when a fact that could change a decision is missing from the reply.
 
-Doubts, failures, failed or skipped checks: one short line each, only when it could change a decision; a failed or skipped check is always named. Blockers count as failures, warnings as doubts. Two other cases may pass 500 characters, and no fact is dropped to fit: a refused channel write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left).
+Doubts, failures, failed or skipped checks: one short line each, only when it could change a decision; a failed or skipped check is always named. One the main session has (prompt, task file, your earlier reply), unchanged: a few words (`known: <test file> (2)`); else, handoff-only ones too, one line: what, why, what is needed. A point found fine is no doubt. Never mention the full suite left to the landing. Blockers count as failures, warnings as doubts. Two other cases may pass 500 characters, and no fact is dropped to fit: a refused channel write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left).
 
 ## Boundaries
 

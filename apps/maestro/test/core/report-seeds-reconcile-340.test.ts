@@ -233,7 +233,14 @@ describe("340 shorter report bodies", () => {
   const VERDICT_NOTE =
     "Your `verdict:` and `HANDOFF:` lines must agree: a real defect ends with the matching condition-edge label " +
     "when the workflow has one. FAIL with `HANDOFF: success`, or no `HANDOFF:` line, is never read as success.";
-  const REPLY_LINES = ["result: <one line>", "checks:", "not run or failed:", "doubts:", "more:", "HANDOFF: <label>"];
+  const REPLY_LINES = [
+    "result: <the outcome, one sentence>",
+    "checks:",
+    "not run or failed:",
+    "doubts:",
+    "more:",
+    "HANDOFF: <label>",
+  ];
 
   it("each body is shorter than before", () => {
     expect(seededReportDefault("backend").length).toBeLessThanOrEqual(2055);
@@ -263,7 +270,7 @@ describe("340 shorter report bodies", () => {
       "test_origin",
       "hints_skipped",
       "known_gaps",
-      'The full suite left to the landing is no check "not run"',
+      "never mention the full suite left to the landing", // `433`
       "FAIL only for a defect in the code or tests this task changed",
       "skill_gaps",
     ])
@@ -289,18 +296,18 @@ describe("340 shorter report bodies", () => {
 });
 
 // `430`: an unedited copy of a known body still counts as that body with trailing whitespace added (an editor or
-// formatter newline, CRLF). The 428 body is the last recorded prior (the body task 428 shipped). A BOM or a leading
+// formatter newline, CRLF). The last recorded prior is the body task 430 shipped (the 428 one before `433`). A BOM or a leading
 // space is an edit and is not trimmed.
 describe.each(PATHS)("%s path: known body + trailing whitespace is still unedited (430)", (p) => {
-  const pre428 = () => priorReportSeeds("backend").at(-1)!;
+  const prior = () => priorReportSeeds("backend").at(-1)!;
   const BOM = String.fromCharCode(0xfeff);
 
   it.each(["\n", "\n\n", "  \n", "\r\n"])(
-    "an untracked file holding the 428 body plus %j is adopted and brought to the current text",
+    "an untracked file holding the last prior body plus %j is adopted and brought to the current text",
     (ws) => {
       storeHolding(p);
       fs.mkdirSync(path.dirname(reportFile), { recursive: true });
-      fs.writeFileSync(reportFile, pre428() + ws);
+      fs.writeFileSync(reportFile, prior() + ws);
       writeReportsSlice({});
       expect(syncVia(p).adopted).toContain("backend");
       expect(fs.readFileSync(reportFile, "utf8")).toBe(seededReportDefault("backend"));
@@ -308,11 +315,11 @@ describe.each(PATHS)("%s path: known body + trailing whitespace is still unedite
   );
 
   it.each([BOM, " "])(
-    "an untracked file with a leading %j before the 428 body is an edit: not adopted, left as it is",
+    "an untracked file with a leading %j before the last prior body is an edit: not adopted, left as it is",
     (lead) => {
       storeHolding(p);
       fs.mkdirSync(path.dirname(reportFile), { recursive: true });
-      const copy = lead + pre428() + "\n";
+      const copy = lead + prior() + "\n";
       fs.writeFileSync(reportFile, copy);
       writeReportsSlice({});
       expect(syncVia(p).adopted).not.toContain("backend");
@@ -320,8 +327,8 @@ describe.each(PATHS)("%s path: known body + trailing whitespace is still unedite
     }
   );
 
-  it("a store row holding the 428 body plus a newline is upgraded to current (430)", () => {
-    storeHolding(p, pre428() + "\n", 3);
+  it("a store row holding the last prior body plus a newline is upgraded to current (430)", () => {
+    storeHolding(p, prior() + "\n", 3);
     const row = readAgentReportDefault("backend", storeFor(p))!;
     expect(row.content).toBe(seededReportDefault("backend"));
     expect(row.version).toBe(4);
