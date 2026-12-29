@@ -3483,7 +3483,11 @@
       "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md"
     ],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "d25abcc18914ce9e2fbb95d8cd8facdd7db163ad",
+      "at": "2026-12-29T02:55:59.178Z"
+    }
   },
   "431-exploration-measure-what-a-landing-costs-then-recommend-a-single-landing-command-a-haiku-landing-helper-both-or-neither.md": {
     "status": "ready",
