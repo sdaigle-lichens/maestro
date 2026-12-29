@@ -1055,6 +1055,48 @@
       "topic": "close-worker before finish-worker",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p175",
+      "source": {
+        "kind": "worker",
+        "task": "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
+        "session": "token-saving-444"
+      },
+      "at": "2026-12-29T19:47:24.944Z",
+      "description": "Scribe's first pass incomplete: ~45 outcome rows missing gaps (316, 325 x2, 398, other fields), an extra 087/092 row, and a refused tools.Bash short form documented as allowed; cost one reviewer FAIL round and a manager question (q101).",
+      "evidence": "reviewer verdict FAIL, channels/task-444/scribe/reviewer.md; scribe's own doubt: 'covers about 45 gap rows, not every item'",
+      "topic": "incomplete first pass",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p176",
+      "source": {
+        "kind": "worker",
+        "task": "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
+        "session": "token-saving-444"
+      },
+      "at": "2026-12-29T19:47:25.042Z",
+      "description": "Workflow 'Documentation' has only @scribe; the task's reviewer criterion needed @reviewer added to the plan by hand, and its fail verdict had no route, so it went to the manager as a question.",
+      "evidence": "hook: '@reviewer unrouted: HANDOFF: fail, which no condition edge in workflow \"Documentation\" handles'",
+      "topic": "workflow lacks review edge",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p177",
+      "source": {
+        "kind": "worker",
+        "task": "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
+        "session": "token-saving-444"
+      },
+      "at": "2026-12-29T19:47:25.140Z",
+      "description": "Scribe was resolved to a small model (claude-haiku-5-5) for a 19-report code-checking audit; likely contributed to the incomplete first pass.",
+      "evidence": "Agent launch metadata resolvedModel: claude-haiku-5-5 for subagent_type scribe",
+      "topic": "agent model choice",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
