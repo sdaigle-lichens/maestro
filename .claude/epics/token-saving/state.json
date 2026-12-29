@@ -770,12 +770,12 @@
     {
       "name": "token-saving-430",
       "task": ".claude/maestro-tasks/430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
-      "pane": "w1:p1W",
       "added_at": "2026-12-29T01:00:19.878Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-29T02:56:43.183Z"
     }
   ],
   "log": [
@@ -9893,6 +9893,13 @@
       "file": "inbox/r398-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
       "at": "2026-12-29T01:46:42.817Z",
       "from": "token-saving-430"
+    },
+    {
+      "kind": "ack",
+      "id": "r398",
+      "file": "inbox/r398-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T02:56:08.750Z",
+      "by": "maestro-mgr-9fd8e550"
     }
   ],
   "boundaries": {
