@@ -39,7 +39,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Landing cost against 418: measured by lone task 431 (manager `maestro-mgr-c82c53c2`), not here.
 - No worker-prune until 431 is done or `maestro-mgr-c82c53c2` says so: the 424 and 427 worktrees and transcripts are kept for the user's metrics and 431 (their message, 2026-12-28).
 - 430 (merged 2026-12-28): see EPIC-decisions.md; its live check on 432 is done (2026-12-29, figures there); 433 follows it up. The maestro-review-checklist gap from 432 is handled (68a5c193).
-- 433 is on hold (2026-12-29): the user wants its plan reviewed first. Do not spawn it, whatever `ready` prints, until session "Maestro worker context bloat" says the task file is final.
+- 433: plan-reviewed 2026-12-29, findings F1 to F4 agreed, task file final (e3d6184e). F4 was the user's choice: the main session names known failures and open doubts in each dispatch prompt. Start it only on the user's go, not automatically (relayed by "Maestro worker context bloat").
 - After 433 merges: keep the worktree, session log and handoff files (`.consumed/` included) of the first task run under its rule until session "Maestro worker context bloat" says its size check is done (target: average 1,000 characters or less, no decision-changing doubt missing). `maestro-mgr-c82c53c2` does the same if that task is theirs.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
@@ -49,6 +49,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 433 (replies carry only new, relevant facts) | report defaults, writing style, agent files, own reports and forks, plugin.json, plugin libs, handoff-contract.md | Patch bump. No overlap with 431 (changes no reply rule). |
+| 1 | 433 (replies carry only new, relevant facts) | report defaults, writing style, agent files, orchestrator template and its rendered copy, own reports and forks, plugin.json, plugin libs, handoff-contract.md, report-seeds-reconcile-340 test | Patch bump. No overlap with 431 (changes no reply rule). |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
