@@ -3509,5 +3509,10 @@
       "sha": "9785023f8c465dd494d7729e77f386b88d39e402",
       "at": "2026-12-29T14:06:54.978Z"
     }
+  },
+  "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
   }
 }
