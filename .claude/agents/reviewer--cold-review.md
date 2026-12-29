@@ -31,9 +31,10 @@ result: <one line>
 checks: <each command and its result, and the commit or tree they ran on>
 not run or failed: <check and reason, or "none">
 doubts: <warnings and what could change a decision; or "none">
-more: <handoff file path, only when something important did not fit>
 HANDOFF: <label>
 ```
+
+Add `more: <receiver>/<file>` (your handoff file, under the task's channel scope, then its `.consumed/` folder once delivered) only when a fact that could change a decision is missing from the reply.
 
 Your injected context lists the `HANDOFF:` routes, each with its channel file and the JSON shape to write there. Write that payload verbatim to the channel file (never into the reply), then end with the matching `HANDOFF:` line. Only three cases may pass 500 characters, and no fact is dropped to fit: a refused channel write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, blockers or warnings with no handoff file to go to.
 
