@@ -1688,16 +1688,17 @@
     "backend": {
       "id": "backend",
       "syncedFrom": {
-        "version": 9,
-        "hash": "e6cdc02d26b623407cd107fe607f371e4e0f877b108873b11a3d9ef61b849d4a",
-        "baseHash": "f46f84761bff10179234b1fe37b6df802be6f89c6199b7cae49065473694b7e1"
+        "version": 11,
+        "hash": "a0b29545fd85f8f31fb32441d39c941fd4cd00c26562d8a27951890129ee2202",
+        "baseHash": "0e1a630c1c2d918d125ab6c8af184d648e88a68f6822bc0d0e22ae282777f886"
       }
     },
     "frontend": {
       "id": "frontend",
       "syncedFrom": {
-        "version": 6,
-        "hash": "30355acc4b09a46dcfeafe140803fb585b862d516b7fc3a0fdb0c2545c4c628e"
+        "version": 8,
+        "hash": "7cadc9114c6358e2ce6a80db68d4c9d64f67ffa16b907c791455699d0181130a",
+        "baseHash": "231ace348d1c601b03f2c954e03ca22669df2ca9f470ca4ca2904544033569c7"
       }
     },
     "scribe": {
@@ -1711,9 +1712,9 @@
     "test": {
       "id": "test",
       "syncedFrom": {
-        "version": 10,
-        "hash": "59b629f265cc4bc7b5337b737e68a93f515f3a0c6f41a38965b1b0149810d4ed",
-        "baseHash": "02c2cb4076e1140bbe77929586cae21a6c5684ed483a35415f641ccaf48f03a6"
+        "version": 13,
+        "hash": "7b0288219cd70013ffd4c2b8ca21e8fabd6d8f3d4d3cd7762f7d724cfb1eab01",
+        "baseHash": "4eed8087a6c1a6b48c177738dedf51a650e049aa0c21f1b28b3f413ea9e3d6c3"
       }
     }
   },
@@ -1863,5 +1864,6 @@
   "manager_approval": true,
   "worker_code_mode": true,
   "manager_channels": true,
-  "manager_plain_questions": true
+  "manager_plain_questions": true,
+  "secret_scan": true
 }
