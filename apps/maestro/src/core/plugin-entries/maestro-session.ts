@@ -459,6 +459,21 @@ export {
   readFileNoFollow,
 } from "../worktree-footprint.js";
 
+// `429`: the session state copied into and out of a worktree, and the session.json, pointer and clearing around it,
+// never follow a link on either side.
+export {
+  copyStateTreeNoFollow,
+  type SkippedEntry,
+  mkdirNoFollow,
+  removeNoFollow,
+  unlinkNoFollow,
+  readDirNoFollow,
+  writeAtomicNoFollow,
+  ensureIgnoredFolderNoFollow,
+  withLinkAdvice,
+  WorktreeLinkRefusal,
+} from "../no-follow-fs.js";
+
 // `387`: the stamped writes, no-follow; maestro-tasks.cjs (hand-written) delegates its writeStamped and
 // stampExisting here so the docker-merge's tracker writes and the app's share one implementation. `391`: and its
 // readCurrentShared, so a stale container's `done` reads the stamp's copy exactly as the epic commands do.

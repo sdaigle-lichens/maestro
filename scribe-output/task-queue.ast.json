@@ -116,8 +116,8 @@
       "type": "function",
       "name": "unlinkNoFollow",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 419,
-      "end_line": 425,
+      "start_line": 495,
+      "end_line": 501,
       "signature": "function unlinkNoFollow(root: string, file: string): void",
       "contentHash": "1b4658b837caaad2be6cf5cbb290b506d48c0df5af91bda0ce8e124766cf9ce1",
       "status": "live",
@@ -336,6 +336,24 @@
       "end_line": 2150,
       "signature": "function writeReviewRequest(projectRoot: string, task: string, file: string, sender?: string): WrittenReviewRequest | null",
       "contentHash": "1bd1ddfd888f9f8e2812004ea1c38fb1b7bf9ff30848729b348b6b654e5c10ac",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "0d249d6eef5338215a8c1d5ef736bb60",
+      "displayKey": "task-queue::function::copyStateTreeNoFollow",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "copyStateTreeNoFollow",
+      "filepath": "apps/maestro/src/core/no-follow-fs.ts",
+      "start_line": 404,
+      "end_line": 414,
+      "signature": "function copyStateTreeNoFollow(srcRoot: string, src: string, destRoot: string, dest: string, skip: ReadonlySet<string> = new Set()): SkippedEntry[]",
+      "contentHash": "aab09b0e95dddc03f1563330268e8d65459e667aebbb83355936cbc05a023ea4",
       "status": "live",
       "ast": {},
       "agent": {
@@ -584,8 +602,8 @@
       "type": "function",
       "name": "withLinkAdvice",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 529,
-      "end_line": 541,
+      "start_line": 605,
+      "end_line": 617,
       "signature": "function withLinkAdvice(act: () => T, verb: \"written\" | \"read\" = \"written\"): T",
       "contentHash": "d5a451f8983d43152a73609cd19b22a0986c58b72247cb63a818fcecb80c0cf3",
       "status": "live",
@@ -1250,8 +1268,8 @@
       "type": "function",
       "name": "ensureIgnoredFolderNoFollow",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 518,
-      "end_line": 523,
+      "start_line": 594,
+      "end_line": 599,
       "signature": "function ensureIgnoredFolderNoFollow(root: string, dir: string): void",
       "contentHash": "9f225aaf4a52877b19bc068f0228b447be130fd0910213188ac446f6e3b489b5",
       "status": "live",
@@ -1326,6 +1344,24 @@
       "end_line": 654,
       "signature": "function listTracked(git: GitRunner, root: string, listFile: string): string[] | null",
       "contentHash": "f5c8020dd857ca04d10da1b349910a43a1216613641ef2b47cf6b964a702aebe",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "2f91c48114761ea25a16fcdca039b0b1",
+      "displayKey": "task-queue::type-def::SkippedEntry",
+      "concept": "task-queue",
+      "type": "type-def",
+      "name": "SkippedEntry",
+      "filepath": "apps/maestro/src/core/no-follow-fs.ts",
+      "start_line": 380,
+      "end_line": 383,
+      "signature": "export interface SkippedEntry {",
+      "contentHash": "923b0785b6ee7b5329dd115464dcbda4e1f7789f073299bfbdb4874b5c2b747e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -2504,6 +2540,24 @@
       }
     },
     {
+      "_key": "513799a0c218746fbd272d3a0fcc3338",
+      "displayKey": "task-queue::function::copyStateEntries",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "copyStateEntries",
+      "filepath": "apps/maestro/src/core/no-follow-fs.ts",
+      "start_line": 416,
+      "end_line": 448,
+      "signature": "function copyStateEntries(srcRoot: string, src: string, destRoot: string, dest: string, skip: ReadonlySet<string>, skipped: SkippedEntry[]): void",
+      "contentHash": "ec97a33fa564f1a6375cbf11bc0f55532cd50f21fe4af12c00b4683033b1b85a",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "51408c0433ef600f70c901f97395d174",
       "displayKey": "task-queue::type-def::EpicBoundaries",
       "concept": "task-queue",
@@ -2672,8 +2726,8 @@
       "type": "function",
       "name": "writeAtomicNoFollow",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 392,
-      "end_line": 416,
+      "start_line": 468,
+      "end_line": 492,
       "signature": "function writeAtomicNoFollow(root: string, file: string, data: string | Buffer): void",
       "contentHash": "7edba2b2aa1d6053605d8a4b761e6d630f1cecddafc2cb6e07d86d8905fb40c9",
       "status": "live",
@@ -2744,8 +2798,8 @@
       "type": "type-def",
       "name": "ListedFile",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 443,
-      "end_line": 446,
+      "start_line": 519,
+      "end_line": 522,
       "signature": "export interface ListedFile {",
       "contentHash": "7ca15ffa2f5939158ad38a721f0390426d60244f1de7c28bc394770c3d7f7936",
       "status": "live",
@@ -3428,8 +3482,8 @@
       "type": "function",
       "name": "moveFileNoFollow",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 501,
-      "end_line": 512,
+      "start_line": 577,
+      "end_line": 588,
       "signature": "function moveFileNoFollow(root: string, from: string, to: string): void",
       "contentHash": "7bf4258c62405ade1b49587329be4dca13b152c8153c3242489c3012821efd5e",
       "status": "live",
@@ -3770,8 +3824,8 @@
       "type": "function",
       "name": "createFileNoFollow",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 382,
-      "end_line": 384,
+      "start_line": 458,
+      "end_line": 460,
       "signature": "function createFileNoFollow(root: string, file: string, data: string | Buffer): void",
       "contentHash": "77f3c82638af24fa148e5ef676bc8db9478dd839c1287ca40b0b33cdd996c5b5",
       "status": "live",
@@ -4250,6 +4304,24 @@
       }
     },
     {
+      "_key": "8cbc19992711a1c65f3e00a4faa7033a",
+      "displayKey": "task-queue::function::readRegularNoFollow",
+      "concept": "task-queue",
+      "type": "function",
+      "name": "readRegularNoFollow",
+      "filepath": "apps/maestro/src/core/no-follow-fs.ts",
+      "start_line": 386,
+      "end_line": 393,
+      "signature": "function readRegularNoFollow(root: string, file: string): { data: Buffer; mode: number; }",
+      "contentHash": "e20dd6a42b77772de64e3f045e27813f7eb3b3fbc81e4786dedd0faaee5f4f04",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
       "_key": "8cd9879886d773ffda1596674539dc10",
       "displayKey": "task-queue::type-def::EpicAckEntry",
       "concept": "task-queue",
@@ -4436,8 +4508,8 @@
       "type": "function",
       "name": "readDirNoFollow",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 428,
-      "end_line": 435,
+      "start_line": 504,
+      "end_line": 511,
       "signature": "function readDirNoFollow(root: string, dir: string): fs.Dirent<string>[] | null",
       "contentHash": "6fbb4506b31856e0df51f8e22e7aff23d73ceedb2dd5de78d44464f7615e5006",
       "status": "live",
@@ -5678,8 +5750,8 @@
       "type": "function",
       "name": "unlinkFileNoFollow",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 471,
-      "end_line": 480,
+      "start_line": 547,
+      "end_line": 556,
       "signature": "function unlinkFileNoFollow(root: string, file: string, when?: (st: fs.Stats) => boolean): boolean",
       "contentHash": "ee7488c5c69aa5689178dd2f5175115ea5089c7290059d88dbee8095b280a46a",
       "status": "live",
@@ -5768,8 +5840,8 @@
       "type": "function",
       "name": "rmdirNoFollow",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 486,
-      "end_line": 495,
+      "start_line": 562,
+      "end_line": 571,
       "signature": "function rmdirNoFollow(root: string, dir: string, when?: (st: fs.Stats) => boolean): boolean",
       "contentHash": "5b7d2ec3d0cd7f1948258ecbe83f6987ef96542ca678f1d9d2d47f9bedafe0af",
       "status": "live",
@@ -6182,8 +6254,8 @@
       "type": "function",
       "name": "listFilesNoFollow",
       "filepath": "apps/maestro/src/core/no-follow-fs.ts",
-      "start_line": 449,
-      "end_line": 465,
+      "start_line": 525,
+      "end_line": 541,
       "signature": "function listFilesNoFollow(root: string, dir: string): ListedFile[]",
       "contentHash": "72b72c09b5ab075f3929458a7eca7436d7675b366ecb3db32b3343aab481adf4",
       "status": "live",
@@ -8116,19 +8188,6 @@
       }
     },
     {
-      "_key": "11e5c9db7db0912978eb2a8476fbddc4",
-      "_from": "vertices/c430dbc085a7bc75ef679067793cad95",
-      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 488,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "11ff4a9580dcf86ba0cfc157c9cf2b62",
       "_from": "vertices/0cfdfbc6c93b100e6f1d2e98b4d18e20",
       "_to": "vertices/0c030394bf7b0d306056206f01085c16",
@@ -8623,19 +8682,6 @@
       }
     },
     {
-      "_key": "1b575e52257d3e1424a214c74899ad16",
-      "_from": "vertices/94d0d278d0c89f63e190433f558d7b0f",
-      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 430,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "1bae13ed9faa6944093cb56cc14bf000",
       "_from": "vertices/e3434a896ed12743adde4ec6990eea60",
       "_to": "vertices/e08388d4a2b2c17ab1bbf2d70b5e2ea5",
@@ -8883,6 +8929,19 @@
       }
     },
     {
+      "_key": "1f378b96fd73d582041db5e4e05e012a",
+      "_from": "vertices/2b1436cf063909282cc4dece29622fdd",
+      "_to": "vertices/9d706844d9fcdc39cd9d031b3c441660",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 598,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "1fa975a986ef3bf737d429793be8fc81",
       "_from": "vertices/335af66abc36f49a90289999fb1dd3c6",
       "_to": "vertices/d7acbda9174f8c60bb132aa0f00af7ef",
@@ -8968,19 +9027,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 197,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "213a7a5fc5423d326f95eb0b21237099",
-      "_from": "vertices/d1bf000144f7948c1ebd6878a8ef3f30",
-      "_to": "vertices/5a88f1952cbc2f6898afd2b700bb5e36",
-      "type": "has-type",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 449,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -9208,6 +9254,19 @@
       }
     },
     {
+      "_key": "26d41539a6d9a7cf44b7629a53ebe532",
+      "_from": "vertices/0d249d6eef5338215a8c1d5ef736bb60",
+      "_to": "vertices/2f91c48114761ea25a16fcdca039b0b1",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 410,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "273444f8fdae841bd8a88be9cf499ef2",
       "_from": "vertices/7757c7cf1bf526f88fcd7ab3e42824ac",
       "_to": "vertices/e3322f6662e0a53bab96fbe552881232",
@@ -9221,19 +9280,6 @@
       }
     },
     {
-      "_key": "2770f4e78cc48464e5647b6a34b53913",
-      "_from": "vertices/2b1436cf063909282cc4dece29622fdd",
-      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 520,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "27aad2868dce2b0bd1282f9c98db15e5",
       "_from": "vertices/cb1dc102a2315a5fe3bd28c20bae5da6",
       "_to": "vertices/1f93851cb54f8e6998d50a62da2b556c",
@@ -9241,6 +9287,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 41,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "27fb26b4e7a5a2787f8f26bccb1ed51a",
+      "_from": "vertices/2b1436cf063909282cc4dece29622fdd",
+      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 596,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -9267,19 +9326,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 2431,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "28ec4a7ebac20e02e40c211d89150081",
-      "_from": "vertices/1393cee8bf6f104a9bcbffaf35b8cc88",
-      "_to": "vertices/448be8a1f8bd23c178d06bec66b57fa6",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 533,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -9358,19 +9404,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 2921,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "29bf8da097c5d662140b9ba78520b912",
-      "_from": "vertices/753552667c01b5d90a6a71f78a15d07c",
-      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 504,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -9637,19 +9670,6 @@
       }
     },
     {
-      "_key": "2dc09e8240291a465e6316b55a977db1",
-      "_from": "vertices/d1bf000144f7948c1ebd6878a8ef3f30",
-      "_to": "vertices/43335941ee374b37024361344e5d5940",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 462,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "2e28050019fe5b5974eb1ff2225332de",
       "_from": "vertices/6bd82c2657f7507bac3bb874f779a8e0",
       "_to": "vertices/e0c9d8bebb72839f0883e4a773e76464",
@@ -9657,6 +9677,32 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1632,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2e2ff949cd0191200e1ae42a46ec20cd",
+      "_from": "vertices/c430dbc085a7bc75ef679067793cad95",
+      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 564,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2e6bb63090e2f0f1229d9c098bd6b78e",
+      "_from": "vertices/d1bf000144f7948c1ebd6878a8ef3f30",
+      "_to": "vertices/5a88f1952cbc2f6898afd2b700bb5e36",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 525,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10261,6 +10307,19 @@
       }
     },
     {
+      "_key": "3a8c3cde276915a52c16131931563345",
+      "_from": "vertices/56b0d9c8dd8d03322dd2c25e40203488",
+      "_to": "vertices/190f2f304c59b00f46d69972c5318ee2",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 469,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3adf49b347bbb39bd9a5093904ff7e94",
       "_from": "vertices/49d377c92b71306b16c7d0dfcc01b825",
       "_to": "vertices/20016b2126d0203af22a716ecc9fb9e0",
@@ -10391,6 +10450,19 @@
       }
     },
     {
+      "_key": "3caf6a184737d32449d7165ece379a96",
+      "_from": "vertices/d1bf000144f7948c1ebd6878a8ef3f30",
+      "_to": "vertices/43335941ee374b37024361344e5d5940",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 538,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "3cceb616ab2820067474f5f53f1012d2",
       "_from": "vertices/8de73a835774394ca0ba2e968e465e3a",
       "_to": "vertices/4f93bce11ab37c14ed43e9e81617a166",
@@ -10502,6 +10574,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 423,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3e99b64487e384be1827dab7fcdcfe99",
+      "_from": "vertices/513799a0c218746fbd272d3a0fcc3338",
+      "_to": "vertices/94d0d278d0c89f63e190433f558d7b0f",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 424,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -10983,19 +11068,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 93,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "47a14d768d06a4a8140f5661b7f177d2",
-      "_from": "vertices/2b1436cf063909282cc4dece29622fdd",
-      "_to": "vertices/9d706844d9fcdc39cd9d031b3c441660",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 522,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -11899,6 +11971,19 @@
       }
     },
     {
+      "_key": "5737b4bf6a1cd37a0512eba00c6b42f7",
+      "_from": "vertices/753552667c01b5d90a6a71f78a15d07c",
+      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 580,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "58206bef755e27c7bbd520b42b148ac5",
       "_from": "vertices/368f0ef7b016643cf4e1fce9dde6ee8c",
       "_to": "vertices/ed300af30a9951c6e393eb4346bf2dd3",
@@ -12146,6 +12231,19 @@
       }
     },
     {
+      "_key": "5cd49969bdaa76c5df40b85f379ff2a2",
+      "_from": "vertices/0554774805f4014d24ed2a2129abdfb3",
+      "_to": "vertices/43335941ee374b37024361344e5d5940",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 499,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "5d17cf8d2f7b4ef10e3403320e46f790",
       "_from": "vertices/de359292945f8979bdfe92a152729543",
       "_to": "vertices/ee366fc6aaec21956dcf0fd0ac27990b",
@@ -12257,19 +12355,6 @@
       "concept": "task-queue",
       "crosses_concept": true,
       "line": 3570,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5f434ebe2ed64ac2c95cefa871166418",
-      "_from": "vertices/7c61f60ab801ee6092a1e7b968df091c",
-      "_to": "vertices/d066f3a448dbbd05350f58b5a8e1917f",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 383,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -12413,6 +12498,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 3478,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "61f4a6506900091fc1fcf559be1883de",
+      "_from": "vertices/56b0d9c8dd8d03322dd2c25e40203488",
+      "_to": "vertices/fd3a773a68bac3df90c63259508191aa",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 473,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -12640,26 +12738,13 @@
       }
     },
     {
-      "_key": "66bdc266ac3879218532eb2b07795b0a",
-      "_from": "vertices/d1bf000144f7948c1ebd6878a8ef3f30",
-      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
+      "_key": "66c515d08f112d7c665c2614a4265abd",
+      "_from": "vertices/753552667c01b5d90a6a71f78a15d07c",
+      "_to": "vertices/190f2f304c59b00f46d69972c5318ee2",
       "type": "calls",
       "concept": "task-queue",
       "crosses_concept": false,
-      "line": 451,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "671c2d6420e09315fae5a5c1836d5135",
-      "_from": "vertices/56b0d9c8dd8d03322dd2c25e40203488",
-      "_to": "vertices/fd3a773a68bac3df90c63259508191aa",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 397,
+      "line": 578,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -12861,6 +12946,19 @@
       }
     },
     {
+      "_key": "6963ac5a0cfe892e9926dae610021f91",
+      "_from": "vertices/7c61f60ab801ee6092a1e7b968df091c",
+      "_to": "vertices/d066f3a448dbbd05350f58b5a8e1917f",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 459,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "696839bf3965f963491a59271581b8ff",
       "_from": "vertices/e3322f6662e0a53bab96fbe552881232",
       "_to": "vertices/18078d1d49fb196e6b096de30ba562cb",
@@ -12991,6 +13089,19 @@
       }
     },
     {
+      "_key": "6b775bdb2d27da0d05244785db3cb588",
+      "_from": "vertices/0d249d6eef5338215a8c1d5ef736bb60",
+      "_to": "vertices/2f91c48114761ea25a16fcdca039b0b1",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 411,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "6bd08c54d5ed4e726507bc9f5871fa26",
       "_from": "vertices/eb9e4a907d42e74c60cd24be30db7b84",
       "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
@@ -13024,6 +13135,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 157,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6c2857443467e810818bc0b76011f1e5",
+      "_from": "vertices/d1bf000144f7948c1ebd6878a8ef3f30",
+      "_to": "vertices/5a88f1952cbc2f6898afd2b700bb5e36",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 528,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -13914,19 +14038,6 @@
       }
     },
     {
-      "_key": "7c2abb83cee935c7b85f319c924313a9",
-      "_from": "vertices/d1bf000144f7948c1ebd6878a8ef3f30",
-      "_to": "vertices/5a88f1952cbc2f6898afd2b700bb5e36",
-      "type": "has-type",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 452,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "7c4e09fea1d308df551234c13dcee032",
       "_from": "vertices/1929c2d449f7d09599914516bcdc33a6",
       "_to": "vertices/a1c77134536e9138a4b79ff35306ee42",
@@ -14252,19 +14363,6 @@
       }
     },
     {
-      "_key": "80c02df8338cd146bd985ed3b054617a",
-      "_from": "vertices/0554774805f4014d24ed2a2129abdfb3",
-      "_to": "vertices/43335941ee374b37024361344e5d5940",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 423,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "80cfaa16f55eb27774a75eac8e4cecf1",
       "_from": "vertices/a58ba012c949e8ecebcf71a83b653790",
       "_to": "vertices/4e735a1964d429efa4a2d04cf64679e0",
@@ -14577,6 +14675,19 @@
       }
     },
     {
+      "_key": "87d7165253bf9777870dc98ca6a692c2",
+      "_from": "vertices/56b0d9c8dd8d03322dd2c25e40203488",
+      "_to": "vertices/fd3a773a68bac3df90c63259508191aa",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 488,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "882918323e5ad9a129ca01a234a4ff7b",
       "_from": "vertices/53c2dc3252dea6e963f79032a744c8c7",
       "_to": "vertices/05a3e61634be359f37425915d6de3537",
@@ -14649,6 +14760,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 2316,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8a0788b953b1724eed9da334b6ea23b1",
+      "_from": "vertices/0554774805f4014d24ed2a2129abdfb3",
+      "_to": "vertices/fd3a773a68bac3df90c63259508191aa",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 497,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -14746,6 +14870,19 @@
       }
     },
     {
+      "_key": "8b210f53cf24b7dfdad96b318c573f41",
+      "_from": "vertices/513799a0c218746fbd272d3a0fcc3338",
+      "_to": "vertices/8cbc19992711a1c65f3e00a4faa7033a",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 435,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "8bb57f9df7fd907a2261748f793a6f7d",
       "_from": "vertices/1525204638262f8aad349e696aa0c63b",
       "_to": "vertices/44f07e8a685b2494407613e601a12b38",
@@ -14766,6 +14903,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 154,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8c96ce9dbd4b8b503c7893fdc1e840ad",
+      "_from": "vertices/513799a0c218746fbd272d3a0fcc3338",
+      "_to": "vertices/448be8a1f8bd23c178d06bec66b57fa6",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 439,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -14948,6 +15098,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 131,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9240e57c5f65b708b9c1de2e63593615",
+      "_from": "vertices/513799a0c218746fbd272d3a0fcc3338",
+      "_to": "vertices/2f91c48114761ea25a16fcdca039b0b1",
+      "type": "has-type",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 422,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -15422,19 +15585,6 @@
       }
     },
     {
-      "_key": "99b8436e9b341e88c5888798472bc98b",
-      "_from": "vertices/753552667c01b5d90a6a71f78a15d07c",
-      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 503,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "99cba0decc83ce5465e72a35c8c36aa5",
       "_from": "vertices/028b6a22d1b49e6e96c1e6e46203a18c",
       "_to": "vertices/f3a535c99aa239538211b6bf0854524b",
@@ -15455,19 +15605,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 646,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "9a2f9c3b2a085ac62b7937510ff64ce6",
-      "_from": "vertices/753552667c01b5d90a6a71f78a15d07c",
-      "_to": "vertices/190f2f304c59b00f46d69972c5318ee2",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 502,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -15663,6 +15800,19 @@
       "concept": "task-queue",
       "crosses_concept": true,
       "line": 1275,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9e7095b15c4a4c1f6305fdba4fab0042",
+      "_from": "vertices/94d0d278d0c89f63e190433f558d7b0f",
+      "_to": "vertices/43335941ee374b37024361344e5d5940",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 508,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -15916,6 +16066,19 @@
       }
     },
     {
+      "_key": "a173849b2a7e09e1a93fb7ac689da977",
+      "_from": "vertices/0554774805f4014d24ed2a2129abdfb3",
+      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 497,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "a2243595e110dce720dcecf98635cb73",
       "_from": "vertices/335af66abc36f49a90289999fb1dd3c6",
       "_to": "vertices/16cb70fc3f804addf99bf5c890385cc0",
@@ -15981,6 +16144,19 @@
       }
     },
     {
+      "_key": "a36c9040b46b8094e34b2dde74ebbeb6",
+      "_from": "vertices/8cbc19992711a1c65f3e00a4faa7033a",
+      "_to": "vertices/4b2b0951841a8727d19826e6169e2ebb",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 387,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "a398f801f3bab0318e0bc3738ea73074",
       "_from": "vertices/97c33bc6d18dae516c7a94821d902ed2",
       "_to": "vertices/a2ed4d9588c15b04803562c485a6c8af",
@@ -16001,19 +16177,6 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 609,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a3b50a4173c4ae020d9dc7b6d259bbb5",
-      "_from": "vertices/2b1436cf063909282cc4dece29622fdd",
-      "_to": "vertices/190f2f304c59b00f46d69972c5318ee2",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 519,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -16339,19 +16502,6 @@
       "concept": "task-queue",
       "crosses_concept": true,
       "line": 1143,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ac376df1ada3ef71aafcfc1c2377cc86",
-      "_from": "vertices/94d0d278d0c89f63e190433f558d7b0f",
-      "_to": "vertices/43335941ee374b37024361344e5d5940",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 432,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -16696,19 +16846,6 @@
       }
     },
     {
-      "_key": "b305c071dc7b29ae14a4cbbe5d24880e",
-      "_from": "vertices/56b0d9c8dd8d03322dd2c25e40203488",
-      "_to": "vertices/190f2f304c59b00f46d69972c5318ee2",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 393,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b316247e77b1f35dc9c1b807f39cefd6",
       "_from": "vertices/cc9da98319213443d10556f2890393d0",
       "_to": "vertices/fa0c5207cee8f83cf4d0a3ba935197fc",
@@ -16852,19 +16989,6 @@
       }
     },
     {
-      "_key": "b55e058db321ad14ecc494b5b23491cd",
-      "_from": "vertices/0554774805f4014d24ed2a2129abdfb3",
-      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 421,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "b5e54fd3e17e800d4bca7e4dd6289324",
       "_from": "vertices/8c5c568f963a50abd4f4523bd71e1afd",
       "_to": "vertices/8fbace59085da927b2d0f94f3a03b9a5",
@@ -16995,6 +17119,19 @@
       }
     },
     {
+      "_key": "b7c9dc8a2002962cdf43ee8abfb697b8",
+      "_from": "vertices/1393cee8bf6f104a9bcbffaf35b8cc88",
+      "_to": "vertices/448be8a1f8bd23c178d06bec66b57fa6",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 609,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "b7e4705a9f82cc7e392138da6e598627",
       "_from": "vertices/85268cf21aea6581c5f58d98d17b7593",
       "_to": "vertices/e0c9d8bebb72839f0883e4a773e76464",
@@ -17028,6 +17165,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1484,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b8ad3f91135b6246767a1a8df21c12cb",
+      "_from": "vertices/c203db4ba32e4c6118f131340e182df7",
+      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 549,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -17288,6 +17438,32 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 156,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bf826ca08829e2d049ada620171ad071",
+      "_from": "vertices/513799a0c218746fbd272d3a0fcc3338",
+      "_to": "vertices/9d706844d9fcdc39cd9d031b3c441660",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 445,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bfe2e9a996386a09556db68f9734627b",
+      "_from": "vertices/d1bf000144f7948c1ebd6878a8ef3f30",
+      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 527,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -18035,19 +18211,6 @@
       }
     },
     {
-      "_key": "cd0146a51f0e525afc50d91b944a63e7",
-      "_from": "vertices/56b0d9c8dd8d03322dd2c25e40203488",
-      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 396,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "cd3a8da52e5373428359bcd533a72c25",
       "_from": "vertices/47d05314199f431d7ff861361615d032",
       "_to": "vertices/e960ffc49ded0cef18f6b52386b538fb",
@@ -18438,19 +18601,6 @@
       }
     },
     {
-      "_key": "d3118542b889ff75de79e081717f933e",
-      "_from": "vertices/56b0d9c8dd8d03322dd2c25e40203488",
-      "_to": "vertices/fd3a773a68bac3df90c63259508191aa",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 412,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "d3163a373da45f0c0accba12ff9641b1",
       "_from": "vertices/b218b7ba9b15079902c47ef7956313e7",
       "_to": "vertices/5ca247cedd8f8e7fc42d03efe5683192",
@@ -18763,6 +18913,19 @@
       }
     },
     {
+      "_key": "d99ee9e38b6aa882d1f9b26fe19e9e20",
+      "_from": "vertices/513799a0c218746fbd272d3a0fcc3338",
+      "_to": "vertices/190f2f304c59b00f46d69972c5318ee2",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 425,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "d9a0a3c2a5edfebfabe702f87dc066f9",
       "_from": "vertices/89b93550f67910a5fb11155282ef513f",
       "_to": "vertices/e2775d4eb315d5f2c2d2881fb322375f",
@@ -18932,19 +19095,6 @@
       }
     },
     {
-      "_key": "dd600c516b07ca2e2e1b6fd2365bcfb6",
-      "_from": "vertices/0554774805f4014d24ed2a2129abdfb3",
-      "_to": "vertices/fd3a773a68bac3df90c63259508191aa",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 421,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "dd98e2fb6fc9cdbb44b2e5e14fe37715",
       "_from": "vertices/335af66abc36f49a90289999fb1dd3c6",
       "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
@@ -19101,19 +19251,6 @@
       }
     },
     {
-      "_key": "e0159a542b54feb830e517b9b25308f5",
-      "_from": "vertices/c203db4ba32e4c6118f131340e182df7",
-      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
-      "type": "calls",
-      "concept": "task-queue",
-      "crosses_concept": false,
-      "line": 473,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "e0ba0b495ccd1d45f6b5daaba1389b99",
       "_from": "vertices/1ebae959768fcbf7135fa4496a528883",
       "_to": "vertices/2b1436cf063909282cc4dece29622fdd",
@@ -19121,6 +19258,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1692,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e0caca468f83bc4a04c990adb2706de6",
+      "_from": "vertices/2b1436cf063909282cc4dece29622fdd",
+      "_to": "vertices/190f2f304c59b00f46d69972c5318ee2",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 595,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -19303,6 +19453,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 1195,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e4d7f7d58f8f53b93d3834df1ab40288",
+      "_from": "vertices/56b0d9c8dd8d03322dd2c25e40203488",
+      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 472,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -19667,6 +19830,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 3747,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ebacbbf35b017131025b43394283575a",
+      "_from": "vertices/94d0d278d0c89f63e190433f558d7b0f",
+      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 506,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -20083,6 +20259,19 @@
       "concept": "task-queue",
       "crosses_concept": false,
       "line": 493,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f5a5dcfb2361bbbd1c71eab8f2f159da",
+      "_from": "vertices/0d249d6eef5338215a8c1d5ef736bb60",
+      "_to": "vertices/513799a0c218746fbd272d3a0fcc3338",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 412,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -20518,6 +20707,19 @@
       }
     },
     {
+      "_key": "fddbe6c99511baa7dc0763663c511430",
+      "_from": "vertices/753552667c01b5d90a6a71f78a15d07c",
+      "_to": "vertices/9b855fb414102f2a217cdeaa25e4a03d",
+      "type": "calls",
+      "concept": "task-queue",
+      "crosses_concept": false,
+      "line": 579,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "fe1f1510672732e618a59abca5c37633",
       "_from": "vertices/69e07d52c7ab57cb79bb3380114c84d6",
       "_to": "vertices/fe2dee670979f24a0dcc09f3812ab461",
@@ -20590,12 +20792,12 @@
   },
   "meta": {
     "extractor_version": "code-graph@0.3.79",
-    "extracted_at": "2026-12-28T02:56:47.757Z",
+    "extracted_at": "2026-12-29T01:46:05.724Z",
     "files": {
       "apps/maestro/src/core/claims.ts": "sha256:a88b5f2b9a6f9f3996f1e4d2dfca7389c7ca49c1ca2741632f66b4fc0c61aeb1",
       "apps/maestro/src/core/epic-overview.ts": "sha256:aa041a66be8599cbbc7a6c63ef9a56ab0163f1eacc17457676f7bcb6ca8dde1d",
       "apps/maestro/src/core/epics.ts": "sha256:b12582f3ddd48c3ad38018f1f79ec04ba0ba48f74aee81a703ccb6f8664f7a0a",
-      "apps/maestro/src/core/no-follow-fs.ts": "sha256:6f09678b95bc6c78c6553c586efa569233212939c39ea20bf6b4708cff082e29",
+      "apps/maestro/src/core/no-follow-fs.ts": "sha256:fc8e1d5cf5c84ebc87e4831431c198f734c0029afcf07d554c654a7c5ff7b5cd",
       "apps/maestro/src/core/shared-stamp.ts": "sha256:c68bd51d3a499e6821ba42579f2a5deacbfff8054f287fa15ff131a0de915236",
       "apps/maestro/src/core/success-path.ts": "sha256:5ecd3e70492e11e1b90ba9dbf001caafb447d2af2c39529636418d84259b6b66",
       "apps/maestro/src/core/tasks.ts": "sha256:f0b69f88013d8da3c9b4c52ab137cb5670aa0c3edf284a50ec75b7ac487f7da9",

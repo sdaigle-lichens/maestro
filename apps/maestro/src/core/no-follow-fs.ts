@@ -371,6 +371,82 @@ export function copyTreeNoFollow(root: string, src: string, dest: string): void 
   }
 }
 
+// `429`: a session's state folder copied between the main checkout and a worktree (`worktree`, `freeform-check`, and
+// the copy back before a worktree is removed). Both sides are folders a session can write, and the commands can run
+// outside the sandbox, so the source is read no-follow too: a link there is never read, so the content of a file the
+// session cannot read never lands in a folder it can.
+
+/** An entry of the source folder `copyStateTreeNoFollow` left out, never read: its path and what sits there. */
+export interface SkippedEntry {
+  path: string;
+  what: string;
+}
+
+/** The bytes and mode of the regular single-link file `file` below `root`, read through a confirmed descriptor. */
+function readRegularNoFollow(root: string, file: string): { data: Buffer; mode: number } {
+  const fd = openConfirmed(root, file, fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK ?? 0));
+  try {
+    return { data: fs.readFileSync(fd), mode: fs.fstatSync(fd).mode & 0o7777 };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/**
+ * Copy the folder `src` below `srcRoot` into `dest` below `destRoot`, with every file and nested folder, keeping
+ * each file's mode; a file already at the destination is overwritten (written through a confirmed descriptor, never
+ * through a link). Top-level names in `skip` are left out. Returns the entries left out unread: a symlink, a hard
+ * link or anything not a regular file or folder in the source. A symlink at `src` or `dest` or at a folder between
+ * either and its root, or a link (or hard link) at a destination file, is refused with `WorktreeLinkRefusal`
+ * before anything is written through it; files already copied stay. Absent `src` copies nothing and still makes
+ * `dest`.
+ */
+export function copyStateTreeNoFollow(
+  srcRoot: string,
+  src: string,
+  destRoot: string,
+  dest: string,
+  skip: ReadonlySet<string> = new Set()
+): SkippedEntry[] {
+  const skipped: SkippedEntry[] = [];
+  copyStateEntries(srcRoot, src, destRoot, dest, skip, skipped);
+  return skipped;
+}
+
+function copyStateEntries(
+  srcRoot: string,
+  src: string,
+  destRoot: string,
+  dest: string,
+  skip: ReadonlySet<string>,
+  skipped: SkippedEntry[]
+): void {
+  const entries = readDirNoFollow(srcRoot, src);
+  mkdirNoFollow(destRoot, dest);
+  for (const entry of entries ?? []) {
+    if (skip.has(entry.name)) continue;
+    const from = path.join(src, entry.name);
+    const to = path.join(dest, entry.name);
+    // A folder swapped for a link after the listing is refused by `readDirNoFollow` on the next level.
+    if (entry.isDirectory()) copyStateEntries(srcRoot, from, destRoot, to, new Set(), skipped);
+    else if (entry.isFile()) {
+      let read: { data: Buffer; mode: number };
+      try {
+        read = readRegularNoFollow(srcRoot, from);
+      } catch (err) {
+        // The file itself is a link, a hard link or no regular file (swapped after the listing): left out. A
+        // refusal of a folder above it is not the file's and stops the copy.
+        if (isLinkRefusal(err) && err.link === from) {
+          skipped.push({ path: from, what: err.what });
+          continue;
+        }
+        throw err;
+      }
+      writeFileNoFollow(destRoot, to, read.data, read.mode);
+    } else skipped.push({ path: from, what: entry.isSymbolicLink() ? "a symlink" : "not a regular file" });
+  }
+}
+
 // `387`: the acts the host's writes into an epic's or task scope's folders need besides the ones above. A
 // worker container can write those folders through its bind mount, so each act goes through the same
 // confirmed folder descriptor. `root` is the epic or task scope folder (or a stamped file's folder).
