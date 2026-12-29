@@ -10,12 +10,12 @@
     {
       "name": "task-432",
       "task": ".claude/maestro-tasks/432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
-      "pane": "w1:p1Y",
       "added_at": "2026-12-29T02:58:46.429Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-29T14:17:24.079Z"
     }
   ],
   "log": [
