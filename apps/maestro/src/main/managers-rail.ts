@@ -211,7 +211,7 @@ export function focusManagerPane(key: unknown): Promise<ManagerFocusResult> {
  * a renderer path), with the bundled agents folder the /agents page uses.
  */
 export function managerCompletions(key: unknown): Promise<ManagerCompletionsResult> {
-  return loadManagerCompletions(key, { bundledAgentsDir: bundledAgentsDir() });
+  return loadManagerCompletions(key, { bundledAgentsDir: bundledAgentsDir(), herdr });
 }
 
 /**

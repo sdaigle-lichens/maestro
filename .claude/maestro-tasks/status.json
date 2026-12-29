@@ -3494,7 +3494,7 @@
     }
   },
   "431-exploration-measure-what-a-landing-costs-then-recommend-a-single-landing-command-a-haiku-landing-helper-both-or-neither.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md"
     ]
@@ -3526,8 +3526,13 @@
     }
   },
   "435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "landing": {
+      "result": "merged",
+      "sha": "4f0313225829f1126273f6c4653df97b267dbffd",
+      "at": "2026-12-29T15:38:56.491Z"
+    }
   }
 }

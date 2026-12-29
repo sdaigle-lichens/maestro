@@ -216,6 +216,19 @@
       "topic": "escalation-answer-not-recorded",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p017",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-29T15:34:09.063Z",
+      "description": "A notes file committed to main by another epic after a worker's tested run made docker-merge refuse, which costs a second full run and new approvals",
+      "evidence": "docker-merge 435 refused: main changed since 432ea2c0bb88 outside bookkeeping: .claude/maestro-tasks/notes/431-landing-cost-report.md (97f8f9c8)",
+      "topic": "main moved during merge turn",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

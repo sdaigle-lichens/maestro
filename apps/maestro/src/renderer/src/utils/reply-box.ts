@@ -22,6 +22,19 @@ export function saveDraft(key: string, text: string): void {
   else drafts.set(key, text);
 }
 
+/**
+ * `435`: moves the unsent draft from one key to another (a session key whose session now manages an epic: the page
+ * moves to the epic's key). A draft already kept under `to` stays first, the moved one after it.
+ */
+export function moveDraft(from: string, to: string): void {
+  if (from === to) return;
+  const moved = readDraft(from);
+  drafts.delete(from);
+  if (moved.trim() === "") return;
+  const kept = readDraft(to);
+  saveDraft(to, kept.trim() === "" ? moved : `${kept}\n\n${moved}`);
+}
+
 /** Forgets this manager's draft (after a send). */
 export function clearDraft(key: string): void {
   drafts.delete(key);

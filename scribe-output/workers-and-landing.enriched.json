@@ -54,24 +54,6 @@
       "hash_seen": "1fa1c8de8af71837cb4edd2403e87aedf26f90b7d57e36c4307883228a8d8465"
     },
     {
-      "_key": "0262785fa9dde59bf249b51a063656b0",
-      "purpose": "Reads the epic's recorded manager session id from its state; null when the state is missing, has no manager, or cannot be read.",
-      "inputs": [
-        "projectRoot: project folder",
-        "slug: epic slug"
-      ],
-      "outputs": [
-        "session id, or null"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "manager"
-      ],
-      "sig_seen": "function recordedSessionId(projectRoot: string, slug: string): string | null",
-      "hash_seen": "0b03e4203a84aed4101e19a101f5cdaed16cabbfde73743e82565404192c98fb"
-    },
-    {
       "_key": "032eb79c4be5a4e7e60f57fef5203a1e",
       "purpose": "Serialises a value as JSON with object keys sorted, so equal values give equal strings whatever their key order; undefined becomes the word undefined.",
       "inputs": [
@@ -384,21 +366,24 @@
     },
     {
       "_key": "0cf6dcc0c3ce7de3e9e07b5cc8b82159",
-      "purpose": "Builds the manager page for a key: live pane state, conversation entries, pinned question with its options, separate refusals for a reply and for an option pick, blocked screen, plain-questions hint and the recognised menu.",
+      "purpose": "Builds the manager page for an epic or session key: the current key and kind, session name and tasks, live pane state, conversation entries, pinned question, separate reply and pick refusals, blocked screen, plain-questions hints and the recognised menu.",
       "inputs": [
         "key: the manager key",
-        "opts: the herdr port and transcript reader"
+        "opts: herdr port and transcript reader"
       ],
       "outputs": [
-        "the page, or an unknown-key refusal"
+        "The page, or an unknown refusal"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "managers-rail",
+        "maestro-config-model"
+      ],
       "document_ref": null,
       "tags": [
         "manager-page"
       ],
       "sig_seen": "function loadManagerPage(key: unknown, opts: ManagerPageOptions): Promise<ManagerPageResult>",
-      "hash_seen": "863f964d322723fb0fee924731a8c8cae613a190373ef3ba25e03a0600e843b5"
+      "hash_seen": "d9667fb1ac29f7da5f2ef0dff9d9de85cc9eb1bec0c64e0ca5364a7f881620ed"
     },
     {
       "_key": "0f7d31016beab3578282f204f03441e5",
@@ -493,20 +478,20 @@
     },
     {
       "_key": "155df3c84e8cb260fa480d1c7d5c8748",
-      "purpose": "The refusal text for a manager key that names no known epic manager, quoting the key as given.",
+      "purpose": "The refusal text for a key that names no known manager, epic or not, quoting the key as given.",
       "inputs": [
-        "key: the key as given"
+        "key: the key as received"
       ],
       "outputs": [
-        "message string"
+        "The message"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager"
+        "manager-page"
       ],
       "sig_seen": "function unknownKey(key: unknown): string",
-      "hash_seen": "547d3b6123a926eae324688f334f19bbd36facdc2ad49a879f28ad71696b92d2"
+      "hash_seen": "cffc8109c8426bf2b2d6c0062fe4762f8d754969a911e6c55ac445439802b589"
     },
     {
       "_key": "15ec1b3fb67c1b79250fc1e22a56feab",
@@ -1627,6 +1612,21 @@
       ],
       "sig_seen": "function addedUserFiles(before: UserFiles, after: UserFiles): string[]",
       "hash_seen": "adfeb42fc1ea63d1a2c23cc1327fcf06f5a1a4de08ca9b61a92b195391cf9cf8"
+    },
+    {
+      "_key": "365e881ff915908eb1fa7c844917b270",
+      "purpose": "The manager a page key names as it stands now: an epic's manager, or a non-epic session manager with its session id, live match (null when ended) and lone-task scopes, latest first.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "export type ManagerTarget =",
+      "hash_seen": "e3f996b17d998ff66970d3503f7d43c64b93caff17dc25921ad0e5c72f1a6739"
     },
     {
       "_key": "36e2c0427e24ffae5172a148663ca930",
@@ -2969,6 +2969,26 @@
       "hash_seen": "f3c4e6cee58418a3bfad279a73808070c05749dbcd4d5d5dbdda15ae9a7392bc"
     },
     {
+      "_key": "5e75e40ce01dab9c523e8eb8813e3fa7",
+      "purpose": "Looks up an already resolved target's live pane from a fresh pane list; the last check before an option pick is typed.",
+      "inputs": [
+        "target: the resolved manager",
+        "herdr: the injected herdr port"
+      ],
+      "outputs": [
+        "The live pane, or null"
+      ],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function livePane(target: ManagerTarget, herdr: HerdrPort): Promise<HerdrPane | null>",
+      "hash_seen": "5cdf8ba87ede731dad9e138b541cffb1abbaf3acf9442ba3f2c6c7b26c935e0b"
+    },
+    {
       "_key": "5ed3d235b1d98102bcbbd6761ee4966a",
       "purpose": "Decides whether two commit ids name the same commit. Each is trimmed and lowercased, both must then be at least seven hex characters, and one must be a prefix of the other, so a short sha matches its full form.",
       "inputs": [
@@ -2988,24 +3008,23 @@
     },
     {
       "_key": "5f21ce32e181ce1c0c9b5bebb838b90d",
-      "purpose": "managers:completions handler core: resolves the manager key to its project (the epic must exist) and returns that project's completion lists; an unknown key reads nothing.",
+      "purpose": "managers:completions handler core: resolves an epic or session manager key to its project with resolveManagerTarget, over herdr's panes when a port is given, and returns that project's completion lists; an unknown key reads nothing.",
       "inputs": [
-        "key: manager key from the renderer",
-        "opts: CompletionOptions"
+        "key: the manager key from the renderer",
+        "opts: bundled agents folder, home folder, herdr port"
       ],
       "outputs": [
-        "ManagerCompletionsResult (ok with projectRoot and completions, or unknown)"
+        "The project root and its completion lists, or an unknown refusal"
       ],
       "cross_concept_refs": [
         "managers-rail"
       ],
       "document_ref": null,
       "tags": [
-        "manager-page",
-        "renderer-never-sends-path"
+        "manager-page"
       ],
       "sig_seen": "function loadManagerCompletions(key: unknown, opts: CompletionOptions): Promise<ManagerCompletionsResult>",
-      "hash_seen": "cba103be920ec51a134de50165122fda261330592c7036275311f42cb663fb44"
+      "hash_seen": "908710201df63873c0c28bae4e11e870f6b62a817eb1c2daa8678640d8d13d39"
     },
     {
       "_key": "5f2d99f4ab8a23a84f16d0b97154afe7",
@@ -3134,23 +3153,25 @@
     },
     {
       "_key": "63faee17bf672444b275601b173ca798",
-      "purpose": "Types a reply verbatim into a manager's herdr pane while the manager waits or works, reading the state fresh at send time. Unknown key, blank text, blocked or not live is refused with nothing typed, and success returns the state and the time taken just before the send.",
+      "purpose": "Types a reply verbatim into an epic or session manager's herdr pane while the manager waits or works, reading the state fresh at send time. Unknown key, blank text, blocked or not live is refused with nothing typed, and success returns the state and the time taken just before the send.",
       "inputs": [
         "key: the manager key",
         "text: the reply",
-        "herdr: the injected port",
+        "herdr: the injected herdr port",
         "now: clock"
       ],
       "outputs": [
-        "the reply result"
+        "The send result or a refusal with its reason"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
       "document_ref": null,
       "tags": [
         "manager-page"
       ],
       "sig_seen": "function replyToManager(key: unknown, text: unknown, herdr: HerdrPort, now: () => Date = () => new Date()): Promise<ManagerReplyResult>",
-      "hash_seen": "3930a37b62eb8483d332e93687f5b2781168b68a6b79f5ad91a568a84c3a712c"
+      "hash_seen": "3900143e9339eb7f9894e186ff6b49e002338ba1d621caddbaead6213fd3a1e1"
     },
     {
       "_key": "644aebcd48afe59488173d228504d7ae",
@@ -3296,6 +3317,26 @@
       ],
       "sig_seen": "function trimContinuation(line: string): { text: string; end: boolean; }",
       "hash_seen": "6f827b4caffd4df43d8961b26655ed697b709ed0b4ded091665e5dbce966dc74"
+    },
+    {
+      "_key": "6838be504db7d5b14b1d29d6eeff3b4e",
+      "purpose": "The first step of every page call: lists herdr's panes once, resolves the key against them and returns the target, the panes and its live pane, or null for an unknown key.",
+      "inputs": [
+        "key: the manager key",
+        "herdr: the injected herdr port"
+      ],
+      "outputs": [
+        "Target, panes and live pane, or null"
+      ],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function lookUp(key: unknown, herdr: HerdrPort): Promise<{ target: ManagerTarget; panes: HerdrPane[] | null; pane: HerdrPane | null; } | null>",
+      "hash_seen": "18ba16e7145e3f2c2e8263f80daf50e224ad4260ff8ea4091f9e70d2f4902b57"
     },
     {
       "_key": "68a537aa5bb351e220149a9d39494b67",
@@ -3789,6 +3830,24 @@
       "hash_seen": "6dbf838cd13bd930f17ebc9cbf81338e268bc021957e4cf1d661e4b7b6ffce1c"
     },
     {
+      "_key": "775238c7d15488b61cbcdcb34847a528",
+      "purpose": "Picks the session whose transcript the page reads: the live pane's, else the session key's own id or the epic's recorded manager session.",
+      "inputs": [
+        "target: the resolved manager",
+        "pane: its live pane or null"
+      ],
+      "outputs": [
+        "A session id, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function transcriptSession(target: ManagerTarget, pane: HerdrPane | null): string | null",
+      "hash_seen": "7d4c45efa7e3e6082692a7da7559531a3a77efe9a6944734d549d707d74ffbe0"
+    },
+    {
       "_key": "775327731d6c97f5d8b0204f73f4ab7d",
       "purpose": "Type guard that accepts a non-null, non-array object as a JSON object record and rejects null, arrays and primitives.",
       "inputs": [
@@ -3842,6 +3901,26 @@
       ],
       "sig_seen": "function escalationRecordsFolder(root: string, key: ApprovalKey): string",
       "hash_seen": "3ad2d58f39431e59acffe3f42d3f6a963d69fa05488584abdec399b5baf6fd9a"
+    },
+    {
+      "_key": "787e4fee78531f75d49d0ac6e4fdfb6d",
+      "purpose": "A session manager's display name and lone tasks for the page, live or ended; a null name and no tasks for an epic manager.",
+      "inputs": [
+        "target: the resolved manager",
+        "pane: its live pane or null"
+      ],
+      "outputs": [
+        "sessionName and tasks"
+      ],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function identityOf(target: ManagerTarget, pane: HerdrPane | null): { sessionName: string | null; tasks: ManagerPage[\"tasks\"]; }",
+      "hash_seen": "4b1f60c9e98298e544566d0a8f254a4f0263074d98f8a29bc1fca03d8644579a"
     },
     {
       "_key": "7882713bc0dbea5776e655af1b02f2d3",
@@ -5300,6 +5379,28 @@
       "hash_seen": "3be034a2e99a095e8bb34c2a4c96510508a457c551c3cac9896d8a6e55156c69"
     },
     {
+      "_key": "a6261c8e080524162d26c96340c27696",
+      "purpose": "The one resolver of a manager page key: accepts an existing epic, or a session key whose session is a live manager or is recorded by an epic (answered as that epic) or a lone-task scope; anything else is null, because the target decides which pane gets typed text and approval keys.",
+      "inputs": [
+        "key: the manager key, unvalidated",
+        "panes: herdr's panes, or null when herdr is unavailable"
+      ],
+      "outputs": [
+        "The epic or session target, or null"
+      ],
+      "cross_concept_refs": [
+        "managers-rail",
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "fail-closed"
+      ],
+      "sig_seen": "function resolveManagerTarget(key: unknown, panes: HerdrPane[] | null): ManagerTarget | null",
+      "hash_seen": "6f0c5b4ab067b697edd92169f33a598935344e5fb7d180d1a3bfebbfab319a0d"
+    },
+    {
       "_key": "a6bd14a5ecb3d46808b3afee2d860281",
       "purpose": "Builds the fragment's image-tag input: its path plus the first 16 hex characters of the sha256 of its bytes, so editing the fragment changes the tag.",
       "inputs": [
@@ -5992,6 +6093,26 @@
       "hash_seen": "31772ed7637f28abf7707bfba896a0f547b09ae4cce96ddc05b3b88f291729cb"
     },
     {
+      "_key": "c08cf4cf554b8196bc74bc4767cb9e14",
+      "purpose": "Finds a target's live pane in a pane list by the join: an epic's by its slug, a session manager's by its session id, never by a pane id kept from earlier; null when not live.",
+      "inputs": [
+        "target: the resolved manager",
+        "panes: herdr's panes or null"
+      ],
+      "outputs": [
+        "The live pane, or null"
+      ],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function livePaneOf(target: ManagerTarget, panes: HerdrPane[] | null): HerdrPane | null",
+      "hash_seen": "ea88630aa628eaa7c429487db542579e86717886125ff66dce5ecf30b7401650"
+    },
+    {
       "_key": "c0b8662abafe2e74aae972c2db7fb10f",
       "purpose": "Builds the launcher's refusal when a prepare step reports the task worktree NOT ready: it says nothing was installed and no worker container started, then gives the reason.",
       "inputs": [
@@ -6204,13 +6325,13 @@
       "_key": "ca0a5f08939fb50d289524966488f494",
       "purpose": "Presses one menu button in the manager's pane through herdr after re-checking that the manager is live and blocked, the screen equals what the page showed, the menu is still recognised and the button answers it; writes no approval record.",
       "inputs": [
-        "key",
-        "button",
-        "seenScreen: the screen the page displayed",
+        "key: the manager key",
+        "button: approve, reject, allow or deny",
+        "seenScreen: the screen the page showed",
         "opts: herdr port and transcript reader"
       ],
       "outputs": [
-        "ManagerAnswerResult (ok with kind and button, or unknown, not-live, not-blocked, changed, unrecognised, wrong-button, failed)"
+        "The menu kind and button pressed, or a refusal with its reason"
       ],
       "cross_concept_refs": [
         "managers-rail",
@@ -6219,12 +6340,11 @@
       "document_ref": null,
       "tags": [
         "manager-page",
-        "approval",
         "fail-closed",
-        "never-an-approval-record"
+        "approval"
       ],
       "sig_seen": "function answerManagerMenu(key: unknown, button: unknown, seenScreen: unknown, opts: ManagerPageOptions): Promise<ManagerAnswerResult>",
-      "hash_seen": "1dd2287848b5a6cbda2967a9cc6164a6bf38ffd35240de239a68481c9294a697"
+      "hash_seen": "c3e01fd0929c0f1349711999aabdbc3bec578a001ef1a46b0ab44df6c41e6173"
     },
     {
       "_key": "cb00339abdd0fe188be4de035dfc34f0",
@@ -7419,17 +7539,18 @@
     },
     {
       "_key": "ee4c4c6cf38cf5b9133d8ee281ddcad4",
-      "purpose": "Options for the manager's completion loader: the bundled subagents folder (null when absent) and an optional home folder that defaults to the OS home.",
+      "purpose": "Options for the manager's completion loader: the bundled subagents folder (null when absent), an optional home folder that defaults to the OS home, and an optional herdr port that lets a session key be checked against the live panes.",
       "inputs": [],
       "outputs": [],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
       "document_ref": null,
       "tags": [
-        "manager",
-        "completions"
+        "manager-page"
       ],
       "sig_seen": "export interface CompletionOptions {",
-      "hash_seen": "19fd99a7593d388a3c42d9f0c1b86a411432f502c6f5f018e51f4da14c47fb0e"
+      "hash_seen": "5b58a25da72058b28a0137af82b8fd2d9f11a31ba7c0933d4183c04ffdaf5ad8"
     },
     {
       "_key": "ee560971563d8deca42da892b3434d5f",
@@ -7603,43 +7724,46 @@
     },
     {
       "_key": "f28d7dfbde44015a09179fd4e661708e",
-      "purpose": "Types the picked option's reply verbatim into the manager's pane, only while it waits. The question is re-read from a fresh transcript and the pane looked up again just before typing; a different question, missing option or different pane is refused as changed, with nothing typed.",
+      "purpose": "Types the picked option's reply verbatim into the manager's pane, only while it waits. The question is re-read from a fresh transcript and the pane looked up again just before typing; a different question, missing option, or different pane or session is refused as changed, with nothing typed.",
       "inputs": [
         "key: the manager key",
-        "questionId: the pinned question's id",
+        "questionId: the question the page showed",
         "number: the option number",
-        "opts: the herdr port and transcript reader",
+        "opts: herdr port and transcript reader",
         "now: clock"
       ],
       "outputs": [
-        "the pick result"
+        "The reply sent or a refusal with its reason"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
       "document_ref": null,
       "tags": [
         "manager-page"
       ],
       "sig_seen": "function pickManagerOption(key: unknown, questionId: unknown, number: unknown, opts: ManagerPageOptions, now: () => Date = () => new Date()): Promise<ManagerPickResult>",
-      "hash_seen": "6158ff6eabafb2a12ddc1a2d14d6966759370a8a2dabdf5b1715bed94e28fdf5"
+      "hash_seen": "808390926495e2d565edb578de3f62edf547a21d428e05fc4789927d550801bc"
     },
     {
       "_key": "f28e2be5a68ecbe74d37ae4da2e82a40",
-      "purpose": "Focuses a live manager's herdr pane. It refuses an unknown key, or a manager that is not running in herdr; the pane is found fresh each time.",
+      "purpose": "Focuses a live manager's herdr pane, found fresh each time from the epic or session key; refuses an unknown key or a manager not running in herdr.",
       "inputs": [
         "key: the manager key",
-        "herdr: the herdr port"
+        "herdr: the injected herdr port"
       ],
       "outputs": [
-        "ManagerFocusResult: ok, or a reason and message"
+        "ok or a refusal with its reason"
       ],
-      "cross_concept_refs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
       "document_ref": null,
       "tags": [
-        "manager",
-        "herdr"
+        "manager-page"
       ],
       "sig_seen": "function focusManager(key: unknown, herdr: HerdrPort): Promise<ManagerFocusResult>",
-      "hash_seen": "6b7015553ecec679e044d0241d1c95a421d7f73805b2caf2d9c5009c6157f041"
+      "hash_seen": "4d0988e467833f1e855bbc59eb56bf3d7098bd41dc6f8e6c6471fa71c14cf531"
     },
     {
       "_key": "f2b8ac3baecf249907b66bcb84d5fecb",
@@ -7781,22 +7905,23 @@
       "_key": "f786096639bc22ca3c4f31b1c90df6e5",
       "purpose": "Re-derives, from the key and the manager's transcript, the latest review file of the task named by the single pending approval-escalation question; the renderer never passes a path.",
       "inputs": [
-        "key",
+        "key: the manager key",
         "opts: herdr port and transcript reader"
       ],
       "outputs": [
-        "ManagerOpenReviewResult (path, or unknown/none)"
+        "The review file path, or a refusal"
       ],
       "cross_concept_refs": [
-        "managers-rail"
+        "managers-rail",
+        "guard-design"
       ],
       "document_ref": null,
       "tags": [
         "manager-page",
-        "renderer-never-sends-path"
+        "approval"
       ],
       "sig_seen": "function managerReviewFile(key: unknown, opts: ManagerPageOptions): Promise<ManagerOpenReviewResult>",
-      "hash_seen": "b343b488b7fba229c9d2bdf4596895eb74aaeaba4fd0995b3e78ddd93aeb8e34"
+      "hash_seen": "7862a30d37d98b69e518955f6bd4970fba11c2f035aa71667ee291c2fcb85600"
     },
     {
       "_key": "f7ba1437233be8a0e72eda0abdbd0595",
@@ -7814,6 +7939,26 @@
       ],
       "sig_seen": "function conversationEntries(messages: ManagerMessage[]): ManagerConversationEntry[]",
       "hash_seen": "3c0d7c1ce2e1acf2c2bb899a72215ef9696246cd185dd3fca1bb317ac68ce92d"
+    },
+    {
+      "_key": "f83b53171895db9f07c33389b666baa2",
+      "purpose": "Reads the epic's recorded manager session id from its state; null when the state is missing, has no manager, or cannot be read.",
+      "inputs": [
+        "projectRoot: main checkout root",
+        "slug: epic slug"
+      ],
+      "outputs": [
+        "The recorded session id, or null"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function safeEpicSessionId(projectRoot: string, slug: string): string | null",
+      "hash_seen": "4b859f14998d91427bda2867b36a5f0a1a650c214a5c3ccfa1434021ae26fc00"
     },
     {
       "_key": "f89c7996d84a22f3781b65dbfc254a15",
@@ -8203,6 +8348,10 @@
       "reason": "Cleans the auto-commit globs."
     },
     {
+      "_key": "002707ecf553c13cfce4c6a96d2da1c8",
+      "reason": "Refuses when the screen differs from what the page showed."
+    },
+    {
       "_key": "0076508217409c0ceeb395dce4db2c4a",
       "reason": "Recognises an approval or permission menu on a blocked manager's screen."
     },
@@ -8335,6 +8484,10 @@
       "reason": "unwritablePaths calls writable on the file, or on its folder, to check whether git could rewrite that path in this process."
     },
     {
+      "_key": "07f8029fc4175d07d1f7110c1697ff8a",
+      "reason": "Validates the button the renderer sent."
+    },
+    {
       "_key": "082055b5d4ff7220e5d4252d23174fc3",
       "reason": "Runs the real agent argument builder with every option on to read the names it sets."
     },
@@ -8457,6 +8610,14 @@
     {
       "_key": "0d62f73418e548d04bf9d6e49c5e32fd",
       "reason": "The declared return type CodeModeModelResult is the ok-with-model or refused-with-message shape that resolveCodeModeModel returns on every path."
+    },
+    {
+      "_key": "0d9068fd9348d76c4ef149ac0bdbfeef",
+      "reason": "Returns the resolved target with its pane."
+    },
+    {
+      "_key": "0dc92bcc7c316b3e6a7fd3753814b0d8",
+      "reason": "Takes the herdr port and the transcript reader."
     },
     {
       "_key": "0e091cb6e1a92a69f7d650007139a825",
@@ -8887,6 +9048,10 @@
       "reason": "planMerge quotes a path for a printed shell command with shellQuote."
     },
     {
+      "_key": "241ad447c9f4a6055b1b945a4e859cc3",
+      "reason": "Finds the target's live pane in the same pane list."
+    },
+    {
       "_key": "246f4da96750680253886acbbe340078",
       "reason": "projectContainers splits the docker ps output into container ids."
     },
@@ -8943,6 +9108,10 @@
       "reason": "startWorkerServices builds the docker compose config invocation for the project's files."
     },
     {
+      "_key": "2872ff29fd26301c1f3d6062ffce747c",
+      "reason": "Returns the resolved target."
+    },
+    {
       "_key": "288f4e6cbfcc6c2157402d1430722c71",
       "reason": "Declares the options type that supplies the clock, liveness check, timeouts, lock kind and the optional pid."
     },
@@ -8961,6 +9130,10 @@
     {
       "_key": "28ef5e23f5de2c9e3eb700c298e2d650",
       "reason": "Fills every fact the caller did not override."
+    },
+    {
+      "_key": "2901ab45115f62bc0fc52311f32a52ce",
+      "reason": "Takes the completion options, herdr port included."
     },
     {
       "_key": "290c4e63de5cf9550d66098cf2315904",
@@ -8989,6 +9162,10 @@
     {
       "_key": "2a62fb08d0a5cfc6ea991cc87beb552e",
       "reason": "Skips the check on the host."
+    },
+    {
+      "_key": "2ad704b98ce50d8404825940b2226649",
+      "reason": "Reads which task the pending approval question names."
     },
     {
       "_key": "2ae23c983cf2f6dbe71ae89e349d6dc0",
@@ -9025,6 +9202,10 @@
     {
       "_key": "2c7bb19c216619cfdeadd60f429628f3",
       "reason": "Builds the marked one-line message that is typed."
+    },
+    {
+      "_key": "2c81fc375df6e89cd75cb90d6e15aa77",
+      "reason": "Gets the keys that press the button in this menu."
     },
     {
       "_key": "2cd3a7b3e64a3cb2960d3d8ea7dc06e1",
@@ -9099,6 +9280,10 @@
       "reason": "Records the untracked files present before the rebase, so later ones can be recognised as git's."
     },
     {
+      "_key": "2ee5d278604e374098d865121d771768",
+      "reason": "Reads the lists of the resolved manager's project."
+    },
+    {
       "_key": "2f6ba76844ccf423889debe2c3372628",
       "reason": "Drops a file whose task part is not a valid task name."
     },
@@ -9143,6 +9328,10 @@
       "reason": "Lists all containers, running or stopped, so the plan can tell which images are in use before anything is removed."
     },
     {
+      "_key": "315f9785a9987b9a25a72e69eb42783a",
+      "reason": "Takes the resolved target whose pane it finds."
+    },
+    {
       "_key": "31c1d5a401cfd4212d3bc4b2a073001a",
       "reason": "Copies the content of a file that fits the limits."
     },
@@ -9169,6 +9358,10 @@
     {
       "_key": "32498dbf307ae66d98f40556f1a49230",
       "reason": "Collects the pins it builds in a PluginPin list."
+    },
+    {
+      "_key": "327f578a9d5958ef4cef7aa9c6a61a11",
+      "reason": "Recognises the menu on a blocked manager's screen."
     },
     {
       "_key": "3303d5656d8eef2473f0ca11f6b8323d",
@@ -9263,6 +9456,10 @@
       "reason": "Finds the files the merge would overwrite, the tracker path included, so they are planned first as the overlap set."
     },
     {
+      "_key": "362cf637ad46c7bc9809ea8658e47594",
+      "reason": "Words the refusal of an unknown key."
+    },
+    {
       "_key": "36635233ed019a0ea17fe52041b3c4a1",
       "reason": "Names the compose project for this worker."
     },
@@ -9277,6 +9474,10 @@
     {
       "_key": "36805ca13f31eb9d1351adc3c13d6fb1",
       "reason": "Measures how far behind the branch is and whether it merges cleanly."
+    },
+    {
+      "_key": "36a0f25e2b4aa500d8fbad94d415c448",
+      "reason": "Its inner helper builds the epic form of the target."
     },
     {
       "_key": "36b4226bec7bab366e45394f37849f20",
@@ -9447,6 +9648,10 @@
       "reason": "Builds the conversation shown on the page from the transcript."
     },
     {
+      "_key": "3fe729965b888b38cea6d45aee622b6a",
+      "reason": "Resolves the key and finds the pane that gets the keys."
+    },
+    {
       "_key": "407e3239eefa69b8de465de5d55a659b",
       "reason": "Captures each changed path's working copy."
     },
@@ -9539,6 +9744,10 @@
       "reason": "Names the container after the worker, with unsafe characters replaced."
     },
     {
+      "_key": "44b81360e0f1bf06cd85e224dceb4e2f",
+      "reason": "Refuses a pick unless the manager waits."
+    },
+    {
       "_key": "44e3762d50d59a6ab6195ef771f037e4",
       "reason": "A not-sent result's reason is a SendRefusal value."
     },
@@ -9621,6 +9830,10 @@
     {
       "_key": "47f7111dc72ed07b935124dff8cfd807",
       "reason": "checkWorkerSecrets gets the launcher's reserved variable names from launcherEnvNames to detect clashes."
+    },
+    {
+      "_key": "485a55541ec935c18fa1d5b5b5248abb",
+      "reason": "Checks whether an epic records the session as its manager."
     },
     {
       "_key": "492fb7a56a6ff9bc7d36816e5698d07b",
@@ -9753,6 +9966,10 @@
     {
       "_key": "4ec6688037fa3f7d3f053a47a2758e15",
       "reason": "Starts from the image's baked managed settings."
+    },
+    {
+      "_key": "4ecc72e8f6dd2d869438d9a4d71491cc",
+      "reason": "Words the refusal of an unknown key."
     },
     {
       "_key": "4f3abd542cfd4de93940e18916eb5b18",
@@ -10163,6 +10380,10 @@
       "reason": "workerRuntimeView reads the code mode flag through resolveWorkerCodeMode."
     },
     {
+      "_key": "61a92c4050ed9f02343397abcf446040",
+      "reason": "Takes the target whose name and tasks it reads."
+    },
+    {
       "_key": "61d2c4941c1f9781d3857423ced439a4",
       "reason": "Reads the current tracked-file status to compare with the entries recorded before the command."
     },
@@ -10335,6 +10556,10 @@
       "reason": "Formats the total bytes freed or to be freed."
     },
     {
+      "_key": "6891d5e05d957760954e47e214d97262",
+      "reason": "Re-reads the open question to check the pick still matches it."
+    },
+    {
       "_key": "689f93974f4f565db15909db19bfb781",
       "reason": "Lists local image refs so the run can pick out this project's worker images."
     },
@@ -10375,6 +10600,10 @@
       "reason": "Adds the hook registrations by absolute path when projectHooks is on."
     },
     {
+      "_key": "6a1db89dc978421e85ccaa82b80cc91d",
+      "reason": "Words the refusal of an unknown key."
+    },
+    {
       "_key": "6a2005f3be1a69f46a9cbe1fe80a7a57",
       "reason": "Returns the matching mark."
     },
@@ -10401,6 +10630,18 @@
     {
       "_key": "6aef76ea381af9c678a00335b8de7d50",
       "reason": "Finds the last commit-stop record and the commit it names."
+    },
+    {
+      "_key": "6b01357dfa5ca6092654c6c781d592bd",
+      "reason": "Resolves the key and finds the live pane."
+    },
+    {
+      "_key": "6b8c977f55cfc38f513602d6b266c43b",
+      "reason": "Takes the herdr port and the transcript reader."
+    },
+    {
+      "_key": "6b992a434b95e7da12e9898049312968",
+      "reason": "Finds the target's pane in the fresh list."
     },
     {
       "_key": "6bf452efa8e76495efbad8a4a93a30b9",
@@ -10485,6 +10726,10 @@
     {
       "_key": "6fd5c471764b1cacd69ca4bdf20f662c",
       "reason": "Pins the carried plugin ids to their host installs."
+    },
+    {
+      "_key": "7018e35bef0fc21dbf3bcf2dd265462a",
+      "reason": "Judges the state again just before typing."
     },
     {
       "_key": "703283e7a0eea15b9f693faa1b14f4bd",
@@ -10783,6 +11028,10 @@
       "reason": "Types the refuse helper's missing argument as the failing branch of the verdict, so every refusal carries a reason the caller can switch on."
     },
     {
+      "_key": "7f23c04631c40c6b8ecb93629e95afbb",
+      "reason": "Fills the hint that the project's plain questions are off."
+    },
+    {
       "_key": "7f2aa01afb1521a6d1caa4935f9dffff",
       "reason": "Splits docker's output into container ids."
     },
@@ -10843,6 +11092,10 @@
       "reason": "The fragment value is typed DockerfileFragment."
     },
     {
+      "_key": "81b78f8baadf77a5ad8a93b98c568256",
+      "reason": "Resolves the key by the same rule as the page."
+    },
+    {
       "_key": "81c00f658d810f63bd545a12ce7265dc",
       "reason": "Checks after the abort whether anything still differs and needs putting back."
     },
@@ -10881,6 +11134,10 @@
     {
       "_key": "82f4673ec0f2759ccf29696d34a8f281",
       "reason": "gatherImageSpec reads the user's settings.json to get the user-level enabled plugins."
+    },
+    {
+      "_key": "82ffeed8cee1bf936def2ce84112b2d9",
+      "reason": "Decides whether an option may be picked, and why not."
     },
     {
       "_key": "831dcc24caf07d99665a39fa18533891",
@@ -10959,6 +11216,10 @@
       "reason": "Drops bookkeeping paths from the dirty-file entries unless they overlap the merge, so the manager's own state files are not reported as user changes."
     },
     {
+      "_key": "85973078f51c8540fec6015a4cb14a3a",
+      "reason": "Picks the session whose transcript is shown."
+    },
+    {
       "_key": "85ae609da7016453e734e1817c12510b",
       "reason": "The runner is injected, so the calls can be tested without herdr."
     },
@@ -11007,6 +11268,10 @@
       "reason": "Resolves the session folder that holds the record file."
     },
     {
+      "_key": "888c6cd7427a0c0bb996f40149bfb220",
+      "reason": "Resolves the key against the fresh panes."
+    },
+    {
       "_key": "88f08569396ec251b8eefb180ddf749f",
       "reason": "decideHandedMerge takes a HandedMergeFacts as its parameter."
     },
@@ -11051,12 +11316,20 @@
       "reason": "Casts the state's value to the pending escalation type."
     },
     {
+      "_key": "8b0a42ea9fea5cfca3c7ff806f4a9b18",
+      "reason": "Resolves the key and finds the pane to focus."
+    },
+    {
       "_key": "8b2c3e00a615952cdd3db061e3d0f013",
       "reason": "decideHandedMerge returns a HandedMergeVerdict."
     },
     {
       "_key": "8b2f56afd34a1903aad507b4af1c4f26",
       "reason": "The parameter type shows that planPrune takes the Docker state: images, containers, current tag and project label."
+    },
+    {
+      "_key": "8b50eb5e412b5dd3e4cd43b6279ac96d",
+      "reason": "Finds that task's latest review file."
     },
     {
       "_key": "8b5d4cac9daf506a08cb51019daf9fc3",
@@ -11073,6 +11346,10 @@
     {
       "_key": "8cc5ff9029e119348398b527db580397",
       "reason": "Checks that the user's statusLine is a valid command."
+    },
+    {
+      "_key": "8d043cd8e6a6aa9d3e7793edc3c98d83",
+      "reason": "Turns the transcript into the page's rows."
     },
     {
       "_key": "8d2952b3bd380948dd39ebae2c32112a",
@@ -11147,12 +11424,20 @@
       "reason": "Checks whether the task number yields a worktree path, deciding task-worktree or repo-root."
     },
     {
+      "_key": "907e320a0b4acf786ce68d25b7277af7",
+      "reason": "Requires exactly one pending tool call in the transcript."
+    },
+    {
       "_key": "90fb44dd794df759bd1027040849ba99",
       "reason": "Collects every numbered line on the screen."
     },
     {
       "_key": "911ff815410969841c1ae29d3686f48c",
       "reason": "The ok branch of the result is typed CommittedImageInputs."
+    },
+    {
+      "_key": "914d2eb6f9038a11e15568ee99387980",
+      "reason": "Builds the pinned question from the open marked message."
     },
     {
       "_key": "91737af28ebce2e6d94fea94f3909ea3",
@@ -11211,6 +11496,10 @@
       "reason": "Confirms the parsed settings is an object before reading its keys."
     },
     {
+      "_key": "940655326383fb00c0e3fbe7983b8f72",
+      "reason": "Re-reads the screen right before sending keys."
+    },
+    {
       "_key": "9413e1cc48e9c652d81c5b7999f22dab",
       "reason": "Asks why the end boundary is not due."
     },
@@ -11249,6 +11538,10 @@
     {
       "_key": "95401aa5f4dbfc5bddc9e383d835b934",
       "reason": "Part of removing from the copy every hook whose command names one of Maestro's own hook scripts."
+    },
+    {
+      "_key": "954d1bf22eb07c5fb5affbe4a2e242f2",
+      "reason": "Decides whether a reply may be sent, and why not."
     },
     {
       "_key": "95565c34f7914fd9719431bce018f554",
@@ -11295,8 +11588,16 @@
       "reason": "Drops any leading manager marker so the message is never doubled."
     },
     {
+      "_key": "976e1ea909afbcfaffc8828bad5b66a3",
+      "reason": "Fetches a fresh pane list from herdr."
+    },
+    {
       "_key": "977c015e7ac254c3d5d92b4ae1a9724b",
       "reason": "Turns the transcript messages into the entries the page draws."
+    },
+    {
+      "_key": "97f7b48a7918a9a65186f4694c4c97db",
+      "reason": "Recognises the menu again on the re-read screen."
     },
     {
       "_key": "97f7d301dc907d4981782ca5b7e3762a",
@@ -11531,6 +11832,10 @@
       "reason": "workerProjectSegment gets the path hash from projectLabelFor and keeps its first 8 hex characters as the suffix that makes the folder name unique per project path."
     },
     {
+      "_key": "a6089dad50d8a31b73c3a70acff7fd91",
+      "reason": "Refuses a blocked or not live manager."
+    },
+    {
       "_key": "a629192d0cbdafac41588edf628ba5a7",
       "reason": "Re-reads the pane right before sending."
     },
@@ -11541,6 +11846,10 @@
     {
       "_key": "a740bd8a226ff0ad7ddfa3bfec0e5839",
       "reason": "The return type is HostStatusLine."
+    },
+    {
+      "_key": "a747d8f3b34121f6beda108658741d2e",
+      "reason": "Takes the target whose session it picks."
     },
     {
       "_key": "a76a8aca4159dff52ed7cd2c23e962de",
@@ -11759,6 +12068,10 @@
       "reason": "Its parameter is the env field of the injected dependencies."
     },
     {
+      "_key": "b364085955fea85b1df8be83647fc309",
+      "reason": "Fills the session name and lone tasks."
+    },
+    {
       "_key": "b3914dfd1d24c26ece835cc3c5066609",
       "reason": "Extracts the question list from the tool input so the marker test runs on each question's text."
     },
@@ -11781,6 +12094,10 @@
     {
       "_key": "b4bb6fb9c1944a51930b223575f9bf6b",
       "reason": "Takes the host user's status line in this shape."
+    },
+    {
+      "_key": "b4dd87afba8a9e253f064a0fe695981e",
+      "reason": "Resolves the key to its project and pane."
     },
     {
       "_key": "b4e1e8d6c17ae3a011a127607acc3d3b",
@@ -12147,6 +12464,10 @@
       "reason": "Declares the parameter type, since the slug can only be built from a known approval stop."
     },
     {
+      "_key": "c454a4cb3076fb1b76a2a82ed64fc439",
+      "reason": "Resolves the key and finds the pane to type in."
+    },
+    {
       "_key": "c4578ea6ff0173c73c9fc90c97799123",
       "reason": "Turns a failed reset result into the reason naming the path that could not be set aside."
     },
@@ -12157,6 +12478,10 @@
     {
       "_key": "c48ef911c0d4a8cc0133663913690449",
       "reason": "Picks the folder the container's claude starts in."
+    },
+    {
+      "_key": "c4f932ae786ef55c3d5e09fd8fc5c9f3",
+      "reason": "Shapes the recognised menu for the page."
     },
     {
       "_key": "c4fab06c0877b51139a0517a5e7daef3",
@@ -12227,6 +12552,10 @@
       "reason": "judgeHandedMerge hands the gathered facts to decideHandedMerge to get the verdict."
     },
     {
+      "_key": "c83e9b04e8d196feb5068850914c9f4e",
+      "reason": "Falls back to the epic's recorded session when no pane is live."
+    },
+    {
       "_key": "c84aa38681251ba00ef13834bcb66308",
       "reason": "A failed compose config call is reported with the first line of its error."
     },
@@ -12257,6 +12586,10 @@
     {
       "_key": "ca188610eb38b95809f885ba24c8cb1c",
       "reason": "Declares the return type: ok with the full sha and default branch name, or a failure message."
+    },
+    {
+      "_key": "ca19a4dd97cb81fb01ed4e04f20f42e2",
+      "reason": "Takes the herdr port and the transcript reader."
     },
     {
       "_key": "ca2fa0cfc44f684234c1acb5cb9201a2",
@@ -12435,6 +12768,10 @@
       "reason": "Checks that the candidate commit is on the default branch before the message rule can accept it as the task's own merge commit."
     },
     {
+      "_key": "d1ab02391fd4200f6fc1d778444d985d",
+      "reason": "Reads the epic's state for its recorded manager session."
+    },
+    {
       "_key": "d1eed1327611635b965bad195feadda0",
       "reason": "The req parameter is typed PruneServicesRequest."
     },
@@ -12595,6 +12932,10 @@
       "reason": "judgeHandedMerge resolves a real path with realOrNull for the git facts it reads."
     },
     {
+      "_key": "d8cc50ae99a502879027bd005705e2e3",
+      "reason": "Words the refusal of an unknown key."
+    },
+    {
       "_key": "d8d238425f775b57ea01fe2fa7681ccf",
       "reason": "Reads the branch and commit the printed command goes back to."
     },
@@ -12639,6 +12980,10 @@
       "reason": "Writes the herdr state hook script the Dockerfile copies in."
     },
     {
+      "_key": "dbb7f419d5a44b792318e6f6045b389c",
+      "reason": "Resolves the key and finds the pane whose transcript is read."
+    },
+    {
       "_key": "dbc7358654478c0f54a42c4d0bf1ed11",
       "reason": "Reads the state file on each poll to get the worker's current state, which is then relayed if it changed."
     },
@@ -12669,6 +13014,10 @@
     {
       "_key": "dd4e45394018c5f0aa0659adafdc19c4",
       "reason": "Declares the answer shape the hook passes in, which holds the decision, the answer text and the question."
+    },
+    {
+      "_key": "dd64c5329b44b678fdca1fe41b0e410a",
+      "reason": "Picks the session whose transcript holds the question."
     },
     {
       "_key": "dd6ca8403f79f80538ce46fbe42a823b",
@@ -12705,6 +13054,10 @@
     {
       "_key": "e0110cc0b50797f8b3848893e42310fb",
       "reason": "planMerge quotes a path for a printed shell command with shellQuote."
+    },
+    {
+      "_key": "e09d1b5a2523c8d2676d8d0acd70866e",
+      "reason": "Accepts a session key only when its root is the main checkout."
     },
     {
       "_key": "e0a5328a5055aa752182a97c007f450c",
@@ -12787,6 +13140,10 @@
       "reason": "Gives the legacy approval file to fall back to."
     },
     {
+      "_key": "e5299d9b949981ed20e55cf2708d8cea",
+      "reason": "Takes the already resolved target."
+    },
+    {
       "_key": "e5380c3f625fe4dca73cc49f10c1485e",
       "reason": "Normalises the path to the form git uses before matching."
     },
@@ -12813,6 +13170,10 @@
     {
       "_key": "e6e1b1c4b49c87f6b4f254e10c15b771",
       "reason": "Renders each question as the text of its inbox file."
+    },
+    {
+      "_key": "e70b1aa1dc4bf5f6affec3f325fafe59",
+      "reason": "Lists herdr's panes once, null when herdr is unavailable."
     },
     {
       "_key": "e747425ccec811f91b5de16d1516477f",
@@ -12879,12 +13240,20 @@
       "reason": "Declares the input that planTrust reads: runtime, test record, branch tip and the approval state."
     },
     {
+      "_key": "ea18b94acbe24c26a1c6b75314843cfe",
+      "reason": "Looks the pane up again as the last step before typing."
+    },
+    {
       "_key": "ea2309a483e9b42b1a1340cb4e0281e1",
       "reason": "Looks for the mark left by this container's claude; finding it passes the check."
     },
     {
       "_key": "ea7a2d1cd7669503aadbccad9ae37936",
       "reason": "Lists herdr panes to find the live manager."
+    },
+    {
+      "_key": "ead8a9ad4a4c7a91aa8bd3c5f836e1bc",
+      "reason": "Lists the project's epics to check that the slug exists."
     },
     {
       "_key": "eb6a910ea85f082e77d473d3e0760b5e",
@@ -12963,6 +13332,10 @@
       "reason": "checkTargetCheckout calls currentBranch first so that a detached HEAD, which returns no branch, is refused before anything else is checked."
     },
     {
+      "_key": "ef299d83b927e30ea31f04ce827abda8",
+      "reason": "Words the refusal of an unknown key."
+    },
+    {
       "_key": "efbe80121fc3ff8cc1d6ecb8651d5175",
       "reason": "removeWorkerServices takes the injected DockerRun runner as its docker parameter type."
     },
@@ -13033,6 +13406,10 @@
     {
       "_key": "f2e98b733be889b9afcd6fbe62e5ca7e",
       "reason": "Takes the herdr state hooks it writes into the settings so the worker's herdr state is recorded."
+    },
+    {
+      "_key": "f2e9c69655cb556646207040b1c99621",
+      "reason": "Words the refusal of an unknown key."
     },
     {
       "_key": "f312c936ddc326b79ddd44b2375fbab6",
@@ -13193,6 +13570,10 @@
     {
       "_key": "fd3642b9d2de60e984aaeb83871d4adb",
       "reason": "Derives approve and reject digits from the asked options."
+    },
+    {
+      "_key": "fd764584908c1c7d7f1c5e9fe8674b6d",
+      "reason": "Takes the herdr port and the transcript reader."
     },
     {
       "_key": "fd91097813554ddaf5e41dd3a7da2235",

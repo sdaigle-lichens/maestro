@@ -10,7 +10,8 @@ import { parseFrontmatter } from "@repo/claude-fs";
 
 import type { CompletionEntry, ManagerCompletions, ManagerCompletionsResult } from "./contracts.js";
 import { discoverAgents, discoverSkills, listTrackedFiles } from "./discovery.js";
-import { resolveManagerKey } from "./manager-page.js";
+import type { HerdrPane, HerdrPort } from "./herdr-client.js";
+import { resolveManagerTarget } from "./manager-page.js";
 
 export type { CompletionEntry, ManagerCompletions, ManagerCompletionsResult };
 
@@ -54,6 +55,11 @@ export interface CompletionOptions {
   bundledAgentsDir: string | null;
   /** The user's home, for `~/.claude/commands` and the skill disable rules. Defaults to `os.homedir()`. */
   homeDir?: string;
+  /**
+   * `435`: herdr, for a session key (a non-epic manager is checked against the live panes, as the page checks it).
+   * Omitted, a session key resolves only through the records (an ended manager a lone-task scope records).
+   */
+  herdr?: HerdrPort;
 }
 
 /**
@@ -93,12 +99,20 @@ export async function readCompletions(projectRoot: string, opts: CompletionOptio
 }
 
 /**
- * `managers:completions`: the lists for the project of the manager `key` names (`<main checkout root>#<slug>`),
- * resolved the way the page resolves it (`resolveManagerKey`: the epic must exist). The renderer never sends a
- * path; an unknown key answers `unknown` and nothing is read.
+ * `managers:completions`: the lists for the project of the manager `key` names (an epic key, or `435`'s session
+ * key), resolved the way the page resolves it (`resolveManagerTarget`). The renderer never sends a path; an unknown
+ * key answers `unknown` and nothing is read.
  */
 export async function loadManagerCompletions(key: unknown, opts: CompletionOptions): Promise<ManagerCompletionsResult> {
-  const at = resolveManagerKey(key);
-  if (!at) return { ok: false, reason: "unknown", message: `No epic manager is known by "${String(key)}".` };
+  let panes: HerdrPane[] | null = null;
+  if (opts.herdr) {
+    try {
+      panes = await opts.herdr.listPanes();
+    } catch {
+      panes = null;
+    }
+  }
+  const at = resolveManagerTarget(key, panes);
+  if (!at) return { ok: false, reason: "unknown", message: `No manager is known by "${String(key)}".` };
   return { ok: true, projectRoot: at.projectRoot, completions: await readCompletions(at.projectRoot, opts) };
 }

@@ -1,7 +1,8 @@
 // `267`: the managers rail, the far-right column of the root layout beside the session pane.
 //
-// One avatar per live epic manager in herdr, across EVERY project (not only the open one): initials on the
-// manager's fixed colour, a tooltip with the epic and project, the state, the big needs-you badge or the
+// One avatar per live epic manager in herdr, across EVERY project (not only the open one), and `435` one per live
+// non-epic manager session (lone tasks, or none yet): initials (a session manager: its latest task's number) on the
+// manager's fixed colour, a tooltip with the epic (or session name and tasks) and project, the state, the big needs-you badge or the
 // smaller unread dot, and the re-run set-manager hint. Below them, the OPEN project's "Not running" group,
 // each with a "Copy start command" button. Without herdr the avatars give way to one "herdr isn't running"
 // state; the "Not running" group still shows under it, because it needs no herdr.
@@ -159,7 +160,7 @@ export default function ManagersRail() {
   return (
     <aside
       data-testid="managers-rail"
-      aria-label="Epic managers"
+      aria-label="Managers"
       className="flex h-screen w-[68px] shrink-0 flex-col items-stretch gap-3 overflow-y-auto overflow-x-visible border-l border-maestro bg-maestro px-1.5 py-3"
     >
       {snapshot === null ? null : snapshot.herdr === "unavailable" ? (

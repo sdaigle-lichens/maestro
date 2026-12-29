@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.58"
-  last-update: f52371a292cac7b1ff1e01d9e45368000e35d79e
+  version: "3.59"
+  last-update: 34ae94826d3c09afb590c63eb5d25026ff27b956
   cleaned-size: 15185
   cleaned-sub-size: 43985
 ---
@@ -30,7 +30,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | A merge check, a path list, a git call, the rebase | [Landing code](sub-concepts/landing-code.md) |
 | `docker-merge`, `close-worker`, `finish-worker`, a `!` line for them | [Host commands](sub-concepts/host-commands.md) |
 | State a running container reads: the merge turn, test record, stamps | [Stale container](sub-concepts/stale-container.md) |
-| `manager-page.ts`, `manager-menu.ts`, `manager-completions.ts` (the app's manager page). Since `414` a reply is typed while the manager waits or works (`replyRefusal`); a pick of the pinned question's option only while it waits (`pickRefusal`, `pickManagerOption`) | [Manager page](sub-concepts/manager-page.md) |
+| `manager-page.ts`, `manager-menu.ts`, `manager-completions.ts` (the app's manager page). Since `414` a reply is typed while the manager waits or works (`replyRefusal`); a pick of the pinned question's option only while it waits (`pickRefusal`, `pickManagerOption`). Since `435` see "Manager page keys" below | [Manager page](sub-concepts/manager-page.md) |
 | Tests for any of these | [Test notes](agents/test.md) |
 
 ## Worker files
@@ -66,6 +66,14 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |
 | `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |
 | `epic-boundary.ts` | `runEpicBoundary`: decides, claims and scopes an epic's start or end step. |
+
+**Manager page keys (`435`).** `resolveManagerTarget` (`manager-page.ts`) is the one resolver of a page key, for the
+page and the completions; it replaced `resolveManagerKey`. A key names an existing epic, or a non-epic manager's
+session (`<main checkout root>#session:<session id>`) that is live as a manager or still recorded by an epic or a
+lone-task scope; anything else is refused. Keep it strict: the target decides which pane gets typed text and
+approval keys. Every action finds the pane again from a fresh pane list (`lookUp`, `livePaneOf`), never from a
+kept pane id. `loadManagerCompletions` needs `herdr` in its options to resolve a live manager with no task.
+Resolution order and display: `managers-rail`.
 
 ## Landing files
 

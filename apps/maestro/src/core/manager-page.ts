@@ -3,6 +3,8 @@
 // the page takes in herdr: a reply (`herdr agent prompt`, while the manager waits or works; `414`), a pick of
 // the pinned question's option (only while it waits) and "Open in herdr" (`herdr agent focus`). Everything goes through managers.ts (the join, the transcript rules) and the
 // injected `HerdrPort` (herdr-client.ts); nothing here spawns, and nothing follows the project open in the app.
+// `435`: a key names an epic's manager or a non-epic manager (a session key, `<root>#session:<id>`); every call
+// resolves it with `resolveManagerTarget` and finds the live pane again by the epic or the session.
 
 import path from "node:path";
 
@@ -36,7 +38,16 @@ import {
 } from "./manager-menu.js";
 import {
   findLiveManager,
+  findLiveSessionManager,
+  gitRootOf,
   isManagerText,
+  joinCheckout,
+  loneTaskScopesOf,
+  managerKey,
+  sessionIdOfSlug,
+  sessionManagerName,
+  storedNameRecord,
+  taskRefs,
   isMarkedQuestion,
   isUserReply,
   markedQuestionOptions,
@@ -47,10 +58,12 @@ import {
   readManagerTranscript,
   stateOf,
   textOf,
-  type LiveManager,
+  type LoneTaskScope,
   type ManagerMessage,
   type ReadMessages,
+  type SessionMatch,
 } from "./managers.js";
+import { mainCheckoutRoot } from "./worktree.js";
 
 /** The newest rows the page gets; older ones are counted in `omittedEntries`. */
 export const MANAGER_PAGE_MAX_ENTRIES = 400;
@@ -174,18 +187,68 @@ export interface ManagerPageOptions {
 }
 
 /**
- * The key's project root and slug when it names an existing epic, else null. Reads only. Exported for
- * `manager-completions.ts` (`270`), which resolves the reply box's project the same way.
+ * `435`: the manager a key names, as it stands now. `epic`: an epic of that project (an epic key; or a session key
+ * whose session now manages one of its epics, then `key` is the epic's key). `session`: a non-epic manager, live
+ * (`live`: the rail's join over `panes` finds it) or ended while a lone-task scope still records its session id.
+ * `scopes` are its lone tasks, latest first.
  */
-export function resolveManagerKey(key: unknown): { projectRoot: string; slug: string } | null {
+export type ManagerTarget =
+  | { kind: "epic"; key: string; projectRoot: string; slug: string }
+  | {
+      kind: "session";
+      key: string;
+      projectRoot: string;
+      slug: string;
+      sessionId: string;
+      live: SessionMatch | null;
+      scopes: LoneTaskScope[];
+    };
+
+function safeEpicSessionId(projectRoot: string, slug: string): string | null {
+  try {
+    return readEpicState(projectRoot, slug)?.manager?.session_id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The manager `key` names, or null. Reads only. An epic key needs the epic to exist in that project. `435`: a session
+ * key (`<main checkout root>#session:<session id>`) is accepted only when, in that main checkout, the session is
+ * a live pane the rail's join makes a manager (an epic's, then answered as that epic; or a non-epic one), else an
+ * epic records it as its manager (answered as that epic), else a lone-task scope records it (an ended session
+ * manager, not live). Anything else (a worker, a pane no rule matches, an ended session no record names, herdr
+ * unavailable for a manager with no task) is null. Strict on purpose: the target decides which pane gets typed text
+ * and approval keys, and every action finds that pane again by the session (`livePaneOf`).
+ */
+export function resolveManagerTarget(key: unknown, panes: HerdrPane[] | null): ManagerTarget | null {
   if (typeof key !== "string") return null;
   const parsed = parseManagerKey(key);
   if (!parsed || !path.isAbsolute(parsed.projectRoot)) return null;
-  return listEpics(parsed.projectRoot).includes(parsed.slug) ? parsed : null;
+  const { projectRoot, slug } = parsed;
+  const epics = listEpics(projectRoot);
+  if (epics.includes(slug)) return { kind: "epic", key, projectRoot, slug };
+  const sessionId = sessionIdOfSlug(slug);
+  if (!sessionId || mainCheckoutRoot(projectRoot) !== projectRoot) return null;
+  const epic = (epicSlug: string): ManagerTarget => ({
+    kind: "epic",
+    key: managerKey(projectRoot, epicSlug),
+    projectRoot,
+    slug: epicSlug,
+  });
+  const joined = panes ? joinCheckout(panes, projectRoot) : null;
+  const asEpic = joined?.epics.find((m) => m.pane.sessionId === sessionId);
+  if (asEpic) return epic(asEpic.slug);
+  const live = joined?.sessions.find((s) => s.sessionId === sessionId) ?? null;
+  if (live) return { kind: "session", key, projectRoot, slug, sessionId, live, scopes: live.scopes };
+  const recordedEpic = epics.find((e) => safeEpicSessionId(projectRoot, e) === sessionId);
+  if (recordedEpic) return epic(recordedEpic);
+  const scopes = loneTaskScopesOf(projectRoot).filter((s) => s.sessionId === sessionId);
+  return scopes.length > 0 ? { kind: "session", key, projectRoot, slug, sessionId, live: null, scopes } : null;
 }
 
 function unknownKey(key: unknown): string {
-  return `No epic manager is known by "${String(key)}".`;
+  return `No manager is known by "${String(key)}".`;
 }
 
 async function panesOf(herdr: HerdrPort): Promise<HerdrPane[] | null> {
@@ -196,17 +259,50 @@ async function panesOf(herdr: HerdrPort): Promise<HerdrPane[] | null> {
   }
 }
 
-async function liveManager(herdr: HerdrPort, projectRoot: string, slug: string): Promise<LiveManager | null> {
-  const panes = await panesOf(herdr);
-  return panes ? findLiveManager(panes, projectRoot, slug) : null;
+/**
+ * The target's live pane in `panes`, found again by the join: an epic's by its slug, a session manager's by its
+ * session id (`435`: never by a pane id kept from earlier). Null when not live.
+ */
+function livePaneOf(target: ManagerTarget, panes: HerdrPane[] | null): HerdrPane | null {
+  if (!panes) return null;
+  if (target.kind === "epic") return findLiveManager(panes, target.projectRoot, target.slug)?.pane ?? null;
+  const live = findLiveSessionManager(panes, target.projectRoot, target.sessionId)?.pane ?? null;
+  return live && live.sessionId === target.sessionId ? live : null;
 }
 
-function recordedSessionId(projectRoot: string, slug: string): string | null {
-  try {
-    return readEpicState(projectRoot, slug)?.manager?.session_id ?? null;
-  } catch {
-    return null;
-  }
+/** The key's target and its live pane, from one fresh pane list. */
+async function lookUp(
+  key: unknown,
+  herdr: HerdrPort
+): Promise<{ target: ManagerTarget; panes: HerdrPane[] | null; pane: HerdrPane | null } | null> {
+  const panes = await panesOf(herdr);
+  const target = resolveManagerTarget(key, panes);
+  return target ? { target, panes, pane: livePaneOf(target, panes) } : null;
+}
+
+/** The target's live pane, from a fresh pane list (the last lookup before a pick types). */
+async function livePane(target: ManagerTarget, herdr: HerdrPort): Promise<HerdrPane | null> {
+  return livePaneOf(target, await panesOf(herdr));
+}
+
+/** The session whose transcript the page reads: the live pane's, else the recorded one (an epic's, or the key's). */
+function transcriptSession(target: ManagerTarget, pane: HerdrPane | null): string | null {
+  if (pane?.sessionId) return pane.sessionId;
+  return target.kind === "session" ? target.sessionId : safeEpicSessionId(target.projectRoot, target.slug);
+}
+
+/** `435`: a session manager's name and lone tasks for the page (live or ended); none for an epic manager. */
+function identityOf(
+  target: ManagerTarget,
+  pane: HerdrPane | null
+): { sessionName: string | null; tasks: ManagerPage["tasks"] } {
+  if (target.kind === "epic") return { sessionName: null, tasks: [] };
+  const git = pane ? gitRootOf(pane.cwd) : null;
+  const stored = target.live?.stored ?? storedNameRecord([git ?? "", target.projectRoot], target.sessionId);
+  return {
+    sessionName: sessionManagerName(stored, target.scopes, pane?.title ?? null, target.sessionId),
+    tasks: taskRefs(target.projectRoot, target.scopes),
+  };
 }
 
 function plainQuestionsOff(projectRoot: string): boolean {
@@ -218,21 +314,22 @@ function plainQuestionsOff(projectRoot: string): boolean {
 }
 
 /**
- * Everything the page draws for `key` (`<main checkout root>#<slug>`), read fresh: herdr's panes, the
- * transcript (the pane's session, else the epic's recorded manager session, when not live), the pinned
+ * Everything the page draws for `key` (an epic key, or `435`'s session key), read fresh: herdr's panes, the
+ * transcript (the pane's session, else the epic's recorded manager session or the key's session, when not live), the pinned
  * question, the screen of a blocked manager and the plain-questions hint. Never throws for herdr or a transcript.
  */
 export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): Promise<ManagerPageResult> {
-  const at = resolveManagerKey(key);
-  if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
-  const { projectRoot, slug } = at;
-  const panes = await panesOf(opts.herdr);
-  const live = panes ? findLiveManager(panes, projectRoot, slug) : null;
+  const found = await lookUp(key, opts.herdr);
+  if (!found) return { ok: false, reason: "unknown", message: unknownKey(key) };
+  const { target, panes, pane: livePane } = found;
+  const { projectRoot, slug } = target;
+  const live = livePane ? { pane: livePane } : null;
   const state = live ? stateOf(live.pane.agentStatus) : null;
-  const sessionId = live?.pane.sessionId ?? recordedSessionId(projectRoot, slug);
+  const sessionId = transcriptSession(target, livePane);
   const messages = sessionId
     ? await readManagerTranscript(opts.readMessages, sessionId, [live?.pane.cwd ?? "", projectRoot])
     : [];
+  const who = identityOf(target, livePane);
   const all = conversationEntries(messages);
   const open = openQuestionIndex(messages);
   let screen: string | null = null;
@@ -246,8 +343,11 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
   const refusal = replyRefusal(state);
   const pickRefused = pickRefusal(state);
   const page: ManagerPage = {
-    key: key as string,
+    key: target.key,
+    kind: target.kind,
     slug,
+    sessionName: who.sessionName,
+    tasks: who.tasks,
     projectName: path.basename(projectRoot),
     projectRoot,
     herdr: panes ? "ok" : "unavailable",
@@ -263,6 +363,7 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
     pinnedQuestion: open >= 0 ? pinnedQuestion(messages[open], open) : null,
     screen,
     plainQuestionsOff: plainQuestionsOff(projectRoot),
+    plainQuestionsUngated: target.kind === "session" && target.scopes.length === 0,
     menu: screen === null ? null : pageMenu(recogniseMenu(screen, messages), projectRoot),
   };
   return { ok: true, page };
@@ -281,16 +382,16 @@ export async function replyToManager(
   herdr: HerdrPort,
   now: () => Date = () => new Date()
 ): Promise<ManagerReplyResult> {
-  const at = resolveManagerKey(key);
-  if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
+  const found = await lookUp(key, herdr);
+  if (!found) return { ok: false, reason: "unknown", message: unknownKey(key) };
   if (typeof text !== "string" || text.trim() === "")
     return { ok: false, reason: "empty", message: "Type a reply first. Nothing was sent." };
-  const live = await liveManager(herdr, at.projectRoot, at.slug);
-  const state = live ? stateOf(live.pane.agentStatus) : null;
+  const live = found.pane;
+  const state = live ? stateOf(live.agentStatus) : null;
   const refusal = replyRefusal(state);
   if (refusal || !live || (state !== "waiting" && state !== "working")) return { ok: false, ...(refusal ?? NOT_LIVE) };
   const sentAt = now().toISOString();
-  const sent = await herdr.promptAgent(live.pane.paneId, text);
+  const sent = await herdr.promptAgent(live.paneId, text);
   return sent.ok
     ? { ok: true, state, sentAt }
     : { ok: false, reason: "failed", message: `herdr did not send the reply: ${sent.error}` };
@@ -317,13 +418,13 @@ export async function pickManagerOption(
   opts: ManagerPageOptions,
   now: () => Date = () => new Date()
 ): Promise<ManagerPickResult> {
-  const at = resolveManagerKey(key);
-  if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
-  const live = await liveManager(opts.herdr, at.projectRoot, at.slug);
-  const refusal = pickRefusal(live ? stateOf(live.pane.agentStatus) : null);
+  const found = await lookUp(key, opts.herdr);
+  if (!found) return { ok: false, reason: "unknown", message: unknownKey(key) };
+  const { target, pane: live } = found;
+  const refusal = pickRefusal(live ? stateOf(live.agentStatus) : null);
   if (refusal || !live) return { ok: false, ...(refusal ?? NOT_LIVE) };
-  const messages = live.pane.sessionId
-    ? await readManagerTranscript(opts.readMessages, live.pane.sessionId, [live.pane.cwd, at.projectRoot])
+  const messages = live.sessionId
+    ? await readManagerTranscript(opts.readMessages, live.sessionId, [live.cwd, target.projectRoot])
     : [];
   const open = openQuestionIndex(messages);
   const question = open >= 0 ? pinnedQuestion(messages[open], open) : null;
@@ -335,12 +436,12 @@ export async function pickManagerOption(
   // The state is judged again as the last step before typing: the manager may have started working (or been
   // blocked, or left herdr) while the transcript was read, and herdr refuses only a blocked agent. A pane that
   // is no longer the one whose transcript was read is `changed`. The window left is the lookup itself.
-  const fresh = await liveManager(opts.herdr, at.projectRoot, at.slug);
-  const lastRefusal = pickRefusal(fresh ? stateOf(fresh.pane.agentStatus) : null);
+  const fresh = await livePane(target, opts.herdr);
+  const lastRefusal = pickRefusal(fresh ? stateOf(fresh.agentStatus) : null);
   if (lastRefusal || !fresh) return { ok: false, ...(lastRefusal ?? NOT_LIVE) };
-  if (fresh.pane.paneId !== live.pane.paneId || fresh.pane.sessionId !== live.pane.sessionId) return QUESTION_CHANGED;
+  if (fresh.paneId !== live.paneId || fresh.sessionId !== live.sessionId) return QUESTION_CHANGED;
   const sentAt = now().toISOString();
-  const sent = await opts.herdr.promptAgent(fresh.pane.paneId, option.reply);
+  const sent = await opts.herdr.promptAgent(fresh.paneId, option.reply);
   return sent.ok
     ? { ok: true, reply: option.reply, sentAt }
     : { ok: false, reason: "failed", message: `herdr did not send the pick: ${sent.error}` };
@@ -348,11 +449,11 @@ export async function pickManagerOption(
 
 /** "Open in herdr": focuses the manager's pane (`herdr agent focus <pane id>`), found fresh by the join. */
 export async function focusManager(key: unknown, herdr: HerdrPort): Promise<ManagerFocusResult> {
-  const at = resolveManagerKey(key);
-  if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
-  const live = await liveManager(herdr, at.projectRoot, at.slug);
+  const found = await lookUp(key, herdr);
+  if (!found) return { ok: false, reason: "unknown", message: unknownKey(key) };
+  const live = found.pane;
   if (!live) return { ok: false, reason: "not-live", message: "This manager is not running in herdr." };
-  const done = await herdr.focusPane(live.pane.paneId);
+  const done = await herdr.focusPane(live.paneId);
   return done.ok ? { ok: true } : { ok: false, reason: "failed", message: `herdr could not open it: ${done.error}` };
 }
 
@@ -383,27 +484,27 @@ export async function answerManagerMenu(
   seenScreen: unknown,
   opts: ManagerPageOptions
 ): Promise<ManagerAnswerResult> {
-  const at = resolveManagerKey(key);
-  if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
+  const found = await lookUp(key, opts.herdr);
+  if (!found) return { ok: false, reason: "unknown", message: unknownKey(key) };
   if (!isMenuButton(button))
     return { ok: false, reason: "unknown", message: `"${String(button)}" is not a menu button. Nothing was sent.` };
-  const live = await liveManager(opts.herdr, at.projectRoot, at.slug);
+  const { target, pane: live } = found;
   if (!live) return { ok: false, ...NOT_LIVE };
-  if (stateOf(live.pane.agentStatus) !== "blocked")
+  if (stateOf(live.agentStatus) !== "blocked")
     return {
       ok: false,
       reason: "not-blocked",
       message: "The manager is no longer waiting on a menu. Nothing was sent.",
     };
-  const screen = await readScreen(opts.herdr, live.pane.paneId);
+  const screen = await readScreen(opts.herdr, live.paneId);
   if (screen === null || typeof seenScreen !== "string" || !sameScreen(screen, seenScreen))
     return {
       ok: false,
       reason: "changed",
       message: "The manager's screen changed since the page read it. Nothing was sent: check the new screen.",
     };
-  const messages = live.pane.sessionId
-    ? await readManagerTranscript(opts.readMessages, live.pane.sessionId, [live.pane.cwd, at.projectRoot])
+  const messages = live.sessionId
+    ? await readManagerTranscript(opts.readMessages, live.sessionId, [live.cwd, target.projectRoot])
     : [];
   const menu = recogniseMenu(screen, messages);
   if (!menu)
@@ -419,7 +520,7 @@ export async function answerManagerMenu(
       reason: "wrong-button",
       message: `"${button}" does not answer this ${menu.kind} menu. Nothing was sent.`,
     };
-  const sent = await opts.herdr.sendKeys(live.pane.paneId, keys);
+  const sent = await opts.herdr.sendKeys(live.paneId, keys);
   return sent.ok
     ? { ok: true, kind: menu.kind, button }
     : { ok: false, reason: "failed", message: `herdr did not press the keys: ${sent.error}` };
@@ -430,12 +531,12 @@ export async function answerManagerMenu(
  * for "Open review file". Re-derived from the key and the transcript: the renderer never passes a path.
  */
 export async function managerReviewFile(key: unknown, opts: ManagerPageOptions): Promise<ManagerOpenReviewResult> {
-  const at = resolveManagerKey(key);
-  if (!at) return { ok: false, reason: "unknown", message: unknownKey(key) };
-  const live = await liveManager(opts.herdr, at.projectRoot, at.slug);
-  const sessionId = live?.pane.sessionId ?? recordedSessionId(at.projectRoot, at.slug);
+  const found = await lookUp(key, opts.herdr);
+  if (!found) return { ok: false, reason: "unknown", message: unknownKey(key) };
+  const { target: at, pane: live } = found;
+  const sessionId = transcriptSession(at, live);
   const messages = sessionId
-    ? await readManagerTranscript(opts.readMessages, sessionId, [live?.pane.cwd ?? "", at.projectRoot])
+    ? await readManagerTranscript(opts.readMessages, sessionId, [live?.cwd ?? "", at.projectRoot])
     : [];
   const all = pendingToolUses(messages);
   const pending = all.length === 1 ? all[0] : undefined;

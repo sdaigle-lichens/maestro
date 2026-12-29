@@ -15,7 +15,7 @@ import { PaperPlaneRightIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import { Textarea } from "@repo/ui/field";
 import { callMain } from "../utils/call-main";
-import { canSendReply, replyHint, replyOutcome, type SentText } from "../utils/manager-page";
+import { canSendReply, replyBoxLabel, replyHint, replyOutcome, type SentText } from "../utils/manager-page";
 import { clearDraft, completionOptions, readDraft, saveDraft, type CompletionOption } from "../utils/reply-box";
 import { activeTrigger, applyCompletion, dropToken, insertToken } from "../utils/reply-tokens";
 import type { ManagerCompletions, ManagerPage } from "../../../shared/ipc";
@@ -182,7 +182,7 @@ export default function ManagerReplyBox({
         <Textarea
           ref={textarea}
           data-testid="manager-reply-text"
-          aria-label={`Reply to the manager of ${page.slug}`}
+          aria-label={replyBoxLabel(page)}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={listOpen}

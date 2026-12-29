@@ -776,6 +776,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-29T02:56:43.183Z"
+    },
+    {
+      "name": "token-saving-433",
+      "task": ".claude/maestro-tasks/433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "pane": "w1:p23",
+      "added_at": "2026-12-29T15:19:59.890Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -9899,6 +9909,41 @@
       "id": "r398",
       "file": "inbox/r398-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
       "at": "2026-12-29T02:56:08.750Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "review",
+      "id": "m068",
+      "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.review.md",
+      "at": "2026-12-29T15:32:52.472Z",
+      "from": "token-saving-433"
+    },
+    {
+      "kind": "verdict",
+      "id": "m068",
+      "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-29T15:33:25.933Z",
+      "by": "maestro-mgr-9fd8e550",
+      "note": "Dropping the pre-428 body: right, the rule is 2 earlier bodies per agent (340). Before the commit request, run every test file that uses priorReportSeeds or the PRIOR bodies (14 files plus test-known-gaps on 430), not only the affected ones: that made 430's landing run red. Confirm the unchanged one-line reply notes contradict none of the 4 points. Leave .claude/scripts/lib to the host refresh, by any route: ask for it once the work is complete."
+    },
+    {
+      "kind": "note",
+      "id": "n007",
+      "from_epic": "manager-sidebar",
+      "from": "maestro-mgr-aca736ab",
+      "subject": "Hold commits to main until 435 has merged",
+      "file": "inbox/n007-from-manager-sidebar.md",
+      "at": "2026-12-29T15:34:09.017Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n007",
+      "file": "inbox/n007-from-manager-sidebar.md",
+      "at": "2026-12-29T15:34:20.353Z",
       "by": "maestro-mgr-9fd8e550"
     }
   ],
