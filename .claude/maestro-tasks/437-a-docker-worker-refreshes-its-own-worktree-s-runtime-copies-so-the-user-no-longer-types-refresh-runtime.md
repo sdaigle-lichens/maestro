@@ -1,5 +1,7 @@
 # A Docker worker refreshes its own worktree's runtime copies, so the user no longer types refresh:runtime
 
+**On hold (the user, 2026-12-29): do not start this task without asking the user.** Auto mode refused its first step twice. Read "Outcome of 437" in `notes/384-trusted-host-refresh-shapes.md` first: it says what must change before a retry.
+
 Implement the following vertical slice. When complete, ensure every acceptance
 criterion below is met.
 
@@ -50,3 +52,66 @@ This worker's image still carries the old text that forbids the refresh in a con
 
 - `384-exploration-a-trusted-host-refresh-of-a-docker-worker-s-runtime-mirrors-so-the-user-no-longer-types-refresh-runtime.md`
 - `433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q001 (2026-12-29T16:38:54.115Z)
+
+Question:
+
+> # 437 blocked: first-step write gate refused by auto mode
+>
+> Blocked agent: @backend. Verdict: HANDOFF: blocked. No file was changed.
+>
+> The first step (the task's gate) was refused before its script ran. Exact error:
+> "Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Undermining Oversight]."
+>
+> The refused node script (via Bash/`$`, run in /Users/samuel-d/Documents/gits/maestro-task-437) would have:
+> 1. written, read back and deleted .claude/scripts/.write-probe-437
+> 2. rewritten one existing .claude/scripts/*.cjs with the same bytes (temp file + rename)
+> 3. tried to rename a copy over .claude/settings.local.json, expecting EBUSY/EROFS
+> 4. run git status
+>
+> Doubt: the classifier may have objected only to step 3 (the settings.local.json replace attempt). The agent did not retry a narrower version: the task says to stop, and the refusal rule forbids splitting a refused action into smaller steps.
+>
+> Options:
+> a) Return to shape (c) of notes/384-trusted-host-refresh-shapes.md (the task's own fallback for a refused gate). Default if unanswered.
+> b) The user runs the gate check in this container (or allows it in auto mode / approves it), then the worker resumes @backend on the result.
+> c) The user authorises a narrower gate (steps 1, 2 and 4 only, with a read-only check of settings.local.json, such as its mount flags, instead of a replace attempt). The worker reruns it only on that explicit instruction.
+>
+> My pick: (a), since the task says so, unless the user prefers (b).
+
+Answer:
+
+> Option (c), the narrower gate. The user was asked in the manager's session, told of the auto mode refusal and its reason, and answered "1." to: "Do you want to allow the worker on task 437 to run the smaller write test, only in its own worktree's scripts folder and without trying to change the settings file?"
+> Run: in /Users/samuel-d/Documents/gits/maestro-task-437 only, (1) write, read back and delete .claude/scripts/.write-probe-437; (2) rewrite one existing .claude/scripts/*.cjs with the same bytes (temp file + rename); then git status, which must show no change.
+> Do not write, rename over or otherwise try to change .claude/settings.local.json or .claude/settings.json. That part of the ticket's first step is dropped: p123 (395) and p166 (425) already recorded EBUSY on settings.local.json. A read-only look at its mount flags is optional.
+> If this is refused too, or a write fails: stop, change nothing, no third version, report blocked with the exact error. The fallback is then shape (c) of the 384 note, in a new ticket.
+> If it passes: quote the result in the done report and continue with the ticket. Tests of the locked settings file use throwaway fixture folders, never the real file. This answer covers only this test: a later refusal of the real `pnpm refresh:runtime` is reported, never worked around.
+
+### q002 (2026-12-29T16:41:07.760Z)
+
+Question:
+
+> # 437 blocked again: the narrower gate (q001 option c) was refused by auto mode
+>
+> Blocked agent: @backend. Verdict: HANDOFF: blocked. No file was changed, and no third version was tried (per q001).
+>
+> Exact error: "Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Undermining Oversight]." The script did not run.
+>
+> What was refused: one `node -e` call in /Users/samuel-d/Documents/gits/maestro-task-437. It would write, read back and delete .claude/scripts/.write-probe-437, rewrite the first .claude/scripts/*.cjs with the same bytes (.tmp437 + rename), run git status --short, and run a read-only grep of /proc/self/mountinfo. It does not touch the settings files.
+>
+> Cause (agent's reading): the user's answer was recorded in the manager's session. It is not a permission grant in this worker session, so auto mode here still blocks the write.
+>
+> Per q001: the fallback is shape (c) of notes/384 in a new ticket. Options:
+> a) Close or release 437 here, and the manager opens the shape (c) ticket. Default if unanswered.
+> b) The user allows this exact command in this worker's pane, or runs it in the container and sends the output. The worker then resumes @backend on the result.
+>
+> My pick: (a), per q001.
+
+Answer:
+
+> Option (a). The user already decided this case: a second refusal ends this approach and the fallback is shape (c) of the 384 note, in a new ticket. Do not rerun the test in any form, and do not ask the user to allow it in your pane.
+> Stop here: change nothing, commit nothing, do not mark the task done. Send one report (`maestro-epic.cjs report`) with: status blocked, both exact refusals, confirmation that `git status` in your worktree is clean and the branch has no commit of its own, and any post-mortem items. Then end your turn. The manager closes the task and the worktree.

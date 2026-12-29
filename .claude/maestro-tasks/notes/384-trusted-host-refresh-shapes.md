@@ -203,3 +203,26 @@ The user chose to try a refresh inside the container first; (c) stays the fallba
 - **Its tracked result equals the real `refresh:runtime`'s**, except `pluginVersion` in `.claude/agent-forks.json`, which the
   prototype did not update. The real refresh ran with an empty HOME.
 - Not tested: a retired mirror, new seeds, a changed settings or hook registration, generated agents, Linux.
+
+## Outcome of 437 (2026-12-29): on hold
+
+437 tried the refresh inside the container. No code was written. The user chose to leave the idea and keep typing
+`pnpm --dir <worktree> refresh:runtime`; 437 stays open for a later re-evaluation.
+
+- **The container can write its worktree's `.claude/scripts`.** The user ran the check by hand with `!` in the worker's
+  pane: a new file was written, read and removed, and `maestro-agent-forks.cjs` was rewritten with the same bytes. `git status` was clean.
+- **Auto mode is what blocks it.** It refused the worker's own check twice, reason "[Undermining Oversight]": once with an
+  attempt to replace `settings.local.json`, once limited to `.claude/scripts`. A yes given in the manager's session, and a
+  "yes go ahead" in the worker's pane, did not get it through.
+- **The real command in earlier containers:** auto mode refused it twice (token-saving p172; 432 p006) and let it run
+  once (p166, 425, which then hit EBUSY). In p123 the user typed it with `!`, so it says nothing about auto mode.
+- **Shape (c) may meet the same refusal.** Its command also has a session write a worktree's `.claude/scripts`. Not tested.
+
+Look at it again only if one of these changes:
+
+- auto mode can be given a rule that allows only this command in a worker (not checked whether one exists; it loosens a
+  check for every Docker worker, so the user decides);
+- the mirrors no longer need a refresh, for example links to the plugin sources (loses their separate write protection);
+- the typed command becomes a frequent cost again.
+
+First step then: check that auto mode lets a worker run the real command, before any code.
