@@ -3494,7 +3494,7 @@
     }
   },
   "431-exploration-measure-what-a-landing-costs-then-recommend-a-single-landing-command-a-haiku-landing-helper-both-or-neither.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md"
     ]
@@ -3526,8 +3526,14 @@
     }
   },
   "435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true,
+    "landing": {
+      "result": "refused",
+      "reason": "the default branch changed since the tested commit 432ea2c0bb88 outside Maestro's bookkeeping: .claude/maestro-tasks/notes/431-landing-cost-report.md",
+      "at": "2026-12-29T15:33:54.503Z"
+    }
   }
 }
