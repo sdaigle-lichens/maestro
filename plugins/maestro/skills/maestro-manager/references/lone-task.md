@@ -9,6 +9,8 @@ with a task number or task file name instead of an epic, open a task scope:
 `maestro-epic.cjs manage-task <NNN|task.md>`
 
 It records you as the manager and prints the scope, `task:<NNN>`. Running it again resumes the scope.
+Then call the `watch_epic` tool with that scope and follow its result, as **The doorbell channel**
+([opening.md](opening.md)) says: each scope needs its own call, or its worker's messages are not announced.
 From then on, use `task:<NNN>` wherever the manager skill and its references say `<slug>`: `show`, `ready`, `add-worker`,
 `reports`, `ack`, `finish-worker`, `set-manager` and the rest all accept it. `task:7`, `task:07` and
 `task:007` name the same scope. Its state is kept apart from epics, and the task stays in no epic.
