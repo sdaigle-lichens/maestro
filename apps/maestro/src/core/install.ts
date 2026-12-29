@@ -32,7 +32,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { sha256 } from "./shared-stamp.js";
 import { syncManagedRegions, syncOrchestratorDescription } from "./skill-regions.js";
 import { orchestratorSkillPath } from "./render.js";
@@ -61,6 +61,7 @@ import {
   removeMaestroHooks,
 } from "./hook-delivery.js";
 import { readAllProjectTags, DEFAULT_PROJECT_TAGS_DB_PATH } from "./project-tags.js";
+import { applySecretScan, appRunnerNode, secretScanSetting } from "./secret-scan-hook.js";
 import { readAllAgentTypes } from "./agent-types.js";
 import { readAllAgentProjectTags } from "./agent-project-tags.js";
 import { GLOBAL_TAG } from "./contracts.js";
@@ -1208,6 +1209,14 @@ export async function installRuntime(
     }
   }
 
+  // `432`: the secret scan's git hook follows `secret_scan` in maestro.json through the terminal's shared code.
+  // The app never asks: no value installs nothing. The runner's recorded node is never the app's own binary.
+  const secretScan = applySecretScan(projectRoot, {
+    setting: secretScanSetting(readJsonSafe<MaestroConfigV3>(maestroJsonPath(projectRoot))),
+    run: runSecretScanProcess,
+    node: appRunnerNode(projectRoot, process.execPath),
+  });
+
   // Stamp last, after the files it describes are actually current on disk. The seed step above
   // guarantees maestro.json exists by this point on a first install, so this always finds one to
   // stamp now.
@@ -1260,8 +1269,10 @@ export async function installRuntime(
     runtimeVersionUpdated,
     configSeeded,
     skillListsSeeded,
+    secretScan,
     unchanged:
       orchestratorSkill.action === "unchanged" &&
+      (secretScan.state === "current" || secretScan.state === "unset" || secretScan.state === "off") &&
       scriptsWritten.length === 0 &&
       hooksAdded.length === 0 &&
       migrated.length === 0 &&
@@ -1283,6 +1294,26 @@ export async function installRuntime(
     configIssues,
     configRefusal: null,
   };
+}
+
+/**
+ * The process runner the secret scan helper gets (`432`): git config reads and the first install's tree scan.
+ * Never throws; null when the program cannot start.
+ */
+function runSecretScanProcess(
+  cmd: string,
+  args: string[],
+  opts: { cwd: string; env: NodeJS.ProcessEnv }
+): { status: number | null; stdout: string; stderr: string } | null {
+  const r = spawnSync(cmd, args, {
+    cwd: opts.cwd,
+    env: opts.env,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  if (r.error) return null;
+  return { status: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
 }
 
 /** The report for an install that refused on an unusable maestro.json: nothing was written. */

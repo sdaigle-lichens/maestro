@@ -11,7 +11,7 @@
 // not available it returns { ok: false, reason }; the caller says so, and fails in CI.
 import { spawnSync } from "node:child_process";
 
-import { defaultBranch } from "../.githooks/install-git-hooks.mjs";
+import { defaultBranch } from "./default-branch.mjs";
 
 /** True in CI (GitHub Actions and most others set CI=true). */
 export const inCI = (env = process.env) => Boolean(env.CI) && env.CI !== "false" && env.CI !== "0";

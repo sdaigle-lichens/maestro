@@ -757,6 +757,14 @@ export function programOverrides(configNames: readonly string[]): {
   return { pairs, refused: null };
 }
 
+/**
+ * `432`: the environment the installers give a git (or a program that runs git, such as the secret scan) they
+ * start themselves: the same fixed hardening `pinInstallerGit` applies, hooks off included.
+ */
+export function installerGitEnv(env: Env): Env {
+  return safeGitEnv(env, GIT_FIXED);
+}
+
 /** `env` without any GIT_* variable, with `pairs` set as command-scope git config. */
 export function safeGitEnv(env: Env, pairs: readonly [string, string][]): Env {
   const out: Env = {};

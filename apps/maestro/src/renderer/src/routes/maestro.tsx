@@ -143,6 +143,11 @@ function RemovalCard({ report }: { report: UninstallReport }) {
               </span>
             </li>
           )}
+          {(report.secretScanLines ?? []).map((line, i) => (
+            <li key={`scan-${i}`} className="break-words">
+              {line}
+            </li>
+          ))}
           {report.maestroTasksDeleted && (
             <li>
               The task queue at <span className="font-mono text-maestro">.claude/maestro-tasks/</span> was deleted too —
@@ -165,6 +170,71 @@ function RemovalCard({ report }: { report: UninstallReport }) {
             This project had no <span className="font-mono text-maestro-muted">.claude/maestro.json</span> to keep.
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * `432`: the plain Uninstall's confirmation, shown only when Maestro's secret scan hook is installed: it is
+ * removed for the whole repository (every worktree of the clone), so the files are named first.
+ */
+function ScanUninstallDialog({
+  files,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  files: string[];
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onCancel();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [busy, onCancel]);
+
+  return (
+    <div
+      className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center"
+      onClick={() => !busy && onCancel()}
+    >
+      <div
+        className="bg-maestro border border-maestro rounded-xl p-5 shadow-xl w-[520px] max-w-[90vw] flex flex-col gap-3"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="text-[13px] font-semibold text-maestro">Uninstall Maestro from this project</div>
+        <p className="text-[12px] text-maestro-muted m-0">
+          This also removes Maestro&rsquo;s pre-commit secret scan for the whole repository, every worktree included. A
+          hook of your own and the scan&rsquo;s allowlist are kept; your maestro.json is kept.
+        </p>
+        <ul className="list-none p-2 m-0 flex flex-col rounded-lg border border-maestro bg-maestro-elevated">
+          {files.map((file) => (
+            <li key={file} className="font-mono text-[11px] leading-5 break-all text-maestro-muted">
+              {file}
+            </li>
+          ))}
+        </ul>
+        <div className="flex gap-2 justify-end">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onCancel}
+            className="px-3 py-1.5 text-[12px] rounded-lg bg-maestro-elevated border border-maestro text-maestro-muted hover:text-maestro cursor-pointer focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onConfirm}
+            className="px-3 py-1.5 text-[12px] rounded-lg bg-maestro-elevated border border-maestro text-maestro hover:bg-maestro cursor-pointer focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            Uninstall
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -226,6 +296,19 @@ function PurgeDialog({
               <span className="font-mono text-maestro">.claude/maestro.json</span> is included — your workflow graph and
               rule assignments go with it. Plain <b>Uninstall</b> keeps that file.
             </span>
+          </div>
+        )}
+        {plan.secretScanFiles.length > 0 && (
+          <div className="flex flex-col gap-1 px-3 py-2 rounded-lg text-[12px] bg-amber-500/10 text-maestro-muted">
+            <span>
+              Maestro's pre-commit secret scan is removed for the whole repository, every worktree included (plain{" "}
+              <b>Uninstall</b> removes it too). A hook of your own and the scan's allowlist are kept:
+            </span>
+            {plan.secretScanFiles.map((file) => (
+              <span key={file} className="font-mono text-maestro break-all">
+                {file}
+              </span>
+            ))}
           </div>
         )}
         {hasTasks && (
@@ -1888,6 +1971,7 @@ function InstallPage() {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   /** Non-null while the purge confirmation is open — and it is the only way to reach a purge. */
   const [purgePlan, setPurgePlan] = useState<UninstallPlan | null>(null);
+  const [scanPlan, setScanPlan] = useState<UninstallPlan | null>(null);
   /**
    * `058`: the categories offered right after a first install that seeded some but didn't record
    * others, because the catalog had never held them. Set once from `configSeeded.uncatalogedProjectTags`
@@ -1987,6 +2071,19 @@ function InstallPage() {
     }
   };
 
+  /**
+   * Plain Uninstall. `432`: when Maestro's secret scan hook is installed, it goes too, for the whole
+   * repository, so the user sees the files first; otherwise it runs straight away, as before.
+   */
+  const startUninstall = async () => {
+    const res = await callMain(() => window.maestro.install.uninstallPlan(viewedRoot ?? undefined));
+    if (res.ok && res.value.secretScanFiles.length > 0) {
+      setScanPlan(res.value);
+      return;
+    }
+    await runUninstall(false);
+  };
+
   /** Fetch the plan, then open the confirmation — the dialog never renders an unnamed file list. */
   const openPurge = async () => {
     const res = await callMain(() => window.maestro.install.uninstallPlan(viewedRoot ?? undefined));
@@ -1997,7 +2094,7 @@ function InstallPage() {
     // The dialog is also how the maestro-tasks opt-in is offered, so it still has to open when
     // purgeFiles is empty but the task queue isn't — otherwise that queue has no route to deletion.
     const hasTasks = res.value.maestroTasks.files.length > 0 || res.value.maestroTasks.hasStatusJson;
-    if (res.value.purgeFiles.length === 0 && !hasTasks) {
+    if (res.value.purgeFiles.length === 0 && !hasTasks && res.value.secretScanFiles.length === 0) {
       toast(<>No Maestro files to delete — this project has none left.</>);
       return;
     }
@@ -2128,7 +2225,7 @@ function InstallPage() {
                   icon={<PowerIcon size={14} />}
                   loading={phase === "uninstalling"}
                   disabled={!viewedRoot || busy}
-                  onClick={() => void runUninstall(false)}
+                  onClick={() => void startUninstall()}
                 >
                   Uninstall
                 </Button>
@@ -2170,6 +2267,17 @@ function InstallPage() {
           busy={phase === "purging"}
           onCancel={() => setPurgePlan(null)}
           onConfirm={({ deleteMaestroTasks }) => void runUninstall(true, deleteMaestroTasks)}
+        />
+      )}
+      {scanPlan && (
+        <ScanUninstallDialog
+          files={scanPlan.secretScanFiles}
+          busy={phase === "uninstalling"}
+          onCancel={() => setScanPlan(null)}
+          onConfirm={() => {
+            setScanPlan(null);
+            void runUninstall(false);
+          }}
         />
       )}
     </div>

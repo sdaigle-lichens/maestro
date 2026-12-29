@@ -1,5 +1,6 @@
-// The secret scan's installer, the linked worktree install and the verify notice (task 424). The installer
-// and verify script run as real processes; the scan repositories are scratch repositories under the temp folder.
+// The secret scan's hook installer, the linked worktree install and the verify notice (tasks 424, 432). The
+// installer is the plugin's shared one (maestro-secret-scan-hook.cjs), taking the scan from a recorded protected
+// plugin copy; it and the verify script run as real processes in scratch repositories under the temp folder.
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -7,7 +8,6 @@ import {
   cleanupHomes,
   INSTALLER,
   isolateGitConfig,
-  loadScript,
   makeRepo,
   newHome,
   repoAt,
@@ -15,9 +15,10 @@ import {
   Repo,
   SCAN,
   VERIFY,
+  withoutVersionLine,
 } from "../helpers/git-repo-424.js";
+import { pluginVersion, recordInstalledPlugin } from "../helpers/protected-copy.js";
 
-const inst = () => loadScript(INSTALLER, { env: {} }).exports;
 let restore: () => void;
 
 beforeAll(() => {
@@ -28,10 +29,10 @@ afterAll(() => {
   cleanupHomes();
 });
 
-/** A repository whose default branch carries the scan (the installer takes its copy from there). */
+/** A repository with one commit whose HOME records the repository's plugin folder as the protected copy. */
 function scanRepo(): Repo {
   const repo = makeRepo("main");
-  repo.write(".githooks/secret-scan.mjs", fs.readFileSync(SCAN, "utf8"));
+  recordInstalledPlugin(repo.home);
   repo.write("README.md", "hello\n");
   repo.commit("base");
   return repo;
@@ -40,27 +41,32 @@ function scanRepo(): Repo {
 const hooksDir = (repo: Repo) => path.resolve(repo.root, repo.git("rev-parse", "--git-path", "hooks"));
 const hookFile = (repo: Repo) => path.join(hooksDir(repo), "pre-commit");
 const copyFile = (repo: Repo) => path.join(hooksDir(repo), "maestro-secret-scan.mjs");
-const cli = (script: string, repo: Repo, env: Record<string, string> = {}) =>
-  runNode(script, [], repo.root, { ...repo.env, ...env });
+const runnerFile = (repo: Repo) => path.join(hooksDir(repo), "maestro-secret-scan.sh");
+const install = (repo: Repo, env: Record<string, string> = {}) =>
+  runNode(INSTALLER, ["install", repo.root], repo.root, { ...repo.env, ...env });
+const status = (repo: Repo) =>
+  JSON.parse(runNode(INSTALLER, ["status", repo.root], repo.root, repo.env).stdout).state as string;
+const USER_LINE = 's="$(git rev-parse --git-common-dir)/hooks/maestro-secret-scan.sh"';
 
-describe("installer (in-process)", () => {
-  it("writes an executable pre-commit hook and a copy of the default branch's scan, marked", () => {
+describe("installer (real process)", () => {
+  it("writes an executable pre-commit hook, a runner and a marked copy of the plugin's scan", () => {
     const repo = scanRepo();
-    const result = inst().install(repo.root);
-    expect(result.ok).toBe(true);
-    expect(fs.readFileSync(hookFile(repo), "utf8")).toBe(inst().HOOK_TEXT);
+    const out = install(repo);
+    expect(out.status).toBe(0);
+    expect(out.stdout).toContain("secret scan: installed Maestro's pre-commit secret scan in " + hooksDir(repo));
     expect(fs.statSync(hookFile(repo)).mode & 0o777).toBe(0o755);
-    expect(fs.readFileSync(hookFile(repo), "utf8")).toContain(inst().MARKER);
-    expect(fs.readFileSync(copyFile(repo), "utf8")).toBe(fs.readFileSync(SCAN, "utf8"));
-    expect(inst().hookStatus(repo.root)).toBe("current");
+    expect(fs.readFileSync(hookFile(repo), "utf8")).toContain("# maestro-secret-scan version: " + pluginVersion());
+    expect(fs.statSync(runnerFile(repo)).mode & 0o777).toBe(0o755);
+    expect(withoutVersionLine(fs.readFileSync(copyFile(repo), "utf8"))).toBe(fs.readFileSync(SCAN, "utf8"));
+    expect(status(repo)).toBe("current");
   });
 
   it("a second run with nothing changed writes nothing", () => {
     const repo = scanRepo();
-    inst().install(repo.root);
+    install(repo);
     const ino = fs.statSync(hookFile(repo)).ino;
-    const again = inst().install(repo.root);
-    expect(again.lines).toEqual(["install-git-hooks: up to date (" + hooksDir(repo) + ")"]);
+    const again = install(repo);
+    expect(again.stdout).toBe("secret scan: up to date (" + hooksDir(repo) + ")\n");
     expect(fs.statSync(hookFile(repo)).ino).toBe(ino);
   });
 
@@ -69,19 +75,19 @@ describe("installer (in-process)", () => {
     fs.mkdirSync(hooksDir(repo), { recursive: true });
     fs.writeFileSync(hookFile(repo), "#!/bin/sh\necho mine\n", { mode: 0o755 });
     const before = fs.readFileSync(hookFile(repo));
-    const result = inst().install(repo.root);
-    expect(result.ok).toBe(false);
-    expect(result.lines.join("\n")).toContain("is a pre-commit hook of your own; left as it is");
-    expect(result.lines.join("\n")).toContain('node "$(dirname "$0")/maestro-secret-scan.mjs" staged || exit 1');
+    const out = install(repo);
+    expect(out.stdout).toContain("is your own hook; Maestro left it as it is");
+    expect(out.stdout).toContain(USER_LINE);
     expect(fs.readFileSync(hookFile(repo)).equals(before)).toBe(true);
-    expect(inst().hookStatus(repo.root)).toBe("foreign");
+    expect(fs.existsSync(copyFile(repo))).toBe(true);
+    expect(status(repo)).toBe("not-called");
   });
 
   it("keeps a symbolic-link pre-commit as it is", () => {
     const repo = scanRepo();
     fs.mkdirSync(hooksDir(repo), { recursive: true });
     fs.symlinkSync("/bin/true", hookFile(repo));
-    expect(inst().install(repo.root).ok).toBe(false);
+    install(repo);
     expect(fs.lstatSync(hookFile(repo)).isSymbolicLink()).toBe(true);
   });
 
@@ -89,9 +95,8 @@ describe("installer (in-process)", () => {
     const repo = scanRepo();
     fs.mkdirSync(hooksDir(repo), { recursive: true });
     fs.writeFileSync(copyFile(repo), "console.log(1);\n");
-    const result = inst().install(repo.root);
-    expect(result.ok).toBe(false);
-    expect(result.lines.join("\n")).toContain("is not Maestro's; left as it is");
+    const out = install(repo);
+    expect(out.stdout).toContain("is not Maestro's; it is left as it is");
     expect(fs.readFileSync(copyFile(repo), "utf8")).toBe("console.log(1);\n");
   });
 
@@ -100,67 +105,58 @@ describe("installer (in-process)", () => {
     fs.mkdirSync(hooksDir(repo), { recursive: true });
     const ref = path.join(hooksDir(repo), "reference-transaction");
     fs.writeFileSync(ref, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-    inst().install(repo.root);
+    install(repo);
     expect(fs.readFileSync(ref, "utf8")).toBe("#!/bin/sh\nexit 0\n");
   });
 
-  it("refuses when core.hooksPath is set", () => {
+  it("with core.hooksPath set, writes the scan copy only and says the line to add", () => {
     const repo = scanRepo();
     repo.git("config", "core.hooksPath", ".githooks");
-    expect(() => inst().install(repo.root)).toThrow(/core\.hooksPath is set/);
+    const out = install(repo);
+    expect(out.status).toBe(0);
+    expect(out.stdout).toContain("core.hooksPath is set (.githooks)");
+    expect(out.stdout).toContain(USER_LINE);
+    const common = path.join(repo.root, ".git", "hooks");
+    expect(fs.existsSync(path.join(common, "maestro-secret-scan.mjs"))).toBe(true);
+    expect(fs.existsSync(path.join(common, "pre-commit"))).toBe(false);
+    expect(repo.git("config", "core.hooksPath")).toBe(".githooks");
   });
 
-  it("refuses in a Docker worker and writes nothing there", () => {
+  it("skips in a Docker worker and writes nothing there", () => {
     const repo = scanRepo();
-    const docker = loadScript(INSTALLER, { env: { MAESTRO_WORKER_RUNTIME: "docker" } }).exports;
-    const result = docker.install(repo.root);
-    expect(result.ok).toBe(false);
-    expect(result.lines.join("\n")).toContain("read-only");
+    const out = install(repo, { MAESTRO_WORKER_RUNTIME: "docker" });
+    expect(out.stdout).toContain("skipped: not set up from a Docker worker's container");
     expect(fs.existsSync(hookFile(repo))).toBe(false);
   });
 
-  it("refuses when the default branch has no scan to copy", () => {
+  it("skips with a reason when there is no protected plugin copy", () => {
     const repo = makeRepo("main");
     repo.write("README.md", "hello\n");
     repo.commit("base");
-    expect(() => inst().install(repo.root)).toThrow(/has no \.githooks\/secret-scan\.mjs yet/);
+    const out = install(repo);
+    expect(out.status).toBe(0);
+    expect(out.stdout).toContain("skipped: there is no protected Maestro plugin copy to take the scan from");
+    expect(fs.existsSync(copyFile(repo))).toBe(false);
   });
 
-  it("copies the default branch's scan, not the one in the worktree", () => {
+  it("copies the plugin's scan, not one in the worktree", () => {
     const repo = scanRepo();
-    repo.write(".githooks/secret-scan.mjs", "process.exit(0);\n// worktree-only\n");
-    inst().install(repo.root);
-    expect(fs.readFileSync(copyFile(repo), "utf8")).toBe(fs.readFileSync(SCAN, "utf8"));
+    repo.write("plugins/maestro/scripts/maestro-secret-scan.mjs", "process.exit(0);\n// worktree-only\n");
+    install(repo);
+    expect(withoutVersionLine(fs.readFileSync(copyFile(repo), "utf8"))).toBe(fs.readFileSync(SCAN, "utf8"));
   });
 });
 
-describe("installer CLI and linked worktree (real processes)", () => {
-  it("installs with the CLI and exits 0", () => {
-    const repo = scanRepo();
-    const out = cli(INSTALLER, repo);
-    expect(out.status).toBe(0);
-    expect(out.stdout).toContain("install-git-hooks: wrote");
-  });
-
-  it("refuses the CLI install with exit 1 when the default branch has no scan", () => {
-    const repo = makeRepo("main");
-    repo.write("README.md", "x\n");
-    repo.commit("base");
-    const out = cli(INSTALLER, repo);
-    expect(out.status).toBe(1);
-    expect(out.stderr).toContain("has no .githooks/secret-scan.mjs yet");
-  });
-
-  it("installs from a linked worktree into the shared hooks folder, copying the default branch's scan", () => {
+describe("linked worktree (real processes)", () => {
+  it("installs from a linked worktree into the shared hooks folder", () => {
     const repo = scanRepo();
     const wtRoot = path.join(newHome(), "wt");
     repo.git("worktree", "add", "-q", "-b", "feature", wtRoot);
     const wt = repoAt(wtRoot, repo.home);
-    wt.write(".githooks/secret-scan.mjs", "process.exit(0);\n// worktree-only\n");
-    expect(cli(INSTALLER, wt).status).toBe(0);
+    expect(install(wt).status).toBe(0);
     expect(fs.existsSync(hookFile(repo))).toBe(true);
-    expect(fs.readFileSync(copyFile(repo), "utf8")).toBe(fs.readFileSync(SCAN, "utf8"));
-    expect(inst().hookStatus(repo.root)).toBe("current");
+    expect(withoutVersionLine(fs.readFileSync(copyFile(repo), "utf8"))).toBe(fs.readFileSync(SCAN, "utf8"));
+    expect(status(repo)).toBe("current");
   });
 });
 
@@ -179,14 +175,14 @@ describe("verify notice (real process)", () => {
 
   it("prints no notice once the hook is installed and current", () => {
     const repo = scanRepo();
-    cli(INSTALLER, repo);
+    install(repo);
     expect(verify(repo).stderr).not.toContain(NOTICE);
   });
 
-  it("says the hook is outdated when its copy differs from the default branch's", () => {
+  it("says the hook is outdated when its copy differs from what an install would write", () => {
     const repo = scanRepo();
-    cli(INSTALLER, repo);
-    fs.writeFileSync(copyFile(repo), "process.exit(0);\n");
+    install(repo);
+    fs.writeFileSync(copyFile(repo), "// maestro-secret-scan version: " + pluginVersion() + "\nprocess.exit(0);\n");
     expect(verify(repo).stderr).toContain(NOTICE + " is outdated; run: just install-git-hooks");
   });
 
@@ -194,6 +190,7 @@ describe("verify notice (real process)", () => {
     const repo = scanRepo();
     fs.mkdirSync(hooksDir(repo), { recursive: true });
     fs.writeFileSync(hookFile(repo), "#!/bin/sh\necho mine\n", { mode: 0o755 });
+    install(repo);
     expect(verify(repo).stderr).toContain(NOTICE + " is your own and does not run the scan");
   });
 
@@ -204,14 +201,14 @@ describe("verify notice (real process)", () => {
     expect(verify(repo, { MAESTRO_WORKER_RUNTIME: "docker" }).stderr).not.toContain(NOTICE);
   });
 
-  it("is absent while the default branch has no scan yet", () => {
-    const repo = makeRepo("main");
-    repo.write("README.md", "x\n");
-    repo.commit("base");
-    repo.write(".githooks/secret-scan.mjs", fs.readFileSync(SCAN, "utf8"));
-    const out = verify(repo);
-    expect(out.status).toBe(0);
-    expect(out.stderr).not.toContain(NOTICE);
+  it("with no protected copy, checks only that Maestro's hook is present", () => {
+    const repo = scanRepo();
+    install(repo);
+    fs.writeFileSync(copyFile(repo), "// maestro-secret-scan version: 0.0.1\nprocess.exit(0);\n");
+    const noCopy = { HOME: newHome() };
+    expect(verify(repo, noCopy).stderr).not.toContain(NOTICE);
+    fs.rmSync(copyFile(repo));
+    expect(verify(repo, noCopy).stderr).toContain(NOTICE + " is not installed");
   });
 
   it("sends the notice through MAESTRO_VERIFY_NOTICE as well as stderr", () => {

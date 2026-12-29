@@ -42,6 +42,11 @@
 //   `removedGitExclude`; a `.claude/` line without that marker is the user's and is kept. It also
 //   removes the whole `--ignore-mode maestro-only` block (BEGIN to END), reported the same way.
 //
+// Every level (`432`) also removes the secret scan's git hook files when they are Maestro's (its pre-commit,
+//   maestro-secret-scan.sh and .mjs in the repository's hooks folder, so for the whole repository), reported as
+//   secretScanRemoved (absolute paths) and secretScanLines (the message). The allowlist and any hook of the
+//   user's are kept byte for byte.
+//
 // Default (no --purge): never touches maestro.json, maestro-tasks/, reports/ or
 // handoffs/ — those are user-authored and kept so a later /maestro-install can
 // restore things.
@@ -363,6 +368,10 @@ try {
   // `420`: the test records of tasks in no epic, derived and git-ignored like claims/: removed at every level too.
   const removedTested = removeIfPresent(path.join(claudeDir, "maestro-tasks", "tested"));
 
+  // `432`: every level removes the secret scan's hook files, only Maestro's (its pre-commit, runner and scan
+  // copy); a pre-commit of the user's, the allowlist and every other hook stay byte for byte.
+  const secretScan = require("./lib/maestro-skill-availability.cjs").removeSecretScan(projectDir);
+
   const purged = [];
   // Purge only: a default uninstall keeps maestro.json and the orchestrator skill, which the
   // exclude entry is hiding from git — dropping it there would surface them as untracked files.
@@ -424,6 +433,8 @@ try {
       materializedReports,
       materializedHandoffs,
       keptConfig: !purge,
+      secretScanRemoved: secretScan.removed,
+      secretScanLines: secretScan.lines,
     }) + "\n"
   );
 } catch (err) {

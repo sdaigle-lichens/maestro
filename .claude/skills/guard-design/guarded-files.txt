@@ -113,11 +113,14 @@ plugins/maestro/scripts/maestro-*-gate*.cjs
 plugins/maestro/scripts/maestro-epic.cjs
 plugins/maestro/scripts/maestro-epic-channel.cjs
 
-# Secret scan at commit and the plugin version check (424): the scan the pre-commit hook runs a copy of,
-# its allowlist, the installer that writes into the git hooks folder, and the checks verification runs
-.githooks/secret-scan.mjs
+# Secret scan at commit and the plugin version check (424, 432): the scan the pre-commit hook runs a copy of,
+# its allowlist, the shared installer that writes into the git hooks folder (and its CLI), and the checks
+# verification runs
+plugins/maestro/scripts/maestro-secret-scan.mjs
+plugins/maestro/scripts/maestro-secret-scan-hook.cjs
+apps/maestro/src/core/secret-scan-hook.ts
 .githooks/secret-scan-allowlist.json
-.githooks/install-git-hooks.mjs
+scripts/default-branch.mjs
 scripts/verify-base.mjs
 scripts/plugin-version-check.mjs
 scripts/secret-scan-verify.mjs

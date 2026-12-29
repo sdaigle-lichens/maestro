@@ -39,7 +39,10 @@ The script deletes none of the three directories unless a follow-up run passes i
    ```
 
    It prints `removedAgentSetting`, `removedHooks`, `removedSession`, `purged`, `removedGitExclude`,
-   `maestroTasks`, `materializedReports`, `materializedHandoffs`, `keptConfig`. With `--purge`:
+   `maestroTasks`, `materializedReports`, `materializedHandoffs`, `keptConfig`, `secretScanRemoved`,
+   `secretScanLines`. At every level the secret scan's git hook and scan copy are removed when they are
+   Maestro's, for the whole repository (every worktree of the clone); a hook of the user's own and
+   `.githooks/secret-scan-allowlist.json` are kept. Relay `secretScanLines` as printed. With `--purge`:
    - `removedGitExclude` is `true` when it removed the `.claude/` line an `ignored` install added to the
      clone-local exclude file (`git rev-parse --git-path info/exclude`), with its
      `# Maestro (added by maestro-install)` marker, or, for a `maestro-only` install, the whole
@@ -101,7 +104,7 @@ The script deletes none of the three directories unless a follow-up run passes i
      let the user choose. Never delete non-Maestro tasks.
 
 4. **Report**: whether the hooks were removed from `settings.json`, whether session files were
-   cleared, step 2's sandbox-entries command if any, and with `--purge` which files were deleted, and
+   cleared, the secret scan lines, step 2's sandbox-entries command if any, and with `--purge` which files were deleted, and
    for each of the three directories whether it was deleted, kept (declined) or not asked (empty), plus
    how many tasks were removed from Claude Code's task list.
    - Without `--purge`: `maestro.json` and the orchestrator skill were kept; re-enable with

@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // maestro-secret-scan: a dependency-free secret scan for git (task 424). Node and git only.
 //
-//   node secret-scan.mjs staged          the content staged in the git index (the pre-commit hook)
-//   node secret-scan.mjs tree            every file of the checked-out commit (HEAD)
-//   node secret-scan.mjs range <base>    the lines each commit of <base>..HEAD adds, merges included
+//   node maestro-secret-scan.mjs staged          the content staged in the git index (the pre-commit hook)
+//   node maestro-secret-scan.mjs tree            every file of the checked-out commit (HEAD)
+//   node maestro-secret-scan.mjs range <base>    the lines each commit of <base>..HEAD adds, merges included
 //
 // Silent, exit 0, when nothing is found. A finding prints its file, line and rule (never the value),
 // then one line on how to fix it, and exits 1. Any other failure exits 2: the hook refuses the commit. A failure
 // before this file's own code runs (a syntax error or missing import in a broken copy) is node's exit 1; the
-// hook loads the copy through import() (install-git-hooks.mjs, LOADER) and turns that into exit 2.
+// hook loads the copy through import() (the loader in the runner the Maestro install writes) and turns
+// that into exit 2.
 //
 // Detection is by strict shapes of well-known credentials and by forbidden file names, never by entropy.
 // Harmless fixtures are cleared by exact file and rule pairs, each with a reason, in the allowlist
@@ -16,8 +17,9 @@
 // and from git, never from the working copy: the index in staged mode, HEAD in tree mode, the tip of the
 // range in range mode, so a later commit can clear an earlier harmless finding without rewriting history.
 //
-// This file holds nothing specific to one repository: the pre-commit hook runs a copy of it installed in
-// the repository's git hooks folder, so it must stay self-contained (node builtins only).
+// This file holds nothing specific to one repository: the Maestro install copies it (from the protected plugin
+// copy only, task 432) into a repository's git hooks folder, where the pre-commit hook runs it, so it must stay
+// self-contained (node builtins only). The allowlist path is the same in every project.
 import { spawnSync } from "node:child_process";
 
 export const ALLOWLIST = ".githooks/secret-scan-allowlist.json";

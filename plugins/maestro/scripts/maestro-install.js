@@ -90,6 +90,13 @@
 // seed whenever it opens the store, so a sync read from them hands a checkout another branch's
 // handoff body. `pnpm refresh:runtime`, which regenerates a checkout's TRACKED runtime, passes it.
 //
+// `--secret-scan on|off` (`432`): records the answer as `secret_scan` in maestro.json and applies it in the same
+// run. On, every run writes or refreshes the secret scan's pre-commit hook in the repository's git hooks folder
+// (lib/maestro-skill-availability.cjs's applySecretScan, the app's too); off writes nothing and says when
+// Maestro's hook is still installed; no value (no flag and no setting) installs nothing, and the skill asks.
+// Summary field: secretScan { setting, state, lines, findings, hooksDir, userHookLine }. Refusal for another
+// value: `{ ok:false, refused:"secret-scan", reason }`, before anything is written.
+//
 // Prints a JSON summary to stdout.
 
 const fs = require("fs");
@@ -1378,6 +1385,19 @@ function downgradeRefusal(projectDir, pluginRoot) {
   };
 }
 
+/** The process runner the secret scan helper is given: never throws, null when the program cannot start. */
+function runProcess(cmd, args, opts) {
+  const r = childProcess.spawnSync(cmd, args, {
+    cwd: opts.cwd,
+    env: opts.env,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  if (r.error) return null;
+  return { status: r.status, stdout: r.stdout || "", stderr: r.stderr || "" };
+}
+
 function main() {
   // argv: [projectDir] [--impl-agents a,b] [--skill-map '{"agent":["skill"]}']
   // Parsed positionally-first so the long-standing `maestro-install.js <dir>` call still works.
@@ -1470,6 +1490,15 @@ function main() {
       process.stderr.write(`maestro-install: ${reason}\n`);
       process.exit(1);
     }
+  }
+
+  // `432`: the secret scan answer, checked before the first write.
+  const secretScanFlag = flags["secret-scan"];
+  if (secretScanFlag !== undefined && secretScanFlag !== "on" && secretScanFlag !== "off") {
+    const reason = `--secret-scan must be on or off (got "${secretScanFlag}")`;
+    process.stdout.write(JSON.stringify({ ok: false, refused: "secret-scan", reason }) + "\n");
+    process.stderr.write(`maestro-install: ${reason}\n`);
+    process.exit(1);
   }
 
   const implAgents = (flags["impl-agents"] || "")
@@ -1663,6 +1692,28 @@ function main() {
       }
     }
 
+    // `432`: record the secret scan answer, then apply the setting (both installers share applySecretScan).
+    let secretScanConfig = null;
+    if (fs.existsSync(configPath)) {
+      try {
+        secretScanConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
+      } catch {
+        secretScanConfig = null;
+      }
+      if (secretScanConfig && secretScanConfig.version === 3 && secretScanFlag !== undefined) {
+        const value = secretScanFlag === "on";
+        if (secretScanConfig[skillAvailability.SECRET_SCAN_KEY] !== value) {
+          secretScanConfig[skillAvailability.SECRET_SCAN_KEY] = value;
+          writeAtomic(configPath, JSON.stringify(secretScanConfig, null, 2));
+        }
+      }
+    }
+    const secretScan = skillAvailability.applySecretScan(projectDir, {
+      setting: skillAvailability.secretScanSetting(secretScanConfig),
+      run: runProcess,
+      node: process.execPath,
+    });
+
     // Stamp runtimeVersion last, after every file it describes is current on disk. Mirrors
     // apps/maestro/src/core/install.ts's installRuntime() so both delivery paths produce the same
     // result — see that file's writeRuntimeVersion for why this no-ops when maestro.json is still
@@ -1717,6 +1768,7 @@ function main() {
         formatterIgnoreFailed: formatterIgnoreResult.failed,
         formatterDetected: formatterIgnoreResult.formatterDetected,
         formatterIgnorePaths: formatterIgnoreResult.paths,
+        secretScan,
       }) + "\n"
     );
   } catch (err) {
