@@ -8,4 +8,5 @@ pnpm/Turborepo monorepo: `apps/maestro` is the Electron app, `packages/*` its sh
 - Any change under `plugins/<name>/` bumps its `plugin.json` version (patch, unless the published surface
   grows). Before landing one, read `.claude/rules/plugin-publishing.md`.
 - Before landing a change to `apps/maestro/src/core/`, `apps/maestro/test/` or `plugins/maestro/scripts/`,
-  read `.claude/rules/sandbox-skipped-tests.md`: some paths need one extra test line from the user.
+  read `.claude/rules/sandbox-skipped-tests.md`: when the full run printed `SANDBOX SKIPS`,
+  some paths need one extra test line from the user.

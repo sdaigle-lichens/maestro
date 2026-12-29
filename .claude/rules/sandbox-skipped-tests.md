@@ -26,7 +26,14 @@ Covered paths:
 - `plugins/maestro/scripts/maestro-task-status.cjs`, `maestro-advance-branch.cjs`, `maestro-worker-runtime.cjs`
 - the six test files below, and `apps/maestro/test/helpers/sandbox-skip*.ts`
 
-When a branch changes one of them, the landing hands the user this line, before the merge question:
+The landing hands the user the line below, before the merge question, only when both hold:
+
+1. the branch changes a covered path;
+2. the full run the merge rests on printed `SANDBOX SKIPS <n>`, or its output cannot be read.
+
+No `SANDBOX SKIPS` line in that run's log: these tests ran (a Docker worker's container is not Claude Code's
+sandbox), so do not ask; say so in the report. Vitest's own `N skipped` count is not this line: other tests
+skip for other reasons.
 
 ```bash
 ! TMPDIR=$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null || echo /tmp) env -u SANDBOX_RUNTIME pnpm --filter maestro exec vitest run --project unit test/core/advance-branch-218.test.ts test/core/docker-set-aside-388.test.ts test/core/herdr-events-363.test.ts test/core/pinned-image-prune-339.test.ts test/core/pinned-tools-339.test.ts test/core/user-settings-hidden-309.test.ts
