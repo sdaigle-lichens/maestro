@@ -50,24 +50,20 @@
     },
     {
       "_key": "03f0931f581acdb6acbc085758f48b6c",
-      "purpose": "Builds the plain-text reply format (at most 500 characters, HANDOFF line last) that starts every current seeded report, with a sentence saying when to add a `more:` path to the handoff file.",
+      "purpose": "Builds the current reply format (433): only facts new to the main session, every heading kept. Known unchanged problems take a few words, new or handoff-only ones one self-contained line.",
       "inputs": [
-        "opts.verdict: include the verdict line",
-        "opts.gapsLine: include the SKILL_GAPS_HANDLED line"
+        "opts: whether the verdict and skill-gaps lines appear"
       ],
       "outputs": [
-        "current reply-format text"
+        "the reply format's text"
       ],
-      "cross_concept_refs": [
-        "global-stores"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "report-format",
-        "handoff"
+        "short-reply"
       ],
       "sig_seen": "function replyFormat(opts: { verdict: boolean; gapsLine: boolean }): string",
-      "hash_seen": "11d360b29cf3254b41d9a35492f085ae819c154f89fbb18c5340e2b2d2f329f0"
+      "hash_seen": "377475b07e8728289f26479846b805b50480e38094250a8583c12e623cbaf07e"
     },
     {
       "_key": "04a9bd82bf7e902744e7ea7f79589def",
@@ -255,6 +251,24 @@
       "tags": [],
       "sig_seen": "function replaceRegion(text: string, name: string, replacement: string): string",
       "hash_seen": "b0304c5ef026d6e77adedfefe238b0683d0da75d94dc468e47606cf8742cbeef"
+    },
+    {
+      "_key": "09404d0650e9bcc7e51e39046c0681f1",
+      "purpose": "Builds the reply format 430 shipped, where doubts and failures do not count toward the limit, kept only to rebuild pre-433 report bodies.",
+      "inputs": [
+        "opts: whether the verdict and skill-gaps lines appear"
+      ],
+      "outputs": [
+        "the reply format's text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "short-reply",
+        "prior-seed"
+      ],
+      "sig_seen": "function replyFormatV3(opts: { verdict: boolean; gapsLine: boolean }): string",
+      "hash_seen": "eb9bd2c5ccce61191e450cd4861f3fb43275257d1b90309c7533083d7fcc707e"
     },
     {
       "_key": "09c96a95db15ac77d9862e6c7029e15d",
@@ -1204,21 +1218,21 @@
     },
     {
       "_key": "35422b11b10b5f07bac0be1a61c8e8b2",
-      "purpose": "Returns the instruction telling a subagent to write skill_gaps JSON to its scribe channel file when a loaded skill lacked needed information, and to leave it unwritten otherwise.",
+      "purpose": "Builds the current, shorter note telling an agent to write a skill-gap file for the scribe when a loaded skill lacked something.",
       "inputs": [
-        "subagent name"
+        "subagent: the agent's bare name"
       ],
       "outputs": [
-        "instruction text for the report template"
+        "the note's text"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "report-templates",
-        "skill-gaps"
+        "short-reply",
+        "scribe-lane"
       ],
       "sig_seen": "function skillGapsNote(subagent: string): string",
-      "hash_seen": "f5c8252c36d3002b916371b04166f8309ebe98582e5aa8d8b93240fb63a188be"
+      "hash_seen": "178e976d05f715b540e6f84ac57185ed0b1da6baab7d3d7a9f5bbfb8f2a82e2e"
     },
     {
       "_key": "3563def41f57850d004041039d3b8c21",
@@ -1679,6 +1693,25 @@
       ],
       "sig_seen": "type Pending = Record<string, PendingInterimStop> | undefined;",
       "hash_seen": "37c1b9561cde220438c5f99831a8a1252f89bc9acdd72be54f48d05a06e8ef1f"
+    },
+    {
+      "_key": "45455d13952988e4b4c4a8cd9166d89e",
+      "purpose": "Builds the reply format in its pre-433 shape around a given limit wording, shared by the superseded V2 and V3 formats.",
+      "inputs": [
+        "opts: whether the verdict and skill-gaps lines appear",
+        "limit: the opening clause and closing rule"
+      ],
+      "outputs": [
+        "the reply format's text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "short-reply",
+        "prior-seed"
+      ],
+      "sig_seen": "function replyFormatWith(opts: { verdict: boolean; gapsLine: boolean }, limit: { head: string; rule: string }): string",
+      "hash_seen": "33eceda744908b9a4643536da5f0447e8ec576ea64ccb03868b75ee559436ee4"
     },
     {
       "_key": "4551b2e877c7f2c1f122b84e5d9eba01",
@@ -2762,26 +2795,6 @@
       "hash_seen": "4ce86448dcd615db85ec8961a1ccaf0d44d2f9cd1b9e40ce54d9b2d199af2ad3"
     },
     {
-      "_key": "72276679245c09475aad7482ef14f54d",
-      "purpose": "Rebuilds the pre-428 frontend, mobile or infra report body for PRIOR_SEEDS.",
-      "inputs": [
-        "subagent: agent name"
-      ],
-      "outputs": [
-        "superseded report body text"
-      ],
-      "cross_concept_refs": [
-        "global-stores"
-      ],
-      "document_ref": null,
-      "tags": [
-        "report-format",
-        "prior-seed"
-      ],
-      "sig_seen": "function builderReportV1(subagent: string): string",
-      "hash_seen": "226b34188accaac65395193d5747fc2534ce646bced2908e3c0a5d64ed02104c"
-    },
-    {
       "_key": "726b207d21a4a5e2a5bb2b2cdbca47e6",
       "purpose": "Builds the project-relative lane path .claude/channels/<scope>/<receiver>/<fileName> in the form agents and the orchestrator are shown.",
       "inputs": [
@@ -3295,23 +3308,21 @@
     },
     {
       "_key": "89fe3582202be05b85f4983cff6d955a",
-      "purpose": "Builds the test agent's report body around a given reply format: required checks, planning before reading hints, reviewer handoff fields and what is never a FAIL.",
+      "purpose": "Builds the test agent's report body from a reply format and a skill-gap note, adding the required checks and what is never a FAIL.",
       "inputs": [
-        "reply: reply-format text"
+        "reply: the reply format",
+        "gaps: the skill-gap note builder"
       ],
       "outputs": [
-        "test report body text"
+        "the report body"
       ],
-      "cross_concept_refs": [
-        "global-stores"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "report-format",
-        "handoff"
+        "short-reply"
       ],
-      "sig_seen": "testReport(reply: string): string",
-      "hash_seen": "6c7094e2c0b57e64d5137f99c055a0006b11a596c4335e70016f00ac29539f0e"
+      "sig_seen": "testReport(reply: string, gaps: GapNote = skillGapsNote): string",
+      "hash_seen": "599841721b982e60f9541ed96e05d85a80e66d1a7ab8b7d33a77f376c67652d7"
     },
     {
       "_key": "8ad6527c469e8fdf8b05eef8d1ee99e8",
@@ -3596,6 +3607,24 @@
       "hash_seen": "4502981e3a38e9d26d94ed9b397a183f40748990521d35768f359683c452f264"
     },
     {
+      "_key": "91d46e16c073dc03e437379715d424e8",
+      "purpose": "Builds the longer skill-gap note used before 433, kept only to rebuild prior report bodies.",
+      "inputs": [
+        "subagent: the agent's bare name"
+      ],
+      "outputs": [
+        "the note's text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "short-reply",
+        "prior-seed"
+      ],
+      "sig_seen": "function skillGapsNoteV1(subagent: string): string",
+      "hash_seen": "72d8a7812d1eb55f0e71b0ad20a455db63ee98473bb3c396eba222196d62246b"
+    },
+    {
       "_key": "92a53001e596ff0b394b8e8ce27a6d3f",
       "purpose": "Reads the active meeting from a parsed session.json. It returns null when there is no meeting or the value is malformed, so a corrupt flag leaves normal workflow behaviour unchanged. Participant names are reduced to bare agent names.",
       "inputs": [
@@ -3717,6 +3746,23 @@
       ],
       "sig_seen": "function reportCopyState(projectRoot: string, reports: MaestroReportsSlice, agentName: string, dbPath: string = DEFAULT_REPORT_DEFAULTS_DB_PATH): ReportCopyState | null",
       "hash_seen": "a2df0206c354248cecb65842487b31454ada14c4143735e03b7a3057ef8fa698"
+    },
+    {
+      "_key": "9768ed6d466ed5cd488e229848098060",
+      "purpose": "Rebuilds the pre-433 report body of a frontend, mobile or infra agent, with the older skill-gap note, for the prior seeds.",
+      "inputs": [
+        "subagent: the agent's bare name"
+      ],
+      "outputs": [
+        "the superseded report body"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prior-seed"
+      ],
+      "sig_seen": "function builderReportV3(subagent: string): string",
+      "hash_seen": "ed6a9d5481247cdfbc1b3a69059d47f587cf70909375b8c4a1f14d5141fe0a9a"
     },
     {
       "_key": "981b5168c3996ba5099ccdfcdf1f42d5",
@@ -4355,6 +4401,19 @@
       ],
       "sig_seen": "export interface DecisionRecord {",
       "hash_seen": "54b65b2697b1cedbe1dcb223556c1c3cafa29ec9af2e8dc2ce2f5a3f2440074f"
+    },
+    {
+      "_key": "b198d7e1a72a8949d9a709c50e7468b6",
+      "purpose": "The shape of a skill-gap note builder, so a report body can be built with the current or the older note.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "short-reply"
+      ],
+      "sig_seen": "type GapNote = (subagent: string) => string;",
+      "hash_seen": "f0efa0699f7cb7fd30e884237dd78fec0a2103f0fbf8002a3d2449661bcacadd"
     },
     {
       "_key": "b1b44d9e778b5b75a79bb9ae8fa0dc53",
@@ -5388,6 +5447,23 @@
       "hash_seen": "e0dccc5145cb4df07eab726f5fc77d5288893f859f6c25ca6a655dae4693f1ed"
     },
     {
+      "_key": "dd2bdde13e2df43ec74181cb41190dc5",
+      "purpose": "Rebuilds the pre-430 report body of a frontend, mobile or infra agent, with the older skill-gap note, for the prior seeds.",
+      "inputs": [
+        "subagent: the agent's bare name"
+      ],
+      "outputs": [
+        "the superseded report body"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prior-seed"
+      ],
+      "sig_seen": "function builderReportV2(subagent: string): string",
+      "hash_seen": "f1c30df092dd515f763ff6df0477ff0208a0ad41aac4c94acdf8d72e80685485"
+    },
+    {
       "_key": "dd9a3e69f47d3b21c475894acdd1637a",
       "purpose": "Renders decision.md, the moderator's single approval sheet. It has three tables: rows applied automatically, rows that need approval, and blocked rows that need a manual step first.",
       "inputs": [
@@ -5526,27 +5602,6 @@
       "hash_seen": "d9eb9d2235ac301e03b14b26d26eb425db1a309e556856be9ae112d05eecee39"
     },
     {
-      "_key": "e255bdc53a72b3334c0e42ebd4c0af8d",
-      "purpose": "Builds the 425 reply format with `more:` as a standing field, kept only to rebuild superseded report bodies.",
-      "inputs": [
-        "opts.verdict: include the verdict line",
-        "opts.gapsLine: include the SKILL_GAPS_HANDLED line"
-      ],
-      "outputs": [
-        "superseded reply-format text"
-      ],
-      "cross_concept_refs": [
-        "global-stores"
-      ],
-      "document_ref": null,
-      "tags": [
-        "report-format",
-        "prior-seed"
-      ],
-      "sig_seen": "function replyFormatV1(opts: { verdict: boolean; gapsLine: boolean }): string",
-      "hash_seen": "3b8ea7fc84bfaa1cb81c1c51c6a90467bf903de2ca95bb032ed38c7082ade485"
-    },
-    {
       "_key": "e2ba87cdc8c57e744f66290826dbed86",
       "purpose": "Returns the body of a named managed region in a text, with the newlines next to its markers trimmed, or null when the region is absent.",
       "inputs": [
@@ -5600,24 +5655,22 @@
     },
     {
       "_key": "e5b3732a4bd28fa07b6180231dfa8559",
-      "purpose": "Builds the seeded report body for frontend, mobile and infra: a reply format, the skill-gap note and the rule that the verdict and HANDOFF lines agree.",
+      "purpose": "Builds the frontend, mobile and infra report body from a reply format, a skill-gap note and the rule that the verdict and HANDOFF lines agree; the defaults are the current texts.",
       "inputs": [
-        "subagent: agent name used in the gap file path",
-        "reply: reply-format text, default BUILDER_REPLY"
+        "subagent: the agent's bare name",
+        "reply: the reply format",
+        "gaps: the skill-gap note builder"
       ],
       "outputs": [
-        "report body text"
+        "the report body"
       ],
-      "cross_concept_refs": [
-        "global-stores"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "report-format",
-        "handoff"
+        "short-reply"
       ],
-      "sig_seen": "function builderReport(subagent: string, reply: string = BUILDER_REPLY): string",
-      "hash_seen": "b0eb71e0b6e8849adafb7d378fe8e160ac371d32b14a8be03c03cc604cbbf708"
+      "sig_seen": "function builderReport(subagent: string, reply: string = BUILDER_REPLY, gaps: GapNote = skillGapsNote): string",
+      "hash_seen": "6813b3289e097cac88e4e91606cac8e7bf4a01a9ae032b7bd3fa52cbc5b2f9db"
     },
     {
       "_key": "e600db8223bb1a44798560053d43dadd",
@@ -6113,23 +6166,22 @@
     },
     {
       "_key": "fcb9ecb28963dd75f3d75bcbeb00891c",
-      "purpose": "Builds the backend report body around a given reply format, adding the test-hints channel, static-check, skill-gap and verdict rules.",
+      "purpose": "Builds the backend report body from a reply format, the test-hint and static-check lines, a skill-gap note and the verdict rule; older texts can be passed to rebuild prior bodies.",
       "inputs": [
-        "reply: reply-format text"
+        "reply: the reply format",
+        "hints: the backend's own lines",
+        "gaps: the skill-gap note builder"
       ],
       "outputs": [
-        "backend report body text"
+        "the report body"
       ],
-      "cross_concept_refs": [
-        "global-stores"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "report-format",
-        "handoff"
+        "short-reply"
       ],
-      "sig_seen": "backendReport(reply: string): string",
-      "hash_seen": "8100d748a41c217f54150abe269802b4c30d7df0902f7315cb0fd724ea7ca22c"
+      "sig_seen": "backendReport(reply: string, hints: string = BACKEND_HINTS, gaps: GapNote = skillGapsNote): string",
+      "hash_seen": "a6114ab4a90049b91670467fa8ed2d19e8b4268a6e11d75cf4fbe296dd8188c2"
     },
     {
       "_key": "fcd8a896b293076c8ae92f5106a4f6cd",
@@ -6220,6 +6272,10 @@
     }
   ],
   "edges": [
+    {
+      "_key": "006fd182136aed3aea1ab12b58e26552",
+      "reason": "Uses the reply format shipped before 433."
+    },
     {
       "_key": "0086934e0cda4d38723a1113238268c5",
       "reason": "sweep clears the consumed folders of channel scopes through sweepConsumed."
@@ -7285,6 +7341,10 @@
       "reason": "runProfile takes its resumed and wroteFiles flags from scanRun."
     },
     {
+      "_key": "4e126ec51c58d6d29c0dbcdc8d1ad3af",
+      "reason": "Lets the caller pass the current or the older skill-gap note."
+    },
+    {
       "_key": "4e576da04f60cbd67f2ee5cdd83bbf8c",
       "reason": "Turns the wired routes into handoff pair ids, the sync candidates."
     },
@@ -7327,6 +7387,10 @@
     {
       "_key": "50cbb327068403e575ae8a35119ab666",
       "reason": "isInterimStop negates scanRun's sawCall for the current run."
+    },
+    {
+      "_key": "50dbabda6a81dac5616de356cb49a696",
+      "reason": "Assembles the superseded body from the older texts."
     },
     {
       "_key": "51d786ae73d8aca11e9918d6556256eb",
@@ -7623,6 +7687,10 @@
     {
       "_key": "64662f7a53543cdf459e58d32f596e92",
       "reason": "handoffRoutes calls nodeById at line 88 to resolve the node an edge leads to."
+    },
+    {
+      "_key": "64a9ed99f68fc0401bd404faac1e2b8a",
+      "reason": "Uses the reply format shipped before 430."
     },
     {
       "_key": "64d020e25b0a70d3d3ff982589b63d66",
@@ -8557,6 +8625,10 @@
       "reason": "Picks the free numbered slot a gap report moves to."
     },
     {
+      "_key": "9950a9c04462b69288da9f00ee68d296",
+      "reason": "Assembles the superseded body from the older texts."
+    },
+    {
       "_key": "9984d473b19b899d2beef9f76cdee3a3",
       "reason": "landedHandback reads the current run's hand-back state through scanRun to decide whether a hand-back has landed."
     },
@@ -8755,6 +8827,10 @@
     {
       "_key": "a8c456b397f650de246b4a03b1c5b541",
       "reason": "Locates the scope folder whose lanes are retired."
+    },
+    {
+      "_key": "a9c7a2f71e55e748985dcbf35a84bc38",
+      "reason": "Lets the caller pass the current or the older skill-gap note."
     },
     {
       "_key": "a9d0ecf342ec85346e83455cb3ab1eb8",
@@ -9067,6 +9143,10 @@
     {
       "_key": "bb07cc8036875302581396da4e1af896",
       "reason": "readSkillSettings checks isObject on the parsed file so a file that is not a JSON object is skipped."
+    },
+    {
+      "_key": "bb6588ff7c6271f7e8521b70e08b2f30",
+      "reason": "Fills the pre-433 shape with the limit wording 430 shipped."
     },
     {
       "_key": "bb698b656453c5e151effb4f01b3883b",
@@ -9651,6 +9731,10 @@
     {
       "_key": "e1ab23f938d3ed5c9182fa78cb8aeab8",
       "reason": "parseProposalFile normalises the expected agent before comparing it with the file's agent."
+    },
+    {
+      "_key": "e1ff0b640897b8f11bbe6e43a49bf085",
+      "reason": "Lets the caller pass the current or the older skill-gap note."
     },
     {
       "_key": "e28824f571b25f30615832289889d3a1",

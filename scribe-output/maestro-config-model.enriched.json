@@ -196,16 +196,16 @@
     },
     {
       "_key": "27fbe3690223a9c26cc6ab4a498207a7",
-      "purpose": "Result of picking a pinned question's option on the manager page: the option's reply typed verbatim, with the send time, or refused with nothing typed (working, blocked, not-live, changed, unknown), or failed when herdr refused.",
+      "purpose": "The result of picking the pinned question's option: the typed reply and send time, or a refusal with nothing typed, including a changed question, a menu and an unknown herdr status. The failed reason means herdr itself refused.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
-        "managers-rail"
+        "workers-and-landing"
       ],
       "document_ref": null,
       "tags": [],
       "sig_seen": "export type ManagerPickResult =",
-      "hash_seen": "17572747c769df7cb647d8613cb47643852b938d28d2ce3c663c1ea19289bafd"
+      "hash_seen": "7c971e5d519d4594fdbedadc483052d162c8b92f7e081edd789177b60ee5aad3"
     },
     {
       "_key": "2a9693f18900ba716aed47a74ba019fe",
@@ -379,16 +379,16 @@
     },
     {
       "_key": "454f22525c60610d93e7c5ff5928d541",
-      "purpose": "Result of a manager-page reply: typed verbatim into the pane, with the manager's state (waiting or working) and send time, or refused with nothing typed (blocked, not-live, empty, unknown), or failed with herdr's words.",
+      "purpose": "The result of a typed reply: the state and send time, or a refusal with nothing typed, including an open or unreadable menu screen and a pane that changed during the checks. The failed reason means herdr itself refused.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
-        "managers-rail"
+        "workers-and-landing"
       ],
       "document_ref": null,
       "tags": [],
       "sig_seen": "export type ManagerReplyResult =",
-      "hash_seen": "ce6f70617dd73a0c207cb55ce196bc1dc57c1d51ca7a73a6e4ae972cec8865e1"
+      "hash_seen": "3d5d73912c8a5e2bb7b8d458c3884bd578ee218299c78059d2f9ffe44a880323"
     },
     {
       "_key": "4847b36472c02e7a7d53d6ef482bd1d1",
@@ -1262,17 +1262,16 @@
     },
     {
       "_key": "c785665f497ee2294f7a49d8227f78bc",
-      "purpose": "Everything the app's manager page draws for one epic or session manager: its current key and kind, session name and tasks, project, herdr liveness, pane and state, reply and pick permission with reasons, conversation rows, pinned question, plain-question hints, a blocked manager's screen and the recognised menu.",
+      "purpose": "Everything the manager page draws for one manager: identity, live state, conversation, pinned question, blocked screen and menu, plus whether a reply or a pick is allowed and why not. Picks also need a herdr status of idle or done and no pending menu question.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
-        "managers-rail",
         "workers-and-landing"
       ],
       "document_ref": null,
       "tags": [],
       "sig_seen": "export interface ManagerPage {",
-      "hash_seen": "3fb30c958da9fe4510b06a220b4aea4d05c3508f9f960f0520a9c819349ac60f"
+      "hash_seen": "d98da34970590982b218ae7d17488ac2012e915506a748b2bc247a4560cac2ee"
     },
     {
       "_key": "d2bd30d5eacd667ae42cdbc7a09af248",

@@ -366,24 +366,21 @@
     },
     {
       "_key": "0cf6dcc0c3ce7de3e9e07b5cc8b82159",
-      "purpose": "Builds the manager page for an epic or session key: the current key and kind, session name and tasks, live pane state, conversation entries, pinned question, separate reply and pick refusals, blocked screen, plain-questions hints and the recognised menu.",
+      "purpose": "Builds the manager page for an epic or session key: identity, live state, conversation, blocked screen, menu and the reply and pick refusals. The pinned question comes from the session's question memory, and picks are also disabled for an unknown herdr status or a pending AskUserQuestion.",
       "inputs": [
-        "key: the manager key",
-        "opts: herdr port and transcript reader"
+        "key: the page key",
+        "opts: herdr, transcript reader and optional question memory"
       ],
       "outputs": [
-        "The page, or an unknown refusal"
+        "the page, or an unknown-key refusal"
       ],
-      "cross_concept_refs": [
-        "managers-rail",
-        "maestro-config-model"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "manager-page"
       ],
       "sig_seen": "function loadManagerPage(key: unknown, opts: ManagerPageOptions): Promise<ManagerPageResult>",
-      "hash_seen": "d9667fb1ac29f7da5f2ef0dff9d9de85cc9eb1bec0c64e0ca5364a7f881620ed"
+      "hash_seen": "395121fad56367f3df9ca753be93e3471350db29ac69b80c1cfd449f5d237425"
     },
     {
       "_key": "0f7d31016beab3578282f204f03441e5",
@@ -437,6 +434,26 @@
       ],
       "sig_seen": "function blocks(message: unknown): Record<string, unknown>[]",
       "hash_seen": "43a637d63506d515879ed185656c4eaabbf0c0407d877ce4f6313c8494c405de"
+    },
+    {
+      "_key": "12ed1a90da871f84fa5b18ea3eac8b3c",
+      "purpose": "Decides whether a read's question is newer than the remembered one: the remembered one appears earlier in the same read, else by timestamps, else only when the read is not an older view.",
+      "inputs": [
+        "messages: the transcript read",
+        "index: the question's position",
+        "remembered: the remembered question",
+        "older: whether the read is an older view"
+      ],
+      "outputs": [
+        "true when it replaces the remembered question"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function isNewerQuestion(messages: ManagerMessage[], index: number, remembered: Remembered, older: boolean): boolean",
+      "hash_seen": "855f4a668b6cd6845ce0bfddbb5e5789477b6c6888043ce34afef60968f60772"
     },
     {
       "_key": "132d3a0a0b10e2cca8aaf0e00d63957d",
@@ -875,20 +892,22 @@
     },
     {
       "_key": "1e580255cdfe43fc2941abfc0cac72fa",
-      "purpose": "Says whether the pinned question's option may be picked in the given herdr state: only a waiting manager takes one. Working, blocked and not live return the reason and message.",
+      "purpose": "Says whether the pinned question's option may be picked: only for a waiting manager whose herdr status is idle or done. Working, blocked, not live and a missing or unknown status return the reason and message.",
       "inputs": [
-        "state: the manager's state, null when not live in herdr"
+        "state: the manager's state, or null when not live",
+        "agentStatus: herdr's raw status, or null"
       ],
       "outputs": [
-        "null when allowed, else the refusal reason and message"
+        "the refusal's reason and message, or null when a pick is allowed"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager-page"
+        "manager-page",
+        "fail-closed"
       ],
-      "sig_seen": "function pickRefusal(state: ManagerAvatar[\"state\"] | null): { reason: \"working\" | \"blocked\" | \"not-live\"; message: string; } | null",
-      "hash_seen": "3bab7eb134cae552a34bb7c1dcb7195001b23d97b87b669ccdd9e8dc2deb63cc"
+      "sig_seen": "function pickRefusal(state: ManagerAvatar[\"state\"] | null, agentStatus: string | null): { reason: \"working\" | \"blocked\" | \"not-live\" | \"status-unknown\"; message: string; } | null",
+      "hash_seen": "bddf9c2fce115a21ce850890ede358fbcf64681455bb5d695ee12054bcd3760f"
     },
     {
       "_key": "1e6700ceea78c2172e1287748ddc6183",
@@ -1629,6 +1648,19 @@
       "hash_seen": "e3f996b17d998ff66970d3503f7d43c64b93caff17dc25921ad0e5c72f1a6739"
     },
     {
+      "_key": "36b23188cfae25008ac104256b7a167a",
+      "purpose": "Options of the question memory: a callback told after each read whether it looked older than an earlier one, so main can schedule an early re-read.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "export interface QuestionMemoryOptions {",
+      "hash_seen": "857717ba86de72c3d7e91b9e88c768759f1c20535674eb722046ca4a66519c6e"
+    },
+    {
       "_key": "36e2c0427e24ffae5172a148663ca930",
       "purpose": "Asks the Docker daemon for its version with docker info. It reports the daemon reachable with its version, or not reachable with the reason: docker not on PATH, the first line of the error from docker, or a fallback message when the daemon does not answer.",
       "inputs": [],
@@ -1661,6 +1693,24 @@
       ],
       "sig_seen": "function workingCopy(file: string): FileCopy",
       "hash_seen": "50edf6fc1b7954dc3682d9651035d338d1b976ea0e8fe475bd4b1a65e2b2455e"
+    },
+    {
+      "_key": "3759fc7b220d247972deafdb98750577",
+      "purpose": "Turns a screen read into a refusal: an unread screen, an open menu and an unclear screen are each refused as menu with their own message.",
+      "inputs": [
+        "screen: the pane's text, or null when it could not be read"
+      ],
+      "outputs": [
+        "the refusal, or null only when the screen clearly shows no menu"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "fail-closed"
+      ],
+      "sig_seen": "function screenRefusal(screen: string | null): { reason: \"menu\"; message: string; } | null",
+      "hash_seen": "213f75e0028c8c1d3a9901a36af9cab4e715d329aaf02826cf702e064a69f849"
     },
     {
       "_key": "3766f1f23da421def9c1daafcf344b09",
@@ -2699,6 +2749,24 @@
       "hash_seen": "28a21c8ab98704ccde32f4d4efec2b52429186ffc217bd1803ba25ae054ee98a"
     },
     {
+      "_key": "54a19576fdc95943a51a922cdde09ee5",
+      "purpose": "Says whether Claude Code's input box is the last thing on the screen: a rule, a prompt line, draft lines, a rule, then at most four unnumbered status lines. Text between the rules that reads as a menu does not count as the box.",
+      "inputs": [
+        "lines: the screen's lines"
+      ],
+      "outputs": [
+        "true when the input box is last, which means no menu is open"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "fail-closed"
+      ],
+      "sig_seen": "function inputBoxIsLast(lines: string[]): boolean",
+      "hash_seen": "3d01a363558b5ef07524a381f60fd8359551746facfdf1565f73308946110a5d"
+    },
+    {
       "_key": "5501a1406d46a182f3869b086f07d9ac",
       "purpose": "Judges one record for a commit: under userOnly a non-user record is missing; a user record must match the project and epic and have a valid signature; then the task, stop and commit are checked.",
       "inputs": [
@@ -3153,25 +3221,24 @@
     },
     {
       "_key": "63faee17bf672444b275601b173ca798",
-      "purpose": "Types a reply verbatim into an epic or session manager's herdr pane while the manager waits or works, reading the state fresh at send time. Unknown key, blank text, blocked or not live is refused with nothing typed, and success returns the state and the time taken just before the send.",
+      "purpose": "Types a reply verbatim into the manager's pane while it waits or works, only when the screen clearly shows no menu. The pane is looked up again just before typing, and a different pane or session is refused as changed.",
       "inputs": [
-        "key: the manager key",
+        "key: the page key",
         "text: the reply",
-        "herdr: the injected herdr port",
+        "herdr: the herdr port",
         "now: clock"
       ],
       "outputs": [
-        "The send result or a refusal with its reason"
+        "the fresh state and send time, or a refusal with nothing typed"
       ],
-      "cross_concept_refs": [
-        "managers-rail"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager-page"
+        "manager-page",
+        "fail-closed"
       ],
       "sig_seen": "function replyToManager(key: unknown, text: unknown, herdr: HerdrPort, now: () => Date = () => new Date()): Promise<ManagerReplyResult>",
-      "hash_seen": "3900143e9339eb7f9894e186ff6b49e002338ba1d621caddbaead6213fd3a1e1"
+      "hash_seen": "eca9dea8157ef6f08e4145ce1031c1bd6becdcda5b676f5e7c62e52ae550f31b"
     },
     {
       "_key": "644aebcd48afe59488173d228504d7ae",
@@ -3459,6 +3526,23 @@
       "hash_seen": "ad14e1c2868886329af6c5061736072d129a79b8e698e1a990e8ab891cfb095f"
     },
     {
+      "_key": "6d481659d1ae572ad46775f94ff2a205",
+      "purpose": "Says whether the manager's own AskUserQuestion still waits for its answer in this transcript read.",
+      "inputs": [
+        "messages: the manager's transcript"
+      ],
+      "outputs": [
+        "true when such a call has no result yet"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function hasPendingQuestionMenu(messages: ManagerMessage[]): boolean",
+      "hash_seen": "7a6de1f83d7f87e14d3a521932e43988af8d60d1963a9bda087ff38ca96bc893"
+    },
+    {
       "_key": "6da526236e6126c1598b10a3492ed929",
       "purpose": "Writes the image record for a spec's tag and inputs. It writes a fresh temporary file and renames it over the record, so a link planted at the record's path is replaced rather than followed. It creates the folder when missing; file system errors propagate.",
       "inputs": [
@@ -3632,6 +3716,24 @@
       ],
       "sig_seen": "function isAncestor(git: GitRunner, root: string, a: string, b: string): boolean",
       "hash_seen": "3c65434a9335adc0ea877159b4a8b1ec2fb6c3b08c24b12e36f3ce3d4fdfb218"
+    },
+    {
+      "_key": "73e416f8a07304d5067935b5f4f396dd",
+      "purpose": "Judges whether a menu is open on the manager's screen before a reply or pick is typed. Only an input box in last place gives no-menu; anything unclear is cannot-tell, and the page types nothing.",
+      "inputs": [
+        "screen: the pane's text"
+      ],
+      "outputs": [
+        "menu, no-menu or cannot-tell"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "fail-closed"
+      ],
+      "sig_seen": "function screenMenuCheck(screen: string): ScreenMenuCheck",
+      "hash_seen": "6b9b597ab72d984e395ff9c1814c3d3e9cc3068d8977f6b2b452b90be5bd5122"
     },
     {
       "_key": "74ae8d692be39f8344ca0fdf891cda01",
@@ -3997,23 +4099,21 @@
     },
     {
       "_key": "7c1aa9733435cdd31c879d194483b5a5",
-      "purpose": "Builds the manager page's pinned question from an open marked message: id, trimmed text, parsed numbered options, and the display text without the option lines when any were parsed.",
+      "purpose": "Builds the pinned question from an open marked question and its given id: full text, parsed options and the display text without the option lines.",
       "inputs": [
-        "m: the manager message holding the question",
-        "index: its position in the transcript, used for the id"
+        "m: the marked question's message",
+        "id: its message id"
       ],
       "outputs": [
-        "ManagerPinnedQuestion"
+        "the pinned question the page draws"
       ],
-      "cross_concept_refs": [
-        "maestro-config-model"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
         "manager-page"
       ],
-      "sig_seen": "function pinnedQuestion(m: ManagerMessage, index: number): ManagerPinnedQuestion",
-      "hash_seen": "59f01e1c338506178debe119b94037d051c68ce814499e5738074cff9555f345"
+      "sig_seen": "function pinnedQuestion(m: ManagerMessage, id: string): ManagerPinnedQuestion",
+      "hash_seen": "35f035cf21059fc43a2dcdf5b12866b2a31b245370678376390f9ba3aecd705e"
     },
     {
       "_key": "7cc50d74681e617640e95d353e5c7373",
@@ -4844,17 +4944,16 @@
     },
     {
       "_key": "99ac2a93a5e305df66f540441b664e10",
-      "purpose": "The manager page's injected dependencies: the herdr port and a function that reads the manager's messages.",
+      "purpose": "What the page load and the pick need injected: herdr, the transcript reader and, optionally, main's open-question memory shared with the rail badge. Without the memory, each call judges its own read alone.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager",
-        "herdr"
+        "manager-page"
       ],
       "sig_seen": "export interface ManagerPageOptions {",
-      "hash_seen": "6fda44beb12c83c49eb58a87e1ef8b44e7a2dbb0171b17d5aef8acd0f533d1b1"
+      "hash_seen": "7d6f7ed4e372f5cca57a4611237d9fba059d61b3f2fb07d11a0c7d7c3e719551"
     },
     {
       "_key": "9a185ba2c307047a5669acef658de9c8",
@@ -5343,6 +5442,39 @@
       "hash_seen": "3db84c1e25830d56c9da949ee340f7d4ec34aec50d521dc296aea81d2c57db6e"
     },
     {
+      "_key": "a4afff07702da4db42c3e37038911ec8",
+      "purpose": "Marks the remembered question closed when the read holds closing evidence timed after it. A question with no time is left open.",
+      "inputs": [
+        "remembered: the question, changed in place",
+        "messages: the transcript read"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function closeOnNewerEvidence(remembered: Remembered, messages: ManagerMessage[]): void",
+      "hash_seen": "5b8aae72eccfa97b2fbd7add0b0403f3f6acf07ac8c51547866236f7f9e6b8eb"
+    },
+    {
+      "_key": "a4e33d1c2e5abf5cecd726ae6c7f40bb",
+      "purpose": "Reads a transcript entry's timestamp in milliseconds.",
+      "inputs": [
+        "m: the transcript entry"
+      ],
+      "outputs": [
+        "the time, or null when missing or unparseable"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function entryTime(m: ManagerMessage): number | null",
+      "hash_seen": "0788fd63114d6018dd42dde3282df77014390b868579a893afc10bfb3bea5525"
+    },
+    {
       "_key": "a55beafb4e0880cd3006eb7945295153",
       "purpose": "Tells whether a container's image reference points at a given image. It matches an exact reference, or a hex id prefix of at least six characters that the image id starts with, after removing any sha256: prefix.",
       "inputs": [
@@ -5417,6 +5549,23 @@
       ],
       "sig_seen": "function fragmentTagInput(fragment: DockerfileFragment): string",
       "hash_seen": "3722c2d41c42e5fbd15e0a9132cf6e032b5f5cf9e7a7538458503b4c2e05539c"
+    },
+    {
+      "_key": "a6e4a2d214c2658a47e5d57ca71ebf34",
+      "purpose": "Creates the in-memory tracker of each manager session's open question, shared by the rail badge, the page and the pick. A question missing from a read stays open; only newer closing evidence or a newer question ends it, and a new session id starts empty.",
+      "inputs": [
+        "opts: the optional older-view callback"
+      ],
+      "outputs": [
+        "a tracker with observe and open"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function createQuestionMemory(opts: QuestionMemoryOptions = {}): QuestionTracker",
+      "hash_seen": "a882bd8898911d16149e8b46041b682c33db272b4be096961e94c04137823469"
     },
     {
       "_key": "a75d92cd538ca53c300b3b1506d17b76",
@@ -6246,6 +6395,23 @@
       ],
       "sig_seen": "function readDockerfileFragment(projectRoot: string, rel: string): DockerfileFragment",
       "hash_seen": "a079f0d9e58af122cb3fff681b4a03d6ddfb153cc858dae141201225908da95e"
+    },
+    {
+      "_key": "c4ca7029a762d4a6570799e76b95f998",
+      "purpose": "Finds the newest entry time in one transcript read, used to recognise an older view.",
+      "inputs": [
+        "messages: the transcript read"
+      ],
+      "outputs": [
+        "the newest time, or null when no entry has one"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function newestTime(messages: ManagerMessage[]): number | null",
+      "hash_seen": "fca140d939e3e16ccf7517de1ef38ef15645832957afd62e83f17bbbf70d9362"
     },
     {
       "_key": "c624c425e375b3f20cd06c42227a7db9",
@@ -7257,6 +7423,19 @@
       "hash_seen": "cfbddcec3f61030f4ae9c9103f4c4d728deed7dcc2c7083257639de82507e423"
     },
     {
+      "_key": "eaa9ed8d3bad657228cd4e5ce8a8ece4",
+      "purpose": "What is remembered for one manager key: its session id, the newest marked question and the newest entry time any read showed.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "interface SessionMemory {",
+      "hash_seen": "8f95bd38754b05c03fc20150beeeee3ca83aba5bdcaa13ae464d3e0d50af3ae4"
+    },
+    {
       "_key": "eb06be4c9461e3b7e3b2e00e98b053b0",
       "purpose": "Writes the counted attempt record atomically before any herdr call runs; returns false when the write fails, so the caller must send nothing.",
       "inputs": [
@@ -7650,6 +7829,20 @@
       "hash_seen": "e42433656b0f147894b3f2547c9d60a37d067467c8f95e290061b0e47c379ccb"
     },
     {
+      "_key": "f01992902b6008451f5182b4bfebc5a3",
+      "purpose": "The three results of the menu check made before the page types: a menu is open, no menu is open, or the screen cannot be judged.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "fail-closed"
+      ],
+      "sig_seen": "export type ScreenMenuCheck = \"menu\" | \"no-menu\" | \"cannot-tell\";",
+      "hash_seen": "400965e27bcf0690bfc39991b7a625661f60f8ecd0b2cabdba6e27f6991b9b00"
+    },
+    {
       "_key": "f01ac2dcb33b9d508e3e08d638ba3660",
       "purpose": "Tells whether a plugin id ends in @builtin, meaning the container's own Claude Code ships it, so the worker image never pins, copies, enables or reports it missing.",
       "inputs": [
@@ -7666,6 +7859,19 @@
       ],
       "sig_seen": "function isBuiltinPlugin(id: string): boolean",
       "hash_seen": "e3db29edceb5624c49914c18fedd8295961d4324638e027a823e28b64b5ae2f6"
+    },
+    {
+      "_key": "f04feb8a8a4378968182d206aa2af268",
+      "purpose": "A remembered question plus whether it has been closed.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "interface Remembered extends RememberedQuestion {",
+      "hash_seen": "3fc2cd170861d861245273ebc71c493b05f77fb0c03176c72c361eaac3147b78"
     },
     {
       "_key": "f0c7159a2edc976e5780befc74d73385",
@@ -7724,26 +7930,25 @@
     },
     {
       "_key": "f28d7dfbde44015a09179fd4e661708e",
-      "purpose": "Types the picked option's reply verbatim into the manager's pane, only while it waits. The question is re-read from a fresh transcript and the pane looked up again just before typing; a different question, missing option, or different pane or session is refused as changed, with nothing typed.",
+      "purpose": "Types the picked option's reply verbatim, only while the manager waits. The remembered question must be in a fresh transcript read, no menu may be pending or on screen, and the pane is looked up again just before typing.",
       "inputs": [
-        "key: the manager key",
+        "key: the page key",
         "questionId: the question the page showed",
-        "number: the option number",
-        "opts: herdr port and transcript reader",
+        "number: the option",
+        "opts: herdr, transcript reader and optional question memory",
         "now: clock"
       ],
       "outputs": [
-        "The reply sent or a refusal with its reason"
+        "the typed reply and send time, or a refusal with nothing typed"
       ],
-      "cross_concept_refs": [
-        "managers-rail"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager-page"
+        "manager-page",
+        "fail-closed"
       ],
       "sig_seen": "function pickManagerOption(key: unknown, questionId: unknown, number: unknown, opts: ManagerPageOptions, now: () => Date = () => new Date()): Promise<ManagerPickResult>",
-      "hash_seen": "808390926495e2d565edb578de3f62edf547a21d428e05fc4789927d550801bc"
+      "hash_seen": "e9327b1034aeb84245a602378281895f7e486fa96533d7ab088b6e81d72fbdd0"
     },
     {
       "_key": "f28e2be5a68ecbe74d37ae4da2e82a40",
@@ -8600,6 +8805,10 @@
       "reason": "Declares the return type: the list of escalation reasons."
     },
     {
+      "_key": "0c990175416bb70c638ab99accb1aaf6",
+      "reason": "Judges the fresh state and status again just before typing."
+    },
+    {
       "_key": "0cb1b7e6a5688eb0c3fb35c107220c8e",
       "reason": "A Docker worker is never a manager, so it is refused here."
     },
@@ -8614,6 +8823,10 @@
     {
       "_key": "0d9068fd9348d76c4ef149ac0bdbfeef",
       "reason": "Returns the resolved target with its pane."
+    },
+    {
+      "_key": "0d9c3662510cc82f7d7ec47df959f8aa",
+      "reason": "Words the refusal for a key that resolves to no manager."
     },
     {
       "_key": "0dc92bcc7c316b3e6a7fd3753814b0d8",
@@ -8716,6 +8929,10 @@
       "reason": "Types the changes list, the per-path explanations the report prints as BOOKKEEPING, RESTORE, SET-ASIDE, COMMIT and similar lines."
     },
     {
+      "_key": "113157ada292c72153df4de7592cc24b",
+      "reason": "Returns one of the three check results."
+    },
+    {
       "_key": "1190d7a26777d05a06e2bcf96e7c5724",
       "reason": "Locates the kept user answers to search."
     },
@@ -8742,6 +8959,10 @@
     {
       "_key": "136a489db2067a28f62758d5a10126e7",
       "reason": "Puts the set-head fix text into the missing-base refusal, so the user learns why nothing was pushed and how to fix the base."
+    },
+    {
+      "_key": "144536e44b0f0b8080a2db96bf1c6598",
+      "reason": "Looks for closing evidence when the read holds no marked question."
     },
     {
       "_key": "14585b83dd27177fe1a94ae62bdcecca",
@@ -8776,6 +8997,10 @@
       "reason": "Reads the file's current state so putBack can skip the write when it already matches the saved copy."
     },
     {
+      "_key": "15f25442b129051329251b901f2f57d8",
+      "reason": "Reads each entry's time to find the newest."
+    },
+    {
       "_key": "1641b0ad8b862d980f7c157a49ff72b5",
       "reason": "Words the refusal for an unknown key."
     },
@@ -8806,6 +9031,10 @@
     {
       "_key": "177a635eda7478d7ee491fe07c59a00e",
       "reason": "Lists the untracked files, and the ignored ones with extra flags."
+    },
+    {
+      "_key": "177cb11caccb2a295551d0b5fc3a3724",
+      "reason": "Keeps one session memory per manager key."
     },
     {
       "_key": "178e8b17400b5a078f3439e64ee7844d",
@@ -9144,6 +9373,10 @@
       "reason": "Skips the legacy comparison inside a container."
     },
     {
+      "_key": "29ad9e0bdfcb911e0dc335bd210de9bf",
+      "reason": "Refuses unless the screen clearly shows no menu."
+    },
+    {
       "_key": "2a0ecc68cac692d0d6095c108d1cea02",
       "reason": "Delegates the image rebuild to the launcher with the image argument, so rebuilding uses the same launch path and error handling."
     },
@@ -9206,6 +9439,10 @@
     {
       "_key": "2c81fc375df6e89cd75cb90d6e15aa77",
       "reason": "Gets the keys that press the button in this menu."
+    },
+    {
+      "_key": "2c8deb6022a48b17f01d51cb16f89c5b",
+      "reason": "Words the refusal for a key that resolves to no manager."
     },
     {
       "_key": "2cd3a7b3e64a3cb2960d3d8ea7dc06e1",
@@ -9496,8 +9733,16 @@
       "reason": "planMerge asks defaultBranch which branch the task lands into."
     },
     {
+      "_key": "37242659016249b797d74f39c2912dc5",
+      "reason": "Resolves the key and its live pane from a fresh pane list."
+    },
+    {
       "_key": "372d282d938867e732406442cb65d0ad",
       "reason": "Works out which paths the rebase would rewrite."
+    },
+    {
+      "_key": "374ae4f55f52cbe6894b1ae0bcd1bcbf",
+      "reason": "Falls back to a fresh memory when the caller passes none."
     },
     {
       "_key": "37626ef17c32b517d560fef5fd45c16d",
@@ -9514,6 +9759,10 @@
     {
       "_key": "3848cbe150133223668cb7a2f9fa9e3c",
       "reason": "Gives the numbered approval folder the record is written to."
+    },
+    {
+      "_key": "3861365647b4b525bc4597827686cce5",
+      "reason": "Disables the options while the manager asks through a menu."
     },
     {
       "_key": "387a726942ef056038ba9e3bf767637e",
@@ -9572,12 +9821,24 @@
       "reason": "Resolves the key to a project root and existing epic slug before anything is read."
     },
     {
+      "_key": "3baf4d974e7bbf25edad561d3f877394",
+      "reason": "Rejects a menu drawn between two rules, which is not the input box."
+    },
+    {
+      "_key": "3bdadb3f17244b4e432b19d377a5ef0f",
+      "reason": "Reads the pane's screen for the menu check."
+    },
+    {
       "_key": "3bdda35371744aa357169f0c2e29c3bc",
       "reason": "runEpicBoundary calls startBlocker on the start phase so that a start boundary that is not yet due returns not-due with the reason."
     },
     {
       "_key": "3c053271e75bd2da18b709fe3d41c01b",
       "reason": "Formats the text as the manager message line that is typed into the pane; that line is returned in the failed and delivered results (not when skipped)."
+    },
+    {
+      "_key": "3c53f6f1442823a0cf043b7a1fa026a8",
+      "reason": "Gets the session name and lone tasks shown on the page."
     },
     {
       "_key": "3c634a5f88f9ee3655c237ad75b27992",
@@ -9828,12 +10089,28 @@
       "reason": "Re-recognises the menu from the re-read screen so the keys come from what is shown now."
     },
     {
+      "_key": "47da35187e1249a45703dcb2b37153e9",
+      "reason": "Turns the recognised menu into what the page draws."
+    },
+    {
       "_key": "47f7111dc72ed07b935124dff8cfd807",
       "reason": "checkWorkerSecrets gets the launcher's reserved variable names from launcherEnvNames to detect clashes."
     },
     {
+      "_key": "485862a7b1d8f651ee7d03a8f99c5a77",
+      "reason": "Records the time of a newer question that replaces the remembered one."
+    },
+    {
       "_key": "485a55541ec935c18fa1d5b5b5248abb",
       "reason": "Checks whether an epic records the session as its manager."
+    },
+    {
+      "_key": "48d6f0130cc7b2fff43e2477caf30260",
+      "reason": "Takes the optional older-view callback."
+    },
+    {
+      "_key": "4917f6ceb82b936f3bdcc05d442493f5",
+      "reason": "Judges the screen before choosing the refusal message."
     },
     {
       "_key": "492fb7a56a6ff9bc7d36816e5698d07b",
@@ -9854,6 +10131,10 @@
     {
       "_key": "49be1b7dde471d15ecd66d083a1c9eb9",
       "reason": "runEpicBoundary reads the task tracker so it can select the tasks belonging to this epic for the blocker checks and the scope."
+    },
+    {
+      "_key": "4a20c31ad1d02b55c29e35e5254542e2",
+      "reason": "Reads the pane's screen for the menu check."
     },
     {
       "_key": "4a3bbd2697ca3b1015f567bc9f9e6173",
@@ -9918,6 +10199,10 @@
     {
       "_key": "4c836640d92dde0f153649363789b428",
       "reason": "Computes the task worktree path for the env var that redirects refused writes to the read-only checkout."
+    },
+    {
+      "_key": "4c9058fec14b38945af1776a764100b6",
+      "reason": "Refuses while the manager's own menu question waits in the fresh read."
     },
     {
       "_key": "4ca95206fccd254f4ccbf40520aaa4a6",
@@ -10016,6 +10301,14 @@
       "reason": "Finds the manager's live pane to focus."
     },
     {
+      "_key": "512ec349a9f64e7653f5b5422a2138fd",
+      "reason": "Recognises the menu a blocked manager shows."
+    },
+    {
+      "_key": "513b26bef6d7efa350bd24a2a743a2ed",
+      "reason": "Looks the pane up again as the last step before typing."
+    },
+    {
       "_key": "519a8aa8391431007bcb96b0deaf1a29",
       "reason": "herdrPaneCloser is the concrete implementation of the PaneCloser type."
     },
@@ -10082,6 +10375,10 @@
     {
       "_key": "547048a2a8a052b581a6e92bb579db91",
       "reason": "pruneWorkerServices calls firstLine to report why a worker-container query failed."
+    },
+    {
+      "_key": "5479f504cf8a7c6f28ae94114386639b",
+      "reason": "Parses the options of the question found in the fresh read."
     },
     {
       "_key": "54bd0b203c2287d9ce92369163410e9e",
@@ -10288,6 +10585,10 @@
       "reason": "Returns OverwrittenPath entries for the paths a merge would overwrite."
     },
     {
+      "_key": "5d55d23abadc294515e0fb684eb5b134",
+      "reason": "Picks the session whose transcript is read."
+    },
+    {
       "_key": "5d5cda6f3a3e348d0d500bbf6b8d2ffb",
       "reason": "Returns the recognised menu or null."
     },
@@ -10306,6 +10607,10 @@
     {
       "_key": "5dd2022637b6228f77e70c085267ed7f",
       "reason": "Names the current lock holder in the timeout message, so the user knows what to wait for before retrying."
+    },
+    {
+      "_key": "5de0f934092932dfaa671811369e49b8",
+      "reason": "Resolves the key and its live pane at send time."
     },
     {
       "_key": "5eca6566598b80e8e1ca4bd40b3711ab",
@@ -10446,6 +10751,10 @@
     {
       "_key": "64d774699a5679ad89dc96108abb864f",
       "reason": "Each returned question is an AskedQuestion record."
+    },
+    {
+      "_key": "64d8d463b455d7e4b76c600b013ec072",
+      "reason": "Sets whether the reply box can send and why not."
     },
     {
       "_key": "64e26a86309a9b08f703c25124524752",
@@ -10756,8 +11065,16 @@
       "reason": "checkWorkerServices calls isJsonObject to check a service entry from the compose config."
     },
     {
+      "_key": "7201cb1d9d5b9a6e25f5c4ef1c8ea014",
+      "reason": "Compares against the remembered question's id and time."
+    },
+    {
       "_key": "72037897493fdf5b05a4bd5feb738c3a",
       "reason": "The local result is typed as QuestionFiling."
+    },
+    {
+      "_key": "723e02ff2e803c4977cb40b4515ce620",
+      "reason": "Reads the open question out of a session memory."
     },
     {
       "_key": "7265a425d380c93884a14b06f018f322",
@@ -10796,12 +11113,20 @@
       "reason": "Validates the stop name before any state is read or written, so a bad stop cannot create a pending escalation."
     },
     {
+      "_key": "742fe91e49fb99bfa010df8ba8829fe0",
+      "reason": "Recognises a numbered menu when the input box is not last."
+    },
+    {
       "_key": "744a41e57f653e9673120b5d74515f08",
       "reason": "Runs the whole numbered write under the record lock."
     },
     {
       "_key": "744de0e11fcbc6d3edee2fa49d65911e",
       "reason": "Reads the current record before writing the outcome onto it."
+    },
+    {
+      "_key": "74625c1c14064ddc929f9a5c588d87e9",
+      "reason": "Records the time of a first or re-seen question."
     },
     {
       "_key": "7469a1585d964f410cd4599f99f3208a",
@@ -10894,6 +11219,10 @@
     {
       "_key": "7947096e6e90bb9f93a164581fd30411",
       "reason": "Runs the real install argument builder so its env names are reserved too."
+    },
+    {
+      "_key": "797e50842542d2ddd93413f708b24e66",
+      "reason": "Words the refusal for a key that resolves to no manager."
     },
     {
       "_key": "79e126c33f76811dc5ece9fa96c108ec",
@@ -11016,6 +11345,10 @@
       "reason": "Refuses the reply unless the manager is waiting."
     },
     {
+      "_key": "7e61aa96df8825e3815f2cf1652bc475",
+      "reason": "Sets the hint that plain questions are off."
+    },
+    {
       "_key": "7e8da238a50320b990378723d5fec8da",
       "reason": "Reads config and session state from the main checkout."
     },
@@ -11080,6 +11413,14 @@
       "reason": "Collects each assistant message's tool calls into one tools row."
     },
     {
+      "_key": "80eb5c55e88d1bc55a32d8568a365d8e",
+      "reason": "Turns the transcript into the page's conversation rows."
+    },
+    {
+      "_key": "810081202a2eb13ae6ee2263421e122d",
+      "reason": "Takes herdr, the transcript reader and the question memory injected."
+    },
+    {
       "_key": "8138163e322e726d7b04dfc9c4e51e09",
       "reason": "The o parameter is typed by RunArgsInput."
     },
@@ -11102,6 +11443,10 @@
     {
       "_key": "81f2af24ddb6ec3dc09b12cbebf22a29",
       "reason": "Reads the locally modified tracked paths to intersect with the branch's changes."
+    },
+    {
+      "_key": "81fabb0e0ef3de8d63e66963c7a94e22",
+      "reason": "Compares the read's newest time with earlier reads to detect an older view."
     },
     {
       "_key": "820c0e0e10b500c463be91e4fc68415c",
@@ -11444,6 +11789,10 @@
       "reason": "Returns the result of the put-back as this type."
     },
     {
+      "_key": "918458846910d5fbba14d960548ebc6a",
+      "reason": "Checks that the closing evidence is timed after the question."
+    },
+    {
       "_key": "919881301afb636e34250ecda26cd14c",
       "reason": "pruneWorkerServices takes a PruneServicesRequest as its req parameter."
     },
@@ -11454,6 +11803,10 @@
     {
       "_key": "92692be9c720d35f475b74425acaa7c7",
       "reason": "Resolves the manager key to a project and epic slug."
+    },
+    {
+      "_key": "926f607703d46335b8e7cc6f62de552d",
+      "reason": "Reads the candidate question's time for the comparison."
     },
     {
       "_key": "92a54ce11ecd00f3f6d82b94548ee1a0",
@@ -11672,6 +12025,10 @@
       "reason": "Confirms the kept record's own commit matches."
     },
     {
+      "_key": "9cdc394eb83a25dfbc44edeccbbf7fa1",
+      "reason": "Takes herdr, the transcript reader and the question memory injected."
+    },
+    {
       "_key": "9d84a318bea8019c87cf9ba2ea9b593e",
       "reason": "Supplies the Read and Edit deny rules that protect secret files and the credentials folder."
     },
@@ -11822,6 +12179,10 @@
     {
       "_key": "a5490c697b5e845a0e1b86ae1df6e2d4",
       "reason": "Builds the key from the answer's task and stop, so the pending escalation is found for the right stop."
+    },
+    {
+      "_key": "a5636cd2f3e582a19db338faa46813df",
+      "reason": "Reuses the reply's refusals for blocked and not live."
     },
     {
       "_key": "a5dd4376805d42ea3e7755399bca5b00",
@@ -12076,6 +12437,10 @@
       "reason": "Extracts the question list from the tool input so the marker test runs on each question's text."
     },
     {
+      "_key": "b399cec22989e3370349fcda570bbba6",
+      "reason": "Falls back to a fresh memory when the caller passes none."
+    },
+    {
       "_key": "b3a87d45a7a75dec6928da9f53b4447b",
       "reason": "Computes the owner file path inside the lock directory, which is the file this function reads and parses."
     },
@@ -12120,6 +12485,10 @@
       "reason": "Leaves Maestro's state files out of the snapshot."
     },
     {
+      "_key": "b5aefc93c7c5260581b7a08607c5b26d",
+      "reason": "Resolves the key and its live pane at send time."
+    },
+    {
       "_key": "b5e92a89f847b317272fff446876d27a",
       "reason": "Compares the record's commit with the commit the stop is about, so a record approving a different commit is refused as wrong-commit."
     },
@@ -12150,6 +12519,10 @@
     {
       "_key": "b697d404873d3820ef784f5368646d3d",
       "reason": "Takes the toolchain from the spec for the apt and layer lines."
+    },
+    {
+      "_key": "b6c53dd7c91db1bd8054d7a6f2b93204",
+      "reason": "Refuses a manager that is not clearly waiting before the transcript is read."
     },
     {
       "_key": "b6e9df4cbfb4782448809d04eb2f4d0c",
@@ -12260,6 +12633,10 @@
       "reason": "Cleans a regenerate rule's paths."
     },
     {
+      "_key": "bbfed109b39395e1c2dbc8fe9817c508",
+      "reason": "Decides whether a different question replaces the remembered one."
+    },
+    {
       "_key": "bc16902943b1d43898583a90455b39b4",
       "reason": "Computes the paths written to this run's scope file."
     },
@@ -12282,6 +12659,10 @@
     {
       "_key": "bc7870a1600e5c49cde0cae5dacb1828",
       "reason": "Decides from the pane state whether the user can reply, and why not."
+    },
+    {
+      "_key": "bcd1b7ad9021cc5227cc49e37b649764",
+      "reason": "Refuses a blocked or not live manager before the screen is read."
     },
     {
       "_key": "bcdee5b36d5e0ad960062c5d1d74ad2c",
@@ -12612,6 +12993,10 @@
       "reason": "planMerge builds its steps as PlanStep entries."
     },
     {
+      "_key": "cb02455f15563d5091f3dffa65963420",
+      "reason": "Sets the closed flag on the remembered question."
+    },
+    {
       "_key": "cb1c6cf72360ab2e65cc656894650c04",
       "reason": "The local outcome record is typed RemoveServicesOutcome."
     },
@@ -12658,6 +13043,10 @@
     {
       "_key": "ccaf68af02ab4caca99a4bbfac8d2eed",
       "reason": "Returns early for a task scope, which has no boundaries."
+    },
+    {
+      "_key": "ccc61763abee7dbe99cad50777127c9c",
+      "reason": "Looks for an AskUserQuestion among the calls with no result yet."
     },
     {
       "_key": "ccf5f4b7583be4a6ba91046eb6e2400d",
@@ -13144,6 +13533,10 @@
       "reason": "Takes the already resolved target."
     },
     {
+      "_key": "e53731a21c55b8de63766f8309d6cbe4",
+      "reason": "Sets whether an option can be picked and why not."
+    },
+    {
       "_key": "e5380c3f625fe4dca73cc49f10c1485e",
       "reason": "Normalises the path to the form git uses before matching."
     },
@@ -13254,6 +13647,10 @@
     {
       "_key": "ead8a9ad4a4c7a91aa8bd3c5f836e1bc",
       "reason": "Lists the project's epics to check that the slug exists."
+    },
+    {
+      "_key": "eb29568abddb6a8c30d26835957d5ec5",
+      "reason": "Looks for closing evidence when the read's question is not newer."
     },
     {
       "_key": "eb6a910ea85f082e77d473d3e0760b5e",
@@ -13372,6 +13769,10 @@
       "reason": "Normalises each regenerate rule's `paths` so that a rule with no usable paths is dropped."
     },
     {
+      "_key": "f0fb7f4ac0b79bc7d09880f9e1e34471",
+      "reason": "Looks the pane up again as the last step before typing."
+    },
+    {
       "_key": "f1aecb8613f4e86e4eed9ee9c7c0cd63",
       "reason": "decideHandedMerge calls changesMerge to refuse a merge when a git setting changes what a plain merge does."
     },
@@ -13440,6 +13841,10 @@
       "reason": "Declares the return type, so the settings object built here has the LandingSettings shape its callers read."
     },
     {
+      "_key": "f3f895f7da0ac6c2a4f771cbc585d739",
+      "reason": "Builds the pinned question from the remembered open question."
+    },
+    {
       "_key": "f3fd639a41c2b9f5b987ad8d2f2ed700",
       "reason": "Casts the numbered record's value to the record type."
     },
@@ -13496,6 +13901,14 @@
       "reason": "Turns the project prefix into the start of a repo path."
     },
     {
+      "_key": "f74370cf636ed3b2d703a787ca82b64f",
+      "reason": "Refuses unless the screen clearly shows no menu."
+    },
+    {
+      "_key": "f76d9ae7b8beb09cb630aa3c243de5ff",
+      "reason": "Judges the fresh state again just before typing."
+    },
+    {
       "_key": "f778beb8ce776f38b91114eb2a46726f",
       "reason": "Lets an escalation question through, so a covered worker can still raise a problem rather than being refused."
     },
@@ -13506,6 +13919,10 @@
     {
       "_key": "f889b76fba102fcb37064c8256ec410c",
       "reason": "Lists the other tracked local changes to classify."
+    },
+    {
+      "_key": "f912c90ad1c1473404c16547d7e4c6a0",
+      "reason": "An input box in last place is the only proof that no menu is open."
     },
     {
       "_key": "f937b8c57cb1bfbdd79e5f2f1daef00b",

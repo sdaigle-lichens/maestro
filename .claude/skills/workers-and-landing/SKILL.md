@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.59"
-  last-update: 34ae94826d3c09afb590c63eb5d25026ff27b956
+  version: "3.60"
+  last-update: af6f7fc9b5cb881f25f3434c8827f916f4bfcaad
   cleaned-size: 15185
   cleaned-sub-size: 43985
 ---
@@ -30,7 +30,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | A merge check, a path list, a git call, the rebase | [Landing code](sub-concepts/landing-code.md) |
 | `docker-merge`, `close-worker`, `finish-worker`, a `!` line for them | [Host commands](sub-concepts/host-commands.md) |
 | State a running container reads: the merge turn, test record, stamps | [Stale container](sub-concepts/stale-container.md) |
-| `manager-page.ts`, `manager-menu.ts`, `manager-completions.ts` (the app's manager page). Since `414` a reply is typed while the manager waits or works (`replyRefusal`); a pick of the pinned question's option only while it waits (`pickRefusal`, `pickManagerOption`). Since `435` see "Manager page keys" below | [Manager page](sub-concepts/manager-page.md) |
+| `manager-page.ts`, `manager-menu.ts`, `manager-question-memory.ts`, `manager-completions.ts` (the app's manager page) | "Manager page" below, then [Manager page](sub-concepts/manager-page.md) |
 | Tests for any of these | [Test notes](agents/test.md) |
 
 ## Worker files
@@ -67,13 +67,25 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |
 | `epic-boundary.ts` | `runEpicBoundary`: decides, claims and scopes an epic's start or end step. |
 
-**Manager page keys (`435`).** `resolveManagerTarget` (`manager-page.ts`) is the one resolver of a page key, for the
-page and the completions; it replaced `resolveManagerKey`. A key names an existing epic, or a non-epic manager's
-session (`<main checkout root>#session:<session id>`) that is live as a manager or still recorded by an epic or a
-lone-task scope; anything else is refused. Keep it strict: the target decides which pane gets typed text and
-approval keys. Every action finds the pane again from a fresh pane list (`lookUp`, `livePaneOf`), never from a
-kept pane id. `loadManagerCompletions` needs `herdr` in its options to resolve a live manager with no task.
-Resolution order and display: `managers-rail`.
+### Manager page
+
+Display, resolution order and accepted limits: `managers-rail`.
+
+- **Keys (`435`).** `resolveManagerTarget` (`manager-page.ts`) is the one resolver of a page key, for the page and
+  the completions; it replaced `resolveManagerKey`. A key names an existing epic, or a non-epic manager's session
+  (`<main checkout root>#session:<session id>`) that is live as a manager or still recorded by an epic or a
+  lone-task scope; anything else is refused. Keep it strict: the target decides which pane gets typed text and
+  approval keys. Every action finds the pane again from a fresh pane list (`lookUp`, `livePaneOf`), never from a
+  kept pane id. `loadManagerCompletions` needs `herdr` in its options to resolve a live manager with no task.
+- **When text is typed (`414`, `436`).** A reply while the manager waits or works (`replyRefusal`); a pick only while
+  it waits and herdr's status is `idle` or `done` (`pickRefusal`), with no `AskUserQuestion` pending in the
+  transcript. Both need a screen that clearly shows no menu (`screenMenuCheck` = `no-menu`): `menu`, `cannot-tell`
+  and a failed read refuse. The pane is looked up once more just before typing, and another pane or session is
+  `changed`. A menu can still open after that lookup.
+- **The open question comes from a memory, not from one read (`436`).** After a channel event the SDK returns an older
+  transcript view for a few seconds. `createQuestionMemory` (`manager-question-memory.ts`), one instance in main for
+  the badge, the page and the pick, keeps a question open until newer evidence closes it. It never weakens a pick:
+  the fresh read must still contain the question.
 
 ## Landing files
 
