@@ -38,7 +38,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 428 (merged 2026-12-28): see EPIC-decisions.md. Its open check, done on 430: one done report only, yes; reply size and main session growth, no gain shown (figures under 430 there).
 - Landing cost against 418: measured by lone task 431 (manager `maestro-mgr-c82c53c2`), not here.
 - No worker-prune until 431 is done or `maestro-mgr-c82c53c2` says so: the 424 and 427 worktrees and transcripts are kept for the user's metrics and 431 (their message, 2026-12-28).
-- 430 is merged (d25abcc18914, 0.16.180); `maestro-mgr-c82c53c2`, `maestro-mgr-d07df4be` and session "Maestro worker context bloat" are told. Live check of its reply rule: 432 (secret scan for every Maestro project; `maestro-mgr-c82c53c2`), in Docker on 0.16.180 or later; not 431. Compare the average reply size with 424 (799), 426 (661), 428 (627), 430 (796), and look for a doubt in a handoff file that could change a decision but is missing from the reply. Keep 432's worktree, session log and handoff files (`.consumed/` included) until "Maestro worker context bloat" has compared them.
+- 430 (merged 2026-12-28): see EPIC-decisions.md; its live check on 432 is done (2026-12-29, figures there). No ticket written. Open: the maestro-review-checklist gap from 432 (check that new report fields are also shown by the app's cards).
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
