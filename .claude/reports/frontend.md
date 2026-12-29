@@ -6,11 +6,10 @@ result: <one line>
 checks: <each command and its result, and the commit or tree they ran on>
 not run or failed: <check and reason, or "none">
 doubts: <deviations, assumptions, untested criteria, known gaps: what could change a decision; or "none">
-more: <handoff file path, only when something important did not fit>
 HANDOFF: <label>
 ```
 
-The full suite left to the landing is no check "not run". Only three cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, skipped checks, doubts or findings with no handoff file to hold them.
+Add `more: <receiver>/<file>` (your handoff file, under the task's channel scope, then its `.consumed/` folder once delivered) only when a fact that could change a decision is missing from the reply. The full suite left to the landing is no check "not run". Only three cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, skipped checks, doubts or findings with no handoff file to hold them.
 
 If a skill you loaded lacked something you had to work out from the code, write `.claude/channels/<scope>/scribe/frontend.1.md` (`<scope>` is the channel scope named in your injected context) with a fenced `json` block: `{ "skill_gaps": [{ "skill": "<skill-id>", "missing": "<what it did not tell you>" }] }`. Leave it unwritten when nothing was missing; never write a gap just to fill the file.
 

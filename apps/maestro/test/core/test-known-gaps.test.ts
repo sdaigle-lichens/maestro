@@ -100,11 +100,13 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
     }
   });
 
-  // `340`: PRIOR_SEEDS keeps two bodies per agent; both kept test priors already carry knownGaps.
+  // `340`: PRIOR_SEEDS keeps two bodies per agent: since `428` the last JSON body (with knownGaps) and
+  // the `425` short body.
   it("the previous test reports are prior seeds, so an unedited copy upgrades", () => {
     const priors = priorReportSeeds("test");
     expect(priors.length).toBe(2);
-    expect(priors.every((b) => b.includes('"knownGaps"'))).toBe(true);
+    expect(priors[0]).toContain('"knownGaps"');
+    expect(priors[1]).toContain("more: <handoff file path");
   });
 
   it("the test -> reviewer seed carries known_gaps, and the previous body is a prior seed", () => {
@@ -126,7 +128,8 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
       expect(t).not.toContain("the project test suite");
       const priors = priorReportSeeds("test");
       expect(priors).not.toContain(t);
-      expect(priors.every((b) => b.includes(reason))).toBe(true); // both kept priors carry the 298 reason
+      expect(priors[0]).toContain(reason); // the JSON prior carries the 298 reason
+      expect(priors[1]).toContain('The full suite left to the landing is no check "not run"'); // the `425` prior
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -748,10 +748,17 @@ Write each problem as the bullets below, in user style (the user reads them), to
 **In an epic (\`done\` printed an epic report command), record the post-mortem yourself, now, before Step 6** (the session log is deleted when this session ends). Load the \`maestro-post-mortem\` skill for its digest helper and its steps 2 to 4 only (never its step 5), couple the digest with what you remember, and record each real problem with \`node .claude/scripts/maestro-epic.cjs post-mortem-add --task <the task file> --description "<what went wrong>" --evidence "<a log line or command>" [--topic "<short cause label>"] [--priority high|normal|low]\`: the description says what went wrong first, then its cost, in one or two fragments, and the evidence goes in \`--evidence\`. Ask the user nothing, apply no fix, and neither offer \`/maestro-post-mortem\` nor ask the manager to. A clean session records nothing. Name the recorded item ids in the Step 6 report.
 
 **Post-mortem question (only if you wrote a \`## Post-Mortem\` section, and \`done\` printed no epic report command).** Ask once whether to run \`/maestro-post-mortem\` now.`;
+var REPORT_RUN = `Run the exact command \`done\` printed, with the report (from the replies) on stdin: outcome, the commit, what was run on it and the result, and either \`full verification green on it\` or \`full verification left to the landing\` (required), findings, post-mortem notes, suggested ticket changes, in agent style (a report that is a merge request is in user style). If it then names a manager session, send it ONE short \`SendMessage\` line naming the report file, never its contents. A done report needs no reply: never wait for one (the manager writes only when it needs something, as a \`[manager message]\` line, never the user's approval). Then complete the mark-task-done task.`;
 var REPORT = `Step 6, the epic report.
 
-Run the exact command \`done\` printed, with the report (from the replies) on stdin: outcome, the commit, what was run on it and the result, and either \`full verification green on it\` or \`full verification left to the landing\` (required), findings, post-mortem notes, suggested ticket changes, in agent style (a report that is a merge request is in user style). If it then names a manager session, send it ONE short \`SendMessage\` line naming the report file, never its contents. A done report needs no reply: never wait for one (the manager writes only when it needs something, as a \`[manager message]\` line, never the user's approval). Then complete the mark-task-done task.
+${REPORT_RUN}
 **On \`report REFUSED\` for naming no commit on the task branch** (nothing written; the work is uncommitted): if an end skill (Step 7) lands the task, leave the report and the mark-task-done task to it; otherwise offer the commit (user-approved) and report again with that SHA.`;
+var DOCKER_REPORT_ONCE = `Step 6, the epic report.
+
+**An end skill (Step 7) commits the work** (a \`landing_skill\`, merge or pull request): run no report now, on uncommitted work. Step 5's post-mortem still runs first; the landing skill then writes the done report once, after its commit, naming that commit, and the mark-task-done task completes after that report. The later \`Merge request:\` report still goes. A commit refused or impossible: send a blocked report instead (no \`Outcome: done\` line), saying the commit was refused or could not be made and why.
+
+**No end skill commits:** ${REPORT_RUN}
+**On \`report REFUSED\` for naming no commit on the task branch** (nothing written; the work is uncommitted): offer the commit (user-approved) and report again with that SHA.`;
 var DOCKER_REPORT = `**Containerized worker:** the \`done\` command's output says no message is needed: send nothing and call neither \`SendMessage\` nor \`ListAgents\`.`;
 var MERGE_STEPS = `**A pull request instead of a merge.** \`land-the-task-with-pr\` opens a pull request and records \`pr-opened <url>\`: the worktree and branch stay until the PR is merged, the user pulls the default branch and \`mark-merged\` runs (\`--merged-as <sha>\` for a squash or rebase merge).
 
@@ -773,7 +780,7 @@ var TEXT = {
     ),
     host: POST_MORTEM.replace("{{CONTAINER}}", "")
   },
-  report: { docker: `${REPORT}
+  report: { docker: `${DOCKER_REPORT_ONCE}
 
 ${DOCKER_REPORT}`, host: REPORT },
   merge: { docker: `${DOCKER_MERGE}

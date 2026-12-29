@@ -105,7 +105,7 @@ If the session didn't go cleanly (a major review fix, a mid-task refactor, or he
 
 ### Step 6 — Report to the epic
 
-Runs only when `done` printed an epic report command, clean session or not: run `node .claude/scripts/maestro-task-status.cjs runtime report` and follow it, then complete the mark-task-done task. A done report needs no reply: never wait for one.
+Runs only when `done` printed an epic report command, clean session or not: run `node .claude/scripts/maestro-task-status.cjs runtime report` and follow it. A done report needs no reply: never wait for one.
 
 ### Step 7 — End skills
 
@@ -121,7 +121,7 @@ Runs after the success path, `active_task` or not. If the text below is missing,
 <!-- Maestro:PRINCIPLES:START -->
 ## Principles
 
-- **You are a router, not an implementer.** Through Steps 1–3, read only to **route** (the request or task file, the skill list, a handoff file only on a reply's `more:` line, under `.consumed/`), never to **design**, and open no source file. Reviews and done reports: from the replies.
+- **You are a router, not an implementer.** Through Steps 1–3, read only to **route** (the request or task file, the skill list, a handoff file only on a reply's `more: <receiver>/<file>` line, in the channel scope, then `.consumed/`), never to **design**, and open no source file. Reviews and done reports: from the replies.
 - **Never dispatch a generic `Explore`/`general-purpose` agent to think for you.** The step's own agent does.
 - **A `/<skill>` step is the exception, still grounded.** Follow the skill as written; it may read code.
 - **Resume backwards, spawn forwards.** An agent a condition edge loops back to is resumed if it already ran; the forward success path always spawns cold.
