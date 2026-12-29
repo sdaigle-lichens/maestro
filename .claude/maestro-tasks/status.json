@@ -3546,7 +3546,11 @@
       "435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "5dd00d0e7614e15a244072d743294e91b3306f9a",
+      "at": "2026-12-29T16:42:46.122Z"
+    }
   },
   "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md": {
     "status": "ready",
