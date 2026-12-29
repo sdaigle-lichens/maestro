@@ -3459,7 +3459,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "b05abaf96014b6759eee041c81f720eff88068eb",
+      "at": "2026-12-29T00:06:08.953Z"
+    }
   },
   "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md": {
     "status": "ready",
