@@ -1,4 +1,6 @@
 // `362`: the pinned open question's numbered options as a pick list, the way a Claude Code menu is answered.
+// `434`: the route shows it alone above the reply box (no heading, no question text while the conversation shows the
+// question), in the info style `QUESTION_INFO_CLASSES`, never amber.
 // Up/Down move the highlight and Enter picks, but only while the list itself has focus: the key handler sits on the
 // listbox element, never on the window, so arrow keys typed in the reply box below never move it. A click picks.
 // `414`: a pick goes through `managers.pick(key, questionId, number)`, never the reply path, and has its own rule
@@ -12,6 +14,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { callMain } from "../utils/call-main";
 import {
+  QUESTION_OPTION_SELECTED_CLASS,
   canPickOption,
   highlightedOption,
   moveOptionHighlight,
@@ -80,7 +83,7 @@ export default function ManagerQuestionOptions({
         aria-activedescendant={current ? `${listId}-${current.number}` : undefined}
         title={enabled ? undefined : (pickHint(page) ?? undefined)}
         onKeyDown={onKeyDown}
-        className="m-0 flex list-none flex-col gap-0.5 rounded-md p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
+        className="m-0 flex list-none flex-col gap-0.5 rounded-md p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-maestro-primary"
       >
         {options.map((option) => {
           const selected = option.number === current?.number;
@@ -96,9 +99,9 @@ export default function ManagerQuestionOptions({
               onMouseEnter={() => setHighlight(option.number)}
               className={`flex items-baseline gap-2 rounded-md px-2 py-1 text-[13px] leading-relaxed text-maestro ${
                 enabled ? "cursor-pointer" : "cursor-not-allowed opacity-60"
-              } ${selected ? "bg-amber-500/20" : ""}`}
+              } ${selected ? QUESTION_OPTION_SELECTED_CLASS : ""}`}
             >
-              <span className="shrink-0 font-mono text-[12px] text-amber-500">{option.number}.</span>
+              <span className="shrink-0 font-mono text-[12px] text-maestro-primary">{option.number}.</span>
               <span className="min-w-0 whitespace-pre-wrap break-words">{option.text}</span>
             </li>
           );
