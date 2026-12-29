@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to orchestrator, hooks and Step 0, skill and handoff injection, channels and run_id, session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.71"
-  last-update: 175fc6242f5a80536402ad309cd0a567bbf750c4
+  version: "2.72"
+  last-update: 90f2cae88cad69125c0b9f2f91f50d55090f69a4
   cleaned-size: 18964
   cleaned-sub-size: 144951
 ---
@@ -34,6 +34,7 @@ UserPromptExpansion (matcher "maestro") → maestro-step0.js
   • Step 0, before the prompt reaches the model: runtime readiness + forked agents. Healthy ⇒ silent.
     Behind ⇒ one instruction. Not installed ⇒ exit 2, the invocation never happens. A project NEWER
     than the plugin is not behind (`087`): one notice ("update the plugin"), session continues.
+    `secret_scan` on but no scan copy in this clone's git hooks folder (`432`): one notice, never a block.
   ▼
 Orchestrator (.claude/skills/maestro/SKILL.md); it has no Step 0 of its own
   Step 1  optional gates: do what the injected `maestro-step1-gates.cjs` line says

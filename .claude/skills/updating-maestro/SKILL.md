@@ -3,8 +3,8 @@ name: updating-maestro
 description: "How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin."
 metadata:
   type: concept-skill
-  version: "2.39"
-  last-update: a830b85aeefb21a46e2a766a6ad9008046f7468d
+  version: "2.40"
+  last-update: 90f2cae88cad69125c0b9f2f91f50d55090f69a4
   cleaned-size: 15642
   cleaned-sub-size: 11133
 ---
@@ -50,6 +50,11 @@ copy is a snapshot: a project picks up a newer runtime only when someone re-runs
 The same snapshot rule covers the sandbox entries both installers merge into the gitignored
 `settings.local.json` (worker folders; since `327` the launch records, `allowRead` only): a project
 installed before an entry existed lacks it until a re-install.
+
+**The secret scan's git hook needs both paths (`432`).** With `secret_scan: true`, each install or update
+copies the scan from the protected plugin copy (never the project or a checkout) into the shared git hooks
+folder. So a scan edit reaches commits only after a version bump, a plugin update **and** a re-install. A
+plugin older than the installed scan never replaces it.
 
 **Neither path refreshes a project down (`087`).** A project stamped newer than the plugin or the app is
 reported as the *plugin/app* being behind (`pluginBehind` at Step 0, `appBehind` in the app), and

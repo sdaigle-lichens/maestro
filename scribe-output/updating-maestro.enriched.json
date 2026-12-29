@@ -43,7 +43,7 @@
     },
     {
       "_key": "08bcdecfb2f040e5be17e2e2922065f0",
-      "purpose": "The desktop app's install path: preflights settings.json, settings.local.json and maestro.json, copies only the runtime scripts that differ into .claude/scripts, then registers the project-local hooks or removes them when the protected plugin delivers them, merges channel, approval and sandbox entries, seeds maestro.json on a first install, syncs reports and handoffs, and stamps the runtime version. It refuses before any write when maestro.json is unusable.",
+      "purpose": "The desktop app's install path: preflights settings.json, settings.local.json and maestro.json, copies only the runtime scripts that differ into .claude/scripts, then registers the project-local hooks or removes them when the protected plugin delivers them, merges channel, approval and sandbox entries, seeds maestro.json on a first install, applies the secret_scan setting to the repository's git hooks folder, stamps the runtime version, and syncs reports and handoffs. It refuses before any write when maestro.json is unusable.",
       "inputs": [
         "projectRoot: project to install into; must exist",
         "pluginRoot: plugin copy that supplies the runtime assets; required",
@@ -52,7 +52,7 @@
         "handoffsDbPath: test override for the global handoff defaults store"
       ],
       "outputs": [
-        "InstallReport: files written, hooks added, removed or migrated, permissions added, config seeded, runtime version stamped, and a configRefusal when the config was unusable"
+        "InstallReport: files written, hooks added, removed or migrated, permissions added, config seeded, secret scan state, runtime version stamped, and a configRefusal when the config was unusable"
       ],
       "cross_concept_refs": [
         "maestro-config-model",
@@ -66,10 +66,11 @@
         "install",
         "staleness",
         "hook-delivery",
-        "sandbox"
+        "sandbox",
+        "secret-scan"
       ],
       "sig_seen": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "hash_seen": "88e705f261bba615df2ff08f55d91a9e6edd7c5dd66ba703c8bd28f6bbc96d6e"
+      "hash_seen": "3475796f6dfb50b09b0487c81d42fbbcddc879d52753353522f79f2e5775539c"
     },
     {
       "_key": "0f06f1059a7f23206d45ea44e0f0d175",
@@ -823,6 +824,26 @@
       "hash_seen": "acc1225b99e87f81a8609600e4b8c789c4b9f9e09ad8df987add026dd943df39"
     },
     {
+      "_key": "af9db694b76233e3f200ff65af1356c0",
+      "purpose": "The process runner the app's install passes to applySecretScan, for its git config reads and the first install's scan of committed files; runs the command synchronously and returns null when it cannot start.",
+      "inputs": [
+        "cmd: program to run",
+        "args: its arguments",
+        "opts: working directory and environment"
+      ],
+      "outputs": [
+        "Exit status, stdout and stderr, or null when the program could not start"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install",
+        "secret-scan"
+      ],
+      "sig_seen": "function runSecretScanProcess(cmd: string, args: string[], opts: { cwd: string; env: NodeJS.ProcessEnv }): { status: number | null; stdout: string; stderr: string; } | null",
+      "hash_seen": "d7f5482b0fbbd9a9ac84193bf395fefefbab8ef5240183f28b8d9f033a64d96e"
+    },
+    {
       "_key": "b69160d43445f6b4c17a9812b1429749",
       "purpose": "Returns the path of the project's rendered orchestrator skill, .claude/skills/maestro/SKILL.md.",
       "inputs": [
@@ -1060,6 +1081,10 @@
     }
   ],
   "edges": [
+    {
+      "_key": "03dc80d6d3653420b76af3c99266d1b4",
+      "reason": "Reads the resulting install state to return in the report."
+    },
     {
       "_key": "04266c844e803b1cbca9344f3b37e324",
       "reason": "installStatus calls orchestratorSkillPath at line 722 to locate the installed orchestrator skill."
@@ -1461,6 +1486,10 @@
       "reason": "Reads the runtime version this app ships to compare with the project's stamp."
     },
     {
+      "_key": "530efcfb935502103e6847a460713259",
+      "reason": "Registers the missing project-local hooks when the protected plugin does not deliver them."
+    },
+    {
       "_key": "53614aac192c595f5ec71df069b9c892",
       "reason": "installRuntime calls readAllSkillTags at line 888 to load the skill tag store for the skill map."
     },
@@ -1495,6 +1524,10 @@
     {
       "_key": "5c8dc465a3ead7ff471e94def12c2e3b",
       "reason": "installRuntime passes seedSkillsFor's result into the seeded config on a first install."
+    },
+    {
+      "_key": "5cc48eb725f85c678ac2606bf5f258f9",
+      "reason": "Gets the plugin's version to stamp into maestro.json once the files are current."
     },
     {
       "_key": "5ced86dc8033525c7040329a3406d946",
@@ -1809,6 +1842,10 @@
       "reason": "installRuntime calls maestroJsonPath at line 819 to locate maestro.json for the refusal preflight."
     },
     {
+      "_key": "9748d660aec9021ea5d2bff14659b03b",
+      "reason": "Installs or re-syncs the project's orchestrator skill from the plugin template."
+    },
+    {
       "_key": "97a18877d77cfbbad55ff22bd7a939fc",
       "reason": "Syncs handoff templates into the project from the candidate routes of the config."
     },
@@ -1939,6 +1976,10 @@
     {
       "_key": "af57e62e7cdb34152b5f733b1ac202bd",
       "reason": "Fills missing start and end skill lists in an existing maestro.json."
+    },
+    {
+      "_key": "b065e88a5caf22efdbdd90cf85830431",
+      "reason": "Lists the plugin files to compare with the project's copies and refresh."
     },
     {
       "_key": "b1443014eb366d76d12819d840268c3b",
@@ -2073,12 +2114,20 @@
       "reason": "installRuntime calls addChannelAllowRule at line 851 to add the channel Write allow rule to settings."
     },
     {
+      "_key": "d7ea851b625ecfea3d9784dffa22f223",
+      "reason": "Drops registrations of hooks Maestro no longer ships from the project settings."
+    },
+    {
       "_key": "da5982d07e01c674106e1918e0e69a32",
       "reason": "Maps each asset to its project path while digesting the installed runtime."
     },
     {
       "_key": "da9d787d3b697d83f859f6bddda3888f",
       "reason": "The rule must name the main checkout's real path, even when installing from a worktree."
+    },
+    {
+      "_key": "dc932577d7826dd1660bddcbd295e9b3",
+      "reason": "Returns the nothing-written report when the existing maestro.json is unusable."
     },
     {
       "_key": "dcb1a37d5fb520a8948895639b3931d3",
