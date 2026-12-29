@@ -40,7 +40,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 424, 427 and 431 are done and cleaned up (2026-12-29); the hold on worker-prune is lifted.
 - 430 (merged 2026-12-28): see EPIC-decisions.md; its live check on 432 is done (2026-12-29, figures there); 433 follows it up. The maestro-review-checklist gap from 432 is handled (68a5c193).
 - 433 (merged 2026-12-29, 13d5912aeddb, 0.16.183): see EPIC-decisions.md. No task of this epic is open.
-- 433 is merged: keep the worktree, session log and handoff files (`.consumed/` included) of the first task run under its rule until session "Maestro worker context bloat" says its size check is done, and tell it when that task is merged (target: average 1,000 characters or less, no decision-changing doubt missing). `maestro-mgr-c82c53c2` does the same if that task is theirs.
+- 433's reply-size check is done, on 438 (2026-12-29): target of 1,000 characters not met (average 1,351, 4 replies); figures in EPIC-decisions.md. No records are kept for it any more.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
