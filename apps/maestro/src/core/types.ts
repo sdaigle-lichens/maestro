@@ -120,6 +120,14 @@ export interface MaestroConfigV3 {
    */
   runtimeVersion?: string;
   /**
+   * `432`: whether the Maestro install and update write the secret scan's pre-commit hook into this repository's
+   * git hooks folder. True: every install or update writes or refreshes it. False: nothing is written (an
+   * installed hook is kept, and the run says how to remove it). Absent: nothing is installed; an interactive
+   * terminal install or update asks once and records the answer (`maestro-install.js --secret-scan on|off`). The
+   * app follows it and never asks; it has no switch for it.
+   */
+  secret_scan?: boolean;
+  /**
    * Which Project Tags catalog entries this project belongs to. Absent = none recorded yet
    * (pre-dates this field). Selected once at install (from repo-detection evidence, backend/
    * frontend/mobile only) and editable afterward from /maestro.

@@ -270,7 +270,12 @@ describe("configuration that makes the cached test result change", () => {
   it("lists the scan's scripts as test inputs in turbo.json", () => {
     const turbo = JSON.parse(fs.readFileSync(path.join(ROOT, "turbo.json"), "utf8"));
     expect(turbo.tasks.test.inputs).toEqual(
-      expect.arrayContaining(["$TURBO_DEFAULT$", "$TURBO_ROOT$/.githooks/**", "$TURBO_ROOT$/scripts/**"])
+      expect.arrayContaining([
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.githooks/**",
+        "$TURBO_ROOT$/scripts/**",
+        "$TURBO_ROOT$/plugins/maestro/scripts/**",
+      ])
     );
   });
 
@@ -279,9 +284,11 @@ describe("configuration that makes the cached test result change", () => {
       .readFileSync(path.join(ROOT, ".claude/skills/guard-design/guarded-files.txt"), "utf8")
       .split("\n");
     for (const file of [
-      ".githooks/secret-scan.mjs",
+      "plugins/maestro/scripts/maestro-secret-scan.mjs",
+      "plugins/maestro/scripts/maestro-secret-scan-hook.cjs",
+      "apps/maestro/src/core/secret-scan-hook.ts",
       ".githooks/secret-scan-allowlist.json",
-      ".githooks/install-git-hooks.mjs",
+      "scripts/default-branch.mjs",
       "scripts/verify-base.mjs",
       "scripts/plugin-version-check.mjs",
       "scripts/secret-scan-verify.mjs",

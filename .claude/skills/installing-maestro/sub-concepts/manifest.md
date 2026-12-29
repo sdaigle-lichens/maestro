@@ -9,6 +9,8 @@ source, not from here.
 
 Everything lands in `<project>/.claude/scripts/`, libs in `scripts/lib/`.
 
+Outside `.claude/`: with `secret_scan` on, `<git common dir>/hooks` gets `pre-commit`, `maestro-secret-scan.sh` and `maestro-secret-scan.mjs` (`432`, `secret-scan-hook.ts`). The scan copy comes only from the protected plugin copy; a `pre-commit` that is not Maestro's is never written.
+
 | Script | What it is for |
 | --- | --- |
 | `maestro-step1-gates.cjs` | Harness-injected at Step 1: one line naming the start skills (`start_skills`; `--for to_maestro_tasks` picks the other list). In a Docker worker it first asks `startStepRefusal` for Maestro's start mark; without it the line is a STOP line (`406`) |

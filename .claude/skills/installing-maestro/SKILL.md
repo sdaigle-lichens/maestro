@@ -71,6 +71,8 @@ In `apps/maestro/src/core/` unless a path is given:
 | `hook-arbitration.ts` | Which copy of a hook runs, plus helpers install and uninstall share: `scriptNameIn`, `removeHooksWhere` |
 | `protected-plugin.ts`, `installed-plugins.ts` | The protected copy, its version floor and pinned commands; `maestroInstallEntries`, the one parser of `installed_plugins.json` for maestro entries. The approval guard reads `~/.claude` only, on purpose; `protected-plugin.ts` follows `CLAUDE_CONFIG_DIR` |
 | `uninstall.ts` | `uninstallPlan`, `purgeTargets`, `uninstallRuntime` |
+| `secret-scan-hook.ts` | `432`: the `secret_scan` setting's git hook (`applySecretScan`, `secretScanStatus`, `secretScanNotice`, `removeSecretScan`), shared by both installers, both uninstallers, the Step 0 check and `scripts/secret-scan-verify.mjs`. Copies `maestro-secret-scan.mjs` from the protected copy only, into `<git common dir>/hooks`. Records the node path in the runner (`recordedNode`, never the app's binary). Bundled in `maestro-skill-availability.cjs`; user-facing text in `maestro-install/references/secret-scan.md` |
+| `plugins/maestro/scripts/maestro-secret-scan.mjs`, `maestro-secret-scan-hook.cjs` | `432`: the scan, and the terminal CLI (`install`, `status`) that `just install-git-hooks` runs. Both are plugin-only: the scan reaches the hooks folder through `secret-scan-hook.ts`, never a project's `.claude/scripts/` |
 | `seed.ts`, `detect.ts`, `config-usable.ts` | `defaultV3Config` and `seedMissingSkillLists`; agent detection; the config refusal |
 | `handoff-sync.ts`, `report-sync.ts` | Materialise `.claude/handoffs/` and `.claude/reports/` through `decideSync` |
 | `skill-regions.ts`, `render.ts` | Orchestrator managed regions and `description` sync; the HANDOFFS list |
@@ -134,6 +136,7 @@ Tests (`apps/maestro/test/`): `core/install.test.ts`, `core/uninstall.test.ts`,
   into every repo the user opens. See [staleness](sub-concepts/staleness.md).
 - **A discovered skill id is not necessarily one the Skill tool can invoke (`061`).** See skill
   discovery.
+- **The secret-scan hook lives in the git hooks folder, not `.claude/`, and that folder is shared.** Every worktree and every Maestro project under one repository uses it, so uninstall removes it for the whole repository (`secretScanRemoved`). Only Maestro's own `pre-commit`, runner and scan copy go; a foreign `pre-commit` and the allowlist stay byte for byte.
 
 ## Relationships
 

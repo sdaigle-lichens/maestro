@@ -56,6 +56,9 @@ install step 6 or update step 2 (both run this installer). Idempotent: a re-run 
   `maestro:land-the-task` in `end_skills.maestro` moves to `landing_skill` (`landingSkillMigrated`).
 - **`runtimeVersion`** is stamped with the plugin's version (the field Step 0 compares). When the plugin is
   later older, each session start warns; the fix is `/plugin`, then `/reload-plugins`.
+- **`secret_scan`** in `maestro.json`, only from `--secret-scan on|off`; on, the git hook files in
+  `<git common dir>/hooks` (`pre-commit`, `maestro-secret-scan.sh`, `maestro-secret-scan.mjs`):
+  [`secret-scan.md`](secret-scan.md).
 - **Formatter ignore files**: [`formatter-ignore.md`](formatter-ignore.md).
 
 ## JSON summary fields
@@ -65,8 +68,8 @@ install step 6 or update step 2 (both run this installer). Idempotent: a re-run 
 `retiredScriptsRemoved`, `wroteRepoGitignore`, `ignoreMode`, `wroteGitExclude`, `gitExcludePath`,
 `gitExcludeMigrated`, `seededConfig`, `skillListsSeeded`, `implAgents`, `projectTags`, `runtimeVersion`,
 `runtimeVersionUpdated`, `formatterIgnore`, `formatterIgnoreFailed`, `formatterDetected`, `reportsSync`,
-`handoffsSync`.
+`handoffsSync`, `secretScan`.
 
 A refusal exits 1, writes nothing and prints `{"ok": false, "refused": ..., "reason": ...}`:
-`"config"` and `"ignore-mode"` (install step 6), or `"downgrade"`, which adds `projectRuntimeVersion` and
+`"config"`, `"ignore-mode"` and `"secret-scan"` (install step 6), or `"downgrade"`, which adds `projectRuntimeVersion` and
 `pluginVersion` (update step 2; `--allow-downgrade` only on the user's explicit request).

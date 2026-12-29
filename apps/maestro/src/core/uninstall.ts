@@ -46,6 +46,7 @@ import { orchestratorSkillPath } from "./render.js";
 import { tasksDirFor, CLAIMS_DIR_NAME, TASKS_SUBDIR } from "./tasks.js";
 import { SESSIONS_DIR_NAME } from "./session-paths.js";
 import { removeHooksWhere, scriptNameIn } from "./hook-arbitration.js";
+import { removeSecretScan, secretScanFiles } from "./secret-scan-hook.js";
 import {
   HOOK_REGISTRATIONS,
   RETIRED_HOOK_SCRIPTS,
@@ -287,6 +288,7 @@ export function uninstallPlan(projectRoot: string, pluginRoot?: string): Uninsta
   );
   const legacyAgentSetting = !settingsUnreadable && settings.agent === "maestro";
   const purgeFiles = purgeTargets(projectRoot, pluginRoot);
+  const scanFiles = secretScanFiles(projectRoot);
 
   return {
     projectRoot,
@@ -295,10 +297,16 @@ export function uninstallPlan(projectRoot: string, pluginRoot?: string): Uninsta
     legacyAgentSetting,
     purgeFiles,
     purgeRemovesConfig: fs.existsSync(maestroJsonPath(projectRoot)),
+    secretScanFiles: scanFiles,
     maestroTasks: findMaestroTasks(projectRoot),
     materializedReports: findMaterializedFiles(projectRoot, ".claude/reports"),
     materializedHandoffs: findMaterializedFiles(projectRoot, ".claude/handoffs"),
-    empty: hooks.length === 0 && sessionFiles.length === 0 && !legacyAgentSetting && purgeFiles.length === 0,
+    empty:
+      hooks.length === 0 &&
+      sessionFiles.length === 0 &&
+      !legacyAgentSetting &&
+      purgeFiles.length === 0 &&
+      scanFiles.length === 0,
     settingsUnreadable,
   };
 }
@@ -408,6 +416,9 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
     sessionFilesRemoved.push(testedRel);
   }
 
+  // `432`: every level removes the secret scan's hook files, only Maestro's, for the whole repository.
+  const secretScan = removeSecretScan(projectRoot);
+
   const purged: string[] = [];
   for (const target of targets) {
     fs.rmSync(projectPath(projectRoot, target), { recursive: true, force: true });
@@ -455,7 +466,10 @@ export async function uninstallRuntime(projectRoot: string, options: UninstallOp
       hooksRemoved.length === 0 &&
       sessionFilesRemoved.length === 0 &&
       !legacyAgentSettingRemoved &&
-      purged.length === 0,
+      purged.length === 0 &&
+      secretScan.removed.length === 0,
+    secretScanRemoved: secretScan.removed,
+    secretScanLines: secretScan.lines,
     warnings,
     status,
   };

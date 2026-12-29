@@ -1046,6 +1046,12 @@ export interface InstallReport {
     /** `192`: the skill this run moved from `end_skills.maestro` to `landing_skill`. */
     landingSkillMigrated?: string;
   } | null;
+  /**
+   * `432`: what the secret scan setting (`secret_scan` in maestro.json) did on this run: installed, refreshed,
+   * current, skipped (with the reason), off (with the removal command when Maestro's hook is still there) or
+   * unset (nothing installed; the app never asks). The lines are for the user.
+   */
+  secretScan?: SecretScanReport;
   /** True when the run found nothing to do — the idempotent second run. */
   unchanged: boolean;
   warnings: string[];
@@ -1124,6 +1130,12 @@ export interface UninstallPlan {
   purgeFiles: string[];
   /** True when `maestro.json` exists — i.e. when purge has something irreplaceable to delete. */
   purgeRemovesConfig: boolean;
+  /**
+   * `432`: absolute paths of the secret scan's git hook files that are Maestro's own (`pre-commit`,
+   * `maestro-secret-scan.sh`, `maestro-secret-scan.mjs` in the repository's common hooks folder). Every
+   * uninstall level removes them, for the whole repository; a hook of the user's own and the allowlist stay.
+   */
+  secretScanFiles: string[];
   /** The file-based task queue, reported separately from `purgeFiles` — see `MaestroTasksFinding`. */
   maestroTasks: MaestroTasksFinding;
   /**
@@ -1140,6 +1152,29 @@ export interface UninstallPlan {
 }
 
 /** What an uninstall actually removed from disk. */
+/** `432`: what the secret scan setting did on one install run (`applySecretScan`, secret-scan-hook.ts). */
+export type SecretScanState =
+  | "unset" // no value: nothing installed (the skill asks)
+  | "off" // false, and no Maestro file in the hooks folder
+  | "off-installed" // false, but Maestro's files are still there (kept; the removal command is printed)
+  | "installed" // this run wrote the scan where there was none
+  | "refreshed" // this run updated an older copy
+  | "current" // nothing to write
+  | "skipped"; // on, but not written (the line says why)
+
+export interface SecretScanReport {
+  setting: boolean | null;
+  state: SecretScanState;
+  /** One-line messages for the user, in order. */
+  lines: string[];
+  /** The first install's tree scan findings (`file:line: rule`), or null when it did not run. */
+  findings: string[] | null;
+  /** The hooks folder, when one was found. */
+  hooksDir: string | null;
+  /** The line to add to the user's own pre-commit, when Maestro's could not be written. */
+  userHookLine: string | null;
+}
+
 export interface UninstallReport {
   projectRoot: string;
   /** Which level ran. `false` is the default and never deletes `maestro.json`. */
@@ -1171,6 +1206,12 @@ export interface UninstallReport {
   materializedHandoffs: MaterializedFilesFinding;
   /** There was nothing installed to remove. Nothing was written; this is not an error. */
   noop: boolean;
+  /**
+   * `432`: Maestro's secret scan hook files removed from the repository's git hooks folder (absolute paths), at
+   * either level, and the one-line message saying so (for the whole repository). Only Maestro's files.
+   */
+  secretScanRemoved?: string[];
+  secretScanLines?: string[];
   warnings: string[];
   /** Recomputed after the deletions, so the caller can refresh its badge without a second call. */
   status: InstallStatus;

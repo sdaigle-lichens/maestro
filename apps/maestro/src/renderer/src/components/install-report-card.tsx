@@ -175,6 +175,28 @@ export default function InstallReportCard({ report }: { report: InstallReport })
             : `Hooks are not protected: they run from .claude/scripts, which a sandboxed session can replace (${report.hooksWhy ?? "no protected maestro plugin"}).`}
         </p>
       )}
+      {/*
+        `432`: the secret scan's own lines (installed, refreshed, skipped with its reason, still installed while
+        off with the removal command, the first scan's findings). Shown even when nothing changed.
+      */}
+      {(report.secretScan?.lines.length ?? 0) > 0 && (
+        <ul className="list-none p-0 m-0 flex flex-col gap-1 text-[12px]">
+          {report.secretScan!.lines.map((line, i) => (
+            <li
+              key={i}
+              className={`break-words ${
+                report.secretScan!.state === "skipped" ||
+                report.secretScan!.state === "off-installed" ||
+                (report.secretScan!.findings?.length ?? 0) > 0
+                  ? "text-amber-500"
+                  : "text-maestro-muted"
+              }`}
+            >
+              {line}
+            </li>
+          ))}
+        </ul>
+      )}
       {(report.oldFormWorktrees?.length ?? 0) > 0 && (
         <p className="text-[12px] m-0 text-amber-500">
           Task worktrees still on the old hook form until updated: {report.oldFormWorktrees!.join(", ")}

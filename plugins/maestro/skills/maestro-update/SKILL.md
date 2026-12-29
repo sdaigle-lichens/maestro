@@ -128,7 +128,15 @@ procedure is written down. To edit the config visually, open the project in the 
    tell the user why, quoting both versions: the fix is to update the plugin, not this project. Re-run
    with `--allow-downgrade` appended **only if the user explicitly asks** to roll the project back.
 
+   **The secret scan** ([`../maestro-install/references/secret-scan.md`](../maestro-install/references/secret-scan.md)):
+   when `secretScan.setting` is `null` and the session is interactive, ask its one question (recommended
+   yes; it names `--no-verify`, merges and Docker-landing commits made with hooks off as not covered),
+   then run the same printed text again with `--secret-scan on` or `--secret-scan off` appended. When
+   the user asks to turn the scan on or off, run it with that flag. Non-interactive: never ask, add no flag.
+
    From its JSON summary, tell the user:
+   - **Secret scan:** every line of `secretScan.lines` as printed; on first-scan findings, a real secret
+     is replaced by its owner and a harmless one goes in the allowlist only with the user's agreement.
    - **Hook form**, one line: `hooksProtected: true` means the project's `.claude/scripts` hook
      registrations were removed (`hooksMigrated`) and each hook fires once, from the plugin; otherwise
      relay `hooksWhy`. List `oldFormWorktrees` when non-empty (they keep the old form until each is

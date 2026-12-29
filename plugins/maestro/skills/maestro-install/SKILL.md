@@ -152,6 +152,11 @@ $ARGUMENTS
 
    Flags:
    - `--ignore-mode "<committed|ignored|maestro-only>"`: step 1's answer (`committed` may be omitted).
+   - `--secret-scan on|off`: the answer to the secret scan question, asked before this step in an
+     interactive session only (one `AskUserQuestion`, `Yes (Recommended)` / `No`, naming what the hook
+     does not cover: `--no-verify`, merges, and commits a Docker worker's landing makes with hooks off).
+     Wording and what each answer does: [`references/secret-scan.md`](references/secret-scan.md). Omit it
+     when non-interactive or unanswered: nothing is then recorded or installed.
    - `--impl-agents`, `--project-tags`, `--skill-map`: used only by a **fresh** seed. Omit `--skill-map` when empty, `--project-tags` when step 3 recorded nothing, `--impl-agents` only if step 2 could not decide (the seed then uses `backend`). The installer adds the tags store's skill wiring to the map and intersects the tags with the live catalog itself.
 
    The installer is idempotent. It copies the runtime into `.claude/scripts/`, installs or re-syncs `.claude/skills/maestro/SKILL.md`, registers the hooks (or leaves them to the protected plugin), adds the channel allow rules and sandbox folder entries, writes the ignore mode, seeds `maestro.json` **only when absent** (six workflows for an application chain, three — no `test`/`refactor` — for exactly `infra`), fills missing `start_skills`/`end_skills` in an existing one, and stamps `runtimeVersion`. Every file and field it writes, and each JSON summary field: [`references/installer-writes.md`](references/installer-writes.md); read it when the user asks what changed, or a summary field is not explained here.
@@ -159,6 +164,7 @@ $ARGUMENTS
    **Refusals** (exit 1, nothing written):
    - `{"ok": false, "refused": "config", "reason": ...}`: `maestro.json` is not valid JSON or not version 3. Relay `reason` verbatim (the user fixes or moves the file) and stop; never retry or delete the file.
    - `{"ok": false, "refused": "ignore-mode", "reason": ...}`: `ignored` or `maestro-only` outside a git repo. Relay `reason`.
+   - `{"ok": false, "refused": "secret-scan", "reason": ...}`: a `--secret-scan` value other than `on` or `off`. Fix the flag.
 
    **`orchestratorSkill.action`**: `installed` (copied whole), `synced` (managed regions refreshed; `.regions` lists which), `unchanged`, or `migrated` (the installed skill predated the region markers; backed up to `SKILL.md.bak`, path in `.backup`, and replaced). On `migrated`, **tell the user** and offer to re-apply any custom prose from the `.bak` outside the managed regions before deleting it.
 
@@ -186,6 +192,10 @@ $ARGUMENTS
    - step 7's success paths;
    - step 5's allow-list in one line: the `! <applyCommand>` still to run, or nothing when up to date or the sandbox is off;
    - the ignore mode (`ignoreMode`): for `ignored`, that `.claude/` is now in the clone-local `gitExcludePath` (`wroteGitExclude` says whether this run added it) under a `# Maestro (added by maestro-install)` marker, which lets `/maestro-uninstall --purge` remove exactly that line (a user's own `.claude/` line is never touched), and nothing went into the committed `.gitignore`; for `maestro-only`, when `gitExcludeMigrated` is `"hand-made"`, that the old hand-made exclude layout was replaced by the block and any of their lines it does not hold was kept;
+   - the secret scan: every line of `secretScan.lines` as printed. When the first scan found something,
+     say a real secret is replaced by its owner (revoked and reissued), and a harmless match goes in
+     `.githooks/secret-scan-allowlist.json` only with the user's agreement
+     ([`references/secret-scan.md`](references/secret-scan.md));
    - when `formatterIgnore` lists added lines, which ignore file got them (a project file to commit; see [`references/formatter-ignore.md`](references/formatter-ignore.md));
    - that they run the orchestrator with `/maestro`;
    - herdr from step 8, one line: found, or the guide [`references/herdr.md`](references/herdr.md) for later;

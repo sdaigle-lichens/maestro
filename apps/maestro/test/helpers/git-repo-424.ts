@@ -9,8 +9,9 @@ import path from "node:path";
 import vm from "node:vm";
 
 export const ROOT = path.resolve(__dirname, "../../../..");
-export const SCAN = path.join(ROOT, ".githooks/secret-scan.mjs");
-export const INSTALLER = path.join(ROOT, ".githooks/install-git-hooks.mjs");
+export const SCAN = path.join(ROOT, "plugins/maestro/scripts/maestro-secret-scan.mjs");
+// Task 432: the hook installer is the plugin's shared one (`install [dir]`, `status [dir]`).
+export const INSTALLER = path.join(ROOT, "plugins/maestro/scripts/maestro-secret-scan-hook.cjs");
 export const VERIFY = path.join(ROOT, "scripts/secret-scan-verify.mjs");
 export const VERSION_CHECK = path.join(ROOT, "scripts/plugin-version-check.mjs");
 
@@ -120,6 +121,12 @@ export function runScan(repo: Repo, args: string[], env: Record<string, string> 
 }
 
 // ---- in-process loading of a script -------------------------------------------------------------------
+/** An installed scan copy without the version line the install adds as its second line (task 432). */
+export function withoutVersionLine(text: string): string {
+  const lines = text.split("\n");
+  return [lines[0], ...lines.slice(2)].join("\n");
+}
+
 // The .githooks and scripts files run their main at load time, so they cannot be imported. loadScript
 // evaluates the file in a fresh vm context with a fake process (argv, env, cwd, exit code, stderr), turns
 // its import lines into require / nested loads and its exports into an object. Its git calls are real.

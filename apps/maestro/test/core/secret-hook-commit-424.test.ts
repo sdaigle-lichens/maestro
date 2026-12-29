@@ -1,5 +1,6 @@
 // The secret scan's pre-commit hook end to end (task 424): a real `git commit` in scratch repositories under
-// the OS temp folder, with the hook written by the real installer. Secret-shaped values come from the helper's
+// the OS temp folder, with the hook written by the real installer (task 432: the plugin's shared installer,
+// taking the scan from a recorded protected plugin copy). Secret-shaped values come from the helper's
 // pieces, so this file holds no literal the scan would flag.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -15,7 +16,9 @@ import {
   Repo,
   runNode,
   SCAN,
+  withoutVersionLine,
 } from "../helpers/git-repo-424.js";
+import { recordInstalledPlugin } from "../helpers/protected-copy.js";
 
 afterAll(() => cleanupHomes());
 
@@ -25,13 +28,13 @@ const NODE_DIR = path.dirname(process.execPath);
 
 const hooksDir = (repo: Repo) => path.resolve(repo.root, repo.git("rev-parse", "--git-path", "hooks"));
 
-/** A repository on main whose default branch carries the scan, with the hook installed by the real installer. */
+/** A repository on main with the hook installed by the real installer from the recorded plugin copy. */
 function installedRepo(): Repo {
   const repo = makeRepo("main");
-  repo.write(".githooks/secret-scan.mjs", fs.readFileSync(SCAN, "utf8"));
+  recordInstalledPlugin(repo.home);
   repo.write("README.md", "hello\n");
   repo.commit("base");
-  const inst = runNode(INSTALLER, [], repo.root, repo.env);
+  const inst = runNode(INSTALLER, ["install", repo.root], repo.root, repo.env);
   expect(inst.status).toBe(0);
   return repo;
 }
@@ -109,12 +112,12 @@ describe("pre-commit hook on real commits (task 424)", () => {
     expect(out.stderr).toContain("the scan could not run (exit 2), so the commit is refused");
   });
 
-  it("a linked worktree's changed scan does not reach the installed hook, and reinstalling copies the default branch's scan", () => {
+  it("a linked worktree's changed scan does not reach the installed hook, and reinstalling copies the plugin's scan", () => {
     const repo = installedRepo();
     const wtRoot = path.join(newHome(), "wt");
     repo.git("worktree", "add", "-q", "-b", "feature", wtRoot);
     const wt = repoAt(wtRoot, repo.home);
-    wt.write(".githooks/secret-scan.mjs", "process.exit(0);\n");
+    wt.write("plugins/maestro/scripts/maestro-secret-scan.mjs", "process.exit(0);\n");
     wt.write("leak.txt", "ok\n" + SECRET + "\n");
     wt.git("add", "-A");
     const head = wt.git("rev-parse", "HEAD");
@@ -124,10 +127,11 @@ describe("pre-commit hook on real commits (task 424)", () => {
     expect(out.stderr).toContain("secret scan: leak.txt:2: github-token");
     expect(out.stdout + out.stderr).not.toContain(SECRET);
 
-    const inst = runNode(INSTALLER, [], wtRoot, wt.env);
+    fs.writeFileSync(path.join(hooksDir(repo), "maestro-secret-scan.mjs"), "// maestro-secret-scan version: 0.0.1\n");
+    const inst = runNode(INSTALLER, ["install", wtRoot], wtRoot, wt.env);
     expect(inst.status).toBe(0);
     const copy = path.join(hooksDir(repo), "maestro-secret-scan.mjs");
-    expect(fs.readFileSync(copy, "utf8")).toBe(fs.readFileSync(SCAN, "utf8"));
+    expect(withoutVersionLine(fs.readFileSync(copy, "utf8"))).toBe(fs.readFileSync(SCAN, "utf8"));
     expect(fs.readFileSync(copy, "utf8")).not.toBe("process.exit(0);\n");
   });
 });

@@ -60,6 +60,7 @@ export {
   driverOverrides,
   programOverrides,
   safeGitEnv,
+  installerGitEnv,
   hardenedGitEnvFor,
   hardenExcludedRun,
   applyExcludedRun,
@@ -98,3 +99,23 @@ export {
 
 // `407`: the one reading of the Docker worker marker, for the plugin scripts that load only this bundle.
 export { isContainerWorker } from "../docker-worker.js";
+
+// `432`: the secret scan's git hook, for both installers, both uninstallers, the hook CLI and the run-start check.
+export {
+  SECRET_SCAN_MARKER,
+  SECRET_SCAN_SCRIPT,
+  SECRET_SCAN_RUNNER,
+  SECRET_SCAN_KEY,
+  USER_HOOK_LINE,
+  repoDirs,
+  secretScanSetting,
+  applySecretScan,
+  secretScanStatus,
+  secretScanNotice,
+  removeSecretScan,
+  removalCommand,
+  type ScanRunner,
+  type SecretScanReport,
+  type SecretScanStatus,
+  type SecretScanRemoval,
+} from "../secret-scan-hook.js";
