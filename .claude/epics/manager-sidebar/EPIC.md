@@ -112,3 +112,7 @@ a menu hides the buttons. Fix is guarded approval code: ticket and cold review, 
 
 User approved 2026-12-29: 442, 443 (closed logs 7 days) and a ticket for the missing Approve button (plan review running,
 ticket held until it ends; user approved writing, local commit and start).
+
+CLEANUP HOLD on 441 (user, 2026-12-29: "don't cleanup 441 after the merge we will run some metrics on it"). After its merge:
+no `close-worker`, no `finish-worker`, no `prune`. Keep pane w1:p29, worktree, branch, session log, kept conversation and
+handoff files until the user lifts the hold. 442 can still start.
