@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.34"
-  last-update: 7dd398b752ab9d75f18deff09930640acbaa09e8
+  version: "2.35"
+  last-update: f52371a292cac7b1ff1e01d9e45368000e35d79e
   cleaned-size: 17498
   cleaned-sub-size: 46474
 ---
@@ -25,6 +25,7 @@ Bypass row numbers are stable across files; code comments and other skills cite 
 | Which config or checkout a gate trusts; hook delivery and stand-down; a Docker worker's settings | [`gate-config-and-hooks.md`](sub-concepts/gate-config-and-hooks.md) | 27-33 |
 | An unsandboxed write, copy, removal or open in a worker-writable folder | [`unsandboxed-writes.md`](sub-concepts/unsandboxed-writes.md) | 8, 38, 40-42, 45 |
 | The one merge judged as a commit stop (`297`), merge-turn files | [`merge-turn-gate.md`](sub-concepts/merge-turn-gate.md) | |
+| A Code Mode snippet that writes a commit text: the landing gate's snippet rule (`427`), its link to the strict REPL allow-list, the accepted limits, which shapes pass | [`landing-snippets.md`](sub-concepts/landing-snippets.md) | |
 | What a host worker can reach (probe record, 2026-12-11): it is **not isolated** from the main checkout | [`host-worker-probe.md`](sub-concepts/host-worker-probe.md) | |
 
 **The guarded-file list (`346`).** `.claude/skills/guard-design/guarded-files.txt` lists the guard, approval-relay and gate-hook files, and the writers of the code-built session plan (`348`) that the review gates read. `scripts/guard-diff-check.mjs` matches a Backend run's diff against it and prints `cold-review` or `skip`, which decides whether the run takes the `@reviewer--cold-review` step after the manager review. A task that adds, renames or removes such a file updates the list in the same change; a file missing from it skips the cold review.
@@ -94,6 +95,8 @@ Known and accepted, here and in each sub-concept. Do not fix them by adding a na
 | A path containing a dollar sign | The guard fails open for it (hooks.md lists it). |
 | A shipped script is writable by the session, so it can change between check and run (260) | Only the installed cache copies are the reference, and the source folder is writable. |
 | `teardownRunFiles` (`284`) misses a file reached only through another file, a runner file not on its list, a path the program builds itself, an interpreter or build given only the folder, a folder search that runs what it finds, a path held whole in a variable set outside the command, or a bare glob | A text check that asks the user before a Docker branch merges, not a boundary. Limits and what to do: `task-queue`'s `sub-concepts/landing.md`, "Worktree teardown (`284`)". |
+| One script writes a test file that commits, then runs it with the test command (`427`) | No guard reads what a file does; two separate calls already allowed it. [`landing-snippets.md`](sub-concepts/landing-snippets.md) |
+| Where the container's protections do not hold, `replCannotBeJudged` still refuses some write-only scripts as built at run time (`427`) | That check is unchanged; code mode is Docker-only. Shapes: [`landing-snippets.md`](sub-concepts/landing-snippets.md) |
 | A Docker worker can hide a changed tracked file from `git status` (assume-unchanged or skip-worktree, through its writable worktree index), so a clean check does not prove the files are the committed ones | Why the teardown never executes a file from its worktree (`284`). Reasoned from the mount code and git's documented behaviour; not reproduced. |
 
 ## Testing a guard change

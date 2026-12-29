@@ -10,7 +10,7 @@ import path from "node:path";
 
 import { readJsonSafe } from "./config.js";
 import { maestroInstallEntries } from "./installed-plugins.js";
-import { foldRepl, REPL_WRITES, replCannotBeJudged, replStartsProcess } from "./repl-code.js";
+import { confinedReplRefusal, foldRepl, REPL_WRITES, replCannotBeJudged, replStartsProcess } from "./repl-code.js";
 import { inlineProgramText, isProgramText, shellCommands, type ShellCommand } from "./shell-commands.js";
 import { withinDirectory } from "./read-scope.js";
 import { SHELL_NAMES_ALTERNATION, isShellProgram } from "./shell-names.js";
@@ -2022,9 +2022,17 @@ function landingInText(text: string, into: Set<LandingStop>): void {
     }
 }
 
-/** A REPL snippet only lands when it starts a process: git named in a data string is not run. */
+/**
+ * A REPL snippet only lands when it starts a process: git named in a data string is not run.
+ * `427`: a snippet the channel-only default-deny check admits (`confinedReplRefusal`) reports no stop. It
+ * runs only plain code, writes through the file tools and runs literal read-only shell commands, and each
+ * of those inner tool calls reaches the hooks by itself, so a git command in the text it writes is data
+ * (rule 2: a write is judged by its target path). Any other snippet is judged as before. That allow-list
+ * thus also decides when this gate stays quiet: a test pins that nothing it admits starts a process.
+ */
 function landingInRepl(code: string, into: Set<LandingStop>): void {
   if (!replStartsProcess(code)) return;
+  if (confinedReplRefusal(code) === null) return;
   landingInText(foldRepl(code, ""), into);
 }
 
@@ -2078,6 +2086,16 @@ export function landingStops(toolName: unknown, toolInput: unknown): LandingStop
   else if (typeof toolName === "string" && SHELL_TOOLS.has(toolName) && typeof input.command === "string")
     landingShell(input.command, into);
   return [...into];
+}
+
+/**
+ * `427`: the line the landing gate adds when it refuses a Code Mode snippet: how to save a file whose text
+ * names a commit, and how to test real commits. It never suggests rewording the text. Empty for any other
+ * tool, so a shell command's refusal is unchanged.
+ */
+export function landingRefusalNote(toolName: unknown): string {
+  if (toolName !== "REPL") return "";
+  return "To save a file whose text contains a git commit or merge command, call tools.Write or tools.Edit in a script that starts no process; to test real commits, put them in a test file and run it with the test command.";
 }
 
 const GUARD_REASONS: Record<ApprovalGuardHit, string> = {

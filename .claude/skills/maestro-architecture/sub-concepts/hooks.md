@@ -88,7 +88,7 @@ The `PostToolUse` registration of `maestro-human-review-gate.js` writes the user
 
 ## Code Mode `REPL` (`187`)
 
-`REPL` is the Code Mode tool; its snippet is JavaScript. `core/repl-code.ts` folds the spellings it can resolve (joined literals, `path.join`, `homedir`, base64/hex) and refuses the ones it cannot (`eval`, `new Function`, `vm`, computed `require`/`import`, `atob`, `Buffer.from`, `fromCharCode`) beside file or process use. The approval guard refuses that as `dynamic`; the channel guard fails closed on a snippet with write words or that cannot be judged. The landing gate reads a `git commit` or `git merge` inside a snippet that starts a process.
+`REPL` is the Code Mode tool; its snippet is JavaScript. `core/repl-code.ts` folds the spellings it can resolve (joined literals, `path.join`, `homedir`, base64/hex) and refuses the ones it cannot (`eval`, `new Function`, `vm`, computed `require`/`import`, `atob`, `Buffer.from`, `fromCharCode`) beside file or process use. The approval guard refuses that as `dynamic`; the channel guard fails closed on a snippet with write words or that cannot be judged. The landing gate reads a `git commit` or `git merge` inside a snippet that starts a process, unless `confinedReplRefusal` admits the snippet: then it reports no stop (`427`; rule, shapes and limits in guard-design's `landing-snippets.md`). A refused snippet's landing refusal adds one line naming `tools.Write`, `tools.Edit` and the test-file route.
 
 **Why code mode stays Docker-only (`234`).** `worker_code_mode` is ignored unless `worker_runtime` is `docker`. In a live host check:
 
@@ -104,6 +104,7 @@ Heuristic permission-level checks on the host; Docker is the isolation for worke
 - The landing gate judges one `git merge` as a commit stop: a recorded worker's merge of the handed commit in its merge turn (`297`, `315`; `merge-turn-gate.ts`, rule in `guard-design`). Every other merge is a merge stop.
 - It does not cover the ask-here route (with no record, nothing is denied), nor a task with no epic.
 - `cherry-pick`, `rebase`, `pull`, `am`, `revert`, `commit-tree` and git aliases are not judged as landing stops.
+- Accepted (`427`): one script may write a test file that commits and run it with the test command; no guard reads what a file does.
 - Known text-spelling gaps: Bash key globs and path-dot or double-slash forms; `tar`, `curl` or `bun` writes into the approvals dir; `approve` after an option; `echo git commit | sh`; `sh -c "$(...)"`; `node -e` reads of `HOME` through `process.env`; REPL env names built by array join.
 - Workers launched before `187` lack these guards: refresh the runtime, then relaunch with `--resume`.
 
