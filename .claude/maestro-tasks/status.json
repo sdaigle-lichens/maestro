@@ -3594,10 +3594,14 @@
       "440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "f35f313c52c0a7ba9babc22bd0e4d3aec64957bd",
+      "at": "2026-12-29T20:02:10.114Z"
+    }
   },
   "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md"
     ],
@@ -3617,7 +3621,7 @@
     "unmerged": true
   },
   "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md"
     ],
