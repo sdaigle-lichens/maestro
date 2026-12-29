@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.35"
-  last-update: f52371a292cac7b1ff1e01d9e45368000e35d79e
+  version: "2.36"
+  last-update: 507d852e2cd928677788ff34c8d9261c8427a2e1
   cleaned-size: 17498
   cleaned-sub-size: 46474
 ---
@@ -23,7 +23,7 @@ Bypass row numbers are stable across files; code comments and other skills cite 
 | How a shell's script, stdin, globs, wrappers, `env` or program text is judged; a shell refusal and its workaround | [`shell-scripts.md`](sub-concepts/shell-scripts.md) | 10-18, 34-36 |
 | A sandbox-excluded helper, git hardening, wrappers before git, the pinned image build, scratch objects | [`pinned-runs.md`](sub-concepts/pinned-runs.md) | 6, 7, 19-26, 37, 43, 44 |
 | Which config or checkout a gate trusts; hook delivery and stand-down; a Docker worker's settings | [`gate-config-and-hooks.md`](sub-concepts/gate-config-and-hooks.md) | 27-33 |
-| An unsandboxed write, copy, removal or open in a worker-writable folder | [`unsandboxed-writes.md`](sub-concepts/unsandboxed-writes.md) | 8, 38, 40-42, 45 |
+| An unsandboxed write, copy, removal or open in a worker-writable folder | [`unsandboxed-writes.md`](sub-concepts/unsandboxed-writes.md) | 8, 38, 40-42, 45, 46 |
 | The one merge judged as a commit stop (`297`), merge-turn files | [`merge-turn-gate.md`](sub-concepts/merge-turn-gate.md) | |
 | A Code Mode snippet that writes a commit text: the landing gate's snippet rule (`427`), its link to the strict REPL allow-list, the accepted limits, which shapes pass | [`landing-snippets.md`](sub-concepts/landing-snippets.md) | |
 | What a host worker can reach (probe record, 2026-12-11): it is **not isolated** from the main checkout | [`host-worker-probe.md`](sub-concepts/host-worker-probe.md) | |
@@ -48,7 +48,7 @@ The approval guard reads Bash text through `shell-commands.ts`, which splits it 
 ## Shared guard helpers (`364`)
 
 - **One descriptor check.** `openCheckedFile` (`descriptor-check.ts`) opens no-follow and confirms by `fstat` (regular file, one link). Callers keep their own path walk, size cap and result shape. `gate-project`'s `readOwnConfigText` and `worktree-footprint` do not use it.
-- **One no-follow file module.** `no-follow-fs.ts` (`310`, `387`): `inFolder`, `writeAtomicNoFollow`, `createFileNoFollow`, `readFileNoFollow`, `readDirNoFollow`, `unlinkEntry`, and for the channel cleanups (`418`) `listFilesNoFollow`, `unlinkFileNoFollow`, `rmdirNoFollow`, `moveFileNoFollow`. `worktree-footprint.ts` re-exports the old names. A refusal is `WorktreeLinkRefusal`, shown with `withLinkAdvice`. Do not add a second no-follow walk.
+- **One no-follow file module.** `no-follow-fs.ts` (`310`, `387`, `429`): `inFolder`, `writeAtomicNoFollow`, `createFileNoFollow`, `readFileNoFollow`, `readDirNoFollow`, `unlinkEntry`, and for the channel cleanups (`418`) `listFilesNoFollow`, `unlinkFileNoFollow`, `rmdirNoFollow`, `moveFileNoFollow`, and for a session's state copy (`429`) `copyStateTreeNoFollow`. `worktree-footprint.ts` re-exports the old names. A refusal is `WorktreeLinkRefusal`, shown with `withLinkAdvice`. Do not add a second no-follow walk.
 - **One write-tool list.** `WRITE_TOOLS` and `WRITE_TOOL_PATH_KEYS` (`write-tools.ts`). Add a write tool there, never in a guard. The module imports nothing, so every hook bundle carries it without a new import.
 - **One shell-name set.** `SHELL_NAMES` (`shell-names.ts`, `407`).
 - **One writable-roots list.** `sandboxWritableRoots` (`protected-plugin.ts`, `331`) serves `protectedPluginCopy` and `sessionWritableRoots`.

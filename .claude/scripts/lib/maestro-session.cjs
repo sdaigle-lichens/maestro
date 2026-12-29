@@ -83,6 +83,7 @@ __export(maestro_session_exports, {
   SESSION_TASKS_NAME: () => SESSION_TASKS_NAME,
   SESSION_WORKTREE_NAME: () => SESSION_WORKTREE_NAME,
   USER_STYLE: () => USER_STYLE,
+  WorktreeLinkRefusal: () => WorktreeLinkRefusal,
   acceptedLabels: () => acceptedLabels,
   acknowledgeGaps: () => acknowledgeGaps,
   addHandbackRefusal: () => addHandbackRefusal,
@@ -142,6 +143,7 @@ __export(maestro_session_exports, {
   contextBudget: () => contextBudget,
   contextDir: () => contextDir,
   copyFileNoFollow: () => copyFileNoFollow,
+  copyStateTreeNoFollow: () => copyStateTreeNoFollow,
   currentBranch: () => currentBranch,
   currentReviewRound: () => currentReviewRound,
   currentReviewStop: () => currentReviewStop,
@@ -159,6 +161,7 @@ __export(maestro_session_exports, {
   endMeeting: () => endMeeting,
   endOwnerRuns: () => endOwnerRuns,
   endSessionState: () => endSessionState,
+  ensureIgnoredFolderNoFollow: () => ensureIgnoredFolderNoFollow,
   ensureSessionPaths: () => ensureSessionPaths,
   ensureSessionRunId: () => ensureSessionRunId,
   ensureSessionsRoot: () => ensureSessionsRoot,
@@ -267,6 +270,7 @@ __export(maestro_session_exports, {
   metricsFileFor: () => metricsFileFor,
   missingDependenciesNotice: () => missingDependenciesNotice,
   missingLoopbackPayload: () => missingLoopbackPayload,
+  mkdirNoFollow: () => mkdirNoFollow,
   newestRounds: () => newestRounds,
   nextAction: () => nextAction,
   nodeLabel: () => nodeLabel,
@@ -313,6 +317,7 @@ __export(maestro_session_exports, {
   reachableFromDefault: () => reachableFromDefault,
   readConsumed: () => readConsumed,
   readCurrentShared: () => readCurrentShared,
+  readDirNoFollow: () => readDirNoFollow,
   readFileNoFollow: () => readFileNoFollow,
   readGlobalHandoff: () => readGlobalHandoff,
   readJson: () => readJson,
@@ -341,6 +346,7 @@ __export(maestro_session_exports, {
   refusedHandbackIds: () => refusedHandbackIds,
   refusedThisRun: () => refusedThisRun,
   regenerateConflicts: () => regenerateConflicts,
+  removeNoFollow: () => removeNoFollow,
   removeSessionState: () => removeSessionState,
   removedUncheckedDirs: () => removedUncheckedDirs,
   renderMetricsDigest: () => renderMetricsDigest,
@@ -428,6 +434,7 @@ __export(maestro_session_exports, {
   undoAutoCommit: () => undoAutoCommit,
   undoRegeneration: () => undoRegeneration,
   unfinishedSteps: () => unfinishedSteps,
+  unlinkNoFollow: () => unlinkNoFollow,
   unretire: () => unretire,
   unstampedFilesOf: () => unstampedFilesOf,
   untrackedPaths: () => untrackedPaths,
@@ -436,12 +443,14 @@ __export(maestro_session_exports, {
   waitForLocks: () => waitForLocks,
   walkProjectSkillIds: () => walkProjectSkillIds,
   watchedPid: () => watchedPid,
+  withLinkAdvice: () => withLinkAdvice,
   withoutMeeting: () => withoutMeeting,
   workflowNodeLabels: () => workflowNodeLabels,
   worktreeBranchFor: () => worktreeBranchFor,
   worktreeHolders: () => worktreeHolders,
   worktreePathFor: () => worktreePathFor,
   writeAtomic: () => writeAtomic,
+  writeAtomicNoFollow: () => writeAtomicNoFollow,
   writeFileNoFollow: () => writeFileNoFollow,
   writeHeartbeatPid: () => writeHeartbeatPid,
   writeSession: () => writeSession,
@@ -1623,6 +1632,42 @@ function copyTreeNoFollow(root, src, dest) {
     }
   }
 }
+function readRegularNoFollow(root, file) {
+  const fd = openConfirmed(root, file, import_node_fs9.default.constants.O_RDONLY | (import_node_fs9.default.constants.O_NONBLOCK ?? 0));
+  try {
+    return { data: import_node_fs9.default.readFileSync(fd), mode: import_node_fs9.default.fstatSync(fd).mode & 4095 };
+  } finally {
+    import_node_fs9.default.closeSync(fd);
+  }
+}
+function copyStateTreeNoFollow(srcRoot, src, destRoot, dest, skip = /* @__PURE__ */ new Set()) {
+  const skipped = [];
+  copyStateEntries(srcRoot, src, destRoot, dest, skip, skipped);
+  return skipped;
+}
+function copyStateEntries(srcRoot, src, destRoot, dest, skip, skipped) {
+  const entries2 = readDirNoFollow(srcRoot, src);
+  mkdirNoFollow(destRoot, dest);
+  for (const entry of entries2 ?? []) {
+    if (skip.has(entry.name)) continue;
+    const from = import_node_path7.default.join(src, entry.name);
+    const to = import_node_path7.default.join(dest, entry.name);
+    if (entry.isDirectory()) copyStateEntries(srcRoot, from, destRoot, to, /* @__PURE__ */ new Set(), skipped);
+    else if (entry.isFile()) {
+      let read2;
+      try {
+        read2 = readRegularNoFollow(srcRoot, from);
+      } catch (err) {
+        if (isLinkRefusal(err) && err.link === from) {
+          skipped.push({ path: from, what: err.what });
+          continue;
+        }
+        throw err;
+      }
+      writeFileNoFollow(destRoot, to, read2.data, read2.mode);
+    } else skipped.push({ path: from, what: entry.isSymbolicLink() ? "a symlink" : "not a regular file" });
+  }
+}
 function writeAtomicNoFollow(root, file, data) {
   mkdirNoFollow(root, import_node_path7.default.dirname(file));
   const name = import_node_path7.default.basename(file);
@@ -1647,6 +1692,13 @@ function writeAtomicNoFollow(root, file, data) {
       throw err;
     }
   });
+}
+function unlinkNoFollow(root, file) {
+  try {
+    inFolder(root, import_node_path7.default.dirname(file), (at) => unlinkEntry(at(import_node_path7.default.basename(file))));
+  } catch (err) {
+    if (errCode(err) !== "ENOENT") throw err;
+  }
 }
 function readDirNoFollow(root, dir) {
   try {
@@ -9839,6 +9891,7 @@ async function awaitLoadedSkills(read2, sleep, offered, finalText, waitMs = 3e3,
   SESSION_TASKS_NAME,
   SESSION_WORKTREE_NAME,
   USER_STYLE,
+  WorktreeLinkRefusal,
   acceptedLabels,
   acknowledgeGaps,
   addHandbackRefusal,
@@ -9898,6 +9951,7 @@ async function awaitLoadedSkills(read2, sleep, offered, finalText, waitMs = 3e3,
   contextBudget,
   contextDir,
   copyFileNoFollow,
+  copyStateTreeNoFollow,
   currentBranch,
   currentReviewRound,
   currentReviewStop,
@@ -9915,6 +9969,7 @@ async function awaitLoadedSkills(read2, sleep, offered, finalText, waitMs = 3e3,
   endMeeting,
   endOwnerRuns,
   endSessionState,
+  ensureIgnoredFolderNoFollow,
   ensureSessionPaths,
   ensureSessionRunId,
   ensureSessionsRoot,
@@ -10023,6 +10078,7 @@ async function awaitLoadedSkills(read2, sleep, offered, finalText, waitMs = 3e3,
   metricsFileFor,
   missingDependenciesNotice,
   missingLoopbackPayload,
+  mkdirNoFollow,
   newestRounds,
   nextAction,
   nodeLabel,
@@ -10069,6 +10125,7 @@ async function awaitLoadedSkills(read2, sleep, offered, finalText, waitMs = 3e3,
   reachableFromDefault,
   readConsumed,
   readCurrentShared,
+  readDirNoFollow,
   readFileNoFollow,
   readGlobalHandoff,
   readJson,
@@ -10097,6 +10154,7 @@ async function awaitLoadedSkills(read2, sleep, offered, finalText, waitMs = 3e3,
   refusedHandbackIds,
   refusedThisRun,
   regenerateConflicts,
+  removeNoFollow,
   removeSessionState,
   removedUncheckedDirs,
   renderMetricsDigest,
@@ -10184,6 +10242,7 @@ async function awaitLoadedSkills(read2, sleep, offered, finalText, waitMs = 3e3,
   undoAutoCommit,
   undoRegeneration,
   unfinishedSteps,
+  unlinkNoFollow,
   unretire,
   unstampedFilesOf,
   untrackedPaths,
@@ -10192,12 +10251,14 @@ async function awaitLoadedSkills(read2, sleep, offered, finalText, waitMs = 3e3,
   waitForLocks,
   walkProjectSkillIds,
   watchedPid,
+  withLinkAdvice,
   withoutMeeting,
   workflowNodeLabels,
   worktreeBranchFor,
   worktreeHolders,
   worktreePathFor,
   writeAtomic,
+  writeAtomicNoFollow,
   writeFileNoFollow,
   writeHeartbeatPid,
   writeSession,
