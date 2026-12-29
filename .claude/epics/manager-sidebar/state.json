@@ -100,12 +100,12 @@
     {
       "name": "manager-sidebar-435",
       "task": ".claude/maestro-tasks/435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md",
-      "pane": "w1:p22",
       "added_at": "2026-12-29T15:02:39.265Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-29T15:39:05.538Z"
     }
   ],
   "log": [
@@ -1188,6 +1188,13 @@
       "file": "inbox/r046-435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md",
       "at": "2026-12-29T15:37:21.492Z",
       "from": "manager-sidebar-435"
+    },
+    {
+      "kind": "ack",
+      "id": "r046",
+      "file": "inbox/r046-435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md",
+      "at": "2026-12-29T15:38:59.955Z",
+      "by": "maestro-mgr-aca736ab"
     }
   ],
   "boundaries": {
