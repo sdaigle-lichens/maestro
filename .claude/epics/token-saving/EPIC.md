@@ -39,7 +39,8 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - Landing cost against 418: measured by 431, report `.claude/maestro-tasks/notes/431-landing-cost-report.md`; the user decided to build neither the landing command nor the Haiku helper for now.
 - 424, 427 and 431 are done and cleaned up (2026-12-29); the hold on worker-prune is lifted.
 - 430 (merged 2026-12-28): see EPIC-decisions.md; its live check on 432 is done (2026-12-29, figures there); 433 follows it up. The maestro-review-checklist gap from 432 is handled (68a5c193).
-- 433 (merged 2026-12-29, 13d5912aeddb, 0.16.183): see EPIC-decisions.md. No task of this epic is open.
+- 433 (merged 2026-12-29, 13d5912aeddb, 0.16.183): see EPIC-decisions.md.
+- 439: started 2026-12-29 on the user's go (Docker). Its done report quotes the dispatch prompt sent to @reviewer. Its text is in effect only for the run after it: that next run is the real check.
 - 433's reply-size check is done, on 438 (2026-12-29): target of 1,000 characters not met (average 1,351, 4 replies); figures in EPIC-decisions.md. No records are kept for it any more.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
@@ -49,6 +50,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| - | none open | - | - |
+| 1 | 439 (the reviewer reuses the last affected-tests run; the test agent names unproven new tests) | use-just-commands.md, maestro-review-checklist, plugins/maestro/agents/test.md and this repo's copy, plugin.json, a wording test | Patch bump to 0.16.186. 437 is on hold; whoever merges second rebases. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

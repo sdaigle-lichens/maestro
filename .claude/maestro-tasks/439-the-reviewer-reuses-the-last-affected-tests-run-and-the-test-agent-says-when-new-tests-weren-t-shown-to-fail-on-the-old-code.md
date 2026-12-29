@@ -29,6 +29,7 @@ Assumed, unverified: that the reviewer will cite the run instead of repeating it
 - [ ] The orchestrator template is unchanged and no file under plugins/ names the affected-tests recipe; a test or a search in the done report shows it
 - [ ] The reviewer's command guard and the full run at the landing are unchanged
 - [ ] The size-cap tests pass without raising a cap, the generated copies are refreshed and the plugin's patch version is bumped
+- [ ] The done report quotes the full dispatch prompt sent to @reviewer, and says whether the reviewer cited the affected-tests run or repeated it
 
 ## Touched surfaces
 
