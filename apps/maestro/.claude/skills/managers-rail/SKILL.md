@@ -3,8 +3,8 @@ name: managers-rail
 description: "The desktop app's managers rail and manager page: the herdr client, avatars, badges, Not running group, reply box, menu buttons, review file. Use when editing herdr-client.ts, managers.ts or manager-*.ts, or when an avatar, badge, start command, reply or menu button misbehaves."
 metadata:
   type: concept-skill
-  version: "1.8"
-  last-update: 58e841304b090216a30dc8d467e5620c3ccde917
+  version: "1.9"
+  last-update: a65afb7248b24a45de0c276eceeea5eef9e8b1fc
 ---
 
 # Managers rail
@@ -31,9 +31,10 @@ session given the manager role with no task) also has one avatar per session, se
 | `renderer/src/utils/managers.ts` | Pure renderer helpers: tooltip lines, start-line toasts, readable text on a colour. |
 | `core/manager-page.ts` | The manager page's rules: the reply and pick refusals, the conversation rows, the pinned question, `loadManagerPage`, `replyToManager`, `pickManagerOption`, `focusManager`. |
 | `renderer/src/routes/manager.$key.tsx` | The manager page an avatar click opens (`/manager/$key`). |
-| `renderer/src/components/manager-reply-box.tsx` | The reply box: usable while the manager waits or works; disabled with main's reason when blocked or not live. |
-| `renderer/src/components/manager-question-options.tsx` | The pinned question's pick list (`362`): the numbered options as a listbox; Up/Down, Enter or click sends `<number>. <text>` through `managers:pick`. |
-| `renderer/src/utils/manager-page.ts` | Pure page helpers: state label, tool-activity summary, reply and pick outcomes, send gates, the hints, the waiting rows (`unmatchedPendingReplies`, `pendingReplyLabel`), and for the pick list `highlightedOption`, `moveOptionHighlight`, `canPickOption` (`362`), and for the open question's display `QUESTION_INFO_CLASSES`, `QUESTION_OPTION_SELECTED_CLASS`, `conversationEntryText`, `isPinnedQuestionEntry` and `pinnedQuestionTextAboveBox` (`434`). |
+| `renderer/src/components/manager-reply-box.tsx` | The reply box: usable while the manager waits or works; disabled with main's reason when blocked or not live. Up or Down from an empty box, with options shown, moves focus to the options (`440`). |
+| `renderer/src/components/manager-question-options.tsx` | The pinned question's pick list (`362`): the numbered options as a listbox; Up/Down and Tab/Shift+Tab move (`440`), Enter or click sends `<number>. <text>` through `managers:pick`. |
+| `renderer/src/utils/manager-page.ts` | Pure page helpers: state label, tool-activity summary, reply and pick outcomes, send gates, the hints, the waiting rows (`unmatchedPendingReplies`, `pendingReplyLabel`, `PENDING_REPLY_LABEL` (`440`)), and for the pick list `highlightedOption`, `moveOptionHighlight`, `canPickOption` (`362`), and for the open question's display `QUESTION_INFO_CLASSES`, `QUESTION_OPTION_SELECTED_CLASS`, `conversationEntryText`, `isPinnedQuestionEntry` and `pinnedQuestionTextAboveBox` (`434`). |
+| `renderer/src/utils/manager-page-view.ts` | The chat view's pure decisions (`440`): `showWorkingRow`, `workingAnnouncement`, `isAtBottom`, `rowChangeCause`, `scrollAfterChange`, `pickNoticeAfterLoad`, `replyBoxArrowTarget`, `optionListKey`, `optionOnEntry`, `OPTION_KEYS_HINT`. Imports `moveOptionHighlight` from `manager-page.ts`, which owns the one-step move. |
 | `core/manager-question-memory.ts` | `436`: the open-question memory per manager key and session id (`createQuestionMemory`, `QuestionTracker`), shared by the badge, the page and the pick. Guarded (`guard-design`). |
 | `core/manager-completions.ts` | The reply box's lists for the manager's project: skills, commands, agents, git-tracked files (`270`). |
 | `renderer/src/utils/reply-tokens.ts` | Pure token grammar: `/name`, `@agent-<name>`, `@path`, quoted `@"path"`; matching, insertion, preview segments (`270`). |
@@ -189,7 +190,7 @@ A manager that belongs to no epic gets an avatar too: one per session, across al
 
 - **Key only.** The renderer sends `<main checkout root>#<slug>`. `resolveKey` checks the epic exists in that project. Each call re-derives the pane with `findLiveManager` (the same join); the renderer never names a pane id.
 - **Reply rule** (`replyRefusal`): `waiting` (herdr idle or done) and `working` take a reply; Claude Code holds a message typed mid-turn and reads it during or after the turn. `blocked` and not-live are refused with a reason and nothing is typed. The state is read from herdr at send time, not from the cached snapshot. `436`: the screen is checked for a menu before typing (see below). Blank text is `empty`; herdr refusing the prompt is `failed`. A success returns the state and `sentAt`.
-- **Pick rule** (`pickRefusal`, `managers:pick`): only `waiting`. A pick answers the question on screen, so `working` is refused, as are blocked and not-live. `pickManagerOption` re-reads the pane and the transcript, then looks the pane up once more as the last step before typing: `working`, blocked and not-live are refused again. `changed` when the open question is no longer the one the page showed, has no such option, or the pane or session differs from the one whose transcript was read. The window left is that last lookup. Nothing is typed on any refusal. The page's `canPickOption` and `pickBlockedReason` carry this rule; the pick list is disabled with `pickHint`.
+- **Pick rule** (`pickRefusal`, `managers:pick`): only `waiting`, and only while herdr names it `idle` or `done` (`WAITING_STATUSES`, `436`). A pick answers the question on screen, so `working` is refused, as are blocked and not-live. `pickManagerOption` re-reads the pane and the transcript, then looks the pane up once more as the last step before typing: `working`, blocked and not-live are refused again. `changed` when the open question is no longer the one the page showed, has no such option, or the pane or session differs from the one whose transcript was read. The window left is that last lookup. Nothing is typed on any refusal. The page's `canPickOption` and `pickBlockedReason` carry this rule; the pick list is disabled with `pickHint`.
 - **Waiting row** (`414`): each send (a reply or a pick) adds one `PendingReply` to the route's state for that manager, kept only while its page is open. `unmatchedPendingReplies` drops it when a transcript `user` row has the same trimmed text and an `at` not before `sentAt`, one row per send, oldest first, so it never shows twice. A row with no `at` matches nothing. Its label (`pendingReplyLabel`) says only that it was sent (and that the manager was working then) with no confirmation yet that it was read.
 - **Limit:** a message the manager absorbs mid-turn is a `queued_command` attachment, and `getSessionMessages` never returns attachments, so no transcript row appears for it. Its waiting row stays until the page closes, and the app never says it was read. The exact on-disk shape of a human-typed mid-turn message is not yet observed on a live host.
 - **Verbatim send:** `herdr.promptAgent(paneId, text)`. A sent reply drops that key's transcript cache and triggers a poll, so the badge catches up.
@@ -202,6 +203,19 @@ A manager that belongs to no epic gets an avatar too: one per session, across al
 - **Any project:** the page reads its own epic, transcript and pane, not the open project's.
 
 The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on each rail push, after a reply or pick, and on each `managers:activity` push that names its key (`managers.onActivity`). `components/manager-reply-box.tsx` calls `managers.reply`. "Open in herdr" calls `managers.focus` (`herdr agent focus`).
+
+## The chat view and keyboard control (`440`)
+
+The decisions are pure, in `utils/manager-page-view.ts`. The route (`routes/manager.$key.tsx`) and the two components only apply them.
+
+- **Working row.** `showWorkingRow`: the page is live and `working`. "Working…" sits after the last conversation and waiting row, on the manager's side. It is not an entry and names no tool. Its dots stop under reduced motion; the word carries the meaning. A `role="status"` region announces "The manager is working." once per working period (`workingAnnouncement`), so a refresh announces nothing. It replaced the reply box's line (`WORKING_REPLY_HINT`, now removed).
+- **Following.** `rowChangeCause` names the change: `open`, `own-send` (a waiting row from the user's own send or pick), `new-row`, `working-row`, `replaced`. `scrollAfterChange`: opening and the user's own send go to the bottom; a new row follows only when the user was at the bottom (`isAtBottom`, 48 px margin). Otherwise the position is kept and a "New messages" button (`manager-new-messages`) shows. It goes to the bottom and disappears once the bottom is reached by any means. The working row and a `replaced` row never raise it.
+- **Replaced, not new.** A waiting row that the transcript now shows (`unmatchedPendingReplies`, one row per send) is the same message: `replaced`, never "New messages". Task `441` (messages absorbed mid-turn shown as user rows) relies on this one-to-one match; keep it.
+- **Waiting label.** `PENDING_REPLY_LABEL`: "Sent · not confirmed as read", in every state at send time.
+- **Refusal sentence.** `pickNoticeAfterLoad`: the first page loaded after a refused pick fixes the question it is compared with, so the reload the refusal causes keeps the sentence even when it changes or removes the question. A later page with a different pinned question clears it, as do a successful send or pick and a new pick.
+- **Keys in the reply box** (`replyBoxArrowTarget`): Up or Down moves focus to the options only when the box is empty, its `/` and `@` list is closed and options are shown (Down to the first, Up to the last). With text, or the list open, the arrows behave as before.
+- **Keys in the option list** (`optionListKey`, `optionOnEntry`): Up/Down and Tab/Shift+Tab move the highlight (the one-step move is `moveOptionHighlight`). Tab on the last option and Shift+Tab on the first leave the list by the browser's focus order, so focus is never trapped. Entering by Tab starts on the first option, by Shift+Tab on the last. Enter picks through `managers:pick` and its checks; Escape returns to the reply box. A disabled list (`canPickOption` false) sends nothing, and a new question never takes focus. Approve/Reject and Allow/Deny have no shortcut. `OPTION_KEYS_HINT` names the keys under the list.
+- **Layout** (`PAGE_COLUMN`, `mx-auto w-full max-w-6xl px-3`): the header, notices, conversation, options and reply box share one column. The header is one row (the title is cut, full text on hover); a session manager's task lines add one more such line.
 
 ## Open question, menu check and the older view (`436`)
 
@@ -289,6 +303,7 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - **Writing a file token as `@agent-…`** for a file named `agent-x` is read as an agent when `x` is a listed agent. Quote it (`@"agent-x"`) to force a file.
 
 - **Changing the menu rules** means editing `menuOptions` and `recogniseMenu` in `manager-menu.ts`; the send path and the card both read them.
+- **Changing the follow, label or key rules** means editing `utils/manager-page-view.ts` (and `PENDING_REPLY_LABEL` in `manager-page.ts`); the route and both components read them.
 - **Changing the reply or pick rule** means editing `replyRefusal` or `pickRefusal` in `manager-page.ts`; the page's `canReply` and `canPickOption` and the send read them. **Changing the waiting row** means editing `unmatchedPendingReplies` or `pendingReplyLabel` only.
 
 ## Tests
@@ -303,4 +318,5 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - `test/core/manager-menu-269.test.ts`: the recogniser, the keys, the review-file lookup and the checked copy.
 - `test/core/manager-page-269.test.ts`: the answer refusals and `openManagerReview`.
 - `test/renderer/manager-menu-269.test.ts`: the menu card's helpers in `utils/manager-page.ts`.
+- `test/renderer/manager-page-view-440.test.ts`: the chat view helpers in `utils/manager-page-view.ts` (`440`).
 - `test/core/managers-435.test.ts`, `test/renderer/managers-rail-435.test.ts`: the non-epic manager rules (`435`).
