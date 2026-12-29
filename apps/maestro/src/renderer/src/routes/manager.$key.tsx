@@ -6,10 +6,15 @@
 // main published a changed snapshot), on every `managers:activity` push naming this key (`363`: main sends it
 // after a herdr event's refresh even when the snapshot did not change, e.g. a fast idle -> working -> idle turn)
 // and after a reply. It shows the conversation (manager text as markdown, the user's replies,
-// other input, tool activity collapsed), the newest unanswered marked question pinned above the reply box (`362`:
-// its numbered options, when parsed, as a pick list; `414`: answered through `managers.pick`, only while the manager
+// other input, tool activity collapsed), the newest unanswered marked question (`362`: its numbered options, when
+// parsed, as a pick list above the reply box; `414`: answered through `managers.pick`, only while the manager
 // waits), a blocked manager's screen read-only plus "answer this in herdr", "Open in herdr", and the plain-questions
 // hint.
+//
+// `434`: the open question reads as a normal conversation message in the info style (`QUESTION_INFO_CLASSES`, never
+// amber), without its option lines while those sit above the reply box (`conversationEntryText`); once answered it
+// is no longer pinned and shows its full text again. Above the reply box sits only the pick list: no heading, and the
+// question text only when the page cut its message out of the newest entries (`pinnedQuestionTextAboveBox`).
 //
 // `414`: a text the page sent (a reply, also while the manager works, or a pick) shows at once as a waiting row
 // after the conversation. The rows live in this view's state, so they are kept for this manager only while its page
@@ -18,7 +23,7 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowSquareOutIcon, QuestionIcon, WarningIcon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, WarningIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import TopNav from "../components/top-nav";
 import ManagerMarkdown from "../components/manager-markdown";
@@ -29,7 +34,11 @@ import { callMain } from "../utils/call-main";
 import { useManagers } from "../utils/managers-context";
 import {
   PLAIN_QUESTIONS_OFF_HINT,
+  QUESTION_INFO_CLASSES,
+  conversationEntryText,
+  isPinnedQuestionEntry,
   managerStateLabel,
+  pinnedQuestionTextAboveBox,
   menuCard,
   pendingReplyLabel,
   toolActivitySummary,
@@ -37,7 +46,7 @@ import {
   type PendingReply,
   type SentText,
 } from "../utils/manager-page";
-import type { ManagerConversationEntry, ManagerPage } from "../../../shared/ipc";
+import type { ManagerConversationEntry, ManagerPage, ManagerPinnedQuestion } from "../../../shared/ipc";
 
 export const Route = createFileRoute("/manager/$key")({
   component: ManagerPageRoute,
@@ -232,6 +241,9 @@ function ManagerPageBody({
   // `269`: the line after a menu button (pressed, or why it was refused). Kept across the reload it triggers.
   const [menuNotice, setMenuNotice] = useState<{ pressed: boolean; message: string } | null>(null);
   const hasMenu = menuCard(page) !== null;
+  const pinned = page.pinnedQuestion;
+  // `434`: the question text above the pick list only when the conversation does not show its message.
+  const textAboveBox = pinnedQuestionTextAboveBox(page);
 
   // Follow the newest message: scroll to the bottom when a new row arrives (not on every refresh).
   useEffect(() => {
@@ -253,9 +265,7 @@ function ManagerPageBody({
               No conversation recorded for this manager yet.
             </p>
           ) : (
-            page.entries.map((entry) => (
-              <ConversationRow key={entry.id} entry={entry} pinnedId={page.pinnedQuestion?.id} />
-            ))
+            page.entries.map((entry) => <ConversationRow key={entry.id} entry={entry} pinned={pinned} />)
           )}
           {pending.map((p) => (
             <PendingRow key={p.id} reply={p} />
@@ -305,28 +315,15 @@ function ManagerPageBody({
             </p>
           ) : null}
 
-          {page.pinnedQuestion ? (
+          {pinned && (textAboveBox !== null || pinned.options.length > 0) ? (
             <section
               data-testid="manager-pinned-question"
-              data-id={page.pinnedQuestion.id}
-              className="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg border border-amber-500/60 bg-amber-500/10 px-3 py-2"
+              data-id={pinned.id}
+              className={`flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg border px-3 py-2 ${QUESTION_INFO_CLASSES}`}
             >
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-amber-500">
-                <QuestionIcon size={13} aria-hidden />
-                Open question
-              </span>
-              <ManagerMarkdown
-                text={
-                  page.pinnedQuestion.options.length > 0 ? page.pinnedQuestion.displayText : page.pinnedQuestion.text
-                }
-              />
-              {page.pinnedQuestion.options.length > 0 ? (
-                <ManagerQuestionOptions
-                  key={page.pinnedQuestion.id}
-                  page={page}
-                  question={page.pinnedQuestion}
-                  onSent={onSent}
-                />
+              {textAboveBox !== null ? <ManagerMarkdown text={textAboveBox} /> : null}
+              {pinned.options.length > 0 ? (
+                <ManagerQuestionOptions key={pinned.id} page={page} question={pinned} onSent={onSent} />
               ) : null}
             </section>
           ) : null}
@@ -357,7 +354,7 @@ function PendingRow({ reply }: { reply: PendingReply }) {
   );
 }
 
-function ConversationRow({ entry, pinnedId }: { entry: ManagerConversationEntry; pinnedId: string | undefined }) {
+function ConversationRow({ entry, pinned }: { entry: ManagerConversationEntry; pinned: ManagerPinnedQuestion | null }) {
   switch (entry.kind) {
     case "manager":
       return (
@@ -365,11 +362,12 @@ function ConversationRow({ entry, pinnedId }: { entry: ManagerConversationEntry;
           data-testid="manager-entry"
           data-kind="manager"
           data-question={entry.question}
+          data-pinned={isPinnedQuestionEntry(entry, pinned)}
           className={`rounded-lg border px-3 py-2 ${
-            entry.id === pinnedId ? "border-amber-500/60 bg-amber-500/5" : "border-maestro bg-maestro-elevated"
+            isPinnedQuestionEntry(entry, pinned) ? QUESTION_INFO_CLASSES : "border-maestro bg-maestro-elevated"
           }`}
         >
-          <ManagerMarkdown text={entry.text} />
+          <ManagerMarkdown text={conversationEntryText(entry, pinned)} />
         </div>
       );
     case "user":

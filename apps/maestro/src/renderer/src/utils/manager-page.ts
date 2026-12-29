@@ -8,6 +8,7 @@ import type {
   ManagerConversationEntry,
   ManagerPage,
   ManagerPickResult,
+  ManagerPinnedQuestion,
   ManagerQuestionOption,
   ManagerReplyResult,
   ManagerToolCall,
@@ -143,6 +144,49 @@ export function pendingReplyLabel(p: PendingReply): string {
 /** Whether the send button is usable: the manager can take a reply and there is something to send. */
 export function canSendReply(page: ManagerPage | null, text: string, sending: boolean): boolean {
   return !!page && page.canReply && !sending && text.trim() !== "";
+}
+
+/**
+ * `434`: the one info style the open question's conversation message and its pick list share, from the theme's
+ * primary tokens (readable in light and dark themes). Never amber or a warning colour: a question is not a warning.
+ */
+export const QUESTION_INFO_CLASSES = "border-maestro-primary bg-maestro-primary-subtle";
+
+/**
+ * `434`: the highlighted option row in the pick list. A stronger tint than `QUESTION_INFO_CLASSES`'s background
+ * (both tokens are opaque), so the Up/Down highlight stays visible on the section around it in both themes.
+ */
+export const QUESTION_OPTION_SELECTED_CLASS = "bg-maestro-primary-subtle-hover";
+
+/**
+ * `434`: the text a conversation entry shows. The pinned question's own entry (same id) leaves out its numbered
+ * options while they are shown as the pick list above the reply box (`displayText`, invitation line kept). Every
+ * other entry, a pinned question with no parsed options, and a question no longer pinned (answered) show their
+ * full text, so the history keeps what each number meant.
+ */
+export function conversationEntryText(
+  entry: { id: string; text: string },
+  pinned: ManagerPinnedQuestion | null
+): string {
+  if (!pinned || entry.id !== pinned.id || pinned.options.length === 0) return entry.text;
+  return pinned.displayText;
+}
+
+/** `434`: whether a conversation entry is the pinned question's message (it takes `QUESTION_INFO_CLASSES`). */
+export function isPinnedQuestionEntry(entry: { id: string }, pinned: ManagerPinnedQuestion | null): boolean {
+  return !!pinned && entry.id === pinned.id;
+}
+
+/**
+ * `434`: the question text shown above the reply box, or null when none is. Null while the question's message is
+ * among the page's entries: the conversation shows it, and only the pick list sits above the box. When the page
+ * cut it out of the newest entries, its text shows above the pick list (`displayText`), or its full text when it
+ * has no options, so the user never answers a question they cannot see.
+ */
+export function pinnedQuestionTextAboveBox(page: Pick<ManagerPage, "entries" | "pinnedQuestion">): string | null {
+  const q = page.pinnedQuestion;
+  if (!q || page.entries.some((e) => e.id === q.id)) return null;
+  return q.options.length > 0 ? q.displayText : q.text;
 }
 
 /** `269`: the label each menu button shows. */
