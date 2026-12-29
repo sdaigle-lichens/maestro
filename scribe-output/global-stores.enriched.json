@@ -254,21 +254,22 @@
     },
     {
       "_key": "2b8570b6b55c5c4cd46f46875323e0d6",
-      "purpose": "Builds the current seeded report body for frontend, mobile and infra: the short reply format, the skill-gap note and the rule that the verdict and HANDOFF lines agree.",
+      "purpose": "Builds the seeded report body for frontend, mobile and infra: a reply format (the current one by default), the skill-gap note and the rule that the verdict and HANDOFF lines agree.",
       "inputs": [
-        "subagent: agent name used in the skill-gap note"
+        "subagent: agent name used in the gap file path",
+        "reply: reply-format text, default BUILDER_REPLY"
       ],
       "outputs": [
-        "the agent's current report body"
+        "report body text"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "report-defaults",
-        "current-seed"
+        "seed",
+        "report-defaults"
       ],
-      "sig_seen": "function builderReport(subagent: string): string",
-      "hash_seen": "d30caaca23d2fcffffd6ab44d86cd580df9b96baa61a3a43207bbdd1ef9cb3b4"
+      "sig_seen": "function builderReport(subagent: string, reply: string = BUILDER_REPLY): string",
+      "hash_seen": "b0eb71e0b6e8849adafb7d378fe8e160ac371d32b14a8be03c03cc604cbbf708"
     },
     {
       "_key": "2cde0210b94abe72951968d10073d26b",
@@ -362,6 +363,24 @@
       ],
       "sig_seen": "function addProjectTag(tag: string, dbPath: string = DEFAULT_PROJECT_TAGS_DB_PATH): string[]",
       "hash_seen": "387fcbc4baab40066d0bcff0931e2fa8de80baa1d41d10ad2001ea3c7adeb2e5"
+    },
+    {
+      "_key": "406fdf6f59bc1d8617f91fbe9edff6ea",
+      "purpose": "Rebuilds the pre-428 frontend, mobile or infra report body, a PRIOR_SEEDS entry that lets untouched copies upgrade.",
+      "inputs": [
+        "subagent: agent name"
+      ],
+      "outputs": [
+        "superseded report body text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prior-seed",
+        "report-defaults"
+      ],
+      "sig_seen": "function builderReportV1(subagent: string): string",
+      "hash_seen": "226b34188accaac65395193d5747fc2534ce646bced2908e3c0a5d64ed02104c"
     },
     {
       "_key": "44da8c743b2288eb3cb03e87c7ab0409",
@@ -502,23 +521,61 @@
       "hash_seen": "3a5658b3de4a9c8aaacb76908b73b3ba0ed2a961954bef28428f4a4754dc0dbb"
     },
     {
-      "_key": "7e5f66bfc2fe48b5ddf95e091612cb4d",
-      "purpose": "Builds the plain-text reply format (at most 500 characters, ending in a HANDOFF line) shared by every seeded report since 425, with the three cases allowed to run longer.",
+      "_key": "7447283ae90c91c5f9e751aa5ae0c5dc",
+      "purpose": "Builds the test agent's report body around a given reply format: required checks, planning before reading hints, reviewer handoff fields and what is never a FAIL; used for the current body and the V12 prior.",
       "inputs": [
-        "opts.verdict: include the verdict line (builders and test, not scribe)",
-        "opts.gapsLine: include the SKILL_GAPS_HANDLED line (scribe only)"
+        "reply: reply-format text"
       ],
       "outputs": [
-        "the reply-format section of a report body"
+        "test report body text"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "report-defaults",
-        "current-seed"
+        "seed",
+        "prior-seed",
+        "report-defaults"
+      ],
+      "sig_seen": "testReport(reply: string): string",
+      "hash_seen": "6c7094e2c0b57e64d5137f99c055a0006b11a596c4335e70016f00ac29539f0e"
+    },
+    {
+      "_key": "795ef4c102ef8abd206b7b05d3f44554",
+      "purpose": "Builds the 425 reply format with `more:` as a standing field; kept only so the superseded bodies in PRIOR_SEEDS can be rebuilt verbatim.",
+      "inputs": [
+        "opts.verdict: include the verdict line",
+        "opts.gapsLine: include the SKILL_GAPS_HANDLED line"
+      ],
+      "outputs": [
+        "superseded reply-format text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "prior-seed",
+        "report-defaults"
+      ],
+      "sig_seen": "function replyFormatV1(opts: { verdict: boolean; gapsLine: boolean }): string",
+      "hash_seen": "3b8ea7fc84bfaa1cb81c1c51c6a90467bf903de2ca95bb032ed38c7082ade485"
+    },
+    {
+      "_key": "7e5f66bfc2fe48b5ddf95e091612cb4d",
+      "purpose": "Builds the plain-text reply format (at most 500 characters, HANDOFF line last) every current seeded report starts with; since 428 `more:` is not a standing field but a sentence saying when to add it.",
+      "inputs": [
+        "opts.verdict: include the verdict line",
+        "opts.gapsLine: include the SKILL_GAPS_HANDLED line"
+      ],
+      "outputs": [
+        "current reply-format text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed",
+        "report-defaults"
       ],
       "sig_seen": "function replyFormat(opts: { verdict: boolean; gapsLine: boolean }): string",
-      "hash_seen": "d348ed5482f5879d6581d555a3af3c13f837395dea6d8aca8228560090f3411a"
+      "hash_seen": "11d360b29cf3254b41d9a35492f085ae819c154f89fbb18c5340e2b2d2f329f0"
     },
     {
       "_key": "85d237bba846b57ac1b2dba480863915",
@@ -967,6 +1024,25 @@
       "hash_seen": "712d3ad747ad294cd41785f87b4956e1c722f19baf1e33ed867b0b87606af912"
     },
     {
+      "_key": "e9a84913472ecd794444738a7607109f",
+      "purpose": "Builds the backend report body around a given reply format, adding the test-hints, static-check, skill-gap and verdict rules; used for both the current body and the V10 prior.",
+      "inputs": [
+        "reply: reply-format text"
+      ],
+      "outputs": [
+        "backend report body text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed",
+        "prior-seed",
+        "report-defaults"
+      ],
+      "sig_seen": "backendReport(reply: string): string",
+      "hash_seen": "8100d748a41c217f54150abe269802b4c30d7df0902f7315cb0fd724ea7ca22c"
+    },
+    {
       "_key": "f4e6b19b89bb178782bd80847257787e",
       "purpose": "Opens the machine-wide agent project-tags sqlite store, creating its parent folder, dropping a pre-030 table, creating the (project_root, agent_name)-keyed table and seeding it when empty.",
       "inputs": [
@@ -983,6 +1059,26 @@
       ],
       "sig_seen": "function openDb(dbPath: string): DatabaseSync",
       "hash_seen": "fe570c14c85aa935837d6a0abff6f7d417642e2610ddbd3094af274665ed8127"
+    },
+    {
+      "_key": "f6ddbf1261709ceddff68c71c87d16e4",
+      "purpose": "Builds the scribe report body around a given reply format: the no-code-edits rule, the SKILL_GAPS_HANDLED rule and how to pick the HANDOFF label when an edit is left; used for the current body and the V8 prior.",
+      "inputs": [
+        "reply: reply-format text",
+        "unchanged: sentence forbidding a list of unchanged files, empty for the prior"
+      ],
+      "outputs": [
+        "scribe report body text"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "seed",
+        "prior-seed",
+        "report-defaults"
+      ],
+      "sig_seen": "scribeReplyReport(reply: string, unchanged: string): string",
+      "hash_seen": "9286a978f8bb2bd3695bbf2f02f9af482849086a8958bf59361de8915a6790c5"
     },
     {
       "_key": "feba09a1e7f055c560c76c3c278ccf90",
@@ -1013,6 +1109,10 @@
       "reason": "The superseded body starts from the shared JSON report text that backendLikeBody builds."
     },
     {
+      "_key": "03b33e69957f7cea9cc9865d422721f8",
+      "reason": "Adds the skill-gap note with the backend agent's gap file path."
+    },
+    {
       "_key": "121d0d2de2c4047206bbce8aa291a278",
       "reason": "The stored-shape view is built from the resolved lists."
     },
@@ -1031,6 +1131,10 @@
     {
       "_key": "1e517ee943b69259193347d274939335",
       "reason": "The superseded body carried the scoped skill-gap note, so it is rebuilt with the same helper."
+    },
+    {
+      "_key": "20f1c724f7d1788144f28a785809ef2c",
+      "reason": "Adds the skill-gap note with the agent's own gap file path to the body."
     },
     {
       "_key": "27b8f6e65582507a0ed7b07d0a52a29c",
@@ -1069,8 +1173,16 @@
       "reason": "backendLikeV5 calls skillGapsChannelNoteUnscoped to produce the gap note in the form used before the channel path was scoped."
     },
     {
+      "_key": "5927783ee6ddf04cad18964e7e4a6ade",
+      "reason": "Reuses the current builder body, swapping in the old reply format."
+    },
+    {
       "_key": "6303d521af3de040f435a1f515a25bd3",
       "reason": "Every open makes sure a never-written store holds the shipped handoff protocols."
+    },
+    {
+      "_key": "63b64401d37900277d5c5c30b1db5d87",
+      "reason": "Adds the skill-gap note with the test agent's gap file path."
     },
     {
       "_key": "683d57597d8b2ff234365bfb1b721422",
@@ -1123,6 +1235,10 @@
     {
       "_key": "c824dcdfd076cf19808c004fdc03f5fa",
       "reason": "Appends the pre-340 skill-gap channel instructions for the backend agent."
+    },
+    {
+      "_key": "d8583bffc73a2b3d9197cbdfd4834470",
+      "reason": "Supplies the pre-428 reply format the prior body started with."
     },
     {
       "_key": "e9e9cc26eeda08e98791be1c22b7575d",

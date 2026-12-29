@@ -3,8 +3,8 @@ name: global-stores
 description: "Maestro's machine-wide node:sqlite stores under ~/.claude: skill tags, agent types and project tags, report and handoff defaults, avatars, and why each is global. Use when adding a store, or asking where a tag or default comes from, why it survives a project switch, or why agent-fork.ts was split."
 metadata:
   type: concept-skill
-  version: "2.16"
-  last-update: a5961a4fc54d2d3be2bc9286849e5807e1c3d715
+  version: "2.17"
+  last-update: 753b15e3febba852b3098ae4a059b016ac23cfef
 ---
 
 # Global stores
@@ -99,18 +99,24 @@ sub-concept.
 
 `SEED_REPORTS` (`report-defaults.ts`) no longer asks for a JSON report. Every body starts with
 `replyFormat()`: a plain-text reply of at most 500 characters (`verdict:`, `result:`, `checks:`,
-`not run or failed:`, `doubts:`, `more:`, then `HANDOFF:` last). The scribe's has no `verdict:` and adds
+`not run or failed:`, `doubts:`, then `HANDOFF:` last). The scribe's has no `verdict:` and adds
 `SKILL_GAPS_HANDLED:` just before `HANDOFF:`. Detail a later agent needs goes in the handoff file.
 
+- **`more:` is not a standing field (`428`).** A sentence after the block says to add
+  `more: <receiver>/<file>` only when a fact that could change a decision is missing from the reply. The
+  path is relative to the task's channel scope, then its `.consumed/` folder once delivered.
 - `builderReport()` builds frontend, mobile and infra; `BACKEND_REPORT`, `TEST_REPORT` and
-  `SCRIBE_REPORT` add their own rules.
+  `SCRIBE_REPORT` add their own rules (the scribe never lists files it checked and left unchanged).
 - There is no `skillsTriage` field: the SubagentStop hook records the skills a run loaded (see
   [`log-view`](../log-view/SKILL.md)).
 - **When you change a body, move its old text to `PRIOR_SEEDS` verbatim and drop the oldest past two**,
-  or the change silently never reaches an existing store. The JSON bodies survive only there
-  (`backendReportV8`, `BACKEND_REPORT_V9`, `backendLikeV5`/`V6`, `SCRIBE_REPORT_V6`/`V7`,
-  `TEST_REPORT_V10`/`V11`). [Report defaults](sub-concepts/report-defaults.md)'s history names older
-  bodies that are gone from the code, or (`TEST_REPORT_V8`, `V9`) kept only to build V10.
+  or the change silently never reaches an existing store. A change to a shared part (`replyFormat`)
+  supersedes every agent's body, so keep the old part as its own function (`replyFormatV1`) and rebuild
+  each prior from it. Delete a dropped body and its helpers from the code.
+- The two priors are now the last JSON body (`BACKEND_REPORT_V9`, `backendLikeV6`, `SCRIBE_REPORT_V7`,
+  `TEST_REPORT_V11`) and the `425` reply with a standing `more:` (`BACKEND_REPORT_V10`,
+  `builderReportV1`, `SCRIBE_REPORT_V8`, `TEST_REPORT_V12`). Older bodies named in
+  [Report defaults](sub-concepts/report-defaults.md)'s history are gone from the code.
 
 ## `handoff-defaults.ts` is not a copy of `report-defaults.ts` (`033`)
 
