@@ -77,19 +77,11 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
-| 9 | 434 question as a normal chat message, options above the reply box | main | manager page route, utils/manager-page.ts, managers-rail skill (with 435); renderer only, no plugin bump |
-| 10 | 435 managers with no epic: avatar and manager page | main, rebases after 434 merges | same three files as 434; guarded core/manager-page.ts (cold review); no plugin bump |
-| 11 | 436 open question stays correct; never type into an open menu | main, after 435 (merged 4f031322) | guarded core/manager-page.ts and core/manager-menu.ts (cold review); no plugin bump; samples: .claude/maestro-tasks/notes/436-samples.json |
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
 "Maestro worker context bloat"; clean up once the latter says it is done measuring. 436 launched on 0.16.182: not concerned.
 
-436 decision (user, 2026-12-29): free text typed into a menu closes an open question; a listed option never does.
-Also (user, 2026-12-29, after the captured replay): the app remembers the newest question per session, because
-`getSessionMessages` briefly returns an older view after a channel event; an older view never closes or reopens one.
+Merged rows (266 to 270, 362, 363, 414, 434 to 436) and their decisions: see EPIC-decisions.md.
 
-434 decisions (user, 2026-12-29): info style, not amber; options leave the chat message only while the
-question is open, and return once it is answered.
-
-Merged rows (266 to 270, 362, 363, 414): see EPIC-decisions.md.
+Live checks still open (user): 435 and 436 in the app; list in EPIC-decisions.md.

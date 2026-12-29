@@ -67,6 +67,21 @@
       "file": "inbox/r001-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
       "at": "2026-12-29T16:41:30.516Z",
       "by": "maestro-mgr-c82c53c2"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "file": "inbox/r002-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "at": "2026-12-29T16:51:02.580Z",
+      "from": "task-437"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md",
+      "at": "2026-12-29T16:51:15.387Z",
+      "by": "maestro-mgr-c82c53c2"
     }
   ],
   "task": "437-a-docker-worker-refreshes-its-own-worktree-s-runtime-copies-so-the-user-no-longer-types-refresh-runtime.md"

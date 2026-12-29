@@ -29,6 +29,9 @@ Moved from `EPIC.md` once every task they name had merged.
 | 6 | 362 arrow-key options for a plain question | main | `managers.ts`; manager page; page payload types — merged 2026-12-26 as `429458ec` |
 | 7 | 363 herdr events instead of the 5 s poll | main after 362 merged | herdr module; `managers-rail.ts`; manager page; page payload types — merged 2026-12-26 as `4e4a263d` |
 | 8 | 414 send while the manager works | main | none; `core/manager-page.ts` is guarded (cold review) — merged 2026-12-27 as `199b258d` |
+| 9 | 434 question as a normal chat message, options above the reply box | main | manager page route, utils/manager-page.ts, managers-rail skill (with 435); renderer only, no plugin bump — merged 2026-12-29 |
+| 10 | 435 managers with no epic: avatar and manager page | main, rebases after 434 merges | same three files as 434; guarded core/manager-page.ts (cold review); no plugin bump — merged 2026-12-29 as `4f031322` |
+| 11 | 436 open question stays correct; never type into an open menu | main, after 435 (merged 4f031322) | guarded core/manager-page.ts and core/manager-menu.ts (cold review); no plugin bump; samples: .claude/maestro-tasks/notes/436-samples.json — merged 2026-12-29 as `5dd00d0e` |
 
 ## Sending while the manager works (task 414)
 
@@ -38,3 +41,19 @@ Moved from `EPIC.md` once every task they name had merged.
   never returns it, so the label says sent, with no confirmation it was read. The app does not read the
   raw transcript file for it.
 - Hand check still open: one message sent from the app during a live turn reaches the manager once.
+
+## Manager questions in the app (tasks 434 to 436)
+
+436 decision (user, 2026-12-29): free text typed into a menu closes an open question; a listed option never does.
+Also (user, 2026-12-29, after the captured replay): the app remembers the newest question per session, because
+`getSessionMessages` briefly returns an older view after a channel event; an older view never closes or reopens one.
+
+434 decisions (user, 2026-12-29): info style, not amber; options leave the chat message only while the
+question is open, and return once it is answered.
+
+- Hand checks still open. 435: `maestro-mgr-d07df4be` and `maestro-mgr-c82c53c2` are visible in the app (user confirmed, 2026-12-29);
+  still open: a reply from each page arrives.
+  436: a question stays when a worker's message arrives; it goes after an answer typed into a menu, stays after Approve or
+  Reject; a pick is refused while an approval menu is open; a reply right after a pick is sent.
+- 436 untested or assumed (r048): `managers-rail.ts` wiring of the early re-read; idle, approval and permission screens; herdr status
+  while a menu is open. Not updated: `workers-and-landing` sub-concepts/manager-page.md (menu check).
