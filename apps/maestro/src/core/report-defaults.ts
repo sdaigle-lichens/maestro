@@ -46,8 +46,8 @@ export type { ReportDefault };
 /** `~/.claude/maestro-report-defaults.sqlite` — one store, every project on this machine. */
 export const DEFAULT_REPORT_DEFAULTS_DB_PATH = path.join(os.homedir(), ".claude", "maestro-report-defaults.sqlite");
 
-// `340`: the gap note of the shortened bodies (the pre-`340` channel note in fewer words).
-function skillGapsNote(subagent: string): string {
+// `340`: the gap note of the shortened bodies (the pre-`340` channel note in fewer words). The note before `433`.
+function skillGapsNoteV1(subagent: string): string {
   return (
     "If a skill you loaded lacked something you had to work out from the code, write " +
     `\`.claude/channels/<scope>/scribe/${subagent}.1.md\` (\`<scope>\` is the channel scope named in your ` +
@@ -57,35 +57,21 @@ function skillGapsNote(subagent: string): string {
   );
 }
 
-// `425`: one short plain-text reply replaces the JSON report. Detail a later agent needs lives in the
-// handoff file's shape; the main session reads a reply, and opens a handoff file only on a `more:` line.
-// The body before `428` (`more:` as a standing field); `replyFormat` below is the current one.
-function replyFormatV1(opts: { verdict: boolean; gapsLine: boolean }): string {
+// `433`: the same note in fewer words, to make room for the reply rule.
+function skillGapsNote(subagent: string): string {
   return (
-    "End with a plain-text reply of at most 500 characters, resumed runs too. No JSON, no list of files read or " +
-    "changed, nothing your handoff file, the task file or the diff already holds:\n" +
-    "\n" +
-    "```\n" +
-    (opts.verdict ? "verdict: SUCCESS | FAIL\n" : "") +
-    "result: <one line>\n" +
-    "checks: <each command and its result, and the commit or tree they ran on>\n" +
-    'not run or failed: <check and reason, or "none">\n' +
-    'doubts: <deviations, assumptions, untested criteria, known gaps: what could change a decision; or "none">\n' +
-    "more: <handoff file path, only when something important did not fit>\n" +
-    (opts.gapsLine ? "SKILL_GAPS_HANDLED: <file>, <file>, … (only when it applies)\n" : "") +
-    "HANDOFF: <label>\n" +
-    "```\n" +
-    "\n" +
-    'The full suite left to the landing is no check "not run". Only three cases may pass 500 characters, and no ' +
-    "fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or " +
-    "unrouted `partial` ending (say exactly what the user must do or what change is left); failures, skipped " +
-    "checks, doubts or findings with no handoff file to hold them."
+    "If a loaded skill lacked something, write " +
+    `\`.claude/channels/<scope>/scribe/${subagent}.1.md\` (\`<scope>\`: your channel scope) with a fenced \`json\` block: ` +
+    '`{ "skill_gaps": [{ "skill": "<skill-id>", "missing": "<what was missing>" }] }`. ' +
+    "Never write a gap just to fill the file."
   );
 }
 
+// `425`: one short plain-text reply replaces the JSON report. Detail a later agent needs lives in the
+// handoff file's shape; the main session reads a reply, and opens a handoff file only on a `more:` line.
 // `428`: `more:` is no standing field: a sentence says when to add it, in one form, a path the orchestrator
 // opens under the task's channel scope (then `.consumed/`). `limit` is the limit's wording: the opening clause
-// and the closing rule.
+// and the closing rule. The shape before `433`.
 function replyFormatWith(opts: { verdict: boolean; gapsLine: boolean }, limit: { head: string; rule: string }): string {
   return (
     `End with a plain-text reply of ${limit.head}, resumed runs too. No JSON, no list of files read or ` +
@@ -101,12 +87,22 @@ function replyFormatWith(opts: { verdict: boolean; gapsLine: boolean }, limit: {
     "HANDOFF: <label>\n" +
     "```\n" +
     "\n" +
-    "Add `more: <receiver>/<file>` (your handoff file, under the task's channel scope, then its `.consumed/` folder " +
-    "once delivered) only when a fact that could change a decision is missing from the reply. " +
+    MORE_SENTENCE +
+    " " +
     'The full suite left to the landing is no check "not run". ' +
     limit.rule
   );
 }
+
+const MORE_SENTENCE =
+  "Add `more: <receiver>/<file>` (your handoff file, under the task's channel scope, then its `.consumed/` folder " +
+  "once delivered) only when a fact that could change a decision is missing from the reply.";
+
+// The two exceptions besides the uncounted lines, unchanged since `425`.
+const OTHER_CASES =
+  "Two other cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write " +
+  "(the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do " +
+  "or what change is left).";
 
 // The limit before `430`: doubts passed 500 characters only when no handoff file held them.
 const LIMIT_V2 = {
@@ -117,26 +113,54 @@ const LIMIT_V2 = {
     "or what change is left); failures, skipped checks, doubts or findings with no handoff file to hold them.",
 };
 
+const EXEMPT_RULE =
+  REPLY_LIMIT_EXEMPT.charAt(0).toUpperCase() +
+  REPLY_LIMIT_EXEMPT.slice(1) +
+  ": one short line each, only when it could change a decision; a failed or skipped check is always named. ";
+
 // `430`: doubts, failures and failed or skipped checks never count toward the 500 characters, so none is left
 // out to stay short; each takes one short line, only when it could change a decision.
-const LIMIT = {
-  head: `at most 500 characters plus ${REPLY_LIMIT_EXEMPT}`,
-  rule:
-    REPLY_LIMIT_EXEMPT.charAt(0).toUpperCase() +
-    REPLY_LIMIT_EXEMPT.slice(1) +
-    ": one short line each, only when it could change a decision; a failed or skipped check is always named. " +
-    "Two other cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write " +
-    "(the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do " +
-    "or what change is left).",
-};
+const LIMIT_V3 = { head: `at most 500 characters plus ${REPLY_LIMIT_EXEMPT}`, rule: EXEMPT_RULE + OTHER_CASES };
 
 // The format `428` shipped, before `430`.
 function replyFormatV2(opts: { verdict: boolean; gapsLine: boolean }): string {
   return replyFormatWith(opts, LIMIT_V2);
 }
 
+// The format `430` shipped, before `433`.
+function replyFormatV3(opts: { verdict: boolean; gapsLine: boolean }): string {
+  return replyFormatWith(opts, LIMIT_V3);
+}
+
+// `433`: only facts new and useful to the main session. `result:` is the outcome, `checks:` only checks, always under
+// the headings; the leave-out clause no longer covers doubts or failures. One the main session already has is named in
+// a few words; a new or changed one, or one known only from a handoff file (the main session opens one only on a
+// `more:` line), is one self-contained line. A point found fine is no doubt; the full suite left to the landing is
+// never mentioned.
 function replyFormat(opts: { verdict: boolean; gapsLine: boolean }): string {
-  return replyFormatWith(opts, LIMIT);
+  return (
+    `End with this plain-text reply, every heading kept, at most 500 characters plus ${REPLY_LIMIT_EXEMPT}, ` +
+    "resumed runs too. No JSON or file list; nothing the handoff file, task file or diff holds, except " +
+    `${REPLY_LIMIT_EXEMPT}:\n` +
+    "\n" +
+    "```\n" +
+    (opts.verdict ? "verdict: SUCCESS | FAIL\n" : "") +
+    "result: <the outcome, one sentence>\n" +
+    "checks: <each check, its result and the commit or tree>\n" +
+    'not run or failed: <check and reason, or "none">\n' +
+    'doubts: <open points that could change a decision; or "none">\n' +
+    (opts.gapsLine ? "SKILL_GAPS_HANDLED: <file>, <file>, … (only when it applies)\n" : "") +
+    "HANDOFF: <label>\n" +
+    "```\n" +
+    "\n" +
+    MORE_SENTENCE +
+    " " +
+    EXEMPT_RULE +
+    "One the main session has (prompt, task file, your earlier reply), unchanged: a few words " +
+    "(`known: <test file> (2)`); else, handoff-only ones too, one line: what, why, what is needed. " +
+    "A point found fine is no doubt; never mention the full suite left to the landing. " +
+    OTHER_CASES
+  );
 }
 
 const VERDICT_LINE_NOTE =
@@ -145,35 +169,47 @@ const VERDICT_LINE_NOTE =
 
 const BUILDER_REPLY = replyFormat({ verdict: true, gapsLine: false });
 
-function builderReport(subagent: string, reply: string = BUILDER_REPLY): string {
-  return reply + "\n\n" + skillGapsNote(subagent) + "\n\n" + VERDICT_LINE_NOTE;
-}
+type GapNote = (subagent: string) => string;
 
-// The body before `428`.
-function builderReportV1(subagent: string): string {
-  return builderReport(subagent, replyFormatV1({ verdict: true, gapsLine: false }));
+function builderReport(subagent: string, reply: string = BUILDER_REPLY, gaps: GapNote = skillGapsNote): string {
+  return reply + "\n\n" + gaps(subagent) + "\n\n" + VERDICT_LINE_NOTE;
 }
 
 // The body before `430`.
 function builderReportV2(subagent: string): string {
-  return builderReport(subagent, replyFormatV2({ verdict: true, gapsLine: false }));
+  return builderReport(subagent, replyFormatV2({ verdict: true, gapsLine: false }), skillGapsNoteV1);
 }
 
-const backendReport = (reply: string): string =>
-  reply +
-  "\n\n" +
+// The body before `433`.
+function builderReportV3(subagent: string): string {
+  return builderReport(subagent, replyFormatV3({ verdict: true, gapsLine: false }), skillGapsNoteV1);
+}
+
+// The backend's own lines before `433`.
+const BACKEND_HINTS_V1 =
   "Test hints go only to the channel file your injected context names for `test`, in its shape; list in " +
   "`notHandled` every case you deliberately left open. Run the project's own static check yourself, through its " +
-  "recipe; never leave it to the test agent.\n" +
-  "\n" +
-  skillGapsNote("backend") +
-  "\n\n" +
-  VERDICT_LINE_NOTE;
+  "recipe; never leave it to the test agent.";
 
-// The body before `428`.
-const BACKEND_REPORT_V10 = backendReport(replyFormatV1({ verdict: true, gapsLine: false }));
+const BACKEND_HINTS =
+  "Test hints go only to your `test` channel file, in its shape; cases left open in `notHandled`. " +
+  "Run the project's own static check yourself, through its recipe, never via the test agent.";
+
+const backendReport = (reply: string, hints: string = BACKEND_HINTS, gaps: GapNote = skillGapsNote): string =>
+  reply + "\n\n" + hints + "\n" + "\n" + gaps("backend") + "\n\n" + VERDICT_LINE_NOTE;
+
 // The body before `430`.
-const BACKEND_REPORT_V11 = backendReport(replyFormatV2({ verdict: true, gapsLine: false }));
+const BACKEND_REPORT_V11 = backendReport(
+  replyFormatV2({ verdict: true, gapsLine: false }),
+  BACKEND_HINTS_V1,
+  skillGapsNoteV1
+);
+// The body before `433`.
+const BACKEND_REPORT_V12 = backendReport(
+  replyFormatV3({ verdict: true, gapsLine: false }),
+  BACKEND_HINTS_V1,
+  skillGapsNoteV1
+);
 const BACKEND_REPORT = backendReport(BUILDER_REPLY);
 
 // `428`: the scribe names no file it checked and left unchanged.
@@ -201,13 +237,13 @@ const scribeReplyReport = (reply: string, unchanged: string): string =>
   "   Use each of the first two labels at most once per task: report a second need on `doubts` as a known gap and " +
   "end with `HANDOFF: success`.";
 
-// The body before `428`.
-const SCRIBE_REPORT_V8 = scribeReplyReport(replyFormatV1({ verdict: false, gapsLine: true }), "");
 // The body before `430`.
 const SCRIBE_REPORT_V9 = scribeReplyReport(replyFormatV2({ verdict: false, gapsLine: true }), SCRIBE_UNCHANGED);
+// The body before `433`.
+const SCRIBE_REPORT_V10 = scribeReplyReport(replyFormatV3({ verdict: false, gapsLine: true }), SCRIBE_UNCHANGED);
 const SCRIBE_REPORT = scribeReplyReport(replyFormat({ verdict: false, gapsLine: true }), SCRIBE_UNCHANGED);
 
-const testReport = (reply: string): string =>
+const testReport = (reply: string, gaps: GapNote = skillGapsNote): string =>
   reply +
   "\n\n" +
   "Checks: the tests you wrote plus those affected by the change, lint, static check or typecheck, and any parity " +
@@ -231,14 +267,14 @@ const testReport = (reply: string): string =>
   "check that can only pass once the work is committed (a generated-file diff against HEAD: compare the " +
   "regenerated files to the working tree instead).\n" +
   "\n" +
-  skillGapsNote("test") +
+  gaps("test") +
   "\n\n" +
   VERDICT_LINE_NOTE;
 
-// The body before `428`.
-const TEST_REPORT_V12 = testReport(replyFormatV1({ verdict: true, gapsLine: false }));
 // The body before `430`.
-const TEST_REPORT_V13 = testReport(replyFormatV2({ verdict: true, gapsLine: false }));
+const TEST_REPORT_V13 = testReport(replyFormatV2({ verdict: true, gapsLine: false }), skillGapsNoteV1);
+// The body before `433`.
+const TEST_REPORT_V14 = testReport(replyFormatV3({ verdict: true, gapsLine: false }), skillGapsNoteV1);
 const TEST_REPORT = testReport(BUILDER_REPLY);
 
 /**
@@ -283,12 +319,12 @@ const SEED_REPORTS: Record<string, string> = {
  * entry past two. A body changed without being recorded here simply stops propagating — silently.
  */
 const PRIOR_SEEDS: Record<string, string[]> = {
-  backend: [BACKEND_REPORT_V10, BACKEND_REPORT_V11],
-  frontend: [builderReportV1("frontend"), builderReportV2("frontend")],
-  mobile: [builderReportV1("mobile"), builderReportV2("mobile")],
-  infra: [builderReportV1("infra"), builderReportV2("infra")],
-  scribe: [SCRIBE_REPORT_V8, SCRIBE_REPORT_V9],
-  test: [TEST_REPORT_V12, TEST_REPORT_V13],
+  backend: [BACKEND_REPORT_V11, BACKEND_REPORT_V12],
+  frontend: [builderReportV2("frontend"), builderReportV3("frontend")],
+  mobile: [builderReportV2("mobile"), builderReportV3("mobile")],
+  infra: [builderReportV2("infra"), builderReportV3("infra")],
+  scribe: [SCRIBE_REPORT_V9, SCRIBE_REPORT_V10],
+  test: [TEST_REPORT_V13, TEST_REPORT_V14],
 };
 
 function openDb(dbPath: string): DatabaseSync {

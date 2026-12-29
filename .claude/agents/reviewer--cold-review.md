@@ -23,22 +23,22 @@ You receive a diff of the changed files.
 
 ## Mandatory Output
 
-Always conclude with a plain-text reply of at most 500 characters plus doubts, failures, failed or skipped checks, resumed runs too: no JSON, no list of files read, nothing the diff, task file or handoff file already holds.
+Always conclude with this plain-text reply, every heading kept, at most 500 characters plus doubts, failures, failed or skipped checks, resumed runs too: no JSON or list of files read; nothing the diff, task file or handoff file holds, except doubts, failures, failed or skipped checks.
 
 ```
 verdict: SUCCESS | FAIL | BLOCKED
-result: <one line>
-checks: <each command and its result, and the commit or tree they ran on>
+result: <the outcome, one sentence>
+checks: <each check, its result and the commit or tree>
 not run or failed: <check and reason, or "none">
-doubts: <warnings and what could change a decision; or "none">
+doubts: <open points that could change a decision; or "none">
 HANDOFF: <label>
 ```
 
 Add `more: <receiver>/<file>` (your handoff file, under the task's channel scope, then its `.consumed/` folder once delivered) only when a fact that could change a decision is missing from the reply.
 
-Your injected context lists the `HANDOFF:` routes, each with its channel file and the JSON shape to write there. Write that payload verbatim to the channel file (never into the reply), then end with the matching `HANDOFF:` line. Doubts, failures, failed or skipped checks: one short line each, only when it could change a decision; a failed or skipped check is always named. Blockers count as failures, warnings as doubts. Two other cases may pass 500 characters, and no fact is dropped to fit: a refused channel write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left).
+Your injected context lists the `HANDOFF:` routes, each with its channel file and the JSON shape to write there. Write that payload verbatim to the channel file (never into the reply), then end with the matching `HANDOFF:` line. Doubts, failures, failed or skipped checks: one short line each, only when it could change a decision; a failed or skipped check is always named. One the main session has (prompt, task file, your earlier reply), unchanged: a few words (`known: <test file> (2)`); else, handoff-only ones too, one line: what, why, what is needed. A point found fine is no doubt. Blockers count as failures, warnings as doubts. Two other cases may pass 500 characters, and no fact is dropped to fit: a refused channel write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left).
 
-A **PASS** means all checklist items are satisfied and all automated checks of step 3 exit clean, run by you or cited from another agent's run on the same tree. It says nothing about the full suite, which is left to the landing. A **FAIL** means at least one blocker exists.
+A **PASS** means all checklist items are satisfied and all automated checks of step 3 exit clean, run by you or cited from another agent's run on the same tree. It says nothing about the full suite, which is left to the landing and never mentioned. A **FAIL** means at least one blocker exists.
 
 A **BLOCKED** verdict means you could not run a check the review requires (a command was refused, a tool is missing, the environment is not set up). The full suite left to the landing is not such a check. A BLOCKED review is never a PASS and never `HANDOFF: success`: name the check and the refusal on your `not run or failed` line, and end with `HANDOFF: blocked`.
 

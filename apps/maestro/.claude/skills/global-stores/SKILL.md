@@ -113,9 +113,10 @@ sub-concept.
   or the change silently never reaches an existing store. A change to a shared part (`replyFormat`)
   supersedes every agent's body, so keep the old part as its own function (`replyFormatV1`) and rebuild
   each prior from it. Delete a dropped body and its helpers from the code.
-- The two priors are now the pre-`428` reply (`BACKEND_REPORT_V10`, `builderReportV1`, `SCRIBE_REPORT_V8`,
-  `TEST_REPORT_V12`) and the pre-`430` reply (`BACKEND_REPORT_V11`, `builderReportV2`, `SCRIBE_REPORT_V9`,
-  `TEST_REPORT_V13`). Older bodies named in
+- The two priors are now the pre-`430` reply (`BACKEND_REPORT_V11`, `builderReportV2`, `SCRIBE_REPORT_V9`,
+  `TEST_REPORT_V13`) and the pre-`433` reply (`BACKEND_REPORT_V12`, `builderReportV3`, `SCRIBE_REPORT_V10`,
+  `TEST_REPORT_V14`), built from `replyFormatWith` with `LIMIT_V2` or `LIMIT_V3` and the pre-`433` gap note
+  `skillGapsNoteV1`. Older bodies named in
   [Report defaults](sub-concepts/report-defaults.md)'s history are gone from the code.
 
 ## `handoff-defaults.ts` is not a copy of `report-defaults.ts` (`033`)

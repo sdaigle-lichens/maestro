@@ -567,8 +567,7 @@ describe("stricter report defaults (148)", () => {
     const b = readAgentReportDefault("backend", fresh)!.content;
     // `155`: the test targets moved off the report into the test-hints channel file.
     // `425`: checks go on the reply's `checks:` line, hints only to the channel file.
-    for (const k of ["checks:", "`notHandled`", "channel file your injected context names for `test`"])
-      expect(b).toContain(k);
+    for (const k of ["checks:", "`notHandled`", "your `test` channel file"]) expect(b).toContain(k);
     expect(b).not.toContain('"preHandoffChecks"');
     expect(b).not.toContain('"testTargets"');
     expect(readAgentReportDefault("frontend", fresh)!.content).not.toContain("testTargets");
@@ -631,9 +630,10 @@ describe("two recorded priors per agent (340)", () => {
     }
   });
 
-  // `428` traded the standing `more:` line for one sentence saying when to add it; `430` only rewords the
-  // limit (what does not count toward it), so each body grows by less than 200 characters over its prior.
-  it("the backend, test and scribe bodies grew only by the limit's wording (430)", () => {
+  // `428` traded the standing `more:` line for one sentence saying when to add it; `430` only reworded the limit;
+  // `433` adds the known-or-new rule and pays for most of it with shorter wording elsewhere, so each body grows by
+  // less than 200 characters over its prior.
+  it("the backend, test and scribe bodies grew by less than 200 characters over their prior (433)", () => {
     for (const agent of ["backend", "test", "scribe"]) {
       const grown = seededReportDefault(agent).length - priorReportSeeds(agent).at(-1)!.length;
       expect(grown, agent).toBeLessThan(200);
@@ -655,10 +655,11 @@ describe("two recorded priors per agent (340)", () => {
   });
 });
 
-// 430 probe: a copy on disk that gained a trailing newline (the committed 428 copy of frontend.md does) is still
-// the unedited 428 body and must upgrade, from a project copy and from a store row alike.
-describe("an unedited 428 body with trailing whitespace still upgrades (430)", () => {
-  it.each(["\n", "\n\n", "\r\n"])("project copy: 428 backend body plus %j upgrades silently", (suffix) => {
+// 430 probe: a copy on disk that gained a trailing newline (the committed 428 copy of frontend.md did) is still
+// the unedited body and must upgrade, from a project copy and from a store row alike. Since `433` the newest prior
+// is the 430 body.
+describe("an unedited prior body with trailing whitespace still upgrades (430)", () => {
+  it.each(["\n", "\n\n", "\r\n"])("project copy: the 430 backend body plus %j upgrades silently", (suffix) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-nl-430-"));
     try {
       fs.mkdirSync(path.join(root, ".claude", "reports"), { recursive: true });
@@ -672,7 +673,7 @@ describe("an unedited 428 body with trailing whitespace still upgrades (430)", (
     }
   });
 
-  it.each(["\n", "\n\n", "\r\n"])("store row: 428 backend body plus %j upgrades to current", (suffix) => {
+  it.each(["\n", "\n\n", "\r\n"])("store row: the 430 backend body plus %j upgrades to current", (suffix) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-nl-430-"));
     try {
       const dbPath = path.join(root, "store.sqlite");
