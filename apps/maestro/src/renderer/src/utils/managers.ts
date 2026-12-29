@@ -1,6 +1,23 @@
 // `267`: pure helpers behind the managers rail. No React, no IPC: the rail and its provider call these.
 
-import type { ManagerAvatar, ManagerStartLine } from "../../../shared/ipc";
+import type { ManagerAvatar, ManagerStartLine, ManagerTaskRef } from "../../../shared/ipc";
+
+/** `435`: what names a manager: its epic slug, or for a non-epic (session) manager its session name. */
+export function managerTitle(m: { kind: "epic" | "session"; slug: string; sessionName: string | null }): string {
+  return m.kind === "epic" ? m.slug : (m.sessionName ?? "Manager");
+}
+
+/**
+ * `435`: a session manager's tasks as lines: the latest task's number and title, then the other tasks' numbers.
+ * One "No task yet" line when it manages none.
+ */
+export function managerTaskLines(tasks: readonly ManagerTaskRef[]): string[] {
+  const [latest, ...others] = tasks;
+  if (!latest) return ["No task yet"];
+  const lines = [`Task ${latest.number}: ${latest.title}`];
+  if (others.length > 0) lines.push(`Other tasks: ${others.map((t) => t.number).join(", ")}`);
+  return lines;
+}
 
 /**
  * A readable initials colour on an avatar's fixed `#rrggbb` background. The palette is plain hex, not a
@@ -26,9 +43,13 @@ const STATE_LABEL: Record<ManagerAvatar["state"], string> = {
   blocked: "Blocked",
 };
 
-/** One line per fact the avatar's tooltip states: epic, project, state, badge or dot, the set-manager hint. */
+/**
+ * One line per fact the avatar's tooltip states: epic (`435`: or the session name and its tasks), project, state,
+ * badge or dot, the set-manager hint.
+ */
 export function avatarTooltipLines(a: ManagerAvatar): string[] {
-  const lines = [`Epic: ${a.slug}`, `Project: ${a.projectName}`, `State: ${STATE_LABEL[a.state]}`];
+  const head = a.kind === "epic" ? [`Epic: ${a.slug}`] : [`Manager: ${managerTitle(a)}`, ...managerTaskLines(a.tasks)];
+  const lines = [...head, `Project: ${a.projectName}`, `State: ${STATE_LABEL[a.state]}`];
   if (a.needsYou)
     lines.push(a.state === "blocked" ? "Needs you: blocked" : "Needs you: a question is waiting for your answer");
   else if (a.unread) lines.push("New messages since you last opened it");

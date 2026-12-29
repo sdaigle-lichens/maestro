@@ -10,7 +10,10 @@ import { avatarTooltipLines, readableTextOn, startLineToasts } from "../../src/r
 function avatar(over: Partial<ManagerAvatar> = {}): ManagerAvatar {
   return {
     key: "/r#billing",
+    kind: "epic",
     slug: "billing",
+    sessionName: null,
+    tasks: [],
     projectName: "alpha",
     projectRoot: "/r",
     paneId: "w1:p1",

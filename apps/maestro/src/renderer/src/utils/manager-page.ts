@@ -7,12 +7,14 @@ import type {
   ManagerOpenReviewResult,
   ManagerConversationEntry,
   ManagerPage,
+  ManagerPageResult,
   ManagerPickResult,
   ManagerPinnedQuestion,
   ManagerQuestionOption,
   ManagerReplyResult,
   ManagerToolCall,
 } from "../../../shared/ipc";
+import { managerTaskLines, managerTitle } from "./managers";
 
 /** The heading a collapsed tool-activity row shows: the count, then the distinct tool names in first-use order. */
 export function toolActivitySummary(calls: ManagerToolCall[]): string {
@@ -26,6 +28,70 @@ export function managerStateLabel(page: ManagerPage): string {
   if (page.herdr === "unavailable") return "herdr isn't running";
   if (!page.live || page.state === null) return "Not running in herdr";
   return page.state === "working" ? "Working" : page.state === "blocked" ? "Blocked" : "Waiting for you";
+}
+
+/**
+ * `435`: the hint for a session manager with no task: the plugin's plain-question gate does not cover it, so a
+ * question may open a menu this page cannot answer.
+ */
+export const PLAIN_QUESTIONS_UNGATED_HINT =
+  "This manager has no task yet, so its questions may open menus this page cannot answer. Answer those in herdr.";
+
+/** `435`: the plain-questions hint the page shows, or null: the no-task case first, then the project setting. */
+export function plainQuestionsHint(page: ManagerPage): string | null {
+  if (page.plainQuestionsUngated) return PLAIN_QUESTIONS_UNGATED_HINT;
+  return page.plainQuestionsOff ? PLAIN_QUESTIONS_OFF_HINT : null;
+}
+
+/**
+ * `435`: the page header's words. Epic: "Epic manager" over the slug. Session: "Manager" over the session name,
+ * then its tasks (the latest's number and title, the others' numbers).
+ */
+export function managerPageHeading(page: ManagerPage): { label: string; title: string; taskLines: string[] } {
+  if (page.kind === "epic") return { label: "Epic manager", title: page.slug, taskLines: [] };
+  return { label: "Manager", title: managerTitle(page), taskLines: managerTaskLines(page.tasks) };
+}
+
+/** `435`: the reply box's accessible label. */
+export function replyBoxLabel(page: ManagerPage): string {
+  return page.kind === "epic" ? `Reply to the manager of ${page.slug}` : `Reply to ${managerTitle(page)}`;
+}
+
+/**
+ * `435`: the page shown when main no longer knows the key (an ended session recorded nowhere any more) while a page
+ * is already on screen: its last conversation stays, it reads as not running, and nothing can be sent.
+ */
+export function notRunningPage(page: ManagerPage): ManagerPage {
+  return {
+    ...page,
+    live: false,
+    paneId: null,
+    state: null,
+    canReply: false,
+    replyBlockedReason: "This manager is not running in herdr.",
+    canPickOption: false,
+    pickBlockedReason: "This manager is not running in herdr.",
+    screen: null,
+    menu: null,
+  };
+}
+
+export type ManagerPageLoad =
+  { status: "loading" } | { status: "error"; message: string } | { status: "ready"; page: ManagerPage; gone?: boolean };
+
+/**
+ * `435`: the page's next load state after a `managers:page` answer. A failed call keeps a page already on screen.
+ * `unknown` with a page on screen keeps that page as not running (`gone`); with none, it is the error.
+ */
+export function nextPageLoad(
+  prev: ManagerPageLoad,
+  result: ManagerPageResult | { ok: false; error: string }
+): ManagerPageLoad {
+  if (result.ok) return { status: "ready", page: result.page };
+  if ("error" in result) return prev.status === "ready" ? prev : { status: "error", message: result.error };
+  if (prev.status === "ready")
+    return prev.gone ? prev : { status: "ready", page: notRunningPage(prev.page), gone: true };
+  return { status: "error", message: result.message };
 }
 
 /** The plain-questions-off hint, one line. */
