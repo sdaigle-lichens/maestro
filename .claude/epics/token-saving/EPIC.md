@@ -38,6 +38,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 428 (merged 2026-12-28): see EPIC-decisions.md. Open check: the next Docker task on 0.16.178 or later: average reply size against 424 (799), 426 (661) and 428 (627), one done report only, main session growth after the scribe reply.
 - Landing cost against 418: measured by lone task 431 (manager `maestro-mgr-c82c53c2`), not here.
 - No worker-prune until 431 is done or `maestro-mgr-c82c53c2` says so: the 424 and 427 worktrees and transcripts are kept for the user's metrics and 431 (their message, 2026-12-28).
+- After 430 merges: tell `maestro-mgr-c82c53c2` and session "Maestro worker context bloat". Live check of 430's reply rule (reply size, doubts missing from replies): the portable secret scan task (lone, `maestro-mgr-c82c53c2`, not written yet), in Docker after 430, or an earlier Docker task of this epic; not 431, which runs now on the host (user's choice, relayed 2026-12-28). Keep the checked task's worktree, session log and handoff files (`.consumed/` included) until that session has compared them.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
