@@ -35,7 +35,8 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 422 (merged 2026-12-28): see EPIC-decisions.md. Larger cuts wait for context reports on real worker, landing and manager sessions run after 419 and 420.
 - Hold (user, 2026-12-28, after 422): lifted by the user 2026-12-28; 422's worker closed and finished, 425 starts.
 - 425 (merged 2026-12-28): see EPIC-decisions.md; its live check of reply sizes passed.
-- After 428 merges: tell manager `maestro-mgr-d07df4be` (lone tasks 426 and 429); its 429 is blocked by 428 (their message, 2026-12-28).
+- 428 (merged 2026-12-28): see EPIC-decisions.md. Open check: the next Docker task on 0.16.178 or later: average reply size against 424 (799), 426 (661) and 428 (627), one done report only, main session growth after the scribe reply.
+- Landing cost against 418: measured by lone task 431 (manager `maestro-mgr-c82c53c2`), not here.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
@@ -44,6 +45,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 428 (shorter agent replies, one done report for a Docker worker) | plugin.json, plugin libs, report defaults, agent files, landing reference, orchestrator template | Patch bump. Overlaps 427 (outside the epic) on plugin.json and generated libs: parallel OK, whoever merges second bumps and rebuilds. |
+| 1 | 430 (doubts, failures, skipped checks outside the 500-character limit) | plugin.json, plugin libs, report defaults, writing style, agent files, orchestrator template | Patch bump. After 427 (lone, manager `maestro-mgr-c82c53c2`); overlaps 429 (lone): whoever merges second bumps and rebuilds. |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).
