@@ -11,7 +11,9 @@
       "evidence": "q001; same as 424 q002 and q003",
       "topic": "repl-gate-file-text",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.730Z",
+      "decision_note": "already fixed by task 427 itself"
     },
     {
       "id": "p002",
@@ -25,7 +27,9 @@
       "evidence": "@test HANDOFF: blocked; q001 answered option B (host test agent wrote landing-write-only-427*.test.ts)",
       "topic": "guard fix blocks its own tests",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.730Z",
+      "decision_note": "already fixed by task 427 itself"
     },
     {
       "id": "p003",
@@ -39,7 +43,9 @@
       "evidence": "manager answer q001: 'criterion 7 was not checked by mutation'; reviewer: 'No mutation run'",
       "topic": "mutation check refused",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.769Z",
+      "decision_note": "user agreed to drop; p003 leaves one safety pin checked by reading only"
     },
     {
       "id": "p004",
@@ -53,7 +59,9 @@
       "evidence": "q001 answer: landing-212 line 389; container run: landing-212.test.ts 42 passed 1 skipped",
       "topic": "env-dependent test",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.769Z",
+      "decision_note": "user agreed to drop; p003 leaves one safety pin checked by reading only"
     },
     {
       "id": "p005",
@@ -67,7 +75,9 @@
       "evidence": "maestro-epic: is not a review file ... (expected ...review[-N].md)",
       "topic": "review file naming",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.769Z",
+      "decision_note": "user agreed to drop; p003 leaves one safety pin checked by reading only"
     },
     {
       "id": "p006",
@@ -80,7 +90,9 @@
       "evidence": "q002; 428 merges first",
       "topic": "host-refresh-paste",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-29T15:50:17.809Z",
+      "decision_note": "existing task 384"
     }
   ]
 }

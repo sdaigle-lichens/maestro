@@ -9945,6 +9945,77 @@
       "file": "inbox/n007-from-manager-sidebar.md",
       "at": "2026-12-29T15:34:20.353Z",
       "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "note",
+      "id": "n008",
+      "from_epic": "manager-sidebar",
+      "from": "maestro-mgr-aca736ab",
+      "subject": "435 merged: hold on main is over",
+      "file": "inbox/n008-from-manager-sidebar.md",
+      "at": "2026-12-29T15:39:22.160Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n008",
+      "file": "inbox/n008-from-manager-sidebar.md",
+      "at": "2026-12-29T15:39:32.172Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "question",
+      "id": "q099",
+      "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "file": "inbox/q099-433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "source": ".claude/maestro-tasks/notes/433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.question.md",
+      "at": "2026-12-29T15:44:56.422Z",
+      "from": "token-saving-433"
+    },
+    {
+      "kind": "answer",
+      "id": "q099",
+      "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "text": "The host refresh:runtime ran in this worktree and the changed plugin libs now match .claude/scripts/lib. Go on: parity test, affected tests, every test file that uses priorReportSeeds or the PRIOR bodies (m068), then the commit approval request, with its file in .claude/maestro-tasks/notes/ (the host cannot open the container's /tmp). In it, give the growth per agent (cap 300).",
+      "at": "2026-12-29T15:47:33.273Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r399",
+      "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "file": "inbox/r399-433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "at": "2026-12-29T15:48:14.684Z",
+      "from": "token-saving-433"
+    },
+    {
+      "kind": "ack",
+      "id": "r399",
+      "file": "inbox/r399-433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "at": "2026-12-29T15:50:17.830Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r400",
+      "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "file": "inbox/r400-433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "at": "2026-12-29T15:51:02.727Z",
+      "from": "token-saving-433"
+    },
+    {
+      "kind": "ack",
+      "id": "r400",
+      "file": "inbox/r400-433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "at": "2026-12-29T15:58:30.142Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r401",
+      "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "file": "inbox/r401-433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+      "at": "2026-12-29T16:01:08.789Z",
+      "from": "token-saving-433"
     }
   ],
   "boundaries": {
@@ -9954,9 +10025,9 @@
     }
   },
   "merge_turn": {
-    "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
-    "base": "6134306b0b0f22836160a9abfc3d415ba2b84fae",
-    "at": "2026-12-29T01:30:30.814Z"
+    "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+    "base": "58e841304b090216a30dc8d467e5620c3ccde917",
+    "at": "2026-12-29T15:58:28.414Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -10384,6 +10455,12 @@
       "base": "6134306b0b0f22836160a9abfc3d415ba2b84fae",
       "result": "green",
       "at": "2026-12-29T01:46:31.034Z"
+    },
+    "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md": {
+      "commit": "764707e4560cedb02d4529df12f22c6e56bf5cd4",
+      "base": "58e841304b090216a30dc8d467e5620c3ccde917",
+      "result": "green",
+      "at": "2026-12-29T16:00:57.551Z"
     }
   },
   "suite_attempts": {

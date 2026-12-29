@@ -2997,7 +2997,7 @@
     }
   },
   "384-exploration-a-trusted-host-refresh-of-a-docker-worker-s-runtime-mirrors-so-the-user-no-longer-types-refresh-runtime.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "380-options-note-a-docker-worker-s-host-refresh-runtime-without-the-user-s-command.md"
     ]
@@ -3511,9 +3511,10 @@
     }
   },
   "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   },
   "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md": {
     "status": "done",
@@ -3534,5 +3535,12 @@
       "sha": "4f0313225829f1126273f6c4653df97b267dbffd",
       "at": "2026-12-29T15:38:56.491Z"
     }
+  },
+  "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md": {
+    "status": "ready",
+    "blockedBy": [
+      "435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md"
+    ],
+    "epic": "manager-sidebar"
   }
 }

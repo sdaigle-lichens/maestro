@@ -79,6 +79,11 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 | --- | --- | --- | --- |
 | 9 | 434 question as a normal chat message, options above the reply box | main | manager page route, utils/manager-page.ts, managers-rail skill (with 435); renderer only, no plugin bump |
 | 10 | 435 managers with no epic: avatar and manager page | main, rebases after 434 merges | same three files as 434; guarded core/manager-page.ts (cold review); no plugin bump |
+| 11 | 436 open question stays correct; never type into an open menu | main, after 435 (merged 4f031322) | guarded core/manager-page.ts and core/manager-menu.ts (cold review); no plugin bump; samples: .claude/maestro-tasks/notes/436-samples.json |
+
+436 decision (user, 2026-12-29): free text typed into a menu closes an open question; a listed option never does.
+Also (user, 2026-12-29, after the captured replay): the app remembers the newest question per session, because
+`getSessionMessages` briefly returns an older view after a channel event; an older view never closes or reopens one.
 
 434 decisions (user, 2026-12-29): info style, not amber; options leave the chat message only while the
 question is open, and return once it is answered.

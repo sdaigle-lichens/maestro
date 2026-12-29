@@ -1000,6 +1000,34 @@
       "topic": "approval-request-file-in-container-tmp",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p171",
+      "source": {
+        "kind": "worker",
+        "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+        "session": "token-saving-433"
+      },
+      "at": "2026-12-29T15:44:38.647Z",
+      "description": "Reviewer passed round 1 (SUCCESS) while naming as doubts two wording gaps in criterion 2 (handoff-only-counts-as-new not stated; skipped checks missing from the opening clause); the scribe caught them and sent them back. Cost: a round-2 backend run, a re-review and a second test run.",
+      "evidence": "reviewer reply round 1 doubts: 'That an item known only from a handoff file counts as new is implied by the list, not stated'; scribe HANDOFF: PARTIAL",
+      "topic": "reviewer passes unmet criterion as doubt",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p172",
+      "source": {
+        "kind": "worker",
+        "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
+        "session": "token-saving-433"
+      },
+      "at": "2026-12-29T15:44:38.752Z",
+      "description": "Auto mode in the container denied pnpm refresh:runtime, so 2 parity.test.ts mirror tests stayed red through every step. Cost: every agent restated the same known failure, and the host still has to run the refresh.",
+      "evidence": "backend reply: parity.test.ts 2 mirror tests fail; refresh:runtime blocked by auto mode",
+      "topic": "stale .claude/scripts mirrors in worker",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

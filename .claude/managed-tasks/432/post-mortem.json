@@ -25,7 +25,9 @@
       "evidence": "maestro:reviewer round 2: HANDOFF: FAIL: backend code; openPurge (maestro.tsx:2013) skipped the dialog when only secretScanFiles was non-empty",
       "topic": "incomplete app surface",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.857Z",
+      "decision_note": "already fixed in 432 before its merge"
     },
     {
       "id": "p003",
@@ -39,7 +41,9 @@
       "evidence": "handoff-issues: test: NO ROUTE for HANDOFF: success — /Users/samuel-d/Documents/gits/maestro/.claude/channels/task-432/reviewer/test.2.md",
       "topic": "handoff label format",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.938Z",
+      "decision_note": "user agreed to drop; p005: app windows still unseen on a screen"
     },
     {
       "id": "p004",
@@ -53,7 +57,9 @@
       "evidence": "test round 1 untested list: check-runtime wiring, verify notice; [manager message] \"criterion 5 ... has no test: send it back to @test\"",
       "topic": "test coverage gap",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.938Z",
+      "decision_note": "user agreed to drop; p005: app windows still unseen on a screen"
     },
     {
       "id": "p005",
@@ -67,7 +73,9 @@
       "evidence": "@backend round 3 changed maestro.tsx and install-report-card.tsx; @test: ScanUninstallDialog, PurgeDialog and RemovalCard not exported, so pinned at source level only",
       "topic": "workflow fit / UI verification",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.938Z",
+      "decision_note": "user agreed to drop; p005: app windows still unseen on a screen"
     },
     {
       "id": "p006",
@@ -81,7 +89,9 @@
       "evidence": "@backend round 1: \"Auto mode blocked pnpm refresh:runtime\"; parity.test.ts 2 failed in every later run",
       "topic": "stale runtime mirrors",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "task",
+      "decided_at": "2026-12-29T15:50:17.981Z",
+      "decision_note": "existing task 384"
     },
     {
       "id": "p007",
@@ -94,7 +104,9 @@
       "evidence": "Reported by the session 'Maestro worker context bloat' after comparing 432: .claude/channels/task-432/.consumed/scribe/reviewer.1.md; the scribe reported it as not handled, and that session did not find it in the checklist on main. The manager has not read the file itself (auto mode blocked the command).",
       "topic": "skill gaps not handled",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.899Z",
+      "decision_note": "already in maestro-review-checklist, item 5"
     }
   ]
 }

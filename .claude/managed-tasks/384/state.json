@@ -1,0 +1,12 @@
+{
+  "slug": "task:384",
+  "created_at": "2026-12-29T15:50:18.022Z",
+  "manager": {
+    "name": "maestro-mgr-c82c53c2",
+    "set_at": "2026-12-29T15:50:18.023Z",
+    "session_id": "c82c53c2-9968-47fe-a8fb-8a5afdc367fd"
+  },
+  "workers": [],
+  "log": [],
+  "task": "384-exploration-a-trusted-host-refresh-of-a-docker-worker-s-runtime-mirrors-so-the-user-no-longer-types-refresh-runtime.md"
+}

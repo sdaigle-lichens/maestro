@@ -11,7 +11,9 @@
       "evidence": "Task 424 questions q001 and q002: the @test agent was refused twice, 2 extra worker stops, 4 hook cases not written",
       "topic": "repl-gate-file-text",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.610Z",
+      "decision_note": "already fixed by task 427"
     },
     {
       "id": "p002",
@@ -25,7 +27,9 @@
       "evidence": "test agent: 'Maestro landing gate: No matching approval: no approval record exists for this stop yet ... --stop \"commit\"'",
       "topic": "commit gate blocks test repos",
       "priority": "high",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.610Z",
+      "decision_note": "already fixed by task 427"
     },
     {
       "id": "p003",
@@ -39,7 +43,9 @@
       "evidence": "cold review round 1: 'The allowlist is empty ([]), so the private-key false alarm at approval-guard-231.test.ts:62 is not cleared'; backend round 2: 'The allowlist entry was never written (its script was blocked)'",
       "topic": "unverified write reported done",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.692Z",
+      "decision_note": "one-off, caught or worked around at the time"
     },
     {
       "id": "p004",
@@ -53,7 +59,9 @@
       "evidence": "test agent: 'I have no direct Write tool in this session. My tools are REPL and Poll'",
       "topic": "answer assumed unavailable tool",
       "priority": "normal",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.692Z",
+      "decision_note": "one-off, caught or worked around at the time"
     },
     {
       "id": "p005",
@@ -67,7 +75,9 @@
       "evidence": "test round 2: 'class failure-outside-exit-2 ... A failure outside that try (load-time...) exits 1'",
       "topic": "crash exit code contract",
       "priority": "low",
-      "status": "unreviewed"
+      "status": "drop",
+      "decided_at": "2026-12-29T15:50:17.654Z",
+      "decision_note": "already fixed in 424 before its merge"
     }
   ]
 }
