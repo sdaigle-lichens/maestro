@@ -3,8 +3,8 @@ name: plugin-libs-parity
 description: "How src/core reaches the plugin's hooks: build-plugin-libs.mjs bundles plugin-entries/*.ts into committed CJS in plugins/maestro/scripts/lib. Use when a src/core edit isn't reaching a hook, a bundle diff looks spurious, before changing an export, or before saying a subcommand doesn't exist."
 metadata:
   type: concept-skill
-  version: "3.106"
-  last-update: 175fc6242f5a80536402ad309cd0a567bbf750c4
+  version: "3.107"
+  last-update: 90f2cae88cad69125c0b9f2f91f50d55090f69a4
   cleaned-size: 14224
   cleaned-sub-size: 38319
 ---
@@ -96,7 +96,7 @@ third-party dependency makes the entry unbuildable, or worse, makes it fail at h
 | `maestro-session` | yes | **never** | every hook, unconditionally |
 | `maestro-epic` | yes | no | `maestro-epic.cjs`, the approval and question gates |
 | `maestro-worker-runtime` | yes | no | the Docker worker launcher |
-| `maestro-skill-availability` | yes | no | stale-reference check, sandbox-excluded commands, install |
+| `maestro-skill-availability` | yes | no | stale-reference check, sandbox-excluded commands, install, uninstall, the secret scan's git hook (`432`) |
 | `maestro-agent-sync` | yes | **never** | `maestro-agent-forks.cjs`, `maestro-step0.js` |
 | `maestro-skill-regions` | yes | no | installers, render script |
 | `maestro-seed` | yes | no | install, `maestro-workflow-drift.cjs` |
@@ -131,6 +131,10 @@ changing:
 - [`maestro-worker-runtime`](sub-concepts/worker-runtime-bundle.md)
 - [`maestro-skill-availability` and the smaller bundles](sub-concepts/other-bundles.md)
 
+**`secret-scan-hook.ts` (`432`)** rides `maestro-skill-availability`. `maestro-install.js`,
+`maestro-uninstall.js` and `maestro-secret-scan-hook.cjs` call it with no guard, so a stale bundle throws;
+`maestro-check-runtime.cjs` calls `secretScanNotice` in a try/catch, so there it only drops the notice.
+
 ## Keep `node:sqlite` out
 
 Nothing fails when a bundle marked "never" or "no" gains it; the scripts just start throwing on a `node`
@@ -157,7 +161,8 @@ grep -c "node:sqlite" plugins/maestro/scripts/lib/<name>.cjs   # → 0
 `test/isolation.test.ts` (a reviewed allow-list of `src/core`/`src/main` files importing `child_process`)
 and `test/core/claude.test.ts`'s "spawns nothing" walk fail when one of them spawns. When a hook needs a
 process, spawn in the script under `plugins/maestro/scripts/` and keep a pure parser in core
-(`parsePsLine`), or inject the runner as a port, as every git helper in the bundles does.
+(`parsePsLine`), or inject the runner as a port, as every git helper in the bundles does (and
+`secret-scan-hook.ts`, through `ScanRunner`).
 
 Allow-listed modules that bundles carry: `epic-boundary.ts` (read-only `git`), `approval-guard.ts`
 (`spawnSync` of a real shell to expand a script word's glob or brace: argv only, no rc files, minimal env,

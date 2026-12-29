@@ -8,8 +8,8 @@
       "type": "function",
       "name": "addChannelAllowRules",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 605,
-      "end_line": 622,
+      "start_line": 606,
+      "end_line": 623,
       "signature": "function addChannelAllowRules(settings: Settings, rules: string[], drop: string[] = []): { added: string[]; changed: boolean; }",
       "contentHash": "b87d213d76658dae4ba60c5f79980f13e27913dfe0588c38532e48a5e67319ba",
       "status": "live",
@@ -26,8 +26,8 @@
       "type": "function",
       "name": "removeSandboxReadWrite",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 559,
-      "end_line": 561,
+      "start_line": 560,
+      "end_line": 562,
       "signature": "function removeSandboxReadWrite(settings: Settings, entries: string[]): boolean",
       "contentHash": "02632d08aa17aba04bc6c67ba1ce9a4720a2f7a481d0d48e99ba3e130ad806a5",
       "status": "live",
@@ -44,8 +44,8 @@
       "type": "function",
       "name": "refreshStaleRuntime",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 1327,
-      "end_line": 1351,
+      "start_line": 1358,
+      "end_line": 1382,
       "signature": "function refreshStaleRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport | null>",
       "contentHash": "e5f2ab7d78e5b00e7275a17e542b59256914d1b3442a9a1faa6c182f9132e30a",
       "status": "live",
@@ -80,10 +80,10 @@
       "type": "function",
       "name": "installRuntime",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 1046,
-      "end_line": 1286,
+      "start_line": 1047,
+      "end_line": 1297,
       "signature": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "contentHash": "88e705f261bba615df2ff08f55d91a9e6edd7c5dd66ba703c8bd28f6bbc96d6e",
+      "contentHash": "3475796f6dfb50b09b0487c81d42fbbcddc879d52753353522f79f2e5775539c",
       "status": "live",
       "ast": {},
       "agent": {
@@ -116,8 +116,8 @@
       "type": "function",
       "name": "removeSandboxLists",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 568,
-      "end_line": 587,
+      "start_line": 569,
+      "end_line": 588,
       "signature": "function removeSandboxLists(settings: Settings, entries: string[], keys: readonly SandboxList[]): boolean",
       "contentHash": "1dbeba1dbeac7fcf30ccfa515bcc8bde1d6046e3ef34f6af50a133db8153ad1b",
       "status": "live",
@@ -134,8 +134,8 @@
       "type": "function",
       "name": "removeApprovalDenyRules",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 697,
-      "end_line": 699,
+      "start_line": 698,
+      "end_line": 700,
       "signature": "function removeApprovalDenyRules(settings: Settings): boolean",
       "contentHash": "fb0e08342470c5c916fe46e14200d1a3b55fe56e6c5a72e2f96823a2bd432e91",
       "status": "live",
@@ -170,8 +170,8 @@
       "type": "function",
       "name": "installOrchestratorSkill",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 810,
-      "end_line": 835,
+      "start_line": 811,
+      "end_line": 836,
       "signature": "function installOrchestratorSkill(templatePath: string, destPath: string): { action: OrchestratorSkillAction; regions: string[]; backup: string | null; }",
       "contentHash": "0bc5b53615fa60cebf2cfb2e75440c66f2972f78cbfe004917dfb61934b65369",
       "status": "live",
@@ -224,8 +224,8 @@
       "type": "function",
       "name": "channelAllowRules",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 461,
-      "end_line": 463,
+      "start_line": 462,
+      "end_line": 464,
       "signature": "function channelAllowRules(projectRoot: string): string[]",
       "contentHash": "f3a2b3a6694a3508f6e07562f8aa598a9a9a678055611fdae1d77be50888a707",
       "status": "live",
@@ -260,8 +260,8 @@
       "type": "function",
       "name": "realMainCheckoutRoot",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 435,
-      "end_line": 448,
+      "start_line": 436,
+      "end_line": 449,
       "signature": "function realMainCheckoutRoot(projectRoot: string): string",
       "contentHash": "06fcf89bea35e980e8daececfbb151e241dad63a881eca1557b389d5736e1938",
       "status": "live",
@@ -278,8 +278,8 @@
       "type": "function",
       "name": "workerSandboxEntries",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 491,
-      "end_line": 493,
+      "start_line": 492,
+      "end_line": 494,
       "signature": "function workerSandboxEntries(projectRoot: string): string[]",
       "contentHash": "4784335249f155d793e4d9c7b40e8451ee223e60e1cf0a3bd6509ebc8af0be73",
       "status": "live",
@@ -296,8 +296,8 @@
       "type": "function",
       "name": "requirePluginRoot",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 108,
-      "end_line": 117,
+      "start_line": 109,
+      "end_line": 118,
       "signature": "function requirePluginRoot(pluginRoot?: string): string",
       "contentHash": "d4e272ccc8d60472ca1c435b1e5d42f945f8ceab8decc01af99de8247576db57",
       "status": "live",
@@ -314,8 +314,8 @@
       "type": "function",
       "name": "addSandboxAllowWrite",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 536,
-      "end_line": 538,
+      "start_line": 537,
+      "end_line": 539,
       "signature": "function addSandboxAllowWrite(settings: Settings, entries: string[]): string[]",
       "contentHash": "559dfd99c71bc105635fa1f990a617e2458c9005b2e6f980786387e893673e63",
       "status": "live",
@@ -368,8 +368,8 @@
       "type": "function",
       "name": "channelWriteAbsoluteRule",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 451,
-      "end_line": 453,
+      "start_line": 452,
+      "end_line": 454,
       "signature": "function channelWriteAbsoluteRule(mainRoot: string): string",
       "contentHash": "0d0451ccd135f922ee423e2ec69ec9f7ac40c550ae08f6384034fd8a4d61b31b",
       "status": "live",
@@ -386,8 +386,8 @@
       "type": "function",
       "name": "ensureRepoRootGitignore",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 907,
-      "end_line": 910,
+      "start_line": 908,
+      "end_line": 911,
       "signature": "function ensureRepoRootGitignore(repoRoot: string | null): boolean",
       "contentHash": "bf308681f2dfedfe22ce2125edeabe44c97ac0fbb75a61c5ec982a47455406d4",
       "status": "live",
@@ -404,8 +404,8 @@
       "type": "function",
       "name": "findRepoRoot",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 889,
-      "end_line": 899,
+      "start_line": 890,
+      "end_line": 900,
       "signature": "function findRepoRoot(startDir: string): string | null",
       "contentHash": "1feae0dc5add9560d26af2324d1cfc3b59bb180e28ad67af3063fac8f2101c7b",
       "status": "live",
@@ -422,8 +422,8 @@
       "type": "function",
       "name": "settingsPathFor",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 761,
-      "end_line": 763,
+      "start_line": 762,
+      "end_line": 764,
       "signature": "function settingsPathFor(projectRoot: string): string",
       "contentHash": "60bc3c6c47e24001b267c6e7e6368e0a81c5633228e491d7051395dce1622b28",
       "status": "live",
@@ -476,8 +476,8 @@
       "type": "function",
       "name": "hasHook",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 383,
-      "end_line": 385,
+      "start_line": 384,
+      "end_line": 386,
       "signature": "function hasHook(settings: Settings, reg: HookRegistration): boolean",
       "contentHash": "758d8a52b7402ba6262db6f9aad6626551819d7bfa551d53c16cda10c1a759d0",
       "status": "live",
@@ -494,8 +494,8 @@
       "type": "function",
       "name": "installStatus",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 936,
-      "end_line": 1027,
+      "start_line": 937,
+      "end_line": 1028,
       "signature": "function installStatus(projectRoot: string, pluginRoot?: string): Promise<InstallStatus>",
       "contentHash": "ab3d8683b70f394c547d13a7397202dd05870db157d089aa916d58a1971a77a2",
       "status": "live",
@@ -512,8 +512,8 @@
       "type": "function",
       "name": "workerModulesAllowEntries",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 482,
-      "end_line": 484,
+      "start_line": 483,
+      "end_line": 485,
       "signature": "function workerModulesAllowEntries(projectRoot: string): string[]",
       "contentHash": "7877ae8af5641efe75d727006a7af2c8240979bff59f0176648b3bc328121d56",
       "status": "live",
@@ -530,8 +530,8 @@
       "type": "function",
       "name": "addApprovalDenyRules",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 685,
-      "end_line": 694,
+      "start_line": 686,
+      "end_line": 695,
       "signature": "function addApprovalDenyRules(settings: Settings): string[]",
       "contentHash": "7f866354c9229c5acdea14b5317e015adf340347eb5ecee19de7ef294d5e39e2",
       "status": "live",
@@ -584,8 +584,8 @@
       "type": "function",
       "name": "appendGitignoreEntries",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 874,
-      "end_line": 886,
+      "start_line": 875,
+      "end_line": 887,
       "signature": "function appendGitignoreEntries(gitignorePath: string, entries: string[]): boolean",
       "contentHash": "55890e1aaab66925416cc10654bfea891333f686a910d4aedb96ff59980d9d04",
       "status": "live",
@@ -620,8 +620,8 @@
       "type": "function",
       "name": "writeJsonAtomic",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 788,
-      "end_line": 790,
+      "start_line": 789,
+      "end_line": 791,
       "signature": "function writeJsonAtomic(target: string, value: unknown): void",
       "contentHash": "f92e19026dabd781a250f0231edc01a19407a51a51b837a6e85f4995107b71f9",
       "status": "live",
@@ -638,8 +638,8 @@
       "type": "function",
       "name": "shippedRuntimeVersion",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 126,
-      "end_line": 132,
+      "start_line": 127,
+      "end_line": 133,
       "signature": "function shippedRuntimeVersion(pluginRoot?: string): string",
       "contentHash": "216886202d5caefa613b07fb18772c2ba420015d7ff80ce8080447480a3ed6cc",
       "status": "live",
@@ -656,8 +656,8 @@
       "type": "function",
       "name": "refusedReport",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 1289,
-      "end_line": 1313,
+      "start_line": 1320,
+      "end_line": 1344,
       "signature": "function refusedReport(projectRoot: string, root: string, refusal: ConfigRefusal): Promise<InstallReport>",
       "contentHash": "371659afe45579b60b06ef61671f8ca530a2f5569ba1838055d02ed4c3f5a4ca",
       "status": "live",
@@ -692,8 +692,8 @@
       "type": "function",
       "name": "readSettings",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 772,
-      "end_line": 785,
+      "start_line": 773,
+      "end_line": 786,
       "signature": "function readSettings(settingsPath: string): Settings",
       "contentHash": "a0bab745829004c8ade1593c8c510be7ac9a503a38ad9677c658a182c6dfa0ed",
       "status": "live",
@@ -746,8 +746,8 @@
       "type": "function",
       "name": "removeRetiredHooks",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 757,
-      "end_line": 759,
+      "start_line": 758,
+      "end_line": 760,
       "signature": "function removeRetiredHooks(settings: Settings): string[]",
       "contentHash": "dde408d93889a1f1c9a53f4641ca1a23022b4f06c16c80f9c5d4626fde041bf1",
       "status": "live",
@@ -764,8 +764,8 @@
       "type": "function",
       "name": "workersCacheAllowEntries",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 474,
-      "end_line": 476,
+      "start_line": 475,
+      "end_line": 477,
       "signature": "function workersCacheAllowEntries(projectRoot: string): string[]",
       "contentHash": "8482596f12e758186ef5e08f0084038d2a780ef99bb050641e376e56c3ba4c06",
       "status": "live",
@@ -782,8 +782,8 @@
       "type": "function",
       "name": "removeChannelAllowRule",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 667,
-      "end_line": 669,
+      "start_line": 668,
+      "end_line": 670,
       "signature": "function removeChannelAllowRule(settings: Settings, projectRoot: string): boolean",
       "contentHash": "43295524d183c413935160a5cdb435f6cc8ba88012f8645bb549fd6689fa5227",
       "status": "live",
@@ -800,8 +800,8 @@
       "type": "function",
       "name": "addSandboxList",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 514,
-      "end_line": 529,
+      "start_line": 515,
+      "end_line": 530,
       "signature": "function addSandboxList(settings: Settings, key: SandboxList, entries: string[]): string[]",
       "contentHash": "7f6fb791dc07424c27afd1cdba50d0427225dfdffb513a0418404927db686a59",
       "status": "live",
@@ -818,8 +818,8 @@
       "type": "function",
       "name": "defaultPluginRoot",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 102,
-      "end_line": 106,
+      "start_line": 103,
+      "end_line": 107,
       "signature": "function defaultPluginRoot(): string | null",
       "contentHash": "61f48658cfb777bbdf3c08e638027a26e5f967c347f24978f2e25aa159f1b0aa",
       "status": "live",
@@ -836,8 +836,8 @@
       "type": "function",
       "name": "addSandboxAllowRead",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 541,
-      "end_line": 543,
+      "start_line": 542,
+      "end_line": 544,
       "signature": "function addSandboxAllowRead(settings: Settings, entries: string[]): string[]",
       "contentHash": "0a6f5bf5ca726f4e138f87201bff36b085b2a46d2fda5a603573d9d545cde289",
       "status": "live",
@@ -854,8 +854,8 @@
       "type": "type-def",
       "name": "PermissionKey",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 624,
-      "end_line": 624,
+      "start_line": 625,
+      "end_line": 625,
       "signature": "type PermissionKey = \"allow\" | \"deny\";",
       "contentHash": "2f90b9c6169a0303c8a45ea41476387dd53a604bfbecb3c27ef5e285200e5a75",
       "status": "live",
@@ -872,8 +872,8 @@
       "type": "function",
       "name": "addMissingHooks",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 388,
-      "end_line": 405,
+      "start_line": 389,
+      "end_line": 406,
       "signature": "function addMissingHooks(settings: Settings, regs: HookRegistration[] = HOOK_REGISTRATIONS): string[]",
       "contentHash": "deb0f2289c1adff65d4bbd94681e794d6f1e3dd8741449911eab4c43acd8fa47",
       "status": "live",
@@ -890,8 +890,8 @@
       "type": "function",
       "name": "channelLocalAllowRule",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 456,
-      "end_line": 458,
+      "start_line": 457,
+      "end_line": 459,
       "signature": "function channelLocalAllowRule(projectRoot: string): string",
       "contentHash": "aebc7323b0a0d408ed6dfdf3376101c669b003a072eed090586133ecdaccaa03",
       "status": "live",
@@ -908,8 +908,8 @@
       "type": "function",
       "name": "ensureDir",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 794,
-      "end_line": 796,
+      "start_line": 795,
+      "end_line": 797,
       "signature": "function ensureDir(dir: string): void",
       "contentHash": "db31de156a427534ccb60f7844c92568425e7c791268a14087f800f9cf64f042",
       "status": "live",
@@ -926,8 +926,8 @@
       "type": "function",
       "name": "removeSandboxAllowRead",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 564,
-      "end_line": 566,
+      "start_line": 565,
+      "end_line": 567,
       "signature": "function removeSandboxAllowRead(settings: Settings, entries: string[]): boolean",
       "contentHash": "a13b9e6a0931b6406fbb9984b52d07f5f6696a2346397ea74087581a01fd30ff",
       "status": "live",
@@ -944,8 +944,8 @@
       "type": "function",
       "name": "permissionList",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 631,
-      "end_line": 644,
+      "start_line": 632,
+      "end_line": 645,
       "signature": "function permissionList(settings: Settings, key: PermissionKey): { perms: Partial<Record<PermissionKey, unknown>>; rules: unknown[]; } | null",
       "contentHash": "ee01c5409d0bc82394f96885467dbd3990fbc9482b4935fb7a1dc7eb342597ee",
       "status": "live",
@@ -962,8 +962,8 @@
       "type": "function",
       "name": "updateHookMatchers",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 709,
-      "end_line": 726,
+      "start_line": 710,
+      "end_line": 727,
       "signature": "function updateHookMatchers(settings: Settings, regs: HookRegistration[] = HOOK_REGISTRATIONS): string[]",
       "contentHash": "ce335b377fe9269f3672057d22b02f7a023fe67ac1e3a6a3fcb7e98a6639fce6",
       "status": "live",
@@ -998,8 +998,8 @@
       "type": "function",
       "name": "launchesAllowReadEntries",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 502,
-      "end_line": 505,
+      "start_line": 503,
+      "end_line": 506,
       "signature": "function launchesAllowReadEntries(env: Record<string, string | undefined> = process.env): string[]",
       "contentHash": "3bd9e122ff916d2226f221089855e40ef08a1d1bf25d8084d2a37fb449ef9802",
       "status": "live",
@@ -1016,10 +1016,28 @@
       "type": "function",
       "name": "addSandboxReadWrite",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 548,
-      "end_line": 552,
+      "start_line": 549,
+      "end_line": 553,
       "signature": "function addSandboxReadWrite(settings: Settings, entries: string[]): string[]",
       "contentHash": "acc1225b99e87f81a8609600e4b8c789c4b9f9e09ad8df987add026dd943df39",
+      "status": "live",
+      "ast": {},
+      "agent": {
+        "authored_by": null,
+        "stale": false
+      }
+    },
+    {
+      "_key": "af9db694b76233e3f200ff65af1356c0",
+      "displayKey": "updating-maestro::function::runSecretScanProcess",
+      "concept": "updating-maestro",
+      "type": "function",
+      "name": "runSecretScanProcess",
+      "filepath": "apps/maestro/src/core/install.ts",
+      "start_line": 1303,
+      "end_line": 1317,
+      "signature": "function runSecretScanProcess(cmd: string, args: string[], opts: { cwd: string; env: NodeJS.ProcessEnv }): { status: number | null; stdout: string; stderr: string; } | null",
+      "contentHash": "d7f5482b0fbbd9a9ac84193bf395fefefbab8ef5240183f28b8d9f033a64d96e",
       "status": "live",
       "ast": {},
       "agent": {
@@ -1052,8 +1070,8 @@
       "type": "function",
       "name": "findUpPluginRoot",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 85,
-      "end_line": 94,
+      "start_line": 86,
+      "end_line": 95,
       "signature": "function findUpPluginRoot(start: string): string | null",
       "contentHash": "8a20dc6b3c71bb62d25474d8923e3e2ef03f31138d40b4b607e7240b7ee7d20b",
       "status": "live",
@@ -1070,8 +1088,8 @@
       "type": "function",
       "name": "projectPath",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 798,
-      "end_line": 800,
+      "start_line": 799,
+      "end_line": 801,
       "signature": "function projectPath(projectRoot: string, dest: string): string",
       "contentHash": "8b30392325aee3a0382ec8bf4a5e088cb1c1e3015630650a7dcc4a1898e1f5f8",
       "status": "live",
@@ -1088,8 +1106,8 @@
       "type": "type-def",
       "name": "SandboxList",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 512,
-      "end_line": 512,
+      "start_line": 513,
+      "end_line": 513,
       "signature": "type SandboxList = \"allowWrite\" | \"allowRead\";",
       "contentHash": "dde325867fe94dd71fe077a296e1ca04ad53fb9edeb6446e06a98d0deaecec61",
       "status": "live",
@@ -1142,8 +1160,8 @@
       "type": "function",
       "name": "homeRelativeEntries",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 507,
-      "end_line": 510,
+      "start_line": 508,
+      "end_line": 511,
       "signature": "function homeRelativeEntries(projectRoot: string, rel: string): string[]",
       "contentHash": "2cfd3606debf832e6dff7f3f818915bae8c11bfd401339da96916062f92592d6",
       "status": "live",
@@ -1160,8 +1178,8 @@
       "type": "function",
       "name": "runtimeAssets",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 340,
-      "end_line": 342,
+      "start_line": 341,
+      "end_line": 343,
       "signature": "function runtimeAssets(_pluginRoot?: string): RuntimeAsset[]",
       "contentHash": "a332e955fe5e42583641df1290f88dccc49eb773c98b495374d5e0d39855d588",
       "status": "live",
@@ -1178,8 +1196,8 @@
       "type": "function",
       "name": "removePermissionRules",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 650,
-      "end_line": 660,
+      "start_line": 651,
+      "end_line": 661,
       "signature": "function removePermissionRules(settings: Settings, key: PermissionKey, ours: readonly string[]): boolean",
       "contentHash": "28c206002d9fff7113bcd2d6cee9586075cdf04b05cbb024271108773433e215",
       "status": "live",
@@ -1196,8 +1214,8 @@
       "type": "function",
       "name": "runtimeDigest",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 921,
-      "end_line": 934,
+      "start_line": 922,
+      "end_line": 935,
       "signature": "function runtimeDigest(assets: RuntimeAsset[], read: (a: RuntimeAsset) => Buffer | null): string",
       "contentHash": "0fbc32722e5797d5bbc60b2aef1ebb08eb32b903b283d43e6839a83350ca2b0f",
       "status": "live",
@@ -1268,8 +1286,8 @@
       "type": "function",
       "name": "updateHookCommands",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 733,
-      "end_line": 748,
+      "start_line": 734,
+      "end_line": 749,
       "signature": "function updateHookCommands(settings: Settings, regs: HookRegistration[] = HOOK_REGISTRATIONS): string[]",
       "contentHash": "cfaef4f715fac367dd9d475ec0ffe92f1e25b4087b912fab6a60d28215399331",
       "status": "live",
@@ -1286,8 +1304,8 @@
       "type": "function",
       "name": "localSettingsPathFor",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 593,
-      "end_line": 595,
+      "start_line": 594,
+      "end_line": 596,
       "signature": "function localSettingsPathFor(projectRoot: string): string",
       "contentHash": "2d092c55a3d78b1b03ff171b47ce843dcbb61b5ad4684b4696498e408f338f5e",
       "status": "live",
@@ -1340,8 +1358,8 @@
       "type": "type-def",
       "name": "RuntimeAsset",
       "filepath": "apps/maestro/src/core/install.ts",
-      "start_line": 136,
-      "end_line": 143,
+      "start_line": 137,
+      "end_line": 144,
       "signature": "export interface RuntimeAsset {",
       "contentHash": "185ed0027d403735a6caea968c966ac4457cd0335464ed6d0a2948db03fabe98",
       "status": "live",
@@ -1367,65 +1385,26 @@
       }
     },
     {
-      "_key": "00f445299f4bb053299074a109dc9b96",
-      "_from": "vertices/1082c7bec4b3dc1ff266fd2554f436e0",
-      "_to": "vertices/dfccfb520f6c761f3d2ef729660fb877",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 698,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "04a87577049c4d378702903daa57cd60",
-      "_from": "vertices/6da98fd551364e96f651276e522f3d6b",
+      "_key": "014fc58cbb1877eea1ea172b5f913041",
+      "_from": "vertices/10729db7180123f9f506a515d657e0a5",
       "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 685,
+      "line": 569,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "064a7fbe9174284d2577c810f250883a",
+      "_key": "03dc80d6d3653420b76af3c99266d1b4",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/bc01c999064b014cf8581fac17ad95ae",
+      "_to": "vertices/69197352ff8d6877379f9e19a77c91ae",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1084,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "07dc46a9643362a1063233592bd1765b",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/3ee3b0dac7f1470a7bcfaeea536148e2",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1230,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0ac2650e6247a8f1c503a3b247295ef5",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/0c3b74f7adbccfa69b6100b81cb85e43",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1224,
+      "line": 1241,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1445,234 +1424,104 @@
       }
     },
     {
-      "_key": "0dec4d470d180d58deea2dd044a9eed2",
-      "_from": "vertices/6fc62900d928c3864d666d7b33d0ca13",
+      "_key": "0d1606fd08a375819c7edd21eef4614d",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
       "_to": "vertices/9b36c290c5bc96838005735d037ec4cc",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 883,
+      "line": 1088,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "0e32fbc4c7b9bba7944e3786792f5d96",
-      "_from": "vertices/00199e1ae207939b2bdd90e1e4d01ca2",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 606,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0ee938852334a4010f4b83d8434d58ca",
-      "_from": "vertices/7f1499a60a91cdee078c68390f4443d5",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 778,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "0eec474d888138c820b33e866955e02c",
-      "_from": "vertices/1c2acf2fcbb88fe426f1cd7d6ec729e1",
+      "_key": "0d6e07465828cfb846f4c15601fc8329",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
       "_to": "vertices/caf739b20e6f1d543a960b6b2d34c821",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 831,
+      "line": 963,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "0f0e49772f6c879a4ce9c332496e736c",
-      "_from": "vertices/d8bb40eb56cefb45676411f81a3fc8b2",
-      "_to": "vertices/2f6c2074912dcca19f2047b17202c6a9",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 508,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1009c440a3e57e174086bab81c65fc1d",
-      "_from": "vertices/aea14e08272c9b088c55c436a89ab096",
-      "_to": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 550,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "10212eeb5ea8616c0a25cb801f11e5aa",
-      "_from": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 514,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "10b63f2e30bcef500f2a81a70a9e6fdd",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/bc01c999064b014cf8581fac17ad95ae",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1020,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "11074fb9f6e3ee30ce87d6a27a456e6c",
-      "_from": "vertices/aea14e08272c9b088c55c436a89ab096",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 548,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "13278288e3c416cf545b6177e3a44d8c",
-      "_from": "vertices/9b109fc9476ed533484e56ad22efda4a",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 388,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "13e2a837a795225bf21d8fa0296eb38e",
+      "_key": "111a8603851673540d9455545c7af77b",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/9723e9068d23742f1827445549f60a30",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1145,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "15aaabd780dd4c7c14b2b139ef3f24d6",
-      "_from": "vertices/6a05a2f2fc78503ab07f9418c2a1f649",
-      "_to": "vertices/d8bb40eb56cefb45676411f81a3fc8b2",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 483,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "169c9d12867b46275340b937d4d229a7",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/df3bd742b233d8802249d8473023c506",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 938,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "16d209f7919826687e289849f04fe597",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/e40495a205b64a6ab5442973869876fa",
+      "_to": "vertices/46c8a0c87287d19fa73ac2568daa6dd1",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1169,
+      "line": 1173,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "17362eec91ef95f5cc11c7c2a5e0e139",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/e3dfab303b52913d57783eaedc6e1561",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1018,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "1a72245cef62f1e8aa4a6d1446778b2e",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
+      "_key": "1c02f383174bbaa915571b5c3ecadb76",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/c445a280b4c4080b6d7915f0ffd5f485",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1010,
+      "line": 1204,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "1b50d9bad21e4501c3ff04cf2a9f1526",
+      "_key": "1d8bac88f6a32991367670cbb4b8a43f",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/f8a0c92c1671af750b9338ab94af4e10",
+      "_to": "vertices/3ee3b0dac7f1470a7bcfaeea536148e2",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1108,
+      "crosses_concept": true,
+      "line": 1239,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "1cde931352c0cd8594065a9c69963bc0",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/56c3fc30c2e5697a66e4c4c9157438e5",
+      "_key": "1db180ab198b5276a3576ce083071d22",
+      "_from": "vertices/9b2ddad1826f696784b9857e3fbe1fa9",
+      "_to": "vertices/51d3002b41c70e8f5bd2782b7ca65782",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 965,
+      "line": 458,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1db18d91f45ce839f4eb6829fb12fc0a",
+      "_from": "vertices/31840810ba7d95abb2747becae264816",
+      "_to": "vertices/8ec9f6ee5104c6b6b7116a4487d1ac4e",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 493,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "1e317518b74fcf1e47b662fcd67fe294",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/56eb9fa6820e423d1e608c9955659fa2",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1206,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1705,26 +1554,65 @@
       }
     },
     {
-      "_key": "20d88394603f967b287c8fa4d6f2eb56",
+      "_key": "1f17ff7292f7f557db585b0a220f6ebc",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/9b109fc9476ed533484e56ad22efda4a",
+      "_to": "vertices/37d992912413a0aaa2247870abc5b035",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1109,
+      "crosses_concept": true,
+      "line": 1167,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "2164cbf6eb8987eeb91f500d4bd973f3",
-      "_from": "vertices/3da723ab0ed0b14a18bb7b1c4301f795",
-      "_to": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
+      "_key": "1fc240baeaed1fb622c45206fb71b570",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/fb52d14932d20c8b89e3bd4e99157367",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 537,
+      "line": 1061,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2045936e97becd8cffb7c4f98f5619cd",
+      "_from": "vertices/9ec749e409bca392b92704a1c238722e",
+      "_to": "vertices/10729db7180123f9f506a515d657e0a5",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 566,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2094f41af358f451839da9ddbca2e606",
+      "_from": "vertices/1c2acf2fcbb88fe426f1cd7d6ec729e1",
+      "_to": "vertices/caf739b20e6f1d543a960b6b2d34c821",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 832,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "2193189debf85dd7490e0235ae6e12a3",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/9b2ddad1826f696784b9857e3fbe1fa9",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1142,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1744,13 +1632,26 @@
       }
     },
     {
-      "_key": "257475134cd8119259f31c6c87c0b910",
+      "_key": "22c3c1bafbccdc1625dd9d0e6b8454ec",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/7f1499a60a91cdee078c68390f4443d5",
+      "_to": "vertices/73325cf578a286ba2bf0e02894e9d253",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1059,
+      "line": 1148,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "23c38735c6d044ce18517f799bdcb78b",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/360fb848db8a635aef31060278d7567d",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1165,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1770,6 +1671,32 @@
       }
     },
     {
+      "_key": "298062a0043755a7b184c5efb16a0308",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/bc01c999064b014cf8581fac17ad95ae",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 944,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "29d2f196cb3c3936b95d604219b30cb7",
+      "_from": "vertices/1082c7bec4b3dc1ff266fd2554f436e0",
+      "_to": "vertices/dfccfb520f6c761f3d2ef729660fb877",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 699,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "29dcbb28fbd9f3f75121fbb91a0e7286",
       "_from": "vertices/6e453334fd4063b327f150e71b2b12b4",
       "_to": "vertices/5e81ed592e7d7ae8e9c7206326ea588a",
@@ -1783,65 +1710,26 @@
       }
     },
     {
-      "_key": "29ed381a360c7c23c6269bc3e045eec8",
+      "_key": "2dfa73061b85f5a56004982b979fe39d",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/a35846aab3124657d29db469aaa37c15",
+      "_to": "vertices/538b5d9677807bd974ea38b531e8fd6c",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1108,
+      "line": 1138,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "2d8f41ba536a0e6e491f8955c957d53f",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 976,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2d97243026306f5861a9d9f7d96b702e",
+      "_key": "3194702df2bcbb4c4ab1dc51e67eea51",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/0387739a797064f4d4da9d3b90764e33",
+      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1183,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "2e07513806723ddcbd286758a0d72c97",
-      "_from": "vertices/dfccfb520f6c761f3d2ef729660fb877",
-      "_to": "vertices/9817261c18043f93f05cb186a84eb718",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 650,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "30651803b04af631e368305a12ee049e",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/aea14e08272c9b088c55c436a89ab096",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1143,
+      "line": 1163,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1861,52 +1749,78 @@
       }
     },
     {
-      "_key": "346ed3ae1e75e897040acd51cc15a184",
-      "_from": "vertices/a35846aab3124657d29db469aaa37c15",
+      "_key": "3373df3bdfa53eb56d435a634db73c33",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/72ea91b586fb967caa96e3fbe1fb1d5f",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1224,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "33a90367b69051fd00764a19f397f203",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/7f1499a60a91cdee078c68390f4443d5",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 970,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "34b2fbeb100839ac29be3fd9ec2c8344",
+      "_from": "vertices/9723e9068d23742f1827445549f60a30",
       "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 709,
+      "line": 542,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "35bc4603055e3db4ff935af2f5440c39",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/1c2acf2fcbb88fe426f1cd7d6ec729e1",
+      "_key": "36314178660eff3862acf9328f41203e",
+      "_from": "vertices/2cbc8c738937063dd1cf08c7b8b3941d",
+      "_to": "vertices/9b2ddad1826f696784b9857e3fbe1fa9",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1074,
+      "line": 463,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "37a6afa77857dfa9b6e987ad73253a89",
-      "_from": "vertices/a07c9e7e6fd9a4eb4cefbdd1c7875a54",
-      "_to": "vertices/9817261c18043f93f05cb186a84eb718",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 633,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3826a56684e69ed5dba09b4743163dba",
+      "_key": "36818c6f91d0027da6a4d1227e49d987",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/7924a3a3e9d59d62037630d26aa6a0f5",
+      "_to": "vertices/7f1499a60a91cdee078c68390f4443d5",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1069,
+      "line": 1060,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "379138575cf32c09c6aefd6d88efb028",
+      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
+      "_to": "vertices/2c77fafeedaaabb7ea40c9acb7ed3356",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1378,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -1926,104 +1840,156 @@
       }
     },
     {
-      "_key": "39e4a6a85a24b3ff586ff86dc0492aae",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/9b36c290c5bc96838005735d037ec4cc",
-      "type": "calls",
+      "_key": "3909eadb219f2f0447887b9acadf73b0",
+      "_from": "vertices/5f4269aa6e5bd842cf62d738c5245451",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1093,
+      "line": 384,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "3be9fb0af134a26d9a8cb77d85bf064d",
+      "_key": "3b0d649230b82b821b815aa4ab5db495",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/31840810ba7d95abb2747becae264816",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1144,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3ba03bb32b82592a496f3c297f4591a1",
+      "_from": "vertices/8e6a660fd4e9e1d5846b408f402e58fd",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 758,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3f9ccc85a0e9d6ee5f71dce13366a1e0",
+      "_from": "vertices/7924a3a3e9d59d62037630d26aa6a0f5",
+      "_to": "vertices/75e6a7398e6688016450a9deffab4ce2",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1332,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "3fdab30928ababc9be8123021bafa641",
+      "_from": "vertices/9b2ddad1826f696784b9857e3fbe1fa9",
+      "_to": "vertices/2f6c2074912dcca19f2047b17202c6a9",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 458,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "42e2f2b81afe05b0d630dfc484f63e9f",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/fe568468efe23b2f1bae778df344a610",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 960,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "48e28833403cc15740d70e31f9f216ab",
       "_from": "vertices/6da98fd551364e96f651276e522f3d6b",
       "_to": "vertices/a07c9e7e6fd9a4eb4cefbdd1c7875a54",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 686,
+      "line": 687,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "3c14febdaa179edac9947a97a9d47a42",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/93d54dec160a610dca328c471c127cd9",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1086,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "3c4417d624063e7b268a02884147b4ec",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 994,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "447a1596888c43af155463d1e0956548",
-      "_from": "vertices/9ec749e409bca392b92704a1c238722e",
-      "_to": "vertices/10729db7180123f9f506a515d657e0a5",
+      "_key": "492a7bdcb33842bfa09bdfc92bae225d",
+      "_from": "vertices/9b109fc9476ed533484e56ad22efda4a",
+      "_to": "vertices/5f4269aa6e5bd842cf62d738c5245451",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 565,
+      "line": 392,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "47d3ecfd9408864aa8afeb588dc5761f",
+      "_key": "4a297a3a4093cd280ec311ef249bd5dd",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/360fb848db8a635aef31060278d7567d",
+      "_to": "vertices/bc01c999064b014cf8581fac17ad95ae",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1164,
+      "crosses_concept": false,
+      "line": 1132,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "490d7840e4a57d4a39ba1e55fa68c53a",
-      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
+      "_key": "4accfb5c8087813cb69bcaf32224af36",
+      "_from": "vertices/df3bd742b233d8802249d8473023c506",
+      "_to": "vertices/ff242970c4755e9be638ddf6101c63ad",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 341,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "4b1a3855d4ce7e3014724b4701e40cf2",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
       "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1340,
+      "line": 1067,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "4adf898e118361ef40565fb60c38816f",
-      "_from": "vertices/9b2ddad1826f696784b9857e3fbe1fa9",
-      "_to": "vertices/51d3002b41c70e8f5bd2782b7ca65782",
+      "_key": "4c2b803876c466aaa2fc4c04cc585d6b",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 457,
+      "crosses_concept": true,
+      "line": 1215,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2043,91 +2009,52 @@
       }
     },
     {
-      "_key": "4c3e4ffa91a9928100a251c4746170d9",
-      "_from": "vertices/8fe95d18bb334e709d46c43a8bd8c01f",
-      "_to": "vertices/dfccfb520f6c761f3d2ef729660fb877",
+      "_key": "4d3dbb615d4d4c78dd2e35b0a3245856",
+      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
+      "_to": "vertices/3ba712bb1a0769553f65332ffcb882d2",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 668,
+      "line": 1365,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "4ca75d46e8b00cb3bb2a33fde7b55766",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/8e6a660fd4e9e1d5846b408f402e58fd",
+      "_key": "4dd075ffc689aaee4a9108231d191c95",
+      "_from": "vertices/9723e9068d23742f1827445549f60a30",
+      "_to": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1095,
+      "line": 543,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "4d0fedf4d7004458568c1bc092ff4306",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/75e6a7398e6688016450a9deffab4ce2",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 995,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4d234f0b4ef5d8af3c3c9823adbbed36",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/7f1499a60a91cdee078c68390f4443d5",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 978,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4ee591d4571fb9a60e5a391578929649",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/00199e1ae207939b2bdd90e1e4d01ca2",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1141,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "4f55dd0cfa86ee07ea8237ba44410347",
-      "_from": "vertices/8e6a660fd4e9e1d5846b408f402e58fd",
+      "_key": "50c31a343f225f9be25408fb13fb0cee",
+      "_from": "vertices/a35846aab3124657d29db469aaa37c15",
       "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 757,
+      "line": 710,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "513434aaa010ac164d31c05795cd3a47",
-      "_from": "vertices/538b5d9677807bd974ea38b531e8fd6c",
-      "_to": "vertices/6fc62900d928c3864d666d7b33d0ca13",
+      "_key": "51a139d5b6625fa653dba223d6cf7e6e",
+      "_from": "vertices/1c2acf2fcbb88fe426f1cd7d6ec729e1",
+      "_to": "vertices/fe568468efe23b2f1bae778df344a610",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 909,
+      "crosses_concept": true,
+      "line": 823,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2147,13 +2074,13 @@
       }
     },
     {
-      "_key": "51bd420958982939d4d6220fa25ba867",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/4c7f9e337ce1ff2b56404b92de2e678d",
+      "_key": "51b8d9752067d3dbde8a52e88ef6b63a",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1167,
+      "line": 995,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2173,78 +2100,104 @@
       }
     },
     {
-      "_key": "548a58858f3ee316b869c921ac29d103",
-      "_from": "vertices/8fe95d18bb334e709d46c43a8bd8c01f",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 667,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "56be410c0a145da85588a861c5000d7b",
+      "_key": "530efcfb935502103e6847a460713259",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/538b5d9677807bd974ea38b531e8fd6c",
+      "_to": "vertices/9b109fc9476ed533484e56ad22efda4a",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1137,
+      "line": 1110,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "5ad42f2228c3d3974bc62acad2c5b93d",
-      "_from": "vertices/9723e9068d23742f1827445549f60a30",
-      "_to": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
+      "_key": "5571223e05786a01bcd484fa524cbe42",
+      "_from": "vertices/538b5d9677807bd974ea38b531e8fd6c",
+      "_to": "vertices/6fc62900d928c3864d666d7b33d0ca13",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 542,
+      "line": 910,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "5bf39854fc408ba819d34c52ec40b1ad",
-      "_from": "vertices/9ec749e409bca392b92704a1c238722e",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
+      "_key": "5829fbc929fc565281641a687b125789",
+      "_from": "vertices/d8bb40eb56cefb45676411f81a3fc8b2",
+      "_to": "vertices/e2bf5d4cc5a20ad6c6ee0a22340282a0",
+      "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 564,
+      "crosses_concept": true,
+      "line": 510,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "5e7e085f4cbd138ecd1fcec7ea1b9646",
-      "_from": "vertices/3da723ab0ed0b14a18bb7b1c4301f795",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 536,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "5e9d664634012a674c7de7d51251381e",
+      "_key": "591489979a93497ca954a120368c5440",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/22fc657583fa0a3d897c061a7c3792eb",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1188,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5b5203f3f0bfba311e7adff40d736c03",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1202,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5c3fe04ddb9ef5050ff8a35a7f4a0e62",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
       "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1201,
+      "line": 995,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5cc48eb725f85c678ac2606bf5f258f9",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/75e6a7398e6688016450a9deffab4ce2",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1223,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "5d29663fc277b79ed35857663a6eea89",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/1fa2e90c672132b3a71e5748c20d0647",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1174,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2264,52 +2217,13 @@
       }
     },
     {
-      "_key": "5fd0b1333a9a23cfc97f72061ec79d3c",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/73325cf578a286ba2bf0e02894e9d253",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1125,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "608afa5e0a79b262a4926b0f16cbaf67",
-      "_from": "vertices/e3dfab303b52913d57783eaedc6e1561",
-      "_to": "vertices/ff242970c4755e9be638ddf6101c63ad",
+      "_key": "5f71918ed01d70ae0b4be10cdf7e2c87",
+      "_from": "vertices/aea14e08272c9b088c55c436a89ab096",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 921,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "6156e263f7fd71733b1239caa22d818c",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/3ba712bb1a0769553f65332ffcb882d2",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 937,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "62b33ae7c8785a4474ef38acc16b5cdd",
-      "_from": "vertices/31840810ba7d95abb2747becae264816",
-      "_to": "vertices/6a05a2f2fc78503ab07f9418c2a1f649",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 492,
+      "line": 549,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2342,182 +2256,156 @@
       }
     },
     {
-      "_key": "64376656fa13dd036ed3bf0b845678f9",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/93d54dec160a610dca328c471c127cd9",
+      "_key": "6406cda8c72a2473487289d9466ca585",
+      "_from": "vertices/00199e1ae207939b2bdd90e1e4d01ca2",
+      "_to": "vertices/a07c9e7e6fd9a4eb4cefbdd1c7875a54",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 948,
+      "crosses_concept": false,
+      "line": 611,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "64458e08552b1137d2b1fe79d90c24ee",
+      "_key": "641fd070e8f45d090fd7fff12dd97f3b",
+      "_from": "vertices/3ba712bb1a0769553f65332ffcb882d2",
+      "_to": "vertices/96e54af02ffd1fb5096e8d175d05a115",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 110,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "66c3b056e476a6bb5288f91c27427517",
+      "_from": "vertices/011208583bf10188c6532c067d791411",
+      "_to": "vertices/10729db7180123f9f506a515d657e0a5",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 561,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6762a980334234cce7b994aee77d976a",
+      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
+      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1371,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6bd1e7246aab0e8401feef3f4f596c3a",
+      "_from": "vertices/8fe95d18bb334e709d46c43a8bd8c01f",
+      "_to": "vertices/2cbc8c738937063dd1cf08c7b8b3941d",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 669,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "6ca1ff7b4ab2af823cae7ee1d713ef92",
       "_from": "vertices/a07c9e7e6fd9a4eb4cefbdd1c7875a54",
       "_to": "vertices/9817261c18043f93f05cb186a84eb718",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 641,
+      "line": 642,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "665e0acd634c748ebbb1dcc30d5f6cca",
-      "_from": "vertices/011208583bf10188c6532c067d791411",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
+      "_key": "6d1373d00b77a3f013498c769f3b1a26",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/bc01c999064b014cf8581fac17ad95ae",
+      "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 559,
+      "line": 1085,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "68d3b257a7f8742bd55d5bd9291ce8f9",
-      "_from": "vertices/7924a3a3e9d59d62037630d26aa6a0f5",
+      "_key": "6f1737380a0196ae1933cde82a3f6b52",
+      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
       "_to": "vertices/75e6a7398e6688016450a9deffab4ce2",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1301,
+      "line": 1374,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "6eaf2f4083e0ab74ca4bf1a31e0c9096",
+      "_key": "6fc37f133995e6ea0734ac6b3f528090",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/557e4a4e0b58bb5e9c1ad6c88935dd80",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1164,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "71bfb701b0b075d689c84a8d97470dac",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
       "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1230,
+      "line": 1239,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "6fedbfafff81e3611bc9eaff04376378",
-      "_from": "vertices/8e6a660fd4e9e1d5846b408f402e58fd",
-      "_to": "vertices/a7a00e08eb7cb0295d10c37986bb5fc6",
+      "_key": "72c47932e336214dc719af5ed0e20990",
+      "_from": "vertices/96e54af02ffd1fb5096e8d175d05a115",
+      "_to": "vertices/b7d2ec31b69ae2b2749dc1b0ec42f2ea",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 758,
+      "line": 106,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "70a1cac2df2ed890521011ea7d5c3165",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/fe568468efe23b2f1bae778df344a610",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 959,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "722d278e1b40d66b9f498c29c377872f",
-      "_from": "vertices/f8a0c92c1671af750b9338ab94af4e10",
+      "_key": "77db302d3b951c21f461d6147d64ab01",
+      "_from": "vertices/3da723ab0ed0b14a18bb7b1c4301f795",
       "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 733,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "726b9992a5dd25c60aa7b15fca579bcd",
-      "_from": "vertices/9723e9068d23742f1827445549f60a30",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 541,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "73b88095724fbea18e6148a3c871bf7b",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/31840810ba7d95abb2747becae264816",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1143,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "7443ac3ca807384bc719610b299a843a",
-      "_from": "vertices/75e6a7398e6688016450a9deffab4ce2",
-      "_to": "vertices/3ba712bb1a0769553f65332ffcb882d2",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 127,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "74f92dafac00dae500e7dd7bfa219e18",
-      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
-      "_to": "vertices/2c77fafeedaaabb7ea40c9acb7ed3356",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1347,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "76e89cb5f752bedbde07dc202376a77e",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/55df5c4558a23113515b5a5177a87693",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1137,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "77137234c1daa6dabb3118dd349558e1",
-      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
-      "_to": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1348,
+      "line": 537,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2537,6 +2425,32 @@
       }
     },
     {
+      "_key": "78a1f57aac69f8699fb6945b5bbe06ae",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/bc01c999064b014cf8581fac17ad95ae",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1021,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "79393dffc7a1b6dee616b7051379b219",
+      "_from": "vertices/3da723ab0ed0b14a18bb7b1c4301f795",
+      "_to": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 538,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "7a14587686adecebc649033066196355",
       "_from": "vertices/80706e1b2fbf48d24a3cab78189101b7",
       "_to": "vertices/08a355a8c9c746e0100642c0cccb6944",
@@ -2550,52 +2464,52 @@
       }
     },
     {
-      "_key": "7b9edc63045b7a055185ff59005775ca",
+      "_key": "7cb2e0ec6e01e9b4d005e8a377fbf298",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/557e4a4e0b58bb5e9c1ad6c88935dd80",
+      "_to": "vertices/55df5c4558a23113515b5a5177a87693",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1163,
+      "crosses_concept": false,
+      "line": 1138,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "7f2cd4929eededc776af17f09ba0782f",
+      "_key": "7e4382ecbcfa4c0d91cd826754da9fd7",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
+      "_to": "vertices/7f1499a60a91cdee078c68390f4443d5",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1066,
+      "crosses_concept": false,
+      "line": 1062,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "7f9964e75383baeea46bdade674c7fcc",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/907a1b1ac17ddc3b77e12064b760a7b7",
+      "_key": "7f8d09cdee82983fcf88e22e06fad446",
+      "_from": "vertices/6fc62900d928c3864d666d7b33d0ca13",
+      "_to": "vertices/9b36c290c5bc96838005735d037ec4cc",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1165,
+      "crosses_concept": false,
+      "line": 884,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "803765cde83a5e08dbf251de7f233fce",
-      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
-      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
-      "type": "calls",
+      "_key": "81f394a3c3366be23f2e4446031b63d3",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
       "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1340,
+      "crosses_concept": false,
+      "line": 967,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2615,117 +2529,91 @@
       }
     },
     {
-      "_key": "855e57d42eefe9e87354a9e45e68ce21",
-      "_from": "vertices/dfccfb520f6c761f3d2ef729660fb877",
+      "_key": "84caa5f49d875b98c8fed087163b6c43",
+      "_from": "vertices/7f1499a60a91cdee078c68390f4443d5",
       "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 650,
+      "line": 779,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "86611086a253ed4c35ce6da8718739c3",
-      "_from": "vertices/2cbc8c738937063dd1cf08c7b8b3941d",
-      "_to": "vertices/9b2ddad1826f696784b9857e3fbe1fa9",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 462,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "86a7534b4df8c56acfc635e71f378ff1",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/fb52d14932d20c8b89e3bd4e99157367",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 978,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8a1aa088e8b9ff3cfbc3ee6532139b37",
-      "_from": "vertices/7924a3a3e9d59d62037630d26aa6a0f5",
-      "_to": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1307,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "8a50f7e8798c44eac808d1d0f9597774",
+      "_key": "87c37cd28d24c758b83fb4f04abb4151",
       "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
       "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 966,
+      "line": 977,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "8bdc2cd766c45f66031301ae764ffb9c",
-      "_from": "vertices/d8bb40eb56cefb45676411f81a3fc8b2",
-      "_to": "vertices/e2bf5d4cc5a20ad6c6ee0a22340282a0",
+      "_key": "8acb9e7cb8b8dde028838560c3418531",
+      "_from": "vertices/6da98fd551364e96f651276e522f3d6b",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 686,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "8dd3128ace90b8b7030f3ed4f039f687",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/56eb9fa6820e423d1e608c9955659fa2",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 509,
+      "line": 1191,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "8f06d4349ba9b5a696561e4688f30efc",
+      "_key": "8f9130569ac327a5e70a972517f63154",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
+      "_to": "vertices/00199e1ae207939b2bdd90e1e4d01ca2",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1142,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "908e120076791cabcd32ea9af104f478",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1201,
+      "line": 1204,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "9088086b85df0edc15da8ad126519329",
+      "_key": "91f2200962af2de3ca7d2c9302ced162",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/7f1499a60a91cdee078c68390f4443d5",
+      "_to": "vertices/73325cf578a286ba2bf0e02894e9d253",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1061,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "92d3b01a40a319fd8c57635473971a6c",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/56c3fc30c2e5697a66e4c4c9157438e5",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1058,
+      "line": 1126,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2745,13 +2633,26 @@
       }
     },
     {
-      "_key": "97507a39d256d26835ee949e0eb67717",
+      "_key": "936d2bdae3ce36e45d0452b736ddb517",
       "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
+      "_to": "vertices/75e6a7398e6688016450a9deffab4ce2",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 994,
+      "crosses_concept": false,
+      "line": 996,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9748d660aec9021ea5d2bff14659b03b",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/1c2acf2fcbb88fe426f1cd7d6ec729e1",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1075,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2771,52 +2672,52 @@
       }
     },
     {
-      "_key": "992ac588de35ffd38886e9f0d8ce464d",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/75e6a7398e6688016450a9deffab4ce2",
+      "_key": "9a51191462faff6ac8bca063cfa89daa",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/5f4269aa6e5bd842cf62d738c5245451",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1214,
+      "line": 987,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "9d01d0ca5b7ea02421afb400f477e48f",
+      "_key": "9cf31fc33a041d2663e57ad01ab68dcc",
+      "_from": "vertices/1c2acf2fcbb88fe426f1cd7d6ec729e1",
+      "_to": "vertices/9b36c290c5bc96838005735d037ec4cc",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 816,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "9da564d9163439140f29040a1692bd3a",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/9bb13c9ca14d3b6c61ea93e4a50f899b",
+      "_to": "vertices/e40495a205b64a6ab5442973869876fa",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1220,
+      "line": 1170,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "9d4ebe105f03b295bb989289967bf2b4",
-      "_from": "vertices/8e6a660fd4e9e1d5846b408f402e58fd",
-      "_to": "vertices/3f04719db955b27e1109f8347468b76a",
+      "_key": "a0c7b032edb88e896ad02d0ee0b7066f",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/9b2ddad1826f696784b9857e3fbe1fa9",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 758,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a1a41ed114468b1f9f5fcbb9d4ab064b",
-      "_from": "vertices/10729db7180123f9f506a515d657e0a5",
-      "_to": "vertices/c58e956f9827e9ede9efa4c713d7efa4",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 568,
+      "line": 1115,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2836,39 +2737,26 @@
       }
     },
     {
-      "_key": "a217f6032a4f57fc155de2a688752eb6",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/00199e1ae207939b2bdd90e1e4d01ca2",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1111,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a63265adbd443b0b31764aeb4d7b143c",
+      "_key": "a5dc3a9c6a673eb56452e4f470f41817",
       "_from": "vertices/9b109fc9476ed533484e56ad22efda4a",
-      "_to": "vertices/5f4269aa6e5bd842cf62d738c5245451",
-      "type": "calls",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 391,
+      "line": 389,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "a7b6b9ecf13e4349fcac455d52fe124b",
-      "_from": "vertices/96e54af02ffd1fb5096e8d175d05a115",
-      "_to": "vertices/b7d2ec31b69ae2b2749dc1b0ec42f2ea",
-      "type": "calls",
+      "_key": "a825cc7f8ac654fbc3d5c6a18b54b22d",
+      "_from": "vertices/e3dfab303b52913d57783eaedc6e1561",
+      "_to": "vertices/ff242970c4755e9be638ddf6101c63ad",
+      "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 105,
+      "line": 922,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2888,52 +2776,26 @@
       }
     },
     {
-      "_key": "a89d3a65df21537ee01f0c6b96f9995d",
-      "_from": "vertices/1c2acf2fcbb88fe426f1cd7d6ec729e1",
-      "_to": "vertices/9b36c290c5bc96838005735d037ec4cc",
+      "_key": "aaa647568b1499a031e428b9685c1e9a",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 815,
+      "line": 1077,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "a8d06d4cd83fad8d6e2e1ce17a081f40",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/caf739b20e6f1d543a960b6b2d34c821",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 962,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "a9ab3beb299070d95380039e024a3b7d",
-      "_from": "vertices/011208583bf10188c6532c067d791411",
-      "_to": "vertices/10729db7180123f9f506a515d657e0a5",
+      "_key": "ab472840d11414b75e07ad77d7c6b2ff",
+      "_from": "vertices/6a05a2f2fc78503ab07f9418c2a1f649",
+      "_to": "vertices/d8bb40eb56cefb45676411f81a3fc8b2",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 560,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "aafe6c65221622463d06a2a468dd423d",
-      "_from": "vertices/3ba712bb1a0769553f65332ffcb882d2",
-      "_to": "vertices/96e54af02ffd1fb5096e8d175d05a115",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 109,
+      "line": 484,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -2953,39 +2815,143 @@
       }
     },
     {
-      "_key": "b3206f4502ac99925cc75885e0fb0a34",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/9b2ddad1826f696784b9857e3fbe1fa9",
-      "type": "calls",
+      "_key": "ad01f187e36c22f95bcaf7c942257267",
+      "_from": "vertices/a07c9e7e6fd9a4eb4cefbdd1c7875a54",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1114,
+      "line": 633,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "b53994b2049fca134d3dc33564c1390a",
-      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
-      "_to": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_key": "ad98af54b9107f212df339f2d4e0e4a2",
+      "_from": "vertices/5f4269aa6e5bd842cf62d738c5245451",
+      "_to": "vertices/5d57ef47cb1b148f203af5d037f00cee",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1350,
+      "line": 385,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "b5dcd40ba94138a1d810b788134d04b1",
+      "_key": "add0a9ff2675c38e78ef9d76f0269687",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/9b2ddad1826f696784b9857e3fbe1fa9",
+      "_to": "vertices/907a1b1ac17ddc3b77e12064b760a7b7",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1166,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "af1d108439c70ead88daaa068b7e4a85",
+      "_from": "vertices/f8a0c92c1671af750b9338ab94af4e10",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 734,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b065e88a5caf22efdbdd90cf85830431",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/df3bd742b233d8802249d8473023c506",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1141,
+      "line": 1073,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b1f65e5b181e84980019642a543a20ab",
+      "_from": "vertices/011208583bf10188c6532c067d791411",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 560,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b28588b27daea49b363cb67b1baa78f9",
+      "_from": "vertices/1082c7bec4b3dc1ff266fd2554f436e0",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 698,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b314962b8812775d113e9945c6081180",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/fb52d14932d20c8b89e3bd4e99157367",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 979,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b31a5af10ee8e8bf5921babf4386e9b6",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/56c3fc30c2e5697a66e4c4c9157438e5",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1059,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b3bbb13c05cf24300c269204b5c9e0f1",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1011,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "b3d5e601f934b3f88414064211cc0051",
+      "_from": "vertices/10729db7180123f9f506a515d657e0a5",
+      "_to": "vertices/c58e956f9827e9ede9efa4c713d7efa4",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 569,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3005,195 +2971,221 @@
       }
     },
     {
-      "_key": "b7f04268919b1f84af75ed2b2480ca4d",
-      "_from": "vertices/df3bd742b233d8802249d8473023c506",
-      "_to": "vertices/ff242970c4755e9be638ddf6101c63ad",
+      "_key": "b9722bed13e2ffa5a2a7727cdb6c297c",
+      "_from": "vertices/00199e1ae207939b2bdd90e1e4d01ca2",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 340,
+      "line": 607,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "bd6cd810f8ad6573798e61911c285b83",
-      "_from": "vertices/9b2ddad1826f696784b9857e3fbe1fa9",
+      "_key": "ba7411b65673c5cabdf3ea1c053cd12c",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/56c3fc30c2e5697a66e4c4c9157438e5",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 966,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ba87f8de6877d1cc6678b0668d9ac20d",
+      "_from": "vertices/a07c9e7e6fd9a4eb4cefbdd1c7875a54",
+      "_to": "vertices/9817261c18043f93f05cb186a84eb718",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 635,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "bb52e6f6ac5ab1603f7272f0968de204",
+      "_from": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 515,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "be72849bd3c3f91762261a5e637930cb",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/9bb13c9ca14d3b6c61ea93e4a50f899b",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1229,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c12a881aaa5008040bf8191e31043e7e",
+      "_from": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
+      "_to": "vertices/c58e956f9827e9ede9efa4c713d7efa4",
+      "type": "has-type",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 515,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c355086ccb7f5ed0d8a7f8acee24158f",
+      "_from": "vertices/d8bb40eb56cefb45676411f81a3fc8b2",
       "_to": "vertices/2f6c2074912dcca19f2047b17202c6a9",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 457,
+      "line": 509,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "c19a7089eeba53421cfdba5021150b56",
+      "_key": "c512ccf02993e117d9bfca5f743c8287",
+      "_from": "vertices/8fe95d18bb334e709d46c43a8bd8c01f",
+      "_to": "vertices/dfccfb520f6c761f3d2ef729660fb877",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 669,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c51c7b145a4f2da4665d86636c71cd8c",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/72ea91b586fb967caa96e3fbe1fb1d5f",
+      "_to": "vertices/aea14e08272c9b088c55c436a89ab096",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1144,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c6921e7945fb220d9b69aceec26eacd1",
+      "_from": "vertices/31840810ba7d95abb2747becae264816",
+      "_to": "vertices/6a05a2f2fc78503ab07f9418c2a1f649",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 493,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c6fef7a705733c5850bc0d0c683d35a3",
+      "_from": "vertices/8e6a660fd4e9e1d5846b408f402e58fd",
+      "_to": "vertices/a7a00e08eb7cb0295d10c37986bb5fc6",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 759,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c7a4cdbcfdd5d196c4734b9b9e430e3f",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/3ba712bb1a0769553f65332ffcb882d2",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 938,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "c97bf579a81bd8033ef35a8ac2e93faf",
+      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1215,
+      "line": 1371,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "c1d412135dcbd650d43abbb123fe151f",
-      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
-      "_to": "vertices/75e6a7398e6688016450a9deffab4ce2",
+      "_key": "cbd18c61ece235fe9ce8ecab70d6d7c6",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/6da98fd551364e96f651276e522f3d6b",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1343,
+      "line": 1117,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "c38ccb99f659da1ed838ef55a58cee8f",
-      "_from": "vertices/1082c7bec4b3dc1ff266fd2554f436e0",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "_key": "ccb40aa8ced336aaaebc720c886d105b",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/a35846aab3124657d29db469aaa37c15",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1109,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ce9bf561d69513cfded4837fe16e7af5",
+      "_from": "vertices/dfccfb520f6c761f3d2ef729660fb877",
+      "_to": "vertices/9817261c18043f93f05cb186a84eb718",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 697,
+      "line": 652,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "c39791b911e9709cfbcf5d7607562442",
-      "_from": "vertices/e3dfab303b52913d57783eaedc6e1561",
+      "_key": "cebda83c722ced9056152659308a23a2",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
       "_to": "vertices/93d54dec160a610dca328c471c127cd9",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 927,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c42312e535b50dae0e0fb44b61a666cf",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/6e453334fd4063b327f150e71b2b12b4",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 997,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c504706018ae0dc275c7badf7f40702c",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/22fc657583fa0a3d897c061a7c3792eb",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1187,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c65a94ae0715fed421fdf48e12c0bce0",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/5f4269aa6e5bd842cf62d738c5245451",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 986,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c65d9c3170ab09f59108820463197372",
-      "_from": "vertices/5f4269aa6e5bd842cf62d738c5245451",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 383,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c68a98a15086093113cb8b342ed8b702",
-      "_from": "vertices/7f1499a60a91cdee078c68390f4443d5",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 772,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c745691de8eacb53aa3b2aea6adaadf9",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1203,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c77294d992a043dfc33a4de5da022e3a",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/56eb9fa6820e423d1e608c9955659fa2",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1205,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c8a1d42e2069548ee7a5f3f8f12846f6",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/73325cf578a286ba2bf0e02894e9d253",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1147,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "c95f3240d781bddaa1c6700c59fbeade",
-      "_from": "vertices/1c2acf2fcbb88fe426f1cd7d6ec729e1",
-      "_to": "vertices/fe568468efe23b2f1bae778df344a610",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 822,
+      "line": 949,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3213,104 +3205,91 @@
       }
     },
     {
-      "_key": "d169ba63609a9c0eb729cb30666ae4e3",
-      "_from": "vertices/8ec9f6ee5104c6b6b7116a4487d1ac4e",
-      "_to": "vertices/d8bb40eb56cefb45676411f81a3fc8b2",
+      "_key": "d313a416764db6334a0b7817bf703545",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/a80eb5e039fd645c63f83619f908069d",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 475,
+      "crosses_concept": true,
+      "line": 1069,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d3321c2ef3a0ca8f0bb9c0b503f953de",
-      "_from": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
-      "_to": "vertices/c58e956f9827e9ede9efa4c713d7efa4",
+      "_key": "d6a526e3ccf93d5f850c0c3c1b06dd48",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/4c7f9e337ce1ff2b56404b92de2e678d",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1168,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d7ea851b625ecfea3d9784dffa22f223",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/8e6a660fd4e9e1d5846b408f402e58fd",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1096,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d96d6430601d0484bdd1032c2cb27df1",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/00199e1ae207939b2bdd90e1e4d01ca2",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1112,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "d984390e43fa29d05f5077b1b8a88bb6",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/0387739a797064f4d4da9d3b90764e33",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1184,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "da86ca24b4221c96f15e608d4890eaf5",
+      "_from": "vertices/9ec749e409bca392b92704a1c238722e",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 514,
+      "line": 565,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "d4751b3b0ad60d13e1ac15727c679879",
-      "_from": "vertices/5f4269aa6e5bd842cf62d738c5245451",
-      "_to": "vertices/5d57ef47cb1b148f203af5d037f00cee",
+      "_key": "dc932577d7826dd1660bddcbd295e9b3",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/7924a3a3e9d59d62037630d26aa6a0f5",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 384,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d50c2d3f07bdd347bb879d6d8fa301cc",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1187,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d8221d75fa9f8d183d4c3b84bdb75d52",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1076,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "d8e0f08c6deb463a3c5c47dbb02554b2",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/3ba712bb1a0769553f65332ffcb882d2",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1055,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "dc572609643985ae2a0bd808c535290f",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/bc01c999064b014cf8581fac17ad95ae",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1131,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "dc8e839afd1b4d00ec74fe41545ddf4b",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/c445a280b4c4080b6d7915f0ffd5f485",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1203,
+      "line": 1070,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3330,32 +3309,6 @@
       }
     },
     {
-      "_key": "dd03ef1969ea2f462ab11b5610e185bc",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 953,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "dd23d3c9d65f37dbac031a8d93ce1258",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/56eb9fa6820e423d1e608c9955659fa2",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1190,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
       "_key": "dd2735b87868536a97333677b7c6cdb0",
       "_from": "vertices/5d57ef47cb1b148f203af5d037f00cee",
       "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
@@ -3369,65 +3322,52 @@
       }
     },
     {
-      "_key": "dd715548547dca00dc86b10fa9489c57",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/1fa2e90c672132b3a71e5748c20d0647",
+      "_key": "def0dc634f3596f81d647cd06d88a6ae",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/6e453334fd4063b327f150e71b2b12b4",
       "type": "calls",
       "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1173,
+      "crosses_concept": false,
+      "line": 998,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "df9f832c9e921371b2853d203201c9aa",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/46c8a0c87287d19fa73ac2568daa6dd1",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1172,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "e07ae659184337943cb3c089012a99a8",
+      "_key": "df62d493b64260f4434cedd9b453b0da",
       "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
-      "_to": "vertices/3ba712bb1a0769553f65332ffcb882d2",
+      "_to": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1334,
+      "line": 1381,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e09d5106a8282c81f392149ed33c4196",
-      "_from": "vertices/31840810ba7d95abb2747becae264816",
-      "_to": "vertices/8ec9f6ee5104c6b6b7116a4487d1ac4e",
-      "type": "calls",
+      "_key": "e1d2fc5e41fefdb4fe4de6ba5a2277d4",
+      "_from": "vertices/8fe95d18bb334e709d46c43a8bd8c01f",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 492,
+      "line": 668,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e0ee243fd0a8e647c9bdd046b6c727ed",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/9b36c290c5bc96838005735d037ec4cc",
+      "_key": "e25d59908b39a9714d7a6cf85da11bf3",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1087,
+      "line": 954,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3473,39 +3413,78 @@
       }
     },
     {
-      "_key": "e5e4c5d05e44334aa86a9bca9d9217ce",
-      "_from": "vertices/00199e1ae207939b2bdd90e1e4d01ca2",
-      "_to": "vertices/a07c9e7e6fd9a4eb4cefbdd1c7875a54",
+      "_key": "e3e770cb2a104e521d4cdb4ca1fba166",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/9723e9068d23742f1827445549f60a30",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 610,
+      "line": 1146,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e7b02b8878c604a071f71db90da2fee9",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/8934739e0d84ccbb02a5564ee6c05e51",
-      "type": "calls",
+      "_key": "e45a2f9215420bb0759f1e2c44771861",
+      "_from": "vertices/dfccfb520f6c761f3d2ef729660fb877",
+      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
+      "type": "has-type",
       "concept": "updating-maestro",
-      "crosses_concept": true,
-      "line": 1162,
+      "crosses_concept": false,
+      "line": 651,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "e7d67738f6fbe52c86076788d5ce39bc",
+      "_key": "e4fed38a2919e3526e2a3cd65cd6b3ab",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/6da98fd551364e96f651276e522f3d6b",
+      "_to": "vertices/9b36c290c5bc96838005735d037ec4cc",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1116,
+      "line": 1094,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e5d2818b644b44330eb47698313c7af5",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/e3dfab303b52913d57783eaedc6e1561",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1020,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e6fda4fb0a63bf32a0409dc3f49eb71d",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/ad6666aff3df68fa436dcd6df6a30fb9",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1146,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "e84aab35a05d0bc80772f5effb53370e",
+      "_from": "vertices/aea14e08272c9b088c55c436a89ab096",
+      "_to": "vertices/90f11e8aea0e18f35dd933c1a8c82c01",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 551,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3525,6 +3504,19 @@
       }
     },
     {
+      "_key": "e8a5487e9e1ed66b722a5357a28da40e",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/7f1499a60a91cdee078c68390f4443d5",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 979,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
       "_key": "e8e4b54fbfec8b70ae3a6128add7a44d",
       "_from": "vertices/80706e1b2fbf48d24a3cab78189101b7",
       "_to": "vertices/b69160d43445f6b4c17a9812b1429749",
@@ -3538,52 +3530,78 @@
       }
     },
     {
-      "_key": "ec11a24a9b69a1cb675f9f4f27f9c0f5",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/bc01c999064b014cf8581fac17ad95ae",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 943,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "ee76673f00d17eeed3f009b7969645ce",
-      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
-      "_to": "vertices/7f1499a60a91cdee078c68390f4443d5",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 969,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "eefa6a52b6206d8a1afdb6a500a80d2c",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/ad6666aff3df68fa436dcd6df6a30fb9",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1145,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "efd6a3155280afdee30ecb51fc5c73c9",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/37d992912413a0aaa2247870abc5b035",
+      "_key": "e9febc5c6c68a4558f771af483793631",
+      "_from": "vertices/e3dfab303b52913d57783eaedc6e1561",
+      "_to": "vertices/93d54dec160a610dca328c471c127cd9",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1166,
+      "line": 928,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ea092e75229de70ad8ca3d077848cbee",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/3ba712bb1a0769553f65332ffcb882d2",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1056,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "eb767984187e005d517c2a172c63e73e",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/93d54dec160a610dca328c471c127cd9",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1087,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ee40f2917ad268c6cfafecd0e74d284e",
+      "_from": "vertices/8e6a660fd4e9e1d5846b408f402e58fd",
+      "_to": "vertices/3f04719db955b27e1109f8347468b76a",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 759,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "eeff78b82d58b34906371b343c624af2",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/852b8f82f2f5f34c946476d2c5f8927f",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1188,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "ef1ccd069f5294fa992f3e28994dea86",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/f8a0c92c1671af750b9338ab94af4e10",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1109,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3603,13 +3621,52 @@
       }
     },
     {
-      "_key": "f10f6895fecc2a4c71bcf17258178a4e",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_key": "f0c79e9e61796013db600645d448982a",
+      "_from": "vertices/7924a3a3e9d59d62037630d26aa6a0f5",
       "_to": "vertices/69197352ff8d6877379f9e19a77c91ae",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 1232,
+      "line": 1338,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f19f539fa3b9f43e11af5ad455a8d857",
+      "_from": "vertices/75e6a7398e6688016450a9deffab4ce2",
+      "_to": "vertices/3ba712bb1a0769553f65332ffcb882d2",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 128,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f1b6a8ae200eb61a7b646964fe3afe8e",
+      "_from": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "_to": "vertices/df3bd742b233d8802249d8473023c506",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 939,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f25dee29d5c14b35490542175eca4acd",
+      "_from": "vertices/02d9bb262b75e59d6f112eff9df383f1",
+      "_to": "vertices/69197352ff8d6877379f9e19a77c91ae",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 1379,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3642,78 +3699,65 @@
       }
     },
     {
-      "_key": "f4defd03898641e0af87fb5ba5ac0deb",
-      "_from": "vertices/a07c9e7e6fd9a4eb4cefbdd1c7875a54",
+      "_key": "f6658264919c5e5e67f9651bb787cdff",
+      "_from": "vertices/7f1499a60a91cdee078c68390f4443d5",
       "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
       "type": "has-type",
       "concept": "updating-maestro",
       "crosses_concept": false,
-      "line": 632,
+      "line": 773,
       "ast": {},
       "agent": {
         "authored_by": null
       }
     },
     {
-      "_key": "f5242ac9b1ef5b0a43d1cab0dec0490f",
-      "_from": "vertices/8fe95d18bb334e709d46c43a8bd8c01f",
-      "_to": "vertices/2cbc8c738937063dd1cf08c7b8b3941d",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 668,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "f727f9492cbbd823d523cc069f1b01d7",
+      "_key": "f7735521d85db60b5bde68fe124bcceb",
       "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/fb52d14932d20c8b89e3bd4e99157367",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1060,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "f972ed1d1f003fca1c306cfc902aa1a6",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/df3bd742b233d8802249d8473023c506",
-      "type": "calls",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 1072,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "fa346598df4e5fae03a8ccd4e3dc5d39",
-      "_from": "vertices/10729db7180123f9f506a515d657e0a5",
-      "_to": "vertices/871a07e971fa0a569baa33ea22a25ae0",
-      "type": "has-type",
-      "concept": "updating-maestro",
-      "crosses_concept": false,
-      "line": 568,
-      "ast": {},
-      "agent": {
-        "authored_by": null
-      }
-    },
-    {
-      "_key": "fa547faa4c3e90f86942b91a173cab07",
-      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
-      "_to": "vertices/a80eb5e039fd645c63f83619f908069d",
+      "_to": "vertices/3932ce0b7d5a8155966f1fb284ef4d95",
       "type": "calls",
       "concept": "updating-maestro",
       "crosses_concept": true,
-      "line": 1068,
+      "line": 1215,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f7f9b62b3cf48b25e335cfecc347d1b8",
+      "_from": "vertices/8ec9f6ee5104c6b6b7116a4487d1ac4e",
+      "_to": "vertices/d8bb40eb56cefb45676411f81a3fc8b2",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": false,
+      "line": 476,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f954c8ac76d65d51f7cb7a292ac0702e",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/0c3b74f7adbccfa69b6100b81cb85e43",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1233,
+      "ast": {},
+      "agent": {
+        "authored_by": null
+      }
+    },
+    {
+      "_key": "f9ea39b9d102e469b50bc048c6812763",
+      "_from": "vertices/08bcdecfb2f040e5be17e2e2922065f0",
+      "_to": "vertices/dc8b2a5b5827f10716ba152db27344ff",
+      "type": "calls",
+      "concept": "updating-maestro",
+      "crosses_concept": true,
+      "line": 1202,
       "ast": {},
       "agent": {
         "authored_by": null
@@ -3722,15 +3766,15 @@
   ],
   "skill": {
     "path": ".claude/skills/updating-maestro/SKILL.md",
-    "body": "---\nname: updating-maestro\ndescription: \"How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin.\"\nmetadata:\n  type: concept-skill\n  version: \"2.39\"\n  last-update: a830b85aeefb21a46e2a766a6ad9008046f7468d\n  cleaned-size: 15642\n  cleaned-sub-size: 11133\n---\n\n# Getting a Maestro runtime change to actually land\n\nA project gets Maestro's hooks in one of **two** ways, with different staleness rules. First establish\nwhich one you are looking at.\n\n```\nproject-local (wins per hook)                 plugin-global (protected plugin, or no local install)\n  <project>/.claude/settings.json                ~/.claude/plugins/cache/maestro/\n    hooks → .claude/scripts/*.cjs                   maestro/<version>/hooks/hooks.json\n                                                  scripts run from that cache dir\n  written by: the desktop app's /install,        written by: installing the plugin\n              or /maestro-install\n  refreshed by: re-running either                refreshed by: a plugin.json VERSION bump\n```\n\n**Both being live is a precedence rule, not a bug.** The plugin's copy of a hook stands down when the\nsession's own project registers that hook and the project copy exists; the plugin covers any hook the\nproject did not register. Exceptions: `maestro-channel-write-guard.js`, `maestro-approval-guard.js`,\n`maestro-secret-guard.js` and `maestro-agent-step-guard.js` always run in both copies, so a host session\nwith an old project-local copy double-fires them: a known, accepted limit. **A new guard script never\ncalls `projectOwnsHook`** (a guard must fail closed), and is added to `HOOK_SCRIPTS` in both installers\nlike any other hook. Full rule: `installing-maestro`'s hook-arbitration sub-concept.\n\nThe stand-down code itself lives in the plugin's copy (since `0.3.3`), so a fix to it needs path 2's\nversion bump.\n\n## Path 1: project-local copies\n\n`installRuntime()` (desktop app) and `maestro-install.js` (terminal) both **copy** scripts into\n`<project>/.claude/scripts/`; in the project form they also register them in the project's settings. A\ncopy is a snapshot: a project picks up a newer runtime only when someone re-runs the install:\n\n- desktop app → `/maestro` route → **Update** (the badge compares `installedRuntimeId` with\n  `shippedRuntimeId`, both sha-256 over the runtime manifest: **content, never mtime**, because a\n  `git clone` rewrites every mtime),\n- terminal → `/maestro-update`, which re-copies the scripts, then re-renders the orchestrator. It copies\n  from the **currently installed plugin**, so a stale plugin cache propagates: fix the cache first.\n\nThe same snapshot rule covers the sandbox entries both installers merge into the gitignored\n`settings.local.json` (worker folders; since `327` the launch records, `allowRead` only): a project\ninstalled before an entry existed lacks it until a re-install.\n\n**Neither path refreshes a project down (`087`).** A project stamped newer than the plugin or the app is\nreported as the *plugin/app* being behind (`pluginBehind` at Step 0, `appBehind` in the app), and\n`maestro-install.js` refuses with `refused:\"downgrade\"` unless re-run with `--allow-downgrade` on the\nuser's explicit request. In this repo the project is often ahead of the installed plugin cache, so\n\"update the plugin\" is the usual fix. See `installing-maestro`'s staleness sub-concept.\n\n**Copied scripts are `.cjs`, never `.js`.** The plugin's directory has no `package.json` declaring a\nmodule type; a project's may say `\"type\": \"module\"`, and node then parses `require()` as ESM: the hook\nfails on _every tool call_ with \"require is not defined in ES module scope\".\n\nWhich copied files fail loudly or silently when missing, and the tests that keep the two mirrored\nmanifests in step: [the copied set](sub-concepts/copied-asset-manifest.md).\n\n## Path 2: the plugin's own hooks, and the version trap\n\nThe marketplace installs the plugin into a **per-version cache**,\n`~/.claude/plugins/cache/maestro/maestro/<version>/`. `autoUpdate` compares the cached version with\n`plugin.json` `version`: **if the string is unchanged, nothing is re-pulled, even for a\n`directory`-source marketplace pointed straight at this repo.** So any edit to `hooks/`, `scripts/`,\n`agents/`, `skills/` or `templates/` shipped without a bump is invisible to every project running the\nplugin's hooks.\n\n**Why it's easy to miss:** a stale cache **still resolves skills normally**, while hooks and scripts it\nlacks **silently never fire**, with no error. Step 0 is the worst case: since `0.4.0` it exists only as a\nhook, with no fallback in the orchestrator template, so a stale project gets no readiness check, no fork\ncheck, and nothing saying so.\n\n### The rule\n\n**Any change under `plugins/<plugin>/` must bump that plugin's `plugin.json` `version`.**\n\n1. Bump `plugins/<plugin>/.claude-plugin/plugin.json` `version`. `marketplace.json` reads it from there;\n   nothing to update in it.\n2. Commit **and push**: teammates get it only from the repo they pull.\n3. Refresh locally: `/plugin` → update, then `/reload-plugins`; or clear the stale cache dir and restart\n   Claude Code:\n   ```bash\n   rm -rf ~/.claude/plugins/cache/maestro/<plugin>/<old-version>\n   ```\n\nVerify the refresh landed:\n\n```bash\nP=~/.claude/plugins/cache/maestro/maestro/<new-version>\nls \"$P/hooks/hooks.json\" \"$P/scripts/maestro-inject-agent-context.js\"\n```\n\nThen `/hooks` should list **SubagentStart → maestro-inject-agent-context.js**.\n\n### The version floor for pinned commands (`319`)\n\n`PINNED_COMMANDS_MIN_VERSION` (`apps/maestro/src/core/protected-plugin.ts`) is the oldest installed\nplugin that runs every command the protected copy is asked for. A copy recorded below it is no protected\ncopy, so every consumer takes the no-copy path; a missing version is not refused. **A change that adds or\nchanges a pinned entry** (a new id, a new flag or subcommand in its pinned shape, a new script) **raises\nthe floor** to the version that first ships it, in the same change.\n\n### Which component to bump\n\n**Nothing reads the magnitude**: autoUpdate checks for *inequality* only, so there is never a delivery\nreason to inflate a bump. The component describes **the plugin's published surface**, what a consumer can\nname and call:\n\n| Bump | When |\n| --- | --- |\n| **major** | The surface **breaks**: a skill, agent or command removed or renamed; a hook event dropped; a config file's shape changed incompatibly. Someone's `/command` or `@agent` stops resolving, or their config stops loading. Not used yet: the plugin is still `0.x`. |\n| **minor** | The surface **grows**: a new skill, agent, command, or a hook registered on a new event. |\n| **patch** | Everything else: behaviour of existing scripts, bug fixes, prose edits inside a skill, bumps that only force a re-pull. |\n\nA new file under `scripts/` is **not** a published surface; a new directory under `skills/` or `agents/`\nis. A `feat:` commit is **not** automatically a minor.\n\n**Open question: a plugin's `.mcp.json`.** It starts an MCP server, delivered by the version cache like\nhooks, so the trap above applies. `246` (`0.16.19`) bumped it as a patch; the reviewer noted that a new\ntool could make it a minor. Decide it in the ticket and record the reason next to the bump.\n\nWhen a change feels like it might be a minor, read\n[version bump precedent](sub-concepts/version-bump-examples.md): the argued cases and what settled them.\n\n### The frontmatter trap\n\n**`/maestro-update` re-syncs the orchestrator's managed regions and its frontmatter `description`, and\nnothing else.** A template change to `allowed-tools`, or to anything else outside a `Maestro:*` region,\nreaches new installs only, and a missing grant makes `/maestro` abort rather than degrade. A changed\n`description` reaches an installed project only when its old text is in `PRIOR_ORCHESTRATOR_DESCRIPTIONS`\n(`278`). Fixes and the general rule: [the frontmatter trap](sub-concepts/frontmatter-trap.md).\n\n## Protected projects run hooks only from the plugin (`290`, option A)\n\nWhen the protected maestro plugin delivers the hooks (`installing-maestro`, \"Hook delivery\"), a project's\n`.claude/scripts` hook copies are not registered and run nothing. Consequences:\n\n- A hook change reaches a project only through a version bump and a plugin update (`/plugin`, then\n  `/reload-plugins`).\n- **Accepted cost (manager q046): this repo's own sessions are covered too.** Testing a hook edit here, or\n  running a hook new on a branch, needs a plugin update; `pnpm refresh:runtime` does not reach the hooks.\n- `pnpm refresh:runtime` strips every Maestro hook registration from this repo's tracked `settings.json`\n  after the install (`353`). Permission rules, retired-hook removal and plugin-hook migration still land.\n- A project without the plugin keeps the `.claude/scripts` form, which `/maestro-update` refreshes, and\n  the install reports it unprotected.\n\n**The plugin-behind warning.** At session start, `maestro-session-heartbeat.js` (the plugin's `.js` copy\nonly) compares the running plugin's version with `maestro.json` `runtimeVersion`, and when the plugin is\nolder prints one message naming both. It never blocks. What it cannot fix:\n\n- an edit without a version bump is not detected;\n- running sessions and workers keep their old hooks until `/reload-plugins` or a restart;\n- a Docker image keeps its build-time plugin version until it is rebuilt;\n- a plugin older than this check cannot warn.\n\n## Generated files that need a build, not just an edit\n\nEvery `scripts/lib/*.cjs` except `maestro-tasks.cjs` is **generated** from\n`apps/maestro/src/core/plugin-entries/*.ts` by `pnpm --filter maestro build:plugin-libs`; a direct edit is\noverwritten. After touching anything in that import graph, rebuild **and** read\n`git diff plugins/maestro/scripts/lib/`: a stale lib can look correct (`032`: the terminal installer\nseeded a config with no `gates` field, which read as \"both gates off\", and no test caught it). Details:\n`plugin-libs-parity` (in `apps/maestro/.claude/skills`).\n\n- **This repo's `.claude/scripts/` mirrors are a second place to go stale.** `pnpm refresh:runtime` does\n  the whole refresh, in order: libs, mirrors, the orchestrator's STEPS, the settings merge, the hook strip\n  (`353`), HANDOFFS. It is idempotent. A sandboxed agent hands the user exactly `! pnpm refresh:runtime`.\n  `maestro-render-orchestrator.cjs` alone does NOT refresh STEPS.\n- It passes `--checkout-seeds` (`171`): `.claude/handoffs/` and `.claude/reports/` sync from this\n  checkout's bundled seeds, never from the machine-wide `~/.claude/*.sqlite` stores that every checkout\n  and worktree shares.\n- **A new `plugin-entries` lib that a copied script `require`s** also needs its row in `STATIC_ASSETS` of\n  both installers (`373`).\n- **Not every plugin lib is a project file.** One absent from `STATIC_ASSETS` gets no copy and no parity\n  check, so its absence from `.claude/scripts/lib/` is not staleness. A tracked mirror of a lib with no\n  requirer is an orphan to delete, not to refresh.\n\n## The maestro-manager SKILL.md size caps\n\n`plugins/maestro/skills/maestro-manager/SKILL.md` is a core of at most 14,000 characters (`412`), so a\ncompaction, which keeps the first 5,000 tokens of each invoked skill, keeps it whole. Procedures live in\nits `references/`. Never raise the limit or move a base commit without the user's agreement. The three\ncaps, the headroom command, the tests and where new text goes: `.claude/rules/maestro-manager-size-caps.md`.\n\n## Diagnosing \"my hook/script change isn't taking effect\"\n\n| Check | Command |\n| --- | --- |\n| Which path is this project on? | `cat <project>/.claude/settings.json`: Maestro hooks present ⇒ project-local; absent ⇒ plugin-global (`settings.local.json` can hold them too) |\n| Project-local and stale? | the `/maestro` route's badge, or just re-run `/maestro-update` |\n| What plugin version is installed? | `cat ~/.claude/plugins/installed_plugins.json` (`installPath`, `version`, `installedAt`) |\n| Does the cached copy have the files? | `ls ~/.claude/plugins/cache/maestro/<plugin>/<version>/{hooks,scripts}`. Skills work but these are absent ⇒ stale cache, version never bumped |\n| Is the cache older than the change? | compare `installedAt` / dir mtime with the commit that added the file |\n\n| Symptom | Cause and fix |\n| --- | --- |\n| A hook change is not taking effect in a protected project (`290`) | Expected: bump the version, update the plugin, `/reload-plugins`. |\n| Session start says the plugin is behind `runtimeVersion` (`290`) | Update the plugin, then `/reload-plugins`. |\n| Everything logged twice | The cached plugin predates `0.3.3`, so it has no arbitration. Bump/re-pull. |\n| Hook fires from **neither** copy, no error | A runtime older than `0.4.0` on a project behind a **symlinked** ancestor (`/tmp/p` vs `/private/tmp/p`): both copies stood down. Fixed by comparing real paths. Re-install (path 1) **and** re-pull (path 2). |\n| An agent gets **no** output format, or the shipped handoff protocol instead of the customized one | The project's runtime predates `0.4.4`: `ls <project>/.claude/scripts/lib/` lacks `maestro-report-defaults.cjs` / `maestro-handoff-defaults.cjs`, so the global sqlite tier silently does not exist for its copy of the hook. Re-install (path 1). Shows only where the project's copy **wins** the arbitration. |\n| `/maestro` aborts right after an update | The orchestrator's frontmatter lacks an `allowed-tools` grant. Delete `.claude/skills/maestro/SKILL.md` and re-install ([the frontmatter trap](sub-concepts/frontmatter-trap.md)). |\n| The HANDOFFS region shows a table, or `maestro-check-runtime` reports it out of step with `maestro.json` | Rendered before `0.16.109`, which changed the table to a list. Run `/maestro-update` (accepted). |\n| A printed `!` line fails with `unknown command`, or the install says the plugin is too old for the pinned commands (`319`) | The installed copy is below `PINNED_COMMANDS_MIN_VERSION`. Update the plugin, then `/reload-plugins`. |\n| This repo's `.claude/settings.json` shows Maestro hook entries after `pnpm refresh:runtime` (`353`) | Re-run it and read its `removed N Maestro hook registrations` line; the `because` line names the install's reason (an older plugin; a record of another project no longer applies, `356`). |\n| A running Docker worker can still move the default branch, or lacks `MAESTRO_WORKER_BRANCH` and the stamp check (`191`) | Mounts, guard hook and stamps are set when a container starts. Refresh first (`pnpm refresh:runtime` here, `/maestro-update` elsewhere), then relaunch with `--resume`. A worker launched before `292` has no `launch_dir` in its launch record and resumes in the old repo-root layout. |\n| A sandboxed manager's `close-worker` leaves a merged Docker worker's pane open (`327`) | `settings.local.json` lacks the launch-records `allowRead` entry. Re-install (path 1), then restart the manager session: its sandbox is set at start. |\n| `watch_epic` is not offered, or the epic channel server is missing after an update (`246`) | The cache lacks `.mcp.json` (beside `.claude-plugin/`) or `scripts/maestro-epic-channel.cjs`: not bumped or not refreshed (path 2). `Channel flag: OFF` is not a stale cache: that session was launched without the channel flag. |\n\n## Related\n\n- `agent-fork-sync` (in `apps/maestro/.claude/skills`): the other consumer of the version-string rule. A\n  plugin edit shipped without a bump correctly reports *no update available* for a forked agent.\n- `installing-maestro`: what an install writes into a project, including the config repairs that ride\n  along with a re-install (`092`). The stale-refs report suggests `/maestro-install` when authored config\n  lacks `start_skills`; `/maestro-update` relays that and tells the user to adjust the seeded lists on\n  the app's `/maestro` page.\n- `maestro-architecture`: what those hooks and scripts do at runtime.\n",
-    "contentHash": "sha256:37889959e7b6399ef40e0eb91d964011e075ff926272b8927f468aa2415bd404"
+    "body": "---\nname: updating-maestro\ndescription: \"How a Maestro runtime change reaches a project: project-local hook copies stay stale until a re-install; plugin hooks update only when plugin.json's version changes. Use when a hook change isn't taking effect, a hook doesn't fire or fires twice, picking a version bump, or before shipping a plugin.\"\nmetadata:\n  type: concept-skill\n  version: \"2.40\"\n  last-update: 90f2cae88cad69125c0b9f2f91f50d55090f69a4\n  cleaned-size: 15642\n  cleaned-sub-size: 11133\n---\n\n# Getting a Maestro runtime change to actually land\n\nA project gets Maestro's hooks in one of **two** ways, with different staleness rules. First establish\nwhich one you are looking at.\n\n```\nproject-local (wins per hook)                 plugin-global (protected plugin, or no local install)\n  <project>/.claude/settings.json                ~/.claude/plugins/cache/maestro/\n    hooks → .claude/scripts/*.cjs                   maestro/<version>/hooks/hooks.json\n                                                  scripts run from that cache dir\n  written by: the desktop app's /install,        written by: installing the plugin\n              or /maestro-install\n  refreshed by: re-running either                refreshed by: a plugin.json VERSION bump\n```\n\n**Both being live is a precedence rule, not a bug.** The plugin's copy of a hook stands down when the\nsession's own project registers that hook and the project copy exists; the plugin covers any hook the\nproject did not register. Exceptions: `maestro-channel-write-guard.js`, `maestro-approval-guard.js`,\n`maestro-secret-guard.js` and `maestro-agent-step-guard.js` always run in both copies, so a host session\nwith an old project-local copy double-fires them: a known, accepted limit. **A new guard script never\ncalls `projectOwnsHook`** (a guard must fail closed), and is added to `HOOK_SCRIPTS` in both installers\nlike any other hook. Full rule: `installing-maestro`'s hook-arbitration sub-concept.\n\nThe stand-down code itself lives in the plugin's copy (since `0.3.3`), so a fix to it needs path 2's\nversion bump.\n\n## Path 1: project-local copies\n\n`installRuntime()` (desktop app) and `maestro-install.js` (terminal) both **copy** scripts into\n`<project>/.claude/scripts/`; in the project form they also register them in the project's settings. A\ncopy is a snapshot: a project picks up a newer runtime only when someone re-runs the install:\n\n- desktop app → `/maestro` route → **Update** (the badge compares `installedRuntimeId` with\n  `shippedRuntimeId`, both sha-256 over the runtime manifest: **content, never mtime**, because a\n  `git clone` rewrites every mtime),\n- terminal → `/maestro-update`, which re-copies the scripts, then re-renders the orchestrator. It copies\n  from the **currently installed plugin**, so a stale plugin cache propagates: fix the cache first.\n\nThe same snapshot rule covers the sandbox entries both installers merge into the gitignored\n`settings.local.json` (worker folders; since `327` the launch records, `allowRead` only): a project\ninstalled before an entry existed lacks it until a re-install.\n\n**The secret scan's git hook needs both paths (`432`).** With `secret_scan: true`, each install or update\ncopies the scan from the protected plugin copy (never the project or a checkout) into the shared git hooks\nfolder. So a scan edit reaches commits only after a version bump, a plugin update **and** a re-install. A\nplugin older than the installed scan never replaces it.\n\n**Neither path refreshes a project down (`087`).** A project stamped newer than the plugin or the app is\nreported as the *plugin/app* being behind (`pluginBehind` at Step 0, `appBehind` in the app), and\n`maestro-install.js` refuses with `refused:\"downgrade\"` unless re-run with `--allow-downgrade` on the\nuser's explicit request. In this repo the project is often ahead of the installed plugin cache, so\n\"update the plugin\" is the usual fix. See `installing-maestro`'s staleness sub-concept.\n\n**Copied scripts are `.cjs`, never `.js`.** The plugin's directory has no `package.json` declaring a\nmodule type; a project's may say `\"type\": \"module\"`, and node then parses `require()` as ESM: the hook\nfails on _every tool call_ with \"require is not defined in ES module scope\".\n\nWhich copied files fail loudly or silently when missing, and the tests that keep the two mirrored\nmanifests in step: [the copied set](sub-concepts/copied-asset-manifest.md).\n\n## Path 2: the plugin's own hooks, and the version trap\n\nThe marketplace installs the plugin into a **per-version cache**,\n`~/.claude/plugins/cache/maestro/maestro/<version>/`. `autoUpdate` compares the cached version with\n`plugin.json` `version`: **if the string is unchanged, nothing is re-pulled, even for a\n`directory`-source marketplace pointed straight at this repo.** So any edit to `hooks/`, `scripts/`,\n`agents/`, `skills/` or `templates/` shipped without a bump is invisible to every project running the\nplugin's hooks.\n\n**Why it's easy to miss:** a stale cache **still resolves skills normally**, while hooks and scripts it\nlacks **silently never fire**, with no error. Step 0 is the worst case: since `0.4.0` it exists only as a\nhook, with no fallback in the orchestrator template, so a stale project gets no readiness check, no fork\ncheck, and nothing saying so.\n\n### The rule\n\n**Any change under `plugins/<plugin>/` must bump that plugin's `plugin.json` `version`.**\n\n1. Bump `plugins/<plugin>/.claude-plugin/plugin.json` `version`. `marketplace.json` reads it from there;\n   nothing to update in it.\n2. Commit **and push**: teammates get it only from the repo they pull.\n3. Refresh locally: `/plugin` → update, then `/reload-plugins`; or clear the stale cache dir and restart\n   Claude Code:\n   ```bash\n   rm -rf ~/.claude/plugins/cache/maestro/<plugin>/<old-version>\n   ```\n\nVerify the refresh landed:\n\n```bash\nP=~/.claude/plugins/cache/maestro/maestro/<new-version>\nls \"$P/hooks/hooks.json\" \"$P/scripts/maestro-inject-agent-context.js\"\n```\n\nThen `/hooks` should list **SubagentStart → maestro-inject-agent-context.js**.\n\n### The version floor for pinned commands (`319`)\n\n`PINNED_COMMANDS_MIN_VERSION` (`apps/maestro/src/core/protected-plugin.ts`) is the oldest installed\nplugin that runs every command the protected copy is asked for. A copy recorded below it is no protected\ncopy, so every consumer takes the no-copy path; a missing version is not refused. **A change that adds or\nchanges a pinned entry** (a new id, a new flag or subcommand in its pinned shape, a new script) **raises\nthe floor** to the version that first ships it, in the same change.\n\n### Which component to bump\n\n**Nothing reads the magnitude**: autoUpdate checks for *inequality* only, so there is never a delivery\nreason to inflate a bump. The component describes **the plugin's published surface**, what a consumer can\nname and call:\n\n| Bump | When |\n| --- | --- |\n| **major** | The surface **breaks**: a skill, agent or command removed or renamed; a hook event dropped; a config file's shape changed incompatibly. Someone's `/command` or `@agent` stops resolving, or their config stops loading. Not used yet: the plugin is still `0.x`. |\n| **minor** | The surface **grows**: a new skill, agent, command, or a hook registered on a new event. |\n| **patch** | Everything else: behaviour of existing scripts, bug fixes, prose edits inside a skill, bumps that only force a re-pull. |\n\nA new file under `scripts/` is **not** a published surface; a new directory under `skills/` or `agents/`\nis. A `feat:` commit is **not** automatically a minor.\n\n**Open question: a plugin's `.mcp.json`.** It starts an MCP server, delivered by the version cache like\nhooks, so the trap above applies. `246` (`0.16.19`) bumped it as a patch; the reviewer noted that a new\ntool could make it a minor. Decide it in the ticket and record the reason next to the bump.\n\nWhen a change feels like it might be a minor, read\n[version bump precedent](sub-concepts/version-bump-examples.md): the argued cases and what settled them.\n\n### The frontmatter trap\n\n**`/maestro-update` re-syncs the orchestrator's managed regions and its frontmatter `description`, and\nnothing else.** A template change to `allowed-tools`, or to anything else outside a `Maestro:*` region,\nreaches new installs only, and a missing grant makes `/maestro` abort rather than degrade. A changed\n`description` reaches an installed project only when its old text is in `PRIOR_ORCHESTRATOR_DESCRIPTIONS`\n(`278`). Fixes and the general rule: [the frontmatter trap](sub-concepts/frontmatter-trap.md).\n\n## Protected projects run hooks only from the plugin (`290`, option A)\n\nWhen the protected maestro plugin delivers the hooks (`installing-maestro`, \"Hook delivery\"), a project's\n`.claude/scripts` hook copies are not registered and run nothing. Consequences:\n\n- A hook change reaches a project only through a version bump and a plugin update (`/plugin`, then\n  `/reload-plugins`).\n- **Accepted cost (manager q046): this repo's own sessions are covered too.** Testing a hook edit here, or\n  running a hook new on a branch, needs a plugin update; `pnpm refresh:runtime` does not reach the hooks.\n- `pnpm refresh:runtime` strips every Maestro hook registration from this repo's tracked `settings.json`\n  after the install (`353`). Permission rules, retired-hook removal and plugin-hook migration still land.\n- A project without the plugin keeps the `.claude/scripts` form, which `/maestro-update` refreshes, and\n  the install reports it unprotected.\n\n**The plugin-behind warning.** At session start, `maestro-session-heartbeat.js` (the plugin's `.js` copy\nonly) compares the running plugin's version with `maestro.json` `runtimeVersion`, and when the plugin is\nolder prints one message naming both. It never blocks. What it cannot fix:\n\n- an edit without a version bump is not detected;\n- running sessions and workers keep their old hooks until `/reload-plugins` or a restart;\n- a Docker image keeps its build-time plugin version until it is rebuilt;\n- a plugin older than this check cannot warn.\n\n## Generated files that need a build, not just an edit\n\nEvery `scripts/lib/*.cjs` except `maestro-tasks.cjs` is **generated** from\n`apps/maestro/src/core/plugin-entries/*.ts` by `pnpm --filter maestro build:plugin-libs`; a direct edit is\noverwritten. After touching anything in that import graph, rebuild **and** read\n`git diff plugins/maestro/scripts/lib/`: a stale lib can look correct (`032`: the terminal installer\nseeded a config with no `gates` field, which read as \"both gates off\", and no test caught it). Details:\n`plugin-libs-parity` (in `apps/maestro/.claude/skills`).\n\n- **This repo's `.claude/scripts/` mirrors are a second place to go stale.** `pnpm refresh:runtime` does\n  the whole refresh, in order: libs, mirrors, the orchestrator's STEPS, the settings merge, the hook strip\n  (`353`), HANDOFFS. It is idempotent. A sandboxed agent hands the user exactly `! pnpm refresh:runtime`.\n  `maestro-render-orchestrator.cjs` alone does NOT refresh STEPS.\n- It passes `--checkout-seeds` (`171`): `.claude/handoffs/` and `.claude/reports/` sync from this\n  checkout's bundled seeds, never from the machine-wide `~/.claude/*.sqlite` stores that every checkout\n  and worktree shares.\n- **A new `plugin-entries` lib that a copied script `require`s** also needs its row in `STATIC_ASSETS` of\n  both installers (`373`).\n- **Not every plugin lib is a project file.** One absent from `STATIC_ASSETS` gets no copy and no parity\n  check, so its absence from `.claude/scripts/lib/` is not staleness. A tracked mirror of a lib with no\n  requirer is an orphan to delete, not to refresh.\n\n## The maestro-manager SKILL.md size caps\n\n`plugins/maestro/skills/maestro-manager/SKILL.md` is a core of at most 14,000 characters (`412`), so a\ncompaction, which keeps the first 5,000 tokens of each invoked skill, keeps it whole. Procedures live in\nits `references/`. Never raise the limit or move a base commit without the user's agreement. The three\ncaps, the headroom command, the tests and where new text goes: `.claude/rules/maestro-manager-size-caps.md`.\n\n## Diagnosing \"my hook/script change isn't taking effect\"\n\n| Check | Command |\n| --- | --- |\n| Which path is this project on? | `cat <project>/.claude/settings.json`: Maestro hooks present ⇒ project-local; absent ⇒ plugin-global (`settings.local.json` can hold them too) |\n| Project-local and stale? | the `/maestro` route's badge, or just re-run `/maestro-update` |\n| What plugin version is installed? | `cat ~/.claude/plugins/installed_plugins.json` (`installPath`, `version`, `installedAt`) |\n| Does the cached copy have the files? | `ls ~/.claude/plugins/cache/maestro/<plugin>/<version>/{hooks,scripts}`. Skills work but these are absent ⇒ stale cache, version never bumped |\n| Is the cache older than the change? | compare `installedAt` / dir mtime with the commit that added the file |\n\n| Symptom | Cause and fix |\n| --- | --- |\n| A hook change is not taking effect in a protected project (`290`) | Expected: bump the version, update the plugin, `/reload-plugins`. |\n| Session start says the plugin is behind `runtimeVersion` (`290`) | Update the plugin, then `/reload-plugins`. |\n| Everything logged twice | The cached plugin predates `0.3.3`, so it has no arbitration. Bump/re-pull. |\n| Hook fires from **neither** copy, no error | A runtime older than `0.4.0` on a project behind a **symlinked** ancestor (`/tmp/p` vs `/private/tmp/p`): both copies stood down. Fixed by comparing real paths. Re-install (path 1) **and** re-pull (path 2). |\n| An agent gets **no** output format, or the shipped handoff protocol instead of the customized one | The project's runtime predates `0.4.4`: `ls <project>/.claude/scripts/lib/` lacks `maestro-report-defaults.cjs` / `maestro-handoff-defaults.cjs`, so the global sqlite tier silently does not exist for its copy of the hook. Re-install (path 1). Shows only where the project's copy **wins** the arbitration. |\n| `/maestro` aborts right after an update | The orchestrator's frontmatter lacks an `allowed-tools` grant. Delete `.claude/skills/maestro/SKILL.md` and re-install ([the frontmatter trap](sub-concepts/frontmatter-trap.md)). |\n| The HANDOFFS region shows a table, or `maestro-check-runtime` reports it out of step with `maestro.json` | Rendered before `0.16.109`, which changed the table to a list. Run `/maestro-update` (accepted). |\n| A printed `!` line fails with `unknown command`, or the install says the plugin is too old for the pinned commands (`319`) | The installed copy is below `PINNED_COMMANDS_MIN_VERSION`. Update the plugin, then `/reload-plugins`. |\n| This repo's `.claude/settings.json` shows Maestro hook entries after `pnpm refresh:runtime` (`353`) | Re-run it and read its `removed N Maestro hook registrations` line; the `because` line names the install's reason (an older plugin; a record of another project no longer applies, `356`). |\n| A running Docker worker can still move the default branch, or lacks `MAESTRO_WORKER_BRANCH` and the stamp check (`191`) | Mounts, guard hook and stamps are set when a container starts. Refresh first (`pnpm refresh:runtime` here, `/maestro-update` elsewhere), then relaunch with `--resume`. A worker launched before `292` has no `launch_dir` in its launch record and resumes in the old repo-root layout. |\n| A sandboxed manager's `close-worker` leaves a merged Docker worker's pane open (`327`) | `settings.local.json` lacks the launch-records `allowRead` entry. Re-install (path 1), then restart the manager session: its sandbox is set at start. |\n| `watch_epic` is not offered, or the epic channel server is missing after an update (`246`) | The cache lacks `.mcp.json` (beside `.claude-plugin/`) or `scripts/maestro-epic-channel.cjs`: not bumped or not refreshed (path 2). `Channel flag: OFF` is not a stale cache: that session was launched without the channel flag. |\n\n## Related\n\n- `agent-fork-sync` (in `apps/maestro/.claude/skills`): the other consumer of the version-string rule. A\n  plugin edit shipped without a bump correctly reports *no update available* for a forked agent.\n- `installing-maestro`: what an install writes into a project, including the config repairs that ride\n  along with a re-install (`092`). The stale-refs report suggests `/maestro-install` when authored config\n  lacks `start_skills`; `/maestro-update` relays that and tells the user to adjust the seeded lists on\n  the app's `/maestro` page.\n- `maestro-architecture`: what those hooks and scripts do at runtime.\n",
+    "contentHash": "sha256:671c07b7a74a418ea98b8457ea00b72f41b070cf869968e875795b6285c1641a"
   },
   "meta": {
     "extractor_version": "code-graph@0.3.79",
-    "extracted_at": "2026-12-28T13:31:04.096Z",
+    "extracted_at": "2026-12-29T14:43:19.857Z",
     "files": {
       "apps/maestro/src/core/hook-arbitration.ts": "sha256:86a5327f85911464d8c61278cfea8579cdec0d9d6854f6a155b289181867f844",
-      "apps/maestro/src/core/install.ts": "sha256:fbdbd7f6bf7680a9e1f4d365bc131cf863eb2862e588578dcc7db866feb81eef",
+      "apps/maestro/src/core/install.ts": "sha256:5341cc0dfdc0d41719ad5135feb94660647507fbb81c7f9d24ab1a3fecb25c77",
       "apps/maestro/src/core/plugins.ts": "sha256:d93df306a9ce5006a70e3331118fd93b0c05f4ffed3b0c16bbe9cc891b52edc9",
       "apps/maestro/src/core/render.ts": "sha256:f4eb99bb6b842326429cfc25cae1deba723d661f382d537d06dfb441a59ef811",
       "apps/maestro/src/core/runtime-version.ts": "sha256:8b46bd9530fed1b95350b3a9ce49cf93762b9f2c7fd96edd754a5a5f66dc5294"
