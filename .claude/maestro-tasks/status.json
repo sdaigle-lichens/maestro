@@ -3519,7 +3519,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "2d02a546cc05fc9cbb22237ca76f9b97d6e3497f",
+      "at": "2026-12-29T15:13:14.924Z"
+    }
   },
   "435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md": {
     "status": "ready",
