@@ -3618,7 +3618,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "token-saving",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "aa8fe52b395ecab8dfed15be8c5704c370029894",
+      "at": "2026-12-29T20:06:19.854Z"
+    }
   },
   "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md": {
     "status": "ready",
