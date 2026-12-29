@@ -3562,6 +3562,10 @@
   "438-the-test-agent-owns-every-test-and-one-command-finds-and-runs-the-tests-a-change-affects.md": {
     "status": "done",
     "blockedBy": [],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "816fc94505ebdfb975997ba5db5790942534241c",
+      "at": "2026-12-29T17:42:35.915Z"
+    }
   }
 }
