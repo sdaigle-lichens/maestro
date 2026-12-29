@@ -292,7 +292,6 @@ const {
   resolveSessionPaths,
   sessionPathsFor,
   readWorktreePointer,
-  ensureSessionsRoot,
   worktreeBranchFor,
   worktreePathFor,
   brokenRegistrations,
@@ -327,6 +326,15 @@ const {
   writeFileNoFollow,
   copyFileNoFollow,
   readFileNoFollow,
+  copyStateTreeNoFollow,
+  mkdirNoFollow,
+  removeNoFollow,
+  unlinkNoFollow,
+  readDirNoFollow,
+  writeAtomicNoFollow,
+  ensureIgnoredFolderNoFollow,
+  withLinkAdvice,
+  WorktreeLinkRefusal,
   settleInterimStops,
   interimSettleEntry,
   appendSessionLog,
@@ -942,14 +950,39 @@ function isEmptyDirectory(dir) {
   }
 }
 
-function copyDir(src, dest, skip = new Set()) {
-  fs.mkdirSync(dest, { recursive: true });
-  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-    if (skip.has(entry.name)) continue;
-    const from = path.join(src, entry.name);
-    const to = path.join(dest, entry.name);
-    if (entry.isDirectory()) copyDir(from, to);
-    else fs.copyFileSync(from, to);
+// `429`: the text of a link refusal met while copying a session's state. `readDir` is the folder the state is read
+// from: a link at it, below it or on the way to it was not read through; any other link (a folder or file written on
+// the other side, main's `.gitignore` or pointer) was not written through. With `advice`, the text ends by telling
+// the caller to run the command again once the link is removed.
+function linkRefusalText(err, readDir, advice = true) {
+  const link = err.link;
+  const read = link === readDir || link.startsWith(readDir + path.sep) || readDir.startsWith(link + path.sep);
+  const verb = read ? "read" : "written";
+  if (!advice)
+    return `${err.link} is ${err.what || "a symlink"}, so nothing was ${verb} through it; a worker may have planted it: remove ${err.link} (it is not Maestro's)`;
+  try {
+    return withLinkAdvice(() => {
+      throw err;
+    }, verb);
+  } catch (refusal) {
+    return refusal.message;
+  }
+}
+
+// `429`: the entries a state copy left out, never read (`copyStateTreeNoFollow`), as one line.
+function leftOutText(skipped) {
+  return skipped.map((s) => `${s.path} (${s.what})`).join(", ");
+}
+
+// `429`: a JSON object read no-follow from `file` below `root`; {} when absent or not a readable object. A link
+// refusal is thrown.
+function readStateNoFollow(root, file) {
+  try {
+    const parsed = JSON.parse(readFileNoFollow(root, file) ?? "null");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch (err) {
+    if (isLinkRefusal(err)) throw err;
+    return {};
   }
 }
 
@@ -1054,7 +1087,8 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
     if (verdict.adopt) {
       copyProjectConfig(claudeDir, wtPath); // `204`: an adopted worktree may have no maestro.json of its own
       const provisioned = provisionAdopted(wtPath);
-      bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform, previous });
+      const bound = bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform, previous });
+      if (bound.refused) return notBoundOutcome({ subject, wtPath, branch, bound });
       const whose = verdict.replaces.length
         ? `already has its own worktree from an earlier session that is no longer live (${verdict.replaces.join(", ")})`
         : "already has its registered worktree, which no session holds";
@@ -1062,6 +1096,7 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
         `Maestro tasks: ${why}, and ${subject} ${whose}, so this session ADOPTED it.\n` +
           `  worktree: ${wtPath}\n  branch:   ${branch} (continue from the commits already on it; nothing was reset or recreated)\n` +
           leftAsItIs(previous) +
+          leftOutNotice(bound) +
           worktreeInstructions() +
           provisioned +
           mainCheckoutWorkNotice()
@@ -1241,7 +1276,8 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
     return;
   }
 
-  bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform, previous });
+  const bound = bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform, previous });
+  if (bound.refused) return notBoundOutcome({ subject, wtPath, branch, bound });
 
   process.stdout.write(
     (why === EVERY_RUN
@@ -1249,6 +1285,7 @@ function provisionWorktree({ sessionId, why, branch, wtPath, subject, pointerTas
       : `Maestro tasks: ${why}, so ${subject} runs in its own worktree.\n`) +
       `  worktree: ${wtPath}\n  branch:   ${branch} (${startedFrom})\n` +
       leftAsItIs(previous) +
+      leftOutNotice(bound) +
       worktreeInstructions()
   );
   if (excludedNotice) process.stdout.write(excludedNotice);
@@ -1834,7 +1871,7 @@ function bindStartedInWorktree(command) {
     if (bound) {
       // Bound by an older runtime, which left only the pointer: add the block it lacks.
       if (fs.realpathSync(bound.path) === fs.realpathSync(dir))
-        recordWorktreeBlock(sess.state, { path: dir, branch: bound.branch, main_root: main });
+        recordWorktreeBlock(dir, sess.state, { path: dir, branch: bound.branch, main_root: main });
       return;
     }
     const mainSessionDir = path.join(mainClaude, "maestro_sessions", sess.id);
@@ -1848,28 +1885,29 @@ function bindStartedInWorktree(command) {
     } catch {
       // no task folder: the branch name stands in
     }
-    ensureSessionsRoot(mainClaude);
-    fs.mkdirSync(mainSessionDir, { recursive: true });
+    // `429`: no-follow with the main checkout as root; a link refusal ends this best-effort bind.
+    ensureIgnoredFolderNoFollow(main, path.join(mainClaude, "maestro_sessions"));
+    mkdirNoFollow(main, mainSessionDir);
     const pointer = { path: dir, branch: head.out, task, main_root: main, created_at: new Date().toISOString() };
-    fs.writeFileSync(path.join(mainSessionDir, SESSION_WORKTREE_NAME), `${JSON.stringify(pointer, null, 2)}\n`);
-    recordWorktreeBlock(sess.state, { path: dir, branch: head.out, main_root: main });
+    writeFileNoFollow(main, path.join(mainSessionDir, SESSION_WORKTREE_NAME), `${JSON.stringify(pointer, null, 2)}\n`);
+    recordWorktreeBlock(dir, sess.state, { path: dir, branch: head.out, main_root: main });
   } catch {
     // best effort: without the pointer `worktree` still adopts the registered worktree
   }
 }
 
 // `294`: set the `worktree` block in a session.json that has none, keeping every other key. An unreadable
-// (not missing) file is left alone rather than replaced.
-function recordWorktreeBlock(stateFile, worktree) {
+// (not missing) file is left alone rather than replaced. `429`: read and written no-follow below `root` (the
+// worktree): a link at the file or a folder above it throws a link refusal, never read or written through.
+function recordWorktreeBlock(root, stateFile, worktree) {
   let state = {};
-  if (fs.existsSync(stateFile)) {
-    state = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+  const text = readFileNoFollow(root, stateFile);
+  if (text !== null) {
+    state = JSON.parse(text);
     if (!state || typeof state !== "object" || Array.isArray(state)) return;
   }
   if (state.worktree) return;
-  const tmp = `${stateFile}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, `${JSON.stringify({ ...state, worktree }, null, 2)}\n`);
-  fs.renameSync(tmp, stateFile);
+  writeAtomicNoFollow(root, stateFile, `${JSON.stringify({ ...state, worktree }, null, 2)}\n`);
 }
 
 // The instructions printed whenever a session starts working in a worktree it was just given.
@@ -1903,30 +1941,46 @@ function isRegisteredWorktree(wtPath, branch) {
 // Move this session's gitignored state (session.json, log.jsonl, tasks.json) into the worktree,
 // recording where the main checkout is, then leave only the pointer behind in main. Shared by a new
 // worktree and an adopted one (`188`).
+//
+// `429`: every read, write and removal here is no-follow (`no-follow-fs.ts`), with the main checkout, the previous
+// worktree or the new worktree as root: a symlinked file in the state is left out unread and named (`skipped`); a
+// link at a session folder or a folder between it and its root, or at a file written, refuses the move (`refused`,
+// the text naming the link) before main's state is cleared, so the session's state stays where it was. Links above
+// a root are not checked. Returns { skipped, fromDir } or { refused, fromDir }.
 function bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freeform, previous }) {
   const claudeDir = path.join(projectDir, ".claude");
   const mainSessionDir = path.join(claudeDir, "maestro_sessions", sessionId);
   // `426`: a session bound to another worktree brings its state from there; that copy stays.
-  const fromDir = previous ? path.join(previous.path, ".claude", "maestro_sessions", sessionId) : mainSessionDir;
+  const fromRoot = previous ? previous.path : projectDir;
+  const fromDir = path.join(fromRoot, ".claude", "maestro_sessions", sessionId);
   const wtClaudeDir = path.join(wtPath, ".claude");
-  ensureSessionsRoot(wtClaudeDir);
   const wtSessionDir = path.join(wtClaudeDir, "maestro_sessions", sessionId);
-  // `204`: the pointer file stays in main; a copy in the worktree would point the worktree at itself.
-  if (fs.existsSync(fromDir)) copyDir(fromDir, wtSessionDir, new Set([SESSION_WORKTREE_NAME]));
-  else fs.mkdirSync(wtSessionDir, { recursive: true });
-  const stateFile = path.join(wtSessionDir, "session.json");
-  let state = {};
   try {
-    state = JSON.parse(fs.readFileSync(stateFile, "utf8")) || {};
-  } catch {
-    // no prior state: start one
+    // Main's session folder is cleared below even when the state comes from a previous worktree: checked first.
+    const mainLink = linkOnTheWay(projectDir, mainSessionDir);
+    if (mainLink) throw new WorktreeLinkRefusal(mainLink);
+    // Every main-side step that can refuse (here, a link at main's sessions `.gitignore`) runs before anything is
+    // copied or main's session folder is cleared, so a refusal leaves main's state and pointer as they were.
+    ensureIgnoredFolderNoFollow(projectDir, path.join(claudeDir, "maestro_sessions"));
+    ensureIgnoredFolderNoFollow(wtPath, path.join(wtClaudeDir, "maestro_sessions"));
+    // `204`: the pointer file stays in main; a copy in the worktree would point the worktree at itself.
+    const skipped = copyStateTreeNoFollow(fromRoot, fromDir, wtPath, wtSessionDir, new Set([SESSION_WORKTREE_NAME]));
+    const stateFile = path.join(wtSessionDir, "session.json");
+    const state = readStateNoFollow(wtPath, stateFile);
+    state.worktree = { path: wtPath, branch, main_root: projectDir };
+    writeFileNoFollow(wtPath, stateFile, `${JSON.stringify(state, null, 2)}\n`);
+    writePointer({ mainSessionDir, wtPath, branch, pointerTask, freeform });
+    return { skipped, fromDir };
+  } catch (err) {
+    if (!isLinkRefusal(err)) throw err;
+    return { refused: linkRefusalText(err, fromDir), fromDir };
   }
-  state.worktree = { path: wtPath, branch, main_root: projectDir };
-  fs.writeFileSync(stateFile, `${JSON.stringify(state, null, 2)}\n`);
+}
 
-  fs.rmSync(mainSessionDir, { recursive: true, force: true });
-  fs.mkdirSync(mainSessionDir, { recursive: true });
-  ensureSessionsRoot(claudeDir);
+// `429`: clear main's session folder and leave only the pointer there, no-follow with the main checkout as root.
+function writePointer({ mainSessionDir, wtPath, branch, pointerTask, freeform }) {
+  removeNoFollow(projectDir, mainSessionDir);
+  mkdirNoFollow(projectDir, mainSessionDir);
   const pointer = {
     path: wtPath,
     branch,
@@ -1935,7 +1989,27 @@ function bindSessionToWorktree({ sessionId, branch, wtPath, pointerTask, freefor
     created_at: new Date().toISOString(),
   };
   if (freeform) pointer.freeform = true;
-  fs.writeFileSync(path.join(mainSessionDir, SESSION_WORKTREE_NAME), `${JSON.stringify(pointer, null, 2)}\n`);
+  writeFileNoFollow(
+    projectDir,
+    path.join(mainSessionDir, SESSION_WORKTREE_NAME),
+    `${JSON.stringify(pointer, null, 2)}\n`
+  );
+}
+
+// `429`: what `worktree` and `freeform-check` print when the session's state could not be moved: the worktree stays,
+// the session is not bound, and the command is run again once the link is gone (it then adopts the worktree).
+function notBoundOutcome({ subject, wtPath, branch, bound }) {
+  process.stdout.write(
+    `Maestro tasks: the worktree for ${subject} is in place (${wtPath}, branch ${branch}), but this session's state was NOT moved into it: ${bound.refused}\n` +
+      `  Nothing was read, written or deleted through the link, and the session's state stays in ${bound.fromDir}. Do not work in the worktree yet: once the link is removed, run this command again and the session takes the worktree over.\n`
+  );
+}
+
+// `429`: the line naming what the state copy left out, or "".
+function leftOutNotice(bound) {
+  return bound.skipped.length
+    ? `  left out of the session state copied into the worktree, never read: ${leftOutText(bound.skipped)} (a link or a non-regular file in a session folder is not Maestro's)\n`
+    : "";
 }
 
 // `135`: the reminder printed when a worktree is (re)confirmed, so re-running `worktree` after the
@@ -2882,6 +2956,20 @@ function cleanUpTaskCheckout({
     // delete the log before SessionEnd, leaving /maestro-post-mortem nothing to read. Bring it home.
     const restored = restoreSessionsFrom(wtPath);
     if (restored.error) notes.push(`could not copy session state back from the worktree (${restored.error})`);
+    if (restored.skipped?.length)
+      notes.push(
+        `left out of the session state copied back from the worktree, never read: ${leftOutText(restored.skipped)} (a link or a non-regular file in a session folder is not Maestro's)`
+      );
+    // `429`: a refused copy keeps the worktree, so the state it holds is not deleted with it.
+    if (restored.refused?.length) {
+      notes.push(
+        `kept worktree ${wtPath} and branch ${branch}: its session state was NOT copied back into the main checkout, and removing the worktree would delete it. ${restored.refused.join("; ")}. ` +
+          (task
+            ? `Once the link is removed, \`mark-merged ${task}\` copies the state back and removes them`
+            : `Once the link is removed and you have what you need from it, remove them yourself:\n  git -C ${shellQuote(projectDir)} worktree remove ${shellQuote(wtPath)}\n  git -C ${shellQuote(projectDir)} branch ${branchFlag} ${branch}`)
+      );
+      return { rm: { ok: false }, kept: true, tornDown: false };
+    }
     teardown = tearDownWorktree({
       git: gitTry,
       run: (command, cwd, env) => runProjectCommand(spawnSync, command, cwd, env),
@@ -4316,30 +4404,47 @@ function switchBack() {
 // checkout's, over the pointer-only directory `worktree` left there. The copied session.json loses
 // its `worktree` block: that path is about to be removed, and agents are told to work inside it.
 // The pointer itself is dropped by `dropPointersTo` once the removal succeeded.
+//
+// `429`: read no-follow below the worktree and written no-follow below the main checkout. A symlinked file (or
+// session folder) in the worktree's state is left out unread (`skipped`); a link at a session folder or a folder
+// between it and its root on either side, or at a file written, refuses that session's copy (`refused`, one text
+// naming the link per session), and the caller then keeps the worktree. Returns { count, skipped, refused } or
+// { error }.
 function restoreSessionsFrom(wtPath) {
   const src = path.join(wtPath, ".claude", "maestro_sessions");
   const dest = path.join(projectDir, ".claude", "maestro_sessions");
+  const skipped = [];
+  const refused = [];
+  let count = 0;
   try {
-    if (!fs.existsSync(src)) return { count: 0 };
-    let count = 0;
-    for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const entries = readDirNoFollow(wtPath, src);
+    if (!entries) return { count, skipped, refused };
+    ensureIgnoredFolderNoFollow(projectDir, dest);
+    for (const entry of entries) {
+      const from = path.join(src, entry.name);
+      if (entry.isSymbolicLink()) {
+        skipped.push({ path: from, what: "a symlink" });
+        continue;
+      }
       if (!entry.isDirectory()) continue;
       const to = path.join(dest, entry.name);
-      copyDir(path.join(src, entry.name), to);
-      const stateFile = path.join(to, "session.json");
       try {
-        const state = JSON.parse(fs.readFileSync(stateFile, "utf8"));
-        if (state && state.worktree && path.resolve(state.worktree.path) === path.resolve(wtPath)) {
+        skipped.push(...copyStateTreeNoFollow(wtPath, from, projectDir, to));
+        const stateFile = path.join(to, "session.json");
+        const state = readStateNoFollow(projectDir, stateFile);
+        if (state.worktree && path.resolve(String(state.worktree.path)) === path.resolve(wtPath)) {
           delete state.worktree;
-          fs.writeFileSync(stateFile, `${JSON.stringify(state, null, 2)}\n`);
+          writeFileNoFollow(projectDir, stateFile, `${JSON.stringify(state, null, 2)}\n`);
         }
-      } catch {
-        // no session.json, or unreadable: the log is what matters here
+        count++;
+      } catch (err) {
+        if (!isLinkRefusal(err)) throw err;
+        refused.push(linkRefusalText(err, src, false));
       }
-      count++;
     }
-    return { count };
+    return { count, skipped, refused };
   } catch (err) {
+    if (isLinkRefusal(err)) return { count, skipped, refused: [...refused, linkRefusalText(err, src, false)] };
     return { error: err.message };
   }
 }
@@ -4356,8 +4461,9 @@ function dropPointersTo(wtPath) {
   for (const id of ids) {
     const file = path.join(root, id, SESSION_WORKTREE_NAME);
     try {
-      const ptr = JSON.parse(fs.readFileSync(file, "utf8"));
-      if (ptr && path.resolve(ptr.path) === path.resolve(wtPath)) fs.rmSync(file, { force: true });
+      // `429`: no-follow: a linked session folder or pointer is not read, and is left as it is.
+      const ptr = JSON.parse(readFileNoFollow(projectDir, file) ?? "null");
+      if (ptr && path.resolve(ptr.path) === path.resolve(wtPath)) unlinkNoFollow(projectDir, file);
     } catch {
       // not a pointer we can read — leave it
     }

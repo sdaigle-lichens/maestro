@@ -367,6 +367,17 @@
       "hash_seen": "2042b5a533b4efaaff72033d74dea7093ce72339a26df969a07a34ad1330bafa"
     },
     {
+      "_key": "1b7734189eed6e4016cd12caa8a6b906",
+      "purpose": "The skills a run loaded: a list of ids, \"unknown\" when the stop hook could not read the run's transcript, or null when nothing records them.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export type LoadedSkills = string[] | \"unknown\" | null;",
+      "hash_seen": "58f369debed2c35ba48d2f6920bbc37fee8b9f2095fee2cacb8444d64963f44a"
+    },
+    {
       "_key": "1bebb505ef05edce48e1c3ede0a72d99",
       "purpose": "Builds the text added to a failed worktree removal's note: whether the teardown already ran or failed, and the command that deletes the branch afterwards.",
       "inputs": [
@@ -464,6 +475,22 @@
       ],
       "sig_seen": "function worktreeLinkText(text: string, linkPath: string, mainRoot: string, wtPath: string): string",
       "hash_seen": "4dcf4d635abbd5daea6597c58dd28f557374b3d34bf8228c43d89b5d17bd2a8a"
+    },
+    {
+      "_key": "25267b890cd3016111897b6803dc79b4",
+      "purpose": "Recursive step of copyStateTreeNoFollow: makes the destination folder, copies each regular file with its mode, descends into folders and records links and non-regular entries as skipped. The skip names apply to the top level only, and a refusal about a folder above the file stops the copy.",
+      "inputs": [
+        "srcRoot, src: source root and current folder",
+        "destRoot, dest: destination root and current folder",
+        "skip: names left out at this level",
+        "skipped: list the left-out entries are added to"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function copyStateEntries(srcRoot: string, src: string, destRoot: string, dest: string, skip: ReadonlySet<string>, skipped: SkippedEntry[]): void",
+      "hash_seen": "ec97a33fa564f1a6375cbf11bc0f55532cd50f21fe4af12c00b4683033b1b85a"
     },
     {
       "_key": "257176b440b5bb05ec506629ed240342",
@@ -730,23 +757,19 @@
     },
     {
       "_key": "3831525914210b19611342601168d370",
-      "purpose": "Renders the detail pane for the selected instance: a header with the context-usage line, then Input (with delivered channel payloads, labelled channel, resume or acknowledged gap), Process (log rows, including interim-settled rows), Skills Triage (loaded, unaccounted, and skipped with hollow reasons flagged) and Output. With no instance it shows a placeholder.",
+      "purpose": "Renders the detail pane for the selected instance: a header with the context-usage line, then Input (with delivered channel payloads, labelled channel, resume or acknowledged gap), Process (log rows, including interim-settled rows), Skills (loaded, and offered but not loaded, or an unknown notice when the transcript could not be read; omitted when nothing is recorded) and Output. With no instance it shows a placeholder.",
       "inputs": [
-        "instance (Instance or null)",
-        "cwd"
+        "instance: the selected run, or null",
+        "cwd: project folder passed to logRows"
       ],
       "outputs": [
-        "JSX detail pane"
+        "the detail pane"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "renderer",
-        "session-log",
-        "detail"
-      ],
+      "tags": [],
       "sig_seen": "function SessionLogDetail({ instance, cwd }: SessionLogDetailProps): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "26914e3c76c432b6146f65d338bb1487ee84d47f49ab583fb4c3e56484186265"
+      "hash_seen": "688ce6f66e6022856352620ea4466778489bfa4917fc99386b45477543ad018d"
     },
     {
       "_key": "39d59ed6bbb9629bf62bebe5322fe896",
@@ -797,22 +820,18 @@
     },
     {
       "_key": "3d5b7001eb0ff315c2de60a370c630c8",
-      "purpose": "Segments the flat log entries into ordered instance runs, a new one whenever origin changes, filling each run's input, output, status and deliveries from its dispatch and handoff entries.",
+      "purpose": "Segments the flat log entries into ordered instance runs, a new one whenever origin changes (a channel delivery never opens one). It fills each run's status, output and loaded skills from its handoff, and its input, offered skills and deliveries from entries inside that run's own log window, so a resumed agent's runs stay apart; old logs fall back to the report's skillsTriage for loaded skills.",
       "inputs": [
-        "entries: the session's log entries"
+        "entries: the session log entries in file order"
       ],
       "outputs": [
-        "ordered Instance list"
+        "the ordered instances"
       ],
-      "cross_concept_refs": [
-        "maestro-config-model"
-      ],
+      "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "session-log-model"
-      ],
+      "tags": [],
       "sig_seen": "function buildInstances(entries: SessionLogEntry[]): Instance[]",
-      "hash_seen": "bd6f31f9a0251a2adb0773bd120d93890f9d92fa7f03a24e29ab23169905c32c"
+      "hash_seen": "8f1d93deef4772da7b136f45a40827c7352a8f28ff60aa0061afaa44f3bee461"
     },
     {
       "_key": "3d6a1bd8d6fd0aae224b63560315a468",
@@ -1353,6 +1372,21 @@
       "hash_seen": "5905d8632076eb090eb0defecff0fcb7b0300947a40cb2d207a1d46f13a86e8d"
     },
     {
+      "_key": "68297290314be98d06d2802b351c4916",
+      "purpose": "Parses one fenced block as JSON and returns the loaded ids of its skillsTriage. A triage that only skipped skills yields an empty list; a parse or shape failure, or a triage naming no skill, yields null.",
+      "inputs": [
+        "raw: the text of one fenced block"
+      ],
+      "outputs": [
+        "the loaded skill ids, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function extractTriage(raw: string): string[] | null",
+      "hash_seen": "61ca3a0a5fe5e952d5194ff112a3aeb8f6d4f6b789fd8112452cc66789cc8a2d"
+    },
+    {
       "_key": "6c1bc1b84cdce27534191ee11a315046",
       "purpose": "Lists every worktree of a project's repository by running git worktree list --porcelain with a 5 second timeout and parsing it; returns an empty list when the folder is not a repository, git is missing, or the call fails.",
       "inputs": [
@@ -1371,20 +1405,18 @@
     },
     {
       "_key": "6d53d2d1c15da468220c5588eaa22dfa",
-      "purpose": "Extracts the skillsTriage block from an agent's final message. It checks the fenced blocks from last to first and returns null on any parse or shape failure, so the UI omits the section for agents that do not emit one.",
+      "purpose": "Reads the loaded skills of an old log from the skillsTriage field of the JSON report in an agent's final message. It checks the fenced blocks from last to first and returns null when none holds a usable triage, so the UI omits the section.",
       "inputs": [
-        "output: the final message text, or null"
+        "output: the agent's final message, or null"
       ],
       "outputs": [
-        "a SkillsTriage, or null"
+        "the loaded skill ids, or null"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "session-log-model"
-      ],
-      "sig_seen": "function parseSkillsTriage(output: string | null): SkillsTriage | null",
-      "hash_seen": "d4f00f5e85e429bcb7f355608f0ffb6168f8f8d287cca7138c92dab9e1046e99"
+      "tags": [],
+      "sig_seen": "function parseSkillsTriage(output: string | null): string[] | null",
+      "hash_seen": "f231f45732b13a5211fcd40c2e503f6c37e97c758f459b0f6ffbd34c035f437b"
     },
     {
       "_key": "6d6a51aef8acae7d27ad11a07df368f3",
@@ -1564,21 +1596,15 @@
       "hash_seen": "7c30112a8596a5105fd82ec5aae0c88cd1b3dfb4b55a5acba6ef845c93d7b7f2"
     },
     {
-      "_key": "83d1c16fd18e7e7b7b65383c9042710c",
-      "purpose": "Lists skills the SubagentStart hook offered an agent that its report neither loaded nor explicitly skipped, meaning they were silently dropped. It returns an empty list unless both the offered list and the parsed triage are present.",
-      "inputs": [
-        "inst: an Instance"
-      ],
-      "outputs": [
-        "the list of silently dropped skill ids"
-      ],
+      "_key": "82c1df29cb9ef2a46a5319d7a9100841",
+      "purpose": "Describes one source entry copyStateTreeNoFollow left out without reading it: its path and what sits there (a symlink, a hard link or no regular file).",
+      "inputs": [],
+      "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "session-log-model"
-      ],
-      "sig_seen": "function unaccountedSkills(inst: Instance): string[]",
-      "hash_seen": "4e177f15153bd5103135dfca541085f61e13f5ef2e26e43707937d3a04e3093c"
+      "tags": [],
+      "sig_seen": "export interface SkippedEntry {",
+      "hash_seen": "923b0785b6ee7b5329dd115464dcbda4e1f7789f073299bfbdb4874b5c2b747e"
     },
     {
       "_key": "85037930858cb4c6a37a2f4966c9fc7c",
@@ -1884,22 +1910,20 @@
     },
     {
       "_key": "a28f8fc87dbc13999ed46585a949c3ab",
-      "purpose": "Renders the workflow's instance cards, with a status icon and underline per instance, and reports which one is selected.",
+      "purpose": "Renders the Workflow column: one selectable row per instance with its status icon, name, context usage, delivery count and skill counts (loaded, then offered but not loaded, or a question mark when the loaded skills are unknown).",
       "inputs": [
-        "instances",
-        "activeId",
-        "onSelect"
+        "instances: the segmented runs",
+        "activeId: the selected instance",
+        "onSelect: called with the clicked instance's id"
       ],
       "outputs": [
-        "card list element"
+        "the instance list"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "session-log-ui"
-      ],
+      "tags": [],
       "sig_seen": "function SessionLogCards({ instances, activeId, onSelect }: SessionLogCardsProps): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "3f7604c0bec99217dfbe32e5436b81fad0507652d1fad3778fc6091ac10afafc"
+      "hash_seen": "17e8e30180c82a802445ae1c7989a13be8dc49612c708c2d036699baff2ab200"
     },
     {
       "_key": "a31f8fa858c22cb566bf865d61426bcf",
@@ -2097,17 +2121,14 @@
     },
     {
       "_key": "b6ca8f2a7649d9beb1e89836bc00cbac",
-      "purpose": "Represents one agent run segment within a session log: its origin, entries, status (success, condition, unknown, transition, or null for the main session), handoff label, input and output messages, parsed skills triage, offered skills, and the channel deliveries logged at its start.",
+      "purpose": "Represents one agent run segment within a session log: its origin, entries, status (success, condition, unknown, transition, or null for the main session), handoff label, input and output messages, loaded skills, offered skills, and the channel deliveries logged for that run.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "session-log-model",
-        "agent-correlation"
-      ],
+      "tags": [],
       "sig_seen": "export interface Instance {",
-      "hash_seen": "90f35a31479f640dd9be7dd08e8ef68ee3baf28c8171a86779500a9130fb787e"
+      "hash_seen": "5c31344af38ef71cc89802c41c0ae6b87e87cfc6986fc0c9c03f3fe4a93709ce"
     },
     {
       "_key": "b7de17a269d808dba81777f6b812971d",
@@ -2316,27 +2337,23 @@
     },
     {
       "_key": "d12389eace3f41b805aa13680669abcc",
-      "purpose": "Renders the Agents Flow column: a live/reconnecting header, then one clickable card per instance with its log rows (interim-settled rows included), skills-triage counts (loaded, skipped, unaccounted) and delivered count; the active card is bordered by its status colour.",
+      "purpose": "Renders the Agents Flow column: a live/reconnecting header, then one clickable card per instance with its log rows (interim-settled rows included), skill counts (loaded and not loaded, or skills unknown) and delivered count; the active card is bordered by its status colour.",
       "inputs": [
-        "instances",
-        "activeId",
-        "onSelect",
-        "sectionRefs",
-        "connected",
-        "cwd"
+        "instances: the segmented runs",
+        "activeId: the selected instance",
+        "onSelect: called with the clicked instance's id",
+        "sectionRefs: map filled with each card's element",
+        "connected: whether the log tail is live",
+        "cwd: project folder passed to logRows"
       ],
       "outputs": [
-        "JSX instance list"
+        "the log column"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
-      "tags": [
-        "renderer",
-        "session-log",
-        "list"
-      ],
+      "tags": [],
       "sig_seen": "function SessionLogView({\n  instances,\n  activeId,\n  onSelect,\n  sectionRefs,\n  connected,\n  cwd,\n}: SessionLogViewProps): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "42e1d3f907495d34bd434f4e9b2d9cde3884a53e6fd5fc3b28a5e3437ce51200"
+      "hash_seen": "c4401dac422850e5f6575211b7debeca2485df5528ee304f7c94b6e39093e961"
     },
     {
       "_key": "d63fa60afe85b89ead72beec271069e6",
@@ -2646,6 +2663,21 @@
       "hash_seen": "ca0119e1d206032265a797b1c95fafb8c27d2ae901b7a5f50ddd498e59c1eb03"
     },
     {
+      "_key": "ec614cdfde998ae5c0e5cc662d2073d0",
+      "purpose": "Checks a handoff entry's loaded_skills value: \"unknown\" and lists pass through, with non-string items dropped, and anything else reads as absent (null).",
+      "inputs": [
+        "value: the raw loaded_skills field"
+      ],
+      "outputs": [
+        "the checked LoadedSkills value"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function loadedSkillsField(value: unknown): LoadedSkills",
+      "hash_seen": "578807105e1429e9cf68347888f5537cc33011b3f17174e3ec155bd20d423b3e"
+    },
+    {
       "_key": "ec77dcb000cb61e4d20af678bc9219b1",
       "purpose": "Says whether a node_modules directory holds an actual install. It counts only when it has a non-dot entry or a known install marker, so tool state left by a failed run (such as pnpm's run-state file) does not count.",
       "inputs": [
@@ -2661,6 +2693,23 @@
       ],
       "sig_seen": "function hasInstalledModules(nodeModules: string): boolean",
       "hash_seen": "ea31bd8587dbdab5b234ad16ba2b43769c1bb6fb02e4d721aa67b3a375bc066d"
+    },
+    {
+      "_key": "ed05bda604dbbf3c6fd2ba2a47753ba1",
+      "purpose": "Copies a state folder and everything below it from one root to another without following links, overwriting existing files and keeping modes. Linked or non-regular source entries are left out and returned; a link on a folder of either path, or at a destination file, is refused with WorktreeLinkRefusal.",
+      "inputs": [
+        "srcRoot, src: source root and the folder below it",
+        "destRoot, dest: destination root and the folder below it",
+        "skip: top-level names to leave out"
+      ],
+      "outputs": [
+        "the source entries left out unread"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function copyStateTreeNoFollow(srcRoot: string, src: string, destRoot: string, dest: string, skip: ReadonlySet<string> = new Set()): SkippedEntry[]",
+      "hash_seen": "aab09b0e95dddc03f1563330268e8d65459e667aebbb83355936cbc05a023ea4"
     },
     {
       "_key": "ef35e40b3bdcb81568c533fe68fae522",
@@ -2746,6 +2795,21 @@
       ],
       "sig_seen": "function provisionIgnoredTask(git: GitRunner, mainRoot: string, wtPath: string, taskRel: string): IgnoredTaskProvision",
       "hash_seen": "7d4cd19af6d5b435d81d7e2748145f624c4d751ebc0065b16f2543d4750e17f5"
+    },
+    {
+      "_key": "f41d58cbae3a423c0da263b826d0cfd7",
+      "purpose": "Lists the skills the SubagentStart hook offered an agent that the run did not load, in offered order and without duplicates. It returns an empty list unless both the offered list and a known loaded list are present, so an unknown record never reports a skill as missing.",
+      "inputs": [
+        "inst: the instance to compare"
+      ],
+      "outputs": [
+        "ids of the offered skills not loaded"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function notLoadedSkills(inst: Instance): string[]",
+      "hash_seen": "1b6baed0c27713d487e3e94ae0760ebf1c562c0da3156ccf96292d0d8be8c452"
     },
     {
       "_key": "f4fafbb210fb00701250984628424a1d",
@@ -2836,6 +2900,22 @@
       ],
       "sig_seen": "function ignoredPaths(git: GitRunner, cwd: string): string[]",
       "hash_seen": "f6d8c6f9ba504b38283fd18d1c52471e4a05d543d2dc740e17fc08c6a565c1f3"
+    },
+    {
+      "_key": "ff81496c4075fafcc84f946a607a1b35",
+      "purpose": "Reads the bytes and permission bits of a regular single-link file below a root through a confirmed descriptor, which it always closes.",
+      "inputs": [
+        "root: folder the path is confirmed below",
+        "file: path of the file to read"
+      ],
+      "outputs": [
+        "the file's data and its mode"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function readRegularNoFollow(root: string, file: string): { data: Buffer; mode: number; }",
+      "hash_seen": "e20dd6a42b77772de64e3f045e27813f7eb3b3fbc81e4786dedd0faaee5f4f04"
     }
   ],
   "edges": [
@@ -2864,6 +2944,10 @@
       "reason": "Runs the removal inside the entry's confirmed parent folder so a link on the way is refused."
     },
     {
+      "_key": "03f984bbee6841a50d4e1d71f7adc3bf",
+      "reason": "Gets the ids listed under \"Offered, not loaded\" in the Skills section."
+    },
+    {
       "_key": "0547b1588db9d864b41604a273c6d40a",
       "reason": "provisionWorktreeInclude builds its result as a WorktreeIncludeProvision."
     },
@@ -2882,6 +2966,10 @@
     {
       "_key": "080744f5a3fd718b8ef02c6567c30e3f",
       "reason": "Finds the ending session."
+    },
+    {
+      "_key": "0892072186325bdb2ce111e2034d1923",
+      "reason": "Types the segment currently being filled."
     },
     {
       "_key": "090f90b5a034cdf7636dbcfd9e665562",
@@ -2938,6 +3026,10 @@
     {
       "_key": "0ee7c4ec0d0855ce6d66b8d06d4c803a",
       "reason": "Skips meeting and owner-run handoffs when collecting runs."
+    },
+    {
+      "_key": "0f54ba27f7a990b950977ad082a46e56",
+      "reason": "Types the shared list it adds left-out entries to."
     },
     {
       "_key": "0f763d6b1ec91d6dafcb528084050855",
@@ -3116,6 +3208,10 @@
       "reason": "Collects the broken folders it finds as BrokenRegistration records."
     },
     {
+      "_key": "25b7a148482690dca6f409b43db14e8d",
+      "reason": "Types the component's props."
+    },
+    {
       "_key": "262d2551d63b525d31246bad58ec653c",
       "reason": "parseWorktreeList creates each block's record as a WorktreeInfo before filling in its fields."
     },
@@ -3176,8 +3272,16 @@
       "reason": "Hands the init event to the reducer, which applies the retention and cap rules."
     },
     {
+      "_key": "2c5f084e6f9948d511509ec2906da003",
+      "reason": "Returns the ordered list of instances."
+    },
+    {
       "_key": "2c7d31c33ce62619898dfd4d41835ee7",
       "reason": "Gets the worktree's ignored paths from git ls-files, the candidate list it then filters."
+    },
+    {
+      "_key": "2d0f09f9138a3fdc5024b2cb8018271c",
+      "reason": "Returns the checked value in the three-way loaded-skills form."
     },
     {
       "_key": "2d2e025c8e8d2b241bc3487e762f1c59",
@@ -3228,8 +3332,16 @@
       "reason": "Types the folded tail event."
     },
     {
+      "_key": "331537dfed8321f41daa549a53e30f9a",
+      "reason": "Starts the recursive copy at the top folder, passing the skip names and the list to fill."
+    },
+    {
       "_key": "33f230f18a4331bfcc967d479d6c8d88",
       "reason": "tailSessionLog types its init, entry and reset callbacks as SessionLogTailEvents."
+    },
+    {
+      "_key": "33ffc548c5f5f2492bb00c37cde906c7",
+      "reason": "Tries each fenced block, last first, until one yields a triage."
     },
     {
       "_key": "3562bcbfd543c3744b96dcd07e872727",
@@ -3296,6 +3408,10 @@
       "reason": "Appends the recovery commands under the report line."
     },
     {
+      "_key": "3e4749e6bd35e2f6aebcb3e7c4cd7d34",
+      "reason": "Creates the destination folder, also when the source folder is absent."
+    },
+    {
       "_key": "3f92b39a8bdbff5bcfca87487bcf10d5",
       "reason": "provisionExcludedDirs filters candidate ignored paths with nestedClaudeEntry."
     },
@@ -3328,6 +3444,10 @@
       "reason": "removeContents lists the directory inside a folder confirmed by inFolder."
     },
     {
+      "_key": "4282c5dfe64576500137f536c4cf545c",
+      "reason": "Shows the received-delivery count in the badge."
+    },
+    {
       "_key": "42a665d18ba8f0c7fa5c020ab82ad476",
       "reason": "Turns each interim_settled entry into a structured row."
     },
@@ -3342,6 +3462,10 @@
     {
       "_key": "46263d7332d01ad09e49fa2ef32cacfe",
       "reason": "refuseLinkOnTheWay delegates the search for a symlink on the path to linkOnTheWay before throwing."
+    },
+    {
+      "_key": "463e4b40b87bceb3ac20100fb6770d3a",
+      "reason": "Shows the received-delivery count on the card."
     },
     {
       "_key": "466d6495e99404eaf74a3d1b65727df4",
@@ -3428,6 +3552,10 @@
       "reason": "Parses each session's log file into entries."
     },
     {
+      "_key": "564a243c44ac4ef22ae8d318a32e7982",
+      "reason": "Checks the handoff entry's loaded_skills before storing it on the instance."
+    },
+    {
       "_key": "564f495d9715f7af4e64f59a667aca6f",
       "reason": "Recognises an absent entry, which is not an error."
     },
@@ -3454,6 +3582,10 @@
     {
       "_key": "5b314602fa1c315365cb5ef735360df0",
       "reason": "Ends the note with the command that deletes the branch after the worktree is removed."
+    },
+    {
+      "_key": "5b5d125bef39aaeed06b23d4099533e6",
+      "reason": "Lists the source folder without following a link at it or above it."
     },
     {
       "_key": "5c4781854e9d755fbd0d7b64c84a9b23",
@@ -3502,6 +3634,10 @@
     {
       "_key": "62c8305175aee7b3e50122ac82648b1d",
       "reason": "Shortens a file path in a tool-call line to be relative to the project."
+    },
+    {
+      "_key": "64226a7a8ccea791e62913cb67ea361a",
+      "reason": "Writes the copied data with the source file's mode, never through a link at the destination."
     },
     {
       "_key": "650be2b5b7832ef61cf20d539bd62172",
@@ -3558,6 +3694,10 @@
     {
       "_key": "6b18951d0c0202a65f2b02fe84923c26",
       "reason": "Checks the current selection still exists."
+    },
+    {
+      "_key": "6b2c08211f6afa043f40e661fdcf85c4",
+      "reason": "Shows the delivered label only when the run received a payload."
     },
     {
       "_key": "6baabe4c75f6da1d0c971a3691ec1614",
@@ -3670,6 +3810,10 @@
     {
       "_key": "7a50f793985126a37b78784d20e62359",
       "reason": "parseWorktreeList returns its records as a WorktreeInfo[] array."
+    },
+    {
+      "_key": "7acfc0ee335aef49f9ee58340bba018d",
+      "reason": "Shows how many offered skills the run did not load."
     },
     {
       "_key": "7cba37de6b212ac9fc724d791751b8f1",
@@ -3904,6 +4048,10 @@
       "reason": "Evicts the oldest ended sessions over the cap."
     },
     {
+      "_key": "9724ebfaf32ecc8f4d48e4e9b8133695",
+      "reason": "Takes the instance whose offered and loaded skills it compares."
+    },
+    {
       "_key": "97aa1ba542925d723dddf2d7e276126e",
       "reason": "Lists the folder only through a descriptor confirmed inside root."
     },
@@ -3920,12 +4068,20 @@
       "reason": "provisionExcludedDirs calls ignoredPaths to get the git-ignored candidates from the main checkout."
     },
     {
+      "_key": "99f344be09f50a4a97f05c989f25f475",
+      "reason": "Wraps the agent's final message in the titled Output section."
+    },
+    {
       "_key": "9adab66ea1e150129885aed93f17d373",
       "reason": "writeFileNoFollow delegates its write to writeConfirmed with onlyNew set to false."
     },
     {
       "_key": "9c72203735a6ccff7f0e0ae982771301",
       "reason": "Re-points links inside each copied folder that point into the main checkout (222)."
+    },
+    {
+      "_key": "9d5d2b9ad3d52600e571a3ca47782e30",
+      "reason": "Types the list that collects left-out entries during the copy."
     },
     {
       "_key": "9e08201d6c98869e514dcc21e1d247e4",
@@ -3954,6 +4110,10 @@
     {
       "_key": "9f8f604c68b83cbbe8e18e6427dc9e17",
       "reason": "provisionExcludedDirs lists git-ignored paths with ignoredPaths to find candidates."
+    },
+    {
+      "_key": "9faba8b836a0c189ab12ac3902addd01",
+      "reason": "Shows how many offered skills the run did not load."
     },
     {
       "_key": "a1e488077263655c3436fefd212ca0bd",
@@ -4144,6 +4304,10 @@
       "reason": "provisionExcludedDirs re-points links inside the copied tree with repointLinksUnder."
     },
     {
+      "_key": "be0950a418dd4f53b077c9b6f8dd2263",
+      "reason": "Opens the file for reading through a descriptor confirmed to be the regular single-link file below the root."
+    },
+    {
       "_key": "be97e18f3136674f63c91cf7281388ef",
       "reason": "De-duplicates project roots on each poll."
     },
@@ -4174,6 +4338,14 @@
     {
       "_key": "c31b47eb4455ca7b4026ae5a29ff194a",
       "reason": "Each card's process rows."
+    },
+    {
+      "_key": "c3785abba2dece65d2aed2db8966e7f9",
+      "reason": "Types the list the segments are collected in."
+    },
+    {
+      "_key": "c42f879aaf6c19ed10721f689338087d",
+      "reason": "Shows the not-loaded count only when it is above zero."
     },
     {
       "_key": "c439ff1df6ed81213e9b222241fd9b5f",
@@ -4222,6 +4394,14 @@
     {
       "_key": "c7d3c8d18d063d939771c36358fb5deb",
       "reason": "provisionWorktreeInclude takes a GitRunner parameter to run git listing commands."
+    },
+    {
+      "_key": "c8127a400966ec5b96e8149f2e8ca596",
+      "reason": "Shows the not-loaded count only when it is above zero."
+    },
+    {
+      "_key": "c932fa925731c2b4e0bd13cacaead579",
+      "reason": "Puts the received-delivery count in the badge's tooltip."
     },
     {
       "_key": "c991082a5a0c593fa744022887ae0f74",
@@ -4296,6 +4476,10 @@
       "reason": "copyTreeNoFollow uses errCode to tolerate EEXIST on file writes."
     },
     {
+      "_key": "d87068fddd4ef6229c0a20dc120383ca",
+      "reason": "Returns the list of source entries it left out."
+    },
+    {
       "_key": "d87fa21034d396315b286b43a598f93a",
       "reason": "Creates the target's folders before the move."
     },
@@ -4320,6 +4504,10 @@
       "reason": "Refuses a symlink on the way before creating anything."
     },
     {
+      "_key": "db5dec5c492cc5fb7d595ff529feb837",
+      "reason": "Falls back to the old JSON report's triage when the log records no loaded skills."
+    },
+    {
       "_key": "dba43576593d788e2d05c62bdafbc7dc",
       "reason": "Lists the ignored paths one per line, capped at 20, through the shared shortener."
     },
@@ -4332,12 +4520,20 @@
       "reason": "Embeds the exact sandboxed pnpm command the agent must run when the opt-in applies."
     },
     {
+      "_key": "dd01f22cb15721fa3e92f1347e9ceab0",
+      "reason": "Shows the instance's status as an icon at the start of its row."
+    },
+    {
       "_key": "de58692d7521154f190383b937aa169c",
       "reason": "Lists the project's linked worktrees."
     },
     {
       "_key": "de75a66f052afa36eca3739206b860f9",
       "reason": "sessionLogFileFor uses the per-session path lookup to get a named session's log path instead of building it itself."
+    },
+    {
+      "_key": "df1d841ff2cf21a3ed15d68ade70a8d7",
+      "reason": "Tells a refusal of the file itself, which is skipped, from any other error, which is rethrown."
     },
     {
       "_key": "df2a673efaf597c15d66d3dcc2c69b9a",
@@ -4374,6 +4570,10 @@
     {
       "_key": "e13ad574905fda371c362485e472eb64",
       "reason": "Returns the chosen session's key."
+    },
+    {
+      "_key": "e1b2dbdb10a803ad5630b3d77e8bbf87",
+      "reason": "Reads each regular file's data and mode before writing the copy."
     },
     {
       "_key": "e24a9130f483cee142edfba20959f078",
@@ -4426,6 +4626,10 @@
     {
       "_key": "e8fd673d1fe16015decf3f23819dcbe6",
       "reason": "Turns a missing file or folder (ENOENT) into null."
+    },
+    {
+      "_key": "ea2a007ac8f821fa9227ff81f67a0a00",
+      "reason": "Shows the delivery badge only when the run received a payload."
     },
     {
       "_key": "ea9677d956305326143f3dca6a5c9d57",
@@ -4526,6 +4730,10 @@
     {
       "_key": "f86419f2ccf5606b3dd53e96876a55ca",
       "reason": "Reads the broken registration's folder and branch to build the commands."
+    },
+    {
+      "_key": "f89b97452f85b296d530a88deb5043e5",
+      "reason": "Colours the active row's underline by the instance's status."
     },
     {
       "_key": "fa72ab5965037b618dd535963e964337",

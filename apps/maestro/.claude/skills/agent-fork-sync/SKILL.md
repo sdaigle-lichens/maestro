@@ -3,8 +3,8 @@ name: agent-fork-sync
 description: "How a project-local fork of a global template is kept in step: decideSync in sync-decision.ts, shared by the report, agent and handoff syncs; version vs hash checks; agent-forks.json. Use when changing a *-sync.ts file, a fork is wrongly reported behind, or the app and terminal disagree."
 metadata:
   type: concept-skill
-  version: "2.11"
-  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
+  version: "2.12"
+  last-update: 175fc6242f5a80536402ad309cd0a567bbf750c4
 ---
 
 # Keeping a copy in step with the thing it was copied from
@@ -139,6 +139,12 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 - **`materialized` means something else on the agent side.** Nothing is ever materialized there; the
   bucket holds forks whose own `.md` has gone missing while the record remains. The whole summary's
   past tense is aspirational for agents: `refreshed` means "would refresh if asked".
+- **Reports match known versions by text, handoffs by hash (`430`).** `report-sync.ts` and its twin in
+  `maestro-install.js` answer `matchesKnownVersion` with `isKnownBody` (`report-defaults.ts`): the current
+  global body or a prior seed, whitespace at the end of the file ignored, so an untracked copy an editor
+  saved with a final newline is still adopted. `handoff-sync.ts` still compares exact hashes through
+  `knownTemplateHashes`. `localHash` stays exact for both: a final newline added to a *tracked* copy reads
+  `stale-customized`.
 - **Template resolution must not go through `findAgentFile`.** It resolves in `discoverAgents`' tier
   order and hands back the fork itself — a same-name fork shadows its own template by design.
   `agent-sync.ts` consults only the tier the record names, and recovers the *template's* name from
@@ -168,7 +174,7 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 
 | File | Role |
 | --- | --- |
-| `apps/maestro/src/core/sync-decision.ts` | `decideSync` — the one rule. Pure, no `fs`. `331`: also `trackingOf`, `knownTemplateHashes` and `writeAndRecord` (its write is injected), shared by the report and handoff syncs. |
+| `apps/maestro/src/core/sync-decision.ts` | `decideSync` — the one rule. Pure, no `fs`. `331`: also `trackingOf` and `writeAndRecord` (its write is injected), shared by the report and handoff syncs, and `knownTemplateHashes`, used by the handoff sync only since `430`. |
 | `apps/maestro/src/core/report-sync.ts` | Caller 1: reports, on install/update. Writes. |
 | `apps/maestro/src/core/agent-sync.ts` | Caller 2: forked agents. `computeAgentSync` reads, `applyAgentSync` writes; `pluginSourcesFor` picks the plugin install that applies to the project. |
 | `apps/maestro/src/core/handoff-sync.ts` | Caller 3 (`033`): handoff protocols, on install/update. Writes. Candidates come from the workflow graph, not from a list of agents. |

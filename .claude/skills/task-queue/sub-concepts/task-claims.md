@@ -77,6 +77,16 @@ the session's state moved into it. `worktree.ts` holds the naming and pointer he
   the base. It never fetches; the output carries `git fetch origin task-NNN` for the user.
 - A worktree and its branch are never removed or merged by themselves; `done` only reports them.
 
+### Session state copies (`429`)
+
+The session's gitignored state is copied into a worktree by `worktree` (and `freeform-check`, adoption) and back into the main checkout by `cleanUpTaskCheckout`, which `merge`, `docker-merge` (through `merge`) and `mark-merged` run. `switch-back` and `finish-worker` copy no state. Every read, copy, write and clear is no-follow (`no-follow-fs.ts`):
+
+- **A symlink among the state files is skipped, never read.** The output names it; the other files are copied.
+- **A link at the session folder, or at a folder between it and the checkout or worktree root, refuses the move.** The check runs before anything is cleared, so the state stays where it was. On copy-back the worktree is kept. A `worktree` run then says the session was NOT moved; a re-run adopts the worktree once the link is removed.
+- **Links above the root are fine** (a home or temporary folder that is itself a link).
+- **session.json, the pointer write and clearing the old session folder** follow the same rules.
+- Open race and the other limits: [unsandboxed writes, accepted limits](../../guard-design/sub-concepts/unsandboxed-writes.md#accepted-limits).
+
 ### Dependencies (`135`)
 
 A fresh worktree has no `node_modules` and the agent sandbox cannot install. When it has a `package.json` but no installed

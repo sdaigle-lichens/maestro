@@ -331,6 +331,25 @@
       "hash_seen": "1bd1ddfd888f9f8e2812004ea1c38fb1b7bf9ff30848729b348b6b654e5c10ac"
     },
     {
+      "_key": "0d249d6eef5338215a8c1d5ef736bb60",
+      "purpose": "Copies a state folder and everything below it from one root to another without following links, overwriting existing files and keeping modes. Linked or non-regular source entries are left out and returned; a link on a folder of either path, or at a destination file, is refused with WorktreeLinkRefusal.",
+      "inputs": [
+        "srcRoot, src: source root and the folder below it",
+        "destRoot, dest: destination root and the folder below it",
+        "skip: top-level names to leave out"
+      ],
+      "outputs": [
+        "the source entries left out unread"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-follow"
+      ],
+      "sig_seen": "function copyStateTreeNoFollow(srcRoot: string, src: string, destRoot: string, dest: string, skip: ReadonlySet<string> = new Set()): SkippedEntry[]",
+      "hash_seen": "aab09b0e95dddc03f1563330268e8d65459e667aebbb83355936cbc05a023ea4"
+    },
+    {
       "_key": "0d6946fa8bd3f7dcbcce58891f595ba2",
       "purpose": "Looks up one task's status in the tracker (for example done, ready or blocked). Returns null when the task is not in the tracker. The read goes through the fresh-view check.",
       "inputs": [
@@ -1228,6 +1247,19 @@
       ],
       "sig_seen": "function listTracked(git: GitRunner, root: string, listFile: string): string[] | null",
       "hash_seen": "f5c8020dd857ca04d10da1b349910a43a1216613641ef2b47cf6b964a702aebe"
+    },
+    {
+      "_key": "2f91c48114761ea25a16fcdca039b0b1",
+      "purpose": "Describes one source entry copyStateTreeNoFollow left out without reading it: its path and what sits there (a symlink, a hard link or no regular file).",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-follow"
+      ],
+      "sig_seen": "export interface SkippedEntry {",
+      "hash_seen": "923b0785b6ee7b5329dd115464dcbda4e1f7789f073299bfbdb4874b5c2b747e"
     },
     {
       "_key": "30108449c638db17bba95a83cf1a1d71",
@@ -2344,6 +2376,24 @@
       ],
       "sig_seen": "export interface FoldFacts {",
       "hash_seen": "469c38752d8ec27c124d1741f45e644f163be217b75ffec4fde57507e4a07999"
+    },
+    {
+      "_key": "513799a0c218746fbd272d3a0fcc3338",
+      "purpose": "Recursive step of copyStateTreeNoFollow: makes the destination folder, copies each regular file with its mode, descends into folders and records links and non-regular entries as skipped. The skip names apply to the top level only, and a refusal about a folder above the file stops the copy.",
+      "inputs": [
+        "srcRoot, src: source root and current folder",
+        "destRoot, dest: destination root and current folder",
+        "skip: names left out at this level",
+        "skipped: list the left-out entries are added to"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-follow"
+      ],
+      "sig_seen": "function copyStateEntries(srcRoot: string, src: string, destRoot: string, dest: string, skip: ReadonlySet<string>, skipped: SkippedEntry[]): void",
+      "hash_seen": "ec97a33fa564f1a6375cbf11bc0f55532cd50f21fe4af12c00b4683033b1b85a"
     },
     {
       "_key": "51408c0433ef600f70c901f97395d174",
@@ -3951,6 +4001,24 @@
       ],
       "sig_seen": "function stampSharedFiles(repoRoot: string): string[]",
       "hash_seen": "5d1f1ec29595bbd1c50e470af909a919063fe0f2fc5bc3c8327d08d414f1e9f4"
+    },
+    {
+      "_key": "8cbc19992711a1c65f3e00a4faa7033a",
+      "purpose": "Reads the bytes and permission bits of a regular single-link file below a root through a confirmed descriptor, which it always closes.",
+      "inputs": [
+        "root: folder the path is confirmed below",
+        "file: path of the file to read"
+      ],
+      "outputs": [
+        "the file's data and its mode"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "no-follow"
+      ],
+      "sig_seen": "function readRegularNoFollow(root: string, file: string): { data: Buffer; mode: number; }",
+      "hash_seen": "e20dd6a42b77772de64e3f045e27813f7eb3b3fbc81e4786dedd0faaee5f4f04"
     },
     {
       "_key": "8cd9879886d773ffda1596674539dc10",
@@ -7571,6 +7639,10 @@
       "reason": "deleteTask reads the existing status.json entries before deleting."
     },
     {
+      "_key": "26d41539a6d9a7cf44b7629a53ebe532",
+      "reason": "Returns the list of source entries it left out."
+    },
+    {
       "_key": "26ed2177dae9c1da3af4a9fda770636b",
       "reason": "Computes the re-pointed text before replacing the link."
     },
@@ -7949,6 +8021,10 @@
     {
       "_key": "3e96e0d3d251a67fb99048b6dafe6b66",
       "reason": "The parsed data is typed as a partial EpicAnswerEntry while its fields are checked."
+    },
+    {
+      "_key": "3e99b64487e384be1827dab7fcdcfe99",
+      "reason": "Lists the source folder without following a link at it or above it."
     },
     {
       "_key": "3ef397e2ca5ca70d5f596ac8d16825ba",
@@ -8707,6 +8783,10 @@
       "reason": "Falls back to the markdown's blockers when the tracker has none."
     },
     {
+      "_key": "6b775bdb2d27da0d05244785db3cb588",
+      "reason": "Types the list that collects left-out entries during the copy."
+    },
+    {
       "_key": "6c21c32d1c86b39eba358b9c3da1eb49",
       "reason": "ackedEntries reads the EpicState's log as its input."
     },
@@ -9259,6 +9339,10 @@
       "reason": "writeConfirmed calls mkdirNoFollow at line 278 to create the file's parent folders without following links."
     },
     {
+      "_key": "8b210f53cf24b7dfdad96b318c573f41",
+      "reason": "Reads each regular file's data and mode before writing the copy."
+    },
+    {
       "_key": "8be53e66273964531a4de66f817a9110",
       "reason": "Reads the config and marketplace from the main checkout, not from a worktree."
     },
@@ -9285,6 +9369,10 @@
     {
       "_key": "8c9363731e856058aec38f0da19046da",
       "reason": "Decides ready versus blocked, including the epic merge rule."
+    },
+    {
+      "_key": "8c96ce9dbd4b8b503c7893fdc1e840ad",
+      "reason": "Tells a refusal of the file itself, which is skipped, from any other error, which is rethrown."
     },
     {
       "_key": "8cbfb099c551e69e46b512f6147e3506",
@@ -9409,6 +9497,10 @@
     {
       "_key": "923e24b65c767ea19ef0d4215843b728",
       "reason": "Compares each instance's bare agent with the asked agent type."
+    },
+    {
+      "_key": "9240e57c5f65b708b9c1de2e63593615",
+      "reason": "Types the shared list it adds left-out entries to."
     },
     {
       "_key": "9252f434e943dd07d2bb2c3f1454e14d",
@@ -9713,6 +9805,10 @@
     {
       "_key": "a350e64c6f4a2a5aae49ef217170df58",
       "reason": "TaskDetail calls promptFor to build the text the Copy prompt button copies."
+    },
+    {
+      "_key": "a36c9040b46b8094e34b2dde74ebbeb6",
+      "reason": "Opens the file for reading through a descriptor confirmed to be the regular single-link file below the root."
     },
     {
       "_key": "a39fefc50857557ff295fb1ec3b338fa",
@@ -10137,6 +10233,10 @@
     {
       "_key": "bf0ea5a89aef628e22a25b4acb5f3c55",
       "reason": "closeTask persists the updated status map to status.json."
+    },
+    {
+      "_key": "bf826ca08829e2d049ada620171ad071",
+      "reason": "Writes the copied data with the source file's mode, never through a link at the destination."
     },
     {
       "_key": "bfef135b2e57cc2c5a1a824f05fc028b",
@@ -10587,6 +10687,10 @@
       "reason": "Copies the task file itself."
     },
     {
+      "_key": "d99ee9e38b6aa882d1f9b26fe19e9e20",
+      "reason": "Creates the destination folder, also when the source folder is absent."
+    },
+    {
       "_key": "d9d51e1ce2de7b9943e21c29f1f98e9d",
       "reason": "createEpic uses EpicState as the type of the state object it builds."
     },
@@ -11025,6 +11129,10 @@
     {
       "_key": "f56afcbfdaf4cd6f4ff1e163aba73541",
       "reason": "deleteTask rebuilds the status map for the remaining files after the delete."
+    },
+    {
+      "_key": "f5a5dcfb2361bbbd1c71eab8f2f159da",
+      "reason": "Starts the recursive copy at the top folder, passing the skip names and the list to fill."
     },
     {
       "_key": "f5c399df9accea1f688f245390eda6d6",
