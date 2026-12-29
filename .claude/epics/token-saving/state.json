@@ -760,12 +760,12 @@
     {
       "name": "token-saving-428",
       "task": ".claude/maestro-tasks/428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
-      "pane": "w1:p1T",
       "added_at": "2026-12-28T23:30:55.964Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-29T00:06:30.139Z"
     }
   ],
   "log": [
@@ -9772,6 +9772,13 @@
       "file": "inbox/r393-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
       "at": "2026-12-29T00:03:22.923Z",
       "from": "token-saving-428"
+    },
+    {
+      "kind": "ack",
+      "id": "r393",
+      "file": "inbox/r393-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "at": "2026-12-29T00:06:17.838Z",
+      "by": "maestro-mgr-9fd8e550"
     }
   ],
   "boundaries": {
