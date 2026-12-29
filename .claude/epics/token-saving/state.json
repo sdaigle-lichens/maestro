@@ -800,12 +800,12 @@
     {
       "name": "token-saving-444",
       "task": ".claude/maestro-tasks/444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
-      "pane": "w1:p2A",
       "added_at": "2026-12-29T19:37:28.608Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-29T20:07:05.335Z"
     }
   ],
   "log": [
