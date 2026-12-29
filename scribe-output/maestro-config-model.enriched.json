@@ -392,18 +392,20 @@
     },
     {
       "_key": "4847b36472c02e7a7d53d6ef482bd1d1",
-      "purpose": "The schema of .claude/maestro.json: workflows, rules, skill lists and every project setting, including landing, metrics, the manager keys (auto_spawn_workers, max_parallel_workers, open_closed_managers) and the Docker worker keys worker_image (with the 286 dockerfile fragment path), worker_env_file, worker_credentials, worker_services (287) and worker_skip_plugins (279, read and validated only by parseWorkerSkipPlugins).",
+      "purpose": "The schema of .claude/maestro.json: workflows, rules, report and handoff overrides, skill lists and every project setting, including secret_scan (432), landing, verify_command, metrics, the manager keys (approvals, spawning, channels, plain questions, closed managers) and the worker keys (model, runtime, image, secrets, services, skipped plugins).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
-        "workers-and-landing"
+        "workers-and-landing",
+        "installing-maestro"
       ],
       "document_ref": null,
       "tags": [
-        "config-schema"
+        "slice-merge",
+        "machine-owned"
       ],
       "sig_seen": "export interface MaestroConfigV3 {",
-      "hash_seen": "3b57a524e14cb6d4d1ad1e5d12c1e055ea81ca32bc9540572af91a5e407d5d25"
+      "hash_seen": "decd7f13e5feaa70c377d30fbacfc24c49f79bc2629ab3a6a020adbace7f68ff"
     },
     {
       "_key": "4d6d364833cd58c0ce4a92f16db4dc65",
@@ -714,6 +716,19 @@
       "hash_seen": "34d55585ceb08a2bba05464edd2bbd3ed0c4e2cc3660a99547832945988913ec"
     },
     {
+      "_key": "748ee6fbcfbb6e6f0d52aba31e2f845b",
+      "purpose": "One lone task a non-epic manager manages: its number, its task file name (null when not recorded) and its title.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export interface ManagerTaskRef {",
+      "hash_seen": "d2bbdaaa2f84a4518034d1d51cec8bc1a24c05341aadf888da4e2045520c066f"
+    },
+    {
       "_key": "79b4dfa0f381144b967e0ed8efd7de5b",
       "purpose": "One row of a manager's conversation on the manager page: manager text (flagged when it is a marked plain question), user reply with the time the transcript recorded it when known, other user-turn input, or a group of tool calls.",
       "inputs": [],
@@ -980,6 +995,19 @@
       "hash_seen": "20f0ea543124da09e0a13f71efc988790f854df234c1dc2c9214a5b9e9e8ca6f"
     },
     {
+      "_key": "a32faefef95091bc5b23a540f706a98d",
+      "purpose": "What an uninstall removed: the level run, hooks, session files, purged paths, pruned folders and secret scan hook files, plus whether maestro.json and the task queue remain and the refreshed install status.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export interface UninstallReport {",
+      "hash_seen": "ce540b97b4940b74d626397cbdf75810840e506a08a4bcadb2000bc43ff048bf"
+    },
+    {
       "_key": "a4fc3b8f01a46ca932c97416bea883b0",
       "purpose": "Returns the project's agents_available from maestro.json, or an empty list when the project has no config.",
       "inputs": [
@@ -1109,6 +1137,21 @@
       "hash_seen": "38f9df61685c32a514c38fe718a15890ed7bdd69e2a48cbe8dc30948b8ec899b"
     },
     {
+      "_key": "b5f58c3c21f9a857f998607cda173efc",
+      "purpose": "What the secret scan step of an install reports: the setting, its state, the user-facing lines, first-scan findings, the hooks folder, and the line to add to the user's own pre-commit when Maestro's could not be written.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "secret-scan"
+      ],
+      "sig_seen": "export interface SecretScanReport {",
+      "hash_seen": "50edfd03b931fa3c62d3b7688e6ef5fc86547a29af0e6ecb9597b5dc2638a688"
+    },
+    {
       "_key": "b84a1b872b6befcc3fa2e1e6c4148bdd",
       "purpose": "One `docker system df` reading (images, containers, build cache) in Docker's own human units, each null when unreadable; part of a worker prune report.",
       "inputs": [],
@@ -1203,17 +1246,33 @@
       "hash_seen": "4f5521455a9cff2b7de9a1832a783ddfb8d0e5704473d3e835162a3d49ff15ce"
     },
     {
-      "_key": "c785665f497ee2294f7a49d8227f78bc",
-      "purpose": "Everything the app's manager page draws for one epic manager: project, herdr liveness, pane and state, whether a reply can be sent and whether an option can be picked (each with its reason when not), recent conversation rows, pinned question, a blocked manager's screen and the recognised menu.",
+      "_key": "c69b7f5d59e7981a5c87d5520bedbbcd",
+      "purpose": "The outcome of the secret_scan setting on one install run: unset, off, off-installed, installed, refreshed, current or skipped.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
-        "managers-rail"
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [
+        "secret-scan"
+      ],
+      "sig_seen": "export type SecretScanState =",
+      "hash_seen": "20b8a366cc70752e159f5ccf06ebbdd46a2f99a21c0a75f353e0b5df094b8a86"
+    },
+    {
+      "_key": "c785665f497ee2294f7a49d8227f78bc",
+      "purpose": "Everything the app's manager page draws for one epic or session manager: its current key and kind, session name and tasks, project, herdr liveness, pane and state, reply and pick permission with reasons, conversation rows, pinned question, plain-question hints, a blocked manager's screen and the recognised menu.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail",
+        "workers-and-landing"
       ],
       "document_ref": null,
       "tags": [],
       "sig_seen": "export interface ManagerPage {",
-      "hash_seen": "002c8517019ad5d903f43c0513588e995b7b540b8f051941236772f44d272c78"
+      "hash_seen": "3fb30c958da9fe4510b06a220b4aea4d05c3508f9f960f0520a9c819349ac60f"
     },
     {
       "_key": "d2bd30d5eacd667ae42cdbc7a09af248",
@@ -1353,7 +1412,7 @@
     },
     {
       "_key": "e3f6cea43c407330fcd6b1618433cb57",
-      "purpose": "What an install changed on disk: the orchestrator skill action, scripts written, hooks added and removed, retired scripts deleted, the 290 hook fields (hooksProtected, hooksWhy, hooksMigrated, oldFormWorktrees), the stamped runtime version, first-install seeding, list seeding, sync summaries, config issues, and a configRefusal when an existing maestro.json is unusable (then nothing is written).",
+      "purpose": "What an install changed on disk: the orchestrator skill action, scripts written, hooks and permissions added, hooks removed, retired scripts deleted, the 290 hook fields (hooksProtected, hooksWhy, hooksMigrated, oldFormWorktrees), the stamped runtime version, first-install seeding, list seeding, the 432 secret scan outcome, sync summaries, config issues, and a configRefusal when an existing maestro.json is unusable (then nothing is written).",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -1361,10 +1420,10 @@
       ],
       "document_ref": null,
       "tags": [
-        "seed"
+        "machine-owned"
       ],
       "sig_seen": "export interface InstallReport {",
-      "hash_seen": "803b788a9149408aadfde1ca39ab116f23dc04526679c38f51c9e88b851bb204"
+      "hash_seen": "f0d8ef634e401e3267dbbab9e40d22d9393868b6df7c35e06ebce6e691989c95"
     },
     {
       "_key": "eaf0e5c5a11d7cd0c293971397f0cbc8",
@@ -1463,18 +1522,29 @@
     },
     {
       "_key": "f354a3143686dd2f9cd13cfb0ddc8e38",
-      "purpose": "Renderer-safe contract for one live epic manager in herdr as the managers rail draws it: key, project, pane, initials, color, working/waiting/blocked state, needsYou badge, unread dot and the rerunSetManager hint.",
+      "purpose": "Renderer-safe contract for one live manager in herdr, an epic's or a non-epic session's (kind), as the managers rail draws it: key, session name and lone tasks, project, pane, initials, color, state, needsYou badge, unread dot and the rerunSetManager hint.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
         "managers-rail"
       ],
       "document_ref": null,
-      "tags": [
-        "renderer-contract"
-      ],
+      "tags": [],
       "sig_seen": "export interface ManagerAvatar {",
-      "hash_seen": "e3d4f76da88b6ea83df074bde51033f3e7b462886e87d276b37c70c3c4782654"
+      "hash_seen": "b58e88b030a280e0807f75991eb1231abe3e6fabb1661deb09d19c24847dde63"
+    },
+    {
+      "_key": "f618a8bb7617d711085d5d4166fb0a6c",
+      "purpose": "What each uninstall level would remove right now, so the UI can name the files first: hooks, session files, the purge list and whether it includes maestro.json, Maestro's secret scan hook files, and the task queue, reports and handoffs reported apart.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "installing-maestro"
+      ],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "export interface UninstallPlan {",
+      "hash_seen": "a895e2e8fccb05814331ab540b53c1de53a6a3a1ae52046939a8702e355128b1"
     },
     {
       "_key": "f65eef14ef01202500fd43ed1d5f97dd",
