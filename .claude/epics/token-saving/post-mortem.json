@@ -1042,6 +1042,19 @@
       "topic": "tree id wording",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p174",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-9fd8e550"
+      },
+      "at": "2026-12-29T19:00:40.405Z",
+      "description": "The manager chained close-worker (wrong arguments, --task instead of slug and name) with finish-worker using a semicolon: finish-worker ran although the close had failed, so the user has to close the worker's herdr tab by hand.",
+      "evidence": "token-saving-439: close-worker printed 'missing argument', finish-worker then recorded it finished; a second close-worker refused with 'already finished'.",
+      "topic": "close-worker before finish-worker",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

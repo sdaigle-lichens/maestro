@@ -44,3 +44,9 @@ Files (9): routes/manager.$key.tsx, components/manager-reply-box.tsx, components
 Skill files change, so the user's answer is needed.
 Verified: just typecheck pass; just affected-tests 620 passed / 0 failed on the uncommitted tree. Reviewer passed round 2 (its round 1 FAIL for duplicate key rule fixed). Full verification left to the landing.
 Hand checks for the user in the app: working row shows and hides with the state; reading older messages while new ones arrive (New messages appears, clears at the bottom); answering a question with only the keyboard (Down from empty box, Tab, Enter, Esc); header and message width in wide and narrow windows.
+
+## Merge request
+Merge task-440 at 35b7f2e446608a394c943f3d849ffda9694472af (fe8acc81 + merge of handed default-branch commit 38118d2f4e06, clean, no conflicts) into the default branch.
+Full verification: `tested` ran pnpm verify on 35b7f2e446608a394c943f3d849ffda9694472af: VERIFY PASSED, recorded GREEN (log .claude/logs/verify-20261229T190300.log); no SANDBOX SKIPS. Full verification green on it.
+Host-run paths changed by the task: .claude/skills/workers-and-landing/sub-concepts/manager-page.md and apps/maestro/.claude/skills/managers-rail/SKILL.md, so the merge needs the user's recorded answer.
+No plugins/ change, no version rule applies.

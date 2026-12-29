@@ -1321,6 +1321,21 @@
       "file": "inbox/r051-440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
       "at": "2026-12-29T18:53:32.085Z",
       "from": "manager-sidebar-440"
+    },
+    {
+      "kind": "ack",
+      "id": "r051",
+      "file": "inbox/r051-440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "at": "2026-12-29T19:00:27.143Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r052",
+      "task": "440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "file": "inbox/r052-440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "at": "2026-12-29T19:03:12.321Z",
+      "from": "manager-sidebar-440"
     }
   ],
   "boundaries": {
@@ -1337,9 +1352,9 @@
     }
   },
   "merge_turn": {
-    "task": "436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
-    "base": "0e0b19fafb5440699c84e564b3b40e1436e1fb29",
-    "at": "2026-12-29T16:37:56.879Z"
+    "task": "440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+    "base": "38118d2f4e06fc0440418d824865a7d363b1fdc1",
+    "at": "2026-12-29T19:00:24.172Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -1401,6 +1416,12 @@
       "base": "0e0b19fafb5440699c84e564b3b40e1436e1fb29",
       "result": "green",
       "at": "2026-12-29T16:40:19.215Z"
+    },
+    "440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md": {
+      "commit": "35b7f2e446608a394c943f3d849ffda9694472af",
+      "base": "38118d2f4e06fc0440418d824865a7d363b1fdc1",
+      "result": "green",
+      "at": "2026-12-29T19:03:00.997Z"
     }
   },
   "suite_attempts": {
