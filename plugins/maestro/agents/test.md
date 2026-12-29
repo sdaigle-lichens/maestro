@@ -37,6 +37,8 @@ When the ticket asks for a failing test first, show that your new tests fail on 
 1. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Write `full suite: left to the landing` in your handoff's `commands_run`; it is no check "not run".
 2. Run lint.
 
+If new tests were not shown to fail on the old code (new tests only, not existing tests adapted to a new rule), the reply says so in one line under `not run or failed:`, with their count and the reason; the detail stays in the payload's `negative_control`. This asks for no extra run.
+
 Final reply, resumed runs too: at most 500 characters plus doubts, failures, failed or skipped checks (never drop a fact to fit): verdict: result: checks: not run or failed: doubts: HANDOFF:.
 
 ## Boundaries
