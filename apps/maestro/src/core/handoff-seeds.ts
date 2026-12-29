@@ -93,6 +93,12 @@ const RE_REVIEW_FIELD =
   '  "fixes_requested_after_review": ["<only when you end with the re-review label: the request (who asked, what for) ' +
   "=> the fix. One re-review per request: with no new request since your last hand-off, never use that label. Else 'none'>\"]";
 
+// `438`: the tests a builder's change breaks go to @test, who owns every test, grouped by why they fail. A
+// failure the builder can't explain is its own defect, never listed; its reply gives only the count.
+const BROKEN_TESTS_FIELD =
+  '  "brokenTests": [{ "reason": "<why the change breaks these tests, e.g. they assert the rule it replaces; never a ' +
+  'failure you can\'t explain: that is yours to fix>", "tests": ["<test file > test name>"] }]';
+
 /** `body` with one more JSON field line after its last one. */
 function withField(body: string, field: string): string {
   return body.replace(/\n}\n```$/, () => `,\n${field}\n}\n\`\`\``);
@@ -151,7 +157,9 @@ const BACKEND_TO_TEST_V3 = testHints(
 );
 // Before `336`.
 const BACKEND_TO_TEST_V4 = withField(BACKEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
-const BACKEND_TO_TEST = shorterHowToRun(BACKEND_TO_TEST_V4);
+// Before `438`.
+const BACKEND_TO_TEST_V5 = shorterHowToRun(BACKEND_TO_TEST_V4);
+const BACKEND_TO_TEST = withField(BACKEND_TO_TEST_V5, BROKEN_TESTS_FIELD);
 
 // Before `336`.
 const INFRA_TO_TEST_V1 = withField(
@@ -161,7 +169,9 @@ const INFRA_TO_TEST_V1 = withField(
   ),
   PARTIAL_REQUEST_FIELD
 );
-const INFRA_TO_TEST = shorterHowToRun(INFRA_TO_TEST_V1);
+// Before `438`.
+const INFRA_TO_TEST_V2 = shorterHowToRun(INFRA_TO_TEST_V1);
+const INFRA_TO_TEST = withField(INFRA_TO_TEST_V2, BROKEN_TESTS_FIELD);
 
 const FRONTEND_TO_MOBILE =
   "```json\n" +
@@ -201,7 +211,9 @@ const FRONTEND_TO_TEST_V3 = testHints(
 );
 // Before `336`.
 const FRONTEND_TO_TEST_V4 = withField(FRONTEND_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
-const FRONTEND_TO_TEST = shorterHowToRun(FRONTEND_TO_TEST_V4);
+// Before `438`.
+const FRONTEND_TO_TEST_V5 = shorterHowToRun(FRONTEND_TO_TEST_V4);
+const FRONTEND_TO_TEST = withField(FRONTEND_TO_TEST_V5, BROKEN_TESTS_FIELD);
 
 const MOBILE_TO_FRONTEND =
   "```json\n" +
@@ -241,7 +253,9 @@ const MOBILE_TO_TEST_V3 = testHints(
 );
 // Before `336`.
 const MOBILE_TO_TEST_V4 = withField(MOBILE_TO_TEST_V3, PARTIAL_REQUEST_FIELD);
-const MOBILE_TO_TEST = shorterHowToRun(MOBILE_TO_TEST_V4);
+// Before `438`.
+const MOBILE_TO_TEST_V5 = shorterHowToRun(MOBILE_TO_TEST_V4);
+const MOBILE_TO_TEST = withField(MOBILE_TO_TEST_V5, BROKEN_TESTS_FIELD);
 
 // Before `342` aligned it with the tracked .claude/handoffs/backend/reviewer.md (consumers, sibling_sites).
 const BACKEND_TO_REVIEWER_V3 = withField(BACKEND_TO_REVIEWER_V2, RE_REVIEW_FIELD);
@@ -609,6 +623,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "backend/test": [
+    BACKEND_TO_TEST_V5,
     BACKEND_TO_TEST_V4,
     BACKEND_TO_TEST_V3,
     BACKEND_TO_TEST_V2,
@@ -649,6 +664,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "frontend/test": [
+    FRONTEND_TO_TEST_V5,
     FRONTEND_TO_TEST_V4,
     FRONTEND_TO_TEST_V3,
     FRONTEND_TO_TEST_V2,
@@ -663,7 +679,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "}\n" +
       "```",
   ],
-  "infra/test": [INFRA_TO_TEST_V1],
+  "infra/test": [INFRA_TO_TEST_V2, INFRA_TO_TEST_V1],
   "mobile/frontend": [
     "```json\n" +
       "{\n" +
@@ -691,6 +707,7 @@ export const PRIOR_SEEDS: Record<string, string[]> = {
       "```",
   ],
   "mobile/test": [
+    MOBILE_TO_TEST_V5,
     MOBILE_TO_TEST_V4,
     MOBILE_TO_TEST_V3,
     MOBILE_TO_TEST_V2,

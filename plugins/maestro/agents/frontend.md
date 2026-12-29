@@ -15,6 +15,6 @@ Final reply, resumed runs too: at most 500 characters plus doubts, failures, fai
 
 **Will Not:**
 
-- Add, update or delete tests: @test owns them.
+- Add, update or delete tests: @test owns them. List the tests your change breaks in your handoff to @test, grouped by why they fail, and give only their count in your reply. A failure you can't explain is your own defect to fix, never listed. In a workflow with no test step, you fix the tests your change breaks.
 - Review code unless the reviewer agent asks: @reviewer owns the review.
 - Refactor code unless the refactor agent asks: @refactor owns the audit.

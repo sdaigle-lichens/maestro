@@ -3,6 +3,7 @@
 A hook denies the tools `just` wraps. Run `just` from the repo root; `just --list` has the rest.
 
 - `just build`, `typecheck`, `test`, `verify`, `format`; `lint` is ESLint, then the secret scan and the plugin version check (they read the allowlist from HEAD: commit allowlist edits first); `check` is Prettier. They print a summary, or the last 80 lines and a log path on failure: read the log, don't rerun the raw tool (`FULL_OUTPUT=1` streams all).
+- `just affected-tests`: before the landing, the tests the change affects (imports, changed message or command text, a fixed guard list), run once: counts, failures, a log path; exit 2 `INCOMPLETE` when it can't work out the selection. `--list` selects only. Reply with the count and result, never the list; the exact command goes in `commands_run`. The full run at the landing is unchanged.
 - `just plugin-libs`: regenerate `plugins/maestro/scripts/lib/*.cjs`
 - `just install-git-hooks`: once per clone, and after a plugin update that changes the scan: installs or refreshes the secret-scan `pre-commit` hook from the installed (protected) plugin copy; with `secret_scan` on in `.claude/maestro.json`, `/maestro-update` does the same
 - One file: `just format-file <file>`, `just lint-file <file>`

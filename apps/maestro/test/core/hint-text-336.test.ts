@@ -56,17 +56,19 @@ const handoffRead = (id: string) => {
 
 describe("336: the shorter seeds supersede every pre-336 default", () => {
   it.each(UPGRADED)("%s: the pre-336 body is the first recorded prior and the new body is shorter", (id) => {
-    const old = PRIOR_SEEDS[id][0];
+    // 438 prepended the pre-438 body, so the pre-336 body is the second prior.
+    const old = PRIOR_SEEDS[id][1];
     const current = SEED_HANDOFFS[id];
     expect(old).toContain("never a test framework, runner or structure to create");
     expect(current).not.toContain("never a test framework, runner or structure to create");
     expect(current).toContain("or a new framework");
-    expect(current.length).toBeLessThan(old.length);
+    expect(current.replace(/,\n {2}"brokenTests": [^\n]*/, "").length).toBeLessThan(old.length);
     expect(PRIOR_SEEDS[id]).not.toContain(current);
   });
 
-  it("infra/test has exactly one prior, the pre-336 body, and the current body keeps its test-hint shape", () => {
-    expect(PRIOR_SEEDS["infra/test"]).toHaveLength(1);
+  it("infra/test has the pre-438 and the pre-336 bodies as priors, and the current body keeps its test-hint shape", () => {
+    expect(PRIOR_SEEDS["infra/test"]).toHaveLength(2);
+    expect(PRIOR_SEEDS["infra/test"][1]).toContain("never a test framework, runner or structure to create");
     const current = SEED_HANDOFFS["infra/test"];
     for (const key of ['"hintsOnly"', '"behaviors"', '"notHandled"', '"partialRequest"', '"preHandoffChecks"']) {
       expect(current).toContain(key);

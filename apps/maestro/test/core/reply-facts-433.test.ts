@@ -140,6 +140,6 @@ describe("the orchestrator names the known failures and open doubts in each disp
   it.each(["plugins/maestro/templates/maestro/SKILL.md", ".claude/skills/maestro/SKILL.md"])("%s", (rel) => {
     const text = fs.readFileSync(path.join(REPO, rel), "utf8");
     expect(text).toContain("names the known failures and open doubts");
-    expect(text).toContain("fixing a test its change breaks is its job");
+    expect(text).toContain("with no test step, a builder's says it fixes the tests it breaks");
   });
 });

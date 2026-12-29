@@ -100,9 +100,9 @@ describe("hints-only seeds", () => {
     for (const k of ['"hintsOnly"', '"notHandled"', '"failureModes"', '"howToRun"', '"preHandoffChecks"'])
       expect(body).toContain(k);
     expect(body).not.toContain("edge_cases");
-    expect(PRIOR_SEEDS[id][0]).toContain('"partialRequest"'); // the pre-`336` body upgrades
-    expect(PRIOR_SEEDS[id][1]).toContain('"hintsOnly"'); // so does the pre-`239` one
-    expect(PRIOR_SEEDS[id][2]).toContain("edge_cases"); // and the pre-`155` one
+    expect(PRIOR_SEEDS[id][1]).toContain('"partialRequest"'); // the pre-`336` body upgrades (438 prepended one)
+    expect(PRIOR_SEEDS[id][2]).toContain('"hintsOnly"'); // so does the pre-`239` one
+    expect(PRIOR_SEEDS[id][3]).toContain("edge_cases"); // and the pre-`155` one
   });
 
   it("test/reviewer carries the origin split, the acceptance mapping and the skipped hints", () => {

@@ -71,6 +71,8 @@ The builder rows (`builderFollowupRoutes`, `builder-followup-routes.ts`, the one
 
 The scribe picks its label by the files that must still change: only test files → the `@test` label; any other file → the builder label; neither edge → `partial`. Where the builder edge exists, a bare `partial` is a near miss of it, so a scribe with a second need ends `success` and reports a known gap.
 
+**Broken tests go to @test (`438`).** A builder's payload to `test` carries `brokenTests`, grouped by why the tests fail (old rule, new rule); its reply gives only their count. A failure it can't explain is its own defect to fix. In a workflow with a builder and no test step, the builder fixes the tests it breaks; no shipped workflow has that shape (checked on the project's `maestro.json`: every builder workflow has a `test` node).
+
 ## Reading the hand-back from the transcript
 
 **The line may arrive in a tool call (`078`, `087`).** Current Claude Code ends every subagent with `SubagentHandback({message})`, and then the `SubagentStop` payload has no `last_assistant_message`. `handbackHandoff` (`core/handoff-label.ts`) recovers the label from the transcript, matching every tool in `HANDBACK_TOOLS` (`SubagentHandback`, `SendMessage`).
