@@ -90,12 +90,12 @@
     {
       "name": "manager-sidebar-434",
       "task": ".claude/maestro-tasks/434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
-      "pane": "w1:p21",
       "added_at": "2026-12-29T14:37:46.370Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-29T15:13:22.944Z"
     },
     {
       "name": "manager-sidebar-435",
@@ -1077,6 +1077,13 @@
       "file": "inbox/r041-434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
       "at": "2026-12-29T15:12:35.167Z",
       "from": "manager-sidebar-434"
+    },
+    {
+      "kind": "ack",
+      "id": "r041",
+      "file": "inbox/r041-434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md",
+      "at": "2026-12-29T15:13:15.300Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
