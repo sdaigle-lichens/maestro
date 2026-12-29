@@ -3478,5 +3478,11 @@
       "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md"
     ],
     "epic": "token-saving"
+  },
+  "431-exploration-measure-what-a-landing-costs-then-recommend-a-single-landing-command-a-haiku-landing-helper-both-or-neither.md": {
+    "status": "ready",
+    "blockedBy": [
+      "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md"
+    ]
   }
 }
