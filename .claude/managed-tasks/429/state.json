@@ -10,12 +10,12 @@
     {
       "name": "task-429",
       "task": ".claude/maestro-tasks/429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
-      "pane": "w1:p1X",
       "added_at": "2026-12-29T01:09:12.856Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-29T14:12:47.126Z"
     }
   ],
   "log": [
