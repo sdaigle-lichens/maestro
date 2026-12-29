@@ -3475,7 +3475,11 @@
       "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
       "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md"
     ],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "ce9fa8f340cc161d5e0e6b352c395f89533d6a52",
+      "at": "2026-12-29T03:04:26.228Z"
+    }
   },
   "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md": {
     "status": "done",
