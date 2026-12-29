@@ -1,5 +1,7 @@
-// /manager/$key — one epic manager's page (`268`). `key` is `<main checkout root>#<slug>`, the key a
-// managers-rail avatar links with. The page is NOT tied to the project open in the app: main reads that
+// /manager/$key — one manager's page (`268`). `key` is `<main checkout root>#<slug>`, the key a
+// managers-rail avatar links with; `435`: or a non-epic manager's session key (main's form, never parsed here). A
+// session key main answers with an epic's key moves here to that key, its draft with it; an `unknown` answer for a
+// page already on screen keeps it as not running. The page is NOT tied to the project open in the app: main reads that
 // manager's own project, epic, transcript and herdr pane for the key.
 //
 // It reads `managers.page(key)` on mount, again on every rail push (`useManagers().snapshot` changes only when
@@ -16,7 +18,7 @@
 // is open. Each turns into the transcript's own `user` row once one matches it (`unmatchedPendingReplies`), so it
 // is never shown twice; a message the manager absorbed mid-turn never gets one, and its row stays "sent".
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowSquareOutIcon, QuestionIcon, WarningIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
@@ -27,9 +29,14 @@ import ManagerQuestionOptions from "../components/manager-question-options";
 import ManagerReplyBox, { type ReplyCompletions } from "../components/manager-reply-box";
 import { callMain } from "../utils/call-main";
 import { useManagers } from "../utils/managers-context";
+import { managerTitle } from "../utils/managers";
+import { moveDraft } from "../utils/reply-box";
 import {
-  PLAIN_QUESTIONS_OFF_HINT,
+  managerPageHeading,
   managerStateLabel,
+  nextPageLoad,
+  plainQuestionsHint,
+  type ManagerPageLoad,
   menuCard,
   pendingReplyLabel,
   toolActivitySummary,
@@ -42,8 +49,6 @@ import type { ManagerConversationEntry, ManagerPage } from "../../../shared/ipc"
 export const Route = createFileRoute("/manager/$key")({
   component: ManagerPageRoute,
 });
-
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; page: ManagerPage };
 
 function ManagerPageRoute() {
   const { key } = Route.useParams();
@@ -62,7 +67,8 @@ function fallbackNames(key: string): { slug: string; project: string } {
 
 function ManagerPageView({ managerKey }: { managerKey: string }) {
   const { snapshot } = useManagers();
-  const [load, setLoad] = useState<Load>({ status: "loading" });
+  const navigate = useNavigate();
+  const [load, setLoad] = useState<ManagerPageLoad>({ status: "loading" });
   const [focusError, setFocusError] = useState<string | null>(null);
   // `414`: texts this page sent that the transcript does not show yet. Lost when the page closes (remount per key).
   const [pending, setPending] = useState<PendingReply[]>([]);
@@ -73,13 +79,17 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
     const id = ++request.current;
     const res = await callMain(() => window.maestro.managers.page(managerKey));
     if (id !== request.current) return; // a newer read answered or will answer
-    if (!res.ok) {
-      // Keep a page already on screen: a transient failure should not blank the conversation.
-      setLoad((prev) => (prev.status === "ready" ? prev : { status: "error", message: res.error }));
-      return;
+    // A failed call keeps a page already on screen; `435`: so does `unknown` (an ended session recorded nowhere any
+    // more), shown as not running with every send refused.
+    const result = res.ok ? res.value : res;
+    setLoad((prev) => nextPageLoad(prev, result));
+    // `435`: a session key whose session now manages an epic answers with the epic's key: move the unsent draft
+    // there, then open the epic's page.
+    if (result.ok && result.page.key !== managerKey) {
+      moveDraft(managerKey, result.page.key);
+      void navigate({ to: "/manager/$key", params: { key: result.page.key }, replace: true });
     }
-    setLoad(res.value.ok ? { status: "ready", page: res.value.page } : { status: "error", message: res.value.message });
-  }, [managerKey]);
+  }, [managerKey, navigate]);
 
   // `270`: what the reply box completes, read once per page open (the view remounts per key), never per keystroke.
   // A failure leaves the box usable without completions.
@@ -138,9 +148,20 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
     [refresh]
   );
 
+  // Before the first load: the rail's avatar for this key names it, else the key's own parts.
   const names = fallbackNames(managerKey);
-  const slug = page?.slug ?? names.slug;
-  const project = page?.projectName ?? names.project;
+  const railAvatar = snapshot?.avatars.find((a) => a.key === managerKey);
+  const heading = page
+    ? managerPageHeading(page)
+    : railAvatar
+      ? {
+          label: railAvatar.kind === "epic" ? "Epic manager" : "Manager",
+          title: managerTitle(railAvatar),
+          taskLines: [],
+        }
+      : { label: "Manager", title: names.slug, taskLines: [] };
+  const project = page?.projectName ?? railAvatar?.projectName ?? names.project;
+  const plainHint = page ? plainQuestionsHint(page) : null;
 
   return (
     <div className="w-full h-screen bg-maestro font-sans text-maestro overflow-hidden flex flex-col">
@@ -148,8 +169,17 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
       <div data-testid="manager-page" data-key={managerKey} className="flex min-h-0 flex-1 flex-col">
         <header className="mx-auto flex w-full max-w-3xl items-start justify-between gap-4 px-6 pb-3 pt-6">
           <div className="min-w-0">
-            <span className="section-label mb-2 inline-block">Epic manager</span>
-            <h1 className="m-0 mb-0.5 text-2xl font-semibold text-maestro">{slug}</h1>
+            <span data-testid="manager-page-label" className="section-label mb-2 inline-block">
+              {heading.label}
+            </span>
+            <h1 data-testid="manager-page-title" className="m-0 mb-0.5 text-2xl font-semibold text-maestro">
+              {heading.title}
+            </h1>
+            {heading.taskLines.map((line) => (
+              <p key={line} data-testid="manager-page-task" className="m-0 text-[13px] text-maestro">
+                {line}
+              </p>
+            ))}
             <p className="m-0 text-[13px] text-maestro-muted">
               {project}
               {page ? (
@@ -184,12 +214,22 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
           ) : null}
         </header>
 
-        {page?.plainQuestionsOff ? (
+        {plainHint ? (
           <p
             data-testid="manager-plain-questions-hint"
             className="mx-auto m-0 w-full max-w-3xl px-6 pb-2 text-xs text-maestro-muted"
           >
-            {PLAIN_QUESTIONS_OFF_HINT}
+            {plainHint}
+          </p>
+        ) : null}
+        {load.status === "ready" && load.gone ? (
+          <p
+            data-testid="manager-page-gone"
+            role="status"
+            className="mx-auto m-0 w-full max-w-3xl px-6 pb-2 text-xs text-maestro-muted"
+          >
+            This manager is not running and no task records it any more: its last conversation is shown, and nothing can
+            be sent.
           </p>
         ) : null}
 

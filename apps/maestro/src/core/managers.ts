@@ -19,22 +19,27 @@ import type {
   ClosedManager,
   ManagerAvatar,
   ManagerQuestionOption,
+  ManagerTaskRef,
   ManagerStartLine,
   ManagersSnapshot,
 } from "./contracts.js";
 import {
   isManagerSessionLive,
   listEpics,
+  listTaskScopes,
   MANAGER_MESSAGE_MARKER,
   openManagerPlan,
   readEpicState,
+  taskScopeNumber,
   type EpicState,
 } from "./epics.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
 import { CHANNEL_DIALOG_NOTICE, managerChannelsView } from "./manager-channels.js";
 import { MANAGER_QUESTION_MARKER } from "./manager-question-gate.js";
 import { shellQuoteAlways } from "./runtime-helpers.js";
-import { readTaskTracker } from "./tasks.js";
+import { storedSessionName, type StoredSessionName } from "./session-name.js";
+import { isValidSessionId } from "./session-paths.js";
+import { readTaskTracker, tasksDirFor } from "./tasks.js";
 import { mainCheckoutRoot } from "./worktree.js";
 
 // ── identity: key, initials, colour ─────────────────────────────────────────────────────────────────
@@ -49,6 +54,24 @@ export function parseManagerKey(key: string): { projectRoot: string; slug: strin
   const at = key.lastIndexOf("#");
   if (at <= 0 || at === key.length - 1) return null;
   return { projectRoot: key.slice(0, at), slug: key.slice(at + 1) };
+}
+
+/**
+ * `435`: what a session key's slug starts with. A session key is `<main checkout root>#session:<session id>`: an
+ * epic slug never holds a colon, so it can never equal an epic key.
+ */
+export const SESSION_KEY_PREFIX = "session:";
+
+/** `435`: the key of the non-epic manager running as `sessionId` in `projectRoot` (a main checkout). */
+export function sessionManagerKey(projectRoot: string, sessionId: string): string {
+  return managerKey(projectRoot, `${SESSION_KEY_PREFIX}${sessionId}`);
+}
+
+/** `435`: the session id a key's slug names (`session:<valid id>`), else null (an epic slug, or anything else). */
+export function sessionIdOfSlug(slug: string): string | null {
+  if (!slug.startsWith(SESSION_KEY_PREFIX)) return null;
+  const id = slug.slice(SESSION_KEY_PREFIX.length);
+  return isValidSessionId(id) ? id : null;
 }
 
 /** One or two capitals: the first letters of the slug's first two words, else its first two characters. */
@@ -394,6 +417,8 @@ function safeState(root: string, slug: string): EpicState | null {
 interface ProjectEpics {
   root: string;
   epics: { slug: string; state: EpicState }[];
+  /** `435`: the project's lone-task scopes that record a manager. */
+  scopes: LoneTaskScope[];
 }
 
 function epicsOf(root: string): ProjectEpics {
@@ -403,7 +428,168 @@ function epicsOf(root: string): ProjectEpics {
       const state = safeState(root, slug);
       return state ? [{ slug, state }] : [];
     }),
+    scopes: loneTaskScopesOf(root),
   };
+}
+
+// ── 435: lone-task scopes and non-epic managers ──────────────────────────────────────────────────
+
+/** `435`: one lone-task scope (`task:<NNN>`) that records a manager, as its state file says. */
+export interface LoneTaskScope {
+  /** `task:<NNN>`, the number as the scope's folder writes it. */
+  slug: string;
+  number: string;
+  /** The scope's task file name, or null when it records none. */
+  task: string | null;
+  managerName: string;
+  /** The recorded manager session id, or null. */
+  sessionId: string | null;
+  /** When the manager was set (ISO), "" when unreadable. */
+  setAt: string;
+}
+
+/** `435`: the lone-task scopes of `root` (a main checkout) that record a manager. Reads only; never throws. */
+export function loneTaskScopesOf(root: string): LoneTaskScope[] {
+  return listTaskScopes(root).flatMap((slug) => {
+    const state = safeState(root, slug);
+    const number = taskScopeNumber(state?.slug ?? slug);
+    const manager = state?.manager;
+    if (!state || !number || !manager || !manager.name) return [];
+    return [
+      {
+        slug: state.slug,
+        number,
+        task: typeof state.task === "string" && state.task ? state.task : null,
+        managerName: manager.name,
+        sessionId: isValidSessionId(manager.session_id) ? manager.session_id : null,
+        setAt: typeof manager.set_at === "string" ? manager.set_at : "",
+      },
+    ];
+  });
+}
+
+/** `435`: latest first: the scope whose manager was set most recently, then the higher number. */
+function byLatest(a: LoneTaskScope, b: LoneTaskScope): number {
+  const at = (s: LoneTaskScope) => {
+    const t = Date.parse(s.setAt);
+    return Number.isNaN(t) ? -Infinity : t;
+  };
+  return at(b) - at(a) || Number(b.number) - Number(a.number);
+}
+
+/** `435`: a lone-task scope of a session manager, and whether it matched the pane by session id (else by title). */
+export type MatchedScope = LoneTaskScope & { byId: boolean };
+
+/** `435`: a live non-epic manager: a pane no epic took, identified by its Claude session. */
+export interface SessionMatch {
+  root: string;
+  sessionId: string;
+  pane: HerdrPane;
+  /** Its lone-task scopes, latest first; empty for a manager with no task (the stored role made it one). */
+  scopes: MatchedScope[];
+  /** The session's own stored name record (its git root's `.claude`, then the main checkout's), or null. */
+  stored: StoredSessionName | null;
+  /** Any of its scopes matched only by title. */
+  rerunSetManager: boolean;
+}
+
+/** `435`: the session's stored name record, from each `.claude` folder in turn; null when none records it. */
+export function storedNameRecord(dirs: string[], sessionId: string): StoredSessionName | null {
+  for (const dir of [...new Set(dirs.filter(Boolean))]) {
+    try {
+      const found = storedSessionName(path.join(dir, ".claude"), sessionId);
+      if (found) return found;
+    } catch {
+      // unreadable: try the next folder
+    }
+  }
+  return null;
+}
+
+/**
+ * `435`: the non-epic managers among one checkout's panes, after the epic join took `used`. A pane with a session id
+ * is one when a lone-task scope records its session id, when its title equals a lone-task scope's manager name and
+ * that scope's recorded session is not live in this checkout (the title fallback, as for an epic), or when the
+ * session's stored name record has the role manager. A scope whose recorded session is a pane an epic took is that
+ * epic's manager's, and shown only there. One entry per pane, gathering all its scopes.
+ */
+function sessionMatches(project: ProjectEpics, here: HerdrPane[], used: Set<string>): SessionMatch[] {
+  const remaining = here.filter((p) => p.sessionId !== null && !used.has(p.paneId));
+  const scopesOf = new Map<string, MatchedScope[]>();
+  const add = (pane: HerdrPane, scope: LoneTaskScope, byId: boolean) => {
+    const list = scopesOf.get(pane.paneId) ?? [];
+    list.push({ ...scope, byId });
+    scopesOf.set(pane.paneId, list);
+  };
+  const idMatched = new Set<string>();
+  for (const scope of project.scopes) {
+    const owner = scope.sessionId ? here.find((p) => p.sessionId === scope.sessionId) : undefined;
+    if (!owner) continue;
+    idMatched.add(scope.slug);
+    if (!used.has(owner.paneId)) add(owner, scope, true);
+  }
+  for (const scope of project.scopes) {
+    if (idMatched.has(scope.slug)) continue;
+    const pane = remaining.find((p) => p.title === scope.managerName);
+    if (pane) add(pane, scope, false);
+  }
+  const out: SessionMatch[] = [];
+  for (const pane of remaining) {
+    const sessionId = pane.sessionId as string;
+    const scopes = (scopesOf.get(pane.paneId) ?? []).sort(byLatest);
+    const git = gitRootOf(pane.cwd);
+    const stored = storedNameRecord([git ?? "", project.root], sessionId);
+    if (scopes.length === 0 && stored?.role !== "manager") continue;
+    out.push({
+      root: project.root,
+      sessionId,
+      pane,
+      scopes,
+      stored,
+      rerunSetManager: scopes.some((s) => !s.byId),
+    });
+  }
+  return out;
+}
+
+/** `435`: the name a session manager is shown under: stored name, else a recorded manager name, else the pane title. */
+export function sessionManagerName(
+  stored: StoredSessionName | null,
+  scopes: LoneTaskScope[],
+  title: string | null,
+  sessionId: string
+): string {
+  return stored?.name || scopes[0]?.managerName || title?.trim() || sessionId.slice(0, 8);
+}
+
+/** A name generated from a session id (`maestro-mgr-<id8>`, or a worker's `maestro-<id8>`): the id part. */
+const GENERATED_NAME = /^maestro-(?:mgr-)?([0-9a-f]{8})$/i;
+
+/**
+ * `435`: a session manager's avatar text: the latest task's number; with no task, initials from its name, and for a
+ * generated name the id part's first two characters (two generated names share the `maestro-mgr` letters).
+ */
+export function sessionManagerInitials(name: string, scopes: LoneTaskScope[]): string {
+  if (scopes[0]) return scopes[0].number;
+  const generated = GENERATED_NAME.exec(name);
+  return generated ? (generated[1] as string).slice(0, 2).toUpperCase() : managerInitials(name);
+}
+
+/** `435`: a lone task's title: the task file's first `# ` heading, else the file name (unreadable or no heading). */
+export function loneTaskTitle(root: string, task: string | null, slug: string): string {
+  if (!task) return slug;
+  if (path.basename(task) !== task || !task.endsWith(".md")) return task;
+  try {
+    const content = fs.readFileSync(path.join(tasksDirFor(root), task), "utf8");
+    return /^#\s+(.+?)\s*$/m.exec(content)?.[1] ?? task;
+  } catch {
+    return task;
+  }
+}
+
+/** `435`: the task references the rail and the page show, latest first. */
+export function taskRefs(root: string, scopes: LoneTaskScope[]): ManagerTaskRef[] {
+  return scopes.map((s) => ({ number: s.number, task: s.task, title: loneTaskTitle(root, s.task, s.slug) }));
 }
 
 interface Match {
@@ -413,47 +599,61 @@ interface Match {
   rerunSetManager: boolean;
 }
 
-/** The pane-to-epic join, per main checkout: ids first, then the title fallback for epics no id matched. */
-function joinPanes(panes: HerdrPane[]): Match[] {
-  const byRoot = new Map<string, { project: ProjectEpics; panes: HerdrPane[] }>();
+/** One checkout's join: the epics first (ids, then the title fallback), then `435`'s non-epic managers. */
+function joinProject(project: ProjectEpics, here: HerdrPane[]): { epics: Match[]; sessions: SessionMatch[] } {
+  const used = new Set<string>();
+  const matched = new Set<string>();
+  const epics: Match[] = [];
+  for (const { slug, state } of project.epics) {
+    const id = state.manager?.session_id;
+    const pane = id ? here.find((p) => p.sessionId === id && !used.has(p.paneId)) : undefined;
+    if (!pane) continue;
+    used.add(pane.paneId);
+    matched.add(slug);
+    epics.push({ root: project.root, slug, pane, rerunSetManager: false });
+  }
+  for (const { slug, state } of project.epics) {
+    const name = state.manager?.name;
+    if (matched.has(slug) || !name) continue;
+    const pane = here.find((p) => p.title === name && !used.has(p.paneId));
+    if (!pane) continue;
+    used.add(pane.paneId);
+    epics.push({
+      root: project.root,
+      slug,
+      pane,
+      rerunSetManager: pane.sessionId !== null && pane.sessionId !== (state.manager?.session_id ?? null),
+    });
+  }
+  return { epics, sessions: sessionMatches(project, here, used) };
+}
+
+/** The pane-to-manager join, per main checkout. */
+function joinAll(panes: HerdrPane[]): { epics: Match[]; sessions: SessionMatch[] } {
+  const byRoot = new Map<string, HerdrPane[]>();
   for (const pane of panes) {
     const git = gitRootOf(pane.cwd);
     if (!git) continue;
     const root = mainCheckoutRoot(git);
-    let entry = byRoot.get(root);
-    if (!entry) {
-      entry = { project: epicsOf(root), panes: [] };
-      byRoot.set(root, entry);
-    }
-    entry.panes.push(pane);
+    byRoot.set(root, [...(byRoot.get(root) ?? []), pane]);
   }
-  const matches: Match[] = [];
-  for (const { project, panes: here } of byRoot.values()) {
-    const used = new Set<string>();
-    const matched = new Set<string>();
-    for (const { slug, state } of project.epics) {
-      const id = state.manager?.session_id;
-      const pane = id ? here.find((p) => p.sessionId === id && !used.has(p.paneId)) : undefined;
-      if (!pane) continue;
-      used.add(pane.paneId);
-      matched.add(slug);
-      matches.push({ root: project.root, slug, pane, rerunSetManager: false });
-    }
-    for (const { slug, state } of project.epics) {
-      const name = state.manager?.name;
-      if (matched.has(slug) || !name) continue;
-      const pane = here.find((p) => p.title === name && !used.has(p.paneId));
-      if (!pane) continue;
-      used.add(pane.paneId);
-      matches.push({
-        root: project.root,
-        slug,
-        pane,
-        rerunSetManager: pane.sessionId !== null && pane.sessionId !== (state.manager?.session_id ?? null),
-      });
-    }
+  const epics: Match[] = [];
+  const sessions: SessionMatch[] = [];
+  for (const [root, here] of byRoot) {
+    const joined = joinProject(epicsOf(root), here);
+    epics.push(...joined.epics);
+    sessions.push(...joined.sessions);
   }
-  return matches;
+  return { epics, sessions };
+}
+
+/** One checkout's join over the panes of that checkout only (`projectRoot` is a main checkout). */
+export function joinCheckout(panes: HerdrPane[], projectRoot: string): { epics: Match[]; sessions: SessionMatch[] } {
+  const here = panes.filter((p) => {
+    const git = gitRootOf(p.cwd);
+    return git !== null && mainCheckoutRoot(git) === projectRoot;
+  });
+  return joinProject(epicsOf(projectRoot), here);
 }
 
 /** A live manager's pane, as the join finds it. */
@@ -468,12 +668,20 @@ export interface LiveManager {
  * (ids first, then the title fallback), over the panes of that checkout only. Null when none is.
  */
 export function findLiveManager(panes: HerdrPane[], projectRoot: string, slug: string): LiveManager | null {
-  const here = panes.filter((p) => {
-    const git = gitRootOf(p.cwd);
-    return git !== null && mainCheckoutRoot(git) === projectRoot;
-  });
-  const match = joinPanes(here).find((m) => m.root === projectRoot && m.slug === slug);
+  const match = joinCheckout(panes, projectRoot).epics.find((m) => m.slug === slug);
   return match ? { projectRoot, slug, pane: match.pane } : null;
+}
+
+/**
+ * `435`: the live non-epic manager running as `sessionId` in `projectRoot`, by the same join the rail uses (so a
+ * session an epic took is not one). Null when none is.
+ */
+export function findLiveSessionManager(
+  panes: HerdrPane[],
+  projectRoot: string,
+  sessionId: string
+): SessionMatch | null {
+  return joinCheckout(panes, projectRoot).sessions.find((s) => s.sessionId === sessionId) ?? null;
 }
 
 /** One manager's transcript, tried in each folder in turn (the pane's cwd, then the main checkout); never throws. */
@@ -494,7 +702,12 @@ export async function readManagerTranscript(
   return [];
 }
 
-async function factsFor(match: Match, key: string, opts: SnapshotOptions, now: number): Promise<TranscriptFacts> {
+async function factsFor(
+  match: { root: string; pane: HerdrPane },
+  key: string,
+  opts: SnapshotOptions,
+  now: number
+): Promise<TranscriptFacts> {
   const { pane } = match;
   const none: TranscriptFacts = { openQuestion: false, lastMessageId: null };
   if (!pane.sessionId) return none;
@@ -564,27 +777,58 @@ export async function snapshotManagers(opts: SnapshotOptions): Promise<ManagersS
     panes = null;
   }
   const avatars: ManagerAvatar[] = [];
-  for (const match of panes ? joinPanes(panes) : []) {
-    const key = managerKey(match.root, match.slug);
+  const joined = panes ? joinAll(panes) : { epics: [], sessions: [] };
+  const live = async (
+    match: { root: string; pane: HerdrPane; rerunSetManager: boolean },
+    key: string,
+    who: Pick<ManagerAvatar, "kind" | "slug" | "sessionName" | "tasks" | "initials">
+  ) => {
     const facts = await factsFor(match, key, opts, now);
     const state = stateOf(match.pane.agentStatus);
     const needsYou = state === "blocked" || facts.openQuestion;
     const seenId = opts.seen[key]?.lastMessageId ?? null;
     avatars.push({
       key,
-      slug: match.slug,
+      ...who,
       projectName: path.basename(match.root),
       projectRoot: match.root,
       paneId: match.pane.paneId,
-      initials: managerInitials(match.slug),
       color: managerColor(key),
       state,
       needsYou,
       unread: !needsYou && facts.lastMessageId !== null && facts.lastMessageId !== seenId,
       rerunSetManager: match.rerunSetManager,
     });
+  };
+  for (const match of joined.epics) {
+    await live(match, managerKey(match.root, match.slug), {
+      kind: "epic",
+      slug: match.slug,
+      sessionName: null,
+      tasks: [],
+      initials: managerInitials(match.slug),
+    });
   }
-  avatars.sort((a, b) => a.projectName.localeCompare(b.projectName) || a.slug.localeCompare(b.slug));
+  for (const match of joined.sessions) {
+    const key = sessionManagerKey(match.root, match.sessionId);
+    const name = sessionManagerName(match.stored, match.scopes, match.pane.title, match.sessionId);
+    await live(match, key, {
+      kind: "session",
+      slug: `${SESSION_KEY_PREFIX}${match.sessionId}`,
+      sessionName: name,
+      tasks: taskRefs(match.root, match.scopes),
+      initials: sessionManagerInitials(name, match.scopes),
+    });
+  }
+  // Per project: epics first, then session managers; each by slug, session managers by name.
+  const order = (a: ManagerAvatar) => (a.kind === "epic" ? a.slug : (a.sessionName ?? a.slug));
+  avatars.sort(
+    (a, b) =>
+      a.projectName.localeCompare(b.projectName) ||
+      (a.kind === b.kind ? 0 : a.kind === "epic" ? -1 : 1) ||
+      order(a).localeCompare(order(b)) ||
+      a.key.localeCompare(b.key)
+  );
   const keys = new Set(avatars.map((a) => a.key));
   if (opts.transcripts)
     for (const key of [...opts.transcripts.keys()]) if (!keys.has(key)) opts.transcripts.delete(key);

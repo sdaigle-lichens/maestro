@@ -2708,18 +2708,53 @@ export interface WorktreeTabInfo {
 export type WorktreeOpenResult =
   { ok: true; root: string; state: WorktreeTabState } | { ok: false; reason: "no-project" | "not-a-worktree" };
 
-/** `267`: a live epic manager in herdr, as the managers rail shows it. Cross-project. */
+/**
+ * `435`: one lone task (a `task:<NNN>` scope) a non-epic manager manages: its number as the task file writes it
+ * (`435`), the task file name (null when the scope records none) and its title (the task file's `# ` heading, else
+ * the file name when the file is unreadable or has none).
+ */
+export interface ManagerTaskRef {
+  number: string;
+  task: string | null;
+  title: string;
+}
+
+/**
+ * `267`: a live manager in herdr, as the managers rail shows it. Cross-project. `435`: `kind` says which: an epic's
+ * manager (`epic`) or a non-epic manager (`session`: one managing lone tasks, or none yet), identified by its
+ * Claude session.
+ */
 export interface ManagerAvatar {
-  /** `<main checkout root>#<slug>` (split at the last `#`): stable across restarts; what `markSeen` takes. */
+  /**
+   * Epic: `<main checkout root>#<slug>` (split at the last `#`), stable across restarts. `435` session:
+   * `<main checkout root>#session:<session id>`, stable while the session lives (a new task keeps it, `/clear`
+   * changes it). Never equal to an epic key. What `markSeen` and every page call take.
+   */
   key: string;
+  /** `435`: `epic` for an epic's manager, `session` for a non-epic manager. The epic wording is for `epic` only. */
+  kind: "epic" | "session";
+  /** The epic slug; `435` for a session manager `session:<session id>` (not for display). */
   slug: string;
+  /**
+   * `435`: a session manager's name: its stored session name, else the manager name a lone-task scope records,
+   * else its pane title. Null for an epic manager.
+   */
+  sessionName: string | null;
+  /**
+   * `435`: a session manager's lone tasks, the latest (the one whose manager was set most recently) first; empty
+   * for an epic manager and for a session manager with no task yet.
+   */
+  tasks: ManagerTaskRef[];
   /** The main checkout folder's name. */
   projectName: string;
   /** The main checkout root. */
   projectRoot: string;
   /** The herdr pane the manager runs in (`w<id>:p<id>`). */
   paneId: string;
-  /** One or two capitals from the slug. */
+  /**
+   * One or two capitals from the slug. `435` session manager: the latest task's number; with no task, initials from
+   * the session name (for a generated `maestro-mgr-<id>`, the id's first two characters).
+   */
   initials: string;
   /** A `#rrggbb` from a fixed palette, chosen by a stable hash of `key`. */
   color: string;
@@ -2729,7 +2764,10 @@ export interface ManagerAvatar {
   needsYou: boolean;
   /** The small dot: a manager message newer than the one last seen, and not `needsYou`. */
   unread: boolean;
-  /** Matched by pane title, not session id (an old epic, or after `/clear`): the manager should re-run set-manager. */
+  /**
+   * Matched by pane title, not session id (an old epic, or after `/clear`): the manager should re-run set-manager.
+   * `435` session manager: while any of its lone tasks matches only by title.
+   */
   rerunSetManager: boolean;
 }
 
@@ -2809,8 +2847,18 @@ export interface ManagerPinnedQuestion {
 
 /** `268`: everything the manager page draws for one manager. Not tied to the project open in the app. */
 export interface ManagerPage {
+  /**
+   * The manager's key as it stands now. `435`: a session key whose session now manages an epic answers with that
+   * epic's key (differs from the key asked for: the page moves there, and its draft with it).
+   */
   key: string;
+  /** `435`: as on the avatar. */
+  kind: "epic" | "session";
   slug: string;
+  /** `435`: as on the avatar (null for an epic manager). */
+  sessionName: string | null;
+  /** `435`: as on the avatar, latest first; the tasks a lone-task scope records for the session, live or not. */
+  tasks: ManagerTaskRef[];
   projectName: string;
   projectRoot: string;
   /** `ok`: herdr answered; `unavailable`: it is absent or not running (then `live` is false). */
@@ -2838,6 +2886,11 @@ export interface ManagerPage {
   screen: string | null;
   /** The project's `manager_plain_questions` is off: questions may open menus the page cannot answer. */
   plainQuestionsOff: boolean;
+  /**
+   * `435`: a session manager with no task. The plugin's plain-question gate covers only sessions an epic or a lone
+   * task records, so this manager may ask through a menu the page cannot answer: it is answered in herdr.
+   */
+  plainQuestionsUngated: boolean;
   /**
    * `269`: the menu a blocked manager shows, when the page recognises it (then it shows buttons for it); null
    * when not blocked, unreadable or unrecognised (then only `screen` and "answer this in herdr").
@@ -2889,7 +2942,11 @@ export type ManagerAnswerResult =
 export type ManagerOpenReviewResult =
   { ok: true; path: string; opened?: string } | { ok: false; reason: "unknown" | "none" | "failed"; message: string };
 
-/** `268`: `managers:page`. `unknown`: the key names no epic of that project. */
+/**
+ * `268`: `managers:page`. `unknown`: the key names no epic of that project. `435`: or its session is not a recorded
+ * manager there any more (a worker, a pane no rule matches, or an ended session no scope records): a page already
+ * open keeps what it last showed, says the manager is not running and sends nothing.
+ */
 export type ManagerPageResult = { ok: true; page: ManagerPage } | { ok: false; reason: "unknown"; message: string };
 
 /**

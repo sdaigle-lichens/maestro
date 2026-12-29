@@ -3,8 +3,8 @@ name: managers-rail
 description: "The desktop app's managers rail and manager page: the herdr client, avatars, badges, Not running group, reply box, menu buttons, review file. Use when editing herdr-client.ts, managers.ts or manager-*.ts, or when an avatar, badge, start command, reply or menu button misbehaves."
 metadata:
   type: concept-skill
-  version: "1.6"
-  last-update: 6204a58a995b28b9b1bdb4a1525fe72582f43d90
+  version: "1.7"
+  last-update: e82e2fe9a9b81ee6b49420ed6cc0dea701443e02
 ---
 
 # Managers rail
@@ -14,8 +14,8 @@ across **all** herdr workspaces, gets an avatar in a right-hand rail. Under the 
 project's closed managers are listed as "Not running", each with a "Copy start command" button. The app
 only reads herdr and copies a line; it never launches a manager. Task `267`.
 
-**Epic decision:** task-scope managers (`task:NNN`) are **not** in the rail. They are left out for now
-(EPIC.md); a later ticket can add them.
+**Scope:** an epic's manager has one avatar per epic. A non-epic manager (a session that runs a lone task, or a
+session given the manager role with no task) also has one avatar per session, see "Non-epic managers" below (`435`).
 
 ## Files
 
@@ -133,6 +133,35 @@ function behind `maestro-epic.cjs open-manager`, and never builds the command or
 Because the plan is computed at click time, a setting changed or a manager started since the list was drawn
 counts. `epics.ts` and `manager-channels.ts` are read only here.
 
+## Non-epic managers (`435`)
+
+A manager that belongs to no epic gets an avatar too: one per session, across all herdr workspaces of the project.
+
+- **Key:** `<main checkout root>#session:<session id>` (`sessionManagerKey`, `SESSION_KEY_PREFIX`). An epic slug never
+  holds `:`, so the two kinds never collide. `sessionIdOfSlug` reads the id back.
+- **Join** (`joinCheckout`, per main checkout). It runs after the epic join has taken its panes: a pane whose Claude
+  session id is a manager's and that no epic took is a session manager. A session an epic took is not one.
+- **Data sources:** the lone-task scopes (`loneTaskScopesOf`: each epic state whose manager has a name), latest
+  first by `set_at` then number; the session's stored name record; the pane title. The task title is the task file's
+  first `# ` heading (`loneTaskTitle`).
+- **Name** (`sessionManagerName`): the stored name, else the latest scope's manager name, else the pane title, else the
+  first 8 characters of the session id.
+- **Avatar text** (`sessionManagerInitials`): the latest task's number; with no task, the initials of the name, or for a
+  generated name (`maestro-mgr-<id8>`) the id's first two characters.
+- **Shown:** the page header reads "Manager" over the name, then the tasks: the latest task's number and title, then
+  the others' numbers (`ManagerAvatar` and `ManagerPage` gain `kind`, `sessionName`, `tasks`). Within a project,
+  epic avatars come first, then session managers, each by name.
+- **Target** (`resolveManagerTarget`), tried in order: the key names an epic; a live pane that the join makes an epic's
+  manager (answered as that epic); a live session manager; an epic that records the session (answered as that epic);
+  a lone-task scope that records it (an ended session, not live). Anything else is refused. With herdr unavailable only
+  the last two can resolve, so a no-task session manager is unknown.
+- **Pane again:** every action finds the pane by session id (`livePaneOf`), never by a pane id kept from earlier.
+- **Role change or end:** a session that no longer joins as a manager has no avatar. An open page whose key no longer
+  resolves keeps its last conversation, shown as not running (`notRunningPage`, `gone`), and nothing can be sent.
+- **Plain-questions hint:** a session manager with no task (`plainQuestionsUngated`) gets `PLAIN_QUESTIONS_UNGATED_HINT`,
+  shown before the project-setting hint (`plainQuestionsOff`). Its text says the manager's questions may open menus the
+  page cannot answer, so answer them in herdr.
+
 ## main/managers-rail.ts: poll, cache, seen file
 
 - **One app-wide driver**, not one per window. `startManagersPoller` starts `managersLiveUpdates` with `nodeHerdrEvents`, and takes a getter for the open project root that is read at each refresh.
@@ -231,7 +260,7 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - **Adding a field to the snapshot** means changing the `ManagersSnapshot` type in `contracts.ts`; the push and the seed share it.
 - **Building the start command again** in the rail, the poll or a test fixture is the failure this design
   forbids. Call `startLine` or `openManagerPlan`.
-- **Reordering `MANAGER_PALETTE`** or changing the hash recolours every manager. The fixed-key colour test in `managers.test.ts` pins it.
+- **Session keys** are built by `sessionManagerKey` only and read by `sessionIdOfSlug`; a key is never assembled by hand. **Reordering `MANAGER_PALETTE`** or changing the hash recolours every manager. The fixed-key colour test in `managers.test.ts` pins it.
 - **Changing the question rule** means editing `openQuestionIndex` only: the badge and the pinned question both read it.
 - **Changing the option grammar** means editing `parseMarkedQuestion` in `managers.ts`; the pick list and `displayText` both read it. Known limits: an indented invitation line right after the last option is joined into that option; options written on the marker's own line are kept in `displayText` and also listed, so they show twice.
 - **Writing a file token as `@agent-…`** for a file named `agent-x` is read as an agent when `x` is a listed agent. Quote it (`@"agent-x"`) to force a file.
@@ -250,3 +279,4 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - `test/core/manager-menu-269.test.ts`: the recogniser, the keys, the review-file lookup and the checked copy.
 - `test/core/manager-page-269.test.ts`: the answer refusals and `openManagerReview`.
 - `test/renderer/manager-menu-269.test.ts`: the menu card's helpers in `utils/manager-page.ts`.
+- `test/core/managers-435.test.ts`, `test/renderer/managers-rail-435.test.ts`: the non-epic manager rules (`435`).
