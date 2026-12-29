@@ -116,6 +116,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-29T16:43:36.516Z"
+    },
+    {
+      "name": "manager-sidebar-440",
+      "task": ".claude/maestro-tasks/440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "pane": "w1:p28",
+      "added_at": "2026-12-29T18:31:31.746Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -1269,6 +1279,48 @@
       "file": "inbox/r049-436-keep-the-manager-page-s-open-question-correct-and-never-type-into-an-open-menu.md",
       "at": "2026-12-29T16:42:56.575Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m012",
+      "task": "440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.review.md",
+      "at": "2026-12-29T18:38:36.374Z",
+      "from": "manager-sidebar-440"
+    },
+    {
+      "kind": "verdict",
+      "id": "m012",
+      "task": "440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-29T18:38:48.066Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Answers: (1) a waiting row replaced by its own transcript row is not a new message: it must not raise the New messages button (criterion 4). Settle it before the test step and cover it there. (2) Wide tables scrolling inside their message: fine. Info: 441 (absorbed mid-turn messages shown as user rows, blocked by 440) relies on that same replacement in utils/manager-page.ts and on the managers-rail skill; keep the one-to-one match as is."
+    },
+    {
+      "kind": "report",
+      "id": "r050",
+      "task": "440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "file": "inbox/r050-440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "at": "2026-12-29T18:49:35.300Z",
+      "from": "manager-sidebar-440"
+    },
+    {
+      "kind": "ack",
+      "id": "r050",
+      "file": "inbox/r050-440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "at": "2026-12-29T18:53:09.204Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r051",
+      "task": "440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "file": "inbox/r051-440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
+      "at": "2026-12-29T18:53:32.085Z",
+      "from": "manager-sidebar-440"
     }
   ],
   "boundaries": {

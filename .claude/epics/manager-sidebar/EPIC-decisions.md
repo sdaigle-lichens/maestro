@@ -51,9 +51,6 @@ Also (user, 2026-12-29, after the captured replay): the app remembers the newest
 434 decisions (user, 2026-12-29): info style, not amber; options leave the chat message only while the
 question is open, and return once it is answered.
 
-- Hand checks still open. 435: `maestro-mgr-d07df4be` and `maestro-mgr-c82c53c2` are visible in the app (user confirmed, 2026-12-29);
-  still open: a reply from each page arrives.
-  436: a question stays when a worker's message arrives; it goes after an answer typed into a menu, stays after Approve or
-  Reject; a pick is refused while an approval menu is open; a reply right after a pick is sent.
+- Hand checks of 435 and 436 passed in the app (user, 2026-12-29: "The tests worked").
 - 436 untested or assumed (r048): `managers-rail.ts` wiring of the early re-read; idle, approval and permission screens; herdr status
   while a menu is open. Not updated: `workers-and-landing` sub-concepts/manager-page.md (menu check).

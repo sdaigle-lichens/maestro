@@ -786,6 +786,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-29T16:03:55.500Z"
+    },
+    {
+      "name": "token-saving-439",
+      "task": ".claude/maestro-tasks/439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "pane": "w1:p27",
+      "added_at": "2026-12-29T18:25:41.247Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -10023,6 +10033,95 @@
       "file": "inbox/r401-433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
       "at": "2026-12-29T16:03:23.799Z",
       "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "review",
+      "id": "m069",
+      "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "round": 1,
+      "file": "/Users/samuel-d/Documents/gits/maestro-task-439/.claude/maestro-tasks/notes/439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.review.md",
+      "at": "2026-12-29T18:28:12.075Z",
+      "from": "token-saving-439"
+    },
+    {
+      "kind": "verdict",
+      "id": "m069",
+      "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-29T18:28:20.700Z",
+      "by": "maestro-mgr-9fd8e550",
+      "note": "On track. Two points to check against the ticket: (1) it asks for the tree the run used, the brief says the commit: before the commit approval the reviewed code is uncommitted, so a commit id alone does not identify it; (2) with no usable run, the reviewer falls back to what it can run, as today. The host refresh:runtime comes before your commit request: ask for it with a question once the tests are written."
+    },
+    {
+      "kind": "question",
+      "id": "q100",
+      "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "file": "inbox/q100-439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "source": "/Users/samuel-d/Documents/gits/maestro-task-439/.claude/maestro-tasks/notes/439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.question.md",
+      "at": "2026-12-29T18:31:59.703Z",
+      "from": "token-saving-439"
+    },
+    {
+      "kind": "answer",
+      "id": "q100",
+      "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "text": "The host refresh:runtime ran in this worktree. Your plan is right: check with git status that only generated copies changed, rerun the affected tests once on the final tree, give @reviewer the command, the result and the tree id, then @scribe. If @scribe changes a file those tests cover, that run no longer counts. The commit request file goes in .claude/maestro-tasks/notes/ of the main checkout.",
+      "at": "2026-12-29T18:32:31.689Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r402",
+      "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "file": "inbox/r402-439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "at": "2026-12-29T18:35:11.120Z",
+      "from": "token-saving-439"
+    },
+    {
+      "kind": "ack",
+      "id": "r402",
+      "file": "inbox/r402-439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "at": "2026-12-29T18:35:27.344Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r403",
+      "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "file": "inbox/r403-439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "at": "2026-12-29T18:38:43.584Z",
+      "from": "token-saving-439"
+    },
+    {
+      "kind": "ack",
+      "id": "r403",
+      "file": "inbox/r403-439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "at": "2026-12-29T18:53:06.138Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r404",
+      "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "file": "inbox/r404-439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "at": "2026-12-29T18:53:40.958Z",
+      "from": "token-saving-439"
+    },
+    {
+      "kind": "ack",
+      "id": "r404",
+      "file": "inbox/r404-439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "at": "2026-12-29T18:54:25.746Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r405",
+      "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "file": "inbox/r405-439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+      "at": "2026-12-29T18:57:27.689Z",
+      "from": "token-saving-439"
     }
   ],
   "boundaries": {
@@ -10032,9 +10131,9 @@
     }
   },
   "merge_turn": {
-    "task": "433-agent-replies-carry-only-relevant-facts-and-don-t-repeat-what-the-main-session-already-knows.md",
-    "base": "58e841304b090216a30dc8d467e5620c3ccde917",
-    "at": "2026-12-29T15:58:28.414Z"
+    "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
+    "base": "5035f8c116d6e296016394ee6c367f53b69edec3",
+    "at": "2026-12-29T18:54:25.295Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -10468,6 +10567,12 @@
       "base": "58e841304b090216a30dc8d467e5620c3ccde917",
       "result": "green",
       "at": "2026-12-29T16:00:57.551Z"
+    },
+    "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md": {
+      "commit": "2103bc78dd817fe73fe70428aa9a3ba3cb3a8c5f",
+      "base": "5035f8c116d6e296016394ee6c367f53b69edec3",
+      "result": "green",
+      "at": "2026-12-29T18:56:57.437Z"
     }
   },
   "suite_attempts": {
