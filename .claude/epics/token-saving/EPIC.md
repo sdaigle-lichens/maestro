@@ -37,7 +37,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 425 (merged 2026-12-28): see EPIC-decisions.md; its live check of reply sizes passed.
 - 428 (merged 2026-12-28): see EPIC-decisions.md. Its open check, done on 430: one done report only, yes; reply size and main session growth, no gain shown (figures under 430 there).
 - Landing cost against 418: measured by 431, report `.claude/maestro-tasks/notes/431-landing-cost-report.md`; the user decided to build neither the landing command nor the Haiku helper for now.
-- 431 is done (2026-12-29); `maestro-mgr-c82c53c2` cleans up 424 and 427 and runs the worker-prune. No worker-prune from here until it says that is done.
+- 424, 427 and 431 are done and cleaned up (2026-12-29); the hold on worker-prune is lifted.
 - 430 (merged 2026-12-28): see EPIC-decisions.md; its live check on 432 is done (2026-12-29, figures there); 433 follows it up. The maestro-review-checklist gap from 432 is handled (68a5c193).
 - 433: plan-reviewed 2026-12-29, findings F1 to F4 agreed, task file final (e3d6184e). F4 was the user's choice: the main session names known failures and open doubts in each dispatch prompt. Started 2026-12-29 on the user's go, without waiting for 431 (Docker, 0.16.182).
 - After 433 merges: keep the worktree, session log and handoff files (`.consumed/` included) of the first task run under its rule until session "Maestro worker context bloat" says its size check is done (target: average 1,000 characters or less, no decision-changing doubt missing). `maestro-mgr-c82c53c2` does the same if that task is theirs.
