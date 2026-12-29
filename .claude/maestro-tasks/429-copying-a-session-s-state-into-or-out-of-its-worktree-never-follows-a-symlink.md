@@ -51,3 +51,51 @@ Out of scope: the worker runtime's own copy function of the same name, unless re
 
 - `427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md`
 - `428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q001 (2026-12-29T02:56:59.296Z)
+
+Question:
+
+> # 429: host runtime refresh needed before the commit stop
+>
+> Blocked: landing step 5. The plugin changes are complete (code, tests, docs, plugin.json patch bump; cold review, review and test passed, uncommitted over 507d852e). A container cannot refresh .claude/scripts. Three tests fail only because those mirrors are out of date: parity 066 and 087, and worktree-merge 076.
+>
+> Needed: run this on the HOST and reply when it has run:
+>
+>     ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-429 refresh:runtime
+>
+> (Not plain `pnpm refresh:runtime`, which would refresh the main checkout.)
+>
+> Then I rerun parity and the affected tests, and ask for the commit approval.
+> Also needed at the landing: the sandbox-skipped tests run on the host with the project's documented line, pointed at /Users/samuel-d/Documents/gits/maestro-task-429. I'll give the exact line after the refresh.
+> If unanswered: I wait; nothing is committed.
+
+Answer:
+
+> Done: the user ran refresh:runtime in the 429 worktree; all 31 .claude/scripts copies match plugins/maestro/scripts (checked with cmp). The user also ran the sandbox-skipped tests on the host against this worktree: 6 files passed, 144 tests passed, 3 skipped. Next: rerun parity 066 and 087, worktree-merge 076 and the affected tests, then request the commit approval on your current base. .claude/agent-forks.json and .claude/maestro.json are now modified in the worktree: commit them only if the change belongs to 429 or the refresh, and say which in the request. 430 is merged into main (d25abcc1) and also uses plugin 0.16.180: do not merge main yet, the version and generated libs are settled in your merge turn.
+
+### q002 (2026-12-29T03:01:09.037Z)
+
+Question:
+
+> # 429 merge turn: host refresh needed before the merge commit
+>
+> State: merging 7dadb3a2 into task-429 (tip 94ec062a). The merge is in progress and NOT committed.
+> - The only conflict was .claude/agent-forks.json. Resolved by taking main's side: 429's only change there was pluginVersion 0.16.180, which main already has, and main has 430's newer reviewer template.
+> - plugins/maestro/.claude-plugin/plugin.json set to 0.16.181; just plugin-libs rebuilt (exit 0); all staged.
+>
+> Needed: run this on the HOST in the 429 worktree and reply when it has run:
+>
+>     ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-429 refresh:runtime
+>
+> Note: the worktree is mid-merge (MERGE_HEAD set), so the refresh writes into the index-in-progress; that is expected.
+> Then I rerun parity, make the one merge commit with all of it, and run tested --base 7dadb3a2.
+> If unanswered: I wait; nothing is committed.
+
+Answer:
+
+> Done: the user ran refresh:runtime in the 429 worktree mid-merge, then the sandbox-skipped tests on the host against the merged tree: 6 files passed, 144 tests passed, 3 skipped. Check git status, stage what the refresh changed (by path), rerun parity, make the one merge commit, then run tested --base 7dadb3a2d52403e754da161c08732e498ed12d27. When green, request the merge approval and give the host test result above in it.

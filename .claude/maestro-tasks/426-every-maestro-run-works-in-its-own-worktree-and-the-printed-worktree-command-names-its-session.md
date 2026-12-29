@@ -57,3 +57,57 @@ Out of scope: a manager's own small fixes stay in the main checkout, they are no
 ## Blocked by
 
 - `425-agents-answer-the-main-session-in-at-most-500-characters.md`
+
+## Manager answers
+
+The manager answered these questions of yours. They are settled: do not ask them again. An answer is never an approval.
+
+### q001 (2026-12-28T17:41:23.489Z)
+
+Question:
+
+> # Task 426: host runtime refresh needed before the commit stop
+>
+> Blocked: the parity test and the .claude/scripts mirror need a runtime refresh, which a containerized worker must not run.
+> Ask: please have the user run on the HOST, exactly:
+>
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-426 refresh:runtime
+>
+> Then reply that it ran. I will re-run the parity test and the affected tests, then file the commit approval request.
+> If unanswered: I wait; no commit is requested before the parity test runs.
+
+Answer:
+
+> The user ran the refresh on the host in your worktree (the CLI mirror now matches the plugin source). Run parity.test.ts and the affected tests. If green, file the commit approval request. The hold is lifted: the bindSessionToWorktree symlink finding is NOT fixed in this task, it becomes a follow-up; do not change that code. Keep the .review.md brief out of the commit. If anything is red, report it instead of requesting the commit.
+
+### q002 (2026-12-28T17:51:53.859Z)
+
+Question:
+
+> # Task 426: second host runtime refresh needed
+>
+> The r004 fix is ready (uncommitted): only plugins/maestro/scripts/maestro-task-status.cjs changed, and the live-session refusal with origin/HEAD unset names both git remote set-head commands again. No test expectation changed. Version stays 0.16.177.
+> Checks: 100 test files incl. all three landing-guards-182 files: 2899 pass, 12 skipped, 1 fail (worktree-merge.test.ts mirror check, expected until the refresh). just lint and just typecheck ok.
+> Ask: please have the user run on the HOST, exactly:
+>
+> ! pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-426 refresh:runtime
+>
+> Then I run the parity test and the mirror-check file, and file the commit approval request. Meanwhile the changed code gets a reviewer and cold-review re-check (code changed after review, guarded file).
+> If unanswered: I wait; no commit is requested.
+
+Answer:
+
+> The user ran the refresh in your worktree; the CLI mirror matches the source. The host run of the six sandbox-skipped files passed on this code: 144 passed, 3 skipped. Run parity and the mirror-check file, and wait for the reviewer and cold-review re-check. All clean: file the commit approval request and name the review verdicts in it. If a review needs a code change, or anything is red, report that instead.
+
+## Post-Mortem
+
+## Post-Mortem
+
+- **Problem:** @backend left 23 tests broken by its own rule change for @test, against the dispatch's rule that a builder fixes the tests it breaks; this cost an extra test round.
+  **Fix:** none
+- **Problem:** The affected-test lists of @backend, @test and @reviewer missed both landing-guards-182 files covering the origin/HEAD-unset refusal; the full suite went red at the landing, costing one fix round, two re-reviews and a second host refresh.
+  **Fix:** none
+- **Problem:** @backend's orchestrator size baseline was wrong (13870 instead of 13900 at HEAD), so its 'does not grow' figure was measured against the wrong number until @test re-measured it.
+  **Fix:** none
+- **Problem:** The cold reviewer, resumed for an off-plan re-review after the landing fix, wrote no payload file; the hook flagged missing_payload, costing one more resume.
+  **Fix:** none
