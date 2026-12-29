@@ -1,0 +1,100 @@
+{
+  "slug": "task:427",
+  "created_at": "2026-12-28T23:33:29.804Z",
+  "manager": {
+    "name": "maestro-mgr-c82c53c2",
+    "set_at": "2026-12-28T23:33:29.804Z",
+    "session_id": "c82c53c2-9968-47fe-a8fb-8a5afdc367fd"
+  },
+  "workers": [
+    {
+      "name": "task-427",
+      "task": ".claude/maestro-tasks/427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "pane": "w1:p1V",
+      "added_at": "2026-12-28T23:33:43.330Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    }
+  ],
+  "log": [
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "round": 1,
+      "file": "/Users/samuel-d/Documents/gits/maestro-task-427/.claude/maestro-tasks/notes/427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.review.md",
+      "at": "2026-12-28T23:37:47.538Z",
+      "from": "task-427"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-28T23:37:56.793Z",
+      "by": "maestro-mgr-c82c53c2",
+      "note": "Larger generated bundle: accepted; reusing the existing check is the ticket's direction, no second way to reach it. Correction to sibling impact: 424 is merged; 428 runs in parallel and overlaps on plugin.json and the generated libs: whoever merges second bumps the version and rebuilds."
+    },
+    {
+      "kind": "question",
+      "id": "q001",
+      "task": "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "file": "inbox/q001-427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "source": "/Users/samuel-d/Documents/gits/maestro-task-427/.claude/maestro-tasks/notes/427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.question.md",
+      "at": "2026-12-28T23:41:56.609Z",
+      "from": "task-427"
+    },
+    {
+      "kind": "answer",
+      "id": "q001",
+      "task": "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "text": "Option B, chosen by the user. A host @test agent wrote the 427 tests in your worktree. Not an approval of any stop.\n\nFiles (new, uncommitted):\n- apps/maestro/test/core/landing-write-only-427.test.ts (51 cases: criteria 1, 2, 3, 4, 6, 7)\n- apps/maestro/test/core/landing-write-only-hook-427.test.ts (40 cases: criterion 5, inner call, criterion 6, real hook as a process)\n- apps/maestro/test/helpers/landing-worker-427.ts\n\nRan by that agent, on a scratch copy of your uncommitted worktree on the user's Mac: 91/91 new tests pass; prettier and eslint clean. Related files (approval-guard*, landing*, repl-guard*, channel-only-repl-223*, merge-turn*, parity): 2248 passed, 3 failed.\n\nThe 3 failures:\n- parity 066 and 087: stale .claude/scripts mirror, needs the host refresh.\n- landing-212 (330), \"a Docker worker's clean merge step is the plain, separate exclusion when it is in effect\": line 389, blocked true, expected false. Cause NOT proven. The stale mirror is only a guess.\n\nWithout the container protections (for the docs):\n- still refused: String.raw content; joined-lines content (both with and without a vitest run); a real commit in a template substitution (correct refusal)\n- allowed: quoted, template, variable\n- an inner tools.Bash commit in a snippet with no process word is allowed by the REPL hook, as in the base code; pinned.\n\nNot done: criterion 7 was not checked by mutation (the agent's scratch edit of confinedReplRefusal was refused by a guard). Do not work around that refusal.\n\nNext:\n1. Run the two new test files in the container.\n2. Run landing-212 there. If it fails, find the cause. If it is the stale mirror, show that after the refresh; if the fix caused it, send it to the builder. Report the cause either way.\n3. Continue with @reviewer (cover the new tests, and the criterion 7 gap) and @scribe. Do not send @test back to rewrite these files; if a test needs a change the gate refuses, ask again.\n4. When you need the host refresh, ask with the exact line.",
+      "at": "2026-12-28T23:54:52.562Z",
+      "by": "maestro-mgr-c82c53c2"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "file": "inbox/r001-427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "at": "2026-12-28T23:59:04.012Z",
+      "from": "task-427"
+    },
+    {
+      "kind": "question",
+      "id": "q002",
+      "task": "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "file": "inbox/q002-427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "source": "/Users/samuel-d/Documents/gits/maestro-task-427/.claude/maestro-tasks/notes/427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.question-refresh.md",
+      "at": "2026-12-28T23:59:19.616Z",
+      "from": "task-427"
+    },
+    {
+      "kind": "answer",
+      "id": "q002",
+      "task": "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "text": "The user ran the refresh on the host in your worktree. Checked by me: .claude/scripts/maestro-approval-guard.cjs and .claude/scripts/lib/maestro-epic.cjs now match the plugin copies. It also stamped 0.16.178 in .claude/maestro.json and .claude/agent-forks.json: version stamps only, include them in the commit. Not an approval of any stop.\n\nNext:\n1. Re-run parity.test.ts, the affected tests and just lint.\n2. All green: request the commit approval now, without waiting for 428. The request names each command and its result, and keeps the criterion 7 gap (checked by reading only).\n3. After the commit, wait for your merge turn. 428 is in its merge turn now. In yours: plugin.json to 0.16.179, libs rebuilt, then a second host refresh.",
+      "at": "2026-12-29T00:03:13.663Z",
+      "by": "maestro-mgr-c82c53c2"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "file": "inbox/r002-427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "at": "2026-12-29T00:03:54.740Z",
+      "from": "task-427"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "at": "2026-12-29T00:05:48.973Z",
+      "by": "maestro-mgr-c82c53c2"
+    }
+  ],
+  "task": "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md"
+}

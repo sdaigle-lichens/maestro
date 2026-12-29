@@ -756,6 +756,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-28T16:29:58.679Z"
+    },
+    {
+      "name": "token-saving-428",
+      "task": ".claude/maestro-tasks/428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "pane": "w1:p1T",
+      "added_at": "2026-12-28T23:30:55.964Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -9673,6 +9683,95 @@
       "file": "inbox/r389-425-agents-answer-the-main-session-in-at-most-500-characters.md",
       "at": "2026-12-28T16:29:57.996Z",
       "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "review",
+      "id": "m066",
+      "task": "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.review.md",
+      "at": "2026-12-28T23:38:53.801Z",
+      "from": "token-saving-428"
+    },
+    {
+      "kind": "verdict",
+      "id": "m066",
+      "task": "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-28T23:39:04.140Z",
+      "by": "maestro-mgr-9fd8e550",
+      "note": "Q1: existing rule (425): keep the 2 latest superseded bodies of each format, so 425's and the one before it; older ones may go. Keeping only one is not enough: restore the second where it is missing. @test checks both update an unedited copy. Q2: in scope only if the rule stays stated for host and Docker: mark-task-done closes after the done report, and host landings behave as before. If no other text says it, put the clause back."
+    },
+    {
+      "kind": "report",
+      "id": "r390",
+      "task": "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "file": "inbox/r390-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "at": "2026-12-28T23:45:33.339Z",
+      "from": "token-saving-428"
+    },
+    {
+      "kind": "ack",
+      "id": "r390",
+      "file": "inbox/r390-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "at": "2026-12-28T23:45:41.640Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "question",
+      "id": "q097",
+      "task": "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "file": "inbox/q097-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "source": ".claude/maestro-tasks/notes/428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.question.md",
+      "at": "2026-12-28T23:45:49.839Z",
+      "from": "token-saving-428"
+    },
+    {
+      "kind": "answer",
+      "id": "q097",
+      "task": "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "text": "The host refresh:runtime ran in this worktree. The 3 .claude/scripts/lib files (maestro-report-defaults, maestro-report-reconcile, maestro-stop-instructions) now match the plugin libs. The refresh also changed .claude/maestro.json: check that change is only what the refresh writes, and name it in the commit request. Go on as you planned: parity test, affected tests, then the commit approval request.",
+      "at": "2026-12-28T23:54:56.291Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r391",
+      "task": "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "file": "inbox/r391-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "at": "2026-12-28T23:55:28.191Z",
+      "from": "token-saving-428"
+    },
+    {
+      "kind": "ack",
+      "id": "r391",
+      "file": "inbox/r391-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "at": "2026-12-29T00:00:09.830Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r392",
+      "task": "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "file": "inbox/r392-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "at": "2026-12-29T00:00:33.123Z",
+      "from": "token-saving-428"
+    },
+    {
+      "kind": "ack",
+      "id": "r392",
+      "file": "inbox/r392-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "at": "2026-12-29T00:00:58.538Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r393",
+      "task": "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "file": "inbox/r393-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+      "at": "2026-12-29T00:03:22.923Z",
+      "from": "token-saving-428"
     }
   ],
   "boundaries": {
@@ -9682,9 +9781,9 @@
     }
   },
   "merge_turn": {
-    "task": "425-agents-answer-the-main-session-in-at-most-500-characters.md",
-    "base": "e9cdeeb7d9ff8f96f1366901cb5fc2d80db341b0",
-    "at": "2026-12-28T16:25:50.362Z"
+    "task": "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
+    "base": "1cc1173ca15d94911fb907ef54f7d7bbd8fc0167",
+    "at": "2026-12-29T00:00:58.295Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -10100,6 +10199,12 @@
       "base": "e9cdeeb7d9ff8f96f1366901cb5fc2d80db341b0",
       "result": "green",
       "at": "2026-12-28T16:28:07.359Z"
+    },
+    "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md": {
+      "commit": "19491e3be145ec8ec5e0ca538333aa6212cf9924",
+      "base": "1cc1173ca15d94911fb907ef54f7d7bbd8fc0167",
+      "result": "green",
+      "at": "2026-12-29T00:03:15.264Z"
     }
   },
   "suite_attempts": {
