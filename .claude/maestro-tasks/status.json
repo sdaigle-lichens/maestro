@@ -3582,10 +3582,14 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "96a5e00e90a22ea0a7e6ef35142edf8b1bd7a733",
+      "at": "2026-12-29T19:21:02.531Z"
+    }
   },
   "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md"
     ],
