@@ -3453,7 +3453,11 @@
   "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md": {
     "status": "done",
     "blockedBy": [],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "2422b34e0d227819d754cd5ef2e5ac748ce539d1",
+      "at": "2026-12-29T00:16:54.573Z"
+    }
   },
   "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md": {
     "status": "done",
