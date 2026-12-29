@@ -100,17 +100,17 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
     }
   });
 
-  // `340`: PRIOR_SEEDS keeps two bodies per agent: since `430` the `425` short body and the `428` body (the
-  // JSON body fell off at `430`).
+  // `340`: PRIOR_SEEDS keeps two bodies per agent: since `433` the `428` body and the `430` body (the `425` short
+  // body fell off at `433`).
   it("the previous test reports are prior seeds, so an unedited copy upgrades", () => {
     const priors = priorReportSeeds("test");
     expect(priors.length).toBe(2);
-    // `425`: the standing more: line; `428`: the sentence that says when to add it. Neither is the current body.
-    expect(priors[0]).toContain("more: <handoff file path, only when something important did not fit>");
-    expect(priors[0]).not.toContain("Add `more: <receiver>/<file>`");
-    expect(priors[1]).toContain("Add `more: <receiver>/<file>`");
-    expect(priors[1]).not.toContain("more: <handoff file path");
-    expect(priors[1]).not.toContain("plus doubts");
+    // `428`: the sentence that says when to add more:; `430`: the uncounted lines. Neither is the current body.
+    for (const p of priors) expect(p).toContain("Add `more: <receiver>/<file>`");
+    for (const p of priors) expect(p).not.toContain("more: <handoff file path");
+    expect(priors[0]).not.toContain("plus doubts");
+    expect(priors[1]).toContain("plus doubts");
+    expect(priors[1]).not.toContain("known: <test file>");
   });
 
   it("the test -> reviewer seed carries known_gaps, and the previous body is a prior seed", () => {
@@ -127,13 +127,13 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "left-to-landing-"));
     try {
       const t = readAgentReportDefault("test", path.join(dir, "r.sqlite"))!.content;
-      expect(t).toContain('The full suite left to the landing is no check "not run"'); // `425`
+      expect(t).toContain("never mention the full suite left to the landing"); // `433`
       expect(t).toContain("the tests you wrote plus those affected by the change");
       expect(t).not.toContain("the project test suite");
       const priors = priorReportSeeds("test");
       expect(priors).not.toContain(t);
-      expect(priors[0]).toContain('The full suite left to the landing is no check "not run"'); // the `425` prior
-      expect(priors[1]).toContain('The full suite left to the landing is no check "not run"'); // the `428` prior
+      expect(priors[0]).toContain('The full suite left to the landing is no check "not run"'); // the `428` prior
+      expect(priors[1]).toContain('The full suite left to the landing is no check "not run"'); // the `430` prior
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

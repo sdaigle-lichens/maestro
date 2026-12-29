@@ -53,6 +53,8 @@ When a result depends on a condition (a tool's version, no network, an empty HOM
 
 Final reply, resumed runs too: at most 500 characters plus doubts, failures, failed or skipped checks (never drop a fact to fit): verdict: result: checks: not run or failed: doubts: HANDOFF:.
 
+`result:` is one sentence; a known doubt or failure gets a few words, a new or handoff-only one a self-contained line; never mention the full suite left to the landing.
+
 ## Boundaries
 
 **Will:**

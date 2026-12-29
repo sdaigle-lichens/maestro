@@ -253,9 +253,11 @@ describe("the default formats ask for the short reply (425)", () => {
     }
   });
 
-  it("the full suite left to the landing is not listed as a check that was not run", () => {
+  // `433`: the full suite left to the landing is not mentioned in the reply at all.
+  it("the full suite left to the landing is never mentioned in the reply", () => {
     const body = seededReportDefault("test") ?? "";
-    expect(body).toMatch(/The full suite left to the landing is no check/);
+    expect(body).toMatch(/never mention the full suite left to the landing/);
+    expect(body).not.toMatch(/The full suite left to the landing is no check/);
   });
 
   it.each(["reviewer", "refactor", "reviewer--cold-review"])(
@@ -327,15 +329,18 @@ describe("the shared style line (425)", () => {
   });
 });
 
-// `430`: the JSON-era body fell off the two kept priors; the pre-`428` and pre-`430` reply formats stay.
-describe("the superseded formats are kept as priors (425, 430)", () => {
-  it.each(ROOT_SEEDED)("%s: the kept priors are the reply formats before 428 and before 430", (agent) => {
+// `430`: the JSON-era body fell off the two kept priors. `433`: the pre-`428` one did too; the pre-`430` and
+// pre-`433` reply formats stay.
+describe("the superseded formats are kept as priors (425, 430, 433)", () => {
+  it.each(ROOT_SEEDED)("%s: the kept priors are the reply formats before 430 and before 433", (agent) => {
     const priors = priorReportSeeds(agent);
     expect(
       priors.some((p) => p.includes("skillsTriage")),
       agent
     ).toBe(false);
-    expect(priors.at(-1), agent).toMatch(/Only three cases may pass 500 characters/);
+    expect(priors[0], agent).toMatch(/Only three cases may pass 500 characters/);
+    expect(priors.at(-1), agent).toMatch(/at most 500 characters plus doubts, failures, failed or skipped checks/);
+    expect(priors.at(-1), agent).toMatch(/The full suite left to the landing is no check/);
     expect(priors).not.toContain(seededReportDefault(agent));
   });
 });
