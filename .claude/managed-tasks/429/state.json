@@ -46,7 +46,83 @@
       "source": ".claude/maestro-tasks/notes/429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.question.md",
       "at": "2026-12-29T01:47:07.926Z",
       "from": "task-429"
+    },
+    {
+      "kind": "answer",
+      "id": "q001",
+      "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "text": "Done: the user ran refresh:runtime in the 429 worktree; all 31 .claude/scripts copies match plugins/maestro/scripts (checked with cmp). The user also ran the sandbox-skipped tests on the host against this worktree: 6 files passed, 144 tests passed, 3 skipped. Next: rerun parity 066 and 087, worktree-merge 076 and the affected tests, then request the commit approval on your current base. .claude/agent-forks.json and .claude/maestro.json are now modified in the worktree: commit them only if the change belongs to 429 or the refresh, and say which in the request. 430 is merged into main (d25abcc1) and also uses plugin 0.16.180: do not merge main yet, the version and generated libs are settled in your merge turn.",
+      "at": "2026-12-29T02:56:59.296Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "file": "inbox/r001-429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "at": "2026-12-29T02:57:32.094Z",
+      "from": "task-429"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "at": "2026-12-29T02:58:45.558Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "file": "inbox/r002-429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "at": "2026-12-29T02:59:14.594Z",
+      "from": "task-429"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "at": "2026-12-29T02:59:30.484Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "question",
+      "id": "q002",
+      "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "file": "inbox/q002-429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "source": ".claude/maestro-tasks/notes/429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.question-2.md",
+      "at": "2026-12-29T03:00:05.219Z",
+      "from": "task-429"
+    },
+    {
+      "kind": "answer",
+      "id": "q002",
+      "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "text": "Done: the user ran refresh:runtime in the 429 worktree mid-merge, then the sandbox-skipped tests on the host against the merged tree: 6 files passed, 144 tests passed, 3 skipped. Check git status, stage what the refresh changed (by path), rerun parity, make the one merge commit, then run tested --base 7dadb3a2d52403e754da161c08732e498ed12d27. When green, request the merge approval and give the host test result above in it.",
+      "at": "2026-12-29T03:01:09.037Z",
+      "by": "maestro-mgr-d07df4be"
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "file": "inbox/r003-429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "at": "2026-12-29T03:03:49.409Z",
+      "from": "task-429"
     }
   ],
+  "merge_turn": {
+    "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+    "base": "7dadb3a2d52403e754da161c08732e498ed12d27",
+    "at": "2026-12-29T02:59:34.133Z"
+  },
+  "tested": {
+    "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md": {
+      "commit": "eabc03a3dd645d487a82b990893f7b47c165042f",
+      "base": "7dadb3a2d52403e754da161c08732e498ed12d27",
+      "result": "green",
+      "at": "2026-12-29T03:03:40.344Z"
+    }
+  },
   "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md"
 }
