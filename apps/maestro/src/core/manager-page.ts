@@ -25,6 +25,7 @@ import type {
 } from "./contracts.js";
 import { listEpics, readEpicState } from "./epics.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
+import { absorbedRows, readAbsorbedChain, type AbsorbedRow, type ReadTranscriptChain } from "./manager-absorbed.js";
 import { parseEscalationAnswers } from "./manager-approval.js";
 import { createQuestionMemory } from "./manager-question-memory.js";
 import {
@@ -181,34 +182,51 @@ function toolUses(message: unknown): ManagerToolCall[] {
  * The page's rows for a transcript, oldest first: the manager's text (marked questions flagged), the person's
  * replies, other text in the user's turn, and runs of tool calls merged into one collapsed row. Subagents'
  * messages, tool results and system messages are left out.
+ *
+ * `441`: `absorbed` are the user's messages the manager read mid-turn (`absorbedRows`), each a `user` row right
+ * after the message it follows; ids of the other rows stay those of `messages` alone.
  */
-export function conversationEntries(messages: ManagerMessage[]): ManagerConversationEntry[] {
+export function conversationEntries(
+  messages: ManagerMessage[],
+  absorbed: readonly AbsorbedRow[] = []
+): ManagerConversationEntry[] {
   const entries: ManagerConversationEntry[] = [];
+  const after = new Map<number, AbsorbedRow[]>();
+  for (const row of absorbed) after.set(row.afterIndex, [...(after.get(row.afterIndex) ?? []), row]);
   messages.forEach((m, i) => {
-    if (m.parent_tool_use_id) return;
-    const id = messageId(m, i);
-    if (m.type === "assistant") {
-      if (isManagerText(m))
-        entries.push({ kind: "manager", id, text: textOf(m.message).trim(), question: isMarkedQuestion(m) });
-      const calls = toolUses(m.message);
-      if (calls.length === 0) return;
-      const last = entries[entries.length - 1];
-      if (last?.kind === "tools") last.calls.push(...calls);
-      else entries.push({ kind: "tools", id: `${id}:tools`, calls });
-      return;
-    }
-    if (m.type !== "user") return;
-    const text = textOf(m.message).trim();
-    if (!text) return; // a tool result: its call is already in a tools row
-    if (!isUserReply(m)) {
-      entries.push({ kind: "input", id, text });
-      return;
-    }
-    // `414`: when the transcript recorded it, so the page can match the row it showed for a reply it just sent.
-    const at = typeof m.timestamp === "string" && m.timestamp ? m.timestamp : null;
-    entries.push(at ? { kind: "user", id, text, at } : { kind: "user", id, text });
+    addMessageRows(entries, m, i);
+    for (const row of after.get(i) ?? [])
+      entries.push(
+        row.at ? { kind: "user", id: row.id, text: row.text, at: row.at } : { kind: "user", id: row.id, text: row.text }
+      );
   });
   return entries;
+}
+
+/** The rows one reader message adds (`conversationEntries`). */
+function addMessageRows(entries: ManagerConversationEntry[], m: ManagerMessage, i: number): void {
+  if (m.parent_tool_use_id) return;
+  const id = messageId(m, i);
+  if (m.type === "assistant") {
+    if (isManagerText(m))
+      entries.push({ kind: "manager", id, text: textOf(m.message).trim(), question: isMarkedQuestion(m) });
+    const calls = toolUses(m.message);
+    if (calls.length === 0) return;
+    const last = entries[entries.length - 1];
+    if (last?.kind === "tools") last.calls.push(...calls);
+    else entries.push({ kind: "tools", id: `${id}:tools`, calls });
+    return;
+  }
+  if (m.type !== "user") return;
+  const text = textOf(m.message).trim();
+  if (!text) return; // a tool result: its call is already in a tools row
+  if (!isUserReply(m)) {
+    entries.push({ kind: "input", id, text });
+    return;
+  }
+  // `414`: when the transcript recorded it, so the page can match the row it showed for a reply it just sent.
+  const at = typeof m.timestamp === "string" && m.timestamp ? m.timestamp : null;
+  entries.push(at ? { kind: "user", id, text, at } : { kind: "user", id, text });
 }
 
 /** `268`/`362`: the pinned question for the open marked question `m` (its `messageId`): text and parsed options. */
@@ -233,6 +251,11 @@ export interface ManagerPageOptions {
    * (a fresh memory).
    */
   questions?: QuestionTracker;
+  /**
+   * `441`: reads the session's transcript chain for the user's messages absorbed mid-turn (display rows only, never
+   * read by the question, reply, pick, menu or approval rules). Omitted or unreadable, the page shows no such rows.
+   */
+  readChain?: ReadTranscriptChain;
 }
 
 /**
@@ -375,11 +398,16 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
   const live = livePane ? { pane: livePane } : null;
   const state = live ? stateOf(live.pane.agentStatus) : null;
   const sessionId = transcriptSession(target, livePane);
-  const messages = sessionId
-    ? await readManagerTranscript(opts.readMessages, sessionId, [live?.pane.cwd ?? "", projectRoot])
-    : [];
+  const dirs = [live?.pane.cwd ?? "", projectRoot];
+  const [messages, chain] = sessionId
+    ? await Promise.all([
+        readManagerTranscript(opts.readMessages, sessionId, dirs),
+        opts.readChain ? readAbsorbedChain(opts.readChain, sessionId, dirs) : Promise.resolve(null),
+      ])
+    : [[], null];
   const who = identityOf(target, livePane);
-  const all = conversationEntries(messages);
+  // `441`: the absorbed messages are display rows only; `messages` (the reader's view) feeds every rule below.
+  const all = conversationEntries(messages, absorbedRows(messages, chain));
   // `436` A2: the open question comes from the session's memory (shared with the badge), never this read alone.
   const seen = sessionId ? (opts.questions ?? createQuestionMemory()).observe(target.key, sessionId, messages) : null;
   const open = seen?.question ?? null;
