@@ -42,7 +42,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 433 (merged 2026-12-29, 13d5912aeddb, 0.16.183): see EPIC-decisions.md.
 - HOLD (2026-12-29, asked by maestro-mgr-aca736ab, for the user's metrics on 441): no worker-prune until that manager or the user lifts it. An image build prunes too (it keeps images used by a running container), so check with that manager before one.
 - 439 (merged 2026-12-29, 4899641faba9, 0.16.186): live check passed on 444; see EPIC-decisions.md.
-- 444 (merged 2026-12-29, aa8fe52b395e, docs only): see EPIC-decisions.md. Not ticketed: worker-delivery.ts HERDR_PANE_ID has no length cap, herdr-client.ts has 32; test-maestro's frontmatter name is still test-maestro-desktop.
+- 444 (merged 2026-12-29, aa8fe52b395e, docs only): see EPIC-decisions.md. Not ticketed: worker-delivery.ts HERDR_PANE_ID has no length cap, herdr-client.ts has 32 (close-pane guard file: a ticket only if the user wants it). test-maestro's name was fixed by the manager.
 - 433's reply-size check is done, on 438 (2026-12-29): target of 1,000 characters not met (average 1,351, 4 replies); figures in EPIC-decisions.md. No records are kept for it any more.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
