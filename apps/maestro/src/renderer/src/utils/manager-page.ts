@@ -191,9 +191,12 @@ export function pinnedOptions(page: Pick<ManagerPage, "pinnedQuestion">): Manage
  * `414`: the waiting rows still to show. Each pending reply is matched, oldest send first and one to one, with the
  * first transcript `user` row not yet matched whose trimmed text equals its trimmed text and whose `at` is not
  * before its `sentAt`; a matched reply is shown by that row and dropped here, so a message never shows twice.
- * A row with no `at` matches nothing: it could be an older identical message. A message the manager absorbed
- * mid-turn never gets such a row (the transcript reader leaves it out), so its waiting row stays: it is never
- * shown as read without a transcript row.
+ * A row with no `at` matches nothing: it could be an older identical message.
+ * `441`: a message the manager absorbed mid-turn is now such a `user` row too (main reads the transcript's
+ * `queued_command` entry; its `at` is a Claude Code time for that entry, taken after main's `sentAt`), so the same
+ * match replaces its waiting row. Two identical sends need two rows, so each shows until its own row comes. A
+ * message still queued when the turn ends is recorded as an ordinary prompt instead and main shows no absorbed row
+ * for it, so its one row replaces the waiting row. Rows are display only: this match never answers a question.
  */
 export function unmatchedPendingReplies(entries: ManagerConversationEntry[], pending: PendingReply[]): PendingReply[] {
   const used = new Set<number>();
@@ -220,7 +223,8 @@ export type SentText = Omit<PendingReply, "id">;
 /**
  * `414`: the label under a waiting row: only what is known. `440`: one short label whatever the state at send time:
  * the message was sent, and nothing has confirmed it was read yet. It never says the manager read it, and never that
- * it is still unread: a message absorbed mid-turn may have been read with no transcript row to show it.
+ * it is still unread: a message absorbed mid-turn shows as read only once its row reaches the page (`441`), at the
+ * next rail refresh, and one with no readable text (an image) never gets a row.
  */
 export function pendingReplyLabel(_p: PendingReply): string {
   return PENDING_REPLY_LABEL;

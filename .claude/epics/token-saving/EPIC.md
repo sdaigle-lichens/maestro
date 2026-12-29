@@ -40,6 +40,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 424, 427 and 431 are done and cleaned up (2026-12-29); the hold on worker-prune is lifted.
 - 430 (merged 2026-12-28): see EPIC-decisions.md; its live check on 432 is done (2026-12-29, figures there); 433 follows it up. The maestro-review-checklist gap from 432 is handled (68a5c193).
 - 433 (merged 2026-12-29, 13d5912aeddb, 0.16.183): see EPIC-decisions.md.
+- HOLD (2026-12-29, asked by maestro-mgr-aca736ab, for the user's metrics on 441): no worker-prune until that manager or the user lifts it. An image build prunes too (it keeps images used by a running container), so check with that manager before one.
 - 439: merged 2026-12-29 as 4899641faba9 (0.16.186). Open live check: in the next task launched on 0.16.186 or later, does the main session name the affected-tests run in the @reviewer prompt without being told to (440 was launched earlier, does not count).
 - 433's reply-size check is done, on 438 (2026-12-29): target of 1,000 characters not met (average 1,351, 4 replies); figures in EPIC-decisions.md. No records are kept for it any more.
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
@@ -50,6 +51,6 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 444 (developer skills: the 19 waiting skill-gap reports) | root and app developer skills; managers-rail and manager-page.md shared with 441 to 443 | Docs only, no version bump. Whoever merges second takes main in. After the merge the manager drops the 19 reports (`gap-reports --drop`). |
+| 1 | 444 (developer skills: the 19 waiting skill-gap reports) | root and app developer skills; managers-rail and manager-page.md shared with 441 to 443 and 445 (445 also changes one guard-design rule) | Docs only, no version bump. Whoever merges second takes main in. After the merge the manager drops the 19 reports (`gap-reports --drop`). |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

@@ -21,7 +21,7 @@
 // `414`: a text the page sent (a reply, also while the manager works, or a pick) shows at once as a waiting row
 // after the conversation. The rows live in this view's state, so they are kept for this manager only while its page
 // is open. Each turns into the transcript's own `user` row once one matches it (`unmatchedPendingReplies`), so it
-// is never shown twice; a message the manager absorbed mid-turn never gets one, and its row stays "sent".
+// is never shown twice. `441`: a message the manager absorbed mid-turn gets that row too, once main reads it.
 //
 // `436`: the pinned question is main's session memory's (shared with the rail badge), so it can be one the latest
 // read left out (shown above the box, `pinnedQuestionTextAboveBox`). The options show only for that question

@@ -466,6 +466,9 @@ export {
   // The CLI's own session store, read through the SDK rather than walked (`025`).
   listStoredSessions,
   readStoredMessages,
+  // `441`: the manager page's absorbed messages: every entry of a transcript, and its size/mtime stamp.
+  readTranscriptEntries,
+  storedTranscriptStamp,
   AGENT_SDK_PACKAGE,
   BILLING_ENV_VARS,
   SMOKE_PROMPT,

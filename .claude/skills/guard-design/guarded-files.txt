@@ -128,4 +128,6 @@ scripts/secret-scan-verify.mjs
 # Manager page menu answers (269): presses Approve / Reject keys of an approval-escalation menu through herdr
 apps/maestro/src/core/manager-menu.ts
 apps/maestro/src/core/manager-page.ts
+# Manager page absorbed messages (441): decides which mid-turn transcript entry shows as the user's own message
+apps/maestro/src/core/manager-absorbed.ts
 apps/maestro/src/core/manager-question-memory.ts

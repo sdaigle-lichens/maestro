@@ -78,6 +78,7 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
 | 13 | 441 messages sent mid-turn show in the chat (core, guarded: cold review) | main | 440: renderer manager-page.ts, managers-rail skill; blocked by 440, starts after its merge (user, 2026-12-29). Skill edits: commit and merge stops go to the user |
+| 13b | 445 Approve and Reject buttons under a numbered list (guarded: cold review) | main | 442: managers-rail skill, manager-page sub-concept, manager page tests; parallel OK, order 445 then 442, whoever is ready first merges first. 444 (token-saving): guard-design, managers-rail, workers-and-landing skills, second one merges main. Skill edits: commit and merge stops go to the user |
 | 14 | 442 worker tabs with read-only chats (guarded: cold review) | main | 441: core/manager-page.ts, managers-rail skill; blocked by 441. Skill edits: commit and merge stops go to the user |
 | 15 | 443 Chat / Log switch, Other sessions, log page removed, closed logs 7 days | main | 442: manager route, shared chat components, ipc, managers-rail skill; blocked by 442. Bumps plugin.json (whoever merges bumps). Skill edits: commit and merge stops go to the user |
 
@@ -112,3 +113,29 @@ a menu hides the buttons. Fix is guarded approval code: ticket and cold review, 
 
 User approved 2026-12-29: 442, 443 (closed logs 7 days) and a ticket for the missing Approve button (plan review running,
 ticket held until it ends; user approved writing, local commit and start).
+
+CLEANUP HOLD on 441 (user, 2026-12-29: "don't cleanup 441 after the merge we will run some metrics on it"). After its merge:
+no `close-worker`, no `finish-worker`, no `prune`. Keep pane w1:p29, worktree, branch, session log, kept conversation and
+handoff files until the user lifts the hold. 442 can still start.
+
+445 written (plan review F1 to F9 all agreed; supersedes "ticket not approved yet" above). NOT to be spawned before
+`.claude/maestro-tasks/notes/approval-menu-screen.md` exists and is committed, even when `ready` says [spawn].
+Recording, at 441's commit stop (then its merge stop if missed): end the text before the menu with a numbered list, start
+`bash /tmp/claude-501/capture-menu.sh /tmp/claude-501/menu-441` in the background, then ask. It saves screen, pane list and herdr version. Note
+holds: screen, pane `agent_status`, pending AskUserQuestion entry, other calls without a result (the background capture call has
+its result), Claude Code and herdr versions. Redact home paths, names, ids, sockets and unrelated conversation; keep line structure,
+widths, numbering, cursor marks, labels.
+At 442's launch: send it `442-direction-merge-order.md`.
+
+441 hold, images (maestro-mgr-9fd8e550, 2026-12-29): building the worker image also prunes; 441's image is safe only while its
+container runs. Leave 441's session open. If it has stopped, build no image (442 or 445 launch asking for one included) before asking
+the user. That manager runs no prune and asks before it builds.
+
+Approve button, 441 commit menu recorded (2026-12-29, Claude Code 2.1.358, herdr 0.9.5; raw in the session temp folder, menu-441.*):
+- Screen holds ONE `1.` run (the text before the menu was drawn as a summary, its list was not on screen). Labels, order, cursor
+  as `menuOptions` wants. So the numbered-list cause does NOT apply to this menu.
+- herdr gave `agent_status: done` just after the menu was drawn, not `blocked`. `loadManagerPage` reads a menu only when `blocked`
+  (manager-page.ts:387), `answerManagerMenu` needs it too (:582). New main suspect. One sample only.
+- A rule line with the session name follows the menu's footer: 445's "nothing but blank lines after the footer" is wrong.
+- At 441's merge stop, run the same script (now logs the status every second until the menu closes) as menu-441-merge.
+- 445's text needs an edit after that (user's approval, it is not running). Hold 445 until then.
