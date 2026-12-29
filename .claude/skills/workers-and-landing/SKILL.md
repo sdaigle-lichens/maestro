@@ -52,7 +52,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `worker-delivery.ts` | `deliverToWorker` types a `[manager message]` line into a Docker worker's pane; `sendToWorker`, `approve` and `review-verdict` go through it. `checkWorkerPane` makes the pane checks for all: refuses a finished worker, the caller's own pane and a pane recorded for another unfinished worker. Also the `close-worker` and pinned `finish-worker` gates. |
 | `docker-reason.ts` | `dockerFailureReason`: the one rule for which line of a failed docker call a message shows. |
 | `worker-coverage.ts` | `workerCoverage`: is a container worker covered: `host`, `unknown` (task not established), `refused` (config refused) or `known`. Used by the Step 1 line and the pre-claim hook. |
-| `worker-question-gate.ts`, `worker-question-filing.ts` | Which questions a worker may ask the user, and the filing of a refused one. |
+| `worker-question-gate.ts`, `worker-question-filing.ts` | Which questions a worker may ask the user, and the filing of a refused one. `step1ManagerQuestionNote` builds the Step 1 line's clause for a covered worker. |
 | `worker-hook-proof.ts` | The proof that a container's hooks ran. |
 
 ## Manager and epic files
