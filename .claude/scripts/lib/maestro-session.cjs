@@ -569,7 +569,8 @@ function readGlobalHandoff(handoffId2) {
 }
 
 // src/core/writing-style.ts
-var AGENT_STYLE = "Agent-only text: result, facts, required fields. Fragments fine, no story or recap, each fact once, clear without today's context. Keep verbatim: commands, paths, errors, commit ids, anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit failed or skipped checks, doubts or assumptions. Subagent final reply: at most 500 characters. Required formats win.";
+var REPLY_LIMIT_EXEMPT = "doubts, failures, failed or skipped checks";
+var AGENT_STYLE = "Agent-only text: facts, required fields. Fragments, no story, recap or repeats, clear without today's context. Keep verbatim: commands, paths, errors, commit ids, anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit assumptions, " + REPLY_LIMIT_EXEMPT + ". Subagent final reply: at most 500 characters plus these. Required formats win.";
 var USER_STYLE = "Talking to the user directly: answer first, short plain sentences, only what was asked plus what changes their decision (risk, failure, skipped step).";
 
 // src/core/hook-arbitration.ts

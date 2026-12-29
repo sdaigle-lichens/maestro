@@ -3470,23 +3470,35 @@
     }
   },
   "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
       "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md"
-    ]
+    ],
+    "unmerged": true
   },
   "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "landing": {
+      "result": "merged",
+      "sha": "d25abcc18914ce9e2fbb95d8cd8facdd7db163ad",
+      "at": "2026-12-29T02:55:59.178Z"
+    }
   },
   "431-exploration-measure-what-a-landing-costs-then-recommend-a-single-landing-command-a-haiku-landing-helper-both-or-neither.md": {
     "status": "ready",
     "blockedBy": [
       "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md"
+    ]
+  },
+  "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md": {
+    "status": "ready",
+    "blockedBy": [
+      "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md"
     ]
   }
 }

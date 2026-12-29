@@ -1,0 +1,52 @@
+{
+  "slug": "task:429",
+  "created_at": "2026-12-29T01:08:35.306Z",
+  "manager": {
+    "name": "maestro-mgr-d07df4be",
+    "set_at": "2026-12-29T01:08:35.307Z",
+    "session_id": "d07df4be-a31a-4d58-a27d-2836cff35fe5"
+  },
+  "workers": [
+    {
+      "name": "task-429",
+      "task": ".claude/maestro-tasks/429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "pane": "w1:p1X",
+      "added_at": "2026-12-29T01:09:12.856Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    }
+  ],
+  "log": [
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/notes/429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.review.md",
+      "at": "2026-12-29T01:19:02.354Z",
+      "from": "task-429"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-29T01:19:14.765Z",
+      "by": "maestro-mgr-d07df4be",
+      "note": "Yes: switch-back and finish-worker are out of scope if they do not copy state; list the commands that do (merge, docker-merge, mark-merged) in the done report. The ticket still needs a test shown failing on the code before the change. 427 and 428 are already merged; the live overlap is 430 (plugin.json, generated libs, mirrors): whoever merges second bumps and rebuilds."
+    },
+    {
+      "kind": "question",
+      "id": "q001",
+      "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "file": "inbox/q001-429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+      "source": ".claude/maestro-tasks/notes/429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.question.md",
+      "at": "2026-12-29T01:47:07.926Z",
+      "from": "task-429"
+    }
+  ],
+  "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md"
+}

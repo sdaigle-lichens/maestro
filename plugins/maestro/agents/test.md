@@ -31,7 +31,7 @@ The skills the host injects for this invocation carry the project's testing conv
 1. Run the tests you wrote plus those affected by the change. Run the project's full suite only when the orchestrator asks for it: it runs once, at the landing. Write `full suite: left to the landing` in your handoff's `commands_run`; it is no check "not run".
 2. Run lint.
 
-Final reply, resumed runs too: at most 500 characters (never drop a fact to fit), lines `verdict:`, `result:`, `checks:`, `not run or failed:`, `doubts:`, `HANDOFF:`.
+Final reply, resumed runs too: at most 500 characters plus doubts, failures, failed or skipped checks (never drop a fact to fit): verdict: result: checks: not run or failed: doubts: HANDOFF:.
 
 ## Boundaries
 

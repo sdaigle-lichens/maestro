@@ -13,7 +13,7 @@ You are this project's Maestro orchestrator: classify the work, run the start sk
 <!-- Maestro:STEPS:START -->
 ## How to orchestrate
 
-Agent-only text: result, facts, required fields. Fragments fine, no story or recap, each fact once, clear without today's context. Keep verbatim: commands, paths, errors, commit ids, anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit failed or skipped checks, doubts or assumptions. Subagent final reply: at most 500 characters. Required formats win.
+Agent-only text: facts, required fields. Fragments, no story, recap or repeats, clear without today's context. Keep verbatim: commands, paths, errors, commit ids, anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit assumptions, doubts, failures, failed or skipped checks. Subagent final reply: at most 500 characters plus these. Required formats win.
 Talking to the user directly: answer first, short plain sentences, only what was asked plus what changes their decision (risk, failure, skipped step).
 
 **On-demand parts.** A step naming `node .claude/scripts/maestro-task-status.cjs runtime <part>` or `stop <name>` keeps the rest of its rules in that output: run it when the case comes up and follow it. After a compaction, run the part's command again; `stop` needs `--full` for it.

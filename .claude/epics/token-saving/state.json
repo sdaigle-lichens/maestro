@@ -766,6 +766,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-29T00:06:30.139Z"
+    },
+    {
+      "name": "token-saving-430",
+      "task": ".claude/maestro-tasks/430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "added_at": "2026-12-29T01:00:19.878Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true,
+      "finished_at": "2026-12-29T02:56:43.183Z"
     }
   ],
   "log": [
@@ -9779,6 +9789,117 @@
       "file": "inbox/r393-428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
       "at": "2026-12-29T00:06:17.838Z",
       "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "review",
+      "id": "m067",
+      "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.review.md",
+      "at": "2026-12-29T01:07:59.781Z",
+      "from": "token-saving-430"
+    },
+    {
+      "kind": "verdict",
+      "id": "m067",
+      "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-29T01:08:09.305Z",
+      "by": "maestro-mgr-9fd8e550",
+      "note": "Priors [pre-428, 428]: right, 2 kept. @test: prove an unedited 428 copy updates (criterion), through the existing loops or one new test. 200 to 220: the 200-character cap on the agent line is a criterion of ticket 428, so shorten the line to fit 200 and put the bound back. If the full rule cannot fit in 200, keep 220 and say so, with the line's length, in the commit request, so the user sees the raised cap."
+    },
+    {
+      "kind": "question",
+      "id": "q098",
+      "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "file": "inbox/q098-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "source": "/tmp/claude-501/430-refresh-request.md",
+      "at": "2026-12-29T01:22:18.437Z",
+      "from": "token-saving-430"
+    },
+    {
+      "kind": "answer",
+      "id": "q098",
+      "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "text": "The host refresh:runtime ran in this worktree. The 3 .claude/scripts/lib files (maestro-session, maestro-report-defaults, maestro-report-reconcile) now match the plugin libs. Go on: parity test, affected tests, then the commit approval request. In it, give the final length of the agent line and whether the 200 bound is back (m067 note).",
+      "at": "2026-12-29T01:27:46.437Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r394",
+      "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "file": "inbox/r394-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T01:28:17.817Z",
+      "from": "token-saving-430"
+    },
+    {
+      "kind": "ack",
+      "id": "r394",
+      "file": "inbox/r394-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T01:29:45.397Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r395",
+      "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "file": "inbox/r395-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T01:30:13.385Z",
+      "from": "token-saving-430"
+    },
+    {
+      "kind": "ack",
+      "id": "r395",
+      "file": "inbox/r395-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T01:30:32.547Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r396",
+      "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "file": "inbox/r396-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T01:33:14.386Z",
+      "from": "token-saving-430"
+    },
+    {
+      "kind": "ack",
+      "id": "r396",
+      "file": "inbox/r396-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T01:33:40.577Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r397",
+      "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "file": "inbox/r397-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T01:34:58.020Z",
+      "from": "token-saving-430"
+    },
+    {
+      "kind": "ack",
+      "id": "r397",
+      "file": "inbox/r397-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T01:44:10.160Z",
+      "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r398",
+      "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "file": "inbox/r398-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T01:46:42.817Z",
+      "from": "token-saving-430"
+    },
+    {
+      "kind": "ack",
+      "id": "r398",
+      "file": "inbox/r398-430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+      "at": "2026-12-29T02:56:08.750Z",
+      "by": "maestro-mgr-9fd8e550"
     }
   ],
   "boundaries": {
@@ -9788,9 +9909,9 @@
     }
   },
   "merge_turn": {
-    "task": "428-agent-replies-lose-their-last-filler-and-a-docker-worker-writes-its-done-report-once.md",
-    "base": "1cc1173ca15d94911fb907ef54f7d7bbd8fc0167",
-    "at": "2026-12-29T00:00:58.295Z"
+    "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+    "base": "6134306b0b0f22836160a9abfc3d415ba2b84fae",
+    "at": "2026-12-29T01:30:30.814Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -10212,6 +10333,12 @@
       "base": "1cc1173ca15d94911fb907ef54f7d7bbd8fc0167",
       "result": "green",
       "at": "2026-12-29T00:03:15.264Z"
+    },
+    "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md": {
+      "commit": "5566c452790485b700d80ffd84f7a6deb259af63",
+      "base": "6134306b0b0f22836160a9abfc3d415ba2b84fae",
+      "result": "green",
+      "at": "2026-12-29T01:46:31.034Z"
     }
   },
   "suite_attempts": {
@@ -10226,7 +10353,8 @@
     "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": 1,
     "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": 1,
     "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": 1,
-    "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": 1
+    "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": 1,
+    "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
@@ -10240,6 +10368,7 @@
     "351-one-agent-can-be-placed-at-several-named-steps-of-a-workflow-each-backed-by-an-agent-maestro-generates-and-keeps-in-step.md": "rerun",
     "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": "rerun",
     "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": "worker",
-    "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": "worker"
+    "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": "worker",
+    "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md": "worker"
   }
 }

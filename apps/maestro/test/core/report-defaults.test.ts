@@ -631,16 +631,14 @@ describe("two recorded priors per agent (340)", () => {
     }
   });
 
-  // `428` trades the standing `more:` line for one sentence saying when to add it; test and scribe stay
-  // shorter than their pre-`425` bodies.
-  it("the backend, test and scribe bodies grew only by the more: rule (428)", () => {
+  // `428` traded the standing `more:` line for one sentence saying when to add it; `430` only rewords the
+  // limit (what does not count toward it), so each body grows by less than 200 characters over its prior.
+  it("the backend, test and scribe bodies grew only by the limit's wording (430)", () => {
     for (const agent of ["backend", "test", "scribe"]) {
       const grown = seededReportDefault(agent).length - priorReportSeeds(agent).at(-1)!.length;
       expect(grown, agent).toBeLessThan(200);
       expect(seededReportDefault(agent), agent).not.toContain("more: <handoff file path");
     }
-    for (const agent of ["test", "scribe"])
-      expect(seededReportDefault(agent).length, agent).toBeLessThan(priorReportSeeds(agent).at(0)!.length);
   });
 
   it("an untouched project copy one or two versions old is adopted and refreshed silently", () => {
@@ -653,6 +651,42 @@ describe("two recorded priors per agent (340)", () => {
       const summary = syncProjectReports(root, path.join(dir, "fresh.sqlite"));
       expect(summary.adopted).toContain("backend");
       expect(fs.readFileSync(file, "utf8")).toBe(seededReportDefault("backend"));
+    }
+  });
+});
+
+// 430 probe: a copy on disk that gained a trailing newline (the committed 428 copy of frontend.md does) is still
+// the unedited 428 body and must upgrade, from a project copy and from a store row alike.
+describe("an unedited 428 body with trailing whitespace still upgrades (430)", () => {
+  it.each(["\n", "\n\n", "\r\n"])("project copy: 428 backend body plus %j upgrades silently", (suffix) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-nl-430-"));
+    try {
+      fs.mkdirSync(path.join(root, ".claude", "reports"), { recursive: true });
+      writeConfig(root, { ...defaultish });
+      const file = path.join(root, ".claude", "reports", "backend.md");
+      fs.writeFileSync(file, priorReportSeeds("backend")[1] + suffix);
+      expect(syncProjectReports(root, path.join(root, "fresh.sqlite")).adopted).toContain("backend");
+      expect(fs.readFileSync(file, "utf8")).toBe(seededReportDefault("backend"));
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it.each(["\n", "\n\n", "\r\n"])("store row: 428 backend body plus %j upgrades to current", (suffix) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "maestro-nl-430-"));
+    try {
+      const dbPath = path.join(root, "store.sqlite");
+      const db = new DatabaseSync(dbPath);
+      db.exec(
+        "CREATE TABLE reports (report_id TEXT PRIMARY KEY, content TEXT NOT NULL, version INTEGER NOT NULL);" +
+          "CREATE TABLE agent_reports (agent_name TEXT PRIMARY KEY, report_id TEXT NOT NULL);"
+      );
+      db.prepare("INSERT INTO reports VALUES (?, ?, 5)").run("backend", priorReportSeeds("backend")[1] + suffix);
+      db.prepare("INSERT INTO agent_reports VALUES (?, ?)").run("backend", "backend");
+      db.close();
+      expect(readAgentReportDefault("backend", dbPath)!.content).toBe(seededReportDefault("backend"));
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
     }
   });
 });

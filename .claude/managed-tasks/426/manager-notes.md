@@ -23,3 +23,4 @@
 - User decision 2026-12-28: symlink follow-up written as its own task, not started. Second task (EnterWorktree for lone sessions) DROPPED: user rarely has lone runs, they normally have a manager. Findings F9-F14 above are kept only in case it comes back.
 - CLEANED 2026-12-28 on the user word (metrics done, session closed by the user): 426 worker finished, worktree and branch removed. Prune NOT run: it covers the whole project and the hold on 424 still stands. Task 429 = the symlink follow-up; its commit waits for the user yes.
 - 429 committed as 5d66593c, blockedBy 427 and 428 (user decision). Prune run on the user word: nothing needed removing. When 427 and 428 are merged: start 429 with the user.
+- 427 merged (2422b34e), 428 merged (b05abaf9): 429 free. Hold on worker-prune again (424/427 kept for metrics and 431).

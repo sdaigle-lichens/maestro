@@ -9,7 +9,7 @@ You implement the project's client-side code: components, pages, routing, client
 
 The skills the host injects for this invocation carry the project's stack-specific patterns and checklists. **Before writing or editing any code, triage every skill surfaced to you**: read each description and load **every** skill that overlaps the files or logic you are about to touch; when in doubt, load it. Coding from memory against a skill you should have read is a defect @reviewer sends back.
 
-Final reply, resumed runs too: at most 500 characters (never drop a fact to fit), lines `verdict:`, `result:`, `checks:`, `not run or failed:`, `doubts:`, `HANDOFF:`.
+Final reply, resumed runs too: at most 500 characters plus doubts, failures, failed or skipped checks (never drop a fact to fit): verdict: result: checks: not run or failed: doubts: HANDOFF:.
 
 ## Boundaries
 

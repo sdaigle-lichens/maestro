@@ -33,7 +33,7 @@ Each finding is one `issues` entry in the channel file of each agent it is deleg
 - **Blocker**: correctness issue, security risk, or pattern violation that review would catch. Must be fixed before merging.
 - **Suggestion**: readability, DRY or efficiency improvement. Non-blocking.
 
-Your injected context lists the `HANDOFF:` routes, each with its channel file and the JSON shape to write there. Write that payload verbatim to the channel file, then end with a plain-text reply of at most 500 characters, resumed runs too (no JSON, no list of files read):
+Your injected context lists the `HANDOFF:` routes, each with its channel file and the JSON shape to write there. Write that payload verbatim to the channel file, then end with a plain-text reply of at most 500 characters plus doubts, failures, failed or skipped checks, resumed runs too (no JSON, no list of files read):
 
 ```
 verdict: SUCCESS | FAIL
@@ -46,7 +46,7 @@ HANDOFF: <label>
 
 Add `more: <receiver>/<file>` (your handoff file, under the task's channel scope, then its `.consumed/` folder once delivered) only when a fact that could change a decision is missing from the reply.
 
-Only three cases may pass 500 characters, and no fact is dropped to fit: a refused channel write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, blockers or warnings with no handoff file to go to.
+Doubts, failures, failed or skipped checks: one short line each, only when it could change a decision; a failed or skipped check is always named. Blockers count as failures, warnings as doubts. Two other cases may pass 500 characters, and no fact is dropped to fit: a refused channel write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left).
 
 ## Boundaries
 

@@ -945,6 +945,61 @@
       "topic": "container rule not in builder prompt",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p167",
+      "source": {
+        "kind": "worker",
+        "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+        "session": "token-saving-430"
+      },
+      "at": "2026-12-29T01:22:02.953Z",
+      "description": "Backend's upgrade check only matched byte-exact bodies, and its round-2 fix covered one of three paths: 2 extra test loops",
+      "evidence": "test ade27c08 FAIL trailing newline; test acd5cc46 FAIL terminal installer path still exact-match",
+      "topic": "fix-one-path-of-a-class",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p168",
+      "source": {
+        "kind": "worker",
+        "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+        "session": "token-saving-430"
+      },
+      "at": "2026-12-29T01:22:03.055Z",
+      "description": "Backend said the agent line couldn't fit 200 characters and kept the 220 cap. Reviewer fit it in 191 by dropping backticks: 1 extra review loop",
+      "evidence": "backend reply '203 chars ... can't reach 200'; reviewer a30ce442 FAIL 'drop backticks gives 191'",
+      "topic": "unverified-cant-fit-claim",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p169",
+      "source": {
+        "kind": "worker",
+        "task": "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md",
+        "session": "token-saving-430"
+      },
+      "at": "2026-12-29T01:22:03.156Z",
+      "description": "Backend's first pass left the 428-copy upgrade without a test; existing loops used exact bytes and missed the committed copy's trailing newline",
+      "evidence": "backend handoff notHandled: 'no new test for unedited 428 copy upgrades'",
+      "topic": "criterion-without-test",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p170",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-9fd8e550"
+      },
+      "at": "2026-12-29T01:28:34.638Z",
+      "description": "A Docker worker's commit approval request pointed at a file in the container's own temp folder, which the host manager cannot open",
+      "evidence": "430, r394: 'What to judge it on: /tmp/claude-501/430-commit-request.md' does not exist on the host; the manager read the text from the kept transcript. q098 named a temp file too, but its text was in the entry. 428 used .claude/maestro-tasks/notes/.",
+      "topic": "approval-request-file-in-container-tmp",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

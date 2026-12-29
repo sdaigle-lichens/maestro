@@ -1,0 +1,46 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "worker",
+        "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+        "session": "task-429"
+      },
+      "at": "2026-12-29T01:46:49.028Z",
+      "description": "Backend round 1 cleared main's session folder before the main-side link check, so a refused copy-back lost the state while claiming it stayed in main; cost one cold-review loop (backend + re-review).",
+      "evidence": "cold review round 1 FAIL: maestro-task-status.cjs:1977 writePointer deletes main's session folder before the main .gitignore link check",
+      "topic": "check-before-destroy ordering",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+        "session": "task-429"
+      },
+      "at": "2026-12-29T01:46:49.148Z",
+      "description": "Backend skipped the failing-first test the ticket asks to start with, deferring it to @test; the defect above shipped untested to cold review.",
+      "evidence": "backend reply: 'no new tests yet (@test's job)'; task file: 'start with a test that shows it on the current code'",
+      "topic": "test-first not followed",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "429-copying-a-session-s-state-into-or-out-of-its-worktree-never-follows-a-symlink.md",
+        "session": "task-429"
+      },
+      "at": "2026-12-29T01:46:49.268Z",
+      "description": "Test step took ~18 min (1063 s, 189 back-to-back reads, 15 rereads of its own test file); a FIFO case hung against base code.",
+      "evidence": "digest: test 189x Read back-to-back; test reply: '1 FIFO case hangs on base and was skipped there'",
+      "topic": "slow test step",
+      "priority": "low",
+      "status": "unreviewed"
+    }
+  ]
+}

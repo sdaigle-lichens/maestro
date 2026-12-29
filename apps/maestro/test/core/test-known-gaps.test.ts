@@ -100,13 +100,17 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
     }
   });
 
-  // `340`: PRIOR_SEEDS keeps two bodies per agent: since `428` the last JSON body (with knownGaps) and
-  // the `425` short body.
+  // `340`: PRIOR_SEEDS keeps two bodies per agent: since `430` the `425` short body and the `428` body (the
+  // JSON body fell off at `430`).
   it("the previous test reports are prior seeds, so an unedited copy upgrades", () => {
     const priors = priorReportSeeds("test");
     expect(priors.length).toBe(2);
-    expect(priors[0]).toContain('"knownGaps"');
-    expect(priors[1]).toContain("more: <handoff file path");
+    // `425`: the standing more: line; `428`: the sentence that says when to add it. Neither is the current body.
+    expect(priors[0]).toContain("more: <handoff file path, only when something important did not fit>");
+    expect(priors[0]).not.toContain("Add `more: <receiver>/<file>`");
+    expect(priors[1]).toContain("Add `more: <receiver>/<file>`");
+    expect(priors[1]).not.toContain("more: <handoff file path");
+    expect(priors[1]).not.toContain("plus doubts");
   });
 
   it("the test -> reviewer seed carries known_gaps, and the previous body is a prior seed", () => {
@@ -128,8 +132,8 @@ describe("knownGaps on the test report and the test -> reviewer handoff", () => 
       expect(t).not.toContain("the project test suite");
       const priors = priorReportSeeds("test");
       expect(priors).not.toContain(t);
-      expect(priors[0]).toContain(reason); // the JSON prior carries the 298 reason
-      expect(priors[1]).toContain('The full suite left to the landing is no check "not run"'); // the `425` prior
+      expect(priors[0]).toContain('The full suite left to the landing is no check "not run"'); // the `425` prior
+      expect(priors[1]).toContain('The full suite left to the landing is no check "not run"'); // the `428` prior
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

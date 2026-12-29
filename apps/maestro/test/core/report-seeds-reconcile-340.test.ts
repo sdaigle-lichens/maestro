@@ -287,3 +287,51 @@ describe("340 shorter report bodies", () => {
     expect(sc.indexOf("SKILL_GAPS_HANDLED:")).toBeLessThan(sc.lastIndexOf("HANDOFF:"));
   });
 });
+
+// `430`: an unedited copy of a known body still counts as that body with trailing whitespace added (an editor or
+// formatter newline, CRLF). The 428 body is the last recorded prior (the body task 428 shipped). A BOM or a leading
+// space is an edit and is not trimmed.
+describe.each(PATHS)("%s path: known body + trailing whitespace is still unedited (430)", (p) => {
+  const pre428 = () => priorReportSeeds("backend").at(-1)!;
+  const BOM = String.fromCharCode(0xfeff);
+
+  it.each(["\n", "\n\n", "  \n", "\r\n"])(
+    "an untracked file holding the 428 body plus %j is adopted and brought to the current text",
+    (ws) => {
+      storeHolding(p);
+      fs.mkdirSync(path.dirname(reportFile), { recursive: true });
+      fs.writeFileSync(reportFile, pre428() + ws);
+      writeReportsSlice({});
+      expect(syncVia(p).adopted).toContain("backend");
+      expect(fs.readFileSync(reportFile, "utf8")).toBe(seededReportDefault("backend"));
+    }
+  );
+
+  it.each([BOM, " "])(
+    "an untracked file with a leading %j before the 428 body is an edit: not adopted, left as it is",
+    (lead) => {
+      storeHolding(p);
+      fs.mkdirSync(path.dirname(reportFile), { recursive: true });
+      const copy = lead + pre428() + "\n";
+      fs.writeFileSync(reportFile, copy);
+      writeReportsSlice({});
+      expect(syncVia(p).adopted).not.toContain("backend");
+      expect(fs.readFileSync(reportFile, "utf8")).toBe(copy);
+    }
+  );
+
+  it("a store row holding the 428 body plus a newline is upgraded to current (430)", () => {
+    storeHolding(p, pre428() + "\n", 3);
+    const row = readAgentReportDefault("backend", storeFor(p))!;
+    expect(row.content).toBe(seededReportDefault("backend"));
+    expect(row.version).toBe(4);
+  });
+
+  it("a store row holding the current body plus a newline is not a prior and is left as it is (430)", () => {
+    const body = seededReportDefault("backend")! + "\n";
+    storeHolding(p, body, 3);
+    const row = readAgentReportDefault("backend", storeFor(p))!;
+    expect(row.content).toBe(body);
+    expect(row.version).toBe(3);
+  });
+});
