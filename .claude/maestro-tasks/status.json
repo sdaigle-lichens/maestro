@@ -3594,5 +3594,31 @@
       "440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md"
     ],
     "epic": "manager-sidebar"
+  },
+  "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md"
+    ],
+    "epic": "manager-sidebar"
+  },
+  "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md"
+    ],
+    "epic": "manager-sidebar"
+  },
+  "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "token-saving"
+  },
+  "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md"
+    ],
+    "epic": "manager-sidebar"
   }
 }

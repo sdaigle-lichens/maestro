@@ -126,6 +126,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-29T19:21:19.245Z"
+    },
+    {
+      "name": "manager-sidebar-441",
+      "task": ".claude/maestro-tasks/441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md",
+      "pane": "w1:p29",
+      "added_at": "2026-12-29T19:21:34.367Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -1343,6 +1353,25 @@
       "file": "inbox/r052-440-the-manager-page-shows-a-working-row-in-the-chat-stops-jumping-while-you-read-and-its-answer-options-work-from-the-keyboard.md",
       "at": "2026-12-29T19:21:07.393Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m013",
+      "task": "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.review.md",
+      "at": "2026-12-29T19:33:19.312Z",
+      "from": "manager-sidebar-441"
+    },
+    {
+      "kind": "verdict",
+      "id": "m013",
+      "task": "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-29T19:33:38.433Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Direction fits the ticket. Q1: importSessionToStore is fine while the SDK stays pinned, it only reads the session's file and any failure or shape change shows today's page; have a test cover that failure. Q2: yes, app-sent and terminal-typed messages look the same. List as known limits in the skill and done report: absorbed messages in a compaction's preserved segment don't show, and a new one appears at the next rail refresh."
     }
   ],
   "boundaries": {
