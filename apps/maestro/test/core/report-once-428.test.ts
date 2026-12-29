@@ -65,6 +65,7 @@ describe("test and builder agent files: one short reply line (428)", () => {
       .find((l) => l.startsWith("Final reply, resumed runs too: at most 500 characters"));
     expect(line, rel).toBeDefined();
     expect(line!.length, rel).toBeLessThanOrEqual(200);
+    expect(line, rel).toContain("at most 500 characters plus doubts, failures, failed or skipped checks");
     for (const field of SHORT_LINE_FIELDS) expect(line, `${rel} ${field}`).toContain(field);
     expect(line, rel).toContain("never drop a fact to fit");
   });

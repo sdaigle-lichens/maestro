@@ -141,75 +141,37 @@ var SCRIBE_BUILDER_PARTIAL_LABEL = "PARTIAL: a code change or published plugin d
 // src/core/scribe-test-label.ts
 var SCRIBE_TEST_FOLLOWUP_LABEL = "test change needed that scribe cannot make";
 
+// src/core/writing-style.ts
+var REPLY_LIMIT_EXEMPT = "doubts, failures, failed or skipped checks";
+var AGENT_STYLE = "Agent-only text: facts, required fields. Fragments, no story, recap or repeats, clear without today's context. Keep verbatim: commands, paths, errors, commit ids, anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings). Never omit assumptions, " + REPLY_LIMIT_EXEMPT + ". Subagent final reply: at most 500 characters plus these. Required formats win.";
+
 // src/core/report-defaults.ts
 var DEFAULT_REPORT_DEFAULTS_DB_PATH = import_node_path5.default.join(import_node_os.default.homedir(), ".claude", "maestro-report-defaults.sqlite");
-function skillGapsChannelNote(subagent) {
-  return `If a skill you loaded was missing something you had to work out from the code yourself, write \`.claude/channels/<scope>/scribe/${subagent}.1.md\` (\`<scope>\` is the channel scope named in your injected context) with a fenced \`json\` block: \`{ "skill_gaps": [{ "skill": "<skill-id>", "missing": "<what it did not tell you>" }] }\`. Leave it unwritten when nothing was missing \u2014 do not write a gap just to fill the file.`;
-}
-var VERDICT_HANDOFF_NOTE = 'Your `"verdict"` and your final `HANDOFF:` line must agree. A real defect must end with the matching condition-edge label when the workflow has one. A verdict of FAIL with `HANDOFF: success` is invalid, and so is ending with no `HANDOFF:` line \u2014 the orchestrator is told about both and never treats either as success.';
-function backendLikeV6(subagent) {
-  return backendLikeBody(subagent, skillGapsChannelNote(subagent)) + "\n\n" + VERDICT_HANDOFF_NOTE;
-}
 function skillGapsNote(subagent) {
   return `If a skill you loaded lacked something you had to work out from the code, write \`.claude/channels/<scope>/scribe/${subagent}.1.md\` (\`<scope>\` is the channel scope named in your injected context) with a fenced \`json\` block: \`{ "skill_gaps": [{ "skill": "<skill-id>", "missing": "<what it did not tell you>" }] }\`. Leave it unwritten when nothing was missing; never write a gap just to fill the file.`;
 }
-var REPORT_INTRO = "Always end your work with a JSON report in a fenced `json` code block:\n";
-var BACKEND_REPORT_V9 = REPORT_INTRO + '\n```json\n{\n  "subagent": "backend",\n  "verdict": "SUCCESS | FAIL",\n  "skillsTriage": { "loaded": ["<skill-id>"], "skipped": [{ "id": "<skill-id>", "reason": "<why skipped>" }] },\n  "description": "<summary of what was implemented>",\n  "preHandoffChecks": [{ "command": "<exact command run>", "result": "pass | fail | n/a" }],\n  "testHints": "<channel file you wrote your test hints to, or \'none: no later @test step\'>"\n}\n```\n\n## Test hints\n\nNever put test hints in this report. When your injected context names a channel file for `test` (a direct route, or a later @test step), write them there in its shape and name that path in `testHints`; else `testHints` is `none: no later @test step`. Hints are not @test\'s scope: don\'t list all it should cover, but list in `notHandled` every case you deliberately left open.\n\n`preHandoffChecks`: every pre-handoff check you ran, verbatim with its result; `n/a` only when one does not apply to your change. Run the project\'s own static check yourself, through its recipe or script (not the raw tool under it); never leave it to the test agent.\n\n' + skillGapsNote("backend") + "\n\n" + VERDICT_HANDOFF_NOTE;
-function backendLikeBody(subagent, gapsNote) {
-  return `Always return a JSON report at the end of your work. Output it as a fenced \`json\` code block:
-
-\`\`\`json
-{
-  "subagent": "${subagent}",
-  "verdict": "SUCCESS | FAIL",
-  "skillsTriage": { "loaded": ["<skill-id>"], "skipped": [{ "id": "<skill-id>", "reason": "<why skipped>" }] },
-  "description": "<summary of what was implemented>"
-}
-\`\`\`
-
-` + gapsNote;
-}
-var SCRIBE_REPORT_V7 = REPORT_INTRO + `
-\`\`\`json
-{
-  "subagent": "scribe",
-  "skillsTriage": { "loaded": ["<skill-id>"], "skipped": [{ "id": "<skill-id>", "reason": "<why skipped>" }] },
-  "agentsMdUpdated": 0,
-  "docsUpdated": 0,
-  "claudeFilesUpdated": 0,
-  "changelogUpdated": false,
-  "description": "<summary of what was updated>",
-  "files": [
-    {
-      "path": "<file path>",
-      "action": "edited | stamped-only",
-      "verifiedAgainstCode": ["<source file(s) actually read to support the claims>"],
-      "stampFailures": ["<exact error text, or omit if none>"]
-    }
-  ],
-  "changelogEntryAdded": "yes | no (<why>)",
-  "intentionallyNotTouched": ["<published, generated or changelog files left alone>"]
-}
-\`\`\`
-
-Then, in plain text: \`Verified against code: <source file(s) read>\` per edited file; \`CHANGELOG entry added: yes/no (<why>)\`; \`Files: <path> \u2014 edited | stamped only\` per file, then \`Stamp failures: <path> \u2014 <exact error>\` (or \`none\`); \`Intentionally NOT touched: <files left alone>\` (or \`none\`).
-
-Never edit application code or published or generated files. "Claude files" are files under \`.claude/agents/\`, \`.claude/rules/\` or \`.claude/skills/\`; the counts keep the handoff small, so name files only when the caller asks.
-
-End your final message with these plain-text lines, in this order:
-
-1. \`SKILL_GAPS_HANDLED: <file>, <file>, \u2026\` \u2014 only when you acted on skill-gap reports from \`.claude/channels/<scope>/scribe/\`. Name every gap file you acted on (enrichment only, a remainder left to enrich, or no graph to enrich included); one you do not name stays in your channel for the next scribe run.
-2. \`HANDOFF: <label>\` \u2014 always last. \`HANDOFF: success\` when the documentation is done, even with a step skipped (a graph refresh with no tsconfig, targets left to enrich): report skipped steps in the body, never through the label. \`done\` or \`complete\` is not a label \u2014 no workflow routes it. When an edit you may not make is left, pick the label by the files that must still change:
-   - Every remaining edit is in a test file (a pin to widen or update): \`HANDOFF: ${SCRIBE_TEST_FOLLOWUP_LABEL}\`.
-   - Any other file must change too, even when the test edit follows from it: \`HANDOFF: ${SCRIBE_BUILDER_PARTIAL_LABEL}\`; when your injected routes hold one such label per builder, copy the one naming the builder of those files.
-   - Your injected routes have no such label: \`HANDOFF: partial\` with the reason in the body; the orchestrator's unrouted check stops there and asks the user. Only then write the bare word: where the label above exists, \`partial\` is read as that label.
-   Use each of the first two labels at most once per task: report a second need as a known gap in the body and end with \`HANDOFF: success\`.`;
-var TEST_REPORT_V11 = REPORT_INTRO + '\n```json\n{\n  "subagent": "test",\n  "verdict": "SUCCESS | FAIL",\n  "skillsTriage": { "loaded": ["<skill-id>"], "skipped": [{ "id": "<skill-id>", "reason": "<why skipped>" }] },\n  "testResult": "<N passed, N failed>",\n  "description": "<summary of what was tested>",\n  "gates": [{ "command": "<exact command run>", "result": "<exit code, N passed / N failed>" }],\n  "gatesSkipped": [{ "command": "<command not run>", "reason": "<why>" }],\n  "acceptanceCoverage": [{ "criterion": "<ticket acceptance criterion>", "tests": ["<test name>"], "reason": "<required when tests is empty>" }],\n  "testOrigin": {\n    "fromHints": ["<test name>"],\n    "independent": [{ "test": "<test name>", "source": "<acceptance criterion | file:line code path | failure mode not in hints>" }]\n  },\n  "hintsSkipped": [{ "hint": "<implementer hint>", "reason": "<one line>" }],\n  "knownGaps": [{ "issue": "<what is not right yet>", "owner": "<later step, e.g. @scribe, or \'after commit\'>", "reason": "<why it is not a failure of this step>" }],\n  "notCaught": ["<one line per new test: what this test would NOT catch>"]\n}\n```\n\n`gates`: each verify command you ran, verbatim with its result: the tests you wrote plus those affected by the change, lint, static check or typecheck, and any parity or generated-artifact check the change touches. One not run goes in `gatesSkipped` with a reason; SUCCESS is invalid if one was skipped without a reason. The full suite runs once, at the landing: unless the orchestrator asked for it, list it in `gatesSkipped` with the reason `full suite: left to the landing`, which is a valid reason.\n\nPlan from the ticket\'s acceptance criteria and the code (the diff and the modules it touches) before reading the implementer hints in your channel: hints are neither the minimum nor the scope and never narrow the plan. Then add a hint naming a real behavior, failure mode or `notHandled` case you missed; list one you judge wrong or redundant in `hintsSkipped` with the reason. Run tests through the project\'s own recipe or script (the hints\' `howToRun`), never the raw tool under it.\n\nA hint never makes you add a test framework, runner, config, folder structure or kind of test the project does not have yet: one only an absent setup could cover goes in `hintsSkipped` with that reason, for the user to decide.\n\n`acceptanceCoverage` maps every acceptance criterion to its tests, or the reason it has none; `testOrigin` splits your tests into hint-suggested and self-found, each with its source. Copy these three into the reviewer\'s handoff (`acceptance_coverage`, `test_origin`, `hints_skipped`).\n\nFAIL only for a defect in the code or tests this task changed. Two things are never a FAIL; they go in `knownGaps` (in the reviewer\'s handoff, `known_gaps`): work a LATER step on the workflow\'s success path owns (outdated README, CLAUDE.md or docs when @scribe runs after you; a review finding when @reviewer does), and a check that can only pass once the work is committed (a generated-file diff against HEAD: compare the regenerated files to the working tree instead, and record the result).\n\nPer new test, one `notCaught` line on what it would NOT catch (closed or empty input, a file copy no test compares, a missing feature rather than a wrong one).\n\n' + skillGapsNote("test") + "\n\n" + VERDICT_HANDOFF_NOTE;
 function replyFormatV1(opts) {
   return "End with a plain-text reply of at most 500 characters, resumed runs too. No JSON, no list of files read or changed, nothing your handoff file, the task file or the diff already holds:\n\n```\n" + (opts.verdict ? "verdict: SUCCESS | FAIL\n" : "") + 'result: <one line>\nchecks: <each command and its result, and the commit or tree they ran on>\nnot run or failed: <check and reason, or "none">\ndoubts: <deviations, assumptions, untested criteria, known gaps: what could change a decision; or "none">\nmore: <handoff file path, only when something important did not fit>\n' + (opts.gapsLine ? "SKILL_GAPS_HANDLED: <file>, <file>, \u2026 (only when it applies)\n" : "") + 'HANDOFF: <label>\n```\n\nThe full suite left to the landing is no check "not run". Only three cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, skipped checks, doubts or findings with no handoff file to hold them.';
 }
+function replyFormatWith(opts, limit) {
+  return `End with a plain-text reply of ${limit.head}, resumed runs too. No JSON, no list of files read or changed, nothing your handoff file, the task file or the diff already holds:
+
+\`\`\`
+` + (opts.verdict ? "verdict: SUCCESS | FAIL\n" : "") + 'result: <one line>\nchecks: <each command and its result, and the commit or tree they ran on>\nnot run or failed: <check and reason, or "none">\ndoubts: <deviations, assumptions, untested criteria, known gaps: what could change a decision; or "none">\n' + (opts.gapsLine ? "SKILL_GAPS_HANDLED: <file>, <file>, \u2026 (only when it applies)\n" : "") + 'HANDOFF: <label>\n```\n\nAdd `more: <receiver>/<file>` (your handoff file, under the task\'s channel scope, then its `.consumed/` folder once delivered) only when a fact that could change a decision is missing from the reply. The full suite left to the landing is no check "not run". ' + limit.rule;
+}
+var LIMIT_V2 = {
+  head: "at most 500 characters",
+  rule: "Only three cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, skipped checks, doubts or findings with no handoff file to hold them."
+};
+var LIMIT = {
+  head: `at most 500 characters plus ${REPLY_LIMIT_EXEMPT}`,
+  rule: REPLY_LIMIT_EXEMPT.charAt(0).toUpperCase() + REPLY_LIMIT_EXEMPT.slice(1) + ": one short line each, only when it could change a decision; a failed or skipped check is always named. Two other cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left)."
+};
+function replyFormatV2(opts) {
+  return replyFormatWith(opts, LIMIT_V2);
+}
 function replyFormat(opts) {
-  return "End with a plain-text reply of at most 500 characters, resumed runs too. No JSON, no list of files read or changed, nothing your handoff file, the task file or the diff already holds:\n\n```\n" + (opts.verdict ? "verdict: SUCCESS | FAIL\n" : "") + 'result: <one line>\nchecks: <each command and its result, and the commit or tree they ran on>\nnot run or failed: <check and reason, or "none">\ndoubts: <deviations, assumptions, untested criteria, known gaps: what could change a decision; or "none">\n' + (opts.gapsLine ? "SKILL_GAPS_HANDLED: <file>, <file>, \u2026 (only when it applies)\n" : "") + 'HANDOFF: <label>\n```\n\nAdd `more: <receiver>/<file>` (your handoff file, under the task\'s channel scope, then its `.consumed/` folder once delivered) only when a fact that could change a decision is missing from the reply. The full suite left to the landing is no check "not run". Only three cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, skipped checks, doubts or findings with no handoff file to hold them.';
+  return replyFormatWith(opts, LIMIT);
 }
 var VERDICT_LINE_NOTE = "Your `verdict:` and `HANDOFF:` lines must agree: a real defect ends with the matching condition-edge label when the workflow has one. FAIL with `HANDOFF: success`, or no `HANDOFF:` line, is never read as success.";
 var BUILDER_REPLY = replyFormat({ verdict: true, gapsLine: false });
@@ -219,8 +181,12 @@ function builderReport(subagent, reply = BUILDER_REPLY) {
 function builderReportV1(subagent) {
   return builderReport(subagent, replyFormatV1({ verdict: true, gapsLine: false }));
 }
+function builderReportV2(subagent) {
+  return builderReport(subagent, replyFormatV2({ verdict: true, gapsLine: false }));
+}
 var backendReport = (reply) => reply + "\n\nTest hints go only to the channel file your injected context names for `test`, in its shape; list in `notHandled` every case you deliberately left open. Run the project's own static check yourself, through its recipe; never leave it to the test agent.\n\n" + skillGapsNote("backend") + "\n\n" + VERDICT_LINE_NOTE;
 var BACKEND_REPORT_V10 = backendReport(replyFormatV1({ verdict: true, gapsLine: false }));
+var BACKEND_REPORT_V11 = backendReport(replyFormatV2({ verdict: true, gapsLine: false }));
 var BACKEND_REPORT = backendReport(BUILDER_REPLY);
 var SCRIBE_UNCHANGED = "Never list files you checked and left unchanged. ";
 var scribeReplyReport = (reply, unchanged) => reply + "\n\n" + unchanged + `Never edit application code or published or generated files.
@@ -231,9 +197,11 @@ var scribeReplyReport = (reply, unchanged) => reply + "\n\n" + unchanged + `Neve
    - Your injected routes have no such label: \`HANDOFF: partial\` with the reason in the reply; the orchestrator's unrouted check stops there and asks the user. Only then write the bare word: where the label above exists, \`partial\` is read as that label.
    Use each of the first two labels at most once per task: report a second need on \`doubts\` as a known gap and end with \`HANDOFF: success\`.`;
 var SCRIBE_REPORT_V8 = scribeReplyReport(replyFormatV1({ verdict: false, gapsLine: true }), "");
+var SCRIBE_REPORT_V9 = scribeReplyReport(replyFormatV2({ verdict: false, gapsLine: true }), SCRIBE_UNCHANGED);
 var SCRIBE_REPORT = scribeReplyReport(replyFormat({ verdict: false, gapsLine: true }), SCRIBE_UNCHANGED);
 var testReport = (reply) => reply + "\n\nChecks: the tests you wrote plus those affected by the change, lint, static check or typecheck, and any parity or generated-artifact check the change touches, each run after your last edit. One not run goes on `not run or failed` with its reason; SUCCESS is invalid if one was skipped without a reason. The full suite runs once, at the landing, unless the orchestrator asked for it.\n\nPlan from the ticket's acceptance criteria and the code (the diff and the modules it touches) before reading the implementer hints in your channel: hints are neither the minimum nor the scope and never narrow the plan. Then add a hint naming a real behavior, failure mode or `notHandled` case you missed. Run tests through the project's own recipe or script (the hints' `howToRun`), never the raw tool under it. A hint never makes you add a test framework, runner, config, folder structure or kind of test the project does not have yet: skip it, for the user to decide.\n\nThe reviewer's handoff carries the detail: `commands_run`, `acceptance_coverage` (every criterion to its tests, or why none), `test_origin` (hint-suggested vs self-found, with sources), `hints_skipped` (each with its reason) and `known_gaps`. With no reviewer handoff, failures, untested criteria and known gaps go in the reply.\n\nFAIL only for a defect in the code or tests this task changed. Never a FAIL, a known gap instead: work a LATER step on the success path owns (docs when @scribe runs after you; a review finding when @reviewer does), and a check that can only pass once the work is committed (a generated-file diff against HEAD: compare the regenerated files to the working tree instead).\n\n" + skillGapsNote("test") + "\n\n" + VERDICT_LINE_NOTE;
 var TEST_REPORT_V12 = testReport(replyFormatV1({ verdict: true, gapsLine: false }));
+var TEST_REPORT_V13 = testReport(replyFormatV2({ verdict: true, gapsLine: false }));
 var TEST_REPORT = testReport(BUILDER_REPLY);
 var SEED_REPORTS = {
   backend: BACKEND_REPORT,
@@ -244,12 +212,12 @@ var SEED_REPORTS = {
   test: TEST_REPORT
 };
 var PRIOR_SEEDS = {
-  backend: [BACKEND_REPORT_V9, BACKEND_REPORT_V10],
-  frontend: [backendLikeV6("frontend"), builderReportV1("frontend")],
-  mobile: [backendLikeV6("mobile"), builderReportV1("mobile")],
-  infra: [backendLikeV6("infra"), builderReportV1("infra")],
-  scribe: [SCRIBE_REPORT_V7, SCRIBE_REPORT_V8],
-  test: [TEST_REPORT_V11, TEST_REPORT_V12]
+  backend: [BACKEND_REPORT_V10, BACKEND_REPORT_V11],
+  frontend: [builderReportV1("frontend"), builderReportV2("frontend")],
+  mobile: [builderReportV1("mobile"), builderReportV2("mobile")],
+  infra: [builderReportV1("infra"), builderReportV2("infra")],
+  scribe: [SCRIBE_REPORT_V8, SCRIBE_REPORT_V9],
+  test: [TEST_REPORT_V12, TEST_REPORT_V13]
 };
 function openDb(dbPath) {
   import_node_fs6.default.mkdirSync(import_node_path5.default.dirname(dbPath), { recursive: true });
@@ -281,7 +249,7 @@ function refreshSupersededSeeds(db) {
     for (const [agentName, current] of Object.entries(SEED_REPORTS)) {
       const row = select.get(agentName);
       if (!row) continue;
-      if (!(PRIOR_SEEDS[agentName] ?? []).includes(row.content)) continue;
+      if (!isKnownBody(row.content, PRIOR_SEEDS[agentName] ?? [])) continue;
       update.run(current, row.version + 1, row.id);
     }
     db.exec("COMMIT");
@@ -289,6 +257,10 @@ function refreshSupersededSeeds(db) {
     db.exec("ROLLBACK");
     throw err;
   }
+}
+function isKnownBody(content, bodies) {
+  const trimmed = content.trimEnd();
+  return bodies.some((body) => body === content || body.trimEnd() === trimmed);
 }
 function seedIfEmpty(db) {
   const row = db.prepare("SELECT COUNT(*) AS n FROM reports").get();
@@ -357,9 +329,6 @@ function trackingOf(entry) {
   if (!entry.syncedFrom) return { kind: "detached" };
   return entry.syncedFrom.baseHash ? { kind: "tracked", hash: entry.syncedFrom.hash, carriesEdits: true } : { kind: "tracked", hash: entry.syncedFrom.hash };
 }
-function knownTemplateHashes(template, priorBodies, hash) {
-  return template ? [template.content, ...priorBodies].map(hash) : [];
-}
 
 // src/core/report-sync.ts
 function reportsDir(projectRoot) {
@@ -382,14 +351,15 @@ function reportCopyState(projectRoot, reports, agentName, dbPath = DEFAULT_REPOR
   const onDisk = import_node_fs7.default.existsSync(filePath) ? import_node_fs7.default.readFileSync(filePath, "utf8") : null;
   const localHash = onDisk === null ? null : sha256(onDisk);
   const tracking = trackingOf(entry);
-  const knownHashes = knownTemplateHashes(global, global ? priorReportSeeds(agentName) : [], sha256);
+  const knownBodies = global ? [global.content, ...priorReportSeeds(agentName)] : [];
   const verdict = decideSync({
     tracking,
     localHash,
     hasTemplate: global !== null,
     // The global store's version is an integer that only ever goes up, so "advanced" is `>`.
     templateAdvanced: !!global && !!entry?.syncedFrom && global.version > entry.syncedFrom.version,
-    matchesKnownVersion: localHash !== null && knownHashes.includes(localHash)
+    // `430`: a known body saved with a trailing newline (or CRLF) is still that body (`isKnownBody`).
+    matchesKnownVersion: onDisk !== null && isKnownBody(onDisk, knownBodies)
   });
   return { agentName, reportId, filePath, entry, global, onDisk, localHash, verdict };
 }

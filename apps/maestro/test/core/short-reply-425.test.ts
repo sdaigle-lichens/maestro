@@ -239,13 +239,17 @@ describe("the default formats ask for the short reply (425)", () => {
     expect(body, agent).not.toMatch(/Always return a JSON report/);
   });
 
-  it("the builder formats state the three exceptions and that the denied-write rule still holds", () => {
+  // `430`: doubts, failures and failed or skipped checks no longer count; the two other exceptions stay.
+  it("the builder formats state the uncounted lines and that the denied-write rule still holds", () => {
     for (const agent of ["backend", "frontend", "mobile", "infra", "test"]) {
       const body = seededReportDefault(agent) ?? "";
-      expect(body, agent).toMatch(/Only three cases may pass 500 characters/);
+      expect(body, agent).toMatch(/at most 500 characters plus doubts, failures, failed or skipped checks/);
+      expect(body, agent).toMatch(/one short line each, only when it could change a decision/);
+      expect(body, agent).toMatch(/a failed or skipped check is always named/);
+      expect(body, agent).toMatch(/Two other cases may pass 500 characters/);
       expect(body, agent).toMatch(/refused handoff-file write/);
       expect(body, agent).toMatch(/`blocked`/);
-      expect(body, agent).toMatch(/failures, skipped checks, doubts or findings/);
+      expect(body, agent).not.toMatch(/Only three cases may pass 500 characters/);
     }
   });
 
@@ -308,7 +312,7 @@ describe("the behaviour rules of part 3 are still in a format or agent file (425
 describe("the shared style line (425)", () => {
   it("AGENT_STYLE is at most 400 characters, states the 500-character limit, and keeps 'Required formats win'", () => {
     expect(AGENT_STYLE.length).toBeLessThanOrEqual(400);
-    expect(AGENT_STYLE).toContain("Subagent final reply: at most 500 characters.");
+    expect(AGENT_STYLE).toContain("Subagent final reply: at most 500 characters plus these."); // `430`
     expect(AGENT_STYLE).toContain("Required formats win.");
   });
 
@@ -323,13 +327,15 @@ describe("the shared style line (425)", () => {
   });
 });
 
-describe("the superseded formats are kept as priors (425)", () => {
-  it.each(ROOT_SEEDED)("%s: one recorded prior is the JSON-era body, so an unedited copy upgrades", (agent) => {
+// `430`: the JSON-era body fell off the two kept priors; the pre-`428` and pre-`430` reply formats stay.
+describe("the superseded formats are kept as priors (425, 430)", () => {
+  it.each(ROOT_SEEDED)("%s: the kept priors are the reply formats before 428 and before 430", (agent) => {
     const priors = priorReportSeeds(agent);
     expect(
       priors.some((p) => p.includes("skillsTriage")),
       agent
-    ).toBe(true);
+    ).toBe(false);
+    expect(priors.at(-1), agent).toMatch(/Only three cases may pass 500 characters/);
     expect(priors).not.toContain(seededReportDefault(agent));
   });
 });

@@ -11,7 +11,7 @@ The skills the host injects for this invocation carry the project's coding guide
 
 If no loaded skill covers the task's case, follow relevant existing code and flag the missing skill content as a skill gap.
 
-Final reply, resumed runs too: at most 500 characters (never drop a fact to fit), lines `verdict:`, `result:`, `checks:`, `not run or failed:`, `doubts:`, `HANDOFF:`.
+Final reply, resumed runs too: at most 500 characters plus doubts, failures, failed or skipped checks (never drop a fact to fit): verdict: result: checks: not run or failed: doubts: HANDOFF:.
 
 ## Boundaries
 

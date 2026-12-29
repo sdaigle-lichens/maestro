@@ -13,5 +13,6 @@ export {
   readAllAgentReportDefaults,
   priorReportSeeds,
   seededReportDefault,
+  isKnownBody,
   DEFAULT_REPORT_DEFAULTS_DB_PATH,
 } from "../report-defaults.js";

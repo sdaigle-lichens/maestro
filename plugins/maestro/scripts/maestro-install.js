@@ -1129,9 +1129,14 @@ function syncProjectReports(configPath, projectDir, checkoutSeeds = false) {
 
   const { decideSync } = require("./lib/maestro-agent-sync.cjs");
 
-  let readAgentReportDefault, priorReportSeeds, seededReportDefault;
+  let readAgentReportDefault, priorReportSeeds, seededReportDefault, isKnownBody;
   try {
-    ({ readAgentReportDefault, priorReportSeeds, seededReportDefault } = require("./lib/maestro-report-defaults.cjs"));
+    ({
+      readAgentReportDefault,
+      priorReportSeeds,
+      seededReportDefault,
+      isKnownBody,
+    } = require("./lib/maestro-report-defaults.cjs"));
   } catch {
     return summary; // no node:sqlite on this node — degrade to nothing synced
   }
@@ -1163,15 +1168,16 @@ function syncProjectReports(configPath, projectDir, checkoutSeeds = false) {
       : { kind: "untracked" };
 
     // Known versions of this agent's report: the CURRENT global content, plus every body this
-    // agent's superseded seeds still recorded (at most two). Mirrors report-sync.ts's own known-hash set exactly.
-    const knownHashes = global ? [global.content, ...priorReportSeeds(agentName)].map(sha256) : [];
+    // agent's superseded seeds still recorded (at most two). Mirrors report-sync.ts's own known-body check exactly:
+    // `430`: a known body saved with a trailing newline (or CRLF) is still that body (`isKnownBody`).
+    const knownBodies = global ? [global.content, ...priorReportSeeds(agentName)] : [];
 
     const verdict = decideSync({
       tracking,
       localHash,
       hasTemplate: global !== null,
       templateAdvanced: !!global && !!(entry && entry.syncedFrom) && global.version > entry.syncedFrom.version,
-      matchesKnownVersion: localHash !== null && knownHashes.includes(localHash),
+      matchesKnownVersion: onDisk !== null && isKnownBody(onDisk, knownBodies),
     });
 
     if (verdict === "detached" || verdict === "no-template") continue;
