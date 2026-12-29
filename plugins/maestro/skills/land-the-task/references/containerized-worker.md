@@ -14,9 +14,15 @@ read-only to it. It commits on `<BRANCH>` in `<WT>` as below, except:
 | 3 | Skip: against a stale `<DEFAULT>` a rebase reports "up to date" and does nothing. A container never rebases. It brings the default branch in only by merging the commit the manager hands over in its merge turn (**The merge turn**); outside it, never merge `<DEFAULT>` |
 | 4 | Never read the version from `<DEFAULT>` or bump here (a bump on a stale base): name the project's version rule in the `Merge request:` so the host applies it in the merge turn |
 | 6 | As section 6's table: with a merge to come, run nothing here; with a pull request, run it here |
-| 7 | With a merge to come, the report says `full verification left to the landing`, never a result you do not have. The manager's acknowledgement starts your merge turn |
+| 7 | The done report goes out once, after step 2's commit, naming it; never one on uncommitted work (Step 6 sent none). With a merge to come it says `full verification left to the landing`, never a result you do not have; the later `Merge request:` still goes. A pull request also reports once, after the commit. A commit refused or impossible: a blocked report (no `Outcome: done` line) saying so. The manager's acknowledgement starts your merge turn |
 | 8 | Skip: `switch-back` refuses in a container |
 | 9 | Never merge here, and send no `Merge request:` before your `tested` run is green. After the approval, `<STATUS> merge "<TASK>"` changes nothing and prints the host-side `excluded merge` command, which the host session runs (it only prints) to get the exact `!` line on the installed plugin's copy. In an epic, send the manager a report starting `Merge request:` (user style, no background story) naming the task, the commit and that command; outside one, give the user the command to run in a host session. Wait for the host's output and relay its `VERIFY` line |
+
+## Fewer calls
+
+Group read-only git checks (`status --short`, `rev-parse`, `log`, `diff --stat`) in one call, and never run
+again a check whose result is already in the conversation. Approval checks and requests, commits and
+merges stay separate calls, each as its step says.
 
 ## Step 5: `pnpm refresh:runtime` runs on the host
 

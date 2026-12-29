@@ -129,6 +129,11 @@ Code: `merge-trust.ts`, `epics.ts`, `maestro-task-status.cjs` (`merge`, `tested`
   never makes a red suite approvable.
 - **Operator text (`374`)** is read per the worker's recorded runtime, not the live setting: `land-the-task/references/`
   `containerized-worker.md` and `host-merge-turn.md`, and `maestro-task-status.cjs runtime merge` for the orchestrator's Step 8.
+- **One done report per Docker task (`428`).** When an end skill commits (a `landing_skill`, merge or pull request), `runtime report`
+  tells a Docker worker to send no Step 6 report on uncommitted work: the landing skill sends the done report once, after its commit,
+  naming it, and the `Merge request:` report still follows. A refused or impossible commit sends a blocked report (no `Outcome: done`
+  line) instead. Host text is unchanged. The container reference also groups read-only git checks in one call and never re-runs a
+  check whose result is already in the conversation.
 
 ## Host worker's merge turn (`315`)
 

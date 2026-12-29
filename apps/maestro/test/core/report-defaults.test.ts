@@ -411,15 +411,9 @@ describe("superseded seed migration (090: generic skill_gaps)", () => {
       const pre144 = SHAPE(agent) + IMPL_TAIL + NOTE_090(agent) + "\n\n" + HANDOFF_NOTE;
       storeWith({ [agent]: pre144 });
       const row = readAgentReportDefault(agent, dbPath)!;
-      if (agent === "backend") {
-        expect(priorReportSeeds(agent)).not.toContain(pre144);
-        expect(row).toMatchObject({ content: pre144, version: 5 });
-      } else {
-        expect(priorReportSeeds(agent)).toContain(pre144);
-        expect(row.version).toBe(6);
-        expect(row.content).toContain("channel scope named in your injected context");
-        expect(row.content).not.toContain(`.claude/channels/scribe/`);
-      }
+      // `428` dropped the builders' pre-144 prior too: no agent keeps it any more, so the row stays.
+      expect(priorReportSeeds(agent)).not.toContain(pre144);
+      expect(row).toMatchObject({ content: pre144, version: 5 });
     }
   );
 
@@ -637,9 +631,16 @@ describe("two recorded priors per agent (340)", () => {
     }
   });
 
-  it("the backend, test and scribe bodies got shorter than the ones they replaced", () => {
-    for (const agent of ["backend", "test", "scribe"])
-      expect(seededReportDefault(agent).length, agent).toBeLessThan(priorReportSeeds(agent).at(-1)!.length);
+  // `428` trades the standing `more:` line for one sentence saying when to add it; test and scribe stay
+  // shorter than their pre-`425` bodies.
+  it("the backend, test and scribe bodies grew only by the more: rule (428)", () => {
+    for (const agent of ["backend", "test", "scribe"]) {
+      const grown = seededReportDefault(agent).length - priorReportSeeds(agent).at(-1)!.length;
+      expect(grown, agent).toBeLessThan(200);
+      expect(seededReportDefault(agent), agent).not.toContain("more: <handoff file path");
+    }
+    for (const agent of ["test", "scribe"])
+      expect(seededReportDefault(agent).length, agent).toBeLessThan(priorReportSeeds(agent).at(0)!.length);
   });
 
   it("an untouched project copy one or two versions old is adopted and refreshed silently", () => {

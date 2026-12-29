@@ -10,12 +10,12 @@
     {
       "name": "task-426",
       "task": ".claude/maestro-tasks/426-every-maestro-run-works-in-its-own-worktree-and-the-printed-worktree-command-names-its-session.md",
-      "pane": "w1:p1S",
       "added_at": "2026-12-28T16:39:47.764Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-28T23:38:27.392Z"
     }
   ],
   "log": [

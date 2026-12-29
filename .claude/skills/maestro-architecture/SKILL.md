@@ -3,8 +3,8 @@ name: maestro-architecture
 description: "How the Maestro runtime works: maestro.json to orchestrator, hooks and Step 0, skill and handoff injection, channels and run_id, session state. Use when asking how the orchestrator, hooks or handoffs behave, why a subagent missed skills or a payload, or which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.68"
-  last-update: e9cdeeb7d9ff8f96f1366901cb5fc2d80db341b0
+  version: "2.69"
+  last-update: f52371a292cac7b1ff1e01d9e45368000e35d79e
   cleaned-size: 18964
   cleaned-sub-size: 144951
 ---
@@ -53,6 +53,7 @@ Orchestrator (.claude/skills/maestro/SKILL.md); it has no Step 0 of its own
   Step 6  epic report, only when `done` printed the command (`084`). A done report is REFUSED unless it
           names an existing commit on the task branch (`170`), and always while `origin/HEAD` is unset
           (`182`); a non-done report on a done task needs no findable commit (`221`)
+          a Docker worker whose end skill commits reports once, after that commit (`428`)
   Step 7  end skills (injected `maestro-end-skills.cjs` line, `089`), the `landing_skill` last (`192`);
           `land-the-task-with-pr` ends in a PR, so no merge step (`193`)
   Step 8  merge. A main-checkout task merges the same way after `switch-back`. `merge` verifies (`170`);

@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.57"
-  last-update: ad75c6b03877462d48c5b67ccbeb3c54b90d8a53
+  version: "3.58"
+  last-update: f52371a292cac7b1ff1e01d9e45368000e35d79e
   cleaned-size: 15185
   cleaned-sub-size: 43985
 ---
@@ -144,6 +144,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **Shared state is listed in round one (`388`).** A change that creates, reads or removes state shared between
   worktrees (a stash, a ref, a lock, a shared file) lists each way it can already exist, be missing or belong to
   another task, and what the code does in each. `388`'s stash took seven review rounds, one case each.
+- **A Docker worker's done report is sent once (`428`).** When an end skill commits, the landing skill writes the done report after the commit, naming it, and no report goes out on uncommitted work. A refused or impossible commit sends a blocked report instead. The text is `DOCKER_REPORT_ONCE` in `runtime-instructions.ts` (`runtime report`); host text is unchanged.
 - **Docker-only manager and landing text is read per worker (`374`).** Its home is the plugin's `references/`
   files (the manager's `containerized-worker.md`; `land-the-task`'s `containerized-worker.md` and
   `host-merge-turn.md`), chosen by each worker's recorded runtime (`show` and `reports` print

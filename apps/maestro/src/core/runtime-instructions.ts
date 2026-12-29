@@ -89,11 +89,22 @@ Write each problem as the bullets below, in user style (the user reads them), to
 
 **Post-mortem question (only if you wrote a \`## Post-Mortem\` section, and \`done\` printed no epic report command).** Ask once whether to run \`/maestro-post-mortem\` now.`;
 
-/** Step 6 (`419`, moved from the template). */
+/** Step 6 (`419`, moved from the template): sending the report, shared by both runtimes. */
+const REPORT_RUN = `Run the exact command \`done\` printed, with the report (from the replies) on stdin: outcome, the commit, what was run on it and the result, and either \`full verification green on it\` or \`full verification left to the landing\` (required), findings, post-mortem notes, suggested ticket changes, in agent style (a report that is a merge request is in user style). If it then names a manager session, send it ONE short \`SendMessage\` line naming the report file, never its contents. A done report needs no reply: never wait for one (the manager writes only when it needs something, as a \`[manager message]\` line, never the user's approval). Then complete the mark-task-done task.`;
+
+/** Step 6 on the host. */
 const REPORT = `Step 6, the epic report.
 
-Run the exact command \`done\` printed, with the report (from the replies) on stdin: outcome, the commit, what was run on it and the result, and either \`full verification green on it\` or \`full verification left to the landing\` (required), findings, post-mortem notes, suggested ticket changes, in agent style (a report that is a merge request is in user style). If it then names a manager session, send it ONE short \`SendMessage\` line naming the report file, never its contents. A done report needs no reply: never wait for one (the manager writes only when it needs something, as a \`[manager message]\` line, never the user's approval). Then complete the mark-task-done task.
+${REPORT_RUN}
 **On \`report REFUSED\` for naming no commit on the task branch** (nothing written; the work is uncommitted): if an end skill (Step 7) lands the task, leave the report and the mark-task-done task to it; otherwise offer the commit (user-approved) and report again with that SHA.`;
+
+/** Step 6 in a container (`428`): one done report, after the commit, never one on uncommitted work. */
+const DOCKER_REPORT_ONCE = `Step 6, the epic report.
+
+**An end skill (Step 7) commits the work** (a \`landing_skill\`, merge or pull request): run no report now, on uncommitted work. Step 5's post-mortem still runs first; the landing skill then writes the done report once, after its commit, naming that commit, and the mark-task-done task completes after that report. The later \`Merge request:\` report still goes. A commit refused or impossible: send a blocked report instead (no \`Outcome: done\` line), saying the commit was refused or could not be made and why.
+
+**No end skill commits:** ${REPORT_RUN}
+**On \`report REFUSED\` for naming no commit on the task branch** (nothing written; the work is uncommitted): offer the commit (user-approved) and report again with that SHA.`;
 
 /** Step 6, a containerized worker only (also in its worker text). */
 const DOCKER_REPORT = `**Containerized worker:** the \`done\` command's output says no message is needed: send nothing and call neither \`SendMessage\` nor \`ListAgents\`.`;
@@ -120,7 +131,7 @@ const TEXT: Record<RuntimePart, { docker: string; host: string }> = {
     ),
     host: POST_MORTEM.replace("{{CONTAINER}}", ""),
   },
-  report: { docker: `${REPORT}\n\n${DOCKER_REPORT}`, host: REPORT },
+  report: { docker: `${DOCKER_REPORT_ONCE}\n\n${DOCKER_REPORT}`, host: REPORT },
   merge: { docker: `${DOCKER_MERGE}\n\n${MERGE_STEPS}`, host: `${HOST_MERGE}\n\n${MERGE_STEPS}` },
 };
 

@@ -19,3 +19,7 @@
 - Second host run of the sandbox-skipped tests, on the fix (uncommitted, after refresh): 144 passed, 3 skipped.
 - MERGED 2026-12-28: a58f25eb, main eb57561e, not pushed. 424 manager told. Lone-run friction cannot be judged from 426 itself: its worker was a Docker worker on the old runtime (0.16.176).
 - 424 holds the merge turn on 3eb4c229: commit nothing on main until its manager (maestro-mgr-c82c53c2) says it merged.
+- 424 merged, main c2ef9a29; the commit hold on main is over. No-cleanup for 424 and 426 still in force.
+- User decision 2026-12-28: symlink follow-up written as its own task, not started. Second task (EnterWorktree for lone sessions) DROPPED: user rarely has lone runs, they normally have a manager. Findings F9-F14 above are kept only in case it comes back.
+- CLEANED 2026-12-28 on the user word (metrics done, session closed by the user): 426 worker finished, worktree and branch removed. Prune NOT run: it covers the whole project and the hold on 424 still stands. Task 429 = the symlink follow-up; its commit waits for the user yes.
+- 429 committed as 5d66593c, blockedBy 427 and 428 (user decision). Prune run on the user word: nothing needed removing. When 427 and 428 are merged: start 429 with the user.

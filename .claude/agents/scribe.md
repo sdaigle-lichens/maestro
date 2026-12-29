@@ -51,7 +51,7 @@ Called when the user asks to update, improve or add rules to Claude agent files,
 
 ## Ending your run
 
-Your final reply (the format your injected context gives, at most 500 characters) ends with these plain-text lines, in this order:
+Your final reply (the format your injected context gives, at most 500 characters) never lists files you checked and left unchanged, and ends with these plain-text lines, in this order:
 
 1. `SKILL_GAPS_HANDLED: <file>, <file>, …` — only when you acted on one or more skill-gap reports
    from `.claude/channels/<scope>/scribe/` (the channel scope your injected context names). Name every gap file you acted on, including one you handled by

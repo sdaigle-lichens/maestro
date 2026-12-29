@@ -6,11 +6,10 @@ result: <one line>
 checks: <each command and its result, and the commit or tree they ran on>
 not run or failed: <check and reason, or "none">
 doubts: <deviations, assumptions, untested criteria, known gaps: what could change a decision; or "none">
-more: <handoff file path, only when something important did not fit>
 HANDOFF: <label>
 ```
 
-The full suite left to the landing is no check "not run". Only three cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, skipped checks, doubts or findings with no handoff file to hold them.
+Add `more: <receiver>/<file>` (your handoff file, under the task's channel scope, then its `.consumed/` folder once delivered) only when a fact that could change a decision is missing from the reply. The full suite left to the landing is no check "not run". Only three cases may pass 500 characters, and no fact is ever dropped to fit: a refused handoff-file write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, skipped checks, doubts or findings with no handoff file to hold them.
 
 Checks: the tests you wrote plus those affected by the change, lint, static check or typecheck, and any parity or generated-artifact check the change touches, each run after your last edit. One not run goes on `not run or failed` with its reason; SUCCESS is invalid if one was skipped without a reason. Here that includes `parity.test.ts` when `plugins/` or `apps/maestro/src/core/plugin-entries/` changed. The full suite runs once, at the landing, unless the orchestrator asked for it.
 
