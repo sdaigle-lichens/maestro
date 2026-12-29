@@ -1,6 +1,6 @@
-# Plan (NOT approved, no task written): worker tabs, logs in the chats, session log page dropped
+# Plan (approved, tasks 442 and 443 written): worker tabs, logs in the chats, session log page dropped
 
-Status 2026-12-29: reviewed by plan-reviewer (F1 to F9, all agreed by the manager); waits for the user's approval.
+Status 2026-12-29: reviewed by plan-reviewer (F1 to F9, all agreed by the manager); approved by the user 2026-12-29 with closed logs kept 7 days.
 Order: 440 merged, 441 merged, then A, then B. Two tasks: too big for one run, and worker chats are usable before the log redesign.
 
 User's words: keep only current sessions in view; a tab per ongoing worker in the manager's header with the manager chat's

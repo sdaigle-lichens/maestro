@@ -77,8 +77,9 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
-| 12 | 440 working row, no jumping, keyboard answers (renderer and two skills); plus 440-direction-layout.md (compact header, wider chat, user 2026-12-29) | main | none with open tasks (437, 439); no plugin bump. Skill edits: commit and merge stops go to the user |
 | 13 | 441 messages sent mid-turn show in the chat (core, guarded: cold review) | main | 440: renderer manager-page.ts, managers-rail skill; blocked by 440, starts after its merge (user, 2026-12-29). Skill edits: commit and merge stops go to the user |
+| 14 | 442 worker tabs with read-only chats (guarded: cold review) | main | 441: core/manager-page.ts, managers-rail skill; blocked by 441. Skill edits: commit and merge stops go to the user |
+| 15 | 443 Chat / Log switch, Other sessions, log page removed, closed logs 7 days | main | 442: manager route, shared chat components, ipc, managers-rail skill; blocked by 442. Bumps plugin.json (whoever merges bumps). Skill edits: commit and merge stops go to the user |
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
@@ -101,3 +102,13 @@ Merge order: 440 waits for 439 (token-saving) to merge; its report r051 stays un
 
 Cleanup hold lifted (`maestro-mgr-9fd8e550`, 2026-12-29): the size check was done on 438, so 440 is cleaned up as usual. This
 replaces the hold noted above.
+
+440 merged 96a5e00e (2026-12-29), worker closed and cleaned up. 441 started (pane w1:p29).
+
+Missing Approve button, cause found by reading: `menuOptions` returns null unless exactly one `1.` line is on the whole screen
+read. The screen read just before the 440 merge menu still held the open plan question's own list (`1.` `2.` `3.`), so the menu's
+`1.` was a second one. Menu itself not captured (the capture fired before it opened). Any open numbered plain question above
+a menu hides the buttons. Fix is guarded approval code: ticket and cold review, not a small fix. Ticket not approved yet.
+
+User approved 2026-12-29: 442, 443 (closed logs 7 days) and a ticket for the missing Approve button (plan review running,
+ticket held until it ends; user approved writing, local commit and start).
