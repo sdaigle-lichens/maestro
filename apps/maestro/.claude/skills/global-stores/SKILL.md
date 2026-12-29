@@ -99,7 +99,7 @@ sub-concept.
 
 `SEED_REPORTS` (`report-defaults.ts`) no longer asks for a JSON report. Every body starts with
 `replyFormat()`: a plain-text reply of at most 500 characters (`verdict:`, `result:`, `checks:`,
-`not run or failed:`, `doubts:`, then `HANDOFF:` last). The scribe's has no `verdict:` and adds
+`not run or failed:`, `doubts:`, then `HANDOFF:` last). Doubts, failures and failed or skipped checks do not count toward it (`430`): one short line each, only when it could change a decision. The scribe's has no `verdict:` and adds
 `SKILL_GAPS_HANDLED:` just before `HANDOFF:`. Detail a later agent needs goes in the handoff file.
 
 - **`more:` is not a standing field (`428`).** A sentence after the block says to add
@@ -113,9 +113,9 @@ sub-concept.
   or the change silently never reaches an existing store. A change to a shared part (`replyFormat`)
   supersedes every agent's body, so keep the old part as its own function (`replyFormatV1`) and rebuild
   each prior from it. Delete a dropped body and its helpers from the code.
-- The two priors are now the last JSON body (`BACKEND_REPORT_V9`, `backendLikeV6`, `SCRIBE_REPORT_V7`,
-  `TEST_REPORT_V11`) and the `425` reply with a standing `more:` (`BACKEND_REPORT_V10`,
-  `builderReportV1`, `SCRIBE_REPORT_V8`, `TEST_REPORT_V12`). Older bodies named in
+- The two priors are now the pre-`428` reply (`BACKEND_REPORT_V10`, `builderReportV1`, `SCRIBE_REPORT_V8`,
+  `TEST_REPORT_V12`) and the pre-`430` reply (`BACKEND_REPORT_V11`, `builderReportV2`, `SCRIBE_REPORT_V9`,
+  `TEST_REPORT_V13`). Older bodies named in
   [Report defaults](sub-concepts/report-defaults.md)'s history are gone from the code.
 
 ## `handoff-defaults.ts` is not a copy of `report-defaults.ts` (`033`)

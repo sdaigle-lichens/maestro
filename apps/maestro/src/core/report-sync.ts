@@ -30,9 +30,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { readConfig, writeConfig } from "./config.js";
 import { sha256 } from "./shared-stamp.js";
-import { readAgentReportDefault, priorReportSeeds, DEFAULT_REPORT_DEFAULTS_DB_PATH } from "./report-defaults.js";
+import {
+  readAgentReportDefault,
+  priorReportSeeds,
+  isKnownBody,
+  DEFAULT_REPORT_DEFAULTS_DB_PATH,
+} from "./report-defaults.js";
 import { isValidReportId } from "./report-resolution.js";
-import { decideSync, knownTemplateHashes, trackingOf, writeAndRecord, type SyncVerdict } from "./sync-decision.js";
+import { decideSync, trackingOf, writeAndRecord, type SyncVerdict } from "./sync-decision.js";
 import type { MaestroReportEntry, MaestroReportsSlice } from "./types.js";
 import type { ReportSyncSummary } from "./contracts.js";
 
@@ -98,7 +103,7 @@ export function reportCopyState(
   // Known versions of this agent's report: the CURRENT global content, plus the bodies this module
   // still recognises as superseded seeds (`PRIOR_SEEDS`, at most two). An id that was only ever
   // hand-written through `/templates` has no prior seeds, so only the current content counts.
-  const knownHashes = knownTemplateHashes(global, global ? priorReportSeeds(agentName) : [], sha256);
+  const knownBodies = global ? [global.content, ...priorReportSeeds(agentName)] : [];
 
   const verdict = decideSync({
     tracking,
@@ -106,7 +111,8 @@ export function reportCopyState(
     hasTemplate: global !== null,
     // The global store's version is an integer that only ever goes up, so "advanced" is `>`.
     templateAdvanced: !!global && !!entry?.syncedFrom && global.version > entry.syncedFrom.version,
-    matchesKnownVersion: localHash !== null && knownHashes.includes(localHash),
+    // `430`: a known body saved with a trailing newline (or CRLF) is still that body (`isKnownBody`).
+    matchesKnownVersion: onDisk !== null && isKnownBody(onDisk, knownBodies),
   });
   return { agentName, reportId, filePath, entry, global, onDisk, localHash, verdict };
 }

@@ -23,7 +23,7 @@ You receive a diff of the changed files.
 
 ## Mandatory Output
 
-Always conclude with a plain-text reply of at most 500 characters, resumed runs too: no JSON, no list of files read, nothing the diff, task file or handoff file already holds.
+Always conclude with a plain-text reply of at most 500 characters plus doubts, failures, failed or skipped checks, resumed runs too: no JSON, no list of files read, nothing the diff, task file or handoff file already holds.
 
 ```
 verdict: SUCCESS | FAIL | BLOCKED
@@ -36,7 +36,7 @@ HANDOFF: <label>
 
 Add `more: <receiver>/<file>` (your handoff file, under the task's channel scope, then its `.consumed/` folder once delivered) only when a fact that could change a decision is missing from the reply.
 
-Your injected context lists the `HANDOFF:` routes, each with its channel file and the JSON shape to write there. Write that payload verbatim to the channel file (never into the reply), then end with the matching `HANDOFF:` line. Only three cases may pass 500 characters, and no fact is dropped to fit: a refused channel write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left); failures, blockers or warnings with no handoff file to go to.
+Your injected context lists the `HANDOFF:` routes, each with its channel file and the JSON shape to write there. Write that payload verbatim to the channel file (never into the reply), then end with the matching `HANDOFF:` line. Doubts, failures, failed or skipped checks: one short line each, only when it could change a decision; a failed or skipped check is always named. Blockers count as failures, warnings as doubts. Two other cases may pass 500 characters, and no fact is dropped to fit: a refused channel write (the reply carries the payload); a `blocked` or unrouted `partial` ending (say exactly what the user must do or what change is left).
 
 A **PASS** means all checklist items are satisfied and all automated checks of step 3 exit clean, run by you or cited from another agent's run on the same tree. It says nothing about the full suite, which is left to the landing. A **FAIL** means at least one blocker exists.
 

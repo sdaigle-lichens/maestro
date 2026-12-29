@@ -199,7 +199,7 @@ describe("the shared text itself (415)", () => {
     for (const phrase of [
       "Keep verbatim: commands, paths, errors, commit ids",
       "anything a script or instruction looks for (HANDOFF line, verdicts, markers, headings)",
-      "Never omit failed or skipped checks, doubts or assumptions",
+      "Never omit assumptions, doubts, failures, failed or skipped checks", // `430`
       "Required formats win.",
     ]) {
       expect(AGENT_STYLE).toContain(phrase);
