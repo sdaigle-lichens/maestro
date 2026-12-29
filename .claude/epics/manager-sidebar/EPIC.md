@@ -13,7 +13,8 @@ per-project `manager_plain_questions` setting enforced by a hook; answering appr
 menus from the page; easy wins in the reply box (`/` and `@` completion, file drop, drafts); a
 "Copy start command" button for the open project's closed managers (task 267). Added 2026-12-18 from
 the user's first use: a marked question's numbered options picked with the arrow keys (362) and
-updates within about a second from herdr events instead of the 5 s poll (363).
+updates within about a second from herdr events instead of the 5 s poll (363). Added 2026-12-29:
+live manager sessions with no epic, in the rail and on the manager page (435).
 Out: managers not running in herdr; anything else for closed managers (the app never launches one);
 image or clipboard attachments; chips inside the text field.
 Owns: the app-only herdr client module (rail task); the plain-question marker line (setting task);
@@ -57,8 +58,12 @@ Expansion: now.
   - A criterion that needs a live manager (a reply reaching a pane, an approval recorded by the hook,
     two projects in herdr) is checked by hand at acceptance, not automated.
   - The live preconditions of 269 and 270 stay: they are one-time feasibility checks, not tests.
-- **Task-scope managers (`task:NNN`) are out of this epic** (manager, 2026-12-18, review m002): the
-  rail, page and reply box cover `.claude/epics/*` managers only. A later ticket can add them.
+- **Managers with no epic are in scope** (user, 2026-12-29; replaces the 2026-12-18 decision, review
+  m002, that left task-scope managers out). One avatar per live session, keyed by session id, never by
+  task; an epic match wins; lone tasks are display data only. Closed ones are not listed under "Not
+  running". Plugin code unchanged. Plan review F1-F8 all agreed, none disputed. Accepted limits: a
+  manager with no task is missing after `/clear` until it runs `/maestro-manager` again, and its
+  question menus are answered in herdr.
 - 362 picked-option reply format: see EPIC-decisions.md.
 - 414 sending while the manager works: see EPIC-decisions.md.
 - Plan review: 12 findings (F1–F12), all agreed or settled by the user; no disputes left.
@@ -70,4 +75,12 @@ Base branch for every task: `main` (origin/HEAD). Workers never bump `plugins/ma
 except task 266, which owns this epic's only plugin bump; if another epic's plugin task merged first, 266
 rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-bumps.
 
-No task is left to merge. Merged rows (266 to 270, 362, 363, 414): see EPIC-decisions.md.
+| Order | Task | Base | Shared surfaces with siblings |
+| --- | --- | --- | --- |
+| 9 | 434 question as a normal chat message, options above the reply box | main | manager page route, utils/manager-page.ts, managers-rail skill (with 435); renderer only, no plugin bump |
+| 10 | 435 managers with no epic: avatar and manager page | main, rebases after 434 merges | same three files as 434; guarded core/manager-page.ts (cold review); no plugin bump |
+
+434 decisions (user, 2026-12-29): info style, not amber; options leave the chat message only while the
+question is open, and return once it is answered.
+
+Merged rows (266 to 270, 362, 363, 414): see EPIC-decisions.md.

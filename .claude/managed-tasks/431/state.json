@@ -1,0 +1,12 @@
+{
+  "slug": "task:431",
+  "created_at": "2026-12-29T14:19:52.754Z",
+  "manager": {
+    "name": "maestro-mgr-c82c53c2",
+    "set_at": "2026-12-29T14:19:52.754Z",
+    "session_id": "c82c53c2-9968-47fe-a8fb-8a5afdc367fd"
+  },
+  "workers": [],
+  "log": [],
+  "task": "431-exploration-measure-what-a-landing-costs-then-recommend-a-single-landing-command-a-haiku-landing-helper-both-or-neither.md"
+}

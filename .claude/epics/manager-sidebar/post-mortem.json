@@ -190,6 +190,32 @@
       "topic": "stale sandbox exclusions after a plugin update",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p015",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-29T14:33:07.852Z",
+      "description": "Docker launch refused (f002): the new task file 434 was not committed on main. spawning.md states the committed-file requirement only for host workers (step 4.0); docker-workers.md does not mention it, and ready printed [spawn] anyway.",
+      "evidence": "inbox/f002; launcher output in pane w1:p21; references/docker-workers.md 'Launching a Docker worker'",
+      "topic": "docker-launch-uncommitted-task",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p016",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-29T15:04:32.475Z",
+      "description": "The user's answer to an approval escalation menu came back twice as the text of an option from an earlier plain marked question, so the hook recorded nothing and the worker kept waiting. Cause unknown; not checked whether the text was typed, or sent by the app's pick list while the menu was open.",
+      "evidence": "434 commit stop, r039: both AskUserQuestion answers were '1. Approve the plan as is (recommended)', the option of the 435 plan question asked just before; hook said NOT recorded both times",
+      "topic": "escalation-answer-not-recorded",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }

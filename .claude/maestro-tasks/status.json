@@ -3514,5 +3514,16 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "token-saving"
+  },
+  "434-a-manager-s-question-reads-as-a-normal-chat-message-with-only-its-answer-options-above-the-reply-box.md": {
+    "status": "done",
+    "blockedBy": [],
+    "epic": "manager-sidebar",
+    "unmerged": true
+  },
+  "435-managers-with-no-epic-get-an-avatar-and-a-manager-page.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-sidebar"
   }
 }
