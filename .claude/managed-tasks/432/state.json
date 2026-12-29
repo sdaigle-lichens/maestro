@@ -18,6 +18,117 @@
       "code_mode": true
     }
   ],
-  "log": [],
+  "log": [
+    {
+      "kind": "review",
+      "id": "m001",
+      "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.review.md",
+      "at": "2026-12-29T03:16:54.688Z",
+      "from": "task-432"
+    },
+    {
+      "kind": "verdict",
+      "id": "m001",
+      "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-29T03:19:24.655Z",
+      "by": "maestro-mgr-c82c53c2",
+      "note": "Q1: in this task. The app's uninstall preview lists the hook and the scan copy when they are Maestro's own, and says the hook is removed for the whole repository (What to build, part 7). Q2: yes. An unversioned Maestro hook counts as older and is replaced (part 3); a pre-commit that is not Maestro's stays byte for byte. Host refresh: ask for it in the done report; not needed before the test step."
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f001",
+      "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "file": "inbox/f001-432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "reason": "image",
+      "worker": "task-432",
+      "at": "2026-12-29T13:36:34.299Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f001",
+      "file": "inbox/f001-432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "at": "2026-12-29T13:40:41.218Z",
+      "by": "maestro-mgr-c82c53c2"
+    },
+    {
+      "kind": "question",
+      "id": "q001",
+      "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "file": "inbox/q001-432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "source": ".claude/maestro-tasks/notes/432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.refresh.question.md",
+      "at": "2026-12-29T13:55:28.914Z",
+      "from": "task-432"
+    },
+    {
+      "kind": "answer",
+      "id": "q001",
+      "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "text": "The user ran the refresh in the task worktree. Checked on the host: maestro-step0.cjs, maestro-check-runtime.cjs and lib/maestro-skill-availability.cjs are updated, every mirrored lib matches its source. Re-run parity.test.ts and the affected tests, then file the commit approval request. .claude/maestro.json and .claude/agent-forks.json also show as modified: say in the request what changed there and whether it belongs in the commit. Include the review result and the untested points.",
+      "at": "2026-12-29T13:57:55.890Z",
+      "by": "maestro-mgr-c82c53c2"
+    },
+    {
+      "kind": "report",
+      "id": "r001",
+      "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "file": "inbox/r001-432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "at": "2026-12-29T13:58:28.742Z",
+      "from": "task-432"
+    },
+    {
+      "kind": "ack",
+      "id": "r001",
+      "file": "inbox/r001-432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "at": "2026-12-29T13:59:55.357Z",
+      "by": "maestro-mgr-c82c53c2"
+    },
+    {
+      "kind": "report",
+      "id": "r002",
+      "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "file": "inbox/r002-432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "at": "2026-12-29T14:00:39.166Z",
+      "from": "task-432"
+    },
+    {
+      "kind": "ack",
+      "id": "r002",
+      "file": "inbox/r002-432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "at": "2026-12-29T14:00:53.345Z",
+      "by": "maestro-mgr-c82c53c2"
+    },
+    {
+      "kind": "report",
+      "id": "r003",
+      "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "file": "inbox/r003-432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "at": "2026-12-29T14:04:26.721Z",
+      "from": "task-432"
+    },
+    {
+      "kind": "ack",
+      "id": "r003",
+      "file": "inbox/r003-432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+      "at": "2026-12-29T14:06:43.000Z",
+      "by": "maestro-mgr-c82c53c2"
+    }
+  ],
+  "merge_turn": {
+    "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+    "base": "d38cc8bcacf329f2cbcb1187f00bd0e67103b10f",
+    "at": "2026-12-29T14:01:00.656Z"
+  },
+  "tested": {
+    "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md": {
+      "commit": "3cdb1dd82a34f9d869e1a70db4b51d5ce3336752",
+      "base": "d38cc8bcacf329f2cbcb1187f00bd0e67103b10f",
+      "result": "green",
+      "at": "2026-12-29T14:03:58.648Z"
+    }
+  },
   "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md"
 }

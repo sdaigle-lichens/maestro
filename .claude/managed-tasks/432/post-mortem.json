@@ -1,0 +1,87 @@
+{
+  "items": [
+    {
+      "id": "p001",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-c82c53c2"
+      },
+      "at": "2026-12-29T03:19:24.752Z",
+      "description": "The manager opened the task scope and spawned its worker without calling watch_epic for task:432, so the first review request rang no doorbell until the user asked",
+      "evidence": "m001 written 22:16 on Dec 28; the channel event arrived only right after watch_epic was called",
+      "topic": "doorbell not rung for a new task scope",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p002",
+      "source": {
+        "kind": "worker",
+        "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+        "session": "task-432"
+      },
+      "at": "2026-12-29T13:55:07.514Z",
+      "description": "@backend left the app half of part 7 unfinished: plain Uninstall removed the repo-wide hook without saying so, and the install and removal cards hid the scan lines. Cost: a reviewer FAIL and a third backend round, then a cold re-review and a re-test.",
+      "evidence": "maestro:reviewer round 2: HANDOFF: FAIL: backend code; openPurge (maestro.tsx:2013) skipped the dialog when only secretScanFiles was non-empty",
+      "topic": "incomplete app surface",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p003",
+      "source": {
+        "kind": "worker",
+        "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+        "session": "task-432"
+      },
+      "at": "2026-12-29T13:55:07.610Z",
+      "description": "@test ended with \"HANDOFF: success — <path>\", a path on the label line, which matched no edge. Cost: the run stopped unrouted until the manager cleared it after the herdr restart.",
+      "evidence": "handoff-issues: test: NO ROUTE for HANDOFF: success — /Users/samuel-d/Documents/gits/maestro/.claude/channels/task-432/reviewer/test.2.md",
+      "topic": "handoff label format",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p004",
+      "source": {
+        "kind": "worker",
+        "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+        "session": "task-432"
+      },
+      "at": "2026-12-29T13:55:07.708Z",
+      "description": "@test's first round left criterion 5 (the Step 0 missing-hook line) and criterion 11 (the verify hook notice) untested, although the dispatch named criterion 5. Cost: the manager sent it back for a second test round.",
+      "evidence": "test round 1 untested list: check-runtime wiring, verify notice; [manager message] \"criterion 5 ... has no test: send it back to @test\"",
+      "topic": "test coverage gap",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p005",
+      "source": {
+        "kind": "worker",
+        "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+        "session": "task-432"
+      },
+      "at": "2026-12-29T13:55:07.808Z",
+      "description": "@backend changed renderer code in a Backend workflow with no frontend step, and no step could check the new dialogs in a window (no display in the container). Cost: the dialogs' click, Escape and confirm behaviour ships pinned at source level only.",
+      "evidence": "@backend round 3 changed maestro.tsx and install-report-card.tsx; @test: ScanUninstallDialog, PurgeDialog and RemovalCard not exported, so pinned at source level only",
+      "topic": "workflow fit / UI verification",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p006",
+      "source": {
+        "kind": "worker",
+        "task": "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md",
+        "session": "task-432"
+      },
+      "at": "2026-12-29T13:55:07.906Z",
+      "description": "Auto mode refused pnpm refresh:runtime in the first round, and the container must not run it, so .claude/scripts mirrors stayed stale all run. Cost: the 2 parity.test.ts failures were carried as known through every step, and the host refresh is still owed.",
+      "evidence": "@backend round 1: \"Auto mode blocked pnpm refresh:runtime\"; parity.test.ts 2 failed in every later run",
+      "topic": "stale runtime mirrors",
+      "priority": "normal",
+      "status": "unreviewed"
+    }
+  ]
+}

@@ -3500,9 +3500,10 @@
     ]
   },
   "432-maestro-install-and-update-can-add-the-secret-scan-to-any-project-s-commits.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md"
-    ]
+    ],
+    "unmerged": true
   }
 }

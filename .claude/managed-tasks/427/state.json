@@ -133,6 +133,22 @@
       "file": "inbox/r003-427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
       "at": "2026-12-29T00:16:42.879Z",
       "by": "maestro-mgr-c82c53c2"
+    },
+    {
+      "kind": "launch-failed",
+      "id": "f001",
+      "task": "427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "file": "inbox/f001-427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "reason": "image",
+      "worker": "task-427",
+      "at": "2026-12-29T13:36:34.130Z"
+    },
+    {
+      "kind": "ack",
+      "id": "f001",
+      "file": "inbox/f001-427-a-script-that-only-writes-a-file-is-not-refused-as-a-commit-by-the-landing-gate.md",
+      "at": "2026-12-29T14:01:00.890Z",
+      "by": "maestro-mgr-c82c53c2"
     }
   ],
   "merge_turn": {
