@@ -3,8 +3,8 @@ name: claude-session-bridge
 description: "How the desktop app runs Claude: the preview, token and run pipeline, the live Agent SDK pane session, the refusal routes, and pure scope, budget, permission and resume modules. Use when asking how a run starts, why a read or write was refused, where a prompt comes from, or how a session resumes."
 metadata:
   type: concept-skill
-  version: "2.19"
-  last-update: 6204a58a995b28b9b1bdb4a1525fe72582f43d90
+  version: "2.20"
+  last-update: dfc0aefce3a9adce7d84e05d62058cd225abc4a7
 ---
 
 # Claude session bridge

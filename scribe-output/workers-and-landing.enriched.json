@@ -366,10 +366,10 @@
     },
     {
       "_key": "0cf6dcc0c3ce7de3e9e07b5cc8b82159",
-      "purpose": "Builds the manager page for an epic or session key: identity, live state, conversation, blocked screen, menu and the reply and pick refusals. The pinned question comes from the session's question memory, and picks are also disabled for an unknown herdr status or a pending AskUserQuestion.",
+      "purpose": "Builds the manager page for an epic or session key: identity, live state, conversation with absorbed mid-turn messages, blocked screen, menu and the reply and pick refusals. The pinned question and every refusal read only the SDK reader's messages, never the absorbed rows.",
       "inputs": [
         "key: the page key",
-        "opts: herdr, transcript reader and optional question memory"
+        "opts: injected herdr, readers and question memory"
       ],
       "outputs": [
         "the page, or an unknown-key refusal"
@@ -377,10 +377,11 @@
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager-page"
+        "manager-page",
+        "display-only"
       ],
       "sig_seen": "function loadManagerPage(key: unknown, opts: ManagerPageOptions): Promise<ManagerPageResult>",
-      "hash_seen": "395121fad56367f3df9ca753be93e3471350db29ac69b80c1cfd449f5d237425"
+      "hash_seen": "447ad86f9291f61efa6593cfb2fdbf3bde53a11875350f520e3af09a6540fbc7"
     },
     {
       "_key": "0f7d31016beab3578282f204f03441e5",
@@ -1140,6 +1141,23 @@
       "hash_seen": "28acaed29e63d0d4a7d25fcdfcfc3e8d71277888e038258363e493b4b8277ab2"
     },
     {
+      "_key": "27133cb895c3d033678b50f8c910919c",
+      "purpose": "Reads a queued prompt's text when it is a string or a non-empty list of text blocks only; any other shape, such as one holding an image, is null.",
+      "inputs": [
+        "prompt: the attachment's prompt"
+      ],
+      "outputs": [
+        "the text or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "fail-closed"
+      ],
+      "sig_seen": "function promptText(prompt: unknown): string | null",
+      "hash_seen": "765dad7dcbd5477391a53868c5b71709e4c8a46c111d42d01bf34479141217db"
+    },
+    {
       "_key": "2727827f29b8706a4e7814af820e9bf8",
       "purpose": "Checks before a rebase, changing nothing, whether this process can write every path the rebase would rewrite. Blocked paths come back with the ! command for the user: the one the caller passed, else a plain git rebase. When the rewritten paths cannot be worked out it reports unreadable.",
       "inputs": [
@@ -1309,6 +1327,24 @@
       ],
       "sig_seen": "function containerNameFor(name: string): string",
       "hash_seen": "b42023866806095061951cd7a9d590b04c9f2a1cec4265ad713d4b5b5b71f697"
+    },
+    {
+      "_key": "28b96d942369cb99664f66a269a26a64",
+      "purpose": "Makes a chain reader that reuses a session's last chain while its file stamp is unchanged and keeps at most CHAIN_CACHE_MAX sessions. An unknown stamp is never cached, and any failure is null.",
+      "inputs": [
+        "read: hands over the transcript's entries",
+        "stamp: gives the file's stamp"
+      ],
+      "outputs": [
+        "a transcript chain reader"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript-chain"
+      ],
+      "sig_seen": "function cachedChainReader(read: ReadTranscriptEntries, stamp: TranscriptStamp): ReadTranscriptChain",
+      "hash_seen": "b12c182d978b339d3d9d03a33a6925f962af50c875f08a171c40cebe0aa1e4a6"
     },
     {
       "_key": "293478a190234a15e94548bd978540e9",
@@ -1510,6 +1546,19 @@
       "hash_seen": "fe46590ff99ffd0d880d95df673ed838efddbb4f17969bec300648f3b78dd9e6"
     },
     {
+      "_key": "32438280b087948b6fdaf3ade62424cc",
+      "purpose": "One absorbed message to show as a user row, with the index of the reader message it goes right after.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "display-only"
+      ],
+      "sig_seen": "export interface AbsorbedRow {",
+      "hash_seen": "7c44d5f9b48ff61134e26e83db4e1d52d04d8e3ca932bfd7f69ec3b3fd2865f3"
+    },
+    {
       "_key": "3307b318aa4036253cf336e85537a9a3",
       "purpose": "Returns the worktree path when launchDir is 'task-worktree' and a worktree path exists; otherwise returns the repo root (for 'repo-root' or when there is no worktree path).",
       "inputs": [
@@ -1541,6 +1590,25 @@
       ],
       "sig_seen": "export type LaunchDir = \"task-worktree\" | \"repo-root\";",
       "hash_seen": "27502e3ba282d8097f7a127935dd0de2b80f077cb4f86c1e19f5886c8b202a91"
+    },
+    {
+      "_key": "343aa19784241694a4a44348e144f045",
+      "purpose": "Finds the nearest ancestor of an absorbed message that the SDK reader returned, and how many steps back it is. Returns null when a compaction boundary, a missing parent or a cycle comes first.",
+      "inputs": [
+        "chain: the transcript chain",
+        "start: the absorbed entry's uuid",
+        "index: reader message uuid to position"
+      ],
+      "outputs": [
+        "the ancestor's index and depth, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript-chain"
+      ],
+      "sig_seen": "function anchorOf(chain: TranscriptChain, start: string, index: Map<string, number>): { index: number; depth: number; } | null",
+      "hash_seen": "a4a874d8c1debfe2a5c25d70b1224038ec1ab9da8b602fbed140f25a1d91c810"
     },
     {
       "_key": "353af8e9e9f30890f2bdb187409d0686",
@@ -1786,6 +1854,23 @@
       ],
       "sig_seen": "function commitRequestHint(task: string): string",
       "hash_seen": "1a33ced15704699402e317f9fc490262431702be0c7289bc0b06b482a9859d86"
+    },
+    {
+      "_key": "393e719a9be3758e7852a81445e49405",
+      "purpose": "Tells main which managers absorbed a new user message since the last check, so an open page can reload although herdr's status stays working. A key's first check, or a new session id, only records.",
+      "inputs": [
+        "read: the chain reader"
+      ],
+      "outputs": [
+        "a check function returning the changed keys"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function absorbedWatcher(read: ReadTranscriptChain): { check(targets: { key: string; sessionId: string; dirs: string[]; }[]): Promise<string[]>; }",
+      "hash_seen": "4c05f12475b6cadc7e28fc0a460ab4b90d7a06ec33e912b012fa17771a6684fd"
     },
     {
       "_key": "3954c93a8ac4baf43e322bb394339c84",
@@ -2045,6 +2130,25 @@
       ],
       "sig_seen": "function clearPendingEscalation(root: string, key: ApprovalKey): void",
       "hash_seen": "7a6ecbd4b5f32f4d8b1bdceb0d5ede60a377f63fe7c4d7d358b7bc211cf0c6dd"
+    },
+    {
+      "_key": "42b08bd7295462336a279ee59fb6f2cb",
+      "purpose": "Reads a session's chain from the first folder that gives a non-empty one, and returns null when none does. Never throws.",
+      "inputs": [
+        "read: the chain reader",
+        "sessionId",
+        "dirs: folders tried in order"
+      ],
+      "outputs": [
+        "the chain or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript-chain"
+      ],
+      "sig_seen": "function readAbsorbedChain(read: ReadTranscriptChain, sessionId: string, dirs: string[]): Promise<TranscriptChain | null>",
+      "hash_seen": "ce72613061d8f38a6c09dbfad24ba28d57ef7f519ab7c6868b8e210965288a0d"
     },
     {
       "_key": "4312a68e4cec1039917891014ba9cd34",
@@ -2426,6 +2530,21 @@
       "hash_seen": "ee78d0bb145d19d4d01df2fc4c689bf951b8bdbb0df39f3334627c5f00607d77"
     },
     {
+      "_key": "4993b3a003a5230ae208cc1ba2a10a1e",
+      "purpose": "Returns a value as a plain record when it is a non-array object, else null, so untrusted transcript entries can be read field by field.",
+      "inputs": [
+        "value: any value"
+      ],
+      "outputs": [
+        "the record or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [],
+      "sig_seen": "function record(value: unknown): Record<string, unknown> | null",
+      "hash_seen": "65e2005dda924e76824f579dd551579e537e457eddbf71930d82b3f0ac5553d9"
+    },
+    {
       "_key": "49eed35a677dc658f0bbef4dd9f63a4d",
       "purpose": "The validated worker_image setting: apt package names, an exact Rust version or null, extra node majors, and the dockerfile fragment path or null.",
       "inputs": [],
@@ -2586,6 +2705,21 @@
       ],
       "sig_seen": "function decideHandedMerge(facts: HandedMergeFacts): HandedMergeVerdict",
       "hash_seen": "70db79c497b4104d430e462e0f0a887eb343ef5d8caec6a9eb92c4abfcc5af79"
+    },
+    {
+      "_key": "4ef415c6ce1ac70eb4e959a16433178e",
+      "purpose": "Builds a transcript chain from entries handed over one at a time in file order, recording parents, compaction boundaries, the newest main-chain entry and the accepted absorbed messages.",
+      "inputs": [],
+      "outputs": [
+        "an add function and a result function"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript-chain"
+      ],
+      "sig_seen": "function chainCollector(): { add(entry: unknown): void; result(): TranscriptChain; }",
+      "hash_seen": "91c0c819da0124e5b674f028b9d6fa2e99388c2beafaa0657e728dfea997ab39"
     },
     {
       "_key": "4fd8010c3ea19b5c6c801437be741ed0",
@@ -3055,6 +3189,24 @@
       ],
       "sig_seen": "function livePane(target: ManagerTarget, herdr: HerdrPort): Promise<HerdrPane | null>",
       "hash_seen": "5cdf8ba87ede731dad9e138b541cffb1abbaf3acf9442ba3f2c6c7b26c935e0b"
+    },
+    {
+      "_key": "5e7ba4ebaf13845b9a426be943f39dcf",
+      "purpose": "Walks the parentUuid chain back from an entry, itself first, stopping after a compaction boundary or at a missing parent or a cycle.",
+      "inputs": [
+        "chain: the transcript chain",
+        "start: the entry's uuid"
+      ],
+      "outputs": [
+        "the uuids on the line"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript-chain"
+      ],
+      "sig_seen": "function lineOf(chain: TranscriptChain, start: string): string[]",
+      "hash_seen": "0e23e3c1f39cf2bd7dd0cdce819461f74d103762a2fcf76a0c1923c20af898eb"
     },
     {
       "_key": "5ed3d235b1d98102bcbbd6761ee4966a",
@@ -4098,6 +4250,19 @@
       "hash_seen": "8378565eea6a3b380b25f6979e96fa8005d20a0a646e02a808f670b0636e441d"
     },
     {
+      "_key": "7bca5ee60ec1961fe6c6c230cf0f1bc7",
+      "purpose": "One absorbed message accepted as the user's own: its trimmed text and when it was queued, or null when no time parses.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "authorship"
+      ],
+      "sig_seen": "export interface HumanQueuedPrompt {",
+      "hash_seen": "4829f28156e360f75ce93b637ab9ff8c8b0a67bef7d9dc2c281122b257a81dfd"
+    },
+    {
       "_key": "7c1aa9733435cdd31c879d194483b5a5",
       "purpose": "Builds the pinned question from an open marked question and its given id: full text, parsed options and the display text without the option lines.",
       "inputs": [
@@ -4944,7 +5109,7 @@
     },
     {
       "_key": "99ac2a93a5e305df66f540441b664e10",
-      "purpose": "What the page load and the pick need injected: herdr, the transcript reader and, optionally, main's open-question memory shared with the rail badge. Without the memory, each call judges its own read alone.",
+      "purpose": "What the page load and the pick need injected: herdr, the transcript reader and, optionally, main's open-question memory and the transcript chain reader for absorbed messages. Without the chain reader, the page shows no absorbed rows.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [],
@@ -4953,7 +5118,7 @@
         "manager-page"
       ],
       "sig_seen": "export interface ManagerPageOptions {",
-      "hash_seen": "7d6f7ed4e372f5cca57a4611237d9fba059d61b3f2fb07d11a0c7d7c3e719551"
+      "hash_seen": "12015480a9ca27ed9afa9aae5c864d9a308c903a0eeb74250a3bf6ef846086c0"
     },
     {
       "_key": "9a185ba2c307047a5669acef658de9c8",
@@ -5711,6 +5876,19 @@
       "hash_seen": "9c79d89aa702da49dc7801db945f3aa5c037594093321a6761c8a25a487a30fb"
     },
     {
+      "_key": "aa97dae6a65236e1d80bc865e3e6aee4",
+      "purpose": "The injected reader of one session's transcript chain for a given folder; null when unreadable.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript-chain"
+      ],
+      "sig_seen": "export type ReadTranscriptChain = (sessionId: string, dir: string) => Promise<TranscriptChain | null>;",
+      "hash_seen": "c344c028a4d216c48f0d60d20b0b5669e4c22762ba1141674d6d636e3ab01820"
+    },
+    {
       "_key": "abeffd2e353da21f6941cf590e5bda18",
       "purpose": "Reads the scripts object of the project's package.json. Returns an empty object when the file has no scripts object, and null when package.json is missing or cannot be parsed, so the caller can tell the two cases apart.",
       "inputs": [
@@ -6298,6 +6476,23 @@
       "hash_seen": "4791e35110dc57799c06f98a5a4cb45baaa21d67eb03e58205ce930ae0652e16"
     },
     {
+      "_key": "c13c503230739ec500dd26152125cf68",
+      "purpose": "Appends the rows one reader message adds to the manager page: manager text, a user reply with its recorded time, other input, or tool calls merged into the previous tools row. Subagent messages and tool results add nothing.",
+      "inputs": [
+        "entries: the rows so far, changed in place",
+        "m: the reader message",
+        "i: its index, used for a fallback id"
+      ],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "function addMessageRows(entries: ManagerConversationEntry[], m: ManagerMessage, i: number): void",
+      "hash_seen": "41c6625c36336a119bc288c62978e9da3af71c08bc895a40709920bf1a809fc7"
+    },
+    {
       "_key": "c1a2c57dae75ba76a8c07cb4bd00b55d",
       "purpose": "Reads `.tested/<task>.json` for the host: the folder must not be a link, the file is opened no-follow as one regular single-link file under 64 KB, its task must match and the rest must parse as a TestRecord; anything else returns null, never throws.",
       "inputs": [
@@ -6486,6 +6681,25 @@
       ],
       "sig_seen": "export type DeliveryFailure = \"no-pane\" | \"invalid-pane\" | \"unreachable\" | \"finished\" | \"own-pane\" | \"shared-pane\";",
       "hash_seen": "117dbd2fa62571236df6ffe9cf2b84b3e0ab0769b379b51aadece86246738f09"
+    },
+    {
+      "_key": "c8f5cbb4e8cc17f516b5e57d4494cd42",
+      "purpose": "Chooses the absorbed messages to show and places each by the parentUuid chain, never by time. It leaves out messages on an abandoned branch, from before the last compaction, with no reader ancestor, or that the reader already shows.",
+      "inputs": [
+        "messages: the SDK reader's messages",
+        "chain: the transcript chain, or null when unreadable"
+      ],
+      "outputs": [
+        "the placed rows, in order"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "display-only",
+        "transcript-chain"
+      ],
+      "sig_seen": "function absorbedRows(messages: readonly ManagerMessage[], chain: TranscriptChain | null): AbsorbedRow[]",
+      "hash_seen": "852d3938e9f57b0578eb6e64fc3ef429cb4fcf65bbcdcf8148630b9123f7cc7a"
     },
     {
       "_key": "ca0a5f08939fb50d289524966488f494",
@@ -7404,6 +7618,24 @@
       "hash_seen": "9ff2cb59bdb3236046aa9ae28d8cbc5c35e1582abe516b7cbe239485c5b46ac0"
     },
     {
+      "_key": "ea8aafd67f3cf38ba5ac151ac7fba458",
+      "purpose": "Decides whether a transcript entry is a message the user typed that the manager absorbed mid-turn, from the entry's structure alone, never its text. Fails closed: channel, peer, meta, side-chain and unknown origins, and prompts with non-text blocks, return null.",
+      "inputs": [
+        "entry: one raw transcript entry"
+      ],
+      "outputs": [
+        "the trimmed text and queue time, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "authorship",
+        "fail-closed"
+      ],
+      "sig_seen": "function humanQueuedPrompt(entry: unknown): HumanQueuedPrompt | null",
+      "hash_seen": "38a58723996190fb186dc74eefa923639c7905d3cc0ab23b31cee34811a35dd7"
+    },
+    {
       "_key": "eaa92d9884afee8912847a96f650d5fb",
       "purpose": "Hand-off text for a line that was not typed: with a pane, a do-not-retry instruction and one herdr pane run command for the user; without one, the bare line for the user to type into the worker's own pane. Never a command for the manager to run.",
       "inputs": [
@@ -7485,6 +7717,19 @@
       ],
       "sig_seen": "export interface WorkerRuntimeView {",
       "hash_seen": "3d63aa135d2967cb64d051943ab468adf32d785fa02de8369471e9e8c84508ba"
+    },
+    {
+      "_key": "eb6695e72d2c8953f2302223223e07f8",
+      "purpose": "What the page keeps of one transcript file: the parentUuid links, compaction boundaries, newest main-chain entry and accepted absorbed messages. It holds no other message bodies.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "transcript-chain"
+      ],
+      "sig_seen": "export interface TranscriptChain {",
+      "hash_seen": "857e4c42a5fdfab8442c6f7410778eaaba59d2e2a5f569880f30ecbde97b91b4"
     },
     {
       "_key": "ebe15b333ecf9280198f7aea8bbc7e09",
@@ -8130,20 +8375,22 @@
     },
     {
       "_key": "f7ba1437233be8a0e72eda0abdbd0595",
-      "purpose": "Builds the manager page's rows from a transcript, oldest first: the manager's text, the person's replies with the time the transcript recorded them, other input in the user's turn, and consecutive tool calls merged into one row. Subagent messages, tool results and system messages are skipped.",
+      "purpose": "Builds the manager page's rows from a transcript, oldest first, and inserts each absorbed mid-turn message as a user row right after the reader message it follows. The ids of the other rows depend on the reader's messages alone.",
       "inputs": [
-        "messages: the manager's transcript messages"
+        "messages: the SDK reader's messages",
+        "absorbed: placed absorbed rows, none by default"
       ],
       "outputs": [
-        "the conversation entries"
+        "the page's conversation entries"
       ],
       "cross_concept_refs": [],
       "document_ref": null,
       "tags": [
-        "manager-page"
+        "manager-page",
+        "display-only"
       ],
-      "sig_seen": "function conversationEntries(messages: ManagerMessage[]): ManagerConversationEntry[]",
-      "hash_seen": "3c0d7c1ce2e1acf2c2bb899a72215ef9696246cd185dd3fca1bb317ac68ce92d"
+      "sig_seen": "function conversationEntries(messages: ManagerMessage[], absorbed: readonly AbsorbedRow[] = []): ManagerConversationEntry[]",
+      "hash_seen": "8e7a1d8f2085e33002072571fdcf879289ec0963526f5f515d461396d9aaf9b0"
     },
     {
       "_key": "f83b53171895db9f07c33389b666baa2",
@@ -8591,6 +8838,10 @@
     {
       "_key": "02254c8c3602b2aa7049e6e8707a7789",
       "reason": "Checks the newest name's slot against the record's commit."
+    },
+    {
+      "_key": "02646f007968ec819eee87b4dbc75bc2",
+      "reason": "Groups the absorbed rows by the message they follow."
     },
     {
       "_key": "026dd7ec46a36b139c3e570e2123b7c3",
@@ -9201,6 +9452,10 @@
       "reason": "Inspects each candidate worker image to read its id, size and project label before any removal is planned."
     },
     {
+      "_key": "2153cffe105f8eea8bba95b102cbac4e",
+      "reason": "Takes its injected herdr, readers and question memory in this shape."
+    },
+    {
       "_key": "215f075c7d268b7f316c4fdc85c1d072",
       "reason": "runEpicBoundary calls readEpicState first so a missing epic throws \"no epic\" before any boundary work starts."
     },
@@ -9277,6 +9532,10 @@
       "reason": "planMerge quotes a path for a printed shell command with shellQuote."
     },
     {
+      "_key": "241333f90f6a4a1bde081ecb07b8f621",
+      "reason": "Takes the queue time from the entry's timestamp, else the attachment's, when it parses."
+    },
+    {
       "_key": "241ad447c9f4a6055b1b945a4e859cc3",
       "reason": "Finds the target's live pane in the same pane list."
     },
@@ -9329,6 +9588,10 @@
       "reason": "Finds which of the paths the rebase would rewrite this process cannot write."
     },
     {
+      "_key": "2786a7407e203cb41f6e64f30c119994",
+      "reason": "Resolves the key and its live pane from one fresh pane list."
+    },
+    {
       "_key": "282859482792157c1f4d46c454478086",
       "reason": "Resolves the manager key to a project and epic slug."
     },
@@ -9375,6 +9638,10 @@
     {
       "_key": "29ad9e0bdfcb911e0dc335bd210de9bf",
       "reason": "Refuses unless the screen clearly shows no menu."
+    },
+    {
+      "_key": "29e8225f810ccf275994f6d6095b3eee",
+      "reason": "Words the refusal when no manager matches the key."
     },
     {
       "_key": "2a0ecc68cac692d0d6095c108d1cea02",
@@ -9475,6 +9742,10 @@
     {
       "_key": "2da0b661051cf5ee8c6f3f03c2e8fa5c",
       "reason": "Starts the copy from the settings without the read block when there is one."
+    },
+    {
+      "_key": "2db297982217cdc5cfb19e0b2c4e334e",
+      "reason": "Refuses an entry that is not an object."
     },
     {
       "_key": "2dce7ebdd4f41991ca77cf6d6f410e08",
@@ -9585,6 +9856,10 @@
       "reason": "checkWorkerSecrets passes the env-file text to checkEnvFileText to validate each line before any launch."
     },
     {
+      "_key": "3220c3d61e53ac4ae4e0e959d2959807",
+      "reason": "Takes the chain reader it tries in each folder."
+    },
+    {
       "_key": "3225945c096cc0f5c1b982c45eb01761",
       "reason": "For an ignored file when the ignored-file budget is already used up, stores a fingerprint marked partial and lists it as unchecked, so a later change to that file is still seen."
     },
@@ -9647,6 +9922,10 @@
     {
       "_key": "3436571a5308762e847bcd4b98a23c54",
       "reason": "closeWorkerPane takes a PaneCloser as its injected closer parameter."
+    },
+    {
+      "_key": "343ada9abcc027a0ff8bd140e393e6f3",
+      "reason": "Takes the chain that holds the candidates and their links."
     },
     {
       "_key": "344edf5dd06d7d5d69425e819228568f",
@@ -9761,6 +10040,10 @@
       "reason": "Gives the numbered approval folder the record is written to."
     },
     {
+      "_key": "3852341f72c53d0acc5d968c20d1371b",
+      "reason": "Reads the entry's attachment as an object before checking its type."
+    },
+    {
       "_key": "3861365647b4b525bc4597827686cce5",
       "reason": "Disables the options while the manager asks through a menu."
     },
@@ -9795,6 +10078,10 @@
     {
       "_key": "3a4b1cf96685f9f4f964a011c42e7278",
       "reason": "Declares workingCopy's return type as a FileCopy, the snapshot form that the snapshot and restore code compare and write back."
+    },
+    {
+      "_key": "3a85215c2b7689cfe0d99d8768114676",
+      "reason": "Gets the prompt's text, refusing any shape but plain text."
     },
     {
       "_key": "3abbdd822124e6ff67788af54b810639",
@@ -9859,6 +10146,10 @@
     {
       "_key": "3d4bb69449e39f4716a802dd787e3e3c",
       "reason": "Turns a failed `git add` result into the short reason string returned to the caller."
+    },
+    {
+      "_key": "3d7f23677818c4e0a646ea5f7b3a347b",
+      "reason": "Recognises the menu on a blocked manager's screen."
     },
     {
       "_key": "3dd1c4ac523d4a738236a29caaba0753",
@@ -10185,6 +10476,10 @@
       "reason": "checkWorkerSecrets calls parseWorkerSecrets first to validate the shape and paths of the settings."
     },
     {
+      "_key": "4baaf9e5aff3a7cf186ae51c233e0a38",
+      "reason": "Gets the session manager's name and lone tasks for the page."
+    },
+    {
       "_key": "4bc8f2289d6c2a139d7168908544b6b7",
       "reason": "Reads and checks the fragment from the project when none was passed in."
     },
@@ -10257,6 +10552,10 @@
       "reason": "Words the refusal of an unknown key."
     },
     {
+      "_key": "4f212b3a2796654c512dfde75b4273a1",
+      "reason": "Returns the first non-empty chain found."
+    },
+    {
       "_key": "4f3abd542cfd4de93940e18916eb5b18",
       "reason": "Recomputes the differences after the reset and clean, so the result says whether the checkout now matches the snapshot."
     },
@@ -10283,6 +10582,10 @@
     {
       "_key": "4fc566749e32dd66f8a58836ae9f6e5d",
       "reason": "Turns a failed `ls-files` result into the short reason string returned to the caller."
+    },
+    {
+      "_key": "4fef9a250633c3192eb7e76fef4f2267",
+      "reason": "Reads the transcript chain beside the SDK reader's messages when a chain reader is given."
     },
     {
       "_key": "500a6c6e1ed96b7e60f379ba6c8e51a3",
@@ -10345,6 +10648,10 @@
       "reason": "Casts each conflicted path's matching rule to read its command, so the distinct commands can be collected and each one run once."
     },
     {
+      "_key": "532a0c7d414f00adea639e0f13433acf",
+      "reason": "Skips an entry that is not an object."
+    },
+    {
       "_key": "5338cfe34bd1cbc8a858ecf5f7bac869",
       "reason": "runEpicBoundary types its phase parameter as EpicBoundaryPhase, which limits it to start or end before the runtime check on the first line."
     },
@@ -10403,6 +10710,10 @@
     {
       "_key": "5581d90cc60a82e81b643eb0d3ceb3e7",
       "reason": "Quotes the stash name and the set-aside paths in the stash push step, so the printed command can be run as written."
+    },
+    {
+      "_key": "5585e5505ddd916ca01b03a2cad87b66",
+      "reason": "Takes the absorbed rows to insert."
     },
     {
       "_key": "55aa877d4a9720a154347d8154c52b5e",
@@ -10597,6 +10908,10 @@
       "reason": "removeWorkerServices calls linesOf to split the volume and network ls output into ids."
     },
     {
+      "_key": "5d90b36115be7398e037139fc2d82e26",
+      "reason": "Disables picks while an AskUserQuestion is pending in the transcript."
+    },
+    {
       "_key": "5db0097f74b12970cef221359ecb11c5",
       "reason": "Quotes the task name in the rebase-start step, so the host's rebase command for that task is correctly escaped when the step is printed."
     },
@@ -10737,6 +11052,10 @@
       "reason": "Returns the newest parsed turn name or null."
     },
     {
+      "_key": "639f7283e1babfff8c3532af6ec7b510",
+      "reason": "Finds the reader message each absorbed message goes after."
+    },
+    {
       "_key": "63bf6430eb9eded2704763ac7189fcc1",
       "reason": "Reads the current owner record to decide whether the lock is live, stale or ownerless on this poll."
     },
@@ -10747,6 +11066,10 @@
     {
       "_key": "63dfe0d4ed0151fb88d8da7ed7344818",
       "reason": "Drops Maestro's own state files from the dirty-path list."
+    },
+    {
+      "_key": "64573c53068b7ba99fb609081238f946",
+      "reason": "Its result function returns the built chain."
     },
     {
       "_key": "64d774699a5679ad89dc96108abb864f",
@@ -10951,6 +11274,10 @@
     {
       "_key": "6b992a434b95e7da12e9898049312968",
       "reason": "Finds the target's pane in the fresh list."
+    },
+    {
+      "_key": "6b9ca39da4580723bc69eb10ef760236",
+      "reason": "Collects rows with their depth so that several on one anchor keep chain order."
     },
     {
       "_key": "6bf452efa8e76495efbad8a4a93a30b9",
@@ -11297,6 +11624,10 @@
       "reason": "Validates the committed worker_image setting before it is used."
     },
     {
+      "_key": "7c9140713a15c9fa192a676ea61a9b42",
+      "reason": "Applies the authorship rule to decide which entries become candidates."
+    },
+    {
       "_key": "7cc21ac9652127a24fbe37d01d3dd0f5",
       "reason": "startWorkerServices resolves the compose files from the main checkout only."
     },
@@ -11409,6 +11740,10 @@
       "reason": "Finds which of those paths this process cannot write."
     },
     {
+      "_key": "80b67681d29467371bdf83ab29278a2f",
+      "reason": "Declares the chain it fills in."
+    },
+    {
       "_key": "80e419d2bdc4ad8583120ed38284644a",
       "reason": "Collects each assistant message's tool calls into one tools row."
     },
@@ -11507,6 +11842,10 @@
     {
       "_key": "83b9f03da515b60f08e170a22e2a1d06",
       "reason": "removeWorkerServices calls firstLine to record the reason when a volume or network removal fails."
+    },
+    {
+      "_key": "83bd8e53ac047ab4830690ed4f02e5c9",
+      "reason": "Takes the chain reader used by each check."
     },
     {
       "_key": "83cb7c57db7e2ce7216895c9aeac8046",
@@ -11873,6 +12212,10 @@
       "reason": "formatVerifyResult takes a VerifyCommand as its first input, so it can tell a configured run from an unconfigured one."
     },
     {
+      "_key": "9503490f8404802b5bd7643add8c1ec4",
+      "reason": "Fills the hint shown when the project's plain-questions setting is off."
+    },
+    {
       "_key": "95044d134a70e1ca8031610d6eed74eb",
       "reason": "Writes the pre-filled claude.json for the image."
     },
@@ -11931,6 +12274,10 @@
     {
       "_key": "96ceb4f4538accecf189e81b937df962",
       "reason": "Never replaces the user's own answer at the tip."
+    },
+    {
+      "_key": "96d86ecb7efb9c9c3c785f1df9749b6b",
+      "reason": "Builds the pinned question from the open marked question."
     },
     {
       "_key": "96eb338f98f42bcc306b3ea488d6fd58",
@@ -12041,8 +12388,16 @@
       "reason": "Falls back to the recorded session id when the manager is not live."
     },
     {
+      "_key": "9dfca2362a46f2f12725b997bdec876f",
+      "reason": "Gets the line back from the file's newest main-chain entry."
+    },
+    {
       "_key": "9e227d63d54dbb2796872a8268967ed9",
       "reason": "Re-derives the review file from the key and transcript."
+    },
+    {
+      "_key": "9e37068f01c5eb5b9174950079e80e28",
+      "reason": "Turns the recognised menu into the buttons the page shows."
     },
     {
       "_key": "9e8343344ef43f47bf9f347351065363",
@@ -12135,6 +12490,10 @@
     {
       "_key": "a23d2c0137bd319b0637236e2fd22631",
       "reason": "The docker runner parameter is typed as DockerRun."
+    },
+    {
+      "_key": "a289c925400a8f9754cabe9ecc4f761e",
+      "reason": "Reads the attachment to get the queued command's source id."
     },
     {
       "_key": "a2cee4a07d6926356b9f54b9447b10ea",
@@ -12273,6 +12632,10 @@
       "reason": "readWorkerToken calls tokenSetupMessage again when the file exists but is blank after trimming, giving the same setup guidance for an empty token."
     },
     {
+      "_key": "aa5c4de556e26f04a0504a61ad9ac55e",
+      "reason": "Returns the accepted message in this shape."
+    },
+    {
       "_key": "aad85ea34de1d9b78653ee9ba9f0db60",
       "reason": "decideHandedMerge's merge-stop helper returns a HandedMergeVerdict."
     },
@@ -12397,6 +12760,10 @@
       "reason": "Finds the project folder below the git top so state paths are matched on the right base."
     },
     {
+      "_key": "b0e0f61541dfcc49e9dd8f4b3a895b08",
+      "reason": "Returns the placed messages in this shape."
+    },
+    {
       "_key": "b0f80a8fdeaaf4a3bdfd041075476d6f",
       "reason": "Takes the planner input typed as the resume input."
     },
@@ -12411,6 +12778,10 @@
     {
       "_key": "b223372f6844dbae9d675e04cdd892c2",
       "reason": "Its parameter is the boundary result type."
+    },
+    {
+      "_key": "b23dc7f2873fb3bafb70cd419ec44d50",
+      "reason": "Falls back to the line from the newest shown message when the file's tip does not descend from it."
     },
     {
       "_key": "b24d3c34007ed6fd88e41c04bee1f538",
@@ -12487,6 +12858,10 @@
     {
       "_key": "b5aefc93c7c5260581b7a08607c5b26d",
       "reason": "Resolves the key and its live pane at send time."
+    },
+    {
+      "_key": "b5e7fe39bfe68228482e04e0105a4597",
+      "reason": "Uses a fresh question memory when main hands none over."
     },
     {
       "_key": "b5e92a89f847b317272fff446876d27a",
@@ -12949,6 +13324,10 @@
       "reason": "Saves the pending escalation with its commit and reason, which recordUserAnswer later reads to match the user's answer."
     },
     {
+      "_key": "c902dd03ffdeeb7e63d9062556a1607d",
+      "reason": "Builds the page's conversation rows."
+    },
+    {
       "_key": "c91afb94d838aea856ad80058fb49a90",
       "reason": "Return type for the ok, blocked or unreadable result of the writability check."
     },
@@ -13013,12 +13392,20 @@
       "reason": "The annotation declares the marketplaces array that gatherImageSpec fills in its loop."
     },
     {
+      "_key": "cbd0cc581a4a5e886aa1166350328d61",
+      "reason": "Decides whether the page allows a reply, and why not."
+    },
+    {
       "_key": "cbd90e09fbe1179f7741818b642c1fbb",
       "reason": "Records whether tracked files are clean, which later decides whether a hard reset is safe to run."
     },
     {
       "_key": "cbe27bac18a2369e6e9eed1883ae6736",
       "reason": "closeWorkerPane's refusal path returns a CloseResult with a not-closed status."
+    },
+    {
+      "_key": "cc04c71b3960d79995790c9753afdefa",
+      "reason": "Reads each target's chain to find its newest absorbed message."
     },
     {
       "_key": "cc1dcbef346895bb7038c7e50191cdb4",
@@ -13085,8 +13472,16 @@
       "reason": "Puts the escalation marker into the question text, so the question gate lets it through and the answer hook can recognise it."
     },
     {
+      "_key": "ce6671624e989b0fd15b9addb04b9c34",
+      "reason": "Reads each prompt block as a record before checking that it is text."
+    },
+    {
       "_key": "ce73975bfb4f3551663c66891baccc9d",
       "reason": "Pins each enabled plugin id to its host install."
+    },
+    {
+      "_key": "ce8b52359388fa443020702c43b8104a",
+      "reason": "Picks the session whose transcript the page reads."
     },
     {
       "_key": "ce96f815c01eb8e3e5fdcca28e2d02ce",
@@ -13115,6 +13510,10 @@
     {
       "_key": "cf92d48c2e1f414a893121b804e94c04",
       "reason": "Copies the file through its checked descriptor so only the copy is opened."
+    },
+    {
+      "_key": "cfa9c9bb7aa01edf3ea28d5ed5a42303",
+      "reason": "Its cache keeps chains of this type beside their stamp."
     },
     {
       "_key": "cfc757e059ebfbd26c3fb7c063c3e86a",
@@ -13241,6 +13640,14 @@
       "reason": "Describes why the PR skill is unavailable inside the missing-skill message, so the user knows whether to install it or change the configured skill."
     },
     {
+      "_key": "d476b63d6b37547a4350e96a9f9b3406",
+      "reason": "Adds each reader message's own rows before any absorbed row placed after it."
+    },
+    {
+      "_key": "d4a23d7541bce4c1e203d85640afe891",
+      "reason": "Walks this chain's parent links and boundaries."
+    },
+    {
       "_key": "d4cffdffd28d0fedce2ec3588dc34dd7",
       "reason": "Lists herdr's panes, with null when herdr is unavailable, to find the live manager."
     },
@@ -13303,6 +13710,10 @@
     {
       "_key": "d7dfe6de371afcc7ad18a52bf2e7cc10",
       "reason": "Builds the per-project folder name under the worker transcripts folder."
+    },
+    {
+      "_key": "d80a7a69c2f43042dbfef9e90327b56f",
+      "reason": "Requires the origin to be an object before checking that its kind is human."
     },
     {
       "_key": "d849d019b5537b36cb69c5306c2eb9d4",
@@ -13457,6 +13868,10 @@
       "reason": "Drops the paths the generic exclusion already drops."
     },
     {
+      "_key": "e0d3463516cd461d084b272c69c8188d",
+      "reason": "Decides whether the page allows a pick, and why not."
+    },
+    {
       "_key": "e12a1e0b57a85c17877cbb677b251033",
       "reason": "startWorkerServices takes the StartServicesRequest as its input type."
     },
@@ -13491,6 +13906,10 @@
     {
       "_key": "e3916355f4d0358ad55ee2dad0384e71",
       "reason": "closeReport shell-quotes the worker name in the printed commands."
+    },
+    {
+      "_key": "e39bcbd1b7e986ccf145566fdc43d6d0",
+      "reason": "Places the absorbed messages among the reader's messages, for display only."
     },
     {
       "_key": "e39e7addf891b5f2c4fff9ff88975f26",
@@ -13761,6 +14180,10 @@
       "reason": "Adds the note on where the services' compose files came from."
     },
     {
+      "_key": "f081c59b7edad2c0fc9db9f75f566635",
+      "reason": "Gets an assistant message's tool calls to merge into a tools row."
+    },
+    {
       "_key": "f0c31566e13c1fd8b4b811f09b5a5f2f",
       "reason": "Takes the launcher's host facts and raw maestro.json values as GatherInput."
     },
@@ -13857,8 +14280,16 @@
       "reason": "containerTranscriptDir derives the project key used in its path via transcriptProjectKey."
     },
     {
+      "_key": "f4c2354f6da5a9e29aa4eac9e046ac3e",
+      "reason": "Collects a fresh chain when the cache has no match."
+    },
+    {
       "_key": "f4c3e58f6aa6bd064183922db245168b",
       "reason": "Quotes the checkout root into the git -C prefix that every git command the plan prints starts with."
+    },
+    {
+      "_key": "f4d80999ae8c56849069a6989032f6c6",
+      "reason": "Takes the injected entry reader."
     },
     {
       "_key": "f4df76bef2c818822effa576b5b3c790",
@@ -13867,6 +14298,10 @@
     {
       "_key": "f4e2de6af3c068c3413e318ef61e3fdc",
       "reason": "Refuses a pane that is this session's own or shared with another unfinished worker."
+    },
+    {
+      "_key": "f5159aba6f112a0f92d9e25a93bc916e",
+      "reason": "Takes the injected stamp reader that tells whether the file changed."
     },
     {
       "_key": "f54329999ea2de2a6b411a2db3e42d89",
@@ -13883,6 +14318,10 @@
     {
       "_key": "f5b2fefabdcfb7df6842274df14b0815",
       "reason": "Reads the install step's env var names through envNamesOf."
+    },
+    {
+      "_key": "f6a070952975a71a905c98f69f11a66f",
+      "reason": "Returns a chain reader of this type."
     },
     {
       "_key": "f6aca9bae435cf04621f6f8889c5f107",
@@ -13979,6 +14418,10 @@
     {
       "_key": "fc757ef018dbb912952216403914e697",
       "reason": "Writes the pending escalation to both files."
+    },
+    {
+      "_key": "fc93274b5b37c5082f437283176c949a",
+      "reason": "Searches this chain's parent links for the ancestor."
     },
     {
       "_key": "fca4fd215087dd5691e3df7e094382ef",
