@@ -78,6 +78,7 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
 | 13 | 441 messages sent mid-turn show in the chat (core, guarded: cold review) | main | 440: renderer manager-page.ts, managers-rail skill; blocked by 440, starts after its merge (user, 2026-12-29). Skill edits: commit and merge stops go to the user |
+| 13b | 445 Approve and Reject buttons under a numbered list (guarded: cold review) | main | 442: managers-rail skill, manager-page sub-concept, manager page tests; parallel OK, order 445 then 442, whoever is ready first merges first. 444 (token-saving): guard-design, managers-rail, workers-and-landing skills, second one merges main. Skill edits: commit and merge stops go to the user |
 | 14 | 442 worker tabs with read-only chats (guarded: cold review) | main | 441: core/manager-page.ts, managers-rail skill; blocked by 441. Skill edits: commit and merge stops go to the user |
 | 15 | 443 Chat / Log switch, Other sessions, log page removed, closed logs 7 days | main | 442: manager route, shared chat components, ipc, managers-rail skill; blocked by 442. Bumps plugin.json (whoever merges bumps). Skill edits: commit and merge stops go to the user |
 
@@ -116,3 +117,12 @@ ticket held until it ends; user approved writing, local commit and start).
 CLEANUP HOLD on 441 (user, 2026-12-29: "don't cleanup 441 after the merge we will run some metrics on it"). After its merge:
 no `close-worker`, no `finish-worker`, no `prune`. Keep pane w1:p29, worktree, branch, session log, kept conversation and
 handoff files until the user lifts the hold. 442 can still start.
+
+445 written (plan review F1 to F9 all agreed; supersedes "ticket not approved yet" above). NOT to be spawned before
+`.claude/maestro-tasks/notes/approval-menu-screen.md` exists and is committed, even when `ready` says [spawn].
+Recording, at 441's commit stop (then its merge stop if missed): end the text before the menu with a numbered list, start
+`bash /tmp/claude-501/capture-menu.sh /tmp/claude-501/menu-441` in the background, then ask. It saves screen, pane list and herdr version. Note
+holds: screen, pane `agent_status`, pending AskUserQuestion entry, other calls without a result (the background capture call has
+its result), Claude Code and herdr versions. Redact home paths, names, ids, sockets and unrelated conversation; keep line structure,
+widths, numbering, cursor marks, labels.
+At 442's launch: send it `442-direction-merge-order.md`.

@@ -3613,5 +3613,12 @@
     "status": "ready",
     "blockedBy": [],
     "epic": "token-saving"
+  },
+  "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md"
+    ],
+    "epic": "manager-sidebar"
   }
 }
