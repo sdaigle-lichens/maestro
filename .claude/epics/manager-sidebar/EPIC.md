@@ -126,3 +126,7 @@ holds: screen, pane `agent_status`, pending AskUserQuestion entry, other calls w
 its result), Claude Code and herdr versions. Redact home paths, names, ids, sockets and unrelated conversation; keep line structure,
 widths, numbering, cursor marks, labels.
 At 442's launch: send it `442-direction-merge-order.md`.
+
+441 hold, images (maestro-mgr-9fd8e550, 2026-12-29): building the worker image also prunes; 441's image is safe only while its
+container runs. Leave 441's session open. If it has stopped, build no image (442 or 445 launch asking for one included) before asking
+the user. That manager runs no prune and asks before it builds.
