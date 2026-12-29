@@ -130,3 +130,12 @@ At 442's launch: send it `442-direction-merge-order.md`.
 441 hold, images (maestro-mgr-9fd8e550, 2026-12-29): building the worker image also prunes; 441's image is safe only while its
 container runs. Leave 441's session open. If it has stopped, build no image (442 or 445 launch asking for one included) before asking
 the user. That manager runs no prune and asks before it builds.
+
+Approve button, 441 commit menu recorded (2026-12-29, Claude Code 2.1.358, herdr 0.9.5; raw in the session temp folder, menu-441.*):
+- Screen holds ONE `1.` run (the text before the menu was drawn as a summary, its list was not on screen). Labels, order, cursor
+  as `menuOptions` wants. So the numbered-list cause does NOT apply to this menu.
+- herdr gave `agent_status: done` just after the menu was drawn, not `blocked`. `loadManagerPage` reads a menu only when `blocked`
+  (manager-page.ts:387), `answerManagerMenu` needs it too (:582). New main suspect. One sample only.
+- A rule line with the session name follows the menu's footer: 445's "nothing but blank lines after the footer" is wrong.
+- At 441's merge stop, run the same script (now logs the status every second until the menu closes) as menu-441-merge.
+- 445's text needs an edit after that (user's approval, it is not running). Hold 445 until then.
