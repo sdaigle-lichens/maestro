@@ -3504,6 +3504,10 @@
     "blockedBy": [
       "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md"
     ],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "9785023f8c465dd494d7729e77f386b88d39e402",
+      "at": "2026-12-29T14:06:54.978Z"
+    }
   }
 }
