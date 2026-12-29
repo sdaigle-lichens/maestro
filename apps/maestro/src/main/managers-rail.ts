@@ -22,7 +22,8 @@ import type {
 } from "../core/contracts.js";
 import { nodeHerdr } from "../core/herdr-client.js";
 import { nodeHerdrEvents } from "../core/herdr-events.js";
-import { readStoredMessages } from "../core/index.js";
+import { readStoredMessages, readTranscriptEntries, storedTranscriptStamp } from "../core/index.js";
+import { absorbedWatcher, cachedChainReader } from "../core/manager-absorbed.js";
 import { loadManagerCompletions } from "../core/manager-completions.js";
 import { createQuestionMemory } from "../core/manager-question-memory.js";
 import {
@@ -67,6 +68,27 @@ const rereads = olderViewRereads({
     rereadManager(key, { transcripts, inFlight: () => inFlight, refresh: refreshManagers, notify: notifyActivity }),
 });
 const questions = createQuestionMemory({ onView: (key, older) => rereads.report(key, older) });
+/**
+ * `441`: the transcript chain reader for the user's messages a manager absorbed mid-turn (display rows on the page),
+ * reused while a session's file is unchanged, and the watcher that reloads an open page when one is absorbed: herdr's
+ * status stays `working` then, so no event or rail push says so.
+ */
+const readChain = cachedChainReader(readTranscriptEntries, storedTranscriptStamp);
+const absorbed = absorbedWatcher(readChain);
+
+/**
+ * After each refresh: the working managers whose newest absorbed message changed get a `managers:activity` push, so
+ * an open page reloads (at the event or the 15 s backstop poll). Reads only working managers with a known session;
+ * never throws.
+ */
+async function notifyAbsorbed(next: ManagersSnapshot): Promise<void> {
+  const targets = next.avatars.flatMap((a) => {
+    const sessionId = transcripts.get(a.key)?.sessionId;
+    return a.state === "working" && sessionId ? [{ key: a.key, sessionId, dirs: [a.projectRoot] }] : [];
+  });
+  const keys = await absorbed.check(targets).catch(() => []);
+  if (keys.length > 0) notifyActivity(keys);
+}
 
 function seenFile(): string {
   return path.join(app.getPath("userData"), "managers-seen.json");
@@ -95,6 +117,7 @@ export function refreshManagers(): Promise<ManagersSnapshot> {
   })
     .then((next) => {
       publish(next);
+      void notifyAbsorbed(next);
       return next;
     })
     .finally(() => {
@@ -181,7 +204,7 @@ export async function markManagerSeen(key: unknown): Promise<ManagersSnapshot> {
  * screen). Any project's manager, not only the open project's; an unknown key answers `unknown`.
  */
 export function managerPage(key: unknown): Promise<ManagerPageResult> {
-  return loadManagerPage(key, { herdr, readMessages: readStoredMessages, questions });
+  return loadManagerPage(key, { herdr, readMessages: readStoredMessages, questions, readChain });
 }
 
 /**

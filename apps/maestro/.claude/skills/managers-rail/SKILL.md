@@ -3,8 +3,8 @@ name: managers-rail
 description: "The desktop app's managers rail and manager page: the herdr client, avatars, badges, Not running group, reply box, menu buttons, review file. Use when editing herdr-client.ts, managers.ts or manager-*.ts, or when an avatar, badge, start command, reply or menu button misbehaves."
 metadata:
   type: concept-skill
-  version: "1.9"
-  last-update: a65afb7248b24a45de0c276eceeea5eef9e8b1fc
+  version: "1.10"
+  last-update: 6783e9669f4891be9a1c8270b195aa0ea52aa695
 ---
 
 # Managers rail
@@ -30,6 +30,7 @@ session given the manager role with no task) also has one avatar per session, se
 | `renderer/src/utils/managers-context.tsx` | `ManagersProvider`: subscribes to pushes, seeds once, wraps `markSeen` and `copyStartLine`. |
 | `renderer/src/utils/managers.ts` | Pure renderer helpers: tooltip lines, start-line toasts, readable text on a colour. |
 | `core/manager-page.ts` | The manager page's rules: the reply and pick refusals, the conversation rows, the pinned question, `loadManagerPage`, `replyToManager`, `pickManagerOption`, `focusManager`. |
+| `core/manager-absorbed.ts` | `441`: the user's messages a manager absorbed mid-turn, as display rows: the authorship rule (`humanQueuedPrompt`), placement (`absorbedRows`), the chain cache and the refresh watcher. Guarded (`guard-design`). |
 | `renderer/src/routes/manager.$key.tsx` | The manager page an avatar click opens (`/manager/$key`). |
 | `renderer/src/components/manager-reply-box.tsx` | The reply box: usable while the manager waits or works; disabled with main's reason when blocked or not live. Up or Down from an empty box, with options shown, moves focus to the options (`440`). |
 | `renderer/src/components/manager-question-options.tsx` | The pinned question's pick list (`362`): the numbered options as a listbox; Up/Down and Tab/Shift+Tab move (`440`), Enter or click sends `<number>. <text>` through `managers:pick`. |
@@ -191,8 +192,7 @@ A manager that belongs to no epic gets an avatar too: one per session, across al
 - **Key only.** The renderer sends `<main checkout root>#<slug>`. `resolveKey` checks the epic exists in that project. Each call re-derives the pane with `findLiveManager` (the same join); the renderer never names a pane id.
 - **Reply rule** (`replyRefusal`): `waiting` (herdr idle or done) and `working` take a reply; Claude Code holds a message typed mid-turn and reads it during or after the turn. `blocked` and not-live are refused with a reason and nothing is typed. The state is read from herdr at send time, not from the cached snapshot. `436`: the screen is checked for a menu before typing (see below). Blank text is `empty`; herdr refusing the prompt is `failed`. A success returns the state and `sentAt`.
 - **Pick rule** (`pickRefusal`, `managers:pick`): only `waiting`, and only while herdr names it `idle` or `done` (`WAITING_STATUSES`, `436`). A pick answers the question on screen, so `working` is refused, as are blocked and not-live. `pickManagerOption` re-reads the pane and the transcript, then looks the pane up once more as the last step before typing: `working`, blocked and not-live are refused again. `changed` when the open question is no longer the one the page showed, has no such option, or the pane or session differs from the one whose transcript was read. The window left is that last lookup. Nothing is typed on any refusal. The page's `canPickOption` and `pickBlockedReason` carry this rule; the pick list is disabled with `pickHint`.
-- **Waiting row** (`414`): each send (a reply or a pick) adds one `PendingReply` to the route's state for that manager, kept only while its page is open. `unmatchedPendingReplies` drops it when a transcript `user` row has the same trimmed text and an `at` not before `sentAt`, one row per send, oldest first, so it never shows twice. A row with no `at` matches nothing. Its label (`pendingReplyLabel`) says only that it was sent (and that the manager was working then) with no confirmation yet that it was read.
-- **Limit:** a message the manager absorbs mid-turn is a `queued_command` attachment, and `getSessionMessages` never returns attachments, so no transcript row appears for it. Its waiting row stays until the page closes, and the app never says it was read. The exact on-disk shape of a human-typed mid-turn message is not yet observed on a live host.
+- **Waiting row** (`414`): each send (a reply or a pick) adds one `PendingReply` to the route's state for that manager, kept only while its page is open. `unmatchedPendingReplies` drops it when a transcript `user` row has the same trimmed text and an `at` not before `sentAt`, one row per send, oldest first, so it never shows twice. A row with no `at` matches nothing. The user rows include the absorbed ones (below), so a send matches at most one row of either kind. Its label (`pendingReplyLabel`) says only that it was sent (and that the manager was working then) with no confirmation yet that it was read.
 - **Verbatim send:** `herdr.promptAgent(paneId, text)`. A sent reply drops that key's transcript cache and triggers a poll, so the badge catches up.
 - **Conversation** (`conversationEntries`): manager text (marked questions flagged), the person's replies, other user-turn input, and consecutive tool calls merged into one `tools` row. Subagent messages and tool results are left out. The newest `MANAGER_PAGE_MAX_ENTRIES` (400) rows are kept; the rest are counted in `omittedEntries`.
 - **Pinned question:** `openQuestionIndex`, the same rule as the badge, read through the question memory (`436`, below). It can be outside `entries` when the list is cut.
@@ -203,6 +203,21 @@ A manager that belongs to no epic gets an avatar too: one per session, across al
 - **Any project:** the page reads its own epic, transcript and pane, not the open project's.
 
 The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on each rail push, after a reply or pick, and on each `managers:activity` push that names its key (`managers.onActivity`). `components/manager-reply-box.tsx` calls `managers.reply`. "Open in herdr" calls `managers.focus` (`herdr agent focus`).
+
+## Absorbed messages (`441`)
+
+A message the user typed while the manager worked, which the manager read mid-turn, shows as a `user` row. Display only: question, reply, pick and menu rules still read the SDK reader's messages alone.
+
+- **Source.** The session's transcript file, read again read-only through `readTranscriptEntries` in `agent-sdk.ts` (the SDK's `@alpha` `importSessionToStore`, pinned 0.3.241). Tried in the pane's cwd, then the main checkout. Nothing is stored by the app. The SDK reader drops `queued_command` attachments, which is why the file is read.
+- **Authorship** (`humanQueuedPrompt`, fail closed). All must hold: `type` `attachment` with a string `uuid`; `isSidechain` exactly `false`; not `isMeta`; no `teamName`; attachment `type` `queued_command`, `commandMode` `prompt`, not `isMeta`; `origin.kind` exactly `human`; `humanTurn` `true` or absent (`false` is never shown); prompt a string or text blocks only, non-empty. Channel, peer and other origins are refused. The text never decides.
+- **Placement** (`absorbedRows`). By `parentUuid`, never by time: after the nearest ancestor the reader returned, on the branch the page shows. Only messages after the file's last compaction boundary count. A message whose `source_uuid` is already a reader message is left out.
+- **Cache** (`cachedChainReader`). A session's chain is reused while its file stamp (size and mtime) is unchanged; `CHAIN_CACHE_MAX` is 8.
+- **Refresh** (`absorbedWatcher`, `main/managers-rail.ts`). After each refresh, a working manager whose newest absorbed message changed gets a `managers:activity` push, so an open page reloads. The first check of a key only records.
+- **Waiting row.** One-to-one with the user rows above: a waiting row is replaced by the matching `user` row, whether the reader's or an absorbed one.
+- **Known limits.**
+  - An absorbed message in a compaction's preserved segment does not show.
+  - A new absorbed message appears at the next rail refresh, not at once.
+  - An app-sent message and one typed in the terminal look the same.
 
 ## The chat view and keyboard control (`440`)
 

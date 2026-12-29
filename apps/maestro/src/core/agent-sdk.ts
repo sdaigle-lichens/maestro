@@ -2221,6 +2221,54 @@ export async function readStoredMessages(sessionId: string, dir: string): Promis
 }
 
 /**
+ * `441`: one stored transcript's entries, ALL of them (attachments included), handed to `onEntry` one by one in file
+ * order, for the manager page's absorbed messages (`manager-absorbed.ts`). `getSessionMessages` has no option to
+ * return attachments (0.3.241), so this goes through the SDK's `importSessionToStore` (alpha) into a store that keeps
+ * nothing: the SDK finds the file exactly as `getSessionMessages` does (the same lookup over `dir` and its
+ * worktrees) and skips an unparseable line (a half-written last line). Read-only: the file is never written.
+ * Subagent transcripts are not read. Never throws: false when the file is missing or unreadable, `onEntry` threw, or
+ * the SDK refused (an invalid session id).
+ */
+export async function readTranscriptEntries(
+  sessionId: string,
+  dir: string,
+  onEntry: (entry: unknown) => void
+): Promise<boolean> {
+  if (!sessionId || !dir) return false;
+  try {
+    // Literal specifier, not AGENT_SDK_PACKAGE — see the note at the query above.
+    const { importSessionToStore } = await import("@anthropic-ai/claude-agent-sdk");
+    const sink = {
+      append: async (_key: unknown, entries: unknown[]): Promise<void> => {
+        for (const entry of entries) onEntry(entry);
+      },
+      load: async (): Promise<null> => null,
+    };
+    await importSessionToStore(sessionId, sink, { dir, includeSubagents: false });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `441`: a stamp of one stored transcript (its size and modified time, from the SDK's `getSessionInfo`, which reads
+ * only the file's head and tail), so the page's reader can reuse what it read while the file is unchanged. Null when
+ * the SDK gives no size (not found, a sidechain session, no summary) or fails. Never throws.
+ */
+export async function storedTranscriptStamp(sessionId: string, dir: string): Promise<string | null> {
+  if (!sessionId || !dir) return null;
+  try {
+    // Literal specifier, not AGENT_SDK_PACKAGE — see the note at the query above.
+    const { getSessionInfo } = await import("@anthropic-ai/claude-agent-sdk");
+    const info = await getSessionInfo(sessionId, { dir });
+    return info && typeof info.fileSize === "number" ? `${info.fileSize}:${info.lastModified}` : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The `SettingsPort` the composition root hands to the preview.
  *
  * A one-line factory rather than the function itself, so that what `src/main/ipc.ts` passes reads
