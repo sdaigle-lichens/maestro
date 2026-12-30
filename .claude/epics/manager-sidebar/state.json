@@ -190,12 +190,12 @@
     {
       "name": "manager-sidebar-451",
       "task": ".claude/maestro-tasks/451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
-      "pane": "w1:p2N",
       "added_at": "2026-12-30T20:55:10.208Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-30T23:58:20.798Z"
     },
     {
       "name": "manager-sidebar-450",
