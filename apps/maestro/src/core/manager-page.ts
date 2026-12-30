@@ -212,39 +212,46 @@ export function conversationEntries(
     for (const row of after.get(i) ?? [])
       entries.push(
         row.unclear
-          ? { kind: "input", id: row.id, text: row.text, unattributed: true }
-          : row.at
-            ? { kind: "user", id: row.id, text: row.text, at: row.at }
-            : { kind: "user", id: row.id, text: row.text }
+          ? { kind: "input", id: row.id, text: row.text, unattributed: true, ...atField(row.at) }
+          : { kind: "user", id: row.id, text: row.text, ...atField(row.at) }
       );
   });
   return entries;
 }
 
-/** The rows one reader message adds (`conversationEntries`). */
+/**
+ * `449`: a row's `at` field: the ISO time the transcript recorded (the SDK reader's `timestamp`, passed through for
+ * the agent's messages as for the user's), or no field when it recorded none or one that does not parse.
+ */
+function atField(value: unknown): { at?: string } {
+  return typeof value === "string" && value !== "" && !Number.isNaN(Date.parse(value)) ? { at: value } : {};
+}
+
+/** The rows one reader message adds (`conversationEntries`). `449`: each row carries its message's `at`. */
 function addMessageRows(entries: ManagerConversationEntry[], m: ManagerMessage, i: number): void {
   if (m.parent_tool_use_id) return;
   const id = messageId(m, i);
+  const at = atField(m.timestamp);
   if (m.type === "assistant") {
     if (isManagerText(m))
-      entries.push({ kind: "manager", id, text: textOf(m.message).trim(), question: isMarkedQuestion(m) });
+      entries.push({ kind: "manager", id, text: textOf(m.message).trim(), question: isMarkedQuestion(m), ...at });
     const calls = toolUses(m.message);
     if (calls.length === 0) return;
     const last = entries[entries.length - 1];
+    // `449`: a merged run keeps the time of the message that started it (its first call's).
     if (last?.kind === "tools") last.calls.push(...calls);
-    else entries.push({ kind: "tools", id: `${id}:tools`, calls });
+    else entries.push({ kind: "tools", id: `${id}:tools`, calls, ...at });
     return;
   }
   if (m.type !== "user") return;
   const text = textOf(m.message).trim();
   if (!text) return; // a tool result: its call is already in a tools row
   if (!isUserReply(m)) {
-    entries.push({ kind: "input", id, text });
+    entries.push({ kind: "input", id, text, ...at });
     return;
   }
   // `414`: when the transcript recorded it, so the page can match the row it showed for a reply it just sent.
-  const at = typeof m.timestamp === "string" && m.timestamp ? m.timestamp : null;
-  entries.push(at ? { kind: "user", id, text, at } : { kind: "user", id, text });
+  entries.push({ kind: "user", id, text, ...at });
 }
 
 /** `268`/`362`: the pinned question for the open marked question `m` (its `messageId`): text and parsed options. */

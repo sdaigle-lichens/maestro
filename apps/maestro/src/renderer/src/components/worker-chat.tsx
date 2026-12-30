@@ -170,18 +170,18 @@ export default function WorkerChat({
 export function WorkerRow({ entry, testId = "worker-entry" }: { entry: WorkerConversationEntry; testId?: string }) {
   switch (entry.kind) {
     case "worker":
-      return <AgentTextRow testId={testId} kind="worker" text={entry.text} />;
+      return <AgentTextRow testId={testId} kind="worker" text={entry.text} at={entry.at} />;
     case "user":
-      return <UserRow testId={testId} text={entry.text} />;
+      return <UserRow testId={testId} text={entry.text} at={entry.at} />;
     case "manager-message":
-      return <ManagerMessageRow testId={testId} text={entry.text} />;
+      return <ManagerMessageRow testId={testId} text={entry.text} at={entry.at} />;
     case "unattributed":
-      return <UnattributedRow testId={testId} text={entry.text} />;
+      return <UnattributedRow testId={testId} text={entry.text} at={entry.at} />;
     case "launch-prompt":
-      return <LaunchPromptRow testId={testId} text={entry.text} />;
+      return <LaunchPromptRow testId={testId} text={entry.text} at={entry.at} />;
     case "input":
-      return <InputRow testId={testId} text={entry.text} />;
+      return <InputRow testId={testId} text={entry.text} at={entry.at} />;
     case "tools":
-      return <ToolsRow testId={testId} calls={entry.calls} />;
+      return <ToolsRow testId={testId} calls={entry.calls} at={entry.at} />;
   }
 }
