@@ -61,6 +61,8 @@ the approval, human-review and question gates, and parts of `maestro-task-status
   with no guard after the worker is already recorded finished**, so a stale bundle fails late.
 - `manager-approval.ts`: the approve, approval-escalate and approval-check commands, the gate's
   recorder and `parseEscalationAnswers`. The hook reads this bundle lazily, so an older install without it still works.
+- `worker-coverage.ts` (`workerCoverage`) and the `gate-project.ts` it reaches (`gateProjectConfig`, `289`, `398`): a change to either is in the bundle, so it needs a plugin bump.
+- `herdr-client.ts` is bundled here (`isHerdrPaneId`, the herdr port). `herdr-events.ts` must never be imported from this graph (`363`, see `managers-rail`).
 - `worker-delivery.ts`: `deliverToWorker`, `deliveryReport`, `managerMessageLine`, `verdictMessage`,
   `mergeOutcomeMessage`, `answerMessage`, `approvalDecisionMessage`, `herdrPaneRunner`;
   `mergeOutcomeNotifiesWorker` (called inside the merge-outcome try/catch: no message, never a failed

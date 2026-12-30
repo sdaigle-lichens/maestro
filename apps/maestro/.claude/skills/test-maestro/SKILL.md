@@ -1,5 +1,5 @@
 ---
-name: test-maestro-desktop
+name: test-maestro
 description: "Drives the Maestro desktop app in a real Electron window over the Chrome DevTools Protocol. Use when checking UI behaviour, canvas layout, rendering or save/reopen in a running window or the packaged build, or when writing test/core/ tests that spawn the installed hook scripts."
 ---
 

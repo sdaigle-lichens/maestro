@@ -350,6 +350,28 @@
       "hash_seen": "2beb4dde51cdb5e9b0695c056b5deef85a173bd5685325413dca5c7b69c74c2a"
     },
     {
+      "_key": "2fc2d3864c8149b8f82fcade2525ae81",
+      "purpose": "Hands every entry of one stored transcript, attachments included, to a callback in file order, through the SDK's alpha importSessionToStore and a store that keeps nothing. Read-only and never throws: false when the file is missing or unreadable, or the callback threw.",
+      "inputs": [
+        "sessionId",
+        "dir: the folder the session ran in",
+        "onEntry: called once per entry"
+      ],
+      "outputs": [
+        "whether the transcript was read"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "sdk-import",
+        "transcript"
+      ],
+      "sig_seen": "function readTranscriptEntries(sessionId: string, dir: string, onEntry: (entry: unknown) => void): Promise<boolean>",
+      "hash_seen": "1e5b1d6b3f9aa9c671ed85cb68b9133ef33317f51d81ff650c58dbf718b49896"
+    },
+    {
       "_key": "324f457a93c071bb7a23fae7c96af9f9",
       "purpose": "Provides session state and actions to the window: it holds the single subscription to session events for the life of the window, routes each event to transcript, prompt, question, scope or spend state, and exposes the start, say, answer, resume, end and related calls through context.",
       "inputs": [
@@ -1276,6 +1298,27 @@
       ],
       "sig_seen": "function rederiveSessionName(claudeDir: string, sessionId: unknown): { name: string; role: SessionNameRole; } | null",
       "hash_seen": "98a87fe5aafa6e9bf220f943614d68c6c486ba6e99c78f610b512f2b3e2a0fb3"
+    },
+    {
+      "_key": "afb3eeac98d18073c876d80704862c66",
+      "purpose": "Returns a stamp of one stored transcript, its size and modified time from the SDK's getSessionInfo, so a reader can reuse its last read while the file is unchanged. Null when the SDK gives no size or fails.",
+      "inputs": [
+        "sessionId",
+        "dir: the folder the session ran in"
+      ],
+      "outputs": [
+        "the stamp or null"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "sdk-import",
+        "transcript"
+      ],
+      "sig_seen": "function storedTranscriptStamp(sessionId: string, dir: string): Promise<string | null>",
+      "hash_seen": "d7aeea9df5818397f90ddab5524468b8c43e33e7ea5684ecea58b32ccfa9371e"
     },
     {
       "_key": "aff8b474a9e6a628954ed6077b139184",

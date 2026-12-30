@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.60"
-  last-update: af6f7fc9b5cb881f25f3434c8827f916f4bfcaad
+  version: "3.61"
+  last-update: dfc0aefce3a9adce7d84e05d62058cd225abc4a7
   cleaned-size: 15185
   cleaned-sub-size: 43985
 ---
@@ -30,7 +30,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | A merge check, a path list, a git call, the rebase | [Landing code](sub-concepts/landing-code.md) |
 | `docker-merge`, `close-worker`, `finish-worker`, a `!` line for them | [Host commands](sub-concepts/host-commands.md) |
 | State a running container reads: the merge turn, test record, stamps | [Stale container](sub-concepts/stale-container.md) |
-| `manager-page.ts`, `manager-menu.ts`, `manager-question-memory.ts`, `manager-completions.ts` (the app's manager page) | "Manager page" below, then [Manager page](sub-concepts/manager-page.md) |
+| `manager-page.ts`, `manager-absorbed.ts`, `manager-menu.ts`, `manager-question-memory.ts`, `manager-completions.ts` (the app's manager page) | "Manager page" below, then [Manager page](sub-concepts/manager-page.md) |
 | Tests for any of these | [Test notes](agents/test.md) |
 
 ## Worker files
@@ -52,7 +52,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `worker-delivery.ts` | `deliverToWorker` types a `[manager message]` line into a Docker worker's pane; `sendToWorker`, `approve` and `review-verdict` go through it. `checkWorkerPane` makes the pane checks for all: refuses a finished worker, the caller's own pane and a pane recorded for another unfinished worker. Also the `close-worker` and pinned `finish-worker` gates. |
 | `docker-reason.ts` | `dockerFailureReason`: the one rule for which line of a failed docker call a message shows. |
 | `worker-coverage.ts` | `workerCoverage`: is a container worker covered: `host`, `unknown` (task not established), `refused` (config refused) or `known`. Used by the Step 1 line and the pre-claim hook. |
-| `worker-question-gate.ts`, `worker-question-filing.ts` | Which questions a worker may ask the user, and the filing of a refused one. |
+| `worker-question-gate.ts`, `worker-question-filing.ts` | Which questions a worker may ask the user, and the filing of a refused one. `step1ManagerQuestionNote` builds the Step 1 line's clause for a covered worker. |
 | `worker-hook-proof.ts` | The proof that a container's hooks ran. |
 
 ## Manager and epic files
@@ -86,6 +86,11 @@ Display, resolution order and accepted limits: `managers-rail`.
   transcript view for a few seconds. `createQuestionMemory` (`manager-question-memory.ts`), one instance in main for
   the badge, the page and the pick, keeps a question open until newer evidence closes it. It never weakens a pick:
   the fresh read must still contain the question.
+- **Absorbed messages are display only (`441`).** `manager-absorbed.ts` turns the user's messages that the manager
+  read mid-turn into `user` rows for `conversationEntries`. They are never evidence of an answer or an approval: the
+  question, reply, pick, menu and approval rules read only the SDK reader's `messages`. Authorship
+  (`humanQueuedPrompt`) is judged by the entry's structure, never its text, and fails closed. An unreadable
+  transcript adds no rows. Rules and limits: `managers-rail`, "Absorbed messages".
 
 ## Landing files
 

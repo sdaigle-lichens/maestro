@@ -136,6 +136,16 @@
       "manager_approval": true,
       "approvals_in_manager": true,
       "code_mode": true
+    },
+    {
+      "name": "manager-sidebar-442",
+      "task": ".claude/maestro-tasks/442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "pane": "w1:p2B",
+      "added_at": "2026-12-29T20:02:24.712Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -1410,6 +1420,13 @@
       "file": "inbox/r055-441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md",
       "at": "2026-12-29T19:58:31.502Z",
       "from": "manager-sidebar-441"
+    },
+    {
+      "kind": "ack",
+      "id": "r055",
+      "file": "inbox/r055-441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md",
+      "at": "2026-12-29T20:02:15.026Z",
+      "by": "maestro-mgr-aca736ab"
     }
   ],
   "boundaries": {

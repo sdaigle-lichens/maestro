@@ -800,12 +800,12 @@
     {
       "name": "token-saving-444",
       "task": ".claude/maestro-tasks/444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
-      "pane": "w1:p2A",
       "added_at": "2026-12-29T19:37:28.608Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-29T20:07:05.335Z"
     }
   ],
   "log": [
@@ -10201,6 +10201,21 @@
       "file": "inbox/r408-444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
       "at": "2026-12-29T19:55:57.615Z",
       "by": "maestro-mgr-9fd8e550"
+    },
+    {
+      "kind": "report",
+      "id": "r409",
+      "task": "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
+      "file": "inbox/r409-444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
+      "at": "2026-12-29T20:05:24.728Z",
+      "from": "token-saving-444"
+    },
+    {
+      "kind": "ack",
+      "id": "r409",
+      "file": "inbox/r409-444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
+      "at": "2026-12-29T20:06:42.503Z",
+      "by": "maestro-mgr-9fd8e550"
     }
   ],
   "boundaries": {
@@ -10210,9 +10225,9 @@
     }
   },
   "merge_turn": {
-    "task": "439-the-reviewer-reuses-the-last-affected-tests-run-and-the-test-agent-says-when-new-tests-weren-t-shown-to-fail-on-the-old-code.md",
-    "base": "5035f8c116d6e296016394ee6c367f53b69edec3",
-    "at": "2026-12-29T18:54:25.295Z"
+    "task": "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
+    "base": "6c8fc9212d851add3b29349969d7611a24ab7462",
+    "at": "2026-12-29T20:02:28.762Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -10652,6 +10667,12 @@
       "base": "5035f8c116d6e296016394ee6c367f53b69edec3",
       "result": "green",
       "at": "2026-12-29T18:56:57.437Z"
+    },
+    "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md": {
+      "commit": "7fd28bc1e317e99f7ba6a78df7102240fbd1d6cb",
+      "base": "6c8fc9212d851add3b29349969d7611a24ab7462",
+      "result": "green",
+      "at": "2026-12-29T20:05:06.922Z"
     }
   },
   "suite_attempts": {

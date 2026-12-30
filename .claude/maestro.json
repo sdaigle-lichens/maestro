@@ -26,7 +26,7 @@
     "rule-view",
     "agents-view",
     "log-view",
-    "test-maestro-desktop",
+    "test-maestro",
     "code-graph:scribe",
     "react-stack:react-stack",
     "workers-and-landing",
@@ -70,7 +70,7 @@
         "fast-test-suite"
       ],
       "referenced_skills": [
-        "test-maestro-desktop"
+        "test-maestro"
       ]
     },
     {
