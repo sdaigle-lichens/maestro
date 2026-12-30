@@ -3666,7 +3666,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "f661c4bf7a7d1ee36c89c590fd4c642fc7066945",
+      "at": "2026-12-30T22:11:18.726Z"
+    }
   },
   "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md": {
     "status": "done",
@@ -3679,7 +3683,7 @@
     }
   },
   "450-the-manager-page-shows-allow-and-deny-when-a-permission-prompt-is-open-whatever-herdr-calls-the-status.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
       "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md"
