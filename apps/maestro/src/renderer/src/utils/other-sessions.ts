@@ -29,6 +29,11 @@ export function otherSessionInitials(name: string): string {
   return (word.slice(0, 2) || "?").toUpperCase();
 }
 
+/** `448`: the rectangle's second line: the state in words, and "no herdr pane" when only a heartbeat found it. */
+export function otherSessionStateLine(s: Pick<OtherSession, "state" | "paneId">): string {
+  return s.paneId ? otherSessionStateLabel(s.state) : `${otherSessionStateLabel(s.state)} (no herdr pane)`;
+}
+
 /** The last folder name of a path. */
 function folderName(p: string): string {
   return p.split(/[\\/]/).filter(Boolean).pop() ?? p;
@@ -38,7 +43,7 @@ function folderName(p: string): string {
 export function otherSessionTooltipLines(s: OtherSession): string[] {
   const lines = [s.name, `Project: ${s.projectName}`];
   if (s.worktree) lines.push(`Worktree: ${folderName(s.worktree)}`);
-  lines.push(s.paneId ? otherSessionStateLabel(s.state) : `${otherSessionStateLabel(s.state)} (no herdr pane)`);
+  lines.push(otherSessionStateLine(s));
   return lines;
 }
 

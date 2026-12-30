@@ -32,6 +32,7 @@ import {
   storedTranscriptStamp,
 } from "../core/index.js";
 import { absorbedWatcher, cachedChainReader } from "../core/manager-absorbed.js";
+import { liveWorkersOf } from "../core/manager-blocked-workers.js";
 import { loadManagerCompletions } from "../core/manager-completions.js";
 import { createQuestionMemory } from "../core/manager-question-memory.js";
 import {
@@ -140,6 +141,15 @@ function seenFile(): string {
   return path.join(app.getPath("userData"), "managers-seen.json");
 }
 
+/** `448`: called with each snapshot a herdr read produced (the notification decision); never the seen-mark's copy. */
+const refreshListeners = new Set<(next: ManagersSnapshot) => void>();
+
+/** `448`: runs `cb` after every refresh with its snapshot. Returns the unsubscribe. */
+export function onManagersRefreshed(cb: (next: ManagersSnapshot) => void): () => void {
+  refreshListeners.add(cb);
+  return () => refreshListeners.delete(cb);
+}
+
 function publish(next: ManagersSnapshot): void {
   snapshot = next;
   const text = JSON.stringify(next);
@@ -160,10 +170,18 @@ export function refreshManagers(): Promise<ManagersSnapshot> {
     seen: readSeen(seenFile()),
     transcripts,
     questions,
+    workersOf: liveWorkersOf,
   })
     .then((next) => {
       publish(next);
       void notifyAbsorbed(next);
+      for (const cb of refreshListeners) {
+        try {
+          cb(next);
+        } catch (e) {
+          console.error("[managers-rail] refresh listener failed:", e);
+        }
+      }
       return next;
     })
     .finally(() => {

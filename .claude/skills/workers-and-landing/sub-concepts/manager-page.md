@@ -11,6 +11,9 @@ Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro
 | `manager-absorbed.ts` | The messages the manager read mid-turn, as rows. |
 | `manager-completions.ts` | The reply box's completion lists for the manager's own project: skills, project and user `.claude/commands`, agents, tracked files up to `COMPLETION_FILES_MAX`. Read-only, never throws. |
 | `worker-conversation.ts` | The worker tabs' conversations. Guarded (`guard-design`). |
+| `core/manager-blocked-workers.ts` | `448`: `liveWorkersOf`, the blocked-worker count per manager (ongoing workers that pass `checkWorkerLivePane`, with herdr's state). Kept out of `managers.ts` (import cycle). |
+| `core/manager-notifications.ts` | `448`: the notification decision (`createNotificationDecider`), `notificationText`, `managerLabel`, and the two choices' file (`readNotificationSettings`, `writeNotificationSettings`). Pure. |
+| `main/notifications.ts` | `448`: shows Electron notifications, the click (`openManagerPage`, `takePendingOpen`), logs the OS refusal (`failed`), the settings IPC bodies. |
 
 ## Keys and typed text
 
@@ -51,6 +54,16 @@ Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro
   the transcript (never a renderer path), checks it through one descriptor (`withSafeReviewFd`: single-link
   regular file, `O_NOFOLLOW`, real parent folders, same inode), copies it into a fresh `0700` folder under the
   app's userData, and opens the copy. Rules: `guard-design` row 8.
+
+## Sidebar badge and notifications (`448`)
+
+- The blocked-worker count is computed by `liveWorkersOf` in `manager-blocked-workers.ts`, never in `manager-page.ts`
+  (it imports `worker-conversation.ts`, which imports `managers.ts`). It calls the guarded `checkWorkerLivePane` and
+  `ongoingWorkers` read-only; do not edit the guarded module for it.
+- **Known limit:** an approval menu open in a worker may read as `idle` in herdr, so that worker is not counted as blocked
+  (the same limit as the manager's menu, `445`).
+- The notification rules, the two switches and the click are in `managers-rail` ("Sidebar, blocked badge and notifications").
+  A click opens the manager's page through `notifications:openManager`, or `takePendingOpen` on a window opened by the click.
 
 ## Worker tabs (`442`)
 

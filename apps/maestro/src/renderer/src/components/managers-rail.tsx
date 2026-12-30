@@ -1,27 +1,50 @@
-// `267`: the managers rail, the far-right column of the root layout beside the session pane.
+// `267`: the managers sidebar, the far-right column of the root layout beside the session pane.
 //
-// One avatar per live epic manager in herdr, across EVERY project (not only the open one), and `435` one per live
-// non-epic manager session (lone tasks, or none yet): initials (a session manager: its latest task's number) on the
-// manager's fixed colour, a tooltip with the epic (or session name and tasks) and project, the state, the big needs-you badge or the
-// smaller unread dot, and the re-run set-manager hint. Below them, the OPEN project's "Not running" group,
-// each with a "Copy start command" button. Without herdr the avatars give way to one "herdr isn't running"
-// state; the "Not running" group still shows under it, because it needs no herdr.
+// `448`: about 180 px wide, no collapse control. One rounded rectangle per live epic manager in herdr, across EVERY
+// project (not only the open one), and `435` one per live non-epic manager session: its name (`displayName`; a
+// lone-task manager's task number before it), cut with an ellipsis, and its state in words under it, on the manager's
+// fixed colour. Badges: the big needs-you badge or the smaller unread dot, the re-run set-manager hint, and the
+// blocked-worker count (`blockedWorkers`, from the snapshot). Below them, the OPEN project's "Not running" group, each
+// with a "Copy start command" button. Without herdr the managers give way to one "herdr isn't running" state; the
+// "Not running" group still shows under it, because it needs no herdr.
+//
+// Tooltips are drawn in a portal on `document.body` with `position: fixed` (`railTooltipPosition`): the sidebar
+// scrolls vertically, which clips it horizontally too, so a tooltip inside it never showed. On hover and on focus.
 //
 // The app never launches a manager: the button only copies a line (main writes the clipboard).
 // State comes from `useManagers()` (main-owned, survives a project switch).
 //
 // `443`: under them, "Other sessions": every other live Claude session (not a manager here, not a worker of a live
-// manager), each opening its read-only chat and log (`/session/$id`). It works with herdr unavailable too (fresh
-// heartbeats). A session that ended is not listed.
+// manager), each opening its read-only chat and log (`/session/$id`), on its own colour (`color`, computed in core).
+//
+// `448`: the foot holds the two notification choices (notifications, their sound), outside the scrolling area, and
+// the rail opens the manager page a notification click asked for.
 
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { CopyIcon, PlugsIcon, WarningIcon } from "@phosphor-icons/react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  BellIcon,
+  BellSlashIcon,
+  CopyIcon,
+  HandPalmIcon,
+  PlugsIcon,
+  SpeakerHighIcon,
+  SpeakerSlashIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
 import { toast } from "@repo/ui/toast";
 import { useManagers } from "../utils/managers-context";
-import { avatarTooltipLines, readableTextOn, startLineToasts } from "../utils/managers";
-import { otherSessionInitials, otherSessionTooltipLines } from "../utils/other-sessions";
-import type { ClosedManager, ManagerAvatar, OtherSession } from "../../../shared/ipc";
+import { callMain } from "../utils/call-main";
+import {
+  avatarTooltipLines,
+  managerStateWord,
+  railTooltipPosition,
+  readableTextOn,
+  startLineToasts,
+} from "../utils/managers";
+import { otherSessionStateLine, otherSessionTooltipLines } from "../utils/other-sessions";
+import type { ClosedManager, ManagerAvatar, NotificationSettings, OtherSession } from "../../../shared/ipc";
 
 const STATE_DOT: Record<ManagerAvatar["state"], string> = {
   working: "bg-emerald-500",
@@ -31,26 +54,125 @@ const STATE_DOT: Record<ManagerAvatar["state"], string> = {
 
 const OTHER_STATE_DOT: Record<OtherSession["state"], string> = { ...STATE_DOT, live: "bg-maestro-faint" };
 
-/** A hover/focus tooltip that opens to the LEFT, since the rail sits at the window's right edge. */
-function RailTooltip({ lines }: { lines: string[] }) {
+/**
+ * A sidebar entry with its tooltip. The tooltip is portalled to `document.body` and fixed in window coordinates, so
+ * the sidebar's scroll clipping never hides it; it follows a scroll or resize while open. Escape closes it.
+ */
+function WithTooltip({
+  lines,
+  as: Tag = "li",
+  className,
+  style,
+  children,
+  ...data
+}: {
+  lines: string[];
+  as?: "li" | "div";
+  className?: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+} & Record<`data-${string}`, string | boolean | undefined>) {
+  const anchor = useRef<HTMLElement | null>(null);
+  const tip = useRef<HTMLSpanElement | null>(null);
+  const [hover, setHover] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const open = hover || focus;
+
+  const place = useCallback(() => {
+    const a = anchor.current;
+    const t = tip.current;
+    if (!a || !t) return;
+    const r = a.getBoundingClientRect();
+    setPos(
+      railTooltipPosition(
+        { top: r.top, left: r.left, bottom: r.bottom, right: r.right },
+        { width: t.offsetWidth, height: t.offsetHeight },
+        { width: window.innerWidth, height: window.innerHeight }
+      )
+    );
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPos(null);
+      return;
+    }
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [open, place, lines]);
+
   return (
-    <span
-      role="tooltip"
-      className="pointer-events-none absolute right-full top-1/2 z-50 mr-2 hidden w-max max-w-[260px] -translate-y-1/2 flex-col gap-0.5 rounded-lg border border-maestro bg-maestro-elevated px-2.5 py-1.5 text-left text-[11px] leading-snug text-maestro shadow-(--shadow-1) group-hover:flex group-focus-within:flex"
+    <Tag
+      ref={(el: HTMLElement | null) => {
+        anchor.current = el;
+      }}
+      className={className}
+      style={style}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onFocus={() => setFocus(true)}
+      onBlur={(e: React.FocusEvent) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocus(false);
+      }}
+      onKeyDown={(e: React.KeyboardEvent) => {
+        if (e.key === "Escape") {
+          setHover(false);
+          setFocus(false);
+        }
+      }}
+      {...data}
     >
-      {lines.map((line, i) => (
-        <span key={i} className={i === 0 ? "font-semibold" : "text-maestro-muted"}>
-          {line}
-        </span>
-      ))}
-    </span>
+      {children}
+      {open
+        ? createPortal(
+            <span
+              ref={tip}
+              role="tooltip"
+              data-testid="rail-tooltip"
+              style={{
+                position: "fixed",
+                top: pos?.top ?? 0,
+                left: pos?.left ?? 0,
+                visibility: pos ? "visible" : "hidden",
+              }}
+              className="pointer-events-none z-50 flex w-max max-w-[280px] flex-col gap-0.5 rounded-lg border border-maestro bg-maestro-elevated px-2.5 py-1.5 text-left text-[11px] leading-snug break-words text-maestro shadow-(--shadow-1)"
+            >
+              {lines.map((line, i) => (
+                <span key={i} className={i === 0 ? "font-semibold" : "text-maestro-muted"}>
+                  {line}
+                </span>
+              ))}
+            </span>,
+            document.body
+          )
+        : null}
+    </Tag>
   );
 }
 
-function Avatar({ avatar, onOpen }: { avatar: ManagerAvatar; onOpen: (a: ManagerAvatar) => void }) {
-  const lines = avatarTooltipLines(avatar);
+function StateDot({ state, className }: { state: OtherSession["state"]; className?: string }) {
   return (
-    <li className="group relative flex justify-center">
+    <span
+      aria-hidden
+      data-testid="manager-state"
+      className={`h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white/90 ${OTHER_STATE_DOT[state]} ${
+        state === "working" ? "animate-pulse" : ""
+      } ${className ?? ""}`}
+    />
+  );
+}
+
+function ManagerRect({ avatar, onOpen }: { avatar: ManagerAvatar; onOpen: (a: ManagerAvatar) => void }) {
+  const lines = avatarTooltipLines(avatar);
+  const text = readableTextOn(avatar.color);
+  return (
+    <WithTooltip lines={lines} className="relative">
       <button
         type="button"
         data-testid="manager-avatar"
@@ -58,21 +180,41 @@ function Avatar({ avatar, onOpen }: { avatar: ManagerAvatar; onOpen: (a: Manager
         data-state={avatar.state}
         data-needs-you={avatar.needsYou}
         data-unread={avatar.unread}
+        data-blocked-workers={avatar.blockedWorkers}
         aria-label={lines.join(". ")}
         onClick={() => onOpen(avatar)}
-        style={{ backgroundColor: avatar.color, color: readableTextOn(avatar.color) }}
-        className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-maestro-primary ${
+        style={{ backgroundColor: avatar.color, color: text }}
+        className={`relative flex w-full min-w-0 cursor-pointer flex-col items-stretch gap-0.5 rounded-lg px-2.5 py-1.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-maestro-primary focus-visible:ring-offset-1 focus-visible:ring-offset-maestro-bg ${
           avatar.rerunSetManager ? "ring-2 ring-amber-500 ring-offset-1 ring-offset-maestro-bg" : ""
         }`}
       >
-        {avatar.initials}
         <span
-          aria-hidden
-          data-testid="manager-state"
-          className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-maestro-bg ${STATE_DOT[avatar.state]} ${
-            avatar.state === "working" ? "animate-pulse" : ""
-          }`}
-        />
+          data-testid="manager-name"
+          className="flex min-w-0 items-baseline gap-1 pr-3 text-[12px] font-semibold leading-tight"
+        >
+          {avatar.taskNumber ? (
+            <span data-testid="manager-task-number" className="shrink-0">
+              #{avatar.taskNumber}
+            </span>
+          ) : null}
+          <span className="min-w-0 truncate">{avatar.displayName}</span>
+        </span>
+        <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium leading-tight">
+          <StateDot state={avatar.state} />
+          <span data-testid="manager-state-word" className="min-w-0 truncate">
+            {managerStateWord(avatar.state)}
+          </span>
+          {avatar.blockedWorkers > 0 ? (
+            <span
+              aria-hidden
+              data-testid="manager-blocked-workers"
+              className="ml-auto flex shrink-0 items-center gap-0.5 rounded-full border border-red-500 bg-white px-1.5 text-[10px] font-bold leading-4 text-red-700"
+            >
+              <HandPalmIcon size={10} weight="fill" />
+              {avatar.blockedWorkers}
+            </span>
+          ) : null}
+        </span>
         {avatar.needsYou ? (
           <span
             aria-hidden
@@ -98,18 +240,18 @@ function Avatar({ avatar, onOpen }: { avatar: ManagerAvatar; onOpen: (a: Manager
           </span>
         ) : null}
       </button>
-      <RailTooltip lines={lines} />
-    </li>
+    </WithTooltip>
   );
 }
 
 function NotRunningEntry({ entry }: { entry: ClosedManager }) {
   const { copyStartLine } = useManagers();
   const [busy, setBusy] = useState(false);
+  const tasks = `${entry.openTasks} open task${entry.openTasks === 1 ? "" : "s"}`;
   const lines = [
     `Epic: ${entry.slug}`,
     `Project: ${entry.projectName}`,
-    `Not running: ${entry.openTasks} open task${entry.openTasks === 1 ? "" : "s"}`,
+    `Not running: ${tasks}`,
     "Copy start command: copies one line to run in any terminal. The app does not start the manager.",
   ];
 
@@ -126,17 +268,22 @@ function NotRunningEntry({ entry }: { entry: ClosedManager }) {
   };
 
   return (
-    <li
+    <WithTooltip
+      lines={lines}
       data-testid="manager-not-running"
       data-key={entry.key}
-      className="group relative flex flex-col items-center gap-1"
+      style={{ borderColor: entry.color }}
+      className="relative flex min-w-0 flex-col gap-1 rounded-lg border-2 border-dashed bg-maestro px-2.5 py-1.5"
     >
-      <span
-        aria-hidden
-        style={{ borderColor: entry.color, color: entry.color }}
-        className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed bg-maestro text-[12px] font-semibold opacity-80"
-      >
-        {entry.initials}
+      {/* The colour marks the dashed border only: palette text on the theme background is not readable on every colour. */}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span
+          data-testid="manager-name"
+          className="min-w-0 truncate text-[12px] font-semibold leading-tight text-maestro"
+        >
+          {entry.slug}
+        </span>
+        <span className="min-w-0 truncate text-[11px] leading-tight text-maestro-muted">Not running · {tasks}</span>
       </span>
       <button
         type="button"
@@ -144,20 +291,19 @@ function NotRunningEntry({ entry }: { entry: ClosedManager }) {
         aria-label={`Copy start command for ${entry.slug}`}
         disabled={busy}
         onClick={() => void copy()}
-        className="flex h-6 w-full cursor-pointer items-center justify-center gap-1 rounded-md border border-maestro bg-maestro-elevated text-[10px] font-medium text-maestro-muted hover:bg-maestro-faint hover:text-maestro disabled:cursor-wait disabled:opacity-60"
+        className="flex h-6 w-full cursor-pointer items-center justify-center gap-1 rounded-md border border-maestro bg-maestro-elevated text-[11px] font-medium text-maestro-muted hover:bg-maestro-faint hover:text-maestro focus:outline-none focus-visible:ring-2 focus-visible:ring-maestro-primary disabled:cursor-wait disabled:opacity-60"
       >
         <CopyIcon size={11} aria-hidden />
-        Copy
+        Copy start command
       </button>
-      <RailTooltip lines={lines} />
-    </li>
+    </WithTooltip>
   );
 }
 
 function OtherSessionEntry({ session, onOpen }: { session: OtherSession; onOpen: (s: OtherSession) => void }) {
   const lines = otherSessionTooltipLines(session);
   return (
-    <li className="group relative flex justify-center">
+    <WithTooltip lines={lines} className="relative">
       <button
         type="button"
         data-testid="other-session"
@@ -165,18 +311,92 @@ function OtherSessionEntry({ session, onOpen }: { session: OtherSession; onOpen:
         data-state={session.state}
         aria-label={`Open the chat and log of ${lines.join(". ")}`}
         onClick={() => onOpen(session)}
-        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-maestro-strong bg-maestro-elevated text-[12px] font-semibold text-maestro focus:outline-none focus-visible:ring-2 focus-visible:ring-maestro-primary"
+        style={{ backgroundColor: session.color, color: readableTextOn(session.color) }}
+        className="relative flex w-full min-w-0 cursor-pointer flex-col items-stretch gap-0.5 rounded-lg px-2.5 py-1.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-maestro-primary focus-visible:ring-offset-1 focus-visible:ring-offset-maestro-bg"
       >
-        {otherSessionInitials(session.name)}
-        <span
-          aria-hidden
-          className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-maestro-bg ${OTHER_STATE_DOT[session.state]} ${
-            session.state === "working" ? "animate-pulse" : ""
-          }`}
-        />
+        <span data-testid="other-session-name" className="min-w-0 truncate text-[12px] font-semibold leading-tight">
+          {session.name}
+        </span>
+        <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium leading-tight">
+          <StateDot state={session.state} />
+          <span className="min-w-0 truncate">{otherSessionStateLine(session)}</span>
+        </span>
       </button>
-      <RailTooltip lines={lines} />
-    </li>
+    </WithTooltip>
+  );
+}
+
+/** `448`: the two notification choices. Both read once on mount; a failed write keeps what is shown. */
+function NotificationToggles() {
+  const [settings, setSettings] = useState<NotificationSettings | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void callMain(() => window.maestro.notifications.settings()).then((res) => {
+      if (!cancelled && res.ok) setSettings(res.value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const change = async (next: Partial<NotificationSettings>): Promise<void> => {
+    const res = await callMain(() => window.maestro.notifications.setSettings(next));
+    if (res.ok) setSettings(res.value);
+    else toast(`The notification setting was not saved: ${res.error}`, { variant: "error", duration: 9000 });
+  };
+
+  const on = settings?.notifications ?? false;
+  const sound = settings?.sound ?? false;
+  const button =
+    "flex h-7 flex-1 cursor-pointer items-center justify-center gap-1 rounded-md border border-maestro text-[11px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-maestro-primary disabled:cursor-default disabled:opacity-50";
+  const pressed = (p: boolean): string =>
+    p ? "bg-maestro-elevated text-maestro" : "bg-maestro text-maestro-muted hover:bg-maestro-faint";
+
+  return (
+    <div data-testid="notification-toggles" className="flex shrink-0 gap-1.5 border-t border-maestro px-2 py-2">
+      <WithTooltip
+        as="div"
+        className="flex flex-1"
+        lines={[
+          on ? "Notifications on" : "Notifications off",
+          "A desktop notification when a manager needs you or one of its workers is blocked, while no app window has the focus.",
+        ]}
+      >
+        <button
+          type="button"
+          data-testid="notifications-toggle"
+          aria-pressed={on}
+          aria-label={on ? "Notifications on: turn off" : "Notifications off: turn on"}
+          disabled={settings === null}
+          onClick={() => void change({ notifications: !on })}
+          className={`${button} ${pressed(on)}`}
+        >
+          {on ? <BellIcon size={13} aria-hidden /> : <BellSlashIcon size={13} aria-hidden />}
+          Alerts
+        </button>
+      </WithTooltip>
+      <WithTooltip
+        as="div"
+        className="flex flex-1"
+        lines={[
+          sound ? "Sound on" : "Sound off",
+          on ? "The system's notification sound plays with each notification." : "Applies when notifications are on.",
+        ]}
+      >
+        <button
+          type="button"
+          data-testid="notifications-sound-toggle"
+          aria-pressed={sound}
+          aria-label={sound ? "Notification sound on: turn off" : "Notification sound off: turn on"}
+          disabled={settings === null || !on}
+          onClick={() => void change({ sound: !sound })}
+          className={`${button} ${pressed(sound && on)}`}
+        >
+          {sound ? <SpeakerHighIcon size={13} aria-hidden /> : <SpeakerSlashIcon size={13} aria-hidden />}
+          Sound
+        </button>
+      </WithTooltip>
+    </div>
   );
 }
 
@@ -184,11 +404,30 @@ export default function ManagersRail() {
   const { snapshot, others, markSeen } = useManagers();
   const navigate = useNavigate();
 
-  const open = (a: ManagerAvatar): void => {
-    // Opening a manager = clicking its avatar: mark it seen (clears the dot), then go to its page.
-    void markSeen(a.key);
-    void navigate({ to: "/manager/$key", params: { key: a.key } });
-  };
+  const openKey = useCallback(
+    (key: string): void => {
+      // Opening a manager = clicking its rectangle: mark it seen (clears the dot), then go to its page.
+      void markSeen(key);
+      void navigate({ to: "/manager/$key", params: { key } });
+    },
+    [markSeen, navigate]
+  );
+  const open = (a: ManagerAvatar): void => openKey(a.key);
+
+  // `448`: a notification click. A window the click opened takes the key once; a loaded one gets the event.
+  useEffect(() => {
+    let cancelled = false;
+    const off = window.maestro.notifications.onOpenManager((key) => {
+      if (!cancelled) openKey(key);
+    });
+    void callMain(() => window.maestro.notifications.takePendingOpen()).then((res) => {
+      if (!cancelled && res.ok && res.value) openKey(res.value);
+    });
+    return () => {
+      cancelled = true;
+      off();
+    };
+  }, [openKey]);
 
   const openOther = (s: OtherSession): void => {
     void navigate({ to: "/session/$id", params: { id: s.id } });
@@ -198,54 +437,59 @@ export default function ManagersRail() {
     <aside
       data-testid="managers-rail"
       aria-label="Managers"
-      className="flex h-screen w-[68px] shrink-0 flex-col items-stretch gap-3 overflow-y-auto overflow-x-visible border-l border-maestro bg-maestro px-1.5 py-3"
+      className="flex h-screen w-[180px] shrink-0 flex-col border-l border-maestro bg-maestro"
     >
-      {snapshot === null ? null : snapshot.herdr === "unavailable" ? (
-        <div
-          data-testid="managers-herdr-unavailable"
-          title="The managers rail reads live managers from herdr. Start herdr to see them here."
-          className="flex flex-col items-center gap-1 px-0.5 text-center text-[10px] leading-tight text-maestro-muted"
-        >
-          <PlugsIcon size={18} aria-hidden />
-          <span>herdr isn't running</span>
-        </div>
-      ) : snapshot.avatars.length === 0 ? (
-        <p data-testid="managers-none-live" className="m-0 text-center text-[10px] leading-tight text-maestro-muted">
-          No live managers
-        </p>
-      ) : (
-        <ul data-testid="managers-live" className="m-0 flex list-none flex-col gap-3 p-0">
-          {snapshot.avatars.map((a) => (
-            <Avatar key={a.key} avatar={a} onOpen={open} />
-          ))}
-        </ul>
-      )}
-
-      {snapshot && snapshot.notRunning.length > 0 ? (
-        <section data-testid="managers-not-running-group" className="flex flex-col gap-2 border-t border-maestro pt-3">
-          <h2 className="m-0 text-center text-[9px] font-semibold uppercase tracking-wide text-maestro-muted">
-            Not running
-          </h2>
-          <ul className="m-0 flex list-none flex-col gap-3 p-0">
-            {snapshot.notRunning.map((entry) => (
-              <NotRunningEntry key={entry.key} entry={entry} />
+      <div
+        data-testid="managers-rail-scroll"
+        className="flex min-h-0 flex-1 flex-col items-stretch gap-3 overflow-y-auto px-2 py-3"
+      >
+        {snapshot === null ? null : snapshot.herdr === "unavailable" ? (
+          <div
+            data-testid="managers-herdr-unavailable"
+            title="The managers sidebar reads live managers from herdr. Start herdr to see them here."
+            className="flex flex-col items-center gap-1 px-0.5 text-center text-[11px] leading-tight text-maestro-muted"
+          >
+            <PlugsIcon size={18} aria-hidden />
+            <span>herdr isn't running</span>
+          </div>
+        ) : snapshot.avatars.length === 0 ? (
+          <p data-testid="managers-none-live" className="m-0 text-center text-[11px] leading-tight text-maestro-muted">
+            No live managers
+          </p>
+        ) : (
+          <ul data-testid="managers-live" className="m-0 flex list-none flex-col gap-2 p-0">
+            {snapshot.avatars.map((a) => (
+              <ManagerRect key={a.key} avatar={a} onOpen={open} />
             ))}
           </ul>
-        </section>
-      ) : null}
+        )}
 
-      {others && others.sessions.length > 0 ? (
-        <section data-testid="other-sessions-group" className="flex flex-col gap-2 border-t border-maestro pt-3">
-          <h2 className="m-0 text-center text-[9px] font-semibold uppercase tracking-wide text-maestro-muted">
-            Other sessions
-          </h2>
-          <ul className="m-0 flex list-none flex-col gap-3 p-0">
-            {others.sessions.map((s) => (
-              <OtherSessionEntry key={s.id} session={s} onOpen={openOther} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        {snapshot && snapshot.notRunning.length > 0 ? (
+          <section
+            data-testid="managers-not-running-group"
+            className="flex flex-col gap-2 border-t border-maestro pt-3"
+          >
+            <h2 className="m-0 text-[10px] font-semibold uppercase tracking-wide text-maestro-muted">Not running</h2>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {snapshot.notRunning.map((entry) => (
+                <NotRunningEntry key={entry.key} entry={entry} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {others && others.sessions.length > 0 ? (
+          <section data-testid="other-sessions-group" className="flex flex-col gap-2 border-t border-maestro pt-3">
+            <h2 className="m-0 text-[10px] font-semibold uppercase tracking-wide text-maestro-muted">Other sessions</h2>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {others.sessions.map((s) => (
+                <OtherSessionEntry key={s.id} session={s} onOpen={openOther} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
+      <NotificationToggles />
     </aside>
   );
 }
