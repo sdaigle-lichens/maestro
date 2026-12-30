@@ -8194,7 +8194,7 @@
       "apps/maestro/src/core/discovery.ts": "sha256:a292539fc91a6a0f0ad9059ef1b124b576c8d5c5ded908b8b7aca2d55b70fb52",
       "apps/maestro/src/core/fs-scan.ts": "sha256:00ab95020a92541f9c3583a6fe138f94479a7df6fca6aeb4076c60843ec612f0",
       "apps/maestro/src/core/hook-arbitration.ts": "sha256:86a5327f85911464d8c61278cfea8579cdec0d9d6854f6a155b289181867f844",
-      "apps/maestro/src/core/hook-registrations.ts": "sha256:0cdf4e795b4ceb44d6bae693a1d4748ee01c6fdb60c7233db9303a3116958ecf",
+      "apps/maestro/src/core/hook-registrations.ts": "sha256:fe92411e1ae00d1411151beadedba82eba7ff64983bfe5e0dab3fa97c9627234",
       "apps/maestro/src/core/install.ts": "sha256:5341cc0dfdc0d41719ad5135feb94660647507fbb81c7f9d24ab1a3fecb25c77",
       "apps/maestro/src/core/runtime-version.ts": "sha256:8b46bd9530fed1b95350b3a9ce49cf93762b9f2c7fd96edd754a5a5f66dc5294",
       "apps/maestro/src/core/uninstall.ts": "sha256:c712fb8cc15f1bbf4e962212f16afa6fe94f396eb143f6a1991b223e18bcfd33",
