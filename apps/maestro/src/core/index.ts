@@ -469,6 +469,8 @@ export {
   // `441`: the manager page's absorbed messages: every entry of a transcript, and its size/mtime stamp.
   readTranscriptEntries,
   storedTranscriptStamp,
+  // `442`: a Docker worker's kept transcript, read by the caller, chained by the SDK.
+  readMessagesFromEntries,
   AGENT_SDK_PACKAGE,
   BILLING_ENV_VARS,
   SMOKE_PROMPT,

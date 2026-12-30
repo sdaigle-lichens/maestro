@@ -184,7 +184,8 @@ function toolUses(message: unknown): ManagerToolCall[] {
  * messages, tool results and system messages are left out.
  *
  * `441`: `absorbed` are the user's messages the manager read mid-turn (`absorbedRows`), each a `user` row right
- * after the message it follows; ids of the other rows stay those of `messages` alone.
+ * after the message it follows; ids of the other rows stay those of `messages` alone. `442`: a row whose author is not
+ * proven (`unclear`, only in a worker's chain) is an `input` row marked `unattributed`, never a `user` row.
  */
 export function conversationEntries(
   messages: ManagerMessage[],
@@ -197,7 +198,11 @@ export function conversationEntries(
     addMessageRows(entries, m, i);
     for (const row of after.get(i) ?? [])
       entries.push(
-        row.at ? { kind: "user", id: row.id, text: row.text, at: row.at } : { kind: "user", id: row.id, text: row.text }
+        row.unclear
+          ? { kind: "input", id: row.id, text: row.text, unattributed: true }
+          : row.at
+            ? { kind: "user", id: row.id, text: row.text, at: row.at }
+            : { kind: "user", id: row.id, text: row.text }
       );
   });
   return entries;
@@ -335,7 +340,7 @@ async function panesOf(herdr: HerdrPort): Promise<HerdrPane[] | null> {
  * The target's live pane in `panes`, found again by the join: an epic's by its slug, a session manager's by its
  * session id (`435`: never by a pane id kept from earlier). Null when not live.
  */
-function livePaneOf(target: ManagerTarget, panes: HerdrPane[] | null): HerdrPane | null {
+export function livePaneOf(target: ManagerTarget, panes: HerdrPane[] | null): HerdrPane | null {
   if (!panes) return null;
   if (target.kind === "epic") return findLiveManager(panes, target.projectRoot, target.slug)?.pane ?? null;
   const live = findLiveSessionManager(panes, target.projectRoot, target.sessionId)?.pane ?? null;
@@ -358,7 +363,7 @@ async function livePane(target: ManagerTarget, herdr: HerdrPort): Promise<HerdrP
 }
 
 /** The session whose transcript the page reads: the live pane's, else the recorded one (an epic's, or the key's). */
-function transcriptSession(target: ManagerTarget, pane: HerdrPane | null): string | null {
+export function transcriptSession(target: ManagerTarget, pane: HerdrPane | null): string | null {
   if (pane?.sessionId) return pane.sessionId;
   return target.kind === "session" ? target.sessionId : safeEpicSessionId(target.projectRoot, target.slug);
 }

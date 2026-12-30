@@ -34,10 +34,16 @@
 // causes and clears on a later question change or a successful send or pick (`pickNoticeAfterLoad`). Up or Down from
 // an empty reply box reaches the options; Escape there comes back. Compact one-row header, wide chat column
 // (`PAGE_COLUMN`) shared by the header, notices and reply box.
+//
+// `442`: the header gains a tab list when the manager has unfinished workers: the manager first, then one tab per
+// worker (`managers.workers`, re-read on every rail push and `managers:workerActivity` for this key). Only the open
+// tab's conversation is read: a worker's tab (`WorkerChat`, read only, "Open in herdr" only) reads its own, and the
+// manager's `managers.page` read waits while a worker's tab is open. The chat display is shared
+// (`components/manager-chat.tsx`). When the open worker finishes, the page returns to the manager's tab with one line.
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDownIcon, ArrowSquareOutIcon, WarningIcon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, WarningIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import TopNav from "../components/top-nav";
 import ManagerMarkdown from "../components/manager-markdown";
@@ -61,27 +67,40 @@ import {
   type ManagerPageLoad,
   menuCard,
   pendingReplyLabel,
-  toolActivitySummary,
   unmatchedPendingReplies,
   type PendingReply,
   type SentText,
 } from "../utils/manager-page";
+import { pickNoticeAfterLoad, showWorkingRow, workingAnnouncement, type PickNotice } from "../utils/manager-page-view";
 import {
-  WORKING_ROW_TEXT,
-  isAtBottom,
-  pickNoticeAfterLoad,
-  rowChangeCause,
-  scrollAfterChange,
-  showWorkingRow,
-  workingAnnouncement,
-  type ConversationRowIds,
-  type PickNotice,
-  type ScrollCause,
-} from "../utils/manager-page-view";
-import type { ManagerConversationEntry, ManagerPage, ManagerPinnedQuestion } from "../../../shared/ipc";
-
-/** `440`: the page's one column: a wide cap (72rem) with small side padding, shared by every section. */
-const PAGE_COLUMN = "mx-auto w-full max-w-6xl px-3";
+  AgentTextRow,
+  ChatConversation,
+  InputRow,
+  OmittedNote,
+  PAGE_COLUMN,
+  ToolsRow,
+  UserRow,
+  WorkingRow,
+} from "../components/manager-chat";
+import WorkerChat from "../components/worker-chat";
+import {
+  MANAGER_TAB,
+  activityNamesManager,
+  activityNamesOpenTab,
+  openTabAfterWorkers,
+  tabForKey,
+  workerFinishedNotice,
+  workerStateLabel,
+  workerTabLabel,
+  workerTabTitle,
+  type OpenTab,
+} from "../utils/manager-worker-tabs";
+import type {
+  ManagerConversationEntry,
+  ManagerPage,
+  ManagerPinnedQuestion,
+  ManagerWorkerTab,
+} from "../../../shared/ipc";
 
 export const Route = createFileRoute("/manager/$key")({
   component: ManagerPageRoute,
@@ -111,6 +130,19 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
   const [pending, setPending] = useState<PendingReply[]>([]);
   const pendingSeq = useRef(0);
   const request = useRef(0);
+  // `442`: the worker tabs (main's `managers.workers`), the open tab (`MANAGER_TAB` or a worker's name), the one line
+  // after the open worker's tab went, and a counter that re-reads the open worker's conversation.
+  const [workers, setWorkers] = useState<ManagerWorkerTab[]>([]);
+  const [openTab, setOpenTab] = useState<OpenTab>(MANAGER_TAB);
+  const [tabNotice, setTabNotice] = useState<string | null>(null);
+  const [workerReload, setWorkerReload] = useState(0);
+  // Read by the push handlers: only the open tab's conversation is read, so the manager's waits while a worker's
+  // tab is open and is read again on return.
+  const openTabRef = useRef<OpenTab>(MANAGER_TAB);
+  openTabRef.current = openTab;
+  const workersRef = useRef<ManagerWorkerTab[]>([]);
+  workersRef.current = workers;
+  const workersRequest = useRef(0);
 
   const refresh = useCallback(async (): Promise<void> => {
     const id = ++request.current;
@@ -143,9 +175,10 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
     };
   }, [managerKey]);
 
-  // Mount, then every rail push (the snapshot object changes only when main published a new one).
+  // Mount, then every rail push (the snapshot object changes only when main published a new one). `442`: not while
+  // a worker's tab is open; `openManagerTab` reads it again.
   useEffect(() => {
-    void refresh();
+    if (openTabRef.current === MANAGER_TAB) void refresh();
   }, [refresh, snapshot]);
 
   // `363`: a herdr event for this manager. A fast turn can end in the same state, so no rail push follows; this
@@ -153,9 +186,75 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
   useEffect(
     () =>
       window.maestro.managers.onActivity((keys) => {
-        if (keys.includes(managerKey)) void refresh();
+        if (keys.includes(managerKey) && openTabRef.current === MANAGER_TAB) void refresh();
       }),
     [managerKey, refresh]
+  );
+
+  // `442`: back to the manager's tab, with `notice` when a worker's tab went; the manager's page is read again.
+  const openManagerTab = useCallback(
+    (notice: string | null): void => {
+      setTabNotice(notice);
+      if (openTabRef.current === MANAGER_TAB) return;
+      openTabRef.current = MANAGER_TAB;
+      setOpenTab(MANAGER_TAB);
+      void refresh();
+    },
+    [refresh]
+  );
+
+  const openTabNamed = (tab: OpenTab): void => {
+    if (tab === MANAGER_TAB) return openManagerTab(null);
+    setTabNotice(null);
+    openTabRef.current = tab;
+    setOpenTab(tab);
+  };
+
+  // `442`: the worker tabs. Main starts watching this manager's workers on the first call.
+  const refreshWorkers = useCallback(async (): Promise<void> => {
+    const id = ++workersRequest.current;
+    const res = await callMain(() => window.maestro.managers.workers(managerKey));
+    if (id !== workersRequest.current || !res.ok) return; // a failed call keeps the tabs on screen
+    const next = res.value.ok ? res.value.workers : [];
+    const after = openTabAfterWorkers(openTabRef.current, next);
+    if (after.finished !== null) {
+      const gone = workersRef.current.find((w) => w.name === after.finished) ?? null;
+      openManagerTab(workerFinishedNotice(gone, after.finished));
+    }
+    setWorkers(next);
+  }, [managerKey, openManagerTab]);
+
+  // Mount and every rail push; main stops watching this manager's workers when the page goes.
+  useEffect(() => {
+    void refreshWorkers();
+  }, [refreshWorkers, snapshot]);
+  useEffect(
+    () => () => {
+      void callMain(() => window.maestro.managers.unwatchWorkers(managerKey));
+    },
+    [managerKey]
+  );
+
+  // A worker's herdr event or new messages: re-read the tabs, and the open worker's conversation when it is named.
+  // It never re-reads the manager's transcript.
+  useEffect(
+    () =>
+      window.maestro.managers.onWorkerActivity((activity) => {
+        if (!activityNamesManager(activity, managerKey)) return;
+        void refreshWorkers();
+        if (activityNamesOpenTab(activity, managerKey, openTabRef.current)) setWorkerReload((n) => n + 1);
+      }),
+    [managerKey, refreshWorkers]
+  );
+
+  // Main said the open worker finished: close its tab now (the next list drops it too).
+  const onWorkerFinished = useCallback(
+    (message: string): void => {
+      const name = openTabRef.current;
+      if (name !== MANAGER_TAB) setWorkers((prev) => prev.filter((w) => w.name !== name));
+      openManagerTab(message);
+    },
+    [openManagerTab]
   );
 
   const openInHerdr = async (): Promise<void> => {
@@ -199,6 +298,7 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
       : { label: "Manager", title: names.slug, taskLines: [] };
   const project = page?.projectName ?? railAvatar?.projectName ?? names.project;
   const plainHint = page ? plainQuestionsHint(page) : null;
+  const openWorker = openTab === MANAGER_TAB ? null : (workers.find((w) => w.name === openTab) ?? null);
 
   return (
     <div className="w-full h-screen bg-maestro font-sans text-maestro overflow-hidden flex flex-col">
@@ -243,7 +343,7 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
               </p>
             ) : null}
           </div>
-          {page?.live ? (
+          {page?.live && openTab === MANAGER_TAB ? (
             <div className="flex shrink-0 flex-col items-end gap-1">
               <Button
                 variant="secondary"
@@ -265,40 +365,166 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
             </div>
           ) : null}
         </header>
-
-        {plainHint ? (
-          <p
-            data-testid="manager-plain-questions-hint"
-            className={`${PAGE_COLUMN} m-0 pb-2 text-xs text-maestro-muted`}
-          >
-            {plainHint}
-          </p>
+        {/* `442`: the manager's tab, then one per unfinished worker; scrolls sideways when the window is narrow. */}
+        {workers.length > 0 ? (
+          <WorkerTabs managerLabel={heading.label} workers={workers} open={openTab} onOpen={openTabNamed} />
         ) : null}
-        {load.status === "ready" && load.gone ? (
+        {tabNotice && openTab === MANAGER_TAB ? (
           <p
-            data-testid="manager-page-gone"
+            data-testid="manager-tab-notice"
             role="status"
-            className={`${PAGE_COLUMN} m-0 pb-2 text-xs text-maestro-muted`}
+            className={`${PAGE_COLUMN} m-0 pb-1.5 text-xs text-maestro-muted`}
           >
-            This manager is not running and no task records it any more: its last conversation is shown, and nothing can
-            be sent.
+            {tabNotice}
           </p>
         ) : null}
 
-        {load.status === "loading" ? (
-          <p className={`${PAGE_COLUMN} m-0 text-[13px] text-maestro-muted`}>Loading the conversation…</p>
-        ) : load.status === "error" ? (
-          <p data-testid="manager-page-error" className={`${PAGE_COLUMN} m-0 text-[13px] text-maestro-danger`}>
-            {load.message}
-          </p>
-        ) : (
-          <ManagerPageBody
-            page={load.page}
-            pending={unmatchedPendingReplies(load.page.entries, pending)}
-            completions={completions}
-            onSent={onSent}
-          />
-        )}
+        {/* The manager's tab stays mounted (its draft, notices and scroll kept) but hidden while a worker's is open. */}
+        <div
+          role="tabpanel"
+          aria-label={heading.label}
+          hidden={openTab !== MANAGER_TAB}
+          className={openTab === MANAGER_TAB ? "flex min-h-0 flex-1 flex-col" : "hidden"}
+        >
+          {plainHint ? (
+            <p
+              data-testid="manager-plain-questions-hint"
+              className={`${PAGE_COLUMN} m-0 pb-2 text-xs text-maestro-muted`}
+            >
+              {plainHint}
+            </p>
+          ) : null}
+          {load.status === "ready" && load.gone ? (
+            <p
+              data-testid="manager-page-gone"
+              role="status"
+              className={`${PAGE_COLUMN} m-0 pb-2 text-xs text-maestro-muted`}
+            >
+              This manager is not running and no task records it any more: its last conversation is shown, and nothing
+              can be sent.
+            </p>
+          ) : null}
+
+          {load.status === "loading" ? (
+            <p className={`${PAGE_COLUMN} m-0 text-[13px] text-maestro-muted`}>Loading the conversation…</p>
+          ) : load.status === "error" ? (
+            <p data-testid="manager-page-error" className={`${PAGE_COLUMN} m-0 text-[13px] text-maestro-danger`}>
+              {load.message}
+            </p>
+          ) : (
+            <ManagerPageBody
+              page={load.page}
+              pending={unmatchedPendingReplies(load.page.entries, pending)}
+              completions={completions}
+              onSent={onSent}
+            />
+          )}
+        </div>
+        {openWorker ? (
+          <div role="tabpanel" aria-label={workerTabTitle(openWorker)} className="flex min-h-0 flex-1 flex-col">
+            <WorkerChat
+              key={openWorker.name}
+              managerKey={managerKey}
+              worker={openWorker}
+              reloadSignal={workerReload}
+              onFinished={onWorkerFinished}
+            />
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+const TAB_BASE =
+  "flex min-w-0 max-w-[min(18rem,60vw)] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[12px] transition-colors";
+const TAB_ON = "border-maestro-primary-strong bg-maestro-primary-soft font-semibold text-maestro";
+const TAB_OFF = "border-maestro-strong bg-maestro-elevated text-maestro-muted hover:border-maestro-primary-strong";
+
+/** The dot's colour per worker state: blocked stands out, not running is faint. */
+function stateDotClass(state: ManagerWorkerTab["state"]): string {
+  switch (state) {
+    case "working":
+      return "bg-maestro-success";
+    case "blocked":
+      return "bg-red-500";
+    case "waiting":
+      return "bg-maestro-primary";
+    case "not-running":
+      return "bg-maestro-faint";
+  }
+}
+
+/**
+ * `442`: the header's tab list: the manager, then each unfinished worker as task number and title plus its state.
+ * One row that scrolls sideways when the tabs do not fit (narrow window, many workers); each label is cut with the
+ * full text on hover. Left/Right/Home/End move between tabs (roving tab stop).
+ */
+function WorkerTabs({
+  managerLabel,
+  workers,
+  open,
+  onOpen,
+}: {
+  managerLabel: string;
+  workers: ManagerWorkerTab[];
+  open: OpenTab;
+  onOpen: (tab: OpenTab) => void;
+}) {
+  const list = useRef<HTMLDivElement>(null);
+  const tabs: OpenTab[] = [MANAGER_TAB, ...workers.map((w) => w.name)];
+  const onKeyDown = (e: React.KeyboardEvent): void => {
+    const next = tabForKey(tabs, open, e.key);
+    if (next === undefined) return;
+    e.preventDefault();
+    onOpen(next);
+    const i = tabs.indexOf(next);
+    list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[i]?.focus();
+  };
+  return (
+    <div className={PAGE_COLUMN}>
+      <div
+        ref={list}
+        role="tablist"
+        aria-label="Manager and workers"
+        data-testid="manager-tabs"
+        onKeyDown={onKeyDown}
+        className="flex items-center gap-1.5 overflow-x-auto pb-1.5"
+      >
+        <button
+          type="button"
+          role="tab"
+          data-testid="manager-tab"
+          aria-selected={open === MANAGER_TAB}
+          tabIndex={open === MANAGER_TAB ? 0 : -1}
+          onClick={() => onOpen(MANAGER_TAB)}
+          className={`${TAB_BASE} ${open === MANAGER_TAB ? TAB_ON : TAB_OFF}`}
+        >
+          <span className="truncate">{managerLabel}</span>
+        </button>
+        {workers.map((w) => {
+          const selected = open === w.name;
+          return (
+            <button
+              key={w.name}
+              type="button"
+              role="tab"
+              data-testid="worker-tab"
+              data-worker={w.name}
+              data-state={w.state}
+              aria-selected={selected}
+              aria-label={workerTabLabel(w)}
+              title={workerTabLabel(w)}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => onOpen(w.name)}
+              className={`${TAB_BASE} ${selected ? TAB_ON : TAB_OFF} ${w.state === "not-running" ? "opacity-75" : ""}`}
+            >
+              <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${stateDotClass(w.state)}`} />
+              <span className="min-w-0 truncate">{workerTabTitle(w)}</span>
+              <span className="shrink-0 text-[11px] font-normal text-maestro-muted">{workerStateLabel(w.state)}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -316,17 +542,8 @@ function ManagerPageBody({
   completions: ReplyCompletions | null;
   onSent: (sent: SentText | null) => void;
 }) {
-  const scroller = useRef<HTMLDivElement>(null);
-  // `440`: the rows shown, as one dependency string; the effect below compares the ids themselves.
-  const rowKey = JSON.stringify([page.entries.map((e) => e.id), pending.map((p) => p.id)]);
-  const shownRows = useRef<ConversationRowIds | null>(null);
-  // `440`: whether the user was at (or near) the bottom before the latest change, kept up to date by the scroll
-  // handler and by every move to the bottom.
-  const atBottom = useRef(true);
-  const opened = useRef(false);
-  // The next new row comes from the user's own send or pick: it always goes to the bottom.
+  // `440`: the next new row comes from the user's own send or pick: it always goes to the bottom (`ChatConversation`).
   const ownSend = useRef(false);
-  const [newMessages, setNewMessages] = useState(false);
   const working = showWorkingRow(page);
   const replyBox = useRef<ReplyBoxHandle>(null);
   const optionList = useRef<OptionListHandle>(null);
@@ -366,96 +583,27 @@ function ManagerPageBody({
     [onSent]
   );
 
-  const toBottom = useCallback((): void => {
-    const el = scroller.current;
-    if (el) el.scrollTop = el.scrollHeight;
-    atBottom.current = true;
-    setNewMessages(false);
-  }, []);
-
-  const afterChange = useCallback(
-    (cause: ScrollCause): void => {
-      const next = scrollAfterChange(cause, atBottom.current);
-      if (next === "bottom") toBottom();
-      else if (next === "keep-and-flag") setNewMessages(true);
-    },
-    [toBottom]
-  );
-
-  // `440`: the working row appearing or disappearing keeps the bottom in view for a reader there, and never raises
-  // the button. Declared before the new-row effect so the page's first render counts as `open` there.
-  useEffect(() => {
-    if (opened.current) afterChange("working-row");
-  }, [working, afterChange]);
-
-  // The rows changed (not every refresh): open and own send go to the bottom; a new row follows only a reader there;
-  // a waiting row replaced by its transcript row is not new (`rowChangeCause`).
-  useEffect(() => {
-    const [entries, pendingIds] = JSON.parse(rowKey) as [string[], string[]];
-    const next = { entries, pending: pendingIds };
-    const cause = rowChangeCause(shownRows.current, next, ownSend.current);
-    shownRows.current = next;
-    opened.current = true;
-    ownSend.current = false;
-    afterChange(cause);
-  }, [rowKey, afterChange]);
-
-  const onScroll = (): void => {
-    const el = scroller.current;
-    if (!el) return;
-    atBottom.current = isAtBottom(el);
-    if (atBottom.current) setNewMessages(false);
-  };
-
   return (
     <>
-      <div className="relative min-h-0 flex-1">
-        <div
-          ref={scroller}
-          data-testid="manager-conversation"
-          tabIndex={-1}
-          onScroll={onScroll}
-          className="h-full overflow-y-auto overflow-x-hidden outline-none"
-        >
-          <div className={`${PAGE_COLUMN} flex flex-col gap-3 py-3`}>
-            {page.omittedEntries > 0 ? (
-              <p className="m-0 text-center text-xs text-maestro-muted">
-                {page.omittedEntries} older {page.omittedEntries === 1 ? "message" : "messages"} not shown
-              </p>
-            ) : null}
-            {page.entries.length === 0 && pending.length === 0 ? (
-              <p data-testid="manager-conversation-empty" className="m-0 text-[13px] text-maestro-muted">
-                No conversation recorded for this manager yet.
-              </p>
-            ) : (
-              page.entries.map((entry) => <ConversationRow key={entry.id} entry={entry} pinned={pinned} />)
-            )}
-            {pending.map((p) => (
-              <PendingRow key={p.id} reply={p} />
-            ))}
-            {working ? <WorkingRow /> : null}
-          </div>
-        </div>
-        {newMessages ? (
-          <div
-            data-testid="manager-new-messages"
-            className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center"
-          >
-            <Button
-              variant="secondary"
-              className="pointer-events-auto h-7! px-2.5! text-[12px]! shadow-md"
-              icon={<ArrowDownIcon size={14} aria-hidden />}
-              onClick={() => {
-                toBottom();
-                // The button goes away: keep keyboard focus in the conversation, not lost to the page.
-                scroller.current?.focus({ preventScroll: true });
-              }}
-            >
-              New messages
-            </Button>
-          </div>
-        ) : null}
-      </div>
+      <ChatConversation
+        rows={{ entries: page.entries.map((e) => e.id), pending: pending.map((p) => p.id) }}
+        working={working}
+        ownSend={ownSend}
+        testId="manager-conversation"
+      >
+        <OmittedNote count={page.omittedEntries} />
+        {page.entries.length === 0 && pending.length === 0 ? (
+          <p data-testid="manager-conversation-empty" className="m-0 text-[13px] text-maestro-muted">
+            No conversation recorded for this manager yet.
+          </p>
+        ) : (
+          page.entries.map((entry) => <ConversationRow key={entry.id} entry={entry} pinned={pinned} />)
+        )}
+        {pending.map((p) => (
+          <PendingRow key={p.id} reply={p} />
+        ))}
+        {working ? <WorkingRow /> : null}
+      </ChatConversation>
       {/* `440`: polite, and its text changes only when a working period starts or ends. */}
       <p data-testid="manager-working-announcement" role="status" aria-live="polite" className="sr-only">
         {workingAnnouncement(page)}
@@ -547,24 +695,6 @@ function ManagerPageBody({
 /** `440`: the manager works: a row on its side after the conversation. Not a conversation entry, and it names no
  * tool. The dots only decorate (still under reduced motion); the word carries the meaning. Hidden from assistive
  * technology, which hears the live region instead, once per working period. */
-function WorkingRow() {
-  return (
-    <div
-      data-testid="manager-working"
-      aria-hidden
-      className="flex items-center gap-2 self-start rounded-lg border border-maestro bg-maestro-elevated px-3 py-1.5 text-[12px] text-maestro-muted"
-    >
-      <span className="flex items-center gap-0.5">
-        <span className="size-1.5 rounded-full bg-current motion-safe:animate-bounce" />
-        <span className="size-1.5 rounded-full bg-current motion-safe:animate-bounce motion-safe:[animation-delay:150ms]" />
-        <span className="size-1.5 rounded-full bg-current motion-safe:animate-bounce motion-safe:[animation-delay:300ms]" />
-      </span>
-      <span>{WORKING_ROW_TEXT}</span>
-    </div>
-  );
-}
-
-/** `414`: a text the page sent that the transcript does not show yet. It never says the manager read it. */
 function PendingRow({ reply }: { reply: PendingReply }) {
   return (
     <div
@@ -585,49 +715,23 @@ function PendingRow({ reply }: { reply: PendingReply }) {
 
 function ConversationRow({ entry, pinned }: { entry: ManagerConversationEntry; pinned: ManagerPinnedQuestion | null }) {
   switch (entry.kind) {
-    case "manager":
+    case "manager": {
+      const isPinned = isPinnedQuestionEntry(entry, pinned);
       return (
-        <div
-          data-testid="manager-entry"
-          data-kind="manager"
-          data-question={entry.question}
-          data-pinned={isPinnedQuestionEntry(entry, pinned)}
-          className={`min-w-0 overflow-x-auto rounded-lg border px-3 py-2 ${
-            isPinnedQuestionEntry(entry, pinned) ? QUESTION_INFO_CLASSES : "border-maestro bg-maestro-elevated"
-          }`}
-        >
-          <ManagerMarkdown text={conversationEntryText(entry, pinned)} />
-        </div>
+        <AgentTextRow
+          testId="manager-entry"
+          kind="manager"
+          text={conversationEntryText(entry, pinned)}
+          highlightClasses={isPinned ? QUESTION_INFO_CLASSES : null}
+          data={{ "data-question": entry.question, "data-pinned": isPinned }}
+        />
       );
+    }
     case "user":
-      return (
-        <div data-testid="manager-entry" data-kind="user" className="flex justify-end">
-          <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg bg-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-white">
-            {entry.text}
-          </p>
-        </div>
-      );
+      return <UserRow testId="manager-entry" text={entry.text} />;
     case "input":
-      return (
-        <div data-testid="manager-entry" data-kind="input" className="flex justify-end">
-          <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg border border-dashed border-maestro px-3 py-1.5 font-mono text-[11px] leading-snug text-maestro-muted">
-            {entry.text}
-          </p>
-        </div>
-      );
+      return <InputRow testId="manager-entry" text={entry.text} />;
     case "tools":
-      return (
-        <details data-testid="manager-entry" data-kind="tools" className="text-xs text-maestro-muted">
-          <summary className="cursor-pointer select-none">{toolActivitySummary(entry.calls)}</summary>
-          <ul className="m-0 mt-1 flex list-none flex-col gap-0.5 pl-4">
-            {entry.calls.map((call, i) => (
-              <li key={i} className="truncate font-mono text-[11px]">
-                <span className="font-semibold text-maestro">{call.name}</span>
-                {call.detail ? ` ${call.detail}` : ""}
-              </li>
-            ))}
-          </ul>
-        </details>
-      );
+      return <ToolsRow testId="manager-entry" calls={entry.calls} />;
   }
 }

@@ -239,8 +239,10 @@ import {
   answerManagerMenuPane,
   copyManagerStartLine,
   focusManagerPane,
+  focusWorkerPane,
   managerCompletions,
   managerPage,
+  managerWorkers,
   managersSnapshot,
   markManagerSeen,
   openManagerReviewFile,
@@ -249,6 +251,8 @@ import {
   replyToManagerPane,
   startManagersPoller,
   stopManagersPoller,
+  unwatchManagerWorkers,
+  workerConversation,
 } from "./managers-rail.js";
 
 /**
@@ -1399,6 +1403,13 @@ export function registerIpc(): void {
     answerManagerMenuPane(key, button, seenScreen)
   );
   ipcMain.handle(IPC.managersOpenReview, (_e, key: unknown) => openManagerReviewFile(key));
+  // `442`: the worker tabs, read only. The key and worker name are checked in core against the recorded state.
+  ipcMain.handle(IPC.managersWorkers, (_e, key: unknown) => managerWorkers(key));
+  ipcMain.handle(IPC.managersWorkerConversation, (_e, key: unknown, worker: unknown) =>
+    workerConversation(key, worker)
+  );
+  ipcMain.handle(IPC.managersFocusWorker, (_e, key: unknown, worker: unknown) => focusWorkerPane(key, worker));
+  ipcMain.handle(IPC.managersUnwatchWorkers, (_e, key: unknown) => unwatchManagerWorkers(key));
 
   // ── create-* ─────────────────────────────────────────────────────────
   // The deterministic half of the four create forms. `create:scaffold` is the ONLY channel in the

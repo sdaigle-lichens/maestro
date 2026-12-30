@@ -81,6 +81,34 @@ export function humanQueuedPrompt(entry: unknown): HumanQueuedPrompt | null {
   return { text, at: isoTime(e.timestamp) ?? isoTime(a.timestamp) };
 }
 
+/**
+ * `442`: a queued prompt the session read mid-turn whose author is NOT proven to be the user, for a worker's tab, where
+ * it shows with no author (never as the user's). Same entry shape as `humanQueuedPrompt` (an `attachment` with a
+ * non-empty string `uuid`, `isSidechain` exactly `false`, not `isMeta`, no `teamName`; a `queued_command` in
+ * `prompt` mode, not `isMeta`; a text-only, non-empty prompt), but refused by `humanQueuedPrompt`: another session's
+ * message (`peer`, how a host worker gets the manager's `SendMessage`), a missing or unknown origin, `humanTurn` not
+ * `true`. Left out: a meta entry (a channel event), and a subagent's hand-back (`origin.handback` `true`: the session's
+ * own agent reporting, not a message to it).
+ */
+export function unclearQueuedPrompt(entry: unknown): HumanQueuedPrompt | null {
+  if (humanQueuedPrompt(entry)) return null;
+  const e = record(entry);
+  if (!e || e.type !== "attachment" || typeof e.uuid !== "string" || e.uuid === "") return null;
+  if (e.isSidechain !== false || e.isMeta === true || e.teamName !== undefined) return null;
+  const a = record(e.attachment);
+  if (!a || a.type !== "queued_command" || a.commandMode !== "prompt" || a.isMeta === true) return null;
+  if (record(a.origin)?.handback === true) return null;
+  const text = promptText(a.prompt)?.trim() ?? "";
+  if (text === "") return null;
+  return { text, at: isoTime(e.timestamp) ?? isoTime(a.timestamp) };
+}
+
+/** `442`: what a chain collects besides the user's proven messages. */
+export interface ChainOptions {
+  /** Also collect `unclearQueuedPrompt` entries (a worker's tab). The manager page leaves it off. */
+  unclear?: boolean;
+}
+
 /** One accepted absorbed message with its place in the file. */
 interface Candidate extends HumanQueuedPrompt {
   uuid: string;
@@ -88,6 +116,8 @@ interface Candidate extends HumanQueuedPrompt {
   sourceUuid: string | null;
   /** Its position among the chain entries of the file. */
   order: number;
+  /** `442`: accepted by `unclearQueuedPrompt`, not `humanQueuedPrompt`: its author is not proven. */
+  unclear?: true;
 }
 
 /**
@@ -108,7 +138,7 @@ export interface TranscriptChain {
 const CHAIN_TYPES = new Set(["user", "assistant", "progress", "system", "attachment"]);
 
 /** Builds a `TranscriptChain` from entries handed over one at a time, in file order. Never throws. */
-export function chainCollector(): { add(entry: unknown): void; result(): TranscriptChain } {
+export function chainCollector(opts: ChainOptions = {}): { add(entry: unknown): void; result(): TranscriptChain } {
   const chain: TranscriptChain = {
     parents: new Map(),
     boundaries: new Set(),
@@ -128,7 +158,8 @@ export function chainCollector(): { add(entry: unknown): void; result(): Transcr
         chain.lastBoundaryOrder = at;
       }
       if (e.isSidechain !== true) chain.tipUuid = e.uuid;
-      const prompt = humanQueuedPrompt(e);
+      const human = humanQueuedPrompt(e);
+      const prompt = human ?? (opts.unclear ? unclearQueuedPrompt(e) : null);
       if (prompt) {
         const source = record(e.attachment)?.source_uuid;
         chain.candidates.push({
@@ -136,6 +167,7 @@ export function chainCollector(): { add(entry: unknown): void; result(): Transcr
           uuid: e.uuid,
           sourceUuid: typeof source === "string" ? source : null,
           order: at,
+          ...(human ? {} : { unclear: true as const }),
         });
       }
     },
@@ -185,6 +217,8 @@ export interface AbsorbedRow {
   id: string;
   text: string;
   at: string | null;
+  /** `442`: its author is not proven (`unclearQueuedPrompt`): never shown as the user's. Only a worker's chain has one. */
+  unclear?: true;
 }
 
 /**
@@ -223,10 +257,18 @@ export function absorbedRows(messages: readonly ManagerMessage[], chain: Transcr
     if (c.order <= chain.lastBoundaryOrder || !branch.has(c.uuid)) continue;
     if (c.sourceUuid !== null && index.has(c.sourceUuid)) continue;
     const anchor = anchorOf(chain, c.uuid, index);
-    if (anchor) rows.push({ afterIndex: anchor.index, id: c.uuid, text: c.text, at: c.at, depth: anchor.depth });
+    if (anchor)
+      rows.push({
+        afterIndex: anchor.index,
+        id: c.uuid,
+        text: c.text,
+        at: c.at,
+        depth: anchor.depth,
+        ...(c.unclear ? { unclear: true as const } : {}),
+      });
   }
   rows.sort((a, b) => a.afterIndex - b.afterIndex || a.depth - b.depth);
-  return rows.map(({ afterIndex, id, text, at }) => ({ afterIndex, id, text, at }));
+  return rows.map(({ depth: _depth, ...row }) => row);
 }
 
 /** Reads one session's transcript chain, given the folder the session ran in; null when unreadable. Never throws. */
@@ -250,7 +292,11 @@ export const CHAIN_CACHE_MAX = 8;
  * `stamp` is unchanged (the page reloads on every rail push, mostly with the file unchanged). An unknown stamp is
  * never cached. Any failure is null, never a throw.
  */
-export function cachedChainReader(read: ReadTranscriptEntries, stamp: TranscriptStamp): ReadTranscriptChain {
+export function cachedChainReader(
+  read: ReadTranscriptEntries,
+  stamp: TranscriptStamp,
+  opts: ChainOptions = {}
+): ReadTranscriptChain {
   const cache = new Map<string, { stamp: string; chain: TranscriptChain }>();
   return async (sessionId, dir) => {
     try {
@@ -258,7 +304,7 @@ export function cachedChainReader(read: ReadTranscriptEntries, stamp: Transcript
       const now = await stamp(sessionId, dir).catch(() => null);
       const hit = cache.get(key);
       if (now !== null && hit && hit.stamp === now) return hit.chain;
-      const collect = chainCollector();
+      const collect = chainCollector(opts);
       if (!(await read(sessionId, dir, (e) => collect.add(e)))) return null;
       const chain = collect.result();
       cache.delete(key);

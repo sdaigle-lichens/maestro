@@ -2814,7 +2814,8 @@ export type ManagerConversationEntry =
       /** `414`: when the transcript recorded it (the SDK's `timestamp`); absent when the entry has none. */
       at?: string;
     }
-  | { kind: "input"; id: string; text: string }
+  /** `442`: `unattributed`: a message the session read mid-turn whose author is not proven (a worker's tab only). */
+  | { kind: "input"; id: string; text: string; unattributed?: true }
   | { kind: "tools"; id: string; calls: ManagerToolCall[] };
 
 /** `362`: one numbered option of a marked plain question, as `markedQuestionOptions` parsed it. */
@@ -3023,6 +3024,81 @@ export type ManagerCompletionsResult =
 /** `268`: "Open in herdr". `failed` carries herdr's words. */
 export type ManagerFocusResult =
   { ok: true } | { ok: false; reason: "not-live" | "unknown" | "failed"; message: string };
+
+/**
+ * `442`: a worker tab's state: herdr's status of the worker's recorded pane (`stateOf`), or `not-running` when no
+ * pane is recorded or herdr does not list it (herdr unavailable included).
+ */
+export type ManagerWorkerState = "working" | "waiting" | "blocked" | "not-running";
+
+/**
+ * `442`: one tab in the manager page's header for an ongoing worker: recorded for this manager (its epic, or a
+ * lone-task manager's task scope) with no `finished_at`. `name` is the worker's recorded name, the id the renderer
+ * sends back to read its conversation or focus its pane (never a pane id). `number` and `title` come from its
+ * task file (number: the file name's leading digits; title: its first `# ` heading, else the file name).
+ */
+export interface ManagerWorkerTab {
+  name: string;
+  task: string | null;
+  number: string | null;
+  title: string;
+  runtime: "docker" | "host" | null;
+  state: ManagerWorkerState;
+}
+
+/** `442`: `managers:workers`. `unknown`: the key names no manager (`resolveManagerTarget`). */
+export type ManagerWorkersResult =
+  { ok: true; key: string; workers: ManagerWorkerTab[] } | { ok: false; reason: "unknown"; message: string };
+
+/**
+ * `442`: one row of a worker's conversation, oldest first, from the same rows as the manager's
+ * (`conversationEntries`), with each author kept: `worker` is the worker's own text; `user` the person's typed
+ * text; `manager-message` a line the manager typed into the worker's pane (`[manager message] ...`, the marker
+ * removed from `text`), never shown as the person's; `unattributed` a message the worker read mid-turn whose author is not
+ * proven (another session's, e.g. the manager's `SendMessage` to a host worker, or an unknown origin), never shown as the
+ * person's; `launch-prompt` (q006) the prompt the launcher started the worker with, never shown as the person's; `input`
+ * other text in the user's turn; `tools` as the manager's.
+ */
+export type WorkerConversationEntry =
+  | { kind: "worker"; id: string; text: string }
+  | { kind: "user"; id: string; text: string; at?: string }
+  | { kind: "manager-message"; id: string; text: string }
+  | { kind: "unattributed"; id: string; text: string }
+  | { kind: "launch-prompt"; id: string; text: string }
+  | { kind: "input"; id: string; text: string }
+  | { kind: "tools"; id: string; calls: ManagerToolCall[] };
+
+/**
+ * `442`: a worker tab's content. Read only: there is no reply, pick, menu or approval for a worker. `readable`
+ * false: `unreadableReason` is the sentence to show ("no readable conversation", and why) and `entries` is empty.
+ * `canFocus`: "Open in herdr" may be pressed; else `focusBlockedReason` says why. `truncated`: the transcript was
+ * over the size cap and only its newest part was read. `omittedEntries`: older rows cut as on the manager's page.
+ */
+export interface WorkerConversation {
+  key: string;
+  worker: ManagerWorkerTab;
+  readable: boolean;
+  unreadableReason: string | null;
+  canFocus: boolean;
+  focusBlockedReason: string | null;
+  entries: WorkerConversationEntry[];
+  omittedEntries: number;
+  truncated: boolean;
+}
+
+/**
+ * `442`: `managers:workerConversation`. `unknown`: the key names no manager, or the name no worker of it.
+ * `finished`: the worker is recorded for this manager but has finished (its tab goes; an open tab returns to the
+ * manager's with `message`).
+ */
+export type WorkerConversationResult =
+  { ok: true; conversation: WorkerConversation } | { ok: false; reason: "unknown" | "finished"; message: string };
+
+/** `442`: a worker whose open tab should read its conversation again (an event for its pane, or its transcript grew). */
+export interface WorkerActivity {
+  key: string;
+  worker: string;
+}
 
 /**
  * `267`: the "Copy start command" result. `ok`: `line` was computed (and, over IPC, written to the clipboard);

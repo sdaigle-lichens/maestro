@@ -29,3 +29,11 @@ Code side of the desktop app's manager page (`268`-`270`). Not part of the worke
   the transcript (never a renderer path), checks it through one descriptor (`withSafeReviewFd`: single-link
   regular file, `O_NOFOLLOW`, real parent folders, same inode), copies it into a fresh `0700` folder under the
   app's userData, and opens the copy. Rules: `guard-design` row 8.
+- **Worker tabs are read only (`442`).** `worker-conversation.ts` resolves a manager key plus a worker name to a
+  `WorkerTarget`, which no typing function takes. A host worker's conversation comes only from its recorded, live pane's
+  session after the relay's pane checks; a Docker worker's from its kept transcript folder, read with no link followed,
+  a size cap and malformed lines skipped. A `[manager message]` line shows as the manager's, never the user's.
+  Messages read mid-turn come from `441`'s `absorbedRows`; one whose author is not proven (`unclearQueuedPrompt`)
+  shows as unattributed, never the user's; the launcher's opening prompt as "Launch prompt" (q006). A pane that is the
+  manager's own is refused. Details: `managers-rail`, "Worker tabs".
+- **Tabs (`442`).** The header shows the manager's tab, then one tab per unfinished worker (task number, title, state). A finished worker's tab goes; an open one returns the page to the manager's tab with one line. Sources: the epic state or lone-task scopes, and herdr's live panes. Expected update delay: about 5 s for a working worker's new messages (`WORKER_STAMP_POLL_MS`), about 0.3-1 s at a status change. Only the open tab's conversation is read.

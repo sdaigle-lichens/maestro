@@ -19,10 +19,18 @@ import type {
   ManagerReplyResult,
   ManagerStartLine,
   ManagersSnapshot,
+  ManagerWorkersResult,
+  WorkerActivity,
+  WorkerConversationResult,
 } from "../core/contracts.js";
 import { nodeHerdr } from "../core/herdr-client.js";
 import { nodeHerdrEvents } from "../core/herdr-events.js";
-import { readStoredMessages, readTranscriptEntries, storedTranscriptStamp } from "../core/index.js";
+import {
+  readMessagesFromEntries,
+  readStoredMessages,
+  readTranscriptEntries,
+  storedTranscriptStamp,
+} from "../core/index.js";
 import { absorbedWatcher, cachedChainReader } from "../core/manager-absorbed.js";
 import { loadManagerCompletions } from "../core/manager-completions.js";
 import { createQuestionMemory } from "../core/manager-question-memory.js";
@@ -40,9 +48,19 @@ import {
   olderViewRereads,
   refreshPanes,
   rereadManager,
+  splitEventPanes,
   type ManagersLiveUpdates,
 } from "../core/managers-live-updates.js";
 import { markSeen, readSeen, snapshotManagers, startLine, type TranscriptCache } from "../core/managers.js";
+import {
+  WORKER_STAMP_POLL_MS,
+  focusWorker,
+  loadManagerWorkers,
+  loadWorkerConversation,
+  workerStampWatcher,
+  workerTranscriptStamp,
+  type WatchedWorker,
+} from "../core/worker-conversation.js";
 import { IPC_EVENTS } from "../shared/ipc.js";
 import { bundledAgentsDir } from "./bundled-assets.js";
 
@@ -75,6 +93,8 @@ const questions = createQuestionMemory({ onView: (key, older) => rereads.report(
  */
 const readChain = cachedChainReader(readTranscriptEntries, storedTranscriptStamp);
 const absorbed = absorbedWatcher(readChain);
+/** `442`: a host worker's chain, with the queued prompts whose author is not proven (shown unattributed, never as the user's). */
+const readWorkerChain = cachedChainReader(readTranscriptEntries, storedTranscriptStamp, { unclear: true });
 
 /**
  * After each refresh: the working managers whose newest absorbed message changed get a `managers:activity` push, so
@@ -133,6 +153,104 @@ function notifyActivity(keys: string[]): void {
   }
 }
 
+// ── 442: the manager page's worker tabs ────────────────────────────────────────────────────────────
+
+/**
+ * `442`: the workers each open manager page shows as tabs, by manager key, as of its last `managers:workers` read.
+ * Their panes join the event subscription (`managerPanes`); an event for one only sends `managers:workerActivity`.
+ * Memory only; a key leaves at `managers:unwatchWorkers` (the page closed).
+ */
+const watchedWorkers = new Map<string, WatchedWorker[]>();
+const stamps = workerStampWatcher((w) => workerTranscriptStamp(w, storedTranscriptStamp));
+let stampTimer: ReturnType<typeof setInterval> | null = null;
+let stampCheck: Promise<void> | null = null;
+
+function allWatched(): WatchedWorker[] {
+  return [...watchedWorkers.values()].flat();
+}
+
+function managerAvatarPanes(): string[] {
+  return snapshot?.avatars.map((a) => a.paneId) ?? [];
+}
+
+/** `442`: names the worker tabs that should reload (their header state and, when open, their conversation). */
+function notifyWorkerActivity(workers: readonly WatchedWorker[]): void {
+  if (workers.length === 0) return;
+  const seen = new Set<string>();
+  const activity: WorkerActivity[] = [];
+  for (const w of workers) {
+    const id = JSON.stringify([w.key, w.name]);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    activity.push({ key: w.key, worker: w.name });
+  }
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.webContents.isDestroyed()) win.webContents.send(IPC_EVENTS.managersWorkerActivity, activity);
+  }
+}
+
+/**
+ * `442`: while any worker tab is shown, every WORKER_STAMP_POLL_MS its transcript's stamp is checked (no transcript
+ * read), so new messages reach an open tab while herdr's status stays `working` and no event comes.
+ */
+function syncWorkerStampPoll(): void {
+  if (watchedWorkers.size === 0) return stopWorkerStampPoll();
+  if (stampTimer) return;
+  stampTimer = setInterval(() => {
+    if (stampCheck) return;
+    stampCheck = stamps
+      .check(allWatched())
+      .then(notifyWorkerActivity)
+      .catch(() => undefined)
+      .finally(() => {
+        stampCheck = null;
+      });
+  }, WORKER_STAMP_POLL_MS);
+}
+
+function stopWorkerStampPoll(): void {
+  if (stampTimer) clearInterval(stampTimer);
+  stampTimer = null;
+}
+
+/**
+ * `442` `managers:workers`: the manager page header's worker tabs, read fresh, and from now on watched for that key
+ * (the event subscription follows their panes at once).
+ */
+export async function managerWorkers(key: unknown): Promise<ManagerWorkersResult> {
+  const { result, watched } = await loadManagerWorkers(key, herdr);
+  if (result.ok) watchedWorkers.set(result.key, watched);
+  else if (typeof key === "string") watchedWorkers.delete(key);
+  syncWorkerStampPoll();
+  live?.resync();
+  return result;
+}
+
+/** `442` `managers:unwatchWorkers`: the manager page for `key` closed; its workers' panes leave the subscription. */
+export function unwatchManagerWorkers(key: unknown): void {
+  if (typeof key !== "string" || !watchedWorkers.delete(key)) return;
+  syncWorkerStampPoll();
+  live?.resync();
+}
+
+/**
+ * `442` `managers:workerConversation`: one ongoing worker's conversation, read fresh and read only (core decides the
+ * worker from the key and name against the recorded state). Only the open tab calls this.
+ */
+export function workerConversation(key: unknown, worker: unknown): Promise<WorkerConversationResult> {
+  return loadWorkerConversation(key, worker, {
+    herdr,
+    readMessages: readStoredMessages,
+    readEntries: readMessagesFromEntries,
+    readChain: readWorkerChain,
+  });
+}
+
+/** `442` `managers:focusWorker`: "Open in herdr" on a worker tab (focus only). */
+export function focusWorkerPane(key: unknown, worker: unknown): Promise<ManagerFocusResult> {
+  return focusWorker(key, worker, herdr);
+}
+
 /**
  * Starts the app-wide driver: herdr's agent-status events for the shown managers' panes, the backstop poll and
  * the reconnects. `getOpenRoot` answers the open project (or null) at each refresh.
@@ -142,23 +260,32 @@ export function startManagersPoller(getOpenRoot: () => string | null): void {
   if (live) return;
   live = managersLiveUpdates({
     connect: (handlers) => nodeHerdrEvents({}, handlers),
-    refresh: (paneIds) =>
-      paneIds
-        ? refreshPanes(paneIds, {
-            current: () => snapshot,
-            transcripts,
-            inFlight: () => inFlight,
-            refresh: refreshManagers,
-            notify: notifyActivity,
-          })
-        : refreshManagers(),
-    managerPanes: () => snapshot?.avatars.map((a) => a.paneId) ?? [],
+    refresh: (paneIds) => {
+      if (!paneIds) {
+        // The backstop poll: the shown worker tabs reload too, so a pane that went away without an event shows it.
+        notifyWorkerActivity(allWatched());
+        return refreshManagers();
+      }
+      // `442`: a worker's event only reloads its open tab; it never re-reads a manager's transcript.
+      const split = splitEventPanes(paneIds, managerAvatarPanes(), (id) => allWatched().filter((w) => w.pane === id));
+      notifyWorkerActivity(split.workers);
+      if (split.managers.length === 0) return Promise.resolve();
+      return refreshPanes(split.managers, {
+        current: () => snapshot,
+        transcripts,
+        inFlight: () => inFlight,
+        refresh: refreshManagers,
+        notify: notifyActivity,
+      });
+    },
+    managerPanes: () => [...managerAvatarPanes(), ...allWatched().flatMap((w) => (w.pane ? [w.pane] : []))],
   });
   live.start();
 }
 
 export function stopManagersPoller(): void {
   live?.stop();
+  stopWorkerStampPoll();
   rereads.stop();
   live = null;
 }

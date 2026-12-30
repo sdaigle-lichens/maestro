@@ -42,6 +42,31 @@ export interface ManagersLiveUpdatesOptions {
 export interface ManagersLiveUpdates {
   start(): void;
   stop(): void;
+  /**
+   * `442`: hand herdr the current `managerPanes()` now, not after the next refresh: the manager page's worker tabs
+   * changed the watched set. The same set changes nothing.
+   */
+  resync(): void;
+}
+
+/**
+ * `442`: an event batch split between the rail's managers and the worker tabs a manager page shows. `managers` go to
+ * `refreshPanes` as before; `workers` only reload their open tab, so a worker's event never re-reads a manager's
+ * transcript. A pane that is both a manager's and a shown worker's (it should not be) counts as the manager's.
+ */
+export function splitEventPanes<W>(
+  paneIds: readonly string[],
+  managerPanes: readonly string[],
+  workersOnPane: (paneId: string) => W[]
+): { managers: string[]; workers: W[] } {
+  const managerSet = new Set(managerPanes);
+  const managers: string[] = [];
+  const workers: W[] = [];
+  for (const id of paneIds) {
+    if (managerSet.has(id)) managers.push(id);
+    else workers.push(...workersOnPane(id));
+  }
+  return { managers, workers };
 }
 
 function sameSet(a: string[], b: string[]): boolean {
@@ -175,6 +200,9 @@ export function managersLiveUpdates(opts: ManagersLiveUpdatesOptions): ManagersL
       watched = [];
       mode = "idle";
       backoff = RECONNECT_BASE_MS;
+    },
+    resync() {
+      syncWatch();
     },
   };
 }

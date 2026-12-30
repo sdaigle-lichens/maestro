@@ -2252,6 +2252,37 @@ export async function readTranscriptEntries(
 }
 
 /**
+ * `442`: one transcript's messages from entries the caller already read (a Docker worker's kept transcript, read by
+ * `worker-conversation.ts` with no link followed, a size cap and malformed lines skipped), with the SDK's own chain
+ * building: `getSessionMessages` over a read-only `sessionStore` (alpha, 0.3.241) whose `load` hands back exactly
+ * those entries for this session's main transcript and nothing for a subagent's. Checked 2026-12-29: the SDK cannot
+ * read such a folder itself (a store is an adapter it calls, never a file reader, and `dir` looks only under the
+ * user's `~/.claude/projects`), so the file is read by the caller and only the chain is the SDK's. `append` refuses:
+ * nothing is ever written. Never throws: [] on any failure.
+ */
+export async function readMessagesFromEntries(
+  sessionId: string,
+  entries: ReadonlyArray<{ type: string; [k: string]: unknown }>
+): Promise<StoredMessage[]> {
+  if (!sessionId || entries.length === 0) return [];
+  try {
+    // Literal specifier, not AGENT_SDK_PACKAGE — see the note at the query above.
+    const { getSessionMessages } = await import("@anthropic-ai/claude-agent-sdk");
+    const sessionStore = {
+      append: async (): Promise<void> => {
+        throw new Error("read-only store");
+      },
+      load: async (key: { sessionId: string; subpath?: string }) =>
+        key.sessionId === sessionId && !key.subpath ? [...entries] : null,
+    };
+    const messages = await getSessionMessages(sessionId, { sessionStore, includeSystemMessages: true });
+    return Array.isArray(messages) ? (messages as unknown as StoredMessage[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
  * `441`: a stamp of one stored transcript (its size and modified time, from the SDK's `getSessionInfo`, which reads
  * only the file's head and tail), so the page's reader can reuse what it read while the file is unchanged. Null when
  * the SDK gives no size (not found, a sidechain session, no summary) or fails. Never throws.
