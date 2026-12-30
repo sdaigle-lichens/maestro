@@ -170,12 +170,12 @@
     {
       "name": "manager-sidebar-448",
       "task": ".claude/maestro-tasks/448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
-      "pane": "w1:p2H",
       "added_at": "2026-12-30T20:46:39.417Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-30T22:11:46.391Z"
     },
     {
       "name": "manager-sidebar-449",
@@ -192,6 +192,16 @@
       "task": ".claude/maestro-tasks/451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
       "pane": "w1:p2N",
       "added_at": "2026-12-30T20:55:10.208Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "manager-sidebar-450",
+      "task": "450-the-manager-page-shows-allow-and-deny-when-a-permission-prompt-is-open-whatever-herdr-calls-the-status.md",
+      "pane": "w1:p2P",
+      "added_at": "2026-12-30T22:11:38.807Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
