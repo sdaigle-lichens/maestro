@@ -156,3 +156,10 @@ HOLD lifted for 445 only; 443 stays on hold until the user says so, even when `r
 
 441 CLEANUP HOLD lifted (user, 2026-12-30: metrics done), replaces every 441 hold above. 441 closed, worktree and branch removed, prune
 run (one old image, 2.6 GB). Image builds and prunes are normal again. token-saving told (note n009, manager now maestro-mgr-ed59e813).
+
+445 merged 2026-12-30 (35b9f71b, not pushed; full suite green on 1518780e), worker closed, worktree and branch removed, prune run (nothing
+to remove). No worker running. 443 stays on hold until the user says so, even when `ready` says [spawn]. Hand checks owed by the user:
+(1) the pending question is in the transcript while the menu is open; (2) with a numbered question on screen, Approve/Reject show in the
+app and a pick is recorded. Known limit: Allow/Deny permission prompts still blocked-only, whole screen; needs a recording with herdr's status.
+Follow-ups, not planned: managers.ts `approvalWaits` hard-codes idle/done instead of WAITING_STATUSES; manager-page-268/436 test page
+builders lack needsPerson and approvalPending.
