@@ -60,6 +60,8 @@ import {
   isPinnedQuestionEntry,
   managerPageHeading,
   managerStateLabel,
+  APPROVAL_SECTION_TEXT,
+  approvalWaiting,
   nextPageLoad,
   pinnedOptions,
   pinnedQuestionTextAboveBox,
@@ -611,13 +613,15 @@ function ManagerPageBody({
 
       <div className="border-t border-maestro bg-maestro">
         <div className={`${PAGE_COLUMN} flex flex-col gap-3 py-2`}>
-          {page.state === "blocked" ? (
+          {page.state === "blocked" || (hasMenu && approvalWaiting(page)) ? (
             <section data-testid="manager-blocked" className="flex flex-col gap-1.5">
               <p className="m-0 flex items-center gap-1.5 text-[13px] font-semibold text-maestro">
                 <WarningIcon size={14} aria-hidden className="text-red-500" />
-                {hasMenu
-                  ? "The manager is blocked on a menu: answer it below or in herdr."
-                  : "The manager is blocked: answer this in herdr."}
+                {page.state !== "blocked"
+                  ? APPROVAL_SECTION_TEXT
+                  : hasMenu
+                    ? "The manager is blocked on a menu: answer it below or in herdr."
+                    : "The manager is blocked: answer this in herdr."}
               </p>
               {page.screen !== null ? (
                 <pre

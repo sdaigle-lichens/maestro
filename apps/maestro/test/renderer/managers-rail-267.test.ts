@@ -21,6 +21,7 @@ function avatar(over: Partial<ManagerAvatar> = {}): ManagerAvatar {
     color: "#9333ea",
     state: "working",
     needsYou: false,
+    approvalPending: false,
     unread: false,
     rerunSetManager: false,
     ...over,

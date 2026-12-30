@@ -37,6 +37,7 @@ function page(over: Partial<ManagerPage> = {}): ManagerPage {
     paneId: "w1:p1",
     state: "blocked",
     canReply: false,
+    needsPerson: false,
     replyBlockedReason: "The manager is blocked on a prompt in herdr.",
     entries: [],
     omittedEntries: 0,

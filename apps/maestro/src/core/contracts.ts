@@ -2760,8 +2760,16 @@ export interface ManagerAvatar {
   color: string;
   /** herdr's `agent_status`: `working`; `idle`/`done` (and anything unknown) read as `waiting`; `blocked`. */
   state: "working" | "waiting" | "blocked";
-  /** The big badge: blocked, or the newest marked plain question has no later user reply. */
+  /**
+   * The big badge: blocked, or the newest marked plain question has no later user reply, or (`445`) `approvalPending`
+   * while herdr says `idle` or `done`.
+   */
   needsYou: boolean;
+  /**
+   * `445`: the transcript's one pending tool call is a marked approval question (`pendingApproval`). Source: the
+   * transcript alone; the rail reads no screen, so it does not know whether the menu is drawn yet.
+   */
+  approvalPending: boolean;
   /** The small dot: a manager message newer than the one last seen, and not `needsYou`. */
   unread: boolean;
   /**
@@ -2874,6 +2882,12 @@ export interface ManagerPage {
   paneId: string | null;
   /** As on the avatar; null when not live. */
   state: ManagerAvatar["state"] | null;
+  /**
+   * `445`: the manager needs the person: blocked, or waiting (herdr `idle` or `done`) with an approval menu the page
+   * recognised (`menu` is set). Then the page says so, not "Waiting for you", and the reply box is disabled with
+   * `replyBlockedReason` pointing at the buttons.
+   */
+  needsPerson: boolean;
   /** The reply box can send: live and waiting (herdr idle or done) or, since `414`, working. */
   canReply: boolean;
   /** Why the reply box is refused right now (the same words a refused send returns), or null when `canReply`. */
@@ -2891,7 +2905,10 @@ export interface ManagerPage {
   /** How many older rows were left out of `entries`. */
   omittedEntries: number;
   pinnedQuestion: ManagerPinnedQuestion | null;
-  /** A blocked manager's current screen (`herdr agent read`), read-only; null when not blocked or unreadable. */
+  /**
+   * A blocked manager's current screen (`herdr agent read`), read-only; null when not blocked or unreadable. `445`:
+   * also a waiting manager's screen when it holds a recognised approval menu (it is the `seenScreen` a button sends).
+   */
   screen: string | null;
   /** The project's `manager_plain_questions` is off: questions may open menus the page cannot answer. */
   plainQuestionsOff: boolean;
@@ -2902,7 +2919,9 @@ export interface ManagerPage {
   plainQuestionsUngated: boolean;
   /**
    * `269`: the menu a blocked manager shows, when the page recognises it (then it shows buttons for it); null
-   * when not blocked, unreadable or unrecognised (then only `screen` and "answer this in herdr").
+   * when not blocked, unreadable or unrecognised (then only `screen` and "answer this in herdr"). `445`: also an
+   * approval menu under herdr's `idle` or `done` with a pending marked question (`menuForStatus`); a permission
+   * prompt only when blocked.
    */
   menu: ManagerMenu | null;
 }

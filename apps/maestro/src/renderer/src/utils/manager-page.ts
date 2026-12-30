@@ -27,7 +27,27 @@ export function toolActivitySummary(calls: ManagerToolCall[]): string {
 export function managerStateLabel(page: ManagerPage): string {
   if (page.herdr === "unavailable") return "herdr isn't running";
   if (!page.live || page.state === null) return "Not running in herdr";
-  return page.state === "working" ? "Working" : page.state === "blocked" ? "Blocked" : "Waiting for you";
+  if (page.state === "working") return "Working";
+  if (page.state === "blocked") return "Blocked";
+  // `445`: an approval menu recognised under herdr's `idle` or `done` (`needsPerson`): not "Waiting for you".
+  return page.needsPerson ? APPROVAL_STATE_LABEL : "Waiting for you";
+}
+
+/** `445`: the header's state while an approval menu is recognised under herdr's `idle` or `done`. */
+export const APPROVAL_STATE_LABEL = "Needs you: approve or reject";
+
+/**
+ * `445`: the disabled reply box's hint while an approval menu is recognised under herdr's `idle` or `done`: it
+ * points at the buttons (main's `APPROVAL_MENU_OPEN` refusal, read as a hint).
+ */
+export const APPROVAL_MENU_HINT = "The manager is waiting on an approval menu: use Approve or Reject above.";
+
+/** `445`: the line above a waiting manager's approval screen and buttons. */
+export const APPROVAL_SECTION_TEXT = "The manager needs you: approve or reject below, or answer in herdr.";
+
+/** `445`: the page shows a waiting manager's recognised approval menu (`needsPerson` under herdr `idle` or `done`). */
+export function approvalWaiting(page: ManagerPage): boolean {
+  return page.live && page.state === "waiting" && page.needsPerson;
 }
 
 /**
@@ -67,6 +87,7 @@ export function notRunningPage(page: ManagerPage): ManagerPage {
     live: false,
     paneId: null,
     state: null,
+    needsPerson: false,
     canReply: false,
     replyBlockedReason: "This manager is not running in herdr.",
     canPickOption: false,
@@ -145,6 +166,7 @@ export function pickOutcome(
 export function replyHint(page: ManagerPage): string | null {
   if (page.canReply) return null;
   if (page.state === "blocked") return "The manager is blocked on a prompt: answer it in herdr.";
+  if (approvalWaiting(page)) return APPROVAL_MENU_HINT;
   if (!page.live || page.state === null) return "This manager is not running in herdr.";
   return "The manager can't take a reply right now.";
 }
@@ -298,11 +320,13 @@ export function menuHeading(menu: ManagerMenu): string {
 
 /**
  * `269`: the menu card the page shows, or null when it shows none (then only the read-only screen and "answer
- * this in herdr"). Buttons need a blocked manager, a recognised menu and the screen it was read from, since
- * that screen is what an answer is checked against.
+ * this in herdr"). Buttons need a blocked manager (`445`: or a waiting one with a recognised approval menu), a
+ * recognised menu and the screen it was read from, since that screen is what an answer is checked against.
  */
 export function menuCard(page: ManagerPage): { menu: ManagerMenu; screen: string } | null {
-  if (page.state !== "blocked" || !page.menu || page.screen === null) return null;
+  // `445`: also a waiting manager's approval menu (`needsPerson`); main sets a permission menu only when blocked.
+  if (!page.menu || page.screen === null) return null;
+  if (page.state !== "blocked" && !(approvalWaiting(page) && page.menu.kind === "approval")) return null;
   return { menu: page.menu, screen: page.screen };
 }
 

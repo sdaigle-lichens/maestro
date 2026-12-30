@@ -50,11 +50,21 @@ const STATE_LABEL: Record<ManagerAvatar["state"], string> = {
 export function avatarTooltipLines(a: ManagerAvatar): string[] {
   const head = a.kind === "epic" ? [`Epic: ${a.slug}`] : [`Manager: ${managerTitle(a)}`, ...managerTaskLines(a.tasks)];
   const lines = [...head, `Project: ${a.projectName}`, `State: ${STATE_LABEL[a.state]}`];
-  if (a.needsYou)
-    lines.push(a.state === "blocked" ? "Needs you: blocked" : "Needs you: a question is waiting for your answer");
+  if (a.needsYou) lines.push(needsYouLine(a));
   else if (a.unread) lines.push("New messages since you last opened it");
   if (a.rerunSetManager) lines.push("Found by its pane title: re-run set-manager in this session");
   return lines;
+}
+
+/**
+ * The tooltip's needs-you line. `445`: an approval under herdr's `idle` or `done` is known from the transcript
+ * alone (`approvalPending`: the one pending call is a marked approval question); the rail reads no screen, so the
+ * line names that source.
+ */
+function needsYouLine(a: ManagerAvatar): string {
+  if (a.state === "blocked") return "Needs you: blocked";
+  if (a.approvalPending) return "Needs you: an approval is waiting (from the transcript)";
+  return "Needs you: a question is waiting for your answer";
 }
 
 export interface RailToast {

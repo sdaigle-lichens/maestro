@@ -7,6 +7,13 @@
 //
 // The app never writes an approval record: an Approve here is a real menu pick, and the existing
 // human-review-gate hook signs the record from it exactly as when the user picks in herdr.
+//
+// `445`: an approval menu is looked for under herdr's `blocked`, `idle` or `done` (herdr said `idle` or `done`,
+// never `blocked`, in every reading taken while a real approval menu was open) and judged on the CLOSING block of
+// the screen only (`approvalMenuBlock`): text above the block, such as the manager's own numbered question, is
+// ignored. A permission prompt keeps the `269` rule: `blocked` only, judged over the whole screen (`menuOptions`).
+// Layout recorded on Claude Code 2.1.358 / herdr 0.9.5 (`.claude/maestro-tasks/notes/approval-menu-screen.md`);
+// the keys were last checked on Claude Code 2.1.352 / herdr 0.9.5.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -132,8 +139,9 @@ function inputBoxIsLast(lines: string[]): boolean {
  * - `menu`: otherwise, a menu `menuOptions` reads, or any numbered line with a selection cursor;
  * - `cannot-tell`: anything else. The page types nothing on `menu` or `cannot-tell`.
  *
- * `menuOptions` and `recogniseMenu` (the approval and permission buttons) are unchanged. A menu can still open
- * between this check and the typing: the window is reduced, not closed.
+ * `menuOptions` is shared with the permission buttons (`recogniseMenu`) and stays as it was (`445`: approvals are
+ * judged on the closing block instead). A menu can still open between this check and the typing: the window is
+ * reduced, not closed.
  */
 export function screenMenuCheck(screen: string): ScreenMenuCheck {
   const lines = screen.split(/\r?\n/);
@@ -216,6 +224,84 @@ function askedLabels(question: Record<string, unknown>): string[] | null {
 /** The option Claude Code adds after a question's own options. */
 export const TYPE_SOMETHING_ELSE = "Type something else";
 
+/** `445`: the footer under a question's menu (recorded on Claude Code 2.1.358). */
+export const APPROVAL_MENU_FOOTER = "↑/↓ to navigate · enter to select · esc to cancel";
+/** `445`: the plain rule a question's menu block opens with. */
+const BLOCK_TOP_RULE = /^\s*─{3,}\s*$/;
+/** `445`: the one closing rule allowed after the footer: a rule with one name in it (`──── maestro-mgr-0000 ─`). */
+const CLOSING_RULE = /^\s*─{3,} [^\s─]+ ─+\s*$/;
+/** `445`: a line of the question's own text in the block: a bar, then the text. */
+const QUESTION_LINE = /^\s*│(?: (.*))?$/;
+/** `445`: a line whose first mark (after borders and spaces) is a selection cursor. */
+const CURSOR_START = /^[\s│┃|]*[❯›]/;
+
+const isBlank = (line: string | undefined): boolean => line !== undefined && line.trim() === "";
+const withoutSpace = (text: string): string => text.replace(/\s+/g, "");
+
+/**
+ * `445`: the numbered options of the menu block `question` opens at the END of `screen`, failing closed (null).
+ * The screen must end, from the bottom up, with:
+ *
+ * - only blank lines and at most one closing rule with a name in it (the session's, as recorded);
+ * - the footer `APPROVAL_MENU_FOOTER`, then only blank lines above it;
+ * - the option lines: a numbered line first, then numbered lines and their description lines (indented, never
+ *   numbered, never blank, never a bar or a cursor); the numbered lines go `1.`, `2.`, ... with exactly one cursor;
+ * - above them, after any blank lines, the question's own lines (`│ text`), none numbered or with a cursor, whose
+ *   text equals `question.question` with all whitespace ignored (wrapping may break a long word);
+ * - any blank lines, then `Ask · <header>` (the question's header), right under the block's top rule: the nearest
+ *   plain rule above the footer.
+ *
+ * Text above the top rule is ignored, whatever it holds. Labels and order are checked by `approvalKeys`. An unclear
+ * start or end (no footer, no top rule, no `Ask` line, other text after the footer) is null.
+ */
+export function approvalMenuBlock(screen: string, question: Record<string, unknown>): MenuOption[] | null {
+  const asked = typeof question.question === "string" ? question.question : "";
+  const header = typeof question.header === "string" ? question.header.trim() : "";
+  if (withoutSpace(asked) === "" || header === "") return null;
+  const lines = screen.split(/\r?\n/);
+  let end = lines.length - 1;
+  while (isBlank(lines[end])) end -= 1;
+  if (end >= 0 && CLOSING_RULE.test(lines[end] as string)) end -= 1;
+  while (isBlank(lines[end])) end -= 1;
+  const footer = end;
+  if (footer < 0 || (lines[footer] as string).trim() !== APPROVAL_MENU_FOOTER) return null;
+  let top = footer - 1;
+  while (top >= 0 && !BLOCK_TOP_RULE.test(lines[top] as string)) top -= 1;
+  if (top < 0 || (lines[top + 1] ?? "").trim() !== `Ask · ${header}`) return null;
+  const block = lines.slice(top + 2, footer);
+  let i = 0;
+  while (isBlank(block[i])) i += 1;
+  const questionText: string[] = [];
+  for (; i < block.length; i += 1) {
+    const line = block[i] as string;
+    const m = QUESTION_LINE.exec(line);
+    if (!m) break;
+    if (OPTION_LINE.test(line) || CURSOR_START.test(line)) return null;
+    questionText.push(m[1] ?? "");
+  }
+  if (questionText.length === 0 || withoutSpace(questionText.join(" ")) !== withoutSpace(asked)) return null;
+  while (isBlank(block[i])) i += 1;
+  let last = block.length - 1;
+  while (last >= i && isBlank(block[last])) last -= 1;
+  const options: MenuOption[] = [];
+  for (let j = i; j <= last; j += 1) {
+    const line = block[j] as string;
+    const m = OPTION_LINE.exec(line);
+    if (m) {
+      options.push({ digit: m[2] as string, label: (m[3] as string).trim(), cursor: m[1] !== undefined });
+      continue;
+    }
+    // A description line: under a numbered line, indented, not blank, no bar, no cursor.
+    if (options.length === 0 || !/^\s+\S/.test(line) || QUESTION_LINE.test(line) || CURSOR_START.test(line))
+      return null;
+  }
+  if (options.length < 2 || options.some((o, n) => Number(o.digit) !== n + 1)) return null;
+  if (options.filter((o) => o.cursor).length !== 1) return null;
+  // Nothing may follow Claude Code's own last option: it has no description.
+  if (!OPTION_LINE.test(block[last] as string)) return null;
+  return options;
+}
+
 /**
  * The approval keys, from the question as ASKED (`269` cold review C1): Approve is the position of the one
  * option whose label starts with `Approve`, plus 1; Reject the same. Only when the screen's menu lists exactly
@@ -236,38 +322,96 @@ function approvalKeys(
   return { approve: [String((approve[0] as number) + 1)], reject: [String((reject[0] as number) + 1)] };
 }
 
+/** `445`: the manager's one pending approval question: what an approval menu answers. */
+export interface PendingApproval {
+  /** The one question of the pending `AskUserQuestion`, as asked. */
+  question: Record<string, unknown>;
+  task: string;
+  stop: string;
+  /** The marked question's text. */
+  text: string;
+}
+
 /**
- * Which menu a blocked manager shows, from its re-read screen and its transcript. Both kinds need exactly ONE
- * pending tool call (a question and a Bash call pending at once is unrecognised: the screen could be either's):
+ * `445`: the pending approval question in `messages`, or null. Exactly ONE pending tool call, an `AskUserQuestion`
+ * with ONE question that carries a valid approval-escalation marker (`parseEscalationAnswers`, the hook's own reader).
+ * Read from the transcript alone: the rail badge goes by it, and the page reads a screen only when it is there.
+ */
+export function pendingApproval(messages: ManagerMessage[]): PendingApproval | null {
+  const pending = pendingToolUses(messages);
+  if (pending.length !== 1) return null;
+  const call = pending[0] as PendingToolUse;
+  if (call.name !== "AskUserQuestion") return null;
+  const question = onlyQuestion(call.input);
+  if (!question) return null;
+  const [marked] = parseEscalationAnswers(call.input, undefined);
+  if (!marked) return null;
+  return { question, task: marked.task, stop: marked.stop, text: marked.question ?? "" };
+}
+
+/**
+ * Which menu a manager shows, from its re-read screen and its transcript, whatever herdr's status (`menuForStatus`
+ * applies the status rule). Both kinds need exactly ONE pending tool call (a question and a Bash call pending at
+ * once is unrecognised: the screen could be either's):
  *
- * - **approval**: the pending call is an `AskUserQuestion` with ONE question that carries the
- *   approval-escalation marker (`parseEscalationAnswers`, the hook's own reader), and the screen's menu lists
- *   that question's own options in order, then `Type something else`. The keys come from the asked order.
- * - **permission**: the pending call is a tool other than `AskUserQuestion`, and the screen's menu has an
- *   option that is exactly `Yes` and one starting `No`. Allow once sends the `Yes` digit; Deny sends `esc`
- *   (recorded to deny; a "No" digit was not).
+ * - **approval**: `pendingApproval` finds the marked question, and the screen ENDS with that question's menu block
+ *   (`approvalMenuBlock`, `445`) listing its own options in order, then `Type something else`. Text above the
+ *   block is ignored. The keys come from the asked order.
+ * - **permission**: the pending call is a tool other than `AskUserQuestion`, and the screen's menu, read over every
+ *   numbered line (`menuOptions`), has an option that is exactly `Yes` and one starting `No`. Allow once sends the
+ *   `Yes` digit; Deny sends `esc` (recorded to deny; a "No" digit was not). Unchanged by `445`.
  * - anything else (no menu on screen, no or several pending calls, an unmarked question, several questions): null.
  */
 export function recogniseMenu(screen: string | null, messages: ManagerMessage[]): RecognisedMenu | null {
   if (typeof screen !== "string") return null;
-  const options = menuOptions(screen);
-  if (!options) return null;
   const pending = pendingToolUses(messages);
   if (pending.length !== 1) return null;
   const call = pending[0] as PendingToolUse;
   if (call.name === "AskUserQuestion") {
-    const question = onlyQuestion(call.input);
-    if (!question) return null;
-    const [marked] = parseEscalationAnswers(call.input, undefined);
-    if (!marked) return null;
-    const keys = approvalKeys(question, options);
+    const approval = pendingApproval(messages);
+    if (!approval) return null;
+    const options = approvalMenuBlock(screen, approval.question);
+    if (!options) return null;
+    const keys = approvalKeys(approval.question, options);
     if (!keys) return null;
-    return { kind: "approval", task: marked.task, stop: marked.stop, question: marked.question ?? "", keys };
+    return { kind: "approval", task: approval.task, stop: approval.stop, question: approval.text, keys };
   }
+  const options = menuOptions(screen);
+  if (!options) return null;
   const yes = options.find((o) => /^yes\.?$/i.test(o.label));
   const no = options.find((o) => /^no\b/i.test(o.label));
   if (!yes || !no) return null;
   return { kind: "permission", tool: call.name, keys: { allow: [yes.digit], deny: ["esc"] } };
+}
+
+/** `436`: the herdr statuses that say the manager waits for the person (`stateOf` maps them to `waiting`). */
+export const WAITING_STATUSES: readonly string[] = ["idle", "done"];
+
+/**
+ * `445`: whether the page reads a manager's screen to look for a menu, from herdr's status and the transcript alone:
+ * `blocked` always (an approval or a permission prompt); `idle` or `done` only with a `pendingApproval`. A working
+ * manager, a missing or unknown status, or no pane (null): never. `menuForStatus` starts with this check.
+ */
+export function looksForMenu(agentStatus: string | null, messages: ManagerMessage[]): boolean {
+  if (agentStatus === "blocked") return true;
+  return agentStatus !== null && WAITING_STATUSES.includes(agentStatus) && pendingApproval(messages) !== null;
+}
+
+/**
+ * `445`: the one rule for which menu the page shows and answers, shared by `loadManagerPage` and
+ * `answerManagerMenu` so they cannot disagree. `blocked`: `recogniseMenu` (approval or permission). `idle` or
+ * `done` with a pending approval question: an approval menu only (a permission prompt keeps `blocked` only).
+ * Anything else, or no screen: null. The status alone never shows a button: the screen must end with the menu block.
+ */
+export function menuForStatus(
+  agentStatus: string | null,
+  screen: string | null,
+  messages: ManagerMessage[]
+): RecognisedMenu | null {
+  if (!looksForMenu(agentStatus, messages)) return null;
+  const menu = recogniseMenu(screen, messages);
+  if (!menu) return null;
+  return agentStatus === "blocked" || menu.kind === "approval" ? menu : null;
 }
 
 /** The keys `button` sends on `menu`, or null when the button does not answer that menu. */
