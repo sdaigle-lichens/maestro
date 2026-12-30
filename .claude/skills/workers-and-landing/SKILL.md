@@ -3,8 +3,8 @@ name: workers-and-landing
 description: "Epic workers and landing: the worker container (image, mounts, secrets, compose services, prune), approvals, question gates, epic boundaries, and the merge, rebase and PR steps. Use when changing worker-*, landing*, merge-*, manager-* or epic-boundary.ts, or a worker, approval or merge is refused."
 metadata:
   type: concept-skill
-  version: "3.61"
-  last-update: dfc0aefce3a9adce7d84e05d62058cd225abc4a7
+  version: "3.62"
+  last-update: 8ecb5deddc2512e0315bd374ba0163aa24e48d21
   cleaned-size: 15185
   cleaned-sub-size: 43985
 ---
@@ -30,7 +30,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | A merge check, a path list, a git call, the rebase | [Landing code](sub-concepts/landing-code.md) |
 | `docker-merge`, `close-worker`, `finish-worker`, a `!` line for them | [Host commands](sub-concepts/host-commands.md) |
 | State a running container reads: the merge turn, test record, stamps | [Stale container](sub-concepts/stale-container.md) |
-| `manager-page.ts`, `manager-absorbed.ts`, `manager-menu.ts`, `manager-question-memory.ts`, `manager-completions.ts` (the app's manager page) | "Manager page" below, then [Manager page](sub-concepts/manager-page.md) |
+| `manager-page.ts`, `manager-absorbed.ts`, `manager-menu.ts`, `manager-question-memory.ts`, `manager-completions.ts`, `worker-conversation.ts` (the app's manager page and its worker tabs) | "Manager page" below, then [Manager page](sub-concepts/manager-page.md) |
 | Tests for any of these | [Test notes](agents/test.md) |
 
 ## Worker files
@@ -49,7 +49,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `worker-readiness.ts` | Is the daemon reachable, does the token file exist. |
 | `worker-launcher.ts` | The app's spawns of docker and the launcher script. |
 | `worker-herdr-relay.ts` | `startHerdrRelay` (host) and `herdrStateScript` (container), which share one state file. |
-| `worker-delivery.ts` | `deliverToWorker` types a `[manager message]` line into a Docker worker's pane; `sendToWorker`, `approve` and `review-verdict` go through it. `checkWorkerPane` makes the pane checks for all: refuses a finished worker, the caller's own pane and a pane recorded for another unfinished worker. Also the `close-worker` and pinned `finish-worker` gates. |
+| `worker-delivery.ts` | `deliverToWorker` types a `[manager message]` line into a Docker worker's pane; `sendToWorker`, `approve` and `review-verdict` go through it. `checkWorkerPane` makes the pane checks for all: refuses a finished worker, the caller's own pane and a pane recorded for another unfinished worker (`otherWorkerOnPane`, the one shared-pane rule, also used by the worker tabs). Also the `close-worker` and pinned `finish-worker` gates. |
 | `docker-reason.ts` | `dockerFailureReason`: the one rule for which line of a failed docker call a message shows. |
 | `worker-coverage.ts` | `workerCoverage`: is a container worker covered: `host`, `unknown` (task not established), `refused` (config refused) or `known`. Used by the Step 1 line and the pre-claim hook. |
 | `worker-question-gate.ts`, `worker-question-filing.ts` | Which questions a worker may ask the user, and the filing of a refused one. `step1ManagerQuestionNote` builds the Step 1 line's clause for a covered worker. |
@@ -91,6 +91,10 @@ Display, resolution order and accepted limits: `managers-rail`.
   question, reply, pick, menu and approval rules read only the SDK reader's `messages`. Authorship
   (`humanQueuedPrompt`) is judged by the entry's structure, never its text, and fails closed. An unreadable
   transcript adds no rows. Rules and limits: `managers-rail`, "Absorbed messages".
+- **Worker tabs are read only (`442`).** `worker-conversation.ts` (guarded) shows each unfinished worker's
+  conversation. Its `WorkerTarget` is never a `ManagerTarget`: no reply, pick, menu or approval function may take one.
+  A Docker worker's kept transcript is untrusted input (`readKeptTranscript`), and a row whose author is not proven is
+  never shown as the user's. Pane checks, sources and labels: [Manager page](sub-concepts/manager-page.md).
 
 ## Landing files
 

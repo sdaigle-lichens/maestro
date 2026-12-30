@@ -86,6 +86,36 @@
       "hash_seen": "23dedf8eccf355198233b7211946b9a3cc0550b1c932b6007b63c088dba49edc"
     },
     {
+      "_key": "0d92200efdeb51e5e22f2c83f721ad93",
+      "purpose": "Names a worker, by manager key and worker name, whose open tab should read its conversation again.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export interface WorkerActivity {",
+      "hash_seen": "95e77279cf70fc02f048b9118a6e60d3ede7b4cb2a7d98aaeceb01d560ae572d"
+    },
+    {
+      "_key": "113c16aebc999f50c07ec6bbaad4342b",
+      "purpose": "Result of reading one worker's conversation: the conversation, or unknown or finished with a message.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export type WorkerConversationResult =",
+      "hash_seen": "8bff7e9b874d32c2ea9a305d8419e504997651c557e521c9a20335f2251b7c68"
+    },
+    {
       "_key": "12b97be6976ca07f5fbeb38d4394c89e",
       "purpose": "One node of a workflow graph: an agent instance, a human review, a manager review or an inline skill, with an optional canvas position.",
       "inputs": [],
@@ -125,6 +155,21 @@
       ],
       "sig_seen": "export interface MaestroWorkerRuntimeSlice {",
       "hash_seen": "823f993c98f0de4adc8bf93ad387c25d655cf9bca4e4af680657fd47682aff66"
+    },
+    {
+      "_key": "1aaa8f4c46a738b597f3d21197c576a8",
+      "purpose": "One header tab for an ongoing worker: its recorded name (the id the renderer sends back), task file, number, title, runtime and state.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export interface ManagerWorkerTab {",
+      "hash_seen": "ff373e7e26b3a92e105fa0aa7c0de80b95144b573beaddd6ad11e08e7ec1c635"
     },
     {
       "_key": "1b14fff59895f23704423d7b5b43042e",
@@ -220,6 +265,21 @@
       ],
       "sig_seen": "export interface MaestroManagerChannelsSlice {",
       "hash_seen": "68d39ba684b76db873b64869d1d2287210c86ca0c59452b6dfae8feb4dcee18a"
+    },
+    {
+      "_key": "2c844c0d9b680ed059502190869dfb63",
+      "purpose": "One row of a worker's conversation with its author kept: worker, user, manager message, unattributed, launch prompt, other input or tool calls.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export type WorkerConversationEntry =",
+      "hash_seen": "80d6d2825d126899ab5215227628e7e6234321ca17f08f2aac51627d7263c0fe"
     },
     {
       "_key": "35d667bd51a29b28c7490c9d6d457cb6",
@@ -406,6 +466,21 @@
       ],
       "sig_seen": "export interface MaestroConfigV3 {",
       "hash_seen": "decd7f13e5feaa70c377d30fbacfc24c49f79bc2629ab3a6a020adbace7f68ff"
+    },
+    {
+      "_key": "499150f0219a907740168470a6e298c3",
+      "purpose": "Result of listing a manager's ongoing workers: the tabs, or unknown when the key names no manager.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export type ManagerWorkersResult =",
+      "hash_seen": "788e831bf8ad4867d9ea0e0af6ef1b2a24d896b53dc1c36f1f68d90b21a02c8b"
     },
     {
       "_key": "4d6d364833cd58c0ce4a92f16db4dc65",
@@ -729,17 +804,34 @@
       "hash_seen": "d2bbdaaa2f84a4518034d1d51cec8bc1a24c05341aadf888da4e2045520c066f"
     },
     {
-      "_key": "79b4dfa0f381144b967e0ed8efd7de5b",
-      "purpose": "One row of a manager's conversation on the manager page: manager text (flagged when it is a marked plain question), user reply with the time the transcript recorded it when known, other user-turn input, or a group of tool calls.",
+      "_key": "77801623e8b1e2d6d9d364c6ab6332a3",
+      "purpose": "A worker tab's read-only content: its rows, whether it is readable and may be focused with the reasons when not, and how much older content was left out.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
-        "managers-rail"
+        "workers-and-landing"
       ],
       "document_ref": null,
-      "tags": [],
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export interface WorkerConversation {",
+      "hash_seen": "6387c22b0480e16036b285ce9b83a2e376f4d7a272f143c1ca5559f60a15fb1a"
+    },
+    {
+      "_key": "79b4dfa0f381144b967e0ed8efd7de5b",
+      "purpose": "One row of a manager's conversation on the manager page: manager text (flagged when it is a marked plain question), user reply with its recorded time when known, other user-turn input (marked unattributed when its author is not proven, in a worker's tab only), or a group of tool calls.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
       "sig_seen": "export type ManagerConversationEntry =",
-      "hash_seen": "9a385fd88d5dd97f4435dd58cc652354049e34a4d4909f041dd798db0c217f9e"
+      "hash_seen": "fbc755c02edbeeefd731d7d39c985fbe16c70056dcccfd446ac5021d09889fa0"
     },
     {
       "_key": "7c037939195458ad78cef4077b04f98b",
@@ -1043,6 +1135,21 @@
       ],
       "sig_seen": "function maestroConfigRefusal(raw: string): ConfigRefusal | null",
       "hash_seen": "b02c82803027393f06438da2e0a7f0d618847def8bab5a0f401625d1d8703098"
+    },
+    {
+      "_key": "ad0b9482b61d686104495cad5c6a4042",
+      "purpose": "A worker tab's state: herdr's status of its recorded pane, or not-running when no live pane is found.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export type ManagerWorkerState = \"working\" | \"waiting\" | \"blocked\" | \"not-running\";",
+      "hash_seen": "733438c8f8d79dd0b7eab3ba1e57640fa5d037e6f24b8d2b1b754470359fd709"
     },
     {
       "_key": "af0c581098fd9096a22f3d8f821cfba0",

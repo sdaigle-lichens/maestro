@@ -1860,6 +1860,27 @@
       "hash_seen": "125da7aff8290e2ae4b45eaab51d6c7828bf515e126d7f1c019ab806f887ed0c"
     },
     {
+      "_key": "f26e0bcfc3c6d6577cc99c519492a2f9",
+      "purpose": "Builds one session's messages from transcript entries the caller already read, using the SDK's getSessionMessages over a read-only in-memory session store; returns an empty list on any failure.",
+      "inputs": [
+        "sessionId",
+        "entries: the already parsed transcript entries"
+      ],
+      "outputs": [
+        "the session's stored messages, or []"
+      ],
+      "cross_concept_refs": [
+        "workers-and-landing"
+      ],
+      "document_ref": null,
+      "tags": [
+        "agent-sdk",
+        "read-only"
+      ],
+      "sig_seen": "function readMessagesFromEntries(sessionId: string, entries: ReadonlyArray<{ type: string; [k: string]: unknown }>): Promise<StoredMessage[]>",
+      "hash_seen": "ec6bf52df9674bc33e10ababfe94f4890833bd3573a52fd0c45664e874c84d5d"
+    },
+    {
       "_key": "fb4acb1bb036a4aef547c113dbbb59e5",
       "purpose": "Returns only the recorded name string for a session. The epic and claim CLIs prefer this name.",
       "inputs": [
@@ -2615,6 +2636,10 @@
       "reason": "heartbeatTargets calls sessionPathsFor to resolve the session's paths, which give the pid file location."
     },
     {
+      "_key": "88cb41e9a71f7eeabd5954fec3d92ea0",
+      "reason": "Returns the messages in the app's stored-message shape."
+    },
+    {
       "_key": "88cd01790af03f994d72cfaf5c828df2",
       "reason": "Builds the child PATH from the same expanded directory list the search uses."
     },
@@ -3089,6 +3114,10 @@
     {
       "_key": "e01d2df7aae3b66586c5abd3c2b3cb74",
       "reason": "openSession sets the session type to this PaneSession."
+    },
+    {
+      "_key": "e09c17e062de061530ef56b7350a6deb",
+      "reason": "Casts the SDK's messages to the app's stored-message shape."
     },
     {
       "_key": "e0be33761af302e8ea9025ba14258df8",

@@ -196,7 +196,7 @@
     },
     {
       "_key": "504798e63994fa669878f05bc6918ffb",
-      "purpose": "The typed shape of window.maestro, the preload-exposed namespace; every renderer-to-main call is a named method here with no generic invoke, such as managers.reply and managers.pick, and main's pushes are subscriptions that return their unsubscribe.",
+      "purpose": "The typed shape of window.maestro, the preload-exposed namespace; every renderer-to-main call is a named method here with no generic invoke, such as managers.reply and the read-only managers.workerConversation, and main's pushes are subscriptions that return their unsubscribe.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -208,7 +208,7 @@
         "ipc"
       ],
       "sig_seen": "export interface MaestroApi {",
-      "hash_seen": "f85b1264be89f96aac52f022949828004a596ce4506f1edc6a2f389c2ec4ef1d"
+      "hash_seen": "7f77a895fabaa9a5f2b6be21419ec38140d30c7747d797b92982d8aa435b60ab"
     },
     {
       "_key": "53e8de802fe1e44c53828c10cb6c4854",
@@ -491,7 +491,7 @@
     },
     {
       "_key": "c670afd5e2ad92c273898f575e8ce77b",
-      "purpose": "Runs the app-start stale-session sweep, starts the config watch and the app-wide managers-rail herdr poller, then registers every ipcMain handler as a thin adapter over src/core, covering project, data loaders, saves, tools, docs, workers, install, Claude bridge, session pane, epics, managers (page, reply, option pick) and create channels.",
+      "purpose": "Runs the app-start stale-session sweep, starts the config watch and the app-wide managers-rail herdr poller, then registers every ipcMain handler as a thin adapter over src/core, covering project, data loaders, saves, tools, docs, workers, install, Claude bridge, session pane, epics, managers (page, reply, option pick, read-only worker tabs) and create channels.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -504,7 +504,7 @@
         "ipc"
       ],
       "sig_seen": "function registerIpc(): void",
-      "hash_seen": "174633384fcfa3d56c4bea03a93a016d11e1c856539f542ab702e0a699b7a6b1"
+      "hash_seen": "50166399a5feff87ac7ca60b326ef6b2f5697d061ce22252773e2b7cf8ed54f0"
     },
     {
       "_key": "d329b518dd3a7c2c427f2acb0dc0e4d8",
