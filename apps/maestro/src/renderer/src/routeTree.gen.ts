@@ -18,7 +18,6 @@ import { Route as CreateSubagentRouteImport } from './routes/create-subagent'
 import { Route as MaestroRouteImport } from './routes/maestro'
 import { Route as MaestroTasksRouteImport } from './routes/maestro-tasks'
 import { Route as RulesRouteImport } from './routes/rules'
-import { Route as SessionIdRouteImport } from './routes/session.$id'
 import { Route as SkillsRouteImport } from './routes/skills'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as ToolsRouteImport } from './routes/tools'
@@ -27,6 +26,7 @@ import { Route as DocsIndexRouteImport } from './routes/docs.index'
 import { Route as ManagerKeyRouteImport } from './routes/manager.$key'
 import { Route as ProjectDocsIndexRouteImport } from './routes/project-docs.index'
 import { Route as ProjectDocsSlugRouteImport } from './routes/project-docs.$slug'
+import { Route as SessionIdRouteImport } from './routes/session.$id'
 import { Route as DocsGroupSlugRouteImport } from './routes/docs.$group.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -74,11 +74,6 @@ const RulesRoute = RulesRouteImport.update({
   path: '/rules',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SessionIdRoute = SessionIdRouteImport.update({
-  id: '/session/$id',
-  path: '/session/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SkillsRoute = SkillsRouteImport.update({
   id: '/skills',
   path: '/skills',
@@ -119,6 +114,11 @@ const ProjectDocsSlugRoute = ProjectDocsSlugRouteImport.update({
   path: '/project-docs/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SessionIdRoute = SessionIdRouteImport.update({
+  id: '/session/$id',
+  path: '/session/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsGroupSlugRoute = DocsGroupSlugRouteImport.update({
   id: '/docs/$group/$slug',
   path: '/docs/$group/$slug',
@@ -135,13 +135,13 @@ export interface FileRoutesByFullPath {
   '/maestro': typeof MaestroRoute
   '/maestro-tasks': typeof MaestroTasksRoute
   '/rules': typeof RulesRoute
-  '/session/$id': typeof SessionIdRoute
   '/skills': typeof SkillsRoute
   '/templates': typeof TemplatesRoute
   '/tools': typeof ToolsRoute
   '/workflows': typeof WorkflowsRoute
   '/manager/$key': typeof ManagerKeyRoute
   '/project-docs/$slug': typeof ProjectDocsSlugRoute
+  '/session/$id': typeof SessionIdRoute
   '/docs/': typeof DocsIndexRoute
   '/project-docs/': typeof ProjectDocsIndexRoute
   '/docs/$group/$slug': typeof DocsGroupSlugRoute
@@ -156,13 +156,13 @@ export interface FileRoutesByTo {
   '/maestro': typeof MaestroRoute
   '/maestro-tasks': typeof MaestroTasksRoute
   '/rules': typeof RulesRoute
-  '/session/$id': typeof SessionIdRoute
   '/skills': typeof SkillsRoute
   '/templates': typeof TemplatesRoute
   '/tools': typeof ToolsRoute
   '/workflows': typeof WorkflowsRoute
   '/manager/$key': typeof ManagerKeyRoute
   '/project-docs/$slug': typeof ProjectDocsSlugRoute
+  '/session/$id': typeof SessionIdRoute
   '/docs': typeof DocsIndexRoute
   '/project-docs': typeof ProjectDocsIndexRoute
   '/docs/$group/$slug': typeof DocsGroupSlugRoute
@@ -178,13 +178,13 @@ export interface FileRoutesById {
   '/maestro': typeof MaestroRoute
   '/maestro-tasks': typeof MaestroTasksRoute
   '/rules': typeof RulesRoute
-  '/session/$id': typeof SessionIdRoute
   '/skills': typeof SkillsRoute
   '/templates': typeof TemplatesRoute
   '/tools': typeof ToolsRoute
   '/workflows': typeof WorkflowsRoute
   '/manager/$key': typeof ManagerKeyRoute
   '/project-docs/$slug': typeof ProjectDocsSlugRoute
+  '/session/$id': typeof SessionIdRoute
   '/docs/': typeof DocsIndexRoute
   '/project-docs/': typeof ProjectDocsIndexRoute
   '/docs/$group/$slug': typeof DocsGroupSlugRoute
@@ -201,13 +201,13 @@ export interface FileRouteTypes {
     | '/maestro'
     | '/maestro-tasks'
     | '/rules'
-    | '/session/$id'
     | '/skills'
     | '/templates'
     | '/tools'
     | '/workflows'
     | '/manager/$key'
     | '/project-docs/$slug'
+    | '/session/$id'
     | '/docs/'
     | '/project-docs/'
     | '/docs/$group/$slug'
@@ -222,13 +222,13 @@ export interface FileRouteTypes {
     | '/maestro'
     | '/maestro-tasks'
     | '/rules'
-    | '/session/$id'
     | '/skills'
     | '/templates'
     | '/tools'
     | '/workflows'
     | '/manager/$key'
     | '/project-docs/$slug'
+    | '/session/$id'
     | '/docs'
     | '/project-docs'
     | '/docs/$group/$slug'
@@ -243,13 +243,13 @@ export interface FileRouteTypes {
     | '/maestro'
     | '/maestro-tasks'
     | '/rules'
-    | '/session/$id'
     | '/skills'
     | '/templates'
     | '/tools'
     | '/workflows'
     | '/manager/$key'
     | '/project-docs/$slug'
+    | '/session/$id'
     | '/docs/'
     | '/project-docs/'
     | '/docs/$group/$slug'
@@ -265,13 +265,13 @@ export interface RootRouteChildren {
   MaestroRoute: typeof MaestroRoute
   MaestroTasksRoute: typeof MaestroTasksRoute
   RulesRoute: typeof RulesRoute
-  SessionIdRoute: typeof SessionIdRoute
   SkillsRoute: typeof SkillsRoute
   TemplatesRoute: typeof TemplatesRoute
   ToolsRoute: typeof ToolsRoute
   WorkflowsRoute: typeof WorkflowsRoute
   ManagerKeyRoute: typeof ManagerKeyRoute
   ProjectDocsSlugRoute: typeof ProjectDocsSlugRoute
+  SessionIdRoute: typeof SessionIdRoute
   DocsIndexRoute: typeof DocsIndexRoute
   ProjectDocsIndexRoute: typeof ProjectDocsIndexRoute
   DocsGroupSlugRoute: typeof DocsGroupSlugRoute
@@ -342,13 +342,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RulesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/session/$id': {
-      id: '/session/$id'
-      path: '/session/$id'
-      fullPath: '/session/$id'
-      preLoaderRoute: typeof SessionIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/skills': {
       id: '/skills'
       path: '/skills'
@@ -405,6 +398,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectDocsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/session/$id': {
+      id: '/session/$id'
+      path: '/session/$id'
+      fullPath: '/session/$id'
+      preLoaderRoute: typeof SessionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs/$group/$slug': {
       id: '/docs/$group/$slug'
       path: '/docs/$group/$slug'
@@ -425,13 +425,13 @@ const rootRouteChildren: RootRouteChildren = {
   MaestroRoute: MaestroRoute,
   MaestroTasksRoute: MaestroTasksRoute,
   RulesRoute: RulesRoute,
-  SessionIdRoute: SessionIdRoute,
   SkillsRoute: SkillsRoute,
   TemplatesRoute: TemplatesRoute,
   ToolsRoute: ToolsRoute,
   WorkflowsRoute: WorkflowsRoute,
   ManagerKeyRoute: ManagerKeyRoute,
   ProjectDocsSlugRoute: ProjectDocsSlugRoute,
+  SessionIdRoute: SessionIdRoute,
   DocsIndexRoute: DocsIndexRoute,
   ProjectDocsIndexRoute: ProjectDocsIndexRoute,
   DocsGroupSlugRoute: DocsGroupSlugRoute,
