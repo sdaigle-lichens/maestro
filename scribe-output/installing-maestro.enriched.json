@@ -230,6 +230,29 @@
       "hash_seen": "44531a642d269b93a418400a09865e5289cee7395f4c19600486b8da057fe531"
     },
     {
+      "_key": "1cd60fa87a75e84e28fd39839cccf308",
+      "purpose": "The purge confirmation. It lists every file to delete by name, warns when maestro.json is among them, names the secret scan files removed for the whole repository, and offers deleting the task queue as a separate, unchecked opt-in.",
+      "inputs": [
+        "plan: UninstallPlan",
+        "busy: a purge is running",
+        "onCancel",
+        "onConfirm: receives deleteMaestroTasks"
+      ],
+      "outputs": [
+        "JSX dialog"
+      ],
+      "cross_concept_refs": [
+        "task-queue"
+      ],
+      "document_ref": null,
+      "tags": [
+        "purge",
+        "two-level-uninstall"
+      ],
+      "sig_seen": "function PurgeDialog({\n  plan,\n  busy,\n  onCancel,\n  onConfirm,\n}: {\n  plan: UninstallPlan;\n  busy: boolean;\n  onCancel: () => void;\n  onConfirm: (opts: { deleteMaestroTasks: boolean }) => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "1c891c35b7dbc75b8216c739ac8149d3c7fb73c4086c1064b2978a48b0f59112"
+    },
+    {
       "_key": "204e1008b61e8e771b9d30b16bf2543b",
       "purpose": "Lists the Markdown files a project has materialized in a given directory (reports or handoffs) so a purge or uninstall can report them as left behind.",
       "inputs": [
@@ -270,7 +293,7 @@
     },
     {
       "_key": "21bc17fd1d0af38101af2e3d9f0d0af6",
-      "purpose": "Installs or updates Maestro's runtime in a project, idempotently: preflights settings.json, settings.local.json and maestro.json and refuses before the first write on an unusable config, then installs the orchestrator skill and copies only the runtime assets that differ; it registers the project-local hooks, or removes them when the protected plugin delivers them, merges channel, approval and sandbox entries, seeds or repairs maestro.json, and syncs reports and handoffs.",
+      "purpose": "Installs or updates Maestro's runtime in a project, idempotently: preflights settings.json, settings.local.json and maestro.json and refuses before the first write on an unusable config, then installs the orchestrator skill and copies only the runtime assets that differ; it registers the project-local hooks, or removes them when the protected plugin delivers them, merges channel, approval and sandbox entries, seeds or repairs maestro.json, applies the secret scan's git hook as secret_scan says, and syncs reports and handoffs.",
       "inputs": [
         "projectRoot: project to install into; must exist",
         "pluginRoot: plugin copy that supplies the runtime assets; required",
@@ -279,7 +302,7 @@
         "handoffsDbPath: test override for the global handoff defaults store"
       ],
       "outputs": [
-        "InstallReport: files written, hooks added, removed or migrated, permissions added, config seeded, runtime version stamped, and a configRefusal when the config was unusable"
+        "InstallReport: files written, hooks added, removed or migrated, permissions added, config seeded, secret scan result, runtime version stamped, and a configRefusal when the config was unusable"
       ],
       "cross_concept_refs": [
         "maestro-config-model",
@@ -296,7 +319,7 @@
         "merge-not-clobber"
       ],
       "sig_seen": "function installRuntime(projectRoot: string, pluginRoot?: string, reportsDbPath?: string, projectTagsDbPath?: string, handoffsDbPath?: string): Promise<InstallReport>",
-      "hash_seen": "88e705f261bba615df2ff08f55d91a9e6edd7c5dd66ba703c8bd28f6bbc96d6e"
+      "hash_seen": "3475796f6dfb50b09b0487c81d42fbbcddc879d52753353522f79f2e5775539c"
     },
     {
       "_key": "230d846bf5813579af19888810f0e9f7",
@@ -701,7 +724,7 @@
     },
     {
       "_key": "4991c0fab1affa10327cb8bc502fdeca",
-      "purpose": "Renders the install report as a 'What changed on disk' card: a red refusal alert alone when maestro.json was refused, else a nothing-changed line or the list of orchestrator skill, runtime files, hooks, gitignore, report and handoff sync and skill-list changes, with config issues in amber.",
+      "purpose": "Renders the install report as a 'What changed on disk' card: a red refusal alert alone when maestro.json was refused, else a nothing-changed line or the list of changes. Whether hooks are protected, the secret scan's lines, worktrees on the old hook form and config issues show even when nothing changed.",
       "inputs": [
         "report: InstallReport"
       ],
@@ -714,7 +737,7 @@
         "install-ui"
       ],
       "sig_seen": "function InstallReportCard({ report }: { report: InstallReport }): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "27459cd0dadf7046d322eabb55228538785f509d5c100fbe67570b654915ec4e"
+      "hash_seen": "ebe54713e634d6ec9a824c71992dabe4b3dbe2022c63fdb79ccde8fe739c3d99"
     },
     {
       "_key": "49c2aa7b32c20e7b7cd0709b21ec103f",
@@ -732,6 +755,26 @@
       ],
       "sig_seen": "function skillsDirIn(dir: string): string | null",
       "hash_seen": "bb2324aa05619672bcff56b751c59e2070191721d7fdd1ae5eb7fdfa11544c93"
+    },
+    {
+      "_key": "49e91684cda8d2df99fae67c2839a21c",
+      "purpose": "The process runner the install hands to the secret scan helper for its git config reads and the first tree scan. It captures output as text and never throws.",
+      "inputs": [
+        "cmd: the program",
+        "args: its arguments",
+        "opts: working directory and environment"
+      ],
+      "outputs": [
+        "status, stdout and stderr, or null when the program cannot start"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "install",
+        "secret-scan"
+      ],
+      "sig_seen": "function runSecretScanProcess(cmd: string, args: string[], opts: { cwd: string; env: NodeJS.ProcessEnv }): { status: number | null; stdout: string; stderr: string; } | null",
+      "hash_seen": "d7f5482b0fbbd9a9ac84193bf395fefefbab8ef5240183f28b8d9f033a64d96e"
     },
     {
       "_key": "4b169b1254313e69eb29bc3b61e0c83e",
@@ -975,13 +1018,13 @@
     },
     {
       "_key": "6b39af5581b3ae69b78adde55509b56e",
-      "purpose": "Builds the read-only uninstall plan shown to the user before removal: hook registrations, session files, the legacy agent setting, purge targets, task and materialized-file findings, and whether settings.json is unreadable.",
+      "purpose": "Builds the read-only uninstall plan shown to the user before removal: hook registrations, session files, the legacy agent setting, purge targets, the secret scan's hook files, task and materialized-file findings, and whether settings.json is unreadable.",
       "inputs": [
         "projectRoot: project root",
         "pluginRoot: optional plugin root"
       ],
       "outputs": [
-        "UninstallPlan with hooks, sessionFiles, purgeFiles, purgeRemovesConfig, maestroTasks, materializedReports, materializedHandoffs, empty, settingsUnreadable"
+        "UninstallPlan with hooks, sessionFiles, legacyAgentSetting, purgeFiles, purgeRemovesConfig, secretScanFiles, maestroTasks, materializedReports, materializedHandoffs, empty, settingsUnreadable"
       ],
       "cross_concept_refs": [
         "task-queue"
@@ -993,7 +1036,7 @@
         "two-level-uninstall"
       ],
       "sig_seen": "function uninstallPlan(projectRoot: string, pluginRoot?: string): UninstallPlan",
-      "hash_seen": "96bf72920ec58670673aa6e86608f1f8e8abb058a3540990a3da20708111eace"
+      "hash_seen": "df3736a0aa249dd9ec1ed87b745155777145f6ee49ae4bee2585c8d2dd7742a2"
     },
     {
       "_key": "6c09bb4793dfc15b0bd5186ac5c4274e",
@@ -1357,6 +1400,24 @@
       "hash_seen": "2d092c55a3d78b1b03ff171b47ce843dcbb61b5ad4684b4696498e408f338f5e"
     },
     {
+      "_key": "89961d19bbb061943e7143bf7fdbbbc8",
+      "purpose": "Cancels the purge confirmation on Escape, unless a purge is running.",
+      "inputs": [
+        "busy",
+        "onCancel"
+      ],
+      "outputs": [
+        "cleanup that removes the keydown listener"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "purge"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b"
+    },
+    {
       "_key": "89de7d6f6f41afcf1a13761075557f1e",
       "purpose": "Adds the given entries to both the sandbox write and read lists, for the worker folders; returns the distinct entries added to either list.",
       "inputs": [
@@ -1393,7 +1454,7 @@
     },
     {
       "_key": "8b1a2ef4a1a7765dccbe0f9070b3a90e",
-      "purpose": "Removes Maestro's runtime from a project, idempotently and as a no-op when nothing is installed. The manifest and settings are read before the first deletion; then hooks, the legacy agent setting, Maestro's permission and sandbox entries, session files, task claims and no-epic test records are removed. Purge also deletes runtime files, and maestro-tasks only when asked.",
+      "purpose": "Removes Maestro's runtime from a project, idempotently and as a no-op when nothing is installed. The manifest and settings are read before the first deletion; then hooks, the legacy agent setting, Maestro's permission and sandbox entries, session files, task claims, no-epic test records and, for the whole repository, the secret scan's own hook files are removed. Purge also deletes runtime files, and maestro-tasks only when asked.",
       "inputs": [
         "projectRoot",
         "options: purge, deleteMaestroTasks, pluginRoot"
@@ -1412,7 +1473,7 @@
         "idempotent"
       ],
       "sig_seen": "function uninstallRuntime(projectRoot: string, options: UninstallOptions = {}): Promise<UninstallReport>",
-      "hash_seen": "dde35b1a9052f5271c052c94cb1205df26ef36b55372b6c9847d5f57f825b2b0"
+      "hash_seen": "0b67570ef705c6823a2074cea48fba479e95801ca696e1c675f8d97d7021110c"
     },
     {
       "_key": "8f8f9a2a961740c3653110db5f2e82ff",
@@ -1513,6 +1574,24 @@
       ],
       "sig_seen": "type Agent = ImplAgent | \"infra\";",
       "hash_seen": "f01c7520020d030f11ec2cdb204d728bce7897cee0b91fcc3915862448cace21"
+    },
+    {
+      "_key": "984d80d20aa2df95c9aa080ebd0a1b68",
+      "purpose": "Cancels the secret scan uninstall confirmation on Escape, unless an uninstall is running.",
+      "inputs": [
+        "busy",
+        "onCancel"
+      ],
+      "outputs": [
+        "cleanup that removes the keydown listener"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "uninstall"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "55a4038c9e4c7a2cf08903e14ad71eaf75c384c6d5e2d12826f5378e97c6344b"
     },
     {
       "_key": "98c4d3125cff63024fb8c57219269524",
@@ -1872,6 +1951,27 @@
       "hash_seen": "d037650b3849fef9d11999293a520735913d0d5c18e7a080845da8b9be7c6589"
     },
     {
+      "_key": "c5f6afa7609269a51194c88af12cd550",
+      "purpose": "The plain Uninstall's confirmation, shown only when Maestro's secret scan hook is installed: it names the hook files first, because they are removed for the whole repository, every worktree included.",
+      "inputs": [
+        "files: the secret scan files to remove",
+        "busy: an uninstall is running",
+        "onCancel",
+        "onConfirm"
+      ],
+      "outputs": [
+        "JSX dialog"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "uninstall",
+        "secret-scan"
+      ],
+      "sig_seen": "function ScanUninstallDialog({\n  files,\n  busy,\n  onCancel,\n  onConfirm,\n}: {\n  files: string[];\n  busy: boolean;\n  onCancel: () => void;\n  onConfirm: () => void;\n}): import(\"react/jsx-runtime\").JSX.Element",
+      "hash_seen": "2dde813bc37884993ff72614b15a785ec40d64617670b5f9ff004511e9035dc8"
+    },
+    {
       "_key": "cd90b0a703ef8cf8f666c20680fc9c0b",
       "purpose": "Parses a semver-like runtime version string (optional leading v, optional prerelease) into core numeric parts and prerelease tag, or null when it is not a string or does not match.",
       "inputs": [
@@ -2164,7 +2264,7 @@
     },
     {
       "_key": "d89e069a8d786a18633c1a176c57657c",
-      "purpose": "Shows the result of an uninstall or purge on the /maestro page: what was removed or deleted (hooks, session files, the legacy agent setting, purged files, the task queue when opted in) and what was kept, so the two uninstall levels are visible. Uses its own frame rather than SettingsCard because it is a one-off report with no settings slice.",
+      "purpose": "Shows the result of an uninstall or purge on the /maestro page: what was removed or deleted (hooks, session files, the legacy agent setting, purged files, the secret scan's lines, the task queue when opted in) and what was kept, so the two uninstall levels are visible.",
       "inputs": [
         "report: UninstallReport"
       ],
@@ -2178,7 +2278,7 @@
         "purge"
       ],
       "sig_seen": "function RemovalCard({ report }: { report: UninstallReport }): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "e4331562aa50b444193e58ce02fc7787732f3e95a088359975e112f6840254f7"
+      "hash_seen": "60f99e94c815f3fe809a1d1df2d954d757b3a8f5110d701ddeb570259fe2a3a3"
     },
     {
       "_key": "d8ab7141f0cb9530987e546bb44eaab3",
@@ -2398,7 +2498,7 @@
     },
     {
       "_key": "ebaf9ff768b50527fb326cad1a59da54",
-      "purpose": "The /maestro install page: shows install status and the install report, and once the viewed project is installed renders its settings cards (worker model, runtime, image, secrets, services, skipped plugins, closed managers, spawn, channels and the rest), each keyed by the viewed root so a project switch remounts it.",
+      "purpose": "The /maestro install page: shows install status and the install or removal report, runs install, uninstall and purge, and once the viewed project is installed renders its settings cards, each keyed by the viewed root so a project switch remounts it. Purge always goes through a dialog naming its files, and a plain uninstall does when the secret scan hook is installed.",
       "inputs": [],
       "outputs": [
         "the /maestro route's page"
@@ -2415,7 +2515,7 @@
         "route"
       ],
       "sig_seen": "function InstallPage(): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "40fd1bd1454a04d28606cf53a8e30ec6eed1cd949364d9421012ea27a7058180"
+      "hash_seen": "f491aed87f0852cc16ade9904fd4f95bf1d7c2927bd7314b4350cf012e13509a"
     },
     {
       "_key": "ed8834c6a9964fe6ade7bc85c850e0f6",

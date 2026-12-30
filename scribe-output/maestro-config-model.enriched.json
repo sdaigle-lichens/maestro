@@ -205,6 +205,19 @@
       "hash_seen": "e1204ba8a1ffc4b3ec90c13047134c1c311540374eebbc6183b754a7e0e4e921"
     },
     {
+      "_key": "2053f6151b8de16b72ef1a4d8a82f104",
+      "purpose": "The sessions:other payload: the other live sessions, and whether herdr was available or only heartbeats were read.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export interface OtherSessionsSnapshot {",
+      "hash_seen": "f0624e1c04144d19075967fdbe62e03fe5131e7adc0d0270ff91cc961b1bed66"
+    },
+    {
       "_key": "22361e4fdd4574f3ef23a3caa44033bb",
       "purpose": "Copies only the fields of one ConfigSlice onto the current config and re-stamps version 3: fifteen explicit sliceType arms with no else, so a forgotten slice is a no-op rather than a write to another slice's fields (287 worker-services and 279 worker-skip-plugins: trimmed, de-duplicated names kept, an empty list deletes the key).",
       "inputs": [
@@ -945,6 +958,21 @@
       "hash_seen": "44e117013146495c912499dcdb2b99d3ae24ef2daa657a4f240508cfd08019aa"
     },
     {
+      "_key": "8d8fd8412d773ca5e50c13e7cff604d6",
+      "purpose": "Names which session's log a chat view shows: a manager by key, a worker by manager key and name, or another session by id. Main resolves the folder from it, so no channel takes a path.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [
+        "log-view"
+      ],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export type SessionLogRef =",
+      "hash_seen": "be7932e6dd9e0fdbdf913262b37e06558b93c2328098e69bcc9a82f83a56594e"
+    },
+    {
       "_key": "8eefb4bfa2c1dec1fc36e9819697b4ac",
       "purpose": "The provenance and review state of one forked agent in agent-forks.json: source tier and plugin, template hash and body at fork time, the generated-step link for named-step agents, and any template version the user already declined.",
       "inputs": [],
@@ -1442,6 +1470,19 @@
       ],
       "sig_seen": "export type ManagerStartLine =",
       "hash_seen": "670862107ef61a9cd2db20738e9f1a4d47dbb451fc5657c05832f36d24e2c3e0"
+    },
+    {
+      "_key": "d7e6cb1bd0af926b6c096fea25bff69d",
+      "purpose": "A live Claude session the sidebar lists under Other sessions, being neither a manager on the rail nor a worker of a live manager: its ids, display name, project, worktree, herdr pane and state.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "ipc-contract"
+      ],
+      "sig_seen": "export interface OtherSession {",
+      "hash_seen": "1e9ebe9dc60131cd12b8c0c1baa025622e5aa3e141fe927b7baa677c0b9793af"
     },
     {
       "_key": "da1963b60ab7d5d4e3c1a17e37aa013d",

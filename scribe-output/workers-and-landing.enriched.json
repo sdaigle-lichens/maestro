@@ -2641,6 +2641,24 @@
       "hash_seen": "56e8777022f32aa93d32873a8201f46043fc49b86bb5ef2e9ea2679a1c366bc5"
     },
     {
+      "_key": "481494a110e3261bc8fbe0f1dc567bac",
+      "purpose": "Lists the regular files of an already opened folder with their mtime and size, checking each with lstat so that a link is skipped.",
+      "inputs": [
+        "at: maps a file name to its path inside the opened folder"
+      ],
+      "outputs": [
+        "array of name, mtimeMs and size"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-transcript",
+        "no-follow"
+      ],
+      "sig_seen": "function regularFiles(at: (name: string) => string): { name: string; mtimeMs: number; size: number; }[]",
+      "hash_seen": "d3fc0c8b3a7d06d281241c124247431eadc8b66f384fc2b5224207bcec92ab47"
+    },
+    {
       "_key": "4818a1cfcd87ee9b0674fae51f13607b",
       "purpose": "Returns the trimmed verify_command of a config object, or null when it is missing, not a string, or blank.",
       "inputs": [
@@ -3489,6 +3507,25 @@
       ],
       "sig_seen": "function loadManagerCompletions(key: unknown, opts: CompletionOptions): Promise<ManagerCompletionsResult>",
       "hash_seen": "908710201df63873c0c28bae4e11e870f6b62a817eb1c2daa8678640d8d13d39"
+    },
+    {
+      "_key": "5f258078f7b0a123175dde00d739f7b2",
+      "purpose": "Returns the base of the kept Docker transcript folders under the user's home and one worker's folder inside it.",
+      "inputs": [
+        "home: the host user's home",
+        "projectRoot: the main checkout",
+        "name: the worker's name"
+      ],
+      "outputs": [
+        "root (the base folder) and dir (the worker's folder)"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-transcript"
+      ],
+      "sig_seen": "function keptFolder(home: string, projectRoot: string, name: string): { root: string; dir: string; }",
+      "hash_seen": "1de50176c9aa39ce5657a55ee03e10ae65ee780cec31f36041948546c8f9ba4d"
     },
     {
       "_key": "5f2d99f4ab8a23a84f16d0b97154afe7",
@@ -7337,6 +7374,26 @@
       "hash_seen": "4357d2ea3fe93d24ce9c98df2f6785c112b1e3965136dc199595e792869766b6"
     },
     {
+      "_key": "d35e6a0a5761c3a528965df9e3722ece",
+      "purpose": "Returns the session id of a Docker worker's newest kept transcript without reading the transcript, considering regular files only and refusing a link at the folder. Never throws.",
+      "inputs": [
+        "home: the host user's home",
+        "projectRoot: the main checkout",
+        "name: the worker's name"
+      ],
+      "outputs": [
+        "the session id, or null when there is none or the folder is refused"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-transcript",
+        "no-follow"
+      ],
+      "sig_seen": "function keptTranscriptSession(home: string, projectRoot: string, name: string): string | null",
+      "hash_seen": "1c478f73b4c651b8613735d6ceb1b33204edb58fe43b830b156a73e2c5227f7a"
+    },
+    {
       "_key": "d426d2b8a73584d000088d036160d5e2",
       "purpose": "What opening a review file needs: a folder no session can write, where each open makes a fresh copy, and the OS opener, which resolves to an empty string on success or an error message.",
       "inputs": [],
@@ -9770,6 +9827,10 @@
       "reason": "Seeds the override's hooks with the herdr state hooks every container session gets."
     },
     {
+      "_key": "14d13b42ce269082c63e87022debf73c",
+      "reason": "Picks the newest session by the same rule a resume uses."
+    },
+    {
       "_key": "14d3e6f8ffadbba2ab029943407180c3",
       "reason": "The spec in the return value is typed ImageSpec."
     },
@@ -10820,6 +10881,10 @@
     {
       "_key": "3e7c6663171fd0abe1bfc660ab4aa4ca",
       "reason": "Stops what was started when compose up fails."
+    },
+    {
+      "_key": "3e89ddbd932b4897196b400f8993f690",
+      "reason": "Computes the worker's own kept transcript folder."
     },
     {
       "_key": "3ed2a69095fd3bce52cf33b42107da36",
@@ -12194,6 +12259,10 @@
       "reason": "Reads the open question out of a session memory."
     },
     {
+      "_key": "7255cbd4ef79875b9c3652ee62dfbeef",
+      "reason": "Offers only regular files as candidates for the newest session."
+    },
+    {
       "_key": "7265a425d380c93884a14b06f018f322",
       "reason": "Takes the bundled agents folder and home dir as options."
     },
@@ -12444,6 +12513,10 @@
     {
       "_key": "7c2668a0ee9e9ee6d2cd0413f3e656ef",
       "reason": "Validates the committed worker_image setting before it is used."
+    },
+    {
+      "_key": "7c82d989126a699903f43e5933d2d7ba",
+      "reason": "Opens the kept folder without following a link before listing it."
     },
     {
       "_key": "7c9140713a15c9fa192a676ea61a9b42",
@@ -12996,6 +13069,10 @@
     {
       "_key": "911ff815410969841c1ae29d3686f48c",
       "reason": "The ok branch of the result is typed CommittedImageInputs."
+    },
+    {
+      "_key": "91386d282407bbd419639591e33100f8",
+      "reason": "Locates the worker's kept folder and the base it must stay inside."
     },
     {
       "_key": "914d2eb6f9038a11e15568ee99387980",

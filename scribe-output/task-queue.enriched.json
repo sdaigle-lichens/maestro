@@ -3038,7 +3038,7 @@
         "approval-route"
       ],
       "sig_seen": "function MaestroTasksPage(): import(\"react/jsx-runtime\").JSX.Element",
-      "hash_seen": "6e7f0748ffcfbbad8133d2ff0c468db84ce2109ba171f37e617e5d6639bb9f59"
+      "hash_seen": "6339b42a3ffccbee326806171491768e09269108d4f30f481738566b6281d4d4"
     },
     {
       "_key": "6b3e26e31e5c6302cd9eb50b4d09bb69",
@@ -3275,7 +3275,7 @@
     },
     {
       "_key": "759f9da661dccfa9ab5ab30b4cbc50be",
-      "purpose": "Reports whether a claiming session still counts as live, using its heartbeat verdict when present and otherwise how recently its session log was modified.",
+      "purpose": "Reports whether a claiming session still counts as live: dead at once when its folder is missing or a final SessionEnd marked it ended, else by its heartbeat verdict when present, and otherwise by how recently its session log was modified.",
       "inputs": [
         "claudeDir: the .claude directory",
         "sessionId: the claiming session",
@@ -3292,7 +3292,7 @@
         "heartbeat"
       ],
       "sig_seen": "function isSessionLive(claudeDir: string, sessionId: string, now: number = Date.now()): boolean",
-      "hash_seen": "f8d3486b24b28a0b8c86f6b64473a9029a91f4ce5f1479b7153f9278a3588e72"
+      "hash_seen": "1aad97c624fc01642c11fc11fd1332893dc2c1c944756c682cf150f8424a4a91"
     },
     {
       "_key": "75b90e6da0737cba1b04762c9bf46340",
@@ -4414,6 +4414,25 @@
       ],
       "sig_seen": "function inFolder(root: string, dir: string, act: (at: (name: string) => string, recheck: () => void) => T): T",
       "hash_seen": "783f5cb86e877f8304154703f8e39478267e7322797ad0e492ef467f9753c691"
+    },
+    {
+      "_key": "9b877bfa82b679c104e8347638e158ea",
+      "purpose": "Deletes every claim file the given session holds, for a final SessionEnd that keeps the session's folder, and never touches another session's claim. Best-effort: a claim it cannot delete is reaped at the next readClaims.",
+      "inputs": [
+        "tasksDir: the maestro-tasks directory",
+        "sessionId: the ending session"
+      ],
+      "outputs": [
+        "the task filenames released"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "claims",
+        "liveness"
+      ],
+      "sig_seen": "function releaseSessionClaims(tasksDir: string, sessionId: string): string[]",
+      "hash_seen": "efa5c225cdb7469fda5ea229d10b05311b52ce5f076139c49908af8c3d9119fe"
     },
     {
       "_key": "9cb273b8be3b4d3c8ffbd22abad98943",
@@ -6434,6 +6453,22 @@
       "hash_seen": "9121ec96c1a81fcd6ffb8469508cdb64381b76994d61777d66bce0375fb2a3c7"
     },
     {
+      "_key": "eaa02594fb3d77b4bca9374830f9e725",
+      "purpose": "The live-update effect of the Maestro tasks page. On mount it subscribes to task-queue pushes. Each init or update push replaces the task list and re-reads the epics, applying only the newest read. The cleanup unsubscribes on unmount.",
+      "inputs": [],
+      "outputs": [
+        "cleanup: the unsubscribe function"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "watch",
+        "epics"
+      ],
+      "sig_seen": "useEffect(() => {",
+      "hash_seen": "072119796dbf1f4c2c3faec32ee27e098980b8cba935c2b48d6687ca8d7bf40c"
+    },
+    {
       "_key": "eade961c69e8644a4078c3b87492a4c4",
       "purpose": "The launcher's read-only image check result for ready: state current, stale or unknown, plus the lines to print before the launch lines.",
       "inputs": [],
@@ -6702,22 +6737,6 @@
       ],
       "sig_seen": "function closeMaestroTask({ data }: { data: { filename: string } }): Promise<MaestroTask[]>",
       "hash_seen": "097b8534b0f2374945cff37da499429a1a861a862ff8c808917cc25de179e5b1"
-    },
-    {
-      "_key": "f34f152577655dd89a4347c2e3dc9f87",
-      "purpose": "The live-update effect of the Maestro tasks page. On mount it subscribes to task-queue pushes. Each init or update push replaces the task list and re-reads the epics, applying only the newest read. The cleanup unsubscribes on unmount.",
-      "inputs": [],
-      "outputs": [
-        "cleanup: the unsubscribe function"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "watch",
-        "epics"
-      ],
-      "sig_seen": "useEffect(() => {",
-      "hash_seen": "072119796dbf1f4c2c3faec32ee27e098980b8cba935c2b48d6687ca8d7bf40c"
     },
     {
       "_key": "f3a535c99aa239538211b6bf0854524b",
@@ -7223,6 +7242,10 @@
       "reason": "answerFileEntries returns each file it reads as an EpicAnswerEntry."
     },
     {
+      "_key": "0e5f08c7e704f27e310d8e78b25cc08e",
+      "reason": "Lets the session's heartbeat file decide liveness before falling back to the log's age."
+    },
+    {
       "_key": "0e95a856df0d67284174acd65d3b73f8",
       "reason": "Another task's turn blocks only while it is not over."
     },
@@ -7519,6 +7542,10 @@
       "reason": "Prints the count of done tasks with no landing record."
     },
     {
+      "_key": "20c69c180e6241bd382722e8e47c5855",
+      "reason": "Reads each claim's session id so only the ending session's claims are deleted."
+    },
+    {
       "_key": "210b37c1bfeac55fd441983998b978eb",
       "reason": "decidePostMortem takes the user's decision as a PostMortemDecision value and checks it before recording it."
     },
@@ -7633,6 +7660,10 @@
     {
       "_key": "26b2bb4c368a993e3be721be9f37d539",
       "reason": "epicDirFor calls isValidEpicSlug to reject an invalid slug before building the path."
+    },
+    {
+      "_key": "26c017b483bf7df05233ef97181bc651",
+      "reason": "Picks the status filter that contains the task opened from the Epics tab."
     },
     {
       "_key": "26cadb2d5d1927ff213e0a65071d7377",
@@ -7879,6 +7910,10 @@
       "reason": "Types the scope state read for the task."
     },
     {
+      "_key": "3413886d73e9c505cb6cd0743110a6f6",
+      "reason": "Narrows the epic's tasks to the open or closed ones."
+    },
+    {
       "_key": "3413ac09b5b72428de60ffa66e9fd774",
       "reason": "Cuts the Post-Mortem section."
     },
@@ -7941,6 +7976,10 @@
     {
       "_key": "38e58e6edca0b778b6da9c246e86824d",
       "reason": "resumeCommandFor builds the resume command through the docker launch command builder, once it has confirmed a resumable conversation."
+    },
+    {
+      "_key": "38fe6e5344537422242f43aa2c36e78a",
+      "reason": "Shows the filtered task list when the Tasks tab is selected."
     },
     {
       "_key": "3974ce5ff3cc54435c2e597e340c13dd",
@@ -8367,6 +8406,10 @@
       "reason": "The kind selects the inbox id prefix."
     },
     {
+      "_key": "508c1822b39ef4bb70bf5c3f650983ab",
+      "reason": "Lists every claim file to check for the ending session."
+    },
+    {
       "_key": "50c810f01f84cf671d3e57348a64bd65",
       "reason": "The return type annotation of readEpicState names the EpicState type."
     },
@@ -8381,6 +8424,10 @@
     {
       "_key": "51e48f842895afa9503d929beb415762",
       "reason": "The statusMap parameter of writeStatusMap is typed as StatusMap."
+    },
+    {
+      "_key": "51fca9b4849a1bc00cfe5336226e8be8",
+      "reason": "Narrows the tasks to the selected epic."
     },
     {
       "_key": "521e761068c485c6a1fba665a1b7f114",
@@ -8425,6 +8472,10 @@
     {
       "_key": "53edab346f3ffa06fc077e6509ec5774",
       "reason": "Reads the epic state loosely to confirm the epic exists."
+    },
+    {
+      "_key": "543fab570bb1ed1325227ea1d0577f2d",
+      "reason": "Shows the epic list when the Epics tab is selected."
     },
     {
       "_key": "545b84b74a569e407381d00243ec6420",
@@ -8863,6 +8914,10 @@
       "reason": "writePostMortemItems calls postMortemPath to find the file it writes."
     },
     {
+      "_key": "70934e567630a948728ef50764f3ac4d",
+      "reason": "Closes the task through the main process and takes back the recomputed list."
+    },
+    {
       "_key": "70c60a7e13d00fad23ccb350c0ced929",
       "reason": "Leaves review files out of the task bodies."
     },
@@ -9123,6 +9178,10 @@
       "reason": "Writes the new stamp file through the no-follow write."
     },
     {
+      "_key": "7fab15385eaab16da19970495c3d8a77",
+      "reason": "Locates the claims folder under the tasks directory."
+    },
+    {
       "_key": "7fb327bc66918bb60827888d650c1003",
       "reason": "writeStamped computes the stamp name of the new text before writing, so the stamp is in place before the content changes."
     },
@@ -9265,6 +9324,10 @@
     {
       "_key": "871bdfb3f0fe649bfc4c3bba6ac7813f",
       "reason": "Resolves each workflow node to its instance to read its skills."
+    },
+    {
+      "_key": "8737a2ef6b2a337f3960a9b6a2a71965",
+      "reason": "Builds the epic filter's options from the epics and the loaded tasks."
     },
     {
       "_key": "876a59ec9c12df7d7511868b464db697",
@@ -9855,6 +9918,10 @@
       "reason": "releaseTask calls claimPathFor to locate the claim file for the task."
     },
     {
+      "_key": "a57658489468d43e82fb978f0f0ac90d",
+      "reason": "Treats a kept folder that a final SessionEnd marked ended as dead."
+    },
+    {
       "_key": "a5a605ab34cca8895ed811f19dcc589e",
       "reason": "Creates the turn-record folders under the new scope folder."
     },
@@ -10119,6 +10186,10 @@
       "reason": "addWorker uses WorkerLaunchSettings as the type of its optional settings argument."
     },
     {
+      "_key": "b6d969ab72545bf13a789d5eed2b3fc7",
+      "reason": "Resolves the claiming session's folder and log path, and refuses an invalid session id."
+    },
+    {
       "_key": "b6f886d66ead7f72d7b5656a86610960",
       "reason": "stampTaskBodies stamps each listed task body through stampExisting."
     },
@@ -10185,6 +10256,10 @@
     {
       "_key": "bbff7821cc07fd9cecb06944f519c04f",
       "reason": "writeQuestion calls now to stamp when the question was written."
+    },
+    {
+      "_key": "bc148473cf84648dcae8cfe0d7f5e504",
+      "reason": "Deletes the task file through the main process after the user confirms."
     },
     {
       "_key": "bc8244c08efe8b51fa0fa0881b5c94eb",
@@ -10805,6 +10880,10 @@
     {
       "_key": "dfbf60f12099e06d8377bfe51d760760",
       "reason": "Gets the entries still waiting for the manager."
+    },
+    {
+      "_key": "e005ddd4fbe49690500000481f70c958",
+      "reason": "Shows the active task with its run, close and delete actions."
     },
     {
       "_key": "e0159a542b54feb830e517b9b25308f5",
