@@ -3657,5 +3657,9 @@
       "sha": "a7bd88f1e517a905f2b098fecdeef86dd37e04b2",
       "at": "2026-12-30T17:07:52.589Z"
     }
+  },
+  "447-a-sandboxed-manager-removes-a-merged-host-worker-s-worktree-and-branch-itself-with-the-exempt-finish-worker.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }
