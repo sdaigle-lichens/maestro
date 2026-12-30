@@ -160,12 +160,12 @@
     {
       "name": "manager-sidebar-443",
       "task": ".claude/maestro-tasks/443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
-      "pane": "w1:p2E",
       "added_at": "2026-12-30T14:47:15.208Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-30T16:22:40.350Z"
     }
   ],
   "log": [
@@ -1691,6 +1691,20 @@
       "file": "inbox/r065-443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
       "at": "2026-12-30T16:20:20.527Z",
       "from": "manager-sidebar-443"
+    },
+    {
+      "kind": "ack",
+      "id": "r065",
+      "file": "inbox/r065-443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "at": "2026-12-30T16:22:27.537Z",
+      "by": "host merge"
+    },
+    {
+      "kind": "ack",
+      "id": "r064",
+      "file": "inbox/r064-443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "at": "2026-12-30T16:22:31.911Z",
+      "by": "maestro-mgr-aca736ab"
     }
   ],
   "boundaries": {
