@@ -202,6 +202,10 @@ Yes/No test, no badge or notification change, no tool match; a screen without a 
 Gap: no automated test clicks that toggle. Possible follow-up once 448's DOM test library (jsdom or happy-dom, q007) is merged; not planned.
 448: `pnpm install` on the host after its merge. 450 now waits for 448 only.
 
-448 merged 2026-12-30 as f661c4bf (local, not pushed), cleaned up; the user accepted losing its worktree's .pnpm-store. Host still needs `pnpm install`.
+448 merged 2026-12-30 as f661c4bf (local, not pushed), cleaned up; the user accepted losing its worktree's .pnpm-store. Host `pnpm install` done by the user.
 Hand checks owed: tooltips fully visible (hover, keyboard, scrolled); a real notification with sound; its click, also with no window open; sidebar look.
 450 started 2026-12-30 (worker manager-sidebar-450, pane w1:p2P).
+
+450 merged 2026-12-30 as 19de3dec (local, not pushed), cleaned up. Hand check owed: a real permission prompt below a numbered question, Allow then Deny from the app.
+Known limits: an unclear or unrecorded prompt block under a recorded footer gives no buttons; the wrap indent of a long option is assumed, not recorded. Possible follow-up, not planned: record a narrow-pane wrap, a named-session prompt and an MCP prompt.
+451 done at 37b6fcfb, merge turn given 2026-12-30 on a3635e44. Follow-ups, not planned: sweep trusts `main_root` from session.json; raw ENOENT from `plan` after a sweep; fixed or pid-only temp names in non-session writers.

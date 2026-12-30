@@ -2034,6 +2034,36 @@
       "file": "inbox/r077-451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
       "at": "2026-12-30T23:14:36.789Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r078",
+      "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+      "file": "inbox/r078-451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+      "at": "2026-12-30T23:19:06.604Z",
+      "from": "manager-sidebar-451"
+    },
+    {
+      "kind": "ack",
+      "id": "r078",
+      "file": "inbox/r078-451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+      "at": "2026-12-30T23:20:06.980Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r079",
+      "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+      "file": "inbox/r079-451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+      "at": "2026-12-30T23:56:40.179Z",
+      "from": "manager-sidebar-451"
+    },
+    {
+      "kind": "ack",
+      "id": "r079",
+      "file": "inbox/r079-451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+      "at": "2026-12-30T23:57:28.952Z",
+      "by": "maestro-mgr-aca736ab"
     }
   ],
   "boundaries": {
@@ -2050,9 +2080,9 @@
     }
   },
   "merge_turn": {
-    "task": "450-the-manager-page-shows-allow-and-deny-when-a-permission-prompt-is-open-whatever-herdr-calls-the-status.md",
-    "base": "9ca4363f8a0a63cccdc6d210f2e508e0bad942cc",
-    "at": "2026-12-30T22:56:10.072Z"
+    "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+    "base": "a3635e4491ba7ebda38d9c01e301224f3512904a",
+    "at": "2026-12-30T23:16:00.474Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -2162,12 +2192,20 @@
       "base": "9ca4363f8a0a63cccdc6d210f2e508e0bad942cc",
       "result": "green",
       "at": "2026-12-30T23:01:31.982Z"
+    },
+    "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md": {
+      "commit": "095bbf0821fb4636796a1cde88d3a8c3cbe059a4",
+      "base": "a3635e4491ba7ebda38d9c01e301224f3512904a",
+      "result": "green",
+      "at": "2026-12-30T23:56:27.287Z"
     }
   },
   "suite_attempts": {
-    "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": 1
+    "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": 1,
+    "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md": 1
   },
   "suite_routes": {
-    "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": "worker"
+    "363-the-managers-rail-and-manager-page-update-within-a-second-from-herdr-events-instead-of-a-5-second-poll.md": "worker",
+    "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md": "rerun"
   }
 }

@@ -551,6 +551,19 @@
       "topic": "container environment",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p041",
+      "source": {
+        "kind": "manager",
+        "session": "maestro-mgr-aca736ab"
+      },
+      "at": "2026-12-30T23:20:07.026Z",
+      "description": "A merge turn that brings in a new dependency leaves a Docker worker's container without it: the merge-turn steps have no install step, so the full suite goes red once.",
+      "evidence": "r078: 451 merged a3635e44 (448 added jsdom); tested exited 1, Cannot find package 'jsdom'. The worker proposed a host install, which does not reach its container-only node_modules.",
+      "topic": "container-deps-after-merge",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
