@@ -3635,6 +3635,10 @@
       "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "35b9f71b61b5171267896bce6c635acfe0f5cd76",
+      "at": "2026-12-30T14:38:45.139Z"
+    }
   }
 }
