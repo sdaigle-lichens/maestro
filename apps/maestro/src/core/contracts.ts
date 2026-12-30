@@ -2751,10 +2751,52 @@ export interface ManagerAvatar {
   /** The small dot: a manager message newer than the one last seen, and not `needsYou`. */
   unread: boolean;
   /**
+   * `448`: the open marked question's message id (the one `needsYou` counts), or null. The notification decision
+   * remembers it, so one question notifies once.
+   */
+  questionId: string | null;
+  /**
+   * `448`: the tool call id of the pending marked approval, only while it counts toward `needsYou` (herdr says
+   * `idle` or `done`), else null.
+   */
+  approvalId: string | null;
+  /**
+   * `448`: the name the sidebar's rectangle shows: the epic slug; a session manager's `sessionName`, or, when that
+   * is a generated one (`maestro-mgr-<id>`) and it has a lone task, the latest task's title.
+   */
+  displayName: string;
+  /** `448`: a session manager's latest lone task number, shown before `displayName`; null for an epic manager or none. */
+  taskNumber: string | null;
+  /**
+   * `448`: the manager's ongoing workers whose recorded pane passes the live-pane check (`checkWorkerLivePane`, no
+   * session needed), with herdr's state of that pane. A worker with no such pane is left out (not running, or its
+   * pane is the manager's own, shared or in another checkout).
+   */
+  workers: ManagerLiveWorker[];
+  /** `448`: how many of `workers` are `blocked`: the blocked-worker badge. */
+  blockedWorkers: number;
+  /**
    * Matched by pane title, not session id (an old epic, or after `/clear`): the manager should re-run set-manager.
    * `435` session manager: while any of its lone tasks matches only by title.
    */
   rerunSetManager: boolean;
+}
+
+/** `448`: one ongoing worker of a manager whose pane herdr shows, as the rail counts it. */
+export interface ManagerLiveWorker {
+  /** The worker's recorded name. */
+  name: string;
+  /** herdr's status of its pane, as `stateOf` reads it. */
+  state: "working" | "waiting" | "blocked";
+}
+
+/**
+ * `448`: the two sidebar choices for the desktop notifications, kept in userData (`notification-settings.json`). Both
+ * start on; an unreadable file reads as both on. `sound` off shows the notification silently.
+ */
+export interface NotificationSettings {
+  notifications: boolean;
+  sound: boolean;
 }
 
 /** `267`: a closed manager of the OPEN project, offered a "Copy start command". */
@@ -3154,6 +3196,8 @@ export interface OtherSession {
   paneId: string | null;
   /** herdr's status as the rail reads it, or `live` with no pane. */
   state: "working" | "waiting" | "blocked" | "live";
+  /** `448`: a `#rrggbb` from the managers' palette, by `managerColor(sessionId)`: stable across restarts. */
+  color: string;
 }
 
 /** `443` `sessions:other`. `herdr: "unavailable"`: only heartbeats were read. */

@@ -45,6 +45,8 @@ import type {
   MaestroTask,
   EpicOverview,
   ManagerAvatar,
+  ManagerLiveWorker,
+  NotificationSettings,
   ClosedManager,
   ManagersSnapshot,
   ManagerStartLine,
@@ -228,6 +230,8 @@ export type {
   MaestroTask,
   EpicOverview,
   ManagerAvatar,
+  ManagerLiveWorker,
+  NotificationSettings,
   ClosedManager,
   ManagersSnapshot,
   ManagerStartLine,
@@ -930,6 +934,11 @@ export const IPC = {
   managersWorkerConversation: "managers:workerConversation",
   managersFocusWorker: "managers:focusWorker",
   managersUnwatchWorkers: "managers:unwatchWorkers",
+  // `448`: the desktop notifications' two sidebar choices (kept in userData; both on when unreadable), and the manager
+  // page a notification click asked for, taken once by a window opened by that click.
+  notificationsSettings: "notifications:settings",
+  notificationsSetSettings: "notifications:setSettings",
+  notificationsTakePendingOpen: "notifications:takePendingOpen",
 
   createOptions: "create:options",
   createScaffold: "create:scaffold",
@@ -1046,6 +1055,8 @@ export const IPC_EVENTS = {
   // `442`: the worker tabs to reload (`{key, worker}[]`): an event for a shown worker's pane (about 0.3-1 s), a newer
   // transcript stamp while it works (within 5 s), or the 15 s backstop poll (every shown worker).
   managersWorkerActivity: "managers:workerActivity",
+  // `448`: a notification was clicked while this window was loaded: open that manager key's page.
+  notificationsOpenManager: "notifications:openManager",
 } as const;
 
 /** The surface exposed on `window.maestro` by the preload script. */
@@ -1614,6 +1625,23 @@ export interface MaestroApi {
      * the worker works, 15 s at most otherwise. Returns the unsubscribe.
      */
     onWorkerActivity(cb: (activity: WorkerActivity[]) => void): () => void;
+  };
+  /**
+   * `448`: the desktop notifications main shows when a manager starts to need the user or one of its workers becomes
+   * blocked (none while an app window has the focus).
+   */
+  notifications: {
+    /** The two choices, as stored (both on when the file is missing or unreadable). */
+    settings(): Promise<NotificationSettings>;
+    /** Stores a change of either choice (a non-boolean field is ignored); returns what is stored now. */
+    setSettings(change: Partial<NotificationSettings>): Promise<NotificationSettings>;
+    /**
+     * The manager key a notification click asked for, once, else null. Call it once at start: a window the click
+     * opened has no listener yet when the click arrives.
+     */
+    takePendingOpen(): Promise<string | null>;
+    /** A click while this window was loaded: navigate to `/manager/$key`. Returns the unsubscribe. */
+    onOpenManager(cb: (key: string) => void): () => void;
   };
   /**
    * The four create-* forms. Two operations, mirroring the bridge's own split for the same reason:

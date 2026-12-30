@@ -26,6 +26,9 @@ session given the manager role with no task) also has one avatar per session, se
 | `core/managers-live-updates.ts` | The event driver's timing: the 250 ms debounce, the 15 s backstop poll, the reconnect backoff, `refreshPanes`, `managerKeysForPanes` (`363`). |
 | `core/managers.ts` | The pure rules: key, initials, colour, git-root join, transcript facts, seen record, snapshot, Not running, start line, the marked-question option parser (`markedQuestionOptions`, `questionTextWithoutOptions`, `362`). |
 | `main/managers-rail.ts` | The app-wide event driver's wiring, the cached snapshot, the transcript cache, the seen file, the IPC handlers' bodies. |
+| `core/manager-blocked-workers.ts` | `448`: `liveWorkersOf`, the blocked-worker count per manager (ongoing workers that pass `checkWorkerLivePane`, with herdr's state). Kept out of `managers.ts` (import cycle). |
+| `core/manager-notifications.ts` | `448`: the notification decision (`createNotificationDecider`), `notificationText`, `managerLabel`, and the two choices' file (`readNotificationSettings`, `writeNotificationSettings`). Pure. |
+| `main/notifications.ts` | `448`: shows Electron notifications, the click (`openManagerPage`, `takePendingOpen`), logs the OS refusal (`failed`), the settings IPC bodies. |
 | `renderer/src/components/managers-rail.tsx` | The rail: avatars, tooltip, badges, herdr-absent state, Not running group. |
 | `renderer/src/utils/managers-context.tsx` | `ManagersProvider`: subscribes to pushes, seeds once, wraps `markSeen` and `copyStartLine`. |
 | `renderer/src/utils/managers.ts` | Pure renderer helpers: tooltip lines, start-line toasts, readable text on a colour. |
@@ -371,6 +374,40 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - **Changing the menu rules** means editing `menuOptions`, `recogniseMenu`, `looksForMenu` or `menuForStatus` in `manager-menu.ts`; the send path and the card both read them.
 - **Changing the follow, label or key rules** means editing `utils/manager-page-view.ts` (and `PENDING_REPLY_LABEL` in `manager-page.ts`); the route and both components read them.
 - **Changing the reply or pick rule** means editing `replyRefusal` or `pickRefusal` in `manager-page.ts`; the page's `canReply` and `canPickOption` and the send read them. **Changing the waiting row** means editing `unmatchedPendingReplies` or `pendingReplyLabel` only.
+
+## Sidebar, blocked badge and notifications (`448`)
+
+- **Rectangles.** Each avatar is a rounded rectangle, 180 px wide sidebar, no collapse control: name (cut with an
+  ellipsis; full name in the tooltip) and state in words under it. A lone-task manager shows `#<n>` before its name;
+  a generated name (`maestro-mgr-<id8>`) is replaced by the task's title. With no task the generated name stays.
+- **Other sessions colour.** Core computes `color` from the session id with the managers' colour function
+  (`MANAGER_PALETTE`) and sends it; the renderer never copies the palette. Stable across restarts.
+- **Tooltips** are drawn outside the scrolling area, inside the window, on hover and keyboard focus. Text is readable on
+  every palette colour (`readableTextOn`).
+- **Blocked badge.** A distinct count badge on a manager's rectangle, with no page open. Source: its workers with no
+  `finished_at` (`ongoingWorkers`) whose recorded pane passes `checkWorkerLivePane` (no session needed). A worker
+  does not count when its pane is the manager's own, is shared with another unfinished worker, or is in another checkout.
+  State is herdr's status of that pane from the poll's pane list; it updates at the next poll (up to the 15 s backstop).
+  **Known limit:** an approval menu open in a worker may read as `idle` in herdr and then does not count.
+- **Notifications** (main process, `notifications.ts`):
+  - Baseline: the first snapshot with herdr `ok`; nothing already present notifies. `unavailable` snapshots are ignored;
+    a manager or worker missing from a snapshot keeps its last state.
+  - Question or approval: once per id (the question's message id, the approval's tool call id), per session. Never again
+    for an id already notified or in the baseline.
+  - `blocked` (manager or worker) notifies on a change into blocked; it re-arms when herdr reports another status.
+  - **Dropped, not queued:** an event while an app window has the focus, or with notifications off, is not shown later
+    (the red badge still shows it).
+  - A manager already blocked when first seen after the baseline notifies.
+  - Text names the manager, project and reason, never message text. Sound off shows it silently.
+  - A click opens that manager's page, and a window opens when none is.
+  - A refusal by macOS (`failed` event) is logged, not retried.
+- **Settings.** Two switches in the sidebar (notifications, sound), both on by default, stored in
+  `notification-settings.json` under userData. Missing or unreadable reads as both on.
+- **Tests.** `test/core/manager-blocked-workers-448.test.ts`, `manager-notifications-448.test.ts`,
+  `manager-rail-names-448.test.ts`, `test/main/notifications-448.ipc.test.ts`, `test/renderer/managers-rail-448.test.ts`.
+  `test/renderer/managers-rail-448-dom.test.ts` is opt-in (`// @vitest-environment jsdom`, jsdom is an exact devDependency
+  of `apps/maestro`; the default environment stays node). jsdom has no layout: it checks the tooltip is not inside the
+  clipped sidebar and its position against the trigger's stubbed rect. Real pixels are a hand check.
 
 ## Tests
 

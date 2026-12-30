@@ -18,6 +18,7 @@ import path from "node:path";
 import type {
   ClosedManager,
   ManagerAvatar,
+  ManagerLiveWorker,
   ManagerQuestionOption,
   ManagerTaskRef,
   ManagerStartLine,
@@ -35,7 +36,7 @@ import {
 } from "./epics.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
 import { CHANNEL_DIALOG_NOTICE, managerChannelsView } from "./manager-channels.js";
-import { pendingApproval, WAITING_STATUSES } from "./manager-menu.js";
+import { pendingApproval, pendingToolUses, WAITING_STATUSES } from "./manager-menu.js";
 import { MANAGER_QUESTION_MARKER } from "./manager-question-gate.js";
 import { shellQuoteAlways } from "./runtime-helpers.js";
 import { storedSessionName, type StoredSessionName } from "./session-name.js";
@@ -144,10 +145,14 @@ export type ReadMessages = (sessionId: string, dir: string) => Promise<ManagerMe
 export interface TranscriptFacts {
   /** The newest marked plain question has no later user reply. */
   openQuestion: boolean;
+  /** `448`: that open question's message id (`messageId`), or null. */
+  questionId: string | null;
   /** An id for the newest manager text message (its uuid, else its position), or null when it wrote none. */
   lastMessageId: string | null;
   /** `445`: the one pending tool call is a marked approval question (`pendingApproval`, `manager-menu.ts`). */
   approvalPending: boolean;
+  /** `448`: the pending approval's tool call id while `approvalPending`, else null. */
+  approvalId: string | null;
 }
 
 /** The text of a message's content: a string, or its `text` blocks joined. Tool calls and results are not text. */
@@ -479,10 +484,14 @@ export function transcriptFacts(messages: ManagerMessage[]): TranscriptFacts {
   messages.forEach((m, i) => {
     if (isManagerText(m)) lastText = i;
   });
+  const question = openQuestionIndex(messages);
+  const approval = pendingApproval(messages) !== null;
   return {
-    openQuestion: openQuestionIndex(messages) >= 0,
+    openQuestion: question >= 0,
+    questionId: question >= 0 ? messageId(messages[question], question) : null,
     lastMessageId: lastText < 0 ? null : messageId(messages[lastText], lastText),
-    approvalPending: pendingApproval(messages) !== null,
+    approvalPending: approval,
+    approvalId: approval ? (pendingToolUses(messages)[0]?.id ?? null) : null,
   };
 }
 
@@ -552,6 +561,12 @@ export interface SnapshotOptions {
    * badge shows its open question (also on a cached read). Omitted, the badge judges each read alone.
    */
   questions?: QuestionTracker;
+  /**
+   * `448`: a manager's ongoing workers whose pane passes the live-pane check, from this snapshot's pane list. Injected
+   * by main (`manager-blocked-workers.ts`), since this module must not import the worker-conversation module (a
+   * cycle). Omitted, or throwing, every manager has none.
+   */
+  workersOf?: (key: string, panes: HerdrPane[]) => ManagerLiveWorker[];
 }
 
 export function stateOf(agentStatus: string | null): ManagerAvatar["state"] {
@@ -720,6 +735,19 @@ export function sessionManagerName(
 /** A name generated from a session id (`maestro-mgr-<id8>`, or a worker's `maestro-<id8>`): the id part. */
 const GENERATED_NAME = /^maestro-(?:mgr-)?([0-9a-f]{8})$/i;
 
+/** `448`: whether `name` is one generated from a session id (`GENERATED_NAME`), not one a person gave. */
+export function isGeneratedName(name: string): boolean {
+  return GENERATED_NAME.test(name);
+}
+
+/**
+ * `448`: a session manager's rectangle text: its name, or, for a generated name with a lone task, the latest task's
+ * title. The task number is shown beside it (`ManagerAvatar.taskNumber`).
+ */
+export function sessionManagerDisplayName(name: string, tasks: ManagerTaskRef[]): string {
+  return tasks[0] && isGeneratedName(name) ? tasks[0].title : name;
+}
+
 /**
  * `435`: a session manager's avatar text: the latest task's number; with no task, initials from its name, and for a
  * generated name the id part's first two characters (two generated names share the `maestro-mgr` letters).
@@ -864,7 +892,13 @@ async function factsFor(
   now: number
 ): Promise<TranscriptFacts> {
   const { pane } = match;
-  const none: TranscriptFacts = { openQuestion: false, lastMessageId: null, approvalPending: false };
+  const none: TranscriptFacts = {
+    openQuestion: false,
+    questionId: null,
+    lastMessageId: null,
+    approvalPending: false,
+    approvalId: null,
+  };
   if (!pane.sessionId) return none;
   const cached = opts.transcripts?.get(key);
   if (
@@ -934,24 +968,33 @@ export async function snapshotManagers(opts: SnapshotOptions): Promise<ManagersS
   }
   const avatars: ManagerAvatar[] = [];
   const joined = panes ? joinAll(panes) : { epics: [], sessions: [] };
+  const liveWorkers = (key: string): ManagerLiveWorker[] => {
+    if (!panes || !opts.workersOf) return [];
+    try {
+      return opts.workersOf(key, panes);
+    } catch {
+      return [];
+    }
+  };
   const live = async (
     match: { root: string; pane: HerdrPane; rerunSetManager: boolean },
     key: string,
-    who: Pick<ManagerAvatar, "kind" | "slug" | "sessionName" | "tasks" | "initials">
+    who: Pick<ManagerAvatar, "kind" | "slug" | "sessionName" | "tasks" | "initials" | "displayName" | "taskNumber">
   ) => {
     const facts = await factsFor(match, key, opts, now);
     const state = stateOf(match.pane.agentStatus);
     // `436` A2: with the shared memory, the badge's open question is the memory's (the page shows the same one).
     const sessionId = match.pane.sessionId;
-    const openQuestion = opts.questions
-      ? sessionId !== null && opts.questions.open(key, sessionId) !== null
-      : facts.openQuestion;
+    const remembered = opts.questions && sessionId !== null ? opts.questions.open(key, sessionId) : null;
+    const openQuestion = opts.questions ? remembered !== null : facts.openQuestion;
+    const questionId = opts.questions ? (remembered?.id ?? null) : facts.questionId;
     // `445`: an approval menu opens under herdr's `idle` or `done`, never `blocked` (recorded); the rail reads no
     // screen, so it goes by the pending marked approval question in the transcript.
     const status = match.pane.agentStatus;
     const approvalWaits = facts.approvalPending && status !== null && WAITING_STATUSES.includes(status);
     const needsYou = state === "blocked" || openQuestion || approvalWaits;
     const seenId = opts.seen[key]?.lastMessageId ?? null;
+    const workers = liveWorkers(key);
     avatars.push({
       key,
       ...who,
@@ -964,6 +1007,10 @@ export async function snapshotManagers(opts: SnapshotOptions): Promise<ManagersS
       approvalPending: facts.approvalPending,
       unread: !needsYou && facts.lastMessageId !== null && facts.lastMessageId !== seenId,
       rerunSetManager: match.rerunSetManager,
+      questionId,
+      approvalId: approvalWaits ? facts.approvalId : null,
+      workers,
+      blockedWorkers: workers.filter((w) => w.state === "blocked").length,
     });
   };
   for (const match of joined.epics) {
@@ -973,17 +1020,22 @@ export async function snapshotManagers(opts: SnapshotOptions): Promise<ManagersS
       sessionName: null,
       tasks: [],
       initials: managerInitials(match.slug),
+      displayName: match.slug,
+      taskNumber: null,
     });
   }
   for (const match of joined.sessions) {
     const key = sessionManagerKey(match.root, match.sessionId);
     const name = sessionManagerName(match.stored, match.scopes, match.pane.title, match.sessionId);
+    const tasks = taskRefs(match.root, match.scopes);
     await live(match, key, {
       kind: "session",
       slug: `${SESSION_KEY_PREFIX}${match.sessionId}`,
       sessionName: name,
-      tasks: taskRefs(match.root, match.scopes),
+      tasks,
       initials: sessionManagerInitials(name, match.scopes),
+      displayName: sessionManagerDisplayName(name, tasks),
+      taskNumber: tasks[0]?.number ?? null,
     });
   }
   // Per project: epics first, then session managers; each by slug, session managers by name.

@@ -30,15 +30,15 @@ function avatar(over: Partial<ManagerAvatar> = {}): ManagerAvatar {
 
 describe("readableTextOn (267)", () => {
   it("puts dark text on a light colour and white text on a dark one", () => {
-    expect(readableTextOn("#ffffff")).toBe("#111827");
-    expect(readableTextOn("#f0f0f0")).toBe("#111827");
+    expect(readableTextOn("#ffffff")).toBe("#000000");
+    expect(readableTextOn("#f0f0f0")).toBe("#000000");
     expect(readableTextOn("#000000")).toBe("#ffffff");
     expect(readableTextOn("#111827")).toBe("#ffffff");
   });
 
   it("accepts an upper-case hex and one without the leading #", () => {
-    expect(readableTextOn("#FFFFFF")).toBe("#111827");
-    expect(readableTextOn("ffffff")).toBe("#111827");
+    expect(readableTextOn("#FFFFFF")).toBe("#000000");
+    expect(readableTextOn("ffffff")).toBe("#000000");
   });
 
   it("reads an unparsable colour as white text", () => {
@@ -48,7 +48,7 @@ describe("readableTextOn (267)", () => {
   });
 
   it("answers one of the two text colours for every palette colour", () => {
-    for (const c of MANAGER_PALETTE) expect(["#111827", "#ffffff"]).toContain(readableTextOn(c));
+    for (const c of MANAGER_PALETTE) expect(["#000000", "#ffffff"]).toContain(readableTextOn(c));
   });
 });
 

@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { registerIpc, disposeIpc } from "./ipc.js";
 import { maybeRunAgentSdkSmoke } from "./agent-sdk-smoke.js";
+import { setWindowFactory } from "./notifications.js";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -52,6 +53,8 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(() => {
+  // `448`: a notification click with no window open opens one.
+  setWindowFactory(createWindow);
   registerIpc();
   createWindow();
 

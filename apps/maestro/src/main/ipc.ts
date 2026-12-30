@@ -235,6 +235,7 @@ import {
   managerWorkers,
   managersSnapshot,
   markManagerSeen,
+  onManagersRefreshed,
   openManagerReviewFile,
   refreshManagers,
   pickManagerOptionPane,
@@ -244,6 +245,7 @@ import {
   unwatchManagerWorkers,
   workerConversation,
 } from "./managers-rail.js";
+import { notificationSettings, notifyFromSnapshot, setNotificationSettings, takePendingOpen } from "./notifications.js";
 import {
   closeSessionLog,
   disposeSessionLogs,
@@ -483,6 +485,9 @@ function channelsViewFor(projectRoot: string): ManagerChannelsData {
   );
 }
 
+/** `448`: unsubscribes the notification decision from the rail's refreshes. */
+let stopNotifications: (() => void) | null = null;
+
 export function registerIpc(): void {
   // App-start sweep (`068`, `443`: 7 days).
   try {
@@ -497,6 +502,9 @@ export function registerIpc(): void {
 
   // `267`: one app-wide herdr poll for the managers rail, running while the app is open.
   startManagersPoller(() => currentRoot() || null);
+  // `448`: each refresh's snapshot goes through the notification decision.
+  stopNotifications?.();
+  stopNotifications = onManagersRefreshed(notifyFromSnapshot);
 
   // ── project ──────────────────────────────────────────────────────────
   ipcMain.handle(IPC.projectGet, (): ProjectState => getState());
@@ -1291,6 +1299,10 @@ export function registerIpc(): void {
   );
   ipcMain.handle(IPC.managersFocusWorker, (_e, key: unknown, worker: unknown) => focusWorkerPane(key, worker));
   ipcMain.handle(IPC.managersUnwatchWorkers, (_e, key: unknown) => unwatchManagerWorkers(key));
+  // `448`: the notifications' two choices and the page a click asked for.
+  ipcMain.handle(IPC.notificationsSettings, () => notificationSettings());
+  ipcMain.handle(IPC.notificationsSetSettings, (_e, change: unknown) => setNotificationSettings(change));
+  ipcMain.handle(IPC.notificationsTakePendingOpen, () => takePendingOpen());
 
   // ── create-* ─────────────────────────────────────────────────────────
   // The deterministic half of the four create forms. `create:scaffold` is the ONLY channel in the
@@ -1557,6 +1569,8 @@ export function disposeIpc(): void {
   stopConfigWatch?.();
   stopConfigWatch = null;
   stopManagersPoller();
+  stopNotifications?.();
+  stopNotifications = null;
   // A cancelled run's child is spawned detached, so it outlives us by design unless it is killed.
   // Without this, quitting the app leaves Claude running against the user's repo with no window
   // left to stop it from.
