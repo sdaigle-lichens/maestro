@@ -77,10 +77,9 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 
 | Order | Task | Base | Shared surfaces with siblings |
 | --- | --- | --- | --- |
-| 13 | 441 messages sent mid-turn show in the chat (core, guarded: cold review) | main | 440: renderer manager-page.ts, managers-rail skill; blocked by 440, starts after its merge (user, 2026-12-29). Skill edits: commit and merge stops go to the user |
-| 13b | 445 Approve and Reject buttons under a numbered list (guarded: cold review) | main | 442: managers-rail skill, manager-page sub-concept, manager page tests; also manager-page.ts, managers.ts, the manager route and its utils (added 2026-12-29); parallel OK, 442 started first, whoever is ready first merges first, the other merges main. 444 (token-saving): guard-design, managers-rail, workers-and-landing skills, second one merges main. Skill edits: commit and merge stops go to the user |
-| 14 | 442 worker tabs with read-only chats (guarded: cold review) | main | 441: core/manager-page.ts, managers-rail skill; blocked by 441. Skill edits: commit and merge stops go to the user |
-| 15 | 443 Chat / Log switch, Other sessions, log page removed, closed logs 7 days | main | 442: manager route, shared chat components, ipc, managers-rail skill; blocked by 442. Bumps plugin.json (whoever merges bumps). Skill edits: commit and merge stops go to the user |
+| 16 | 448 sidebar rectangles, tooltips, blocked worker badge, notifications | main | 449: contracts.ts, managers-rail skill, manager-page sub-concept, generated libs and plugin.json if they change; parallel OK, either merge order, the later one merges main. 447 (no epic): generated libs, plugin.json only. Skill edits: commit and merge stops go to the user |
+| 16 | 449 message times, collapsed terminal screen (guarded: cold review) | main | 448: same surfaces, either merge order. Skill edits: commit and merge stops go to the user |
+| 17 | 450 Allow and Deny on permission prompts (guarded: cold review) | main | 448: managers.ts, main/managers-rail.ts, notification module; 449: manager-page.ts; blocked by both. NOT spawned before `.claude/maestro-tasks/notes/permission-prompt-screen.md` is committed, even when `ready` says [spawn]. Skill edits: commit and merge stops go to the user |
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
@@ -177,3 +176,13 @@ Hand checks owed by the user: Chat/Log switch for a manager and a Docker worker;
 goes when closed; the log in wide and narrow windows. Also still owed: 442 and 445 checks above.
 Follow-ups, not planned: no size cap reading session.json at session end; the "ended" check lives in the task-status script and in core
 with no test that they agree; some tests not shown to fail on the old code; routeTree.gen.ts edited by hand; contracts.ts (~3,130 lines) not split.
+
+Merged rows 440 to 443 and 445 left the table: see the dated entries above.
+
+448, 449, 450 written 2026-12-30 (user approved the plan, a local commit without push, and starting 448 and 449). Plan review F1 to F10 all
+agreed, none disputed. User's choices: tooltips confirmed missing; rounded rectangles with names, each item its own colour; notification
+with sound; badge for blocked workers; message times; collapsed screen when buttons show. "Load older" waits: don't plan it unasked.
+Test notification from the branded app shown and clicked on the user's Mac: `.claude/maestro-tasks/notes/desktop-notification-check.md`.
+450 needs a recording by the user: Bash, file edit, one web or MCP tool, each prompt left open ~10 s, with herdr's status per second.
+The manager writes the recorder (watch only, presses nothing) and redacts the result into `permission-prompt-screen.md`.
+437 is on hold (user, 2026-12-29) though the tracker says ready. 447 belongs to no epic: not ours to start.

@@ -3661,5 +3661,23 @@
   "447-a-sandboxed-manager-removes-a-merged-host-worker-s-worktree-and-branch-itself-with-the-exempt-finish-worker.md": {
     "status": "ready",
     "blockedBy": []
+  },
+  "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-sidebar"
+  },
+  "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-sidebar"
+  },
+  "450-the-manager-page-shows-allow-and-deny-when-a-permission-prompt-is-open-whatever-herdr-calls-the-status.md": {
+    "status": "blocked",
+    "blockedBy": [
+      "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md"
+    ],
+    "epic": "manager-sidebar"
   }
 }
