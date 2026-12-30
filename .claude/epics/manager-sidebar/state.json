@@ -180,12 +180,12 @@
     {
       "name": "manager-sidebar-449",
       "task": ".claude/maestro-tasks/449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
-      "pane": "w1:p2J",
       "added_at": "2026-12-30T20:46:39.816Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-30T21:50:25.393Z"
     },
     {
       "name": "manager-sidebar-451",
@@ -1861,6 +1861,13 @@
       "file": "inbox/r069-449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
       "at": "2026-12-30T21:50:12.871Z",
       "from": "manager-sidebar-449"
+    },
+    {
+      "kind": "ack",
+      "id": "r069",
+      "file": "inbox/r069-449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "at": "2026-12-30T21:50:14.791Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
