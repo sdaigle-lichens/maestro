@@ -1097,6 +1097,34 @@
       "topic": "agent model choice",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p178",
+      "source": {
+        "kind": "worker",
+        "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+        "session": "token-saving-446"
+      },
+      "at": "2026-12-30T16:50:37.246Z",
+      "description": "@backend ran pnpm refresh:runtime inside the container, which the worker rule forbids. It failed with EBUSY on .claude/settings.local.json and left the runtime mirrors half-refreshed. After the round-2 lib rebuild, two parity tests went red and needed a host refresh through the manager (q102).",
+      "evidence": "backend reply: pnpm refresh:runtime failed at maestro-install with EBUSY renaming .claude/settings.local.json; round 2: parity.test.ts 066, 087 failed",
+      "topic": "builder ran host-only command in container",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p179",
+      "source": {
+        "kind": "worker",
+        "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+        "session": "token-saving-446"
+      },
+      "at": "2026-12-30T16:50:37.535Z",
+      "description": "The cold review failed round 1: the /clear name fallback picked the latest epic when several matched. The manager's rule (no reminder on several matches, m070) arrived after the build. Cost: one fix loop and a cold re-review.",
+      "evidence": "cold review FAIL: scopeByManagerName takes latest set_at when several epics match",
+      "topic": "ambiguity rule not in ticket before build",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

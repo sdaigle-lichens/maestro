@@ -806,6 +806,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-29T20:07:05.335Z"
+    },
+    {
+      "name": "token-saving-446",
+      "task": ".claude/maestro-tasks/446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "pane": "w1:p2F",
+      "added_at": "2026-12-30T16:23:03.795Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -10232,6 +10242,141 @@
       "file": "inbox/n009-from-manager-sidebar.md",
       "at": "2026-12-30T14:05:19.354Z",
       "by": "maestro-mgr-ed59e813"
+    },
+    {
+      "kind": "note",
+      "id": "n010",
+      "from_epic": "manager-sidebar",
+      "from": "maestro-mgr-aca736ab",
+      "subject": "443 is merged into local main: 446 can start",
+      "file": "inbox/n010-from-manager-sidebar.md",
+      "at": "2026-12-30T16:22:36.454Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n010",
+      "file": "inbox/n010-from-manager-sidebar.md",
+      "at": "2026-12-30T16:22:49.992Z",
+      "by": "maestro-mgr-ed59e813"
+    },
+    {
+      "kind": "review",
+      "id": "m070",
+      "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.review.md",
+      "at": "2026-12-30T16:31:41.593Z",
+      "from": "token-saving-446"
+    },
+    {
+      "kind": "verdict",
+      "id": "m070",
+      "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-30T16:32:33.200Z",
+      "by": "maestro-mgr-ed59e813",
+      "note": "Clear case: keep the session-name fallback. It fires only when the name is present and exactly matches the epic's recorded manager name; name missing, different or matching more than one epic: no reminder, session start unchanged. Never guess. In the done report, list /clear as not checked live and add it to the user's live check, beside the restart."
+    },
+    {
+      "kind": "question",
+      "id": "q102",
+      "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "file": "inbox/q102-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "source": ".claude/maestro-tasks/notes/446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.question.md",
+      "at": "2026-12-30T16:35:29.920Z",
+      "from": "token-saving-446"
+    },
+    {
+      "kind": "answer",
+      "id": "q102",
+      "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "text": "Option 1: the user says `pnpm --dir /Users/samuel-d/Documents/gits/maestro-task-446 refresh:runtime` was run on the host. Check the resulting tree yourself, then rerun `just affected-tests`. Green: continue to the cold re-review. Red: start no review step and send me the failures. If later fixes change plugin sources or libs again, ask once for another host refresh, after the last fix and before the commit stop.",
+      "at": "2026-12-30T16:40:20.347Z",
+      "by": "maestro-mgr-ed59e813"
+    },
+    {
+      "kind": "report",
+      "id": "r410",
+      "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "file": "inbox/r410-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T16:51:03.621Z",
+      "from": "token-saving-446"
+    },
+    {
+      "kind": "ack",
+      "id": "r410",
+      "file": "inbox/r410-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T16:54:47.427Z",
+      "by": "maestro-mgr-ed59e813"
+    },
+    {
+      "kind": "report",
+      "id": "r411",
+      "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "file": "inbox/r411-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T16:55:10.431Z",
+      "from": "token-saving-446"
+    },
+    {
+      "kind": "ack",
+      "id": "r411",
+      "file": "inbox/r411-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T16:55:18.794Z",
+      "by": "maestro-mgr-ed59e813"
+    },
+    {
+      "kind": "report",
+      "id": "r412",
+      "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "file": "inbox/r412-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T16:58:37.428Z",
+      "from": "token-saving-446"
+    },
+    {
+      "kind": "ack",
+      "id": "r412",
+      "file": "inbox/r412-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T16:58:58.432Z",
+      "by": "maestro-mgr-ed59e813"
+    },
+    {
+      "kind": "report",
+      "id": "r413",
+      "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "file": "inbox/r413-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T16:59:20.517Z",
+      "from": "token-saving-446"
+    },
+    {
+      "kind": "ack",
+      "id": "r413",
+      "file": "inbox/r413-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T16:59:34.064Z",
+      "by": "maestro-mgr-ed59e813"
+    },
+    {
+      "kind": "report",
+      "id": "r414",
+      "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "file": "inbox/r414-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T17:00:19.384Z",
+      "from": "token-saving-446"
+    },
+    {
+      "kind": "ack",
+      "id": "r414",
+      "file": "inbox/r414-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T17:00:34.706Z",
+      "by": "maestro-mgr-ed59e813"
+    },
+    {
+      "kind": "report",
+      "id": "r415",
+      "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "file": "inbox/r415-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T17:03:27.099Z",
+      "from": "token-saving-446"
     }
   ],
   "boundaries": {
@@ -10241,9 +10386,9 @@
     }
   },
   "merge_turn": {
-    "task": "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md",
-    "base": "6c8fc9212d851add3b29349969d7611a24ab7462",
-    "at": "2026-12-29T20:02:28.762Z"
+    "task": "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+    "base": "bf54770d77c95d0c236214ed99aa27371a5ec244",
+    "at": "2026-12-30T16:55:26.299Z"
   },
   "tested": {
     "278-the-maestro-plugin-loads-less-context-into-every-session-shorter-skill-agent-and-mcp-descriptions-mcp-instructions-sent-only-when-relevant-tighter-project-rules.md": {
@@ -10689,6 +10834,12 @@
       "base": "6c8fc9212d851add3b29349969d7611a24ab7462",
       "result": "green",
       "at": "2026-12-29T20:05:06.922Z"
+    },
+    "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md": {
+      "commit": "c8cf0ff52f33fc11848aa3ff4960d1d95f10c8e8",
+      "base": "bf54770d77c95d0c236214ed99aa27371a5ec244",
+      "result": "green",
+      "at": "2026-12-30T17:03:16.835Z"
     }
   },
   "suite_attempts": {
@@ -10704,7 +10855,8 @@
     "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": 1,
     "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": 1,
     "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": 1,
-    "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md": 1
+    "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md": 1,
+    "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md": 1
   },
   "suite_routes": {
     "342-the-relay-from-338-has-no-known-gaps-left-no-duplicate-question-filings-one-pane-check-an-empty-report-is-refused-and-its-review-findings-are-closed.md": "user",
@@ -10719,6 +10871,7 @@
     "404-the-session-log-no-longer-records-0-percent-context-when-the-last-transcript-line-is-a-synthetic-message.md": "rerun",
     "403-epic-show-and-ready-print-one-count-line-for-merged-tasks-instead-of-a-row-for-each.md": "worker",
     "422-maestro-s-skill-descriptions-are-about-half-as-long-and-claude-can-still-start-every-skill.md": "worker",
-    "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md": "worker"
+    "430-doubts-failures-and-skipped-checks-no-longer-count-toward-the-500-character-reply-limit.md": "worker",
+    "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md": "worker"
   }
 }

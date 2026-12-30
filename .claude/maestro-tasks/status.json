@@ -3647,10 +3647,11 @@
     }
   },
   "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md"
     ],
-    "epic": "token-saving"
+    "epic": "token-saving",
+    "unmerged": true
   }
 }

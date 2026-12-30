@@ -38,27 +38,6 @@
       "hash_seen": "deae10fd1bb0b1918f13f86c7f96853cd309f12fa09be578d4f94bd69e9015b2"
     },
     {
-      "_key": "036055ff17063bf60bc0cb824a44bd4f",
-      "purpose": "The single SessionEnd decision: a resumable end keeps all session state and appends a session-end line to log.jsonl when the session directory exists, returning no removed paths; any other end removes the session state.",
-      "inputs": [
-        "claudeDir: the project's .claude folder",
-        "sessionId: the ending session's id",
-        "reason: why the session ended",
-        "now: timestamp for the log line"
-      ],
-      "outputs": [
-        "the session paths actually removed, empty for a resumable end"
-      ],
-      "cross_concept_refs": [],
-      "document_ref": null,
-      "tags": [
-        "session-state",
-        "lifecycle"
-      ],
-      "sig_seen": "function endSessionState(claudeDir: string, sessionId: unknown, reason: unknown, now: Date = new Date()): string[]",
-      "hash_seen": "23062a068d1031ccca77ca4acece64aa71eea1c8b6c5cb843f777222e888aeab"
-    },
-    {
       "_key": "04550cb6f9ad4612830e58fcfb923024",
       "purpose": "Lists the sessions on disk that deleteSession would currently accept: abandoned sessions in the allowed roots, excluding the current session.",
       "inputs": [
@@ -1405,6 +1384,27 @@
       ],
       "sig_seen": "function startSession(webContentsId: number, projectRoot: string): Promise<SessionInfo>",
       "hash_seen": "30703faee175f1d5383cf94677d587d95faecc8a467380c819649b89a2b9144e"
+    },
+    {
+      "_key": "b6e0bf5abefa35da942ce5afe792742e",
+      "purpose": "The single SessionEnd decision: a resumable end keeps all session state and appends a session-end line to log.jsonl when the session directory exists, returning no removed paths; any other end removes the session state.",
+      "inputs": [
+        "claudeDir: the project's .claude folder",
+        "sessionId: the ending session's id",
+        "reason: why the session ended",
+        "now: timestamp for the log line"
+      ],
+      "outputs": [
+        "the session paths actually removed, empty for a resumable end"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "session-state",
+        "lifecycle"
+      ],
+      "sig_seen": "function endSessionState(claudeDir: string, sessionId: unknown, reason: unknown, now: Date = new Date()): string[]",
+      "hash_seen": "23062a068d1031ccca77ca4acece64aa71eea1c8b6c5cb843f777222e888aeab"
     },
     {
       "_key": "b9ad380668d439d6a70855525a512581",
