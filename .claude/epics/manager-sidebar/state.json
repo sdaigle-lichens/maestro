@@ -200,12 +200,12 @@
     {
       "name": "manager-sidebar-450",
       "task": ".claude/maestro-tasks/450-the-manager-page-shows-allow-and-deny-when-a-permission-prompt-is-open-whatever-herdr-calls-the-status.md",
-      "pane": "w1:p2P",
       "added_at": "2026-12-30T22:11:38.807Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-30T23:15:48.225Z"
     }
   ],
   "log": [
@@ -2026,6 +2026,13 @@
       "id": "r076",
       "file": "inbox/r076-450-the-manager-page-shows-allow-and-deny-when-a-permission-prompt-is-open-whatever-herdr-calls-the-status.md",
       "at": "2026-12-30T23:14:27.937Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "ack",
+      "id": "r077",
+      "file": "inbox/r077-451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+      "at": "2026-12-30T23:14:36.789Z",
       "by": "maestro-mgr-aca736ab"
     }
   ],
