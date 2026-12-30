@@ -1427,6 +1427,99 @@
       "file": "inbox/r055-441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md",
       "at": "2026-12-29T20:02:15.026Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m014",
+      "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.review.md",
+      "at": "2026-12-30T03:43:02.792Z",
+      "from": "manager-sidebar-442"
+    },
+    {
+      "kind": "verdict",
+      "id": "m014",
+      "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "verdict": "redirect",
+      "effective": "redirect",
+      "at": "2026-12-30T03:43:27.618Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Mid-turn messages dropped from a worker's chat go against \"same display as the manager's chat\": 441, in your base, already shows them, so it is not an SDK limit. Aim: show them, manager's marked as manager's, only a proven human one as the user's. See \"Manager direction\" in the task file (main checkout). Hiding the tab row with no unfinished worker: OK. Host link/size check: OK as a named limit. The rest is on course."
+    },
+    {
+      "kind": "review",
+      "id": "m015",
+      "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "round": 2,
+      "file": ".claude/maestro-tasks/442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.review-2.md",
+      "at": "2026-12-30T03:52:54.653Z",
+      "from": "manager-sidebar-442"
+    },
+    {
+      "kind": "verdict",
+      "id": "m015",
+      "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-30T03:53:02.006Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Redirect addressed. Q1: yes, the \"[manager message]\" prefix may decide the label, since it only affects display and never shows as the user; name it as a known limit in the managers-rail skill and the done report. Q2: yes, and as manager-absorbed.ts and worker-conversation.ts are on the guarded list, the task asks for the full cold review of the change, not only a look in the review step."
+    },
+    {
+      "kind": "question",
+      "id": "q006",
+      "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "file": "inbox/q006-442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "source": ".claude/maestro-tasks/notes/442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.question.md",
+      "at": "2026-12-30T03:55:03.224Z",
+      "from": "manager-sidebar-442"
+    },
+    {
+      "kind": "answer",
+      "id": "q006",
+      "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "text": "1: a. Label it \"Launch prompt\", never the user's message; the same for a prompt the launcher sends on a resume. If a launcher prompt cannot be told apart for certain, show it as \"sender not confirmed\". 2: a. Refuse the manager's own pane, same result as the other refusals (\"no readable conversation\", \"Open in herdr\" disabled), with its test. Both changes go through the cold review and the tests again before @reviewer.",
+      "at": "2026-12-30T03:55:12.683Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r056",
+      "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "file": "inbox/r056-442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "at": "2026-12-30T04:14:57.530Z",
+      "from": "manager-sidebar-442"
+    },
+    {
+      "kind": "ack",
+      "id": "r056",
+      "file": "inbox/r056-442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "at": "2026-12-30T04:16:34.593Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r057",
+      "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "file": "inbox/r057-442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "at": "2026-12-30T04:16:55.716Z",
+      "from": "manager-sidebar-442"
+    },
+    {
+      "kind": "ack",
+      "id": "r057",
+      "file": "inbox/r057-442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "at": "2026-12-30T04:17:11.949Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r058",
+      "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "file": "inbox/r058-442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+      "at": "2026-12-30T04:19:45.248Z",
+      "from": "manager-sidebar-442"
     }
   ],
   "boundaries": {
@@ -1443,9 +1536,9 @@
     }
   },
   "merge_turn": {
-    "task": "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md",
-    "base": "4d15d15ed904161994c7a1cc82a1e86f1d37fdd2",
-    "at": "2026-12-29T19:55:57.613Z"
+    "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+    "base": "94517c36be18b63801c4d1089e7b4e6d1774ca6a",
+    "at": "2026-12-30T04:17:11.701Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -1519,6 +1612,12 @@
       "base": "4d15d15ed904161994c7a1cc82a1e86f1d37fdd2",
       "result": "green",
       "at": "2026-12-29T19:58:20.165Z"
+    },
+    "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md": {
+      "commit": "d2e390bea34c33b22ae264b8bde7f2f15c87b797",
+      "base": "94517c36be18b63801c4d1089e7b4e6d1774ca6a",
+      "result": "green",
+      "at": "2026-12-30T04:19:35.426Z"
     }
   },
   "suite_attempts": {

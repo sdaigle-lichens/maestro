@@ -243,6 +243,76 @@
       "topic": "screen-parser edge case",
       "priority": "normal",
       "status": "unreviewed"
+    },
+    {
+      "id": "p019",
+      "source": {
+        "kind": "worker",
+        "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+        "session": "manager-sidebar-442"
+      },
+      "at": "2026-12-30T04:14:21.039Z",
+      "description": "Backend's round 1 dropped mid-turn messages from worker tabs as an 'SDK limit' without checking how task 441 already shows them; cost a manager redirect and a full extra backend, frontend and manager-review round.",
+      "evidence": "m014 redirect note: '441, in your base, already shows them, so it is not an SDK limit'",
+      "topic": "unverified limit claim",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p020",
+      "source": {
+        "kind": "worker",
+        "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+        "session": "manager-sidebar-442"
+      },
+      "at": "2026-12-30T04:14:21.136Z",
+      "description": "Round 1 attribution missed the launcher's first prompt and the manager's own pane (found by the cold review); cost a q006 question, a third backend round, a cold re-review and a test round after tests had already passed.",
+      "evidence": "cold review doubts -> q006 answer 1:a, 2:a; plan-step @backend pending after @test success",
+      "topic": "incomplete attribution design",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p021",
+      "source": {
+        "kind": "worker",
+        "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+        "session": "manager-sidebar-442"
+      },
+      "at": "2026-12-30T04:14:21.233Z",
+      "description": "Backend's first run took about 7.5 h, and its second affected-tests run had 2 flaky failures on a slow host (escalation-answer-219, manager-herdr-resume-394), leaving no passing run on its final tree.",
+      "evidence": "backend duration_ms 27177256; 'Both pass when run alone, and the host was very slow'",
+      "topic": "slow host / flaky tests",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p022",
+      "source": {
+        "kind": "worker",
+        "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+        "session": "manager-sidebar-442"
+      },
+      "at": "2026-12-30T04:14:21.331Z",
+      "description": "@test ended 'HANDOFF: success (payload: ...)'; the bracketed text left it unrouted, and the stale issue stayed queued after the agent corrected the line; cost a resume and a manual handoff-issues clear.",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: success (payload: /…/reviewer/test.3.md)",
+      "topic": "handoff line format",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p023",
+      "source": {
+        "kind": "worker",
+        "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
+        "session": "manager-sidebar-442"
+      },
+      "at": "2026-12-30T04:14:21.429Z",
+      "description": "Backend took the 'fix of a cold review FAIL' condition for a manager-answer fix (no cold FAIL happened); the route came out right, but the label misreports the history.",
+      "evidence": "backend round 3 HANDOFF: a fix of a cold review FAIL is done: cold re-review…",
+      "topic": "handoff label misuse",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }
