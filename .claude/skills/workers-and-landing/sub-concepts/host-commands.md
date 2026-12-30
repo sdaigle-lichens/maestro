@@ -46,14 +46,21 @@ Closes a merged Docker worker's recorded pane (`closeWorkerPane`, `worker-delive
 ## Pinned `finish-worker`
 
 `excluded finish-worker` prints `node <plugin>/scripts/maestro-epic.cjs --project <main> finish-worker`, run from
-the main checkout only. Listed in `protected-plugin.ts` (`EXCLUDED_IDS`, `ENTRY_SHAPE`); floor 0.16.106
-(`PINNED_COMMANDS_MIN_VERSION`); its gate is `exemptFinishCheck`.
+the main checkout only. Listed in `protected-plugin.ts` (`EXCLUDED_IDS`, `ENTRY_SHAPE`); floor 0.16.177
+(`PINNED_COMMANDS_MIN_VERSION`, not raised by `447`); its gate is `exemptFinishCheck`.
 
-- **It only** removes a merged Docker worker's task worktree (`git worktree remove`, no `--force`) and deletes
-  its `task-NNN` branch with `-d`. No teardown, compose call, project command or epic record change: those read
+- **It only** removes a merged worker's task worktree (`git worktree remove`, no `--force`) and deletes its
+  `task-NNN` branch with `-d`. No teardown, compose call, project command or epic record change: those read
   files a sandboxed session can write.
-- **It refuses** for no recorded Docker worker, a launch record that says host or cannot be read, a task not
-  recorded as merged, a branch not merged into the main checkout's HEAD, or a worktree that is not the task's own.
+- **A host worker** (`447`) is accepted only when the epic records it `finished_at` (the plain form sets it once the
+  user confirmed the session stopped), and no other unfinished worker recorded for the same task (tasks compared by
+  number) in any epic or task scope. A missing launch record passes for a host worker; `add-worker` under an existing
+  name clears `finished_at`, so a relaunch is refused again until it is finished.
+- **It refuses** for no recorded runtime, a worker not recorded as docker or host, a launch record that cannot be read
+  or disagrees with the epic record's runtime (both directions), a host worker whose scope or `state.json` cannot be
+  read (a `workers` that is not a list of objects is named), a host worker not finished or with another unfinished worker on the
+  task (the message says to stop the session and run the plain form first), a task not recorded as merged, a branch
+  not merged into the main checkout's HEAD, or a worktree that is not the task's own.
 - **Stale entry (`331`):** when git's entry at exactly the task's expected path is stale, it prunes before
   `git branch -d`. `git worktree prune` clears every stale entry in the repository, not only that one.
 - **OS junk (`339`):** a real folder at that path holding only `OS_JUNK_FILES` (exact names, regular files)
@@ -61,3 +68,7 @@ the main checkout only. Listed in `protected-plugin.ts` (`EXCLUDED_IDS`, `ENTRY_
 - **A sandboxed `finish-worker` probes first**: it creates one file in git's worktree admin folder and in
   `.git/worktrees`. When either cannot be written it never starts `git worktree remove`, which deletes the files
   before it fails on the entry, and names the exempt form.
+- **The plain form's hand-over (`447`)** names the exempt form for a worker recorded docker or host. For a host worker
+  whose launch record says docker, the exempt form always refuses, so it prints `! git` lines instead, unforced and only
+  for what is left. A worker recorded with no runtime keeps the raw git lines. The plain form does not check for another
+  unfinished worker, before its removal or before printing `! git` lines.

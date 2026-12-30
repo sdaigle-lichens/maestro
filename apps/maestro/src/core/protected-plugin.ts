@@ -79,7 +79,7 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
   approve: { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approve`, any: true },
   "approval-escalate": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-escalate`, any: true },
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
-  // `330`: removes a merged Docker worker's task worktree and deletes its branch (`git branch -d`), git only.
+  // `330`: removes a merged worker's task worktree and deletes its branch (`git branch -d`), git only.
   "finish-worker": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} finish-worker`, any: true },
   // `339`: builds the worker image from the inputs committed on the default branch (`committedImageInputs`), and
   // prunes this project's labelled worker images and stopped worker containers. Exact entries: no argument passes.
@@ -97,6 +97,9 @@ const ENTRY_SHAPE: Record<PrintableId, { script: string; pinned: (main: string) 
  * shipped in 0.16.92, task 289; `finish-worker` in 0.16.106, task 330; `worker-image` and `worker-prune` in 0.16.108, task 339; `report-reconcile` in 0.16.118, task 344; `--session` on `worktree` and `freeform-check` in 0.16.177, task 426). An installed copy recorded older than this is no protected copy: its scripts
  * would answer `unknown command` to the printed line. **Every new or changed pinned entry (a new id, a new
  * flag or subcommand in `pinned`, a new script) raises this floor to the plugin version that first ships it.**
+ * `447` did not raise it: `finish-worker` now accepts a finished host worker, but the command's form is unchanged, and a
+ * higher floor would turn every pinned command into a `! ` line until each project updates its plugin. An older
+ * installed plugin refuses a host worker with its reason, as it did before.
  */
 export const PINNED_COMMANDS_MIN_VERSION = "0.16.177";
 
@@ -496,7 +499,7 @@ const ENTRY_WHY: Record<ExcludedId, string> = {
   approve: "the manager's approval record is written under ~/.config/maestro",
   "approval-escalate": "the manager's escalation is written under ~/.config/maestro",
   "approval-check": "the approval check reads the signing key under ~/.config/maestro",
-  "finish-worker": "removing a merged Docker worker's task worktree (git only) writes git's worktree folders",
+  "finish-worker": "removing a merged worker's task worktree (git only) writes git's worktree folders",
   "worker-image": "building the worker image (from committed inputs only) needs the Docker daemon",
   "worker-prune":
     "removing this project's superseded worker images and stopped worker containers needs the Docker daemon",

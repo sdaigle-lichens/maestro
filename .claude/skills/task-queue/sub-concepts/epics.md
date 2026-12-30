@@ -205,6 +205,9 @@ Order after a merge is recorded: `close-worker`, then `finish-worker` (which dro
   `close-worker` closed. It sets `finished_at` and drops `pane`, so `show` lists it as finished and `ready` frees its
   slot. `238`: while `activeWorkerOfTask` names a worker, the host's `merge` keeps the task worktree; `finish-worker`
   removes it. What it removes for a Docker worker, and `prune`: [Docker workers](docker-workers.md#finish-and-prune-180).
+- **`447`:** `addWorker` under an existing name (`add-worker`, a relaunch, resume and the Docker launcher alike) clears
+  `finished_at`, so the record never says a running worker is stopped. The sandbox-exempt form reads it for a host
+  worker: [Pinned finish-worker](../../workers-and-landing/sub-concepts/host-commands.md#pinned-finish-worker).
 
 ## Manager approval for containerized workers (`177`)
 

@@ -147,6 +147,7 @@ __export(maestro_epic_exports, {
   herdrResumeCalls: () => herdrResumeCalls,
   herdrResumeRecordPath: () => herdrResumeRecordPath,
   hookFilesFromSettings: () => hookFilesFromSettings,
+  hostLaunchDisagreement: () => hostLaunchDisagreement,
   inboxPointer: () => inboxPointer,
   isBookkeepingMove: () => isBookkeepingMove,
   isConfigSurface: () => isConfigSurface,
@@ -979,7 +980,7 @@ var ENTRY_SHAPE = {
   approve: { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approve`, any: true },
   "approval-escalate": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-escalate`, any: true },
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
-  // `330`: removes a merged Docker worker's task worktree and deletes its branch (`git branch -d`), git only.
+  // `330`: removes a merged worker's task worktree and deletes its branch (`git branch -d`), git only.
   "finish-worker": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} finish-worker`, any: true },
   // `339`: builds the worker image from the inputs committed on the default branch (`committedImageInputs`), and
   // prunes this project's labelled worker images and stopped worker containers. Exact entries: no argument passes.
@@ -4368,6 +4369,31 @@ function parseEpicStateText(dir, slug, text2) {
     return null;
   }
 }
+function readScopeWorkersStrict(projectRoot, scope) {
+  const dir = epicDirFor(projectRoot, scope);
+  const file = dir && import_node_path34.default.join(dir, STATE_FILE);
+  const unreadable = {
+    ok: false,
+    kind: "unreadable",
+    detail: `the state.json of "${scope}" could not be read`
+  };
+  if (!file) return unreadable;
+  assertFreshShared(file, `epic "${scope}" state`, isContainerWorker());
+  let data;
+  try {
+    data = JSON.parse(import_node_fs35.default.readFileSync(file, "utf8"));
+  } catch {
+    return unreadable;
+  }
+  if (!data || typeof data !== "object") return unreadable;
+  const workers = data.workers;
+  const malformed = (why) => ({ ok: false, kind: "malformed", detail: `${file} is malformed: ${why}` });
+  if (workers === void 0) return malformed('it has no "workers" list');
+  if (!Array.isArray(workers)) return malformed('its "workers" is not a list');
+  const bad = workers.findIndex((w) => !w || typeof w !== "object" || Array.isArray(w));
+  if (bad !== -1) return malformed(`entry ${bad + 1} of its "workers" is not an object`);
+  return { ok: true, workers };
+}
 function writeEpicState(dir, state) {
   const target = import_node_path34.default.join(dir, STATE_FILE);
   writeStamped(target, `${JSON.stringify(state, null, 2)}
@@ -4468,6 +4494,28 @@ function listTaskScopes(projectRoot) {
 }
 function listManagerScopes(projectRoot) {
   return [...listEpics(projectRoot), ...listTaskScopes(projectRoot)];
+}
+function listManagerScopesStrict(projectRoot) {
+  const main = mainCheckoutRoot(projectRoot);
+  const scopes = [];
+  for (const [dir, prefix] of [
+    [EPICS_DIR, ""],
+    [MANAGED_TASKS_DIR, "task:"]
+  ]) {
+    let at = import_node_path34.default.join(main, dir);
+    try {
+      for (const e of import_node_fs35.default.readdirSync(at, { withFileTypes: true })) {
+        if (!e.isDirectory() && !e.isSymbolicLink()) continue;
+        if (prefix && !/^\d{1,6}$/.test(e.name)) continue;
+        at = import_node_path34.default.join(main, dir, e.name, STATE_FILE);
+        if (import_node_fs35.default.lstatSync(at, { throwIfNoEntry: false })) scopes.push(`${prefix}${e.name}`);
+      }
+    } catch (err) {
+      const code = err.code ?? "error";
+      if (code !== "ENOENT") return { ok: false, path: at, code };
+    }
+  }
+  return { ok: true, scopes: scopes.sort() };
 }
 function listEpicSummaries(projectRoot) {
   return listEpics(projectRoot).flatMap((slug) => {
@@ -4571,6 +4619,7 @@ function addWorker(projectRoot, slug, name, task, pane, settings) {
   updateState(projectRoot, slug, (s) => {
     const existing = s.workers.find((w) => w.name === name);
     if (existing) {
+      delete existing.finished_at;
       if (task) existing.task = task;
       if (paneId) existing.pane = paneId;
       existing.runtime ??= launch.runtime;
@@ -7098,6 +7147,7 @@ function landingRecordLine(result) {
 
 // src/core/worker-delivery.ts
 var import_node_child_process2 = require("node:child_process");
+var import_node_os8 = __toESM(require("node:os"), 1);
 var import_node_path44 = __toESM(require("node:path"), 1);
 var HERDR_TIMEOUT_MS = 15e3;
 var herdrPaneRunner = (pane, line) => {
@@ -7399,20 +7449,98 @@ ${prune}
 `;
 }
 function exemptFinishCheck(projectRoot, slug, name, env = process.env) {
-  const worker = readEpicState(projectRoot, slug)?.workers.find((w) => w.name === name);
+  const worker = readEpicState(projectRoot, slug)?.workers.find((w) => w === null || w.name === name);
+  if (!worker) {
+    const read2 = readScopeWorkersStrict(projectRoot, slug);
+    if (!read2.ok && read2.kind === "malformed")
+      return {
+        ok: false,
+        reason: "unreadable-state",
+        detail: `${read2.detail}, so worker "${name}" cannot be checked`
+      };
+  }
   if (!worker) return { ok: false, reason: "no-worker", detail: `epic "${slug}" records no worker "${name}"` };
-  if (worker.runtime !== "docker")
-    return { ok: false, reason: "host-worker", detail: `worker "${name}" is not recorded as a Docker worker` };
+  if (worker.runtime !== "docker" && worker.runtime !== "host")
+    return {
+      ok: false,
+      reason: "no-runtime",
+      detail: `worker "${name}" is recorded with no runtime (docker or host)`
+    };
   const task = worker.task ? import_node_path44.default.basename(worker.task) : null;
   if (!task) return { ok: false, reason: "not-merged", detail: `no task is recorded for worker "${name}"` };
-  const runtime = mergeRuntimeOf(projectRoot, task, env);
-  if (runtime.runtime === "host")
-    return { ok: false, reason: "host-worker", detail: "the host's launch record says its task ran in a host session" };
+  const runtime = worker.runtime === "host" ? hostWorkerRuntime(projectRoot, task, env) : mergeRuntimeOf(projectRoot, task, env);
   if (runtime.runtime === "unreadable") return { ok: false, reason: "unreadable-launch", detail: runtime.why };
+  if (worker.runtime === "docker" && runtime.runtime === "host")
+    return { ok: false, reason: "host-worker", detail: "the host's launch record says its task ran in a host session" };
+  if (worker.runtime === "host") {
+    if (runtime.runtime === "docker")
+      return {
+        ok: false,
+        reason: "docker-launch",
+        detail: dockerLaunchDetail(name, runtime.why)
+      };
+    const running = hostTaskStillRunning(projectRoot, slug, worker, task);
+    if (running) return { ok: false, ...running };
+  }
   const tracked = readTaskTracker(projectRoot)[task];
   if (tracked?.landing?.result !== "merged" || tracked.unmerged)
     return { ok: false, reason: "not-merged", detail: `${task} is not recorded as merged` };
   return { ok: true, task };
+}
+function hostWorkerRuntime(projectRoot, task, env) {
+  return resolveMergeRuntime({
+    launch: readLaunchRecord(launchesDir(env.HOME || import_node_os8.default.homedir(), env), projectKeyFor(projectRoot), task),
+    recordedRuntime: "host"
+  });
+}
+var dockerLaunchDetail = (name, why) => `worker "${name}" is recorded as a host worker, but its task ran in a Docker worker (${why})`;
+function hostLaunchDisagreement(projectRoot, name, task, env = process.env) {
+  const runtime = hostWorkerRuntime(projectRoot, import_node_path44.default.basename(task), env);
+  return runtime.runtime === "docker" ? dockerLaunchDetail(name, runtime.why) : null;
+}
+function recordedTaskNumber(task) {
+  const num = /^(?:task[-:])?(\d+)(?:-.*)?(?:\.md)?$/i.exec(import_node_path44.default.basename(String(task).trim()))?.[1];
+  return num ? Number(num) : null;
+}
+function hostTaskStillRunning(projectRoot, slug, worker, task) {
+  const stopFirst = (epic, w) => (w.runtime === "docker" ? `Close it with close-worker, and only once it is closed run the plain finish-worker first: ` : `Ask the user to stop its session, and only once they confirm run the plain finish-worker first: `) + `node .claude/scripts/maestro-epic.cjs finish-worker ${shellQuoteAlways(epic)} ${shellQuoteAlways(w.name)}`;
+  if (!worker.finished_at)
+    return {
+      reason: "not-finished",
+      detail: `host worker "${worker.name}" is not recorded as finished. ${stopFirst(slug, worker)}`
+    };
+  const listed = listManagerScopesStrict(projectRoot);
+  if (!listed.ok)
+    return {
+      reason: "unreadable-state",
+      detail: `${listed.path} could not be read (${listed.code}), so another worker on ${task} cannot be ruled out`
+    };
+  const number = recordedTaskNumber(task);
+  const tracker = readTaskTracker(projectRoot);
+  for (const epic of listed.scopes) {
+    const read2 = readScopeWorkersStrict(projectRoot, epic);
+    if (!read2.ok)
+      return {
+        reason: "unreadable-state",
+        detail: `${read2.detail}, so another worker on ${task} cannot be ruled out`
+      };
+    for (const other of read2.workers) {
+      if (other.finished_at || !other.task) continue;
+      const theirs = recordedTaskNumber(other.task);
+      const base = import_node_path44.default.basename(String(other.task).trim());
+      if (base === task || theirs !== null && theirs === number)
+        return {
+          reason: "other-worker",
+          detail: `worker "${other.name}" of "${epic}" is also recorded for ${task} and is not finished. ${stopFirst(epic, other)}`
+        };
+      if (theirs === null && !Object.hasOwn(tracker, base))
+        return {
+          reason: "other-worker",
+          detail: `worker "${other.name}" of "${epic}" is not finished and is recorded for "${other.task}", which names no known task, so it cannot be ruled out that it works on ${task}. Record its task by file name first: node .claude/scripts/maestro-epic.cjs add-worker ${shellQuoteAlways(epic)} ${shellQuoteAlways(other.name)} --task <NNN-name.md>`
+        };
+    }
+  }
+  return null;
 }
 
 // src/core/approval-guard.ts
@@ -10019,6 +10147,7 @@ function stopCommand(name, full = false) {
   herdrResumeCalls,
   herdrResumeRecordPath,
   hookFilesFromSettings,
+  hostLaunchDisagreement,
   inboxPointer,
   isBookkeepingMove,
   isConfigSurface,

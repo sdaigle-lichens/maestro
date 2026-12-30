@@ -200,6 +200,13 @@ export function tearDownWorktree(input: TeardownInput): TeardownOutcome {
   };
 }
 
+/** What a removal that failed says about the teardown: that it already ran, or ran and failed; else nothing. */
+export function teardownRanNote(teardown: TeardownOutcome): string {
+  return teardown.kind === "ran"
+    ? `the worktree teardown already ran for it${teardown.ok ? "" : " and failed (see above)"}; `
+    : "";
+}
+
 /** What a removal that failed adds to its note: whether the teardown ran, and the branch command for afterwards. */
 export function afterFailedRemoval(
   root: string,
@@ -207,9 +214,5 @@ export function afterFailedRemoval(
   teardown: TeardownOutcome,
   flag: "-d" | "-D" = "-d"
 ): string {
-  const ran =
-    teardown.kind === "ran"
-      ? `the worktree teardown already ran for it${teardown.ok ? "" : " and failed (see above)"}; `
-      : "";
-  return `${ran}after removing the worktree, delete its branch on the host:\n  ${branchDeleteCommand(root, branch, flag)}`;
+  return `${teardownRanNote(teardown)}after removing the worktree, delete its branch on the host:\n  ${branchDeleteCommand(root, branch, flag)}`;
 }

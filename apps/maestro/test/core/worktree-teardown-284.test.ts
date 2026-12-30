@@ -302,6 +302,12 @@ const addWorker = (root: string) => expect(epic(root, ["add-worker", "e1", "w1",
 const merge = (root: string, name = TASK) => status(root, ["merge", name, "--accept-ignored"]);
 const landByHand = (root: string) => git(root, "merge", "-q", "--no-ff", "-m", "by hand", "task-001");
 const hasBranch = (root: string, branch = "task-001") => git(root, "branch", "--list", branch) !== "";
+/** `447`: a host worker's failed cleanup names the sandbox-exempt `finish-worker`, never raw git commands. */
+const expectExemptCommand = (root: string, out: string) => {
+  const line = out.split("\n").find((l) => l.endsWith(` --project ${root} finish-worker 'e1' 'w1'`));
+  expect(line?.trim(), out).toMatch(/^! node \S+maestro-epic\.cjs --project /);
+  expect(out).not.toContain(`git -C ${root} `);
+};
 const expectGone = (root: string, wt: string) => {
   expect(fs.existsSync(wt)).toBe(false);
   expect(hasBranch(root)).toBe(false);
@@ -592,7 +598,7 @@ describe("finish-worker runs the teardown (284)", () => {
     expect(r.code, r.out).toBe(0);
     expect(log()).toEqual([]);
     expect(fs.existsSync(wt)).toBe(true);
-    expect(r.out).toContain(`! git -C ${root} branch -d task-001`);
+    expectExemptCommand(root, r.out);
   });
 
   it("a failing teardown and a failing removal are both named", async () => {
@@ -605,7 +611,7 @@ describe("finish-worker runs the teardown (284)", () => {
     expect(r.code, r.out).toBe(0);
     expect(r.out).toContain("the worktree teardown failed (exit 3)");
     expect(r.out).toContain("already ran for it and failed (see above)");
-    expect(r.out).toContain(`! git -C ${root} branch -d task-001`);
+    expectExemptCommand(root, r.out);
   });
 
   it("in a worker container runs nothing and prints the host command", async () => {
