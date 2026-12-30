@@ -11,7 +11,9 @@
 // `445`: an approval menu is looked for under herdr's `blocked`, `idle` or `done` (herdr said `idle` or `done`,
 // never `blocked`, in every reading taken while a real approval menu was open) and judged on the CLOSING block of
 // the screen only (`approvalMenuBlock`): text above the block, such as the manager's own numbered question, is
-// ignored. A permission prompt keeps the `269` rule: `blocked` only, judged over the whole screen (`menuOptions`).
+// ignored. A permission prompt is looked for under `blocked` only. `450`: when the screen ends with a prompt block of
+// the recorded shape (`permissionPromptBlock`, `.claude/maestro-tasks/notes/permission-prompt-screen.md`), that block
+// alone is judged; with no recorded footer on the screen, the `269` whole-screen rule (`menuOptions`) still applies.
 // Layout recorded on Claude Code 2.1.358 / herdr 0.9.5 (`.claude/maestro-tasks/notes/approval-menu-screen.md`);
 // the keys were last checked on Claude Code 2.1.352 / herdr 0.9.5.
 
@@ -322,6 +324,101 @@ function approvalKeys(
   return { approve: [String((approve[0] as number) + 1)], reject: [String((reject[0] as number) + 1)] };
 }
 
+/**
+ * `450`: the footers recorded under a permission prompt (Claude Code 2.1.358, herdr 0.9.5,
+ * `.claude/maestro-tasks/notes/permission-prompt-screen.md`): a Bash, Write or Edit prompt, the same with the
+ * cursor off option 1, and a subagent's web fetch.
+ */
+export const PERMISSION_PROMPT_FOOTERS: readonly string[] = [
+  "tab to amend · ctrl+x r to report unwanted prompt · esc to cancel",
+  "ctrl+x r to report unwanted prompt · esc to cancel",
+  "enter to confirm · esc to cancel",
+];
+
+const holdsPermissionFooter = (line: string): boolean => PERMISSION_PROMPT_FOOTERS.some((f) => line.includes(f));
+
+/**
+ * `450`: the permission prompt block at the END of `screen`, failing closed. Three results:
+ *
+ * - `"no-block"`: no line of the screen holds a recorded footer (`PERMISSION_PROMPT_FOOTERS`, anywhere in the line):
+ *   not a prompt of the recorded shape (an MCP tool, another version). The caller keeps the whole-screen rule.
+ * - `null`: a recorded footer is on the screen, but the screen does not end with a clear block. No fallback.
+ * - the block's numbered options otherwise.
+ *
+ * The screen must end, from the bottom up, with: only blank lines and at most one closing rule with a name in it
+ * (`CLOSING_RULE`, by analogy with `445`; no permission prompt was recorded in a named session); a line that is
+ * exactly a recorded footer; any blank lines; the option lines, where only an option's wrapped lines may sit between
+ * them (indented at least to the option's text, never numbered, no cursor; joined into its label); the prompt's
+ * question line (not blank, not numbered, no cursor). Above the question, up to the block's top rule (the
+ * nearest plain rule above the footer), no line is numbered, starts with a cursor or holds a footer, and the line
+ * right under the top rule (the title) is not blank. The title is never compared with the waiting call's tool.
+ * Text above the top rule is ignored, whatever it holds (a numbered question, a quoted prompt).
+ */
+export function permissionPromptBlock(screen: string): MenuOption[] | null | "no-block" {
+  const lines = screen.split(/\r?\n/);
+  if (!lines.some(holdsPermissionFooter)) return "no-block";
+  let end = lines.length - 1;
+  while (isBlank(lines[end])) end -= 1;
+  if (end >= 0 && CLOSING_RULE.test(lines[end] as string)) end -= 1;
+  while (isBlank(lines[end])) end -= 1;
+  const footer = end;
+  if (footer < 0 || !PERMISSION_PROMPT_FOOTERS.includes((lines[footer] as string).trim())) return null;
+  let top = footer - 1;
+  while (top >= 0 && !BLOCK_TOP_RULE.test(lines[top] as string)) top -= 1;
+  if (top < 0 || top + 1 >= footer || isBlank(lines[top + 1])) return null;
+  let i = footer - 1;
+  while (i > top && isBlank(lines[i])) i -= 1;
+  // From the bottom up: the option lines and any wrapped lines among them (indented, not blank, never numbered, no
+  // cursor, no footer). The question's own indented lines are taken too; they are split off below.
+  const isWrapShaped = (line: string): boolean =>
+    /^\s+\S/.test(line) && !CURSOR_START.test(line) && !holdsPermissionFooter(line);
+  let start = i + 1;
+  while (start - 1 > top && (OPTION_LINE.test(lines[start - 1] as string) || isWrapShaped(lines[start - 1] as string)))
+    start -= 1;
+  let first = start;
+  while (first <= i && !OPTION_LINE.test(lines[first] as string)) first += 1;
+  // The question's last line: right above option 1, below the title, never blank, numbered or with a cursor.
+  const question = first - 1;
+  if (first > i || question <= top + 1 || isBlank(lines[question]) || CURSOR_START.test(lines[question] as string))
+    return null;
+  const options: MenuOption[] = [];
+  let labelColumn = 0;
+  for (let j = first; j <= i; j += 1) {
+    const line = lines[j] as string;
+    const m = OPTION_LINE.exec(line);
+    if (m) {
+      const digit = m[2] as string;
+      const label = (m[3] as string).trim();
+      labelColumn = line.indexOf(label, line.search(/\d/) + digit.length);
+      options.push({ digit, label, cursor: m[1] !== undefined });
+      continue;
+    }
+    // A wrapped line of the option above: indented at least to that option's text, joined into its label (so a
+    // wrapped one-time `Yes` is no longer exactly `Yes`).
+    const last = options.at(-1) as MenuOption;
+    if (line.search(/\S/) < labelColumn) return null;
+    last.label = `${last.label} ${line.trim()}`;
+  }
+  for (let j = top + 1; j <= question; j += 1) {
+    const line = lines[j] as string;
+    if (OPTION_LINE.test(line) || CURSOR_START.test(line) || holdsPermissionFooter(line)) return null;
+  }
+  if (options.length < 2 || options.some((o, k) => Number(o.digit) !== k + 1)) return null;
+  if (options.filter((o) => o.cursor).length !== 1) return null;
+  return options;
+}
+
+/**
+ * `450`: the Allow and Deny keys of a recorded permission prompt block: exactly one option that is exactly `Yes`
+ * (the one-time allow) and exactly one starting with `No`. Other options, whatever their text, are never pressed.
+ */
+function permissionBlockKeys(options: MenuOption[]): { allow: string[]; deny: string[] } | null {
+  const yes = options.filter((o) => o.label === "Yes");
+  const no = options.filter((o) => /^No\b/.test(o.label));
+  if (yes.length !== 1 || no.length !== 1) return null;
+  return { allow: [(yes[0] as MenuOption).digit], deny: ["esc"] };
+}
+
 /** `445`: the manager's one pending approval question: what an approval menu answers. */
 export interface PendingApproval {
   /** The one question of the pending `AskUserQuestion`, as asked. */
@@ -357,9 +454,13 @@ export function pendingApproval(messages: ManagerMessage[]): PendingApproval | n
  * - **approval**: `pendingApproval` finds the marked question, and the screen ENDS with that question's menu block
  *   (`approvalMenuBlock`, `445`) listing its own options in order, then `Type something else`. Text above the
  *   block is ignored. The keys come from the asked order.
- * - **permission**: the pending call is a tool other than `AskUserQuestion`, and the screen's menu, read over every
- *   numbered line (`menuOptions`), has an option that is exactly `Yes` and one starting `No`. Allow once sends the
- *   `Yes` digit; Deny sends `esc` (recorded to deny; a "No" digit was not). Unchanged by `445`.
+ * - **permission**: the pending call is a tool other than `AskUserQuestion` (its name is never compared with the
+ *   prompt's title: a subagent's prompt waits on `Agent`). `450`: when a recorded footer is on the screen, the
+ *   screen must END with the prompt block (`permissionPromptBlock`), judged alone, text above it ignored, with no
+ *   fallback: exactly one option exactly `Yes` and one starting `No`. With no recorded footer anywhere (an MCP
+ *   tool, another version), the `269` rule: the menu read over every numbered line (`menuOptions`) has an option
+ *   that is exactly `Yes` (case-insensitive) and one starting `No`. Allow once sends the `Yes` digit; Deny sends
+ *   `esc` (recorded to deny; a "No" digit was not).
  * - anything else (no menu on screen, no or several pending calls, an unmarked question, several questions): null.
  */
 export function recogniseMenu(screen: string | null, messages: ManagerMessage[]): RecognisedMenu | null {
@@ -375,6 +476,11 @@ export function recogniseMenu(screen: string | null, messages: ManagerMessage[])
     const keys = approvalKeys(approval.question, options);
     if (!keys) return null;
     return { kind: "approval", task: approval.task, stop: approval.stop, question: approval.text, keys };
+  }
+  const promptBlock = permissionPromptBlock(screen);
+  if (promptBlock !== "no-block") {
+    const keys = promptBlock ? permissionBlockKeys(promptBlock) : null;
+    return keys ? { kind: "permission", tool: call.name, keys } : null;
   }
   const options = menuOptions(screen);
   if (!options) return null;
