@@ -3606,10 +3606,14 @@
       "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "8dd9dcfd7b64fd3373ef85c4d5ac7f0e27e988e9",
+      "at": "2026-12-30T04:21:22.554Z"
+    }
   },
   "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md"
     ],
