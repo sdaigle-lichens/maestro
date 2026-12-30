@@ -35,6 +35,7 @@ import {
 } from "./epics.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
 import { CHANNEL_DIALOG_NOTICE, managerChannelsView } from "./manager-channels.js";
+import { pendingApproval } from "./manager-menu.js";
 import { MANAGER_QUESTION_MARKER } from "./manager-question-gate.js";
 import { shellQuoteAlways } from "./runtime-helpers.js";
 import { storedSessionName, type StoredSessionName } from "./session-name.js";
@@ -145,6 +146,8 @@ export interface TranscriptFacts {
   openQuestion: boolean;
   /** An id for the newest manager text message (its uuid, else its position), or null when it wrote none. */
   lastMessageId: string | null;
+  /** `445`: the one pending tool call is a marked approval question (`pendingApproval`, `manager-menu.ts`). */
+  approvalPending: boolean;
 }
 
 /** The text of a message's content: a string, or its `text` blocks joined. Tool calls and results are not text. */
@@ -479,6 +482,7 @@ export function transcriptFacts(messages: ManagerMessage[]): TranscriptFacts {
   return {
     openQuestion: openQuestionIndex(messages) >= 0,
     lastMessageId: lastText < 0 ? null : messageId(messages[lastText], lastText),
+    approvalPending: pendingApproval(messages) !== null,
   };
 }
 
@@ -860,7 +864,7 @@ async function factsFor(
   now: number
 ): Promise<TranscriptFacts> {
   const { pane } = match;
-  const none: TranscriptFacts = { openQuestion: false, lastMessageId: null };
+  const none: TranscriptFacts = { openQuestion: false, lastMessageId: null, approvalPending: false };
   if (!pane.sessionId) return none;
   const cached = opts.transcripts?.get(key);
   if (
@@ -942,7 +946,11 @@ export async function snapshotManagers(opts: SnapshotOptions): Promise<ManagersS
     const openQuestion = opts.questions
       ? sessionId !== null && opts.questions.open(key, sessionId) !== null
       : facts.openQuestion;
-    const needsYou = state === "blocked" || openQuestion;
+    // `445`: an approval menu opens under herdr's `idle` or `done`, never `blocked` (recorded); the rail reads no
+    // screen, so it goes by the pending marked approval question in the transcript.
+    const status = match.pane.agentStatus;
+    const approvalWaits = facts.approvalPending && (status === "idle" || status === "done");
+    const needsYou = state === "blocked" || openQuestion || approvalWaits;
     const seenId = opts.seen[key]?.lastMessageId ?? null;
     avatars.push({
       key,
@@ -953,6 +961,7 @@ export async function snapshotManagers(opts: SnapshotOptions): Promise<ManagersS
       color: managerColor(key),
       state,
       needsYou,
+      approvalPending: facts.approvalPending,
       unread: !needsYou && facts.lastMessageId !== null && facts.lastMessageId !== seenId,
       rerunSetManager: match.rerunSetManager,
     });

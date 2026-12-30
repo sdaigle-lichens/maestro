@@ -24,24 +24,38 @@ import {
 
 // ── recorded screens ────────────────────────────────────────────────────────────────────────────
 
-/** The approval question menu: Approve picks at once with "1". */
+/** `445`: the approval question menu in Claude Code's layout (recorded): the block ends the screen; header `Approval`. */
 const APPROVAL_SCREEN = [
-  "Approve the review of task 269-the-manager-page.md at commit abcdef1?",
-  "╭───────────────────────────────────────────╮",
-  "│ ❯ 1. Approve                              │",
-  "│   2. Reject                               │",
-  "│   3. Type something else                  │",
-  "╰───────────────────────────────────────────╯",
-  "  Enter to select · Esc to cancel",
+  "────────────────────────────────────────────────────────────",
+  "  Ask · Approval",
+  "",
+  "  │ [approval-escalation:269-the-manager-page.md:human-review] Approve the review",
+  "  │ at commit abcdef1?",
+  "  ❯ 1. Approve",
+  "       Picks at once.",
+  "    2. Reject",
+  "       Gives a reason.",
+  "    3. Type something else",
+  "",
+  "  ↑/↓ to navigate · enter to select · esc to cancel",
+  "──────────────────────────────────────────── maestro-mgr-00000000 ─",
 ].join("\n");
 
-/** The same menu with Reject listed first: the digits must follow the screen, not a fixed order. */
+/** `445`: the same block with Reject listed first, Approve under the cursor (the digits follow the screen). */
 const APPROVAL_REORDERED = [
-  "╭───────────────────────────────────────────╮",
-  "│   1. Reject                               │",
-  "│ ❯ 2. Approve                              │",
-  "│   3. Type something else                  │",
-  "╰───────────────────────────────────────────╯",
+  "────────────────────────────────────────────────────────────",
+  "  Ask · Approval",
+  "",
+  "  │ [approval-escalation:269-the-manager-page.md:human-review] Approve the review",
+  "  │ at commit abcdef1?",
+  "    1. Reject",
+  "       Gives a reason.",
+  "  ❯ 2. Approve",
+  "       Picks at once.",
+  "    3. Type something else",
+  "",
+  "  ↑/↓ to navigate · enter to select · esc to cancel",
+  "──────────────────────────────────────────── maestro-mgr-00000000 ─",
 ].join("\n");
 
 /** A Bash permission prompt with four options (the precondition's list). */
@@ -237,8 +251,9 @@ describe("recogniseMenu (269): approval escalation", () => {
   });
 
   it("reads the stop from the marker (commit)", () => {
-    const q = "[approval-escalation:269-the-manager-page.md:commit] Commit it?";
-    expect(recogniseMenu(APPROVAL_SCREEN, [ask("q2", [{ question: q }])])).toMatchObject({ stop: "commit" });
+    const q = "[approval-escalation:269-the-manager-page.md:commit] Approve the review at commit abcdef1?";
+    const screen = APPROVAL_SCREEN.replace(":human-review]", ":commit]");
+    expect(recogniseMenu(screen, [ask("q2", [{ question: q }])])).toMatchObject({ stop: "commit" });
   });
 
   it("is unrecognised when the marker is present but the screen shows no menu", () => {

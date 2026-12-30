@@ -30,13 +30,15 @@ import { parseEscalationAnswers } from "./manager-approval.js";
 import { createQuestionMemory } from "./manager-question-memory.js";
 import {
   MENU_BUTTONS,
+  WAITING_STATUSES,
   hasPendingQuestionMenu,
   keysFor,
   copyReviewFile,
   latestReviewFile,
+  looksForMenu,
+  menuForStatus,
   pageMenu,
   pendingToolUses,
-  recogniseMenu,
   sameScreen,
   screenMenuCheck,
 } from "./manager-menu.js";
@@ -96,8 +98,8 @@ export function replyRefusal(
   return NOT_LIVE;
 }
 
-/** `436`: the herdr statuses that say the manager waits for the person (`stateOf` maps them to `waiting`). */
-export const WAITING_STATUSES: readonly string[] = ["idle", "done"];
+/** `436`: the herdr statuses that say the manager waits for the person (defined in `manager-menu.ts`, `445`). */
+export { WAITING_STATUSES };
 
 const STATUS_UNKNOWN = {
   reason: "status-unknown",
@@ -139,6 +141,17 @@ const SCREEN_UNCLEAR = {
 const SCREEN_UNREAD = {
   reason: "menu",
   message: "The manager's screen could not be read. Nothing was sent: answer in herdr.",
+} as const;
+
+/**
+ * `445`: the reply box's reason while an approval menu is recognised under herdr's `idle` or `done`: the page
+ * shows Approve and Reject for it. Display only: a sent reply is still judged by `replyRefusal` and the screen
+ * check (a menu on screen refuses it).
+ */
+export const APPROVAL_MENU_OPEN = {
+  reason: "menu",
+  message:
+    "The manager is waiting on an approval menu. Nothing can be typed: use Approve or Reject above, or answer in herdr.",
 } as const;
 
 const PENDING_MENU = {
@@ -416,15 +429,15 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
   // `436` A2: the open question comes from the session's memory (shared with the badge), never this read alone.
   const seen = sessionId ? (opts.questions ?? createQuestionMemory()).observe(target.key, sessionId, messages) : null;
   const open = seen?.question ?? null;
-  let screen: string | null = null;
-  if (live && state === "blocked") {
-    try {
-      screen = await opts.herdr.readPane(live.pane.paneId);
-    } catch {
-      screen = null;
-    }
-  }
-  const refusal = replyRefusal(state);
+  // `445`: the screen is read under `blocked`, and under `idle` or `done` with a pending approval question
+  // (`looksForMenu`); `menuForStatus` is the one rule `answerManagerMenu` applies again before pressing a key.
+  const agentStatus = live?.pane.agentStatus ?? null;
+  const read = live && looksForMenu(agentStatus, messages) ? await readScreen(opts.herdr, live.pane.paneId) : null;
+  const recognised = menuForStatus(agentStatus, read, messages);
+  // A waiting manager's screen is shown only with the menu it holds; a blocked manager's always (as before).
+  const screen = state === "blocked" || recognised ? read : null;
+  const menuWaiting = recognised !== null && state === "waiting";
+  const refusal = replyRefusal(state) ?? (menuWaiting ? APPROVAL_MENU_OPEN : null);
   // `436`: options are disabled by the pick's own rules: an unknown herdr status, or a menu the manager asked
   // through still waiting in this read.
   const pickRefused =
@@ -441,6 +454,7 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
     live: live !== null,
     paneId: live?.pane.paneId ?? null,
     state,
+    needsPerson: state === "blocked" || menuWaiting,
     canReply: refusal === null,
     replyBlockedReason: refusal?.message ?? null,
     canPickOption: pickRefused === null,
@@ -451,7 +465,7 @@ export async function loadManagerPage(key: unknown, opts: ManagerPageOptions): P
     screen,
     plainQuestionsOff: plainQuestionsOff(projectRoot),
     plainQuestionsUngated: target.kind === "session" && target.scopes.length === 0,
-    menu: screen === null ? null : pageMenu(recogniseMenu(screen, messages), projectRoot),
+    menu: pageMenu(recognised, projectRoot),
   };
   return { ok: true, page };
 }
@@ -595,10 +609,12 @@ function isMenuButton(value: unknown): value is ManagerMenuButton {
 
 /**
  * Presses one menu button (`approve`, `reject`, `allow`, `deny`) in the manager's pane through herdr. Right
- * before sending, the screen is read again: the send is refused, nothing pressed, when it differs from
- * `seenScreen` (what the page showed), when the manager is no longer blocked, when the menu is no longer
- * recognised, or when the button does not answer that menu. The keys come from the re-read screen
- * (`recogniseMenu`). The app writes no approval record: the human-review-gate hook signs it from the pick.
+ * before sending, everything is read again: a fresh status (`445`: `blocked`, `idle` or `done`, else
+ * `not-blocked`), a fresh screen (refused, nothing pressed, when it differs from `seenScreen`, what the page showed)
+ * and a fresh transcript; then `menuForStatus`, the rule `loadManagerPage` used, must still recognise the menu
+ * (`unrecognised`: also a question that changed, or an `idle` or `done` permission prompt), and the button must
+ * answer it. The keys come from the re-read screen and the asked order. The app writes no approval record: the
+ * human-review-gate hook signs it from the pick.
  */
 export async function answerManagerMenu(
   key: unknown,
@@ -612,7 +628,7 @@ export async function answerManagerMenu(
     return { ok: false, reason: "unknown", message: `"${String(button)}" is not a menu button. Nothing was sent.` };
   const { target, pane: live } = found;
   if (!live) return { ok: false, ...NOT_LIVE };
-  if (stateOf(live.agentStatus) !== "blocked")
+  if (live.agentStatus !== "blocked" && !WAITING_STATUSES.includes(live.agentStatus ?? ""))
     return {
       ok: false,
       reason: "not-blocked",
@@ -628,7 +644,7 @@ export async function answerManagerMenu(
   const messages = live.sessionId
     ? await readManagerTranscript(opts.readMessages, live.sessionId, [live.cwd, target.projectRoot])
     : [];
-  const menu = recogniseMenu(screen, messages);
+  const menu = menuForStatus(live.agentStatus, screen, messages);
   if (!menu)
     return {
       ok: false,

@@ -295,12 +295,21 @@ describe("the session manager's page and actions (435)", () => {
 // ── 435: pick, menu answer and review file with a session key; herdr down; key refusals; titles ─────────────
 
 const MARKED_101 = "[approval-escalation:101-task-101.md:human-review] Approve the review at commit abcdef1?";
+/** `445`: the approval menu in Claude Code's layout, for question 101 (header `Approval`). */
 const APPROVAL_SCREEN_435 = [
-  "Approve the review of task 101-task-101.md at commit abcdef1?",
-  "│ ❯ 1. Approve                              │",
-  "│   2. Reject                               │",
-  "│   3. Type something else                  │",
-  "  Enter to select · Esc to cancel",
+  "────────────────────────────────────────────────────────────",
+  "  Ask · Approval",
+  "",
+  "  │ [approval-escalation:101-task-101.md:human-review] Approve the review",
+  "  │ at commit abcdef1?",
+  "  ❯ 1. Approve",
+  "       Picks at once.",
+  "    2. Reject",
+  "       Gives a reason.",
+  "    3. Type something else",
+  "",
+  "  ↑/↓ to navigate · enter to select · esc to cancel",
+  "──────────────────────────────────────────── maestro-mgr-00000000 ─",
 ].join("\n");
 const askApproval = (uuid: string, question: string): ManagerMessage => ({
   type: "assistant",

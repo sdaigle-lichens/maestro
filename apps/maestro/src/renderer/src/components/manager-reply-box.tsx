@@ -1,6 +1,7 @@
 // `268`: the manager page's reply box. The text goes to the manager's herdr pane verbatim. `414`: it sends while
 // the manager waits or works (main's `page.canReply`); `440`: no hint while it works (the conversation's "Working…"
-// row says so). While it is blocked or not live the box is disabled with a hint (`replyHint`), and a send
+// row says so). While it is blocked, not live or (`445`) waiting on an approval menu the box is disabled with a hint
+// (`replyHint`), and a send
 // main refuses (the state changed since the page loaded) keeps the draft and shows why. Nothing is typed then.
 // A sent text goes to the route (`onSent`), which shows it as a waiting row until the transcript holds it.
 //

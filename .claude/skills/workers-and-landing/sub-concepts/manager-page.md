@@ -6,7 +6,7 @@ Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro
 | File | What it holds |
 | --- | --- |
 | `manager-page.ts` | `resolveManagerTarget`, `loadManagerPage`, `replyToManager`, `pickManagerOption`, `focusManager`, `answerManagerMenu` (presses a button's keys), `openManagerReview` (injected `ReviewOpener`). Herdr is injected as `HerdrPort`. |
-| `manager-menu.ts` | The pure half of the menu buttons (`recogniseMenu`, `keysFor`, `pageMenu`, `sameScreen`), `screenMenuCheck`, and the review-file readers (`latestReviewFile`, `isSafeReviewFile`, `copyReviewFile`, 4 MB cap). |
+| `manager-menu.ts` | The pure half of the menu buttons (`recogniseMenu`, `looksForMenu`, `menuForStatus`, `keysFor`, `pageMenu`, `sameScreen`), `screenMenuCheck`, and the review-file readers (`latestReviewFile`, `isSafeReviewFile`, `copyReviewFile`, 4 MB cap). |
 | `manager-question-memory.ts` | `createQuestionMemory`: the open question, kept across reads. |
 | `manager-absorbed.ts` | The messages the manager read mid-turn, as rows. |
 | `manager-completions.ts` | The reply box's completion lists for the manager's own project: skills, project and user `.claude/commands`, agents, tracked files up to `COMPLETION_FILES_MAX`. Read-only, never throws. |
@@ -40,13 +40,11 @@ Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro
 
 - **The page never writes an approval record.** Approve/Reject and Allow/Deny press real menu keys in the
   manager's pane; the human-review-gate hook signs the record from that pick, as when the user picks in herdr.
-- **`recogniseMenu` fails closed**: exactly one pending tool call, exactly one `1.` run with one cursor
-  (`❯`/`›`, never `>`), and for an approval the screen must list the marked question's own options in order plus
-  `Type something else`. The keys come from that re-read. `answerManagerMenu` re-reads the screen and refuses
-  (`changed`) when it differs from what the page showed.
-- **The menu keys are a recorded precondition.** A single digit picks a numbered option with no Enter, and `esc`
-  denies a permission prompt (Claude Code v2.1.352, herdr 0.9.5). A Claude Code release that changes either
-  breaks the buttons silently; re-check them there.
+- **`recogniseMenu` fails closed**: an approval is looked for under `blocked`, `idle` or `done` with one pending marked `AskUserQuestion`; a permission prompt under `blocked` only, on the whole screen. The approval is judged on the block that ends the screen; text above it is ignored. Exactly one `1.` run with one cursor (`❯`/`›`, never `>`), and an approval's digits come from the marked question's own options, in order, plus `Type something else`. The keys come from that re-read. `answerManagerMenu` re-reads the screen and refuses (`changed`) when it differs from what the page showed.
+- **Page load and button press share one rule** (`menuForStatus`).
+- **While an approval is recognised under `idle` or `done`**, the page says the manager needs the person and the reply box is disabled. The badge source is the pending marked question in the transcript.
+- **Permission prompts are a known limit.** They are looked for under `blocked` only, on the whole screen. Lifting that needs a real recording of a permission prompt with herdr's status.
+- **Two records, kept apart.** The layout was seen on the recording's versions (Claude Code 2.1.358, herdr 0.9.5). The menu keys (a single digit picks a numbered option with no Enter; `esc` denies a permission prompt) were last checked on Claude Code 2.1.352 and herdr 0.9.5. A Claude Code release that changes either breaks the buttons silently; re-check them there. No claim is made for newer versions.
 - **An approval question's option labels must start `Approve` and `Reject`** (exactly one each), or the page
   shows no buttons.
 - **The app never hands the OS a worker-writable path.** "Open review file" re-derives the file from the key and

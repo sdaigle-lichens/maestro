@@ -44,7 +44,7 @@ session given the manager role with no task) also has one avatar per session, se
 | `core/manager-completions.ts` | The reply box's lists for the manager's project: skills, commands, agents, git-tracked files (`270`). |
 | `renderer/src/utils/reply-tokens.ts` | Pure token grammar: `/name`, `@agent-<name>`, `@path`, quoted `@"path"`; matching, insertion, preview segments (`270`). |
 | `renderer/src/utils/reply-box.ts` | The per-manager in-memory draft store and the completion options for the reply box (`270`). |
-| `core/manager-menu.ts` | The menu recogniser (`menuOptions`, `recogniseMenu`, `keysFor`), the review-file lookup (`latestReviewFile`) and the checked copy (`copyReviewFile`). |
+| `core/manager-menu.ts` | The menu recogniser (`menuOptions`, `recogniseMenu`, `looksForMenu`, `menuForStatus`, `keysFor`), `WAITING_STATUSES` (re-exported from `manager-page.ts`), the review-file lookup (`latestReviewFile`) and the checked copy (`copyReviewFile`). |
 | `renderer/src/components/manager-menu-card.tsx` | The menu card on the manager page: Approve / Reject or Allow once / Deny, the review file link, a refused answer's line. |
 
 The rail sits at the far right of the root layout (`__root.tsx`), beside the session pane.
@@ -98,7 +98,7 @@ across restarts for the same project and epic.
 
 **State.** `agent_status`: `working` → working, `blocked` → blocked, anything else → waiting.
 
-**Badge and dot.** `needsYou = blocked || openQuestion`. `openQuestion` is `openQuestionIndex(messages) >= 0`: the newest marked question (manager text containing `MANAGER_QUESTION_MARKER`) with no user reply after it. Reports and status text in between do not close it. The badge and the page's pinned question share this one rule (`268`); change it only in `openQuestionIndex`. `unread` is the smaller dot: not
+**Badge and dot.** `needsYou = blocked || openQuestion`. `openQuestion` is `openQuestionIndex(messages) >= 0`: the newest marked question (manager text containing `MANAGER_QUESTION_MARKER`) with no user reply after it. Reports and status text in between do not close it. The badge and the page's pinned question share this one rule (`268`); change it only in `openQuestionIndex`. A pending approval under `idle` or `done` also sets `needsYou` (see "Needs the person" under the approval menu). `unread` is the smaller dot: not
 `needsYou`, a newest manager message exists, and its id differs from the seen record's. An ordinary status
 message therefore shows only the dot.
 
@@ -295,20 +295,29 @@ The decisions are pure, in `utils/manager-page-view.ts`. The route (`routes/mana
 
 ## The approval and permission menu (`269`)
 
-A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts` recognises the menu; `core/manager-page.ts` (`answerManagerMenu`) presses the keys.
+A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts` recognises the menu; `core/manager-page.ts` (`answerManagerMenu`) presses the keys. Page load and button press share one rule, `menuForStatus`.
 
-| Menu | Pending call | Buttons |
-| --- | --- | --- |
-| approval | one `AskUserQuestion` with the approval-escalation marker | Approve, Reject: the digit of each option as asked |
-| permission | one other tool call | Allow once (the `Yes` digit), Deny (`esc`, never a digit) |
+| Menu | Status | Pending call | Buttons |
+| --- | --- | --- | --- |
+| approval | blocked, idle or done | one `AskUserQuestion` with the approval-escalation marker, pending | Approve, Reject: the digit of each option as asked |
+| permission | blocked only | one other tool call | Allow once (the `Yes` digit), Deny (`esc`, never a digit) |
 
-**Recogniser rules** (`recogniseMenu`, fail closed):
+**Approval block.** The approval is judged on the block that ends the screen (`approvalMenuBlock`); text above it is ignored. Nothing inside that block is loosened: the rules below still apply to it.
+
+**Needs the person.** While an approval is recognised under `idle` or `done`, the page and the badge say the manager needs the person (`ManagerPage.needsPerson`, `ManagerAvatar.approvalPending`) and the reply box is disabled. The badge source is the pending marked question in the transcript.
+
+**Recogniser rules** (`recogniseMenu`, `looksForMenu`, fail closed):
 
 - Digits come from the pending question's own options: an exact label match, then `Type something else`. A screen menu that differs in any label or order is refused.
-- Exactly one cursor and one `1.` run on the whole screen. A `>` in a description is never a cursor.
+- Exactly one cursor and one `1.` run in the closing block. A `>` in a description is never a cursor.
 - Exactly one pending tool call in the transcript. None, or two, is refused.
+- A permission prompt is recognised only under `blocked`, and only on the whole screen.
 
-**Send.** `answerManagerMenu` re-reads the screen just before it sends, and finds the pane again (`findLiveManager`). It presses nothing when the screen changed (`sameScreen`), the manager is no longer blocked, or the menu is no longer recognised. The keys come from the fresh screen, never from the card. The app writes no approval record: the pick is a real menu pick, and the human-review-gate hook records it.
+**Known limit: permission prompts.** They stay under `blocked` and on the whole screen. Lifting that limit needs a real recording of a permission prompt with herdr's status.
+
+**Versions, kept apart.** The layout was seen on the recording's versions: Claude Code 2.1.358, herdr 0.9.5. The keys were last checked on Claude Code 2.1.352 and herdr 0.9.5. No claim is made for newer versions.
+
+**Send.** `answerManagerMenu` re-reads the screen just before it sends, and finds the pane again (`findLiveManager`). It presses nothing when the screen changed (`sameScreen`), the status no longer allows that menu, or the menu is no longer recognised. The keys come from the fresh screen, never from the card. The app writes no approval record: the pick is a real menu pick, and the human-review-gate hook records it.
 
 **Review file** (`latestReviewFile`, `managers:openReview`). The task's worktree is searched first, then the main checkout; the highest round that passes the safety check wins. The file is read through a checked no-follow descriptor (`withSafeReviewFd`) and copied into a fresh `0700` folder under userData `review-copies`. Only that copy goes to `shell.openPath`; the worker's path is never opened by the OS.
 
@@ -341,7 +350,7 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - **Changing the option grammar** means editing `parseMarkedQuestion` in `managers.ts`; the pick list and `displayText` both read it. Known limits: an indented invitation line right after the last option is joined into that option; options written on the marker's own line are kept in `displayText` and also listed, so they show twice.
 - **Writing a file token as `@agent-…`** for a file named `agent-x` is read as an agent when `x` is a listed agent. Quote it (`@"agent-x"`) to force a file.
 
-- **Changing the menu rules** means editing `menuOptions` and `recogniseMenu` in `manager-menu.ts`; the send path and the card both read them.
+- **Changing the menu rules** means editing `menuOptions`, `recogniseMenu`, `looksForMenu` or `menuForStatus` in `manager-menu.ts`; the send path and the card both read them.
 - **Changing the follow, label or key rules** means editing `utils/manager-page-view.ts` (and `PENDING_REPLY_LABEL` in `manager-page.ts`); the route and both components read them.
 - **Changing the reply or pick rule** means editing `replyRefusal` or `pickRefusal` in `manager-page.ts`; the page's `canReply` and `canPickOption` and the send read them. **Changing the waiting row** means editing `unmatchedPendingReplies` or `pendingReplyLabel` only.
 
@@ -357,5 +366,6 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - `test/core/manager-menu-269.test.ts`: the recogniser, the keys, the review-file lookup and the checked copy.
 - `test/core/manager-page-269.test.ts`: the answer refusals and `openManagerReview`.
 - `test/renderer/manager-menu-269.test.ts`: the menu card's helpers in `utils/manager-page.ts`.
+- `test/core/manager-approval-445.test.ts`, `test/renderer/manager-approval-445.test.ts`: the approval menu under `idle` or `done`, the closing block, the needs-the-person state (`445`); fixtures in `test/core/manager-screens-445.ts`.
 - `test/renderer/manager-page-view-440.test.ts`: the chat view helpers in `utils/manager-page-view.ts` (`440`).
 - `test/core/managers-435.test.ts`, `test/renderer/managers-rail-435.test.ts`: the non-epic manager rules (`435`).

@@ -3,8 +3,8 @@ name: guard-design
 description: "Rules and bypass catalogue for Maestro guards: fail closed, judge by effect and target path, trust nothing by name. Use when editing approval-guard.ts, repl-code.ts, channel-write-guard.ts, a PreToolUse guard or the approval relay, or when a guard allows or refuses wrongly."
 metadata:
   type: concept-skill
-  version: "2.36"
-  last-update: 507d852e2cd928677788ff34c8d9261c8427a2e1
+  version: "2.37"
+  last-update: c23552d4e0ad83416e0582f76bb8276064e22936
   cleaned-size: 17498
   cleaned-sub-size: 46474
 ---
@@ -67,7 +67,7 @@ When a new bypass is found and closed, add a row with the next number to the fil
 | 4 | A line comment ended by a lone carriage return, U+2028 or U+2029 | Those end a JS or Python line comment, but the line regexes see only the newline. A text containing any of them is judged whole, never stripped. | `withoutComments` |
 | 5 | Blanking stored text (a commit message, PR body) hides a name the shell would still read as an end-of-options `--`, or a message flag spelled differently from its meaning (`-Fm` is a file flag) | Blank only behind an allowlist of plain words; any word the shell could read as `--` (quoted, escaped, `$'..'`, braces, variable) stops the blanking. Blank only the stored text, never the command around it. A flag cluster counts as a message flag by meaning, not by spelling. | `maestro-secret-guard.js` stored-text blanking, `PLAIN_WORD` (`240`) |
 | 9 | A COPY flag spelled with quotes or a backslash, so the checker and buildkit read different flags: buildkit's `extractBuilderFlags` lets a backslash escape inside single quotes, `parseWords` does not | Accept only plain flags (`--name` or `--name=value`, no quote, backslash or whitespace) and refuse anything else. | `checkDockerfileFragment` (`286`) |
-| 39 | A numbered line in a description or quoted text read as the approval or permission menu, so a spoofed Approve or Deny digit is pressed in the manager's pane | Read the menu over every numbered line on the screen: exactly one `1.` run and one cursor, and a `>` is never a cursor. Approval digits come from the question as asked (exact labels, then `Type something else`), with exactly one pending call. The screen is re-read just before a send and refused if it changed. | `menuOptions`, `recogniseMenu`, `approvalKeys`, `answerManagerMenu` (`269`) |
+| 39 | A numbered line in a description or quoted text read as the approval or permission menu, so a spoofed Approve or Deny digit is pressed in the manager's pane | Approval: looked for under `blocked`, `idle` or `done` with one pending marked `AskUserQuestion`, judged on the block that ends the screen (text above ignored; nothing inside loosened). Permission prompt: `blocked` only, on the whole screen. Read the menu over every numbered line of that block: exactly one `1.` run and one cursor, and a `>` is never a cursor. Approval digits come from the question as asked (exact labels, then `Type something else`). The screen is re-read just before a send and refused if it changed. | `menuOptions`, `recogniseMenu`, `approvalKeys`, `menuForStatus`, `approvalMenuBlock`, `answerManagerMenu` (`269`, `445`) |
 
 **Checking text a foreign parser will read (`286`).** The checker checks exactly the text it emits, so what is built is what was checked. Where the other parser's reading depends on its lexer (quote escapes, line continuation, heredoc detection), refuse that spelling; never port or model the lexer. A conservative refusal is cheap; a wrong model is a bypass.
 

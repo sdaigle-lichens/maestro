@@ -25,17 +25,34 @@ const TASK = "269-the-manager-page.md";
 // ── recorded screens and transcripts (as in manager-menu-269.test.ts) ───────────────────────────
 
 const APPROVAL_SCREEN = [
-  "Approve the review of task 269-the-manager-page.md at commit abcdef1?",
-  "│ ❯ 1. Approve                              │",
-  "│   2. Reject                               │",
-  "│   3. Type something else                  │",
-  "  Enter to select · Esc to cancel",
+  "────────────────────────────────────────────────────────────",
+  "  Ask · Approval",
+  "",
+  "  │ [approval-escalation:269-the-manager-page.md:human-review] Approve the review",
+  "  │ at commit abcdef1?",
+  "  ❯ 1. Approve",
+  "       Picks at once.",
+  "    2. Reject",
+  "       Gives a reason.",
+  "    3. Type something else",
+  "",
+  "  ↑/↓ to navigate · enter to select · esc to cancel",
+  "──────────────────────────────────────────── maestro-mgr-00000000 ─",
 ].join("\n");
-
 const APPROVAL_REORDERED = [
-  "│   1. Reject                               │",
-  "│ ❯ 2. Approve                              │",
-  "│   3. Type something else                  │",
+  "────────────────────────────────────────────────────────────",
+  "  Ask · Approval",
+  "",
+  "  │ [approval-escalation:269-the-manager-page.md:human-review] Approve the review",
+  "  │ at commit abcdef1?",
+  "    1. Reject",
+  "       Gives a reason.",
+  "  ❯ 2. Approve",
+  "       Picks at once.",
+  "    3. Type something else",
+  "",
+  "  ↑/↓ to navigate · enter to select · esc to cancel",
+  "──────────────────────────────────────────── maestro-mgr-00000000 ─",
 ].join("\n");
 
 const PERMISSION_BASH_4 = [
@@ -200,10 +217,10 @@ describe("loadManagerPage (269): the menu on a blocked manager", () => {
     expect(res.ok && res.page.menu).toBeNull();
   });
 
-  it("shows no menu and reads no screen when the manager is idle (not blocked)", async () => {
+  it("shows no menu and reads no screen when the manager is idle with no pending approval (445: the old idle rule)", async () => {
     const { key, root } = project();
     const h = fakeHerdr([pane(root, { agentStatus: "idle" })], [APPROVAL_SCREEN]);
-    const res = await loadManagerPage(key, opts(h.port, [askMarked]));
+    const res = await loadManagerPage(key, opts(h.port, []));
     expect(res.ok && res.page.menu).toBeNull();
     expect(res.ok && res.page.screen).toBeNull();
     expect(h.reads).toEqual([]);
