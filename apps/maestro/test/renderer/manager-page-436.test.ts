@@ -40,6 +40,7 @@ function page(over: Partial<ManagerPage> = {}): ManagerPage {
     live: true,
     paneId: "w1:p1",
     state: "waiting",
+    needsPerson: false,
     canReply: true,
     replyBlockedReason: null,
     canPickOption: true,

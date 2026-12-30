@@ -35,7 +35,7 @@ import {
 } from "./epics.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
 import { CHANNEL_DIALOG_NOTICE, managerChannelsView } from "./manager-channels.js";
-import { pendingApproval } from "./manager-menu.js";
+import { pendingApproval, WAITING_STATUSES } from "./manager-menu.js";
 import { MANAGER_QUESTION_MARKER } from "./manager-question-gate.js";
 import { shellQuoteAlways } from "./runtime-helpers.js";
 import { storedSessionName, type StoredSessionName } from "./session-name.js";
@@ -949,7 +949,7 @@ export async function snapshotManagers(opts: SnapshotOptions): Promise<ManagersS
     // `445`: an approval menu opens under herdr's `idle` or `done`, never `blocked` (recorded); the rail reads no
     // screen, so it goes by the pending marked approval question in the transcript.
     const status = match.pane.agentStatus;
-    const approvalWaits = facts.approvalPending && (status === "idle" || status === "done");
+    const approvalWaits = facts.approvalPending && status !== null && WAITING_STATUSES.includes(status);
     const needsYou = state === "blocked" || openQuestion || approvalWaits;
     const seenId = opts.seen[key]?.lastMessageId ?? null;
     avatars.push({
