@@ -3700,7 +3700,11 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "1aeda56928a6f6c689a154b9e5b89995b45a02b4",
+      "at": "2026-12-30T23:57:30.333Z"
+    }
   },
   "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md": {
     "status": "blocked",
