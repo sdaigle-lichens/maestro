@@ -163,3 +163,7 @@ to remove). No worker running. 443 stays on hold until the user says so, even wh
 app and a pick is recorded. Known limit: Allow/Deny permission prompts still blocked-only, whole screen; needs a recording with herdr's status.
 Follow-ups, not planned: managers.ts `approvalWaits` hard-codes idle/done instead of WAITING_STATUSES; manager-page-268/436 test page
 builders lack needsPerson and approvalPending.
+
+443 started 2026-12-30 (user: "you can do the 2 small cleanups, then start 443"): Docker worker manager-sidebar-443, pane w1:p2E. Every 443
+WORKER HOLD above is lifted. Commit and merge stops go to the user (skill edits). Both 445 follow-ups done in 51f4d1ff (local, not pushed);
+page builders needed only needsPerson: approvalPending is a sidebar avatar field.
