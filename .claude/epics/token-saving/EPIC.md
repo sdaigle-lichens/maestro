@@ -37,13 +37,20 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 425 (merged 2026-12-28): see EPIC-decisions.md; its live check of reply sizes passed.
 - 428 (merged 2026-12-28): see EPIC-decisions.md. Its open check, done on 430: one done report only, yes; reply size and main session growth, no gain shown (figures under 430 there).
 - Landing cost against 418: measured by 431, report `.claude/maestro-tasks/notes/431-landing-cost-report.md`; the user decided to build neither the landing command nor the Haiku helper for now.
-- 424, 427 and 431 are done and cleaned up (2026-12-29); the hold on worker-prune is lifted.
+- 424, 427 and 431 are done and cleaned up (2026-12-29); the earlier hold on worker-prune, for those tasks, is lifted (441's HOLD below is separate).
 - 430 (merged 2026-12-28): see EPIC-decisions.md; its live check on 432 is done (2026-12-29, figures there); 433 follows it up. The maestro-review-checklist gap from 432 is handled (68a5c193).
 - 433 (merged 2026-12-29, 13d5912aeddb, 0.16.183): see EPIC-decisions.md.
-- HOLD (2026-12-29, asked by maestro-mgr-aca736ab, for the user's metrics on 441): no worker-prune until that manager or the user lifts it. An image build prunes too (it keeps images used by a running container), so check with that manager before one.
+- HOLD (2026-12-29, asked by maestro-mgr-aca736ab, for the user's metrics on 441): no worker-prune, and 441's worker, worktree, session log and images stay, until that manager or the user lifts it. Reason: the metrics are read from those files. After it is lifted: run the prune skipped after 439 and 444. An image build prunes too (it keeps images used by a running container), so check with that manager before one.
 - 439 (merged 2026-12-29, 4899641faba9, 0.16.186): live check passed on 444; see EPIC-decisions.md.
-- 444 (merged 2026-12-29, aa8fe52b395e, docs only): see EPIC-decisions.md. Not ticketed: worker-delivery.ts HERDR_PANE_ID has no length cap, herdr-client.ts has 32 (close-pane guard file: a ticket only if the user wants it). test-maestro's name was fixed by the manager.
+- 444 (merged 2026-12-29, aa8fe52b395e, docs only): see EPIC-decisions.md. Not ticketed: worker-delivery.ts HERDR_PANE_ID has no length cap, herdr-client.ts has 32. Manager's advice to the user (2026-12-29): leave it; the check already accepts only letters and digits in the right form and no real problem is known, so a full task is not worth its cost. It is a guarded file, so never a small fix: a ticket, only if the user asks. test-maestro's name: fixed at the user's request in a9ff3634 (skill, maestro.json, two docs).
 - 433's reply-size check is done, on 438 (2026-12-29): target of 1,000 characters not met (average 1,351, 4 replies); figures in EPIC-decisions.md. No records are kept for it any more.
+- State (2026-12-29, after 444): no open task, no active worker, no unacknowledged report. Local main is not pushed (the user pushes). Installed plugin 0.16.186; 444 changed no plugin file, so no update is needed.
+- Main is quiet for 442 (2026-12-29, asked by maestro-mgr-aca736ab): commit nothing to main except files under .claude/epics/token-saving until that manager says 442 has merged. Reason: another commit would void its green run.
+- 437 is on hold (user): never start it without asking, although the tracker shows it ready. Reason and what must change first: its task file and the "Outcome of 437" section of notes/384-trusted-host-refresh-shapes.md.
+- User preference: keep context as low as possible. Prefer no new rule or skill line for a one-off problem; add it when the problem recurs (reason given on 422).
+- Known, no ticket, not investigated: 9 stale entries in the maestro-architecture docs index; 1 stale graph vertex in the task-queue skill (r370). Post-mortem items stay unreviewed until the user asks.
+- Worker cleanup order (p174, 439): `close-worker <slug> <worker>` alone in its call, positional arguments; go on only after it prints `Closed`. Reason: chained with finish-worker, a failed close still recorded 439's worker finished, and the user had to close the tab by hand. The pinned finish-worker removes the worktree and branch but left 444's worker listed as active; the plain finish-worker then recorded it finished. Run both and check `show`.
+- Measure a Docker worker's agents before finish-worker, which removes the kept conversation: read `agent-*.jsonl` under ~/.cache/maestro/workers/maestro-94acb429/<worker>/ (last assistant text for the reply size, tool_use inputs for the commands run).
 - Settled decisions and merged rows (tasks 278 to 396, 398, and 351): see EPIC-decisions.md.
 
 ## Merge plan
