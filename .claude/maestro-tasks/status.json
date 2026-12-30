@@ -3630,10 +3630,11 @@
     }
   },
   "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   }
 }

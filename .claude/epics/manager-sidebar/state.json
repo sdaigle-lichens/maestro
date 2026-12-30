@@ -3,7 +3,7 @@
   "created_at": "2026-12-08T01:57:52.291Z",
   "manager": {
     "name": "maestro-mgr-aca736ab",
-    "set_at": "2026-12-29T14:27:30.980Z",
+    "set_at": "2026-12-30T14:06:04.724Z",
     "session_id": "aca736ab-6d62-4e12-895f-288b59b16b75"
   },
   "workers": [
@@ -1537,6 +1537,62 @@
       "file": "inbox/r058-442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
       "at": "2026-12-30T04:21:27.859Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m016",
+      "task": "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.review.md",
+      "at": "2026-12-30T14:14:01.548Z",
+      "from": "manager-sidebar-445"
+    },
+    {
+      "kind": "verdict",
+      "id": "m016",
+      "task": "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-30T14:14:14.863Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r059",
+      "task": "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "file": "inbox/r059-445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "at": "2026-12-30T14:30:40.321Z",
+      "from": "manager-sidebar-445"
+    },
+    {
+      "kind": "ack",
+      "id": "r059",
+      "file": "inbox/r059-445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "at": "2026-12-30T14:33:30.089Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r060",
+      "task": "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "file": "inbox/r060-445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "at": "2026-12-30T14:33:59.831Z",
+      "from": "manager-sidebar-445"
+    },
+    {
+      "kind": "ack",
+      "id": "r060",
+      "file": "inbox/r060-445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "at": "2026-12-30T14:35:00.888Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r061",
+      "task": "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "file": "inbox/r061-445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "at": "2026-12-30T14:37:38.094Z",
+      "from": "manager-sidebar-445"
     }
   ],
   "boundaries": {
@@ -1553,9 +1609,9 @@
     }
   },
   "merge_turn": {
-    "task": "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md",
-    "base": "94517c36be18b63801c4d1089e7b4e6d1774ca6a",
-    "at": "2026-12-30T04:17:11.701Z"
+    "task": "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+    "base": "367cb39ed6cc75313fffd4c6f269cbe3284384eb",
+    "at": "2026-12-30T14:34:58.518Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -1635,6 +1691,12 @@
       "base": "94517c36be18b63801c4d1089e7b4e6d1774ca6a",
       "result": "green",
       "at": "2026-12-30T04:19:35.426Z"
+    },
+    "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md": {
+      "commit": "1518780e89a007379b62414c0dcc46b37e998aa6",
+      "base": "367cb39ed6cc75313fffd4c6f269cbe3284384eb",
+      "result": "green",
+      "at": "2026-12-30T14:37:23.744Z"
     }
   },
   "suite_attempts": {
