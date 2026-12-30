@@ -227,7 +227,7 @@ describe("recording a finished run", () => {
     expect(fs.existsSync(sessDir(root, S))).toBe(true);
     const end = END(root, S);
     expect(end.code, end.stderr).toBe(0);
-    expect(fs.existsSync(sessDir(root, S))).toBe(false); // session gone ...
+    expect(fs.existsSync(path.join(sessDir(root, S), "ended.json"))).toBe(true); // session ended, folder kept (443) ...
 
     const f = readFile(root); // ... record remains
     expect(f.version).toBe(1);
@@ -357,7 +357,7 @@ describe("recording a finished run", () => {
     expect(fs.existsSync(sessDir(root, "s1"))).toBe(true);
     expect(readFile(root).runs).toHaveLength(1);
     expect(END(root, "s1", "clear").code).toBe(0);
-    expect(fs.existsSync(sessDir(root, "s1"))).toBe(false);
+    expect(fs.existsSync(path.join(sessDir(root, "s1"), "ended.json"))).toBe(true);
     expect(readFile(root).runs).toHaveLength(1);
   });
 
@@ -372,7 +372,7 @@ describe("recording a finished run", () => {
     });
     expect(res.status).toBe(0);
     expect(readFile(root).runs).toHaveLength(1);
-    expect(fs.existsSync(sessDir(root, "s1"))).toBe(false);
+    expect(fs.existsSync(path.join(sessDir(root, "s1"), "ended.json"))).toBe(true);
   });
 
   it("a linked worktree records into the main checkout's metrics file", async () => {

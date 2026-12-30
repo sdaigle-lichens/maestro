@@ -11,7 +11,6 @@ import {
   ListChecksIcon,
   PencilSimpleIcon,
   PlusIcon,
-  ScrollIcon,
   SparkleIcon,
   TagIcon,
   TrashIcon,
@@ -20,7 +19,6 @@ import {
 } from "@phosphor-icons/react";
 import { useState, useRef, useEffect } from "react";
 import { useSession } from "../utils/session-context";
-import { useSessionLog } from "../utils/session-log-context";
 import { useProject } from "../utils/project-context";
 import { installBadge, useInstall } from "../utils/install-context";
 import HamburgerMenu from "./hamburger-menu";
@@ -71,7 +69,6 @@ interface WorkflowSelectorProps {
 }
 
 export default function TopNav({ workflowSelector }: { workflowSelector?: WorkflowSelectorProps }) {
-  const { connected } = useSessionLog();
   const badge = installBadge(useInstall().status);
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState("");
@@ -157,15 +154,6 @@ export default function TopNav({ workflowSelector }: { workflowSelector?: Workfl
       </Link>
       <Link to="/rules" activeProps={{ className: "text-maestro bg-maestro-elevated" }} className={NAV_LINK}>
         <BookBookmarkIcon size={13} /> Rules
-      </Link>
-      <Link to="/session-log" activeProps={{ className: "text-maestro bg-maestro-elevated" }} className={NAV_LINK}>
-        <ScrollIcon size={13} /> Session Log
-        <span
-          title={connected ? "Live" : "Connecting…"}
-          className={`text-[7px] leading-none ${connected ? "text-maestro-success" : "text-maestro-muted"}`}
-        >
-          ●
-        </span>
       </Link>
       <Link to="/maestro-tasks" activeProps={{ className: "text-maestro bg-maestro-elevated" }} className={NAV_LINK}>
         <ListChecksIcon size={13} /> Maestro Tasks

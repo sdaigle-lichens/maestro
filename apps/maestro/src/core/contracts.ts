@@ -637,8 +637,8 @@ export interface SessionLogEntry {
 
 /**
  * One `kind: "channel_delivery"` log entry (`036`'s `SubagentStart` inlining, `037`'s reading of
- * it) — a payload delivered to the RECEIVING agent's own dispatch, not the sender's. `/session-log`
- * attaches these to the receiving `Instance`, matched by `agent_id` the same way `input` is.
+ * it) — a payload delivered to the RECEIVING agent's own dispatch, not the sender's. A chat view's Log
+ * tab attaches these to the receiving `Instance`, matched by `agent_id` the same way `input` is.
  */
 export interface ChannelDelivery {
   sender: string;
@@ -2686,28 +2686,6 @@ export interface UsageStatsResult {
   durationMs: number;
 }
 
-// `075` — worktree tabs in the Session Log.
-
-/** `live`: a session log is being tailed. `no-log`: the worktree exists but has none. `removed`: the worktree is gone. */
-export type WorktreeTabState = "live" | "no-log" | "removed";
-
-/** One linked worktree of the open project, as offered to the Session Log tab bar. */
-export interface WorktreeTabInfo {
-  /** Absolute path as git spells it. Doubles as the tab's id and the `projectRoot` of its log events. */
-  path: string;
-  branch: string | null;
-  head: string | null;
-  detached: boolean;
-  locked: boolean;
-  /** git reports the directory missing (`git worktree prune` would drop it). */
-  prunable: boolean;
-  /** At least one `.claude/maestro_sessions/<id>/log.jsonl` exists inside it right now. */
-  hasLog: boolean;
-}
-
-export type WorktreeOpenResult =
-  { ok: true; root: string; state: WorktreeTabState } | { ok: false; reason: "no-project" | "not-a-worktree" };
-
 /**
  * `435`: one lone task (a `task:<NNN>` scope) a non-epic manager manages: its number as the task file writes it
  * (`435`), the task file name (null when the scope records none) and its title (the task file's `# ` heading, else
@@ -3118,6 +3096,84 @@ export interface WorkerActivity {
   key: string;
   worker: string;
 }
+
+// ── 443: a live session's log in its chat view, and the other live sessions ─────────────────────────
+
+/**
+ * `443`: which session's log a chat view shows. Main resolves the folder from these against the recorded state
+ * (the manager key, the worker name recorded for it, an id in the freshly computed other-sessions list); no channel
+ * takes a path.
+ */
+export type SessionLogRef =
+  { kind: "manager"; key: string } | { kind: "worker"; key: string; worker: string } | { kind: "other"; id: string };
+
+/**
+ * `443`: `sessionLog:open`. `token` names this open in the events that follow; a later open (or close) ends it.
+ * `unknown`: the ref names no manager, worker or other session; `finished`: the worker has finished.
+ */
+export type SessionLogOpenResult =
+  { ok: true; token: number } | { ok: false; reason: "unknown" | "finished"; message: string };
+
+/** `443` `sessionLog:init`: the log as of now (its last `SESSION_LOG_MAX_BYTES` when `truncated`). */
+export interface SessionLogInitEvent {
+  token: number;
+  entries: SessionLogEntry[];
+  truncated: boolean;
+}
+
+/** `443` `sessionLog:entries`: lines appended since the last event. */
+export interface SessionLogEntriesEvent {
+  token: number;
+  entries: SessionLogEntry[];
+}
+
+/**
+ * `443` `sessionLog:gone`: nothing to show now. `no-session`: no session is found for the ref (a worker with no
+ * live pane, a manager whose session is unknown); `missing`: its folder or log is not there (yet, or any more);
+ * `refused`: a link or a hard link on the way, so nothing was read. The tail keeps polling; an `init` follows.
+ */
+export interface SessionLogGoneEvent {
+  token: number;
+  reason: "no-session" | "missing" | "refused";
+}
+
+/**
+ * `443`: a live Claude session the sidebar shows under "Other sessions": no manager on the rail and no worker of a
+ * live manager. `id` is what the renderer sends back (`sessions:otherConversation`, a `SessionLogRef`).
+ */
+export interface OtherSession {
+  id: string;
+  sessionId: string;
+  /** Its stored session name, else its pane's title, else its transcript title, else the id's first 8 characters. */
+  name: string;
+  /** The main checkout root, and its folder name. */
+  projectRoot: string;
+  projectName: string;
+  /** The linked worktree it runs in, or null for the main checkout. */
+  worktree: string | null;
+  /** Its herdr pane, or null when herdr is unavailable or shows none (a fresh heartbeat found it). */
+  paneId: string | null;
+  /** herdr's status as the rail reads it, or `live` with no pane. */
+  state: "working" | "waiting" | "blocked" | "live";
+}
+
+/** `443` `sessions:other`. `herdr: "unavailable"`: only heartbeats were read. */
+export interface OtherSessionsSnapshot {
+  herdr: "ok" | "unavailable";
+  sessions: OtherSession[];
+}
+
+/** `443`: one other session's chat, read only (no reply box, no menu). */
+export interface OtherSessionConversation {
+  session: OtherSession;
+  readable: boolean;
+  unreadableReason: string | null;
+  entries: WorkerConversationEntry[];
+  omittedEntries: number;
+}
+
+export type OtherSessionConversationResult =
+  { ok: true; conversation: OtherSessionConversation } | { ok: false; reason: "unknown"; message: string };
 
 /**
  * `267`: the "Copy start command" result. `ok`: `line` was computed (and, over IPC, written to the clipboard);

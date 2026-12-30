@@ -167,8 +167,7 @@ export default function WorkerChat({
 /** One worker row, each author kept: the worker's text in the agent's card, the person's in the user style, a line
  * the manager typed labelled as the manager's, a mid-turn message of unproven author labelled as such, the launcher's prompt
  * labelled "Launch prompt" (none in the person's style). */
-function WorkerRow({ entry }: { entry: WorkerConversationEntry }) {
-  const testId = "worker-entry";
+export function WorkerRow({ entry, testId = "worker-entry" }: { entry: WorkerConversationEntry; testId?: string }) {
   switch (entry.kind) {
     case "worker":
       return <AgentTextRow testId={testId} kind="worker" text={entry.text} />;

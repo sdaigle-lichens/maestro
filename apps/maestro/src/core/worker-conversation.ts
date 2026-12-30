@@ -349,8 +349,22 @@ export function parseTranscriptLines(text: string, cut = false): TranscriptEntry
 }
 
 /** The kept transcript folders' base, and one worker's folder in it. */
-function keptFolder(home: string, projectRoot: string, name: string): { root: string; dir: string } {
+export function keptFolder(home: string, projectRoot: string, name: string): { root: string; dir: string } {
   return { root: path.join(home, WORKER_TRANSCRIPTS_REL), dir: workerTranscriptDir(home, projectRoot, name) };
+}
+
+/**
+ * `443`: the session id of a Docker worker's newest kept transcript (the resume rule, regular files only, no link at
+ * the folder), without reading it; null when there is none or the folder is refused. Never throws.
+ */
+export function keptTranscriptSession(home: string, projectRoot: string, name: string): string | null {
+  const { root, dir } = keptFolder(home, projectRoot, name);
+  try {
+    if (!fs.lstatSync(dir, { throwIfNoEntry: false })) return null;
+    return inFolder(root, dir, (at) => latestTranscriptSession(regularFiles(at)));
+  } catch {
+    return null;
+  }
 }
 
 export const KEPT_TRANSCRIPT_REFUSALS: Record<Exclude<KeptTranscript, { ok: true }>["reason"], string> = {

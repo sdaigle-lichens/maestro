@@ -13,7 +13,7 @@
 // second path to a model with none of the properties the first one has. `test/isolation.test.ts`
 // asserts the absence here and the presence there.
 //
-// The transcript renders tool calls through `humanizeLog` — the SAME humanizer `/session-log` uses.
+// The transcript renders tool calls through `humanizeLog` — the SAME humanizer a chat view's Log tab uses.
 // What it does NOT reuse is `buildInstances`: that segments a hook-written JSONL file by origin and
 // correlates dispatch↔handoff by `agent_id`, which is a different source with different shapes.
 // Forcing a live SDK message stream through it would produce confident, wrong groupings.

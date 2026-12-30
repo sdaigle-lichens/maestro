@@ -68,7 +68,7 @@ instruction rather than a wrong one.
 **The plugin's `hooks.json` does NOT fire in a pane session — measured, not inferred.** A pane turn
 that read a file inside a fixture project _with_ a `maestro.json` wrote no session log at all
 (`maestro_session.log.jsonl` when measured; since `064` it would be
-`maestro_sessions/<session_id>/log.jsonl`). So the `/session-log` pollution that loading project
+`maestro_sessions/<session_id>/log.jsonl`). So the Log tab pollution that loading project
 `settingSources` would cause does not arrive with `plugins: [...]`, and the pane's tool calls stay
 out of a view built for orchestrator runs. This is a property of `settingSources: []` plus `plugins`
 being a local plugin descriptor, not a hook registration — nothing here re-registers the plugin's

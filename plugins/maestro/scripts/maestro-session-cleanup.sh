@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 # SessionEnd hook — two responsibilities:
-#   1. Remove ONLY THE ENDING SESSION'S state (`064`): .claude/maestro_sessions/<session_id>/, plus
-#      the three pre-`064` flat files (maestro_session.json, maestro_session.log.jsonl,
-#      maestro_session_tasks.json) if an older runtime left them. A sibling session's directory is
-#      never touched, and with no session id resolvable nothing is removed at all. The decision is
-#      `endSessionState` in lib/maestro-session.cjs (`077`: a resumable SessionEnd `reason` removes nothing) — the SAME function the project-local .cjs
-#      twin calls, so the two cannot disagree about what SessionEnd deletes. The source of truth
+#   1. End ONLY THE ENDING SESSION'S state (`064`): `443`: a final end keeps
+#      .claude/maestro_sessions/<session_id>/ and marks it ended (ended.json; its claims released, the
+#      app-start sweep deletes it after 7 days), and removes the three pre-`064` flat files
+#      (maestro_session.json, maestro_session.log.jsonl, maestro_session_tasks.json) if an older
+#      runtime left them. A sibling session's directory is never touched, and with no session id
+#      resolvable nothing changes at all. The decision is `endSessionState` in lib/maestro-session.cjs
+#      (`077`: a resumable SessionEnd `reason` only logs a line) — the SAME function the project-local
+#      .cjs twin calls, so the two cannot disagree about what SessionEnd changes. The source of truth
 #      (.claude/maestro.json) and the orchestrator skill are intentionally preserved.
-#      `080`: BEFORE removing it, the run is recorded into .claude/maestro-metrics/ (recordSessionRun).
+#      `080`: BEFORE ending it, the run is recorded into .claude/maestro-metrics/ (recordSessionRun).
 #   2. SWEEP `.claude/channels/` (`036`) — a channel file is no longer flushed at SessionEnd, since
 #      a lane the receiving agent hasn't run yet (an abandoned `human review` stop is the routine
 #      case) still has to survive it. Sweeping instead retires THIS session's own scope's
 #      `.claude/channels/<scope>/.consumed/` outright (`144`: never another session's — the scope
-#      is resolved BEFORE step 1 deletes the session.json that names its task) — on a FINAL end
+#      is resolved BEFORE step 1 ends the session that names its task) — on a FINAL end
 #      only: a resumable `reason` (`159`, the same `077` rule) leaves it to age out like every
 #      other scope, so a resumed session can still re-deliver its payloads — and ages out
 #      anything past the cap in every scope and in the legacy unscoped layout, via the SAME

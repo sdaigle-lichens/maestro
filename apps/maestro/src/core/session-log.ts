@@ -1,53 +1,27 @@
-// Reading and live-tailing a session's <project>/.claude/maestro_sessions/<id>/log.jsonl.
+// Reading and live-tailing one session's <root>/.claude/maestro_sessions/<id>/log.jsonl (`443`: the chat view's
+// Log tab; the session-log page and its multi-session tails are gone).
 //
-// PORTED FROM apps/ai-tools-manager/src/utils/maestro-session-log.ts and
-// src/routes/api/session-log-stream.ts. The SSE route is gone — in the desktop app the main
-// process owns the watcher and pushes entries to the renderer over IPC.
-//
-// The write side stays where it is: the hooks (maestro-session-log.js, maestro-subagent-log.js)
-// append to this file from inside a Claude session. This module is strictly read-only, which is
-// what keeps the append-only invariant safe under parallel subagents.
+// The write side stays where it is: the hooks (maestro-session-log.js, maestro-subagent-log.js) append to this
+// file from inside a Claude session. This module is strictly read-only, which is what keeps the append-only
+// invariant safe under parallel subagents. The file is written by a session the app does not trust, so every
+// read goes through the folder pinned by `inFolder` (no link at the folder or above it, up to the root) and
+// `openCheckedFile` (`O_NOFOLLOW`, a regular file with one link), at most `SESSION_LOG_MAX_BYTES` at a time, and
+// every line that is not a JSON object with a string `origin` is skipped.
 
 import fs from "node:fs";
 import path from "node:path";
-import { LEGACY_SESSION_FILES, listSessionIds, sessionPathsFor } from "./session-paths.js";
+
+import { openCheckedFile } from "./descriptor-check.js";
+import { WorktreeLinkRefusal, inFolder } from "./no-follow-fs.js";
 import { realPathOrResolved } from "./runtime-helpers.js";
 
 import type { SessionLogEntry } from "./contracts.js";
 export type { SessionLogEntry };
 
-/** The newest session log under `maestro_sessions/` by mtime, or `null` when there is none. */
-function newestSessionLog(claudeDir: string): string | null {
-  let best: { file: string; mtimeMs: number } | null = null;
-  for (const id of listSessionIds(claudeDir)) {
-    const file = sessionPathsFor(claudeDir, id)?.log;
-    if (!file) continue;
-    try {
-      const { mtimeMs } = fs.statSync(file);
-      if (!best || mtimeMs > best.mtimeMs) best = { file, mtimeMs };
-    } catch {
-      // A session directory with no log yet — it contributes nothing to "newest".
-    }
-  }
-  return best?.file ?? null;
-}
-
-/**
- * The log file this reader should tail.
- *
- * `064` moved the log into a per-session directory, so "the project's log" is no longer a single
- * path. Naming a `sessionId` is the precise answer. Omitting it resolves to the most recently
- * written session — the honest single-session bridge, re-resolved on every poll so a session
- * starting after the tail does gets picked up — and falls back to the pre-`064` flat path when the
- * project has no session directories at all. Showing EVERY live session at once is `065`'s job;
- * this keeps the existing one-log view working rather than blanking it in the meantime.
- */
-export function sessionLogFileFor(projectRoot: string, sessionId?: string | null): string {
-  const claudeDir = path.join(projectRoot, ".claude");
-  const legacy = path.join(claudeDir, LEGACY_SESSION_FILES[1]);
-  if (sessionId != null) return sessionPathsFor(claudeDir, sessionId)?.log ?? legacy;
-  return newestSessionLog(claudeDir) ?? legacy;
-}
+/** The most of a log read at once: the first read keeps the end of a bigger file, a later one re-reads from there. */
+export const SESSION_LOG_MAX_BYTES = 8 * 1024 * 1024;
+/** How often an open log is polled for appended lines. */
+export const SESSION_LOG_POLL_MS = 1000;
 
 /** Parse a JSONL string into SessionLogEntry[], skipping malformed lines. */
 export function parseLogLines(raw: string): SessionLogEntry[] {
@@ -61,120 +35,15 @@ export function parseLogLines(raw: string): SessionLogEntry[] {
         return null;
       }
     })
-    .filter((e): e is SessionLogEntry => !!e && typeof e.origin === "string");
-}
-
-export interface SessionLogTailEvents {
-  /** Full snapshot on subscribe, and again whenever the file reappears. */
-  init: (entries: SessionLogEntry[]) => void;
-  /** One newly appended entry. */
-  entry: (entry: SessionLogEntry) => void;
-  /** The file went away — SessionEnd wiped it. */
-  reset: () => void;
-}
-
-/**
- * Watch a project's session log and emit appended entries.
- *
- * Polls rather than relying solely on fs.watch: the file is created, appended to by several
- * processes, and deleted at SessionEnd, and fs.watch's behaviour across those transitions is
- * inconsistent (especially on Linux, where the watch is dropped when the inode goes away). The
- * poll is cheap — we track how many lines we have already emitted and only parse the tail.
- *
- * Returns an unsubscribe function.
- */
-export function tailSessionLog(
-  projectRoot: string,
-  events: Partial<SessionLogTailEvents>,
-  intervalMs = 1000
-): () => void {
-  let lineCount = 0;
-  /**
-   * Whether we have emitted entries a consumer would need to be told to drop — NOT whether the
-   * file exists. That is why it is seeded from `snapshot.length > 0`: an empty-but-existing log
-   * and an absent one are indistinguishable here, and deliberately so, since a `reset` for a view
-   * that was already empty is a no-op. test/session-log.test.ts pins each transition.
-   */
-  let sawFile = false;
-  let stopped = false;
-  /**
-   * WHICH file `lineCount` counts lines of (`064`). Before the per-session split there was one
-   * path per project and this could not change; now `sessionLogFileFor` answers "the newest
-   * session", re-resolved every poll, so the answer flips the moment a sibling session writes.
-   * `lineCount` is a position in a file, not in a path — without tracking the path, a flip to a
-   * LONGER sibling log emits `entries.slice(lineCount)` of the new file as if it were an append
-   * to the old one, and the view renders one session's head spliced onto another's tail. (A flip
-   * to a SHORTER one already resynced, via the truncation branch below, purely by luck.)
-   */
-  let currentFile: string | null = null;
-
-  const read = (): { file: string; raw: string } => {
-    const file = sessionLogFileFor(projectRoot);
-    try {
-      return { file, raw: fs.readFileSync(file, "utf8") };
-    } catch {
-      return { file, raw: "" };
-    }
-  };
-
-  const first = read();
-  currentFile = first.file;
-  const snapshot = parseLogLines(first.raw);
-  lineCount = snapshot.length;
-  sawFile = snapshot.length > 0;
-  events.init?.(snapshot);
-
-  const timer = setInterval(() => {
-    if (stopped) return;
-    const { file, raw } = read();
-    if (!raw) {
-      // File is gone (SessionEnd) — emit reset once, then wait for a new session.
-      if (sawFile) {
-        sawFile = false;
-        lineCount = 0;
-        events.reset?.();
-      }
-      currentFile = file;
-      return;
-    }
-    const entries = parseLogLines(raw);
-    if (file !== currentFile || entries.length < lineCount) {
-      // Either we re-resolved to a DIFFERENT session's log, or this one was truncated/replaced
-      // underneath us. `lineCount` indexes the file we were reading, so in both cases resync
-      // wholesale rather than emitting a tail spliced onto another file's entries.
-      currentFile = file;
-      lineCount = 0;
-      if (sawFile) events.reset?.();
-      events.init?.(entries);
-      lineCount = entries.length;
-      sawFile = entries.length > 0;
-      return;
-    }
-    for (const entry of entries.slice(lineCount)) events.entry?.(entry);
-    lineCount = entries.length;
-    sawFile = true;
-  }, intervalMs);
-
-  return () => {
-    stopped = true;
-    clearInterval(timer);
-  };
-}
-
-export interface MultiSessionLogTailEvents {
-  /** A session's log file appeared (first seen with content, or created empty). */
-  init: (projectRoot: string, sessionId: string, entries: SessionLogEntry[]) => void;
-  /** One newly appended entry for an already-`init`ed session. */
-  entry: (projectRoot: string, sessionId: string, entry: SessionLogEntry) => void;
-  /** The session's directory (or its project) went away, or the log shrank and is resyncing. */
-  end: (projectRoot: string, sessionId: string) => void;
+    .filter(
+      (e): e is SessionLogEntry => !!e && typeof e === "object" && !Array.isArray(e) && typeof e.origin === "string"
+    );
 }
 
 /**
  * Unique project roots, keeping the first spelling of each. Two entries are the same project when
  * they resolve to the same real path (trailing slash, symlink, current project also listed among
- * the recents). Without this the same session directory is discovered under two roots and shows
- * up as two tabs. A root that cannot be resolved (missing directory) falls back to its normalised
+ * the recents). A root that cannot be resolved (missing directory) falls back to its normalised
  * path, so it still dedupes against an identical spelling.
  */
 export function dedupeProjectRoots(roots: string[]): string[] {
@@ -190,100 +59,163 @@ export function dedupeProjectRoots(roots: string[]): string[] {
 }
 
 /**
- * Watch EVERY live session across EVERY project `getProjectRoots()` names, on one poll loop (`065`).
- *
- * `064` gave each session a permanent, unambiguous file — `sessionPathsFor(claudeDir, id).log` never
- * refers to a different session over its lifetime, unlike the pre-`064` "newest by mtime" path that
- * `tailSessionLog` above still has to guard against flipping underneath it. That is what makes the
- * per-session bookkeeping here a plain `Map<projectRoot, Map<sessionId, lineCount>>`: no path-identity
- * tracking, no resync-on-flip — a session's identity IS its map key, for its whole life.
- *
- * `getProjectRoots` is called fresh every tick rather than once at subscribe time, so a project
- * opened or forgotten after the tail started is picked up (or dropped) within one interval. The
- * caller is responsible for that list being an allow-list (current project + recent projects) —
- * this function reads only what it is given, never anything else on disk.
- *
- * Returns an unsubscribe function.
+ * Where one session's log is: `root` is the checkout (main or a worktree) whose `.claude` holds the session
+ * folder `dir`, and no link is followed from `root` down to the file.
  */
-export function tailSessionLogs(
-  getProjectRoots: () => string[],
-  events: Partial<MultiSessionLogTailEvents>,
-  intervalMs = 1000,
-  /**
-   * `075`: sessions another tail owns. `skipSession(root, id)` true means "do not show this
-   * session under this root" (e.g. a session that moved into a worktree whose own tab shows it).
-   * A skipped session is simply not live here: no init, no end.
-   */
-  skipSession?: (projectRoot: string, sessionId: string) => boolean
+export interface SessionLogLocation {
+  sessionId: string;
+  root: string;
+  dir: string;
+}
+
+/** What one read of a log gave. */
+export type SessionLogRead =
+  | {
+      ok: true;
+      /** The complete lines read (a trailing partial line is left for the next read). */
+      text: string;
+      /** The file offset just after `text`. */
+      end: number;
+      size: number;
+      /** The file's identity, to tell a replaced file from a grown one. */
+      id: string;
+      /** The read started past the file's start (its first, partial line already dropped). */
+      cut: boolean;
+    }
+  | { ok: false; reason: "missing" | "refused" };
+
+function readRange(fd: number, start: number, length: number): Buffer {
+  const buf = Buffer.alloc(length);
+  let read = 0;
+  while (read < length) {
+    const n = fs.readSync(fd, buf, read, length - read, start + read);
+    if (n <= 0) break;
+    read += n;
+  }
+  return buf.subarray(0, read);
+}
+
+/**
+ * Read `log.jsonl` of `loc` from `from` (null: the end of the file, at most `maxBytes` back), up to the last
+ * complete line and at most `maxBytes`. Never throws. `missing`: no such file or folder; `refused`: a link, a
+ * hard link or not a regular file on the way.
+ */
+export function readSessionLog(
+  loc: SessionLogLocation,
+  from: number | null,
+  maxBytes: number = SESSION_LOG_MAX_BYTES
+): SessionLogRead {
+  try {
+    if (!fs.lstatSync(loc.dir, { throwIfNoEntry: false })) return { ok: false, reason: "missing" };
+    return inFolder(loc.root, loc.dir, (at, recheck): SessionLogRead => {
+      const opened = openCheckedFile(at("log.jsonl"));
+      if (!opened.ok) {
+        const code = opened.refused === "open" ? (opened.error as NodeJS.ErrnoException)?.code : null;
+        return { ok: false, reason: opened.refused === "open" && code !== "ELOOP" ? "missing" : "refused" };
+      }
+      try {
+        const size = opened.stat.size;
+        const start = from === null ? Math.max(0, size - maxBytes) : Math.min(from, size);
+        const buf = readRange(opened.fd, start, Math.min(size - start, maxBytes));
+        recheck();
+        let skip = 0;
+        if (from === null && start > 0) {
+          const nl = buf.indexOf(0x0a);
+          skip = nl < 0 ? buf.length : nl + 1;
+        }
+        const last = buf.lastIndexOf(0x0a);
+        const take = last < skip ? skip : last + 1;
+        return {
+          ok: true,
+          text: buf.subarray(skip, take).toString("utf8"),
+          end: start + take,
+          size,
+          id: `${opened.stat.dev}:${opened.stat.ino}`,
+          cut: start > 0 && from === null,
+        };
+      } finally {
+        fs.closeSync(opened.fd);
+      }
+    });
+  } catch (err) {
+    return { ok: false, reason: err instanceof WorktreeLinkRefusal ? "refused" : "missing" };
+  }
+}
+
+/** Why an open log shows no entries: none located (`no-session`), no file yet or any more, or refused. */
+export type SessionLogGoneReason = "no-session" | "missing" | "refused";
+
+export interface SessionLogTailEvents {
+  /** The whole log as of now (its end when it is bigger than the cap): on open, and whenever it is replaced. */
+  init: (entries: SessionLogEntry[], truncated: boolean) => void;
+  /** Lines appended since the last event. */
+  entries: (entries: SessionLogEntry[]) => void;
+  /** The log cannot be shown now; polling goes on, and an `init` follows when it can. */
+  gone: (reason: SessionLogGoneReason) => void;
+}
+
+export interface SessionLogTailOptions {
+  intervalMs?: number;
+  maxBytes?: number;
+  /** Re-locate the log every this many polls (and at once when it goes missing). */
+  relocateEvery?: number;
+}
+
+/**
+ * Tail one session's log: `locate` answers where it is now (null: no session to show), re-asked every
+ * `relocateEvery` polls and whenever the file is gone, so a manager's `/clear` (a new session id) moves the tail.
+ * Only complete lines are emitted. A file that shrank, was replaced or grew by more than `maxBytes` between polls
+ * is read again from its end (`init`). Returns the stop function. Never throws into the caller.
+ */
+export function tailSessionLogFile(
+  locate: () => SessionLogLocation | null,
+  events: SessionLogTailEvents,
+  options: SessionLogTailOptions = {}
 ): () => void {
-  /** projectRoot -> sessionId -> lines already emitted for that session. */
-  const tracked = new Map<string, Map<string, number>>();
+  const intervalMs = options.intervalMs ?? SESSION_LOG_POLL_MS;
+  const maxBytes = options.maxBytes ?? SESSION_LOG_MAX_BYTES;
+  const relocateEvery = Math.max(1, options.relocateEvery ?? 5);
+  let loc: SessionLogLocation | null = null;
+  let polls = 0;
+  let state: { key: string; id: string; end: number } | null = null;
+  let gone: SessionLogGoneReason | null = null;
   let stopped = false;
+
+  const markGone = (reason: SessionLogGoneReason): void => {
+    state = null;
+    if (gone === reason) return;
+    gone = reason;
+    events.gone(reason);
+  };
+
+  const keyOf = (l: SessionLogLocation): string => `${l.root}\0${l.dir}`;
 
   const poll = (): void => {
     if (stopped) return;
-    const roots = dedupeProjectRoots(getProjectRoots());
-    const rootSet = new Set(roots);
-
-    // A project no longer in the allow-list (closed and not recent, or forgotten): every session
-    // it was covering is gone from our vantage point, so it ends the same as a deleted directory.
-    for (const root of [...tracked.keys()]) {
-      if (rootSet.has(root)) continue;
-      const sessions = tracked.get(root);
-      if (sessions) for (const sessionId of sessions.keys()) events.end?.(root, sessionId);
-      tracked.delete(root);
-    }
-
-    for (const root of roots) {
-      const claudeDir = path.join(root, ".claude");
-      // Absent project directory: listSessionIds already swallows the ENOENT and returns [] — one
-      // failed readdir, no throw, no special-casing needed here.
-      const liveIds = new Set(listSessionIds(claudeDir).filter((id) => !skipSession?.(root, id)));
-      let sessions = tracked.get(root);
-
-      if (sessions) {
-        for (const sessionId of [...sessions.keys()]) {
-          if (liveIds.has(sessionId)) continue;
-          sessions.delete(sessionId);
-          events.end?.(root, sessionId);
+    try {
+      if (!loc || polls % relocateEvery === 0 || state === null) loc = locate();
+      polls++;
+      if (!loc) return markGone("no-session");
+      const key = keyOf(loc);
+      if (state && state.key === key) {
+        const next = readSessionLog(loc, state.end, maxBytes);
+        if (!next.ok) return markGone(next.reason);
+        if (next.id === state.id && next.size >= state.end && next.size - state.end <= maxBytes) {
+          if (next.end > state.end) {
+            state.end = next.end;
+            const appended = parseLogLines(next.text);
+            if (appended.length > 0) events.entries(appended);
+          }
+          return;
         }
       }
-
-      for (const sessionId of liveIds) {
-        const paths = sessionPathsFor(claudeDir, sessionId);
-        if (!paths) continue;
-        let raw: string;
-        try {
-          raw = fs.readFileSync(paths.log, "utf8");
-        } catch {
-          // Directory exists but the log file has not been written yet — not live until it is.
-          continue;
-        }
-        const entries = parseLogLines(raw);
-        if (!sessions) {
-          sessions = new Map();
-          tracked.set(root, sessions);
-        }
-        const lineCount = sessions.get(sessionId);
-        if (lineCount === undefined) {
-          sessions.set(sessionId, entries.length);
-          events.init?.(root, sessionId, entries);
-          continue;
-        }
-        if (entries.length < lineCount) {
-          // Truncated/replaced underneath us — resync wholesale rather than emit a negative tail.
-          events.end?.(root, sessionId);
-          sessions.set(sessionId, entries.length);
-          events.init?.(root, sessionId, entries);
-          continue;
-        }
-        if (entries.length > lineCount) {
-          for (const entry of entries.slice(lineCount)) events.entry?.(root, sessionId, entry);
-          sessions.set(sessionId, entries.length);
-        }
-      }
-
-      if (sessions && sessions.size === 0) tracked.delete(root);
+      const first = readSessionLog(loc, null, maxBytes);
+      if (!first.ok) return markGone(first.reason);
+      state = { key, id: first.id, end: first.end };
+      gone = null;
+      events.init(parseLogLines(first.text), first.cut);
+    } catch {
+      // A poll that failed: the next one tries again.
     }
   };
 
@@ -293,4 +225,9 @@ export function tailSessionLogs(
     stopped = true;
     clearInterval(timer);
   };
+}
+
+/** The checkout root whose `.claude/maestro_sessions/<id>` is `dir`. */
+export function sessionDirRoot(dir: string): string {
+  return path.dirname(path.dirname(path.dirname(dir)));
 }

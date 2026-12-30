@@ -107,7 +107,7 @@ Each is named here and reasoned out in the sub-concept linked beside it.
 - **Tokens are shared with the usage-stats reader**, which is why a claim is purpose-pinned —
   [run-pipeline](sub-concepts/run-pipeline.md).
 - **The plugin's `hooks.json` does NOT fire in a pane session** — measured, and the reason the pane's
-  calls stay out of `/session-log` — [agent-sdk](sub-concepts/agent-sdk.md).
+  calls stay out of the Log tab — [agent-sdk](sub-concepts/agent-sdk.md).
 - **The pane's transcript must be cleared BEFORE a resume round trip**, and `SessionProvider` must
   stay at the renderer root — [pane-in-the-renderer](sub-concepts/pane-in-the-renderer.md).
 - **`session-runtime.ts`, `session-log.ts`, `session-paths.ts`, `session-name.ts`, `session-title.ts`,

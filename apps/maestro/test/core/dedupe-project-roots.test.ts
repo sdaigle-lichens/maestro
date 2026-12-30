@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { dedupeProjectRoots, tailSessionLogs } from "../../src/core/session-log.js";
+import { dedupeProjectRoots } from "../../src/core/session-log.js";
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -27,16 +27,5 @@ describe("dedupeProjectRoots", () => {
     const b = tmp();
     expect(dedupeProjectRoots([a, b])).toEqual([a, b]);
     expect(dedupeProjectRoots(["/no/such/x", "/no/such/x/"])).toEqual(["/no/such/x"]);
-  });
-
-  it("tailSessionLogs inits a session once when its project is listed under two spellings", () => {
-    const root = tmp();
-    const dir = path.join(root, ".claude", "maestro_sessions", "s1");
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, "log.jsonl"), "");
-    const inits: string[] = [];
-    const stop = tailSessionLogs(() => [root, `${root}/`], { init: (r, id) => inits.push(`${r}|${id}`) }, 10_000);
-    stop();
-    expect(inits).toEqual([`${root}|s1`]);
   });
 });

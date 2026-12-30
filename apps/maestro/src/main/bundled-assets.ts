@@ -58,7 +58,7 @@ export function bundledAgentsDir(): string | null {
  * MEASURED, BECAUSE THE OBVIOUS OBJECTION IS RIGHT ABOUT `settingSources` AND WRONG HERE. This
  * plugin also ships `hooks/hooks.json`, whose `PreToolUse` entry appends every tool call to
  * `<project>/.claude/maestro_session.log.jsonl` — which is exactly the pollution SESSION-PANE-PLAN
- * names as a reason not to load project settings, since `/session-log` is a view built for
+ * names as a reason not to load project settings, since the session log views are built for
  * orchestrator runs. Checked in the window against a fixture that HAS a `maestro.json` (the hook
  * no-ops without one, so a fixture without one would have proved nothing): after a turn that read
  * a file, no log file exists. A plugin loaded through this option contributes its skills, agents

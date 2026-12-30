@@ -40,6 +40,10 @@
 // tab's conversation is read: a worker's tab (`WorkerChat`, read only, "Open in herdr" only) reads its own, and the
 // manager's `managers.page` read waits while a worker's tab is open. The chat display is shared
 // (`components/manager-chat.tsx`). When the open worker finishes, the page returns to the manager's tab with one line.
+//
+// `443`: every tab has a Chat / Log switch (`ChatLogSwitch`, each tab keeps its own choice). Log shows that session's
+// log only (`SessionLogPanel`: main resolves the folder from the manager key and the worker's name, and tails only the
+// open Log tab). The manager's chat stays mounted, hidden, while its Log or a worker's tab is shown.
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -85,6 +89,9 @@ import {
   WorkingRow,
 } from "../components/manager-chat";
 import WorkerChat from "../components/worker-chat";
+import ChatLogSwitch from "../components/chat-log-switch";
+import SessionLogPanel from "../components/session-log-panel";
+import { viewForTab, withTabView, type ChatView } from "../utils/chat-log-view";
 import {
   MANAGER_TAB,
   activityNamesManager,
@@ -138,6 +145,8 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
   const [openTab, setOpenTab] = useState<OpenTab>(MANAGER_TAB);
   const [tabNotice, setTabNotice] = useState<string | null>(null);
   const [workerReload, setWorkerReload] = useState(0);
+  // `443`: each tab's Chat / Log choice while the page is open.
+  const [views, setViews] = useState<Readonly<Record<string, ChatView>>>({});
   // Read by the push handlers: only the open tab's conversation is read, so the manager's waits while a worker's
   // tab is open and is read again on return.
   const openTabRef = useRef<OpenTab>(MANAGER_TAB);
@@ -301,6 +310,9 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
   const project = page?.projectName ?? railAvatar?.projectName ?? names.project;
   const plainHint = page ? plainQuestionsHint(page) : null;
   const openWorker = openTab === MANAGER_TAB ? null : (workers.find((w) => w.name === openTab) ?? null);
+  const openView = viewForTab(views, openTab);
+  const setOpenView = (view: ChatView): void => setViews((prev) => withTabView(prev, openTab, view));
+  const managerChatShown = openTab === MANAGER_TAB && openView === "chat";
 
   return (
     <div className="w-full h-screen bg-maestro font-sans text-maestro overflow-hidden flex flex-col">
@@ -368,9 +380,19 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
           ) : null}
         </header>
         {/* `442`: the manager's tab, then one per unfinished worker; scrolls sideways when the window is narrow. */}
-        {workers.length > 0 ? (
-          <WorkerTabs managerLabel={heading.label} workers={workers} open={openTab} onOpen={openTabNamed} />
-        ) : null}
+        {/* `442`: the manager's tab, then one per unfinished worker; `443`: the open tab's Chat / Log switch. */}
+        <div className={`${PAGE_COLUMN} flex items-center gap-2 pb-1.5`}>
+          <div className="min-w-0 flex-1">
+            {workers.length > 0 ? (
+              <WorkerTabs managerLabel={heading.label} workers={workers} open={openTab} onOpen={openTabNamed} />
+            ) : null}
+          </div>
+          <ChatLogSwitch
+            view={openView}
+            onChange={setOpenView}
+            label={openWorker ? workerTabTitle(openWorker) : heading.label}
+          />
+        </div>
         {tabNotice && openTab === MANAGER_TAB ? (
           <p
             data-testid="manager-tab-notice"
@@ -385,8 +407,8 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
         <div
           role="tabpanel"
           aria-label={heading.label}
-          hidden={openTab !== MANAGER_TAB}
-          className={openTab === MANAGER_TAB ? "flex min-h-0 flex-1 flex-col" : "hidden"}
+          hidden={!managerChatShown}
+          className={managerChatShown ? "flex min-h-0 flex-1 flex-col" : "hidden"}
         >
           {plainHint ? (
             <p
@@ -422,7 +444,24 @@ function ManagerPageView({ managerKey }: { managerKey: string }) {
             />
           )}
         </div>
-        {openWorker ? (
+        {openTab === MANAGER_TAB && openView === "log" ? (
+          <div role="tabpanel" aria-label={`${heading.label}: log`} className="flex min-h-0 flex-1 flex-col">
+            <SessionLogPanel logRef={{ kind: "manager", key: managerKey }} cwd={page?.projectRoot ?? ""} />
+          </div>
+        ) : null}
+        {openWorker && openView === "log" ? (
+          <div
+            role="tabpanel"
+            aria-label={`${workerTabTitle(openWorker)}: log`}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <SessionLogPanel
+              logRef={{ kind: "worker", key: managerKey, worker: openWorker.name }}
+              onFinished={onWorkerFinished}
+            />
+          </div>
+        ) : null}
+        {openWorker && openView === "chat" ? (
           <div role="tabpanel" aria-label={workerTabTitle(openWorker)} className="flex min-h-0 flex-1 flex-col">
             <WorkerChat
               key={openWorker.name}
@@ -484,50 +523,48 @@ function WorkerTabs({
     list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[i]?.focus();
   };
   return (
-    <div className={PAGE_COLUMN}>
-      <div
-        ref={list}
-        role="tablist"
-        aria-label="Manager and workers"
-        data-testid="manager-tabs"
-        onKeyDown={onKeyDown}
-        className="flex items-center gap-1.5 overflow-x-auto pb-1.5"
+    <div
+      ref={list}
+      role="tablist"
+      aria-label="Manager and workers"
+      data-testid="manager-tabs"
+      onKeyDown={onKeyDown}
+      className="flex items-center gap-1.5 overflow-x-auto"
+    >
+      <button
+        type="button"
+        role="tab"
+        data-testid="manager-tab"
+        aria-selected={open === MANAGER_TAB}
+        tabIndex={open === MANAGER_TAB ? 0 : -1}
+        onClick={() => onOpen(MANAGER_TAB)}
+        className={`${TAB_BASE} ${open === MANAGER_TAB ? TAB_ON : TAB_OFF}`}
       >
-        <button
-          type="button"
-          role="tab"
-          data-testid="manager-tab"
-          aria-selected={open === MANAGER_TAB}
-          tabIndex={open === MANAGER_TAB ? 0 : -1}
-          onClick={() => onOpen(MANAGER_TAB)}
-          className={`${TAB_BASE} ${open === MANAGER_TAB ? TAB_ON : TAB_OFF}`}
-        >
-          <span className="truncate">{managerLabel}</span>
-        </button>
-        {workers.map((w) => {
-          const selected = open === w.name;
-          return (
-            <button
-              key={w.name}
-              type="button"
-              role="tab"
-              data-testid="worker-tab"
-              data-worker={w.name}
-              data-state={w.state}
-              aria-selected={selected}
-              aria-label={workerTabLabel(w)}
-              title={workerTabLabel(w)}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onOpen(w.name)}
-              className={`${TAB_BASE} ${selected ? TAB_ON : TAB_OFF} ${w.state === "not-running" ? "opacity-75" : ""}`}
-            >
-              <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${stateDotClass(w.state)}`} />
-              <span className="min-w-0 truncate">{workerTabTitle(w)}</span>
-              <span className="shrink-0 text-[11px] font-normal text-maestro-muted">{workerStateLabel(w.state)}</span>
-            </button>
-          );
-        })}
-      </div>
+        <span className="truncate">{managerLabel}</span>
+      </button>
+      {workers.map((w) => {
+        const selected = open === w.name;
+        return (
+          <button
+            key={w.name}
+            type="button"
+            role="tab"
+            data-testid="worker-tab"
+            data-worker={w.name}
+            data-state={w.state}
+            aria-selected={selected}
+            aria-label={workerTabLabel(w)}
+            title={workerTabLabel(w)}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onOpen(w.name)}
+            className={`${TAB_BASE} ${selected ? TAB_ON : TAB_OFF} ${w.state === "not-running" ? "opacity-75" : ""}`}
+          >
+            <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${stateDotClass(w.state)}`} />
+            <span className="min-w-0 truncate">{workerTabTitle(w)}</span>
+            <span className="shrink-0 text-[11px] font-normal text-maestro-muted">{workerStateLabel(w.state)}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

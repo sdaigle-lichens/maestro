@@ -89,11 +89,6 @@ HANDOFF label, and `handoff_issue` appears only when it was judged wrong). For i
 
 ## SessionEnd cleanup
 
-`maestro-session-cleanup.sh` (or its project-local `.cjs` twin) runs in order: `recordSessionRun` (`080`
-metrics, into `.claude/maestro-metrics/`), `endSessionState(claudeDir, sid, reason)`, then `sweep(cwd)`
-over `.claude/channels` (`036`).
+`maestro-session-cleanup.sh` (or its project-local `.cjs` twin) runs in order: `recordSessionRun` (`080` metrics, into `.claude/maestro-metrics/`), `endSessionState(claudeDir, sid, reason)`, then `sweep(cwd)` over `.claude/channels` (`036`).
 
-`endSessionState` deletes **only the ending session's own** directory (plus the three pre-`064` flat files
-if present), so it never blanks a concurrent session's view. **A resumable `reason`
-(`prompt_input_exit`, `other`, `resume`) removes nothing** (`077`). A session that dies hard never runs
-this; see `deleting-sessions.md`.
+`endSessionState` (`core/session-end.ts`, `443`) deletes nothing. It appends one `session_end` line to the session's log. A final end (any reason outside `prompt_input_exit`, `other`, `resume`) also writes `ended.json`, stamps the heartbeat dead, releases the session's claims and drops its `run_id`. The folder stays for the 7-day sweep (`deleting-sessions.md`). A session that dies hard never runs this; its folder is swept by the same rule.

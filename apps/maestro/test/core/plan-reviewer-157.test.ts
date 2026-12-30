@@ -487,8 +487,8 @@ describe("the .claude/maestro-tasks/views/ folder is not a task (157)", () => {
         const views = path.join(root, ".claude", "maestro-tasks", "views");
         expect(fs.existsSync(path.join(views, "plan-view-157.html")), reason).toBe(true);
         expect(fs.existsSync(path.join(views, "nested", "deep.md")), reason).toBe(true);
-        // Vacuity guard: the same end does remove the per-session directory on a final reason.
-        if (reason === "clear") expect(fs.existsSync(sessionDir(root))).toBe(false);
+        // Vacuity guard: the same end marks the per-session directory ended on a final reason (443).
+        if (reason === "clear") expect(fs.existsSync(path.join(sessionDir(root), "ended.json"))).toBe(true);
       }
     },
     120_000

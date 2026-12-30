@@ -1275,47 +1275,32 @@ describe("the session pane", () => {
 });
 
 describe("session log tail ownership", () => {
-  // The main process keeps one tail per webContents id and stops the old one before starting a
-  // new one, so `log.subscribe` is single-owner by construction. A second subscriber anywhere in
-  // the renderer would steal the tail from the first, and whichever unsubscribed first would
-  // stop it for both — silently, with the other view simply going quiet.
+  // `443`: the main process keeps one tail per webContents id and a new `sessionLog.open` replaces the old one, so
+  // only the open Log tab is tailed. A second subscriber anywhere in the renderer would open a second tail that
+  // replaces the first, and that view would simply go quiet.
   it("has exactly one subscriber in the renderer", () => {
     const callSites = sourcesUnder("src/renderer")
-      .filter((f) => /maestro\.log\.subscribe\(/.test(fs.readFileSync(f, "utf8")))
+      .filter((f) => !f.includes(`${path.sep}dev-stub${path.sep}`))
+      .filter((f) => /maestro\.sessionLog\.subscribe\(/.test(fs.readFileSync(f, "utf8")))
       .map((f) => path.relative(appRoot, f));
-    expect(callSites).toEqual(["src/renderer/src/utils/session-log-context.tsx"]);
+    expect(callSites).toEqual(["src/renderer/src/components/session-log-panel.tsx"]);
   });
 
-  // `038`: `tails` only holds windows with a RUNNING watcher, which a window that subscribed
-  // before a project was open is not — `startTail` returns before `tails.set` on a null root. So
-  // `retargetTails` reading `tails.keys()` (the fix's predecessor bug) or enumerating every open
-  // `BrowserWindow` (starting a watcher for a window that never subscribed) are each wrong in a
-  // way no render test catches; this is a source-level guard for the same reason the "saving
-  // refreshes loader data" block below is one.
-  it("retargetTails reads logSubscribers, not tails.keys() or every open window", () => {
-    const ipc = stripComments(read("src/main/ipc.ts"));
-    const body = ipc.slice(ipc.indexOf("function retargetTails"), ipc.indexOf("function startTail"));
-    // Iterates the subscribers, not the tails map's own keys (the predecessor bug) — resolving a
-    // known id's webContents via `BrowserWindow.getAllWindows().find(...)`, same as startTail
-    // does, is fine; iterating over EVERY open window as the outer loop is not, since that starts
-    // a watcher for a window that never asked for one.
-    expect(body).toMatch(/for \(const id of \[\.\.\.logSubscribers\]\)/);
-    expect(body).not.toMatch(/tails\.keys\(\)/);
-    expect(body).not.toMatch(/for \([^)]*of BrowserWindow\.getAllWindows\(\)\)/);
+  // `443`: one log tail per window, kept in session-logs.ts. A window that opens a second log replaces its first;
+  // close, a destroyed window and quit stop it. No project switch retargets it: each relocate re-resolves the ref.
+  it("session-logs.ts keeps one tail per window and stops it on close, destroy and quit", () => {
+    const src = stripComments(read("src/main/session-logs.ts"));
+    expect(src).toMatch(/tails\.set\(wc\.id,/);
+    expect(src).toMatch(/wc\.once\("destroyed"/);
+    expect(src).toMatch(/export function closeSessionLog/);
+    expect(src).toMatch(/export function disposeSessionLogs/);
   });
 
-  it("logSubscribers is maintained by the subscribe handler and both teardown paths", () => {
+  it("the main IPC no longer carries the removed multi-session tail (retargetTails, logSubscribers, startTail)", () => {
     const ipc = stripComments(read("src/main/ipc.ts"));
-    // Registered before startTail runs, so a null-root subscribe is still remembered.
-    const subscribeHandler = ipc.slice(ipc.indexOf("IPC.logSubscribe,"), ipc.indexOf("IPC.logUnsubscribe,"));
-    const addIdx = subscribeHandler.indexOf("logSubscribers.add(");
-    const startIdx = subscribeHandler.indexOf("startTail(");
-    expect(addIdx).toBeGreaterThan(-1);
-    expect(startIdx).toBeGreaterThan(addIdx);
-    // Removed on unsubscribe and on window destruction.
-    expect(subscribeHandler).toMatch(/destroyed["'],\s*\(\)\s*=>\s*\{[\s\S]*?logSubscribers\.delete\(/);
-    const unsubscribeHandler = ipc.slice(ipc.indexOf("IPC.logUnsubscribe,"), ipc.indexOf("IPC.logUnsubscribe,") + 200);
-    expect(unsubscribeHandler).toMatch(/logSubscribers\.delete\(/);
+    expect(ipc).not.toMatch(/retargetTails\(/);
+    expect(ipc).not.toMatch(/logSubscribers/);
+    expect(ipc).not.toMatch(/function startTail\b/);
   });
 });
 
@@ -1326,10 +1311,11 @@ describe("session log discovery allow-list discipline (065)", () => {
   // current project + recent projects, never anything else) and `resolveProjectRoot` (degrades any
   // unrecognised renderer-supplied root to the open project). Neither is exported, so — like the
   // rest of this file's main-process guarantees — this is a source-level guard, not a runtime import.
-  it("startTail feeds tailSessionLogs the allow-list function itself, not an unchecked root", () => {
-    const ipc = stripComments(read("src/main/ipc.ts"));
-    const body = ipc.slice(ipc.indexOf("function startTail"), ipc.indexOf("function stopTaskTail"));
-    expect(body).toMatch(/tailSessionLogs\(\s*allowedProjectRoots\s*,/);
+  it("the log channels take a ref, never a path: openSessionLog reads only kind, key, worker and id", () => {
+    const src = stripComments(read("src/main/session-logs.ts"));
+    const parse = src.slice(src.indexOf("function parseRef"), src.indexOf("/**", src.indexOf("function parseRef")));
+    expect(parse).not.toMatch(/\.(path|root|dir|file)\b/);
+    expect(src).toMatch(/export async function openSessionLog\(wc: WebContents, raw: unknown, roots: string\[\]\)/);
   });
 
   it("allowedProjectRoots is exactly current + recent, never a renderer-supplied value", () => {
@@ -1423,13 +1409,13 @@ describe("task queue tail ownership (062)", () => {
     expect(unsubscribeHandler).toMatch(/taskSubscribers\.delete\(/);
   });
 
-  // A project switch has to retarget BOTH tails, or a window that opened /maestro-tasks and then
-  // switched projects would keep showing the previous project's queue.
-  it("announce() retargets both the session log tail and the task queue tail", () => {
+  // A project switch has to retarget the task queue tail, or a window that opened /maestro-tasks and then
+  // switched projects would keep showing the previous project's queue. The session log tail needs no retarget (443).
+  it("announce() retargets the task queue tail and no longer the session log tail", () => {
     const ipc = stripComments(read("src/main/ipc.ts"));
     const announce = ipc.slice(ipc.indexOf("function announce("), ipc.indexOf("export function registerIpc"));
-    expect(announce).toMatch(/retargetTails\(\)/);
     expect(announce).toMatch(/retargetTaskTails\(\)/);
+    expect(announce).not.toMatch(/retargetTails\(\)/);
   });
 
   // Quitting the app (or a window closing without a clean unsubscribe) must not leave a task-queue

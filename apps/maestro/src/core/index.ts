@@ -121,29 +121,21 @@ export {
   listSessionIds,
   removeSessionState,
   readWorktreePointer,
+  SESSION_ENDED_NAME,
+  isSessionEnded,
   type SessionPaths,
   type SessionIdSource,
 } from "./session-paths.js";
+export { endSessionState, reopenSessionState, type SessionEndedMarker } from "./session-end.js";
 
 export {
   sweepStaleSessions,
   SESSION_SWEEP_IDLE_CAP_MS,
-  SESSION_DELETE_IDLE_CAP_MS,
-  deleteSession,
-  listDeletableSessions,
-  type DeleteSessionResult,
-  type SessionRef,
   type SessionSweepOptions,
   type SessionSweepResult,
 } from "./session-sweep.js";
 
-export {
-  composeAllowedRoots,
-  titlesForRefs,
-  sweepAndRetarget,
-  deleteAndRetarget,
-  type ProjectRootsState,
-} from "./session-ipc.js";
+export { composeAllowedRoots, type ProjectRootsState } from "./session-ipc.js";
 
 export { resolveSessionTitle, resolveSessionTitles, sessionTitleKey, readTranscriptTitle } from "./session-title.js";
 
@@ -196,14 +188,29 @@ export { watchConfigFile } from "./config-watch.js";
 
 export {
   parseLogLines,
-  tailSessionLog,
-  tailSessionLogs,
   dedupeProjectRoots,
-  sessionLogFileFor,
+  readSessionLog,
+  tailSessionLogFile,
+  sessionDirRoot,
+  SESSION_LOG_MAX_BYTES,
+  SESSION_LOG_POLL_MS,
   type SessionLogEntry,
+  type SessionLogLocation,
+  type SessionLogRead,
+  type SessionLogGoneReason,
   type SessionLogTailEvents,
-  type MultiSessionLogTailEvents,
+  type SessionLogTailOptions,
 } from "./session-log.js";
+export {
+  sessionLogLocation,
+  checkSessionLogRef,
+  locateSessionLog,
+  locateOtherSessionLog,
+  listOtherSessions,
+  loadOtherConversation,
+  type LocateContext,
+  type OtherSessionsContext,
+} from "./live-sessions.js";
 
 export { saveConfig, type SaveResult } from "./save.js";
 
@@ -217,13 +224,6 @@ export {
   type WorktreeLister,
   type ViewingRoot,
 } from "./worktree-list.js";
-export {
-  createWorktreeTabs,
-  describeWorktrees,
-  worktreeHasLog,
-  type WorktreeTabs,
-  type WorktreeTabEvents,
-} from "./worktree-tabs.js";
 
 export {
   readAgentReportDefault,

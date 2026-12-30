@@ -14,10 +14,9 @@ import type {
   ProjectState,
   SaveInput,
   SessionEvent,
-  SessionLogEndEvent,
-  SessionLogEntryEvent,
+  SessionLogEntriesEvent,
+  SessionLogGoneEvent,
   SessionLogInitEvent,
-  WorktreeLogStateEvent,
 } from "../shared/ipc.js";
 
 const api: MaestroApi = {
@@ -182,10 +181,8 @@ const api: MaestroApi = {
     saveContent: (agentName, content) => ipcRenderer.invoke(IPC.agentContentSave, agentName, content),
   },
   sessions: {
-    clean: () => ipcRenderer.invoke(IPC.sessionsClean),
-    delete: (projectRoot, sessionId) => ipcRenderer.invoke(IPC.sessionsDelete, projectRoot, sessionId),
-    deletable: () => ipcRenderer.invoke(IPC.sessionsDeletable),
-    titles: (list) => ipcRenderer.invoke(IPC.sessionsTitles, list),
+    other: () => ipcRenderer.invoke(IPC.sessionsOther),
+    otherConversation: (id) => ipcRenderer.invoke(IPC.sessionsOtherConversation, id),
   },
   tasks: {
     list: () => ipcRenderer.invoke(IPC.tasksList),
@@ -348,46 +345,20 @@ const api: MaestroApi = {
     // tab that asked — the invocation itself comes from the token, same as `claude:run`.
     run: (token, view) => ipcRenderer.invoke(IPC.statsRun, token, view),
   },
-  log: {
+  sessionLog: {
+    open: (ref) => ipcRenderer.invoke(IPC.sessionLogOpen, ref),
+    close: (token) => ipcRenderer.invoke(IPC.sessionLogClose, token),
     subscribe: (handlers) => {
-      const onInit = (_e: unknown, payload: SessionLogInitEvent) => handlers.onInit(payload);
-      const onEntry = (_e: unknown, payload: SessionLogEntryEvent) => handlers.onEntry(payload);
-      const onEnd = (_e: unknown, payload: SessionLogEndEvent) => handlers.onEnd(payload);
-      const onReset = () => handlers.onReset();
-
-      ipcRenderer.on(IPC_EVENTS.logInit, onInit);
-      ipcRenderer.on(IPC_EVENTS.logEntry, onEntry);
-      ipcRenderer.on(IPC_EVENTS.logEnd, onEnd);
-      ipcRenderer.on(IPC_EVENTS.logReset, onReset);
-      void ipcRenderer.invoke(IPC.logSubscribe);
-
-      return () => {
-        ipcRenderer.removeListener(IPC_EVENTS.logInit, onInit);
-        ipcRenderer.removeListener(IPC_EVENTS.logEntry, onEntry);
-        ipcRenderer.removeListener(IPC_EVENTS.logEnd, onEnd);
-        ipcRenderer.removeListener(IPC_EVENTS.logReset, onReset);
-        void ipcRenderer.invoke(IPC.logUnsubscribe);
-      };
-    },
-  },
-  worktreeLog: {
-    list: () => ipcRenderer.invoke(IPC.worktreeLogList),
-    open: (p) => ipcRenderer.invoke(IPC.worktreeLogOpen, p),
-    close: (p) => ipcRenderer.invoke(IPC.worktreeLogClose, p),
-    subscribe: (handlers) => {
-      const onState = (_e: unknown, p: WorktreeLogStateEvent) => handlers.onState(p);
       const onInit = (_e: unknown, p: SessionLogInitEvent) => handlers.onInit(p);
-      const onEntry = (_e: unknown, p: SessionLogEntryEvent) => handlers.onEntry(p);
-      const onEnd = (_e: unknown, p: SessionLogEndEvent) => handlers.onEnd(p);
-      ipcRenderer.on(IPC_EVENTS.worktreeLogState, onState);
-      ipcRenderer.on(IPC_EVENTS.worktreeLogInit, onInit);
-      ipcRenderer.on(IPC_EVENTS.worktreeLogEntry, onEntry);
-      ipcRenderer.on(IPC_EVENTS.worktreeLogEnd, onEnd);
+      const onEntries = (_e: unknown, p: SessionLogEntriesEvent) => handlers.onEntries(p);
+      const onGone = (_e: unknown, p: SessionLogGoneEvent) => handlers.onGone(p);
+      ipcRenderer.on(IPC_EVENTS.sessionLogInit, onInit);
+      ipcRenderer.on(IPC_EVENTS.sessionLogEntries, onEntries);
+      ipcRenderer.on(IPC_EVENTS.sessionLogGone, onGone);
       return () => {
-        ipcRenderer.removeListener(IPC_EVENTS.worktreeLogState, onState);
-        ipcRenderer.removeListener(IPC_EVENTS.worktreeLogInit, onInit);
-        ipcRenderer.removeListener(IPC_EVENTS.worktreeLogEntry, onEntry);
-        ipcRenderer.removeListener(IPC_EVENTS.worktreeLogEnd, onEnd);
+        ipcRenderer.removeListener(IPC_EVENTS.sessionLogInit, onInit);
+        ipcRenderer.removeListener(IPC_EVENTS.sessionLogEntries, onEntries);
+        ipcRenderer.removeListener(IPC_EVENTS.sessionLogGone, onGone);
       };
     },
   },

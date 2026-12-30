@@ -150,7 +150,7 @@ describe.each(kinds)("hooks from a subfolder of the $kind (202)", ({ home: homeO
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, "session.json"), "{}");
       run(script, { hook_event_name: "SessionEnd", reason: "logout" }, sub());
-      expect(fs.existsSync(dir)).toBe(false);
+      expect(fs.existsSync(path.join(dir, "ended.json"))).toBe(true); // 443: kept, marked ended
       expect(fs.existsSync(path.join(homeOf(), ".claude", "maestro.json"))).toBe(true);
     }
   );
@@ -230,7 +230,7 @@ describe("the channel write guard's attempt log (202)", () => {
 
     run("maestro-session-cleanup.cjs", { hook_event_name: "SessionEnd", reason: "logout" }, worktree);
 
-    expect(fs.existsSync(wtState.dir)).toBe(false);
+    expect(fs.existsSync(path.join(wtState.dir, "ended.json"))).toBe(true); // 443: kept, marked ended
     expect(fs.readFileSync(channelWriteLogPath(root), "utf8")).toBe(before);
     expect(logLines()).toHaveLength(2);
   });

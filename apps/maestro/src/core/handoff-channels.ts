@@ -40,7 +40,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { writeAtomic } from "./runtime-helpers.js";
 import { readSession } from "./session-runtime.js";
-import { isResumableEnd, isValidSessionId, listSessionIds, sessionPathsFor } from "./session-paths.js";
+import { isResumableEnd, isSessionEnded, isValidSessionId, listSessionIds, sessionPathsFor } from "./session-paths.js";
 import { mainCheckoutRoot } from "./worktree.js";
 import {
   listFilesNoFollow,
@@ -821,7 +821,12 @@ export function laneOwnerStates(projectDir: string): { id: string; state: string
   const out: { id: string; state: string | null }[] = [];
   for (const root of new Set([mainCheckoutRoot(projectDir), projectDir])) {
     const claudeDir = path.join(root, ".claude");
-    for (const id of listSessionIds(claudeDir)) out.push({ id, state: sessionPathsFor(claudeDir, id)?.state ?? null });
+    for (const id of listSessionIds(claudeDir)) {
+      const paths = sessionPathsFor(claudeDir, id);
+      // `443`: a folder a final SessionEnd kept (marked ended) owns no lane and no run.
+      if (paths && isSessionEnded(paths.dir)) continue;
+      out.push({ id, state: paths?.state ?? null });
+    }
   }
   return out;
 }

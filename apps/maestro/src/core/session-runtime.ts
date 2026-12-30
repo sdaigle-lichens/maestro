@@ -66,8 +66,8 @@ export function readSession(p: string | null): MaestroSession {
 }
 
 /**
- * Not `writeAtomic`, which creates the folder: a session's folder is deleted when the session ends, and a
- * late write must fail there, not bring it back (the hand-back gate stays silent on that failure).
+ * Not `writeAtomic`, which creates the folder: a session's folder is deleted by the app-start sweep (`443`), and
+ * a late write must fail there, not bring it back (the hand-back gate stays silent on that failure).
  */
 export function writeSession(p: string, session: MaestroSession): void {
   const tmp = p + ".tmp";
@@ -79,8 +79,8 @@ export function writeSession(p: string, session: MaestroSession): void {
  * The run stamp channel files are marked with (`036`). Read-or-mint: a session that already has a
  * `run_id` keeps it (every caller in one run must agree), a session that doesn't gets one written
  * back immediately, so the very first `SubagentStart`/`SubagentStop` of a run can stamp against it.
- * A FINAL `SessionEnd` deletes the session's whole directory, so the next run's first call here
- * mints a fresh id (a resumable end keeps it, and so keeps the id — `077`) — that is the whole freshness guarantee for channel delivery.
+ * A FINAL `SessionEnd` drops the `run_id` from the kept folder's session.json (`443`; it deleted the whole
+ * directory before), so the next run's first call here mints a fresh id (a resumable end keeps it, and so keeps the id — `077`) — that is the whole freshness guarantee for channel delivery.
  */
 export function ensureSessionRunId(p: string): string {
   const session = readSession(p);

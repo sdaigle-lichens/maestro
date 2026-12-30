@@ -24,14 +24,24 @@ The **Docs** page (this one) opens this same pane and loads a help skill into it
 questions about Maestro or about the underlying Claude Code concepts (plugins, skills, subagents,
 hooks, marketplaces, rules, MCP, memory) right from here.
 
-## The session log (`/session-log`)
+## A session's log (the Log tab)
 
 Once you've installed the runtime into a project (see `tools-tasks-runtime.md`) and run the
 orchestrator in a normal terminal Claude Code session, its hooks append every tool call, subagent
-dispatch, and handoff to `maestro_session.log.jsonl`. `/session-log` live-tails that file in three
-panes, turning the raw entries into a readable timeline of which agent ran, what it did, and how it
-handed off to the next step. This is a different session from the chat pane — it's watching a
-terminal session you started separately, not the one you're talking to in the pane.
+dispatch, and handoff to that session's log. Each live session's chat view has a **Chat / Log**
+switch: **Log** live-tails that one session's log in panes that fit the page's width, turning the
+raw entries into a readable timeline of which agent ran, what it did, and how it handed off to the
+next step. The switch is on every tab of a manager's page (the manager's own and each worker's).
+This is a different session from the chat pane — it's watching a terminal session you started
+separately, not the one you're talking to in the pane.
+
+**Other sessions**, a section of the sidebar, lists the live sessions that are not a manager and
+not already in a live manager's tabs, such as a session started outside any epic or a worker whose
+manager is closed. Each opens read only, with the same Chat / Log switch. A session leaves the list
+once it closes; one that comes back (after the computer slept, say) shows again.
+
+A closed session appears nowhere in the app, but its log folder is kept for 7 days after its last
+activity, so you can ask Claude to show or search it; the clean-up at app start then deletes it.
 
 When one agent hands work to another, the payload it passes along shows up in the receiving
 agent's own **Input** panel, labelled "Delivered from @\<sender\>" — and the left list and card both

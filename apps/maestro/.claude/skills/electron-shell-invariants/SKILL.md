@@ -229,7 +229,7 @@ guarantees) — that half belongs to `claude-session-bridge`'s own "invariants a
 | `apps/maestro/scripts/branded-electron.ts` | `brandedElectron`: the renamed Electron.app copy macOS runs in `dev` and `start`. |
 | `apps/maestro/src/main/project-store.ts` | `getState()`, `currentRoot()`, the read-once pruning rule. |
 | `apps/maestro/src/renderer/src/utils/call-main.ts` | `callMain()` — the one place a fallible IPC call is supposed to go through. |
-| `apps/maestro/src/renderer/src/utils/session-log-context.tsx`, `.../session-context.tsx` | Single-owner subscribers each retargeted on project switch — a `log-view`/`claude-session-bridge` concern, cited here as an instance of the keying pattern. (`.../worktree-log-context.tsx` and `.../managers-context.tsx` are the opposite case: state that deliberately survives a switch.) |
+| `apps/maestro/src/renderer/src/utils/session-context.tsx` | Single-owner subscribers each retargeted on project switch — a `log-view`/`claude-session-bridge` concern, cited here as an instance of the keying pattern. (`.../managers-context.tsx` is the opposite case: state that deliberately survives a switch.) |
 | `apps/maestro/src/core/config-watch.ts`, `.../renderer/src/utils/config-watch-context.tsx` | Main-owned `maestro.json` poller and the provider that invalidates the router on `configChanged`. |
 | `apps/maestro/test/isolation.test.ts` | The process-boundary assertions this skill describes, plus the Claude-bridge-specific ones `claude-session-bridge` owns. |
 | `apps/maestro/test/workflow-store.test.ts` | Pins the `projectRoot`-keyed store half of the keying pattern. |

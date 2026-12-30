@@ -7,7 +7,7 @@
  *
  * A `task-<NNN>` scope is finished when every tracker entry numbered `NNN` is `done`, carries no
  * `unmerged` flag, and either has a `merged` landing record or has no landing record and nothing
- * in its folder changed for {@link SESSION_SWEEP_IDLE_CAP_MS} and no local `task-<NNN>` branch exists
+ * in its folder changed for {@link FINISHED_SCOPE_IDLE_MS} and no local `task-<NNN>` branch exists
  * (a task that never had a branch: one done on a branch in the main checkout has no `unmerged`
  * flag, so its branch keeps the folder). A
  * `pr-opened` or `refused` landing keeps it. No other live session may own the scope. Whatever
@@ -41,7 +41,6 @@ import {
 import { isSessionLive } from "./claims.js";
 import { isContainerWorker } from "./docker-worker.js";
 import { parseLandingRecord } from "./landing-record.js";
-import { SESSION_SWEEP_IDLE_CAP_MS } from "./session-sweep.js";
 import { SESSION_WORKTREE_NAME, isValidSessionId, sessionPathsFor, sessionsRoot } from "./session-paths.js";
 import {
   type ListedFile,
@@ -53,6 +52,12 @@ import {
   unlinkFileNoFollow,
 } from "./no-follow-fs.js";
 import { mainCheckoutRoot, worktreePathFor } from "./worktree.js";
+
+/**
+ * How long a finished task's folder with no landing record must sit unchanged before it goes: 24 hours, the
+ * session sweep's old cap, kept here when `443` moved session retention to 7 days.
+ */
+export const FINISHED_SCOPE_IDLE_MS = 24 * 60 * 60 * 1000;
 
 const TASK_SCOPE_RE = /^task-(\d+)$/;
 const TRACKER_PATH = path.join(".claude", "maestro-tasks", "status.json");
@@ -171,7 +176,7 @@ function trackerFinished(
   // task done on `task-<NNN>` in the main checkout carries no `unmerged` flag, so its branch is the
   // only sign it may still be unmerged. A branch, or refs that cannot be read, keeps the folder.
   if (taskBranchState(mainRoot, num) !== "absent") return false;
-  return now - newestMtime(scopeDir) > SESSION_SWEEP_IDLE_CAP_MS;
+  return now - newestMtime(scopeDir) > FINISHED_SCOPE_IDLE_MS;
 }
 
 /**

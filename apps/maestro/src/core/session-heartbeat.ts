@@ -28,6 +28,7 @@ import { HEARTBEAT_INTERVAL_ENV, HEARTBEAT_INTERVAL_MS, HEARTBEAT_STALE_MS } fro
 import { isProcessAlive } from "./runtime-helpers.js";
 import { BUSYBOX, isShellProgram } from "./shell-names.js";
 import {
+  isSessionEnded,
   SESSION_HEARTBEAT_NAME,
   SESSION_HEARTBEAT_PID_NAME,
   sessionDirsFor,
@@ -38,9 +39,11 @@ import {
  * The heartbeat's say on whether the session in `dir` is live: `true`/`false` when a `heartbeat`
  * file exists (fresh within `HEARTBEAT_STALE_MS` or not), `null` when there is none — the caller
  * then falls back to the log rule. A heartbeat that exists but is stale is dead even if the log is
- * fresh: that is what makes an ended session reclaimable at once.
+ * fresh: that is what makes an ended session reclaimable at once. `443`: a directory a final SessionEnd
+ * marked ended (`SESSION_ENDED_NAME`) is dead whatever its heartbeat says.
  */
 export function heartbeatVerdict(dir: string, now: number = Date.now()): boolean | null {
+  if (isSessionEnded(dir)) return false;
   let mtimeMs: number;
   try {
     mtimeMs = fs.statSync(path.join(dir, SESSION_HEARTBEAT_NAME)).mtimeMs;
@@ -131,6 +134,8 @@ function stamp(dir: string, atMs: number): void {
 export function heartbeatTick(input: HeartbeatTickInput): HeartbeatTickResult {
   const dirs = input.sessionDirs.filter(isDir);
   if (dirs.length === 0) return "stop";
+  // `443`: a final SessionEnd kept the folder but ended the session (a `/clear` leaves claude running).
+  if (dirs.some(isSessionEnded)) return "stop";
   if (input.pidFile) {
     let owner: number | null = null;
     try {
