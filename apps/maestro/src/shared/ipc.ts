@@ -65,6 +65,13 @@ import type {
   ManagerPinnedQuestion,
   ManagerQuestionOption,
   ManagerToolCall,
+  ManagerWorkerState,
+  ManagerWorkerTab,
+  ManagerWorkersResult,
+  WorkerActivity,
+  WorkerConversation,
+  WorkerConversationEntry,
+  WorkerConversationResult,
   SessionLogEntry,
   SessionLogHandoffIssue,
   WorktreeTabInfo,
@@ -235,6 +242,13 @@ export type {
   ManagerPinnedQuestion,
   ManagerQuestionOption,
   ManagerToolCall,
+  ManagerWorkerState,
+  ManagerWorkerTab,
+  ManagerWorkersResult,
+  WorkerActivity,
+  WorkerConversation,
+  WorkerConversationEntry,
+  WorkerConversationResult,
   SessionLogEntry,
   SessionLogHandoffIssue,
   ChannelDelivery,
@@ -898,6 +912,14 @@ export const IPC = {
   // screen changed since the page read it; `openReview` opens the pending approval's latest review file.
   managersAnswer: "managers:answer",
   managersOpenReview: "managers:openReview",
+  // `442`: the manager page's worker tabs, read only. `workers` = the manager's ongoing workers (header tabs) and
+  // starts watching their panes; `workerConversation` = one worker's conversation (only the open tab's); `focusWorker`
+  // = "Open in herdr" on a worker tab; `unwatchWorkers` = the page closed. The renderer sends the manager key and the
+  // worker's recorded name, never a pane id or path. No reply, pick or menu channel takes a worker.
+  managersWorkers: "managers:workers",
+  managersWorkerConversation: "managers:workerConversation",
+  managersFocusWorker: "managers:focusWorker",
+  managersUnwatchWorkers: "managers:unwatchWorkers",
 
   createOptions: "create:options",
   createScaffold: "create:scaffold",
@@ -1022,6 +1044,9 @@ export const IPC_EVENTS = {
   // `363`: the manager keys herdr reported activity for (after their event-driven refresh), sent whether or not the
   // snapshot changed: a fast turn can leave the snapshot as it was while the manager's page has a new message.
   managersActivity: "managers:activity",
+  // `442`: the worker tabs to reload (`{key, worker}[]`): an event for a shown worker's pane (about 0.3-1 s), a newer
+  // transcript stamp while it works (within 5 s), or the 15 s backstop poll (every shown worker).
+  managersWorkerActivity: "managers:workerActivity",
 } as const;
 
 // `065`. One tab per live session across every project the app knows about, so every push off
@@ -1594,6 +1619,29 @@ export interface MaestroApi {
     answer(key: string, button: ManagerMenuButton, seenScreen: string): Promise<ManagerAnswerResult>;
     /** `269`: opens the latest review file of the pending approval (`page.menu.reviewFile`) with the OS's default app. */
     openReview(key: string): Promise<ManagerOpenReviewResult>;
+    /**
+     * `442`: the manager's ongoing workers, as the header's tabs (task number, title, state from herdr or
+     * `not-running`), read fresh. Also starts watching them for this key: their panes join herdr's event
+     * subscription, and `onWorkerActivity` names a tab to reload. Re-call it on `onWorkerActivity` and `onChanged`.
+     * `unknown`: the key names no manager.
+     */
+    workers(key: string): Promise<ManagerWorkersResult>;
+    /**
+     * `442`: one ongoing worker's conversation (`worker` = its tab's `name`), read fresh and read only. Call it only
+     * for the open tab. `finished`: the worker finished (drop its tab, show the manager's); `unknown`: no such
+     * manager or worker. A readable-false conversation shows `unreadableReason` and disables "Open in herdr".
+     */
+    workerConversation(key: string, worker: string): Promise<WorkerConversationResult>;
+    /** `442`: "Open in herdr" on a worker tab: focuses its recorded pane after the same checks. Nothing is typed. */
+    focusWorker(key: string, worker: string): Promise<ManagerFocusResult>;
+    /** `442`: the manager page for `key` closed (or left): stop watching its workers. */
+    unwatchWorkers(key: string): Promise<void>;
+    /**
+     * `442`: worker tabs to reload: re-read `workers(key)` for the header, and `workerConversation` when one of them
+     * is the open tab. Expected delay: about 0.3-1 s after a status change, within about 5 s for new messages while
+     * the worker works, 15 s at most otherwise. Returns the unsubscribe.
+     */
+    onWorkerActivity(cb: (activity: WorkerActivity[]) => void): () => void;
   };
   /**
    * The four create-* forms. Two operations, mirroring the bridge's own split for the same reason:

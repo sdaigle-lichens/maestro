@@ -10,6 +10,7 @@ import type {
   MaestroApi,
   ManagersSnapshot,
   MaestroTask,
+  WorkerActivity,
   ProjectState,
   SaveInput,
   SessionEvent,
@@ -219,6 +220,10 @@ const api: MaestroApi = {
     completions: (key) => ipcRenderer.invoke(IPC.managersCompletions, key),
     answer: (key, button, seenScreen) => ipcRenderer.invoke(IPC.managersAnswer, key, button, seenScreen),
     openReview: (key) => ipcRenderer.invoke(IPC.managersOpenReview, key),
+    workers: (key) => ipcRenderer.invoke(IPC.managersWorkers, key),
+    workerConversation: (key, worker) => ipcRenderer.invoke(IPC.managersWorkerConversation, key, worker),
+    focusWorker: (key, worker) => ipcRenderer.invoke(IPC.managersFocusWorker, key, worker),
+    unwatchWorkers: (key) => ipcRenderer.invoke(IPC.managersUnwatchWorkers, key),
     onChanged: (cb) => {
       const listener = (_e: unknown, snapshot: ManagersSnapshot) => cb(snapshot);
       ipcRenderer.on(IPC_EVENTS.managersChanged, listener);
@@ -230,6 +235,19 @@ const api: MaestroApi = {
       };
       ipcRenderer.on(IPC_EVENTS.managersActivity, listener);
       return () => ipcRenderer.removeListener(IPC_EVENTS.managersActivity, listener);
+    },
+    onWorkerActivity: (cb) => {
+      const listener = (_e: unknown, activity: unknown) => {
+        if (!Array.isArray(activity)) return;
+        cb(
+          activity.filter(
+            (a): a is WorkerActivity =>
+              !!a && typeof (a as WorkerActivity).key === "string" && typeof (a as WorkerActivity).worker === "string"
+          )
+        );
+      };
+      ipcRenderer.on(IPC_EVENTS.managersWorkerActivity, listener);
+      return () => ipcRenderer.removeListener(IPC_EVENTS.managersWorkerActivity, listener);
     },
   },
   create: {

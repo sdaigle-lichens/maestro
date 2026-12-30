@@ -131,3 +131,5 @@ apps/maestro/src/core/manager-page.ts
 # Manager page absorbed messages (441): decides which mid-turn transcript entry shows as the user's own message
 apps/maestro/src/core/manager-absorbed.ts
 apps/maestro/src/core/manager-question-memory.ts
+# Manager page worker tabs (442): resolves a worker name to its pane and session, reads a kept transcript as untrusted input, and decides which rows show as the manager's messages
+apps/maestro/src/core/worker-conversation.ts

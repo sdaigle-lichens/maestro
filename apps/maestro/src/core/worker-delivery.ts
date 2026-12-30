@@ -450,8 +450,11 @@ function paneRefusal(
   return null;
 }
 
-/** Another unfinished worker, in any epic or (`235`) task scope, recorded on the same pane. */
-function otherWorkerOnPane(projectRoot: string, slug: string, name: string, pane: string): string | null {
+/**
+ * Another unfinished worker, in any epic or (`235`) task scope, recorded on the same pane. `442`: also the manager
+ * page's worker tab check (`worker-conversation.ts`), so there is one shared-pane rule.
+ */
+export function otherWorkerOnPane(projectRoot: string, slug: string, name: string, pane: string): string | null {
   for (const epic of listManagerScopes(projectRoot)) {
     const other = (readEpicState(projectRoot, epic)?.workers ?? []).find(
       (w) => !w.finished_at && w.pane?.trim() === pane && !(epic === slug && w.name === name)
