@@ -150,3 +150,9 @@ WORKER HOLD on 445 (user, 2026-12-29: "don't start another worker yet"): start n
 442 merged 2026-12-29 (8dd9dcfd, not pushed), worker closed, worktree and branch cleanup run. No prune: 441 CLEANUP HOLD still on. WORKER HOLD
 still on: covers 443 (unblocked by 442) and 445. Hand checks owed by the user: tabs appear/go with workers, Docker chat updates
 (~5 s), "Open in herdr", header with several workers. Follow-up idea, not planned: split core/contracts.ts (3112 lines) and core/agent-sdk.ts.
+
+445 started 2026-12-30 (user: "yes" to starting 445 and keeping 443 on hold): Docker worker manager-sidebar-445, pane w1:p2C, claimed. WORKER
+HOLD lifted for 445 only; 443 stays on hold until the user says so, even when `ready` says [spawn]. 441 CLEANUP HOLD still on, no prune.
+
+441 CLEANUP HOLD lifted (user, 2026-12-30: metrics done), replaces every 441 hold above. 441 closed, worktree and branch removed, prune
+run (one old image, 2.6 GB). Image builds and prunes are normal again. token-saving told (note n009, manager now maestro-mgr-ed59e813).
