@@ -38,9 +38,16 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { writeAtomic } from "./runtime-helpers.js";
+import { updateSessionState } from "./session-state.js";
 import { readSession } from "./session-runtime.js";
-import { isResumableEnd, isSessionEnded, isValidSessionId, listSessionIds, sessionPathsFor } from "./session-paths.js";
+import {
+  ensureSessionPaths,
+  isResumableEnd,
+  isSessionEnded,
+  isValidSessionId,
+  listSessionIds,
+  sessionPathsFor,
+} from "./session-paths.js";
 import { mainCheckoutRoot } from "./worktree.js";
 import {
   listFilesNoFollow,
@@ -877,24 +884,25 @@ export function recordActiveTask(
   sessionId: unknown,
   task: string
 ): { scope: string; priorScope: string; retired: string[] } | null {
-  const paths = sessionPathsFor(path.join(projectDir, ".claude"), sessionId);
+  if (!isValidSessionId(sessionId)) return null;
+  // A claim is the live session's own explicit act, so its folder is made when missing, even for a session the app's
+  // sweep deleted (`451`: `revive`).
+  const paths = ensureSessionPaths(path.join(projectDir, ".claude"), { session_id: sessionId }, undefined, {
+    revive: true,
+  });
   if (!paths) return null;
-  const prior = readJsonObject(paths.state);
+  // `451`: set on a fresh read under the session's lock; a file that does not parse is left as it is (throws).
+  let prior: Record<string, unknown> = {};
+  let next: Record<string, unknown> = {};
+  updateSessionState(paths.state, (fresh) => {
+    prior = fresh;
+    next = { ...fresh, active_task: path.basename(task) };
+    return next;
+  });
   const priorScope = channelScopeFromState(prior, sessionId);
-  const next = { ...prior, active_task: path.basename(task) };
-  writeAtomic(paths.state, JSON.stringify(next, null, 2));
   const scope = channelScopeFromState(next, sessionId);
   const retired = scope === priorScope ? [] : retireScope(projectDir, priorScope, sessionId);
   return { scope, priorScope, retired };
-}
-
-function readJsonObject(p: string): Record<string, unknown> {
-  try {
-    const raw: unknown = JSON.parse(fs.readFileSync(p, "utf8"));
-    return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
-  } catch {
-    return {};
-  }
 }
 
 /**

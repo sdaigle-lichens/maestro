@@ -153,11 +153,12 @@ describe("noteEntrance", () => {
     expect(stateOf()).toMatchObject({ run_id: "r1", active_task: "001-a.md", session_name: WORKER });
   });
 
-  it("recovers from an unparseable session.json instead of throwing", () => {
+  // `451`: the hook fails open and never overwrites a session.json that does not parse.
+  it("does not throw on an unparseable session.json and leaves it byte-identical", () => {
     fs.mkdirSync(sessionDir(), { recursive: true });
     fs.writeFileSync(path.join(sessionDir(), "session.json"), "{not json");
     expect(noteEntrance(claudeDir, ID, "worker")).toBe(WORKER);
-    expect(stateOf().session_name).toBe(WORKER);
+    expect(fs.readFileSync(path.join(sessionDir(), "session.json"), "utf8")).toBe("{not json");
   });
 
   it("a recorded custom name is kept by a later entrance", () => {

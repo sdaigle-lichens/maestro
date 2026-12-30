@@ -37,12 +37,10 @@ import {
   createFileNoFollow,
   ensureIgnoredFolderNoFollow,
   errCode,
-  inFolder,
   isLinkRefusal,
   mkdirNoFollow,
   readDirNoFollow,
   readFileNoFollow,
-  removeNoFollow,
   withLinkAdvice,
   writeFileNoFollow,
 } from "./no-follow-fs.js";
@@ -126,7 +124,8 @@ import {
   WORKER_RUNTIME_SCRIPT,
   type WorkerRuntime,
 } from "./worker-runtime.js";
-import { shellQuoteAlways, sleepSync } from "./runtime-helpers.js";
+import { shellQuoteAlways } from "./runtime-helpers.js";
+import { withDirLock } from "./dir-lock.js";
 import { excludedCommandHint, protectedCommandWithWhy } from "./protected-plugin.js";
 
 export const EPICS_DIR = path.join(".claude", "epics");
@@ -479,55 +478,12 @@ function now(): string {
  * Run `fn` while holding the epic's lock directory. A lock older than LOCK_STALE_MS is broken.
  * `171`: the lock holds an owner token, and release removes it only while the token is still ours,
  * so a writer whose lock was broken as stale never deletes the lock the next writer now holds.
+ * `387`: a container can write the epic folder, so every lock act is no-follow with the epic folder as the root.
+ * `451`: the lock itself is the shared `dir-lock.ts`, also used for a session's state.
  */
 function withLock<T>(dir: string, fn: () => T): T {
-  const lock = path.join(dir, LOCK_DIR);
-  const owner = path.join(lock, "owner");
-  const token = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  const start = Date.now();
-  // `387`: a container can write the epic folder, so the lock folder is made, its owner file created
-  // (exclusive), read and removed only through no-follow acts with the epic folder as the root: a link
-  // planted as the lock folder or the owner file is never written, read or emptied through. A planted link as
-  // the lock folder reads as a held lock until it is stale, then is unlinked (never followed).
   fs.mkdirSync(dir, { recursive: true });
-  for (;;) {
-    let made = false;
-    try {
-      mkdirExclusiveNoFollow(dir, lock);
-      made = true;
-      withLinkAdvice(() => createFileNoFollow(dir, owner, token));
-      break;
-    } catch (err) {
-      if (made) {
-        removeNoFollow(dir, lock); // never leave a lock folder this writer made without its owner
-        throw err;
-      }
-      if (errCode(err) !== "EEXIST") throw err;
-      try {
-        if (Date.now() - fs.lstatSync(lock).mtimeMs > LOCK_STALE_MS) removeNoFollow(dir, lock);
-      } catch {
-        // released between our mkdir and this stat: retry
-      }
-      if (Date.now() - start > LOCK_WAIT_MS) throw new Error(`epic is locked by another writer (${lock})`);
-      sleepSync(15);
-    }
-  }
-  try {
-    return fn();
-  } finally {
-    let mine = false;
-    try {
-      mine = readFileNoFollow(dir, owner) === token;
-    } catch {
-      // the lock is gone (broken as stale and released by its next holder), or not ours: nothing to remove
-    }
-    if (mine) removeNoFollow(dir, lock);
-  }
-}
-
-/** `387`: `mkdir` of the folder `dir` below `root`, failing `EEXIST` when anything (a link included) is there. */
-function mkdirExclusiveNoFollow(root: string, dir: string): void {
-  withLinkAdvice(() => inFolder(root, path.dirname(dir), (at) => fs.mkdirSync(at(path.basename(dir)))));
+  return withDirLock(dir, path.join(dir, LOCK_DIR), { waitMs: LOCK_WAIT_MS, staleMs: LOCK_STALE_MS, what: "epic" }, fn);
 }
 
 export function readEpicState(projectRoot: string, slug: string): EpicState | null {

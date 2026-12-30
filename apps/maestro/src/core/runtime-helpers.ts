@@ -2,11 +2,12 @@
 // of (a process probe, a blocking sleep, an atomic write, path resolution, shell quoting, a worktree's
 // `gitdir` line, a task's file stem, the task-body heading test).
 //
-// `fs`/`path` only: no `child_process`, no `node:sqlite`, no project import, so every plugin bundle can
+// `fs`/`path`/`crypto` only: no `child_process`, no `node:sqlite`, no project import, so every plugin bundle can
 // carry it and no import cycle can run through it.
 
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 
 // ── processes ───────────────────────────────────────────────────────────────────────────────────
 
@@ -39,7 +40,7 @@ export function sleepSync(ms: number): void {
  */
 export function writeAtomic(file: string, text: string): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
+  const tmp = `${file}.${process.pid}.${crypto.randomBytes(6).toString("hex")}.tmp`; // `451`: unique to this write
   try {
     fs.writeFileSync(tmp, text);
     fs.renameSync(tmp, file);

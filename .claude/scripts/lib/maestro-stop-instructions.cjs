@@ -51,9 +51,9 @@ __export(maestro_stop_instructions_exports, {
 module.exports = __toCommonJS(maestro_stop_instructions_exports);
 
 // src/core/epics.ts
-var import_node_fs31 = __toESM(require("node:fs"), 1);
-var import_node_os5 = __toESM(require("node:os"), 1);
-var import_node_path30 = __toESM(require("node:path"), 1);
+var import_node_fs33 = __toESM(require("node:fs"), 1);
+var import_node_os6 = __toESM(require("node:os"), 1);
+var import_node_path32 = __toESM(require("node:path"), 1);
 
 // src/core/worktree.ts
 var import_node_fs2 = __toESM(require("node:fs"), 1);
@@ -228,6 +228,7 @@ var import_node_path19 = __toESM(require("node:path"), 1);
 // src/core/session-paths.ts
 var import_node_fs17 = __toESM(require("node:fs"), 1);
 var import_node_path18 = __toESM(require("node:path"), 1);
+var SESSION_STATE_NAME = "session.json";
 
 // src/core/hook-registrations.ts
 var SCRIPTS_VAR = '$(git rev-parse --show-toplevel 2>/dev/null || echo "$CLAUDE_PROJECT_DIR")/.claude/scripts';
@@ -318,8 +319,8 @@ var import_node_path22 = __toESM(require("node:path"), 1);
 var TESTED_MAX_BYTES = 64 * 1024;
 
 // src/core/tasks.ts
-var import_node_fs27 = __toESM(require("node:fs"), 1);
-var import_node_path26 = __toESM(require("node:path"), 1);
+var import_node_fs29 = __toESM(require("node:fs"), 1);
+var import_node_path28 = __toESM(require("node:path"), 1);
 
 // src/core/landing-record.ts
 var text = (v) => typeof v === "string" && v.trim() !== "";
@@ -335,18 +336,32 @@ function parseLandingRecord(value) {
 }
 
 // src/core/claims.ts
+var import_node_fs28 = __toESM(require("node:fs"), 1);
+var import_node_path27 = __toESM(require("node:path"), 1);
+
+// src/core/handoff-channels.ts
 var import_node_fs26 = __toESM(require("node:fs"), 1);
 var import_node_path25 = __toESM(require("node:path"), 1);
 
-// src/core/handoff-channels.ts
-var import_node_fs24 = __toESM(require("node:fs"), 1);
+// src/core/session-state.ts
+var import_node_fs23 = __toESM(require("node:fs"), 1);
+var import_node_path24 = __toESM(require("node:path"), 1);
+
+// src/core/dir-lock.ts
+var import_node_fs22 = __toESM(require("node:fs"), 1);
+var import_node_os4 = __toESM(require("node:os"), 1);
 var import_node_path23 = __toESM(require("node:path"), 1);
+var DIR_LOCK_UNJUDGED_MS = 10 * 6e4;
+var NOFOLLOW = import_node_fs22.default.constants.O_NOFOLLOW ?? 0;
+
+// src/core/session-state.ts
+var SESSION_STATE_LOCK_NAME = `${SESSION_STATE_NAME}.lock`;
 
 // src/core/session-runtime.ts
-var import_node_fs23 = __toESM(require("node:fs"), 1);
+var import_node_fs25 = __toESM(require("node:fs"), 1);
 
 // src/core/session-usage.ts
-var import_node_fs22 = __toESM(require("node:fs"), 1);
+var import_node_fs24 = __toESM(require("node:fs"), 1);
 var TAIL_CHUNK_BYTES = 64 * 1024;
 var MAX_TAIL_BYTES = 4 * 1024 * 1024;
 
@@ -358,18 +373,18 @@ var HEARTBEAT_STALE_MS = 3 * 60 * 1e3;
 var EMPTY_DIR_GRACE_MS = 60 * 60 * 1e3;
 
 // src/core/session-heartbeat.ts
-var import_node_fs25 = __toESM(require("node:fs"), 1);
-var import_node_path24 = __toESM(require("node:path"), 1);
+var import_node_fs27 = __toESM(require("node:fs"), 1);
+var import_node_path26 = __toESM(require("node:path"), 1);
 
 // src/core/tasks.ts
 var TASKS_SUBDIR = ".claude/maestro-tasks";
 var STATUS_FILE = "status.json";
 function tasksDirFor(projectRoot) {
-  return import_node_path26.default.join(mainCheckoutRoot(projectRoot), TASKS_SUBDIR);
+  return import_node_path28.default.join(mainCheckoutRoot(projectRoot), TASKS_SUBDIR);
 }
 function readStatusMap(dir) {
   try {
-    return statusMapOf(import_node_fs27.default.readFileSync(import_node_path26.default.join(dir, STATUS_FILE), "utf8"));
+    return statusMapOf(import_node_fs29.default.readFileSync(import_node_path28.default.join(dir, STATUS_FILE), "utf8"));
   } catch {
     return {};
   }
@@ -400,25 +415,25 @@ function trackerEntries(map) {
 }
 
 // src/core/landing-guards.ts
-var import_node_fs28 = __toESM(require("node:fs"), 1);
-var import_node_path27 = __toESM(require("node:path"), 1);
+var import_node_fs30 = __toESM(require("node:fs"), 1);
+var import_node_path29 = __toESM(require("node:path"), 1);
 
 // src/core/session-name.ts
-var import_node_fs29 = __toESM(require("node:fs"), 1);
-var import_node_path28 = __toESM(require("node:path"), 1);
+var import_node_fs31 = __toESM(require("node:fs"), 1);
+var import_node_path30 = __toESM(require("node:path"), 1);
 
 // src/core/manager-channels.ts
-var import_node_fs30 = __toESM(require("node:fs"), 1);
-var import_node_os4 = __toESM(require("node:os"), 1);
-var import_node_path29 = __toESM(require("node:path"), 1);
+var import_node_fs32 = __toESM(require("node:fs"), 1);
+var import_node_os5 = __toESM(require("node:os"), 1);
+var import_node_path31 = __toESM(require("node:path"), 1);
 var MANAGER_AUTOCOMPACT = "140k";
 var MANAGER_AUTOCOMPACT_ARGS = ["--autocompact", MANAGER_AUTOCOMPACT];
 var MANAGER_AUTOCOMPACT_FLAG = MANAGER_AUTOCOMPACT_ARGS.join(" ");
-var CHANNELS_BLOCKED_FILE = import_node_path29.default.join(".claude", "maestro_channels_blocked.json");
+var CHANNELS_BLOCKED_FILE = import_node_path31.default.join(".claude", "maestro_channels_blocked.json");
 
 // src/core/epics.ts
-var EPICS_DIR = import_node_path30.default.join(".claude", "epics");
-var MANAGED_TASKS_DIR = import_node_path30.default.join(".claude", "managed-tasks");
+var EPICS_DIR = import_node_path32.default.join(".claude", "epics");
+var MANAGED_TASKS_DIR = import_node_path32.default.join(".claude", "managed-tasks");
 var STATE_FILE = "state.json";
 var SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 function isValidEpicSlug(slug) {
@@ -432,16 +447,16 @@ function isTaskScope(scope) {
   return TASK_SCOPE.test(scope);
 }
 function taskScopeFor(filename) {
-  const num = /^(\d{1,6})-/.exec(import_node_path30.default.basename(filename))?.[1];
+  const num = /^(\d{1,6})-/.exec(import_node_path32.default.basename(filename))?.[1];
   return num ? `task:${num}` : null;
 }
 function canonicalScope(projectRoot, scope) {
   const num = taskScopeNumber(scope);
   if (!num) return scope;
-  const root = import_node_path30.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR);
-  if (import_node_fs31.default.existsSync(import_node_path30.default.join(root, num, STATE_FILE))) return scope;
+  const root = import_node_path32.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR);
+  if (import_node_fs33.default.existsSync(import_node_path32.default.join(root, num, STATE_FILE))) return scope;
   try {
-    const match = import_node_fs31.default.readdirSync(root).filter((d) => /^\d{1,6}$/.test(d) && Number(d) === Number(num) && import_node_fs31.default.existsSync(import_node_path30.default.join(root, d, STATE_FILE))).sort()[0];
+    const match = import_node_fs33.default.readdirSync(root).filter((d) => /^\d{1,6}$/.test(d) && Number(d) === Number(num) && import_node_fs33.default.existsSync(import_node_path32.default.join(root, d, STATE_FILE))).sort()[0];
     return match ? `task:${match}` : scope;
   } catch {
     return scope;
@@ -449,9 +464,9 @@ function canonicalScope(projectRoot, scope) {
 }
 function epicDirFor(projectRoot, slug) {
   const num = taskScopeNumber(canonicalScope(projectRoot, slug));
-  if (num) return import_node_path30.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR, num);
+  if (num) return import_node_path32.default.join(mainCheckoutRoot(projectRoot), MANAGED_TASKS_DIR, num);
   if (!isValidEpicSlug(slug)) return null;
-  return import_node_path30.default.join(mainCheckoutRoot(projectRoot), EPICS_DIR, slug);
+  return import_node_path32.default.join(mainCheckoutRoot(projectRoot), EPICS_DIR, slug);
 }
 function readEpicStateLoose(projectRoot, slug) {
   const dir = epicDirFor(projectRoot, slug);
@@ -460,7 +475,7 @@ function readEpicStateLoose(projectRoot, slug) {
 function parseEpicState(dir, slug) {
   let text2;
   try {
-    text2 = import_node_fs31.default.readFileSync(import_node_path30.default.join(dir, STATE_FILE), "utf8");
+    text2 = import_node_fs33.default.readFileSync(import_node_path32.default.join(dir, STATE_FILE), "utf8");
   } catch {
     return null;
   }
@@ -473,7 +488,7 @@ function parseEpicStateText(dir, slug, text2) {
     const s = data;
     return {
       // `235`: a task scope is named by its folder, whatever spelling of its number the caller used.
-      slug: isTaskScope(slug) ? `task:${import_node_path30.default.basename(dir)}` : slug,
+      slug: isTaskScope(slug) ? `task:${import_node_path32.default.basename(dir)}` : slug,
       created_at: typeof s.created_at === "string" ? s.created_at : "",
       manager: s.manager && typeof s.manager.name === "string" ? s.manager : null,
       workers: Array.isArray(s.workers) ? s.workers : [],
@@ -495,19 +510,19 @@ function recordedWorker(projectRoot, task) {
   if (!slug) return null;
   const state = readEpicStateLoose(projectRoot, slug);
   if (!state) return null;
-  const base = import_node_path30.default.basename(task);
-  const mine = state.workers.filter((w) => w.task && import_node_path30.default.basename(w.task) === base);
+  const base = import_node_path32.default.basename(task);
+  const mine = state.workers.filter((w) => w.task && import_node_path32.default.basename(w.task) === base);
   return [...mine].reverse().find((w) => !w.finished_at) ?? mine[mine.length - 1] ?? null;
 }
 function epicOfTask(projectRoot, filename) {
   return scopeOfTask(projectRoot, filename);
 }
 function scopeOfTask(projectRoot, filename) {
-  const name = import_node_path30.default.basename(filename);
+  const name = import_node_path32.default.basename(filename);
   return readTaskTracker(projectRoot)[name]?.epic ?? taskScopeOfTask(projectRoot, name);
 }
 function taskScopeOfTask(projectRoot, filename) {
-  const name = import_node_path30.default.basename(filename);
+  const name = import_node_path32.default.basename(filename);
   const scope = taskScopeFor(name);
   const dir = scope ? epicDirFor(projectRoot, scope) : null;
   if (!scope || !dir) return null;

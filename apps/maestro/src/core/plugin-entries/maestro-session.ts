@@ -44,6 +44,25 @@ export {
   SESSION_LOG_FILE,
 } from "../session-runtime.js";
 
+// `451`: every session.json write goes through one locked, re-read, unique-temp update; a file that does not
+// parse is never read as an empty session.
+export {
+  SESSION_STATE_LOCK_NAME,
+  SESSION_LOCK_WAIT_MS,
+  SESSION_LOCK_STALE_MS,
+  SessionStateUnreadableError,
+  isSessionStateUnreadable,
+  unreadableSessionMessage,
+  readSessionStrict,
+  updateSessionState,
+  writeSessionChange,
+  withSessionStateLock,
+  type SessionChange,
+  type SessionUpdateOptions,
+  type SessionUpdateResult,
+} from "../session-state.js";
+export { DirLockBusyError, isDirLockBusy } from "../dir-lock.js";
+
 // Per-session state directories (`064`). Every hook script and every orchestrator-invoked CLI
 // resolves "which session am I" through this one module — payload `session_id` → the
 // `CLAUDE_CODE_SESSION_ID` env var → `null` — and builds its paths from the result, so the three

@@ -43,6 +43,8 @@ import {
   listSessionIds,
   sessionPathsFor,
   sessionDirsFor,
+  markSessionSwept,
+  pruneSweptMarks,
   SESSION_HEARTBEAT_PID_NAME,
   SESSION_ID_ENV,
   type SessionIdEnv,
@@ -128,12 +130,22 @@ export function sweepStaleSessions(projectRoots: string[], options: SessionSweep
       const paths = sessionPathsFor(claudeDir, sessionId);
       if (!paths || !isAbandoned(paths.dir, now, idleCapMs)) continue;
       try {
-        for (const d of sessionDirsFor(claudeDir, sessionId)) fs.rmSync(d, { recursive: true, force: true });
+        // `451`: marked first, in every checkout whose folder is deleted (main's and a worktree's), so a hook firing late
+        // in any of them never brings the folder back: `ensureSessionPaths` checks the mark again after its own plain
+        // mkdir and removes what it made. A mark that can't be made keeps the session's folders.
+        const dirs = sessionDirsFor(claudeDir, sessionId);
+        for (const d of dirs) markSessionSwept(path.dirname(path.dirname(d)), sessionId);
+        for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
         removed.push({ projectRoot, sessionId });
       } catch {
         // Cannot delete: it stays, and the next sweep tries again.
       }
     }
   }
+  for (const projectRoot of new Set(projectRoots))
+    pruneSweptMarks(path.join(projectRoot, ".claude"), now, SWEPT_MARK_KEEP_MS);
   return { removed, count: removed.length };
 }
+
+/** `451`: how long a sweep mark is kept; a hook firing later than this belongs to a session long gone. */
+export const SWEPT_MARK_KEEP_MS = 30 * 24 * 60 * 60 * 1000;

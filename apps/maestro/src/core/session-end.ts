@@ -20,7 +20,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { releaseSessionClaims } from "./claims.js";
-import { inFolder, readFileNoFollow, writeAtomicNoFollow } from "./no-follow-fs.js";
+import { inFolder, replaceFileNoFollow } from "./no-follow-fs.js";
+import { updateSessionState } from "./session-state.js";
 import {
   isResumableEnd,
   LEGACY_SESSION_FILES,
@@ -108,7 +109,7 @@ function finalEnd(claudeDir: string, sessionId: string, reason: string | null, n
     try {
       if (!fs.lstatSync(dir).isDirectory()) continue;
       const at = path.join(dir, SESSION_ENDED_NAME);
-      writeAtomicNoFollow(root, at, JSON.stringify(marker) + "\n");
+      replaceFileNoFollow(root, at, JSON.stringify(marker) + "\n"); // `451`: never remakes a folder deleted meanwhile
       changed.push(at);
     } catch {
       // A directory we cannot mark (or a link on the way): its heartbeat is stamped dead below all the same.
@@ -154,12 +155,17 @@ function finalEnd(claudeDir: string, sessionId: string, reason: string | null, n
  * followed on read or write. Throws on a refusal or a malformed file.
  */
 function dropRunId(root: string, file: string): void {
-  const text = readFileNoFollow(root, file);
-  if (text === null) return;
-  const state: unknown = JSON.parse(text);
-  if (!state || typeof state !== "object" || Array.isArray(state) || !("run_id" in state)) return;
-  const { run_id: _ended, ...rest } = state as Record<string, unknown>;
-  writeAtomicNoFollow(root, file, JSON.stringify(rest, null, 2));
+  // `451`: under the session's lock, against a fresh read, no-follow below `root`; each folder end of the session
+  // (main and worktree) is visited on its own, so no redirect.
+  updateSessionState(
+    file,
+    (state) => {
+      if (!("run_id" in state)) return null;
+      const { run_id: _ended, ...rest } = state;
+      return rest;
+    },
+    { root, redirect: false }
+  );
 }
 
 /**

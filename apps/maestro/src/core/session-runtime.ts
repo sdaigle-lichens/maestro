@@ -17,6 +17,9 @@ import type { MaestroSession } from "./types.js";
 import { readJsonSafe } from "./config.js";
 import { deriveUsage } from "./session-usage.js";
 import { ensureSessionPaths, sessionPathsFor, SESSION_LOG_NAME, type SessionIdSource } from "./session-paths.js";
+import { isSessionStateUnreadable, updateSessionState } from "./session-state.js";
+import { isDirLockBusy } from "./dir-lock.js";
+import { errCode } from "./no-follow-fs.js";
 
 /** Hook scripts receive their payload on stdin. Unused by the desktop app; kept for the bundle. */
 export function readStdin(): Promise<string> {
@@ -62,17 +65,23 @@ export function readLogLines(p: string | null | undefined): Record<string, unkno
  * state already had, rather than a second branch at every call site.
  */
 export function readSession(p: string | null): MaestroSession {
-  return (p ? readJson<MaestroSession>(p) : null) ?? { workflow: null, generated_instances: [], run_id: null };
+  return (p ? readJson<MaestroSession>(p) : null) ?? blankSession();
+}
+
+/** The state a missing session.json stands for. */
+function blankSession(): MaestroSession {
+  return { workflow: null, generated_instances: [], run_id: null };
 }
 
 /**
- * Not `writeAtomic`, which creates the folder: a session's folder is deleted by the app-start sweep (`443`), and
- * a late write must fail there, not bring it back (the hand-back gate stays silent on that failure).
+ * Replace the whole state with `session`, under the session's lock (`451`, `session-state.ts`): a unique temp name,
+ * no folder created (a session's folder is deleted by the app-start sweep, `443`, and a late write must fail there,
+ * not bring it back), and never over a file that does not parse (`SessionStateUnreadableError`). A writer that
+ * changes part of the state uses `updateSessionState` (its change applied to a fresh read) or
+ * `writeSessionChange` (a state computed earlier) instead, so another writer's change made meanwhile is kept.
  */
 export function writeSession(p: string, session: MaestroSession): void {
-  const tmp = p + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(session, null, 2));
-  fs.renameSync(tmp, p);
+  updateSessionState(p, () => session as unknown as Record<string, unknown>);
 }
 
 /**
@@ -85,9 +94,25 @@ export function writeSession(p: string, session: MaestroSession): void {
 export function ensureSessionRunId(p: string): string {
   const session = readSession(p);
   if (session.run_id) return session.run_id;
-  const run_id = crypto.randomUUID();
-  writeSession(p, { ...session, run_id });
-  return run_id;
+  // `451`: minted under the lock, against a fresh read, so two first calls at once agree on one id. A file that
+  // does not parse (or a lock held too long) is never overwritten: this run gets an id that is not saved, so its
+  // channel files match nothing later, the conservative direction (mentioned, never inlined).
+  let minted: string | null = null;
+  try {
+    const r = updateSessionState(p, (fresh, existed) => {
+      const base = existed ? fresh : (blankSession() as unknown as Record<string, unknown>);
+      if (typeof base.run_id === "string" && base.run_id) return null;
+      minted = crypto.randomUUID();
+      return { ...base, run_id: minted };
+    });
+    const recorded = r.state?.run_id;
+    return typeof recorded === "string" && recorded ? recorded : (minted ?? crypto.randomUUID());
+  } catch (err) {
+    // ENOENT: the session folder is gone (the sweep); it is not made again, and the id goes unsaved the same way.
+    if (isSessionStateUnreadable(err) || isDirLockBusy(err) || errCode(err) === "ENOENT")
+      return minted ?? crypto.randomUUID();
+    throw err;
+  }
 }
 
 /**
@@ -126,6 +151,7 @@ export function appendSessionLog(
   entry: unknown,
   payload?: SessionIdSource & { transcript_path?: string }
 ): void {
+  // `451`: null for a session the app's sweep deleted: a late line is dropped rather than bringing the folder back.
   const paths = ensureSessionPaths(claudeDir, payload);
   if (!paths) return;
   const usage = payload ? deriveUsage(payload) : undefined;

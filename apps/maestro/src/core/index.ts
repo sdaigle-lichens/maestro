@@ -102,6 +102,16 @@ export {
   sessionLogPath,
   SESSION_LOG_FILE,
 } from "./session-runtime.js";
+export {
+  SESSION_STATE_LOCK_NAME,
+  SessionStateUnreadableError,
+  isSessionStateUnreadable,
+  unreadableSessionMessage,
+  readSessionStrict,
+  updateSessionState,
+  writeSessionChange,
+  withSessionStateLock,
+} from "./session-state.js";
 
 // Per-session state directories (`064`) — which session am I, and where does its state live.
 export {
@@ -118,6 +128,9 @@ export {
   resolveSessionPaths,
   ensureSessionsRoot,
   ensureSessionPaths,
+  isSessionSwept,
+  markSessionSwept,
+  SESSION_SWEPT_DIR_NAME,
   listSessionIds,
   removeSessionState,
   readWorktreePointer,
