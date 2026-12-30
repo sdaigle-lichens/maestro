@@ -332,9 +332,9 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - Digits come from the pending question's own options: an exact label match, then `Type something else`. A screen menu that differs in any label or order is refused.
 - Exactly one cursor and one `1.` run in the closing block. A `>` in a description is never a cursor.
 - Exactly one pending tool call in the transcript. None, or two, is refused.
-- A permission prompt is recognised only under `blocked`, and only on the whole screen.
+- A permission prompt is recognised only under `blocked`. With a recorded footer on the screen (`450`), its closing block alone is judged, with no fallback; with none, the whole screen (`269`).
 
-**Known limit: permission prompts.** They stay under `blocked` and on the whole screen. Lifting that limit needs a real recording of a permission prompt with herdr's status.
+**Permission prompts (`450`).** Recorded on Claude Code 2.1.358 and herdr 0.9.5 (five prompts, all `blocked`): the closing block alone is judged when a recorded footer is on the screen. Not recorded: a named herdr session, MCP tools, two waiting calls. Details: `workers-and-landing`'s manager-page sub-concept.
 
 **Versions, kept apart.** The layout was seen on the recording's versions: Claude Code 2.1.358, herdr 0.9.5. The keys were last checked on Claude Code 2.1.352 and herdr 0.9.5. No claim is made for newer versions.
 
@@ -418,6 +418,7 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - `test/renderer/managers-rail-267.test.ts`: `readableTextOn`, `avatarTooltipLines` and `startLineToasts`.
 - `test/renderer/manager-page-268.test.ts`: the page's helpers `toolActivitySummary`, `managerStateLabel`, `replyOutcome`, `canSendReply`, `replyHint`, `pickHint`, `pickOutcome`, `canPickOption`, `unmatchedPendingReplies` and `pendingReplyLabel`.
 - `test/renderer/manager-page-434.test.ts`: `conversationEntryText`, `isPinnedQuestionEntry`, `pinnedQuestionTextAboveBox`, and `QUESTION_INFO_CLASSES` and the selected-option class (the selected class differs from the section background).
+- `test/core/manager-permission-450.test.ts`: the permission prompt block (`450`): the recorded prompts, the text above, the wrapped options, the no-button cases and the page's key press; fixtures in `test/core/manager-permission-screens-450.ts`.
 - `test/core/manager-menu-269.test.ts`: the recogniser, the keys, the review-file lookup and the checked copy.
 - `test/core/manager-page-269.test.ts`: the answer refusals and `openManagerReview`.
 - `test/renderer/manager-menu-269.test.ts`: the menu card's helpers in `utils/manager-page.ts`.
