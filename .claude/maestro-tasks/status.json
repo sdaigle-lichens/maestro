@@ -3613,11 +3613,12 @@
     }
   },
   "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [
       "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md"
     ],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md": {
     "status": "done",

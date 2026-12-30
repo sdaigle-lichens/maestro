@@ -156,6 +156,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-30T14:39:01.641Z"
+    },
+    {
+      "name": "manager-sidebar-443",
+      "task": ".claude/maestro-tasks/443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "pane": "w1:p2E",
+      "added_at": "2026-12-30T14:47:15.208Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -1600,6 +1610,87 @@
       "file": "inbox/r061-445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
       "at": "2026-12-30T14:38:48.857Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "note",
+      "id": "n007",
+      "from_epic": "token-saving",
+      "from": "maestro-mgr-ed59e813",
+      "subject": "446 (token-saving) is blocked by 443: tell me when 443 is merged",
+      "file": "inbox/n007-from-token-saving.md",
+      "at": "2026-12-30T14:51:42.195Z"
+    },
+    {
+      "kind": "ack",
+      "id": "n007",
+      "file": "inbox/n007-from-token-saving.md",
+      "at": "2026-12-30T14:51:51.878Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m017",
+      "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.review.md",
+      "at": "2026-12-30T15:14:17.375Z",
+      "from": "manager-sidebar-443"
+    },
+    {
+      "kind": "verdict",
+      "id": "m017",
+      "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-30T15:14:33.183Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Q1: yes, acceptable: the entry and its page go once the session leaves the list (about 7 s); nothing of a closed session may stay reachable after that. Q2: yes, keep the bump to 0.16.187 in this task: main is at 0.16.186 and 446 merges after 443. List the hand checks from the ticket in the done report."
+    },
+    {
+      "kind": "report",
+      "id": "r062",
+      "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "file": "inbox/r062-443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "at": "2026-12-30T16:10:04.759Z",
+      "from": "manager-sidebar-443"
+    },
+    {
+      "kind": "ack",
+      "id": "r062",
+      "file": "inbox/r062-443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "at": "2026-12-30T16:16:46.882Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r063",
+      "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "file": "inbox/r063-443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "at": "2026-12-30T16:17:11.320Z",
+      "from": "manager-sidebar-443"
+    },
+    {
+      "kind": "ack",
+      "id": "r063",
+      "file": "inbox/r063-443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "at": "2026-12-30T16:17:26.749Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r064",
+      "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "file": "inbox/r064-443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "at": "2026-12-30T16:20:20.284Z",
+      "from": "manager-sidebar-443"
+    },
+    {
+      "kind": "report",
+      "id": "r065",
+      "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "file": "inbox/r065-443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+      "at": "2026-12-30T16:20:20.527Z",
+      "from": "manager-sidebar-443"
     }
   ],
   "boundaries": {
@@ -1616,9 +1707,9 @@
     }
   },
   "merge_turn": {
-    "task": "445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
-    "base": "367cb39ed6cc75313fffd4c6f269cbe3284384eb",
-    "at": "2026-12-30T14:34:58.518Z"
+    "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+    "base": "f561002393d5f557310edbefa36569ac4ef7a210",
+    "at": "2026-12-30T16:17:24.928Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -1704,6 +1795,12 @@
       "base": "367cb39ed6cc75313fffd4c6f269cbe3284384eb",
       "result": "green",
       "at": "2026-12-30T14:37:23.744Z"
+    },
+    "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md": {
+      "commit": "a9081f5cc6f7f95df78ae94dbff1828d17b29a66",
+      "base": "f561002393d5f557310edbefa36569ac4ef7a210",
+      "result": "green",
+      "at": "2026-12-30T16:19:49.837Z"
     }
   },
   "suite_attempts": {

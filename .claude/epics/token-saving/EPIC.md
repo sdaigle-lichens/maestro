@@ -44,7 +44,7 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 439 (merged 2026-12-29, 4899641faba9, 0.16.186): live check passed on 444; see EPIC-decisions.md.
 - 444 (merged 2026-12-29, aa8fe52b395e, docs only): see EPIC-decisions.md. Not ticketed: worker-delivery.ts HERDR_PANE_ID has no length cap, herdr-client.ts has 32. Manager's advice to the user (2026-12-29): leave it; the check already accepts only letters and digits in the right form and no real problem is known, so a full task is not worth its cost. It is a guarded file, so never a small fix: a ticket, only if the user asks. test-maestro's name: fixed at the user's request in a9ff3634 (skill, maestro.json, two docs).
 - 433's reply-size check is done, on 438 (2026-12-29): target of 1,000 characters not met (average 1,351, 4 replies); figures in EPIC-decisions.md. No records are kept for it any more.
-- State (2026-12-29, after 444): no open task, no active worker, no unacknowledged report. Local main is not pushed (the user pushes). Installed plugin 0.16.186; 444 changed no plugin file, so no update is needed.
+- State (2026-12-30): one open task, 446, blocked by 443 (manager-sidebar, running); no active worker, no unacknowledged report. Local main is not pushed (the user pushes). Installed plugin 0.16.186; 444 changed no plugin file, so no update is needed.
 - Quiet main for 442: over, 442 merged 2026-12-29 (8dd9dcfd; manager-sidebar's EPIC.md, 8ecb5ded).
 - 437 is on hold (user): never start it without asking, although the tracker shows it ready. Reason and what must change first: its task file and the "Outcome of 437" section of notes/384-trusted-host-refresh-shapes.md.
 - User preference: keep context as low as possible. Prefer no new rule or skill line for a one-off problem; add it when the problem recurs (reason given on 422).
@@ -59,5 +59,7 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
+| 1 | 443 (manager-sidebar's, merged by its manager) | `apps/maestro/src/core`, plugin scripts, generated libs, plugin.json | listed for order only |
+| 2 | 446 | same as 443, plus the maestro-manager references (opening, closed-manager, reports) | `blockedBy` 443: starts only once 443 is merged |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

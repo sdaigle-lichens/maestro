@@ -313,6 +313,118 @@
       "topic": "handoff label misuse",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p024",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:34.686Z",
+      "description": "Host-only step asked of the user in the worker pane, not the manager. The user said they want to monitor workers only from the manager session; the rules routed it to the user because manager_approval was not recorded",
+      "evidence": "3 mirror tests (parity x2, worktree-merge) blocked the reviewer step until `pnpm refresh:runtime` ran on the host; user: 'my goal is also to be able to monitor you uniquely from the manager session'",
+      "topic": "host action routing",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p025",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:34.783Z",
+      "description": "Orchestrator corrupted its own session.json by running two status commands in parallel; plan read 'none recorded' until 7 trailing bytes were trimmed by hand",
+      "evidence": "Promise.all of `stop handoff-issues` + `stop blocked` -> ENOENT rename session.json.tmp; JSON parse error at position 2768",
+      "topic": "concurrent session writes",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p026",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:34.896Z",
+      "description": "Test agent ended `HANDOFF: blocked` for unfinished work (104 stale tests), not an environment problem; the router took it for a user blocker and the orchestrator had to reroute by hand",
+      "evidence": "test round 1: 'not rewritten yet ... HANDOFF: blocked'",
+      "topic": "wrong verdict label",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p027",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:34.997Z",
+      "description": "Test agent's first pass missed tests the ticket's criteria name (AC4 rail exclusion and closed-manager worker, AC9 claim release and name leak), costing a reviewer FAIL round",
+      "evidence": "reviewer round 1: 'acceptance criteria 4 and 9 lack the tests the ticket asks for'; test agent resolved to claude-haiku-5-5",
+      "topic": "test coverage vs criteria",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p028",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:35.108Z",
+      "description": "Router kept routing to moot @frontend (and cold-review/test) after each backend-only or docs-only loop-back; orchestrator skipped them by hand 3 times",
+      "evidence": "`NEXT: SendMessage ... (resume @frontend)` after rounds 2, 3 and 5; `plan-step @frontend skipped`",
+      "topic": "loop-back reopens moot steps",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p029",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:35.213Z",
+      "description": "HANDOFF line with a trailing '(payload: ...)' was unrouted, costing an extra resume to get the bare line",
+      "evidence": "`HANDOFF: success (payload: .../reviewer/test.4.md)` -> NO ROUTE",
+      "topic": "handoff parsing",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p030",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:09:35.321Z",
+      "description": "Scribe could not fix stale source comments or published plugin docs, so a backend loop-back plus a reviewer round were needed for two comment lines and two docs",
+      "evidence": "scribe: 'HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make (backend)'",
+      "topic": "scribe remit",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p031",
+      "source": {
+        "kind": "worker",
+        "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
+        "session": "manager-sidebar-443"
+      },
+      "at": "2026-12-30T16:10:04.330Z",
+      "description": "Correction to p024: manager_approval WAS recorded at launch for 443; the 'not recorded' answer came from `stop blocked` reading the half-written session.json (p025). So the host refresh should have gone to the manager, and the user was asked directly by mistake: rule p024 proposes may be unneeded, but stops should fail loudly on an unreadable session",
+      "evidence": "`stop blocked` (15:24, during the corruption): 'no active task ... It is not recorded for this task'; `stop approval` (16:09): 'Recorded at this worker's launch: approvals_in_manager on, manager_approval on'",
+      "topic": "stale read from corrupted session",
+      "priority": "high",
+      "status": "unreviewed"
     }
   ]
 }
