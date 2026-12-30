@@ -3618,7 +3618,11 @@
       "442-the-manager-page-has-a-tab-for-each-ongoing-worker-showing-its-chat.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "6c9919352945f09be11cba326879ef9182d7af74",
+      "at": "2026-12-30T16:22:26.688Z"
+    }
   },
   "444-developer-skills-handle-the-19-waiting-skill-gap-reports.md": {
     "status": "done",
@@ -3643,7 +3647,7 @@
     }
   },
   "446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md": {
-    "status": "blocked",
+    "status": "ready",
     "blockedBy": [
       "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md"
     ],
