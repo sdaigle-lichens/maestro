@@ -170,3 +170,10 @@ page builders needed only needsPerson: approvalPending is a sidebar avatar field
 
 n007 (token-saving, 2026-12-30): their 446 is blockedBy 443; merge order 443 then 446. ON 443 MERGE into local main: send token-saving a
 note (`note token-saving --from-epic manager-sidebar`); 446's worker starts then. No change to 443.
+
+443 merged 2026-12-30 (6c991935, not pushed; full suite green on a9081f5c), worker closed, worktree and branch removed, prune run (nothing
+to remove). token-saving told (their note n010): the n007 request above is done. No worker running, no task ready, end boundary already ran.
+Hand checks owed by the user: Chat/Log switch for a manager and a Docker worker; a session outside any epic shows under "Other sessions" and
+goes when closed; the log in wide and narrow windows. Also still owed: 442 and 445 checks above.
+Follow-ups, not planned: no size cap reading session.json at session end; the "ended" check lives in the task-status script and in core
+with no test that they agree; some tests not shown to fail on the old code; routeTree.gen.ts edited by hand; contracts.ts (~3,130 lines) not split.
