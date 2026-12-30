@@ -1369,7 +1369,7 @@
     },
     {
       "_key": "c785665f497ee2294f7a49d8227f78bc",
-      "purpose": "Everything the manager page draws for one manager: identity, live state, conversation, pinned question, blocked screen and menu, plus whether a reply or a pick is allowed and why not. Picks also need a herdr status of idle or done and no pending menu question.",
+      "purpose": "Everything the manager page draws for one manager: identity, live state, needsPerson, conversation, pinned question, screen and recognised menu, plus whether a reply or a pick is allowed and why not. The screen and menu are set for a blocked manager, and for an idle or done one with a recognised approval menu.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -1378,7 +1378,7 @@
       "document_ref": null,
       "tags": [],
       "sig_seen": "export interface ManagerPage {",
-      "hash_seen": "d98da34970590982b218ae7d17488ac2012e915506a748b2bc247a4560cac2ee"
+      "hash_seen": "31be267aaa68162ad904c82422e259a42a3d0eb295f4102db01fba525c3db3c0"
     },
     {
       "_key": "d2bd30d5eacd667ae42cdbc7a09af248",
@@ -1628,7 +1628,7 @@
     },
     {
       "_key": "f354a3143686dd2f9cd13cfb0ddc8e38",
-      "purpose": "Renderer-safe contract for one live manager in herdr, an epic's or a non-epic session's (kind), as the managers rail draws it: key, session name and lone tasks, project, pane, initials, color, state, needsYou badge, unread dot and the rerunSetManager hint.",
+      "purpose": "Renderer-safe contract for one live manager in herdr, an epic's or a non-epic session's (kind), as the managers rail draws it: key, session name and lone tasks, project, pane, initials, color, state, needsYou badge, approvalPending (a marked approval question pending in the transcript), unread dot and the rerunSetManager hint.",
       "inputs": [],
       "outputs": [],
       "cross_concept_refs": [
@@ -1637,7 +1637,7 @@
       "document_ref": null,
       "tags": [],
       "sig_seen": "export interface ManagerAvatar {",
-      "hash_seen": "b58e88b030a280e0807f75991eb1231abe3e6fabb1661deb09d19c24847dde63"
+      "hash_seen": "4829fdb9c80a003f09deb5d8cd9872477276e284d04411547dfad90538febb9e"
     },
     {
       "_key": "f618a8bb7617d711085d5d4166fb0a6c",

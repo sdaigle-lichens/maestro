@@ -38,6 +38,23 @@
       "hash_seen": "05dad2876bd9372770a83d600dc48178d45563ea3f755392572040765e0aae08"
     },
     {
+      "_key": "01ae9fbb627432c1ef7a897177403e30",
+      "purpose": "Whether a screen line exists and holds only whitespace; an undefined line (past either end) is not blank, which stops the scanning loops.",
+      "inputs": [
+        "line: a screen line or undefined"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "isBlank(line: string | undefined): boolean",
+      "hash_seen": "9bb8ddc25fbc3948cd66b15fa249fc46e52e053a65b0331df08bb3b59e2f8478"
+    },
+    {
       "_key": "024d5187942e2138a566360b348a1637",
       "purpose": "Result of filing one AskUserQuestion call: the inbox ids filed or already waiting (in question order, each once) and the questions whose filing failed.",
       "inputs": [],
@@ -88,6 +105,27 @@
       ],
       "sig_seen": "function classifyHostRun(paths: readonly string[], registeredHookFiles: readonly string[] = [], options: HostRunOptions = {}): string[]",
       "hash_seen": "e5720e0cf6ed86ca00200ba75a12c9e9d9ae77775dea7f849cfbece38eeb5e5d"
+    },
+    {
+      "_key": "03de21b3e3456780c7d3b01255eae913",
+      "purpose": "The one rule for which menu the page shows and answers, shared by loadManagerPage and answerManagerMenu: approval or permission when blocked, an approval menu only when idle or done, otherwise null.",
+      "inputs": [
+        "agentStatus: herdr's status or null",
+        "screen: the pane text or null",
+        "messages: the manager's transcript"
+      ],
+      "outputs": [
+        "RecognisedMenu or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "approval",
+        "fail-closed"
+      ],
+      "sig_seen": "function menuForStatus(agentStatus: string | null, screen: string | null, messages: ManagerMessage[]): RecognisedMenu | null",
+      "hash_seen": "7c336a29573d9f25238d913701294e337ea0b8ac0445198411da4af1a47c1ac1"
     },
     {
       "_key": "0416bbd1f4dd34532879682506eb96dd",
@@ -366,7 +404,7 @@
     },
     {
       "_key": "0cf6dcc0c3ce7de3e9e07b5cc8b82159",
-      "purpose": "Builds the manager page for an epic or session key: identity, live state, conversation with absorbed mid-turn messages, blocked screen, menu and the reply and pick refusals. The pinned question and every refusal read only the SDK reader's messages, never the absorbed rows.",
+      "purpose": "Builds the manager page for an epic or session key: identity, live state, conversation with absorbed mid-turn messages, screen, menu and the reply and pick refusals. An approval menu recognised under idle or done sets needsPerson and disables the reply box. The pinned question and every refusal read only the SDK reader's messages, never the absorbed rows.",
       "inputs": [
         "key: the page key",
         "opts: injected herdr, readers and question memory"
@@ -381,7 +419,7 @@
         "display-only"
       ],
       "sig_seen": "function loadManagerPage(key: unknown, opts: ManagerPageOptions): Promise<ManagerPageResult>",
-      "hash_seen": "447ad86f9291f61efa6593cfb2fdbf3bde53a11875350f520e3af09a6540fbc7"
+      "hash_seen": "352aece6aed41cdb5311c3ac21bab41794e8edf9f09091ec8bf9a6ac0c146827"
     },
     {
       "_key": "0e40d32de269473681280a82eb21d71b",
@@ -457,6 +495,24 @@
       "hash_seen": "43a637d63506d515879ed185656c4eaabbf0c0407d877ce4f6313c8494c405de"
     },
     {
+      "_key": "12297c2dd438c5b3d68624155fb370f2",
+      "purpose": "Accepts a queued prompt read mid-turn whose author is not proven to be the user, so a worker's tab can show it as unattributed. Leaves out proven user prompts, meta entries, side chains and a subagent's hand-back.",
+      "inputs": [
+        "entry: a raw transcript entry"
+      ],
+      "outputs": [
+        "text and time, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-tabs",
+        "display-only"
+      ],
+      "sig_seen": "function unclearQueuedPrompt(entry: unknown): HumanQueuedPrompt | null",
+      "hash_seen": "0dd6d29848ac605c0974606b7bf77674f816347669a5845b8f5d8602e047dea1"
+    },
+    {
       "_key": "12ed1a90da871f84fa5b18ea3eac8b3c",
       "purpose": "Decides whether a read's question is newer than the remembered one: the remembered one appears earlier in the same read, else by timestamps, else only when the read is not an older view.",
       "inputs": [
@@ -530,6 +586,25 @@
       ],
       "sig_seen": "function unknownKey(key: unknown): string",
       "hash_seen": "cffc8109c8426bf2b2d6c0062fe4762f8d754969a911e6c55ac445439802b589"
+    },
+    {
+      "_key": "1574ff2ff11a5f1f0378b5cf672dd4e1",
+      "purpose": "Builds the record main watches for one ongoing worker; a non-Docker worker's session and folder are filled only when its live pane passes the checks.",
+      "inputs": [
+        "manager: the manager target",
+        "ongoing: the worker",
+        "panes: herdr's panes or null"
+      ],
+      "outputs": [
+        "WatchedWorker"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-tabs"
+      ],
+      "sig_seen": "function watchedWorker(manager: ManagerTarget, ongoing: OngoingWorker, panes: HerdrPane[] | null): WatchedWorker",
+      "hash_seen": "775a7892142ed2cb1e63ff64f39e5208d6c97c8e5eb05fae0738bebf28f03f5c"
     },
     {
       "_key": "15ec1b3fb67c1b79250fc1e22a56feab",
@@ -1096,6 +1171,25 @@
       ],
       "sig_seen": "same(a: string, b: string): boolean",
       "hash_seen": "e3bdcfeb1cada7b4e6b94b2765d292ac7927076c26f0cec082f2ac0e638878cc"
+    },
+    {
+      "_key": "2404c6db4e55dc4cb79ea890b85c3142",
+      "purpose": "Decides whether a worker's first read message is the launcher's opening prompt; false when the transcript was cut, no task is recorded, or the message is not a top-level user turn with that exact prompt.",
+      "inputs": [
+        "messages: the worker's messages",
+        "task: its recorded task file or null",
+        "truncated: whether the read was cut"
+      ],
+      "outputs": [
+        "LaunchPromptCheck"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-tabs"
+      ],
+      "sig_seen": "function launchPromptCheck(messages: ManagerMessage[], task: string | null, truncated: boolean): LaunchPromptCheck",
+      "hash_seen": "ae17336ea9ec57b5b0e2b7951d70068d8773849156fc3dde4cc1ccad72987226"
     },
     {
       "_key": "24129445be8efd0d95b52ce1f2ac5fa0",
@@ -1738,6 +1832,25 @@
       ],
       "sig_seen": "function askedQuestions(toolInput: unknown): AskedQuestion[]",
       "hash_seen": "da084f0f720f7764589703e9ef77da11e1ef60a8bd38bd17b0a92eb367a2432c"
+    },
+    {
+      "_key": "3567f0096ea1444be157b3b025430ce5",
+      "purpose": "Whether the page reads a manager's screen to look for a menu: always when blocked, when idle or done only with a pending approval question, never for a working, missing or unknown status.",
+      "inputs": [
+        "agentStatus: herdr's status or null",
+        "messages: the manager's transcript"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "approval"
+      ],
+      "sig_seen": "function looksForMenu(agentStatus: string | null, messages: ManagerMessage[]): boolean",
+      "hash_seen": "3c6c3e82c327f385c68c9d6490101c6f86d088b6c58d6756363b0a5ce35fd354"
     },
     {
       "_key": "35b5f5a7359e7fb1d5cc2492fb715e3e",
@@ -2674,6 +2787,23 @@
       "hash_seen": "de7f83c52409de77706cd8030ce5e9363a320c888aa0a3c372a948137d627d38"
     },
     {
+      "_key": "4b622a8984eed0edb791314ed9bcd06f",
+      "purpose": "Creates a watcher that reports which workers' transcript stamps changed since the last check; a worker's first check only records it, and workers no longer passed are forgotten.",
+      "inputs": [
+        "stampOf: reads one worker's stamp"
+      ],
+      "outputs": [
+        "an object whose check returns the changed workers"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-tabs"
+      ],
+      "sig_seen": "function workerStampWatcher(stampOf: (w: WatchedWorker) => Promise<string | null>): { check(workers: WatchedWorker[]): Promise<WatchedWorker[]>; }",
+      "hash_seen": "eb27be01e1e70b2817e8a9b2bf363bbc8218135434c7a9b86297e8cc1ee866a9"
+    },
+    {
       "_key": "4b7097bc9de0867cdc089161b58f54cc",
       "purpose": "Formats a SendResult for the send command's output: a delivery names the worker and pane; a host worker is pointed to SendMessage; an unreachable pane or a pane refusal hands the line to the user, with a pane command only when a pane is known. A refusal always says nothing was typed.",
       "inputs": [
@@ -3263,6 +3393,26 @@
       ],
       "sig_seen": "function managedSettings(): { sandbox: { enabled: boolean; }; claudeMdExcludes: string[]; permissions: { deny: string[]; }; }",
       "hash_seen": "f3c4e6cee58418a3bfad279a73808070c05749dbcd4d5d5dbdda15ae9a7392bc"
+    },
+    {
+      "_key": "5dbbc2fc56eb0139c7d4318ec499eedf",
+      "purpose": "Reads the numbered options of the menu block that ends the screen for one asked question: top rule, Ask header, the question's own text, options numbered from 1 with exactly one cursor, then the footer. Text above the block is ignored; any unclear part returns null.",
+      "inputs": [
+        "screen: the pane text",
+        "question: the pending question as asked"
+      ],
+      "outputs": [
+        "the menu options, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "approval",
+        "fail-closed"
+      ],
+      "sig_seen": "function approvalMenuBlock(screen: string, question: Record<string, unknown>): MenuOption[] | null",
+      "hash_seen": "86bb5ae1eea228a1cec28f6cc04fe2bbbee26e836825042a45254b6cf6defa6e"
     },
     {
       "_key": "5e75e40ce01dab9c523e8eb8813e3fa7",
@@ -5339,6 +5489,25 @@
       "hash_seen": "1ce3da4cab4715d602a6e74cde1fa89e759e1be89058d59704f60bd6ccaff03d"
     },
     {
+      "_key": "9bb5b893ea6d3f6cc53b71825cb6b4ec",
+      "purpose": "Stamps a watched worker's transcript without reading its content: the newest kept file's name, size and mtime for a Docker worker, the session file's stamp otherwise. Null when there is none; never throws.",
+      "inputs": [
+        "w: the watched worker",
+        "stamp: the session stamp reader",
+        "home: the home folder"
+      ],
+      "outputs": [
+        "the stamp, or null"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-tabs"
+      ],
+      "sig_seen": "function workerTranscriptStamp(w: WatchedWorker, stamp: SessionStamp, home: string = os.homedir()): Promise<string | null>",
+      "hash_seen": "f7c99a9124bca0875f7e7efe24992c81c80009313761612f5edc62ac83c225d0"
+    },
+    {
       "_key": "9bd7b4133d6a0b9e7f2c68cde20a83e5",
       "purpose": "Lists herdr's panes, or null when herdr cannot be asked.",
       "inputs": [
@@ -6130,6 +6299,24 @@
       "hash_seen": "92fe6bb4c4192ba810a6355ed6fcecab015eac097d9d712b634966b1460e6f66"
     },
     {
+      "_key": "ae535b4483f4d069f6b488e7d7492bf7",
+      "purpose": "Whether a manager's own scopes record a finished worker of this name, so a closed tab reads as finished rather than unknown.",
+      "inputs": [
+        "target: the manager",
+        "name: the worker's name"
+      ],
+      "outputs": [
+        "boolean"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-tabs"
+      ],
+      "sig_seen": "function finishedWorker(target: ManagerTarget, name: string): boolean",
+      "hash_seen": "1522e17b8721dc4ff8c7b3850b1e3c828e6b9319f6a842722b3acfad4a850dad"
+    },
+    {
       "_key": "afa49288dd572a6086ba11584e8a7d8a",
       "purpose": "The two hook moments that may trigger a herdr resume: SessionStart and UserPromptSubmit.",
       "inputs": [],
@@ -6141,6 +6328,20 @@
       ],
       "sig_seen": "export type HerdrResumeEvent = \"SessionStart\" | \"UserPromptSubmit\";",
       "hash_seen": "e9a7d230da14aae808336ebc9bed99e461ab5589f957182e110d9a70b11dfb55"
+    },
+    {
+      "_key": "afa506d5d12e18df71b3ac6bbacd9b6e",
+      "purpose": "The manager's one pending approval question: the question as asked, the task and stop its marker names, and the marked text.",
+      "inputs": [],
+      "outputs": [],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "approval"
+      ],
+      "sig_seen": "export interface PendingApproval {",
+      "hash_seen": "310dcc3017d1c7990ceb35c685cb6289e379613ffd6d34088d0132d9e877cfb6"
     },
     {
       "_key": "affd0c40b402db5ccf20286fe9797c22",
@@ -6527,6 +6728,26 @@
       "hash_seen": "c7fc496e29a3e82179deef502458263731c0f6c1791f62f587173492a5350095"
     },
     {
+      "_key": "bcce9ddbc19c5e1e01956392bc04997f",
+      "purpose": "Reads a Docker worker's conversation from its kept transcript folder: the messages through the injected entry reader, plus the chain of mid-turn messages with unproven authors included, or a refusal sentence.",
+      "inputs": [
+        "opts: home folder and entry reader",
+        "projectRoot",
+        "name: the worker's name"
+      ],
+      "outputs": [
+        "ReadWorker"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-tabs",
+        "untrusted-input"
+      ],
+      "sig_seen": "function dockerMessages(opts: WorkerConversationOptions, projectRoot: string, name: string): Promise<ReadWorker>",
+      "hash_seen": "d19bb9b1834375df562af5dc5129034e9f5f024cea64bd6b25dbd3ad33efa301"
+    },
+    {
       "_key": "beebacc5f7c4a93d385b866232c0c8f7",
       "purpose": "Words the one-line Step 1 STOP for a Docker worker whose hooks are not proven to run, telling it to report to its manager and wait.",
       "inputs": [
@@ -6876,7 +7097,7 @@
     },
     {
       "_key": "ca0a5f08939fb50d289524966488f494",
-      "purpose": "Presses one menu button in the manager's pane through herdr after re-checking that the manager is live and blocked, the screen equals what the page showed, the menu is still recognised and the button answers it; writes no approval record.",
+      "purpose": "Presses one menu button in the manager's pane through herdr after re-checking that the manager is live and blocked, idle or done, the screen equals what the page showed, menuForStatus still recognises the menu and the button answers it; writes no approval record.",
       "inputs": [
         "key: the manager key",
         "button: approve, reject, allow or deny",
@@ -6897,7 +7118,7 @@
         "approval"
       ],
       "sig_seen": "function answerManagerMenu(key: unknown, button: unknown, seenScreen: unknown, opts: ManagerPageOptions): Promise<ManagerAnswerResult>",
-      "hash_seen": "c3e01fd0929c0f1349711999aabdbc3bec578a001ef1a46b0ab44df6c41e6173"
+      "hash_seen": "a020755bd1761e418725ea2aa2087f0dbc4a6a757693e9de01182aedcfa22136"
     },
     {
       "_key": "cb00339abdd0fe188be4de035dfc34f0",
@@ -6916,6 +7137,25 @@
       ],
       "sig_seen": "function resolveCodeModeModel(model: string | undefined): CodeModeModelResult",
       "hash_seen": "35a291d7521c5350ac27613d435f42511ee9d728b76ed2b1b21befc0979eccff"
+    },
+    {
+      "_key": "cba39f91ca98e1c502e28f82dd87f0f1",
+      "purpose": "Parses JSONL transcript text into entries, keeping only JSON objects with a string type and skipping malformed lines; drops the first, partial line when the text was cut mid-file.",
+      "inputs": [
+        "text: JSONL text",
+        "cut: whether the text starts mid-file"
+      ],
+      "outputs": [
+        "the entries, in order"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "worker-tabs",
+        "untrusted-input"
+      ],
+      "sig_seen": "function parseTranscriptLines(text: string, cut = false): TranscriptEntryRecord[]",
+      "hash_seen": "63e737877ebcbac979a375e42aea96303b622e81c24d88140404133ca6374af4"
     },
     {
       "_key": "cbb86cc864d9bf2fa3ff75e236925ab8",
@@ -7163,6 +7403,23 @@
       ],
       "sig_seen": "function pageMenu(menu: RecognisedMenu | null, projectRoot: string): ManagerMenu | null",
       "hash_seen": "8580ed78a5cf6ef67c0ffa58b5d36b90c8f0251530af45ba61415502361e8727"
+    },
+    {
+      "_key": "d4e2c907b7fe2ba27b0ef76ad20075bd",
+      "purpose": "Removes all whitespace from a text, so a question wrapped on screen can be compared with the question as asked.",
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "the text without whitespace"
+      ],
+      "cross_concept_refs": [],
+      "document_ref": null,
+      "tags": [
+        "manager-page"
+      ],
+      "sig_seen": "withoutSpace(text: string): string",
+      "hash_seen": "9ef0df717bacccb604293e3d8d49c987460605e5d3226a01dd925eb632d38c95"
     },
     {
       "_key": "d6486cab6ddad68a2c9ceee332ceb589",
@@ -8250,7 +8507,7 @@
     },
     {
       "_key": "efd7745d8f1376381528b366dfd004ab",
-      "purpose": "Classifies a blocked manager's screen plus transcript as an approval menu (one marked AskUserQuestion matching the screen) or a permission prompt (Yes/No options; deny is esc), requiring exactly one pending call; anything else is null.",
+      "purpose": "Classifies a manager's screen plus transcript, whatever herdr's status, as an approval menu (the marked question's block ends the screen; text above is ignored) or a permission prompt (Yes/No options over the whole screen; deny is esc). Requires exactly one pending call; anything else is null.",
       "inputs": [
         "screen: re-read pane text or null",
         "messages: the manager's transcript"
@@ -8266,7 +8523,7 @@
         "fail-closed"
       ],
       "sig_seen": "function recogniseMenu(screen: string | null, messages: ManagerMessage[]): RecognisedMenu | null",
-      "hash_seen": "f8e2c165ea7978af3c21707bbc12fe84b6be70066530e6ae87b9154d2612acf6"
+      "hash_seen": "9d4049a494c5172f462c2b428ddccd88d7058117feb59ddb7f65c1a13fb4b8e2"
     },
     {
       "_key": "efe97010aa851c028f16e11bba5fad27",
@@ -8325,6 +8582,27 @@
       ],
       "sig_seen": "interface Remembered extends RememberedQuestion {",
       "hash_seen": "3fc2cd170861d861245273ebc71c493b05f77fb0c03176c72c361eaac3147b78"
+    },
+    {
+      "_key": "f0ae3443f0fd3e411dff3622a92ca0f0",
+      "purpose": "Finds the pending approval question from the transcript alone: exactly one pending tool call, an AskUserQuestion with one question that carries a valid approval-escalation marker; otherwise null. Used by the rail badge and to decide whether the page reads a screen.",
+      "inputs": [
+        "messages: the manager's transcript"
+      ],
+      "outputs": [
+        "PendingApproval or null"
+      ],
+      "cross_concept_refs": [
+        "managers-rail"
+      ],
+      "document_ref": null,
+      "tags": [
+        "manager-page",
+        "approval",
+        "fail-closed"
+      ],
+      "sig_seen": "function pendingApproval(messages: ManagerMessage[]): PendingApproval | null",
+      "hash_seen": "d73356e84a0002e76c2c8508e0ac74fd08923861974c5a83e12ec634198d535a"
     },
     {
       "_key": "f0c7159a2edc976e5780befc74d73385",
@@ -9064,6 +9342,10 @@
       "reason": "Takes every launch input as one RunArgsInput object."
     },
     {
+      "_key": "02165686a3d0274a7e871001b2e3088b",
+      "reason": "Locates the Docker worker's kept transcript folder."
+    },
+    {
       "_key": "02254c8c3602b2aa7049e6e8707a7789",
       "reason": "Checks the newest name's slot against the record's commit."
     },
@@ -9146,6 +9428,10 @@
     {
       "_key": "06bc45d259cf44daad0c8c805d138fdd",
       "reason": "The return type is QuestionFiling."
+    },
+    {
+      "_key": "06c22e0c3587837dffb3aff4fcd41abf",
+      "reason": "Returns the task and whether the first row is the launch prompt."
     },
     {
       "_key": "06d51c485e6bcc03a98f5a7e27953230",
@@ -9464,6 +9750,10 @@
       "reason": "Puts the set-head fix text into the missing-base refusal, so the user learns why nothing was pushed and how to fix the base."
     },
     {
+      "_key": "13e06bf243a9a8185dd5120ccc1cea8f",
+      "reason": "Collects the block's numbered lines as menu options."
+    },
+    {
       "_key": "144536e44b0f0b8080a2db96bf1c6598",
       "reason": "Looks for closing evidence when the read holds no marked question."
     },
@@ -9560,6 +9850,10 @@
       "reason": "Finds the compose file names in the main checkout."
     },
     {
+      "_key": "19130e0933d9272c5dec7bee9351f1ed",
+      "reason": "Returns the pending question with its task, stop and text."
+    },
+    {
       "_key": "1928ea68c23d3091b72e799ba7691bb4",
       "reason": "Finds the kept-conversation folder so the herdr state file env points inside it when it is mounted."
     },
@@ -9608,6 +9902,10 @@
       "reason": "Judges the legacy file's record too, for the comparison."
     },
     {
+      "_key": "1b1d162d8a824ea6bbf420264c22a89b",
+      "reason": "Compares the first message with the exact prompt the launcher sends."
+    },
+    {
       "_key": "1ba3540376ab95ca3df53addb2b6b7b6",
       "reason": "Lists the bookkeeping paths with local changes, which the merge commits by itself; paths already handled, overlapping the branch's changes or colliding with the branch's added files are filtered out so they are not planned twice."
     },
@@ -9620,8 +9918,16 @@
       "reason": "Returns the denial text when every question was filed."
     },
     {
+      "_key": "1c319a946958ca1b6f0851e162831729",
+      "reason": "Refuses a button value that is not one of the four menu buttons."
+    },
+    {
       "_key": "1c638c3b84519e67ce4bf56cadf71a27",
       "reason": "Reads the project config to check the plain-questions setting."
+    },
+    {
+      "_key": "1caa41ef7edd7f82f6ee2ed25fa1f6c4",
+      "reason": "Takes the manager whose key and project root the record carries."
     },
     {
       "_key": "1cbb7275fc33f8f07dbcf14f9a43b045",
@@ -9658,6 +9964,10 @@
     {
       "_key": "1eaab8885321ba5b66f89dff64826deb",
       "reason": "Checks whether the user already answered this stop at this commit, so a manager cannot record over the user's decision."
+    },
+    {
+      "_key": "1f3dcbf779138794e0982a808a7f5397",
+      "reason": "Derives the Approve and Reject digits from the asked options, checked against the screen's."
     },
     {
       "_key": "1f6c4b0ed0df531b382359ca62867359",
@@ -9732,8 +10042,16 @@
       "reason": "Requires a pending escalation before accepting the answer; with none, nothing is written."
     },
     {
+      "_key": "2191f4de8c1b26539f6197e96698dd94",
+      "reason": "Requires the call to ask exactly one question."
+    },
+    {
       "_key": "21cd45e41e675797bef853697176693b",
       "reason": "Gets the patterns that say a question asks for this stop, so a text match can name the stop the prompt is about."
+    },
+    {
+      "_key": "21ef0d68cc1fbc90dcc4df726463a903",
+      "reason": "Skips blank lines between the Ask header and the question text."
     },
     {
       "_key": "21f0da53d343cb9fa4672bf30a8ce1f3",
@@ -9864,6 +10182,10 @@
       "reason": "Resolves the key and its live pane from one fresh pane list."
     },
     {
+      "_key": "279a22fd202059ff8893071f4759f3ae",
+      "reason": "Casts a line that passed the shape check to a transcript entry."
+    },
+    {
       "_key": "282859482792157c1f4d46c454478086",
       "reason": "Resolves the manager key to a project and epic slug."
     },
@@ -9872,8 +10194,16 @@
       "reason": "startWorkerServices builds the docker compose config invocation for the project's files."
     },
     {
+      "_key": "28651b7d66bb07e9b319fd795799d0b5",
+      "reason": "Gets the session name and tasks the page header shows."
+    },
+    {
       "_key": "2872ff29fd26301c1f3d6062ffce747c",
       "reason": "Returns the resolved target."
+    },
+    {
+      "_key": "288bb221e5dfe18c2e07055b228e18c2",
+      "reason": "Gets the keys the button sends, or refuses a button that does not answer the menu."
     },
     {
       "_key": "288f4e6cbfcc6c2157402d1430722c71",
@@ -9912,6 +10242,10 @@
       "reason": "Refuses unless the screen clearly shows no menu."
     },
     {
+      "_key": "29e070906ed35f5e7b815ba0bc33ed61",
+      "reason": "Takes the entry's or the attachment's timestamp only when it is a valid date."
+    },
+    {
       "_key": "29e8225f810ccf275994f6d6095b3eee",
       "reason": "Words the refusal when no manager matches the key."
     },
@@ -9934,6 +10268,10 @@
     {
       "_key": "2a62fb08d0a5cfc6ea991cc87beb552e",
       "reason": "Skips the check on the host."
+    },
+    {
+      "_key": "2ad3030a88a525991b960fa54d0aac09",
+      "reason": "Disables option picks while a menu question is pending."
     },
     {
       "_key": "2ad704b98ce50d8404825940b2226649",
@@ -10046,6 +10384,10 @@
     {
       "_key": "2e52fc8d619ba28f904edfddedb7f6c9",
       "reason": "Its return type is PendingEscalation or null."
+    },
+    {
+      "_key": "2e5a1695e79121c43376a5cdfcd4208f",
+      "reason": "Reads the approval marker with the hook's own parser, so both agree on what is marked."
     },
     {
       "_key": "2ea7c1e2afd4cc1cf21443948a9426eb",
@@ -10174,6 +10516,10 @@
     {
       "_key": "3348dbcfdecda60891a03e2f586e13b1",
       "reason": "Moves the decided post-mortem items; the archive's real work."
+    },
+    {
+      "_key": "3352b5cdd984be573f1e3b0e5fcd5fa5",
+      "reason": "Picks the newest kept session, the one the tab shows."
     },
     {
       "_key": "335b0be3e180cfaacda160d2892124ff",
@@ -10368,12 +10714,20 @@
       "reason": "startWorkerServices refuses the launch when the installed compose version is too old."
     },
     {
+      "_key": "3a114d8317868d3342ac2750ede5a554",
+      "reason": "Accepts only a text-only prompt and joins its text blocks."
+    },
+    {
       "_key": "3a1c4749f655471f37415268b2d21930",
       "reason": "dockerfileFor adds the package manager's install lines to the Dockerfile for the detected package manager."
     },
     {
       "_key": "3a4b1cf96685f9f4f964a011c42e7278",
       "reason": "Declares workingCopy's return type as a FileCopy, the snapshot form that the snapshot and restore code compare and write back."
+    },
+    {
+      "_key": "3a50a0e35a92c0333c3f479cb522165b",
+      "reason": "Applies the status rule before judging any screen."
     },
     {
       "_key": "3a85215c2b7689cfe0d99d8768114676",
@@ -10500,6 +10854,10 @@
       "reason": "Resolves the key and finds the pane that gets the keys."
     },
     {
+      "_key": "4069f12fd5d2da4dbeff0c8cd4bb231a",
+      "reason": "Opens the kept folder with the link checks before listing it."
+    },
+    {
       "_key": "407e3239eefa69b8de465de5d55a659b",
       "reason": "Captures each changed path's working copy."
     },
@@ -10524,6 +10882,10 @@
       "reason": "launcherEnvNames calls workerPrepareArgs to include the prepare step's docker argument variable names."
     },
     {
+      "_key": "422edbcf0dbd734e9cb135b002b2637a",
+      "reason": "Words the refusal for a key that names no manager."
+    },
+    {
       "_key": "426897833388898054e74be270018d90",
       "reason": "Part of removing from the copy every hook whose command names one of Maestro's own hook scripts."
     },
@@ -10534,6 +10896,10 @@
     {
       "_key": "42d5475b33942719247693d8468d1fbd",
       "reason": "Types the injected probe the function awaits; a throw from it is caught and turned into a not-reachable result."
+    },
+    {
+      "_key": "42e452e72d79acbfa39ef1a532ba3aa6",
+      "reason": "Tells the page whether the project's plain-question setting is off."
     },
     {
       "_key": "42eb6b6982cf508f21cbea6682a519e3",
@@ -10808,6 +11174,10 @@
       "reason": "Refuses while the manager's own menu question waits in the fresh read."
     },
     {
+      "_key": "4ca1083b0d676128cf384efbe4d99b8d",
+      "reason": "Returns the menu the page may show and answer."
+    },
+    {
       "_key": "4ca95206fccd254f4ccbf40520aaa4a6",
       "reason": "Covers every epic and task scope, since any of them may record the pane."
     },
@@ -10834,6 +11204,10 @@
     {
       "_key": "4d8f6a6e2dbbf0eb9cf2080b20dc22f1",
       "reason": "The return type is the plan type."
+    },
+    {
+      "_key": "4d9f6188f29828decb91cdb676f23a05",
+      "reason": "Falls back to a fresh question memory when none is injected."
     },
     {
       "_key": "4df44b54858fabe801d1e7f070b88ed3",
@@ -10902,6 +11276,10 @@
     {
       "_key": "506cb3c617a80342476031a995938d45",
       "reason": "Reads the run arguments with every optional part on, for the reserved names."
+    },
+    {
+      "_key": "506e091cc544b37a6d2f4a3aefd6f9fa",
+      "reason": "Decides which menu to show by the same rule the button press applies."
     },
     {
       "_key": "507b34f7ea385edf03ac887401557f55",
@@ -10992,6 +11370,10 @@
       "reason": "Reads the tracker for the finished check when no end skill is configured."
     },
     {
+      "_key": "546b9929dd7410af3930c2c02c2cb321",
+      "reason": "Requires exactly one tool call still waiting for its result."
+    },
+    {
       "_key": "547048a2a8a052b581a6e92bb579db91",
       "reason": "pruneWorkerServices calls firstLine to report why a worker-container query failed."
     },
@@ -11020,6 +11402,10 @@
       "reason": "Falls back to the epic's recorded manager session when the live pane gives no session id."
     },
     {
+      "_key": "55727cea404832ca6582e7438a27b97c",
+      "reason": "Returns the record the live-update watcher uses."
+    },
+    {
       "_key": "55789b477863ba259e9000dd9473a8ef",
       "reason": "The docker parameter is typed DockerRun."
     },
@@ -11030,6 +11416,10 @@
     {
       "_key": "5585e5505ddd916ca01b03a2cad87b66",
       "reason": "Takes the absorbed rows to insert."
+    },
+    {
+      "_key": "55a14ef3e8bd8e491bdd28a93c1dad5e",
+      "reason": "A prompt proven to be the user's is not unclear, so it is left out."
     },
     {
       "_key": "55aa877d4a9720a154347d8154c52b5e",
@@ -11070,6 +11460,10 @@
     {
       "_key": "573d9e8d89805092cc68c4ed7705c483",
       "reason": "checkWorkerSecrets's return type is the WorkerSecretsCheck union (second reference in its body)."
+    },
+    {
+      "_key": "577c07c66104d099cd8f9424dd5fb397",
+      "reason": "Searches only the scopes of this manager target."
     },
     {
       "_key": "5790628b7c600322a534ca2ed7171f73",
@@ -11164,6 +11558,10 @@
       "reason": "Types the output list that the function fills as each reason is found."
     },
     {
+      "_key": "5b1480e3c2da6d2534d3aeb15678e3c0",
+      "reason": "Collects the workers whose stamp changed."
+    },
+    {
       "_key": "5b1bb2bdebc84aa4ed082fa2605cbf7a",
       "reason": "Reads the landing settings for the lock files the user-file snapshot skips."
     },
@@ -11198,6 +11596,10 @@
     {
       "_key": "5cb4507af7f4a21272a46fb7c0c5ac80",
       "reason": "Splits the id to refuse the maestro plugin whatever its marketplace."
+    },
+    {
+      "_key": "5cd31813bb4b14f65fc5f3a7f0d32e3f",
+      "reason": "Returns the recognised menu with the keys each button sends."
     },
     {
       "_key": "5cf3e03ac93ed2d6abded1d4808890e2",
@@ -11256,6 +11658,10 @@
       "reason": "Resolves the key and its live pane at send time."
     },
     {
+      "_key": "5e5884ccb3f97ca95dd1c20d94822c1e",
+      "reason": "An AskUserQuestion counts only when it is the marked approval question."
+    },
+    {
       "_key": "5eca6566598b80e8e1ca4bd40b3711ab",
       "reason": "Builds the key directory the folder sits in."
     },
@@ -11266,6 +11672,10 @@
     {
       "_key": "5f12b210413242b3b8ef41f20f122264",
       "reason": "Splits the marker report line out of the launcher output for display, so the printable text carries no JSON."
+    },
+    {
+      "_key": "5f14aa8cb989fed7d2b588de41b0de2f",
+      "reason": "Resolves the key to its target and live pane from a fresh pane list."
     },
     {
       "_key": "5f5de7b2aac0a2304e5ceda64feb3d35",
@@ -11432,6 +11842,10 @@
       "reason": "Records the current working copy of each user-edited held file in the snapshot, so the user's version can be restored after the commands run."
     },
     {
+      "_key": "65889a1b35b0f958274d2cfb8853d876",
+      "reason": "Decides whether the state allows a typed reply."
+    },
+    {
       "_key": "6591c83855194e07c0215ca6e38ee5d4",
       "reason": "The return type is the WorkerCoverage union."
     },
@@ -11458,6 +11872,10 @@
     {
       "_key": "669b059235f747ffbeff04ae1cb088c9",
       "reason": "Builds the pathspec for the `git add` of untracked files, so only those present, untracked paths are added before the commit."
+    },
+    {
+      "_key": "66a017921e70adb4ef06b1bd849dbc01",
+      "reason": "Reads the newest kept session as untrusted input."
     },
     {
       "_key": "66ba1393360bf22240ee2aa27d046f67",
@@ -11494,6 +11912,10 @@
     {
       "_key": "67e487e9af5009993eea79e09bd98853",
       "reason": "Identifies the claude process the hook runs under, which the mark names."
+    },
+    {
+      "_key": "6806bb226dc02108df8e01dbf5906a07",
+      "reason": "Recognises the menu from the screen and transcript before filtering by status."
     },
     {
       "_key": "6815bf6420a897a026fdbf6af24d3ce0",
@@ -11584,8 +12006,16 @@
       "reason": "A user record answers the stop's pending escalation."
     },
     {
+      "_key": "6a29d70592593c98a3063b0e642eba8f",
+      "reason": "Reads the raw chain that holds the messages absorbed mid-turn."
+    },
+    {
       "_key": "6a2be7b61d251889451d06fa96071ed7",
       "reason": "planMerge calls dirtyTrackedPaths to find modified tracked files in the checkout that need a change kind."
+    },
+    {
+      "_key": "6a6cae882af854863b6c958510760075",
+      "reason": "Returns the same text and time shape as a proven user prompt."
     },
     {
       "_key": "6a86b0e55271c662a06c4ba9cc7b1f9c",
@@ -11648,6 +12078,10 @@
       "reason": "Cleans the lock file paths."
     },
     {
+      "_key": "6d5fd81dafce76206d5406860e1bee21",
+      "reason": "Picks the session whose transcript the page shows, live or recorded."
+    },
+    {
       "_key": "6d9ca008dbce7cede29033cb2de1627d",
       "reason": "gatherImageSpec parses the extra package setting so those packages are merged into the hook npm packages."
     },
@@ -11700,6 +12134,10 @@
       "reason": "Gives the settings override the worktree path to allow."
     },
     {
+      "_key": "6f7b42c96c465e7ec02158138cbc1d5f",
+      "reason": "Takes the unfinished worker to describe."
+    },
+    {
       "_key": "6fd5c471764b1cacd69ca4bdf20f662c",
       "reason": "Pins the carried plugin ids to their host installs."
     },
@@ -11724,12 +12162,20 @@
       "reason": "planMerge's steps are typed with PlanStepKind."
     },
     {
+      "_key": "70849e94d5c44e07443c144421456f1e",
+      "reason": "Refuses a question whose asked text is empty."
+    },
+    {
       "_key": "7133389273f15e4e717f09ea71ea8154",
       "reason": "Checks the newest record before the kept answers."
     },
     {
       "_key": "7171ce0bdc3aa6048330ecd58e84a6be",
       "reason": "Lists the plugin ids a settings file enables."
+    },
+    {
+      "_key": "71959e0b9b321cc6aa4f666d15205b75",
+      "reason": "Turns the open question into the pinned question and its options."
     },
     {
       "_key": "719ce8d4b5f6c05e92030c4de58f3aea",
@@ -11778,6 +12224,10 @@
     {
       "_key": "73c52a46c2632084aa4c103d971c654a",
       "reason": "Return value is typed as the record type."
+    },
+    {
+      "_key": "73c8462eb0dad80841b048a6e75bea1c",
+      "reason": "The injected stamp reader takes a watched worker."
     },
     {
       "_key": "73e2a779215cb00032a2d6b99f9bbadd",
@@ -11964,6 +12414,14 @@
       "reason": "Declares the record this acquisition writes as its owner, with its pid, kind, random token and start time."
     },
     {
+      "_key": "7b81e9ce15b105a09ebab113587303ff",
+      "reason": "Converts the recognised menu into the shape the renderer gets."
+    },
+    {
+      "_key": "7baaf24eda450d00fa130e656c891ade",
+      "reason": "Re-applies the page's own menu rule to the fresh status, screen and transcript."
+    },
+    {
       "_key": "7bad40db25d1c7120f831937b11ba319",
       "reason": "Re-checks the image settings before they are written into the file."
     },
@@ -12140,6 +12598,10 @@
       "reason": "Checks after the abort whether anything still differs and needs putting back."
     },
     {
+      "_key": "81c23fc25261634f2cdb37bb0e57d1d3",
+      "reason": "Receives herdr, the readers and the question memory by injection."
+    },
+    {
       "_key": "81f2af24ddb6ec3dc09b12cbebf22a29",
       "reason": "Reads the locally modified tracked paths to intersect with the branch's changes."
     },
@@ -12300,6 +12762,10 @@
       "reason": "resolveVerifyCommand passes the parsed config to resolveConfiguredVerifyCommand to read the verify_command setting."
     },
     {
+      "_key": "86f685093c644bca3143001520960319",
+      "reason": "Reads the screen again right before pressing a key."
+    },
+    {
       "_key": "877c3b78ccddcb366df1c5c5629cbcf5",
       "reason": "handedMergeCommand spells the worktree folder with handedMergeFolder."
     },
@@ -12320,12 +12786,20 @@
       "reason": "Resolves the session folder that holds the record file."
     },
     {
+      "_key": "88852c78e406db9a48583c130f7a00ff",
+      "reason": "Checks that the raw entry is an object before reading its fields."
+    },
+    {
       "_key": "888c6cd7427a0c0bb996f40149bfb220",
       "reason": "Resolves the key against the fresh panes."
     },
     {
       "_key": "88f08569396ec251b8eefb180ddf749f",
       "reason": "decideHandedMerge takes a HandedMergeFacts as its parameter."
+    },
+    {
+      "_key": "890425dcabf6be1bb222dfa0c2f3777c",
+      "reason": "Checks that the entry's attachment is an object."
     },
     {
       "_key": "8913b2d57ac736d4aa953fc0ca0e57c1",
@@ -12346,6 +12820,10 @@
     {
       "_key": "8a1e4f48d06823ce4a808c920dbe7f9f",
       "reason": "Keeps the two tolerated status lines out of the dirty list."
+    },
+    {
+      "_key": "8a64590f7fb1b30efb5090d9b73d4b3b",
+      "reason": "Finds the manager's pane again from a fresh pane list."
     },
     {
       "_key": "8a6769b457ce7563a6d452685783319f",
@@ -12408,12 +12886,24 @@
       "reason": "Lists files that were not in the snapshot but exist now, so the ones on configured paths can be staged as new built output."
     },
     {
+      "_key": "8d378b382de3c3c93e0a4c41a3b8ff89",
+      "reason": "Judges an approval on the block that ends the screen only."
+    },
+    {
       "_key": "8d45abfb3ea02da00c5fee895159ec25",
       "reason": "The guard narrows an unknown value to the launch directory type."
     },
     {
       "_key": "8d4b936aa61da6a4921f523a79c36131",
       "reason": "Takes the record to store in the shape an epic's task uses."
+    },
+    {
+      "_key": "8d9088aeebeb3fc7db996e657a4ece73",
+      "reason": "Refuses when the screen differs from the one the page showed."
+    },
+    {
+      "_key": "8dd2d7882fd675c2145b62fed3e3635c",
+      "reason": "Skips trailing blank lines at the end of the screen."
     },
     {
       "_key": "8e2b08d87aedc760f734cca586d039d4",
@@ -12430,6 +12920,10 @@
     {
       "_key": "8e6abe73332ad33dfa0bb106615077c3",
       "reason": "Supplies the plain git rebase line when the caller passed no command of its own."
+    },
+    {
+      "_key": "8e6c41d7f78fcbbffc74460293bb386e",
+      "reason": "Identifies a watched worker by its manager key and name."
     },
     {
       "_key": "8ea507458cccef5e6e5e0697238b33d8",
@@ -12492,6 +12986,10 @@
       "reason": "Requires exactly one pending tool call in the transcript."
     },
     {
+      "_key": "90c43864c25348101ddebbc864ccab3a",
+      "reason": "Under idle or done, the screen is read only with a pending approval question."
+    },
+    {
       "_key": "90fb44dd794df759bd1027040849ba99",
       "reason": "Collects every numbered line on the screen."
     },
@@ -12518,6 +13016,10 @@
     {
       "_key": "91ca39f1b0087409eed88fcdb37936ad",
       "reason": "Validates the worker_image value and throws when it is invalid."
+    },
+    {
+      "_key": "91cab80289d773c9916849f44f9629a4",
+      "reason": "Skips blank lines between the last option and the footer."
     },
     {
       "_key": "92692be9c720d35f475b74425acaa7c7",
@@ -12596,6 +13098,10 @@
       "reason": "formatVerifyResult takes a VerifyCommand as its first input, so it can tell a configured run from an unconfigured one."
     },
     {
+      "_key": "94cce2345e2ae94219e6250b3bfb994a",
+      "reason": "Skips blank lines between the question text and the options."
+    },
+    {
       "_key": "9503490f8404802b5bd7643add8c1ec4",
       "reason": "Fills the hint shown when the project's plain-questions setting is off."
     },
@@ -12650,6 +13156,10 @@
     {
       "_key": "9641624c25025a8055737f6b290095b9",
       "reason": "Adds the node_modules overlays after the worktree mount so they land over it."
+    },
+    {
+      "_key": "964292a06e38fddaa58592c548e54c9b",
+      "reason": "Returns the messages, chain, refusal and truncated flag together."
     },
     {
       "_key": "966cc9a2113d43a9503c1edc2e2b7dcf",
@@ -12772,6 +13282,10 @@
       "reason": "Takes herdr, the transcript reader and the question memory injected."
     },
     {
+      "_key": "9cfd96907ef1ad6b81eb3dd7bf0a7c78",
+      "reason": "Collects the accepted lines as transcript entries."
+    },
+    {
       "_key": "9d84a318bea8019c87cf9ba2ea9b593e",
       "reason": "Supplies the Read and Edit deny rules that protect secret files and the credentials folder."
     },
@@ -12798,6 +13312,10 @@
     {
       "_key": "9e37068f01c5eb5b9174950079e80e28",
       "reason": "Turns the recognised menu into the buttons the page shows."
+    },
+    {
+      "_key": "9e5ac6ebdd8df0c88950c953abe2d512",
+      "reason": "Locates the worker's kept transcript folder and its base."
     },
     {
       "_key": "9e8343344ef43f47bf9f347351065363",
@@ -12948,6 +13466,10 @@
       "reason": "checkEnvFileText calls reservedEnvReason to refuse an env-file line that sets a reserved name."
     },
     {
+      "_key": "a5e2c1b2945e2f5f88d37fdbac403444",
+      "reason": "Receives the session stamp reader by injection."
+    },
+    {
       "_key": "a5f2ffa51e250e6501a060f5f0890440",
       "reason": "workerProjectSegment gets the path hash from projectLabelFor and keeps its first 8 hex characters as the suffix that makes the folder name unique per project path."
     },
@@ -13044,6 +13566,10 @@
       "reason": "decideHandedMerge's merge-stop helper returns a HandedMergeVerdict."
     },
     {
+      "_key": "ab0116d4360af1eba612a058c4556178",
+      "reason": "Takes the watched worker whose transcript is stamped."
+    },
+    {
       "_key": "ab32a1b0976d3b0b1b4352836182e267",
       "reason": "Splits each docker query's output into project names."
     },
@@ -13082,6 +13608,10 @@
     {
       "_key": "ad024bbada01a185e42d88d7d6f4efff",
       "reason": "Loads the trusted project config; a refused config makes coverage refused, not guessed."
+    },
+    {
+      "_key": "ad5aca1f8388771c6a3025c3690603c0",
+      "reason": "Builds the conversation rows from the transcript and absorbed rows."
     },
     {
       "_key": "ae153776f5bb0361af744d805ba771a8",
@@ -13156,6 +13686,10 @@
       "reason": "Appends the docker usage and host free lines to the printed output on real, non-dry runs."
     },
     {
+      "_key": "b0b6b637f5ec9d0bc2faef0170624b07",
+      "reason": "Reads the pane's screen, with a failed read as null."
+    },
+    {
       "_key": "b0b6ca7f3f91145b1ea65c2ad5432606",
       "reason": "servicesOverrideYaml calls yq to quote each network name a listed service keeps when attaching it."
     },
@@ -13184,6 +13718,10 @@
       "reason": "Its parameter is the boundary result type."
     },
     {
+      "_key": "b23887fee2328ff900793a94a6548214",
+      "reason": "Adds the messages read mid-turn as display-only rows."
+    },
+    {
       "_key": "b23dc7f2873fb3bafb70cd419ec44d50",
       "reason": "Falls back to the line from the newest shown message when the file's tip does not descend from it."
     },
@@ -13194,6 +13732,10 @@
     {
       "_key": "b26800f0ff35f18e3e27fad9d19184fb",
       "reason": "Cleans the never-commit globs."
+    },
+    {
+      "_key": "b27e53fa34cd4e77e0319b293fcc30e3",
+      "reason": "Receives herdr and the transcript reader by injection."
     },
     {
       "_key": "b29ed208965b05eead9231e45fcc84ad",
@@ -13234,6 +13776,10 @@
     {
       "_key": "b4bb6fb9c1944a51930b223575f9bf6b",
       "reason": "Takes the host user's status line in this shape."
+    },
+    {
+      "_key": "b4dcfd420c73a1e999e1e484e1986859",
+      "reason": "Types the single pending call it inspects."
     },
     {
       "_key": "b4dd87afba8a9e253f064a0fe695981e",
@@ -13280,6 +13826,10 @@
       "reason": "Finds the record file path for the task before writing."
     },
     {
+      "_key": "b5f23e496a665e7d92afb31e7ba6f74f",
+      "reason": "Fills a non-Docker worker's session only from a pane that passes the checks."
+    },
+    {
       "_key": "b60245544b6582ead630fb93113188d1",
       "reason": "The docker parameter is typed DockerRun."
     },
@@ -13322,6 +13872,10 @@
     {
       "_key": "b71239dd6a801fcb2968651ba3df8aff",
       "reason": "Types the `before` parameter as UserFiles, so the restore reads each saved copy from the snapshot taken before the operation."
+    },
+    {
+      "_key": "b737f5c221e6cce06ddb812e7fe264d0",
+      "reason": "Decides whether the state and herdr status allow an option pick."
     },
     {
       "_key": "b75196e15a3d24a4f163179bf4a5978d",
@@ -13420,6 +13974,10 @@
       "reason": "Checks first, before any repair, whether the checkout differs from the snapshot at all; a clean result returns early."
     },
     {
+      "_key": "bb6db54f73e1f53ce088db7806fcf5aa",
+      "reason": "Reads a permission prompt's options over the whole screen."
+    },
+    {
       "_key": "bb6db8d07c9b6a7e1a54d417cef9d0d2",
       "reason": "Passes the task worktree to the settings override as an additional working directory."
     },
@@ -13430,6 +13988,10 @@
     {
       "_key": "bbfed109b39395e1c2dbc8fe9817c508",
       "reason": "Decides whether a different question replaces the remembered one."
+    },
+    {
+      "_key": "bc0e3f37c327c498d27365fa6bc0247f",
+      "reason": "Collects the messages read mid-turn from the same kept entries, unclear ones included."
     },
     {
       "_key": "bc16902943b1d43898583a90455b39b4",
@@ -13604,6 +14166,10 @@
       "reason": "Validates the parsed JSON, so a hand-edited file is not taken for a record."
     },
     {
+      "_key": "c31cc49ed457004da54a906c20e444a7",
+      "reason": "Words the refusal for a key that names no manager."
+    },
+    {
       "_key": "c32712965cf8d082e6e3f3448993bf75",
       "reason": "Passes the gathered facts (directories, git dirs, head ref, commit id) into the decision that sets the stop and the reason."
     },
@@ -13626,6 +14192,10 @@
     {
       "_key": "c35a29d2a999c42a9b9bd8f122068bd8",
       "reason": "Loads the epic state to find the named worker and its recorded runtime."
+    },
+    {
+      "_key": "c35f82ca496964c8dcf4596c3f73621e",
+      "reason": "Lists the scopes whose worker records are searched."
     },
     {
       "_key": "c36a8d85c40ae15faa11884de124c25b",
@@ -13666,6 +14236,10 @@
     {
       "_key": "c48ef911c0d4a8cc0133663913690449",
       "reason": "Picks the folder the container's claude starts in."
+    },
+    {
+      "_key": "c4b845a8c3a15ed2b65d6e903edeae60",
+      "reason": "Returns the accepted lines as transcript entries."
     },
     {
       "_key": "c4f932ae786ef55c3d5e09fd8fc5c9f3",
@@ -13976,6 +14550,10 @@
       "reason": "Fills every fact the caller did not override."
     },
     {
+      "_key": "d071615bb69a6edb152dd0e67b0e2990",
+      "reason": "Returns the block's options in the shape approvalKeys checks."
+    },
+    {
       "_key": "d0dd02e1740cf99d1ec4771af03e455e",
       "reason": "Reads the tracker to list the epic's tasks and judge whether the boundary is due."
     },
@@ -14120,6 +14698,10 @@
       "reason": "parseWorkerSecrets calls isSettingPath to require each path to be absolute or start with ~/."
     },
     {
+      "_key": "d66fbf4166e529d31eb27cbfffb8502c",
+      "reason": "Reads the attachment's origin to leave out a subagent's hand-back."
+    },
+    {
       "_key": "d6743ca8ec1c8e112194935754361a29",
       "reason": "The before parameter is the snapshot the restore compares the current checkout against and resets to."
     },
@@ -14142,6 +14724,10 @@
     {
       "_key": "d705a2bf39b90e58798d639af307d4e4",
       "reason": "The given parameter is typed DockerfileFragment."
+    },
+    {
+      "_key": "d7150e3171d38383c8c9ddc6958f1df1",
+      "reason": "Compares the on-screen question with the asked one, ignoring wrapping."
     },
     {
       "_key": "d72eff23d55324bbc91a7e7fee14e32c",
@@ -14174,6 +14760,10 @@
     {
       "_key": "d849d019b5537b36cb69c5306c2eb9d4",
       "reason": "Names which tag inputs changed for the stale message."
+    },
+    {
+      "_key": "d86bc8e4c52ea54e0f21fe5b6dc79a6d",
+      "reason": "Types the single pending call that decides the menu kind."
     },
     {
       "_key": "d87ca6f3f890c2770e58aa2783eff2f4",
@@ -14260,6 +14850,10 @@
       "reason": "Runs the judgement inside a catch that turns a throw into not-written."
     },
     {
+      "_key": "dc34a5d484962176005e10c610896c97",
+      "reason": "Reads each scope's worker records."
+    },
+    {
       "_key": "dc428eb3ad45ac6f4d4529eda1e87d5e",
       "reason": "Finds the main checkout root from the project root; the task worktree path is computed from it."
     },
@@ -14278,6 +14872,10 @@
     {
       "_key": "dd4e45394018c5f0aa0659adafdc19c4",
       "reason": "Declares the answer shape the hook passes in, which holds the decision, the answer text and the question."
+    },
+    {
+      "_key": "dd53a42add02067fd9bea89a633e8fa9",
+      "reason": "Takes the home folder and the entry reader by injection."
     },
     {
       "_key": "dd64c5329b44b678fdca1fe41b0e410a",
@@ -14336,6 +14934,10 @@
       "reason": "planMerge quotes a path for a printed shell command with shellQuote."
     },
     {
+      "_key": "e05eddb165fde062a72dd588e02c33ed",
+      "reason": "Lists the folder's regular files with size and mtime, skipping links."
+    },
+    {
       "_key": "e08aceffe4a3004ed915efd623293f8a",
       "reason": "Takes the herdr port and the transcript readers."
     },
@@ -14390,6 +14992,10 @@
     {
       "_key": "e3916355f4d0358ad55ee2dad0384e71",
       "reason": "closeReport shell-quotes the worker name in the printed commands."
+    },
+    {
+      "_key": "e391ba1300ff8067d6a435db4aeef966",
+      "reason": "Requires exactly one pending call, since a screen could belong to either of two."
     },
     {
       "_key": "e39bcbd1b7e986ccf145566fdc43d6d0",
@@ -14462,6 +15068,10 @@
     {
       "_key": "e5f15d59c7a15b9fb9e48cc9941161b7",
       "reason": "Gets the staged paths, so the set-aside knows which entries need their index version restored later."
+    },
+    {
+      "_key": "e62a34f9d3720b81430ba4d830a29b60",
+      "reason": "The check takes the watched workers and returns the changed ones."
     },
     {
       "_key": "e6e1b1c4b49c87f6b4f254e10c15b771",
@@ -14692,6 +15302,10 @@
       "reason": "Looks the pane up again as the last step before typing."
     },
     {
+      "_key": "f121121047136d0cc40fbaec0cbbdbf1",
+      "reason": "Reads the screen only when a menu may be there."
+    },
+    {
       "_key": "f1aecb8613f4e86e4eed9ee9c7c0cd63",
       "reason": "decideHandedMerge calls changesMerge to refuse a merge when a git setting changes what a plain merge does."
     },
@@ -14758,6 +15372,10 @@
     {
       "_key": "f389f174c2338f78417fa9509dfb7c04",
       "reason": "Its key parameter is typed ApprovalKey."
+    },
+    {
+      "_key": "f3a80db491cc328853b3e8cbe5741a45",
+      "reason": "Skips blank lines between the footer and the optional closing rule."
     },
     {
       "_key": "f3ab97b9440a8aad97e451c79016d23a",
