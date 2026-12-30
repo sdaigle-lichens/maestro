@@ -166,6 +166,36 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-30T16:22:40.350Z"
+    },
+    {
+      "name": "manager-sidebar-448",
+      "task": ".claude/maestro-tasks/448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "pane": "w1:p2H",
+      "added_at": "2026-12-30T20:46:39.417Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "manager-sidebar-449",
+      "task": ".claude/maestro-tasks/449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "pane": "w1:p2J",
+      "added_at": "2026-12-30T20:46:39.816Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
+    },
+    {
+      "name": "manager-sidebar-451",
+      "task": ".claude/maestro-tasks/451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+      "pane": "w1:p2N",
+      "added_at": "2026-12-30T20:55:10.208Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
@@ -1705,6 +1735,132 @@
       "file": "inbox/r064-443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
       "at": "2026-12-30T16:22:31.911Z",
       "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m018",
+      "task": "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/notes/449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.review.md",
+      "at": "2026-12-30T21:02:15.172Z",
+      "from": "manager-sidebar-449"
+    },
+    {
+      "kind": "verdict",
+      "id": "m018",
+      "task": "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-30T21:02:23.296Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "review",
+      "id": "m019",
+      "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.review.md",
+      "at": "2026-12-30T21:08:11.811Z",
+      "from": "manager-sidebar-448"
+    },
+    {
+      "kind": "verdict",
+      "id": "m019",
+      "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-30T21:08:20.601Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Q1: yes to both. An event while a window has the focus or with notifications off is dropped, not queued (the red badge still shows it). A manager already blocked when first seen after the baseline notifies. Have both rules tested and stated in the managers-rail skill."
+    },
+    {
+      "kind": "report",
+      "id": "r066",
+      "task": "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "file": "inbox/r066-449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "at": "2026-12-30T21:20:09.672Z",
+      "from": "manager-sidebar-449"
+    },
+    {
+      "kind": "question",
+      "id": "q007",
+      "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "file": "inbox/q007-448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "source": ".claude/maestro-tasks/notes/448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.question.md",
+      "at": "2026-12-30T21:23:55.088Z",
+      "from": "manager-sidebar-448"
+    },
+    {
+      "kind": "review",
+      "id": "m020",
+      "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+      "round": 1,
+      "file": ".claude/maestro-tasks/451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.review.md",
+      "at": "2026-12-30T21:24:06.232Z",
+      "from": "manager-sidebar-451"
+    },
+    {
+      "kind": "ack",
+      "id": "r066",
+      "file": "inbox/r066-449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "at": "2026-12-30T21:40:57.198Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "verdict",
+      "id": "m020",
+      "task": "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md",
+      "verdict": "on-track",
+      "effective": "on-track",
+      "at": "2026-12-30T21:40:57.380Z",
+      "by": "maestro-mgr-aca736ab",
+      "note": "Q1 yes, 447 or 451, whichever lands second, merges. Q2: the ticket decides: a write racing the move is safe and only a DEAD process's lock is broken. So a live holder never loses its lock, however slow the copy; make that true and test it with a copy slower than 3 s. How is your choice. Q3 yes, out of scope: list them in the done report."
+    },
+    {
+      "kind": "answer",
+      "id": "q007",
+      "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "text": "Option C. A never: the test-maestro skill forbids --no-sandbox.\n- One DOM library, your pick of jsdom or happy-dom, exact version, devDependency of apps/maestro only, lockfile updated. Opt in per test file; the default test environment stays as it is.\n- AC1 check: the tooltip's element is not a descendant of the scrolling sidebar, and its computed position is inside the window and follows the trigger's rect with the sidebar scrolled. Cover manager, not-running manager and other session, each on hover and on keyboard focus. Show that it fails on the old tooltip.\n- Use it too for the badge, the two switches and the click navigation.\n- Real pixels stay a hand check: keep \"tooltip fully visible\" in the done report's hand checks, and say what the automated check does not prove (no real layout).\n- Add package.json and pnpm-lock.yaml to the commit request's file list, and say in the done report that the host needs `pnpm install` after the merge.\n- If the install fails in the container, ask again with the exact error; never install another way.",
+      "at": "2026-12-30T21:41:05.745Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r067",
+      "task": "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "file": "inbox/r067-449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "at": "2026-12-30T21:41:14.369Z",
+      "from": "manager-sidebar-449"
+    },
+    {
+      "kind": "ack",
+      "id": "r067",
+      "file": "inbox/r067-449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "at": "2026-12-30T21:41:26.571Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r068",
+      "task": "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "file": "inbox/r068-449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "at": "2026-12-30T21:44:43.767Z",
+      "from": "manager-sidebar-449"
+    },
+    {
+      "kind": "ack",
+      "id": "r068",
+      "file": "inbox/r068-449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "at": "2026-12-30T21:50:03.901Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r069",
+      "task": "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "file": "inbox/r069-449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+      "at": "2026-12-30T21:50:12.871Z",
+      "from": "manager-sidebar-449"
     }
   ],
   "boundaries": {
@@ -1721,9 +1877,9 @@
     }
   },
   "merge_turn": {
-    "task": "443-every-live-session-shows-its-log-in-its-chat-view-other-live-sessions-get-a-sidebar-section-and-the-session-log-page-is-gone.md",
-    "base": "f561002393d5f557310edbefa36569ac4ef7a210",
-    "at": "2026-12-30T16:17:24.928Z"
+    "task": "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
+    "base": "cff4cb463b26d29120b248af214f758372da656b",
+    "at": "2026-12-30T21:41:32.328Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -1815,6 +1971,12 @@
       "base": "f561002393d5f557310edbefa36569ac4ef7a210",
       "result": "green",
       "at": "2026-12-30T16:19:49.837Z"
+    },
+    "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md": {
+      "commit": "6817745c8cb1a95b781d43bd5e728e66c1c31278",
+      "base": "cff4cb463b26d29120b248af214f758372da656b",
+      "result": "green",
+      "at": "2026-12-30T21:44:32.006Z"
     }
   },
   "suite_attempts": {
