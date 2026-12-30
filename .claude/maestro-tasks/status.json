@@ -3690,7 +3690,11 @@
       "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md"
     ],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "19de3dec61020136d127512c923b9b016e288011",
+      "at": "2026-12-30T23:14:29.431Z"
+    }
   },
   "451-two-status-commands-at-once-can-t-corrupt-the-session-file-and-an-unreadable-one-is-reported.md": {
     "status": "done",
