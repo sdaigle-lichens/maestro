@@ -41,7 +41,9 @@ import path from "node:path";
 import type { MaestroSession, SessionNameRole } from "./types.js";
 import { claimsDirFor } from "./claims.js";
 import { hasMaestroConfig, maestroProjectDirs } from "./gate-project.js";
-import { readJson, writeSession } from "./session-runtime.js";
+import { readJson } from "./session-runtime.js";
+import { isSessionStateUnreadable, updateSessionState } from "./session-state.js";
+import { isDirLockBusy } from "./dir-lock.js";
 import { ensureSessionPaths, isValidSessionId, resolveSessionId, sessionPathsFor } from "./session-paths.js";
 import { mainCheckoutRoot } from "./worktree.js";
 
@@ -120,12 +122,21 @@ function storedFrom(state: Partial<MaestroSession>): StoredSessionName | null {
   return { name, role, custom: state.session_name_custom === true, applied: state.session_name_applied === true };
 }
 
-/** Merge `patch` into the session's session.json, creating the directory if needed. */
-function patchState(claudeDir: string, sessionId: string, patch: Partial<MaestroSession>): void {
-  const paths = ensureSessionPaths(claudeDir, { session_id: sessionId });
+/**
+ * Merge `patch` into the session's session.json, creating the directory if needed. `451`: `revive` is true only
+ * for the session's own start (SessionStart) and a `/maestro` entrance, which make the folder even for a session the
+ * app's sweep deleted; any other write for a swept session is dropped (`ensureSessionPaths`).
+ */
+function patchState(claudeDir: string, sessionId: string, patch: Partial<MaestroSession>, revive: boolean): void {
+  const paths = ensureSessionPaths(claudeDir, { session_id: sessionId }, undefined, { revive });
   if (!paths) return;
-  const state = readState(paths.state);
-  writeSession(paths.state, { ...state, ...patch } as MaestroSession);
+  // `451`: applied to a fresh read under the session's lock. A file that does not parse, or a lock held too long, is
+  // left as it is: the name is not recorded (a title is never worth overwriting the state for).
+  try {
+    updateSessionState(paths.state, (fresh) => ({ ...fresh, ...patch }));
+  } catch (err) {
+    if (!isSessionStateUnreadable(err) && !isDirLockBusy(err)) throw err;
+  }
 }
 
 /** The full name record in `sessionId`'s session.json, or null when none is recorded. */
@@ -164,7 +175,7 @@ export function noteEntrance(claudeDir: string, sessionId: unknown, role: Sessio
   if (existing) return existing;
   const name = sessionNameFor(sessionId, role);
   if (!name) return null;
-  patchState(claudeDir, sessionId, { session_name: name, session_name_role: role, session_name_applied: false });
+  patchState(claudeDir, sessionId, { session_name: name, session_name_role: role, session_name_applied: false }, true);
   return name;
 }
 
@@ -264,35 +275,50 @@ export function titleFor(claudeDir: string, payload: SessionNamePayload | null |
     const found = rederiveSessionName(claudeDir, sessionId);
     if (!found) return null;
     if (custom) {
-      patchState(claudeDir, sessionId, {
-        session_name: custom,
-        session_name_role: found.role,
-        session_name_custom: true,
-        session_name_applied: true,
-      });
+      patchState(
+        claudeDir,
+        sessionId,
+        {
+          session_name: custom,
+          session_name_role: found.role,
+          session_name_custom: true,
+          session_name_applied: true,
+        },
+        true
+      );
       return null;
     }
-    patchState(claudeDir, sessionId, {
-      session_name: found.name,
-      session_name_role: found.role,
-      session_name_applied: true,
-    });
+    patchState(
+      claudeDir,
+      sessionId,
+      {
+        session_name: found.name,
+        session_name_role: found.role,
+        session_name_applied: true,
+      },
+      true
+    );
     return title === found.name ? null : found.name;
   }
   if (!stored) return null;
 
   if (custom && custom !== stored.name) {
-    patchState(claudeDir, sessionId, { session_name: custom, session_name_custom: true, session_name_applied: true });
+    patchState(
+      claudeDir,
+      sessionId,
+      { session_name: custom, session_name_custom: true, session_name_applied: true },
+      false
+    );
     return null;
   }
   if (title === stored.name) {
     // Already the title: nothing to emit. Mark it applied so UserPromptSubmit stops trying.
-    if (!stored.applied) patchState(claudeDir, sessionId, { session_name_applied: true });
+    if (!stored.applied) patchState(claudeDir, sessionId, { session_name_applied: true }, false);
     return null;
   }
 
   // UserPromptSubmit applies it once; SessionStart re-applies it every time.
   if (event === "UserPromptSubmit" && stored.applied) return null;
-  if (!stored.applied) patchState(claudeDir, sessionId, { session_name_applied: true });
+  if (!stored.applied) patchState(claudeDir, sessionId, { session_name_applied: true }, false);
   return stored.name;
 }

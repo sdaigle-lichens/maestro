@@ -168,7 +168,9 @@ function runStart() {
   const problem = runtimeProblem();
   if (problem) refuse(problem);
 
-  const sess = ensureSessionPaths(claudeDir);
+  // `451`: starting a meeting is the live session's own explicit act, so the folder is made here, even for a session
+  // the app's sweep deleted; the meeting helpers never make it.
+  const sess = ensureSessionPaths(claudeDir, undefined, undefined, { revive: true });
   if (!sess) refuse("no Claude Code session id is available (CLAUDE_CODE_SESSION_ID) — a meeting is per session.");
 
   let participants;

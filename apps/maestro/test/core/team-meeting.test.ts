@@ -573,6 +573,8 @@ describe("meeting-mode", () => {
     const state = path.join(sessDir, "session.json");
     expect(endMeeting(state)).toBe(false);
     expect(fs.existsSync(state)).toBe(false);
+    // `451`: the session folder is made by the team-meeting command before it starts a meeting; the helper never makes it.
+    fs.mkdirSync(sessDir, { recursive: true });
     startMeeting(state, sessDir, { mode: "review", participants: ["a"] });
     expect(Object.keys(JSON.parse(fs.readFileSync(state, "utf8")))).toEqual(["meeting"]);
   });

@@ -45,6 +45,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import type { WorktreePointer } from "./worktree.js";
+import { errCode, inFolder, mkdirNoFollow, removeNoFollow } from "./no-follow-fs.js";
 
 /** The directory under `.claude/` holding one subdirectory per session. */
 export const SESSIONS_DIR_NAME = "maestro_sessions";
@@ -215,19 +216,173 @@ export function ensureSessionsRoot(claudeDir: string): string {
 }
 
 /**
+ * `451`: the folder under the sessions root holding one empty mark per session the app's sweep deleted
+ * (`session-sweep.ts`). A dot name, so no session id can be it and `listSessionIds` never lists it.
+ */
+export const SESSION_SWEPT_DIR_NAME = ".swept";
+
+function sweptDir(claudeDir: string): string {
+  return path.join(sessionsRoot(claudeDir), SESSION_SWEPT_DIR_NAME);
+}
+
+/**
+ * `451`: true when the app's sweep deleted this session's folder and nothing has revived it since. Fails closed:
+ * any entry at the mark's name (a file, a link, a folder) counts as a mark, and so does anything but a real folder
+ * at the marks folder's name, or an error other than "not there". The marks folder is read no-follow, with the
+ * sessions root as the root (`no-follow-fs.ts`).
+ */
+export function isSessionSwept(claudeDir: string, id: unknown): boolean {
+  if (!isValidSessionId(id)) return false;
+  const dir = sweptDir(claudeDir);
+  try {
+    if (!fs.lstatSync(dir).isDirectory()) return true;
+    return inFolder(
+      sessionsRoot(claudeDir),
+      dir,
+      (at) => fs.lstatSync(at(id), { throwIfNoEntry: false }) !== undefined
+    );
+  } catch (err) {
+    return errCode(err) !== "ENOENT";
+  }
+}
+
+/** `451`: the marks folder as a real folder: an entry of another kind planted at its name is removed (no-follow) first. */
+function ensureSweptDir(claudeDir: string): string {
+  const root = sessionsRoot(claudeDir);
+  const dir = sweptDir(claudeDir);
+  const st = fs.lstatSync(dir, { throwIfNoEntry: false });
+  if (st && !st.isDirectory()) removeNoFollow(root, dir);
+  mkdirNoFollow(root, dir);
+  return dir;
+}
+
+/**
+ * `451`: record that the sweep deleted `id`'s folder, so a hook firing late does not bring it back
+ * (`ensureSessionPaths`). No-follow throughout: a link or file planted as the marks folder is removed and the
+ * folder made again (so a planted entry never stops the sweep), and any entry already at the mark's name is kept
+ * as the mark. Throws only when the mark can't be made; the sweep then keeps that session's folder.
+ */
+export function markSessionSwept(claudeDir: string, id: string): void {
+  if (!isValidSessionId(id)) return;
+  const dir = ensureSweptDir(claudeDir);
+  inFolder(sessionsRoot(claudeDir), dir, (at, recheck) => {
+    if (fs.lstatSync(at(id), { throwIfNoEntry: false })) return;
+    recheck();
+    try {
+      fs.closeSync(
+        fs.openSync(
+          at(id),
+          fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW ?? 0),
+          0o644
+        )
+      );
+    } catch (err) {
+      if (errCode(err) !== "EEXIST") throw err;
+    }
+  });
+}
+
+/**
+ * `451`: drop a sweep mark (the session is live again), whatever kind of entry it is, no-follow; a non-folder planted
+ * as the marks folder (which can hold no mark) is removed too. Best-effort: a mark that stays only keeps late hooks
+ * out.
+ */
+function clearSessionSwept(claudeDir: string, id: string): void {
+  const root = sessionsRoot(claudeDir);
+  const dir = sweptDir(claudeDir);
+  try {
+    const st = fs.lstatSync(dir, { throwIfNoEntry: false });
+    if (!st) return;
+    removeNoFollow(root, st.isDirectory() ? path.join(dir, id) : dir);
+  } catch {
+    // kept
+  }
+}
+
+/** `451`: the marks older than `keepMs`, of any kind, are removed (no-follow). Never throws. */
+export function pruneSweptMarks(claudeDir: string, now: number, keepMs: number): void {
+  const root = sessionsRoot(claudeDir);
+  const dir = sweptDir(claudeDir);
+  try {
+    if (!fs.lstatSync(dir).isDirectory()) return;
+    const old = inFolder(root, dir, (at) =>
+      fs.readdirSync(at(".")).filter((name) => {
+        const st = fs.lstatSync(at(name), { throwIfNoEntry: false });
+        return !!st && now - st.mtimeMs > keepMs;
+      })
+    );
+    for (const name of old) {
+      try {
+        removeNoFollow(root, path.join(dir, name));
+      } catch {
+        // kept; the next sweep tries again
+      }
+    }
+  } catch {
+    // no marks folder, or one that can't be read: nothing pruned
+  }
+}
+
+let beforeSessionFolderMake: ((dir: string) => void) | null = null;
+/** Tests only: run `hook` in `ensureSessionPaths` between the mark check and the folder's mkdir (the sweep race). */
+export function setBeforeSessionFolderMakeForTests(hook: ((dir: string) => void) | null): void {
+  beforeSessionFolderMake = hook;
+}
+
+export interface EnsureSessionOptions {
+  /**
+   * `451`: true for the session's own explicit acts (its SessionStart hooks, a `/maestro` entrance, the Step 2,
+   * claim and meeting commands): they make the folder even for a session the sweep deleted, and clear its mark.
+   * A live session that was swept (idle 7 days, then resumed) is live again. Every other caller (a hook that can
+   * fire late) gets `null` for a swept session and makes nothing.
+   */
+  revive?: boolean;
+}
+
+/**
  * WRITE path: resolve the calling session's paths and create the directory (and the sessions root's
  * `.gitignore`) if absent. `null` when no id resolves — nothing is created on disk in that case,
- * which is what makes "reject a bad id" cost nothing.
+ * which is what makes "reject a bad id" cost nothing. `451`: also `null`, with nothing created, for a session
+ * the app's sweep deleted, unless `revive` says this is the session's own explicit act. A session whose folder
+ * was never made (its start hooks did not run) still gets it on its first write.
  */
 export function ensureSessionPaths(
   claudeDir: string,
   payload?: SessionIdSource | null,
-  env?: SessionIdEnv
+  env?: SessionIdEnv,
+  opts: EnsureSessionOptions = {}
 ): SessionPaths | null {
   const paths = resolveSessionPaths(claudeDir, payload, env);
   if (!paths) return null;
-  ensureSessionsRoot(path.dirname(path.dirname(paths.dir))); // the effective `.claude` (`074`)
-  fs.mkdirSync(paths.dir, { recursive: true });
+  const effective = path.dirname(path.dirname(paths.dir)); // the effective `.claude` (`074`)
+  const roots = [...new Set([claudeDir, effective])];
+  const swept = () => roots.some((root) => isSessionSwept(root, paths.id));
+  if (swept()) {
+    if (!opts.revive) return null;
+    for (const root of roots) clearSessionSwept(root, paths.id);
+  }
+  ensureSessionsRoot(effective);
+  if (beforeSessionFolderMake) beforeSessionFolderMake(paths.dir);
+  // A plain mkdir under the sessions root, never a recursive one through a folder the sweep may be removing.
+  let made = false;
+  try {
+    fs.mkdirSync(paths.dir);
+    made = true;
+  } catch (err) {
+    if (errCode(err) !== "EEXIST") throw err;
+  }
+  // `451`: the sweep marks before it deletes, so a mark written after the check above is seen here: the folder this
+  // call made is removed again (rmdir: only when empty, never through a link) and the late write fails.
+  if (!opts.revive && swept()) {
+    if (made) {
+      try {
+        fs.rmdirSync(paths.dir);
+      } catch {
+        // something was written into it meanwhile: left as it is
+      }
+    }
+    return null;
+  }
   return paths;
 }
 

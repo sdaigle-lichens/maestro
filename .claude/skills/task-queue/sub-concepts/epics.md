@@ -38,8 +38,9 @@ the id scheme.
   - `171`: an ack covers exactly one entry. An id shared by two entries is refused, listing each handle
     (`r009-167`); ack by handle or file name.
   - `171`: an inbox file no log entry names is listed as an orphan, and `ack` re-logs it first.
-- **Write discipline.** All `state.json` writes go through `updateState`: mkdir lock (5 s wait, 15 s stale, released
-  only by its owner token), reread fresh, atomic rename. The tracker write is read-then-rename **without** a lock:
+- **Write discipline.** All `state.json` writes go through `updateState`: mkdir lock (`dir-lock.ts`, shared with a session's
+  `session.json`; 5 s wait; only a dead holder's lock is broken, an ownerless one after 15 s; released only by its owner token),
+  reread fresh, atomic rename (`451`). The tracker write is read-then-rename **without** a lock:
   safe for sequential writers, not overlapping ones (four simultaneous `link` processes lost updates).
   `387`: the lock, scope folders, `EPIC.md`, new inbox files and the `.verdicts/`/`.answers/` records are written
   no-follow, because a worker can write there; a linked or hard-linked record is refused by name, a malformed one skipped.

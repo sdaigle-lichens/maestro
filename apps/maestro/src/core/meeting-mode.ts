@@ -30,7 +30,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { bareAgentName } from "./success-path.js";
 import { channelScopeFromState, unstampedFilesOf, type ChannelFileMark } from "./handoff-channels.js";
-import { writeAtomic } from "./runtime-helpers.js";
+import { updateSessionState, writeSessionChange } from "./session-state.js";
 import type { MaestroMeetingState, MaestroOwnerRunsState } from "./types.js";
 
 /** `<session dir>/meeting/` — the transcript directory and the only place participants may write. */
@@ -97,8 +97,12 @@ function readRawState(statePath: string): Record<string, unknown> {
   }
 }
 
-function writeRawState(statePath: string, state: Record<string, unknown>): void {
-  writeAtomic(statePath, JSON.stringify(state, null, 2));
+/**
+ * `451`: write what changed from `before` (read earlier) to `after` onto a fresh read, under the session's lock
+ * (`writeSessionChange`). No folder is created, and a file that does not parse is left as it is (throws).
+ */
+function writeRawState(statePath: string, before: Record<string, unknown>, after: Record<string, unknown>): void {
+  writeSessionChange(statePath, before, after);
 }
 
 /**
@@ -113,7 +117,12 @@ export function startMeeting(
 ): MaestroMeetingState {
   const now = opts.now ?? new Date();
   const dir = meetingDirFor(sessionDir);
-  fs.mkdirSync(dir, { recursive: true });
+  // `451`: only the meeting folder is made, never the session folder above it: a deleted session folder fails here.
+  try {
+    fs.mkdirSync(dir);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+  }
   const meeting: MaestroMeetingState = {
     id: `m-${now.getTime()}`,
     mode: opts.mode,
@@ -121,7 +130,7 @@ export function startMeeting(
     participants: [...new Set(opts.participants.map((p) => bareAgentName(p)).filter(Boolean))],
     started_at: now.toISOString(),
   };
-  writeRawState(statePath, { ...readRawState(statePath), meeting });
+  updateSessionState(statePath, (fresh) => ({ ...fresh, meeting }));
   return meeting;
 }
 
@@ -188,7 +197,7 @@ export function endMeeting(statePath: string, projectDir: string = projectDirOfS
   if (!fs.existsSync(statePath)) return false;
   const raw = readRawState(statePath);
   const { state, ended } = closeMeeting(raw, projectDir, scopeOfState(statePath, raw));
-  if (ended) writeRawState(statePath, state);
+  if (ended) writeRawState(statePath, raw, state);
   return ended;
 }
 
@@ -243,7 +252,7 @@ export function startOwnerRuns(
     agents: [...new Set(opts.agents.map((a) => bareAgentName(a)).filter(Boolean))],
     started_at: (opts.now ?? new Date()).toISOString(),
   };
-  writeRawState(statePath, { ...readRawState(statePath), [OWNER_RUNS_KEY]: state });
+  updateSessionState(statePath, (fresh) => ({ ...fresh, [OWNER_RUNS_KEY]: state }));
   return state;
 }
 
@@ -290,7 +299,7 @@ export function endOwnerRuns(statePath: string, projectDir: string = projectDirO
   if (!fs.existsSync(statePath)) return false;
   const raw = readRawState(statePath);
   const { state, ended } = closeOwnerRuns(raw, projectDir, scopeOfState(statePath, raw));
-  if (ended) writeRawState(statePath, state);
+  if (ended) writeRawState(statePath, raw, state);
   return ended;
 }
 

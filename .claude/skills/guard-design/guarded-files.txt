@@ -93,6 +93,7 @@ apps/maestro/src/core/worker-question-gate.ts
 apps/maestro/src/core/worker-coverage.ts
 apps/maestro/src/core/manager-question-gate.ts
 apps/maestro/src/core/epics.ts
+apps/maestro/src/core/dir-lock.ts
 apps/maestro/src/core/human-review-gate.ts
 
 # The code-built session plan (348): these write the plan the review gates read (the human-review
@@ -101,6 +102,7 @@ apps/maestro/src/core/human-review-gate.ts
 # channel-write-guard.ts confines (bareAgentName).
 apps/maestro/src/core/plan.ts
 apps/maestro/src/core/next-action.ts
+apps/maestro/src/core/session-state.ts
 apps/maestro/src/core/handback-judge.ts
 apps/maestro/src/core/success-path.ts
 plugins/maestro/scripts/maestro-next-action.js

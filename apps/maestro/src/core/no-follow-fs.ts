@@ -10,10 +10,11 @@
 // is only REPLACED (re-pointed, renamed over, never written through) is not refused: removing a link changes
 // nothing at its target. Only the folders ABOVE `root` are trusted: `root` itself is never resolved.
 //
-// `fs`/`path` only, so any bundle can carry it.
+// `fs`/`path`/`crypto` only, so any bundle can carry it.
 
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 
 /** A write (or read) refused because a symlink sits at `link` (the path or a folder above it). */
 export class WorktreeLinkRefusal extends Error {
@@ -76,7 +77,7 @@ function refuseLinkOnTheWay(root: string, target: string): void {
 
 /** `/proc/self/fd` resolves through an open descriptor (Linux); computed once. */
 let procFdCache: boolean | undefined;
-function procFd(): boolean {
+export function procFd(): boolean {
   if (procFdCache === undefined) {
     try {
       procFdCache = process.platform === "linux" && fs.statSync("/proc/self/fd").isDirectory();
@@ -460,17 +461,24 @@ export function createFileNoFollow(root: string, file: string, data: string | Bu
 }
 
 /**
- * Write `data` to `file` below `root` by rename, as `writeAtomic` does: a per-process temp file is created
- * new (`O_EXCL`, no-follow) inside the confirmed folder, written, then renamed over `file` through the same
- * folder. A link at `file` is replaced, never written through; a leftover temp file of this process (or a
- * link planted under its name) is unlinked first. The temp file is removed when anything fails.
+ * Write `data` to `file` below `root` by rename, as `writeAtomic` does: a temp file with a name unique to this write
+ * (`451`: pid plus random, so two writes of one process or two processes never share it) is created new (`O_EXCL`,
+ * no-follow) inside the confirmed folder, written, then renamed over `file` through the same folder. A link at
+ * `file` is replaced, never written through. The temp file is removed when anything fails.
  */
 export function writeAtomicNoFollow(root: string, file: string, data: string | Buffer): void {
   mkdirNoFollow(root, path.dirname(file));
+  replaceFileNoFollow(root, file, data);
+}
+
+/**
+ * `writeAtomicNoFollow` without creating any folder (`451`): the folder of `file` must exist, so a session folder
+ * the sweep deleted fails `ENOENT` here instead of coming back.
+ */
+export function replaceFileNoFollow(root: string, file: string, data: string | Buffer): void {
   const name = path.basename(file);
-  const tmp = `${name}.${process.pid}.tmp`; // per process: two writers never share a temp file
+  const tmp = `${name}.${process.pid}.${crypto.randomBytes(6).toString("hex")}.tmp`;
   inFolder(root, path.dirname(file), (at, recheck) => {
-    unlinkEntry(at(tmp));
     const fd = fs.openSync(
       at(tmp),
       fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW ?? 0),

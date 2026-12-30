@@ -417,13 +417,14 @@ describe("recordActiveTask / retireScope (147) direct", () => {
     expect(fs.readdirSync(path.join(root, ".claude", "maestro_sessions"))).toEqual([]);
   });
 
-  it("recovers from a corrupt or non-object session.json", () => {
+  // `451`: a session.json that is there but is not a JSON object is never overwritten: the claim's caller catches it.
+  it("never overwrites a corrupt or non-object session.json", () => {
     fs.mkdirSync(sessDir(root, S), { recursive: true });
-    fs.writeFileSync(stateOf(root, S), "not json{");
-    expect(recordActiveTask(root, S, "001-a.md")).toMatchObject({ scope: "task-001" });
-    fs.writeFileSync(stateOf(root, S), "[1,2]");
-    expect(recordActiveTask(root, S, "002-b.md")).toMatchObject({ scope: "task-002" });
-    expect(readState(root, S)).toEqual({ active_task: "002-b.md" });
+    for (const text of ["not json{", "[1,2]"]) {
+      fs.writeFileSync(stateOf(root, S), text);
+      expect(() => recordActiveTask(root, S, "001-a.md")).toThrow(/is unreadable/);
+      expect(fs.readFileSync(stateOf(root, S), "utf8")).toBe(text);
+    }
   });
 
   it("retireScope refuses an invalid scope and a missing scope dir", () => {
