@@ -62,7 +62,12 @@ folder. A recorded Docker or host worker's conflicts get no rebase steps: they g
 - **`checkReportCommit`** applies to a report with a done line, or one starting `Merge request:`. The
   commit must be the task's own, not one it was launched from or rebased onto. After the merge, the commit
   on the default branch must name the task.
-- **`checkTaskWorktreeCommitted`** (`365`) runs before a `Merge request:` report is written and before `approval-request --stop merge` is asked. It reads `git worktree list` and `git status` in the task's worktree, and fails closed on an unreadable list or status, or a task with no number. A new tolerated status line goes in `isToleratedWorktreeStatusLine` only, never in one caller's filter.
+- **`checkTaskWorktreeCommitted`** (`365`) runs before a `Merge request:` report is written and before
+  `approval-request --stop merge` is asked (both callers are in `plugins/maestro/scripts/maestro-epic.cjs`, not
+  `epics.ts`; `maestro-task-status.cjs` `mergePreconditions` and `merge-plan` read the same function). It refuses any
+  uncommitted line but the two `isToleratedWorktreeStatusLine` accepts, and fails closed on an unreadable
+  `git worktree list` or `git status`, or a task with no number. A new tolerated line goes in that function only,
+  never in one caller's filter.
 - **`mergeTaskTrackers`**: our side wins a disagreement, `done` is never undone, the newest landing record
   wins. The caller must recompute which tasks are unblocked.
 - **`resolveLandingSettings` drops an unusable value silently** (an absolute path, or one with `..`).

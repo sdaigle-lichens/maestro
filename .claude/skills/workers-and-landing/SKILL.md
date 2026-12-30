@@ -5,8 +5,8 @@ metadata:
   type: concept-skill
   version: "3.62"
   last-update: 8ecb5deddc2512e0315bd374ba0163aa24e48d21
-  cleaned-size: 15185
-  cleaned-sub-size: 43985
+  cleaned-size: 15982
+  cleaned-sub-size: 48342
 ---
 
 # Workers and landing
@@ -30,7 +30,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | A merge check, a path list, a git call, the rebase | [Landing code](sub-concepts/landing-code.md) |
 | `docker-merge`, `close-worker`, `finish-worker`, a `!` line for them | [Host commands](sub-concepts/host-commands.md) |
 | State a running container reads: the merge turn, test record, stamps | [Stale container](sub-concepts/stale-container.md) |
-| `manager-page.ts`, `manager-absorbed.ts`, `manager-menu.ts`, `manager-question-memory.ts`, `manager-completions.ts`, `worker-conversation.ts` (the app's manager page and its worker tabs) | "Manager page" below, then [Manager page](sub-concepts/manager-page.md) |
+| `manager-page.ts`, `manager-absorbed.ts`, `manager-menu.ts`, `manager-question-memory.ts`, `manager-completions.ts`, `worker-conversation.ts` (the app's manager page and its worker tabs: which pane gets typed text and approval keys) | [Manager page](sub-concepts/manager-page.md) |
 | Tests for any of these | [Test notes](agents/test.md) |
 
 ## Worker files
@@ -66,35 +66,6 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |
 | `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |
 | `epic-boundary.ts` | `runEpicBoundary`: decides, claims and scopes an epic's start or end step. |
-
-### Manager page
-
-Display, resolution order and accepted limits: `managers-rail`.
-
-- **Keys (`435`).** `resolveManagerTarget` (`manager-page.ts`) is the one resolver of a page key, for the page and
-  the completions; it replaced `resolveManagerKey`. A key names an existing epic, or a non-epic manager's session
-  (`<main checkout root>#session:<session id>`) that is live as a manager or still recorded by an epic or a
-  lone-task scope; anything else is refused. Keep it strict: the target decides which pane gets typed text and
-  approval keys. Every action finds the pane again from a fresh pane list (`lookUp`, `livePaneOf`), never from a
-  kept pane id. `loadManagerCompletions` needs `herdr` in its options to resolve a live manager with no task.
-- **When text is typed (`414`, `436`).** A reply while the manager waits or works (`replyRefusal`); a pick only while
-  it waits and herdr's status is `idle` or `done` (`pickRefusal`), with no `AskUserQuestion` pending in the
-  transcript. Both need a screen that clearly shows no menu (`screenMenuCheck` = `no-menu`): `menu`, `cannot-tell`
-  and a failed read refuse. The pane is looked up once more just before typing, and another pane or session is
-  `changed`. A menu can still open after that lookup.
-- **The open question comes from a memory, not from one read (`436`).** After a channel event the SDK returns an older
-  transcript view for a few seconds. `createQuestionMemory` (`manager-question-memory.ts`), one instance in main for
-  the badge, the page and the pick, keeps a question open until newer evidence closes it. It never weakens a pick:
-  the fresh read must still contain the question.
-- **Absorbed messages are display only (`441`).** `manager-absorbed.ts` turns the user's messages that the manager
-  read mid-turn into `user` rows for `conversationEntries`. They are never evidence of an answer or an approval: the
-  question, reply, pick, menu and approval rules read only the SDK reader's `messages`. Authorship
-  (`humanQueuedPrompt`) is judged by the entry's structure, never its text, and fails closed. An unreadable
-  transcript adds no rows. Rules and limits: `managers-rail`, "Absorbed messages".
-- **Worker tabs are read only (`442`).** `worker-conversation.ts` (guarded) shows each unfinished worker's
-  conversation. Its `WorkerTarget` is never a `ManagerTarget`: no reply, pick, menu or approval function may take one.
-  A Docker worker's kept transcript is untrusted input (`readKeptTranscript`), and a row whose author is not proven is
-  never shown as the user's. Pane checks, sources and labels: [Manager page](sub-concepts/manager-page.md).
 
 ## Landing files
 
@@ -142,18 +113,14 @@ Display, resolution order and accepted limits: `managers-rail`.
   The user-only list still goes to the user first.
 - **A covered worker's refused question is filed by the gate, not the worker (`338`, `342`).**
   `questionGateDenial` files each question of a call straight into the inbox, with no file in the worktree, and
-  names the ids in the deny; it never throws. Questions are keyed by task and folded text, so a re-ask while one
-  waits, or a retry after a part-way filing, returns the waiting id; an answered question asked again is filed
-  anew. A `gateProjectConfig` refusal denies first, with no filing. When nothing could be filed, the old refusal
-  text names the manual `question` command; when some were, the deny names the unfiled ones.
+  names the ids, and any it could not file, in the deny; it never throws. Questions are keyed by task and folded
+  text: a re-ask while one waits returns the waiting id, an answered one is filed anew. A `gateProjectConfig`
+  refusal denies first, with no filing. When nothing could be filed, the deny names the manual `question` command.
 
 **Merging**
 
-- **A merge request needs a clean task worktree (`365`).** `Merge request:` reports and
-  `approval-request --stop merge` are refused while the task worktree holds any uncommitted line other than the
-  two `isToleratedWorktreeStatusLine` accepts, the task's own `.claude/maestro-tasks/` files included. Both
-  callers are in `plugins/maestro/scripts/maestro-epic.cjs`, not `epics.ts`; `maestro-task-status.cjs`
-  `mergePreconditions` and `merge-plan` read the same function. The commit stop is not checked.
+- **A merge request needs a clean task worktree (`365`)**, the task's own `.claude/maestro-tasks/` files
+  included. The commit stop is not checked. Rule: `checkTaskWorktreeCommitted` (Landing code).
 - **A Docker worker's merge runs only git on the host**, never a project command, except the default branch's own
   `landing.worktree_teardown` (`284`; Landing, "Worktree teardown").
 - **A host worker takes the merge turn too (`315`).** A recorded, unfinished host worker (`isHostTaskWorker`)
@@ -172,8 +139,10 @@ Display, resolution order and accepted limits: `managers-rail`.
   the lock, the tag and the prune rules exist once.
 - **Shared state is listed in round one (`388`).** A change that creates, reads or removes state shared between
   worktrees (a stash, a ref, a lock, a shared file) lists each way it can already exist, be missing or belong to
-  another task, and what the code does in each. `388`'s stash took seven review rounds, one case each.
-- **A Docker worker's done report is sent once (`428`).** When an end skill commits, the landing skill writes the done report after the commit, naming it, and no report goes out on uncommitted work. A refused or impossible commit sends a blocked report instead. The text is `DOCKER_REPORT_ONCE` in `runtime-instructions.ts` (`runtime report`); host text is unchanged.
+  another task, and what the code does in each.
+- **A Docker worker's done report is sent once (`428`)**: when an end skill commits, after the commit and naming it,
+  never on uncommitted work. A refused or impossible commit sends a blocked report instead. Text:
+  `DOCKER_REPORT_ONCE` (`runtime report`).
 - **Docker-only manager and landing text is read per worker (`374`).** Its home is the plugin's `references/`
   files (the manager's `containerized-worker.md`; `land-the-task`'s `containerized-worker.md` and
   `host-merge-turn.md`), chosen by each worker's recorded runtime (`show` and `reports` print
@@ -220,7 +189,6 @@ Display, resolution order and accepted limits: `managers-rail`.
   question's option labels.
 - **`worker-delivery.ts` skips host workers**, and a refused merge reaches the worker only when
   `mergeOutcomeNotifiesWorker` says so. A failed delivery prints the line to type.
-- **`close-worker` must run before `finish-worker`**, which drops the recorded pane id (Host commands).
 - **The merge ignored-paths check skips OS junk (`331`).** `.DS_Store`, `Thumbs.db` and `desktop.ini` (exact case,
   files only) are never listed as would-be-lost; a folder of that name still is. See Claims.
 

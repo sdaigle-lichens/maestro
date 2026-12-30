@@ -1,19 +1,43 @@
 # The app's manager page
 
-Code side of the desktop app's manager page (`268`-`270`). Not part of the worker or landing flow. Behaviour:
-`managers-rail` (in `apps/maestro/.claude/skills`).
+Code side of the desktop app's manager page and its worker tabs. Not part of the worker or landing flow.
+Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro/.claude/skills`).
 
 | File | What it holds |
 | --- | --- |
-| `manager-page.ts` | `loadManagerPage`, `replyToManager`, `pickManagerOption`, `focusManager`, `answerManagerMenu` (presses a button's keys), `openManagerReview` (injected `ReviewOpener`). `resolveManagerKey` is the one key-to-project resolver; the epic must exist. Herdr is injected as `HerdrPort`. |
-| `manager-menu.ts` | The pure half of the menu buttons (`recogniseMenu`, `keysFor`, `pageMenu`, `sameScreen`), and the review-file readers (`latestReviewFile`, `isSafeReviewFile`, `copyReviewFile`, 4 MB cap). |
+| `manager-page.ts` | `resolveManagerTarget`, `loadManagerPage`, `replyToManager`, `pickManagerOption`, `focusManager`, `answerManagerMenu` (presses a button's keys), `openManagerReview` (injected `ReviewOpener`). Herdr is injected as `HerdrPort`. |
+| `manager-menu.ts` | The pure half of the menu buttons (`recogniseMenu`, `keysFor`, `pageMenu`, `sameScreen`), `screenMenuCheck`, and the review-file readers (`latestReviewFile`, `isSafeReviewFile`, `copyReviewFile`, 4 MB cap). |
+| `manager-question-memory.ts` | `createQuestionMemory`: the open question, kept across reads. |
+| `manager-absorbed.ts` | The messages the manager read mid-turn, as rows. |
 | `manager-completions.ts` | The reply box's completion lists for the manager's own project: skills, project and user `.claude/commands`, agents, tracked files up to `COMPLETION_FILES_MAX`. Read-only, never throws. |
+| `worker-conversation.ts` | The worker tabs' conversations. Guarded (`guard-design`). |
 
-- **A reply is typed into the manager's pane while it waits or works** (`414`, `replyRefusal`); a pick of the pinned
-  question's option only while it waits (`pickRefusal`), and only when herdr names that status `idle` or `done`
-  (`WAITING_STATUSES`, `436`: a missing or other status is refused as `status-unknown`). A pick is also refused while the
-  manager has a menu (`AskUserQuestion`) open in the transcript read (`menu`), and is refused (`changed`) when the open
-  question or the pane is no longer the one the page showed. Blocked or not live refuses both. That text is never an approval.
+## Keys and typed text
+
+- **`resolveManagerTarget` is the one resolver of a page key (`435`)**, for the page, the completions and the worker
+  tabs. A key names an existing epic, or a non-epic manager's session (`<main checkout root>#session:<session id>`)
+  that is live as a manager or still recorded by an epic or a lone-task scope; anything else is refused. Keep it
+  strict: the target decides which pane gets typed text and approval keys. Every action finds the pane again from a
+  fresh pane list (`lookUp`, `livePaneOf`), never from a kept pane id. `loadManagerCompletions` needs `herdr` in its
+  options to resolve a live manager with no task.
+- **When text is typed (`414`, `436`).** A reply while the manager waits or works (`replyRefusal`); a pick of the
+  pinned question's option only while it waits (`pickRefusal`) and herdr names the status `idle` or `done`
+  (`WAITING_STATUSES`; else `status-unknown`), with no `AskUserQuestion` pending in the transcript (`menu`). Blocked
+  or not live refuses both. Both need a screen that clearly shows no menu (`screenMenuCheck` = `no-menu`): `menu`,
+  `cannot-tell` and a failed read refuse. The pane is looked up once more just before typing; another pane or
+  session, or for a pick another open question, is `changed`. A menu can still open after that lookup. Typed text is
+  never an approval.
+- **The open question comes from a memory, not from one read (`436`).** After a channel event the SDK returns an older
+  transcript view for a few seconds. One `createQuestionMemory` instance in main, for the badge, the page and the
+  pick, keeps a question open until newer evidence closes it. It never weakens a pick: the fresh read must still
+  contain the question.
+- **Absorbed messages are display only (`441`).** They become `user` rows for `conversationEntries`, never evidence of
+  an answer or an approval: the question, reply, pick, menu and approval rules read only the SDK reader's `messages`.
+  Authorship (`humanQueuedPrompt`) is judged by the entry's structure, never its text, and fails closed. An
+  unreadable transcript adds no rows.
+
+## Menu buttons and the review file
+
 - **The page never writes an approval record.** Approve/Reject and Allow/Deny press real menu keys in the
   manager's pane; the human-review-gate hook signs the record from that pick, as when the user picks in herdr.
 - **`recogniseMenu` fails closed**: exactly one pending tool call, exactly one `1.` run with one cursor
@@ -29,11 +53,17 @@ Code side of the desktop app's manager page (`268`-`270`). Not part of the worke
   the transcript (never a renderer path), checks it through one descriptor (`withSafeReviewFd`: single-link
   regular file, `O_NOFOLLOW`, real parent folders, same inode), copies it into a fresh `0700` folder under the
   app's userData, and opens the copy. Rules: `guard-design` row 8.
-- **Worker tabs are read only (`442`).** `worker-conversation.ts` resolves a manager key plus a worker name to a
-  `WorkerTarget`, which no typing function takes. A host worker's conversation comes only from its recorded, live pane's
-  session after the relay's pane checks; a Docker worker's from its kept transcript folder, read with no link followed,
-  a size cap and malformed lines skipped. A `[manager message]` line shows as the manager's, never the user's.
-  Messages read mid-turn come from `441`'s `absorbedRows`; one whose author is not proven (`unclearQueuedPrompt`)
-  shows as unattributed, never the user's; the launcher's opening prompt as "Launch prompt" (q006). A pane that is the
-  manager's own is refused. Details: `managers-rail`, "Worker tabs".
-- **Tabs (`442`).** The header shows the manager's tab, then one tab per unfinished worker (task number, title, state). A finished worker's tab goes; an open one returns the page to the manager's tab with one line. Sources: the epic state or lone-task scopes, and herdr's live panes. Expected update delay: about 5 s for a working worker's new messages (`WORKER_STAMP_POLL_MS`), about 0.3-1 s at a status change. Only the open tab's conversation is read.
+
+## Worker tabs (`442`)
+
+One read-only tab per unfinished worker. Tab display, update delays and labels: `managers-rail`, "Worker tabs".
+
+- A manager key plus a worker name resolves to a `WorkerTarget`, never a `ManagerTarget`: no reply, pick, menu or
+  approval function may take one.
+- A host worker's conversation comes only from its recorded, live pane's session after the relay's pane checks. A pane
+  that is the manager's own is refused.
+- A Docker worker's comes from its kept transcript folder, which is untrusted input (`readKeptTranscript`): no link
+  followed, a size cap, malformed lines skipped.
+- **A row whose author is not proven is never shown as the user's.** A `[manager message]` line shows as the
+  manager's; a message read mid-turn (`absorbedRows`) with no proven author (`unclearQueuedPrompt`) as unattributed;
+  the launcher's opening prompt as "Launch prompt".
