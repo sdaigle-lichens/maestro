@@ -74,9 +74,15 @@ import type {
   WorkerConversationResult,
   SessionLogEntry,
   SessionLogHandoffIssue,
-  WorktreeTabInfo,
-  WorktreeTabState,
-  WorktreeOpenResult,
+  SessionLogRef,
+  SessionLogOpenResult,
+  SessionLogInitEvent,
+  SessionLogEntriesEvent,
+  SessionLogGoneEvent,
+  OtherSession,
+  OtherSessionsSnapshot,
+  OtherSessionConversation,
+  OtherSessionConversationResult,
   ChannelDelivery,
   PendingLane,
   SaveResult,
@@ -251,6 +257,15 @@ export type {
   WorkerConversationResult,
   SessionLogEntry,
   SessionLogHandoffIssue,
+  SessionLogRef,
+  SessionLogOpenResult,
+  SessionLogInitEvent,
+  SessionLogEntriesEvent,
+  SessionLogGoneEvent,
+  OtherSession,
+  OtherSessionsSnapshot,
+  OtherSessionConversation,
+  OtherSessionConversationResult,
   ChannelDelivery,
   PendingLane,
   SaveResult,
@@ -875,15 +890,10 @@ export const IPC = {
   // Permanently removes a task file (distinct from `tasksClose`, which marks it done and keeps
   // the file) — extracts its `## Post-Mortem` section into `.claude/postmortems.log` first, if any.
   tasksDelete: "tasks:delete",
-  // Manual run of the stale-session sweep (`068`) over the current + recent projects. Resolves to
-  // the number of session directories removed.
-  sessionsClean: "sessions:clean",
-  // Explicit delete of one non-running session directory (the x on a Session Log tab), and the
-  // list of on-disk sessions that delete would currently accept.
-  sessionsDelete: "sessions:delete",
-  sessionsDeletable: "sessions:deletable",
-  // Batch title lookup for Session Log tabs: task H1, else the `claude --resume` title.
-  sessionsTitles: "sessions:titles",
+  // `443`: the sidebar's "Other sessions" (live sessions no manager on the rail shows), and one of them's chat,
+  // read only. The id is checked against the list computed at call time.
+  sessionsOther: "sessions:other",
+  sessionsOtherConversation: "sessions:otherConversation",
   // Live tail of the on-disk task queue (`.claude/maestro-tasks/`), mirroring `log:subscribe`/
   // `log:unsubscribe` — one poller per subscribing window, retargeted on a project switch, pushing
   // over the `tasks:init`/`tasks:update` events below rather than being polled by the renderer.
@@ -995,15 +1005,10 @@ export const IPC = {
   statsPreview: "stats:preview",
   statsRun: "stats:run",
 
-  logSubscribe: "log:subscribe",
-  logUnsubscribe: "log:unsubscribe",
-
-  // `075`: worktree tabs in the Session Log. `list` = linked worktrees of the OPEN project;
-  // `open`/`close` start/stop one tail for one worktree for the asking window. `open` rejects any
-  // path git does not list as a linked worktree of the open project.
-  worktreeLogList: "worktree-log:list",
-  worktreeLogOpen: "worktree-log:open",
-  worktreeLogClose: "worktree-log:close",
+  // `443`: a chat view's Log tab. `open` takes a `SessionLogRef` (never a path) and starts the window's one tail,
+  // replacing any; `close` stops it. Pushes: `sessionLog:init`/`entries`/`gone`, each with the open's token.
+  sessionLogOpen: "sessionLog:open",
+  sessionLogClose: "sessionLog:close",
 
   // `/maestro`'s Channels block (`037`) — every `.claude/channels/<scope>/<receiver>/` lane (`144`; a legacy unscoped one has `scope: null`) holding at
   // least one undelivered file, right now. READ-ONLY: `036`'s hooks are the only thing that
@@ -1018,16 +1023,10 @@ export const IPC = {
 export const IPC_EVENTS = {
   claudeOutput: "claude:output",
   sessionEvent: "session:event",
-  logInit: "log:init",
-  logEntry: "log:entry",
-  logEnd: "log:end",
-  logReset: "log:reset",
-  // `075`: pushes for an opened worktree tab. Same payload shapes as `log:*`, with `projectRoot`
-  // = the worktree root. NEVER cleared by `log:reset` or a project switch.
-  worktreeLogInit: "worktree-log:init",
-  worktreeLogEntry: "worktree-log:entry",
-  worktreeLogEnd: "worktree-log:end",
-  worktreeLogState: "worktree-log:state",
+  // `443`: the open Log tab's pushes (see `IPC.sessionLogOpen`).
+  sessionLogInit: "sessionLog:init",
+  sessionLogEntries: "sessionLog:entries",
+  sessionLogGone: "sessionLog:gone",
   // Pushed by the task-queue poller — see `IPC.tasksSubscribe` above. `tasksInit` is the full
   // snapshot on subscribe; `tasksUpdate` is the full re-derived list, pushed whenever the queue
   // changed (a status flip, a task file's content, or a new task file appearing). There is no
@@ -1048,33 +1047,6 @@ export const IPC_EVENTS = {
   // transcript stamp while it works (within 5 s), or the 15 s backstop poll (every shown worker).
   managersWorkerActivity: "managers:workerActivity",
 } as const;
-
-// `065`. One tab per live session across every project the app knows about, so every push off
-// `log.subscribe` (other than `onReset`, which is deliberately untagged — see there) says which
-// project and which session it belongs to.
-export interface SessionLogInitEvent {
-  projectRoot: string;
-  sessionId: string;
-  entries: SessionLogEntry[];
-}
-export interface SessionLogEntryEvent {
-  projectRoot: string;
-  sessionId: string;
-  entry: SessionLogEntry;
-}
-export interface SessionLogEndEvent {
-  projectRoot: string;
-  sessionId: string;
-}
-
-/** `075`: a worktree tab's state changed (also pushed once when the tab opens). */
-export interface WorktreeLogStateEvent {
-  /** The worktree root - the tab id. */
-  root: string;
-  state: WorktreeTabState;
-}
-
-export type { WorktreeTabInfo, WorktreeTabState, WorktreeOpenResult };
 
 /** The surface exposed on `window.maestro` by the preload script. */
 export interface MaestroApi {
@@ -1910,91 +1882,28 @@ export interface MaestroApi {
      */
     run(token: string, view: UsageStatsView): Promise<UsageStatsResult>;
   };
-  log: {
-    /**
-     * Start the tail and receive pushes. Returns an unsubscribe function.
-     * Replaces the SSE route + EventSource the web app used.
-     *
-     * SINGLE-OWNER. The main process keys one tail per `webContents.id` and stops any existing
-     * tail before starting a new one, so a second subscriber in the same window silently steals
-     * the tail from the first, and whichever unsubscribes first kills it for both. The one owner
-     * is `SessionLogProvider`, mounted once in `__root.tsx`; read from it via `useSessionLog()`
-     * rather than subscribing again. A test asserts there is exactly one call site.
-     *
-     * `065` widens this from one log per project to one stream per LIVE SESSION across every
-     * project the app knows about (current + recent). `onInit`/`onEntry`/`onEnd` are now tagged
-     * with which `(projectRoot, sessionId)` they belong to, so a subscriber can fan them out per
-     * tab; `onReset` is unchanged and still means "drop everything" — main sends it once, at
-     * subscribe time and whenever the whole target changes wholesale (e.g. a forced retarget),
-     * never per-session (that is what `onEnd` is for).
-     */
-    subscribe(handlers: {
-      onInit(payload: SessionLogInitEvent): void;
-      onEntry(payload: SessionLogEntryEvent): void;
-      onEnd(payload: SessionLogEndEvent): void;
-      onReset(): void;
-    }): () => void;
-  };
   /**
-   * `075`: Session Log tabs for the git worktrees of the open project. One tail per (window, tab),
-   * independent of the app-wide `log.subscribe` stream: a project switch or `onReset` never
-   * touches an opened worktree tab; only `close`, the worktree disappearing, or window close does.
-   * Events carry `projectRoot` = the worktree root, so they fold with the same reducer as `log`.
+   * `443`: a chat view's Log tab. One tail per window: `open` replaces the window's tail (main resolves the folder
+   * from the ref and the recorded state), `close` stops it (only when `token` is the current one, when given).
+   * Events carry the token of the open they belong to: drop any other. `gone` is not final: the tail keeps
+   * polling and an `init` follows when the log is back (a manager's `/clear` moves it to a new session).
    */
-  worktreeLog: {
-    /** Linked worktrees of the OPEN project (main checkout excluded), with `hasLog`. `[]` with no project/git. Re-query to refresh. */
-    list(): Promise<WorktreeTabInfo[]>;
-    /**
-     * Start (idempotently) the tail for one worktree. Resolves `{ok:false}` - and starts nothing -
-     * when `path` is not a linked worktree of the OPEN project; there is no fallback to the main
-     * log. Validated against the open project at call time, so a tab opened before a project switch
-     * keeps running, but cannot be re-opened after the switch.
-     */
-    open(path: string): Promise<WorktreeOpenResult>;
-    close(path: string): Promise<void>;
-    /** Listen for pushes of opened tabs. Returns an unsubscribe function; does not open anything. */
+  sessionLog: {
+    open(ref: SessionLogRef): Promise<SessionLogOpenResult>;
+    close(token?: number): Promise<void>;
+    /** Listen for the open tail's pushes. Returns an unsubscribe function; does not open anything. */
     subscribe(handlers: {
-      onState(payload: WorktreeLogStateEvent): void;
       onInit(payload: SessionLogInitEvent): void;
-      onEntry(payload: SessionLogEntryEvent): void;
-      onEnd(payload: SessionLogEndEvent): void;
+      onEntries(payload: SessionLogEntriesEvent): void;
+      onGone(payload: SessionLogGoneEvent): void;
     }): () => void;
   };
+  /** `443`: the sidebar's "Other sessions". */
   sessions: {
-    /**
-     * Run the stale-session sweep (`068`) now - the same one that runs at app start - across the
-     * open project and every recent one. Resolves to how many session directories were removed
-     * (0 is a normal answer). A directory is only removed when its session shows no activity for
-     * 24h; anything ambiguous is kept. The session-log tabs of removed sessions are dropped.
-     */
-    clean(): Promise<number>;
-    /**
-     * Delete one session's directory. Refuses (removed:false) when the session is running (activity
-     * within 15 min, or ambiguous), is this app's own session, or the ids are invalid. reason
-     * "not-found" means it is already gone - just drop the tab. On removal the log tails are reset,
-     * so the tab disappears via the normal onReset/onInit burst.
-     */
-    delete(
-      projectRoot: string,
-      sessionId: string
-    ): Promise<
-      { removed: true } | { removed: false; reason: "invalid" | "not-found" | "running" | "own-session" | "failed" }
-    >;
-    /**
-     * Sessions currently on disk that `delete` would accept (idle >15 min). A tab whose
-     * {projectRoot, sessionId} is in this list is not running and should show the x, even though
-     * the renderer's own status is still "live" (a crashed session never emits onEnd). Re-query
-     * periodically (e.g. every 30s) and after each delete.
-     */
-    deletable(): Promise<Array<{ projectRoot: string; sessionId: string }>>;
-    /**
-     * Summary titles for tabs, batched. Returns a record keyed `${projectRoot}::${sessionId}`; the
-     * value is (1) the H1 of the session's active maestro task (filename if it has no H1), else
-     * (2) the title `claude --resume` shows (user rename beats AI title), else null - apply your own
-     * fallback. Every asked-for key is present. Refs outside the known project roots resolve to null.
-     * Cheap enough to re-query on each onInit and every ~30s; titles change while a session runs.
-     */
-    titles(list: Array<{ projectRoot: string; sessionId: string }>): Promise<Record<string, string | null>>;
+    /** The live sessions of the open and recent projects (and their worktrees) that no rail manager shows. Re-poll. */
+    other(): Promise<OtherSessionsSnapshot>;
+    /** One of them's chat, read only; `unknown` when `id` is no longer in the list. */
+    otherConversation(id: string): Promise<OtherSessionConversationResult>;
   };
   shell: {
     reveal(target: string): Promise<void>;

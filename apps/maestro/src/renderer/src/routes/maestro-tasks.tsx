@@ -54,9 +54,8 @@ function MaestroTasksPage() {
   const [previewing, setPreviewing] = useState(false);
 
   /**
-   * Live updates over the on-disk task queue, mirroring how `SessionLogProvider` consumes
-   * `window.maestro.log.subscribe`. Unlike the session log this is subscribed here rather than
-   * from a root-level provider — `/maestro-tasks` is the only screen that needs it, so a single
+   * Live updates over the on-disk task queue, subscribed on mount like a chat view's Log tab
+   * (`SessionLogPanel`) rather than from a root-level provider — `/maestro-tasks` is the only screen that needs it, so a single
    * subscribe-on-mount / unsubscribe-on-unmount pair is enough to satisfy "no polling loop keeps
    * running when unmounted" without paying for an app-wide subscription no other route reads.
    *

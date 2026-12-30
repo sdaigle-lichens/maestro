@@ -13,7 +13,7 @@
 // user typed. That is the pane's version of the bridge's invariant, and `test/isolation.test.ts`
 // pins the call site here and the absence of any other one.
 //
-// SINGLE-OWNER SUBSCRIBER, like `SessionLogProvider`. Main keys one session per `webContents.id`,
+// SINGLE-OWNER SUBSCRIBER, like the Log tab's `SessionLogPanel`. Main keys one session per `webContents.id`,
 // so a second subscriber would be reading another owner's transcript.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";

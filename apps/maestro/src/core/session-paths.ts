@@ -68,6 +68,13 @@ export const SESSION_HEARTBEAT_NAME = "heartbeat";
 export const SESSION_HEARTBEAT_PID_NAME = "heartbeat.pid";
 /** `406`: which claude process of a Docker worker ran the session-start hook (`worker-hook-proof.ts`). */
 export const SESSION_START_MARK_NAME = "start-mark.json";
+/**
+ * `443`: written into every directory of a session by a FINAL SessionEnd (`endSessionState` in
+ * `session-end.ts`), which keeps the folder for 7 days instead of deleting it. While it exists the session is
+ * ended: `heartbeatVerdict` answers dead, the heartbeat watcher stops, and the session counts as no claim's,
+ * lane's or name's live owner. The heartbeat hook removes it when the same session starts again (a resume).
+ */
+export const SESSION_ENDED_NAME = "ended.json";
 
 /** The environment variable the no-stdin callers resolve from. */
 export const SESSION_ID_ENV = "CLAUDE_CODE_SESSION_ID";
@@ -303,10 +310,11 @@ export function sessionDirsFor(claudeDir: string, sessionId: unknown): string[] 
  *   - `resume`            — `/resume` switching away to another session (documented value)
  *
  * Everything else — `clear` (the id is abandoned), `logout`, `bypass_permissions_disabled`, a value
- * we have never seen, and a payload with no reason at all (an older Claude Code) — is a FINAL end
- * and keeps the pre-`077` behaviour: remove. An allow-list rather than a deny-list on purpose: an
- * unrecognised reason must never silently start leaking directories, and `sweepSessions` reaps
- * what a resumable end leaves behind if the session never returns.
+ * we have never seen, and a payload with no reason at all (an older Claude Code) — is a FINAL end:
+ * `443` keeps the folder for 7 days too, but marks it ended (`SESSION_ENDED_NAME`) and releases the
+ * session's task claims. An allow-list rather than a deny-list on purpose: an unrecognised reason is
+ * treated as an end that cannot come back. The app-start sweep (`sweepStaleSessions`) deletes either
+ * kind of folder 7 days after its last activity.
  */
 export const RESUMABLE_END_REASONS: readonly string[] = ["prompt_input_exit", "other", "resume"];
 
@@ -315,40 +323,13 @@ export function isResumableEnd(reason: unknown): boolean {
   return typeof reason === "string" && RESUMABLE_END_REASONS.includes(reason);
 }
 
-/**
- * The ONE SessionEnd decision, called by both the node hook and its bash twin: a resumable end
- * keeps everything (returns `[]`), a final end is {@link removeSessionState}. Returns the paths
- * actually removed.
- *
- * `159`: a resumable end also appends one {@link SESSION_END_LOG_KIND} line to the session's
- * `log.jsonl` (only when its directory exists — nothing is created), so a resumed session can tell
- * which channel deliveries went to a run the restart cut off (`restoreInterruptedDeliveries`).
- */
-export function endSessionState(
-  claudeDir: string,
-  sessionId: unknown,
-  reason: unknown,
-  now: Date = new Date()
-): string[] {
-  if (isResumableEnd(reason)) {
-    const paths = sessionPathsFor(claudeDir, sessionId);
-    try {
-      if (paths && fs.existsSync(paths.dir)) {
-        const entry = {
-          ts: now.toISOString(),
-          origin: "main_session",
-          kind: SESSION_END_LOG_KIND,
-          reason,
-          log: `session end (${String(reason)}, resumable)`,
-        };
-        fs.appendFileSync(paths.log, JSON.stringify(entry) + "\n");
-      }
-    } catch {
-      // A log line we cannot write is not worth failing the session's exit over.
-    }
-    return [];
+/** `443`: whether `dir` (a session directory) holds the {@link SESSION_ENDED_NAME} marker of a final end. */
+export function isSessionEnded(dir: string): boolean {
+  try {
+    return fs.lstatSync(path.join(dir, SESSION_ENDED_NAME)).isFile();
+  } catch {
+    return false;
   }
-  return removeSessionState(claudeDir, sessionId);
 }
 
 /** The `log.jsonl` entry kind a resumable SessionEnd appends (`159`). */

@@ -16,32 +16,28 @@ import { resolveSessionTitles, sessionTitleKey } from "../../src/core/session-ti
 const here = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.resolve(here, "..", "..");
 
-describe("readSessionLog is removed, tailSessionLog is kept (152 item 4)", () => {
-  it("is not exported from session-log.ts", () => {
-    expect("readSessionLog" in sessionLog).toBe(false);
+// `443`: the session-log page's multi-session tails are gone; the one-log reader (`readSessionLog`) and the one-log
+// tail (`tailSessionLogFile`) are the live exports.
+describe("the multi-session tails are removed, the one-log reader and tail are kept (443)", () => {
+  it("tailSessionLog and tailSessionLogs are not exported from session-log.ts", () => {
+    expect("tailSessionLog" in sessionLog).toBe(false);
+    expect("tailSessionLogs" in sessionLog).toBe(false);
   });
 
-  it("is not re-exported from the core barrel", () => {
-    expect("readSessionLog" in core).toBe(false);
-  });
-
-  it("tailSessionLog and the rest of the live tail are still exported from both", () => {
-    expect(typeof sessionLog.tailSessionLog).toBe("function");
-    expect(typeof sessionLog.tailSessionLogs).toBe("function");
-    expect(typeof core.tailSessionLog).toBe("function");
-    expect(typeof core.tailSessionLogs).toBe("function");
+  it("readSessionLog and tailSessionLogFile are exported from session-log.ts", () => {
+    expect(typeof sessionLog.readSessionLog).toBe("function");
+    expect(typeof sessionLog.tailSessionLogFile).toBe("function");
     expect(typeof core.parseLogLines).toBe("function");
   });
 
-  it("is not mentioned in the log-view skill, which still documents tailSessionLog", () => {
-    const skill = fs.readFileSync(path.join(APP, ".claude", "skills", "log-view", "SKILL.md"), "utf8");
-    expect(skill).not.toContain("readSessionLog");
-    expect(skill).toContain("tailSessionLog");
+  it("the core barrel does not re-export the removed tails", () => {
+    expect("tailSessionLog" in core).toBe(false);
+    expect("tailSessionLogs" in core).toBe(false);
   });
 
-  it("is not defined anywhere in the app source", () => {
+  it("session-log.ts defines no multi-session tail", () => {
     const src = fs.readFileSync(path.join(APP, "src", "core", "session-log.ts"), "utf8");
-    expect(src).not.toMatch(/\breadSessionLog\b/);
+    expect(src).not.toMatch(/export function tailSessionLogs?\b/);
   });
 });
 

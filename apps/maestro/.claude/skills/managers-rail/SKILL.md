@@ -1,6 +1,6 @@
 ---
 name: managers-rail
-description: "The desktop app's managers rail and manager page: the herdr client, avatars, badges, Not running group, reply box, menu buttons, review file. Use when editing herdr-client.ts, managers.ts or manager-*.ts, or when an avatar, badge, start command, reply or menu button misbehaves."
+description: "The desktop app's managers rail and manager page: the herdr client, avatars, badges, Not running group, reply box, menu buttons, review file, the Chat / Log switch, and the Other sessions list with its /session/$id page. Use when editing herdr-client.ts, managers.ts or manager-*.ts, or when an avatar, badge, start command, reply or menu button misbehaves."
 metadata:
   type: concept-skill
   version: "1.10"
@@ -32,6 +32,11 @@ session given the manager role with no task) also has one avatar per session, se
 | `core/manager-page.ts` | The manager page's rules: the reply and pick refusals, the conversation rows, the pinned question, `loadManagerPage`, `replyToManager`, `pickManagerOption`, `focusManager`. |
 | `core/worker-conversation.ts` | `442`: the worker tabs, read only: the ongoing workers (`ongoingWorkers`, `loadManagerWorkers`), the read-only target (`resolveWorkerTarget`), the pane checks (`checkWorkerLivePane`), a Docker worker's kept transcript (`readKeptTranscript`), the authorship rule (`workerConversationEntries`), `loadWorkerConversation`, `focusWorker` and the stamp poll. Guarded (`guard-design`). |
 | `core/manager-absorbed.ts` | `441`: the user's messages a manager absorbed mid-turn, as display rows: the authorship rule (`humanQueuedPrompt`), placement (`absorbedRows`), the chain cache and the refresh watcher. Guarded (`guard-design`). |
+| `core/live-sessions.ts` | `443`: the Other sessions list (`listOtherSessions`), a Log tab's ref resolution (`checkSessionLogRef`, `locateSessionLog`) and one other session's read-only chat. |
+| `main/session-logs.ts` | `443`: `sessions:other`, `sessions:otherConversation`, and the one log tail per window (`sessionLog:open` / `close`). |
+| `renderer/src/components/chat-log-switch.tsx`, `utils/chat-log-view.ts` | `443`: the Chat / Log switch of each tab and its pure choice rules. |
+| `renderer/src/components/session-log-panel.tsx`, `utils/session-log-tail.ts` | `443`: a chat view's Log tab (see `log-view`). |
+| `renderer/src/utils/other-sessions.ts`, `renderer/src/routes/session.$id.tsx` | `443`: the sidebar entry's labels and the `/session/$id` read-only page. |
 | `renderer/src/routes/manager.$key.tsx` | The manager page an avatar click opens (`/manager/$key`). |
 | `renderer/src/components/manager-chat.tsx` | `442`: the chat pieces both tab kinds render through (`ChatConversation` with `440`'s scroll rules, `AgentTextRow`, `UserRow`, `InputRow`, `ManagerMessageRow`, `ToolsRow`, `WorkingRow`, `OmittedNote`, `PAGE_COLUMN`). |
 | `renderer/src/components/worker-chat.tsx` | `442`: a worker's tab: its read-only conversation and "Open in herdr". |
@@ -139,6 +144,17 @@ function behind `maestro-epic.cjs open-manager`, and never builds the command or
 
 Because the plan is computed at click time, a setting changed or a manager started since the list was drawn
 counts. `epics.ts` and `manager-channels.ts` are read only here.
+
+## Chat / Log switch and Other sessions (`443`)
+
+- **Chat / Log switch.** Every manager-page tab (the manager's and each worker's) and each Other sessions page has `ChatLogSwitch`. Each tab keeps its own choice while open. Log shows `SessionLogPanel` with a ref: `{kind: "manager", key}`, `{kind: "worker", key, worker}` or `{kind: "other", id}`. The renderer never sends a path. Folder resolution and the tail are in `log-view`.
+- **Other sessions** is a sidebar section (`data-testid="other-sessions-group"`) under the avatars. It lists every other live Claude session: not a manager on the rail, not a worker of a live manager. It works with herdr unavailable too.
+- **Sources** (`listOtherSessions`, `core/live-sessions.ts`). (1) herdr panes whose cwd is a git checkout of an open or recent project, or of one of its linked worktrees, and that carry a session id; (2) session folders in those checkouts whose session is live by a fresh heartbeat (`isSessionLive`), the whole list when herdr is unavailable. Roots come from the open and recent projects and `git worktree list` (cached 30 s).
+- **Exclusions.** The rail's managers; the ongoing workers of each rail manager (a worker whose manager is not on the rail is listed); every session a final `SessionEnd` marked ended. A resumed session is listed again, since its start removes the mark.
+- **Entry.** Initials, tooltip (name, project, worktree, state), and "(no herdr pane)" when the session has no pane. State labels: Working, Waiting, Blocked, Live.
+- **Polling.** The provider asks `sessions:other` every `OTHER_SESSIONS_POLL_MS` (7 s) and on each rail push.
+- **`/session/$id`** (`routes/session.$id.tsx`) is read only: the chat (`sessions:otherConversation`, read on open and every `OTHER_CHAT_POLL_MS`, 5 s) and the Log tab behind the switch. No reply box, no menu, no focus: answer the session where it runs. The id is checked against the list computed at call time.
+- **Ended.** Once a session is no longer listed the page says so and shows nothing of it. It returns if a later list has it again (for example after the computer slept).
 
 ## Non-epic managers (`435`)
 
@@ -369,3 +385,4 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - `test/core/manager-approval-445.test.ts`, `test/renderer/manager-approval-445.test.ts`: the approval menu under `idle` or `done`, the closing block, the needs-the-person state (`445`); fixtures in `test/core/manager-screens-445.ts`.
 - `test/renderer/manager-page-view-440.test.ts`: the chat view helpers in `utils/manager-page-view.ts` (`440`).
 - `test/core/managers-435.test.ts`, `test/renderer/managers-rail-435.test.ts`: the non-epic manager rules (`435`).
+- `test/core/live-sessions-443.test.ts`, `test/core/session-end-443.test.ts`, `test/renderer/chat-log-view-and-other-sessions.test.ts`, `test/renderer/session-log-tail.test.ts`: the Other sessions list, the log folder resolution, the ended marker and the Chat / Log switch (`443`).

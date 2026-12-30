@@ -318,12 +318,12 @@ describe("maestro-task-status.cjs worktree (074)", () => {
     expect(cli(root, ["claim", "002-b.md"], SESSION_C).stdout).toContain("claimed");
   });
 
-  it("sweeping an abandoned worktree session removes its state but never the worktree or branch", async () => {
+  it("sweeping a worktree session idle past 7 days removes its state but never the worktree or branch", async () => {
     const root = await twoSessions();
     cli(root, ["claim", "002-b.md"], SESSION_B);
     cli(root, ["worktree", "002-b.md"], SESSION_B);
     const wt = wtPathFor(root, "002");
-    const old = new Date(Date.now() - 3 * 24 * 3600 * 1000);
+    const old = new Date(Date.now() - 8 * 24 * 3600 * 1000);
     for (const d of [sessionDir(wt, SESSION_B), sessionDir(root, SESSION_B)]) {
       for (const f of fs.readdirSync(d)) fs.utimesSync(path.join(d, f), old, old);
       fs.utimesSync(d, old, old);

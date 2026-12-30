@@ -123,7 +123,7 @@ turns into agent cards. Each tab gets the real session view rather than scrollba
 | --- | --- | --- |
 | `src/core/session-log.ts` | `tailSessionLog(projectRoot, …)` already takes a path | none |
 | `src/main/ipc.ts` | One tail per window, keyed by `webContents.id` | Key by `(window, tabId)` |
-| `src/renderer/src/utils/session-log-context.tsx` | App-wide provider, mounted once in `__root.tsx` | One per tab |
+| `src/renderer/src/components/session-log-panel.tsx` | Per-tab Log panel (`443`; the app-wide session-log provider was removed) | One per tab |
 
 The core is already multi-target; the singleton assumption lives entirely in the IPC layer and the
 provider, and both say so in their own comments. `ipc.ts` calls its single-owner design deliberate and

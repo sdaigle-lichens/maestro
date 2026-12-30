@@ -11,8 +11,8 @@ project, without needing a live Claude session for the setup itself.
   project.
 - Installs a small **runtime** into the project — hook scripts and an orchestrator skill — so that
   a normal terminal Claude Code session in that project can actually run the workflow you designed.
-- Live-tails the **session log** the runtime's hooks write while an orchestrator session runs, so
-  you can watch what happened after the fact.
+- Live-tails the **log** the runtime's hooks write for each running session, in the **Log** tab of
+  that session's chat view, so you can watch what it is doing.
 - Runs Claude itself for a few well-defined jobs: scaffolding a new skill/subagent/plugin/marketplace,
   and running the task queue written by `/to-maestro-tasks`.
 - Offers a right-hand **chat pane** — a real, live Claude Code session you can talk to from inside
@@ -33,17 +33,18 @@ Everything Maestro designs for a project lives in `.claude/`:
 |---|---|
 | `maestro.json` | The **source of truth** — your workflow graph, rule assignments, and agent config. Committed to git. Edited by the canvas, the rules view, or by hand. |
 | `maestro_session.json` | Which workflow is active in the *current terminal session*. Ephemeral, gitignored, deleted when the session ends. |
-| `maestro_session.log.jsonl` | An append-only log of everything that session's hooks observed — tool calls, subagent dispatches, handoffs. This is what `/session-log` reads live. Ephemeral, gitignored. |
+| `maestro_session.log.jsonl` | An append-only log of everything that session's hooks observed — tool calls, subagent dispatches, handoffs. This is what a session's Log tab reads live. Ephemeral, gitignored. |
 | `maestro_session_tasks.json` | Tracks which workflow steps already got a task created for them this session, so the orchestrator doesn't duplicate work. Ephemeral, gitignored. |
 
-Only `maestro.json` survives between sessions. The other three exist only while a terminal
-session using the installed runtime is actually running, and are cleaned up automatically when it ends.
+Only `maestro.json` is meant to outlive a session. The other three belong to a terminal session
+using the installed runtime; when it ends for good they are kept 7 days after its last activity (so
+you can ask Claude to show or search its log), then deleted by the clean-up at app start.
 
 ## Top-bar layout
 
 - **Hamburger menu** (top-left): the Maestro (runtime) page, the global Docs page you're reading
   now, the Tools dashboard, and your recent-projects list.
-- **Direct links**, shown whenever a project is open: Project Docs, Workflows, Rules, Session Log,
+- **Direct links**, shown whenever a project is open: Project Docs, Workflows, Rules,
   Maestro Tasks — the things you came to *do* in this specific project.
 - **Center**: the workflow selector, for projects with more than one configured workflow.
 - **Right side**: the chat pane toggle, the current-project button, and the theme toggle.

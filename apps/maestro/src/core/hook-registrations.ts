@@ -64,7 +64,7 @@ function nodeHook(event: HookEvent, matcher: string, script: string): HookRegist
  * and hooks.json ever differ again, that is a bug in one of them.
  *
  * SubagentStop IS included even though the plan lists only four events — without it the session log
- * has dispatch entries with no matching handoff, and /session-log renders half a conversation.
+ * has dispatch entries with no matching handoff, and a chat view's Log tab renders half a conversation.
  *
  * UserPromptExpansion is back, for a different reason than the container launches M5 deleted: it is
  * the one event that fires when a user TYPES `/maestro`, matched on the command name, which is what

@@ -14,8 +14,8 @@
 // Liveness is derived, never trusted from the claim file's own content: a claim is live iff its
 // session's directory under `maestro_sessions/` still exists AND its `heartbeat` file (`141`) is
 // fresh, or — with no heartbeat file — that session's `log.jsonl` was modified within
-// `CLAIM_IDLE_CAP_MS` (see `isSessionLive`). A final `SessionEnd` (not a resumable one, `077`) deletes the whole directory, so that
-// claim reads as dead immediately; a crashed session's directory lingers, so its claim ages out
+// `CLAIM_IDLE_CAP_MS` (see `isSessionLive`). A final `SessionEnd` (not a resumable one, `077`) releases the
+// session's claims and (`443`) marks its kept directory ended, so such a claim reads as dead immediately; a crashed session's directory lingers, so its claim ages out
 // once nothing has touched the log for the cap. Dead claims are reclaimable, not errors — reading
 // the queue drops them (best-effort, deleting the stale file so the next read doesn't redo the
 // work) and the task reverts to plain `ready`.
@@ -27,7 +27,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { sessionPathsFor } from "./session-paths.js";
+import { isSessionEnded, sessionPathsFor } from "./session-paths.js";
 import { CLAIM_IDLE_CAP_MS } from "./handoff-channels.js";
 import { heartbeatVerdict } from "./session-heartbeat.js";
 
@@ -116,14 +116,15 @@ export function claimSessionName(tasksDir: string, filename: string): string | n
  *   - otherwise (a runtime predating the heartbeat): its `log.jsonl` was modified within
  *     `CLAIM_IDLE_CAP_MS`.
  *
- * A missing session directory (clean `SessionEnd`) is dead immediately; a directory with neither a
+ * A missing session directory, or (`443`) one a final `SessionEnd` marked ended (`heartbeatVerdict` answers
+ * dead for it, whatever the heartbeat's mtime), is dead immediately; a directory with neither a
  * heartbeat nor a log is dead too — the test is conjunctive, not "innocent until proven stale".
  * The hand-written twin in `maestro-task-status.cjs` applies the same rule.
  */
 export function isSessionLive(claudeDir: string, sessionId: string, now: number = Date.now()): boolean {
   const paths = sessionPathsFor(claudeDir, sessionId);
   if (!paths) return false;
-  if (!fs.existsSync(paths.dir)) return false;
+  if (!fs.existsSync(paths.dir) || isSessionEnded(paths.dir)) return false;
   const heartbeat = heartbeatVerdict(paths.dir, now);
   if (heartbeat !== null) return heartbeat;
   try {
@@ -248,6 +249,26 @@ export function releaseTask(tasksDir: string, filename: string, sessionId: strin
     // Best-effort — nothing else to do with an unlink failure here.
   }
   return "released";
+}
+
+/**
+ * `443`: delete every claim `sessionId` holds (a final `SessionEnd`: the session's kept folder must hold no
+ * claim). Never touches another session's claim. Returns the task filenames released. Best-effort.
+ */
+export function releaseSessionClaims(tasksDir: string, sessionId: string): string[] {
+  const released: string[] = [];
+  const dir = claimsDirFor(tasksDir);
+  for (const file of listClaimFiles(dir)) {
+    const filePath = path.join(dir, file);
+    if (readClaimFile(filePath)?.session_id !== sessionId) continue;
+    try {
+      fs.rmSync(filePath, { force: true });
+      released.push(file.slice(0, -".json".length));
+    } catch {
+      // Left in place: its session is ended, so `readClaims` reaps it at the next read.
+    }
+  }
+  return released;
 }
 
 /**

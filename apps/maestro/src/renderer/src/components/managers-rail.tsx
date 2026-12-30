@@ -9,6 +9,10 @@
 //
 // The app never launches a manager: the button only copies a line (main writes the clipboard).
 // State comes from `useManagers()` (main-owned, survives a project switch).
+//
+// `443`: under them, "Other sessions": every other live Claude session (not a manager here, not a worker of a live
+// manager), each opening its read-only chat and log (`/session/$id`). It works with herdr unavailable too (fresh
+// heartbeats). A session that ended is not listed.
 
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -16,13 +20,16 @@ import { CopyIcon, PlugsIcon, WarningIcon } from "@phosphor-icons/react";
 import { toast } from "@repo/ui/toast";
 import { useManagers } from "../utils/managers-context";
 import { avatarTooltipLines, readableTextOn, startLineToasts } from "../utils/managers";
-import type { ClosedManager, ManagerAvatar } from "../../../shared/ipc";
+import { otherSessionInitials, otherSessionTooltipLines } from "../utils/other-sessions";
+import type { ClosedManager, ManagerAvatar, OtherSession } from "../../../shared/ipc";
 
 const STATE_DOT: Record<ManagerAvatar["state"], string> = {
   working: "bg-emerald-500",
   waiting: "bg-slate-400",
   blocked: "bg-red-500",
 };
+
+const OTHER_STATE_DOT: Record<OtherSession["state"], string> = { ...STATE_DOT, live: "bg-maestro-faint" };
 
 /** A hover/focus tooltip that opens to the LEFT, since the rail sits at the window's right edge. */
 function RailTooltip({ lines }: { lines: string[] }) {
@@ -147,14 +154,44 @@ function NotRunningEntry({ entry }: { entry: ClosedManager }) {
   );
 }
 
+function OtherSessionEntry({ session, onOpen }: { session: OtherSession; onOpen: (s: OtherSession) => void }) {
+  const lines = otherSessionTooltipLines(session);
+  return (
+    <li className="group relative flex justify-center">
+      <button
+        type="button"
+        data-testid="other-session"
+        data-id={session.id}
+        data-state={session.state}
+        aria-label={`Open the chat and log of ${lines.join(". ")}`}
+        onClick={() => onOpen(session)}
+        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-maestro-strong bg-maestro-elevated text-[12px] font-semibold text-maestro focus:outline-none focus-visible:ring-2 focus-visible:ring-maestro-primary"
+      >
+        {otherSessionInitials(session.name)}
+        <span
+          aria-hidden
+          className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-maestro-bg ${OTHER_STATE_DOT[session.state]} ${
+            session.state === "working" ? "animate-pulse" : ""
+          }`}
+        />
+      </button>
+      <RailTooltip lines={lines} />
+    </li>
+  );
+}
+
 export default function ManagersRail() {
-  const { snapshot, markSeen } = useManagers();
+  const { snapshot, others, markSeen } = useManagers();
   const navigate = useNavigate();
 
   const open = (a: ManagerAvatar): void => {
     // Opening a manager = clicking its avatar: mark it seen (clears the dot), then go to its page.
     void markSeen(a.key);
     void navigate({ to: "/manager/$key", params: { key: a.key } });
+  };
+
+  const openOther = (s: OtherSession): void => {
+    void navigate({ to: "/session/$id", params: { id: s.id } });
   };
 
   return (
@@ -192,6 +229,19 @@ export default function ManagersRail() {
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {snapshot.notRunning.map((entry) => (
               <NotRunningEntry key={entry.key} entry={entry} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {others && others.sessions.length > 0 ? (
+        <section data-testid="other-sessions-group" className="flex flex-col gap-2 border-t border-maestro pt-3">
+          <h2 className="m-0 text-center text-[9px] font-semibold uppercase tracking-wide text-maestro-muted">
+            Other sessions
+          </h2>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {others.sessions.map((s) => (
+              <OtherSessionEntry key={s.id} session={s} onOpen={openOther} />
             ))}
           </ul>
         </section>

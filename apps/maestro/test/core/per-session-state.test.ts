@@ -265,7 +265,7 @@ describe("two concurrent sessions against one project (064)", () => {
     expect(JSON.parse(fs.readFileSync(tasksFile(root, SESSION_B), "utf8")).steps).toEqual(["@backend", "@test"]);
   });
 
-  it("SessionEnd for one session leaves its sibling entirely untouched", async () => {
+  it("SessionEnd for one session keeps its folder marked ended and leaves its sibling entirely untouched", async () => {
     const root = await installed();
 
     hook(root, "maestro-session-log.cjs", toolCall(root, "a1.ts"), SESSION_A);
@@ -277,7 +277,8 @@ describe("two concurrent sessions against one project (064)", () => {
     const end = hook(root, "maestro-session-cleanup.cjs", { cwd: root, session_id: SESSION_A }, SESSION_B);
     expect(end.code).toBe(0);
 
-    expect(fs.existsSync(sessionDir(root, SESSION_A))).toBe(false);
+    // 443: a final end keeps the folder, marked ended, for the 7-day retention.
+    expect(fs.existsSync(path.join(sessionDir(root, SESSION_A), "ended.json"))).toBe(true);
     // B's log is neither deleted nor truncated, and its run_id survives.
     expect(readLog(root, SESSION_B).map((e) => e.log)).toContain("Read(b1.ts)");
     expect(JSON.parse(fs.readFileSync(stateFile(root, SESSION_B), "utf8")).run_id).toBe(runB);
@@ -302,7 +303,7 @@ describe("two concurrent sessions against one project (064)", () => {
   // it parses the payload with python3 rather than node. Both twins call the same
   // `removeSessionState`, so the thing worth pinning is that the .sh actually gets the id through:
   // a shell that dropped it would silently remove nothing (or, before `064`, everything).
-  it("the plugin's SessionEnd shell twin also removes only the ending session's directory", async () => {
+  it("the plugin's SessionEnd shell twin also keeps only the ending session's directory, marked ended", async () => {
     const root = await installed();
     hook(root, "maestro-session-log.cjs", toolCall(root, "a1.ts"), SESSION_A);
     hook(root, "maestro-session-log.cjs", toolCall(root, "b1.ts"), SESSION_B);
@@ -315,7 +316,7 @@ describe("two concurrent sessions against one project (064)", () => {
     });
 
     expect(res.status).toBe(0);
-    expect(fs.existsSync(sessionDir(root, SESSION_A))).toBe(false);
+    expect(fs.existsSync(path.join(sessionDir(root, SESSION_A), "ended.json"))).toBe(true);
     expect(readLog(root, SESSION_B).map((e) => e.log)).toEqual(["Read(b1.ts)"]);
   });
 
@@ -393,27 +394,28 @@ describe("SessionEnd keeps a resumable session's state and removes a final one's
       }
 
       for (const reason of ["clear", "logout", "bypass_permissions_disabled", "brand_new_reason", "", 7, null]) {
-        it(`removes only the ending session on final/unrecognised reason ${JSON.stringify(reason)}`, async () => {
+        it(`keeps and marks ended only the ending session on final/unrecognised reason ${JSON.stringify(reason)}`, async () => {
           const root = await installed();
           await liveSession(root, SESSION_A);
           await liveSession(root, SESSION_B);
 
           expect(run(root, { cwd: root, session_id: SESSION_A, reason }, SESSION_B)).toBe(0);
 
-          expect(fs.existsSync(sessionDir(root, SESSION_A))).toBe(false);
+          // 443: kept for the 7-day retention, marked ended, and not live.
+          expect(fs.existsSync(path.join(sessionDir(root, SESSION_A), "ended.json"))).toBe(true);
           expect(readLog(root, SESSION_B)).toHaveLength(1);
           expect(fs.existsSync(stateFile(root, SESSION_B))).toBe(true);
           expect(isSessionLive(path.join(root, ".claude"), SESSION_A)).toBe(false);
         });
       }
 
-      it("removes the directory when the payload has no reason at all", async () => {
+      it("keeps the directory, marked ended, when the payload has no reason at all", async () => {
         const root = await installed();
         await liveSession(root, SESSION_A);
 
         expect(run(root, { cwd: root, session_id: SESSION_A }, null)).toBe(0);
 
-        expect(fs.existsSync(sessionDir(root, SESSION_A))).toBe(false);
+        expect(fs.existsSync(path.join(sessionDir(root, SESSION_A), "ended.json"))).toBe(true);
       });
 
       it("a resumed session carries on appending to the same log", async () => {

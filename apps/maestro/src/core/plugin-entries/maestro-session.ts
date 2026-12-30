@@ -71,12 +71,15 @@ export {
   ensureSessionPaths,
   listSessionIds,
   removeSessionState,
-  endSessionState,
   isResumableEnd,
   RESUMABLE_END_REASONS,
+  SESSION_ENDED_NAME,
+  isSessionEnded,
   type SessionPaths,
   type SessionIdSource,
 } from "../session-paths.js";
+// `443`: a final end keeps the folder, marked ended; a session that starts again removes the mark.
+export { endSessionState, reopenSessionState } from "../session-end.js";
 
 // The session heartbeat (`141`): the detached process `maestro-session-heartbeat.js` spawns at
 // SessionStart, and the rule claims read from it. `fs`/`path` only (the script runs the non-Linux

@@ -17,5 +17,4 @@ export const projects = {
       recent: openMaestro ? [maestroProject, ...recent] : recent,
     }),
   },
-  worktreeLog: { list: async () => [] },
 };

@@ -1170,10 +1170,11 @@ describe("the installed hooks actually run", () => {
     expect(injected).toContain("HANDOFF:");
 
     runHook(root, "maestro-session-cleanup.cjs", { cwd: root });
-    // `064`: SessionEnd takes the whole session directory, not three named files.
-    expect(fs.existsSync(sessionDir(root))).toBe(false);
-    expect(fs.existsSync(logPathFor(root))).toBe(false);
-    expect(fs.existsSync(statePathFor(root))).toBe(false);
+    // 443: a final SessionEnd keeps the session directory, marked ended; the log and state stay on disk
+    // for the 7-day retention.
+    expect(fs.existsSync(path.join(sessionDir(root), "ended.json"))).toBe(true);
+    expect(fs.existsSync(logPathFor(root))).toBe(true);
+    expect(fs.existsSync(statePathFor(root))).toBe(true);
     // The user's config survives a session end — only the ephemeral files go.
     expect(fs.existsSync(path.join(root, ".claude", "maestro.json"))).toBe(true);
   });
@@ -1502,7 +1503,10 @@ describe("the installed hooks actually run", () => {
       expect(first).toBeTruthy();
 
       runHook(root, "maestro-session-cleanup.cjs", { cwd: root });
-      expect(fs.existsSync(statePathFor(root))).toBe(false);
+      // 443 + 036 round 3: a final end keeps the folder marked ended and drops its run_id; session.json stays.
+      expect(fs.existsSync(path.join(sessionDir(root), "ended.json"))).toBe(true);
+      expect(fs.existsSync(statePathFor(root))).toBe(true);
+      expect(JSON.parse(fs.readFileSync(statePathFor(root), "utf8"))).not.toHaveProperty("run_id");
 
       runHook(root, "maestro-subagent-log.cjs", {
         cwd: root,
@@ -1512,6 +1516,40 @@ describe("the installed hooks actually run", () => {
         last_assistant_message: "HANDOFF: success",
       });
       expect(runId(root)).not.toBe(first);
+    });
+
+    it("a later SubagentStop after a final end starts a new run and leaves the folder ended; SessionStart reopens it and clears ended", async () => {
+      const root = makeProject("p");
+      writeConfig(root, defaultish);
+      await installRuntime(root, PLUGIN_ROOT, REPORTS_DB, PROJECT_TAGS_DB, HANDOFFS_DB);
+
+      runHook(root, "maestro-subagent-log.cjs", {
+        cwd: root,
+        hook_event_name: "SubagentStop",
+        agent_type: "backend",
+        agent_id: "a1",
+        last_assistant_message: "HANDOFF: success",
+      });
+      const first = runId(root);
+      runHook(root, "maestro-session-cleanup.cjs", { cwd: root });
+      expect(fs.existsSync(path.join(sessionDir(root), "ended.json"))).toBe(true);
+
+      // A SubagentStop with no SessionStart in between: a new run, and the folder stays ended.
+      runHook(root, "maestro-subagent-log.cjs", {
+        cwd: root,
+        hook_event_name: "SubagentStop",
+        agent_type: "backend",
+        agent_id: "a2",
+        last_assistant_message: "HANDOFF: success",
+      });
+      const second = runId(root);
+      expect(second).toBeTruthy();
+      expect(second).not.toBe(first);
+      expect(fs.existsSync(path.join(sessionDir(root), "ended.json"))).toBe(true);
+
+      // SessionStart reopens the folder: its ended marker is cleared.
+      runHook(root, "maestro-session-heartbeat.cjs", { cwd: root, hook_event_name: "SessionStart" });
+      expect(fs.existsSync(path.join(sessionDir(root), "ended.json"))).toBe(false);
     });
 
     it("SessionEnd sweeps .consumed/ and ages out a lane file past the cap, but leaves an in-cap undelivered file — including the scribe's own lane", async () => {

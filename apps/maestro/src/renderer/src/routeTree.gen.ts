@@ -18,7 +18,7 @@ import { Route as CreateSubagentRouteImport } from './routes/create-subagent'
 import { Route as MaestroRouteImport } from './routes/maestro'
 import { Route as MaestroTasksRouteImport } from './routes/maestro-tasks'
 import { Route as RulesRouteImport } from './routes/rules'
-import { Route as SessionLogRouteImport } from './routes/session-log'
+import { Route as SessionIdRouteImport } from './routes/session.$id'
 import { Route as SkillsRouteImport } from './routes/skills'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as ToolsRouteImport } from './routes/tools'
@@ -74,9 +74,9 @@ const RulesRoute = RulesRouteImport.update({
   path: '/rules',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SessionLogRoute = SessionLogRouteImport.update({
-  id: '/session-log',
-  path: '/session-log',
+const SessionIdRoute = SessionIdRouteImport.update({
+  id: '/session/$id',
+  path: '/session/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SkillsRoute = SkillsRouteImport.update({
@@ -135,7 +135,7 @@ export interface FileRoutesByFullPath {
   '/maestro': typeof MaestroRoute
   '/maestro-tasks': typeof MaestroTasksRoute
   '/rules': typeof RulesRoute
-  '/session-log': typeof SessionLogRoute
+  '/session/$id': typeof SessionIdRoute
   '/skills': typeof SkillsRoute
   '/templates': typeof TemplatesRoute
   '/tools': typeof ToolsRoute
@@ -156,7 +156,7 @@ export interface FileRoutesByTo {
   '/maestro': typeof MaestroRoute
   '/maestro-tasks': typeof MaestroTasksRoute
   '/rules': typeof RulesRoute
-  '/session-log': typeof SessionLogRoute
+  '/session/$id': typeof SessionIdRoute
   '/skills': typeof SkillsRoute
   '/templates': typeof TemplatesRoute
   '/tools': typeof ToolsRoute
@@ -178,7 +178,7 @@ export interface FileRoutesById {
   '/maestro': typeof MaestroRoute
   '/maestro-tasks': typeof MaestroTasksRoute
   '/rules': typeof RulesRoute
-  '/session-log': typeof SessionLogRoute
+  '/session/$id': typeof SessionIdRoute
   '/skills': typeof SkillsRoute
   '/templates': typeof TemplatesRoute
   '/tools': typeof ToolsRoute
@@ -201,7 +201,7 @@ export interface FileRouteTypes {
     | '/maestro'
     | '/maestro-tasks'
     | '/rules'
-    | '/session-log'
+    | '/session/$id'
     | '/skills'
     | '/templates'
     | '/tools'
@@ -222,7 +222,7 @@ export interface FileRouteTypes {
     | '/maestro'
     | '/maestro-tasks'
     | '/rules'
-    | '/session-log'
+    | '/session/$id'
     | '/skills'
     | '/templates'
     | '/tools'
@@ -243,7 +243,7 @@ export interface FileRouteTypes {
     | '/maestro'
     | '/maestro-tasks'
     | '/rules'
-    | '/session-log'
+    | '/session/$id'
     | '/skills'
     | '/templates'
     | '/tools'
@@ -265,7 +265,7 @@ export interface RootRouteChildren {
   MaestroRoute: typeof MaestroRoute
   MaestroTasksRoute: typeof MaestroTasksRoute
   RulesRoute: typeof RulesRoute
-  SessionLogRoute: typeof SessionLogRoute
+  SessionIdRoute: typeof SessionIdRoute
   SkillsRoute: typeof SkillsRoute
   TemplatesRoute: typeof TemplatesRoute
   ToolsRoute: typeof ToolsRoute
@@ -342,11 +342,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RulesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/session-log': {
-      id: '/session-log'
-      path: '/session-log'
-      fullPath: '/session-log'
-      preLoaderRoute: typeof SessionLogRouteImport
+    '/session/$id': {
+      id: '/session/$id'
+      path: '/session/$id'
+      fullPath: '/session/$id'
+      preLoaderRoute: typeof SessionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/skills': {
@@ -425,7 +425,7 @@ const rootRouteChildren: RootRouteChildren = {
   MaestroRoute: MaestroRoute,
   MaestroTasksRoute: MaestroTasksRoute,
   RulesRoute: RulesRoute,
-  SessionLogRoute: SessionLogRoute,
+  SessionIdRoute: SessionIdRoute,
   SkillsRoute: SkillsRoute,
   TemplatesRoute: TemplatesRoute,
   ToolsRoute: ToolsRoute,

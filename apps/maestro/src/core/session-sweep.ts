@@ -1,10 +1,10 @@
-// Sweep of orphaned session directories (`068`).
+// Retention of session directories (`068`, `443`).
 //
-// `<project>/.claude/maestro_sessions/<id>/` is removed by the SessionEnd hook alone
-// (`removeSessionState`). A session that ends without SessionEnd — crash, kill, a terminal closed
-// hard — leaves its directory forever, and its greyed tab lingers in /session-log. This module
-// removes those orphans. Framework-free: no Electron, no React, so it is tested against temp
-// projects (test/core/session-sweep.test.ts).
+// `<project>/.claude/maestro_sessions/<id>/` outlives its session: since `443` no SessionEnd deletes it (a
+// final end marks it ended, `session-end.ts`), so the app can show a closed session's log. This module is
+// the ONE place a session directory is deleted: the app-start clean-up removes every folder idle for
+// `SESSION_SWEEP_IDLE_CAP_MS` (7 days), whether its session ended cleanly, was resumable, or crashed.
+// Framework-free: tested against temp projects (test/core/session-sweep.test.ts).
 //
 // ── How liveness is determined ─────────────────────────────────────────────────────────────────
 //
@@ -18,23 +18,16 @@
 //      is never followed or removed);
 //   2. it is not the calling process's own session (`CLAUDE_CODE_SESSION_ID`) — the desktop app can
 //      itself be launched from inside a Claude session;
-//   3. its LAST ACTIVITY is older than `SESSION_SWEEP_IDLE_CAP_MS`, where last activity is the
+//   3. it is not live: no fresh heartbeat (`heartbeatVerdict`), and, unless it is marked ended, no
+//      running heartbeat watcher (`heartbeat.pid` naming a live process);
+//   4. its LAST ACTIVITY is older than `SESSION_SWEEP_IDLE_CAP_MS`, where last activity is the
 //      newest mtime among the directory itself and every file directly in it (`log.jsonl` is
 //      appended on every tool call; `session.json` / `tasks.json` are rewritten on workflow
-//      steps; the directory mtime moves when a file is created or removed);
+//      steps; the directory mtime moves when a file is created or removed). A resumed session
+//      writes again, so its folder is never older than its last use.
 //
-// Task claims (`066`) need no separate check: a claim is live only while its session's heartbeat
-// (`141`, touched every minute while the session is open) is within 3 minutes or, with no heartbeat,
-// its log is within 15 minutes. Either file counts as activity under rule 3, so a live claim can
-// never coexist with a candidate directory — an open session waiting on the user is never swept.
-//
-// "Cannot tell" = live. Any of these keep the directory: a stat/readdir error, an mtime in the future (clock skew), an empty directory whose own mtime is fresh
-// (a session that has just started and not logged yet), a directory the sweep cannot read.
-//
-// The idle cap is 24 hours, far longer than the 15-minute `CLAIM_IDLE_CAP_MS`: a claim expiring
-// merely frees a task, but deleting a directory destroys `session.json` (the active workflow) of
-// a session that may be parked for hours waiting on a human review. A crash leftover is just as
-// removable a day later, so the conservative cap costs almost nothing.
+// "Cannot tell" = live. Any of these keep the directory: a stat/readdir error, an mtime in the future
+// (clock skew), a directory the sweep cannot read.
 //
 // Only the SESSION DIRECTORIES are swept. The legacy pre-`064` flat files are not touched, and
 // neither is `.gitignore` or anything else in `maestro_sessions/`.
@@ -42,18 +35,21 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { CLAIM_IDLE_CAP_MS } from "./handoff-channels.js";
+import { isProcessAlive } from "./runtime-helpers.js";
+import { heartbeatVerdict } from "./session-heartbeat.js";
 import {
+  isSessionEnded,
   isValidSessionId,
   listSessionIds,
   sessionPathsFor,
   sessionDirsFor,
+  SESSION_HEARTBEAT_PID_NAME,
   SESSION_ID_ENV,
   type SessionIdEnv,
 } from "./session-paths.js";
 
-/** A session directory untouched for this long is treated as abandoned. See the header. */
-export const SESSION_SWEEP_IDLE_CAP_MS = 24 * 60 * 60 * 1000;
+/** `443`: a session directory untouched for this long is deleted at app start. See the header. */
+export const SESSION_SWEEP_IDLE_CAP_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface SessionSweepOptions {
   /** Injected clock, for tests. */
@@ -87,6 +83,18 @@ function lastActivityMs(dir: string): number | null {
   }
 }
 
+/** Rule 3: a fresh heartbeat, or a running watcher for a session not marked ended. */
+function looksLive(dir: string, now: number): boolean {
+  if (heartbeatVerdict(dir, now) === true) return true;
+  if (isSessionEnded(dir)) return false;
+  try {
+    const pid = Number.parseInt(fs.readFileSync(path.join(dir, SESSION_HEARTBEAT_PID_NAME), "utf8").trim(), 10);
+    return isProcessAlive(pid);
+  } catch {
+    return false;
+  }
+}
+
 /** True iff the directory may be deleted. Anything doubtful returns false. */
 function isAbandoned(dir: string, now: number, idleCapMs: number): boolean {
   let st: fs.Stats;
@@ -96,24 +104,11 @@ function isAbandoned(dir: string, now: number, idleCapMs: number): boolean {
     return false;
   }
   if (!st.isDirectory() || st.isSymbolicLink()) return false;
+  if (looksLive(dir, now)) return false;
   const last = lastActivityMs(dir);
   if (last === null) return false;
   const idle = now - last;
   return idle > idleCapMs; // negative (future mtime) is never > cap
-}
-
-/** The clock, the idle cap (each caller's own default) and this process's own session id. */
-function resolveOptions(options: SessionSweepOptions, defaultIdleCapMs: number) {
-  return {
-    now: options.now ?? Date.now(),
-    idleCapMs: options.idleCapMs ?? defaultIdleCapMs,
-    ownId: (options.env ?? (process.env as SessionIdEnv))?.[SESSION_ID_ENV],
-  };
-}
-
-/** Delete every state directory of one session. Throws on the first failure, like `fs.rmSync`. */
-function removeSessionDirs(claudeDir: string, sessionId: string): void {
-  for (const d of sessionDirsFor(claudeDir, sessionId)) fs.rmSync(d, { recursive: true, force: true });
 }
 
 /**
@@ -121,7 +116,9 @@ function removeSessionDirs(claudeDir: string, sessionId: string): void {
  * failure on one directory or project leaves it in place and moves on.
  */
 export function sweepStaleSessions(projectRoots: string[], options: SessionSweepOptions = {}): SessionSweepResult {
-  const { now, idleCapMs, ownId } = resolveOptions(options, SESSION_SWEEP_IDLE_CAP_MS);
+  const now = options.now ?? Date.now();
+  const idleCapMs = options.idleCapMs ?? SESSION_SWEEP_IDLE_CAP_MS;
+  const ownId = (options.env ?? (process.env as SessionIdEnv))?.[SESSION_ID_ENV];
   const removed: SessionSweepResult["removed"] = [];
 
   for (const projectRoot of [...new Set(projectRoots)]) {
@@ -131,7 +128,7 @@ export function sweepStaleSessions(projectRoots: string[], options: SessionSweep
       const paths = sessionPathsFor(claudeDir, sessionId);
       if (!paths || !isAbandoned(paths.dir, now, idleCapMs)) continue;
       try {
-        removeSessionDirs(claudeDir, sessionId);
+        for (const d of sessionDirsFor(claudeDir, sessionId)) fs.rmSync(d, { recursive: true, force: true });
         removed.push({ projectRoot, sessionId });
       } catch {
         // Cannot delete: it stays, and the next sweep tries again.
@@ -139,71 +136,4 @@ export function sweepStaleSessions(projectRoots: string[], options: SessionSweep
     }
   }
   return { removed, count: removed.length };
-}
-
-// ── Explicit, per-session deletion (the x on a Session Log tab) ────────────────────────────────
-//
-// An explicit user action, so the 24h sweep cap does not apply — but it must still refuse a session
-// that is genuinely running. "Running" uses the same activity measure as the sweep with the
-// task-claim cap (15 minutes, CLAIM_IDLE_CAP_MS): the threshold that already decides whether a
-// session's task claim is live. Same safety: valid id, real directory, never a symlink, never the
-// caller's own session, and "cannot tell" is running.
-//
-// The renderer marks a tab "ended" only when the directory has vanished (clean SessionEnd), so a
-// crashed session's tab stays "live" forever. `listDeletableSessions` is the backend's answer to
-// "which tabs are not actually running", so the x is offered exactly where `deleteSession` accepts.
-
-/** Idle time after which a session is considered not running for an explicit delete. */
-export const SESSION_DELETE_IDLE_CAP_MS = CLAIM_IDLE_CAP_MS;
-
-export type DeleteSessionResult =
-  { removed: true } | { removed: false; reason: "invalid" | "not-found" | "running" | "own-session" | "failed" };
-
-export interface SessionRef {
-  projectRoot: string;
-  sessionId: string;
-}
-
-export function deleteSession(
-  allowedRoots: string[],
-  projectRoot: string,
-  sessionId: string,
-  options: SessionSweepOptions = {}
-): DeleteSessionResult {
-  const { now, idleCapMs, ownId } = resolveOptions(options, SESSION_DELETE_IDLE_CAP_MS);
-  if (!allowedRoots.includes(projectRoot) || !isValidSessionId(sessionId)) {
-    return { removed: false, reason: "invalid" };
-  }
-  if (sessionId === ownId) return { removed: false, reason: "own-session" };
-  const paths = sessionPathsFor(path.join(projectRoot, ".claude"), sessionId);
-  if (!paths) return { removed: false, reason: "invalid" };
-  try {
-    fs.lstatSync(paths.dir);
-  } catch (e) {
-    return (e as NodeJS.ErrnoException).code === "ENOENT"
-      ? { removed: false, reason: "not-found" }
-      : { removed: false, reason: "running" };
-  }
-  if (!isAbandoned(paths.dir, now, idleCapMs)) return { removed: false, reason: "running" };
-  try {
-    removeSessionDirs(path.join(projectRoot, ".claude"), sessionId);
-    return { removed: true };
-  } catch {
-    return { removed: false, reason: "failed" };
-  }
-}
-
-/** Sessions on disk that `deleteSession` would currently accept. */
-export function listDeletableSessions(allowedRoots: string[], options: SessionSweepOptions = {}): SessionRef[] {
-  const { now, idleCapMs, ownId } = resolveOptions(options, SESSION_DELETE_IDLE_CAP_MS);
-  const out: SessionRef[] = [];
-  for (const projectRoot of [...new Set(allowedRoots)]) {
-    const claudeDir = path.join(projectRoot, ".claude");
-    for (const sessionId of listSessionIds(claudeDir)) {
-      if (sessionId === ownId) continue;
-      const paths = sessionPathsFor(claudeDir, sessionId);
-      if (paths && isAbandoned(paths.dir, now, idleCapMs)) out.push({ projectRoot, sessionId });
-    }
-  }
-  return out;
 }

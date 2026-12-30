@@ -6,13 +6,9 @@
 
 import { BrowserWindow, dialog, ipcMain, shell } from "electron";
 import os from "node:os";
-import path from "node:path";
 import {
-  sweepAndRetarget,
-  deleteAndRetarget,
-  titlesForRefs,
   composeAllowedRoots,
-  listDeletableSessions,
+  sweepStaleSessions,
   readConfig,
   skillListsSlice,
   resolveUseMaestroTasks,
@@ -81,12 +77,6 @@ import {
   listMarketplaces,
   scaffoldCreate,
   nodeGit,
-  tailSessionLogs,
-  createWorktreeTabs,
-  describeWorktrees,
-  readWorktreePointer,
-  samePath,
-  type WorktreeTabs,
   pendingLanes,
   installStatus,
   installRuntime,
@@ -254,68 +244,25 @@ import {
   unwatchManagerWorkers,
   workerConversation,
 } from "./managers-rail.js";
+import {
+  closeSessionLog,
+  disposeSessionLogs,
+  openSessionLog,
+  otherSessionConversation,
+  otherSessions,
+} from "./session-logs.js";
 
 /**
- * Active log tails, keyed by the webContents id that asked for one.
- *
- * One tail per window, not per subscriber: `startTail` stops any existing tail for the id first.
- * That makes `log.subscribe` single-owner — a second subscriber in the same renderer would steal
- * the tail, and the first unsubscribe would stop it for both. `SessionLogProvider` is that owner
- * (mounted once in `__root.tsx`) and a test in test/isolation.test.ts holds it to one call site.
- * Refcounting would be the alternative; with a single owner it would be unexercised code.
- */
-const tails = new Map<number, () => void>();
-
-/**
- * Windows that asked for a tail, whether or not one is running yet.
- *
- * `tails` answers "which windows have a running watcher", which is the wrong set for
- * `retargetTails` to read: a window that subscribed with no project open has no tail (a null root
- * makes `startTail` send an empty `logInit` and return before ever touching `tails`), so it would
- * never be revisited once a project opened. This set is added to in the `logSubscribe` handler
- * BEFORE `startTail` runs, and removed on unsubscribe/destroy — so it always answers "who asked",
- * independent of whether a watcher is currently running for them.
- */
-const logSubscribers = new Set<number>();
-
-/**
- * `075`: worktree-tab tails, one registry per window (each registry holds one tail per tab). Kept
- * apart from `tails` on purpose: `retargetTails` (project switch) must never reach them, because a
- * worktree tab is not following the open project.
- */
-const worktreeTabs = new Map<number, WorktreeTabs>();
-
-function worktreeTabsFor(wc: Electron.WebContents): WorktreeTabs {
-  let reg = worktreeTabs.get(wc.id);
-  if (reg) return reg;
-  const send = (channel: string, payload: unknown): void => {
-    if (!wc.isDestroyed()) wc.send(channel, payload);
-  };
-  reg = createWorktreeTabs({
-    getOpenProject: () => currentRoot() || null,
-    events: {
-      state: (root, state) => send(IPC_EVENTS.worktreeLogState, { root, state }),
-      init: (projectRoot, sessionId, entries) => send(IPC_EVENTS.worktreeLogInit, { projectRoot, sessionId, entries }),
-      entry: (projectRoot, sessionId, entry) => send(IPC_EVENTS.worktreeLogEntry, { projectRoot, sessionId, entry }),
-      end: (projectRoot, sessionId) => send(IPC_EVENTS.worktreeLogEnd, { projectRoot, sessionId }),
-    },
-  });
-  worktreeTabs.set(wc.id, reg);
-  wc.once("destroyed", () => {
-    reg?.closeAll();
-    worktreeTabs.delete(wc.id);
-  });
-  return reg;
-}
-
-/**
- * Active task-queue tails, keyed by webContents id — the same one-tail-per-window shape as
- * `tails`/`logSubscribers` above, for the same reason: `tasks:subscribe` is single-owner, and a
+ * Active task-queue tails, keyed by webContents id — one tail per window, for a
+ * single-owner reason: `tasks:subscribe` is single-owner, and a
  * second subscriber in the same window would steal the poller.
  */
 const taskTails = new Map<number, () => void>();
 
-/** Windows that asked for a task-queue tail, whether or not one is running yet — see `logSubscribers`. */
+/**
+ * Windows that asked for a task-queue tail, whether or not one is running yet: a window that subscribed with no
+ * project open has no tail, and must still be revisited once a project opens.
+ */
 const taskSubscribers = new Set<number>();
 
 /**
@@ -338,73 +285,12 @@ function broadcast(channel: string, payload?: unknown): void {
   }
 }
 
-function stopTail(webContentsId: number): void {
-  tails.get(webContentsId)?.();
-  tails.delete(webContentsId);
-}
-
 /**
- * Restart every open tail against the current project. Called on a project switch — without it a
- * window would keep streaming the previously-opened repo's session log.
+ * `068`, `443`: delete the session folders that ended or went quiet more than 7 days ago, across the allow-list
+ * (`sweepStaleSessions`). Run once, at app start.
  */
-function retargetTails(): void {
-  for (const id of [...logSubscribers]) {
-    stopTail(id);
-    const wc = BrowserWindow.getAllWindows().find((w) => w.webContents.id === id)?.webContents;
-    if (wc) startTail(wc.id);
-  }
-}
-
-/**
- * `065`. One poll loop per window, covering EVERY live session across EVERY project in
- * `allowedProjectRoots()` — not just the currently open one. Discovery is re-derived from that
- * same allow-list on every tick inside `tailSessionLogs`, so a project opened or forgotten after
- * this call, or a sibling session starting in one already covered, is picked up (or dropped)
- * without needing another retarget — `retargetTails` below still exists and is still called on a
- * project switch (announce()), but only to avoid up to one poll interval of staleness, not because
- * discovery would otherwise miss it.
- *
- * `logReset` is sent once up front: every `startTail` call — a fresh subscribe or a forced
- * retarget — is a wholesale change of what this window is watching, and the per-session `init`s
- * that follow are what repopulate it.
- */
-function startTail(webContentsId: number): void {
-  const wc = BrowserWindow.getAllWindows().find((w) => w.webContents.id === webContentsId)?.webContents;
-  if (!wc) return;
-  stopTail(webContentsId);
-  wc.send(IPC_EVENTS.logReset);
-  tails.set(
-    webContentsId,
-    tailSessionLogs(
-      allowedProjectRoots,
-      {
-        init: (projectRoot, sessionId, entries) =>
-          !wc.isDestroyed() && wc.send(IPC_EVENTS.logInit, { projectRoot, sessionId, entries }),
-        entry: (projectRoot, sessionId, entry) =>
-          !wc.isDestroyed() && wc.send(IPC_EVENTS.logEntry, { projectRoot, sessionId, entry }),
-        end: (projectRoot, sessionId) => !wc.isDestroyed() && wc.send(IPC_EVENTS.logEnd, { projectRoot, sessionId }),
-      },
-      1000,
-      (projectRoot, sessionId) => {
-        // `075`: a session that moved into a worktree is shown by that worktree's own tab, when this
-        // window has one open, instead of a second time under the main project.
-        const open = worktreeTabs.get(webContentsId)?.openRoots();
-        if (!open?.length) return false;
-        const ptr = readWorktreePointer(path.join(projectRoot, ".claude"), sessionId);
-        return !!ptr && open.some((r) => samePath(r, ptr.path));
-      }
-    )
-  );
-}
-
-/**
- * `068`. Sweep abandoned session directories across the allow-list. When anything was removed the
- * session-log tails are retargeted: `tailSessionLogs` alone would report a vanished directory as a
- * per-session `end` (a greyed tab), but a swept session should have no tab at all, and `startTail`'s
- * `logReset` + fresh `init` burst rebuilds the tab bar from what is still on disk.
- */
-function sweepAndRefresh(): number {
-  return sweepAndRetarget(allowedProjectRoots(), retargetTails);
+function sweepAtStart(): number {
+  return sweepStaleSessions(allowedProjectRoots()).removed.length;
 }
 
 function stopTaskTail(webContentsId: number): void {
@@ -414,8 +300,7 @@ function stopTaskTail(webContentsId: number): void {
 
 /**
  * Restart every open task-queue tail against the current project. Called on a project switch —
- * without it a window would keep streaming the previously-opened repo's task queue. Mirrors
- * `retargetTails` exactly, over `taskSubscribers`/`taskTails` instead of `logSubscribers`/`tails`.
+ * without it a window would keep streaming the previously-opened repo's task queue.
  */
 function retargetTaskTails(): void {
   for (const id of [...taskSubscribers]) {
@@ -446,9 +331,9 @@ function startTaskTail(webContentsId: number): void {
 /**
  * The project roots any disk-touching code in this file is allowed to read: the currently open
  * project plus every recent one (`project-store.ts` caps that list at `MAX_RECENT`). One source of
- * truth shared by `resolveProjectRoot` (a renderer-named VIEWING root) and `startTail`'s discovery
- * (`065`) — a root a renderer could not name as a viewing parameter can never sneak in as a root
- * the multi-session tail reads from either.
+ * truth shared by `resolveProjectRoot` (a renderer-named VIEWING root) and the session-log and
+ * other-sessions discovery (`443`) — a root a renderer could not name as a viewing parameter can never sneak in as a
+ * root those read from either.
  */
 function allowedProjectRoots(): string[] {
   return composeAllowedRoots(getState());
@@ -569,7 +454,6 @@ async function applyProjectTagsSet(projectRoot: string, tags: string[]): Promise
 
 function announce(state: ProjectState): ProjectState {
   broadcast(IPC_EVENTS.projectChanged, state);
-  retargetTails();
   retargetTaskTails();
   restartConfigWatch();
   // `267`: the rail's snapshot is kept (it is cross-project); only its "Not running" group follows the switch.
@@ -600,9 +484,9 @@ function channelsViewFor(projectRoot: string): ManagerChannelsData {
 }
 
 export function registerIpc(): void {
-  // App-start sweep (`068`). Before any window subscribes, so no tail needs refreshing.
+  // App-start sweep (`068`, `443`: 7 days).
   try {
-    sweepAndRefresh();
+    sweepAtStart();
   } catch (e) {
     console.warn("[ipc] stale-session sweep failed", e);
   }
@@ -1354,14 +1238,11 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.tasksList, () => listTasks(currentRoot()));
   ipcMain.handle(IPC.tasksClose, (_e, filename: string) => closeTask(currentRoot(), filename));
   ipcMain.handle(IPC.tasksDelete, (_e, filename: string) => deleteTask(currentRoot(), filename));
-  ipcMain.handle(IPC.sessionsDelete, (_e, projectRoot: string, sessionId: string) => {
-    return deleteAndRetarget(allowedProjectRoots(), projectRoot, sessionId, retargetTails);
-  });
-  ipcMain.handle(IPC.sessionsDeletable, () => listDeletableSessions(allowedProjectRoots()));
-  ipcMain.handle(IPC.sessionsTitles, (_e, list: Array<{ projectRoot: string; sessionId: string }>) => {
-    return titlesForRefs(allowedProjectRoots(), list);
-  });
-  ipcMain.handle(IPC.sessionsClean, () => sweepAndRefresh());
+  // `443`: the sidebar's "Other sessions", across the open and recent projects.
+  ipcMain.handle(IPC.sessionsOther, () => otherSessions(allowedProjectRoots()));
+  ipcMain.handle(IPC.sessionsOtherConversation, (_e, id: unknown) =>
+    otherSessionConversation(allowedProjectRoots(), id)
+  );
 
   // Live tail of the task queue — same subscribe/unsubscribe shape as the session log's
   // `log:subscribe`/`log:unsubscribe` above. No separate snapshot channel: subscribing emits the
@@ -1650,37 +1531,10 @@ export function registerIpc(): void {
     runUsageStats(token, view)
   );
 
-  // ── session log ──────────────────────────────────────────────────────
-  // No separate snapshot channel: `subscribe` emits the full snapshot as its first `init`, so a
-  // second way to ask for the same bytes is surface with no consumer.
-  ipcMain.handle(IPC.logSubscribe, (e) => {
-    logSubscribers.add(e.sender.id);
-    startTail(e.sender.id);
-    e.sender.once("destroyed", () => {
-      logSubscribers.delete(e.sender.id);
-      stopTail(e.sender.id);
-    });
-  });
-
-  ipcMain.handle(IPC.logUnsubscribe, (e) => {
-    logSubscribers.delete(e.sender.id);
-    stopTail(e.sender.id);
-  });
-
-  // ── worktree tabs (075) ──────────────────────────────────────────────
-  ipcMain.handle(IPC.worktreeLogList, () => describeWorktrees(currentRoot() || null));
-  ipcMain.handle(IPC.worktreeLogOpen, (e, p: unknown) => {
-    const res = worktreeTabsFor(e.sender).open(p);
-    // The main tail may be showing this worktree's session under the main project; rebuild it so
-    // the session appears once, under the tab.
-    if (res.ok && logSubscribers.has(e.sender.id)) startTail(e.sender.id);
-    return res;
-  });
-  ipcMain.handle(IPC.worktreeLogClose, (e, p: unknown) => {
-    if (typeof p !== "string") return;
-    worktreeTabs.get(e.sender.id)?.close(p);
-    if (logSubscribers.has(e.sender.id)) startTail(e.sender.id);
-  });
+  // ── a chat view's Log tab (443) ─────────────────────────────────────
+  // A ref, never a path: main resolves the folder from the recorded state. One tail per window.
+  ipcMain.handle(IPC.sessionLogOpen, (e, ref: unknown) => openSessionLog(e.sender, ref, allowedProjectRoots()));
+  ipcMain.handle(IPC.sessionLogClose, (e, token: unknown) => closeSessionLog(e.sender, token));
 
   // ── channels (037) ───────────────────────────────────────────────────
   // Read-only: every receiver lane holding at least one undelivered file, right now. No project
@@ -1697,10 +1551,7 @@ export function registerIpc(): void {
 }
 
 export function disposeIpc(): void {
-  for (const id of [...tails.keys()]) stopTail(id);
-  logSubscribers.clear();
-  for (const reg of worktreeTabs.values()) reg.closeAll();
-  worktreeTabs.clear();
+  disposeSessionLogs();
   for (const id of [...taskTails.keys()]) stopTaskTail(id);
   taskSubscribers.clear();
   stopConfigWatch?.();

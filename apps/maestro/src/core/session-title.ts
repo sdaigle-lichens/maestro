@@ -31,7 +31,6 @@ import path from "node:path";
 
 import { isValidSessionId, sessionPathsFor } from "./session-paths.js";
 import { userConfigDirs } from "./user-settings-files.js";
-import type { SessionRef } from "./session-sweep.js";
 
 const TAIL_BYTES = 4 * 1024 * 1024;
 const MAX_TITLE_LEN = 200;
@@ -152,7 +151,7 @@ export function resolveSessionTitle(
  * so the caller can tell "resolved to nothing" from "not asked".
  */
 export function resolveSessionTitles(
-  refs: SessionRef[],
+  refs: Array<{ projectRoot: string; sessionId: string }>,
   env: Record<string, string | undefined> = process.env
 ): Record<string, string | null> {
   const out: Record<string, string | null> = {};

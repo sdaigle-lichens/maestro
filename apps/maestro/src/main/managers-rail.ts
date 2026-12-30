@@ -23,7 +23,7 @@ import type {
   WorkerActivity,
   WorkerConversationResult,
 } from "../core/contracts.js";
-import { nodeHerdr } from "../core/herdr-client.js";
+import { nodeHerdr, type HerdrPane } from "../core/herdr-client.js";
 import { nodeHerdrEvents } from "../core/herdr-events.js";
 import {
   readMessagesFromEntries,
@@ -71,6 +71,32 @@ import { bundledAgentsDir } from "./bundled-assets.js";
 export const MANAGERS_POLL_MS = MANAGERS_FALLBACK_POLL_MS;
 
 const herdr = nodeHerdr();
+
+/** `443`: herdr's pane list, shared by the session-log tails and the other-sessions list; read again after this long. */
+const PANES_TTL_MS = 3000;
+let panesCache: { at: number; panes: HerdrPane[] | null } | null = null;
+let panesInFlight: Promise<HerdrPane[] | null> | null = null;
+
+/** `443`: herdr's panes now (null: herdr unavailable), read at most once per `PANES_TTL_MS`. Never rejects. */
+export function latestPanes(): Promise<HerdrPane[] | null> {
+  if (panesCache && Date.now() - panesCache.at < PANES_TTL_MS) return Promise.resolve(panesCache.panes);
+  panesInFlight ??= herdr
+    .listPanes()
+    .catch(() => null)
+    .then((panes) => {
+      panesCache = { at: Date.now(), panes };
+      return panes;
+    })
+    .finally(() => {
+      panesInFlight = null;
+    });
+  return panesInFlight;
+}
+
+/** `443`: the last pane list `latestPanes` read (null before the first read, or herdr unavailable). */
+export function cachedPanes(): HerdrPane[] | null {
+  return panesCache?.panes ?? null;
+}
 const transcripts: TranscriptCache = new Map();
 let snapshot: ManagersSnapshot | null = null;
 let lastSent = "";

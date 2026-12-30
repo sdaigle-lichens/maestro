@@ -1,6 +1,6 @@
 # The three panes
 
-All three render the selected tab's `instances` and `activeInstance`; none knows a tab bar exists. Side
+All three render the open session's `instances` and `activeInstance`; none knows which chat view or tab holds them. Side
 panes resize through `usePanelResize` (left 180px default, 140-400; right 320px default, 240-1120).
 
 Status colors (tokens in `packages/styles/theme.inputs.css`, both modes generated):

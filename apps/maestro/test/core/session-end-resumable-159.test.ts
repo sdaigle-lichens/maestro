@@ -23,7 +23,7 @@ import { installRuntime, findUpPluginRoot } from "../../src/core/install.js";
 import { writeConfig } from "../../src/core/config.js";
 import { CHANNEL_AGE_CAP_MS, readLane, sweep } from "../../src/core/handoff-channels.js";
 import { restoreInterruptedDeliveries } from "../../src/core/resume-delivery.js";
-import { endSessionState } from "../../src/core/session-paths.js";
+import { endSessionState } from "../../src/core/session-end.js";
 import { pinnedEnv } from "../helpers/env.js";
 import { fromTemplate } from "../helpers/template.js";
 import type { MaestroConfigV3 } from "../../src/core/types.js";
@@ -392,15 +392,21 @@ describe("159 in-process: endSessionState writes the session_end line and remove
     expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", "sess-159-none"))).toBe(false);
   });
 
-  it.each([...FINAL, undefined])("final reason %s removes the directory and writes no session_end line", (reason) => {
-    const root = scratch();
-    liveSession(root, SA);
+  it.each([...FINAL, undefined])(
+    "final reason %s keeps the directory, marked ended, and logs one final session_end line",
+    (reason) => {
+      const root = scratch();
+      liveSession(root, SA);
 
-    endSessionState(path.join(root, ".claude"), SA, reason);
+      endSessionState(path.join(root, ".claude"), SA, reason);
 
-    expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", SA))).toBe(false);
-    expect(logOf(root, SA).some((e) => e.kind === "session_end")).toBe(false);
-  });
+      // 443: a final end keeps the folder for the 7-day retention; ended.json marks it.
+      expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", SA, "ended.json"))).toBe(true);
+      const ends = logOf(root, SA).filter((e) => e.kind === "session_end");
+      expect(ends).toHaveLength(1);
+      expect(String(ends[0].log)).toContain("final");
+    }
+  );
 });
 
 describe("159 in-process: restore puts back only what a restart cut off", () => {
@@ -600,8 +606,12 @@ describe.each(twins)("159: $name", (twin) => {
 
     expect(fs.existsSync(consumedToTest(root, A_SCOPE))).toBe(false);
     expect(read(consumedToTest(root, B_SCOPE))).toContain(B_PAYLOAD);
-    expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", SA))).toBe(false);
-    expect(logOf(root, SA).some((e) => e.kind === "session_end")).toBe(false);
+    // 443: a final end keeps the folder, marked ended, and logs its one session_end line as final.
+    expect(fs.existsSync(path.join(root, ".claude", "maestro_sessions", SA, "ended.json"))).toBe(true);
+    const finals = logOf(root, SA).filter((e) => e.kind === "session_end");
+    expect(finals).toHaveLength(1);
+    expect(finals[0]).toMatchObject({ reason: "clear" });
+    expect(String(finals[0].log)).toContain("final");
   });
 
   it("end to end: a session resumed under the same id gets its pre-restart payload as deliver:, never missing:", async () => {

@@ -30,7 +30,7 @@
 
 ## The files
 
-Session files are gitignored and go with the session's directory at its own final `SessionEnd`; a resumable end keeps them (`159`, `session-end-reasons.md`).
+Session files are gitignored. A final `SessionEnd` keeps the directory for 7 days, marked ended (`ended.json`, `443`), and the app-start sweep deletes it then; a resumable end keeps it too (`159`, `session-end-reasons.md`).
 
 | File | Role | Written by |
 | --- | --- | --- |

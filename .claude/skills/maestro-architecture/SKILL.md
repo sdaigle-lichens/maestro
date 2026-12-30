@@ -81,7 +81,7 @@ missing payload); `handoff-issues --final` after the path's last agent step also
 every tool call, all agents: PreToolUse (".*") → maestro-session-log.js → one line in log.jsonl
 
 SessionEnd → maestro-session-cleanup.sh (plugin) / .cjs (project copy)
-  • a FINAL end deletes only the ending session's directory; a resumable `reason` keeps it and logs one
+  • a FINAL end keeps the directory 7 days, marked ended (`443`); a resumable `reason` keeps it too and logs one
     `session_end` line (`077`, `159`)
   • channels sweep: a final end retires the own scope's .consumed/ and .context/ outright (`300`), a
     resumable one only ages them; everything else goes after 14 days (`144`), skill-gap reports excepted
@@ -139,7 +139,7 @@ SessionEnd → maestro-session-cleanup.sh (plugin) / .cjs (project copy)
 
 ### Post-mortem digest
 
-`maestro-post-mortem.js` reads the invoking session's `log.jsonl` (read-only). **Run it mid-session: the log is wiped at `SessionEnd`.** `--session <id>` picks another; with no id resolvable it lists the sessions rather than digest an arbitrary one.
+`maestro-post-mortem.js` reads the invoking session's `log.jsonl` (read-only). **Run it mid-session: a final `SessionEnd` keeps the folder 7 days (`443`), but a log can still be read after the session ends.** `--session <id>` picks another; with no id resolvable it lists the sessions rather than digest an arbitrary one.
 
 - One row per `agent_id`: a resume's dispatch is folded in, the last handoff wins.
 - A judged final stop is tallied under its issue kind (`contradiction`, `blocked`, `unrouted`, `missing_payload`, `missing HANDOFF`) and every non-success outcome is a Problem, so a `success` without its route payload reads `missing_payload` (`169`).

@@ -190,7 +190,7 @@ describe("Docker worker layout: a guard's plugin copy never stands down (406, wa
       input: JSON.stringify(payload),
       encoding: "utf8",
     });
-    expect(fs.existsSync(sessionDir), "the managed twin must end the session once").toBe(false);
+    expect(fs.existsSync(path.join(sessionDir, "ended.json")), "the managed twin must end the session once").toBe(true);
   });
 });
 
@@ -250,7 +250,7 @@ describe("host layouts: each copy fires once (321)", () => {
       input: JSON.stringify({ hook_event_name: CLEANUP.event, reason: "clear", session_id: SID, cwd: proj }),
       encoding: "utf8",
     });
-    expect(fs.existsSync(sessionDir)).toBe(false);
+    expect(fs.existsSync(path.join(sessionDir, "ended.json"))).toBe(true);
   });
 
   it("project-local copies only: the approval, channel and cleanup twins each fire once", () => {
@@ -295,7 +295,7 @@ describe("host layouts: each copy fires once (321)", () => {
       input: payload,
       encoding: "utf8",
     });
-    expect(fs.existsSync(sessionDir)).toBe(false);
+    expect(fs.existsSync(path.join(sessionDir, "ended.json"))).toBe(true);
   });
 
   it("the secret guard is silent on the host with either copy, by design (it acts only in Docker)", () => {

@@ -1,6 +1,6 @@
-// Session log (`/session-log`) under `?project=maestro`. The live session's tool lines are this
-// repo's own log (paths shortened); the dispatch/handoff pair is invented, since the real logs here
-// hold only main-session lines.
+// `443`: a chat view's Log tab and the sidebar's "Other sessions" under `?project=maestro`. The tool lines are
+// this repo's own log (paths shortened); the dispatch/handoff pair is invented, since the real logs here hold only
+// main-session lines.
 import { maestroRoot } from "./projects";
 
 const logEntry = (ts: string, log: string, ctx_pct?: number) => ({
@@ -49,45 +49,42 @@ const liveSession = {
     logEntry("20:41:47.068", "Bash(pnpm --filter maestro typecheck)", 15.9),
     logEntry("20:42:05.454", "Bash(pnpm --filter maestro test)", 20.5),
   ],
-  status: "live",
-  firstSeenAt: Date.parse("2026-10-11T20:40:29Z"),
-  endedAt: null,
 };
 
-const endedSession = {
+const otherSession = {
+  id: liveSession.sessionId,
+  sessionId: liveSession.sessionId,
+  name: "Merge origin/main into feat/use-design-plugin",
   projectRoot: maestroRoot,
-  sessionId: "c3ccc897-f530-488f-8ec6-24836ec5e25a",
-  entries: [
-    logEntry("20:35:24.577", "Bash(just ci-local)"),
-    logEntry("20:35:30.618", "AskUserQuestion", 11),
-    logEntry("20:37:29.533", "Bash(just ci-local)", 12.2),
-    { ...logEntry("20:37:44.679", "transition", 13.4), kind: "transition", origin: "transition", output: "/sandbox" },
-  ],
-  status: "ended",
-  firstSeenAt: Date.parse("2026-10-11T20:35:24Z"),
-  endedAt: Date.parse("2026-10-11T20:37:50Z"),
+  projectName: "maestro",
+  worktree: null,
+  paneId: null,
+  state: "live" as const,
 };
 
 export const sessionLog = {
-  log: {
-    subscribe: (h: {
-      onInit: (p: { projectRoot: string; sessionId: string; entries: unknown[] }) => void;
-      onEnd: (p: { projectRoot: string; sessionId: string }) => void;
-      onReset: () => void;
-    }) => {
-      setTimeout(() => {
-        h.onReset();
-        for (const s of [liveSession, endedSession]) h.onInit(s);
-        h.onEnd(endedSession);
-      }, 0);
-      return () => {};
+  sessionLog: {
+    open: async () => ({ ok: true, token: 1 }),
+    close: async () => undefined,
+    subscribe: (h: { onInit: (p: { token: number; entries: unknown[]; truncated: boolean }) => void }) => {
+      const timer = setTimeout(() => h.onInit({ token: 1, entries: liveSession.entries, truncated: false }), 0);
+      return () => clearTimeout(timer);
     },
   },
   sessions: {
-    deletable: async () => [],
-    titles: async () => ({
-      [`${maestroRoot}::${liveSession.sessionId}`]: "Merge origin/main into feat/use-design-plugin",
-      [`${maestroRoot}::${endedSession.sessionId}`]: "Set up the sandbox",
+    other: async () => ({ herdr: "unavailable", sessions: [otherSession] }),
+    otherConversation: async () => ({
+      ok: true,
+      conversation: {
+        session: otherSession,
+        readable: true,
+        unreadableReason: null,
+        entries: [
+          { kind: "user", id: "u1", text: "Merge origin/main and resolve the conflicts." },
+          { kind: "worker", id: "w1", text: "Conflicts resolved in 3 files; typecheck passes." },
+        ],
+        omittedEntries: 0,
+      },
     }),
   },
 };
