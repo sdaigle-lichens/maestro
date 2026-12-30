@@ -29,7 +29,12 @@ import path from "node:path";
 import { readConfig, resolveManagerChannels } from "./config.js";
 import { epicOfManagerSession } from "./epics.js";
 import { isHerdrPaneId } from "./herdr-client.js";
-import { CHANNEL_FLAG, CHANNEL_PLUGIN, installedMaestroMarketplace } from "./manager-channels.js";
+import {
+  CHANNEL_FLAG,
+  CHANNEL_PLUGIN,
+  MANAGER_AUTOCOMPACT_ARGS,
+  installedMaestroMarketplace,
+} from "./manager-channels.js";
 import { writeAtomic } from "./runtime-helpers.js";
 import { isValidSessionId, sessionPathsFor } from "./session-paths.js";
 import { onPath, type HerdrRunner } from "./worker-herdr-relay.js";
@@ -74,8 +79,8 @@ export type HerdrResumePlan =
 
 /**
  * The two `herdr` argv lists, in the order row K proved: hold the pane with `--state unknown` and no
- * command, then the same call with `-- claude --resume <id> <flag> plugin:maestro@<mp>` (the flag
- * last, as `openManagerPlan` builds it). Null for any value that is not a plain word.
+ * command, then the same call with `-- claude --resume <id> --autocompact 140k <flag> plugin:maestro@<mp>`
+ * (`446`: `MANAGER_AUTOCOMPACT_ARGS`; the flag last, as `openManagerPlan` builds it). Null for any value that is not a plain word.
  */
 export function herdrResumeCalls(pane: string, sessionId: string, marketplace: string): [string[], string[]] | null {
   if (!isHerdrPaneId(pane) || !isValidSessionId(sessionId) || !SAFE_ARG.test(marketplace)) return null;
@@ -94,7 +99,16 @@ export function herdrResumeCalls(pane: string, sessionId: string, marketplace: s
   ];
   return [
     hold,
-    [...hold, "--", "claude", "--resume", sessionId, CHANNEL_FLAG, `plugin:${CHANNEL_PLUGIN}@${marketplace}`],
+    [
+      ...hold,
+      "--",
+      "claude",
+      "--resume",
+      sessionId,
+      ...MANAGER_AUTOCOMPACT_ARGS,
+      CHANNEL_FLAG,
+      `plugin:${CHANNEL_PLUGIN}@${marketplace}`,
+    ],
   ];
 }
 

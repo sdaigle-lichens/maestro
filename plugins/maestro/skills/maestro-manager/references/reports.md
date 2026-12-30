@@ -86,4 +86,12 @@ rules (quality bar, Hold, Version, Shared files) and unmerged rows.
 
 A new decision line in either file is one line, in agent style: what, why, who decided, and when to reopen it
 (`- <task> <topic>: <what>; <why>; <who>, <date>; reopen if <condition>`). The merge-plan table, moved rows,
-standing rules and open live checks keep their form, and nothing recorded is deleted.
+standing rules and open live checks keep their form.
+
+Notes stay current, and history moves rather than disappears:
+
+- **A fact changed** (a hold lifted, a cause corrected): edit or remove the outdated note in place. Never add a
+  new note saying it replaces an earlier one.
+- **A task merged:** move its running notes to `EPIC-decisions.md` with its settled decisions.
+- Nothing settled is lost: a decision, a merge-plan row or a moved note leaves `EPIC.md` only by moving to
+  `EPIC-decisions.md`. Only a note whose fact is no longer true is edited or removed.

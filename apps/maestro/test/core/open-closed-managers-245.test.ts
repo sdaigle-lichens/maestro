@@ -356,7 +356,7 @@ describe("open-manager (245)", () => {
     const r = epic(root, ["open-manager", "billing", "--json"]);
     expect(r.code).toBe(0);
     expect(JSON.parse(r.stdout)).toMatchObject({ mode: "resume", sessionId: SESSION_A, manager: "boss" });
-    expect(JSON.parse(r.stdout).command).toBe(`claude --resume '${SESSION_A}'`);
+    expect(JSON.parse(r.stdout).command).toBe(`claude --resume '${SESSION_A}' --autocompact 140k`);
     expect(JSON.parse(r.stdout).launchFrom).toBe(root);
   });
 

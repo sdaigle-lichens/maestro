@@ -108,7 +108,12 @@ import {
   resolveWorkerModel,
   type OpenPolicy,
 } from "./config.js";
-import { channelFlagFor, installedMaestroMarketplace, readChannelsBlocked } from "./manager-channels.js";
+import {
+  MANAGER_AUTOCOMPACT_FLAG,
+  channelFlagFor,
+  installedMaestroMarketplace,
+  readChannelsBlocked,
+} from "./manager-channels.js";
 import {
   dockerLaunchCommandFor,
   removeWorkerTranscripts,
@@ -3570,12 +3575,13 @@ export function openManagerPlan(
   const wantsChannels = resolveManagerChannels(readConfig(main));
   const marketplace = wantsChannels ? installedMaestroMarketplace(main, home) : null;
   const channels = !wantsChannels ? "off" : marketplace ? "on" : "unknown-marketplace";
-  // `249`: the flag takes a list, so it goes LAST; off (or no marketplace) leaves the command unchanged.
+  // `249`: the flag takes a list, so it goes LAST; off (or no marketplace) leaves the command without it.
   const flag = marketplace ? ` ${channelFlagFor(marketplace)}` : "";
+  // `446`: every manager compacts at MANAGER_AUTOCOMPACT, channels on or off.
   const command =
     (sessionId
-      ? `claude --resume ${shellQuoteAlways(sessionId)}`
-      : `claude${manager ? ` -n ${shellQuoteAlways(manager)}` : ""} ${shellQuoteAlways(`/maestro-manager ${slug}`)}`) +
+      ? `claude --resume ${shellQuoteAlways(sessionId)} ${MANAGER_AUTOCOMPACT_FLAG}`
+      : `claude${manager ? ` -n ${shellQuoteAlways(manager)}` : ""} ${MANAGER_AUTOCOMPACT_FLAG} ${shellQuoteAlways(`/maestro-manager ${slug}`)}`) +
     flag;
   return {
     slug,

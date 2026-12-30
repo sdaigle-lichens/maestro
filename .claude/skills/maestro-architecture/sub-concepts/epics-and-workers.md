@@ -64,6 +64,7 @@ A host worker's worktree is separation, not isolation; Docker is the isolated ru
 
 With `manager_channels: true`, `openManagerPlan` (`epics.ts`) appends `--dangerously-load-development-channels plugin:maestro@<marketplace>` as the **last** argument of the `open-manager` command.
 
+- `446`: every manager command (`openManagerPlan`, `managerStartCommand`, herdr's resume command and the epic channel server's `LAUNCH_COMMAND`) also carries `--autocompact 140k` (`MANAGER_AUTOCOMPACT_FLAG`, before the channel flag), channels on or off. Workers keep the default; this is a constant, not a setting.
 - The marketplace comes from `~/.claude/plugins/installed_plugins.json` (`installedMaestroMarketplace`, `manager-channels.ts`). With none or two, the command is unchanged and `channels` reads `unknown-marketplace`.
 - Claude Code shows a confirmation dialog at every start with the flag, and it cannot be pre-accepted: an opened manager waits in its herdr tab until the user confirms.
 - The app cannot read the org's `channelsEnabled` policy. A manager that prints "blocked by org policy" runs `maestro-epic.cjs channel-blocked <slug> --from <name>` (a gitignored record), and `/maestro` warns from it while the setting is on.

@@ -61,8 +61,9 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 | --- | --- |
 | `manager-approval.ts` | Approval records, escalations, the user's answer, and the merge turn's commit hand-over (`410`). |
 | `approval-record-files.ts` | The numbered record files' grammar (`386`). |
-| `manager-channels.ts` | The `manager_channels` launch flag. |
-| `manager-herdr-resume.ts` | `394`: herdr's stored resume command for a recorded manager, flag included. Behaviour: Herdr relay. |
+| `manager-channels.ts` | The `manager_channels` launch flag; `MANAGER_AUTOCOMPACT` (`446`, `--autocompact 140k` on every manager command, workers excluded). |
+| `manager-herdr-resume.ts` | `394`: herdr's stored resume command for a recorded manager, flag included (`446`: with `--autocompact 140k`). Behaviour: Herdr relay. |
+| `manager-watch-reminder.ts` | `446`: the SessionStart `watch_epic` reminder for a recorded manager (text only). Behaviour: maestro-architecture hooks. |
 | `manager-question-gate.ts` | `checkManagerQuestion`: refuses a menu question when `manager_plain_questions` is on. |
 | `manager-review-label.ts` | `MANAGER_DIRECTION_CHANGE_LABEL`, read by both the seed and the workflow canvas. |
 | `epic-boundary.ts` | `runEpicBoundary`: decides, claims and scopes an epic's start or end step. |
@@ -170,7 +171,7 @@ skill covers the code: where things are, what must stay true, and what breaks qu
 - **The end boundary archives decided post-mortem items (`371`)** to `post-mortem-archive.json`, also on an
   `already ran` re-run; the outcome prints as a second line (`moved N`, or `NOT done` with the error). Details:
   Epics, "Post-mortem items (`252`)".
-- **The channel flag takes a list, so it must come last** on the manager's command line. When two
+- **The channel flag takes a list, so it must come last** on the manager's command line (`--autocompact 140k` goes before it). When two
   marketplaces qualify, the manager starts without the flag.
 
 ## Things that bite

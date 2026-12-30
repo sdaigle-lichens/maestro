@@ -80,7 +80,7 @@ whenever it says the doorbell is not working or is not proven.
      message, that this session cannot be woken by a worker, with the exact launch command. Its
      marketplace is the one the plugin came from (the part after `@` in `/plugin` or `maestro@<marketplace>`
      in the install notice; `maestro` when the user added this repository's own marketplace):
-     `claude --resume "<this session's name>" --dangerously-load-development-channels plugin:maestro@<marketplace>`
+     `claude --resume "<this session's name>" --autocompact 140k --dangerously-load-development-channels plugin:maestro@<marketplace>`
      The user confirms a dialog at each launch (a Team or Enterprise org also needs `channelsEnabled`).
      Whether the flag takes a second entry (such as design-studio's) is unverified: if the user needs
      both and that form is rejected, the doorbell wins for a manager session.

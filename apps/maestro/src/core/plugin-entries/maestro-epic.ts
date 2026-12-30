@@ -181,6 +181,17 @@ export { checkManagerQuestion, managerQuestionRefusal, MANAGER_QUESTION_MARKER }
 export { epicOfManagerSession } from "../epics.js";
 export { resolveManagerPlainQuestions } from "../config.js";
 
+// `446`: the session-name hook's SessionStart reminder to call watch_epic, and the manager's compaction flag
+// the epic channel server prints.
+export {
+  managerWatchReminder,
+  managerReminderScope,
+  managerReminderText,
+  MANAGER_REMINDER_SOURCES,
+  type ManagerReminderInput,
+} from "../manager-watch-reminder.js";
+export { MANAGER_AUTOCOMPACT, MANAGER_AUTOCOMPACT_ARGS, MANAGER_AUTOCOMPACT_FLAG } from "../manager-channels.js";
+
 // `394`: the manager's herdr resume command (the session-name hook runs the calls in a detached child).
 export {
   HERDR_RESUME_SOURCE,

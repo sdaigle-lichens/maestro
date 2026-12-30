@@ -607,7 +607,7 @@ describe("startLine: the copied start command (267)", () => {
     const root = project("alpha");
     epic(root, "billing", { name: "bill-mgr", sid: SID_A });
     const r = startLine(root, "billing", Date.now(), homeWith(null));
-    expect(r).toEqual({ ok: true, line: `cd '${root}' && claude --resume '${SID_A}'`, notices: [] });
+    expect(r).toEqual({ ok: true, line: `cd '${root}' && claude --resume '${SID_A}' --autocompact 140k`, notices: [] });
   });
 
   it("starts a fresh /maestro-manager session when none is recorded, named after the manager", () => {
@@ -616,7 +616,7 @@ describe("startLine: the copied start command (267)", () => {
     const r = startLine(root, "billing", Date.now(), homeWith(null));
     expect(r).toEqual({
       ok: true,
-      line: `cd '${root}' && claude -n 'bill-mgr' '/maestro-manager billing'`,
+      line: `cd '${root}' && claude -n 'bill-mgr' --autocompact 140k '/maestro-manager billing'`,
       notices: [],
     });
   });
@@ -625,7 +625,11 @@ describe("startLine: the copied start command (267)", () => {
     const root = project("alpha");
     epic(root, "billing");
     const r = startLine(root, "billing", Date.now(), homeWith(null));
-    expect(r).toEqual({ ok: true, line: `cd '${root}' && claude '/maestro-manager billing'`, notices: [] });
+    expect(r).toEqual({
+      ok: true,
+      line: `cd '${root}' && claude --autocompact 140k '/maestro-manager billing'`,
+      notices: [],
+    });
   });
 
   it("quotes a launch folder with a space and an apostrophe", () => {
@@ -644,7 +648,7 @@ describe("startLine: the copied start command (267)", () => {
     const r = startLine(root, "billing", Date.now(), homeWith("maestro"));
     expect(r).toEqual({
       ok: true,
-      line: `cd '${root}' && claude --resume '${SID_A}' --dangerously-load-development-channels plugin:maestro@maestro`,
+      line: `cd '${root}' && claude --resume '${SID_A}' --autocompact 140k --dangerously-load-development-channels plugin:maestro@maestro`,
       notices: [CHANNEL_DIALOG_NOTICE],
     });
   });
@@ -656,7 +660,7 @@ describe("startLine: the copied start command (267)", () => {
     const r = startLine(root, "billing", Date.now(), homeWith("maestro"));
     expect(r).toEqual({
       ok: true,
-      line: `cd '${root}' && claude -n 'bill-mgr' '/maestro-manager billing'`,
+      line: `cd '${root}' && claude -n 'bill-mgr' --autocompact 140k '/maestro-manager billing'`,
       notices: [],
     });
   });

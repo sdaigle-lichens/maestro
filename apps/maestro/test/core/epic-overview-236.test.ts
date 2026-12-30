@@ -89,7 +89,8 @@ describe("listEpicOverviews", () => {
     fs.mkdirSync(path.dirname(installed), { recursive: true });
     fs.writeFileSync(installed, JSON.stringify({ plugins: { "maestro@market": [{ scope: "user" }] } }));
     expect(listEpicOverviews(root, home)[0]).toMatchObject({
-      channelCommand: "claude '/maestro-manager alpha' --dangerously-load-development-channels plugin:maestro@market",
+      channelCommand:
+        "claude --autocompact 140k '/maestro-manager alpha' --dangerously-load-development-channels plugin:maestro@market",
       channelWarning: null,
     });
 
