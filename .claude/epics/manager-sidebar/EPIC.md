@@ -201,3 +201,7 @@ Yes/No test, no badge or notification change, no tool match; a screen without a 
 449 merged 2026-12-30 as 6fddd5b6 (local, not pushed), cleaned up. Hand check owed: click "Show terminal screen" while Approve/Reject are shown.
 Gap: no automated test clicks that toggle. Possible follow-up once 448's DOM test library (jsdom or happy-dom, q007) is merged; not planned.
 448: `pnpm install` on the host after its merge. 450 now waits for 448 only.
+
+448 merged 2026-12-30 as f661c4bf (local, not pushed), cleaned up; the user accepted losing its worktree's .pnpm-store. Host still needs `pnpm install`.
+Hand checks owed: tooltips fully visible (hover, keyboard, scrolled); a real notification with sound; its click, also with no window open; sidebar look.
+450 started 2026-12-30 (worker manager-sidebar-450, pane w1:p2P).
