@@ -44,7 +44,8 @@ In: skills, agents, hook output, report seeds, the epic MCP server, needless ste
 - 439 (merged 2026-12-29, 4899641faba9, 0.16.186): live check passed on 444; see EPIC-decisions.md.
 - 444 (merged 2026-12-29, aa8fe52b395e, docs only): see EPIC-decisions.md. Not ticketed: worker-delivery.ts HERDR_PANE_ID has no length cap, herdr-client.ts has 32. Manager's advice to the user (2026-12-29): leave it; the check already accepts only letters and digits in the right form and no real problem is known, so a full task is not worth its cost. It is a guarded file, so never a small fix: a ticket, only if the user asks. test-maestro's name: fixed at the user's request in a9ff3634 (skill, maestro.json, two docs).
 - 433's reply-size check is done, on 438 (2026-12-29): target of 1,000 characters not met (average 1,351, 4 replies); figures in EPIC-decisions.md. No records are kept for it any more.
-- State (2026-12-30): one open task, 446, running in Docker worker token-saving-446; no unacknowledged report. Local main is not pushed (the user pushes). Installed plugin 0.16.186; 444 changed no plugin file, so no update is needed.
+- 446 (merged 2026-12-30, a7bd88f1e517, 0.16.188): see EPIC-decisions.md. Live check open (user, after the plugin update): restart a manager from the app, its command has `--autocompact 140k` and it calls `watch_epic` unprompted; `/clear` a manager, the reminder appears. Also open: regenerate scribe-output/workers-and-landing.ast.json (`code-graph extract --all`); it lacks 446's edits to that skill.
+- State (2026-12-30, after 446): no open task, no unacknowledged report. 446's worker, worktree and branch are removed. Local main is not pushed (the user pushes). Installed plugin 0.16.186: the user updates it to 0.16.188 for 446.
 - Quiet main for 442: over, 442 merged 2026-12-29 (8dd9dcfd; manager-sidebar's EPIC.md, 8ecb5ded).
 - 437 is on hold (user): never start it without asking, although the tracker shows it ready. Reason and what must change first: its task file and the "Outcome of 437" section of notes/384-trusted-host-refresh-shapes.md.
 - User preference: keep context as low as possible. Prefer no new rule or skill line for a one-off problem; add it when the problem recurs (reason given on 422).
@@ -59,6 +60,5 @@ Base: `main` for every task.
 
 | Order | Task | Shared surfaces | Notes |
 | --- | --- | --- | --- |
-| 1 | 446 | `apps/maestro/src/core`, plugin scripts, generated libs, plugin.json, maestro-manager references (opening, closed-manager, reports) | 443 merged 2026-12-30 (6c991935); main is at 0.16.187, 446 bumps from there |
 
 Version: whoever merges bumps plugin.json (patch) and rebuilds the libs. 384 is parked (p086 folded into it).

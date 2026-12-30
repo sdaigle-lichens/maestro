@@ -2,6 +2,8 @@
 
 Written by @backend for task 414 (2026-12-27). Later steps and the done report cite this file.
 
+See `notes/441-human-mid-turn-message.md`: a live-host sample (2026-12-29) of a human message absorbed mid-turn. It settles the first point under "Still unverified".
+
 ## Answer
 
 | Case | What the `.jsonl` holds | What `getSessionMessages` (through `readStoredMessages` in `agent-sdk.ts`, then `managers.ts`) returns |
@@ -43,8 +45,7 @@ worker container.
 
 ## Still unverified
 
-- A **human-typed** prompt's absorbed entry on disk: its `queued_command` shape above comes from the CLI's code,
-  not from a recorded transcript.
+- Settled by `notes/441-human-mid-turn-message.md` (a recorded sample): a human-typed prompt absorbed mid-turn is a `queued_command` attachment with `origin.kind` `human` and `humanTurn` `true`.
 - That a message still queued at turn end is written as an ordinary `user` message with the text exactly as typed
   (herdr's `agent prompt` pastes it and presses Enter; a multi-line text may be stored differently).
 - That `herdr agent prompt` submits to a working agent (herdr's help text says so; not observed here).
@@ -56,5 +57,6 @@ worker container.
 - The reply box sends while the manager works; `replyToManager` returns `sentAt` and the state at send time.
 - Transcript `user` rows carry `at` (the SDK's `timestamp`) so the page can match its waiting row: a `user`
   row with the same trimmed text and `at` not before `sentAt` replaces it (one row per send, never two).
-- An absorbed message never gets that row: the page keeps its waiting row while it is open and never says it
-  was read.
+- An absorbed message gets that row from the session's transcript file (task 441, `core/manager-absorbed.ts`), so the
+  waiting row is replaced. Not so for one absorbed in a compaction's preserved segment: that one keeps its waiting row
+  while the page is open, and the app never says it was read.
