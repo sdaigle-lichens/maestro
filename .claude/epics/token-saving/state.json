@@ -810,12 +810,12 @@
     {
       "name": "token-saving-446",
       "task": ".claude/maestro-tasks/446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
-      "pane": "w1:p2F",
       "added_at": "2026-12-30T16:23:03.795Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-30T17:11:55.371Z"
     }
   ],
   "log": [
@@ -10377,6 +10377,13 @@
       "file": "inbox/r415-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
       "at": "2026-12-30T17:03:27.099Z",
       "from": "token-saving-446"
+    },
+    {
+      "kind": "ack",
+      "id": "r415",
+      "file": "inbox/r415-446-managers-compact-at-140k-and-watch-their-inbox-again-after-a-restart.md",
+      "at": "2026-12-30T17:07:58.918Z",
+      "by": "maestro-mgr-ed59e813"
     }
   ],
   "boundaries": {
