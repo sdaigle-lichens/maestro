@@ -73,7 +73,8 @@ the approval, human-review and question gates, and parts of `maestro-task-status
   which never throws; an older bundle keeps the manual refusal text). `worker-question-filing.ts`:
   `fileWorkerQuestions`. Both question gates require this bundle **and** `maestro-session`.
 - `manager-channels.ts`: `recordChannelsBlocked`, `clearChannelsBlocked`, `readChannelsBlocked`,
-  `CHANNELS_BLOCKED_FILE`. Written by `channel-blocked`, read by the app for the `/maestro` warning.
+  `CHANNELS_BLOCKED_FILE`. Written by `channel-blocked`, read by the app for the `/maestro` warning. `446`: `MANAGER_AUTOCOMPACT`, `MANAGER_AUTOCOMPACT_ARGS`, `MANAGER_AUTOCOMPACT_FLAG` feed `manager-herdr-resume.ts` and `LAUNCH_COMMAND` in `maestro-epic-channel.cjs`, so a stale bundle keeps the old launch line.
+- `manager-watch-reminder.ts` (`446`): `managerWatchReminder`, `managerReminderScope`, `managerReminderText`, `MANAGER_REMINDER_SOURCES`. `maestro-session-name.js` calls `managerWatchReminder` inside a try/catch and checks it is a function, so a stale bundle gives no reminder, silently.
 - `merge-trust.ts` (`288`, `fs`/`path` only): launch records, `planTrust`, `classifyHostRun`,
   `decideFailure`. `maestro-task-status.cjs` loads it lazily through `epicLibFor288`; a runtime it cannot
   read is `unreadable`, never taken for a host one. `maestro-worker-runtime.cjs run` calls

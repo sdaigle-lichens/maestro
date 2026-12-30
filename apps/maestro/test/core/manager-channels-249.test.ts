@@ -119,7 +119,9 @@ describe("commands", () => {
   it("builds the flag, the prefix and the manual manager command with the flag last", () => {
     expect(channelFlagFor("maestro")).toBe(FLAG);
     expect(channelLaunchPrefix("maestro")).toBe(`claude ${FLAG}`);
-    expect(managerStartCommand("billing", "maestro")).toBe(`claude '/maestro-manager billing' ${FLAG}`);
+    expect(managerStartCommand("billing", "maestro")).toBe(
+      `claude --autocompact 140k '/maestro-manager billing' ${FLAG}`
+    );
   });
 });
 
@@ -149,31 +151,33 @@ describe("openManagerPlan with manager_channels", () => {
 
   it("off: the command is the unchanged one, resumed or fresh", () => {
     const resumed = openManagerPlan(project({}, SID), "billing", Date.now(), home());
-    expect(resumed.command).toBe(`claude --resume '${SID}'`);
+    expect(resumed.command).toBe(`claude --resume '${SID}' --autocompact 140k`);
     expect(resumed.channels).toBe("off");
     expect(formatOpenManagerPlan(resumed)).not.toContain("Channels:");
     fs.rmSync(path.join(tmp, "p"), { recursive: true, force: true });
     const fresh = openManagerPlan(project({ manager_channels: false }, null), "billing", Date.now(), home());
-    expect(fresh.command).toBe("claude -n 'billing-boss' '/maestro-manager billing'");
+    expect(fresh.command).toBe("claude -n 'billing-boss' --autocompact 140k '/maestro-manager billing'");
     expect(fresh.channels).toBe("off");
   });
 
   it("on: the flag, with the install's marketplace, goes last on a resume and a fresh command", () => {
     const resumed = openManagerPlan(project({ manager_channels: true }, SID), "billing", Date.now(), home());
-    expect(resumed.command).toBe(`claude --resume '${SID}' ${FLAG}`);
+    expect(resumed.command).toBe(`claude --resume '${SID}' --autocompact 140k ${FLAG}`);
     expect(resumed.channels).toBe("on");
     const text = formatOpenManagerPlan(resumed);
-    expect(text).toContain(`command:     claude --resume '${SID}' ${FLAG}`);
+    expect(text).toContain(`command:     claude --resume '${SID}' --autocompact 140k ${FLAG}`);
     expect(text).toContain("waits at that dialog");
     fs.rmSync(path.join(tmp, "p"), { recursive: true, force: true });
     const fresh = openManagerPlan(project({ manager_channels: true }, null), "billing", Date.now(), home());
-    expect(fresh.command).toBe(`claude -n 'billing-boss' '/maestro-manager billing' ${FLAG}`);
+    expect(fresh.command).toBe(`claude -n 'billing-boss' --autocompact 140k '/maestro-manager billing' ${FLAG}`);
   });
 
   it("on with another marketplace: names that one", () => {
     const h = homeWith({ "maestro@acme": [{ scope: "user" }] });
     const plan = openManagerPlan(project({ manager_channels: true }, SID), "billing", Date.now(), h);
-    expect(plan.command).toBe(`claude --resume '${SID}' --dangerously-load-development-channels plugin:maestro@acme`);
+    expect(plan.command).toBe(
+      `claude --resume '${SID}' --autocompact 140k --dangerously-load-development-channels plugin:maestro@acme`
+    );
   });
 
   it("on without a findable marketplace: the unchanged command and a line saying why, never a guess", () => {
@@ -183,7 +187,7 @@ describe("openManagerPlan with manager_channels", () => {
       Date.now(),
       path.join(tmp, "empty")
     );
-    expect(plan.command).toBe(`claude --resume '${SID}'`);
+    expect(plan.command).toBe(`claude --resume '${SID}' --autocompact 140k`);
     expect(plan.channels).toBe("unknown-marketplace");
     expect(formatOpenManagerPlan(plan)).toContain("no channel flag");
   });
@@ -342,9 +346,9 @@ describe("maestro-epic.cjs channel-blocked (real command)", () => {
     run(root, ["create", "billing", "--goal", "g", "--manager", "billing-boss"]);
     homeWith({ "maestro@maestro": [{ scope: "user" }] });
     const off = run(root, ["open-manager", "billing", "--json"]);
-    expect(JSON.parse(off.stdout).command).toBe("claude --resume 'sess-a'");
+    expect(JSON.parse(off.stdout).command).toBe("claude --resume 'sess-a' --autocompact 140k");
     writeConfig(root, { ...readConfig(root)!, manager_channels: true } as never);
     const on = run(root, ["open-manager", "billing", "--json"]);
-    expect(JSON.parse(on.stdout).command).toBe(`claude --resume 'sess-a' ${FLAG}`);
+    expect(JSON.parse(on.stdout).command).toBe(`claude --resume 'sess-a' --autocompact 140k ${FLAG}`);
   });
 });

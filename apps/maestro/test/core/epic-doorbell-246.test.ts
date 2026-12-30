@@ -208,6 +208,9 @@ describe("epic doorbell channel server (246)", () => {
       const text = (await s.watch()).result.content[0].text as string;
       const id = /Test event: (t-[0-9a-f]{8})\b/.exec(text)?.[1];
       expect(id, text).toBeTruthy();
+      // `446`: the UNKNOWN branch prints the manager launch command with the compaction flag, flag last.
+      if (n === 1)
+        expect(text).toContain("claude --autocompact 140k --dangerously-load-development-channels plugin:maestro@");
       ids.push(id as string);
       await until(() => s.tests().length >= n);
     }

@@ -366,12 +366,13 @@ describe("the manager core (415)", () => {
 });
 
 describe("the references and workflow files (415)", () => {
-  it("reports.md: a new decision line is one line in agent style, and nothing recorded is deleted", () => {
+  it("reports.md: a new decision line is one line in agent style, and settled history moves, never lost (446)", () => {
     const f = flat(read(path.join(MANAGER_REFS, "reports.md")));
     expect(f).toContain(
       "A new decision line in either file is one line, in agent style: what, why, who decided, and when to reopen it"
     );
-    expect(f).toContain("nothing recorded is deleted");
+    expect(f).not.toContain("nothing recorded is deleted");
+    expect(f).toContain("leaves `EPIC.md` only by moving to `EPIC-decisions.md`");
   });
 
   it("the manager's containerized-worker.md: a plain question is restated in user style, a gate-filed one goes unchanged", () => {

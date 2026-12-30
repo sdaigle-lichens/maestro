@@ -24,8 +24,8 @@ The answer is a choice about opening a session. It is not an approval of any com
 approval rules changes.
 
 **Opening it.** `maestro-epic.cjs open-manager <other-slug>` prints the launch directory (the main
-checkout), a tab label and one command: `claude --resume <recorded session id>`, or, when the epic records no session id, a fresh
-`claude -n <recorded name> '/maestro-manager <other-slug>'`. It refuses when that manager is live. Then start it the way
+checkout), a tab label and one command: `claude --resume <recorded session id> --autocompact 140k`, or, when the epic records no
+session id, a fresh `claude -n <recorded name> --autocompact 140k '/maestro-manager <other-slug>'` (every manager compacts at 140k). It refuses when that manager is live. Then start it the way
 **Spawning workers** ([spawning.md](spawning.md)) starts a worker, including its herdr checks: `herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd <launch
 directory> --label <tab label> --no-focus`, then `herdr pane run <pane id> "<command>"`. Without herdr, or not inside herdr, print the
 command and the directory for the user to run. Do not add the pane to the other epic: that manager records itself. The opened manager resumes

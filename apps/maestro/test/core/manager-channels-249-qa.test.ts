@@ -85,7 +85,7 @@ describe("QA 249: the manual command and the page view", () => {
   it("a slug with spaces and quotes is shell-quoted and the channel flag still goes last", () => {
     const cmd = managerStartCommand('it\'s "odd" epic', "maestro");
     expect(cmd.endsWith(" " + channelFlagFor("maestro"))).toBe(true);
-    expect(cmd.startsWith("claude '")).toBe(true);
+    expect(cmd.startsWith("claude --autocompact 140k '")).toBe(true);
   });
 
   it("with the setting off the view shows no command and no warnings, even with no marketplace", () => {

@@ -28,6 +28,18 @@ import { shellQuoteAlways, writeAtomic } from "./runtime-helpers.js";
 export const CHANNEL_PLUGIN = "maestro";
 export const CHANNEL_FLAG = "--dangerously-load-development-channels";
 
+/**
+ * `446`: the context size a manager session compacts at. One value for every command Maestro builds to open,
+ * start or resume a manager (`openManagerPlan`, `managerStartCommand`, herdr's stored resume command) and the
+ * one the epic channel server prints. Workers keep the default: their launch commands, `autoCompactWindow` and
+ * the settings files are untouched, and this is deliberately not a setting.
+ */
+export const MANAGER_AUTOCOMPACT = "140k";
+/** `--autocompact 140k` as argv words (herdr's stored command). */
+export const MANAGER_AUTOCOMPACT_ARGS: readonly string[] = ["--autocompact", MANAGER_AUTOCOMPACT];
+/** `--autocompact 140k` as one command-line fragment. */
+export const MANAGER_AUTOCOMPACT_FLAG = MANAGER_AUTOCOMPACT_ARGS.join(" ");
+
 /** The record `channel-blocked` writes, in the main checkout (gitignored: the policy follows the login, not the repo). */
 export const CHANNELS_BLOCKED_FILE = path.join(".claude", "maestro_channels_blocked.json");
 
@@ -63,9 +75,12 @@ export function channelLaunchPrefix(marketplace: string): string {
   return `claude ${channelFlagFor(marketplace)}`;
 }
 
-/** The command that starts the manager of `slug` by hand with the doorbell (the flag goes last, see the file head). */
+/**
+ * The command that starts the manager of `slug` by hand with the doorbell (the flag goes last, see the file head),
+ * compacting at `MANAGER_AUTOCOMPACT` (`446`).
+ */
 export function managerStartCommand(slug: string, marketplace: string): string {
-  return `claude ${shellQuoteAlways(`/maestro-manager ${slug}`)} ${channelFlagFor(marketplace)}`;
+  return `claude ${MANAGER_AUTOCOMPACT_FLAG} ${shellQuoteAlways(`/maestro-manager ${slug}`)} ${channelFlagFor(marketplace)}`;
 }
 
 /** The recorded report, or null when none is stored (or the file is unreadable or malformed). */

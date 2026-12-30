@@ -58,7 +58,7 @@ is the one the task record gives.
 herdr restore after a reboot keeps `--dangerously-load-development-channels`. `maestro-session-name.js` plans an attempt at
 SessionStart and each UserPromptSubmit and runs the two calls in a detached child of itself (`--herdr-resume`):
 `pane report-agent <pane> --source maestro-manager --agent claude --state unknown --agent-session-id <id>`, then the same
-with `-- claude --resume <id> <flag> plugin:maestro@<mp>`. herdr accepts the command only from a reporter holding the pane,
+with `-- claude --resume <id> --autocompact 140k <flag> plugin:maestro@<mp>` (`446`: `MANAGER_AUTOCOMPACT_ARGS`, every manager compacts at 140k). herdr accepts the command only from a reporter holding the pane,
 and refuses it before it has detected claude (`resume_not_accepted`), so a refusal is retried at later prompts, at most
 `HERDR_RESUME_MAX_ATTEMPTS` per start (record: `maestro_sessions/<id>/herdr-resume.json`). Success is exit 0 of the second
 call; `pane get` never shows the command. Nothing is sent with `manager_channels` off or for a session that is not a

@@ -59,8 +59,11 @@ const oneLine = (value) =>
     .replace(/[\x00-\x1f\x7f]+/g, " ")
     .trim();
 
-/** The launch command that loads this plugin as a development channel. */
-const LAUNCH_COMMAND = "claude --dangerously-load-development-channels plugin:maestro@<marketplace>";
+/**
+ * The manager launch command that loads this plugin as a development channel; `446`: with the manager's
+ * compaction flag (MANAGER_AUTOCOMPACT_FLAG, the value every manager command Maestro builds carries).
+ */
+const LAUNCH_COMMAND = `claude ${epics.MANAGER_AUTOCOMPACT_FLAG} --dangerously-load-development-channels plugin:maestro@<marketplace>`;
 
 /**
  * Whether this session was started with the channel flag, read from the parent `claude` process's

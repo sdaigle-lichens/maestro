@@ -55,6 +55,8 @@ const resumeArgv = (sid: string) => [
   "claude",
   "--resume",
   sid,
+  "--autocompact",
+  "140k",
   CHANNEL_FLAG,
   "plugin:maestro@maestro",
 ];

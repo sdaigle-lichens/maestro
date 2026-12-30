@@ -100,8 +100,8 @@ One manager per epic. A manager notifies another through that epic's inbox, neve
 - `note <to-slug> --from-epic <slug> [--from "<name>"] [--subject "..."] [--needs-reply] --file <path>|-` writes
   `nNNN` in the RECEIVING epic, then prints the manager name to message, or that the note waits for a resumed one.
   `--needs-reply` (`245`) marks it in `watch` and `show`.
-- `245`: `open-manager` prints how to reopen a closed manager (`openManagerPlan`): `claude --resume <id>` when an id is
-  recorded, else a fresh `/maestro-manager <slug>`, from the main checkout; it throws when that manager is live.
+- `245`: `open-manager` prints how to reopen a closed manager (`openManagerPlan`): `claude --resume <id> --autocompact 140k` when an id is
+  recorded, else a fresh `/maestro-manager <slug>` with `--autocompact 140k` (`446`), from the main checkout; it throws when that manager is live.
   `open-policy` answers `never`, `open` or `ask` from `open_closed_managers`.
 - `show` lists **cross-epic dependencies**: `blockedBy` edges with exactly one end in this epic, blocker not done.
 - **Route check before the body.** An unknown receiver or sender, or a note to the sender's own epic, is refused before
