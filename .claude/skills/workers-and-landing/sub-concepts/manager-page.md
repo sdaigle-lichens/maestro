@@ -46,6 +46,7 @@ Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro
 - **`recogniseMenu` fails closed**: an approval is looked for under `blocked`, `idle` or `done` with one pending marked `AskUserQuestion`; a permission prompt under `blocked` only, on the whole screen. The approval is judged on the block that ends the screen; text above it is ignored. Exactly one `1.` run with one cursor (`❯`/`›`, never `>`), and an approval's digits come from the marked question's own options, in order, plus `Type something else`. The keys come from that re-read. `answerManagerMenu` re-reads the screen and refuses (`changed`) when it differs from what the page showed.
 - **Page load and button press share one rule** (`menuForStatus`).
 - **While an approval is recognised under `idle` or `done`**, the page says the manager needs the person and the reply box is disabled. The badge source is the pending marked question in the transcript.
+- **Collapsed screen (`449`).** Only an approval menu starts the raw screen collapsed (`screenStartsCollapsed`); a permission prompt and a page with no buttons show it open.
 - **Permission prompts are a known limit.** They are looked for under `blocked` only, on the whole screen. Lifting that needs a real recording of a permission prompt with herdr's status.
 - **Two records, kept apart.** The layout was seen on the recording's versions (Claude Code 2.1.358, herdr 0.9.5). The menu keys (a single digit picks a numbered option with no Enter; `esc` denies a permission prompt) were last checked on Claude Code 2.1.352 and herdr 0.9.5. A Claude Code release that changes either breaks the buttons silently; re-check them there. No claim is made for newer versions.
 - **An approval question's option labels must start `Approve` and `Reject`** (exactly one each), or the page
@@ -64,6 +65,11 @@ Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro
   (the same limit as the manager's menu, `445`).
 - The notification rules, the two switches and the click are in `managers-rail` ("Sidebar, blocked badge and notifications").
   A click opens the manager's page through `notifications:openManager`, or `takePendingOpen` on a window opened by the click.
+
+## Chat row times (`449`)
+
+- Each row's `at` is the transcript's recorded time (the SDK reader's `timestamp`); a row with none shows no time. A tools row takes its first call's time.
+- `rowTime` formats it: the time for today, else the date and time, the full date on hover (`RowTimeStamp`).
 
 ## Worker tabs (`442`)
 

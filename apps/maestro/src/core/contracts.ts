@@ -2832,19 +2832,17 @@ export interface ManagerToolCall {
  * it carries the plain-question marker). `user`: the person's typed reply. `input`: other text that arrived in
  * the user's turn (a channel event, a `[manager message]`, a slash command, a system notice). `tools`:
  * consecutive tool calls, to show collapsed. Subagents' messages and tool results are left out.
+ *
+ * `at` (`414` on `user` rows, `449` on every kind): the ISO time the transcript recorded for the row's message (the
+ * SDK reader's `timestamp`; a `tools` row takes its first call's, an absorbed row its queued entry's); absent when
+ * the entry recorded none or one that does not parse. `414`'s waiting-row match reads it on `user` rows only.
  */
 export type ManagerConversationEntry =
-  | { kind: "manager"; id: string; text: string; question: boolean }
-  | {
-      kind: "user";
-      id: string;
-      text: string;
-      /** `414`: when the transcript recorded it (the SDK's `timestamp`); absent when the entry has none. */
-      at?: string;
-    }
+  | { kind: "manager"; id: string; text: string; question: boolean; at?: string }
+  | { kind: "user"; id: string; text: string; at?: string }
   /** `442`: `unattributed`: a message the session read mid-turn whose author is not proven (a worker's tab only). */
-  | { kind: "input"; id: string; text: string; unattributed?: true }
-  | { kind: "tools"; id: string; calls: ManagerToolCall[] };
+  | { kind: "input"; id: string; text: string; unattributed?: true; at?: string }
+  | { kind: "tools"; id: string; calls: ManagerToolCall[]; at?: string };
 
 /** `362`: one numbered option of a marked plain question, as `markedQuestionOptions` parsed it. */
 export interface ManagerQuestionOption {
@@ -3096,16 +3094,17 @@ export type ManagerWorkersResult =
  * removed from `text`), never shown as the person's; `unattributed` a message the worker read mid-turn whose author is not
  * proven (another session's, e.g. the manager's `SendMessage` to a host worker, or an unknown origin), never shown as the
  * person's; `launch-prompt` (q006) the prompt the launcher started the worker with, never shown as the person's; `input`
- * other text in the user's turn; `tools` as the manager's.
+ * other text in the user's turn; `tools` as the manager's. `449`: `at` on every kind, carried from the manager row it
+ * comes from (`ManagerConversationEntry`); absent when the transcript recorded no time.
  */
 export type WorkerConversationEntry =
-  | { kind: "worker"; id: string; text: string }
+  | { kind: "worker"; id: string; text: string; at?: string }
   | { kind: "user"; id: string; text: string; at?: string }
-  | { kind: "manager-message"; id: string; text: string }
-  | { kind: "unattributed"; id: string; text: string }
-  | { kind: "launch-prompt"; id: string; text: string }
-  | { kind: "input"; id: string; text: string }
-  | { kind: "tools"; id: string; calls: ManagerToolCall[] };
+  | { kind: "manager-message"; id: string; text: string; at?: string }
+  | { kind: "unattributed"; id: string; text: string; at?: string }
+  | { kind: "launch-prompt"; id: string; text: string; at?: string }
+  | { kind: "input"; id: string; text: string; at?: string }
+  | { kind: "tools"; id: string; calls: ManagerToolCall[]; at?: string };
 
 /**
  * `442`: a worker tab's content. Read only: there is no reply, pick, menu or approval for a worker. `readable`

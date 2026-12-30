@@ -77,7 +77,14 @@ import {
   type PendingReply,
   type SentText,
 } from "../utils/manager-page";
-import { pickNoticeAfterLoad, showWorkingRow, workingAnnouncement, type PickNotice } from "../utils/manager-page-view";
+import {
+  pickNoticeAfterLoad,
+  screenStartsCollapsed,
+  showWorkingRow,
+  terminalScreenToggleText,
+  workingAnnouncement,
+  type PickNotice,
+} from "../utils/manager-page-view";
 import {
   AgentTextRow,
   ChatConversation,
@@ -589,6 +596,14 @@ function ManagerPageBody({
   // `269`: the line after a menu button (pressed, or why it was refused). Kept across the reload it triggers.
   const [menuNotice, setMenuNotice] = useState<{ pressed: boolean; message: string } | null>(null);
   const hasMenu = menuCard(page) !== null;
+  // `449`: while Approve / Reject are shown the raw screen starts collapsed; an opened one closes again once the
+  // approval is gone, so the next approval starts collapsed too.
+  const screenCollapsible = screenStartsCollapsed(page);
+  const [screenOpened, setScreenOpened] = useState(false);
+  useEffect(() => {
+    if (!screenCollapsible) setScreenOpened(false);
+  }, [screenCollapsible]);
+  const screenShown = !screenCollapsible || screenOpened;
   // `436`: a refused pick's sentence (answer in herdr, try again). Kept here, not in the keyed pick list, so it stays
   // when the reload after the refusal brings a new question, one with no options, or none.
   // `440`: compared with the question of the first page loaded after the refusal (`pickNoticeAfterLoad`).
@@ -660,9 +675,24 @@ function ManagerPageBody({
                     ? "The manager is blocked on a menu: answer it below or in herdr."
                     : "The manager is blocked: answer this in herdr."}
               </p>
+              {page.screen !== null && screenCollapsible ? (
+                <button
+                  type="button"
+                  data-testid="manager-screen-toggle"
+                  aria-expanded={screenShown}
+                  aria-controls="manager-screen"
+                  onClick={() => setScreenOpened((open) => !open)}
+                  className="self-start cursor-pointer rounded border-none bg-transparent p-0 text-xs text-maestro-primary underline-offset-2 hover:underline"
+                >
+                  {terminalScreenToggleText(screenShown)}
+                </button>
+              ) : null}
               {page.screen !== null ? (
+                // `449`: kept in the page while collapsed (`hidden`), so the toggle's aria-controls always names it.
                 <pre
+                  id="manager-screen"
                   data-testid="manager-screen"
+                  hidden={!screenShown}
                   aria-label="The manager's current screen, read-only"
                   className="m-0 max-h-60 overflow-auto rounded-lg border border-maestro bg-maestro-elevated p-3 font-mono text-[12px] leading-snug text-maestro whitespace-pre"
                 >
@@ -762,6 +792,7 @@ function ConversationRow({ entry, pinned }: { entry: ManagerConversationEntry; p
         <AgentTextRow
           testId="manager-entry"
           kind="manager"
+          at={entry.at}
           text={conversationEntryText(entry, pinned)}
           highlightClasses={isPinned ? QUESTION_INFO_CLASSES : null}
           data={{ "data-question": entry.question, "data-pinned": isPinned }}
@@ -769,10 +800,10 @@ function ConversationRow({ entry, pinned }: { entry: ManagerConversationEntry; p
       );
     }
     case "user":
-      return <UserRow testId="manager-entry" text={entry.text} />;
+      return <UserRow testId="manager-entry" text={entry.text} at={entry.at} />;
     case "input":
-      return <InputRow testId="manager-entry" text={entry.text} />;
+      return <InputRow testId="manager-entry" text={entry.text} at={entry.at} />;
     case "tools":
-      return <ToolsRow testId="manager-entry" calls={entry.calls} />;
+      return <ToolsRow testId="manager-entry" calls={entry.calls} at={entry.at} />;
   }
 }

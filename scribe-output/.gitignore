@@ -17,3 +17,5 @@
 /.update-skills.cleanup.json
 /cleanup-staging/
 /.update-skills.settings
+# code-graph: extracted graph cache, rebuilt by `code-graph extract` (added by code-graph)
+/*.ast.json
