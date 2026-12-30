@@ -36,6 +36,20 @@ The manager's own tab, its pinned question, reply, pick, menu and approval behav
 - [ ] The managers-rail skill and the manager-page sub-concept describe the tabs, the data sources, the read-only rule and the expected update delay
 - [ ] The done report lists the hand checks for the user: tabs appear and go as workers start and finish; a Docker worker's chat updates while it works; "Open in herdr" goes to the right pane; the header in wide and narrow windows with several workers
 
+## Manager direction
+
+2026-12-29, review m014:
+
+- Messages a worker reads mid-turn must show in its tab, from the user and from the manager alike. Task 441 (merged, in this
+  task's base) already does this for the manager's chat, so it is not an SDK limit. Same display means the same here; the
+  manager's directions usually arrive while a worker is busy.
+- Their author stays true: the manager's message is marked as the manager's, only a proven human message as the user's. One
+  whose author is unclear is never shown as the user's.
+- Tests cover both authors and the unclear case, for a Docker worker and for a host worker.
+- Hiding the tab row when there is no unfinished worker is fine.
+- Host transcripts without a link or size check of our own are fine, as in the manager's chat: name it as a known limit in the
+  managers-rail skill and the done report.
+
 ## Touched surfaces
 
 - apps/maestro/src/core/manager-page.ts (guarded)
