@@ -3,8 +3,8 @@ name: task-queue
 description: "The Maestro task queue: numbered prompt files in .claude/maestro-tasks/, the blockedBy cascade and status.json, the TaskCreate validation hook, and claims. Use when working on /to-maestro-tasks, /maestro-tasks or the hook, a task won't unblock, closes disagree, or two sessions may grab one task."
 metadata:
   type: concept-skill
-  version: "5.45"
-  last-update: 175fc6242f5a80536402ad309cd0a567bbf750c4
+  version: "5.46"
+  last-update: 318c16c30ab7a34942290d2b701a64e2b15feac4
   cleaned-size: 15872
   cleaned-sub-size: 92256
 ---
@@ -60,6 +60,7 @@ In `apps/maestro/src/core/` (worker, landing, merge and approval modules are map
 | `tasks.ts` | Listing, cascade, close, delete, `setTaskEpic`, `tailTasks`. `readTaskTrackerStrict` (`303`) reports a missing or unparseable tracker; only `of` uses it. |
 | `shared-stamp.ts` | Stamps (`191`) and `sha256`, the one hex SHA-256 helper (`307`). `387`: writes are no-follow, and a symlink, hard link or non-regular file under a stamp name is refused. |
 | `claims.ts`, `session-heartbeat.ts` | Claims and the liveness rule. `406`: the heartbeat hook also writes the Docker worker's start mark (see `workers-and-landing`). |
+| `session-end.ts` | `443`: a final `SessionEnd` keeps the session's folder (its log stays readable for 7 days), marks it ended (`ended.json`) and releases its claims. So a folder that exists is not proof of life: every liveness check also tests `isSessionEnded`. The same session starting again removes the mark. |
 | `epics.ts` | Epic state, inbox, `ready`; shipped as generated `lib/maestro-epic.cjs` behind `scripts/maestro-epic.cjs`. |
 | `epic-boundary.ts` | The `boundary` command. |
 | `epic-overview.ts` | `236`: the app's read-only `epics:list`. Kept out of `epics.ts` so the plugin libs do not change. |
