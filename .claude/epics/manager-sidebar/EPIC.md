@@ -197,3 +197,7 @@ done report does not give the merge turn; give it with the pinned `approve --mer
 recognises all five prompts; only a numbered list under an intro line breaks it. 450's "tool must match" and "no unseen option" checks
 would remove buttons that work today. User approved narrowing 450 (2026-12-30): judge the closing block only, keep `blocked` and the
 Yes/No test, no badge or notification change, no tool match; a screen without a recorded block keeps today's rule. Starts after 448 and 449 merge.
+
+449 merged 2026-12-30 as 6fddd5b6 (local, not pushed), cleaned up. Hand check owed: click "Show terminal screen" while Approve/Reject are shown.
+Gap: no automated test clicks that toggle. Possible follow-up once 448's DOM test library (jsdom or happy-dom, q007) is merged; not planned.
+448: `pnpm install` on the host after its merge. 450 now waits for 448 only.

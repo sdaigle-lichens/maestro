@@ -1868,6 +1868,51 @@
       "file": "inbox/r069-449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
       "at": "2026-12-30T21:50:14.791Z",
       "by": "host merge"
+    },
+    {
+      "kind": "report",
+      "id": "r070",
+      "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "file": "inbox/r070-448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "at": "2026-12-30T21:57:56.870Z",
+      "from": "manager-sidebar-448"
+    },
+    {
+      "kind": "ack",
+      "id": "r070",
+      "file": "inbox/r070-448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "at": "2026-12-30T22:00:43.219Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r071",
+      "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "file": "inbox/r071-448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "at": "2026-12-30T22:01:09.137Z",
+      "from": "manager-sidebar-448"
+    },
+    {
+      "kind": "ack",
+      "id": "r071",
+      "file": "inbox/r071-448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "at": "2026-12-30T22:01:18.927Z",
+      "by": "maestro-mgr-aca736ab"
+    },
+    {
+      "kind": "report",
+      "id": "r072",
+      "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "file": "inbox/r072-448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "at": "2026-12-30T22:05:10.592Z",
+      "from": "manager-sidebar-448"
+    },
+    {
+      "kind": "ack",
+      "id": "r072",
+      "file": "inbox/r072-448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+      "at": "2026-12-30T22:11:13.667Z",
+      "by": "maestro-mgr-aca736ab"
     }
   ],
   "boundaries": {
@@ -1884,9 +1929,9 @@
     }
   },
   "merge_turn": {
-    "task": "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md",
-    "base": "cff4cb463b26d29120b248af214f758372da656b",
-    "at": "2026-12-30T21:41:32.328Z"
+    "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+    "base": "a87189538eb1d30806e8b2a1f3c81b2e73b12a26",
+    "at": "2026-12-30T22:01:19.069Z"
   },
   "tested": {
     "267-the-maestro-app-shows-every-live-epic-manager-in-herdr-as-an-avatar-in-a-right-hand-rail-with-a-needs-you-badge.md": {
@@ -1984,6 +2029,12 @@
       "base": "cff4cb463b26d29120b248af214f758372da656b",
       "result": "green",
       "at": "2026-12-30T21:44:32.006Z"
+    },
+    "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md": {
+      "commit": "b74d2e9054f26b0fbb547aef3e04337cc56cb7e9",
+      "base": "a87189538eb1d30806e8b2a1f3c81b2e73b12a26",
+      "result": "green",
+      "at": "2026-12-30T22:04:50.047Z"
     }
   },
   "suite_attempts": {

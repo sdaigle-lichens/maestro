@@ -3663,9 +3663,10 @@
     "blockedBy": []
   },
   "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md": {
-    "status": "ready",
+    "status": "done",
     "blockedBy": [],
-    "epic": "manager-sidebar"
+    "epic": "manager-sidebar",
+    "unmerged": true
   },
   "449-every-chat-row-shows-when-it-was-said-and-the-terminal-screen-starts-collapsed-while-approve-and-reject-are-shown.md": {
     "status": "done",

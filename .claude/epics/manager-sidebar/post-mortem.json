@@ -425,6 +425,62 @@
       "topic": "stale read from corrupted session",
       "priority": "high",
       "status": "unreviewed"
+    },
+    {
+      "id": "p032",
+      "source": {
+        "kind": "worker",
+        "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+        "session": "manager-sidebar-448"
+      },
+      "at": "2026-12-30T21:57:29.969Z",
+      "description": "@test's first round passed without AC1's automated tooltip check; the reviewer returned FAIL: a test, which cost a loop-back round",
+      "evidence": "reviewer a4b55227 verdict FAIL, HANDOFF: FAIL: a test; test.1.md listed AC1 as untested",
+      "topic": "test coverage of named ACs",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p033",
+      "source": {
+        "kind": "worker",
+        "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+        "session": "manager-sidebar-448"
+      },
+      "at": "2026-12-30T21:57:30.072Z",
+      "description": "The container can't run renderer UI checks (Electron: libgtk-3.so.0 missing; Chromium sandbox refused). This needed a manager question (q007) and a new jsdom devDependency",
+      "evidence": "test round 2 HANDOFF: blocked; electron exit 127 libgtk-3.so.0; 'Chromium sandboxing failed'",
+      "topic": "worker image UI test support",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p034",
+      "source": {
+        "kind": "worker",
+        "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+        "session": "manager-sidebar-448"
+      },
+      "at": "2026-12-30T21:57:30.179Z",
+      "description": "@test ended with HANDOFF: reviewer, a label with no route in the default workflow; it needed an extra resume to get a valid line",
+      "evidence": "handoff-issues: NO ROUTE for HANDOFF: reviewer (verdict SUCCESS)",
+      "topic": "handoff label discipline",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p035",
+      "source": {
+        "kind": "worker",
+        "task": "448-the-sidebar-shows-names-in-coloured-rectangles-readable-tooltips-and-blocked-workers-and-a-notification-tells-you-when-a-manager-needs-you.md",
+        "session": "manager-sidebar-448"
+      },
+      "at": "2026-12-30T21:57:30.277Z",
+      "description": "@test edited pnpm-lock.yaml with the Edit tool 4 times, and its pnpm install left a 1.1 GB .pnpm-store/ in the worktree; done then flagged it as an ignored path the merge loses",
+      "evidence": "digest: test edited pnpm-lock.yaml 4x; done: ignored path .pnpm-store/ exists only in the worktree",
+      "topic": "dependency install in container",
+      "priority": "normal",
+      "status": "unreviewed"
     }
   ]
 }
