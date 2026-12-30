@@ -150,12 +150,12 @@
     {
       "name": "manager-sidebar-445",
       "task": ".claude/maestro-tasks/445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
-      "pane": "w1:p2C",
       "added_at": "2026-12-30T14:00:43.368Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-30T14:39:01.641Z"
     }
   ],
   "log": [
@@ -1593,6 +1593,13 @@
       "file": "inbox/r061-445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
       "at": "2026-12-30T14:37:38.094Z",
       "from": "manager-sidebar-445"
+    },
+    {
+      "kind": "ack",
+      "id": "r061",
+      "file": "inbox/r061-445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "at": "2026-12-30T14:38:48.857Z",
+      "by": "maestro-mgr-aca736ab"
     }
   ],
   "boundaries": {
