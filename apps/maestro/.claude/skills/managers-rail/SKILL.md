@@ -26,6 +26,9 @@ session given the manager role with no task) also has one avatar per session, se
 | `core/managers-live-updates.ts` | The event driver's timing: the 250 ms debounce, the 15 s backstop poll, the reconnect backoff, `refreshPanes`, `managerKeysForPanes` (`363`). |
 | `core/managers.ts` | The pure rules: key, initials, colour, git-root join, transcript facts, seen record, snapshot, Not running, start line, the marked-question option parser (`markedQuestionOptions`, `questionTextWithoutOptions`, `362`). |
 | `main/managers-rail.ts` | The app-wide event driver's wiring, the cached snapshot, the transcript cache, the seen file, the IPC handlers' bodies. |
+| `core/manager-blocked-workers.ts` | `448`: `liveWorkersOf`, the blocked-worker count per manager (ongoing workers that pass `checkWorkerLivePane`, with herdr's state). Kept out of `managers.ts` (import cycle). |
+| `core/manager-notifications.ts` | `448`: the notification decision (`createNotificationDecider`), `notificationText`, `managerLabel`, and the two choices' file (`readNotificationSettings`, `writeNotificationSettings`). Pure. |
+| `main/notifications.ts` | `448`: shows Electron notifications, the click (`openManagerPage`, `takePendingOpen`), logs the OS refusal (`failed`), the settings IPC bodies. |
 | `renderer/src/components/managers-rail.tsx` | The rail: avatars, tooltip, badges, herdr-absent state, Not running group. |
 | `renderer/src/utils/managers-context.tsx` | `ManagersProvider`: subscribes to pushes, seeds once, wraps `markSeen` and `copyStartLine`. |
 | `renderer/src/utils/managers.ts` | Pure renderer helpers: tooltip lines, start-line toasts, readable text on a colour. |
@@ -216,6 +219,8 @@ A manager that belongs to no epic gets an avatar too: one per session, across al
 - **Verbatim send:** `herdr.promptAgent(paneId, text)`. A sent reply drops that key's transcript cache and triggers a poll, so the badge catches up.
 - **Conversation** (`conversationEntries`): manager text (marked questions flagged), the person's replies, other user-turn input, and consecutive tool calls merged into one `tools` row. Subagent messages and tool results are left out. The newest `MANAGER_PAGE_MAX_ENTRIES` (400) rows are kept; the rest are counted in `omittedEntries`.
 - **Pinned question:** `openQuestionIndex`, the same rule as the badge, read through the question memory (`436`, below). It can be outside `entries` when the list is cut.
+- **Row times** (`449`): every row of the manager, worker and other-session chats takes an optional `at` (the transcript's recorded timestamp, through the SDK reader's `timestamp`, which the SDK type does not declare). `rowTime` shows the time for today, else the date and time, in the user's locale, with the full date as hover. A row with no recorded time shows none; a tools row takes its first call's time.
+- **Terminal screen** (`449`): `screenStartsCollapsed` is true only while the menu is `approval`. Then `<pre id="manager-screen">` stays rendered with `hidden` behind "Show terminal screen" (`terminalScreenToggleText`); it opens for a permission prompt and when there are no buttons. An opened screen closes again once the approval is gone.
 - **Pinned question display** (`434`): its message is a normal conversation row in the info style `QUESTION_INFO_CLASSES` (primary tokens, never amber). While it has options, `conversationEntryText` leaves the option lines out of that row (`displayText`). Above the reply box sits only the pick list (`ManagerQuestionOptions`), with no heading; the selected row uses `QUESTION_OPTION_SELECTED_CLASS`, which must differ from the box background. `pinnedQuestionTextAboveBox` puts the question text above the box only when its message is not among `entries`, and then shows `displayText` (or the full text with no options). Once answered it is no longer pinned and the message shows its full text again.
 - **Pinned question options** (`362`): `pinnedQuestion` adds `options` (`{number, text, reply}`) and `displayText`. Only text after the `[maestro-question]` marker is read. A run starts at option `1.` and goes on while the numbers are consecutive; an indented line continues the current option, and a blank line is skipped; an unindented line, an option out of sequence or a code fence ends the run. The LAST run of two or more wins, so a numbered list in the question body is passed over. With no run, `options` is empty and the page shows `text` as before. With a run, `displayText` is the question without the option lines, so the invitation line stays. The renderer keys the list by the question id, so a new question starts at its first option. A pick sends `reply` through `managers:pick`, under its own rule (above).
 - **Blocked screen:** a blocked manager's `herdr agent read` output is returned read-only; the reply box says to answer in herdr.
@@ -327,9 +332,9 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - Digits come from the pending question's own options: an exact label match, then `Type something else`. A screen menu that differs in any label or order is refused.
 - Exactly one cursor and one `1.` run in the closing block. A `>` in a description is never a cursor.
 - Exactly one pending tool call in the transcript. None, or two, is refused.
-- A permission prompt is recognised only under `blocked`, and only on the whole screen.
+- A permission prompt is recognised only under `blocked`. With a recorded footer on the screen (`450`), its closing block alone is judged, with no fallback; with none, the whole screen (`269`).
 
-**Known limit: permission prompts.** They stay under `blocked` and on the whole screen. Lifting that limit needs a real recording of a permission prompt with herdr's status.
+**Permission prompts (`450`).** Recorded on Claude Code 2.1.358 and herdr 0.9.5 (five prompts, all `blocked`): the closing block alone is judged when a recorded footer is on the screen. Not recorded: a named herdr session, MCP tools, two waiting calls. Details: `workers-and-landing`'s manager-page sub-concept.
 
 **Versions, kept apart.** The layout was seen on the recording's versions: Claude Code 2.1.358, herdr 0.9.5. The keys were last checked on Claude Code 2.1.352 and herdr 0.9.5. No claim is made for newer versions.
 
@@ -370,6 +375,40 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - **Changing the follow, label or key rules** means editing `utils/manager-page-view.ts` (and `PENDING_REPLY_LABEL` in `manager-page.ts`); the route and both components read them.
 - **Changing the reply or pick rule** means editing `replyRefusal` or `pickRefusal` in `manager-page.ts`; the page's `canReply` and `canPickOption` and the send read them. **Changing the waiting row** means editing `unmatchedPendingReplies` or `pendingReplyLabel` only.
 
+## Sidebar, blocked badge and notifications (`448`)
+
+- **Rectangles.** Each avatar is a rounded rectangle, 180 px wide sidebar, no collapse control: name (cut with an
+  ellipsis; full name in the tooltip) and state in words under it. A lone-task manager shows `#<n>` before its name;
+  a generated name (`maestro-mgr-<id8>`) is replaced by the task's title. With no task the generated name stays.
+- **Other sessions colour.** Core computes `color` from the session id with the managers' colour function
+  (`MANAGER_PALETTE`) and sends it; the renderer never copies the palette. Stable across restarts.
+- **Tooltips** are drawn outside the scrolling area, inside the window, on hover and keyboard focus. Text is readable on
+  every palette colour (`readableTextOn`).
+- **Blocked badge.** A distinct count badge on a manager's rectangle, with no page open. Source: its workers with no
+  `finished_at` (`ongoingWorkers`) whose recorded pane passes `checkWorkerLivePane` (no session needed). A worker
+  does not count when its pane is the manager's own, is shared with another unfinished worker, or is in another checkout.
+  State is herdr's status of that pane from the poll's pane list; it updates at the next poll (up to the 15 s backstop).
+  **Known limit:** an approval menu open in a worker may read as `idle` in herdr and then does not count.
+- **Notifications** (main process, `notifications.ts`):
+  - Baseline: the first snapshot with herdr `ok`; nothing already present notifies. `unavailable` snapshots are ignored;
+    a manager or worker missing from a snapshot keeps its last state.
+  - Question or approval: once per id (the question's message id, the approval's tool call id), per session. Never again
+    for an id already notified or in the baseline.
+  - `blocked` (manager or worker) notifies on a change into blocked; it re-arms when herdr reports another status.
+  - **Dropped, not queued:** an event while an app window has the focus, or with notifications off, is not shown later
+    (the red badge still shows it).
+  - A manager already blocked when first seen after the baseline notifies.
+  - Text names the manager, project and reason, never message text. Sound off shows it silently.
+  - A click opens that manager's page, and a window opens when none is.
+  - A refusal by macOS (`failed` event) is logged, not retried.
+- **Settings.** Two switches in the sidebar (notifications, sound), both on by default, stored in
+  `notification-settings.json` under userData. Missing or unreadable reads as both on.
+- **Tests.** `test/core/manager-blocked-workers-448.test.ts`, `manager-notifications-448.test.ts`,
+  `manager-rail-names-448.test.ts`, `test/main/notifications-448.ipc.test.ts`, `test/renderer/managers-rail-448.test.ts`.
+  `test/renderer/managers-rail-448-dom.test.ts` is opt-in (`// @vitest-environment jsdom`, jsdom is an exact devDependency
+  of `apps/maestro`; the default environment stays node). jsdom has no layout: it checks the tooltip is not inside the
+  clipped sidebar and its position against the trigger's stubbed rect. Real pixels are a hand check.
+
 ## Tests
 
 - `test/core/herdr-events-363.test.ts`, `herdr-events-363-gaps.test.ts`: `parseHerdrEvent`, `parseSocketPath`, and `herdrEventsOver` over a fake socket (handshake, timeout, framing, pane-set replacement, unavailable answers).
@@ -379,10 +418,12 @@ A blocked manager's menu gets buttons on the manager page. `core/manager-menu.ts
 - `test/renderer/managers-rail-267.test.ts`: `readableTextOn`, `avatarTooltipLines` and `startLineToasts`.
 - `test/renderer/manager-page-268.test.ts`: the page's helpers `toolActivitySummary`, `managerStateLabel`, `replyOutcome`, `canSendReply`, `replyHint`, `pickHint`, `pickOutcome`, `canPickOption`, `unmatchedPendingReplies` and `pendingReplyLabel`.
 - `test/renderer/manager-page-434.test.ts`: `conversationEntryText`, `isPinnedQuestionEntry`, `pinnedQuestionTextAboveBox`, and `QUESTION_INFO_CLASSES` and the selected-option class (the selected class differs from the section background).
+- `test/core/manager-permission-450.test.ts`: the permission prompt block (`450`): the recorded prompts, the text above, the wrapped options, the no-button cases and the page's key press; fixtures in `test/core/manager-permission-screens-450.ts`.
 - `test/core/manager-menu-269.test.ts`: the recogniser, the keys, the review-file lookup and the checked copy.
 - `test/core/manager-page-269.test.ts`: the answer refusals and `openManagerReview`.
 - `test/renderer/manager-menu-269.test.ts`: the menu card's helpers in `utils/manager-page.ts`.
 - `test/core/manager-approval-445.test.ts`, `test/renderer/manager-approval-445.test.ts`: the approval menu under `idle` or `done`, the closing block, the needs-the-person state (`445`); fixtures in `test/core/manager-screens-445.ts`.
+- `test/core/manager-page-449.test.ts`, `test/renderer/row-times-449.test.ts`: the row times and the collapsed screen (`449`).
 - `test/renderer/manager-page-view-440.test.ts`: the chat view helpers in `utils/manager-page-view.ts` (`440`).
 - `test/core/managers-435.test.ts`, `test/renderer/managers-rail-435.test.ts`: the non-epic manager rules (`435`).
 - `test/core/live-sessions-443.test.ts`, `test/core/session-end-443.test.ts`, `test/renderer/chat-log-view-and-other-sessions.test.ts`, `test/renderer/session-log-tail.test.ts`: the Other sessions list, the log folder resolution, the ended marker and the Chat / Log switch (`443`).

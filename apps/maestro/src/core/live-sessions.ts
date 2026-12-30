@@ -25,7 +25,7 @@ import {
   transcriptSession,
   type ManagerTarget,
 } from "./manager-page.js";
-import { gitRootOf, readManagerTranscript, stateOf, type ReadMessages } from "./managers.js";
+import { gitRootOf, managerColor, readManagerTranscript, stateOf, type ReadMessages } from "./managers.js";
 import { dedupeProjectRoots, sessionDirRoot, type SessionLogLocation } from "./session-log.js";
 import { storedName } from "./session-name.js";
 import { isSessionEnded, isValidSessionId, listSessionIds, sessionPathsFor } from "./session-paths.js";
@@ -257,6 +257,8 @@ export function listOtherSessions(ctx: OtherSessionsContext): OtherSession[] {
       worktree: root !== main ? root : null,
       paneId: pane?.paneId ?? null,
       state: pane ? stateOf(pane.agentStatus) : "live",
+      // `448`: the managers' colour function over the session id, so the entry keeps its colour across restarts.
+      color: managerColor(sessionId),
     });
   };
 

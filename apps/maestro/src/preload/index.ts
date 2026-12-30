@@ -247,6 +247,18 @@ const api: MaestroApi = {
       return () => ipcRenderer.removeListener(IPC_EVENTS.managersWorkerActivity, listener);
     },
   },
+  notifications: {
+    settings: () => ipcRenderer.invoke(IPC.notificationsSettings),
+    setSettings: (change) => ipcRenderer.invoke(IPC.notificationsSetSettings, change),
+    takePendingOpen: () => ipcRenderer.invoke(IPC.notificationsTakePendingOpen),
+    onOpenManager: (cb) => {
+      const listener = (_e: unknown, key: unknown) => {
+        if (typeof key === "string") cb(key);
+      };
+      ipcRenderer.on(IPC_EVENTS.notificationsOpenManager, listener);
+      return () => ipcRenderer.removeListener(IPC_EVENTS.notificationsOpenManager, listener);
+    },
+  },
   create: {
     options: () => ipcRenderer.invoke(IPC.createOptions),
     // A request, never a path and never prompt text — same discipline as the claude channels

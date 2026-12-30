@@ -2751,10 +2751,52 @@ export interface ManagerAvatar {
   /** The small dot: a manager message newer than the one last seen, and not `needsYou`. */
   unread: boolean;
   /**
+   * `448`: the open marked question's message id (the one `needsYou` counts), or null. The notification decision
+   * remembers it, so one question notifies once.
+   */
+  questionId: string | null;
+  /**
+   * `448`: the tool call id of the pending marked approval, only while it counts toward `needsYou` (herdr says
+   * `idle` or `done`), else null.
+   */
+  approvalId: string | null;
+  /**
+   * `448`: the name the sidebar's rectangle shows: the epic slug; a session manager's `sessionName`, or, when that
+   * is a generated one (`maestro-mgr-<id>`) and it has a lone task, the latest task's title.
+   */
+  displayName: string;
+  /** `448`: a session manager's latest lone task number, shown before `displayName`; null for an epic manager or none. */
+  taskNumber: string | null;
+  /**
+   * `448`: the manager's ongoing workers whose recorded pane passes the live-pane check (`checkWorkerLivePane`, no
+   * session needed), with herdr's state of that pane. A worker with no such pane is left out (not running, or its
+   * pane is the manager's own, shared or in another checkout).
+   */
+  workers: ManagerLiveWorker[];
+  /** `448`: how many of `workers` are `blocked`: the blocked-worker badge. */
+  blockedWorkers: number;
+  /**
    * Matched by pane title, not session id (an old epic, or after `/clear`): the manager should re-run set-manager.
    * `435` session manager: while any of its lone tasks matches only by title.
    */
   rerunSetManager: boolean;
+}
+
+/** `448`: one ongoing worker of a manager whose pane herdr shows, as the rail counts it. */
+export interface ManagerLiveWorker {
+  /** The worker's recorded name. */
+  name: string;
+  /** herdr's status of its pane, as `stateOf` reads it. */
+  state: "working" | "waiting" | "blocked";
+}
+
+/**
+ * `448`: the two sidebar choices for the desktop notifications, kept in userData (`notification-settings.json`). Both
+ * start on; an unreadable file reads as both on. `sound` off shows the notification silently.
+ */
+export interface NotificationSettings {
+  notifications: boolean;
+  sound: boolean;
 }
 
 /** `267`: a closed manager of the OPEN project, offered a "Copy start command". */
@@ -2790,19 +2832,17 @@ export interface ManagerToolCall {
  * it carries the plain-question marker). `user`: the person's typed reply. `input`: other text that arrived in
  * the user's turn (a channel event, a `[manager message]`, a slash command, a system notice). `tools`:
  * consecutive tool calls, to show collapsed. Subagents' messages and tool results are left out.
+ *
+ * `at` (`414` on `user` rows, `449` on every kind): the ISO time the transcript recorded for the row's message (the
+ * SDK reader's `timestamp`; a `tools` row takes its first call's, an absorbed row its queued entry's); absent when
+ * the entry recorded none or one that does not parse. `414`'s waiting-row match reads it on `user` rows only.
  */
 export type ManagerConversationEntry =
-  | { kind: "manager"; id: string; text: string; question: boolean }
-  | {
-      kind: "user";
-      id: string;
-      text: string;
-      /** `414`: when the transcript recorded it (the SDK's `timestamp`); absent when the entry has none. */
-      at?: string;
-    }
+  | { kind: "manager"; id: string; text: string; question: boolean; at?: string }
+  | { kind: "user"; id: string; text: string; at?: string }
   /** `442`: `unattributed`: a message the session read mid-turn whose author is not proven (a worker's tab only). */
-  | { kind: "input"; id: string; text: string; unattributed?: true }
-  | { kind: "tools"; id: string; calls: ManagerToolCall[] };
+  | { kind: "input"; id: string; text: string; unattributed?: true; at?: string }
+  | { kind: "tools"; id: string; calls: ManagerToolCall[]; at?: string };
 
 /** `362`: one numbered option of a marked plain question, as `markedQuestionOptions` parsed it. */
 export interface ManagerQuestionOption {
@@ -3054,16 +3094,17 @@ export type ManagerWorkersResult =
  * removed from `text`), never shown as the person's; `unattributed` a message the worker read mid-turn whose author is not
  * proven (another session's, e.g. the manager's `SendMessage` to a host worker, or an unknown origin), never shown as the
  * person's; `launch-prompt` (q006) the prompt the launcher started the worker with, never shown as the person's; `input`
- * other text in the user's turn; `tools` as the manager's.
+ * other text in the user's turn; `tools` as the manager's. `449`: `at` on every kind, carried from the manager row it
+ * comes from (`ManagerConversationEntry`); absent when the transcript recorded no time.
  */
 export type WorkerConversationEntry =
-  | { kind: "worker"; id: string; text: string }
+  | { kind: "worker"; id: string; text: string; at?: string }
   | { kind: "user"; id: string; text: string; at?: string }
-  | { kind: "manager-message"; id: string; text: string }
-  | { kind: "unattributed"; id: string; text: string }
-  | { kind: "launch-prompt"; id: string; text: string }
-  | { kind: "input"; id: string; text: string }
-  | { kind: "tools"; id: string; calls: ManagerToolCall[] };
+  | { kind: "manager-message"; id: string; text: string; at?: string }
+  | { kind: "unattributed"; id: string; text: string; at?: string }
+  | { kind: "launch-prompt"; id: string; text: string; at?: string }
+  | { kind: "input"; id: string; text: string; at?: string }
+  | { kind: "tools"; id: string; calls: ManagerToolCall[]; at?: string };
 
 /**
  * `442`: a worker tab's content. Read only: there is no reply, pick, menu or approval for a worker. `readable`
@@ -3155,6 +3196,8 @@ export interface OtherSession {
   paneId: string | null;
   /** herdr's status as the rail reads it, or `live` with no pane. */
   state: "working" | "waiting" | "blocked" | "live";
+  /** `448`: a `#rrggbb` from the managers' palette, by `managerColor(sessionId)`: stable across restarts. */
+  color: string;
 }
 
 /** `443` `sessions:other`. `herdr: "unavailable"`: only heartbeats were read. */

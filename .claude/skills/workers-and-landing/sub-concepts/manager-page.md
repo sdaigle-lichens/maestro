@@ -11,6 +11,9 @@ Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro
 | `manager-absorbed.ts` | The messages the manager read mid-turn, as rows. |
 | `manager-completions.ts` | The reply box's completion lists for the manager's own project: skills, project and user `.claude/commands`, agents, tracked files up to `COMPLETION_FILES_MAX`. Read-only, never throws. |
 | `worker-conversation.ts` | The worker tabs' conversations. Guarded (`guard-design`). |
+| `core/manager-blocked-workers.ts` | `448`: `liveWorkersOf`, the blocked-worker count per manager (ongoing workers that pass `checkWorkerLivePane`, with herdr's state). Kept out of `managers.ts` (import cycle). |
+| `core/manager-notifications.ts` | `448`: the notification decision (`createNotificationDecider`), `notificationText`, `managerLabel`, and the two choices' file (`readNotificationSettings`, `writeNotificationSettings`). Pure. |
+| `main/notifications.ts` | `448`: shows Electron notifications, the click (`openManagerPage`, `takePendingOpen`), logs the OS refusal (`failed`), the settings IPC bodies. |
 
 ## Keys and typed text
 
@@ -40,10 +43,13 @@ Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro
 
 - **The page never writes an approval record.** Approve/Reject and Allow/Deny press real menu keys in the
   manager's pane; the human-review-gate hook signs the record from that pick, as when the user picks in herdr.
-- **`recogniseMenu` fails closed**: an approval is looked for under `blocked`, `idle` or `done` with one pending marked `AskUserQuestion`; a permission prompt under `blocked` only, on the whole screen. The approval is judged on the block that ends the screen; text above it is ignored. Exactly one `1.` run with one cursor (`❯`/`›`, never `>`), and an approval's digits come from the marked question's own options, in order, plus `Type something else`. The keys come from that re-read. `answerManagerMenu` re-reads the screen and refuses (`changed`) when it differs from what the page showed.
+- **`recogniseMenu` fails closed**: an approval is looked for under `blocked`, `idle` or `done` with one pending marked `AskUserQuestion`; a permission prompt under `blocked` only: with a recorded footer on the screen, its closing block alone (`450`, below), else the whole screen (`269`). The approval is judged on the block that ends the screen; text above it is ignored. Exactly one `1.` run with one cursor (`❯`/`›`, never `>`), and an approval's digits come from the marked question's own options, in order, plus `Type something else`. The keys come from that re-read. `answerManagerMenu` re-reads the screen and refuses (`changed`) when it differs from what the page showed.
 - **Page load and button press share one rule** (`menuForStatus`).
 - **While an approval is recognised under `idle` or `done`**, the page says the manager needs the person and the reply box is disabled. The badge source is the pending marked question in the transcript.
-- **Permission prompts are a known limit.** They are looked for under `blocked` only, on the whole screen. Lifting that needs a real recording of a permission prompt with herdr's status.
+- **Collapsed screen (`449`).** Only an approval menu starts the raw screen collapsed (`screenStartsCollapsed`); a permission prompt and a page with no buttons show it open.
+- **Permission prompt block (`450`).** When a recorded footer (`PERMISSION_PROMPT_FOOTERS`, `permissionPromptBlock`) is on the screen, the screen must END with the prompt block: from its opening plain rule to the footer, which is the last line. After the footer only blank lines and at most one closing rule with a session name. Text above the block (a numbered question, a quoted prompt) is ignored, with no fallback. Buttons need one `1.` run from 1 with no gap or repeat, one cursor, exactly one plain `Yes` and exactly one option starting `No`; other options are never pressed. A wrapped line joins its option's label, so a wrapped one-time `Yes` gives no buttons, and a wrap indented less than the option's label column gives none. A numbered line in the block's content, a footer inside the block, or other text after the footer gives none. A quoted recorded footer above a prompt whose own footer is not recorded gives no buttons. With no recorded footer on the screen, the `269` whole-screen rule applies.
+- **Recorded prompts (`450`).** Claude Code 2.1.358, herdr 0.9.5, permission mode `default`; five prompts in `.claude/maestro-tasks/notes/permission-prompt-screen.md`: Bash, Write, Edit, a subagent's WebFetch (waiting call `Agent`, title `Fetch · from the web-fetch agent`, buttons kept), Bash under a numbered list with the cursor on 1 and on 3. All `blocked`. Recorded footers: `tab to amend · ctrl+x r to report unwanted prompt · esc to cancel`, `ctrl+x r to report unwanted prompt · esc to cancel`, `enter to confirm · esc to cancel`.
+- **Not recorded (`450`).** A permission prompt in a named herdr session (the closing session-name rule is by analogy with `445`); the wrap indent of a narrow pane (a hanging indent at the label column is assumed); an MCP tool's prompt; two calls waiting at once; any prompt screen from a herdr or Claude Code version other than those above. Tests: `test/core/manager-permission-450.test.ts`, fixtures `test/core/manager-permission-screens-450.ts`.
 - **Two records, kept apart.** The layout was seen on the recording's versions (Claude Code 2.1.358, herdr 0.9.5). The menu keys (a single digit picks a numbered option with no Enter; `esc` denies a permission prompt) were last checked on Claude Code 2.1.352 and herdr 0.9.5. A Claude Code release that changes either breaks the buttons silently; re-check them there. No claim is made for newer versions.
 - **An approval question's option labels must start `Approve` and `Reject`** (exactly one each), or the page
   shows no buttons.
@@ -51,6 +57,21 @@ Display, resolution order and accepted limits: `managers-rail` (in `apps/maestro
   the transcript (never a renderer path), checks it through one descriptor (`withSafeReviewFd`: single-link
   regular file, `O_NOFOLLOW`, real parent folders, same inode), copies it into a fresh `0700` folder under the
   app's userData, and opens the copy. Rules: `guard-design` row 8.
+
+## Sidebar badge and notifications (`448`)
+
+- The blocked-worker count is computed by `liveWorkersOf` in `manager-blocked-workers.ts`, never in `manager-page.ts`
+  (it imports `worker-conversation.ts`, which imports `managers.ts`). It calls the guarded `checkWorkerLivePane` and
+  `ongoingWorkers` read-only; do not edit the guarded module for it.
+- **Known limit:** an approval menu open in a worker may read as `idle` in herdr, so that worker is not counted as blocked
+  (the same limit as the manager's menu, `445`).
+- The notification rules, the two switches and the click are in `managers-rail` ("Sidebar, blocked badge and notifications").
+  A click opens the manager's page through `notifications:openManager`, or `takePendingOpen` on a window opened by the click.
+
+## Chat row times (`449`)
+
+- Each row's `at` is the transcript's recorded time (the SDK reader's `timestamp`); a row with none shows no time. A tools row takes its first call's time.
+- `rowTime` formats it: the time for today, else the date and time, the full date on hover (`RowTimeStamp`).
 
 ## Worker tabs (`442`)
 

@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "MaestroConfigV3 in .claude/maestro.json: the slice-merge rule that keeps one page's save from clobbering another's, read-before-write, machine-owned fields, and state kept elsewhere. Use when adding a config field, when a saved change vanished, or to ask which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.53"
-  last-update: 318c16c30ab7a34942290d2b701a64e2b15feac4
+  version: "2.54"
+  last-update: 934603478b11b10b7712b6a846de336ba53eda5b
   cleaned-size: 13079
   cleaned-sub-size: 28781
 ---

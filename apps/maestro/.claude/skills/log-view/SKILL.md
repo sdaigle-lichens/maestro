@@ -3,8 +3,8 @@ name: log-view
 description: "How the Log tab of a chat view works (443): the Chat / Log switch on each manager-page tab and on Other sessions, main resolving one session's log folder from a ref, the one-tail-per-window stream, the three panes, card derivation, and the hooks writing each log.jsonl. Use when the Log tab is empty or greyed, a status or delivery is missing, a card is wrong, or a session folder is missing."
 metadata:
   type: concept-skill
-  version: "3.32"
-  last-update: 51f4d1ff37df5709793105963018cf934b9f0e38
+  version: "3.33"
+  last-update: 934603478b11b10b7712b6a846de336ba53eda5b
   cleaned-size: 7308
   cleaned-sub-size: 26433
 ---

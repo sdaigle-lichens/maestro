@@ -79,7 +79,10 @@ rebases, rebuilds the libs (`just plugin-libs`, `pnpm refresh:runtime`) and re-b
 | --- | --- | --- | --- |
 | 16 | 448 sidebar rectangles, tooltips, blocked worker badge, notifications | main | 449: contracts.ts, managers-rail skill, manager-page sub-concept, generated libs and plugin.json if they change; parallel OK, either merge order, the later one merges main. 447 (no epic): generated libs, plugin.json only. Skill edits: commit and merge stops go to the user |
 | 16 | 449 message times, collapsed terminal screen (guarded: cold review) | main | 448: same surfaces, either merge order. Skill edits: commit and merge stops go to the user |
-| 17 | 450 Allow and Deny on permission prompts (guarded: cold review) | main | 448: managers.ts, main/managers-rail.ts, notification module; 449: manager-page.ts; blocked by both. NOT spawned before `.claude/maestro-tasks/notes/permission-prompt-screen.md` is committed, even when `ready` says [spawn]. Skill edits: commit and merge stops go to the user |
+| 17 | 450 Allow and Deny below a numbered list (guarded: cold review) | main | 448, 449: manager-page sub-concept, generated libs; blocked by both. 452: workers-and-landing skill, generated files. Skill edits: commit and merge stops go to the user |
+| 16 | 451 safe writes of the session file (guarded: cold review) | main | 448, 449: generated libs, plugin.json only. 447 (no epic): epics.ts only if its lock moves, generated libs. 452: maestro-task-status.cjs (different parts), maestro-architecture skill, generated files, version. Later one merges main and rebuilds. Skill edits: commit and merge stops go to the user |
+| 18 | 452 one instruction path for refresh, reviews, version bump, Docker merges (guarded: cold review) | main | Blocked by 447 (no epic). 451: see its row. 448, 449, 450: workers-and-landing skill, generated files, version; parallel OK, later one merges main. Edits the manager skill: stops go to the user |
+| 19 | 453 finished-reply labels, no wasted steps (guarded: cold review) | main | Blocked by 451 and 452. Edits agents, skills, maestro.json: stops go to the user |
 
 Cleanup hold (asked by maestro-mgr-9fd8e550, 2026-12-29): the first task launched on plugin 0.16.183 or later keeps, after its
 merge, its worktree, session log, kept conversation and handoff files (.consumed/ included). Tell that manager and the session
@@ -186,3 +189,19 @@ Test notification from the branded app shown and clicked on the user's Mac: `.cl
 450 needs a recording by the user: Bash, file edit, one web or MCP tool, each prompt left open ~10 s, with herdr's status per second.
 The manager writes the recorder (watch only, presses nothing) and redacts the result into `permission-prompt-screen.md`.
 437 is on hold (user, 2026-12-29) though the tracker says ready. 447 belongs to no epic: not ours to start.
+
+451, 452, 453 added 2026-12-30 by the session "Maestro worker context bloat" (2bf07624, local). Until 452 lands: acking a Docker worker's
+done report does not give the merge turn; give it with the pinned `approve --merge-turn`.
+
+450 recording done 2026-12-30: `.claude/maestro-tasks/notes/permission-prompt-screen.md`. Status always `blocked`; the current rule
+recognises all five prompts; only a numbered list under an intro line breaks it. 450's "tool must match" and "no unseen option" checks
+would remove buttons that work today. User approved narrowing 450 (2026-12-30): judge the closing block only, keep `blocked` and the
+Yes/No test, no badge or notification change, no tool match; a screen without a recorded block keeps today's rule. Starts after 448 and 449 merge.
+
+449 merged 2026-12-30 as 6fddd5b6 (local, not pushed), cleaned up. Hand check owed: click "Show terminal screen" while Approve/Reject are shown.
+Gap: no automated test clicks that toggle. Possible follow-up once 448's DOM test library (jsdom or happy-dom, q007) is merged; not planned.
+448: `pnpm install` on the host after its merge. 450 now waits for 448 only.
+
+448 merged 2026-12-30 as f661c4bf (local, not pushed), cleaned up; the user accepted losing its worktree's .pnpm-store. Host still needs `pnpm install`.
+Hand checks owed: tooltips fully visible (hover, keyboard, scrolled); a real notification with sound; its click, also with no window open; sidebar look.
+450 started 2026-12-30 (worker manager-sidebar-450, pane w1:p2P).
