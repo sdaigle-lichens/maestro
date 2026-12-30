@@ -15,6 +15,7 @@ import {
   scrollAfterChange,
   type ConversationRowIds,
   type ScrollCause,
+  rowTime,
 } from "../utils/manager-page-view";
 import { LAUNCH_PROMPT_LABEL, MANAGER_MESSAGE_LABEL, UNATTRIBUTED_MESSAGE_LABEL } from "../utils/manager-worker-tabs";
 import type { ManagerToolCall } from "../../../shared/ipc";
@@ -124,6 +125,25 @@ export function ChatConversation({
   );
 }
 
+/**
+ * `449`: when the row was said (`rowTime`): the time for today, the date and time otherwise, the full date on hover.
+ * Nothing when the row carries no time.
+ */
+export function RowTimeStamp({ at, className = "" }: { at?: string; className?: string }) {
+  const time = rowTime(at);
+  if (!time) return null;
+  return (
+    <time
+      data-testid="chat-row-time"
+      dateTime={time.iso}
+      title={time.full}
+      className={`text-[10px] font-normal text-maestro-muted tabular-nums ${className}`}
+    >
+      {time.label}
+    </time>
+  );
+}
+
 /** Older rows cut out of the newest entries. */
 export function OmittedNote({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -141,10 +161,13 @@ export function AgentTextRow({
   text,
   highlightClasses,
   data,
+  at,
 }: {
   testId: string;
   kind: string;
   text: string;
+  /** `449`: when it was said; absent shows no time. */
+  at?: string;
   /** Replaces the card's border and background (`434`: the pinned question's info style). */
   highlightClasses?: string | null;
   data?: Record<`data-${string}`, string | boolean>;
@@ -159,28 +182,35 @@ export function AgentTextRow({
       }`}
     >
       <ManagerMarkdown text={text} />
+      {at ? (
+        <div className="mt-1 flex justify-end">
+          <RowTimeStamp at={at} />
+        </div>
+      ) : null}
     </div>
   );
 }
 
 /** The person's own typed text, on the right in the primary colour. Only ever for the person. */
-export function UserRow({ testId, text }: { testId: string; text: string }) {
+export function UserRow({ testId, text, at }: { testId: string; text: string; at?: string }) {
   return (
-    <div data-testid={testId} data-kind="user" className="flex justify-end">
+    <div data-testid={testId} data-kind="user" className="flex flex-col items-end gap-0.5">
       <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg bg-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-white">
         {text}
       </p>
+      <RowTimeStamp at={at} />
     </div>
   );
 }
 
 /** Other text in the user's turn (a channel event, a slash command, a system notice): dashed, monospace. */
-export function InputRow({ testId, text }: { testId: string; text: string }) {
+export function InputRow({ testId, text, at }: { testId: string; text: string; at?: string }) {
   return (
-    <div data-testid={testId} data-kind="input" className="flex justify-end">
+    <div data-testid={testId} data-kind="input" className="flex flex-col items-end gap-0.5">
       <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg border border-dashed border-maestro px-3 py-1.5 font-mono text-[11px] leading-snug text-maestro-muted">
         {text}
       </p>
+      <RowTimeStamp at={at} />
     </div>
   );
 }
@@ -189,11 +219,14 @@ export function InputRow({ testId, text }: { testId: string; text: string }) {
  * `442`: a line the manager typed into a worker's pane. Labelled as the manager's and never in the person's style
  * (`UserRow`): a neutral card on the left, plain text.
  */
-export function ManagerMessageRow({ testId, text }: { testId: string; text: string }) {
+export function ManagerMessageRow({ testId, text, at }: { testId: string; text: string; at?: string }) {
   return (
     <div data-testid={testId} data-kind="manager-message" className="flex flex-col items-start gap-0.5">
-      <span data-testid="manager-message-label" className="text-[11px] font-semibold text-maestro-muted">
-        {MANAGER_MESSAGE_LABEL}
+      <span className="flex items-baseline gap-1.5">
+        <span data-testid="manager-message-label" className="text-[11px] font-semibold text-maestro-muted">
+          {MANAGER_MESSAGE_LABEL}
+        </span>
+        <RowTimeStamp at={at} />
       </span>
       <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg border border-maestro-strong bg-maestro-elevated px-3 py-2 text-[13px] leading-relaxed text-maestro">
         {text}
@@ -206,11 +239,14 @@ export function ManagerMessageRow({ testId, text }: { testId: string; text: stri
  * `442`: a message a worker read mid-turn whose author is not proven (another session's, an unknown origin). Labelled
  * as such, on the left like the manager's, and never in the person's style (`UserRow`).
  */
-export function UnattributedRow({ testId, text }: { testId: string; text: string }) {
+export function UnattributedRow({ testId, text, at }: { testId: string; text: string; at?: string }) {
   return (
     <div data-testid={testId} data-kind="unattributed" className="flex flex-col items-start gap-0.5">
-      <span data-testid="unattributed-label" className="text-[11px] font-semibold text-maestro-muted">
-        {UNATTRIBUTED_MESSAGE_LABEL}
+      <span className="flex items-baseline gap-1.5">
+        <span data-testid="unattributed-label" className="text-[11px] font-semibold text-maestro-muted">
+          {UNATTRIBUTED_MESSAGE_LABEL}
+        </span>
+        <RowTimeStamp at={at} />
       </span>
       <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg border border-dashed border-maestro-strong px-3 py-2 text-[13px] leading-relaxed text-maestro">
         {text}
@@ -223,11 +259,14 @@ export function UnattributedRow({ testId, text }: { testId: string; text: string
  * `442` (q006): the prompt the launcher started a worker with. Labelled as such, on the left, monospace like other
  * harness input, never in the person's style (`UserRow`).
  */
-export function LaunchPromptRow({ testId, text }: { testId: string; text: string }) {
+export function LaunchPromptRow({ testId, text, at }: { testId: string; text: string; at?: string }) {
   return (
     <div data-testid={testId} data-kind="launch-prompt" className="flex flex-col items-start gap-0.5">
-      <span data-testid="launch-prompt-label" className="text-[11px] font-semibold text-maestro-muted">
-        {LAUNCH_PROMPT_LABEL}
+      <span className="flex items-baseline gap-1.5">
+        <span data-testid="launch-prompt-label" className="text-[11px] font-semibold text-maestro-muted">
+          {LAUNCH_PROMPT_LABEL}
+        </span>
+        <RowTimeStamp at={at} />
       </span>
       <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg border border-maestro px-3 py-1.5 font-mono text-[11px] leading-snug text-maestro-muted">
         {text}
@@ -237,10 +276,13 @@ export function LaunchPromptRow({ testId, text }: { testId: string; text: string
 }
 
 /** Consecutive tool calls, collapsed. */
-export function ToolsRow({ testId, calls }: { testId: string; calls: ManagerToolCall[] }) {
+export function ToolsRow({ testId, calls, at }: { testId: string; calls: ManagerToolCall[]; at?: string }) {
   return (
     <details data-testid={testId} data-kind="tools" className="text-xs text-maestro-muted">
-      <summary className="cursor-pointer select-none">{toolActivitySummary(calls)}</summary>
+      <summary className="cursor-pointer select-none">
+        {toolActivitySummary(calls)}
+        <RowTimeStamp at={at} className="ml-2" />
+      </summary>
       <ul className="m-0 mt-1 flex list-none flex-col gap-0.5 pl-4">
         {calls.map((call, i) => (
           <li key={i} className="truncate font-mono text-[11px]">

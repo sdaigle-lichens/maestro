@@ -3,7 +3,7 @@
 // owner of the key rules the route and both components share.
 
 import type { ManagerPage, ManagerQuestionOption } from "../../../shared/ipc";
-import { highlightedOption, moveOptionHighlight } from "./manager-page";
+import { highlightedOption, menuCard, moveOptionHighlight } from "./manager-page";
 
 /**
  * Whether the "Working…" row shows at the end of the conversation: only while the page is live and herdr says the
@@ -194,3 +194,42 @@ export function optionOnEntry(
 /** The short line under the option list naming its keys. */
 export const OPTION_KEYS_HINT =
   "Keys: Up or Down from an empty reply box reaches the options; Up, Down, Tab move; Enter picks; Esc returns to the reply box.";
+
+/** `449`: a chat row's time as shown: `label` on the row, `full` on hover, `iso` for the `<time>` element. */
+export interface RowTime {
+  label: string;
+  full: string;
+  iso: string;
+}
+
+/**
+ * `449`: when a row was said, in the user's locale (`locale` undefined: the system's): the time only when it falls on
+ * `now`'s local day, else the date and time; the full date and time on hover. Null when the row carries no time or
+ * one that does not parse: the row then shows none.
+ */
+export function rowTime(at: string | undefined, now: Date = new Date(), locale?: string): RowTime | null {
+  if (at === undefined) return null;
+  const when = new Date(at);
+  if (Number.isNaN(when.getTime())) return null;
+  const today =
+    when.getFullYear() === now.getFullYear() && when.getMonth() === now.getMonth() && when.getDate() === now.getDate();
+  const label = today
+    ? when.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })
+    : when.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
+  const full = when.toLocaleString(locale, { dateStyle: "full", timeStyle: "medium" });
+  return { label, full, iso: when.toISOString() };
+}
+
+/**
+ * `449`: whether the raw terminal screen above the menu card starts collapsed: only while the card shows Approve /
+ * Reject (`menuCard` with an `approval` menu). With no buttons, or a permission prompt (whose command shows only on
+ * that screen), it stays open.
+ */
+export function screenStartsCollapsed(page: ManagerPage): boolean {
+  return menuCard(page)?.menu.kind === "approval";
+}
+
+/** `449`: the control's text that opens or closes the collapsed screen. */
+export function terminalScreenToggleText(open: boolean): string {
+  return open ? "Hide terminal screen" : "Show terminal screen";
+}

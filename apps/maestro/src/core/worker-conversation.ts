@@ -442,17 +442,19 @@ export function workerConversationEntries(
   launch: LaunchPromptCheck = { task: null, firstIsLaunch: false }
 ): WorkerConversationEntry[] {
   return entries.map((e, i): WorkerConversationEntry => {
-    if (e.kind === "manager") return { kind: "worker", id: e.id, text: e.text };
+    // `449`: every row keeps the time its source row carries (none when the transcript recorded none).
+    const at = e.at === undefined ? {} : { at: e.at };
+    if (e.kind === "manager") return { kind: "worker", id: e.id, text: e.text, ...at };
     if ((e.kind === "user" || e.kind === "input") && launch.task && isLaunchPrompt(e.text, launch.task))
       return i === 0 && launch.firstIsLaunch
-        ? { kind: "launch-prompt", id: e.id, text: `/maestro ${launchTaskRel(launch.task)}` }
-        : { kind: "unattributed", id: e.id, text: `/maestro ${launchTaskRel(launch.task)}` };
+        ? { kind: "launch-prompt", id: e.id, text: `/maestro ${launchTaskRel(launch.task)}`, ...at }
+        : { kind: "unattributed", id: e.id, text: `/maestro ${launchTaskRel(launch.task)}`, ...at };
     if ((e.kind === "user" || e.kind === "input") && MANAGER_LINE.test(e.text))
-      return { kind: "manager-message", id: e.id, text: e.text.replace(MANAGER_LINE, "") };
+      return { kind: "manager-message", id: e.id, text: e.text.replace(MANAGER_LINE, ""), ...at };
     if (e.kind === "input")
       return e.unattributed
-        ? { kind: "unattributed", id: e.id, text: e.text }
-        : { kind: "input", id: e.id, text: e.text };
+        ? { kind: "unattributed", id: e.id, text: e.text, ...at }
+        : { kind: "input", id: e.id, text: e.text, ...at };
     return e;
   });
 }
