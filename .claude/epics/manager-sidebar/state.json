@@ -130,12 +130,12 @@
     {
       "name": "manager-sidebar-441",
       "task": ".claude/maestro-tasks/441-the-manager-page-shows-the-messages-you-sent-while-the-manager-was-working.md",
-      "pane": "w1:p29",
       "added_at": "2026-12-29T19:21:34.367Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-30T14:03:16.910Z"
     },
     {
       "name": "manager-sidebar-442",
@@ -146,6 +146,16 @@
       "approvals_in_manager": true,
       "code_mode": true,
       "finished_at": "2026-12-30T04:21:36.750Z"
+    },
+    {
+      "name": "manager-sidebar-445",
+      "task": ".claude/maestro-tasks/445-the-app-shows-the-approve-and-reject-buttons-even-when-a-numbered-list-is-on-screen-above-the-approval-menu.md",
+      "pane": "w1:p2C",
+      "added_at": "2026-12-30T14:00:43.368Z",
+      "runtime": "docker",
+      "manager_approval": true,
+      "approvals_in_manager": true,
+      "code_mode": true
     }
   ],
   "log": [
