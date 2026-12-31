@@ -132,7 +132,7 @@ export function handbackRefusalReason(
           : `you wrote \`HANDOFF: ${issue.label}\`, which no route of this step in workflow "${workflow}" accepts`;
   const labels = acceptedLabels(routes, workflow, agentType).map((l) =>
     l === BLOCKED_LABEL
-      ? `- \`HANDOFF: ${l}\` (only when you cannot go on without the user: a setup or environment problem)`
+      ? `- \`HANDOFF: ${l}\` (only when you cannot go on without the user: a setup or environment problem; work simply left to do is never blocked: finish it)`
       : l.toLowerCase() === "success"
         ? `- \`HANDOFF: ${l}\` (the work is done${ends ? "; this step ends the workflow's path" : ""})`
         : `- \`HANDOFF: ${l}\``

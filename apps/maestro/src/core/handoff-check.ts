@@ -8,6 +8,12 @@
 import { lastHandoffLabel } from "./handoff-label.js";
 import { resolveHandoffRoute, resolvedEdgeLabel, type RouteRef } from "./handoff-route.js";
 
+/**
+ * `453`: who a stop on a hand-back asks. An epic worker goes to its manager first, so the messages
+ * never say "tell the user": they name the stop text that says whom to ask.
+ */
+const ASK_WHOM = "node .claude/scripts/maestro-task-status.cjs stop handoff-issues";
+
 export type HandoffIssueKind = "missing" | "contradiction" | "missing_payload" | "unrouted" | "blocked" | "near_miss";
 
 /**
@@ -108,8 +114,12 @@ export function checkRoute(msg: unknown, routes: RouteRef[], workflow: string): 
       verdict: reportVerdict(msg),
       label,
       message:
-        "The subagent stopped on something only the user can fix (setup or environment), not a code defect. Stop: tell the " +
-        "user exactly what it says they must do. Once they confirm it is done, resume the same agent (SendMessage to its " +
+        "The subagent stopped on something only the user can fix (setup or environment), not a code defect. First check: " +
+        "if its reply names no setup or environment problem, only work left to do, it is not blocked: resume the same " +
+        "agent (SendMessage to its agent_id) with that remaining work and tell neither the user nor the manager to fix " +
+        "anything; when in doubt, treat it as blocked. Otherwise stop and ask whom `" +
+        ASK_WHOM +
+        "` names, saying exactly what the agent says must be done. Once it is done, resume the same agent (SendMessage to its " +
         "agent_id). Do not route to a fix loop and do not dispatch another agent.",
     };
   }
@@ -144,7 +154,9 @@ export function checkRoute(msg: unknown, routes: RouteRef[], workflow: string): 
         workflow +
         '" and fits more than one: ' +
         candidates.join("; ") +
-        ". Stop: do not pick one yourself. Tell the user what the agent could not do and ask which edge applies (or switch workflow, dispatch an agent outside it, or stop). " +
+        ". Stop: do not pick one yourself. Stop and ask whom `" +
+        ASK_WHOM +
+        "` names: say what the agent could not do and ask which edge applies (or switch workflow, dispatch an agent outside it, or stop). " +
         "Do not dispatch another agent on your own.",
     };
   }
@@ -159,7 +171,9 @@ export function checkRoute(msg: unknown, routes: RouteRef[], workflow: string): 
       workflow +
       '" handles (its conditions: ' +
       (known.length ? known.join(", ") : "none") +
-      "). Stop: tell the user what the agent could not do and let them choose (switch workflow, dispatch an agent outside it, or stop). " +
+      "). Stop and ask whom `" +
+      ASK_WHOM +
+      "` names: say what the agent could not do and let them choose (switch workflow, dispatch an agent outside it, or stop). " +
       "Do not dispatch another agent on your own.",
   };
 }

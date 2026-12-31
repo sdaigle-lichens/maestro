@@ -40,13 +40,23 @@ const LABEL_EDGE_RE = /^[\s"'“”‘’]+|[\s"'“”‘’.,;:!]+$/g;
 const TRAILING_CLOSE_TAG_RE = /(?:\s*<\/[A-Za-z][\w.:-]*\s*>)+\s*$/;
 
 /**
+ * `453`: one parenthesised payload note at the END of a label (`success (payload: <path>)`), and the
+ * same note cut off after `(payload` because `HANDOFF_RE` stops at a backtick or asterisk
+ * (`success (payload: \`<path>\`)` reads as `success (payload`). Only a note starting with
+ * `payload` and a colon (or cut off right after `payload`) is dropped: any other parenthesised text,
+ * `(payload)` included, stays part of the label.
+ */
+const PAYLOAD_NOTE_RE = /\s*\(\s*payload\s*:[^()]*\)$|\s*\(\s*payload(?:\s*:[^()]*)?$/i;
+
+/**
  * A HANDOFF label without surrounding quotes or trailing punctuation (`. , ; : !`), so `success"`,
- * `"success"` and `success.` all read as `success`, and (`357`) `success</result>` too. The inner text of a
- * condition label is unchanged.
+ * `"success"` and `success.` all read as `success`, and (`357`) `success</result>` too, and (`453`)
+ * `success (payload: <path>)` too. The inner text of a condition label is unchanged.
  * Every place a label is matched against a route reads it through `lastHandoffLabel`, hence through this.
  */
 export function normalizeHandoffLabel(raw: string): string {
-  return raw.replace(LABEL_EDGE_RE, "").replace(TRAILING_CLOSE_TAG_RE, "").replace(LABEL_EDGE_RE, "");
+  const bare = raw.replace(LABEL_EDGE_RE, "").replace(TRAILING_CLOSE_TAG_RE, "").replace(LABEL_EDGE_RE, "");
+  return bare.replace(PAYLOAD_NOTE_RE, "").replace(LABEL_EDGE_RE, "");
 }
 
 /** The label of the LAST `HANDOFF:` line in `msg`, or null. */

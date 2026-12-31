@@ -88,10 +88,11 @@ describe("the Backend workflow's cold review step (346)", () => {
     expect(duplicateAgentTypes(cfg as never)).toEqual([]);
   });
 
-  it("the cold review's hand-off asks only for the four paths, and its findings hand-off has its own file", () => {
+  it("the cold review's hand-off asks only for its paths (the list and the test run file, 453), and its findings hand-off has its own file", () => {
     const toBackend = read(".claude/handoffs/backend/reviewer--cold-review.md");
     const json = /```json\n([\s\S]*?)\n```/.exec(toBackend)![1];
     expect(Object.keys(JSON.parse(json)).sort()).toEqual([
+      "broken_tests",
       "diff_range",
       "direction_brief",
       "plan_review_notes",

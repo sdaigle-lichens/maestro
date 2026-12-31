@@ -129,7 +129,8 @@ export type SettleResult =
  * Apply one judged report of one agent run to the session (`348`). A blocking issue (anything but a
  * near-miss) is recorded and leaves the plan alone; two planned steps of the type record
  * `plan_mismatch`; otherwise `advancePlan`. A settled run also clears this agent's interim marker and
- * its `missing` issues (the stop came before the hand-back reached the transcript).
+ * its `missing` issues (the stop came before the hand-back reached the transcript), and one with no
+ * blocking issue its earlier `unrouted` ones (`453`); other kinds and other agents' issues stay.
  */
 export function settleHandback(i: SettleInput): SettleResult {
   const plan = planOf(i.state);
@@ -161,8 +162,8 @@ export function settleHandback(i: SettleInput): SettleResult {
         verdict: null,
         label,
         message: wf
-          ? `"HANDOFF: ${label}" names no edge of @${bareAgentName(i.agentType)} in workflow "${wf.name}": decide the route with the user.`
-          : `No workflow is recorded for this session, so "HANDOFF: ${label}" cannot be routed: record it with maestro-set-session-workflow.cjs, or decide with the user.`,
+          ? `"HANDOFF: ${label}" names no edge of @${bareAgentName(i.agentType)} in workflow "${wf.name}": stop and ask whom ${stopCommand("handoff-issues")} names to decide the route.`
+          : `No workflow is recorded for this session, so "HANDOFF: ${label}" cannot be routed: record it with maestro-set-session-workflow.cjs, or stop and ask whom ${stopCommand("handoff-issues")} names.`,
       };
       note = `@${bareAgentName(i.agentType)}: not routed (${issue.kind}).`;
     } else {
@@ -190,7 +191,7 @@ export function settleHandback(i: SettleInput): SettleResult {
         note = res.reset
           ? `loop-back to ${res.reset} (round ${(res.plan.loopbacks ?? 0) + 1}).`
           : res.offPlan
-            ? `edge "${route.kind === "edge" ? route.edge : ""}" leads to ${res.offPlan}, which is not on the plan.`
+            ? `${route.kind === "edge" ? `edge "${route.edge}"` : "success"} leads to ${res.offPlan}, which is not on the plan.`
             : res.marked
               ? `${res.marked} done.`
               : routed
@@ -206,7 +207,11 @@ export function settleHandback(i: SettleInput): SettleResult {
     next.pending_interim = rest;
   }
   if (Array.isArray(next.handoff_issues)) {
-    next.handoff_issues = next.handoff_issues.filter((x) => !(x.kind === "missing" && x.agent_id === i.agentId));
+    // `453`: a report with no blocking issue also clears this agent id's earlier `unrouted` issues.
+    const clean = !issue || issue.kind === "near_miss";
+    next.handoff_issues = next.handoff_issues.filter(
+      (x) => !(x.agent_id === i.agentId && (x.kind === "missing" || (clean && x.kind === "unrouted")))
+    );
   }
   if (issue)
     next.handoff_issues = appendHandoffIssue(next.handoff_issues, issueRecord(issue, i.agentType, i.agentId, i.nowIso));
@@ -299,7 +304,7 @@ export function nextAction(i: NextActionInput): { line: string; state: MaestroSe
   if (issues.length) {
     const first = issues[0];
     return {
-      line: `ASK: ${issues.length} handoff problem(s), first @${bareAgentName(first.agent)} ${first.kind}: ${first.message} Route deliberately or ask the user, then run handoff-issues to clear them (how to handle each: ${stopCommand("handoff-issues")}).`,
+      line: `ASK: ${issues.length} handoff problem(s), first @${bareAgentName(first.agent)} ${first.kind}: ${first.message} Route deliberately, or stop and ask whom ${stopCommand("handoff-issues")} names (it says how to handle each), then run handoff-issues to clear them.`,
       state,
     };
   }

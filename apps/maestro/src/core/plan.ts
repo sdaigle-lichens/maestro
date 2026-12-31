@@ -409,7 +409,8 @@ export function clearOffPlanTarget(
  * - an edge to another node with no plan step: `off_plan_target`;
  * - success: nothing marked. `successTarget` (the target of the sender's success edge, when it has one)
  *   that is an unfinished planned step after the pivot becomes `route_target`; a finished step is never
- *   reopened, a target at or before the pivot is already where the plan stands.
+ *   reopened, a target at or before the pivot is already where the plan stands. A success target that is an
+ *   agent with no plan step becomes `off_plan_target` (`453`: the Refactor workflow's cold review goes on to `@test`).
  */
 export function advanceOffPlan(
   plan: SessionPlan,
@@ -421,6 +422,9 @@ export function advanceOffPlan(
   const none = { kind: "advanced" as const, plan, marked: null, reset: null, offPlan: null };
   if (route.kind === "success") {
     const t = lastStepIndex(plan, input.successTarget ?? null);
+    if (t === -1 && input.successTarget?.startsWith("@")) {
+      return { ...none, plan: withOffPlanTarget(plan, input.successTarget, nowIso), offPlan: input.successTarget };
+    }
     if (t === -1 || pivot === -1 || t <= pivot || !isOpen(plan.steps[t])) return none;
     return { ...none, plan: { ...plan, route_target: t, updated_at: nowIso } };
   }

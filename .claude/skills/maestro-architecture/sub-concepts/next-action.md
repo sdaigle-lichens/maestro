@@ -28,12 +28,13 @@ hook settles nothing in the plan. Without the hook (an older runtime), run `next
 - **A workflow agent with no planned step (`401`)** (`@refactor`, `@backend` on the Tests workflow, a cold reviewer) is settled, blocking issues included, so an unrouted label prints `ASK:`. Its route starts from the first unfinished step, not from its own step:
   - an edge to a step at or before it resets from that step (a passed manager review stays passed);
   - an edge to a later step becomes `route_target` (skips listed, a review stop first);
-  - `success` marks nothing; a success edge to an unfinished later step routes there;
+  - `success` marks nothing; a success edge to an unfinished later step routes there, and one to an agent with no plan step becomes `plan.off_plan_target` (`453`: the Refactor workflow's cold review goes on to `@test`);
   - an edge to a node with no plan step is kept as `plan.off_plan_target`. The hook, `next` and `plan-step` all name it, `WAIT:` while that agent runs, until any report of that agent clears it (`advanceOffPlan`, `clearOffPlanTarget` in `plan.ts`).
 
 ## Loop-backs and forward edges
 
-- A loop-back follows the edge's target and lists the pending steps it skips, so the model decides whether to rerun them. A passed `manager review` survives a hook-driven reset.
+- A loop-back follows the edge's target and lists the pending steps it skips, so the model decides whether to rerun them. A passed `manager review` survives a hook-driven reset. A reopened build step may be marked `skipped` when the fix changed nothing it uses; a test, review, cold review, manager or human stop never is (`453`, `runtime routing`).
+- **A conditional command runs as printed (`453`).** The cold-review label carries `node scripts/guard-diff-check.mjs` with no range (the fork point, uncommitted files counted), so the `RUN:` line is a runnable command. A builder off the recorded plan (the Refactor workflow's) runs it itself and picks between two plain labels, never the `, and` plus backticked command form reserved for the `RUN:` line.
 - **A forward edge never passes over an unfinished `manager review` or `human review` (`357`):** the stop comes first and the edge's target after it, so `skips:` never names a review stop on a forward edge. `nextStepIndex` (`plan.ts`) and `currentReviewStop` (`human-review-gate.ts`) share this rule, so the printed route and the review gate agree.
 
 ## Instruction text by command

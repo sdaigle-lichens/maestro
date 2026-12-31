@@ -30,13 +30,13 @@ The protocol is the JSON shape the sender must **write to its channel file** (`0
 
 `success` continues the success path. A label matching a condition edge routes to that edge's target: resuming it when `maestro-resume-target.cjs` finds a completed run (`039`), else a fresh `Task`. A missing or unknown line is never silently `success`.
 
-**Label normalisation (`183`).** `normalizeHandoffLabel` (`core/handoff-label.ts`) strips surrounding quotes (straight and curly), trailing `. , ; : !` and a trailing closing tag such as `</result>` (`357`). Inner text is compared exactly (case-insensitive).
+**Label normalisation (`183`).** `normalizeHandoffLabel` (`core/handoff-label.ts`) strips surrounding quotes (straight and curly), trailing `. , ; : !` and a trailing closing tag such as `</result>` (`357`), and a trailing payload note (`453`): `(payload: <path>)`, the path bare or in backticks, or a cut-off `(payload`, so `success (payload: x)` routes as `success` at the hand-back gate, the stop judgement and the next action. `(payload)` with no colon and any other parentheses stay. Inner text is compared exactly (case-insensitive). `maestro-subagent-log.js` reads the label through the same `lastHandoffLabel`.
 
 **Near-miss labels (`198`).** Only when no edge matches exactly, `resolveHandoffRoute(label, routes, verdict?)` (`core/handoff-route.ts`) looks for ONE edge the label names, e.g. `FAIL: backend code` for `FAIL: backend code (a test exposes a defect)`.
 
 - **Verdict class.** A label starting `FAIL` sees only FAIL edges, any other only non-FAIL edges. With no verdict prefix, the report's verdict is the tiebreak. `success` is never a target.
 - **A fit**: the written text (verdict prefix and edge punctuation stripped) is a word-boundary prefix of the edge's text, or names that edge's receiver as a whole word.
-- **One fit** → `near`: a non-blocking `near_miss` issue; `handoff-issues` prints `routed <written> -> <edge>` and the orchestrator follows that edge. **Two or more** → `unrouted` with `candidates`. **None** → `unrouted`. It stops and asks on both.
+- **One fit** → `near`: a non-blocking `near_miss` issue; `handoff-issues` prints `routed <written> -> <edge>` and the orchestrator follows that edge. **Two or more** → `unrouted` with `candidates`. **None** → `unrouted`. It stops and asks whom `stop handoff-issues` names (the manager first in an epic) on both. A later non-blocking settle of the same agent id (a clean label or a near miss) clears that agent's `unrouted` issues; its other kinds and other agents' issues stay (`settleHandback`, `453`).
 - **The payload follows the resolved edge** (`checkPayload`, `expectedLoopbackPayloads`, `maestro-resume-target.cjs`). A `near_miss` never hides a `missing_payload`.
 - **Limits.** No fuzzy scoring: a typo, a reordered label or a bare `FAIL` is not guessed. Only the sender's edges in the ACTIVE workflow count; with no recorded workflow nothing is judged.
 - **`blocked` differs by path.** The stop check tests the exact `blocked` label first. The resume-target path (`resolvedEdgeLabel`) does not, so `blocked` can resolve there as a near miss of an edge such as `blocked: needs credentials`. No test covers it.
@@ -55,6 +55,7 @@ A reply `verdict: FAIL` with `HANDOFF: success` is **invalid**; the routing bloc
 
 - **A code defect** takes its condition edge back to the implementer. The default and Tests seeds wire `@test → <impl>` (`FAIL: a test exposes a code defect`, split per agent for fullstack; none in tdd, where failing tests come first).
 - **A problem only the user can fix** (a port in use, missing credentials) ends `HANDOFF: blocked` (`BLOCKED_LABEL`). With no `blocked` edge, `checkRoute` returns kind `blocked` and `handoff-issues` prints `BLOCKED on the user`. In an epic with a live manager the orchestrator sends the manager a `report` first; the manager acknowledges it only after answering (`304`), and the worker resumes the same agent once a host step is confirmed. Otherwise it tells the user what to do and resumes the same agent.
+- **Work left is not blocked (`453`).** A `blocked` reply that names no setup or environment problem, only work left to do, is resumed with the remaining work and told to no one; when in doubt it is blocked. The builder agents say so, and that a ticket point which cannot be built as written ends `partial` naming the point and the choices, never `blocked`.
 
 ### Seeded follow-up routes (`227`, `239`)
 
@@ -72,6 +73,8 @@ The builder rows (`builderFollowupRoutes`, `builder-followup-routes.ts`, the one
 The scribe picks its label by the files that must still change: only test files → the `@test` label; any other file → the builder label; neither edge → `partial`. Where the builder edge exists, a bare `partial` is a near miss of it, so a scribe with a second need ends `success` and reports a known gap.
 
 **Broken tests go to @test (`438`).** A builder's payload to `test` carries `brokenTests`, grouped by why the tests fail (old rule, new rule); its reply gives only their count. A failure it can't explain is its own defect to fix. In a workflow with a builder and no test step, the builder fixes the tests it breaks; no shipped workflow has that shape (checked on the project's `maestro.json`: every builder workflow has a `test` node).
+
+**Listed broken tests before the test step (`453`).** A cold or human review that runs before the workflow's test step may go on when every failing test is one the builder listed with a reason; the review file shows them as expected failures, never green, and the run is reported not green. The orchestrator copies only that list and the builder's test run (command, result, tree) to `.claude/maestro-tasks/<task>.broken-tests.md` and gives the cold reviewer that path (`broken_tests` in the paths-only overlay, `PATHS_ONLY_PAYLOAD`); an older four-path overlay counts as the generator's own (`PREVIOUS_PATHS_ONLY_PAYLOADS`). After the test step every failing test blocks; @test checks each reason against the ticket, the final reviewer the changed assertions.
 
 ## Reading the hand-back from the transcript
 

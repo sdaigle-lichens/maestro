@@ -216,7 +216,7 @@ describe("419: the moved rules stay in their part, for both runtimes", () => {
   });
 
   it("routing: the hook-did-not-run line and the plan-step rule are in both runtimes", () => {
-    both("routing", "If the hook didn't run, check the line yourself");
+    both("routing", "If the hook didn't run, run `node .claude/scripts/maestro-task-status.cjs next`");
     both("routing", "never `mark-task-done`");
   });
 

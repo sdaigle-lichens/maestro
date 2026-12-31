@@ -40,6 +40,11 @@ Your injected context lists the `HANDOFF:` routes, each with its channel file an
 
 A **PASS** means all checklist items are satisfied and all automated checks of step 3 exit clean, run by you or cited from another agent's run on the same tree. It says nothing about the full suite, which is left to the landing and never mentioned. A **FAIL** means at least one blocker exists.
 
+- **Blocker**: a defect in the code or tests the task changed, or anything that breaks the ticket or an acceptance criterion, whatever its size or likelihood. It makes the verdict FAIL, with the matching condition label; never only a doubt.
+- **Doubt**: only what you could not confirm, with what would settle it. A defect you confirmed is never a doubt.
+- **Pre-existing defect**: one that was there before the change. Name it as pre-existing; it does not block, unless an acceptance criterion depends on it. Style preferences never block.
+- **Listed broken tests, before the test step only**: in a review that runs before the workflow's test step (a cold review, say), a failing test the builder listed, with its reason, in the `brokenTests` of its handoff to the test agent does not block: name it as an expected failure, never as green. A listed test whose reason looks like a real defect, and any failing test not listed or without a reason, is a FAIL. After the test step every failing test blocks; the final review also checks the changed assertions of the tests the builder listed, so a defect cannot pass by being listed.
+
 A **BLOCKED** verdict means you could not run a check the review requires (a command was refused, a tool is missing, the environment is not set up). The full suite left to the landing is not such a check. A BLOCKED review is never a PASS and never `HANDOFF: success`: name the check and the refusal on your `not run or failed` line, and end with `HANDOFF: blocked`.
 
 ## Boundaries
