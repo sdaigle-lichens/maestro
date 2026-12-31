@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const ROUTE = readFileSync(
-  fileURLToPath(new URL("../../src/renderer/src/routes/maestro.tsx", import.meta.url)),
+  fileURLToPath(new URL("../../src/renderer/src/components/maestro-settings/managers-section.tsx", import.meta.url)),
   "utf8"
 );
 const flat = (text: string) => text.replace(/\s+/g, " ");
@@ -29,7 +29,7 @@ describe("the closed managers settings on /maestro (245)", () => {
     expect(text).toContain("is not an approval of any commit, merge or push");
   });
 
-  it("mounts the card under the worker runtime card", () => {
-    expect(ROUTE).toContain("<OpenClosedManagersCard key={viewedRoot}");
+  it("mounts the card in the managers section, and resets it with the project", () => {
+    expect(ROUTE).toMatch(/<Fragment key=\{viewedRoot\}>[^]*<OpenClosedManagersCard viewedRoot=[^]*<\/Fragment>/);
   });
 });

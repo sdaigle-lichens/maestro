@@ -380,9 +380,6 @@ const api: MaestroApi = {
     reveal: (target) => ipcRenderer.invoke(IPC.revealInFolder, target),
     pathForFile: (f) => webUtils.getPathForFile(f),
   },
-  channels: {
-    pending: () => ipcRenderer.invoke(IPC.channelsPending),
-  },
 };
 
 contextBridge.exposeInMainWorld("maestro", api);

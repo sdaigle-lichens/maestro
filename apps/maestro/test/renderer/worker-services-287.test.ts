@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
-const ROUTE = read("../../src/renderer/src/routes/maestro.tsx");
+const ROUTE = read("../../src/renderer/src/components/maestro-settings/workers-section.tsx");
 const MAIN = read("../../src/main/ipc.ts");
 const PRELOAD = read("../../src/preload/index.ts");
 const SHARED = read("../../src/shared/ipc.ts");
@@ -68,10 +68,9 @@ describe("the worker services card on /maestro (287)", () => {
     expect(CARD).toContain("The services come from the main checkout&apos;s compose file");
   });
 
-  it("mounts only when the runtime is installed and a project is viewed", () => {
-    expect(ROUTE).toContain(
-      "{status?.installed && viewedRoot && <WorkerServicesCard key={viewedRoot} viewedRoot={viewedRoot} />}"
-    );
+  it("mounts only when the runtime is installed and a project is viewed, and resets with the project", () => {
+    expect(ROUTE).toContain("if (!status?.installed || !viewedRoot) return null;");
+    expect(ROUTE).toMatch(/<Fragment key=\{viewedRoot\}>[^]*<WorkerServicesCard viewedRoot=[^]*<\/Fragment>/);
   });
 });
 

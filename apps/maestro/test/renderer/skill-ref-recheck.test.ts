@@ -24,9 +24,9 @@ describe("SkillRefRecheck", () => {
   });
 
   it("is hosted on both the /workflows and /maestro routes", () => {
-    for (const route of ["routes/workflows.tsx", "routes/maestro.tsx"]) {
+    for (const route of ["routes/workflows.tsx", "components/maestro-settings/skills-section.tsx"]) {
       const s = src(route);
-      expect(s, route).toMatch(/import SkillRefMark, \{[^}]*SkillRefRecheck[^}]*\} from/);
+      expect(s, route).toMatch(/import (?:SkillRefMark, )?\{[^}]*SkillRefRecheck[^}]*\} from/);
       expect(s, route).toContain("<SkillRefRecheck />");
     }
   });

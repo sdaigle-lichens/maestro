@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { parseMaxParallelWorkers } from "../../src/renderer/src/utils/manager-spawn";
 
 const ROUTE = readFileSync(
-  fileURLToPath(new URL("../../src/renderer/src/routes/maestro.tsx", import.meta.url)),
+  fileURLToPath(new URL("../../src/renderer/src/components/maestro-settings/managers-section.tsx", import.meta.url)),
   "utf8"
 );
 
@@ -32,10 +32,9 @@ describe("the worker spawning card on /maestro (251)", () => {
     expect(ROUTE).toContain("disabled={busy || !dirty || !parsed.ok}");
   });
 
-  it("mounts only when the runtime is installed and a project is viewed", () => {
-    expect(ROUTE).toContain(
-      "{status?.installed && viewedRoot && <ManagerSpawnCard key={viewedRoot} viewedRoot={viewedRoot} />}"
-    );
+  it("mounts only when the runtime is installed and a project is viewed, and resets with the project", () => {
+    expect(ROUTE).toContain("if (!status?.installed || !viewedRoot) return null;");
+    expect(ROUTE).toMatch(/<Fragment key=\{viewedRoot\}>[^]*<ManagerSpawnCard viewedRoot=[^]*<\/Fragment>/);
   });
 });
 

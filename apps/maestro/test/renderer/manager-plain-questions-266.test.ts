@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const ROUTE = readFileSync(
-  fileURLToPath(new URL("../../src/renderer/src/routes/maestro.tsx", import.meta.url)),
+  fileURLToPath(new URL("../../src/renderer/src/components/maestro-settings/managers-section.tsx", import.meta.url)),
   "utf8"
 );
 
@@ -24,11 +24,10 @@ describe("the manager plain questions card on /maestro (266)", () => {
   });
 
   it("mounts beside the manager channels card only when installed and a project is viewed", () => {
-    expect(ROUTE).toContain(
-      "{status?.installed && viewedRoot && <ManagerChannelsCard key={viewedRoot} viewedRoot={viewedRoot} />}"
-    );
-    expect(ROUTE).toContain(
-      "{status?.installed && viewedRoot && <ManagerPlainQuestionsCard key={viewedRoot} viewedRoot={viewedRoot} />}"
+    expect(ROUTE).toContain("if (!status?.installed || !viewedRoot) return null;");
+    // Inside the wrapper whose key resets the cards with the project.
+    expect(ROUTE).toMatch(
+      /<Fragment key=\{viewedRoot\}>[^]*<ManagerChannelsCard viewedRoot=\{viewedRoot\} \/>\s*<ManagerPlainQuestionsCard viewedRoot=[^]*<\/Fragment>/
     );
   });
 });

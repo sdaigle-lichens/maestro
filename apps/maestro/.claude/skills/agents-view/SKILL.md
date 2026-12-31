@@ -70,9 +70,8 @@ and on every router invalidation (including an outside edit to `maestro.json`: t
   open project) view, whichever agent is selected.
 - `avatar.list` is one bulk read because the list draws a thumb per row; `avatar:get` per agent would be
   one sqlite open per row.
-- `agents.sync()` (which forks are behind their template, `031`) is also called by
-  `install-context.tsx`'s `refresh()` as `InstallContextValue.agentSync`, for `/maestro`'s count. Both
-  call sites swallow a failure: a fork check that throws must not stop the page from loading.
+- `agents.sync()` (which forks are behind their template, `031`) is called only by this page, for its
+  diverged-fork banner. A failure must not stop the page from loading.
 
 **Three things are refetched per selection, in one `Promise.all`**: `reports.get`, `handoffs.routes`
 and `agents.content`. `handoff:routes` is deliberately **one** call for every row: the graph walk

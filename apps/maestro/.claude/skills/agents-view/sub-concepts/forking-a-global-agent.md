@@ -44,7 +44,6 @@ true of this page.
 
 | Surface | What it shows |
 | --- | --- |
-| `/maestro`'s `ForkedAgentsCard` (`maestro.tsx`, `data-testid="maestro-diverged-forks"`) | The count from `useInstall().agentSync`, linking to `/agents`. Renders nothing when `diverged` is empty. |
 | This page's banner (`data-testid="agent-fork-diverged"`) | One chip per diverged fork at the top of `<main>`; clicking one selects it. |
 | `agent-fork-review.tsx` (`data-testid="agent-fork-review"`, `data-verdict`) | Both descriptions side by side, the body diff (`data-testid="agent-fork-diff"`), and **Update / Keep as fork / Detach**. |
 

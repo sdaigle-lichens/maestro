@@ -14,7 +14,7 @@ apps/maestro/src/core/agent-sync.ts + sync-decision.ts + diff.ts
   agent:sync · agent:sync:apply                 ▲                    ▲
         │                    require("./lib/…") │                    │ require("./lib/…")
         ▼                                       │                    │
-  /maestro count · /agents review card   maestro-step0.js   maestro-agent-forks.cjs
+  /agents banner · review card           maestro-step0.js   maestro-agent-forks.cjs
                                          (the hook)                  │
                                                             maestro-update (step 3)
 ```
