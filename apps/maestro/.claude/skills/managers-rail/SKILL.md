@@ -150,7 +150,7 @@ counts. `epics.ts` and `manager-channels.ts` are read only here.
 
 ## Chat / Log switch and Other sessions (`443`)
 
-- **Chat / Log switch.** Every manager-page tab (the manager's and each worker's) and each Other sessions page has `ChatLogSwitch`. Each tab keeps its own choice while open. Log shows `SessionLogPanel` with a ref: `{kind: "manager", key}`, `{kind: "worker", key, worker}` or `{kind: "other", id}`. The renderer never sends a path. Folder resolution and the tail are in `log-view`.
+- **Chat / Log switch.** Every manager-page tab (the manager's and each worker's) and each Other sessions page has `ChatLogSwitch`. On the manager page it sits in the header row, beside the title; the worker tabs, when there are any, take a row below. Each tab keeps its own choice while open. Log shows `SessionLogPanel` with a ref: `{kind: "manager", key}`, `{kind: "worker", key, worker}` or `{kind: "other", id}`. The renderer never sends a path. Folder resolution and the tail are in `log-view`.
 - **Other sessions** is a sidebar section (`data-testid="other-sessions-group"`) under the avatars. It lists every other live Claude session: not a manager on the rail, not a worker of a live manager. It works with herdr unavailable too.
 - **Sources** (`listOtherSessions`, `core/live-sessions.ts`). (1) herdr panes whose cwd is a git checkout of an open or recent project, or of one of its linked worktrees, and that carry a session id; (2) session folders in those checkouts whose session is live by a fresh heartbeat (`isSessionLive`), the whole list when herdr is unavailable. Roots come from the open and recent projects and `git worktree list` (cached 30 s).
 - **Exclusions.** The rail's managers; the ongoing workers of each rail manager (a worker whose manager is not on the rail is listed); every session a final `SessionEnd` marked ended. A resumed session is listed again, since its start removes the mark.
@@ -227,7 +227,7 @@ A manager that belongs to no epic gets an avatar too: one per session, across al
 - **Plain-questions hint:** `plainQuestionsOff` when the project's `manager_plain_questions` is off.
 - **Any project:** the page reads its own epic, transcript and pane, not the open project's.
 
-The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on each rail push, after a reply or pick, and on each `managers:activity` push that names its key (`managers.onActivity`). `components/manager-reply-box.tsx` calls `managers.reply`. "Open in herdr" calls `managers.focus` (`herdr agent focus`).
+The renderer: `routes/manager.$key.tsx` reads `managers.page(key)` on mount, on each rail push, after a reply or pick, and on each `managers:activity` push that names its key (`managers.onActivity`). `components/manager-reply-box.tsx` calls `managers.reply`. The manager's own tab has no "Open in herdr" button: `managers.focus` (`herdr agent focus`) stays in the IPC contract with no renderer caller. Only a worker's tab has the button.
 
 ## Absorbed messages (`441`)
 
