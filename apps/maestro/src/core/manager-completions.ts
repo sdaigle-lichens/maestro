@@ -8,10 +8,20 @@ import os from "node:os";
 import path from "node:path";
 import { parseFrontmatter } from "@repo/claude-fs";
 
-import type { CompletionEntry, ManagerCompletions, ManagerCompletionsResult } from "./contracts.js";
+import type {
+  CompletionEntry,
+  ManagerCompletions,
+  ManagerCompletionsResult,
+  OtherSession,
+  SessionReplyRef,
+} from "./contracts.js";
 import { discoverAgents, discoverSkills, listTrackedFiles } from "./discovery.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
 import { resolveManagerTarget } from "./manager-page.js";
+import { gitRootOf } from "./managers.js";
+import { parseSessionReplyRef } from "./session-reply.js";
+import { resolveWorkerTarget, workerReplyPane } from "./worker-conversation.js";
+import { isLinkedWorktree, mainCheckoutRoot, worktreePathFor } from "./worktree.js";
 
 export type { CompletionEntry, ManagerCompletions, ManagerCompletionsResult };
 
@@ -115,4 +125,58 @@ export async function loadManagerCompletions(key: unknown, opts: CompletionOptio
   const at = resolveManagerTarget(key, panes);
   if (!at) return { ok: false, reason: "unknown", message: `No manager is known by "${String(key)}".` };
   return { ok: true, projectRoot: at.projectRoot, completions: await readCompletions(at.projectRoot, opts) };
+}
+
+/** `454`: the task's linked worktree of `projectRoot` (`<repo>-task-<NNN>`), when it exists as one. Never throws. */
+function taskWorktreeOf(projectRoot: string, task: string | undefined): string | null {
+  if (!task) return null;
+  try {
+    const at = worktreePathFor(projectRoot, path.basename(task));
+    return at && fs.existsSync(at) && isLinkedWorktree(at) && mainCheckoutRoot(at) === projectRoot ? at : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * `454`: the reply box's lists for a worker's tab or an other session's page, for that session's own checkout root (a
+ * linked worktree included): a host worker's live pane's checkout, else its task's worktree, else its main checkout;
+ * an other session's worktree, else its main checkout. `otherSessions`: the list computed now, from `panes`.
+ * `unknown`: the ref names no ongoing worker or listed session.
+ */
+export async function loadSessionCompletions(
+  rawRef: unknown,
+  opts: CompletionOptions & {
+    herdr: HerdrPort;
+    otherSessions: (panes: HerdrPane[] | null) => Promise<OtherSession[]> | OtherSession[];
+  }
+): Promise<ManagerCompletionsResult> {
+  const ref: SessionReplyRef | null = parseSessionReplyRef(rawRef);
+  if (!ref) return { ok: false, reason: "unknown", message: "That chat is not known." };
+  let panes: HerdrPane[] | null = null;
+  try {
+    panes = await opts.herdr.listPanes();
+  } catch {
+    panes = null;
+  }
+  let root: string;
+  if (ref.kind === "worker") {
+    const found = resolveWorkerTarget(ref.key, ref.worker, panes);
+    if (!found.ok) return { ok: false, reason: "unknown", message: found.message };
+    const { manager, ongoing } = found.target;
+    const replyPane = ongoing.worker.runtime === "host" ? workerReplyPane(found.target, panes) : null;
+    const live = replyPane?.ok ? gitRootOf(replyPane.pane.cwd) : null;
+    root = live ?? taskWorktreeOf(manager.projectRoot, ongoing.worker.task) ?? manager.projectRoot;
+  } else {
+    let sessions: OtherSession[] = [];
+    try {
+      sessions = await opts.otherSessions(panes);
+    } catch {
+      sessions = [];
+    }
+    const session = sessions.find((s) => s.id === ref.id);
+    if (!session) return { ok: false, reason: "unknown", message: "That session is not live any more." };
+    root = session.worktree ?? session.projectRoot;
+  }
+  return { ok: true, projectRoot: root, completions: await readCompletions(root, opts) };
 }

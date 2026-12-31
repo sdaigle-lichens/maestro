@@ -15,7 +15,7 @@
 // State comes from `useManagers()` (main-owned, survives a project switch).
 //
 // `443`: under them, "Other sessions": every other live Claude session (not a manager here, not a worker of a live
-// manager), each opening its read-only chat and log (`/session/$id`), on its own colour (`color`, computed in core).
+// manager), each opening its chat (`454`: with a reply box) and log (`/session/$id`), on its own colour (`color`, computed in core).
 //
 // `448`: the foot holds the two notification choices (notifications, their sound), outside the scrolling area, and
 // the rail opens the manager page a notification click asked for.

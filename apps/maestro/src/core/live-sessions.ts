@@ -1,6 +1,7 @@
 // `443`: which session folder a chat view's Log tab reads, and the live sessions the sidebar lists under "Other
 // sessions". Framework-free and read only; main (src/main/session-logs.ts) supplies herdr's panes, the manager
-// rail's avatars, the worktree lister and the transcript reader.
+// rail's avatars, the worktree lister and the transcript reader. `454`: an other session's reply pane rule
+// (`otherReplyPane`) is here too; the send itself is session-reply.ts, so this module still types nothing.
 //
 // No path comes from the renderer: a ref names a manager key, a worker name recorded for it, or the id of an entry
 // in a freshly computed other-sessions list, and the folder is resolved here from the recorded state.
@@ -16,7 +17,10 @@ import type {
   SessionLogRef,
   WorkerConversationEntry,
 } from "./contracts.js";
+import { statusBlockReason } from "./checked-send.js";
+import { listEpics, listTaskScopes, readEpicState, type EpicWorker } from "./epics.js";
 import type { HerdrPane } from "./herdr-client.js";
+import { absorbedRows, readAbsorbedChain, type ReadTranscriptChain } from "./manager-absorbed.js";
 import {
   conversationEntries,
   livePaneOf,
@@ -298,32 +302,101 @@ export function listOtherSessions(ctx: OtherSessionsContext): OtherSession[] {
   );
 }
 
+// ── 454: the reply's pane rule ──────────────────────────────────────────────────────────────────
+
 /**
- * `443` `sessions:otherConversation`: an other session's chat, read only, from its transcript (its pane's folder,
- * its worktree, then its main checkout). `unknown` when `id` is not in `sessions` (the list just computed).
+ * `454`: whether `sessionId` is the kept conversation of a Docker worker recorded in `projectRoot` (any epic or task
+ * scope). Its herdr pane carries no session id, so such a session is listed with no pane even while its worker's pane
+ * is live. Never throws.
+ */
+export function isDockerWorkerSession(projectRoot: string, sessionId: string, home: string = os.homedir()): boolean {
+  let scopes: string[] = [];
+  try {
+    scopes = [...listEpics(projectRoot), ...listTaskScopes(projectRoot)];
+  } catch {
+    return false;
+  }
+  for (const scope of scopes) {
+    let workers: EpicWorker[] = [];
+    try {
+      workers = readEpicState(projectRoot, scope)?.workers ?? [];
+    } catch {
+      workers = [];
+    }
+    for (const w of workers)
+      if (w.runtime === "docker" && keptTranscriptSession(home, projectRoot, w.name) === sessionId) return true;
+  }
+  return false;
+}
+
+/** `454`: the phrase for a pane that cannot be matched to the session (a Docker worker's, which carries no session id). */
+export const PANE_NOT_MATCHED = "its herdr pane can't be matched to this session";
+
+/**
+ * `454`: the pane a reply to an other session may be typed into, from `panes` (the list `session` was computed from),
+ * or why not, as a phrase: its listed pane, live in `panes`, carrying this session's id. With no pane: herdr is
+ * unavailable, the session is a Docker worker's (`dockerWorker`: the true reason, its pane can't be matched), or it
+ * has none. The status rule is the send's (session-reply.ts).
+ */
+export function otherReplyPane(
+  session: OtherSession,
+  panes: HerdrPane[] | null,
+  dockerWorker: () => boolean
+): { ok: true; pane: HerdrPane } | { ok: false; why: string } {
+  if (!session.paneId) {
+    if (!panes) return { ok: false, why: "herdr is not available" };
+    return { ok: false, why: dockerWorker() ? PANE_NOT_MATCHED : "it has no herdr pane" };
+  }
+  const pane = panes?.find((p) => p.paneId === session.paneId) ?? null;
+  if (!pane) return { ok: false, why: "its herdr pane is not running" };
+  if (pane.sessionId !== session.sessionId) return { ok: false, why: PANE_NOT_MATCHED };
+  return { ok: true, pane };
+}
+
+export interface OtherConversationOptions {
+  readMessages: ReadMessages;
+  /** `454`: the raw chain with unclear queued prompts (`cachedChainReader(..., { unclear: true })`): the rows it read mid-turn. */
+  readChain?: ReadTranscriptChain;
+  home?: string;
+}
+
+/**
+ * `443` `sessions:otherConversation`: an other session's chat from its transcript (its pane's folder, its worktree,
+ * then its main checkout). `unknown` when `id` is not in `sessions` (the list just computed). `454`: with the
+ * messages it read mid-turn (`441`'s absorbed rows, unclear ones unattributed) and the reply box's state (display
+ * only, from `panes`).
  */
 export async function loadOtherConversation(
   id: unknown,
   sessions: readonly OtherSession[],
   panes: HerdrPane[] | null,
-  readMessages: ReadMessages
+  opts: OtherConversationOptions | ReadMessages
 ): Promise<OtherSessionConversationResult> {
+  const o: OtherConversationOptions = typeof opts === "function" ? { readMessages: opts } : opts;
   const session = typeof id === "string" ? sessions.find((s) => s.id === id) : undefined;
   if (!session) return { ok: false, reason: "unknown", message: "That session is not live any more." };
   const pane = session.paneId ? (panes?.find((p) => p.paneId === session.paneId) ?? null) : null;
-  const messages = await readManagerTranscript(readMessages, session.sessionId, [
-    pane?.cwd ?? "",
-    session.worktree ?? "",
-    session.projectRoot,
+  const dirs = [pane?.cwd ?? "", session.worktree ?? "", session.projectRoot];
+  const [messages, chain] = await Promise.all([
+    readManagerTranscript(o.readMessages, session.sessionId, dirs),
+    o.readChain ? readAbsorbedChain(o.readChain, session.sessionId, dirs) : null,
   ]);
-  const all: WorkerConversationEntry[] = workerConversationEntries(conversationEntries(messages));
+  const all: WorkerConversationEntry[] = workerConversationEntries(
+    conversationEntries(messages, absorbedRows(messages, chain))
+  );
   const readable = messages.length > 0;
+  const replyPane = otherReplyPane(session, panes, () =>
+    isDockerWorkerSession(session.projectRoot, session.sessionId, o.home)
+  );
+  const why = replyPane.ok ? statusBlockReason(replyPane.pane.agentStatus) : replyPane.why;
   return {
     ok: true,
     conversation: {
       session,
       readable,
       unreadableReason: readable ? null : noReadableConversation("its transcript could not be found or read"),
+      canReply: why === null,
+      replyBlockedReason: why === null ? null : `Replies are off: ${why}.`,
       entries: all.slice(-MANAGER_PAGE_MAX_ENTRIES),
       omittedEntries: Math.max(0, all.length - MANAGER_PAGE_MAX_ENTRIES),
     },

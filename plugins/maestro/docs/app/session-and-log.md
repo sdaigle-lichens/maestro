@@ -37,7 +37,10 @@ separately, not the one you're talking to in the pane.
 
 **Other sessions**, a section of the sidebar, lists the live sessions that are not a manager and
 not already in a live manager's tabs, such as a session started outside any epic or a worker whose
-manager is closed. Each opens read only, with the same Chat / Log switch. A session leaves the list
+manager is closed. Each opens with the same Chat / Log switch and a reply box: what you type goes to
+that session's herdr pane as your own message, as if typed in herdr. The box stays read only, with
+the reason, for a session with no herdr pane and for a Docker worker whose manager is closed (its
+pane can't be matched to the session). A session leaves the list
 once it closes; one that comes back (after the computer slept, say) shows again.
 
 A closed session appears nowhere in the app, but its log folder is kept for 7 days after its last

@@ -1,4 +1,4 @@
-// `442`: the manager page's worker tabs, read only (core/worker-conversation.ts). Real epic state, real transcript
+// `442`: the manager page's worker tabs (core/worker-conversation.ts; `454`: their reply is session-reply.ts's). Real epic state, real transcript
 // files under a temp CLAUDE_CONFIG_DIR read by the SDK's own readers (no mock of a reader), a fake herdr (HerdrPort)
 // and a temp HOME for a Docker worker's kept folder. Covers the ongoing tabs, the read-only target and its refusals,
 // the reply/pick/menu refusals for a worker, the host and Docker refusals, the kept-transcript reader's edges, the
@@ -290,7 +290,7 @@ function resolved(list: HerdrPane[] | null = panes(), name = "w-host") {
   return r.target;
 }
 
-describe("worker target (442): read only, a worker is never a manager", () => {
+describe("worker target (442): a worker is never a manager", () => {
   it("resolves an unfinished worker of the manager key, and refuses a finished or unknown name", () => {
     expect(resolveWorkerTarget(key, "w-host", panes()).ok).toBe(true);
     finishWorker(root, "billing", "w-dock", home);

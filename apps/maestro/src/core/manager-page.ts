@@ -24,6 +24,7 @@ import type {
   ManagerToolCall,
 } from "./contracts.js";
 import { listEpics, readEpicState } from "./epics.js";
+import { checkedSend, screenRefusalFor, type SendLookup } from "./checked-send.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
 import { absorbedRows, readAbsorbedChain, type AbsorbedRow, type ReadTranscriptChain } from "./manager-absorbed.js";
 import { parseEscalationAnswers } from "./manager-approval.js";
@@ -40,7 +41,6 @@ import {
   pageMenu,
   pendingToolUses,
   sameScreen,
-  screenMenuCheck,
 } from "./manager-menu.js";
 import {
   findLiveManager,
@@ -128,21 +128,6 @@ export function pickRefusal(
 
 // ── 436: never type into an open menu ───────────────────────────────────────────────────────────
 
-const MENU_OPEN = {
-  reason: "menu",
-  message: "A menu is open in the manager's pane. Nothing was sent: answer it in herdr.",
-} as const;
-
-const SCREEN_UNCLEAR = {
-  reason: "menu",
-  message: "The page cannot tell whether a menu is open in the manager's pane. Nothing was sent: answer in herdr.",
-} as const;
-
-const SCREEN_UNREAD = {
-  reason: "menu",
-  message: "The manager's screen could not be read. Nothing was sent: answer in herdr.",
-} as const;
-
 /**
  * `445`: the reply box's reason while an approval menu is recognised under herdr's `idle` or `done`: the page
  * shows Approve and Reject for it. Display only: a sent reply is still judged by `replyRefusal` and the screen
@@ -161,9 +146,7 @@ const PENDING_MENU = {
 
 /** The refusal for a screen that is not clearly free of a menu (`screenMenuCheck`), or null for `no-menu`. */
 function screenRefusal(screen: string | null): { reason: "menu"; message: string } | null {
-  if (screen === null) return SCREEN_UNREAD;
-  const check = screenMenuCheck(screen);
-  return check === "no-menu" ? null : check === "menu" ? MENU_OPEN : SCREEN_UNCLEAR;
+  return screenRefusalFor("manager", screen);
 }
 
 // ── the conversation ─────────────────────────────────────────────────────────────────────────────
@@ -507,24 +490,25 @@ export async function replyToManager(
   if (!found) return { ok: false, reason: "unknown", message: unknownKey(key) };
   if (typeof text !== "string" || text.trim() === "")
     return { ok: false, reason: "empty", message: "Type a reply first. Nothing was sent." };
-  const live = found.pane;
-  const state = live ? stateOf(live.agentStatus) : null;
-  const refusal = replyRefusal(state);
-  if (refusal || !live) return { ok: false, ...(refusal ?? NOT_LIVE) };
-  const menu = screenRefusal(await readScreen(herdr, live.paneId));
-  if (menu) return { ok: false, ...menu };
-  const fresh = await livePane(found.target, herdr);
-  if (!fresh) return { ok: false, ...NOT_LIVE };
-  if (fresh.paneId !== live.paneId || fresh.sessionId !== live.sessionId) return { ok: false, ...PANE_CHANGED };
-  const freshState = stateOf(fresh.agentStatus);
-  const lastRefusal = replyRefusal(freshState);
-  if (lastRefusal || (freshState !== "waiting" && freshState !== "working"))
-    return { ok: false, ...(lastRefusal ?? NOT_LIVE) };
-  const sentAt = now().toISOString();
-  const sent = await herdr.promptAgent(fresh.paneId, text);
-  return sent.ok
-    ? { ok: true, state: freshState, sentAt }
-    : { ok: false, reason: "failed", message: `herdr did not send the reply: ${sent.error}` };
+  // `454`: the one checked send, shared with the worker and other-session chats (checked-send.ts).
+  const lookup = async (): Promise<SendLookup> => {
+    const pane = await livePane(found.target, herdr);
+    return pane ? { ok: true, pane } : { ok: false, ...NOT_LIVE };
+  };
+  const sent = await checkedSend(
+    {
+      herdr,
+      lookup,
+      stateRefusal: (pane) => replyRefusal(stateOf(pane.agentStatus)),
+      owner: "manager",
+      changed: PANE_CHANGED.message,
+      send: (pane) => herdr.promptAgent(pane.paneId, text),
+      failed: "herdr did not send the reply",
+      now,
+    },
+    found.pane ? { ok: true, pane: found.pane } : { ok: false, ...NOT_LIVE }
+  );
+  return sent as ManagerReplyResult;
 }
 
 const QUESTION_CHANGED = {
