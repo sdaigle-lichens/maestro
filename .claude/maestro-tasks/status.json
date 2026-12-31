@@ -3724,5 +3724,10 @@
       "452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md"
     ],
     "epic": "manager-sidebar"
+  },
+  "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md": {
+    "status": "ready",
+    "blockedBy": [],
+    "epic": "manager-sidebar"
   }
 }
