@@ -12,6 +12,7 @@
     "src/core/contracts.ts",
     "src/core/hook-registrations.ts",
     "src/core/manager-review-label.ts",
+    "src/core/reply-pending.ts",
     "src/core/text.ts",
     // Only because `contracts.ts` re-exports the config model from it, and a composite project
     // must list every file in its program. Renderer code imports `contracts`, never this — which

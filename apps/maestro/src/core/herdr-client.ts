@@ -1,5 +1,6 @@
 // `267`: the app's one herdr client. Every herdr call the manager-sidebar epic needs lives here: list the
-// panes, read one pane's screen, prompt its agent, send it keys, focus it. worker-delivery.ts keeps its own
+// panes, read one pane's screen, prompt its agent, send it keys, focus it, and (`454`) read the program in front
+// of a pane and type a line into a Docker worker's pane (`herdr pane run`). worker-delivery.ts keeps its own
 // `herdr pane run` / `herdr pane close` for the plugin side; this module is app-only and never bundled.
 //
 // The epic's client rules (EPIC.md "The app is a full herdr client"):
@@ -51,6 +52,26 @@ export interface HerdrPort {
   sendKeys(paneId: string, keys: string[]): Promise<HerdrAction>;
   /** Brings herdr to that pane (`herdr agent focus`). */
   focusPane(paneId: string): Promise<HerdrAction>;
+  /**
+   * `454`: the program in front of the pane (`herdr pane process-info --pane <pane>`), reduced to what the Docker
+   * reply check needs, or null when it cannot be read with certainty. The raw answer (the whole launch command) is
+   * never returned. Optional: a port without it can never send to a Docker worker.
+   */
+  paneProcess?(paneId: string): Promise<HerdrPaneProcess | null>;
+  /**
+   * `454`: types one line into the pane (`herdr pane run <pane> <text>`), the way the manager's own messages reach a
+   * Docker worker. herdr makes none of its agent checks here: the caller makes them all. A text holding a line break
+   * is refused. Optional: a port without it can never send to a Docker worker.
+   */
+  runInPane?(paneId: string, text: string): Promise<HerdrAction>;
+}
+
+/** `454`: the pane's front program as the Docker reply check reads it: its name and its `docker run --name`. */
+export interface HerdrPaneProcess {
+  /** The program's base name (`docker`, `zsh`, ...). */
+  program: string;
+  /** The `--name` of a `docker run` (or `docker container run`) in front, else null. */
+  containerName: string | null;
 }
 
 /**
@@ -126,6 +147,149 @@ export function parsePaneList(stdout: string): HerdrPane[] | null {
   return panes;
 }
 
+function obj(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
+function baseName(value: string): string {
+  return value.split(/[\\/]/).pop() ?? value;
+}
+
+/**
+ * The front process of herdr 0.9.5's answer, `{result: {process_info: {foreground_processes: [...]}}}`: the list's
+ * first entry (a Docker worker's pane lists `docker`, then the launcher's `node`). Any other shape is null.
+ */
+function frontProcess(doc: unknown): Record<string, unknown> | null {
+  const info = obj(obj(obj(doc)?.result)?.process_info);
+  const list = info?.foreground_processes;
+  if (!Array.isArray(list) || list.length === 0) return null;
+  return obj(list[0]);
+}
+
+/** A process record's `argv`: a non-empty array of strings, else null. */
+function argvOf(p: Record<string, unknown>): string[] | null {
+  const v = p.argv;
+  if (!Array.isArray(v) || v.length === 0 || !v.every((w) => typeof w === "string")) return null;
+  return v as string[];
+}
+
+/** `docker run` options that take no value, as a worker launch may spell them. */
+const DOCKER_RUN_FLAGS = new Set([
+  "-i",
+  "-t",
+  "-it",
+  "-ti",
+  "-d",
+  "--interactive",
+  "--tty",
+  "--detach",
+  "--rm",
+  "--init",
+  "--privileged",
+  "--read-only",
+]);
+/** `docker run` options that take the next word as their value (when not written `--opt=value`). */
+const DOCKER_RUN_VALUE_OPTIONS = new Set([
+  "--name",
+  "-e",
+  "--env",
+  "--env-file",
+  "-v",
+  "--volume",
+  "--mount",
+  "-w",
+  "--workdir",
+  "--network",
+  "--net",
+  "--network-alias",
+  "-l",
+  "--label",
+  "--label-file",
+  "-u",
+  "--user",
+  "--entrypoint",
+  "-p",
+  "--publish",
+  "--add-host",
+  "--cap-add",
+  "--cap-drop",
+  "-h",
+  "--hostname",
+  "--platform",
+  "--pull",
+  "-m",
+  "--memory",
+  "--cpus",
+  "--security-opt",
+  "--tmpfs",
+  "--device",
+  "--group-add",
+  "--ulimit",
+  "--shm-size",
+  "--restart",
+  "--ipc",
+  "--pid",
+  "--userns",
+  "--gpus",
+  "--runtime",
+  "--dns",
+  "--expose",
+  "--log-driver",
+  "--log-opt",
+  "--stop-signal",
+  "--stop-timeout",
+]);
+
+/**
+ * The `--name` of a `docker run` argv, read only among docker run's own options, which end at the image (the first
+ * word that is not an option or an option's value). A `--name` after the image is the container command's. Null
+ * (refused by the caller) when there is none before the image, there are two, an option is one this list does not
+ * know (its value could not be told from the image), or a `--` comes first.
+ */
+function dockerRunName(argv: string[]): string | null {
+  const rest = argv[1] === "run" ? argv.slice(2) : argv[1] === "container" && argv[2] === "run" ? argv.slice(3) : null;
+  if (!rest) return null;
+  let name: string | null = null;
+  let names = 0;
+  for (let i = 0; i < rest.length; i++) {
+    const word = rest[i] as string;
+    if (!word.startsWith("-")) return names === 1 ? name : null; // the image: docker's own options end here
+    if (word === "--") return null;
+    if (DOCKER_RUN_FLAGS.has(word)) continue;
+    const eq = word.indexOf("=");
+    const option = word.startsWith("--") && eq > 0 ? word.slice(0, eq) : word;
+    if (!DOCKER_RUN_VALUE_OPTIONS.has(option)) return null;
+    let value: string | undefined;
+    if (option !== word) value = word.slice(eq + 1);
+    else value = rest[++i];
+    if (value === undefined) return null;
+    if (option === "--name") {
+      name = value;
+      names++;
+    }
+  }
+  return null; // no image: not a run this check can read
+}
+
+/**
+ * `454`: `herdr pane process-info`'s answer reduced to the front program and its `docker run --name`, or null when
+ * it cannot be read with certainty: not herdr 0.9.5's shape, no front process, no `argv`, or a `name` or `argv0` that
+ * disagrees with `argv[0]`'s base name. Exported for tests; nothing else of the answer leaves this function.
+ */
+export function parsePaneProcess(stdout: string): HerdrPaneProcess | null {
+  if (herdrErrorText(stdout)) return null;
+  const front = frontProcess(parseJson(stdout));
+  if (!front) return null;
+  const argv = argvOf(front);
+  if (!argv || !argv[0]) return null;
+  const program = baseName(argv[0]);
+  const name = str(front.name);
+  if (!program || name === null || baseName(name.trim()) !== program) return null;
+  const argv0 = str(front.argv0);
+  if (argv0 !== null && baseName(argv0.trim()) !== program) return null;
+  return { program, containerName: program === "docker" ? dockerRunName(argv) : null };
+}
+
 /** Runs one herdr argv. Never throws: a missing binary, a timeout or a non-zero exit is `ok: false`. */
 export type HerdrExec = (args: string[]) => Promise<{ ok: boolean; stdout: string; stderr: string }>;
 
@@ -176,6 +340,22 @@ export function herdrOver(exec: HerdrExec): HerdrPort {
         ? Promise.resolve({ ok: false, error: "no keys to send" })
         : act(["agent", "send-keys", paneId, ...keys], paneId),
     focusPane: (paneId) => act(["agent", "focus", paneId], paneId),
+    async paneProcess(paneId) {
+      if (!isHerdrPaneId(paneId)) return null;
+      try {
+        const r = await exec(["pane", "process-info", "--pane", paneId]);
+        return r.ok ? parsePaneProcess(r.stdout) : null;
+      } catch {
+        return null;
+      }
+    },
+    runInPane(paneId, text) {
+      if (/[\r\n]/.test(text)) return Promise.resolve({ ok: false, error: "the text holds a line break" });
+      if (text.trim() === "") return Promise.resolve({ ok: false, error: "no text to send" });
+      // One argv word, never with a `--` before it: herdr 0.9.5 takes a dash-leading text as the text (`-x`, even
+      // `--help`), and an added `--` might be typed into the pane literally.
+      return act(["pane", "run", paneId, text], paneId);
+    },
   };
 }
 

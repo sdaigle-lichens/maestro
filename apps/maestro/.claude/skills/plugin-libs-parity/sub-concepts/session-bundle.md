@@ -10,7 +10,16 @@ each module is for, its callers where a stale bundle matters, and its traps.
 
 - `session-paths.ts`: `resolveSessionId`, `sessionPathsFor`, `ensureSessionPaths`, `listSessionIds`,
   `removeSessionState`, `LEGACY_SESSION_FILES`, `SESSION_START_MARK_NAME`…
+  - `451`: `ensureSessionPaths` answers `null` for a session the app swept, unless its fourth argument says
+    `revive`. Silent: a stale bundle ignores the argument and remakes the folder.
 - `session-runtime.ts`: `ensureSessionRunId`, `SESSION_LOG_FILE`.
+- `session-state.ts` (`451`): every `session.json` write, under the session's lock and onto a fresh read.
+  `updateSessionState` (change part of it), `writeSessionChange` (apply a state computed earlier),
+  `readSessionStrict`, `withSessionStateLock`, `isSessionStateUnreadable`; `dir-lock.ts`: `isDirLockBusy`.
+  The hooks (`maestro-subagent-log.js`, `maestro-next-action.js`, `maestro-handback-gate.js`) and
+  `maestro-resume-target.cjs` call them inside a fail-open try, so a stale bundle is silent there: marks are
+  not recorded, the hand-back gate never refuses, a prompt that settles a run gets no next action. Also called by
+  `maestro-inject-agent-context.js`, `maestro-task-status.cjs` and `maestro-set-session-workflow.cjs`.
 - `session-name.ts`: `sessionNameFor`, `entranceRoleFor`, `noteEntrance`, `titleFor`,
   `storedSessionName`, `rederiveSessionName` (also reads `managed-tasks/*/state.json` since `235`: same
   arity, different answer). Read by `maestro-session-name.js`, `maestro-task-status.cjs claim` and
@@ -104,8 +113,8 @@ each module is for, its callers where a stale bundle matters, and its traps.
 - `348`: `plan.ts` (the success-path plan: `planOf`, `buildPlan`, `planForWorkflow`, `setPlanStep`,
   `resetFrom`, `renderPlan`, `unfinishedSteps`, `advancePlan`…), `handback-judge.ts` (the one hand-back
   judge: `judgeReport`, `handbackRoute`, `recordedWorkflow`) and `next-action.ts` (`nextAction`,
-  `settleHandback`, `isRunSettled`, `runKey`, `edgeCommand`, `parseReportEnvelopes`,
-  `mergeSettledWrite`…). Callers: `maestro-task-status.cjs` (`plan`, `plan-step`, `next`),
+  `settleHandback`, `isRunSettled`, `runKey`, `edgeCommand`, `parseReportEnvelopes`; `mergeSettledWrite` is
+  re-exported from `session-state.ts`). Callers: `maestro-task-status.cjs` (`plan`, `plan-step`, `next`),
   `maestro-set-session-workflow.cjs`, the SubagentStop hook, and `maestro-next-action.js`
   (`UserPromptSubmit`), whose fail-open try makes a stale bundle silent: it prints no next action.
 - `fork-template.ts`: `forkTemplateOf`, `templateNameOf` (a fork's template, from
@@ -152,7 +161,8 @@ each module is for, its callers where a stale bundle matters, and its traps.
     `readFileNoFollow` (`310`: no-follow writes for the unsandboxed host prepare inside a worker-writable
     worktree; see `guard-design`). `maestro-task-status.cjs` has no guard.
 - `worktree-teardown.ts` (`284`): `runProjectCommand`, `tearDownWorktree`, `trustedTeardownCommand`,
-  `teardownConfigRef`, `afterFailedRemoval`; `teardown-run-files.ts`: `teardownRunFiles`.
+  `teardownConfigRef`, `afterFailedRemoval`, `teardownRanNote` (also used by `maestro-epic.cjs`);
+  `teardown-run-files.ts`: `teardownRunFiles`.
   `maestro-task-status.cjs` and `maestro-epic.cjs` have no guard, and `trustedTeardownCommand` runs on
   every merge even with no teardown set, so **a stale bundle breaks every merge**.
 - `landing-guards.ts`: `gitTopLevel`, `trackerRelPath`, `locallyModifiedPaths`, `compareWithBranch`,

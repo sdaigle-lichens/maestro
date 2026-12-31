@@ -1,23 +1,37 @@
-// /session/$id — `443`: one of the sidebar's "Other sessions", read only: its chat and its log behind a Chat / Log
-// switch. `id` is main's id from `sessions.other()`; main resolves everything from it (never a path). Nothing can be
-// sent from here: no reply box, no menu, no focus. Answer the session where it runs.
+// /session/$id — `443`: one of the sidebar's "Other sessions": its chat and its log behind a Chat / Log switch. `id` is
+// main's id from `sessions.other()`; main resolves everything from it (never a path). No menu, no picks, no focus.
+// `454`: a reply box under the chat sends through `sessions.reply({kind: "other", id}, text)`: main finds the session's
+// live herdr pane again and checks it in full before typing. A session with no herdr pane (or a Docker worker whose
+// manager is closed: its pane can't be matched to the session) keeps the box disabled with main's reason. A sent text
+// shows as a waiting row until the transcript holds it, also when the session reads it mid-turn; a refusal keeps the
+// draft and shows why.
 //
 // The page follows the provider's list (`useManagers().others`): once the session is no longer listed (it ended), the
 // page says so and shows nothing of it; it comes back when a later list has it again (e.g. after the computer slept).
 // The chat is read on open and every `OTHER_CHAT_POLL_MS` while shown; the log is tailed only while Log is shown.
 
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import TopNav from "../components/top-nav";
 import ChatLogSwitch from "../components/chat-log-switch";
 import SessionLogPanel from "../components/session-log-panel";
 import { WorkerRow } from "../components/worker-chat";
-import { ChatConversation, OmittedNote, PAGE_COLUMN } from "../components/manager-chat";
+import { ChatConversation, OmittedNote, PAGE_COLUMN, PendingRow } from "../components/manager-chat";
+import { ChatReplyBox, type ReplyCompletions, type ReplySendOutcome } from "../components/manager-reply-box";
+import {
+  SESSION_TEXT_ROW_KINDS,
+  customSlashNames,
+  pendingFor,
+  unmatchedPendingReplies,
+  type PendingReply,
+  type SentText,
+} from "../utils/manager-page";
+import { sessionDraftKey, sessionReplyHint, sessionReplyOutcome } from "../utils/session-reply";
 import { callMain } from "../utils/call-main";
 import { useManagers } from "../utils/managers-context";
 import { OTHER_CHAT_POLL_MS, otherSessionStateLabel, otherSessionStatus } from "../utils/other-sessions";
 import type { ChatView } from "../utils/chat-log-view";
-import type { OtherSession, OtherSessionConversation } from "../../../shared/ipc";
+import type { OtherSession, OtherSessionConversation, SessionReplyRef } from "../../../shared/ipc";
 
 export const Route = createFileRoute("/session/$id")({
   component: OtherSessionRoute,
@@ -85,7 +99,7 @@ function OtherSessionView({ id }: { id: string }) {
           </div>
         ) : (
           <div role="tabpanel" aria-label={found.session.name} className="flex min-h-0 flex-1 flex-col">
-            <OtherSessionChat id={id} />
+            <OtherSessionChat id={id} name={found.session.name} />
           </div>
         )}
       </div>
@@ -98,8 +112,8 @@ type ChatLoad =
   | { status: "error"; message: string }
   | { status: "ready"; conversation: OtherSessionConversation };
 
-/** The session's chat, read only, through the shared chat pieces. */
-function OtherSessionChat({ id }: { id: string }) {
+/** The session's chat through the shared chat pieces, and (`454`) its reply box. */
+function OtherSessionChat({ id, name }: { id: string; name: string }) {
   const [load, setLoad] = useState<ChatLoad>({ status: "loading" });
   const request = useRef(0);
 
@@ -126,7 +140,53 @@ function OtherSessionChat({ id }: { id: string }) {
   }, [read]);
 
   const conversation = load.status === "ready" ? load.conversation : null;
-  const entries = conversation?.readable ? conversation.entries : [];
+  const entries = useMemo(() => (conversation?.readable ? conversation.entries : []), [conversation]);
+
+  // `454`: the reply box: this session's ref (never a pane id), its completions (its own checkout), its waiting rows.
+  const replyRef = useMemo<SessionReplyRef>(() => ({ kind: "other", id }), [id]);
+  const [completions, setCompletions] = useState<ReplyCompletions | null>(null);
+  useEffect(() => {
+    let live = true;
+    void callMain(() => window.maestro.sessions.completions(replyRef)).then((res) => {
+      if (live && res.ok && res.value.ok)
+        setCompletions({ projectRoot: res.value.projectRoot, completions: res.value.completions });
+    });
+    return () => {
+      live = false;
+    };
+  }, [replyRef]);
+  const [pending, setPending] = useState<PendingReply[]>([]);
+  const pendingSeq = useRef(0);
+  const ownSend = useRef(false);
+
+  const send = useCallback(
+    async (text: string): Promise<ReplySendOutcome> => {
+      const res = await callMain(() => window.maestro.sessions.reply(replyRef, text));
+      return sessionReplyOutcome(res.ok ? res.value : res);
+    },
+    [replyRef]
+  );
+
+  const onSent = useCallback(
+    (sent: SentText | null): void => {
+      const row = sent ? pendingFor(sent, customSlashNames(completions?.completions)) : null;
+      if (row) {
+        ownSend.current = true;
+        setPending((prev) => [...prev, { ...row, id: `other-pending-${++pendingSeq.current}` }]);
+      }
+      void read();
+    },
+    [completions, read]
+  );
+
+  // Drop the waiting rows the transcript now shows, mid-turn reads included.
+  useEffect(() => {
+    setPending((prev) => {
+      const next = unmatchedPendingReplies(entries, prev, SESSION_TEXT_ROW_KINDS);
+      return next.length === prev.length ? prev : next;
+    });
+  }, [entries]);
+  const shownPending = unmatchedPendingReplies(entries, pending, SESSION_TEXT_ROW_KINDS);
 
   return (
     <div data-testid="other-session-chat" className="flex min-h-0 flex-1 flex-col">
@@ -142,22 +202,37 @@ function OtherSessionChat({ id }: { id: string }) {
         </p>
       ) : (
         <ChatConversation
-          rows={{ entries: entries.map((e) => e.id), pending: [] }}
+          rows={{ entries: entries.map((e) => e.id), pending: shownPending.map((p) => p.id) }}
           working={false}
+          ownSend={ownSend}
           testId="other-session-conversation"
         >
           <OmittedNote count={load.conversation.omittedEntries} />
-          {entries.length === 0 ? (
+          {entries.length === 0 && shownPending.length === 0 ? (
             <p className="m-0 text-[13px] text-maestro-muted">No conversation recorded for this session yet.</p>
           ) : (
             entries.map((entry) => <WorkerRow key={entry.id} entry={entry} testId="other-session-entry" />)
           )}
+          {shownPending.map((p) => (
+            <PendingRow key={p.id} reply={p} testId="other-session-entry" />
+          ))}
         </ChatConversation>
       )}
       <div className="border-t border-maestro bg-maestro">
-        <p className={`${PAGE_COLUMN} m-0 py-2 text-xs text-maestro-muted`}>
-          Read only: answer this session where it runs.
-        </p>
+        <div className={`${PAGE_COLUMN} py-2`}>
+          <ChatReplyBox
+            draftKey={sessionDraftKey(replyRef)}
+            label={`Reply to ${name}`}
+            canReply={!!conversation?.canReply}
+            hint={sessionReplyHint(conversation)}
+            placeholder="Reply to this session: / for skills, @ for agents and files (Enter sends, Shift+Enter adds a line)"
+            disabledPlaceholder="This session can't take a reply right now"
+            completions={completions}
+            send={send}
+            onSent={onSent}
+            testId="other-session-reply"
+          />
+        </div>
       </div>
     </div>
   );

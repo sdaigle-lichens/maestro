@@ -67,7 +67,8 @@ the approval, human-review and question gates, and parts of `maestro-task-status
   `mergeOutcomeMessage`, `answerMessage`, `approvalDecisionMessage`, `herdrPaneRunner`;
   `mergeOutcomeNotifiesWorker` (called inside the merge-outcome try/catch: no message, never a failed
   merge); `closeWorkerPane`, `closeReport` (`maestro-epic.cjs close-worker`, for a merged Docker worker's
-  pane).
+  pane); `hostLaunchDisagreement` (`447`, `finish-worker` of a host worker: why its exempt form is refused,
+  when the launch record says the task ran in Docker; `null` for a missing or unreadable record).
 - `worker-question-gate.ts`: `checkWorkerQuestion`, `workerQuestionRefusal`, `filedQuestionsReason`,
   `partlyFiledQuestionsReason`, `questionGateDenial` (the whole deny of `maestro-worker-question-gate.js`,
   which never throws; an older bundle keeps the manual refusal text). `worker-question-filing.ts`:

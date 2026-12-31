@@ -79,12 +79,25 @@ export const sessionLog = {
         session: otherSession,
         readable: true,
         unreadableReason: null,
+        // `454`: the stub session has no herdr pane, so its reply box shows why it is off.
+        canReply: false,
+        replyBlockedReason: "Replies are off: this session has no herdr pane.",
         entries: [
           { kind: "user", id: "u1", text: "Merge origin/main and resolve the conflicts." },
           { kind: "worker", id: "w1", text: "Conflicts resolved in 3 files; typecheck passes." },
         ],
         omittedEntries: 0,
       },
+    }),
+    reply: async () => ({
+      ok: false,
+      reason: "not-live",
+      message: "This session has no herdr pane. Nothing was sent.",
+    }),
+    completions: async () => ({
+      ok: true,
+      projectRoot: maestroRoot,
+      completions: { slash: [], agents: [], files: [], filesTruncated: false },
     }),
   },
 };

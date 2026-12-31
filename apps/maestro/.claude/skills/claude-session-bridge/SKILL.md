@@ -3,8 +3,8 @@ name: claude-session-bridge
 description: "How the desktop app runs Claude: the preview, token and run pipeline, the live Agent SDK pane session, the refusal routes, and pure scope, budget, permission and resume modules. Use when asking how a run starts, why a read or write was refused, where a prompt comes from, or how a session resumes."
 metadata:
   type: concept-skill
-  version: "2.22"
-  last-update: 934603478b11b10b7712b6a846de336ba53eda5b
+  version: "2.24"
+  last-update: ea505789dbd7bcccf9b4de7ae8e30efe6a6bf2d9
 ---
 
 # Claude session bridge
@@ -110,10 +110,15 @@ Each is named here and reasoned out in the sub-concept linked beside it.
   calls stay out of the Log tab — [agent-sdk](sub-concepts/agent-sdk.md).
 - **The pane's transcript must be cleared BEFORE a resume round trip**, and `SessionProvider` must
   stay at the renderer root — [pane-in-the-renderer](sub-concepts/pane-in-the-renderer.md).
-- **`session-runtime.ts`, `session-log.ts`, `session-paths.ts`, `session-name.ts`, `session-title.ts`,
-  `session-sweep.ts`, `session-usage.ts` and `session-ipc.ts` are not this concept**, despite the
-  prefix. They read and decide about the hook-written session files under `<project>/.claude/` (log,
-  names, titles, sweep, context usage) — see `maestro-architecture` and `log-view`.
+- **`session-runtime.ts`, `session-state.ts`, `session-log.ts`, `session-paths.ts`, `session-name.ts`,
+  `session-title.ts`, `session-heartbeat.ts`, `session-end.ts`, `session-sweep.ts`, `session-usage.ts` and
+  `session-ipc.ts` are not this concept**, despite the prefix. They read, write and decide about the hooks'
+  session files under `<project>/.claude/` (state, log, names, titles, liveness, end, sweep, context usage) —
+  see `maestro-architecture` (its `session-state` sub-concept for the locked `session.json` writes, `451`) and
+  `log-view`.
+- **`session-reply.ts` (`454`) is not this concept either.** It types a reply into the herdr pane of a worker or
+  another terminal session, one the app did not start; no token, SDK session or `canUseTool` is involved. See
+  [`managers-rail`](../managers-rail/SKILL.md).
 
 ## The invariants are asserted
 
@@ -127,9 +132,9 @@ go green is the failure mode it exists to catch.
 | Modules that resolve the CLI path                      | `agent-sdk.ts`, `claude-preview.ts`                                |
 | Modules that claim a token (purpose pinned per module) | `ccusage.ts`, `claude-run.ts`                                      |
 | Modules that import `child_process` | `approval-guard.ts`, `ccusage.ts`, `claude-run.ts`, `discovery.ts`, `epic-boundary.ts`, `git.ts`, `herdr-client.ts` (`267`: the app's one herdr client, see [`managers-rail`](../managers-rail/SKILL.md)), `herdr-events.ts` (`363`: `herdr status server` for the event socket's path, see [`managers-rail`](../managers-rail/SKILL.md)), `install.ts`, `rules.ts`, `worker-delivery.ts`, `worker-launcher.ts` (`181`: the `docker info` probe and the project's worker launcher, for `/maestro`'s Docker section), `worktree-list.ts` |
+| `--permission-mode acceptEdits`                        | nowhere in the app                                                 |
 
 A binary the app runs that is not the `claude` CLI (`git`, `herdr`) is found with `resolveOnPath` from `claude-cli.ts` on the GUI PATH (`claudeChildPath`), never by a bare name on `execFile`; `git.ts` is the pattern.
-| `--permission-mode acceptEdits`                        | nowhere in the app                                                 |
 
 `test/core/claude.test.ts` walks `claude-preview.ts`'s **transitive** import graph and fails if a
 spawn reaches it. That is why the settings cascade is handed in as a `SettingsPort` rather than

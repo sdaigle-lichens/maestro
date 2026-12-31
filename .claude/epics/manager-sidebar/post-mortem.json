@@ -606,6 +606,76 @@
       "topic": "reviewer-checks",
       "priority": "low",
       "status": "unreviewed"
+    },
+    {
+      "id": "p045",
+      "source": {
+        "kind": "worker",
+        "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+        "session": "manager-sidebar-454"
+      },
+      "at": "2026-12-31T02:00:43.571Z",
+      "description": "Backend guessed the herdr pane process-info JSON shape and added \"--\" before dash-led text without verifying herdr; cold review FAIL, one extra backend round.",
+      "evidence": "cold review round 1: parser read keys not in result.process_info.foreground_processes[]; runInPane added \"--\" (herdr-client.ts:159-174, :280)",
+      "topic": "unverified external CLI shape",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p046",
+      "source": {
+        "kind": "worker",
+        "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+        "session": "manager-sidebar-454"
+      },
+      "at": "2026-12-31T02:00:43.782Z",
+      "description": "Docker container-name check accepted a --name placed after the docker image, a guard bypass; caught only by @test probes, cost backend round 3 plus frontend and cold re-review rounds.",
+      "evidence": "test round 2: just affected-tests exit 1 on tree 9cda91f, 2 failed --name probes in herdr-reply-454.test.ts",
+      "topic": "guard parser fail-open",
+      "priority": "high",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p047",
+      "source": {
+        "kind": "worker",
+        "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+        "session": "manager-sidebar-454"
+      },
+      "at": "2026-12-31T02:00:43.993Z",
+      "description": "Builders missed plugins/maestro/docs/app/session-and-log.md:40 (\"read only\"); scribe may not edit plugins/, so a frontend round 4 and reviewer re-review were needed late.",
+      "evidence": "scribe round 1 HANDOFF: PARTIAL: a code change or published plugin doc the scribe may not make (frontend)",
+      "topic": "doc sweep scope",
+      "priority": "normal",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p048",
+      "source": {
+        "kind": "worker",
+        "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+        "session": "manager-sidebar-454"
+      },
+      "at": "2026-12-31T02:00:44.204Z",
+      "description": "Routing sent a core-only fix through @frontend, a no-op round.",
+      "evidence": "after backend round 3: NEXT resume @frontend; frontend reply \"I changed nothing in round 3\"",
+      "topic": "routing",
+      "priority": "low",
+      "status": "unreviewed"
+    },
+    {
+      "id": "p049",
+      "source": {
+        "kind": "worker",
+        "task": "454-reply-to-other-sessions-and-to-workers-from-their-chat-in-the-app.md",
+        "session": "manager-sidebar-454"
+      },
+      "at": "2026-12-31T02:00:44.433Z",
+      "description": "Reviewer could not confirm the tested tree id: its sandbox refuses git write-tree on a copied index, so it cited @test's run unverified.",
+      "evidence": "reviewer reply: \"making the git write-tree id needs a copied index, which my sandbox refuses\"",
+      "topic": "sandbox",
+      "priority": "low",
+      "status": "unreviewed"
     }
   ]
 }

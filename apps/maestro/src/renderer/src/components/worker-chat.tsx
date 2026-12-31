@@ -1,14 +1,35 @@
-// `442`: one worker's tab on the manager page: its conversation, read only, through the shared chat pieces
-// (`manager-chat.tsx`). No reply box, no answer options, no menu, approval or permission buttons: only "Open in
-// herdr". Main reads the conversation (`managers.workerConversation`, the manager key and the worker's name, never a
-// pane id or a path), and only for the open tab: this view mounts for the open tab alone and reads on mount and when
-// `reloadSignal` changes (a worker activity push naming this worker).
+// `442`: one worker's tab on the manager page: its conversation, through the shared chat pieces (`manager-chat.tsx`),
+// "Open in herdr", and (`454`) its reply box. No answer options, no menu, approval or permission buttons: those stay
+// on the manager's tab. Main reads the conversation (`managers.workerConversation`, the manager key and the worker's
+// name, never a pane id or a path), and only for the open tab: this view mounts for the open tab alone and reads on
+// mount, when `reloadSignal` changes (a worker activity push naming this worker) and after a send.
+//
+// `454`: the reply goes through `sessions.reply({kind: "worker", key, worker}, text)`: main finds the pane again and
+// checks it in full, so the box's state (`canReply`, `replyBlockedReason`) is display only. A sent text shows as a
+// waiting row until the transcript holds it (a Docker worker's text as main folded it to one line); a refusal keeps
+// the draft and shows why. The worker's manager is not told of the message, as when the user types in herdr.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import Button from "@repo/ui/button";
 import { callMain } from "../utils/call-main";
 import { workerTabTitle } from "../utils/manager-worker-tabs";
+import {
+  SESSION_TEXT_ROW_KINDS,
+  customSlashNames,
+  pendingFor,
+  unmatchedPendingReplies,
+  type PendingReply,
+  type SentText,
+} from "../utils/manager-page";
+import {
+  WORKER_MANAGER_NOT_TOLD_HINT,
+  foldNote,
+  sessionDraftKey,
+  sessionReplyHint,
+  sessionReplyOutcome,
+} from "../utils/session-reply";
+import { ChatReplyBox, type ReplyCompletions, type ReplySendOutcome } from "./manager-reply-box";
 import {
   AgentTextRow,
   ChatConversation,
@@ -16,13 +37,19 @@ import {
   LaunchPromptRow,
   ManagerMessageRow,
   OmittedNote,
+  PendingRow,
   UnattributedRow,
   PAGE_COLUMN,
   ToolsRow,
   UserRow,
   WorkingRow,
 } from "./manager-chat";
-import type { ManagerWorkerTab, WorkerConversation, WorkerConversationEntry } from "../../../shared/ipc";
+import type {
+  ManagerWorkerTab,
+  SessionReplyRef,
+  WorkerConversation,
+  WorkerConversationEntry,
+} from "../../../shared/ipc";
 
 type WorkerLoad =
   { status: "loading" } | { status: "error"; message: string } | { status: "ready"; conversation: WorkerConversation };
@@ -64,6 +91,50 @@ export default function WorkerChat({
     void read();
   }, [read, reloadSignal]);
 
+  // `454`: the reply box: this worker's ref (never a pane id), its completions (its own checkout), its waiting rows.
+  const replyRef = useMemo<SessionReplyRef>(
+    () => ({ kind: "worker", key: managerKey, worker: name }),
+    [managerKey, name]
+  );
+  const [completions, setCompletions] = useState<ReplyCompletions | null>(null);
+  useEffect(() => {
+    let live = true;
+    setCompletions(null);
+    void callMain(() => window.maestro.sessions.completions(replyRef)).then((res) => {
+      if (live && res.ok && res.value.ok)
+        setCompletions({ projectRoot: res.value.projectRoot, completions: res.value.completions });
+    });
+    return () => {
+      live = false;
+    };
+  }, [replyRef]);
+  const [pending, setPending] = useState<PendingReply[]>([]);
+  const pendingSeq = useRef(0);
+  const ownSend = useRef(false);
+
+  const send = useCallback(
+    async (text: string): Promise<ReplySendOutcome> => {
+      const res = await callMain(() => window.maestro.sessions.reply(replyRef, text));
+      const outcome = sessionReplyOutcome(res.ok ? res.value : res);
+      // The worker finished since the tab was read: the page drops the tab, as for a read.
+      if (!outcome.sent && outcome.reason === "finished") onFinished(outcome.message);
+      return outcome;
+    },
+    [replyRef, onFinished]
+  );
+
+  const onSent = useCallback(
+    (sent: SentText | null): void => {
+      const row = sent ? pendingFor(sent, customSlashNames(completions?.completions)) : null;
+      if (row) {
+        ownSend.current = true;
+        setPending((prev) => [...prev, { ...row, id: `worker-pending-${++pendingSeq.current}` }]);
+      }
+      void read();
+    },
+    [completions, read]
+  );
+
   const conversation = load.status === "ready" ? load.conversation : null;
   const canOpen = !!conversation && conversation.readable && conversation.canFocus;
   const blockedReason = conversation
@@ -82,7 +153,16 @@ export default function WorkerChat({
   };
 
   const working = worker.state === "working" && !!conversation?.readable;
-  const entries = conversation?.readable ? conversation.entries : [];
+  const entries = useMemo(() => (conversation?.readable ? conversation.entries : []), [conversation]);
+
+  // Drop the waiting rows the transcript now shows (as the manager's chat does).
+  useEffect(() => {
+    setPending((prev) => {
+      const next = unmatchedPendingReplies(entries, prev, SESSION_TEXT_ROW_KINDS);
+      return next.length === prev.length ? prev : next;
+    });
+  }, [entries]);
+  const shownPending = unmatchedPendingReplies(entries, pending, SESSION_TEXT_ROW_KINDS);
 
   return (
     <div data-testid="worker-chat" data-worker={name} className="flex min-h-0 flex-1 flex-col">
@@ -102,8 +182,9 @@ export default function WorkerChat({
         </p>
       ) : (
         <ChatConversation
-          rows={{ entries: entries.map((e) => e.id), pending: [] }}
+          rows={{ entries: entries.map((e) => e.id), pending: shownPending.map((p) => p.id) }}
           working={working}
+          ownSend={ownSend}
           testId="worker-conversation"
         >
           {load.conversation.truncated ? (
@@ -112,13 +193,16 @@ export default function WorkerChat({
             </p>
           ) : null}
           <OmittedNote count={load.conversation.omittedEntries} />
-          {entries.length === 0 ? (
+          {entries.length === 0 && shownPending.length === 0 ? (
             <p data-testid="worker-conversation-empty" className="m-0 text-[13px] text-maestro-muted">
               No conversation recorded for this worker yet.
             </p>
           ) : (
             entries.map((entry) => <WorkerRow key={entry.id} entry={entry} />)
           )}
+          {shownPending.map((p) => (
+            <PendingRow key={p.id} reply={p} testId="worker-entry" />
+          ))}
           {working ? <WorkingRow testId="worker-working" /> : null}
         </ChatConversation>
       )}
@@ -127,36 +211,62 @@ export default function WorkerChat({
       </p>
 
       <div className="border-t border-maestro bg-maestro">
-        <div className={`${PAGE_COLUMN} flex flex-wrap items-center justify-between gap-2 py-2`}>
-          <p className="m-0 min-w-0 flex-1 text-xs text-maestro-muted">
-            Read only: {workerTabTitle(worker)} is the manager's worker. Answer it in herdr.
-          </p>
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            <span data-testid="worker-open-in-herdr" data-disabled={!canOpen} title={blockedReason ?? undefined}>
-              <Button
-                variant="secondary"
-                className="h-7! px-2.5! text-[12px]!"
-                icon={<ArrowSquareOutIcon size={14} aria-hidden />}
-                disabled={!canOpen}
-                onClick={() => void openInHerdr()}
-              >
-                Open in herdr
-              </Button>
-            </span>
-            {blockedReason && conversation?.readable ? (
-              <p data-testid="worker-focus-blocked" className="m-0 max-w-[320px] text-right text-xs text-maestro-muted">
-                {blockedReason}
-              </p>
-            ) : null}
-            {focusError ? (
-              <p
-                data-testid="worker-focus-error"
-                role="status"
-                className="m-0 max-w-[320px] text-right text-xs text-maestro-danger"
-              >
-                {focusError}
-              </p>
-            ) : null}
+        <div className={`${PAGE_COLUMN} flex flex-col gap-2 py-2`}>
+          <ChatReplyBox
+            key={sessionDraftKey(replyRef)}
+            draftKey={sessionDraftKey(replyRef)}
+            label={`Reply to ${workerTabTitle(worker)}`}
+            canReply={!!conversation?.canReply}
+            hint={sessionReplyHint(conversation)}
+            placeholder={`Reply to ${workerTabTitle(worker)}: / for skills, @ for agents and files (Enter sends, Shift+Enter adds a line)`}
+            disabledPlaceholder="This worker can't take a reply right now"
+            completions={completions}
+            send={send}
+            onSent={onSent}
+            testId="worker-reply"
+            notes={(text) => {
+              const fold = foldNote(!!conversation?.replyFolds, text);
+              return fold ? (
+                <p data-testid="worker-reply-fold" role="status" className="m-0 text-xs text-maestro-muted">
+                  {fold}
+                </p>
+              ) : null;
+            }}
+          />
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p data-testid="worker-reply-manager-hint" className="m-0 min-w-0 flex-1 text-xs text-maestro-muted">
+              {WORKER_MANAGER_NOT_TOLD_HINT}
+            </p>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <span data-testid="worker-open-in-herdr" data-disabled={!canOpen} title={blockedReason ?? undefined}>
+                <Button
+                  variant="secondary"
+                  className="h-7! px-2.5! text-[12px]!"
+                  icon={<ArrowSquareOutIcon size={14} aria-hidden />}
+                  disabled={!canOpen}
+                  onClick={() => void openInHerdr()}
+                >
+                  Open in herdr
+                </Button>
+              </span>
+              {blockedReason && conversation?.readable ? (
+                <p
+                  data-testid="worker-focus-blocked"
+                  className="m-0 max-w-[320px] text-right text-xs text-maestro-muted"
+                >
+                  {blockedReason}
+                </p>
+              ) : null}
+              {focusError ? (
+                <p
+                  data-testid="worker-focus-error"
+                  role="status"
+                  className="m-0 max-w-[320px] text-right text-xs text-maestro-danger"
+                >
+                  {focusError}
+                </p>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>

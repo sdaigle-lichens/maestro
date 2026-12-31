@@ -3,8 +3,8 @@ name: electron-shell-invariants
 description: "Invariants of the Electron shell: hash history, CSP without inline script, asar packaging, the settingSources lockstep in agent-sdk.ts, project-switch keying, code splitting, isolation. Use when changing Electron or Vite config, state across project switches, or a route blank only when packaged."
 metadata:
   type: concept-skill
-  version: "2.30"
-  last-update: 934603478b11b10b7712b6a846de336ba53eda5b
+  version: "2.32"
+  last-update: ea505789dbd7bcccf9b4de7ae8e30efe6a6bf2d9
 ---
 
 # Electron shell invariants
@@ -153,10 +153,21 @@ derived state by `projectRoot` so the re-run can't clobber an edit.
   `registerIpc`, stopped in `disposeIpc`) and pushes `managersChanged` to every window; `ManagersProvider`
   in `__root.tsx` holds it. A project switch (`announce`) only calls `refreshManagers()`, which updates the
   "Not running" group for the new project, and never clears the snapshot. Its handlers take a manager
-  `key` and re-derive the pane in main; the renderer never names a pane id. See `managers-rail`.
+  `key`, and `sessions:reply` / `sessions:completions` (`454`) a typed session ref; main re-derives the pane, and
+  the renderer never names a pane id. See `managers-rail`.
 
 Decide per piece of state which side it is on; routing it through a retargeted/reset channel by habit
 kills it on every switch.
+
+## Desktop notifications outlive the window (`448`)
+
+Main owns them (`src/main/notifications.ts`), fed by the managers snapshot: `registerIpc` subscribes,
+`disposeIpc` unsubscribes. What to show is `managers-rail`'s; the shell rules are:
+
+- **A click can arrive with no window open.** `index.ts` calls `setWindowFactory(createWindow)` before
+  `registerIpc()`, so the click opens one. That window's renderer has no listener yet, so it takes the
+  manager key once with `notifications:takePendingOpen`; a loaded window gets `notifications:openManager`.
+- **Keep a reference to each shown `Notification` until it closes**, or garbage collection loses its click.
 
 ## Dropped files: `webUtils.getPathForFile`
 
@@ -189,9 +200,10 @@ One test file guards the shell's own security boundary: `nodeIntegration: false`
 `contextIsolation: true`, one exposed namespace (`window.maestro`), no generic
 `invoke(channel, …)` escape hatch, no node builtins in the built renderer bundle, and — outside
 `src/main/` (so `shared`, `preload`, `renderer`) — imports from `src/core` limited to an **allow-list
-of five self-contained modules** (`contracts`, `text`, `canvas-layout`, `manager-review-label`,
-`hook-registrations`; anything else, the `index.ts` barrel included, fails; a sixth needs proof it
-reaches no filesystem), no `@repo/claude-fs`, and no
+of six self-contained modules** (`RENDERER_SAFE`: `contracts`, `text`, `canvas-layout`,
+`manager-review-label`, `hook-registrations`, `reply-pending`; anything else, the `index.ts` barrel
+included, fails; a seventh needs proof it reaches no filesystem, and a line in `tsconfig.web.json`),
+no `@repo/claude-fs`, and no
 `node:` builtin. These are configuration and convention properties that would all regress silently
 without an assertion; there is no runtime error waiting to catch a renderer that quietly gained a
 node import. The `built …` blocks (bundle imports, off-origin CSS, vendored fonts) are `runIf` an
@@ -228,6 +240,7 @@ guarantees) — that half belongs to `claude-session-bridge`'s own "invariants a
 | `apps/maestro/electron.vite.config.ts` | `externalizeDepsPlugin`, the hand-derived `EXTERNAL` list, `base: "./"`, `ELECTRON_EXEC_PATH`. |
 | `apps/maestro/scripts/branded-electron.ts` | `brandedElectron`: the renamed Electron.app copy macOS runs in `dev` and `start`. |
 | `apps/maestro/src/main/project-store.ts` | `getState()`, `currentRoot()`, the read-once pruning rule. |
+| `apps/maestro/src/main/notifications.ts` | Desktop notifications: showing them, holding their references, the click. |
 | `apps/maestro/src/renderer/src/utils/call-main.ts` | `callMain()` — the one place a fallible IPC call is supposed to go through. |
 | `apps/maestro/src/renderer/src/utils/session-context.tsx` | Single-owner subscribers each retargeted on project switch — a `log-view`/`claude-session-bridge` concern, cited here as an instance of the keying pattern. (`.../managers-context.tsx` is the opposite case: state that deliberately survives a switch.) |
 | `apps/maestro/src/core/config-watch.ts`, `.../renderer/src/utils/config-watch-context.tsx` | Main-owned `maestro.json` poller and the provider that invalidates the router on `configChanged`. |
@@ -245,7 +258,7 @@ guarantees) — that half belongs to `claude-session-bridge`'s own "invariants a
   tail-retargeting instance of the same pattern, for a poll-based live view
   instead of a loader.
 - [`managers-rail`](../managers-rail/SKILL.md) — the cross-project counter-instance: main-owned herdr
-  events, poll and push that a project switch does not reset.
+  events, poll and push that a project switch does not reset; also which notifications are shown.
 - [`docs-view`](../docs-view/SKILL.md) — the two markdown readers, and what the hash-history
   corollary above costs a route that wants to address a heading.
 - [`test-maestro`](../test-maestro/SKILL.md) — how to verify a packaged-build-only claim (code

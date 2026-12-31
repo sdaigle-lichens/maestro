@@ -1,10 +1,11 @@
-// `442`: the manager page's worker tabs, read only. The ongoing workers of a manager (its epic's, or a lone-task
+// `442`: the manager page's worker tabs. The ongoing workers of a manager (its epic's, or a lone-task
 // manager's task scopes'), each worker's state from herdr, and one worker's conversation: a host worker's through its
 // live herdr pane's session (the SDK reader, like the manager's), a Docker worker's from the transcript folder the
 // launcher keeps for it on the host (read here with no link followed, a size cap and malformed lines skipped, then
 // chained by the SDK). Decides which session a worker name resolves to and who wrote each row, so it is guarded
-// (`guard-design`). Nothing here types into a pane: a `WorkerTarget` is never a `ManagerTarget`, and the reply, pick
-// and menu functions take only a manager key, which `resolveManagerTarget` never resolves to a worker.
+// (`guard-design`). Nothing here types into a pane: a `WorkerTarget` is never a `ManagerTarget`, and the pick and menu
+// functions take only a manager key, which `resolveManagerTarget` never resolves to a worker. `454`: a worker's reply
+// goes through session-reply.ts, on the pane checks made here (`checkWorkerLivePane`).
 
 import fs from "node:fs";
 import os from "node:os";
@@ -20,6 +21,7 @@ import type {
   WorkerConversationEntry,
   WorkerConversationResult,
 } from "./contracts.js";
+import { statusBlockReason } from "./checked-send.js";
 import { openCheckedFile } from "./descriptor-check.js";
 import { readEpicState, type EpicWorker } from "./epics.js";
 import {
@@ -50,6 +52,7 @@ import {
 import { WorktreeLinkRefusal, inFolder } from "./no-follow-fs.js";
 import { otherWorkerOnPane } from "./worker-delivery.js";
 import { WORKER_TRANSCRIPTS_REL, latestTranscriptSession, workerTranscriptDir } from "./worker-runtime.js";
+import { recordedCommandOf } from "./reply-pending.js";
 import { mainCheckoutRoot } from "./worktree.js";
 
 /** The most of a Docker worker's transcript file read: its newest bytes, the older part left out (`truncated`). */
@@ -175,12 +178,13 @@ export async function loadManagerWorkers(
   };
 }
 
-// ── the read-only target ─────────────────────────────────────────────────────────────────────────
+// ── the worker target ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * `442`: an ongoing worker of the manager a key names, checked against the recorded state. Read only: it has no
- * pane to type into, and no reply, pick or menu function takes it (they take a manager key and resolve it with
- * `resolveManagerTarget`, which refuses a worker).
+ * `442`: an ongoing worker of the manager a key names, checked against the recorded state. No pick, menu or approval
+ * function takes it (they take a manager key and resolve it with `resolveManagerTarget`, which refuses a worker).
+ * `454`: the reply (session-reply.ts) resolves it again at send time and types only into the pane `workerReplyPane`
+ * accepts.
  */
 export interface WorkerTarget {
   kind: "worker";
@@ -248,6 +252,29 @@ export function checkWorkerLivePane(
     return { ok: false, reason: "shared-pane" };
   if (needSession && !live.sessionId) return { ok: false, reason: "no-session" };
   return { ok: true, pane: live };
+}
+
+// ── 454: the reply's pane rule ──────────────────────────────────────────────────────────────────
+
+/**
+ * `454`: the pane a reply to this worker may be typed into, from `panes` (a fresh, uncached list at send time), or
+ * why not, as a phrase. The worker's runtime must be recorded; its pane must pass every check its tab uses
+ * (`checkWorkerLivePane`: a host worker's pane must carry a Claude session); a Docker worker's pane that carries a
+ * session id is refused (herdr lists a Docker worker's pane with none). The status rule and, for a Docker worker,
+ * the container check are the send's (session-reply.ts).
+ */
+export function workerReplyPane(
+  target: WorkerTarget,
+  panes: HerdrPane[] | null
+): { ok: true; pane: HerdrPane; docker: boolean } | { ok: false; why: string } {
+  const runtime = target.ongoing.worker.runtime;
+  if (runtime !== "docker" && runtime !== "host") return { ok: false, why: "its runtime is not recorded" };
+  const docker = runtime === "docker";
+  const check = checkWorkerLivePane(target, panes, !docker);
+  if (!check.ok) return { ok: false, why: WORKER_PANE_REFUSALS[check.reason] };
+  if (docker && check.pane.sessionId !== null)
+    return { ok: false, why: "its herdr pane carries a Claude session, which a Docker worker's pane never does" };
+  return { ok: true, pane: check.pane, docker };
 }
 
 // ── a Docker worker's kept transcript ────────────────────────────────────────────────────────────
@@ -379,14 +406,19 @@ export const KEPT_TRANSCRIPT_REFUSALS: Record<Exclude<KeptTranscript, { ok: true
 /** A line the manager typed into a worker's pane: it starts with the `[manager message]` marker, in any case. */
 const MANAGER_LINE = /^\s*\[manager message\]\s*/i;
 
+/**
+ * `454`: whether a text opens with the `[manager message]` marker (any case, leading blanks), the rule that shows a
+ * row as the manager's. A reply from a worker's or an other session's chat that does is refused: the person's text
+ * never poses as the manager's.
+ */
+export function opensAsManagerMessage(text: string): boolean {
+  return MANAGER_LINE.test(text);
+}
+
 /** The task path the launcher's prompt names: `.claude/maestro-tasks/<task file>` (`launchCommandFor`). */
 function launchTaskRel(task: string): string {
   return path.posix.join(".claude", "maestro-tasks", path.basename(task));
 }
-
-/** A slash command as Claude Code records it in the user's turn. */
-const RECORDED_COMMAND =
-  /^<command-message>[^<]*<\/command-message>\s*<command-name>([^<]*)<\/command-name>\s*(?:<command-args>([^<]*)<\/command-args>)?$/;
 
 /**
  * `442` (q006): whether `text` is the prompt the launcher starts a worker of `task` with: `/maestro` and
@@ -397,8 +429,8 @@ export function isLaunchPrompt(text: string, task: string): boolean {
   const t = text.trim();
   const rel = launchTaskRel(task);
   if (t === `/maestro ${rel}`) return true;
-  const m = RECORDED_COMMAND.exec(t);
-  return m !== null && m[1]?.trim() === "/maestro" && (m[2] ?? "").trim() === rel;
+  const m = recordedCommandOf(t);
+  return m !== null && m.name === "maestro" && m.args === rel;
 }
 
 /**
@@ -466,6 +498,20 @@ export function noReadableConversation(reason: string): string {
   return `No readable conversation: ${reason}.`;
 }
 
+/** `454`: the reply box's state on a worker's tab, from the read's pane list (display only). */
+function replyBox(
+  target: WorkerTarget,
+  panes: HerdrPane[] | null
+): Pick<WorkerConversation, "canReply" | "replyBlockedReason" | "replyFolds"> {
+  const replyPane = workerReplyPane(target, panes);
+  const why = replyPane.ok ? statusBlockReason(replyPane.pane.agentStatus) : replyPane.why;
+  return {
+    canReply: why === null,
+    replyBlockedReason: why === null ? null : `Replies are off: ${why}.`,
+    replyFolds: target.ongoing.worker.runtime === "docker",
+  };
+}
+
 /** One worker's read: its messages, its raw chain (mid-turn messages), or why it can't be read. */
 interface ReadWorker {
   messages: ManagerMessage[];
@@ -492,7 +538,7 @@ async function dockerMessages(opts: WorkerConversationOptions, projectRoot: stri
 }
 
 /**
- * `managers:workerConversation`: one ongoing worker's tab, read fresh and read only. Host worker: its recorded pane,
+ * `managers:workerConversation`: one ongoing worker's tab, read fresh (`454`: `canReply` says whether its reply box works). Host worker: its recorded pane,
  * found live in a fresh pane list (`checkWorkerLivePane`, session required), then that pane's session through the
  * SDK reader; any refusal is "no readable conversation" with "Open in herdr" disabled. Docker worker: the newest
  * session of the folder the launcher keeps for it (`readKeptTranscript`), chained by the SDK; "Open in herdr" needs
@@ -539,6 +585,7 @@ export async function loadWorkerConversation(
     unreadableReason: read.refusal === null ? null : noReadableConversation(read.refusal),
     canFocus: paneCheck.ok,
     focusBlockedReason: paneCheck.ok ? null : `"Open in herdr" is off: ${WORKER_PANE_REFUSALS[paneCheck.reason]}.`,
+    ...replyBox(found.target, panes),
     entries: all.slice(-MANAGER_PAGE_MAX_ENTRIES),
     omittedEntries: Math.max(0, all.length - MANAGER_PAGE_MAX_ENTRIES),
     truncated: read.truncated,

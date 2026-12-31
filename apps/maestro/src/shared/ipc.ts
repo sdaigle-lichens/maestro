@@ -85,6 +85,8 @@ import type {
   OtherSessionsSnapshot,
   OtherSessionConversation,
   OtherSessionConversationResult,
+  SessionReplyRef,
+  SessionReplyResult,
   ChannelDelivery,
   PendingLane,
   SaveResult,
@@ -270,6 +272,8 @@ export type {
   OtherSessionsSnapshot,
   OtherSessionConversation,
   OtherSessionConversationResult,
+  SessionReplyRef,
+  SessionReplyResult,
   ChannelDelivery,
   PendingLane,
   SaveResult,
@@ -894,10 +898,15 @@ export const IPC = {
   // Permanently removes a task file (distinct from `tasksClose`, which marks it done and keeps
   // the file) — extracts its `## Post-Mortem` section into `.claude/postmortems.log` first, if any.
   tasksDelete: "tasks:delete",
-  // `443`: the sidebar's "Other sessions" (live sessions no manager on the rail shows), and one of them's chat,
-  // read only. The id is checked against the list computed at call time.
+  // `443`: the sidebar's "Other sessions" (live sessions no manager on the rail shows), and one of them's chat
+  // (`454`: with its reply box, see `sessions:reply`). The id is checked against the list computed at call time.
   sessionsOther: "sessions:other",
   sessionsOtherConversation: "sessions:otherConversation",
+  // `454`: a reply typed into a worker's tab or an other session's page, and that box's completion lists. Both take
+  // the typed session ref (`{kind: "worker", key, worker}` or `{kind: "other", id}`), never a pane id or path; main
+  // re-resolves the session and its pane at send time (core/session-reply.ts).
+  sessionsReply: "sessions:reply",
+  sessionsCompletions: "sessions:completions",
   // Live tail of the on-disk task queue (`.claude/maestro-tasks/`), mirroring `log:subscribe`/
   // `log:unsubscribe` — one poller per subscribing window, retargeted on a project switch, pushing
   // over the `tasks:init`/`tasks:update` events below rather than being polled by the renderer.
@@ -926,10 +935,10 @@ export const IPC = {
   // screen changed since the page read it; `openReview` opens the pending approval's latest review file.
   managersAnswer: "managers:answer",
   managersOpenReview: "managers:openReview",
-  // `442`: the manager page's worker tabs, read only. `workers` = the manager's ongoing workers (header tabs) and
+  // `442`: the manager page's worker tabs. `workers` = the manager's ongoing workers (header tabs) and
   // starts watching their panes; `workerConversation` = one worker's conversation (only the open tab's); `focusWorker`
   // = "Open in herdr" on a worker tab; `unwatchWorkers` = the page closed. The renderer sends the manager key and the
-  // worker's recorded name, never a pane id or path. No reply, pick or menu channel takes a worker.
+  // worker's recorded name, never a pane id or path. No pick or menu channel takes a worker; `454`: its reply goes through `sessions:reply`.
   managersWorkers: "managers:workers",
   managersWorkerConversation: "managers:workerConversation",
   managersFocusWorker: "managers:focusWorker",
@@ -1610,7 +1619,7 @@ export interface MaestroApi {
      */
     workers(key: string): Promise<ManagerWorkersResult>;
     /**
-     * `442`: one ongoing worker's conversation (`worker` = its tab's `name`), read fresh and read only. Call it only
+     * `442`: one ongoing worker's conversation (`worker` = its tab's `name`), read fresh. Call it only
      * for the open tab. `finished`: the worker finished (drop its tab, show the manager's); `unknown`: no such
      * manager or worker. A readable-false conversation shows `unreadableReason` and disables "Open in herdr".
      */
@@ -1930,8 +1939,15 @@ export interface MaestroApi {
   sessions: {
     /** The live sessions of the open and recent projects (and their worktrees) that no rail manager shows. Re-poll. */
     other(): Promise<OtherSessionsSnapshot>;
-    /** One of them's chat, read only; `unknown` when `id` is no longer in the list. */
+    /** One of them's chat (`canReply` says whether its reply box works); `unknown` when `id` is no longer in the list. */
     otherConversation(id: string): Promise<OtherSessionConversationResult>;
+    /**
+     * `454`: types `text` into that session's herdr pane after main's checked send (a worker's tab or an other
+     * session's page). Never an approval: picks and menu buttons stay on the manager page.
+     */
+    reply(ref: SessionReplyRef, text: string): Promise<SessionReplyResult>;
+    /** `454`: the reply box's lists for that session's own checkout (a linked worktree included). */
+    completions(ref: SessionReplyRef): Promise<ManagerCompletionsResult>;
   };
   shell: {
     reveal(target: string): Promise<void>;

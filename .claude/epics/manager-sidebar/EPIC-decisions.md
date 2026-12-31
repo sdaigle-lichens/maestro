@@ -54,3 +54,16 @@ question is open, and return once it is answered.
 - Hand checks of 435 and 436 passed in the app (user, 2026-12-29: "The tests worked").
 - 436 untested or assumed (r048): `managers-rail.ts` wiring of the early re-read; idle, approval and permission screens; herdr status
   while a menu is open. Not updated: `workers-and-landing` sub-concepts/manager-page.md (menu check).
+
+## Merged rows 448 to 452 (moved 2026-12-30)
+
+| Order | Task | Base | Shared surfaces with siblings |
+| --- | --- | --- | --- |
+| 16 | 448 sidebar rectangles, tooltips, blocked worker badge, notifications | main | 449: contracts.ts, managers-rail skill, manager-page sub-concept, generated libs and plugin.json if they change; parallel OK, either merge order, the later one merges main. 447 (no epic): generated libs, plugin.json only. Skill edits: commit and merge stops go to the user |
+| 16 | 449 message times, collapsed terminal screen (guarded: cold review) | main | 448: same surfaces, either merge order. Skill edits: commit and merge stops go to the user |
+| 17 | 450 Allow and Deny below a numbered list (guarded: cold review) | main | 448, 449: manager-page sub-concept, generated libs; blocked by both. 452: workers-and-landing skill, generated files. Skill edits: commit and merge stops go to the user |
+| 16 | 451 safe writes of the session file (guarded: cold review) | main | 448, 449: generated libs, plugin.json only. 447 (no epic): epics.ts only if its lock moves, generated libs. 452: maestro-task-status.cjs (different parts), maestro-architecture skill, generated files, version. Later one merges main and rebuilds. Skill edits: commit and merge stops go to the user |
+| 18 | 452 one instruction path for refresh, reviews, version bump, Docker merges (guarded: cold review) | main | Blocked by 447 (no epic). 451: see its row. 448, 449, 450: workers-and-landing skill, generated files, version; parallel OK, later one merges main. Edits the manager skill: stops go to the user |
+
+- 452 (3e70e29a, r081): one instruction path for refresh, reviews, version bump and Docker merges; text only, no gate changed; suite green at d6116ce1 (13,528 passed, 22 skipped).
+- 452 limits: land-the-task SKILL.md is at 11,998 of 12,000 characters; no test covers the three-case refresh wording, DOCKER_RUNTIME_LINE, the launch-failed row, the size caps and the acknowledgement wording.
