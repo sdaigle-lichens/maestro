@@ -3,8 +3,8 @@ name: claude-session-bridge
 description: "How the desktop app runs Claude: the preview, token and run pipeline, the live Agent SDK pane session, the refusal routes, and pure scope, budget, permission and resume modules. Use when asking how a run starts, why a read or write was refused, where a prompt comes from, or how a session resumes."
 metadata:
   type: concept-skill
-  version: "2.23"
-  last-update: eb3115c676cb764037ff5f7a45ca29de98dd0130
+  version: "2.24"
+  last-update: ea505789dbd7bcccf9b4de7ae8e30efe6a6bf2d9
 ---
 
 # Claude session bridge
@@ -116,6 +116,9 @@ Each is named here and reasoned out in the sub-concept linked beside it.
   session files under `<project>/.claude/` (state, log, names, titles, liveness, end, sweep, context usage) —
   see `maestro-architecture` (its `session-state` sub-concept for the locked `session.json` writes, `451`) and
   `log-view`.
+- **`session-reply.ts` (`454`) is not this concept either.** It types a reply into the herdr pane of a worker or
+  another terminal session, one the app did not start; no token, SDK session or `canUseTool` is involved. See
+  [`managers-rail`](../managers-rail/SKILL.md).
 
 ## The invariants are asserted
 

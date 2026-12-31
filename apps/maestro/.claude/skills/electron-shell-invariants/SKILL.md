@@ -3,8 +3,8 @@ name: electron-shell-invariants
 description: "Invariants of the Electron shell: hash history, CSP without inline script, asar packaging, the settingSources lockstep in agent-sdk.ts, project-switch keying, code splitting, isolation. Use when changing Electron or Vite config, state across project switches, or a route blank only when packaged."
 metadata:
   type: concept-skill
-  version: "2.31"
-  last-update: eb3115c676cb764037ff5f7a45ca29de98dd0130
+  version: "2.32"
+  last-update: ea505789dbd7bcccf9b4de7ae8e30efe6a6bf2d9
 ---
 
 # Electron shell invariants
@@ -153,7 +153,8 @@ derived state by `projectRoot` so the re-run can't clobber an edit.
   `registerIpc`, stopped in `disposeIpc`) and pushes `managersChanged` to every window; `ManagersProvider`
   in `__root.tsx` holds it. A project switch (`announce`) only calls `refreshManagers()`, which updates the
   "Not running" group for the new project, and never clears the snapshot. Its handlers take a manager
-  `key` and re-derive the pane in main; the renderer never names a pane id. See `managers-rail`.
+  `key`, and `sessions:reply` / `sessions:completions` (`454`) a typed session ref; main re-derives the pane, and
+  the renderer never names a pane id. See `managers-rail`.
 
 Decide per piece of state which side it is on; routing it through a retargeted/reset channel by habit
 kills it on every switch.
@@ -199,9 +200,10 @@ One test file guards the shell's own security boundary: `nodeIntegration: false`
 `contextIsolation: true`, one exposed namespace (`window.maestro`), no generic
 `invoke(channel, …)` escape hatch, no node builtins in the built renderer bundle, and — outside
 `src/main/` (so `shared`, `preload`, `renderer`) — imports from `src/core` limited to an **allow-list
-of five self-contained modules** (`contracts`, `text`, `canvas-layout`, `manager-review-label`,
-`hook-registrations`; anything else, the `index.ts` barrel included, fails; a sixth needs proof it
-reaches no filesystem), no `@repo/claude-fs`, and no
+of six self-contained modules** (`RENDERER_SAFE`: `contracts`, `text`, `canvas-layout`,
+`manager-review-label`, `hook-registrations`, `reply-pending`; anything else, the `index.ts` barrel
+included, fails; a seventh needs proof it reaches no filesystem, and a line in `tsconfig.web.json`),
+no `@repo/claude-fs`, and no
 `node:` builtin. These are configuration and convention properties that would all regress silently
 without an assertion; there is no runtime error waiting to catch a renderer that quietly gained a
 node import. The `built …` blocks (bundle imports, off-origin CSS, vendored fonts) are `runIf` an
