@@ -3790,8 +3790,9 @@
     }
   },
   "460-fixes-to-a-project-s-workflow-setup-go-to-the-narrowest-place-that-works-chosen-without-the-user-s-guidance.md": {
-    "status": "ready",
-    "blockedBy": []
+    "status": "done",
+    "blockedBy": [],
+    "unmerged": true
   },
   "461-explore-a-per-project-list-of-check-commands-for-confined-agents.md": {
     "status": "ready",
