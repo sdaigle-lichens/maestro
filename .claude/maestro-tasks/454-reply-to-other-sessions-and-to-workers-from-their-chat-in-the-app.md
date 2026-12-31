@@ -7,9 +7,11 @@ criterion below is met.
 
 The chat of a session under "Other sessions" and the chat of a worker's tab get the manager chat's reply box, in place of their "Read only" line. What the user types goes verbatim to that session's herdr pane, as the user's own message. This knowingly changes the earlier rule that these two views are read only.
 
-PRECONDITION, before this task is launched: the user runs `herdr agent prompt <pane> "<text>"` on the host against an idle Docker worker. Expected: the text is submitted as a message. The manager writes the result here before launch. RESULT: not run yet. If it failed, Docker worker tabs stay read only with the reason, and host workers and other sessions still ship. Already observed: herdr lists a Docker worker's pane as a Claude agent with a status and no session id, and reads its screen.
+TESTED on the host, 2026-12-30: `herdr agent prompt <pane> "<text>"` on an idle Docker worker is refused: `agent_not_ready`, "agent w1:p2Q is no longer the pane foreground process". The pane's foreground program is `docker`, with Claude inside the container, so herdr refuses it for every Docker worker. `herdr pane run <pane> "<text>"`, which the manager's own messages use, does reach a Docker worker. herdr lists a Docker worker's pane as a Claude agent with a status and no session id, and reads its screen. Decided by the user: a Docker worker gets its reply through `herdr pane run`, with the added checks below; the manager, host workers and other sessions keep `herdr agent prompt`.
 
-One checked send in core, shared by the three kinds of chat: take the manager reply's sequence (named target found again, state, screen clearly shows no menu, fresh lookup, same pane and session, state again, then herdr's agent prompt) out into a function that takes a target lookup. The manager's reply keeps its channel, rules, messages and results. One new channel replies to a worker or an other session, named by the existing typed session reference; the renderer never sends a pane id. Option picks, approval buttons and menu answers stay manager only and still refuse a worker or an other session.
+Docker send. `herdr pane run` has none of herdr's own refusals (blocked agent, program in front), so the app makes every check itself. In both lookups, herdr's process information for the pane (`herdr pane process-info --pane <pane>`, JSON) must show in front a `docker` program whose container name is exactly the one the launcher gives this worker (observed for a started worker: `docker run ... --name maestro-worker-<worker name> ...`; check what a resumed worker shows, and derive the name from the launcher's own function, never from a loose match on the text). Anything else, or an unreadable answer, refuses. That output holds the whole launch command: read only what the check needs, never log, show or pass it to the renderer. The text is folded to one line, as the manager's messages are, since each line could be sent as its own message: the waiting row shows and matches the folded text, and the box says so when the text has several lines. A text that starts with a dash must reach the worker as text, never as an option of herdr. The state, screen and menu checks are the same as for the other chats.
+
+One checked send in core, shared by the three kinds of chat: take the manager reply's sequence (named target found again, state, screen clearly shows no menu, fresh lookup, same pane and session, state again, then the send: herdr's agent prompt, or the Docker send) out into a function that takes a target lookup. The manager's reply keeps its channel, rules, messages and results. One new channel replies to a worker or an other session, named by the existing typed session reference; the renderer never sends a pane id. Option picks, approval buttons and menu answers stay manager only and still refuse a worker or an other session.
 
 Lookups, each run in full both before the screen read and just before typing, each asking herdr for its pane list uncached (never the rail's cached list, which is kept for a few seconds):
 - Other session: its id is in the list computed at that moment, with a live pane carrying that session id. No herdr pane: the box is disabled and says why. A Docker worker whose manager is closed is listed there without a pane, because its pane carries no session id: decided by the user, it stays read only, with the true reason (its herdr pane can't be matched to this session), never "no herdr pane".
@@ -26,13 +28,15 @@ Also update, in the project's skills, code comments and page strings, the text t
 
 ## Acceptance criteria
 
-- [ ] From an other session with a pane and from a worker's tab, a typed message is sent verbatim to that pane and shows as the user's: first as a waiting row, then once from the transcript, also when it is read mid-turn
-- [ ] Nothing is typed, and the draft and a reason stay, when: the target is blocked, a menu is open, the screen can't be read or is unclear, the pane or session changed between the checks, the status is missing or unknown, the worker finished, any worker pane check fails, a Docker worker's pane carries a session id, or the session has no pane
+- [ ] From an other session with a pane and from a worker's tab, a typed message is sent verbatim to that pane (folded to one line for a Docker worker) and shows as the user's: first as a waiting row, then once from the transcript, also when it is read mid-turn
+- [ ] Nothing is typed, and the draft and a reason stay, when: the target is blocked, a menu is open, the screen can't be read or is unclear, the pane or session changed between the checks, the status is missing or unknown, the worker finished, any worker pane check fails, a Docker worker's pane carries a session id or does not show that worker's own container in front, or the session has no pane
 - [ ] Both lookups of a send read herdr's pane list uncached: a test through the path the main process uses, where the pane, session or status changes between the two reads, types nothing
 - [ ] Text opening with the [manager message] marker is refused for workers and other sessions
 - [ ] A Docker worker whose manager is closed stays read only and shows the true reason
 - [ ] The manager's reply behaves as before except the slash command waiting row; its picks and menu answers are unchanged and refuse workers and other sessions
 - [ ] A custom command or skill's waiting row goes when its recorded command appears, arguments containing < included; a built-in command such as /clear leaves no waiting row after a successful send; tests cover both
+- [ ] A Docker worker's reply goes through herdr's pane run, only after both checks of its container's name; a test covers another container, a plain shell, an unreadable answer, a container that changes between the two checks, a text of several lines and one starting with a dash; every other chat still uses agent prompt
+- [ ] The pane's process information is never logged, shown or sent to the renderer
 - [ ] No channel accepts a pane id from the renderer
 - [ ] Completions for a session in a linked worktree come from that worktree
 - [ ] Tests cover each refusal with a fake herdr and assert that no text was sent
@@ -41,7 +45,7 @@ Also update, in the project's skills, code comments and page strings, the text t
 
 ## Touched surfaces
 
-- apps/maestro/src/core: manager-page.ts, worker-conversation.ts, live-sessions.ts, manager-completions.ts, contracts.ts, a new shared send module (owner: this task)
+- apps/maestro/src/core: herdr-client.ts (two new calls), manager-page.ts, worker-conversation.ts, live-sessions.ts, manager-completions.ts, contracts.ts, a new shared send module (owner: this task)
 - apps/maestro/src/main: ipc.ts, managers-rail.ts, session-logs.ts; src/preload; src/shared/ipc.ts
 - apps/maestro/src/renderer: manager-reply-box, worker-chat, the session and manager routes, the reply and manager-page utilities, dev-stub/session-log.ts
 - the tests of all of these, including those of 442 and 443 that assert read only
