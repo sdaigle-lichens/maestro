@@ -1,6 +1,8 @@
 // `442`: one worker's tab on the manager page: its conversation, through the shared chat pieces (`manager-chat.tsx`),
-// "Open in herdr", and (`454`) its reply box. No answer options, no menu, approval or permission buttons: those stay
-// on the manager's tab. Main reads the conversation (`managers.workerConversation`, the manager key and the worker's
+// "Open in herdr", and (`454`) its reply box. No answer options and no approval buttons: those stay on the manager's
+// tab. `459`: a blocked worker's permission prompt gets the shared prompt card above the reply box (`prompt-card.tsx`):
+// Allow once and Deny when main recognised it, else its text and "answer in herdr" (a Docker worker's text only until
+// the host check of herdr's key press is recorded). Main reads the conversation (`managers.workerConversation`, the manager key and the worker's
 // name, never a pane id or a path), and only for the open tab: this view mounts for the open tab alone and reads on
 // mount, when `reloadSignal` changes (a worker activity push naming this worker) and after a send.
 //
@@ -30,6 +32,7 @@ import {
   sessionReplyOutcome,
 } from "../utils/session-reply";
 import { ChatReplyBox, type ReplyCompletions, type ReplySendOutcome } from "./manager-reply-box";
+import { SessionPromptCard } from "./prompt-card";
 import {
   AgentTextRow,
   ChatConversation,
@@ -212,6 +215,13 @@ export default function WorkerChat({
 
       <div className="border-t border-maestro bg-maestro">
         <div className={`${PAGE_COLUMN} flex flex-col gap-2 py-2`}>
+          <SessionPromptCard
+            key={`prompt:${sessionDraftKey(replyRef)}`}
+            replyRef={replyRef}
+            prompt={conversation?.prompt ?? null}
+            testId="worker-prompt"
+            onAnswered={() => void read()}
+          />
           <ChatReplyBox
             key={sessionDraftKey(replyRef)}
             draftKey={sessionDraftKey(replyRef)}

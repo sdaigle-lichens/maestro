@@ -20,7 +20,7 @@ the conversation above is left out, except the numbered list of prompt 5.
   The No option is last: `No`, or `No, and tell Claude what to do differently`.
 - The footer differs by kind, and by cursor position (prompt 5, second reading).
 - The block opens with a plain rule; the footer is the last line. No session-name rule after it (this session had no name).
-- Not recorded: an MCP tool, a direct WebFetch, two calls waiting at once, a named session, a narrow pane.
+- Not recorded: an MCP tool, a direct WebFetch, a named session, a narrow pane. Two calls waiting: see `459` below.
 - The app itself was not watched, and no key was sent by it.
 
 ## Known flaw of the recorder
@@ -160,3 +160,57 @@ The block after the cursor moved to option 3:
 
  ctrl+x r to report unwanted prompt · esc to cancel
 ```
+
+## Two Bash calls waiting at once (`459`)
+
+From a screen the user pasted (not a herdr read), redacted: paths, commands and the session name replaced. Claude Code
+2.1.358, `blocked`. Two `Bash` calls wait in the transcript; only the second's prompt is open.
+
+```
+⏺ Bash(node scripts/check.mjs --all …)
+  ⎿  Waiting…
+
+⏺ Bash(git -C /work/repo status --short)
+  ⎿  Waiting…
+
+────────────────────────────────────────────────────────────
+ Bash command
+ Check the repository from outside the worktree
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ git -C /work/repo log --oneline --decorate --graph --all --max-count=20 --
+ │   apps/maestro/src
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ Hook PreToolUse:Bash requires confirmation for this command:
+ │ the command reaches outside the worktree
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. No
+
+ tab to amend · ctrl+x r to report unwanted prompt · esc to cancel
+──── task-459-session ─
+```
+
+- The tool calls above the block show a cut command (`…`); the block shows the whole command, wrapped with a hanging
+  indent inside `│` bars between two dashed rules. The hook's reason sits in a second barred part after them.
+- The block does not say which waiting call it belongs to: `severalCallsPermission` matches its command, with bars and
+  all whitespace removed, against each waiting Bash call's `input.command`, and needs exactly one equal.
+- Closes with a named session's rule (`──── <name> ─`), the shape `445` assumed.
+- Not recorded: two calls of other tools, a subagent's prompt among several calls, a narrow pane.
+
+## Docker pane send-keys host check (`459`, q013): PASSED
+
+Run by the user on the host, 2026-12-31T15:52Z: herdr 0.9.5, Claude Code 2.1.358 in the container.
+
+- Syntax: `herdr pane send-keys PANE_ID KEY...`; `1` and `esc` accepted (`esc` is canonical, `escape` also accepted).
+  Matches `paneSendKeys`'s argv (`pane send-keys <pane> <keys...>`).
+- `1` on an open Bash prompt: exit 0, no output, prompt closed, the command ran.
+- `esc` on a second Bash prompt: exit 0, no output, prompt closed, the command did not run, input line empty after.
+- Closing footer seen: `tab to amend · ctrl+x r to report unwanted prompt · esc to cancel`. Option 2 read
+  `Yes, and always allow access to PATH from this project`: never offered (only the exact `Yes` digit and `esc`).
+- Setup differences: a throwaway Claude started with `docker exec -it` in the container (a real worker's pane runs
+  `docker run -it`), permission mode `default`, its own HOME, the state-file variable unset, so no status relay.
+- Not proven: herdr's status was `unknown` at both prompts (relay off). That a real worker's pane says `blocked` rests on
+  reading `worker-herdr-relay.ts` (Notification `permission_prompt` gives `blocked`). The app keeps requiring `blocked`.
+- Result: `DOCKER_PANE_KEYS_CHECKED = true`. The Docker Allow once / Deny hand check stays in the done report.

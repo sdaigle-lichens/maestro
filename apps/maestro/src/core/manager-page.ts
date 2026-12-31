@@ -40,6 +40,7 @@ import {
   menuForStatus,
   pageMenu,
   pendingToolUses,
+  promptBlockText,
   sameScreen,
 } from "./manager-menu.js";
 import {
@@ -598,14 +599,32 @@ function isMenuButton(value: unknown): value is ManagerMenuButton {
   return typeof value === "string" && (MENU_BUTTONS as readonly string[]).includes(value);
 }
 
+/** `445`: the statuses a menu is answered under: `blocked`, `idle` or `done`. */
+const menuStatus = (agentStatus: string | null): boolean =>
+  agentStatus === "blocked" || WAITING_STATUSES.includes(agentStatus ?? "");
+
+const MENU_NOT_BLOCKED = {
+  ok: false,
+  reason: "not-blocked",
+  message: "The manager is no longer waiting on a menu. Nothing was sent.",
+} as const;
+
+const SCREEN_CHANGED = {
+  ok: false,
+  reason: "changed",
+  message: "The manager's screen changed since the page read it. Nothing was sent: check the new screen.",
+} as const;
+
 /**
  * Presses one menu button (`approve`, `reject`, `allow`, `deny`) in the manager's pane through herdr. Right
- * before sending, everything is read again: a fresh status (`445`: `blocked`, `idle` or `done`, else
- * `not-blocked`), a fresh screen (refused, nothing pressed, when it differs from `seenScreen`, what the page showed)
- * and a fresh transcript; then `menuForStatus`, the rule `loadManagerPage` used, must still recognise the menu
+ * before sending, everything is read again, in `459`'s order: a fresh lookup and status (`445`: `blocked`, `idle` or
+ * `done`, else `not-blocked`), the transcript, a second fresh lookup (the same pane and session, else `changed`;
+ * the status again), and the screen LAST (refused, nothing pressed, when it differs from `seenScreen`, what the page
+ * showed: the whole screen with one waiting call, only the closing prompt block with several); then `menuForStatus`, the rule `loadManagerPage` used, must still recognise the menu
  * (`unrecognised`: also a question that changed, or an `idle` or `done` permission prompt), and the button must
  * answer it. The keys come from the re-read screen and the asked order. The app writes no approval record: the
- * human-review-gate hook signs it from the pick.
+ * human-review-gate hook signs it from the pick. A menu can still close or change between the last screen read and the
+ * key press: the window is reduced, not closed.
  */
 export async function answerManagerMenu(
   key: unknown,
@@ -619,23 +638,32 @@ export async function answerManagerMenu(
     return { ok: false, reason: "unknown", message: `"${String(button)}" is not a menu button. Nothing was sent.` };
   const { target, pane: live } = found;
   if (!live) return { ok: false, ...NOT_LIVE };
-  if (live.agentStatus !== "blocked" && !WAITING_STATUSES.includes(live.agentStatus ?? ""))
-    return {
-      ok: false,
-      reason: "not-blocked",
-      message: "The manager is no longer waiting on a menu. Nothing was sent.",
-    };
-  const screen = await readScreen(opts.herdr, live.paneId);
-  if (screen === null || typeof seenScreen !== "string" || !sameScreen(screen, seenScreen))
-    return {
-      ok: false,
-      reason: "changed",
-      message: "The manager's screen changed since the page read it. Nothing was sent: check the new screen.",
-    };
+  if (!menuStatus(live.agentStatus)) return MENU_NOT_BLOCKED;
+  // `459`: the transcript before the second lookup, the screen last of all.
   const messages = live.sessionId
     ? await readManagerTranscript(opts.readMessages, live.sessionId, [live.cwd, target.projectRoot])
     : [];
-  const menu = menuForStatus(live.agentStatus, screen, messages);
+  const fresh = await livePane(target, opts.herdr);
+  if (!fresh) return { ok: false, ...NOT_LIVE };
+  if (fresh.paneId !== live.paneId || fresh.sessionId !== live.sessionId) return SCREEN_CHANGED;
+  if (!menuStatus(fresh.agentStatus)) return MENU_NOT_BLOCKED;
+  const screen = await readScreen(opts.herdr, fresh.paneId);
+  if (screen === null || typeof seenScreen !== "string") return SCREEN_CHANGED;
+  // `459`: with several calls waiting, only the closing prompt block is compared (lines above it may move); else the
+  // whole screen, as before.
+  if (pendingToolUses(messages).length > 1) {
+    const block = promptBlockText(screen);
+    const seenBlock = promptBlockText(seenScreen);
+    // No recorded block on the fresh screen: the several-calls rule cannot recognise it, whatever the page showed.
+    if (block === null)
+      return {
+        ok: false,
+        reason: "unrecognised",
+        message: "The page does not recognise this menu any more. Nothing was sent: answer this in herdr.",
+      };
+    if (seenBlock === null || !sameScreen(block, seenBlock)) return SCREEN_CHANGED;
+  } else if (!sameScreen(screen, seenScreen)) return SCREEN_CHANGED;
+  const menu = menuForStatus(fresh.agentStatus, screen, messages);
   if (!menu)
     return {
       ok: false,
@@ -649,7 +677,7 @@ export async function answerManagerMenu(
       reason: "wrong-button",
       message: `"${button}" does not answer this ${menu.kind} menu. Nothing was sent.`,
     };
-  const sent = await opts.herdr.sendKeys(live.paneId, keys);
+  const sent = await opts.herdr.sendKeys(fresh.paneId, keys);
   return sent.ok
     ? { ok: true, kind: menu.kind, button }
     : { ok: false, reason: "failed", message: `herdr did not press the keys: ${sent.error}` };

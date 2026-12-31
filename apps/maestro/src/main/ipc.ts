@@ -252,6 +252,7 @@ import {
   openSessionLog,
   otherSessionConversation,
   otherSessions,
+  answerSessionPromptPane,
   replyToSessionPane,
   sessionCompletions,
 } from "./session-logs.js";
@@ -1258,6 +1259,10 @@ export function registerIpc(): void {
     replyToSessionPane(allowedProjectRoots(), ref, text)
   );
   ipcMain.handle(IPC.sessionsCompletions, (_e, ref: unknown) => sessionCompletions(allowedProjectRoots(), ref));
+  // `459`: Allow once or Deny on a blocked session's prompt card, by the same typed ref; core refuses approvals.
+  ipcMain.handle(IPC.sessionsAnswer, (_e, ref: unknown, button: unknown, seenScreen: unknown) =>
+    answerSessionPromptPane(allowedProjectRoots(), ref, button, seenScreen)
+  );
 
   // Live tail of the task queue — same subscribe/unsubscribe shape as the session log's
   // `log:subscribe`/`log:unsubscribe` above. No separate snapshot channel: subscribing emits the

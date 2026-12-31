@@ -1,10 +1,12 @@
 // /session/$id — `443`: one of the sidebar's "Other sessions": its chat and its log behind a Chat / Log switch. `id` is
-// main's id from `sessions.other()`; main resolves everything from it (never a path). No menu, no picks, no focus.
+// main's id from `sessions.other()`; main resolves everything from it (never a path). No picks, no approval buttons,
+// no focus.
 // `454`: a reply box under the chat sends through `sessions.reply({kind: "other", id}, text)`: main finds the session's
 // live herdr pane again and checks it in full before typing. A session with no herdr pane (or a Docker worker whose
 // manager is closed: its pane can't be matched to the session) keeps the box disabled with main's reason. A sent text
 // shows as a waiting row until the transcript holds it, also when the session reads it mid-turn; a refusal keeps the
-// draft and shows why.
+// draft and shows why. `459`: a blocked session's permission prompt gets the shared prompt card above the reply box
+// (`prompt-card.tsx`): Allow once and Deny when main recognised it, else its text and "answer in herdr".
 //
 // The page follows the provider's list (`useManagers().others`): once the session is no longer listed (it ended), the
 // page says so and shows nothing of it; it comes back when a later list has it again (e.g. after the computer slept).
@@ -18,6 +20,7 @@ import SessionLogPanel from "../components/session-log-panel";
 import { WorkerRow } from "../components/worker-chat";
 import { ChatConversation, OmittedNote, PAGE_COLUMN, PendingRow } from "../components/manager-chat";
 import { ChatReplyBox, type ReplyCompletions, type ReplySendOutcome } from "../components/manager-reply-box";
+import { SessionPromptCard } from "../components/prompt-card";
 import {
   SESSION_TEXT_ROW_KINDS,
   customSlashNames,
@@ -219,7 +222,13 @@ function OtherSessionChat({ id, name }: { id: string; name: string }) {
         </ChatConversation>
       )}
       <div className="border-t border-maestro bg-maestro">
-        <div className={`${PAGE_COLUMN} py-2`}>
+        <div className={`${PAGE_COLUMN} flex flex-col gap-2 py-2`}>
+          <SessionPromptCard
+            replyRef={replyRef}
+            prompt={conversation?.prompt ?? null}
+            testId="other-session-prompt"
+            onAnswered={() => void read()}
+          />
           <ChatReplyBox
             draftKey={sessionDraftKey(replyRef)}
             label={`Reply to ${name}`}

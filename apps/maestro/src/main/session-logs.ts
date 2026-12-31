@@ -4,6 +4,7 @@
 // stop it. Each open gets a token the events carry, so a renderer drops events of a tail it already replaced. The
 // folder comes from src/core/live-sessions.ts, from the recorded state: no channel takes a path. `454`: the reply and
 // completions of a worker's tab and an other session's page (`sessions:reply`, `sessions:completions`), by typed ref.
+// `459`: their permission prompt answer (`sessions:answer`), by the same ref.
 
 import type { WebContents } from "electron";
 
@@ -12,6 +13,7 @@ import type {
   OtherSession,
   OtherSessionConversationResult,
   OtherSessionsSnapshot,
+  SessionAnswerResult,
   SessionLogOpenResult,
   SessionLogRef,
   SessionReplyResult,
@@ -24,8 +26,9 @@ import {
   locateOtherSessionLog,
   locateSessionLog,
 } from "../core/live-sessions.js";
-import { readStoredMessages } from "../core/index.js";
+import { readMessagesFromEntries, readStoredMessages } from "../core/index.js";
 import { loadSessionCompletions } from "../core/manager-completions.js";
+import { answerSessionPrompt } from "../core/session-prompt.js";
 import { replyToSession } from "../core/session-reply.js";
 import { tailSessionLogFile } from "../core/session-log.js";
 import { linkedWorktrees } from "../core/worktree-list.js";
@@ -80,6 +83,7 @@ export async function otherSessionConversation(roots: string[], id: unknown): Pr
   return loadOtherConversation(id, sessions, await latestPanes(), {
     readMessages: readStoredMessages,
     readChain: unclearChainReader(),
+    herdr: railHerdr(),
   });
 }
 
@@ -92,6 +96,25 @@ export function replyToSessionPane(roots: string[], ref: unknown, text: unknown)
   return replyToSession(ref, text, {
     herdr: railHerdr(),
     otherSessions: (panes) => otherSessionsFrom(roots, panes),
+  });
+}
+
+/**
+ * `459` `sessions:answer`: Allow once or Deny on a blocked worker's or other session's permission prompt, pressed in its
+ * herdr pane after core's checks (session-prompt.ts): every lookup reads herdr's pane list afresh, the screen is read
+ * last. No approval record is written.
+ */
+export function answerSessionPromptPane(
+  roots: string[],
+  ref: unknown,
+  button: unknown,
+  seenScreen: unknown
+): Promise<SessionAnswerResult> {
+  return answerSessionPrompt(ref, button, seenScreen, {
+    herdr: railHerdr(),
+    otherSessions: (panes) => otherSessionsFrom(roots, panes),
+    readMessages: readStoredMessages,
+    readEntries: readMessagesFromEntries,
   });
 }
 

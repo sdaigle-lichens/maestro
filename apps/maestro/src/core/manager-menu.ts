@@ -16,11 +16,17 @@
 // alone is judged; with no recorded footer on the screen, the `269` whole-screen rule (`menuOptions`) still applies.
 // Layout recorded on Claude Code 2.1.358 / herdr 0.9.5 (`.claude/maestro-tasks/notes/approval-menu-screen.md`);
 // the keys were last checked on Claude Code 2.1.352 / herdr 0.9.5.
+//
+// `459`: with SEVERAL calls waiting (on every page), only a Bash prompt in the recorded block gets buttons, and only
+// when its whole command equals the command of exactly one waiting call (`severalCallsPermission`). A worker's tab and
+// an other session's page answer permission prompts too (`recogniseSessionPrompt`, `sessionPromptView`): the
+// recorded block only, never the whole-screen rule, never an approval or a question. The closing block alone
+// (`promptBlockText`) is compared with what the page showed there and on the manager's page with several calls.
 
 import fs from "node:fs";
 import path from "node:path";
 
-import type { ManagerMenu, ManagerMenuButton } from "./contracts.js";
+import type { ManagerMenu, ManagerMenuButton, SessionPrompt } from "./contracts.js";
 import { openCheckedFile } from "./descriptor-check.js";
 import { REVIEW_FILE_PATTERN } from "./human-review-gate.js";
 import { parseEscalationAnswers } from "./manager-approval.js";
@@ -419,6 +425,183 @@ function permissionBlockKeys(options: MenuOption[]): { allow: string[]; deny: st
   return { allow: [(yes[0] as MenuOption).digit], deny: ["esc"] };
 }
 
+// ── 459: the closing block, several waiting calls, the session pages ─────────────────────────────────────────────
+
+/** `459`: a dashed rule of a prompt block (`╌╌╌`), around a Bash prompt's command. */
+const DASHED_RULE = /^\s*╌{3,}\s*$/;
+/** `459`: the bar the observed Bash prompt draws before each line of the command and of a hook's reason. */
+const LEADING_BAR = /^\s*│ ?/;
+
+/**
+ * `459`: the bounds of the block that ends `screen`: from the bottom, blank lines and at most one closing rule with a
+ * name in it (`CLOSING_RULE`), then the footer (the last other line); the top is the nearest plain rule above it.
+ * Null when there is no footer or no top rule. The footer is not judged here.
+ */
+function closingBlockBounds(lines: string[]): { top: number; footer: number } | null {
+  let end = lines.length - 1;
+  while (isBlank(lines[end])) end -= 1;
+  if (end >= 0 && CLOSING_RULE.test(lines[end] as string)) end -= 1;
+  while (isBlank(lines[end])) end -= 1;
+  if (end < 0) return null;
+  let top = end - 1;
+  while (top >= 0 && !BLOCK_TOP_RULE.test(lines[top] as string)) top -= 1;
+  return top < 0 ? null : { top, footer: end };
+}
+
+/**
+ * `459`: the closing permission prompt block of `screen`, from its top rule to its recorded footer, trailing spaces
+ * dropped, or null when the screen does not end with a recorded footer (`PERMISSION_PROMPT_FOOTERS`). What the
+ * session pages show, and what an answer compares with the screen the page showed (lines above it may move).
+ */
+export function promptBlockText(screen: string | null): string | null {
+  if (typeof screen !== "string") return null;
+  const lines = screen.split(/\r?\n/);
+  const at = closingBlockBounds(lines);
+  if (!at || !PERMISSION_PROMPT_FOOTERS.includes((lines[at.footer] as string).trim())) return null;
+  return lines
+    .slice(at.top, at.footer + 1)
+    .map((l) => l.trimEnd())
+    .join("\n");
+}
+
+/**
+ * `459`: whether the block that ends `screen` is a question or approval menu: its footer is `APPROVAL_MENU_FOOTER`,
+ * or the line under its top rule starts with `Ask ·`. Quoted text higher up does not count. Such a screen is never
+ * answered from a worker's tab or an other session's page, whatever the transcript says.
+ */
+export function closingBlockIsQuestion(screen: string): boolean {
+  const lines = screen.split(/\r?\n/);
+  let end = lines.length - 1;
+  while (isBlank(lines[end])) end -= 1;
+  if (end >= 0 && CLOSING_RULE.test(lines[end] as string)) end -= 1;
+  while (isBlank(lines[end])) end -= 1;
+  if (end >= 0 && (lines[end] as string).trim() === APPROVAL_MENU_FOOTER) return true;
+  const at = closingBlockBounds(lines);
+  return at !== null && /^Ask ·/.test((lines[at.top + 1] ?? "").trim());
+}
+
+/**
+ * `459`: the command of the Bash prompt that ends `screen`, all whitespace removed, or null. The block's title (the
+ * line under its top rule) must be exactly `Bash command`, the block must hold exactly two dashed rules, and the
+ * command is every line between them, each with one leading bar (`│`) removed: the observed screen wraps a long
+ * command at the pane's width behind a bar, with a hanging indent. Never a prefix match: the caller compares in full.
+ */
+export function bashPromptCommand(screen: string): string | null {
+  const lines = screen.split(/\r?\n/);
+  const at = closingBlockBounds(lines);
+  if (!at || (lines[at.top + 1] ?? "").trim() !== "Bash command") return null;
+  const dashed: number[] = [];
+  for (let i = at.top + 1; i < at.footer; i += 1) if (DASHED_RULE.test(lines[i] as string)) dashed.push(i);
+  if (dashed.length !== 2) return null;
+  const command = withoutSpace(
+    lines
+      .slice((dashed[0] as number) + 1, dashed[1] as number)
+      .map((l) => l.replace(LEADING_BAR, ""))
+      .join("")
+  );
+  return command === "" ? null : command;
+}
+
+/** `459`: a waiting call's Bash command with all whitespace removed, or null for another tool or no command. */
+function bashCommandOf(call: PendingToolUse): string | null {
+  if (call.name !== "Bash") return null;
+  const command = (call.input as { command?: unknown } | null | undefined)?.command;
+  return typeof command === "string" && withoutSpace(command) !== "" ? withoutSpace(command) : null;
+}
+
+/**
+ * `459`: a permission prompt while SEVERAL calls wait (every page, the manager's included), failing closed. The screen
+ * must end with the recorded block (`permissionPromptBlock`, no whole-screen fallback) and its keys
+ * (`permissionBlockKeys`); the block must be a Bash prompt (`bashPromptCommand`) whose whole command, whitespace
+ * ignored, equals the command of exactly one waiting call. Every waiting call must be a Bash call with a command: null
+ * when no call or only one waits, or when any waiting call is another tool (a question, an `Agent` or `Task`
+ * subagent, Write, Edit, WebFetch, an MCP tool: the prompt may be theirs), two waiting Bash commands equal under that rule,
+ * no command equal in full (a cut command, a prefix), another tool's prompt, or an unrecorded footer.
+ */
+export function severalCallsPermission(screen: string, pending: PendingToolUse[]): RecognisedMenu | null {
+  if (pending.length < 2) return null;
+  const commands = pending.map(bashCommandOf);
+  if (commands.some((c) => c === null)) return null;
+  const block = permissionPromptBlock(screen);
+  if (!Array.isArray(block)) return null;
+  const keys = permissionBlockKeys(block);
+  const shown = bashPromptCommand(screen);
+  if (!keys || shown === null) return null;
+  if (new Set(commands).size !== commands.length) return null;
+  return commands.filter((c) => c === shown).length === 1 ? { kind: "permission", tool: "Bash", keys } : null;
+}
+
+/**
+ * `459`: the permission prompt a worker's tab or an other session's page answers, from the re-read screen and the
+ * session's transcript; the caller requires herdr's `blocked`. Stricter than the manager's rule: the screen must end
+ * with the recorded block (`permissionPromptBlock` returns options; the `269` whole-screen rule is never used), the
+ * closing block is no question or approval menu (`closingBlockIsQuestion`), at least one call waits and none is an
+ * `AskUserQuestion`. One waiting call: no content match (a subagent's prompt waits on `Agent`). Several:
+ * `severalCallsPermission`. Only Allow once (the plain `Yes`) and Deny (`esc`): never an option that allows for longer.
+ */
+export function recogniseSessionPrompt(screen: string | null, messages: ManagerMessage[]): RecognisedMenu | null {
+  if (typeof screen !== "string" || closingBlockIsQuestion(screen)) return null;
+  const pending = pendingToolUses(messages);
+  if (pending.length === 0 || pending.some((p) => p.name === "AskUserQuestion")) return null;
+  if (pending.length > 1) return severalCallsPermission(screen, pending);
+  const block = permissionPromptBlock(screen);
+  const keys = Array.isArray(block) ? permissionBlockKeys(block) : null;
+  return keys ? { kind: "permission", tool: (pending[0] as PendingToolUse).name, keys } : null;
+}
+
+/**
+ * `459`: whether `herdr pane send-keys` was checked on the host to press one digit and one `esc` in a Docker worker's
+ * pane. Passed on 2026-12-31 (herdr 0.9.5, Claude Code 2.1.358), recorded in
+ * `.claude/maestro-tasks/notes/permission-prompt-screen.md`. Set it to `false` again to turn a Docker worker's prompt
+ * card back to text only, with `sessions:answer` refusing (`docker-unchecked`). The answer still needs herdr's
+ * `blocked`: that a real worker's pane says `blocked` at a prompt rests on reading worker-herdr-relay.ts only.
+ */
+export const DOCKER_PANE_KEYS_CHECKED = true;
+
+/** `459`: the most screen lines an unrecognised prompt's card shows when no closing block can be found. */
+export const PROMPT_TEXT_MAX_LINES = 30;
+
+/**
+ * `459`: the text a session page's prompt card shows: the closing block (top rule to footer, any footer) when the
+ * screen ends with one, else the screen's last `PROMPT_TEXT_MAX_LINES` lines. Display only.
+ */
+export function promptCardText(screen: string): string {
+  const lines = screen.split(/\r?\n/).map((l) => l.trimEnd());
+  const at = closingBlockBounds(lines);
+  let end = lines.length;
+  while (end > 0 && isBlank(lines[end - 1])) end -= 1;
+  const shown = at ? lines.slice(at.top, at.footer + 1) : lines.slice(Math.max(0, end - PROMPT_TEXT_MAX_LINES), end);
+  return shown.join("\n");
+}
+
+/**
+ * `459`: a blocked worker's or other session's prompt card, from one screen read (null: unreadable) and the
+ * transcript. `dockerKeys` false (a Docker worker before the recorded host check of `herdr pane send-keys`): a
+ * recognised prompt is shown as text only. Display only: an answer is judged again in full (`sessions:answer`).
+ */
+export function sessionPromptView(
+  screen: string | null,
+  messages: ManagerMessage[],
+  dockerKeys: boolean
+): SessionPrompt {
+  if (typeof screen !== "string")
+    return { status: "unreadable", screen: "", text: "", tool: null, buttons: [], note: PROMPT_NOTES.unreadable };
+  const text = promptCardText(screen);
+  const menu = recogniseSessionPrompt(screen, messages);
+  if (menu?.kind === "permission" && dockerKeys)
+    return { status: "recognised", screen, text, tool: menu.tool, buttons: ["allow", "deny"], note: null };
+  const note = menu ? PROMPT_NOTES.dockerUnchecked : PROMPT_NOTES.unrecognised;
+  return { status: "unrecognised", screen, text, tool: null, buttons: [], note };
+}
+
+/** `459`: the lines a prompt card shows without buttons. None says a prompt is open: the status alone never proves it. */
+export const PROMPT_NOTES = {
+  unreadable: "herdr says this session is blocked, but its screen could not be read: answer in herdr.",
+  unrecognised: "The page does not recognise a permission prompt it can answer on this screen: answer in herdr.",
+  dockerUnchecked:
+    "A Docker worker's prompt gets no buttons until a host check of herdr's key press in its pane is recorded: answer in herdr.",
+} as const;
+
 /** `445`: the manager's one pending approval question: what an approval menu answers. */
 export interface PendingApproval {
   /** The one question of the pending `AskUserQuestion`, as asked. */
@@ -448,8 +631,8 @@ export function pendingApproval(messages: ManagerMessage[]): PendingApproval | n
 
 /**
  * Which menu a manager shows, from its re-read screen and its transcript, whatever herdr's status (`menuForStatus`
- * applies the status rule). Both kinds need exactly ONE pending tool call (a question and a Bash call pending at
- * once is unrecognised: the screen could be either's):
+ * applies the status rule). An approval needs exactly ONE pending tool call; a permission prompt with several waiting
+ * calls has the stricter `459` rule (a question and a Bash call pending at once is unrecognised):
  *
  * - **approval**: `pendingApproval` finds the marked question, and the screen ENDS with that question's menu block
  *   (`approvalMenuBlock`, `445`) listing its own options in order, then `Type something else`. Text above the
@@ -461,11 +644,13 @@ export function pendingApproval(messages: ManagerMessage[]): PendingApproval | n
  *   tool, another version), the `269` rule: the menu read over every numbered line (`menuOptions`) has an option
  *   that is exactly `Yes` (case-insensitive) and one starting `No`. Allow once sends the `Yes` digit; Deny sends
  *   `esc` (recorded to deny; a "No" digit was not).
- * - anything else (no menu on screen, no or several pending calls, an unmarked question, several questions): null.
+ * - `459`: several pending calls: `severalCallsPermission` (a Bash prompt whose command names one of them).
+ * - anything else (no menu on screen, no pending call, an unmarked question, several questions): null.
  */
 export function recogniseMenu(screen: string | null, messages: ManagerMessage[]): RecognisedMenu | null {
   if (typeof screen !== "string") return null;
   const pending = pendingToolUses(messages);
+  if (pending.length > 1) return severalCallsPermission(screen, pending);
   if (pending.length !== 1) return null;
   const call = pending[0] as PendingToolUse;
   if (call.name === "AskUserQuestion") {

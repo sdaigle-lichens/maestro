@@ -3107,7 +3107,8 @@ export type WorkerConversationEntry =
   | { kind: "tools"; id: string; calls: ManagerToolCall[]; at?: string };
 
 /**
- * `442`: a worker tab's content. There is no pick, menu or approval for a worker; `454`: its reply box (`canReply`). `readable`
+ * `442`: a worker tab's content. There is no pick or approval for a worker; `454`: its reply box (`canReply`); `459`: a
+ * blocked worker's permission prompt card (`prompt`). `readable`
  * false: `unreadableReason` is the sentence to show ("no readable conversation", and why) and `entries` is empty.
  * `canFocus`: "Open in herdr" may be pressed; else `focusBlockedReason` says why. `truncated`: the transcript was
  * over the size cap and only its newest part was read. `omittedEntries`: older rows cut as on the manager's page.
@@ -3128,6 +3129,8 @@ export interface WorkerConversation {
   replyBlockedReason: string | null;
   /** `454`: a Docker worker's reply is folded to one line (`herdr pane run` types one line). */
   replyFolds: boolean;
+  /** `459`: the prompt card, read only while herdr says the worker is `blocked` and its pane passes the reply checks. */
+  prompt: SessionPrompt | null;
   entries: WorkerConversationEntry[];
   omittedEntries: number;
   truncated: boolean;
@@ -3216,7 +3219,8 @@ export interface OtherSessionsSnapshot {
 }
 
 /**
- * `443`: one other session's chat (no menu, no picks). `454`: it has a reply box: `canReply` while its live pane
+ * `443`: one other session's chat (no picks, no approval menu). `459`: a blocked session's permission prompt card
+ * (`prompt`). `454`: it has a reply box: `canReply` while its live pane
  * carries its session and herdr's status is idle, done or working; `replyBlockedReason` otherwise. Display only: a
  * send is judged again in full (`sessions:reply`). Its rows include the messages it read mid-turn (`441`).
  */
@@ -3226,9 +3230,61 @@ export interface OtherSessionConversation {
   unreadableReason: string | null;
   canReply: boolean;
   replyBlockedReason: string | null;
+  /** `459`: the prompt card, read only while herdr says the session is `blocked` and its pane carries its session. */
+  prompt: SessionPrompt | null;
   entries: WorkerConversationEntry[];
   omittedEntries: number;
 }
+
+/** `459`: the only buttons a worker's tab or an other session's page shows on a permission prompt. */
+export type SessionPromptButton = "allow" | "deny";
+
+/**
+ * `459`: a blocked session's prompt card (a worker's tab, an other session's page), read from its pane's screen.
+ * `recognised`: a permission prompt this page answers; `buttons` are Allow once and Deny (never an option that allows
+ * for longer). `unrecognised`: the text only, and `note` says to answer in herdr (also a Docker worker's prompt
+ * before the recorded host check). `unreadable`: the screen could not be read; `note` says so. The card never says a
+ * prompt is open from the status alone: herdr can still say `blocked` after a prompt closed. Display only.
+ */
+export interface SessionPrompt {
+  status: "recognised" | "unrecognised" | "unreadable";
+  /** The whole screen as read: sent back unchanged as `seenScreen` with a button. "" when unreadable. */
+  screen: string;
+  /** What the card shows: the closing block (top rule to footer), else the screen's last lines. "" when unreadable. */
+  text: string;
+  /** The waiting tool the prompt is for (`Bash`, ...; a subagent's prompt waits on `Agent`), when recognised. */
+  tool: string | null;
+  buttons: SessionPromptButton[];
+  /** The line under the text when there are no buttons. */
+  note: string | null;
+}
+
+/**
+ * `459` `sessions:answer`: a button pressed on a session's prompt card. `ok`: herdr pressed the key (the app writes
+ * no approval record). Refused, nothing pressed: `unknown` (ref or button), `finished`, `wrong-button` (approve or
+ * reject: approvals stay on the manager's page), `not-live` (no pane that passes the reply's checks, or a Docker
+ * worker's container is not in front), `not-blocked`, `changed` (the pane or session moved between the two lookups,
+ * or the closing prompt block differs from the one the page showed, or could not be read), `question` (the screen
+ * ends with a question or approval menu), `unrecognised`, `docker-unchecked` (a Docker worker before the recorded
+ * host check). `failed`: herdr refused the key.
+ */
+export type SessionAnswerResult =
+  | { ok: true; button: SessionPromptButton }
+  | {
+      ok: false;
+      reason:
+        | "unknown"
+        | "finished"
+        | "wrong-button"
+        | "not-live"
+        | "not-blocked"
+        | "changed"
+        | "question"
+        | "unrecognised"
+        | "docker-unchecked"
+        | "failed";
+      message: string;
+    };
 
 /** `454`: the chats a `sessions:reply` reaches: a worker's tab and an other session's page (the manager's is `managers:reply`). */
 export type SessionReplyRef = Exclude<SessionLogRef, { kind: "manager" }>;

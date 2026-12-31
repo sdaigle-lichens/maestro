@@ -184,6 +184,7 @@ const api: MaestroApi = {
     other: () => ipcRenderer.invoke(IPC.sessionsOther),
     otherConversation: (id) => ipcRenderer.invoke(IPC.sessionsOtherConversation, id),
     reply: (ref, text) => ipcRenderer.invoke(IPC.sessionsReply, ref, text),
+    answer: (ref, button, seenScreen) => ipcRenderer.invoke(IPC.sessionsAnswer, ref, button, seenScreen),
     completions: (ref) => ipcRenderer.invoke(IPC.sessionsCompletions, ref),
   },
   tasks: {

@@ -72,7 +72,7 @@ export function statusRefusal(
   if (agentStatus === "blocked")
     return {
       reason: "blocked",
-      message: `${who} is blocked on a prompt in herdr. Nothing was sent: answer this in herdr.`,
+      message: `${who} is blocked on a prompt. Nothing was sent: answer it in the card above, or in herdr.`,
     };
   return {
     reason: "status-unknown",
@@ -80,11 +80,14 @@ export function statusRefusal(
   };
 }
 
-/** `454`: the status rule as a phrase for a disabled reply box ("Replies are off: <phrase>."), or null when it allows. */
+/**
+ * `454`: the status rule as a phrase for a disabled reply box ("Replies are off: <phrase>."), or null when it allows.
+ * `459`: a blocked session's page shows its prompt card above the box, so the phrase points there.
+ */
 export function statusBlockReason(agentStatus: string | null): string | null {
   if (agentStatus !== null && SEND_STATUSES.includes(agentStatus)) return null;
   return agentStatus === "blocked"
-    ? "it is blocked on a prompt in herdr: answer it there"
+    ? "it is blocked: answer its prompt in the card above, or in herdr"
     : "herdr does not say whether it is waiting or working";
 }
 

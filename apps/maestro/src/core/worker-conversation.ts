@@ -5,7 +5,8 @@
 // chained by the SDK). Decides which session a worker name resolves to and who wrote each row, so it is guarded
 // (`guard-design`). Nothing here types into a pane: a `WorkerTarget` is never a `ManagerTarget`, and the pick and menu
 // functions take only a manager key, which `resolveManagerTarget` never resolves to a worker. `454`: a worker's reply
-// goes through session-reply.ts, on the pane checks made here (`checkWorkerLivePane`).
+// goes through session-reply.ts, on the pane checks made here (`checkWorkerLivePane`). `459`: a blocked worker's tab
+// shows its permission prompt card (`sessionPromptView`); the answer is session-prompt.ts, by worker name, never here.
 
 import fs from "node:fs";
 import os from "node:os";
@@ -21,7 +22,7 @@ import type {
   WorkerConversationEntry,
   WorkerConversationResult,
 } from "./contracts.js";
-import { statusBlockReason } from "./checked-send.js";
+import { readScreen, statusBlockReason } from "./checked-send.js";
 import { openCheckedFile } from "./descriptor-check.js";
 import { readEpicState, type EpicWorker } from "./epics.js";
 import {
@@ -32,6 +33,7 @@ import {
   type TranscriptChain,
 } from "./manager-absorbed.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
+import { DOCKER_PANE_KEYS_CHECKED, sessionPromptView } from "./manager-menu.js";
 import {
   MANAGER_PAGE_MAX_ENTRIES,
   conversationEntries,
@@ -77,6 +79,11 @@ export interface WorkerConversationOptions {
    * the messages it read mid-turn (`441`'s `absorbedRows`). Without it a host worker's tab has none.
    */
   readChain?: ReadTranscriptChain;
+  /**
+   * `459`: whether a Docker worker's prompt card may show buttons (the recorded host check of `herdr pane send-keys`);
+   * `DOCKER_PANE_KEYS_CHECKED` when omitted. Tests only.
+   */
+  dockerKeys?: boolean;
 }
 
 // ── the ongoing workers ──────────────────────────────────────────────────────────────────────────
@@ -181,8 +188,9 @@ export async function loadManagerWorkers(
 // ── the worker target ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * `442`: an ongoing worker of the manager a key names, checked against the recorded state. No pick, menu or approval
- * function takes it (they take a manager key and resolve it with `resolveManagerTarget`, which refuses a worker).
+ * `442`: an ongoing worker of the manager a key names, checked against the recorded state. No pick or approval
+ * function takes it (they take a manager key and resolve it with `resolveManagerTarget`, which refuses a worker);
+ * `459`: its permission prompt is answered by typed ref (session-prompt.ts).
  * `454`: the reply (session-reply.ts) resolves it again at send time and types only into the pane `workerReplyPane`
  * accepts.
  */
@@ -520,7 +528,11 @@ interface ReadWorker {
   truncated: boolean;
 }
 
-async function dockerMessages(opts: WorkerConversationOptions, projectRoot: string, name: string): Promise<ReadWorker> {
+async function dockerMessages(
+  opts: Pick<WorkerConversationOptions, "readEntries" | "home">,
+  projectRoot: string,
+  name: string
+): Promise<ReadWorker> {
   const { root, dir } = keptFolder(opts.home ?? os.homedir(), projectRoot, name);
   const kept = readKeptTranscript(root, dir);
   if (!kept.ok) return { messages: [], chain: null, refusal: KEPT_TRANSCRIPT_REFUSALS[kept.reason], truncated: false };
@@ -535,6 +547,39 @@ async function dockerMessages(opts: WorkerConversationOptions, projectRoot: stri
   const collect = chainCollector({ unclear: true });
   for (const entry of kept.entries) collect.add(entry);
   return { messages, chain: collect.result(), refusal, truncated: kept.truncated };
+}
+
+/**
+ * `459`: the transcript a worker's prompt answer reads, for the pane its reply lookup found: a Docker worker's kept
+ * transcript (it can be written from the container: it never proves a prompt, the screen does), a host worker's pane
+ * session. Empty when unreadable. Never throws.
+ */
+export async function workerPromptMessages(
+  opts: Pick<WorkerConversationOptions, "readMessages" | "readEntries" | "home">,
+  target: WorkerTarget,
+  pane: HerdrPane,
+  docker: boolean
+): Promise<ManagerMessage[]> {
+  try {
+    if (docker) return (await dockerMessages(opts, target.manager.projectRoot, target.ongoing.worker.name)).messages;
+    if (!pane.sessionId) return [];
+    return await readManagerTranscript(opts.readMessages, pane.sessionId, [pane.cwd, target.manager.projectRoot]);
+  } catch {
+    return [];
+  }
+}
+
+/** `459`: the prompt card of a worker whose reply pane herdr says is `blocked` (one screen read); else null. */
+async function workerPrompt(
+  opts: WorkerConversationOptions,
+  target: WorkerTarget,
+  panes: HerdrPane[] | null,
+  messages: ManagerMessage[]
+): Promise<WorkerConversation["prompt"]> {
+  const replyPane = workerReplyPane(target, panes);
+  if (!replyPane.ok || replyPane.pane.agentStatus !== "blocked") return null;
+  const screen = await readScreen(opts.herdr, replyPane.pane.paneId);
+  return sessionPromptView(screen, messages, replyPane.docker ? (opts.dockerKeys ?? DOCKER_PANE_KEYS_CHECKED) : true);
 }
 
 /**
@@ -586,6 +631,7 @@ export async function loadWorkerConversation(
     canFocus: paneCheck.ok,
     focusBlockedReason: paneCheck.ok ? null : `"Open in herdr" is off: ${WORKER_PANE_REFUSALS[paneCheck.reason]}.`,
     ...replyBox(found.target, panes),
+    prompt: await workerPrompt(opts, found.target, panes, read.messages),
     entries: all.slice(-MANAGER_PAGE_MAX_ENTRIES),
     omittedEntries: Math.max(0, all.length - MANAGER_PAGE_MAX_ENTRIES),
     truncated: read.truncated,
