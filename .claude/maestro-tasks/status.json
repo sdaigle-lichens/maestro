@@ -3767,7 +3767,11 @@
   "457-agent-hand-offs-and-docker-merges-stop-needing-a-manual-fix.md": {
     "status": "done",
     "blockedBy": [],
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "e55fba025da182100fe4657f766291d69a3120ad",
+      "at": "2026-12-31T19:30:30.585Z"
+    }
   },
   "458-switching-project-during-a-tag-accept-an-install-or-an-uninstall-never-touches-or-shows-the-wrong-project.md": {
     "status": "ready",
