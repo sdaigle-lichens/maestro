@@ -135,6 +135,16 @@ export interface PendingReply {
    * text itself. Absent: the text itself.
    */
   match?: PendingMatch;
+  /**
+   * `455`: a pick main has not answered yet: shown at once as "Sending…" (`SENDING_PICK_LABEL`) with the option's own
+   * `reply`. It has no send time from main yet (`sentAt` is ""), so `unmatchedPendingReplies` never matches or drops
+   * it; main's answer turns it into an ordinary waiting row (`confirmedPick`), a refusal or failure removes it.
+   */
+  sending?: boolean;
+  /** `455`: the question a sending pick answers (`visiblePendingRows` reads it). */
+  questionId?: string;
+  /** `455`: when a sending pick started, this machine's ISO time (`visiblePendingRows` reads it). */
+  pickedAt?: string;
 }
 
 /**
@@ -233,8 +243,19 @@ export function unmatchedPendingReplies(
   pending: PendingReply[],
   textKinds: readonly string[] = MANAGER_TEXT_ROW_KINDS
 ): PendingReply[] {
+  const { matched } = matchPendingRows(entries, pending, textKinds);
+  return pending.filter((p) => !matched.has(p.id));
+}
+
+/** The one-to-one match behind `unmatchedPendingReplies`: the matched replies' ids and the entry indexes they used. */
+function matchPendingRows(
+  entries: readonly PendingRowSource[],
+  pending: PendingReply[],
+  textKinds: readonly string[]
+): { matched: Set<string>; used: Set<number> } {
   const used = new Set<number>();
-  const order = [...pending].sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
+  // `455`: a pick still sending has no `sentAt`: it is never matched here, so it stays until main answers.
+  const order = pending.filter((p) => !p.sending).sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
   const matched = new Set<string>();
   for (const p of order) {
     const sent = Date.parse(p.sentAt);
@@ -254,7 +275,7 @@ export function unmatchedPendingReplies(
       matched.add(p.id);
     }
   }
-  return pending.filter((p) => !matched.has(p.id));
+  return { matched, used };
 }
 
 /** `454`: a conversation row as the waiting-row match reads it (a manager's or a worker's or other session's entry). */
@@ -303,8 +324,55 @@ export function customSlashNames(completions: { slash: readonly { name: string }
  * it is still unread: a message absorbed mid-turn shows as read only once its row reaches the page (`441`), at the
  * next rail refresh, and one with no readable text (an image) never gets a row.
  */
-export function pendingReplyLabel(_p: PendingReply): string {
-  return PENDING_REPLY_LABEL;
+export function pendingReplyLabel(p: PendingReply): string {
+  return p.sending ? SENDING_PICK_LABEL : PENDING_REPLY_LABEL;
+}
+
+/** `455`: a pick's row while main has not answered it yet. */
+export const SENDING_PICK_LABEL = "Sending…";
+
+/**
+ * `455`: the waiting rows the manager's chat shows: `unmatchedPendingReplies`, less a sending pick whose answer the
+ * transcript already shows, so the text shows once even when the transcript row arrives before main's answer. That
+ * row is a `user` row with the same trimmed text, not already taken by a waiting row, that comes after the picked
+ * question's own entry; with that entry not among `entries` (cut out of the newest, or a read older than the
+ * question), one whose `at` is not before the pick started (`pickedAt`, this machine's clock). Assumes one clock:
+ * the manager runs in the local herdr on the app's own machine, so main's `sentAt` and the transcript's time follow
+ * that clock (the epic covers only such managers; a manager on another clock could show the text twice or hide it
+ * early). Display only: the row stays in the route's state until main answers.
+ */
+export function visiblePendingRows(
+  entries: readonly (PendingRowSource & { id: string })[],
+  pending: PendingReply[]
+): PendingReply[] {
+  const { matched, used } = matchPendingRows(entries, pending, MANAGER_TEXT_ROW_KINDS);
+  return pending.filter((p) => {
+    if (matched.has(p.id)) return false;
+    if (!p.sending) return true;
+    const asked = p.questionId === undefined ? -1 : entries.findIndex((e) => e.id === p.questionId);
+    const picked = p.pickedAt === undefined ? NaN : Date.parse(p.pickedAt);
+    const text = p.text.trim();
+    const answered = entries.findIndex(
+      (e, i) =>
+        !used.has(i) &&
+        MANAGER_TEXT_ROW_KINDS.includes(e.kind) &&
+        typeof e.text === "string" &&
+        e.text.trim() === text &&
+        (asked >= 0 ? i > asked : e.at !== undefined && Date.parse(e.at) >= picked)
+    );
+    if (answered < 0) return true;
+    used.add(answered);
+    return false;
+  });
+}
+
+/**
+ * `455`: a sending pick's row once main typed it: the waiting row of the text and time main returned (`pendingFor`),
+ * same id, so the conversation reads it as the same row. Null when that text gets no waiting row.
+ */
+export function confirmedPick(row: PendingReply, sent: SentText, customNames: readonly string[]): PendingReply | null {
+  const next = pendingFor(sent, customNames);
+  return next ? { ...next, id: row.id } : null;
 }
 
 /** `440`: the waiting row's label. */
@@ -335,9 +403,11 @@ export const QUESTION_OPTION_SELECTED_CLASS = "bg-maestro-primary-subtle-hover";
  */
 export function conversationEntryText(
   entry: { id: string; text: string },
-  pinned: ManagerPinnedQuestion | null
+  pinned: ManagerPinnedQuestion | null,
+  optionsShown = true
 ): string {
-  if (!pinned || entry.id !== pinned.id || pinned.options.length === 0) return entry.text;
+  // `455`: while a pick hid the list (`optionsShown` false), the message shows its options again.
+  if (!optionsShown || !pinned || entry.id !== pinned.id || pinned.options.length === 0) return entry.text;
   return pinned.displayText;
 }
 

@@ -318,11 +318,18 @@ export function WorkingRow({ testId = "manager-working" }: { testId?: string }) 
 
 /**
  * `414`: a message a reply box sent, shown at once until the transcript holds it (`unmatchedPendingReplies`). `454`:
- * shared by the manager's chat, a worker's tab and an other session's page; `testId` is that chat's row id.
+ * shared by the manager's chat, a worker's tab and an other session's page; `testId` is that chat's row id. `455`: a
+ * pick main has not answered yet (`reply.sending`) is labelled "Sending…" (`pendingReplyLabel`).
  */
 export function PendingRow({ reply, testId = "manager-entry" }: { reply: PendingReply; testId?: string }) {
   return (
-    <div data-testid={testId} data-kind="pending" data-state={reply.state} className="flex flex-col items-end gap-0.5">
+    <div
+      data-testid={testId}
+      data-kind="pending"
+      data-state={reply.state}
+      data-sending={!!reply.sending}
+      className="flex flex-col items-end gap-0.5"
+    >
       <p className="m-0 max-w-[85%] whitespace-pre-wrap break-words rounded-lg border border-dashed border-maestro-primary px-3 py-2 text-[13px] leading-relaxed text-maestro">
         {reply.text}
       </p>

@@ -13,39 +13,33 @@
 // (`page.canPickOption`): only while the manager waits, so a click never answers an outdated question. Main judges it
 // again at send time and types the option's `reply` (`<number>. <text>`) only while the manager still waits and the
 // question is still the open one; otherwise nothing is typed and its sentence shows. While the page already says a
-// pick can't be taken, the list is disabled with `pickHint`. `436`: a refused pick's sentence (a menu is open, herdr
-// names no waiting status, the question was not in the fresh read: try again) goes to the route (`onRefused`), which
-// shows it below the list and keeps it when the reload replaces or removes this keyed list.
+// pick can't be taken, the list is disabled with `pickHint`.
+// `455`: this list only names the picked option (`onPick`); the page sends it. The page hides the list at once on the
+// click or Enter, refuses a second pick of the same question synchronously, keeps that hidden state per question id
+// (so a reload that still reports the question as open, or a worker's tab and back, never brings it back), and shows
+// it again only after a refusal or a failed call. `436`: the page also shows a refused pick's sentence below the list.
 //
 // The route keys this component by the pinned question's id, so a new question starts at its first option.
 
 import { useImperativeHandle, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from "react";
-import { callMain } from "../utils/call-main";
-import {
-  QUESTION_OPTION_SELECTED_CLASS,
-  canPickOption,
-  highlightedOption,
-  pickHint,
-  pickOutcome,
-  type SentText,
-} from "../utils/manager-page";
+import { QUESTION_OPTION_SELECTED_CLASS, canPickOption, highlightedOption, pickHint } from "../utils/manager-page";
 import { OPTION_KEYS_HINT, optionListKey, optionOnEntry, type OptionEntry } from "../utils/manager-page-view";
 import type { ManagerPage, ManagerPinnedQuestion, ManagerQuestionOption } from "../../../shared/ipc";
 
 export default function ManagerQuestionOptions({
   page,
   question,
-  onSent,
-  onRefused,
+  onPick,
   onEscape,
   handle,
 }: {
   page: ManagerPage;
   question: ManagerPinnedQuestion;
-  /** After a pick: the reply main typed (the route adds its waiting row), or null after a refusal (reload only). */
-  onSent: (sent: SentText | null) => void;
-  /** `436`: a refused pick's sentence, or null when a new pick starts (the route shows it). */
-  onRefused: (message: string | null) => void;
+  /**
+   * `455`: a pick: the page hides the list, sends it and shows its row. `hadFocus`: focus was in the list, so the
+   * page moves it to the reply box before the list goes.
+   */
+  onPick: (option: ManagerQuestionOption, hadFocus: boolean) => void;
   /** `440`: Escape in the list: the route moves focus back to the reply box. */
   onEscape?: () => void;
   /** `440`: lets the route move focus here (Up or Down from an empty reply box), on the given end. */
@@ -53,9 +47,9 @@ export default function ManagerQuestionOptions({
 }) {
   const options = question.options;
   const [highlight, setHighlight] = useState<number | null>(null);
-  const [sending, setSending] = useState(false);
   const current = highlightedOption(options, highlight);
-  const enabled = canPickOption(page, sending);
+  // `455`: no sending flag here: a pick hides this list (the page's per-question state), so it is never shown mid-send.
+  const enabled = canPickOption(page, false);
   const listId = "manager-question-options";
   const list = useRef<HTMLUListElement>(null);
   const [focused, setFocused] = useState(false);
@@ -85,20 +79,11 @@ export default function ManagerQuestionOptions({
     setHighlight(optionOnEntry(options, highlight, entry));
   };
 
-  const pick = async (option: ManagerQuestionOption): Promise<void> => {
-    if (!canPickOption(page, sending)) return;
+  const pick = (option: ManagerQuestionOption): void => {
+    if (!enabled) return;
     setHighlight(option.number);
-    setSending(true);
-    onRefused(null);
-    const res = await callMain(() => window.maestro.managers.pick(page.key, question.id, option.number));
-    const outcome = pickOutcome(res.ok ? res.value : res);
-    setSending(false);
-    if (outcome.sent) {
-      onSent({ text: outcome.reply, state: "waiting", sentAt: outcome.sentAt });
-    } else {
-      onRefused(outcome.message);
-      onSent(null);
-    }
+    const active = typeof document === "undefined" ? null : document.activeElement;
+    onPick(option, !!active && !!list.current?.contains(active));
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLUListElement>): void => {
@@ -112,7 +97,7 @@ export default function ManagerQuestionOptions({
       case "pick":
         e.preventDefault();
         // The pick path checks `canPickOption`: a disabled list (manager working) sends nothing.
-        if (current) void pick(current);
+        if (current) pick(current);
         return;
       case "escape":
         e.preventDefault();
@@ -151,7 +136,7 @@ export default function ManagerQuestionOptions({
               aria-selected={selected}
               aria-disabled={!enabled}
               data-number={option.number}
-              onClick={() => void pick(option)}
+              onClick={() => pick(option)}
               onMouseEnter={() => setHighlight(option.number)}
               className={`flex items-baseline gap-2 rounded-md px-2 py-1 text-[13px] leading-relaxed text-maestro ${
                 enabled ? "cursor-pointer" : "cursor-not-allowed opacity-60"
