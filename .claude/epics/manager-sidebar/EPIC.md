@@ -209,3 +209,12 @@ Hand checks owed: tooltips fully visible (hover, keyboard, scrolled); a real not
 450 merged 2026-12-30 as 19de3dec (local, not pushed), cleaned up. Hand check owed: a real permission prompt below a numbered question, Allow then Deny from the app.
 Known limits: an unclear or unrecorded prompt block under a recorded footer gives no buttons; the wrap indent of a long option is assumed, not recorded. Possible follow-up, not planned: record a narrow-pane wrap, a named-session prompt and an MCP prompt.
 451 done at 37b6fcfb, merge turn given 2026-12-30 on a3635e44. Follow-ups, not planned: sweep trusts `main_root` from session.json; raw ENOENT from `plan` after a sweep; fixed or pid-only temp names in non-session writers.
+
+451 merged 2026-12-30 as 1aeda569 (local, not pushed; plugin 0.16.189), cleaned up. First full run red: 448's jsdom was missing in the container; fixed by an install typed in the worker's own tab (p041).
+Doubts from 451: the "session.json.lock is a symlink" fix is a guess, never reproduced; most new tests also pass on the old code. 453 amended by the user's other session (19f8f3dd).
+
+WORKER HOLD on every task (user, 2026-12-30: "don't start other tasks yet"): start no worker, 452 and 453 included, even when `ready` says
+[spawn] and `auto_spawn_workers` is on, until the user says so.
+448 hand checks confirmed by the user 2026-12-30: sound, tooltips. Its notification click is still owed.
+Small fix 1dc7269b (user request; local, not pushed): Chat / Log switch moved into the manager page header, "Open in herdr" removed there;
+a worker's tab keeps its own. Skill doc: ab4cf317. `managers.focus` has no renderer caller left. Layout not checked in the running app.
