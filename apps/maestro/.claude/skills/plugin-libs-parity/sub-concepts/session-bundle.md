@@ -87,8 +87,11 @@ each module is for, its callers where a stale bundle matters, and its traps.
 - `handoff-label.ts`: `lastHandoffLabel`, `handbackHandoff` (`sendMessageHandoff` stays as an alias),
   `HANDBACK_TOOLS`, `isHandbackCall`, `isInterimStop`, `landedHandback`; `awaitHandback`,
   `hasHandbackCall`, `HANDBACK_WAIT_MS`, `HANDBACK_POLL_MS` re-read a transcript Claude Code hasn't
-  finished writing. `normalizeHandoffLabel` strips quotes, trailing `. , ; : !` (`183`) and well-formed
-  closing tags at the very end (`success</result>` → `success`, `357`): same arity, different answer.
+  finished writing. `normalizeHandoffLabel` strips quotes, trailing `. , ; : !` (`183`), well-formed
+  closing tags at the very end (`success</result>` → `success`, `357`) and one payload note at the end
+  (`success (payload: <path>)`, or cut off as `success (payload`, → `success`, `453`; any other
+  parenthesised text, `(payload)` included, stays in the label): same arity, different answer.
+  `maestro-subagent-log.js` reads labels through `lastHandoffLabel` too (`453`), with no parser of its own.
 - `resume-delivery.ts`: `pendingResumeDeliveries`, `recordResumeDeliveries`, `latestWorkflowHandoff`,
   `expectedLoopbackPayloads`, `missingLoopbackPayload`, `appendHandoffIssue`. Read by
   `maestro-resume-target.cjs` and the SubagentStop hook.

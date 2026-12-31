@@ -14,6 +14,14 @@ dev:
 start: build
     pnpm --filter maestro start
 
+# Serve a checkout's renderer to a browser with sample data, no Electron: `just preview [checkout] [port]`.
+# Runs until stopped; the pages it can show and their URLs are in the script's header.
+[no-cd]
+[no-exit-message]
+[positional-arguments]
+preview *args:
+    @node {{ quote(justfile_directory() / "scripts" / "preview.mjs") }} "$@"
+
 # Build every package and app
 build: (_quiet "build" "pnpm build")
 

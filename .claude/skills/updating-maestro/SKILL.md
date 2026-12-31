@@ -41,7 +41,7 @@ version bump.
 `<project>/.claude/scripts/`; in the project form they also register them in the project's settings. A
 copy is a snapshot: a project picks up a newer runtime only when someone re-runs the install:
 
-- desktop app → `/maestro` route → **Update** (the badge compares `installedRuntimeId` with
+- desktop app → `/maestro` route → **Update** (the Runtime line on `/maestro` compares `installedRuntimeId` with
   `shippedRuntimeId`, both sha-256 over the runtime manifest: **content, never mtime**, because a
   `git clone` rewrites every mtime),
 - terminal → `/maestro-update`, which re-copies the scripts, then re-renders the orchestrator. It copies
@@ -204,7 +204,7 @@ caps, the headroom command, the tests and where new text goes: `.claude/rules/ma
 | Check | Command |
 | --- | --- |
 | Which path is this project on? | `cat <project>/.claude/settings.json`: Maestro hooks present ⇒ project-local; absent ⇒ plugin-global (`settings.local.json` can hold them too) |
-| Project-local and stale? | the `/maestro` route's badge, or just re-run `/maestro-update` |
+| Project-local and stale? | the Runtime line on `/maestro` (Update available), or just re-run `/maestro-update` |
 | What plugin version is installed? | `cat ~/.claude/plugins/installed_plugins.json` (`installPath`, `version`, `installedAt`) |
 | Does the cached copy have the files? | `ls ~/.claude/plugins/cache/maestro/<plugin>/<version>/{hooks,scripts}`. Skills work but these are absent ⇒ stale cache, version never bumped |
 | Is the cache older than the change? | compare `installedAt` / dir mtime with the commit that added the file |

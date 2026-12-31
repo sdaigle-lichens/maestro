@@ -161,7 +161,7 @@ only affect a fresh seed.**
   add a missing category (`addProjectTag`, `project-tags.ts`) before the install; `maestro-install.js` only
   intersects.
 - App: `InstallReport.configSeeded` reports `projectTags` and `uncatalogedProjectTags`; afterwards
-  `UncatalogedTagsCard` (`renderer/routes/maestro.tsx`) offers each through
+  `UncatalogedTagsCard` (`renderer/components/maestro-settings/tags-section.tsx`, which `/maestro` opens by itself) offers each through
   `install:accept-uncataloged-project-tag`, which adds it to the machine-wide catalog **and** the project's
   `project_tags` (`applyProjectTagsSet`, shared with `project:tags:set`). Declining changes nothing.
 

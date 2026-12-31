@@ -4,7 +4,7 @@
 (`089`, `158`) — the ordered skills the orchestrator runs at **Step 1** (start), the ones `/to-maestro-tasks`
 runs before it sizes work, and the ones the orchestrator runs at **Step 7** (end). `maestro_manager` (`158`)
 is the list a maestro-manager runs once at an epic's start (`start_skills`) and once at its end (`end_skills`). The card is
-`SkillListsCard`, the channels are `data:skill-lists` / `project:skill-lists:set`.
+`SkillListsCard` (Skills section), the channels are `data:skill-lists` / `project:skill-lists:set`.
 
 ## `resolveSkillLists` is the only reader
 
@@ -44,7 +44,7 @@ through `resolveSkillLists` before saving, the same don't-trust-the-renderer dis
 `resolveSkillLists` returns it as `landingSkill` and keeps it out of `maestroEnd`, so it runs once, last.
 With no key, it resolves to `maestro:land-the-task` only when `end_skills.maestro` lists that skill.
 
-The `/maestro` page shows it as one dropdown (`LandingSkillPicker`, choices from the same skill catalog as
+The Skills section of `/maestro` shows it as one dropdown, opened from the LANDING SKILL step of its diagram (`LandingSkillPicker`, choices from the same skill catalog as
 the end-skills rows, plus none), so two landing skills cannot be picked.
 
 `193`: `maestro:land-the-task-with-pr` is the other built-in choice (`BUILT_IN_LANDING_SKILLS` lists both,
@@ -64,4 +64,4 @@ Files: `src/core/skill-lists.ts`, `src/core/epic-boundary.ts` (`158`, the manage
 `src/core/plugin-entries/maestro-skill-lists.ts`,
 `src/core/types.ts`, `src/core/config.ts` (the `skill-lists` arm of `mergeSlice`),
 `src/core/contracts.ts`, `src/core/seed.ts`, `src/shared/ipc.ts`, `src/main/ipc.ts`,
-`src/renderer/src/routes/maestro.tsx` (`SkillListsCard`).
+`src/renderer/src/components/maestro-settings/skills-section.tsx` (`SkillListsCard`).

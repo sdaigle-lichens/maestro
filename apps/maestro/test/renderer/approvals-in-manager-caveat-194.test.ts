@@ -11,7 +11,7 @@ import { stopText } from "../helpers/stop-text.js";
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 const flat = (text: string) => text.replace(/\s+/g, " ");
 
-const ROUTE = read("../../src/renderer/src/routes/maestro.tsx");
+const ROUTE = read("../../src/renderer/src/components/maestro-settings/workers-section.tsx");
 const MANAGER_SKILL = read("../../../../plugins/maestro/skills/maestro-manager/SKILL.md");
 // 412: the full approvals_in_manager rule lives in the manager skill's references/approvals.md; the core keeps it short.
 const MANAGER_APPROVALS = read("../../../../plugins/maestro/skills/maestro-manager/references/approvals.md");

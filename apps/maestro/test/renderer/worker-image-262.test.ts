@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
-const ROUTE = read("../../src/renderer/src/routes/maestro.tsx");
+const ROUTE = read("../../src/renderer/src/components/maestro-settings/workers-section.tsx");
 const MAIN = read("../../src/main/ipc.ts");
 
 describe("the worker image card on /maestro (262)", () => {
@@ -27,10 +27,9 @@ describe("the worker image card on /maestro (262)", () => {
     expect(ROUTE).toContain("saved.invalid");
   });
 
-  it("mounts only when the runtime is installed and a project is viewed", () => {
-    expect(ROUTE).toContain(
-      "{status?.installed && viewedRoot && <WorkerImageCard key={viewedRoot} viewedRoot={viewedRoot} />}"
-    );
+  it("mounts only when the runtime is installed and a project is viewed, and resets with the project", () => {
+    expect(ROUTE).toContain("if (!status?.installed || !viewedRoot) return null;");
+    expect(ROUTE).toMatch(/<Fragment key=\{viewedRoot\}>[^]*<WorkerImageCard viewedRoot=[^]*<\/Fragment>/);
   });
 
   it("main validates with the same parseWorkerImage the launcher uses and rejects with its message", () => {

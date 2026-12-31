@@ -77,7 +77,6 @@ import {
   listMarketplaces,
   scaffoldCreate,
   nodeGit,
-  pendingLanes,
   installStatus,
   installRuntime,
   refreshStaleRuntime,
@@ -149,7 +148,6 @@ import type {
   InstallStatus,
   UninstallPlan,
   UninstallReport,
-  PendingLane,
   ProjectState,
   ResolvedReport,
   ReportDefault,
@@ -1559,14 +1557,6 @@ export function registerIpc(): void {
   // A ref, never a path: main resolves the folder from the recorded state. One tail per window.
   ipcMain.handle(IPC.sessionLogOpen, (e, ref: unknown) => openSessionLog(e.sender, ref, allowedProjectRoots()));
   ipcMain.handle(IPC.sessionLogClose, (e, token: unknown) => closeSessionLog(e.sender, token));
-
-  // ── channels (037) ───────────────────────────────────────────────────
-  // Read-only: every receiver lane holding at least one undelivered file, right now. No project
-  // open reads back `[]`, matching `reportGet`'s "an empty answer is honest, not an error".
-  ipcMain.handle(IPC.channelsPending, (): PendingLane[] => {
-    const root = currentRoot();
-    return root ? pendingLanes(root) : [];
-  });
 
   // ── shell ────────────────────────────────────────────────────────────
   ipcMain.handle(IPC.revealInFolder, (_e, target: string) => {

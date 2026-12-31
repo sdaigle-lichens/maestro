@@ -655,7 +655,7 @@ export interface ChannelDelivery {
 
 /**
  * One receiver's `.claude/channels/<scope>/<receiver>/` lane, as `handoff-channels.ts`'s
- * `pendingLanes()` (`037`) computes it — read-only, for `/maestro`'s Channels block. A legacy
+ * `pendingLanes()` (`037`) computes it, read-only. A legacy
  * pre-`144` unscoped `.claude/channels/<receiver>/` lane has `scope: null` and is all `stranded`.
  *
  * `current` is entries stamped with the LIVE session's own `run_id` — normal in-flight traffic that

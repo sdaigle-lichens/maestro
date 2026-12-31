@@ -35,7 +35,7 @@ of those states the right answer is the same. That answer is written down **once
         └─────────────────┘ └─────────────────┘ └───┬──────────────────────┬───┘
                                                     │                      │
                                             /agents review card    maestro-step0.js (hook)
-                                            (+ /maestro count)     maestro-agent-forks.cjs
+                                            (+ /agents banner)     maestro-agent-forks.cjs
                                                                    (maestro-update)
 ```
 
@@ -133,7 +133,7 @@ apply an approved `agent.fork` proposal. It is plugin-only and never added to th
 ## Traps
 
 - **`summary.diverged` is not `refreshed + staleCustomized`.** Because `stale-customized` is decided
-  before `templateAdvanced`, counting every customized fork would leave `/maestro`'s count lit
+  before `templateAdvanced`, counting every customized fork would leave the `/agents` banner lit
   forever for any fork anyone ever edited. `diverged` is `refresh` ∪ (`stale-customized` **and**
   `templateAdvanced`) — an update exists that cannot be applied automatically.
 - **`materialized` means something else on the agent side.** Nothing is ever materialized there; the

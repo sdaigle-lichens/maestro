@@ -619,8 +619,8 @@ function AgentsPage() {
 
             <main className="flex-1 min-w-[560px] overflow-y-auto bg-maestro">
               {/*
-                The entry point `/maestro`'s count links to. Chips rather than a modal: the review
-                is per agent, and picking which one to look at is the first thing to do.
+                Every diverged fork of the project. Chips rather than a modal: the review is per
+                agent, and picking which one to look at is the first thing to do.
               */}
               {diverged.length > 0 && (
                 <div

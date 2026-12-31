@@ -3,8 +3,8 @@ name: agents-view
 description: "How the desktop app's /agents view works: three-pane shell, Project/Global split, one edit session saving to eight paths, forking global agents, skill chips, avatar editor, Interactions and Content tabs. Use when changing the agents page, or a save, lock, fork or handoff editor misbehaves."
 metadata:
   type: concept-skill
-  version: "1.23"
-  last-update: 50649fc9ce64ef43edb0ebc6c34426e53fe7791a
+  version: "1.24"
+  last-update: 2e2862de73fd8a014de2aaedee370dd836c6e4ad
   cleaned-size: 12231
   cleaned-sub-size: 11311
 ---
@@ -70,9 +70,8 @@ and on every router invalidation (including an outside edit to `maestro.json`: t
   open project) view, whichever agent is selected.
 - `avatar.list` is one bulk read because the list draws a thumb per row; `avatar:get` per agent would be
   one sqlite open per row.
-- `agents.sync()` (which forks are behind their template, `031`) is also called by
-  `install-context.tsx`'s `refresh()` as `InstallContextValue.agentSync`, for `/maestro`'s count. Both
-  call sites swallow a failure: a fork check that throws must not stop the page from loading.
+- `agents.sync()` (which forks are behind their template, `031`) is called only by this page, for its
+  diverged-fork banner. A failure must not stop the page from loading.
 
 **Three things are refetched per selection, in one `Promise.all`**: `reports.get`, `handoffs.routes`
 and `agents.content`. `handoff:routes` is deliberately **one** call for every row: the graph walk

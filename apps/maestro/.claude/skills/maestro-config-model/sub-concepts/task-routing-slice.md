@@ -22,7 +22,7 @@ does and why a missing script kills `/maestro` outright rather than degrading.
   `resolveUseMaestroTasks` nor `mergeSlice`: it reads the file with `fs`, mutates that one key and writes
   back with `JSON.stringify(cfg, null, 2)`, matching `writeConfig` byte for byte. A read failure (missing
   file, corrupt JSON, non-object shape) or an already-`true` value is a silent no-op.
-- **`TaskRoutingCard`** (`048`) on `/maestro` saves on every click, no Save button, through
+- **`TaskRoutingCard`** (`048`) in the Skills section of `/maestro` saves on every click, no Save button, through
   `data:task-routing` / `project:task-routing:set` and the `task-routing` arm. The read handler never
   rejects (off with no project open); the set handler throws `"No project is open."` with no project and
   re-resolves the renderer's value through `resolveUseMaestroTasks` before saving.
@@ -39,4 +39,4 @@ A new resolver or slice type in `config.ts` / `types.ts` must also be re-exporte
 
 `src/core/types.ts`, `src/core/contracts.ts`, `src/core/config.ts`, `src/core/index.ts`,
 `src/shared/ipc.ts` (`TaskRoutingData`), `src/main/ipc.ts`, `src/preload/index.ts`,
-`src/renderer/src/routes/maestro.tsx` (`TaskRoutingCard`), and the two plugin scripts above.
+`src/renderer/src/components/maestro-settings/skills-section.tsx` (`TaskRoutingCard`), and the two plugin scripts above.

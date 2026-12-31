@@ -3,8 +3,8 @@ name: maestro-config-model
 description: "MaestroConfigV3 in .claude/maestro.json: the slice-merge rule that keeps one page's save from clobbering another's, read-before-write, machine-owned fields, and state kept elsewhere. Use when adding a config field, when a saved change vanished, or to ask which file is authoritative."
 metadata:
   type: concept-skill
-  version: "2.56"
-  last-update: ea505789dbd7bcccf9b4de7ae8e30efe6a6bf2d9
+  version: "2.57"
+  last-update: 2e2862de73fd8a014de2aaedee370dd836c6e4ad
   cleaned-size: 13079
   cleaned-sub-size: 28781
 ---
@@ -80,11 +80,11 @@ another did in between. Any further writer of an existing slice owes the same di
 ## A new setting's card on `/maestro`
 
 A card for a setting with its own slice uses the shared hook and frame, never its own load, dirty and
-save code (`313`). Copy `WorkerModelCard` (`src/renderer/src/routes/maestro.tsx`), the smallest one.
+save code (`313`). Copy `WorkerModelCard` (`src/renderer/src/components/maestro-settings/workers-section.tsx`), the smallest one. A new card goes in the section module of its sidebar section.
 
 - `useSettingsSlice` (`src/renderer/src/utils/settings-slice.tsx`) loads the slice on a project change (a stale reply is dropped), keeps `saved` and `draft`, reports `dirty`, and saves through the card's own set IPC, which the card still has to add. A refusal toasts `Could not save <what>: <main's message>`.
 - `SettingsCard` (`src/renderer/src/components/settings-card.tsx`) draws the bordered frame and uppercase title.
-- A card that does not fit uses only `SettingsCard`, or keeps its own code with a one-line comment saying why (`ChannelsCard`, `ForkedAgentsCard`, `RemovalCard`).
+- A card that does not fit uses only `SettingsCard`, or keeps its own code with a one-line comment saying why (`RemovalCard`).
 
 ## What is machine-owned, and what lives elsewhere
 

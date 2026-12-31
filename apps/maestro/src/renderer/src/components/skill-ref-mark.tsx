@@ -38,6 +38,17 @@ export default function SkillRefMark({ id, className = "" }: { id: string; class
 }
 
 /**
+ * The mark beside a skill a settings list names: the dangling report's reason when it has one, else
+ * "not found" when the id is not among the `known` skills. `known` is null while those are not read yet.
+ */
+export function SkillMissingMark({ id, known }: { id: string; known: Set<string> | null }) {
+  const { find } = useSkillRefs();
+  if (find(id)) return <SkillRefMark id={id} />;
+  if (!known || known.has(id)) return null;
+  return <span className="text-[11px] text-amber-600">not found</span>;
+}
+
+/**
  * Header indicator for a COLLAPSED plugin group: the count of dangling skills inside it, plus the
  * reason when they all share one. Renders nothing when none are dangling. The group shows it only
  * while closed — open, the per-skill `SkillRefMark`s take over.

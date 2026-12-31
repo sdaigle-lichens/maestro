@@ -41,12 +41,10 @@ status file) or a new task file added to the queue appears here without navigati
 
 Install, update, or remove the project's Maestro runtime (the hook scripts and orchestrator skill
 that make the workflow you designed in `/workflows` actually runnable from a terminal session), and
-see whether it's up to date. Like the Tools dashboard, it has a project selector so you can check
-another project's runtime status without switching away from the one you're currently working in.
+see whether it's up to date. It always shows the app's current project, with no project selector of its own.
 
-A **Channels** card also lists any handoff payload still waiting on an agent — one line per
-receiving agent, with a count and how old the oldest one is. A payload waiting for an agent that's
-about to run in the current session reads as "will be delivered this run"; one waiting for an agent
-nothing has invoked yet (a common shape: notes left for the scribe on a workflow with no route to
-it) reads as queued work, not an error — it's still valid whenever that agent is next run, up to a
-14-day age limit.
+The page has a sidebar with one section at a time: Runtime, Project tags, Skills, Managers, Workers and
+Remove. Runtime shows one status line: **Up to date**, **Update available**, **Newer than this app** (the
+project's runtime is newer than the one this app ships) or **Not installed**. When an update is available,
+the line comes with an Update button and the command `/maestro:maestro-update`, which you can copy into a
+Claude Code session. Details show only when something is wrong.
