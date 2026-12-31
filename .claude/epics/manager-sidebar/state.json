@@ -250,12 +250,12 @@
     {
       "name": "manager-sidebar-459",
       "task": ".claude/maestro-tasks/459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
-      "pane": "w1:p2X",
       "added_at": "2026-12-31T15:27:56.091Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-31T18:40:48.142Z"
     }
   ],
   "log": [
@@ -2616,6 +2616,13 @@
       "file": "inbox/r101-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
       "at": "2026-12-31T18:39:10.150Z",
       "from": "manager-sidebar-459"
+    },
+    {
+      "kind": "ack",
+      "id": "r101",
+      "file": "inbox/r101-459-answer-a-blocked-permission-prompt-from-an-other-session-s-page-and-from-a-worker-s-tab.md",
+      "at": "2026-12-31T18:39:13.112Z",
+      "by": "host merge"
     }
   ],
   "boundaries": {
