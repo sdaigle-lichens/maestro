@@ -190,7 +190,7 @@ readable ref: no teardown. Any doubt is no teardown.
 | --- | --- |
 | Exits 0 | Removal goes on, with a note |
 | Non-zero exit, timeout, or cannot start | Never blocks or rolls back. The note gives the command, how it ended, that resources may be left behind, and the exact `!` rerun |
-| Removal fails after a teardown | The note adds that the teardown already ran, and the `git branch -d` command |
+| Removal fails after a teardown | The note adds that the teardown already ran, and the `git branch -d` command. `finish-worker` names the sandbox-exempt form instead, for a worker with a recorded runtime; the teardown note is on a host worker's message only. A host worker whose launch record says Docker gets `! git` lines, `branch -d` included. A worker with no recorded runtime keeps the raw `branch -d` line. |
 | Inside a worker container | Nothing runs; worktree and branch are kept; the host commands print in order |
 | Worker still recorded (`keepFor`) | Not torn down; `finish-worker` does it later |
 

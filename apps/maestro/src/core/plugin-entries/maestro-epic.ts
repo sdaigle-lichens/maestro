@@ -250,6 +250,7 @@ export {
   closeReport,
   // `330`: the facts the pinned, sandbox-exempt `finish-worker` checks before it removes a worktree.
   exemptFinishCheck,
+  hostLaunchDisagreement,
   // `326`: `send` types the manager's own message into a Docker worker's recorded pane.
   sendToWorker,
   sendReport,

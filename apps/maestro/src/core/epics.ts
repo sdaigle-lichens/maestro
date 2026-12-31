@@ -157,7 +157,8 @@ export interface EpicWorker {
   /**
    * `180`: set once the user confirmed the worker's session was stopped, or (`280`) once the manager
    * closed a Docker worker's pane itself. A finished worker keeps its
-   * record (name, task) but its pane id is dropped, so it is no longer listed as active.
+   * record (name, task) but its pane id is dropped, so it is no longer listed as active. `447`: recording it
+   * again (`addWorker`, a relaunch) clears this, so the record never says a running worker is stopped.
    */
   finished_at?: string;
   /**
@@ -542,6 +543,41 @@ function parseEpicStateText(dir: string, slug: string, text: string): EpicState 
   }
 }
 
+/**
+ * `447`: a scope's workers for a gate. `readEpicState` reads a `workers` that is not a list as no workers; here
+ * anything but a list of objects is `malformed`. A missing `workers` is too: every write of a state file puts the
+ * list in, empty or not. `unreadable` is a file that is missing, cannot be read or does not parse.
+ */
+export function readScopeWorkersStrict(
+  projectRoot: string,
+  scope: string
+): { ok: true; workers: EpicWorker[] } | { ok: false; kind: "unreadable" | "malformed"; detail: string } {
+  const dir = epicDirFor(projectRoot, scope);
+  const file = dir && path.join(dir, STATE_FILE);
+  const unreadable = {
+    ok: false,
+    kind: "unreadable",
+    detail: `the state.json of "${scope}" could not be read`,
+  } as const;
+  if (!file) return unreadable;
+  assertFreshShared(file, `epic "${scope}" state`, isContainerWorker());
+  let data: unknown;
+  try {
+    data = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return unreadable;
+  }
+  if (!data || typeof data !== "object") return unreadable;
+  const workers = (data as { workers?: unknown }).workers;
+  const malformed = (why: string) =>
+    ({ ok: false, kind: "malformed", detail: `${file} is malformed: ${why}` }) as const;
+  if (workers === undefined) return malformed('it has no "workers" list');
+  if (!Array.isArray(workers)) return malformed('its "workers" is not a list');
+  const bad = workers.findIndex((w) => !w || typeof w !== "object" || Array.isArray(w));
+  if (bad !== -1) return malformed(`entry ${bad + 1} of its "workers" is not an object`);
+  return { ok: true, workers: workers as EpicWorker[] };
+}
+
 function writeEpicState(dir: string, state: EpicState): void {
   const target = path.join(dir, STATE_FILE);
   // `191`: stamped, so a container can tell its view of the file is stale (shared-stamp.ts)
@@ -675,6 +711,36 @@ export function listTaskScopes(projectRoot: string): string[] {
 /** `235`: every manager scope: the epics, then the task scopes. What a lookup over all managers walks. */
 export function listManagerScopes(projectRoot: string): string[] {
   return [...listEpics(projectRoot), ...listTaskScopes(projectRoot)];
+}
+
+/**
+ * `447`: `listManagerScopes` for a gate: a scope that cannot be looked up is an error, never left out. Only a
+ * missing scopes folder, or a scope folder with no state file, counts as "none there". A linked scope folder,
+ * which the lists above skip, is included, so reading its state decides.
+ */
+export function listManagerScopesStrict(
+  projectRoot: string
+): { ok: true; scopes: string[] } | { ok: false; path: string; code: string } {
+  const main = mainCheckoutRoot(projectRoot);
+  const scopes: string[] = [];
+  for (const [dir, prefix] of [
+    [EPICS_DIR, ""],
+    [MANAGED_TASKS_DIR, "task:"],
+  ] as const) {
+    let at = path.join(main, dir);
+    try {
+      for (const e of fs.readdirSync(at, { withFileTypes: true })) {
+        if (!e.isDirectory() && !e.isSymbolicLink()) continue;
+        if (prefix && !/^\d{1,6}$/.test(e.name)) continue;
+        at = path.join(main, dir, e.name, STATE_FILE);
+        if (fs.lstatSync(at, { throwIfNoEntry: false })) scopes.push(`${prefix}${e.name}`);
+      }
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code ?? "error";
+      if (code !== "ENOENT") return { ok: false, path: at, code };
+    }
+  }
+  return { ok: true, scopes: scopes.sort() };
 }
 
 export interface EpicSummary {
@@ -830,6 +896,10 @@ export function currentLaunchSettings(projectRoot: string): WorkerLaunchSettings
  * (`settings`, default the project's current values) and are never overwritten by a later call, so
  * the launcher's record at launch and the manager's later `add-worker` agree, and editing
  * maestro.json afterwards changes nothing for a worker already on record.
+ *
+ * `447`: recording a finished worker again clears its `finished_at`: both callers (the `add-worker` command
+ * and the Docker launcher, resume included) record a session that was just started, and the sandbox-exempt
+ * `finish-worker` reads `finished_at` as "this session is stopped". A new caller must record a launch too.
  */
 export function addWorker(
   projectRoot: string,
@@ -845,6 +915,7 @@ export function addWorker(
   updateState(projectRoot, slug, (s) => {
     const existing = s.workers.find((w) => w.name === name);
     if (existing) {
+      delete existing.finished_at;
       if (task) existing.task = task;
       if (paneId) existing.pane = paneId;
       existing.runtime ??= launch.runtime;

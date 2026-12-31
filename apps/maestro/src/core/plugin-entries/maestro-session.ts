@@ -594,6 +594,7 @@ export {
   trustedTeardownCommand,
   teardownConfigRef,
   afterFailedRemoval,
+  teardownRanNote,
   type TeardownOutcome,
 } from "../worktree-teardown.js";
 export { teardownRunFiles } from "../teardown-run-files.js";

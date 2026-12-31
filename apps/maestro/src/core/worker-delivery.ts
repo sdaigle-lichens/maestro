@@ -10,19 +10,23 @@
 // `fs`/`path`/`node:child_process` only.
 
 import { spawnSync } from "node:child_process";
+import os from "node:os";
 import path from "node:path";
 import {
   MANAGER_MESSAGE_MARKER,
   epicOfTask,
   isValidPaneId,
   listManagerScopes,
+  listManagerScopesStrict,
   mergeRuntimeOf,
   readEpicState,
+  readScopeWorkersStrict,
   recordedWorker,
   type EpicWorker,
 } from "./epics.js";
 import { readTaskTracker } from "./tasks.js";
-import { UNREADABLE_LAUNCH_FIX } from "./merge-trust.js";
+import { projectKeyFor } from "./manager-approval.js";
+import { launchesDir, readLaunchRecord, resolveMergeRuntime, UNREADABLE_LAUNCH_FIX } from "./merge-trust.js";
 import { shellQuoteAlways } from "./runtime-helpers.js";
 import { isContainerWorker } from "./worker-runtime.js";
 
@@ -551,11 +555,15 @@ export function closeReport(result: CloseResult, slug: string, name: string): st
 }
 
 /**
- * `330`: whether the pinned, sandbox-exempt `finish-worker` may remove `name`'s task worktree and branch. The same
- * facts as `closeWorkerPane`, read the same way (a fact that cannot be read refuses): a worker recorded in the
- * epic, recorded as a Docker worker, whose host launch record does not say `host` and can be read, and whose task
- * is recorded as merged. A finished worker passes: the sandboxed `finish-worker` has usually marked it already.
- * The caller still proves the merge with git (`branch -d`, the ancestry check) and never runs a project command.
+ * `330`, `447`: whether the pinned, sandbox-exempt `finish-worker` may remove `name`'s task worktree and branch. A
+ * fact that cannot be read refuses. For both runtimes: a worker recorded in the epic with its runtime, a host launch
+ * record that can be read and does not disagree with it (a missing one is normal for a host worker: only the Docker
+ * launcher writes one), and a task recorded as merged. A host worker's session is stopped by the user, so it also
+ * needs `finished_at` (the plain `finish-worker` sets it once the user confirmed), and no unfinished worker recorded
+ * for the same task in any epic or task scope (a relaunch under a new name). The epic's state is writable from a
+ * sandboxed session, so that is a check against mistakes, not proof; what protects work is the caller's git proof of
+ * the merge (`branch -d`, the ancestry check), the task's own worktree and no `--force`. The caller never runs a
+ * project command.
  */
 export function exemptFinishCheck(
   projectRoot: string,
@@ -564,19 +572,155 @@ export function exemptFinishCheck(
   env: Record<string, string | undefined> = process.env
 ):
   | { ok: true; task: string }
-  | { ok: false; reason: "no-worker" | "host-worker" | "unreadable-launch" | "not-merged"; detail: string } {
-  const worker = readEpicState(projectRoot, slug)?.workers.find((w) => w.name === name);
+  | {
+      ok: false;
+      reason:
+        | "no-worker"
+        | "no-runtime"
+        | "host-worker"
+        | "docker-launch"
+        | "unreadable-launch"
+        | "not-merged"
+        | StillRunning["reason"];
+      detail: string;
+    } {
+  // A null entry before the worker's own stops the search: the file is refused as malformed, not searched past it.
+  const worker = readEpicState(projectRoot, slug)?.workers.find((w) => w === null || w.name === name);
+  if (!worker) {
+    const read = readScopeWorkersStrict(projectRoot, slug);
+    if (!read.ok && read.kind === "malformed")
+      return {
+        ok: false,
+        reason: "unreadable-state",
+        detail: `${read.detail}, so worker "${name}" cannot be checked`,
+      };
+  }
   if (!worker) return { ok: false, reason: "no-worker", detail: `epic "${slug}" records no worker "${name}"` };
-  if (worker.runtime !== "docker")
-    return { ok: false, reason: "host-worker", detail: `worker "${name}" is not recorded as a Docker worker` };
+  if (worker.runtime !== "docker" && worker.runtime !== "host")
+    return {
+      ok: false,
+      reason: "no-runtime",
+      detail: `worker "${name}" is recorded with no runtime (docker or host)`,
+    };
   const task = worker.task ? path.basename(worker.task) : null;
   if (!task) return { ok: false, reason: "not-merged", detail: `no task is recorded for worker "${name}"` };
-  const runtime = mergeRuntimeOf(projectRoot, task, env);
-  if (runtime.runtime === "host")
-    return { ok: false, reason: "host-worker", detail: "the host's launch record says its task ran in a host session" };
+  // A host worker is held against its own record: an earlier Docker worker on the task is no disagreement.
+  const runtime =
+    worker.runtime === "host" ? hostWorkerRuntime(projectRoot, task, env) : mergeRuntimeOf(projectRoot, task, env);
   if (runtime.runtime === "unreadable") return { ok: false, reason: "unreadable-launch", detail: runtime.why };
+  if (worker.runtime === "docker" && runtime.runtime === "host")
+    return { ok: false, reason: "host-worker", detail: "the host's launch record says its task ran in a host session" };
+  if (worker.runtime === "host") {
+    if (runtime.runtime === "docker")
+      return {
+        ok: false,
+        reason: "docker-launch",
+        detail: dockerLaunchDetail(name, runtime.why),
+      };
+    const running = hostTaskStillRunning(projectRoot, slug, worker, task);
+    if (running) return { ok: false, ...running };
+  }
   const tracked = readTaskTracker(projectRoot)[task];
   if (tracked?.landing?.result !== "merged" || tracked.unmerged)
     return { ok: false, reason: "not-merged", detail: `${task} is not recorded as merged` };
   return { ok: true, task };
+}
+
+/** `447`: the runtime the host's launch record gives the task of a worker recorded as `host`. */
+function hostWorkerRuntime(projectRoot: string, task: string, env: Record<string, string | undefined>) {
+  return resolveMergeRuntime({
+    launch: readLaunchRecord(launchesDir(env.HOME || os.homedir(), env), projectKeyFor(projectRoot), task),
+    recordedRuntime: "host",
+  });
+}
+
+const dockerLaunchDetail = (name: string, why: string): string =>
+  `worker "${name}" is recorded as a host worker, but its task ran in a Docker worker (${why})`;
+
+/**
+ * `447`: why the exempt `finish-worker` always refuses host worker `name` on `task`: the launch record says the task
+ * ran in Docker. The plain form then prints git commands for the user instead. Null when the record is missing, says
+ * host, or cannot be read (a fault to repair, not a disagreement).
+ */
+export function hostLaunchDisagreement(
+  projectRoot: string,
+  name: string,
+  task: string,
+  env: Record<string, string | undefined> = process.env
+): string | null {
+  const runtime = hostWorkerRuntime(projectRoot, path.basename(task), env);
+  return runtime.runtime === "docker" ? dockerLaunchDetail(name, runtime.why) : null;
+}
+
+interface StillRunning {
+  reason: "not-finished" | "other-worker" | "unreadable-state";
+  detail: string;
+}
+
+/**
+ * `447`: the number of the task a worker is recorded for. `add-worker` stores `--task` as typed, so every form of
+ * the name counts: `001-a.md` (or a path to it), `001-a`, `001`, `1`, `task-001`, `task:001`. Null for any other text.
+ */
+function recordedTaskNumber(task: string): number | null {
+  const num = /^(?:task[-:])?(\d+)(?:-.*)?(?:\.md)?$/i.exec(path.basename(String(task).trim()))?.[1];
+  return num ? Number(num) : null;
+}
+
+/**
+ * `447`: why the records do not say that every session on a host worker's task is stopped: the worker is not
+ * finished, another worker recorded for the task is not (tasks are compared by number, as the branch `task-NNN` is
+ * named; an unfinished worker whose recorded task names no number and is not in the tracker could be on it), or a
+ * scope cannot be read. Null when they do.
+ */
+function hostTaskStillRunning(
+  projectRoot: string,
+  slug: string,
+  worker: EpicWorker,
+  task: string
+): StillRunning | null {
+  const stopFirst = (epic: string, w: EpicWorker) =>
+    (w.runtime === "docker"
+      ? `Close it with close-worker, and only once it is closed run the plain finish-worker first: `
+      : `Ask the user to stop its session, and only once they confirm run the plain finish-worker first: `) +
+    `node .claude/scripts/maestro-epic.cjs finish-worker ${shellQuoteAlways(epic)} ${shellQuoteAlways(w.name)}`;
+  if (!worker.finished_at)
+    return {
+      reason: "not-finished",
+      detail: `host worker "${worker.name}" is not recorded as finished. ${stopFirst(slug, worker)}`,
+    };
+  const listed = listManagerScopesStrict(projectRoot);
+  if (!listed.ok)
+    return {
+      reason: "unreadable-state",
+      detail: `${listed.path} could not be read (${listed.code}), so another worker on ${task} cannot be ruled out`,
+    };
+  const number = recordedTaskNumber(task);
+  const tracker = readTaskTracker(projectRoot);
+  for (const epic of listed.scopes) {
+    const read = readScopeWorkersStrict(projectRoot, epic);
+    if (!read.ok)
+      return {
+        reason: "unreadable-state",
+        detail: `${read.detail}, so another worker on ${task} cannot be ruled out`,
+      };
+    for (const other of read.workers) {
+      if (other.finished_at || !other.task) continue;
+      const theirs = recordedTaskNumber(other.task);
+      const base = path.basename(String(other.task).trim());
+      if (base === task || (theirs !== null && theirs === number))
+        return {
+          reason: "other-worker",
+          detail: `worker "${other.name}" of "${epic}" is also recorded for ${task} and is not finished. ${stopFirst(epic, other)}`,
+        };
+      if (theirs === null && !Object.hasOwn(tracker, base))
+        return {
+          reason: "other-worker",
+          detail:
+            `worker "${other.name}" of "${epic}" is not finished and is recorded for "${other.task}", which names no known task, ` +
+            `so it cannot be ruled out that it works on ${task}. Record its task by file name first: ` +
+            `node .claude/scripts/maestro-epic.cjs add-worker ${shellQuoteAlways(epic)} ${shellQuoteAlways(other.name)} --task <NNN-name.md>`,
+        };
+    }
+  }
+  return null;
 }

@@ -1,7 +1,8 @@
 // `330`: the sandbox-exempt `finish-worker` (the pinned `--project <main> finish-worker` form). It removes a merged
-// Docker worker's task worktree and deletes its branch with `git branch -d`, nothing else, and refuses a worker the
-// epic does not record, a host worker and a task not recorded as merged. Real git, real epic state, real tracker and
-// launch records under a temporary project and HOME; the plugin script is the real one, pinned.
+// worker's task worktree and deletes its branch with `git branch -d`, nothing else, and refuses a worker the epic
+// does not record, a host worker not recorded as finished (`447`) and a task not recorded as merged. Real git,
+// real epic state, real tracker and launch records under a temporary project and HOME; the plugin script is the real
+// one, pinned.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { execFileSync } from "node:child_process";
@@ -9,7 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { addWorker, createEpic, type WorkerLaunchSettings } from "../../src/core/epics.js";
+import { addWorker, createEpic, finishWorker, type WorkerLaunchSettings } from "../../src/core/epics.js";
 import { projectKeyFor } from "../../src/core/manager-approval.js";
 import { launchRecordFile, launchesDir, writeLaunchRecord } from "../../src/core/merge-trust.js";
 import { EXCLUDED_IDS, protectedCommandFor } from "../../src/core/protected-plugin.js";
@@ -86,9 +87,14 @@ describe("exemptFinishCheck (330)", () => {
     expect(exemptFinishCheck(main, "e1", "nobody", env())).toMatchObject({ ok: false, reason: "no-worker" });
   });
 
-  it("refuses a worker recorded as a host worker", () => {
+  it("refuses a worker recorded as a host worker until it is recorded as finished (447)", () => {
+    // A host worker's task has no Docker launch record and no other worker still running.
+    fs.rmSync(launchRecordFile(launchesDir(home, env()), projectKeyFor(main), TASK));
+    finishWorker(main, "e1", "w1");
     addWorker(main, "e1", "h1", TASK, undefined, HOST);
-    expect(exemptFinishCheck(main, "e1", "h1", env())).toMatchObject({ ok: false, reason: "host-worker" });
+    expect(exemptFinishCheck(main, "e1", "h1", env())).toMatchObject({ ok: false, reason: "not-finished" });
+    finishWorker(main, "e1", "h1");
+    expect(exemptFinishCheck(main, "e1", "h1", env())).toEqual({ ok: true, task: TASK });
   });
 
   it("refuses when the host's launch record says the task ran on the host", () => {
@@ -224,9 +230,130 @@ describe("a normal finish-worker prints the sandbox-exempt command when its clea
     expect(out).toContain("sandbox-exempt finish-worker (git only, no --force)");
     expect(out).toContain(`--project ${main} finish-worker`);
     expect(out).not.toContain("to remove it yourself");
+    expect(out).not.toContain("teardown");
     expect(fs.existsSync(wt)).toBe(true);
     expect(hasBranch()).toBe(true);
     expect(fs.readFileSync(path.join(wt, "work.txt"), "utf8")).toBe("changed\n");
+  });
+});
+
+describe("the sandbox-exempt finish-worker for a host worker with no launch record (447)", () => {
+  const stateFile = () => path.join(main, ".claude", "epics", "e1", "state.json");
+  const workerRecord = (name: string) =>
+    (JSON.parse(fs.readFileSync(stateFile(), "utf8")).workers as Array<Record<string, unknown>>).find(
+      (w) => w.name === name
+    );
+
+  // Only the Docker launcher writes a launch record, so a host worker's task has none. The Docker
+  // worker of the outer setup is finished too, so it cannot count as another unfinished worker.
+  beforeEach(() => {
+    fs.rmSync(launchRecordFile(launchesDir(home, env()), projectKeyFor(main), TASK));
+    finishWorker(main, "e1", "w1", home);
+    addWorker(main, "e1", "h1", TASK, undefined, HOST);
+    finishWorker(main, "e1", "h1", home);
+  });
+
+  it("removes the merged worktree and deletes the branch, runs no teardown and changes no epic record", () => {
+    const sentinel = path.join(tmp, "teardown-ran");
+    fs.writeFileSync(
+      path.join(main, ".claude", "maestro.json"),
+      JSON.stringify({ version: 3, landing: { worktree_teardown: `touch ${sentinel}` } })
+    );
+    const state = fs.readFileSync(stateFile(), "utf8");
+    const head = git(main, "rev-parse", "HEAD");
+    const r = pinned("e1", "h1");
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain(`removed worktree ${wt}`);
+    expect(r.out).toContain("deleted branch task-001");
+    expect(fs.existsSync(wt)).toBe(false);
+    expect(hasBranch()).toBe(false);
+    expect(fs.existsSync(sentinel)).toBe(false);
+    expect(fs.readFileSync(stateFile(), "utf8")).toBe(state);
+    expect(git(main, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("refuses a host worker not recorded as finished, removes nothing, and says to stop the session and run the plain form first", () => {
+    addWorker(main, "e1", "h2", TASK, undefined, HOST);
+    const r = pinned("e1", "h2");
+    expect(r.code).not.toBe(0);
+    expect(r.out).toContain("refused: finish-worker (sandbox-exempt)");
+    expect(r.out).toContain('host worker "h2" is not recorded as finished');
+    expect(r.out).toContain("Ask the user to stop its session");
+    expect(r.out).toContain("run the plain finish-worker first");
+    expect(fs.existsSync(wt)).toBe(true);
+    expect(hasBranch()).toBe(true);
+  });
+
+  it("a host worker relaunched under the same name is refused until it is finished again", () => {
+    addWorker(main, "e1", "h1", TASK, undefined, HOST);
+    expect(workerRecord("h1")).toMatchObject({ task: TASK, runtime: "host" });
+    expect(workerRecord("h1")?.finished_at).toBeUndefined();
+    const refused = pinned("e1", "h1");
+    expect(refused.code).not.toBe(0);
+    expect(refused.out).toContain('host worker "h1" is not recorded as finished');
+    expect(fs.existsSync(wt)).toBe(true);
+    expect(hasBranch()).toBe(true);
+    finishWorker(main, "e1", "h1", home);
+    const r = pinned("e1", "h1");
+    expect(r.code, r.out).toBe(0);
+    expect(hasBranch()).toBe(false);
+  });
+
+  it("a worker recorded with no runtime is refused, and removes nothing", () => {
+    const state = JSON.parse(fs.readFileSync(stateFile(), "utf8"));
+    for (const w of state.workers) if (w.name === "h1") delete w.runtime;
+    fs.writeFileSync(stateFile(), JSON.stringify(state));
+    expect(exemptFinishCheck(main, "e1", "h1", env())).toMatchObject({ ok: false, reason: "no-runtime" });
+    const r = pinned("e1", "h1");
+    expect(r.code).not.toBe(0);
+    expect(r.out).toContain('worker "h1" is recorded with no runtime');
+    expect(fs.existsSync(wt)).toBe(true);
+    expect(hasBranch()).toBe(true);
+  });
+
+  it.each([
+    ["a task not recorded as merged", () => writeTracker({ status: "done" }), "is not recorded as merged"],
+    [
+      "a branch not merged into HEAD",
+      () => git(main, "reset", "-q", "--hard", "HEAD~1"),
+      "is not merged into the main checkout's HEAD",
+    ],
+    ["a worktree with changes", () => fs.writeFileSync(path.join(wt, "work.txt"), "changed\n"), "nothing was forced"],
+    [
+      "a worktree that is not the task's own",
+      () => {
+        fs.rmSync(wt, { recursive: true, force: true });
+        const target = path.join(tmp, "link-target");
+        fs.mkdirSync(target, { recursive: true });
+        fs.symlinkSync(target, wt);
+      },
+      "not the task's own verified worktree",
+    ],
+    [
+      "an unreadable launch record",
+      () => fs.writeFileSync(launchRecordFile(launchesDir(home, env()), projectKeyFor(main), TASK), "{not json"),
+      "",
+    ],
+    [
+      "a launch record that says the task ran in Docker",
+      () => writeLaunchRecord(launchesDir(home, env()), projectKeyFor(main), TASK, "docker"),
+      "its task ran in a Docker worker",
+    ],
+  ])("refuses a host worker with %s, and removes nothing", (_label, mutate, text) => {
+    mutate();
+    const r = pinned("e1", "h1");
+    expect(r.code).not.toBe(0);
+    expect(r.out).toContain("refused: finish-worker (sandbox-exempt)");
+    if (text) expect(r.out).toContain(text);
+    expect(fs.lstatSync(wt, { throwIfNoEntry: false })).toBeDefined();
+    expect(hasBranch()).toBe(true);
+  });
+
+  it("refuses a host worker run from its task worktree", () => {
+    const res = runScript([EPIC, "--project", wt, FINISH, "e1", "h1"], { cwd: wt, encoding: "utf8", env: env() });
+    expect(res.status).not.toBe(0);
+    expect(fs.existsSync(wt)).toBe(true);
+    expect(hasBranch()).toBe(true);
   });
 });
 

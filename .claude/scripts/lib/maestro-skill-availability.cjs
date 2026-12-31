@@ -989,7 +989,7 @@ var ENTRY_SHAPE = {
   approve: { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approve`, any: true },
   "approval-escalate": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-escalate`, any: true },
   "approval-check": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} approval-check`, any: true },
-  // `330`: removes a merged Docker worker's task worktree and deletes its branch (`git branch -d`), git only.
+  // `330`: removes a merged worker's task worktree and deletes its branch (`git branch -d`), git only.
   "finish-worker": { script: "maestro-epic.cjs", pinned: (m) => `--project ${m} finish-worker`, any: true },
   // `339`: builds the worker image from the inputs committed on the default branch (`committedImageInputs`), and
   // prunes this project's labelled worker images and stopped worker containers. Exact entries: no argument passes.
@@ -1243,7 +1243,7 @@ var ENTRY_WHY = {
   approve: "the manager's approval record is written under ~/.config/maestro",
   "approval-escalate": "the manager's escalation is written under ~/.config/maestro",
   "approval-check": "the approval check reads the signing key under ~/.config/maestro",
-  "finish-worker": "removing a merged Docker worker's task worktree (git only) writes git's worktree folders",
+  "finish-worker": "removing a merged worker's task worktree (git only) writes git's worktree folders",
   "worker-image": "building the worker image (from committed inputs only) needs the Docker daemon",
   "worker-prune": "removing this project's superseded worker images and stopped worker containers needs the Docker daemon",
   install: "a re-install writes .claude/settings.json and .claude/skills"

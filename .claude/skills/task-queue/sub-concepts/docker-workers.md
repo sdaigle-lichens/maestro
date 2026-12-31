@@ -111,6 +111,8 @@ merge-plan order (`372`). `refreshRuntimeWords()` has no caller; it is not the i
 - **`finish-worker`** on a Docker worker also removes its compose project (containers, volumes, networks; `287`) even when
   the worktree is kept, its modules folder and its transcript folder. A normal exit only stops the services and keeps data.
   `close-worker` must run first.
+- **The sandbox-exempt `finish-worker`** (`447`) also removes a finished host worker's task worktree and branch, git
+  only; it is not Docker-only: [Pinned finish-worker](../../workers-and-landing/sub-concepts/host-commands.md#pinned-finish-worker).
 - **`prune [--dry-run]`** (`worker-prune-plan.ts`) removes stopped worker containers, this project's superseded images and
   the services of workers no longer recorded. An image goes only when its `maestro.worker.project` label matches; an
   unlabelled one is listed as `skipped` with its `docker rmi` line. Exit 0 when Docker is absent or unreachable (the line

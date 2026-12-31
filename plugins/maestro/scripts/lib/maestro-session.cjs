@@ -432,6 +432,7 @@ __export(maestro_session_exports, {
   taskNumber: () => taskNumber,
   tearDownWorktree: () => tearDownWorktree,
   teardownConfigRef: () => teardownConfigRef,
+  teardownRanNote: () => teardownRanNote,
   teardownRunFiles: () => teardownRunFiles,
   templateNameOf: () => templateNameOf,
   testHintRequirement: () => testHintRequirement,
@@ -8813,9 +8814,11 @@ function tearDownWorktree(input) {
   ${rerun}`
   };
 }
+function teardownRanNote(teardown) {
+  return teardown.kind === "ran" ? `the worktree teardown already ran for it${teardown.ok ? "" : " and failed (see above)"}; ` : "";
+}
 function afterFailedRemoval(root, branch, teardown, flag = "-d") {
-  const ran = teardown.kind === "ran" ? `the worktree teardown already ran for it${teardown.ok ? "" : " and failed (see above)"}; ` : "";
-  return `${ran}after removing the worktree, delete its branch on the host:
+  return `${teardownRanNote(teardown)}after removing the worktree, delete its branch on the host:
   ${branchDeleteCommand(root, branch, flag)}`;
 }
 
@@ -11001,6 +11004,7 @@ async function awaitLoadedSkills(read2, sleep, offered, finalText, waitMs = 3e3,
   taskNumber,
   tearDownWorktree,
   teardownConfigRef,
+  teardownRanNote,
   teardownRunFiles,
   templateNameOf,
   testHintRequirement,

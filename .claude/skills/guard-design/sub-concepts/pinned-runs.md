@@ -64,6 +64,29 @@ A refused git call takes the call's own failure path. It never runs, and it neve
 
 `advanceHelperFor` reads the user settings files (`settings.json` and `settings.local.json` under `~/.claude` and `CLAUDE_CONFIG_DIR`) through `maestro-task-status.cjs user-settings`, one file at a time. A file the sandbox hides makes prepare write no helper entry and print `advanceWhy`, never an empty read. A sandboxed ENOENT is `absent` only when the MAIN checkout's `.claude/settings.local.json` lists that file in `sandbox.filesystem.allowRead` (a worktree's copy does not count); otherwise it is `hidden`. Outside the sandbox nothing changes. If the `user-settings` spawn fails, every file counts as hidden.
 
+## Pinned `finish-worker` for a host worker (`447`)
+
+The exempt form removes a host worker's task worktree and branch only when the records say the session is stopped. This
+is a rule against mistakes, not proof: the epic's `state.json` is writable by a sandboxed session.
+
+- **Rule:** `exemptFinishCheck` accepts a host worker only with `finished_at` set, no other unfinished worker recorded for
+  the task in any epic or task scope, and a launch record that is missing or says host. Tasks are compared by number
+  (`001-a.md`, `001-a`, `001`, `1`, `task-001`, `task:001`, a path). An unfinished worker whose task names no number and
+  is not in the tracker also refuses. A host scope or `state.json` that cannot be read, or a `workers` that is not a list
+  of objects, refuses naming the file, and removes nothing.
+- **Still checked for both runtimes:** the recorded runtime, the task recorded as merged, the branch merged into the main
+  checkout's HEAD, the task's own worktree, the run from the main checkout only, and no `--force`. The git proof of the
+  merge is what protects work. It runs no teardown or project command and changes no epic record.
+
+Known limits, recorded here:
+
+- `finished_at` sits in the epic's state file, which a sandboxed session can write: it guards against mistakes, it does
+  not prove the session is stopped.
+- A host worker relaunched without `add-worker` still counts as finished.
+- An unfinished worker recorded with no task is not seen by the other-worker check, because nothing ties it to the task.
+  Refusing there would let one badly recorded worker block every host cleanup. Accepted by the user, 30 December 2026.
+- `git worktree remove` does not refuse because of ignored files.
+
 ## Accepted limits
 
 | Limit | Why it stays |
