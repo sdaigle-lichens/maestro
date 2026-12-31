@@ -210,12 +210,12 @@
     {
       "name": "manager-sidebar-452",
       "task": ".claude/maestro-tasks/452-the-landing-and-manager-instructions-give-one-path-for-the-refresh-reviews-version-bump-and-docker-merges.md",
-      "pane": "w1:p2Q",
       "added_at": "2026-12-31T00:17:21.916Z",
       "runtime": "docker",
       "manager_approval": true,
       "approvals_in_manager": true,
-      "code_mode": true
+      "code_mode": true,
+      "finished_at": "2026-12-31T01:41:30.878Z"
     },
     {
       "name": "manager-sidebar-454",
