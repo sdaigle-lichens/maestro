@@ -87,6 +87,9 @@ import type {
   OtherSessionConversationResult,
   SessionReplyRef,
   SessionReplyResult,
+  SessionAnswerResult,
+  SessionPrompt,
+  SessionPromptButton,
   ChannelDelivery,
   SaveResult,
   RepoDetection,
@@ -273,6 +276,9 @@ export type {
   OtherSessionConversationResult,
   SessionReplyRef,
   SessionReplyResult,
+  SessionAnswerResult,
+  SessionPrompt,
+  SessionPromptButton,
   ChannelDelivery,
   SaveResult,
   RepoDetection,
@@ -905,6 +911,10 @@ export const IPC = {
   // re-resolves the session and its pane at send time (core/session-reply.ts).
   sessionsReply: "sessions:reply",
   sessionsCompletions: "sessions:completions",
+  // `459`: Allow once or Deny on a blocked worker's or other session's permission prompt card: the same typed session
+  // ref, the button (`allow` or `deny`; approve and reject are refused) and the screen the page showed. Never a pane
+  // id; main re-resolves the pane and reads the screen last (core/session-prompt.ts).
+  sessionsAnswer: "sessions:answer",
   // Live tail of the on-disk task queue (`.claude/maestro-tasks/`), mirroring `log:subscribe`/
   // `log:unsubscribe` — one poller per subscribing window, retargeted on a project switch, pushing
   // over the `tasks:init`/`tasks:update` events below rather than being polled by the renderer.
@@ -1935,9 +1945,14 @@ export interface MaestroApi {
     otherConversation(id: string): Promise<OtherSessionConversationResult>;
     /**
      * `454`: types `text` into that session's herdr pane after main's checked send (a worker's tab or an other
-     * session's page). Never an approval: picks and menu buttons stay on the manager page.
+     * session's page). Never an approval: picks and approval buttons stay on the manager page.
      */
     reply(ref: SessionReplyRef, text: string): Promise<SessionReplyResult>;
+    /**
+     * `459`: presses Allow once or Deny on that session's permission prompt (its chat's `prompt` card), after main's
+     * checks: `seenScreen` is the card's `screen` as read; only its closing prompt block is compared. Never an approval.
+     */
+    answer(ref: SessionReplyRef, button: SessionPromptButton, seenScreen: string): Promise<SessionAnswerResult>;
     /** `454`: the reply box's lists for that session's own checkout (a linked worktree included). */
     completions(ref: SessionReplyRef): Promise<ManagerCompletionsResult>;
   };

@@ -64,6 +64,13 @@ export interface HerdrPort {
    * is refused. Optional: a port without it can never send to a Docker worker.
    */
   runInPane?(paneId: string, text: string): Promise<HerdrAction>;
+  /**
+   * `459`: presses keys in the pane itself (`herdr pane send-keys <pane> <keys...>`), one argv word per key: how a
+   * Docker worker's permission prompt is answered (herdr's agent commands refuse that pane). Host check passed
+   * 2026-12-31 on a Docker container's pane (`1` and `esc`), gated by `DOCKER_PANE_KEYS_CHECKED`. herdr makes none
+   * of its agent checks here: the caller makes them all. Optional: a port without it never presses keys there.
+   */
+  paneSendKeys?(paneId: string, keys: string[]): Promise<HerdrAction>;
 }
 
 /** `454`: the pane's front program as the Docker reply check reads it: its name and its `docker run --name`. */
@@ -356,6 +363,10 @@ export function herdrOver(exec: HerdrExec): HerdrPort {
       // `--help`), and an added `--` might be typed into the pane literally.
       return act(["pane", "run", paneId, text], paneId);
     },
+    paneSendKeys: (paneId, keys) =>
+      keys.length === 0
+        ? Promise.resolve({ ok: false, error: "no keys to send" })
+        : act(["pane", "send-keys", paneId, ...keys], paneId),
   };
 }
 

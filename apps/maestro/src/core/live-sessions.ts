@@ -1,7 +1,8 @@
 // `443`: which session folder a chat view's Log tab reads, and the live sessions the sidebar lists under "Other
 // sessions". Framework-free and read only; main (src/main/session-logs.ts) supplies herdr's panes, the manager
 // rail's avatars, the worktree lister and the transcript reader. `454`: an other session's reply pane rule
-// (`otherReplyPane`) is here too; the send itself is session-reply.ts, so this module still types nothing.
+// (`otherReplyPane`) is here too; the send itself is session-reply.ts, so this module still types nothing. `459`: a
+// blocked session's prompt card is read here (one screen read); its answer is session-prompt.ts.
 //
 // No path comes from the renderer: a ref names a manager key, a worker name recorded for it, or the id of an entry
 // in a freshly computed other-sessions list, and the folder is resolved here from the recorded state.
@@ -17,9 +18,10 @@ import type {
   SessionLogRef,
   WorkerConversationEntry,
 } from "./contracts.js";
-import { statusBlockReason } from "./checked-send.js";
+import { readScreen, statusBlockReason } from "./checked-send.js";
 import { listEpics, listTaskScopes, readEpicState, type EpicWorker } from "./epics.js";
-import type { HerdrPane } from "./herdr-client.js";
+import type { HerdrPane, HerdrPort } from "./herdr-client.js";
+import { sessionPromptView } from "./manager-menu.js";
 import { absorbedRows, readAbsorbedChain, type ReadTranscriptChain } from "./manager-absorbed.js";
 import {
   conversationEntries,
@@ -358,6 +360,8 @@ export interface OtherConversationOptions {
   /** `454`: the raw chain with unclear queued prompts (`cachedChainReader(..., { unclear: true })`): the rows it read mid-turn. */
   readChain?: ReadTranscriptChain;
   home?: string;
+  /** `459`: reads a blocked session's screen for its prompt card. Without it a blocked session's card is unreadable. */
+  herdr?: HerdrPort;
 }
 
 /**
@@ -389,6 +393,12 @@ export async function loadOtherConversation(
     isDockerWorkerSession(session.projectRoot, session.sessionId, o.home)
   );
   const why = replyPane.ok ? statusBlockReason(replyPane.pane.agentStatus) : replyPane.why;
+  // `459`: the prompt card, only for a pane that carries this session and that herdr says is blocked. A Docker worker's
+  // pane carries no session id, so it never gets here: its card is on its manager's worker tab.
+  const blockedPane = replyPane.ok && replyPane.pane.agentStatus === "blocked" ? replyPane.pane : null;
+  const prompt = blockedPane
+    ? sessionPromptView(o.herdr ? await readScreen(o.herdr, blockedPane.paneId) : null, messages, true)
+    : null;
   return {
     ok: true,
     conversation: {
@@ -397,6 +407,7 @@ export async function loadOtherConversation(
       unreadableReason: readable ? null : noReadableConversation("its transcript could not be found or read"),
       canReply: why === null,
       replyBlockedReason: why === null ? null : `Replies are off: ${why}.`,
+      prompt,
       entries: all.slice(-MANAGER_PAGE_MAX_ENTRIES),
       omittedEntries: Math.max(0, all.length - MANAGER_PAGE_MAX_ENTRIES),
     },

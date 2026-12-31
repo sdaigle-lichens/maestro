@@ -1,6 +1,7 @@
 // `442`: pure decisions behind the manager page's worker tabs (routes/manager.$key.tsx). No React, no DOM, no IPC.
 // The manager's own tab is `MANAGER_TAB` (null); a worker tab is its worker's name, the id main gives
-// (`ManagerWorkerTab.name`). A worker tab offers no pick, menu or approval; `454`: its reply box lives in `worker-chat.tsx`.
+// (`ManagerWorkerTab.name`). A worker tab offers no pick or approval;
+// `454`: its reply box and (`459`) its permission prompt card live in `worker-chat.tsx`.
 
 import type { ManagerWorkerState, ManagerWorkerTab } from "../../../shared/ipc";
 

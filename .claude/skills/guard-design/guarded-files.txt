@@ -138,6 +138,7 @@ apps/maestro/src/core/worker-conversation.ts
 # Replies from a worker's tab and an other session's page (454): the one checked send, which pane gets typed text,
 # the Docker container check before `herdr pane run`, the other-session pane match, and the herdr calls that send
 apps/maestro/src/core/checked-send.ts
+apps/maestro/src/core/session-prompt.ts
 apps/maestro/src/core/session-reply.ts
 apps/maestro/src/core/live-sessions.ts
 apps/maestro/src/core/herdr-client.ts

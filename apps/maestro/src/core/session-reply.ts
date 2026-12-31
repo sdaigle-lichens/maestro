@@ -11,13 +11,19 @@
 // - Other session: its id is in the list computed at that moment, with a live pane carrying its session id
 //   (`otherReplyPane`); `herdr agent prompt`.
 // - Both: only while herdr's status is idle, done or working; a text opening with `[manager message]` is refused. The
-//   app writes no approval record, and picks, approval buttons and menu answers stay the manager's.
+//   app writes no approval record, and picks and approval buttons stay the manager's. `459`: a blocked session's
+//   permission prompt is answered through `session-prompt.ts`, which shares these lookups.
 
 import type { OtherSession, SessionReplyRef, SessionReplyResult } from "./contracts.js";
 import { checkedSend, freshPanes, statusRefusal, type SendLookup, type SendRefusal } from "./checked-send.js";
 import type { HerdrPane, HerdrPort } from "./herdr-client.js";
 import { isDockerWorkerSession, otherReplyPane } from "./live-sessions.js";
-import { opensAsManagerMessage, resolveWorkerTarget, workerReplyPane } from "./worker-conversation.js";
+import {
+  opensAsManagerMessage,
+  resolveWorkerTarget,
+  workerReplyPane,
+  type WorkerTarget,
+} from "./worker-conversation.js";
 import { containerNameFor } from "./worker-runtime.js";
 
 export interface SessionReplyOptions {
@@ -55,7 +61,11 @@ const NOT_ITS_CONTAINER = "the program in its herdr pane is not this worker's co
  * running the container named `containerNameFor(worker)`. A port with no process call, an unreadable answer, another
  * program or another container refuses. Only the verdict leaves this function.
  */
-async function dockerContainerCheck(herdr: HerdrPort, pane: HerdrPane, worker: string): Promise<SendRefusal | null> {
+export async function dockerContainerCheck(
+  herdr: HerdrPort,
+  pane: HerdrPane,
+  worker: string
+): Promise<SendRefusal | null> {
   if (!herdr.paneProcess) return notLive(CONTAINER_UNREAD);
   let proc: Awaited<ReturnType<NonNullable<HerdrPort["paneProcess"]>>>;
   try {
@@ -97,20 +107,64 @@ export async function replyToSession(
   return ref.kind === "worker" ? replyToWorker(ref, text, opts) : replyToOther(ref, text, opts);
 }
 
+/** One worker lookup: its target and reply pane from a fresh pane list, and whether it runs in Docker. */
+export interface WorkerLookup {
+  found: SendLookup;
+  docker: boolean | null;
+  target: WorkerTarget | null;
+}
+
+/**
+ * `454`: finds a worker again from a fresh, uncached pane list (`freshPanes`): ongoing, its pane passes every check its
+ * tab uses (`workerReplyPane`). `459`: shared with the prompt answer (`session-prompt.ts`).
+ */
+export async function lookupWorker(
+  ref: Extract<SessionReplyRef, { kind: "worker" }>,
+  herdr: HerdrPort
+): Promise<WorkerLookup> {
+  const panes = await freshPanes(herdr);
+  const target = resolveWorkerTarget(ref.key, ref.worker, panes);
+  if (!target.ok)
+    return { found: { ok: false, reason: target.reason, message: target.message }, docker: null, target: null };
+  const replyPane = workerReplyPane(target.target, panes);
+  if (!replyPane.ok) return { found: notLive(replyPane.why), docker: null, target: target.target };
+  return { found: { ok: true, pane: replyPane.pane }, docker: replyPane.docker, target: target.target };
+}
+
+/**
+ * `454`: finds an other session again: its id in the list computed now from a fresh, uncached pane list, with a live
+ * pane carrying its session id (`otherReplyPane`). `459`: shared with the prompt answer.
+ */
+export async function lookupOther(
+  ref: Extract<SessionReplyRef, { kind: "other" }>,
+  opts: Pick<SessionReplyOptions, "herdr" | "otherSessions" | "home">
+): Promise<{ found: SendLookup; session: OtherSession | null }> {
+  const panes = await freshPanes(opts.herdr);
+  let sessions: OtherSession[] = [];
+  try {
+    sessions = await opts.otherSessions(panes);
+  } catch {
+    sessions = [];
+  }
+  const session = sessions.find((s) => s.id === ref.id);
+  if (!session)
+    return {
+      found: { ok: false, reason: "unknown", message: "That session is not live any more. Nothing was sent." },
+      session: null,
+    };
+  const replyPane = otherReplyPane(session, panes, () =>
+    isDockerWorkerSession(session.projectRoot, session.sessionId, opts.home)
+  );
+  return { found: replyPane.ok ? { ok: true, pane: replyPane.pane } : notLive(replyPane.why), session };
+}
+
 async function replyToWorker(
   ref: Extract<SessionReplyRef, { kind: "worker" }>,
   text: unknown,
   opts: SessionReplyOptions
 ): Promise<SessionReplyResult> {
   const { herdr } = opts;
-  const lookupWith = async (): Promise<{ found: SendLookup; docker: boolean | null }> => {
-    const panes = await freshPanes(herdr);
-    const target = resolveWorkerTarget(ref.key, ref.worker, panes);
-    if (!target.ok) return { found: { ok: false, reason: target.reason, message: target.message }, docker: null };
-    const replyPane = workerReplyPane(target.target, panes);
-    if (!replyPane.ok) return { found: notLive(replyPane.why), docker: null };
-    return { found: { ok: true, pane: replyPane.pane }, docker: replyPane.docker };
-  };
+  const lookupWith = () => lookupWorker(ref, herdr);
   const first = await lookupWith();
   if (!first.found.ok && (first.found.reason === "unknown" || first.found.reason === "finished"))
     return first.found as SessionReplyResult;
@@ -153,22 +207,7 @@ async function replyToOther(
   opts: SessionReplyOptions
 ): Promise<SessionReplyResult> {
   const { herdr } = opts;
-  const lookup = async (): Promise<SendLookup> => {
-    const panes = await freshPanes(herdr);
-    let sessions: OtherSession[] = [];
-    try {
-      sessions = await opts.otherSessions(panes);
-    } catch {
-      sessions = [];
-    }
-    const session = sessions.find((s) => s.id === ref.id);
-    if (!session)
-      return { ok: false, reason: "unknown", message: "That session is not live any more. Nothing was sent." };
-    const replyPane = otherReplyPane(session, panes, () =>
-      isDockerWorkerSession(session.projectRoot, session.sessionId, opts.home)
-    );
-    return replyPane.ok ? { ok: true, pane: replyPane.pane } : notLive(replyPane.why);
-  };
+  const lookup = async (): Promise<SendLookup> => (await lookupOther(ref, opts)).found;
   const first = await lookup();
   if (!first.ok && first.reason === "unknown") return first as SessionReplyResult;
   const refused = textRefusal(text);
