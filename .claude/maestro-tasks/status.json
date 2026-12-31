@@ -3758,5 +3758,9 @@
   "456-the-maestro-settings-page-has-a-left-sidebar-a-one-line-runtime-status-and-clickable-skill-diagrams.md": {
     "status": "ready",
     "blockedBy": []
+  },
+  "457-agent-hand-offs-and-docker-merges-stop-needing-a-manual-fix.md": {
+    "status": "ready",
+    "blockedBy": []
   }
 }
