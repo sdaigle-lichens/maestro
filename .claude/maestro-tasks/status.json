@@ -3734,6 +3734,10 @@
     "status": "done",
     "blockedBy": [],
     "epic": "manager-sidebar",
-    "unmerged": true
+    "landing": {
+      "result": "merged",
+      "sha": "64b4c6ca0cde8b206ba83be320daa69c9e1317ff",
+      "at": "2026-12-31T02:11:32.334Z"
+    }
   }
 }
